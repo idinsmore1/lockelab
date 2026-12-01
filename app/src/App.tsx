@@ -13,6 +13,12 @@ import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import {
+  KeyboardShortcutsModal,
+  ShortcutsWalkthrough,
+  hasSeenShortcutsTour,
+  markShortcutsTourSeen,
+} from "./components/KeyboardShortcutsModal";
+import {
   buildDerivedDexIndex,
   formatTrainerDisplayName,
   getActiveLevelCap,
@@ -69,6 +75,7 @@ interface WorkspaceShellProps {
   catalog: GameCatalog;
   activeRun: RunState;
   isLegalModalOpen: boolean;
+  isNewRunOpen: boolean;
   onOpenNewRun: () => void;
   onImportRunFile: (file: File) => void;
   onExportRun: () => void;
@@ -80,6 +87,7 @@ function WorkspaceShell({
   catalog,
   activeRun,
   isLegalModalOpen,
+  isNewRunOpen,
   onOpenNewRun,
   onImportRunFile,
   onExportRun,
@@ -106,6 +114,19 @@ function WorkspaceShell({
   }>({ trainerId: null });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchOpensNewTab, setSearchOpensNewTab] = useState(false);
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
+
+  // Check first-visit walkthrough on mount
+  useEffect(() => {
+    if (!hasSeenShortcutsTour()) {
+      // Small timeout to let initial render settle
+      const timer = window.setTimeout(() => {
+        setIsWalkthroughOpen(true);
+      }, 800);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
   const [encounterModalLocationId, setEncounterModalLocationId] = useState<string | null>(null);
   const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
 
@@ -164,7 +185,7 @@ function WorkspaceShell({
     ],
   );
 
-  // Global keyboard shortcuts: T (Tracker mode), C (Calc mode), R (Run tab), X (close tab); Cmd+K / Ctrl+K or '/' opens Omnisearch
+  // Global keyboard shortcuts: T (Tracker mode), C (Calc mode), R (Run tab), X (close tab); Cmd+K / Ctrl+K or '/' opens Omnisearch; Esc opens shortcuts modal
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (
@@ -184,15 +205,19 @@ function WorkspaceShell({
       const keyLower = event.key.toLowerCase();
       const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
       if (
+        !event.defaultPrevented &&
         (event.key === "/" ||
           (isUnmodified &&
             (keyLower === "r" ||
               keyLower === "b" ||
               keyLower === "x" ||
               keyLower === "t" ||
-              keyLower === "c"))) &&
+              keyLower === "c" ||
+              keyLower === "escape"))) &&
         !isSearchOpen &&
         !isLegalModalOpen &&
+        !isNewRunOpen &&
+        !isShortcutsModalOpen &&
         encounterModalLocationId === null &&
         setModalLocationId === null
       ) {
@@ -207,6 +232,9 @@ function WorkspaceShell({
           if (event.key === "/") {
             event.preventDefault();
             setIsSearchOpen(true);
+          } else if (keyLower === "escape") {
+            event.preventDefault();
+            setIsShortcutsModalOpen(true);
           } else if (keyLower === "r") {
             event.preventDefault();
             setWorkspaceMode("tracker");
@@ -241,6 +269,8 @@ function WorkspaceShell({
     closeTab,
     isSearchOpen,
     isLegalModalOpen,
+    isNewRunOpen,
+    isShortcutsModalOpen,
     encounterModalLocationId,
     setModalLocationId,
     workspaceMode,
@@ -496,6 +526,27 @@ function WorkspaceShell({
         }}
       />
 
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsModalOpen}
+        onClose={() => setIsShortcutsModalOpen(false)}
+        onReplayWalkthrough={() => {
+          setIsShortcutsModalOpen(false);
+          setIsWalkthroughOpen(true);
+        }}
+      />
+
+      <ShortcutsWalkthrough
+        isOpen={isWalkthroughOpen}
+        onComplete={() => {
+          markShortcutsTourSeen();
+          setIsWalkthroughOpen(false);
+        }}
+        onDismiss={() => {
+          markShortcutsTourSeen();
+          setIsWalkthroughOpen(false);
+        }}
+      />
+
       {encounterModalLocationId !== null && (
         <EncounterModal
           isOpen={true}
@@ -738,6 +789,7 @@ function AppContent(): ReactElement {
             catalog={catalog}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
+            isNewRunOpen={isNewRunOpen}
             onOpenNewRun={() => setIsNewRunOpen(true)}
             onImportRunFile={handleImportRunFile}
             onExportRun={handleExportRun}

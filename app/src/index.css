@@ -72,6 +72,58 @@
   animation: beaten-btn-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Keyboard shortcuts tour animations */
+@keyframes shortcutTourEnter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes shortcutKeyPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes shortcutSuccessPop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.shortcut-tour-enter {
+  animation: shortcutTourEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.shortcut-key-pulse {
+  animation: shortcutKeyPulse 1.6s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.shortcut-success-pop {
+  animation: shortcutSuccessPop 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beaten-star-particle {
     animation: none;
@@ -79,6 +131,12 @@
   }
 
   .beaten-btn-pop {
+    animation: none;
+  }
+
+  .shortcut-tour-enter,
+  .shortcut-key-pulse,
+  .shortcut-success-pop {
     animation: none;
   }
 }

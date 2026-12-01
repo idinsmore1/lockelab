@@ -68,6 +68,7 @@ export function TopBar({
 
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setDropdownOpen(false);
       }
     };
