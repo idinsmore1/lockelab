@@ -658,6 +658,66 @@ export function formatTrainerDisplayName(
   return cleaned ? `${cls} ${cleaned}` : cls;
 }
 
+export interface TrainerRouteQueue {
+  title: string;
+  trainerIds: string[];
+}
+
+/**
+ * Resolve the flippable Calc trainer queue for a given trainer:
+ * - Elite Four / Champion bosses share the "Elite Four & Champion" gauntlet queue.
+ * - Any trainer associated with a location returns that location's starter-filtered
+ *   trainer list so the user can flip through the entire route or gym in Calc.
+ */
+export function getTrainerRouteQueue(
+  bundle: GameBundle,
+  dexIndex: DerivedDexIndex,
+  run: Pick<RunState, "encounters">,
+  trainerId: string,
+): TrainerRouteQueue | null {
+  const trainer = bundle.trainers[trainerId];
+  if (!trainer) {
+    return null;
+  }
+
+  const leagueBossIds = dexIndex.bosses
+    .filter(
+      ({ trainer: boss }) =>
+        boss.trainer_class === "Elite Four" ||
+        boss.trainer_class === "Champion",
+    )
+    .map(({ id }) => id);
+  if (leagueBossIds.length > 1 && leagueBossIds.includes(trainerId)) {
+    return { title: "Elite Four & Champion", trainerIds: leagueBossIds };
+  }
+
+  const location =
+    (trainer.location_id ? bundle.locations[trainer.location_id] : undefined) ??
+    Object.values(bundle.locations).find((loc) =>
+      loc.trainer_ids.includes(trainerId),
+    );
+  if (!location || location.trainer_ids.length === 0) {
+    return null;
+  }
+
+  const visibleTrainerIds = filterTrainersForStarter(
+    bundle,
+    dexIndex,
+    run,
+    location.trainer_ids,
+  );
+  if (visibleTrainerIds.length === 0) {
+    return null;
+  }
+
+  return {
+    title: location.name,
+    trainerIds: visibleTrainerIds.includes(trainerId)
+      ? visibleTrainerIds
+      : [trainerId, ...visibleTrainerIds],
+  };
+}
+
 /**
  * Resolve a human-readable location name for any encounter `locationId`,
  * checking starter slots, `bundle.locations`, and user-added `run.customLocations`.

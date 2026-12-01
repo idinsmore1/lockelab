@@ -13,6 +13,7 @@ import {
   getLocationDisplayName,
   getLocationEncounterAreas,
   getNextBoss,
+  getTrainerRouteQueue,
   getTypeEffectiveness,
 } from "./dex.ts";
 import {
@@ -210,6 +211,28 @@ describe("getLocationDisplayName", () => {
       "Hearthome City (Egg)",
     );
     expect(getLocationDisplayName(platinumBundle, run, "unknown-loc")).toBe("unknown-loc");
+  });
+});
+
+describe("getTrainerRouteQueue", () => {
+  it("resolves route trainer queues, gym queues, and Elite Four gauntlet queues", () => {
+    const dex = buildDerivedDexIndex(platinumBundle);
+    const run = { encounters: {} };
+
+    const r202Queue = getTrainerRouteQueue(platinumBundle, dex, run, "lass-natalie");
+    expect(r202Queue).toEqual({
+      title: "Route 202",
+      trainerIds: ["youngster-tristan", "lass-natalie", "youngster-logan"],
+    });
+
+    const oreburghQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-roark");
+    expect(oreburghQueue?.title).toBe("Oreburgh City");
+    expect(oreburghQueue?.trainerIds).toContain("leader-roark");
+    expect(oreburghQueue?.trainerIds.length).toBeGreaterThan(1);
+
+    const e4Queue = getTrainerRouteQueue(platinumBundle, dex, run, "elite-four-aaron");
+    expect(e4Queue?.title).toBe("Elite Four & Champion");
+    expect(e4Queue?.trainerIds).toHaveLength(5);
   });
 });
 

@@ -35,6 +35,7 @@ import {
 import {
   formatTrainerDisplayName,
   getNextBoss,
+  getTrainerRouteQueue,
   type DerivedDexIndex,
 } from "../data/dex";
 import {
@@ -1084,18 +1085,6 @@ export function DamageCalcWorkspace({
     );
   };
 
-  const leagueBossIds = useMemo(
-    () =>
-      dexIndex.bosses
-        .filter(
-          ({ trainer }) =>
-            trainer.trainer_class === "Elite Four" ||
-            trainer.trainer_class === "Champion",
-        )
-        .map(({ id }) => id),
-    [dexIndex.bosses],
-  );
-
   const handleSelectTrainer = (trainerId: string): void => {
     const trainer = bundle.trainers[trainerId];
     setSelectedTrainerId(trainerId);
@@ -1108,16 +1097,11 @@ export function DamageCalcWorkspace({
         gameType: trainer.battle_format === "doubles" ? "Doubles" : "Singles",
       }));
     }
-    if (
-      !isQueueActive &&
-      onActivateTrainerQueue &&
-      leagueBossIds.length > 1 &&
-      leagueBossIds.includes(trainerId)
-    ) {
-      onActivateTrainerQueue({
-        title: "Elite Four & Champion",
-        trainerIds: leagueBossIds,
-      });
+    if (!isQueueActive && onActivateTrainerQueue) {
+      const queue = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
+      if (queue) {
+        onActivateTrainerQueue(queue);
+      }
     }
   };
 

@@ -816,10 +816,23 @@ export function LocationView({
                       <td className="py-3 pr-4 whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() =>
-                            onOpenTab("trainer", trainerId, trainerLabel)
+                          onClick={() => {
+                            if (onOpenCalcForRoute) {
+                              onOpenCalcForRoute(
+                                location.name,
+                                visibleTrainerIds,
+                                trainerId,
+                              );
+                            } else {
+                              onOpenTab("trainer", trainerId, trainerLabel);
+                            }
+                          }}
+                          title={
+                            onOpenCalcForRoute
+                              ? `Open ${location.name} calc at ${trainerLabel}`
+                              : undefined
                           }
-                          className="font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                         >
                           {trainerLabel}
                         </button>

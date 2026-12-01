@@ -18,6 +18,7 @@ import {
   getActiveLevelCap,
   getBadgesEarned,
   getNextBoss,
+  getTrainerRouteQueue,
 } from "./data/dex";
 import { buildFeedbackIssueUrl } from "./data/feedback";
 import { fetchGameBundle, fetchGameCatalog } from "./data/loader";
@@ -234,32 +235,17 @@ function WorkspaceShell({
     setEncounterModalLocationId(null);
   }, []);
 
-  const leagueBossIds = useMemo(
-    () =>
-      dexIndex.bosses
-        .filter(
-          ({ trainer }) =>
-            trainer.trainer_class === "Elite Four" ||
-            trainer.trainer_class === "Champion",
-        )
-        .map(({ id }) => id),
-    [dexIndex.bosses],
-  );
-
   const handleOpenCalcForTrainer = useCallback(
     (trainerId: string, partyIndex?: number) => {
-      const isLeagueBoss =
-        leagueBossIds.length > 1 && leagueBossIds.includes(trainerId);
+      const queue = getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId);
       setCalcTarget({
         trainerId,
         partyIndex,
-        trainerQueue: isLeagueBoss
-          ? { title: "Elite Four & Champion", trainerIds: leagueBossIds }
-          : null,
+        trainerQueue: queue,
       });
       setWorkspaceMode("calc");
     },
-    [leagueBossIds],
+    [activeRun, bundle, dexIndex],
   );
 
   const handleOpenCalcForRoute = useCallback(
@@ -286,6 +272,26 @@ function WorkspaceShell({
       setWorkspaceMode("tracker");
     },
     [openTab, searchOpensNewTab],
+  );
+
+  const handleSelectOmnisearch = useCallback(
+    (kind: TabKind, slug: string, label: string) => {
+      if (kind === "trainer" && !bundle.trainers[slug]?.is_boss) {
+        const queue = getTrainerRouteQueue(bundle, dexIndex, activeRun, slug);
+        if (queue) {
+          setSearchOpensNewTab(false);
+          setCalcTarget({
+            trainerId: slug,
+            partyIndex: 0,
+            trainerQueue: queue,
+          });
+          setWorkspaceMode("calc");
+          return;
+        }
+      }
+      handleOpenTabAndReturnToTracker(kind, slug, label);
+    },
+    [activeRun, bundle, dexIndex, handleOpenTabAndReturnToTracker],
   );
 
   const renderActiveView = (): ReactElement => {
@@ -463,7 +469,7 @@ function WorkspaceShell({
         gameName={bundle.meta.name}
         omnisearchIndex={omnisearchIndex}
         nextBossId={nextBoss?.id ?? null}
-        onSelect={handleOpenTabAndReturnToTracker}
+        onSelect={handleSelectOmnisearch}
         onClose={() => {
           setIsSearchOpen(false);
           setSearchOpensNewTab(false);
