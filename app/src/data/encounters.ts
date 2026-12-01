@@ -47,6 +47,7 @@ const METHOD_ORDER = [
   "rock-smash",
   "headbutt",
   "swarm",
+  "poke-radar",
   "gift",
   "gift-egg",
   "only-one",
@@ -187,6 +188,15 @@ export function getLocationMethodInfo(method: string): LocationMethodInfo {
         label: "Swarm",
         annotation: null,
         badgeClass: "border-purple-200 bg-purple-50 text-purple-800",
+        sortOrder,
+      };
+    case "poke-radar":
+      return {
+        method,
+        groupKey: "poke-radar",
+        label: "Poké Radar",
+        annotation: null,
+        badgeClass: "border-teal-200 bg-teal-50 text-teal-800",
         sortOrder,
       };
     case "gift":
@@ -390,7 +400,12 @@ export function buildAggregatedWildRows(
       }
 
       const isSwarm = entry.conditions.includes("swarm-yes");
-      const sectionMethod = isSwarm ? "swarm" : method;
+      const isPokeRadar = !isSwarm && entry.conditions.includes("radar-on");
+      const sectionMethod = isSwarm
+        ? "swarm"
+        : isPokeRadar
+          ? "poke-radar"
+          : method;
       const locationInfo: LocationMethodInfo = isSwarm
         ? {
             ...getLocationMethodInfo("swarm"),
@@ -399,11 +414,21 @@ export function buildAggregatedWildRows(
                 ? formatMethodName(method)
                 : null,
           }
-        : baseLocationInfo;
+        : isPokeRadar
+          ? {
+              ...getLocationMethodInfo("poke-radar"),
+              annotation:
+                method !== "grass" && method !== "walk"
+                  ? formatMethodName(method)
+                  : null,
+            }
+          : baseLocationInfo;
 
       const rawConditions = isSwarm
         ? entry.conditions.filter((c) => c !== "swarm-yes")
-        : entry.conditions;
+        : isPokeRadar
+          ? entry.conditions.filter((c) => c !== "radar-on")
+          : entry.conditions;
 
       const badges = rawConditions
         .map(formatConditionBadge)
@@ -447,16 +472,53 @@ export function buildAggregatedWildRows(
     (a, b) => getMethodSortOrder(a) - getMethodSortOrder(b) || a.localeCompare(b),
   );
 
+  const getConditionSortOrder = (conditions: ConditionBadge[]): number => {
+    if (conditions.length === 0) return 0;
+    const firstKey = conditions[0]?.key ?? "";
+    if (firstKey === "time-morning") return 1;
+    if (firstKey === "time-day") return 2;
+    if (firstKey === "time-night") return 3;
+    return 10;
+  };
+
   const allRows: AggregatedWildRow[] = [];
   for (const sectionKey of orderedSectionKeys) {
     const grouped = sectionsByMethod.get(sectionKey);
     if (!grouped) continue;
-    const sectionRows = Array.from(grouped.values()).sort(
-      (a, b) =>
-        b.rate - a.rate ||
-        a.minLevel - b.minLevel ||
-        a.displayName.localeCompare(b.displayName),
-    );
+    const values = Array.from(grouped.values());
+
+    // Track each Pokémon's highest rate in this section so all condition variants
+    // for the same species stay grouped together, ordered by max rate -> name -> condition.
+    const maxRateByPokemon = new Map<string, number>();
+    for (const row of values) {
+      const prev = maxRateByPokemon.get(row.pokemonId) ?? -1;
+      if (row.rate > prev) {
+        maxRateByPokemon.set(row.pokemonId, row.rate);
+      }
+    }
+
+    const sectionRows = values.sort((a, b) => {
+      const maxRateDiff =
+        (maxRateByPokemon.get(b.pokemonId) ?? b.rate) -
+        (maxRateByPokemon.get(a.pokemonId) ?? a.rate);
+      if (maxRateDiff !== 0) return maxRateDiff;
+
+      const nameDiff = a.displayName.localeCompare(b.displayName);
+      if (nameDiff !== 0) return nameDiff;
+
+      const condOrderDiff =
+        getConditionSortOrder(a.conditions) -
+        getConditionSortOrder(b.conditions);
+      if (condOrderDiff !== 0) return condOrderDiff;
+
+      const condLabelDiff = a.conditions
+        .map((c) => c.label)
+        .join(",")
+        .localeCompare(b.conditions.map((c) => c.label).join(","));
+      if (condLabelDiff !== 0) return condLabelDiff;
+
+      return b.rate - a.rate || a.minLevel - b.minLevel;
+    });
     allRows.push(...sectionRows);
   }
 

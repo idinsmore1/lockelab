@@ -113,7 +113,9 @@ describe("buildAggregatedWildRows", () => {
     ]);
 
     const sentret = rows.find((r) => r.pokemonId === "sentret");
-    expect(sentret?.conditions.map((c) => c.label)).toEqual(["Poké Radar"]);
+    expect(sentret?.method).toBe("poke-radar");
+    expect(sentret?.locationInfo.label).toBe("Poké Radar");
+    expect(sentret?.conditions).toEqual([]);
   });
 
   it("flattens all methods into long format and supports fishing group filtering", () => {
@@ -125,6 +127,7 @@ describe("buildAggregatedWildRows", () => {
       "Fishing (All)",
       "Fishing — Old Rod",
       "Fishing — Super Rod",
+      "Poké Radar",
     ]);
 
     const allFishing = rows.filter((r) =>
@@ -160,6 +163,40 @@ describe("buildAggregatedWildRows", () => {
     // Location filter should expose Swarm as its own option
     const options = buildLocationFilterOptions(rows);
     expect(options.some((o) => o.value === "group:swarm" && o.label === "Swarm")).toBe(true);
+  });
+
+  it("groups same-species condition variants together sorted by max rate, name, and condition", () => {
+    const timedLocation: LocationEntry = {
+      name: "Route 204",
+      story_order: 4,
+      is_encounter_area: true,
+      nearby: [],
+      trainer_ids: [],
+      encounters: {
+        grass: [
+          { pokemon_id: "bidoof", min_level: 4, max_level: 4, rate: 25, conditions: [] },
+          { pokemon_id: "kricketot", min_level: 4, max_level: 4, rate: 10, conditions: ["time-night"] },
+          { pokemon_id: "kricketot", min_level: 4, max_level: 4, rate: 10, conditions: ["time-morning"] },
+          { pokemon_id: "sentret", min_level: 4, max_level: 4, rate: 15, conditions: ["time-night"] },
+          { pokemon_id: "sentret", min_level: 4, max_level: 4, rate: 25, conditions: ["time-day"] },
+          { pokemon_id: "sentret", min_level: 4, max_level: 4, rate: 25, conditions: ["time-morning"] },
+          { pokemon_id: "sentret", min_level: 4, max_level: 4, rate: 15, conditions: [] },
+        ],
+      },
+    };
+
+    const rows = buildAggregatedWildRows(timedLocation, mockPokemonMap);
+    expect(
+      rows.map((r) => `${r.pokemonId}:${r.conditions.map((c) => c.label).join(",") || "Any"}`),
+    ).toEqual([
+      "bidoof:Any",
+      "sentret:Any",
+      "sentret:Morning",
+      "sentret:Day",
+      "sentret:Night",
+      "kricketot:Morning",
+      "kricketot:Night",
+    ]);
   });
 
   it("preserves exact 100% encounter rate sums across every standard wild table in Platinum", () => {

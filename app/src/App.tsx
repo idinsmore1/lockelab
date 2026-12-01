@@ -234,12 +234,32 @@ function WorkspaceShell({
     setEncounterModalLocationId(null);
   }, []);
 
+  const leagueBossIds = useMemo(
+    () =>
+      dexIndex.bosses
+        .filter(
+          ({ trainer }) =>
+            trainer.trainer_class === "Elite Four" ||
+            trainer.trainer_class === "Champion",
+        )
+        .map(({ id }) => id),
+    [dexIndex.bosses],
+  );
+
   const handleOpenCalcForTrainer = useCallback(
     (trainerId: string, partyIndex?: number) => {
-      setCalcTarget({ trainerId, partyIndex, trainerQueue: null });
+      const isLeagueBoss =
+        leagueBossIds.length > 1 && leagueBossIds.includes(trainerId);
+      setCalcTarget({
+        trainerId,
+        partyIndex,
+        trainerQueue: isLeagueBoss
+          ? { title: "Elite Four & Champion", trainerIds: leagueBossIds }
+          : null,
+      });
       setWorkspaceMode("calc");
     },
-    [],
+    [leagueBossIds],
   );
 
   const handleOpenCalcForRoute = useCallback(
@@ -280,6 +300,7 @@ function WorkspaceShell({
             onOpenEncounterModal={handleOpenEncounterModal}
             onUpdateRules={setRules}
             onSetPokemonStatus={setPokemonStatus}
+            onToggleTrainerBeaten={setTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
           />
@@ -376,6 +397,10 @@ function WorkspaceShell({
         onOpenSearch={() => setIsSearchOpen(true)}
         onSelectRun={selectRun}
         onOpenNewRun={onOpenNewRun}
+        onGoToRunTab={() => {
+          setWorkspaceMode("tracker");
+          activateTab(RUN_TAB.id);
+        }}
       />
 
       {workspaceMode === "tracker" ? (
@@ -418,6 +443,9 @@ function WorkspaceShell({
             initialTrainerId={calcTarget.trainerId}
             initialPartyIndex={calcTarget.partyIndex}
             trainerQueue={calcTarget.trainerQueue ?? null}
+            onActivateTrainerQueue={(queue) =>
+              setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))
+            }
             onClearTrainerQueue={() =>
               setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
             }

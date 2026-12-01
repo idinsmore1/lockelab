@@ -30,6 +30,17 @@ const TRAINER_SPRITE_ALIASES: Record<string, string> = {
   diantha: "diantha",
 };
 
+const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
+  fisherman: "fisher",
+  pi: "policeman",
+  teamgalacticgrunt: "galacticgrunt",
+};
+
+const NAME_RESOLVED_TRAINER_CLASSES = new Set([
+  "commander",
+  "pokemontrainer",
+]);
+
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
 
 const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
@@ -49,13 +60,57 @@ const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
   cynthia: "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
 };
 
-function normalizeTrainerSpriteSlug(rawName: string): string {
-  const cleaned = rawName
+/**
+ * Per-boss horizontal object-position overrides for Gen 4 VS banners whose faces
+ * sit toward the left/center of the wide sprite rather than the right edge.
+ */
+const BOSS_VS_OBJECT_POSITIONS: Record<string, string> = {
+  byron: "28% top",
+  candice: "25% top",
+  aaron: "32% top",
+  flint: "18% top",
+};
+
+export function getBossVsSpriteObjectPosition(trainerName: string): string {
+  const slug = normalizeTrainerSpriteSlug(trainerName);
+  return BOSS_VS_OBJECT_POSITIONS[slug] ?? "right top";
+}
+
+function toAlnumSlug(raw: string): string {
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s*\([^)]*\)\s*/g, " ")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "");
+}
+
+function normalizeTrainerSpriteSlug(rawName: string): string {
+  const cleaned = toAlnumSlug(rawName);
   return TRAINER_SPRITE_ALIASES[cleaned] ?? cleaned;
+}
+
+function isFeaturedTrainer(
+  trainer: Pick<TrainerEntry, "trainer_class" | "is_boss" | "badge_number">,
+): boolean {
+  return (
+    trainer.is_boss ||
+    trainer.badge_number !== null ||
+    TRAINER_SPRITE_CLASSES.has(trainer.trainer_class)
+  );
+}
+
+function resolveClassSpriteUrls(
+  meta: Pick<GameMeta, "generation">,
+  classSlug: string,
+): PokemonSpriteUrls {
+  const fallback = `${SHOWDOWN_TRAINER_BASE}/${classSlug}.png`;
+  const primary =
+    meta.generation === 4
+      ? `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4.png`
+      : fallback;
+  return { primary, fallback };
 }
 
 /**
@@ -66,6 +121,9 @@ export function getBossVsSpriteUrls(
   meta: Pick<GameMeta, "generation">,
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
 ): PokemonSpriteUrls | null {
+  if (!isFeaturedTrainer(trainer)) {
+    return null;
+  }
   const showdown = getTrainerSpriteUrls(meta, trainer);
   if (!showdown) {
     return null;
@@ -79,34 +137,58 @@ export function getBossVsSpriteUrls(
 }
 
 /**
- * Resolve Pokémon Showdown trainer portrait URLs for Gym Leaders, Elite Four,
- * Champions, and major bosses. Returns null for generic route trainers.
+ * Resolve Pokémon Showdown trainer portrait URLs for featured bosses as well
+ * as generic/route trainers and companions.
  */
 export function getTrainerSpriteUrls(
   meta: Pick<GameMeta, "generation">,
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
 ): PokemonSpriteUrls | null {
-  const isFeatured =
-    trainer.is_boss ||
-    trainer.badge_number !== null ||
-    TRAINER_SPRITE_CLASSES.has(trainer.trainer_class);
+  if (isFeaturedTrainer(trainer)) {
+    const slug = normalizeTrainerSpriteSlug(trainer.name);
+    if (!slug) {
+      return null;
+    }
 
-  if (!isFeatured) {
+    const fallback = `${SHOWDOWN_TRAINER_BASE}/${slug}.png`;
+    const primary =
+      meta.generation === 4 && GEN4_VARIANT_SLUGS.has(slug)
+        ? `${SHOWDOWN_TRAINER_BASE}/${slug}-gen4.png`
+        : fallback;
+
+    return { primary, fallback };
+  }
+
+  const trimmedClass = trainer.trainer_class.trim();
+  if (!trimmedClass) {
+    const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
+    if (nameSlug.startsWith("bellepa")) {
+      return resolveClassSpriteUrls(meta, "bellepa");
+    }
     return null;
   }
 
-  const slug = normalizeTrainerSpriteSlug(trainer.name);
-  if (!slug) {
+  if (trimmedClass === "Rival" && meta.generation === 4) {
+    const url = `${SHOWDOWN_TRAINER_BASE}/barry.png`;
+    return { primary: url, fallback: url };
+  }
+
+  const rawClassSlug = toAlnumSlug(trimmedClass);
+  if (!rawClassSlug) {
     return null;
   }
 
-  const fallback = `${SHOWDOWN_TRAINER_BASE}/${slug}.png`;
-  const primary =
-    meta.generation === 4 && GEN4_VARIANT_SLUGS.has(slug)
-      ? `${SHOWDOWN_TRAINER_BASE}/${slug}-gen4.png`
-      : fallback;
+  if (NAME_RESOLVED_TRAINER_CLASSES.has(rawClassSlug)) {
+    const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
+    if (!nameSlug) {
+      return null;
+    }
+    const url = `${SHOWDOWN_TRAINER_BASE}/${nameSlug}.png`;
+    return { primary: url, fallback: url };
+  }
 
-  return { primary, fallback };
+  const classSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
+  return resolveClassSpriteUrls(meta, classSlug);
 }
 
 function applyTemplate(
@@ -132,13 +214,22 @@ export function getPokemonSpriteUrls(
 }
 
 /**
- * Resolve small PC box / party menu icon URLs (Gen 7 primary, Gen 8 fallback).
+ * Resolve small PC box / party menu icon URLs using PokéSprite (Gen 8 regular)
+ * with PokeAPI Gen 7 box icons as fallback.
  */
 export function getPokemonBoxIconUrls(
-  pokemon: Pick<PokemonEntry, "id">,
+  pokemon: Pick<PokemonEntry, "id"> & { species_slug?: string },
 ): PokemonSpriteUrls {
+  const pokeApiFallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/${pokemon.id}.png`;
+  const slug = pokemon.species_slug?.trim().toLowerCase();
+  if (slug) {
+    return {
+      primary: `https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/${slug}.png`,
+      fallback: pokeApiFallback,
+    };
+  }
   return {
-    primary: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/${pokemon.id}.png`,
+    primary: pokeApiFallback,
     fallback: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-viii/icons/${pokemon.id}.png`,
   };
 }

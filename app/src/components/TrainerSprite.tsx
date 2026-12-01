@@ -1,5 +1,9 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { getBossVsSpriteUrls, getTrainerSpriteUrls } from "../data/sprites";
+import {
+  getBossVsSpriteObjectPosition,
+  getBossVsSpriteUrls,
+  getTrainerSpriteUrls,
+} from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
 
 export interface TrainerSpriteProps {
@@ -115,6 +119,8 @@ export function BossVsSprite({
     return null;
   }
 
+  const objectPosition = getBossVsSpriteObjectPosition(trainer.name);
+
   return (
     <img
       src={src}
@@ -128,11 +134,12 @@ export function BossVsSprite({
           setFailed(true);
         }
       }}
-      className={`pointer-events-none select-none object-cover object-top ${className}`.trim()}
+      className={`pointer-events-none select-none object-cover ${className}`.trim()}
       style={{
         imageRendering: "pixelated",
-        maskImage: "linear-gradient(to right, transparent 0%, black 26%)",
-        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 26%)",
+        objectPosition,
+        maskImage: "linear-gradient(to right, transparent 0%, black 22%)",
+        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 22%)",
       }}
     />
   );

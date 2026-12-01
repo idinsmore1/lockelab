@@ -78,6 +78,8 @@ export interface DamageCalcWorkspaceProps {
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   /** Optional ordered trainer queue (e.g. from a Route/Location) for flipping trainers one by one */
   trainerQueue?: CalcTrainerQueue | null;
+  /** Callback to activate a trainer queue (e.g. Elite Four & Champion gauntlet) */
+  onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
   /** Callback to clear the active route trainer queue */
   onClearTrainerQueue?: () => void;
   /** Optional callback to mark/unmark the active trainer as beaten */
@@ -795,6 +797,7 @@ export function DamageCalcWorkspace({
   layout = "full",
   onOpenTab,
   trainerQueue = null,
+  onActivateTrainerQueue,
   onClearTrainerQueue,
   onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
@@ -1081,6 +1084,18 @@ export function DamageCalcWorkspace({
     );
   };
 
+  const leagueBossIds = useMemo(
+    () =>
+      dexIndex.bosses
+        .filter(
+          ({ trainer }) =>
+            trainer.trainer_class === "Elite Four" ||
+            trainer.trainer_class === "Champion",
+        )
+        .map(({ id }) => id),
+    [dexIndex.bosses],
+  );
+
   const handleSelectTrainer = (trainerId: string): void => {
     const trainer = bundle.trainers[trainerId];
     setSelectedTrainerId(trainerId);
@@ -1092,6 +1107,17 @@ export function DamageCalcWorkspace({
         ...prev,
         gameType: trainer.battle_format === "doubles" ? "Doubles" : "Singles",
       }));
+    }
+    if (
+      !isQueueActive &&
+      onActivateTrainerQueue &&
+      leagueBossIds.length > 1 &&
+      leagueBossIds.includes(trainerId)
+    ) {
+      onActivateTrainerQueue({
+        title: "Elite Four & Champion",
+        trainerIds: leagueBossIds,
+      });
     }
   };
 
@@ -1191,13 +1217,15 @@ export function DamageCalcWorkspace({
                       setSelectedMoveKey({ side, index: idx });
                     }
                   }}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition ${rowAccent}`}
+                  className={`flex cursor-pointer flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${rowAccent}`}
                 >
-                  <div className="flex min-w-0 items-center gap-1.5">
+                  <div className="flex min-w-0 max-w-full items-center gap-1.5">
                     <span className="truncate font-semibold text-slate-800">
                       {move.moveName}
                     </span>
-                    <TypeBadge type={move.moveType} size="xs" />
+                    <span className="shrink-0">
+                      <TypeBadge type={move.moveType} size="xs" />
+                    </span>
                     {onOpenTab && (
                       <button
                         type="button"
@@ -1213,12 +1241,12 @@ export function DamageCalcWorkspace({
                     )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono text-[11px] font-medium text-slate-700">
+                  <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-slate-700">
                       {move.minPercent}% – {move.maxPercent}%
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${getKoBadgeClasses(move.koText, side)}`}
+                      className={`min-w-0 max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeClasses(move.koText, side)}`}
                     >
                       {move.koText}
                     </span>
@@ -1626,7 +1654,7 @@ export function DamageCalcWorkspace({
                           className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                         >
                           <X className="h-3 w-3" aria-hidden="true" />
-                          <span>Clear route</span>
+                          <span>Clear</span>
                         </button>
                       )}
                     </div>
@@ -1670,7 +1698,7 @@ export function DamageCalcWorkspace({
                   {activeTrainer && (
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-indigo-200/60 pt-1.5 text-[11px] text-slate-500">
                       <span className="truncate">
-                        {activeTrainer.trainer_class} {activeTrainer.name}
+                        {formatTrainerDisplayName(activeTrainer)}
                       </span>
                       {onOpenTab && effectiveTrainerId && (
                         <button
