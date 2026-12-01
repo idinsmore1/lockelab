@@ -1325,7 +1325,7 @@ export function DamageCalcWorkspace({
       </div>
 
       {/* 2. Speed & Field Modifiers Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
+      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
         <div
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}
         >
@@ -1333,7 +1333,7 @@ export function DamageCalcWorkspace({
           <span>{speedBadge.text}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
           {/* Singles / Doubles */}
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
             {(["Singles", "Doubles"] as const).map((mode) => {
