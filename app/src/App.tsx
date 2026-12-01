@@ -292,6 +292,7 @@ function WorkspaceShell({
             onOpenEncounterModal={handleOpenEncounterModal}
             onUpdateRules={setRules}
             onSetPokemonStatus={setPokemonStatus}
+            onToggleTrainerBeaten={setTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
           />
@@ -388,6 +389,10 @@ function WorkspaceShell({
         onOpenSearch={() => setIsSearchOpen(true)}
         onSelectRun={selectRun}
         onOpenNewRun={onOpenNewRun}
+        onGoToRunTab={() => {
+          setWorkspaceMode("tracker");
+          activateTab(RUN_TAB.id);
+        }}
       />
 
       {workspaceMode === "tracker" ? (

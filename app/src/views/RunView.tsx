@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Check, Pencil, Plus, X } from "lucide-react";
+import { Check, Pencil, Plus, Search, X } from "lucide-react";
+import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
 import { getNextBoss, type DerivedDexIndex } from "../data/dex";
 import type { GameBundle } from "../types/bundle";
@@ -25,6 +26,7 @@ export interface RunViewProps {
     status: PokemonStatus,
     deathNote?: string,
   ) => void;
+  onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onAddCustomLocation: (location: CustomLocation) => void;
   onRemoveCustomLocation: (locationId: string) => void;
 }
@@ -213,12 +215,14 @@ export function RunView({
   onOpenEncounterModal,
   onUpdateRules,
   onSetPokemonStatus,
+  onToggleTrainerBeaten,
   onAddCustomLocation,
   onRemoveCustomLocation,
 }: RunViewProps): ReactElement {
   const [isEditingRules, setIsEditingRules] = useState(false);
   const [showAllBosses, setShowAllBosses] = useState(false);
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
+  const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
   const [customLocationInput, setCustomLocationInput] = useState("");
   const [addLocationError, setAddLocationError] = useState<string | null>(null);
@@ -422,11 +426,34 @@ export function RunView({
   }, [encounterRows, run.encounters]);
 
   const displayedRows = useMemo(() => {
-    if (encounterFilter === "open") {
-      return encounterRows.filter((row) => !row.record);
-    }
-    return encounterRows;
-  }, [encounterFilter, encounterRows]);
+    const query = locationSearch.trim().toLowerCase();
+    return encounterRows.filter((row) => {
+      if (encounterFilter === "open" && row.record) {
+        return false;
+      }
+      if (!query) {
+        return true;
+      }
+      if (row.locationName.toLowerCase().includes(query)) {
+        return true;
+      }
+      const record = row.record;
+      if (!record) {
+        return false;
+      }
+      if (record.nickname.trim().toLowerCase().includes(query)) {
+        return true;
+      }
+      if (record.pokemonSlug) {
+        const displayName =
+          bundle.pokemon[record.pokemonSlug]?.display_name ?? record.pokemonSlug;
+        if (displayName.toLowerCase().includes(query)) {
+          return true;
+        }
+      }
+      return false;
+    });
+  }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
 
   const hasNonGymBosses = dexIndex.bosses.length > dexIndex.gymLeaders.length;
   const displayedBosses = useMemo(() => {
@@ -574,10 +601,20 @@ export function RunView({
                   : `${typeStyle.cardTint} text-slate-900 hover:brightness-[0.98]`;
 
               return (
-                <button
+                <div
                   key={boss.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onOpenTab("trainer", boss.id, boss.trainer.name)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      onOpenTab("trainer", boss.id, boss.trainer.name);
+                    }
+                  }}
                   className={`group relative flex min-h-[92px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${cardClasses}`}
                 >
                   <BossVsSprite
@@ -629,20 +666,50 @@ export function RunView({
                       <span />
                     )}
 
-                    {isNext && (
-                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px]">
+                    {isNext ? (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleTrainerBeaten(boss.id, true);
+                          event.currentTarget.blur();
+                        }}
+                        title="Mark as beaten"
+                        className="cursor-pointer rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px] transition hover:bg-emerald-500/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
                         Next
-                      </span>
-                    )}
-
-                    {isBeaten && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100/95 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                      </button>
+                    ) : isBeaten ? (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleTrainerBeaten(boss.id, false);
+                          event.currentTarget.blur();
+                        }}
+                        title="Mark as unbeaten"
+                        className="inline-flex cursor-pointer items-center gap-0.5 rounded-full bg-emerald-100/95 px-2 py-0.5 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-200 hover:text-emerald-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                      >
                         <Check className="h-3 w-3" aria-hidden="true" />
                         Beaten
-                      </span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleTrainerBeaten(boss.id, true);
+                          event.currentTarget.blur();
+                        }}
+                        title="Mark as beaten"
+                        className="inline-flex cursor-pointer items-center gap-0.5 rounded-full border border-slate-900/15 bg-white/85 px-2 py-0.5 text-[10px] font-bold text-slate-700 opacity-0 backdrop-blur-[2px] transition group-hover:opacity-100 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        Beat
+                      </button>
                     )}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -655,6 +722,31 @@ export function RunView({
           <h2 className="text-base font-bold text-slate-900">Encounters</h2>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={locationSearch}
+                onChange={(event) => setLocationSearch(event.target.value)}
+                placeholder="Search locations..."
+                aria-label="Search locations"
+                className="w-44 rounded-lg border border-slate-200 bg-white py-1.5 pr-7 pl-8 text-xs text-slate-900 placeholder:text-slate-400 transition focus:w-56 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              />
+              {locationSearch && (
+                <button
+                  type="button"
+                  onClick={() => setLocationSearch("")}
+                  aria-label="Clear location search"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => {
@@ -830,7 +922,9 @@ export function RunView({
                     colSpan={3}
                     className="py-8 text-center text-sm text-slate-500"
                   >
-                    All story encounters have been logged.
+                    {locationSearch.trim()
+                      ? `No encounters matching "${locationSearch.trim()}".`
+                      : "All story encounters have been logged."}
                   </td>
                 </tr>
               ) : (
@@ -880,7 +974,8 @@ export function RunView({
                         {!record ? (
                           <span className="font-semibold text-slate-900">Open</span>
                         ) : record.outcome === "caught" && record.pokemonSlug ? (
-                          <span className="inline-flex flex-wrap items-baseline gap-1.5">
+                          <span className="inline-flex flex-wrap items-center gap-1.5">
+                            {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
                             {trimmedNickname && (
                               <span className="font-semibold text-slate-900">
                                 {trimmedNickname}
