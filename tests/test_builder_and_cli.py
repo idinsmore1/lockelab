@@ -35,6 +35,17 @@ def test_platinum_bundle_ground_truth() -> None:
     assert "youngster-michael" in r203.trainer_ids
     assert "lass-kaitlin" in r203.trainer_ids
 
+    # Route trainer mappings cover early/mid/late routes and sync back to trainer.location_id
+    r202 = bundle.locations["sinnoh-route-202"]
+    assert "youngster-tristan" in r202.trainer_ids
+    assert bundle.trainers["youngster-tristan"].location_id == "sinnoh-route-202"
+    r204 = bundle.locations["sinnoh-route-204"]
+    assert "lass-sarah" in r204.trainer_ids
+    assert bundle.trainers["lass-sarah"].location_id == "sinnoh-route-204"
+    assert len(bundle.locations["sinnoh-victory-road"].trainer_ids) >= 14
+    locations_with_trainers = [loc for loc in bundle.locations.values() if loc.trainer_ids]
+    assert len(locations_with_trainers) >= 50
+
     # All 8 Gym Leaders + Elite Four + Cynthia tagged as bosses with ordered level caps
     bosses = sorted(
         (t for t in bundle.trainers.values() if t.is_boss),
