@@ -1,11 +1,10 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import {
   Award,
   Backpack,
   Calculator,
   Check,
-  Info,
-  MapPin,
   Shield,
   Sparkles,
   Swords,
@@ -40,6 +39,104 @@ const STAT_ABBREVIATIONS: Array<{ key: keyof StatSpread; label: string }> = [
   { key: "sp_atk", label: "SpA" },
   { key: "sp_def", label: "SpD" },
   { key: "speed", label: "Spe" },
+];
+
+type StarParticleStyle = CSSProperties & {
+  "--star-tx": string;
+  "--star-ty": string;
+  "--star-rot": string;
+};
+
+interface CelebrationStar {
+  tx: string;
+  ty: string;
+  rot: string;
+  delay: string;
+  sizeClass: string;
+  colorClass: string;
+}
+
+const CELEBRATION_STARS: CelebrationStar[] = [
+  {
+    tx: "-62px",
+    ty: "-44px",
+    rot: "-45deg",
+    delay: "0ms",
+    sizeClass: "h-4 w-4",
+    colorClass: "text-amber-400",
+  },
+  {
+    tx: "-28px",
+    ty: "-58px",
+    rot: "35deg",
+    delay: "20ms",
+    sizeClass: "h-3.5 w-3.5",
+    colorClass: "text-emerald-400",
+  },
+  {
+    tx: "18px",
+    ty: "-60px",
+    rot: "-30deg",
+    delay: "10ms",
+    sizeClass: "h-4 w-4",
+    colorClass: "text-yellow-400",
+  },
+  {
+    tx: "58px",
+    ty: "-46px",
+    rot: "50deg",
+    delay: "30ms",
+    sizeClass: "h-3.5 w-3.5",
+    colorClass: "text-indigo-400",
+  },
+  {
+    tx: "74px",
+    ty: "-8px",
+    rot: "40deg",
+    delay: "15ms",
+    sizeClass: "h-4 w-4",
+    colorClass: "text-amber-500",
+  },
+  {
+    tx: "64px",
+    ty: "38px",
+    rot: "-55deg",
+    delay: "35ms",
+    sizeClass: "h-3.5 w-3.5",
+    colorClass: "text-emerald-500",
+  },
+  {
+    tx: "24px",
+    ty: "52px",
+    rot: "45deg",
+    delay: "25ms",
+    sizeClass: "h-3 w-3",
+    colorClass: "text-yellow-400",
+  },
+  {
+    tx: "-22px",
+    ty: "54px",
+    rot: "-40deg",
+    delay: "10ms",
+    sizeClass: "h-3.5 w-3.5",
+    colorClass: "text-indigo-400",
+  },
+  {
+    tx: "-64px",
+    ty: "34px",
+    rot: "60deg",
+    delay: "40ms",
+    sizeClass: "h-3 w-3",
+    colorClass: "text-emerald-400",
+  },
+  {
+    tx: "-74px",
+    ty: "-10px",
+    rot: "-50deg",
+    delay: "20ms",
+    sizeClass: "h-4 w-4",
+    colorClass: "text-amber-400",
+  },
 ];
 
 function formatSlugLabel(slug: string): string {
@@ -246,9 +343,9 @@ function PartyPokemonCard({
                     key={`${moveSlug}-${idx}`}
                     type="button"
                     onClick={() => onOpenTab("move", moveSlug, moveName)}
-                    className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_3.75rem_4.25rem] items-center gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-1.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.75rem_3.75rem] items-center gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-1.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
-                    <span className="truncate text-xs font-semibold text-slate-800">
+                    <span className="min-w-0 text-left text-xs leading-snug font-semibold text-slate-800">
                       {moveName}
                     </span>
                     <span className="flex justify-start">
@@ -261,11 +358,9 @@ function PartyPokemonCard({
                         <CategoryBadge category={moveEntry.category} />
                       )}
                     </span>
-                    <span className="text-left text-[11px] font-medium text-slate-500 tabular-nums">
-                      {powerText}
-                    </span>
-                    <span className="text-left text-[11px] font-medium text-slate-500 tabular-nums">
-                      {accuracyText}
+                    <span className="flex flex-col items-start text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
+                      <span>{powerText}</span>
+                      <span>{accuracyText}</span>
                     </span>
                   </button>
                 );
@@ -298,6 +393,25 @@ export function TrainerView({
   onToggleTrainerBeaten,
   onOpenCalcForTrainer,
 }: TrainerViewProps): ReactElement {
+  const [burstId, setBurstId] = useState<number | null>(null);
+  const nextBurstIdRef = useRef(1);
+
+  useEffect(() => {
+    setBurstId(null);
+  }, [trainerId]);
+
+  useEffect(() => {
+    if (burstId === null) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setBurstId(null);
+    }, 800);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [burstId]);
+
   const trainer = bundle.trainers[trainerId];
 
   if (!trainer) {
@@ -315,9 +429,6 @@ export function TrainerView({
   }
 
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
-  const location = trainer.location_id
-    ? bundle.locations[trainer.location_id]
-    : undefined;
   const nextBoss = getNextBoss(dexIndex, run.beatenTrainers);
   const isNextBoss = nextBoss?.id === trainerId && !isBeaten;
   const specialtyLabel = trainer.specialty_type
@@ -326,76 +437,71 @@ export function TrainerView({
     : null;
 
   const displayName = formatTrainerDisplayName(trainer);
+  const showTypeAndCap = Boolean(
+    (trainer.specialty_type && specialtyLabel) ||
+      (trainer.is_boss && trainer.level_cap !== null),
+  );
+  const hasBattleFormatPill =
+    trainer.battle_format === "doubles" || trainer.battle_format === "multi";
+  const showTagPills =
+    isNextBoss || trainer.badge_number !== null || hasBattleFormatPill;
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       {/* Header Card */}
       <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex min-w-0 items-start gap-4">
-            <TrainerSprite meta={bundle.meta} trainer={trainer} size={88} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <TrainerSprite meta={bundle.meta} trainer={trainer} size={116} />
 
-            <div className="min-w-0 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {trainer.trainer_class && (
-                  <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                    {trainer.trainer_class}
-                  </span>
-                )}
-                {isNextBoss && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
-                    <Shield className="h-3 w-3" />
-                    Next Boss
-                  </span>
-                )}
-                {trainer.badge_number !== null && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                    <Award className="h-3 w-3" />
-                    Badge #{trainer.badge_number}
-                  </span>
-                )}
-              </div>
-
+            <div className="min-w-0 space-y-2">
               <h1 className="text-3xl font-bold tracking-tight text-slate-900">
                 {displayName}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {trainer.location_id && location && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenTab("location", trainer.location_id!, location.name)
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-indigo-600 transition hover:border-indigo-300 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  >
-                    <MapPin className="h-3.5 w-3.5" />
-                    <span>{location.name}</span>
-                  </button>
-                )}
+              {showTypeAndCap && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {trainer.specialty_type && specialtyLabel && (
+                    <TypeBadge
+                      type={trainer.specialty_type}
+                      onClick={() =>
+                        onOpenTab("type", trainer.specialty_type!, specialtyLabel)
+                      }
+                    />
+                  )}
 
-                {(trainer.battle_format === "doubles" ||
-                  trainer.battle_format === "multi") && (
-                  <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">
-                    {formatBattleFormat(trainer.battle_format)}
-                  </span>
-                )}
+                  {trainer.is_boss && trainer.level_cap !== null && (
+                    <span className="inline-flex items-baseline gap-1 text-sm font-extrabold text-slate-800 tabular-nums">
+                      <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        Cap
+                      </span>
+                      Lv. {trainer.level_cap}
+                    </span>
+                  )}
+                </div>
+              )}
 
-                {trainer.specialty_type && specialtyLabel && (
-                  <TypeBadge
-                    type={trainer.specialty_type}
-                    onClick={() =>
-                      onOpenTab("type", trainer.specialty_type!, specialtyLabel)
-                    }
-                  />
-                )}
-
-                {trainer.is_boss && trainer.level_cap !== null && (
-                  <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 tabular-nums">
-                    Level cap {trainer.level_cap}
-                  </span>
-                )}
-              </div>
+              {showTagPills && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {isNextBoss && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                      <Shield className="h-3 w-3" />
+                      Next Boss
+                    </span>
+                  )}
+                  {trainer.badge_number !== null && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                      <Award className="h-3 w-3" />
+                      Badge #{trainer.badge_number}
+                    </span>
+                  )}
+                  {hasBattleFormatPill && (
+                    <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">
+                      {formatBattleFormat(trainer.battle_format)}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -411,34 +517,71 @@ export function TrainerView({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => onToggleTrainerBeaten(trainerId, !isBeaten)}
-              aria-pressed={isBeaten}
-              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                isBeaten
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                  : "border-indigo-600 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
-              }`}
-            >
-              {isBeaten ? (
-                <>
-                  <Check className="h-4 w-4" />
-                  <span>Beaten ✓</span>
-                </>
-              ) : (
-                <span>Mark as beaten</span>
+            <div className="relative inline-flex">
+              {burstId !== null && (
+                <div
+                  key={burstId}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-visible"
+                >
+                  {CELEBRATION_STARS.map((star, idx) => (
+                    <span
+                      key={idx}
+                      style={
+                        {
+                          "--star-tx": star.tx,
+                          "--star-ty": star.ty,
+                          "--star-rot": star.rot,
+                          animationDelay: star.delay,
+                        } as StarParticleStyle
+                      }
+                      className={`beaten-star-particle absolute top-1/2 left-1/2 ${star.sizeClass} ${star.colorClass}`}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="h-full w-full drop-shadow-xs"
+                      >
+                        <path d="M12 2.25l2.82 5.72 6.31.92-4.56 4.45 1.08 6.28L12 16.65l-5.65 2.97 1.08-6.28-4.56-4.45 6.31-.92L12 2.25z" />
+                      </svg>
+                    </span>
+                  ))}
+                </div>
               )}
-            </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isBeaten) {
+                    const id = nextBurstIdRef.current;
+                    nextBurstIdRef.current += 1;
+                    setBurstId(id);
+                  } else {
+                    setBurstId(null);
+                  }
+                  onToggleTrainerBeaten(trainerId, !isBeaten);
+                }}
+                aria-pressed={isBeaten}
+                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  burstId !== null ? "beaten-btn-pop" : ""
+                } ${
+                  isBeaten
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    : "border-indigo-600 bg-indigo-600 text-white shadow-xs hover:bg-indigo-700"
+                }`}
+              >
+                {isBeaten ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>Beaten</span>
+                  </>
+                ) : (
+                  <span>Mark as beaten</span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
-
-        {trainer.notes && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p className="leading-relaxed">{trainer.notes}</p>
-          </div>
-        )}
       </header>
 
       {/* Party Section */}

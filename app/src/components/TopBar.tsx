@@ -24,6 +24,7 @@ export interface TopBarProps {
   onOpenSearch: () => void;
   onSelectRun: (runId: string) => void;
   onOpenNewRun: () => void;
+  onGoToRunTab?: () => void;
 }
 
 /**
@@ -42,6 +43,7 @@ export function TopBar({
   onOpenSearch,
   onSelectRun,
   onOpenNewRun,
+  onGoToRunTab,
 }: TopBarProps): ReactElement {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -217,7 +219,12 @@ export function TopBar({
         {/* Right: Run Stats & Beta Feedback */}
         <div className="flex shrink-0 items-center gap-3 text-xs text-slate-300">
           <div className="hidden items-center gap-4 md:flex">
-            <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onGoToRunTab}
+              title="Go to Run tab"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-slate-800/90 hover:text-white hover:ring-1 hover:ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
               <span className="text-slate-400">Badges</span>
               <span className="font-semibold text-white tabular-nums">
                 {badgesEarned}
@@ -226,7 +233,7 @@ export function TopBar({
               <span className="font-semibold text-white tabular-nums">
                 {totalBadges}
               </span>
-            </div>
+            </button>
 
             {levelCap !== null && (
               <>

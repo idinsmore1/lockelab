@@ -4,6 +4,8 @@ import {
   type CalcTrainerQueue,
 } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
+import { Footer } from "./components/Footer";
+import { LegalModal, type LegalSection } from "./components/LegalModal";
 import { NewRunModal } from "./components/NewRunModal";
 import { OmnisearchModal } from "./components/OmnisearchModal";
 import { PokemonSetModal } from "./components/PokemonSetModal";
@@ -62,18 +64,22 @@ interface WorkspaceShellProps {
   bundle: GameBundle;
   catalog: GameCatalog;
   activeRun: RunState;
+  isLegalModalOpen: boolean;
   onOpenNewRun: () => void;
   onImportRunFile: (file: File) => void;
   onExportRun: () => void;
+  onOpenLegal: (section: LegalSection) => void;
 }
 
 function WorkspaceShell({
   bundle,
   catalog,
   activeRun,
+  isLegalModalOpen,
   onOpenNewRun,
   onImportRunFile,
   onExportRun,
+  onOpenLegal,
 }: WorkspaceShellProps): ReactElement {
   const {
     runs,
@@ -177,6 +183,7 @@ function WorkspaceShell({
         (event.key === "/" ||
           (isUnmodified && (keyLower === "r" || keyLower === "x"))) &&
         !isSearchOpen &&
+        !isLegalModalOpen &&
         encounterModalLocationId === null &&
         setModalLocationId === null
       ) {
@@ -213,6 +220,7 @@ function WorkspaceShell({
     activeTabId,
     closeTab,
     isSearchOpen,
+    isLegalModalOpen,
     encounterModalLocationId,
     setModalLocationId,
     workspaceMode,
@@ -226,12 +234,32 @@ function WorkspaceShell({
     setEncounterModalLocationId(null);
   }, []);
 
+  const leagueBossIds = useMemo(
+    () =>
+      dexIndex.bosses
+        .filter(
+          ({ trainer }) =>
+            trainer.trainer_class === "Elite Four" ||
+            trainer.trainer_class === "Champion",
+        )
+        .map(({ id }) => id),
+    [dexIndex.bosses],
+  );
+
   const handleOpenCalcForTrainer = useCallback(
     (trainerId: string, partyIndex?: number) => {
-      setCalcTarget({ trainerId, partyIndex, trainerQueue: null });
+      const isLeagueBoss =
+        leagueBossIds.length > 1 && leagueBossIds.includes(trainerId);
+      setCalcTarget({
+        trainerId,
+        partyIndex,
+        trainerQueue: isLeagueBoss
+          ? { title: "Elite Four & Champion", trainerIds: leagueBossIds }
+          : null,
+      });
       setWorkspaceMode("calc");
     },
-    [],
+    [leagueBossIds],
   );
 
   const handleOpenCalcForRoute = useCallback(
@@ -272,6 +300,7 @@ function WorkspaceShell({
             onOpenEncounterModal={handleOpenEncounterModal}
             onUpdateRules={setRules}
             onSetPokemonStatus={setPokemonStatus}
+            onToggleTrainerBeaten={setTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
           />
@@ -368,6 +397,10 @@ function WorkspaceShell({
         onOpenSearch={() => setIsSearchOpen(true)}
         onSelectRun={selectRun}
         onOpenNewRun={onOpenNewRun}
+        onGoToRunTab={() => {
+          setWorkspaceMode("tracker");
+          activateTab(RUN_TAB.id);
+        }}
       />
 
       {workspaceMode === "tracker" ? (
@@ -410,6 +443,9 @@ function WorkspaceShell({
             initialTrainerId={calcTarget.trainerId}
             initialPartyIndex={calcTarget.partyIndex}
             trainerQueue={calcTarget.trainerQueue ?? null}
+            onActivateTrainerQueue={(queue) =>
+              setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))
+            }
             onClearTrainerQueue={() =>
               setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
             }
@@ -419,6 +455,8 @@ function WorkspaceShell({
           />
         </main>
       )}
+
+      <Footer onOpenLegal={onOpenLegal} />
 
       <OmnisearchModal
         isOpen={isSearchOpen}
@@ -475,6 +513,7 @@ function AppContent(): ReactElement {
   const [bundle, setBundle] = useState<GameBundle | null>(null);
   const [bundleError, setBundleError] = useState<string | null>(null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
+  const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const showToast = useCallback((kind: ToastMessage["kind"], text: string) => {
@@ -623,23 +662,39 @@ function AppContent(): ReactElement {
 
   if (catalogError) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-        <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-semibold text-red-700">Failed to load game catalog</h1>
-          <p className="mt-2 text-sm text-slate-600">{catalogError}</p>
-          <p className="mt-3 text-xs text-slate-500">
-            Make sure you have compiled the bundles with{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run catchem build --all</code>.
-          </p>
+      <div className="min-h-screen bg-slate-100 flex flex-col">
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+            <h1 className="text-lg font-semibold text-red-700">Failed to load game catalog</h1>
+            <p className="mt-2 text-sm text-slate-600">{catalogError}</p>
+            <p className="mt-3 text-xs text-slate-500">
+              Make sure you have compiled the bundles with{" "}
+              <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run catchem build --all</code>.
+            </p>
+          </div>
         </div>
+        <Footer onOpenLegal={setLegalSection} />
+        <LegalModal
+          activeSection={legalSection}
+          onChangeSection={setLegalSection}
+          onClose={() => setLegalSection(null)}
+        />
       </div>
     );
   }
 
   if (!catalog) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center">
-        <div className="text-sm text-slate-500">Loading games…</div>
+      <div className="min-h-screen bg-slate-100 flex flex-col">
+        <div className="flex flex-1 items-center justify-center">
+          <div className="text-sm text-slate-500">Loading games…</div>
+        </div>
+        <Footer onOpenLegal={setLegalSection} />
+        <LegalModal
+          activeSection={legalSection}
+          onChangeSection={setLegalSection}
+          onClose={() => setLegalSection(null)}
+        />
       </div>
     );
   }
@@ -661,31 +716,42 @@ function AppContent(): ReactElement {
             bundle={bundle}
             catalog={catalog}
             activeRun={activeRun}
+            isLegalModalOpen={legalSection !== null}
             onOpenNewRun={() => setIsNewRunOpen(true)}
             onImportRunFile={handleImportRunFile}
             onExportRun={handleExportRun}
+            onOpenLegal={setLegalSection}
           />
         </TabProvider>
       ) : activeRun && bundleError ? (
-        <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
-            <h1 className="text-lg font-semibold text-red-700">Could not load game bundle</h1>
-            <p className="mt-2 text-sm text-slate-600">{bundleError}</p>
-            <button
-              type="button"
-              onClick={() => setIsNewRunOpen(true)}
-              className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Start a new run
-            </button>
+        <div className="min-h-screen bg-slate-100 flex flex-col">
+          <div className="flex flex-1 items-center justify-center p-6">
+            <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+              <h1 className="text-lg font-semibold text-red-700">Could not load game bundle</h1>
+              <p className="mt-2 text-sm text-slate-600">{bundleError}</p>
+              <button
+                type="button"
+                onClick={() => setIsNewRunOpen(true)}
+                className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              >
+                Start a new run
+              </button>
+            </div>
           </div>
+          <Footer onOpenLegal={setLegalSection} />
         </div>
       ) : activeRun ? (
-        <div className="min-h-screen bg-slate-100 flex items-center justify-center">
-          <div className="text-sm text-slate-500">Loading game data into memory…</div>
+        <div className="min-h-screen bg-slate-100 flex flex-col">
+          <div className="flex flex-1 items-center justify-center">
+            <div className="text-sm text-slate-500">Loading game data into memory…</div>
+          </div>
+          <Footer onOpenLegal={setLegalSection} />
         </div>
       ) : (
-        <div className="min-h-screen bg-slate-100" />
+        <div className="min-h-screen bg-slate-100 flex flex-col">
+          <div className="flex-1" />
+          <Footer onOpenLegal={setLegalSection} />
+        </div>
       )}
 
       <NewRunModal
@@ -696,6 +762,12 @@ function AppContent(): ReactElement {
         onCreateRun={handleCreateRun}
         onImportRunFile={handleImportRunFile}
         onClose={() => setIsNewRunOpen(false)}
+      />
+
+      <LegalModal
+        activeSection={legalSection}
+        onChangeSection={setLegalSection}
+        onClose={() => setLegalSection(null)}
       />
 
       {toast && (

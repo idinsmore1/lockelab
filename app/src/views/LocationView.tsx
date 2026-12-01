@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { PokemonBoxIcon } from "../components/PokemonSprite";
 import {
   filterTrainersForStarter,
   findDupeEncounter,
@@ -678,19 +679,26 @@ export function LocationView({
                         className={`${rowBorderClass} align-middle transition hover:bg-slate-50/70`}
                       >
                         <td className="py-3 pr-4 whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenTab(
-                                "pokemon",
-                                row.pokemonId,
-                                row.displayName,
-                              )
-                            }
-                            className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                          >
-                            {row.displayName}
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            {bundle.pokemon[row.pokemonId] && (
+                              <PokemonBoxIcon
+                                pokemon={bundle.pokemon[row.pokemonId]}
+                              />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenTab(
+                                  "pokemon",
+                                  row.pokemonId,
+                                  row.displayName,
+                                )
+                              }
+                              className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            >
+                              {row.displayName}
+                            </button>
+                          </div>
                         </td>
                         <td className="py-3 pr-4 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
