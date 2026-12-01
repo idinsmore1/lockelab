@@ -49,6 +49,22 @@ const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
   cynthia: "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
 };
 
+/**
+ * Per-boss horizontal object-position overrides for Gen 4 VS banners whose faces
+ * sit toward the left/center of the wide sprite rather than the right edge.
+ */
+const BOSS_VS_OBJECT_POSITIONS: Record<string, string> = {
+  byron: "28% top",
+  candice: "25% top",
+  aaron: "32% top",
+  flint: "18% top",
+};
+
+export function getBossVsSpriteObjectPosition(trainerName: string): string {
+  const slug = normalizeTrainerSpriteSlug(trainerName);
+  return BOSS_VS_OBJECT_POSITIONS[slug] ?? "right top";
+}
+
 function normalizeTrainerSpriteSlug(rawName: string): string {
   const cleaned = rawName
     .replace(/\s*\([^)]*\)\s*/g, " ")

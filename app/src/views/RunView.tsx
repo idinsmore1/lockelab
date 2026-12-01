@@ -54,6 +54,141 @@ function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): s
   return candidate;
 }
 
+interface BossTypeStyle {
+  cardTint: string;
+  badgeBg: string;
+  ring: string;
+}
+
+const DEFAULT_BOSS_TYPE_STYLE: BossTypeStyle = {
+  cardTint:
+    "border-indigo-200 bg-gradient-to-br from-indigo-50/85 via-slate-50/50 to-indigo-100/60",
+  badgeBg: "#4f46e5",
+  ring: "ring-indigo-500",
+};
+
+// Official PokémonDB type palette
+const BOSS_TYPE_STYLES: Record<string, BossTypeStyle> = {
+  normal: {
+    cardTint:
+      "border-stone-300/90 bg-gradient-to-br from-stone-50 via-stone-50/70 to-stone-200/50",
+    badgeBg: "#aaaa99",
+    ring: "ring-[#aaaa99]",
+  },
+  fire: {
+    cardTint:
+      "border-orange-200 bg-gradient-to-br from-orange-50/85 via-orange-50/40 to-amber-100/60",
+    badgeBg: "#ff4422",
+    ring: "ring-[#ff4422]",
+  },
+  water: {
+    cardTint:
+      "border-blue-200 bg-gradient-to-br from-sky-50/85 via-blue-50/40 to-blue-100/60",
+    badgeBg: "#3399ff",
+    ring: "ring-[#3399ff]",
+  },
+  grass: {
+    cardTint:
+      "border-emerald-200 bg-gradient-to-br from-emerald-50/85 via-emerald-50/40 to-green-100/60",
+    badgeBg: "#77cc55",
+    ring: "ring-[#77cc55]",
+  },
+  electric: {
+    cardTint:
+      "border-amber-200 bg-gradient-to-br from-amber-50/85 via-yellow-50/40 to-amber-100/60",
+    badgeBg: "#ffcc33",
+    ring: "ring-[#ffcc33]",
+  },
+  ice: {
+    cardTint:
+      "border-cyan-200 bg-gradient-to-br from-cyan-50/85 via-sky-50/40 to-cyan-100/60",
+    badgeBg: "#66ccff",
+    ring: "ring-[#66ccff]",
+  },
+  fighting: {
+    cardTint:
+      "border-red-200 bg-gradient-to-br from-red-50/85 via-rose-50/40 to-red-100/60",
+    badgeBg: "#bb5544",
+    ring: "ring-[#bb5544]",
+  },
+  poison: {
+    cardTint:
+      "border-purple-200 bg-gradient-to-br from-purple-50/85 via-purple-50/40 to-fuchsia-100/60",
+    badgeBg: "#aa5599",
+    ring: "ring-[#aa5599]",
+  },
+  ground: {
+    cardTint:
+      "border-amber-300 bg-gradient-to-br from-yellow-50/85 via-amber-50/40 to-orange-100/55",
+    badgeBg: "#ddbb55",
+    ring: "ring-[#ddbb55]",
+  },
+  flying: {
+    cardTint:
+      "border-sky-200 bg-gradient-to-br from-sky-50/85 via-indigo-50/35 to-sky-100/60",
+    badgeBg: "#8899ff",
+    ring: "ring-[#8899ff]",
+  },
+  psychic: {
+    cardTint:
+      "border-pink-200 bg-gradient-to-br from-pink-50/85 via-pink-50/40 to-rose-100/60",
+    badgeBg: "#ff5599",
+    ring: "ring-[#ff5599]",
+  },
+  bug: {
+    cardTint:
+      "border-lime-200 bg-gradient-to-br from-lime-50/85 via-lime-50/40 to-emerald-100/55",
+    badgeBg: "#aabb22",
+    ring: "ring-[#aabb22]",
+  },
+  rock: {
+    cardTint:
+      "border-stone-300/90 bg-gradient-to-br from-stone-50 via-amber-50/40 to-amber-100/55",
+    badgeBg: "#bbaa66",
+    ring: "ring-[#bbaa66]",
+  },
+  ghost: {
+    cardTint:
+      "border-violet-200 bg-gradient-to-br from-violet-50/85 via-violet-50/40 to-purple-100/60",
+    badgeBg: "#6666bb",
+    ring: "ring-[#6666bb]",
+  },
+  dragon: {
+    cardTint:
+      "border-indigo-300 bg-gradient-to-br from-indigo-50/85 via-indigo-50/40 to-violet-100/60",
+    badgeBg: "#7766ee",
+    ring: "ring-[#7766ee]",
+  },
+  dark: {
+    cardTint:
+      "border-slate-300 bg-gradient-to-br from-slate-100/90 via-slate-100/60 to-slate-200/70",
+    badgeBg: "#775544",
+    ring: "ring-[#775544]",
+  },
+  steel: {
+    cardTint:
+      "border-slate-300 bg-gradient-to-br from-slate-50 via-zinc-100/60 to-slate-200/55",
+    badgeBg: "#aaaabb",
+    ring: "ring-[#aaaabb]",
+  },
+  fairy: {
+    cardTint:
+      "border-rose-200 bg-gradient-to-br from-rose-50/85 via-pink-50/40 to-fuchsia-100/55",
+    badgeBg: "#ee99ee",
+    ring: "ring-[#ee99ee]",
+  },
+};
+
+function getBossTypeStyle(specialtyType: string | null): BossTypeStyle {
+  if (!specialtyType) {
+    return DEFAULT_BOSS_TYPE_STYLE;
+  }
+  return (
+    BOSS_TYPE_STYLES[specialtyType.trim().toLowerCase()] ??
+    DEFAULT_BOSS_TYPE_STYLE
+  );
+}
+
 function formatSpecialty(specialtyType: string | null, trainerClass: string): string {
   if (specialtyType && specialtyType.trim().length > 0) {
     const trimmed = specialtyType.trim();
@@ -430,28 +565,25 @@ export function RunView({
                 boss.trainer.specialty_type,
                 boss.trainer.trainer_class,
               );
-              const subtitle =
-                boss.trainer.level_cap !== null
-                  ? `${specialtyLabel}, cap ${boss.trainer.level_cap}`
-                  : specialtyLabel;
+              const typeStyle = getBossTypeStyle(boss.trainer.specialty_type);
 
               const cardClasses = isNext
-                ? "border-[#161e2e] bg-[#161e2e] text-white hover:bg-slate-800"
+                ? `border-[#161e2e] bg-[#161e2e] text-white hover:bg-slate-800 ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
                 : isBeaten
-                  ? "border-emerald-200 bg-emerald-50/50 text-slate-900 hover:border-emerald-300 hover:bg-emerald-50"
-                  : "border-slate-200 bg-slate-50 text-slate-900 hover:border-slate-300 hover:bg-slate-100";
+                  ? "border-emerald-200/90 bg-gradient-to-br from-emerald-50/60 to-white text-slate-800 hover:border-emerald-300 hover:from-emerald-50"
+                  : `${typeStyle.cardTint} text-slate-900 hover:brightness-[0.98]`;
 
               return (
                 <button
                   key={boss.id}
                   type="button"
                   onClick={() => onOpenTab("trainer", boss.id, boss.trainer.name)}
-                  className={`group relative flex min-h-[78px] cursor-pointer flex-col justify-between overflow-hidden rounded-lg border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${cardClasses}`}
+                  className={`group relative flex min-h-[92px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${cardClasses}`}
                 >
                   <BossVsSprite
                     meta={bundle.meta}
                     trainer={boss.trainer}
-                    className={`absolute top-0 right-0 h-full w-24 transition-opacity ${
+                    className={`absolute top-0 right-0 h-full w-28 transition-opacity ${
                       isNext
                         ? "opacity-95 group-hover:opacity-100"
                         : isBeaten
@@ -464,27 +596,52 @@ export function RunView({
                     <div className="truncate text-sm font-bold">
                       {boss.trainer.name}
                     </div>
-                    <div
-                      className={`mt-0.5 truncate text-xs ${
-                        isNext ? "text-slate-300" : "text-slate-500"
-                      }`}
-                    >
-                      {subtitle}
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <span
+                        style={{
+                          backgroundColor: typeStyle.badgeBg,
+                          textShadow: "0 1px 2px rgba(0, 0, 0, 0.45)",
+                        }}
+                        className="inline-flex items-center rounded-md border border-black/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase shadow-2xs"
+                      >
+                        {specialtyLabel}
+                      </span>
                     </div>
                   </div>
 
-                  {isNext && (
-                    <div className="relative z-10 mt-2 text-xs font-semibold text-white">
-                      Next
-                    </div>
-                  )}
+                  <div className="relative z-10 mt-2.5 flex items-center justify-between gap-2">
+                    {boss.trainer.level_cap !== null ? (
+                      <span
+                        className={`inline-flex items-baseline gap-1 text-xs font-extrabold tabular-nums ${
+                          isNext ? "text-white" : "text-slate-800"
+                        }`}
+                      >
+                        <span
+                          className={`text-[10px] font-semibold tracking-wider uppercase ${
+                            isNext ? "text-slate-300" : "text-slate-500"
+                          }`}
+                        >
+                          Cap
+                        </span>
+                        Lv. {boss.trainer.level_cap}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
 
-                  {isBeaten && (
-                    <div className="relative z-10 mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      Beaten
-                    </div>
-                  )}
+                    {isNext && (
+                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px]">
+                        Next
+                      </span>
+                    )}
+
+                    {isBeaten && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100/95 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        Beaten
+                      </span>
+                    )}
+                  </div>
                 </button>
               );
             })}
