@@ -274,26 +274,6 @@ function WorkspaceShell({
     [openTab, searchOpensNewTab],
   );
 
-  const handleSelectOmnisearch = useCallback(
-    (kind: TabKind, slug: string, label: string) => {
-      if (kind === "trainer" && !bundle.trainers[slug]?.is_boss) {
-        const queue = getTrainerRouteQueue(bundle, dexIndex, activeRun, slug);
-        if (queue) {
-          setSearchOpensNewTab(false);
-          setCalcTarget({
-            trainerId: slug,
-            partyIndex: 0,
-            trainerQueue: queue,
-          });
-          setWorkspaceMode("calc");
-          return;
-        }
-      }
-      handleOpenTabAndReturnToTracker(kind, slug, label);
-    },
-    [activeRun, bundle, dexIndex, handleOpenTabAndReturnToTracker],
-  );
-
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
@@ -469,7 +449,7 @@ function WorkspaceShell({
         gameName={bundle.meta.name}
         omnisearchIndex={omnisearchIndex}
         nextBossId={nextBoss?.id ?? null}
-        onSelect={handleSelectOmnisearch}
+        onSelect={handleOpenTabAndReturnToTracker}
         onClose={() => {
           setIsSearchOpen(false);
           setSearchOpensNewTab(false);
