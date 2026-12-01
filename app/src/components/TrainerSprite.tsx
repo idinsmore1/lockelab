@@ -78,6 +78,7 @@ export function TrainerSprite({
         width={size}
         height={size}
         loading="lazy"
+        referrerPolicy="no-referrer"
         onError={() => {
           if (src !== urls.fallback) {
             setSrc(urls.fallback);
@@ -128,6 +129,7 @@ export function BossVsSprite({
       alt=""
       aria-hidden="true"
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => {
         if (src !== urls.fallback) {
           setSrc(urls.fallback);
@@ -182,6 +184,7 @@ export function TrainerOverworldIcon({
       width={24}
       height={24}
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => {
         if (src !== urls.fallback) {
           setSrc(urls.fallback);

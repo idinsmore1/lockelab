@@ -42,6 +42,7 @@ const NAME_RESOLVED_TRAINER_CLASSES = new Set([
 ]);
 
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
+const GEN4DP_CLASS_SLUGS = new Set(["bugcatcher"]);
 
 const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
   roark: "https://archives.bulbagarden.net/media/upload/6/62/VSRoark.png",
@@ -329,10 +330,14 @@ function resolveClassSpriteUrls(
   classSlug: string,
 ): PokemonSpriteUrls {
   const fallback = `${SHOWDOWN_TRAINER_BASE}/${classSlug}.png`;
-  const primary =
-    meta.generation === 4
-      ? `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4.png`
-      : fallback;
+  let primary = fallback;
+  if (meta.generation === 4) {
+    if (GEN4DP_CLASS_SLUGS.has(classSlug)) {
+      primary = `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4dp.png`;
+    } else {
+      primary = `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4.png`;
+    }
+  }
   return { primary, fallback };
 }
 
