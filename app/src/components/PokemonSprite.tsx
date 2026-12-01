@@ -78,7 +78,9 @@ export function PokemonSprite({
 }
 
 export interface PokemonBoxIconProps {
-  pokemon: Pick<PokemonEntry, "id" | "display_name">;
+  pokemon: Pick<PokemonEntry, "id" | "display_name"> & {
+    species_slug?: string;
+  };
   className?: string;
   /** Optional fallback content rendered if neither PC box icon URL loads. */
   fallback?: ReactElement | null;
@@ -96,7 +98,7 @@ export function PokemonBoxIcon({
 
   useEffect(() => {
     setSrcStage("primary");
-  }, [pokemon.id]);
+  }, [pokemon.id, pokemon.species_slug]);
 
   const urls = getPokemonBoxIconUrls(pokemon);
 
@@ -119,11 +121,11 @@ export function PokemonBoxIcon({
       src={src}
       alt={pokemon.display_name}
       title={pokemon.display_name}
-      width={36}
-      height={27}
+      width={48}
+      height={40}
       onError={handleError}
       loading="lazy"
-      className={`sprite-pixelated h-7 w-9 shrink-0 -translate-y-1 object-contain object-bottom select-none ${className}`}
+      className={`sprite-pixelated h-10 w-12 shrink-0 -my-2 -translate-y-1.5 object-contain object-bottom select-none ${className}`}
     />
   );
 }

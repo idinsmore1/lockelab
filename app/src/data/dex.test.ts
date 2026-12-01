@@ -214,7 +214,7 @@ describe("getLocationDisplayName", () => {
 });
 
 describe("getTrainerSpriteUrls", () => {
-  it("resolves portraits for Gym Leaders, Elite Four, and Champion and skips generic route trainers", () => {
+  it("resolves portraits for Gym Leaders, Elite Four, Champion, and generic route trainers", () => {
     const roark = getTrainerSpriteUrls(
       platinumBundle.meta,
       platinumBundle.trainers["leader-roark"],
@@ -248,7 +248,41 @@ describe("getTrainerSpriteUrls", () => {
       is_boss: false,
       badge_number: null,
     });
-    expect(youngster).toBeNull();
+    expect(youngster).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/youngster-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/youngster.png",
+    });
+
+    const psychic = getTrainerSpriteUrls(platinumBundle.meta, {
+      name: "Abigail",
+      trainer_class: "Psychic",
+      is_boss: false,
+      badge_number: null,
+    });
+    expect(psychic).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/psychic-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/psychic.png",
+    });
+
+    const fisherman = getTrainerSpriteUrls(platinumBundle.meta, {
+      name: "Alec",
+      trainer_class: "Fisherman",
+      is_boss: false,
+      badge_number: null,
+    });
+    expect(fisherman).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/fisher-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/fisher.png",
+    });
+
+    expect(
+      getBossVsSpriteUrls(platinumBundle.meta, {
+        name: "Michael",
+        trainer_class: "Youngster",
+        is_boss: false,
+        badge_number: null,
+      }),
+    ).toBeNull();
   });
 
   it("resolves Bulbagarden VS sprites for Platinum Gym Leaders, E4, and Champion with Showdown fallback", () => {
