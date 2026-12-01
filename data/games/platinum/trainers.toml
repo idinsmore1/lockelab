@@ -18,11 +18,11 @@ nature = "impish"
 moves = ["air-slash", "poison-fang", "confuse-ray", "shadow-ball"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
-[ace-trainer-alicia-plat-1]
-name = "Alicia (Plat (1))"
+[ace-trainer-alicia]
+name = "Alicia"
 trainer_class = "Ace Trainer"
 
-[[ace-trainer-alicia-plat-1.party]]
+[[ace-trainer-alicia.party]]
 pokemon_id = "sneasel"
 level = 40
 ability = "inner-focus"
@@ -30,11 +30,7 @@ nature = "docile"
 moves = ["icy-wind", "slash", "screech", "feint-attack"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[ace-trainer-alicia-plat-2]
-name = "Alicia (Plat (2))"
-trainer_class = "Ace Trainer"
-
-[[ace-trainer-alicia-plat-2.party]]
+[[ace-trainer-alicia.party]]
 pokemon_id = "sneasel"
 level = 43
 ability = "inner-focus"
@@ -42,11 +38,11 @@ nature = "lonely"
 moves = ["icy-wind", "slash", "screech", "feint-attack"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[ace-trainer-allen-plat-1]
-name = "Allen (Plat (1))"
+[ace-trainer-allen]
+name = "Allen"
 trainer_class = "Ace Trainer"
 
-[[ace-trainer-allen-plat-1.party]]
+[[ace-trainer-allen.party]]
 pokemon_id = "gastly"
 level = 21
 ability = "levitate"
@@ -54,24 +50,20 @@ nature = "quirky"
 moves = ["night-shade", "sucker-punch", "curse", "confuse-ray"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[[ace-trainer-allen-plat-1.party]]
-pokemon_id = "haunter"
-level = 24
-ability = "levitate"
-nature = "serious"
-moves = ["shadow-ball", "confuse-ray", "curse", "mean-look"]
-ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
-
-[ace-trainer-allen-plat-2]
-name = "Allen (Plat (2))"
-trainer_class = "Ace Trainer"
-
-[[ace-trainer-allen-plat-2.party]]
+[[ace-trainer-allen.party]]
 pokemon_id = "gastly"
 level = 22
 ability = "levitate"
 nature = "calm"
 moves = ["night-shade", "sucker-punch", "hypnosis", "confuse-ray"]
+ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
+
+[[ace-trainer-allen.party]]
+pokemon_id = "haunter"
+level = 24
+ability = "levitate"
+nature = "serious"
+moves = ["shadow-ball", "confuse-ray", "curse", "mean-look"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
 [ace-trainer-alyssa]
@@ -182,11 +174,11 @@ nature = "careful"
 moves = ["dizzy-punch", "crunch", "outrage", "earthquake"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
-[ace-trainer-breanna-plat-1]
-name = "Breanna (Plat (1))"
+[ace-trainer-breanna]
+name = "Breanna"
 trainer_class = "Ace Trainer"
 
-[[ace-trainer-breanna-plat-1.party]]
+[[ace-trainer-breanna.party]]
 pokemon_id = "bronzor"
 level = 35
 ability = "levitate"
@@ -194,11 +186,7 @@ nature = "modest"
 moves = ["gyro-ball", "extrasensory", "confuse-ray"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[ace-trainer-breanna-plat-2]
-name = "Breanna (Plat (2))"
-trainer_class = "Ace Trainer"
-
-[[ace-trainer-breanna-plat-2.party]]
+[[ace-trainer-breanna.party]]
 pokemon_id = "bronzor"
 level = 36
 ability = "levitate"
@@ -206,11 +194,7 @@ nature = "timid"
 moves = ["gyro-ball", "extrasensory", "confuse-ray"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[ace-trainer-breanna-plat-3]
-name = "Breanna (Plat (3))"
-trainer_class = "Ace Trainer"
-
-[[ace-trainer-breanna-plat-3.party]]
+[[ace-trainer-breanna.party]]
 pokemon_id = "bronzor"
 level = 38
 ability = "levitate"
@@ -1326,11 +1310,11 @@ nature = "quirky"
 moves = ["thrash", "zen-headbutt", "swagger", "payback"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
-[ace-trainer-savannah-plat-1]
-name = "Savannah (Plat (1))"
+[ace-trainer-savannah]
+name = "Savannah"
 trainer_class = "Ace Trainer"
 
-[[ace-trainer-savannah-plat-1.party]]
+[[ace-trainer-savannah.party]]
 pokemon_id = "snorunt"
 level = 39
 ability = "inner-focus"
@@ -1338,23 +1322,19 @@ nature = "naive"
 moves = ["ice-fang", "crunch", "hail", "protect"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
-[[ace-trainer-savannah-plat-1.party]]
-pokemon_id = "glalie"
-level = 42
-ability = "inner-focus"
-nature = "naive"
-moves = ["ice-fang", "crunch", "hail", "protect"]
-ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
-
-[ace-trainer-savannah-plat-2]
-name = "Savannah (Plat (2))"
-trainer_class = "Ace Trainer"
-
-[[ace-trainer-savannah-plat-2.party]]
+[[ace-trainer-savannah.party]]
 pokemon_id = "snorunt"
 level = 40
 ability = "inner-focus"
 nature = "hardy"
+moves = ["ice-fang", "crunch", "hail", "protect"]
+ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
+
+[[ace-trainer-savannah.party]]
+pokemon_id = "glalie"
+level = 42
+ability = "inner-focus"
+nature = "naive"
 moves = ["ice-fang", "crunch", "hail", "protect"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
@@ -1614,11 +1594,11 @@ nature = "naughty"
 moves = ["bug-bite", "gust", "sweet-scent"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[aroma-lady-jenna-plat-1]
-name = "Jenna (Plat (1))"
+[aroma-lady-jenna]
+name = "Jenna"
 trainer_class = "Aroma Lady"
 
-[[aroma-lady-jenna-plat-1.party]]
+[[aroma-lady-jenna.party]]
 pokemon_id = "budew"
 level = 15
 ability = "natural-cure"
@@ -1626,11 +1606,7 @@ nature = "naive"
 moves = ["absorb", "stun-spore", "water-sport"]
 ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
 
-[aroma-lady-jenna-plat-2]
-name = "Jenna (Plat (2))"
-trainer_class = "Aroma Lady"
-
-[[aroma-lady-jenna-plat-2.party]]
+[[aroma-lady-jenna.party]]
 pokemon_id = "budew"
 level = 16
 ability = "natural-cure"
@@ -1638,11 +1614,7 @@ nature = "serious"
 moves = ["absorb", "stun-spore", "water-sport"]
 ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
 
-[aroma-lady-jenna-plat-3]
-name = "Jenna (Plat (3))"
-trainer_class = "Aroma Lady"
-
-[[aroma-lady-jenna-plat-3.party]]
+[[aroma-lady-jenna.party]]
 pokemon_id = "budew"
 level = 17
 ability = "natural-cure"
@@ -2009,10 +1981,10 @@ nature = "calm"
 moves = ["ember", "flame-wheel", "stomp", "fire-spin"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[belle-pa-beth-bob-plat-1]
-name = "Belle & Pa Beth & Bob (Plat (1))"
+[belle-pa-beth-bob]
+name = "Belle & Pa Beth & Bob"
 
-[[belle-pa-beth-bob-plat-1.party]]
+[[belle-pa-beth-bob.party]]
 pokemon_id = "ponyta"
 level = 23
 ability = "run-away"
@@ -2020,10 +1992,7 @@ nature = "jolly"
 moves = ["tail-whip", "ember", "flame-wheel", "stomp"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[belle-pa-beth-bob-plat-2]
-name = "Belle & Pa Beth & Bob (Plat (2))"
-
-[[belle-pa-beth-bob-plat-2.party]]
+[[belle-pa-beth-bob.party]]
 pokemon_id = "ponyta"
 level = 23
 ability = "run-away"
@@ -2271,11 +2240,11 @@ nature = "docile"
 moves = ["reversal", "close-combat", "mega-kick", "endure"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[black-belt-colby-plat-1]
-name = "Colby (Plat (1))"
+[black-belt-colby]
+name = "Colby"
 trainer_class = "Black Belt"
 
-[[black-belt-colby-plat-1.party]]
+[[black-belt-colby.party]]
 pokemon_id = "machoke"
 level = 23
 ability = "guts"
@@ -2283,11 +2252,7 @@ nature = "mild"
 moves = ["karate-chop", "leer", "foresight"]
 ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
 
-[black-belt-colby-plat-2]
-name = "Colby (Plat (2))"
-trainer_class = "Black Belt"
-
-[[black-belt-colby-plat-2.party]]
+[[black-belt-colby.party]]
 pokemon_id = "machoke"
 level = 25
 ability = "guts"
@@ -2295,11 +2260,7 @@ nature = "gentle"
 moves = ["low-kick", "foresight"]
 ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
 
-[black-belt-colby-plat-3]
-name = "Colby (Plat (3))"
-trainer_class = "Black Belt"
-
-[[black-belt-colby-plat-3.party]]
+[[black-belt-colby.party]]
 pokemon_id = "machoke"
 level = 27
 ability = "guts"
@@ -2335,11 +2296,11 @@ nature = "hardy"
 moves = ["karate-chop", "foresight"]
 ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
 
-[black-belt-david-plat-1]
-name = "David (Plat (1))"
+[black-belt-david]
+name = "David"
 trainer_class = "Black Belt"
 
-[[black-belt-david-plat-1.party]]
+[[black-belt-david.party]]
 pokemon_id = "steelix"
 level = 35
 ability = "rock-head"
@@ -2347,11 +2308,7 @@ nature = "rash"
 moves = ["iron-tail", "rock-slide", "sandstorm", "screech"]
 ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
 
-[black-belt-david-plat-2]
-name = "David (Plat (2))"
-trainer_class = "Black Belt"
-
-[[black-belt-david-plat-2.party]]
+[[black-belt-david.party]]
 pokemon_id = "steelix"
 level = 37
 ability = "rock-head"
@@ -2455,11 +2412,11 @@ nature = "timid"
 moves = ["calm-mind", "fire-spin", "close-combat", "punishment"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[black-belt-gregory-plat-1]
-name = "Gregory (Plat (1))"
+[black-belt-gregory]
+name = "Gregory"
 trainer_class = "Black Belt"
 
-[[black-belt-gregory-plat-1.party]]
+[[black-belt-gregory.party]]
 pokemon_id = "machop"
 level = 23
 ability = "guts"
@@ -2467,11 +2424,7 @@ nature = "adamant"
 moves = ["karate-chop", "foresight", "seismic-toss", "revenge"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[black-belt-gregory-plat-2]
-name = "Gregory (Plat (2))"
-trainer_class = "Black Belt"
-
-[[black-belt-gregory-plat-2.party]]
+[[black-belt-gregory.party]]
 pokemon_id = "machop"
 level = 23
 ability = "guts"
@@ -2479,11 +2432,7 @@ nature = "adamant"
 moves = ["karate-chop", "foresight", "seismic-toss", "revenge"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[black-belt-gregory-plat-3]
-name = "Gregory (Plat (3))"
-trainer_class = "Black Belt"
-
-[[black-belt-gregory-plat-3.party]]
+[[black-belt-gregory.party]]
 pokemon_id = "machop"
 level = 23
 ability = "guts"
@@ -2847,11 +2796,11 @@ nature = "docile"
 moves = ["iron-head", "double-hit", "night-slash", "x-scissor"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[bug-catcher-donald-plat-1]
-name = "Donald (Plat (1))"
+[bug-catcher-donald]
+name = "Donald"
 trainer_class = "Bug Catcher"
 
-[[bug-catcher-donald-plat-1.party]]
+[[bug-catcher-donald.party]]
 pokemon_id = "burmy"
 level = 14
 ability = "shed-skin"
@@ -2859,11 +2808,7 @@ nature = "lonely"
 moves = ["protect", "tackle"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[bug-catcher-donald-plat-2]
-name = "Donald (Plat (2))"
-trainer_class = "Bug Catcher"
-
-[[bug-catcher-donald-plat-2.party]]
+[[bug-catcher-donald.party]]
 pokemon_id = "burmy"
 level = 14
 ability = "shed-skin"
@@ -3516,10 +3461,10 @@ nature = "serious"
 moves = ["quick-attack", "wing-attack", "double-team", "endeavor"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[cyclist-nicole-plat-1]
-name = "Cyclist Nicole (Plat (1))"
+[cyclist-nicole]
+name = "Cyclist Nicole"
 
-[[cyclist-nicole-plat-1.party]]
+[[cyclist-nicole.party]]
 pokemon_id = "starly"
 level = 17
 ability = "keen-eye"
@@ -3527,10 +3472,7 @@ nature = "quirky"
 moves = ["quick-attack", "wing-attack", "double-team", "endeavor"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[cyclist-nicole-plat-2]
-name = "Cyclist Nicole (Plat (2))"
-
-[[cyclist-nicole-plat-2.party]]
+[[cyclist-nicole.party]]
 pokemon_id = "starly"
 level = 18
 ability = "keen-eye"
@@ -3538,10 +3480,7 @@ nature = "mild"
 moves = ["quick-attack", "wing-attack", "double-team", "endeavor"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[cyclist-nicole-plat-3]
-name = "Cyclist Nicole (Plat (3))"
-
-[[cyclist-nicole-plat-3.party]]
+[[cyclist-nicole.party]]
 pokemon_id = "starly"
 level = 19
 ability = "keen-eye"
@@ -4244,11 +4183,11 @@ nature = "bashful"
 moves = ["rain-dance", "hydro-pump", "dragon-dance", "hyper-beam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-1]
-name = "Andrew (Plat (1))"
+[fisherman-andrew]
+name = "Andrew"
 trainer_class = "Fisherman"
 
-[[fisherman-andrew-plat-1.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 8
 ability = "swift-swim"
@@ -4256,11 +4195,7 @@ nature = "adamant"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-2]
-name = "Andrew (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-andrew-plat-2.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 10
 ability = "swift-swim"
@@ -4268,11 +4203,7 @@ nature = "lax"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-3]
-name = "Andrew (Plat (3))"
-trainer_class = "Fisherman"
-
-[[fisherman-andrew-plat-3.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 12
 ability = "swift-swim"
@@ -4280,11 +4211,7 @@ nature = "docile"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-4]
-name = "Andrew (Plat (4))"
-trainer_class = "Fisherman"
-
-[[fisherman-andrew-plat-4.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 12
 ability = "swift-swim"
@@ -4292,11 +4219,7 @@ nature = "docile"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-5]
-name = "Andrew (Plat (5))"
-trainer_class = "Fisherman"
-
-[[fisherman-andrew-plat-5.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 14
 ability = "swift-swim"
@@ -4304,11 +4227,7 @@ nature = "serious"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-andrew-plat-6]
-name = "Andrew (Plat (6))"
-trainer_class = "Fisherman"
-
-[[fisherman-andrew-plat-6.party]]
+[[fisherman-andrew.party]]
 pokemon_id = "magikarp"
 level = 16
 ability = "swift-swim"
@@ -4364,11 +4283,11 @@ nature = "careful"
 moves = ["ice-fang", "twister", "dragon-rage", "leer"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-cole-plat-1]
-name = "Cole (Plat (1))"
+[fisherman-cole]
+name = "Cole"
 trainer_class = "Fisherman"
 
-[[fisherman-cole-plat-1.party]]
+[[fisherman-cole.party]]
 pokemon_id = "gyarados"
 level = 43
 ability = "intimidate"
@@ -4376,7 +4295,7 @@ nature = "naughty"
 moves = ["ice-fang", "aqua-tail", "rain-dance", "hydro-pump"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-cole-plat-1.party]]
+[[fisherman-cole.party]]
 pokemon_id = "remoraid"
 level = 40
 ability = "hustle"
@@ -4384,11 +4303,7 @@ nature = "lonely"
 moves = ["bullet-seed", "water-pulse", "signal-beam", "ice-beam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-cole-plat-2]
-name = "Cole (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-cole-plat-2.party]]
+[[fisherman-cole.party]]
 pokemon_id = "gyarados"
 level = 43
 ability = "intimidate"
@@ -4396,11 +4311,11 @@ nature = "naughty"
 moves = ["ice-fang", "aqua-tail", "rain-dance", "hydro-pump"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-cory-plat-1]
-name = "Cory (Plat (1))"
+[fisherman-cory]
+name = "Cory"
 trainer_class = "Fisherman"
 
-[[fisherman-cory-plat-1.party]]
+[[fisherman-cory.party]]
 pokemon_id = "finneon"
 level = 30
 ability = "swift-swim"
@@ -4408,11 +4323,7 @@ nature = "naive"
 moves = ["gust", "water-pulse", "captivate", "safeguard"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-cory-plat-2]
-name = "Cory (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-cory-plat-2.party]]
+[[fisherman-cory.party]]
 pokemon_id = "finneon"
 level = 32
 ability = "swift-swim"
@@ -4420,11 +4331,7 @@ nature = "hasty"
 moves = ["gust", "water-pulse", "captivate", "safeguard"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-cory-plat-3]
-name = "Cory (Plat (3))"
-trainer_class = "Fisherman"
-
-[[fisherman-cory-plat-3.party]]
+[[fisherman-cory.party]]
 pokemon_id = "finneon"
 level = 34
 ability = "swift-swim"
@@ -4532,11 +4439,11 @@ nature = "naive"
 moves = ["aqua-ring", "fury-attack", "waterfall", "horn-drill"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-josh-plat-1]
-name = "Josh (Plat (1))"
+[fisherman-josh]
+name = "Josh"
 trainer_class = "Fisherman"
 
-[[fisherman-josh-plat-1.party]]
+[[fisherman-josh.party]]
 pokemon_id = "goldeen"
 level = 27
 ability = "swift-swim"
@@ -4544,11 +4451,7 @@ nature = "jolly"
 moves = ["horn-attack", "water-pulse", "flail", "aqua-ring"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-josh-plat-2]
-name = "Josh (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-josh-plat-2.party]]
+[[fisherman-josh.party]]
 pokemon_id = "goldeen"
 level = 27
 ability = "swift-swim"
@@ -4568,11 +4471,11 @@ nature = "quiet"
 moves = ["bite", "dragon-rage", "leer", "twister"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-kenneth-plat-1]
-name = "Kenneth (Plat (1))"
+[fisherman-kenneth]
+name = "Kenneth"
 trainer_class = "Fisherman"
 
-[[fisherman-kenneth-plat-1.party]]
+[[fisherman-kenneth.party]]
 pokemon_id = "remoraid"
 level = 25
 ability = "hustle"
@@ -4580,7 +4483,15 @@ nature = "hasty"
 moves = ["psybeam", "aurora-beam", "bubble-beam", "focus-energy"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-kenneth-plat-1.party]]
+[[fisherman-kenneth.party]]
+pokemon_id = "remoraid"
+level = 25
+ability = "hustle"
+nature = "hasty"
+moves = ["psybeam", "aurora-beam", "bubble-beam", "focus-energy"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[fisherman-kenneth.party]]
 pokemon_id = "gyarados"
 level = 28
 ability = "intimidate"
@@ -4588,23 +4499,11 @@ nature = "naive"
 moves = ["thrash", "bite", "dragon-rage", "leer"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-kenneth-plat-2]
-name = "Kenneth (Plat (2))"
+[fisherman-luc]
+name = "Luc"
 trainer_class = "Fisherman"
 
-[[fisherman-kenneth-plat-2.party]]
-pokemon_id = "remoraid"
-level = 25
-ability = "hustle"
-nature = "hasty"
-moves = ["psybeam", "aurora-beam", "bubble-beam", "focus-energy"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[fisherman-luc-plat-1]
-name = "Luc (Plat (1))"
-trainer_class = "Fisherman"
-
-[[fisherman-luc-plat-1.party]]
+[[fisherman-luc.party]]
 pokemon_id = "remoraid"
 level = 29
 ability = "hustle"
@@ -4612,19 +4511,7 @@ nature = "docile"
 moves = ["aurora-beam", "bubble-beam", "focus-energy", "bullet-seed"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-luc-plat-1.party]]
-pokemon_id = "gyarados"
-level = 31
-ability = "intimidate"
-nature = "impish"
-moves = ["bite", "dragon-rage", "leer", "twister"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[fisherman-luc-plat-2]
-name = "Luc (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-luc-plat-2.party]]
+[[fisherman-luc.party]]
 pokemon_id = "remoraid"
 level = 29
 ability = "hustle"
@@ -4632,11 +4519,7 @@ nature = "docile"
 moves = ["aurora-beam", "bubble-beam", "focus-energy", "bullet-seed"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-luc-plat-3]
-name = "Luc (Plat (3))"
-trainer_class = "Fisherman"
-
-[[fisherman-luc-plat-3.party]]
+[[fisherman-luc.party]]
 pokemon_id = "remoraid"
 level = 30
 ability = "hustle"
@@ -4644,11 +4527,15 @@ nature = "quiet"
 moves = ["aurora-beam", "bubble-beam", "focus-energy", "bullet-seed"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-luc-plat-4]
-name = "Luc (Plat (4))"
-trainer_class = "Fisherman"
+[[fisherman-luc.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "impish"
+moves = ["bite", "dragon-rage", "leer", "twister"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-luc-plat-4.party]]
+[[fisherman-luc.party]]
 pokemon_id = "remoraid"
 level = 31
 ability = "hustle"
@@ -4656,11 +4543,11 @@ nature = "adamant"
 moves = ["aurora-beam", "bubble-beam", "focus-energy", "bullet-seed"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-miguel-plat-1]
-name = "Miguel (Plat (1))"
+[fisherman-miguel]
+name = "Miguel"
 trainer_class = "Fisherman"
 
-[[fisherman-miguel-plat-1.party]]
+[[fisherman-miguel.party]]
 pokemon_id = "gyarados"
 level = 33
 ability = "intimidate"
@@ -4668,11 +4555,7 @@ nature = "adamant"
 moves = ["dragon-rage", "leer", "twister", "ice-fang"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-miguel-plat-2]
-name = "Miguel (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-miguel-plat-2.party]]
+[[fisherman-miguel.party]]
 pokemon_id = "gyarados"
 level = 33
 ability = "intimidate"
@@ -4700,11 +4583,11 @@ nature = "modest"
 moves = ["bullet-seed", "wring-out", "signal-beam", "ice-beam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-travis-plat-1]
-name = "Travis (Plat (1))"
+[fisherman-travis]
+name = "Travis"
 trainer_class = "Fisherman"
 
-[[fisherman-travis-plat-1.party]]
+[[fisherman-travis.party]]
 pokemon_id = "barboach"
 level = 24
 ability = "oblivious"
@@ -4712,19 +4595,7 @@ nature = "adamant"
 moves = ["water-gun", "mud-bomb", "amnesia", "water-pulse"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-travis-plat-1.party]]
-pokemon_id = "gyarados"
-level = 26
-ability = "intimidate"
-nature = "docile"
-moves = ["thrash", "bite", "dragon-rage", "leer"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[fisherman-travis-plat-2]
-name = "Travis (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-travis-plat-2.party]]
+[[fisherman-travis.party]]
 pokemon_id = "barboach"
 level = 25
 ability = "oblivious"
@@ -4732,11 +4603,15 @@ nature = "careful"
 moves = ["water-gun", "mud-bomb", "amnesia", "water-pulse"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-travis-plat-3]
-name = "Travis (Plat (3))"
-trainer_class = "Fisherman"
+[[fisherman-travis.party]]
+pokemon_id = "gyarados"
+level = 26
+ability = "intimidate"
+nature = "docile"
+moves = ["thrash", "bite", "dragon-rage", "leer"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-travis-plat-3.party]]
+[[fisherman-travis.party]]
 pokemon_id = "barboach"
 level = 25
 ability = "oblivious"
@@ -4756,11 +4631,11 @@ nature = "brave"
 moves = ["water-pulse", "magnitude"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[fisherman-zachary-plat-1]
-name = "Zachary (Plat (1))"
+[fisherman-zachary]
+name = "Zachary"
 trainer_class = "Fisherman"
 
-[[fisherman-zachary-plat-1.party]]
+[[fisherman-zachary.party]]
 pokemon_id = "magikarp"
 level = 14
 ability = "swift-swim"
@@ -4768,7 +4643,7 @@ nature = "bashful"
 moves = ["splash"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[fisherman-zachary-plat-1.party]]
+[[fisherman-zachary.party]]
 pokemon_id = "goldeen"
 level = 16
 ability = "swift-swim"
@@ -4776,11 +4651,7 @@ nature = "quiet"
 moves = ["tail-whip", "water-sport", "supersonic", "horn-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[fisherman-zachary-plat-2]
-name = "Zachary (Plat (2))"
-trainer_class = "Fisherman"
-
-[[fisherman-zachary-plat-2.party]]
+[[fisherman-zachary.party]]
 pokemon_id = "magikarp"
 level = 14
 ability = "swift-swim"
@@ -5014,10 +4885,10 @@ nature = "calm"
 moves = ["assurance", "taunt", "feint-attack", "mean-look"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-2-floaroma-meadow-plat-1]
-name = "Grunt 2 (Floaroma Meadow, Plat (1))"
+[grunt-2-floaroma-meadow]
+name = "Grunt 2 (Floaroma Meadow)"
 
-[[grunt-2-floaroma-meadow-plat-1.party]]
+[[grunt-2-floaroma-meadow.party]]
 pokemon_id = "zubat"
 level = 11
 ability = "inner-focus"
@@ -5025,10 +4896,7 @@ nature = "gentle"
 moves = ["leech-life", "supersonic", "astonish"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[grunt-2-floaroma-meadow-plat-2]
-name = "Grunt 2 (Floaroma Meadow, Plat (2))"
-
-[[grunt-2-floaroma-meadow-plat-2.party]]
+[[grunt-2-floaroma-meadow.party]]
 pokemon_id = "zubat"
 level = 11
 ability = "inner-focus"
@@ -5199,10 +5067,10 @@ nature = "sassy"
 moves = ["odor-sleuth", "beat-up", "fire-fang", "feint-attack"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-3-mt-cornet-4f-plat-1]
-name = "Grunt 3 (Mt Cornet 4F, Plat (1))"
+[grunt-3-mt-cornet-4f]
+name = "Grunt 3 (Mt Cornet 4F)"
 
-[[grunt-3-mt-cornet-4f-plat-1.party]]
+[[grunt-3-mt-cornet-4f.party]]
 pokemon_id = "houndour"
 level = 40
 ability = "early-bird"
@@ -5210,7 +5078,7 @@ nature = "hasty"
 moves = ["beat-up", "fire-fang", "feint-attack", "embargo"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-3-mt-cornet-4f-plat-1.party]]
+[[grunt-3-mt-cornet-4f.party]]
 pokemon_id = "golbat"
 level = 40
 ability = "inner-focus"
@@ -5218,10 +5086,7 @@ nature = "serious"
 moves = ["confuse-ray", "air-cutter", "mean-look", "poison-fang"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-3-mt-cornet-4f-plat-2]
-name = "Grunt 3 (Mt Cornet 4F, Plat (2))"
-
-[[grunt-3-mt-cornet-4f-plat-2.party]]
+[[grunt-3-mt-cornet-4f.party]]
 pokemon_id = "houndour"
 level = 40
 ability = "early-bird"
@@ -5376,10 +5241,10 @@ nature = "rash"
 moves = ["fake-out", "scratch", "growl", "hypnosis"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[grunt-5-tghq-plat-1]
-name = "Grunt 5 (TGHQ, Plat (1))"
+[grunt-5-tghq]
+name = "Grunt 5 (TGHQ)"
 
-[[grunt-5-tghq-plat-1.party]]
+[[grunt-5-tghq.party]]
 pokemon_id = "golbat"
 level = 40
 ability = "inner-focus"
@@ -5387,10 +5252,7 @@ nature = "modest"
 moves = ["confuse-ray", "air-cutter", "mean-look", "poison-fang"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-5-tghq-plat-2]
-name = "Grunt 5 (TGHQ, Plat (2))"
-
-[[grunt-5-tghq-plat-2.party]]
+[[grunt-5-tghq.party]]
 pokemon_id = "golbat"
 level = 38
 ability = "inner-focus"
@@ -5398,10 +5260,10 @@ nature = "bashful"
 moves = ["wing-attack", "confuse-ray", "air-cutter", "mean-look"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-6-mt-cornet-tunnel-plat-1]
-name = "Grunt 6 (Mt Cornet Tunnel, Plat (1))"
+[grunt-6-mt-cornet-tunnel]
+name = "Grunt 6 (Mt Cornet Tunnel)"
 
-[[grunt-6-mt-cornet-tunnel-plat-1.party]]
+[[grunt-6-mt-cornet-tunnel.party]]
 pokemon_id = "murkrow"
 level = 39
 ability = "insomnia"
@@ -5409,7 +5271,7 @@ nature = "quirky"
 moves = ["night-shade", "assurance", "taunt", "feint-attack"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-6-mt-cornet-tunnel-plat-1.party]]
+[[grunt-6-mt-cornet-tunnel.party]]
 pokemon_id = "glameow"
 level = 42
 ability = "limber"
@@ -5417,10 +5279,7 @@ nature = "calm"
 moves = ["assist", "captivate", "slash", "sucker-punch"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-6-mt-cornet-tunnel-plat-2]
-name = "Grunt 6 (Mt Cornet Tunnel, Plat (2))"
-
-[[grunt-6-mt-cornet-tunnel-plat-2.party]]
+[[grunt-6-mt-cornet-tunnel.party]]
 pokemon_id = "murkrow"
 level = 39
 ability = "insomnia"
@@ -5447,10 +5306,10 @@ nature = "gentle"
 moves = ["odor-sleuth", "beat-up", "fire-fang", "feint-attack"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-7-mt-cornet-tunnel-plat-1]
-name = "Grunt 7 (Mt Cornet Tunnel, Plat (1))"
+[grunt-7-mt-cornet-tunnel]
+name = "Grunt 7 (Mt Cornet Tunnel)"
 
-[[grunt-7-mt-cornet-tunnel-plat-1.party]]
+[[grunt-7-mt-cornet-tunnel.party]]
 pokemon_id = "croagunk"
 level = 38
 ability = "anticipation"
@@ -5458,7 +5317,7 @@ nature = "modest"
 moves = ["mud-bomb", "sucker-punch", "nasty-plot", "poison-jab"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-7-mt-cornet-tunnel-plat-1.party]]
+[[grunt-7-mt-cornet-tunnel.party]]
 pokemon_id = "stunky"
 level = 40
 ability = "stench"
@@ -5466,10 +5325,7 @@ nature = "hasty"
 moves = ["slash", "toxic", "night-slash", "memento"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-7-mt-cornet-tunnel-plat-2]
-name = "Grunt 7 (Mt Cornet Tunnel, Plat (2))"
-
-[[grunt-7-mt-cornet-tunnel-plat-2.party]]
+[[grunt-7-mt-cornet-tunnel.party]]
 pokemon_id = "croagunk"
 level = 42
 ability = "anticipation"
@@ -5631,10 +5487,10 @@ nature = "rash"
 moves = ["fake-out", "scratch", "growl"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[grunt-double-spear-pillar-plat-1]
-name = "Grunt Double (Spear Pillar, Plat (1))"
+[grunt-double-spear-pillar]
+name = "Grunt Double (Spear Pillar)"
 
-[[grunt-double-spear-pillar-plat-1.party]]
+[[grunt-double-spear-pillar.party]]
 pokemon_id = "croagunk"
 level = 39
 ability = "anticipation"
@@ -5642,26 +5498,7 @@ nature = "serious"
 moves = ["mud-bomb", "sucker-punch", "nasty-plot", "poison-jab"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-double-spear-pillar-plat-1.party]]
-pokemon_id = "stunky"
-level = 41
-ability = "stench"
-nature = "hasty"
-moves = ["slash", "toxic", "night-slash", "memento"]
-ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
-
-[[grunt-double-spear-pillar-plat-1.party]]
-pokemon_id = "glameow"
-level = 41
-ability = "limber"
-nature = "timid"
-moves = ["assist", "captivate", "slash", "sucker-punch"]
-ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
-
-[grunt-double-spear-pillar-plat-2]
-name = "Grunt Double (Spear Pillar, Plat (2))"
-
-[[grunt-double-spear-pillar-plat-2.party]]
+[[grunt-double-spear-pillar.party]]
 pokemon_id = "croagunk"
 level = 43
 ability = "anticipation"
@@ -5669,10 +5506,26 @@ nature = "docile"
 moves = ["sucker-punch", "nasty-plot", "poison-jab", "sludge-bomb"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[grunt-double-veilstone-city-plat-1]
-name = "Grunt Double (Veilstone City, Plat (1))"
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "stunky"
+level = 41
+ability = "stench"
+nature = "hasty"
+moves = ["slash", "toxic", "night-slash", "memento"]
+ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-double-veilstone-city-plat-1.party]]
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "glameow"
+level = 41
+ability = "limber"
+nature = "timid"
+moves = ["assist", "captivate", "slash", "sucker-punch"]
+ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
+
+[grunt-double-veilstone-city]
+name = "Grunt Double (Veilstone City)"
+
+[[grunt-double-veilstone-city.party]]
 pokemon_id = "zubat"
 level = 24
 ability = "inner-focus"
@@ -5680,7 +5533,7 @@ nature = "calm"
 moves = ["astonish", "bite", "wing-attack", "confuse-ray"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-double-veilstone-city-plat-1.party]]
+[[grunt-double-veilstone-city.party]]
 pokemon_id = "stunky"
 level = 26
 ability = "stench"
@@ -5688,23 +5541,20 @@ nature = "timid"
 moves = ["fury-swipes", "smokescreen", "feint", "slash"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[[grunt-double-veilstone-city-plat-1.party]]
-pokemon_id = "croagunk"
-level = 26
-ability = "anticipation"
-nature = "hasty"
-moves = ["pursuit", "feint-attack", "revenge", "swagger"]
-ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
-
-[grunt-double-veilstone-city-plat-2]
-name = "Grunt Double (Veilstone City, Plat (2))"
-
-[[grunt-double-veilstone-city-plat-2.party]]
+[[grunt-double-veilstone-city.party]]
 pokemon_id = "zubat"
 level = 24
 ability = "inner-focus"
 nature = "quiet"
 moves = ["astonish", "bite", "wing-attack", "confuse-ray"]
+ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
+
+[[grunt-double-veilstone-city.party]]
+pokemon_id = "croagunk"
+level = 26
+ability = "anticipation"
+nature = "hasty"
+moves = ["pursuit", "feint-attack", "revenge", "swagger"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [grunt-valor-lakefront]
@@ -5718,11 +5568,11 @@ nature = "impish"
 moves = ["revenge", "swagger", "mud-bomb", "sucker-punch"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
-[guitarist-jerry-plat-1]
-name = "Jerry (Plat (1))"
+[guitarist-jerry]
+name = "Jerry"
 trainer_class = "Guitarist"
 
-[[guitarist-jerry-plat-1.party]]
+[[guitarist-jerry.party]]
 pokemon_id = "magnemite"
 level = 44
 ability = "magnet-pull"
@@ -5730,7 +5580,7 @@ nature = "rash"
 moves = ["magnet-bomb", "screech", "discharge", "mirror-shot"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[[guitarist-jerry-plat-1.party]]
+[[guitarist-jerry.party]]
 pokemon_id = "luxio"
 level = 44
 ability = "rivalry"
@@ -5738,11 +5588,7 @@ nature = "bashful"
 moves = ["swagger", "thunder-fang", "crunch", "scary-face"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[guitarist-jerry-plat-2]
-name = "Jerry (Plat (2))"
-trainer_class = "Guitarist"
-
-[[guitarist-jerry-plat-2.party]]
+[[guitarist-jerry.party]]
 pokemon_id = "luxio"
 level = 44
 ability = "rivalry"
@@ -5762,11 +5608,11 @@ nature = "hasty"
 moves = ["thunderbolt", "slam", "thunder-wave", "quick-attack"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[guitarist-preston-plat-1]
-name = "Preston (Plat (1))"
+[guitarist-preston]
+name = "Preston"
 trainer_class = "Guitarist"
 
-[[guitarist-preston-plat-1.party]]
+[[guitarist-preston.party]]
 pokemon_id = "luxio"
 level = 45
 ability = "rivalry"
@@ -5774,11 +5620,7 @@ nature = "lonely"
 moves = ["swagger", "thunder-fang", "crunch", "scary-face"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[guitarist-preston-plat-2]
-name = "Preston (Plat (2))"
-trainer_class = "Guitarist"
-
-[[guitarist-preston-plat-2.party]]
+[[guitarist-preston.party]]
 pokemon_id = "luxio"
 level = 45
 ability = "rivalry"
@@ -5874,11 +5716,11 @@ nature = "mild"
 moves = ["sandstorm", "slam", "rock-polish", "dragon-breath"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-daniel-plat-1]
-name = "Daniel (Plat (1))"
+[hiker-daniel]
+name = "Daniel"
 trainer_class = "Hiker"
 
-[[hiker-daniel-plat-1.party]]
+[[hiker-daniel.party]]
 pokemon_id = "geodude"
 level = 10
 ability = "rock-head"
@@ -5886,11 +5728,7 @@ nature = "bashful"
 moves = ["tackle", "defense-curl", "mud-sport", "rock-polish"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-daniel-plat-2]
-name = "Daniel (Plat (2))"
-trainer_class = "Hiker"
-
-[[hiker-daniel-plat-2.party]]
+[[hiker-daniel.party]]
 pokemon_id = "geodude"
 level = 11
 ability = "rock-head"
@@ -5898,11 +5736,7 @@ nature = "impish"
 moves = ["defense-curl", "mud-sport", "rock-polish", "rock-throw"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-daniel-plat-3]
-name = "Daniel (Plat (3))"
-trainer_class = "Hiker"
-
-[[hiker-daniel-plat-3.party]]
+[[hiker-daniel.party]]
 pokemon_id = "geodude"
 level = 12
 ability = "rock-head"
@@ -5942,11 +5776,11 @@ nature = "serious"
 moves = ["tackle", "harden", "rock-throw", "block"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-kevin-plat-1]
-name = "Kevin (Plat (1))"
+[hiker-kevin]
+name = "Kevin"
 trainer_class = "Hiker"
 
-[[hiker-kevin-plat-1.party]]
+[[hiker-kevin.party]]
 pokemon_id = "geodude"
 level = 17
 ability = "rock-head"
@@ -5954,7 +5788,15 @@ nature = "impish"
 moves = ["mud-sport", "rock-polish", "rock-throw", "magnitude"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[hiker-kevin-plat-1.party]]
+[[hiker-kevin.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "impish"
+moves = ["mud-sport", "rock-polish", "rock-throw", "magnitude"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[hiker-kevin.party]]
 pokemon_id = "onix"
 level = 19
 ability = "rock-head"
@@ -5962,23 +5804,7 @@ nature = "impish"
 moves = ["screech", "rock-throw", "rage", "rock-tomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-kevin-plat-2]
-name = "Kevin (Plat (2))"
-trainer_class = "Hiker"
-
-[[hiker-kevin-plat-2.party]]
-pokemon_id = "geodude"
-level = 17
-ability = "rock-head"
-nature = "impish"
-moves = ["mud-sport", "rock-polish", "rock-throw", "magnitude"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[hiker-kevin-plat-3]
-name = "Kevin (Plat (3))"
-trainer_class = "Hiker"
-
-[[hiker-kevin-plat-3.party]]
+[[hiker-kevin.party]]
 pokemon_id = "geodude"
 level = 19
 ability = "rock-head"
@@ -6050,11 +5876,11 @@ nature = "careful"
 moves = ["bind", "screech", "rock-throw", "rage"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-reginald-plat-1]
-name = "Reginald (Plat (1))"
+[hiker-reginald]
+name = "Reginald"
 trainer_class = "Hiker"
 
-[[hiker-reginald-plat-1.party]]
+[[hiker-reginald.party]]
 pokemon_id = "geodude"
 level = 20
 ability = "rock-head"
@@ -6062,11 +5888,7 @@ nature = "mild"
 moves = ["rock-polish", "rock-throw", "magnitude", "self-destruct"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-reginald-plat-2]
-name = "Reginald (Plat (2))"
-trainer_class = "Hiker"
-
-[[hiker-reginald-plat-2.party]]
+[[hiker-reginald.party]]
 pokemon_id = "geodude"
 level = 20
 ability = "rock-head"
@@ -6086,11 +5908,11 @@ nature = "sassy"
 moves = ["tackle", "harden", "rock-throw", "block"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-theodore-plat-1]
-name = "Theodore (Plat (1))"
+[hiker-theodore]
+name = "Theodore"
 trainer_class = "Hiker"
 
-[[hiker-theodore-plat-1.party]]
+[[hiker-theodore.party]]
 pokemon_id = "onix"
 level = 18
 ability = "rock-head"
@@ -6098,11 +5920,7 @@ nature = "gentle"
 moves = ["screech", "rock-throw", "rage", "rock-tomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[hiker-theodore-plat-2]
-name = "Theodore (Plat (2))"
-trainer_class = "Hiker"
-
-[[hiker-theodore-plat-2.party]]
+[[hiker-theodore.party]]
 pokemon_id = "onix"
 level = 20
 ability = "rock-head"
@@ -6182,11 +6000,11 @@ nature = "modest"
 moves = ["giga-impact", "earthquake", "scary-face", "assurance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[jogger-craig-plat-1]
-name = "Craig (Plat (1))"
+[jogger-craig]
+name = "Craig"
 trainer_class = "Jogger"
 
-[[jogger-craig-plat-1.party]]
+[[jogger-craig.party]]
 pokemon_id = "luxio"
 level = 22
 ability = "rivalry"
@@ -6194,11 +6012,7 @@ nature = "naughty"
 moves = ["leer", "charge", "spark", "bite"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[jogger-craig-plat-2]
-name = "Craig (Plat (2))"
-trainer_class = "Jogger"
-
-[[jogger-craig-plat-2.party]]
+[[jogger-craig.party]]
 pokemon_id = "luxio"
 level = 24
 ability = "rivalry"
@@ -7085,10 +6899,10 @@ nature = "lax"
 moves = ["slash", "shadow-claw", "aerial-ace", "hypnosis"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[mars-and-jupiter-spear-pillar-plat-1]
-name = "Mars and Jupiter (Spear Pillar, Plat (1))"
+[mars-and-jupiter-spear-pillar]
+name = "Mars and Jupiter (Spear Pillar)"
 
-[[mars-and-jupiter-spear-pillar-plat-1.party]]
+[[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "bronzor"
 level = 44
 ability = "levitate"
@@ -7096,7 +6910,7 @@ nature = "brave"
 moves = ["gyro-ball", "extrasensory", "light-screen", "confuse-ray"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[[mars-and-jupiter-spear-pillar-plat-1.party]]
+[[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "golbat"
 level = 44
 ability = "inner-focus"
@@ -7104,7 +6918,7 @@ nature = "lonely"
 moves = ["air-cutter", "bite", "poison-fang", "confuse-ray"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[[mars-and-jupiter-spear-pillar-plat-1.party]]
+[[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "purugly"
 level = 46
 ability = "thick-fat"
@@ -7113,19 +6927,7 @@ nature = "jolly"
 moves = ["slash", "shadow-claw", "aerial-ace", "hypnosis"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[[mars-and-jupiter-spear-pillar-plat-1.party]]
-pokemon_id = "skuntank"
-level = 46
-ability = "stench"
-held_item = "sitrus-berry"
-nature = "relaxed"
-moves = ["night-slash", "poison-jab", "flamethrower", "smokescreen"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[mars-and-jupiter-spear-pillar-plat-2]
-name = "Mars and Jupiter (Spear Pillar, Plat (2))"
-
-[[mars-and-jupiter-spear-pillar-plat-2.party]]
+[[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "bronzor"
 level = 44
 ability = "levitate"
@@ -7133,12 +6935,21 @@ nature = "quirky"
 moves = ["gyro-ball", "extrasensory", "rock-slide", "reflect"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[[mars-and-jupiter-spear-pillar-plat-2.party]]
+[[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "golbat"
 level = 44
 ability = "inner-focus"
 nature = "brave"
 moves = ["sludge-bomb", "air-cutter", "giga-drain", "mean-look"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "skuntank"
+level = 46
+ability = "stench"
+held_item = "sitrus-berry"
+nature = "relaxed"
+moves = ["night-slash", "poison-jab", "flamethrower", "smokescreen"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [ninja-boy-brennan]
@@ -7205,11 +7016,11 @@ nature = "impish"
 moves = ["wing-attack", "confuse-ray", "air-cutter", "mean-look"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ninja-boy-fabian-plat-1]
-name = "Fabian (Plat (1))"
+[ninja-boy-fabian]
+name = "Fabian"
 trainer_class = "Ninja Boy"
 
-[[ninja-boy-fabian-plat-1.party]]
+[[ninja-boy-fabian.party]]
 pokemon_id = "croagunk"
 level = 31
 ability = "anticipation"
@@ -7217,11 +7028,7 @@ nature = "naive"
 moves = ["revenge", "swagger", "mud-bomb", "sucker-punch"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ninja-boy-fabian-plat-2]
-name = "Fabian (Plat (2))"
-trainer_class = "Ninja Boy"
-
-[[ninja-boy-fabian-plat-2.party]]
+[[ninja-boy-fabian.party]]
 pokemon_id = "croagunk"
 level = 31
 ability = "anticipation"
@@ -7317,11 +7124,11 @@ nature = "lax"
 moves = ["feint-attack", "revenge", "swagger", "mud-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ninja-boy-zach-plat-1]
-name = "Zach (Plat (1))"
+[ninja-boy-zach]
+name = "Zach"
 trainer_class = "Ninja Boy"
 
-[[ninja-boy-zach-plat-1.party]]
+[[ninja-boy-zach.party]]
 pokemon_id = "zubat"
 level = 14
 ability = "inner-focus"
@@ -7329,11 +7136,7 @@ nature = "serious"
 moves = ["leech-life", "supersonic", "astonish", "bite"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ninja-boy-zach-plat-2]
-name = "Zach (Plat (2))"
-trainer_class = "Ninja Boy"
-
-[[ninja-boy-zach-plat-2.party]]
+[[ninja-boy-zach.party]]
 pokemon_id = "zubat"
 level = 14
 ability = "inner-focus"
@@ -7341,11 +7144,7 @@ nature = "serious"
 moves = ["leech-life", "supersonic", "astonish", "bite"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ninja-boy-zach-plat-3]
-name = "Zach (Plat (3))"
-trainer_class = "Ninja Boy"
-
-[[ninja-boy-zach-plat-3.party]]
+[[ninja-boy-zach.party]]
 pokemon_id = "zubat"
 level = 14
 ability = "inner-focus"
@@ -7749,10 +7548,10 @@ nature = "rash"
 moves = ["thunder-shock", "tail-whip", "quick-attack", "thunderbolt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[poke-kid-janet-plat-1]
-name = "Poke Kid Janet (Plat (1))"
+[poke-kid-janet]
+name = "Poke Kid Janet"
 
-[[poke-kid-janet-plat-1.party]]
+[[poke-kid-janet.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7760,10 +7559,7 @@ nature = "relaxed"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[poke-kid-janet-plat-2]
-name = "Poke Kid Janet (Plat (2))"
-
-[[poke-kid-janet-plat-2.party]]
+[[poke-kid-janet.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7771,10 +7567,10 @@ nature = "relaxed"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[poke-kid-meghan-plat-1]
-name = "Poke Kid Meghan (Plat (1))"
+[poke-kid-meghan]
+name = "Poke Kid Meghan"
 
-[[poke-kid-meghan-plat-1.party]]
+[[poke-kid-meghan.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7782,10 +7578,7 @@ nature = "jolly"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[poke-kid-meghan-plat-2]
-name = "Poke Kid Meghan (Plat (2))"
-
-[[poke-kid-meghan-plat-2.party]]
+[[poke-kid-meghan.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7793,10 +7586,7 @@ nature = "jolly"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[poke-kid-meghan-plat-3]
-name = "Poke Kid Meghan (Plat (3))"
-
-[[poke-kid-meghan-plat-3.party]]
+[[poke-kid-meghan.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7804,10 +7594,7 @@ nature = "jolly"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[poke-kid-meghan-plat-4]
-name = "Poke Kid Meghan (Plat (4))"
-
-[[poke-kid-meghan-plat-4.party]]
+[[poke-kid-meghan.party]]
 pokemon_id = "pikachu"
 level = 42
 ability = "static"
@@ -7815,10 +7602,10 @@ nature = "jolly"
 moves = ["feint", "agility", "discharge", "light-screen"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[pokefan-leonard-plat-1]
-name = "Pokefan Leonard (Plat (1))"
+[pokefan-leonard]
+name = "Pokefan Leonard"
 
-[[pokefan-leonard-plat-1.party]]
+[[pokefan-leonard.party]]
 pokemon_id = "pichu"
 level = 19
 ability = "static"
@@ -7827,25 +7614,22 @@ nature = "calm"
 moves = ["tail-whip", "thunder-wave", "sweet-kiss", "nasty-plot"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[pokefan-leonard-plat-1.party]]
+[[pokefan-leonard.party]]
+pokemon_id = "pichu"
+level = 19
+ability = "static"
+held_item = "sitrus-berry"
+nature = "calm"
+moves = ["tail-whip", "thunder-wave", "sweet-kiss", "nasty-plot"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[pokefan-leonard.party]]
 pokemon_id = "pikachu"
 level = 22
 ability = "static"
 held_item = "sitrus-berry"
 nature = "serious"
 moves = ["thunder-wave", "quick-attack", "double-team", "slam"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[pokefan-leonard-plat-2]
-name = "Pokefan Leonard (Plat (2))"
-
-[[pokefan-leonard-plat-2.party]]
-pokemon_id = "pichu"
-level = 19
-ability = "static"
-held_item = "sitrus-berry"
-nature = "calm"
-moves = ["tail-whip", "thunder-wave", "sweet-kiss", "nasty-plot"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [pokefan-meredith]
@@ -10285,11 +10069,11 @@ nature = "calm"
 moves = ["hypnosis", "imprison", "confuse-ray", "extrasensory"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ruin-maniac-harry-plat-1]
-name = "Harry (Plat (1))"
+[ruin-maniac-harry]
+name = "Harry"
 trainer_class = "Ruin Maniac"
 
-[[ruin-maniac-harry-plat-1.party]]
+[[ruin-maniac-harry.party]]
 pokemon_id = "bronzor"
 level = 28
 ability = "levitate"
@@ -10297,11 +10081,7 @@ nature = "serious"
 moves = ["imprison", "confuse-ray", "extrasensory", "iron-defense"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ruin-maniac-harry-plat-2]
-name = "Harry (Plat (2))"
-trainer_class = "Ruin Maniac"
-
-[[ruin-maniac-harry-plat-2.party]]
+[[ruin-maniac-harry.party]]
 pokemon_id = "bronzor"
 level = 30
 ability = "levitate"
@@ -10309,11 +10089,7 @@ nature = "modest"
 moves = ["confuse-ray", "extrasensory", "iron-defense", "safeguard"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ruin-maniac-harry-plat-3]
-name = "Harry (Plat (3))"
-trainer_class = "Ruin Maniac"
-
-[[ruin-maniac-harry-plat-3.party]]
+[[ruin-maniac-harry.party]]
 pokemon_id = "bronzor"
 level = 32
 ability = "levitate"
@@ -10377,11 +10153,11 @@ nature = "hardy"
 moves = ["feint-attack", "future-sight", "gyro-ball", "block"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[ruin-maniac-karl-plat-1]
-name = "Karl (Plat (1))"
+[ruin-maniac-karl]
+name = "Karl"
 trainer_class = "Ruin Maniac"
 
-[[ruin-maniac-karl-plat-1.party]]
+[[ruin-maniac-karl.party]]
 pokemon_id = "geodude"
 level = 19
 ability = "rock-head"
@@ -10389,24 +10165,20 @@ nature = "mild"
 moves = ["rock-polish", "rock-throw", "magnitude", "self-destruct"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[ruin-maniac-karl-plat-1.party]]
-pokemon_id = "bronzor"
-level = 23
-ability = "levitate"
-nature = "serious"
-moves = ["hypnosis", "imprison", "confuse-ray", "extrasensory"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[ruin-maniac-karl-plat-2]
-name = "Karl (Plat (2))"
-trainer_class = "Ruin Maniac"
-
-[[ruin-maniac-karl-plat-2.party]]
+[[ruin-maniac-karl.party]]
 pokemon_id = "geodude"
 level = 21
 ability = "rock-head"
 nature = "lax"
 moves = ["rock-polish", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[ruin-maniac-karl.party]]
+pokemon_id = "bronzor"
+level = 23
+ability = "levitate"
+nature = "serious"
+moves = ["hypnosis", "imprison", "confuse-ray", "extrasensory"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [ruin-maniac-larry]
@@ -10789,11 +10561,11 @@ nature = "timid"
 moves = ["quick-attack"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[school-kid-mackenzie-plat-1]
-name = "Mackenzie (Plat (1))"
+[school-kid-mackenzie]
+name = "Mackenzie"
 trainer_class = "School Kid"
 
-[[school-kid-mackenzie-plat-1.party]]
+[[school-kid-mackenzie.party]]
 pokemon_id = "drifloon"
 level = 21
 ability = "aftermath"
@@ -10801,11 +10573,7 @@ nature = "quiet"
 moves = ["payback", "gust", "astonish", "minimize"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[school-kid-mackenzie-plat-2]
-name = "Mackenzie (Plat (2))"
-trainer_class = "School Kid"
-
-[[school-kid-mackenzie-plat-2.party]]
+[[school-kid-mackenzie.party]]
 pokemon_id = "drifloon"
 level = 21
 ability = "aftermath"
@@ -11217,11 +10985,11 @@ nature = "lonely"
 moves = ["blizzard", "hail", "ice-shard", "captivate"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[skier-shawn-plat-1]
-name = "Shawn (Plat (1))"
+[skier-shawn]
+name = "Shawn"
 trainer_class = "Skier"
 
-[[skier-shawn-plat-1.party]]
+[[skier-shawn.party]]
 pokemon_id = "snover"
 level = 35
 ability = "snow-warning"
@@ -11229,11 +10997,7 @@ nature = "jolly"
 moves = ["swagger", "mist", "ice-shard", "ingrain"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[skier-shawn-plat-2]
-name = "Shawn (Plat (2))"
-trainer_class = "Skier"
-
-[[skier-shawn-plat-2.party]]
+[[skier-shawn.party]]
 pokemon_id = "snover"
 level = 36
 ability = "snow-warning"
@@ -11241,11 +11005,7 @@ nature = "hasty"
 moves = ["mist", "ice-shard", "ingrain", "wood-hammer"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[skier-shawn-plat-3]
-name = "Shawn (Plat (3))"
-trainer_class = "Skier"
-
-[[skier-shawn-plat-3.party]]
+[[skier-shawn.party]]
 pokemon_id = "snover"
 level = 37
 ability = "snow-warning"
@@ -11501,11 +11261,11 @@ nature = "adamant"
 moves = ["bubble-beam", "wrap", "barrier", "water-pulse"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-evan-plat-1]
-name = "Evan (Plat (1))"
+[swimmer-evan]
+name = "Evan"
 trainer_class = "Swimmer"
 
-[[swimmer-evan-plat-1.party]]
+[[swimmer-evan.party]]
 pokemon_id = "golduck"
 level = 32
 ability = "damp"
@@ -11513,11 +11273,7 @@ nature = "lonely"
 moves = ["confusion", "water-pulse", "fury-swipes", "screech"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-evan-plat-2]
-name = "Evan (Plat (2))"
-trainer_class = "Swimmer"
-
-[[swimmer-evan-plat-2.party]]
+[[swimmer-evan.party]]
 pokemon_id = "golduck"
 level = 34
 ability = "damp"
@@ -11645,11 +11401,11 @@ nature = "lax"
 moves = ["rollout", "bubble-beam", "aqua-ring", "double-edge"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-jessica-plat-1]
-name = "Jessica (Plat (1))"
+[swimmer-jessica]
+name = "Jessica"
 trainer_class = "Swimmer"
 
-[[swimmer-jessica-plat-1.party]]
+[[swimmer-jessica.party]]
 pokemon_id = "goldeen"
 level = 30
 ability = "swift-swim"
@@ -11657,19 +11413,7 @@ nature = "lax"
 moves = ["horn-attack", "water-pulse", "flail", "aqua-ring"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[swimmer-jessica-plat-1.party]]
-pokemon_id = "seaking"
-level = 33
-ability = "swift-swim"
-nature = "lonely"
-moves = ["water-pulse", "flail", "aqua-ring", "fury-attack"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[swimmer-jessica-plat-2]
-name = "Jessica (Plat (2))"
-trainer_class = "Swimmer"
-
-[[swimmer-jessica-plat-2.party]]
+[[swimmer-jessica.party]]
 pokemon_id = "goldeen"
 level = 30
 ability = "swift-swim"
@@ -11677,15 +11421,19 @@ nature = "lax"
 moves = ["horn-attack", "water-pulse", "flail", "aqua-ring"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-jessica-plat-3]
-name = "Jessica (Plat (3))"
-trainer_class = "Swimmer"
-
-[[swimmer-jessica-plat-3.party]]
+[[swimmer-jessica.party]]
 pokemon_id = "goldeen"
 level = 31
 ability = "swift-swim"
 nature = "jolly"
+moves = ["water-pulse", "flail", "aqua-ring", "fury-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[swimmer-jessica.party]]
+pokemon_id = "seaking"
+level = 33
+ability = "swift-swim"
+nature = "lonely"
 moves = ["water-pulse", "flail", "aqua-ring", "fury-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
@@ -11961,11 +11709,11 @@ nature = "bold"
 moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-sheltin-plat-1]
-name = "Sheltin (Plat (1))"
+[swimmer-sheltin]
+name = "Sheltin"
 trainer_class = "Swimmer"
 
-[[swimmer-sheltin-plat-1.party]]
+[[swimmer-sheltin.party]]
 pokemon_id = "gyarados"
 level = 32
 ability = "intimidate"
@@ -11973,11 +11721,7 @@ nature = "naughty"
 moves = ["dragon-rage", "leer", "twister", "ice-fang"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-sheltin-plat-2]
-name = "Sheltin (Plat (2))"
-trainer_class = "Swimmer"
-
-[[swimmer-sheltin-plat-2.party]]
+[[swimmer-sheltin.party]]
 pokemon_id = "gyarados"
 level = 32
 ability = "intimidate"
@@ -11985,11 +11729,7 @@ nature = "naughty"
 moves = ["dragon-rage", "leer", "twister", "ice-fang"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[swimmer-sheltin-plat-3]
-name = "Sheltin (Plat (3))"
-trainer_class = "Swimmer"
-
-[[swimmer-sheltin-plat-3.party]]
+[[swimmer-sheltin.party]]
 pokemon_id = "gyarados"
 level = 32
 ability = "intimidate"
@@ -12229,11 +11969,11 @@ nature = "hasty"
 moves = ["water-gun", "rollout", "hyper-fang", "yawn"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[tuber-jared-plat-1]
-name = "Jared (Plat (1))"
+[tuber-jared]
+name = "Jared"
 trainer_class = "Tuber"
 
-[[tuber-jared-plat-1.party]]
+[[tuber-jared.party]]
 pokemon_id = "shellos"
 level = 25
 ability = "sticky-hold"
@@ -12241,11 +11981,7 @@ nature = "quirky"
 moves = ["water-pulse", "mud-bomb", "hidden-power", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-jared-plat-2]
-name = "Jared (Plat (2))"
-trainer_class = "Tuber"
-
-[[tuber-jared-plat-2.party]]
+[[tuber-jared.party]]
 pokemon_id = "shellos"
 level = 25
 ability = "sticky-hold"
@@ -12253,11 +11989,7 @@ nature = "quirky"
 moves = ["water-pulse", "mud-bomb", "hidden-power", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-jared-plat-3]
-name = "Jared (Plat (3))"
-trainer_class = "Tuber"
-
-[[tuber-jared-plat-3.party]]
+[[tuber-jared.party]]
 pokemon_id = "shellos"
 level = 26
 ability = "sticky-hold"
@@ -12265,47 +11997,11 @@ nature = "naive"
 moves = ["water-pulse", "mud-bomb", "hidden-power", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-jared-rematch-2-plat-1]
-name = "Jared (Rematch 2, Plat (1))"
+[tuber-jared-rematch]
+name = "Jared (Rematch)"
 trainer_class = "Tuber"
 
-[[tuber-jared-rematch-2-plat-1.party]]
-pokemon_id = "gastrodon"
-level = 51
-ability = "sticky-hold"
-nature = "hardy"
-moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[tuber-jared-rematch-2-plat-2]
-name = "Jared (Rematch 2, Plat (2))"
-trainer_class = "Tuber"
-
-[[tuber-jared-rematch-2-plat-2.party]]
-pokemon_id = "gastrodon"
-level = 51
-ability = "sticky-hold"
-nature = "hardy"
-moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[tuber-jared-rematch-2-plat-3]
-name = "Jared (Rematch 2, Plat (3))"
-trainer_class = "Tuber"
-
-[[tuber-jared-rematch-2-plat-3.party]]
-pokemon_id = "gastrodon"
-level = 51
-ability = "sticky-hold"
-nature = "hardy"
-moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[tuber-jared-rematch-plat-1]
-name = "Jared (Rematch, Plat (1))"
-trainer_class = "Tuber"
-
-[[tuber-jared-rematch-plat-1.party]]
+[[tuber-jared-rematch.party]]
 pokemon_id = "shellos"
 level = 32
 ability = "sticky-hold"
@@ -12313,11 +12009,7 @@ nature = "gentle"
 moves = ["mud-bomb", "hidden-power", "rain-dance", "body-slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-jared-rematch-plat-2]
-name = "Jared (Rematch, Plat (2))"
-trainer_class = "Tuber"
-
-[[tuber-jared-rematch-plat-2.party]]
+[[tuber-jared-rematch.party]]
 pokemon_id = "shellos"
 level = 32
 ability = "sticky-hold"
@@ -12325,11 +12017,7 @@ nature = "gentle"
 moves = ["mud-bomb", "hidden-power", "rain-dance", "body-slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-jared-rematch-plat-3]
-name = "Jared (Rematch, Plat (3))"
-trainer_class = "Tuber"
-
-[[tuber-jared-rematch-plat-3.party]]
+[[tuber-jared-rematch.party]]
 pokemon_id = "shellos"
 level = 32
 ability = "sticky-hold"
@@ -12337,11 +12025,39 @@ nature = "gentle"
 moves = ["mud-bomb", "hidden-power", "rain-dance", "body-slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-mariel-plat-1]
-name = "Mariel (Plat (1))"
+[tuber-jared-rematch-2]
+name = "Jared (Rematch 2)"
 trainer_class = "Tuber"
 
-[[tuber-mariel-plat-1.party]]
+[[tuber-jared-rematch-2.party]]
+pokemon_id = "gastrodon"
+level = 51
+ability = "sticky-hold"
+nature = "hardy"
+moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[tuber-jared-rematch-2.party]]
+pokemon_id = "gastrodon"
+level = 51
+ability = "sticky-hold"
+nature = "hardy"
+moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[tuber-jared-rematch-2.party]]
+pokemon_id = "gastrodon"
+level = 51
+ability = "sticky-hold"
+nature = "hardy"
+moves = ["hidden-power", "rain-dance", "body-slam", "muddy-water"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[tuber-mariel]
+name = "Mariel"
+trainer_class = "Tuber"
+
+[[tuber-mariel.party]]
 pokemon_id = "marill"
 level = 31
 ability = "thick-fat"
@@ -12349,11 +12065,7 @@ nature = "timid"
 moves = ["rollout", "bubble-beam", "aqua-ring", "double-edge"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-mariel-plat-2]
-name = "Mariel (Plat (2))"
-trainer_class = "Tuber"
-
-[[tuber-mariel-plat-2.party]]
+[[tuber-mariel.party]]
 pokemon_id = "marill"
 level = 33
 ability = "thick-fat"
@@ -12361,11 +12073,11 @@ nature = "bold"
 moves = ["bubble-beam", "aqua-ring", "double-edge", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-trenton-plat-1]
-name = "Trenton (Plat (1))"
+[tuber-trenton]
+name = "Trenton"
 trainer_class = "Tuber"
 
-[[tuber-trenton-plat-1.party]]
+[[tuber-trenton.party]]
 pokemon_id = "shellos"
 level = 31
 ability = "sticky-hold"
@@ -12373,11 +12085,7 @@ nature = "calm"
 moves = ["mud-bomb", "hidden-power", "rain-dance", "body-slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[tuber-trenton-plat-2]
-name = "Trenton (Plat (2))"
-trainer_class = "Tuber"
-
-[[tuber-trenton-plat-2.party]]
+[[tuber-trenton.party]]
 pokemon_id = "shellos"
 level = 33
 ability = "sticky-hold"
@@ -12405,11 +12113,11 @@ nature = "sassy"
 moves = ["double-slap", "mimic", "light-screen", "reflect"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[twins-liv-liz-plat-1]
-name = "Liv & Liz (Plat (1))"
+[twins-liv-liz]
+name = "Liv & Liz"
 trainer_class = "Twins"
 
-[[twins-liv-liz-plat-1.party]]
+[[twins-liv-liz.party]]
 pokemon_id = "pachirisu"
 level = 11
 ability = "run-away"
@@ -12417,11 +12125,7 @@ nature = "brave"
 moves = ["growl", "bide", "quick-attack", "charm"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[twins-liv-liz-plat-2]
-name = "Liv & Liz (Plat (2))"
-trainer_class = "Twins"
-
-[[twins-liv-liz-plat-2.party]]
+[[twins-liv-liz.party]]
 pokemon_id = "pachirisu"
 level = 11
 ability = "run-away"
@@ -12882,11 +12586,11 @@ nature = "calm"
 moves = ["sandstorm", "slam", "rock-polish", "dragon-breath"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-brendon-plat-1]
-name = "Brendon (Plat (1))"
+[worker-brendon]
+name = "Brendon"
 trainer_class = "Worker"
 
-[[worker-brendon-plat-1.party]]
+[[worker-brendon.party]]
 pokemon_id = "geodude"
 level = 33
 ability = "rock-head"
@@ -12894,24 +12598,20 @@ nature = "relaxed"
 moves = ["rollout", "rock-blast", "earthquake", "explosion"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[[worker-brendon-plat-1.party]]
+[[worker-brendon.party]]
+pokemon_id = "geodude"
+level = 33
+ability = "rock-head"
+nature = "relaxed"
+moves = ["rollout", "rock-blast", "earthquake", "explosion"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[worker-brendon.party]]
 pokemon_id = "machoke"
 level = 36
 ability = "guts"
 nature = "adamant"
 moves = ["revenge", "vital-throw", "submission", "wake-up-slap"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[worker-brendon-plat-2]
-name = "Brendon (Plat (2))"
-trainer_class = "Worker"
-
-[[worker-brendon-plat-2.party]]
-pokemon_id = "geodude"
-level = 33
-ability = "rock-head"
-nature = "relaxed"
-moves = ["rollout", "rock-blast", "earthquake", "explosion"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [worker-colin]
@@ -12978,11 +12678,11 @@ nature = "calm"
 moves = ["spark", "magnet-bomb"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[worker-gerardo-plat-1]
-name = "Gerardo (Plat (1))"
+[worker-gerardo]
+name = "Gerardo"
 trainer_class = "Worker"
 
-[[worker-gerardo-plat-1.party]]
+[[worker-gerardo.party]]
 pokemon_id = "magnemite"
 level = 35
 ability = "magnet-pull"
@@ -12990,11 +12690,7 @@ nature = "sassy"
 moves = ["supersonic", "magnet-bomb", "spark"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[worker-gerardo-plat-2]
-name = "Gerardo (Plat (2))"
-trainer_class = "Worker"
-
-[[worker-gerardo-plat-2.party]]
+[[worker-gerardo.party]]
 pokemon_id = "magnemite"
 level = 35
 ability = "magnet-pull"
@@ -13002,11 +12698,11 @@ nature = "sassy"
 moves = ["thunder-wave", "magnet-bomb", "spark"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[worker-holden-plat-1]
-name = "Holden (Plat (1))"
+[worker-holden]
+name = "Holden"
 trainer_class = "Worker"
 
-[[worker-holden-plat-1.party]]
+[[worker-holden.party]]
 pokemon_id = "magnemite"
 level = 32
 ability = "magnet-pull"
@@ -13014,11 +12710,7 @@ nature = "mild"
 moves = ["thunder-wave", "spark", "lock-on", "magnet-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-holden-plat-2]
-name = "Holden (Plat (2))"
-trainer_class = "Worker"
-
-[[worker-holden-plat-2.party]]
+[[worker-holden.party]]
 pokemon_id = "magnemite"
 level = 32
 ability = "magnet-pull"
@@ -13026,11 +12718,7 @@ nature = "mild"
 moves = ["thunder-wave", "spark", "lock-on", "magnet-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-holden-plat-3]
-name = "Holden (Plat (3))"
-trainer_class = "Worker"
-
-[[worker-holden-plat-3.party]]
+[[worker-holden.party]]
 pokemon_id = "magnemite"
 level = 32
 ability = "magnet-pull"
@@ -13038,11 +12726,11 @@ nature = "mild"
 moves = ["thunder-wave", "spark", "lock-on", "magnet-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-jackson-plat-1]
-name = "Jackson (Plat (1))"
+[worker-jackson]
+name = "Jackson"
 trainer_class = "Worker"
 
-[[worker-jackson-plat-1.party]]
+[[worker-jackson.party]]
 pokemon_id = "magnemite"
 level = 34
 ability = "magnet-pull"
@@ -13050,11 +12738,7 @@ nature = "mild"
 moves = ["magnet-bomb", "spark", "thunder-wave"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[worker-jackson-plat-2]
-name = "Jackson (Plat (2))"
-trainer_class = "Worker"
-
-[[worker-jackson-plat-2.party]]
+[[worker-jackson.party]]
 pokemon_id = "magnemite"
 level = 34
 ability = "magnet-pull"
@@ -13062,11 +12746,7 @@ nature = "mild"
 moves = ["magnet-bomb", "spark", "thunder-wave"]
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
-[worker-jackson-plat-3]
-name = "Jackson (Plat (3))"
-trainer_class = "Worker"
-
-[[worker-jackson-plat-3.party]]
+[[worker-jackson.party]]
 pokemon_id = "magnemite"
 level = 34
 ability = "magnet-pull"
@@ -13086,11 +12766,11 @@ nature = "brave"
 moves = ["tackle", "defense-curl", "mud-sport", "rock-polish"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-noel-plat-1]
-name = "Noel (Plat (1))"
+[worker-noel]
+name = "Noel"
 trainer_class = "Worker"
 
-[[worker-noel-plat-1.party]]
+[[worker-noel.party]]
 pokemon_id = "magnemite"
 level = 34
 ability = "magnet-pull"
@@ -13098,11 +12778,7 @@ nature = "timid"
 moves = ["spark", "lock-on", "magnet-bomb", "screech"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[worker-noel-plat-2]
-name = "Noel (Plat (2))"
-trainer_class = "Worker"
-
-[[worker-noel-plat-2.party]]
+[[worker-noel.party]]
 pokemon_id = "magnemite"
 level = 36
 ability = "magnet-pull"

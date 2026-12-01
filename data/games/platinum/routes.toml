@@ -142,8 +142,8 @@ trainer_ids = [
   "lass-samantha",
   "aroma-lady-taylor",
   "bug-catcher-brandon",
-  "twins-liv-liz-plat-1",
-  "twins-liv-liz-plat-2",
+  "twins-liv-liz",
+
 ]
 
 [ravaged-path]
@@ -161,9 +161,8 @@ trainer_ids = [
   "picnicker-lauren",
   "hiker-justin",
   "youngster-austin",
-  "hiker-kevin-plat-1",
-  "hiker-kevin-plat-2",
-  "hiker-kevin-plat-3",
+  "hiker-kevin",
+
   "battle-girl-helen",
 ]
 
@@ -172,8 +171,8 @@ name = "Floaroma Meadow"
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-floaroma-meadow",
-  "grunt-2-floaroma-meadow-plat-1",
-  "grunt-2-floaroma-meadow-plat-2",
+  "grunt-2-floaroma-meadow",
+
 ]
 
 [valley-windworks]
@@ -189,9 +188,8 @@ trainer_ids = [
 story_order = 16
 trainer_ids = [
   "camper-jacob",
-  "hiker-daniel-plat-1",
-  "hiker-daniel-plat-2",
-  "hiker-daniel-plat-3",
+  "hiker-daniel",
+
   "aroma-lady-elizabeth",
   "camper-zackary",
   "picnicker-siena",
@@ -199,14 +197,10 @@ trainer_ids = [
   "battle-girl-kelsey",
   "picnicker-karina",
   "fisherman-joseph",
-  "fisherman-andrew-plat-1",
-  "fisherman-andrew-plat-2",
-  "fisherman-andrew-plat-3",
-  "fisherman-andrew-plat-4",
-  "fisherman-andrew-plat-5",
-  "fisherman-andrew-plat-6",
-  "fisherman-zachary-plat-1",
-  "fisherman-zachary-plat-2",
+  "fisherman-andrew",
+
+  "fisherman-zachary",
+
 ]
 
 [eterna-forest]
@@ -217,8 +211,8 @@ trainer_ids = [
   "psychic-lindsey",
   "psychic-elijah",
   "bug-catcher-philip",
-  "bug-catcher-donald-plat-1",
-  "bug-catcher-donald-plat-2",
+  "bug-catcher-donald",
+
   "psychic-kody",
   "psychic-rachael",
 ]
@@ -230,9 +224,8 @@ story_order = 18
 story_order = 19
 trainer_ids = [
   "lass-caroline",
-  "aroma-lady-jenna-plat-1",
-  "aroma-lady-jenna-plat-2",
-  "aroma-lady-jenna-plat-3",
+  "aroma-lady-jenna",
+
   "aroma-lady-angela",
   "leader-gardenia",
   "grunt-1-tgeb-1f",
@@ -247,16 +240,14 @@ trainer_ids = [
 [sinnoh-route-211]
 story_order = 20
 trainer_ids = [
-  "ninja-boy-zach-plat-1",
-  "ninja-boy-zach-plat-2",
-  "ninja-boy-zach-plat-3",
+  "ninja-boy-zach",
+
   "hiker-louis",
   "bird-keeper-alexandra",
   "black-belt-sean",
   "bird-keeper-katherine",
-  "ruin-maniac-harry-plat-1",
-  "ruin-maniac-harry-plat-2",
-  "ruin-maniac-harry-plat-3",
+  "ruin-maniac-harry",
+
   "ninja-boy-nick",
 ]
 
@@ -266,22 +257,21 @@ trainer_ids = [
   "cyclist-axel",
   "cyclist-megan",
   "cyclist-james",
-  "cyclist-nicole-plat-1",
-  "cyclist-nicole-plat-2",
-  "cyclist-nicole-plat-3",
+  "cyclist-nicole",
+
   "cyclist-john",
   "cyclist-ryan",
   "cyclist-rachel",
   "cyclist-kayla",
-  "hiker-theodore-plat-1",
-  "hiker-theodore-plat-2",
+  "hiker-theodore",
+
 ]
 
 [wayward-cave]
 story_order = 22
 trainer_ids = [
-  "hiker-reginald-plat-1",
-  "hiker-reginald-plat-2",
+  "hiker-reginald",
+
   "hiker-lorenzo",
   "lass-cassidy",
   "youngster-wayne",
@@ -298,14 +288,14 @@ story_order = 23
 trainer_ids = [
   "grunt-1-mt-cornet-3f",
   "grunt-2-mt-cornet-3f",
-  "grunt-3-mt-cornet-4f-plat-1",
-  "grunt-3-mt-cornet-4f-plat-2",
+  "grunt-3-mt-cornet-4f",
+
   "grunt-4-mt-cornet-4f",
   "grunt-5-mt-cornet-tunnel",
-  "grunt-6-mt-cornet-tunnel-plat-1",
-  "grunt-6-mt-cornet-tunnel-plat-2",
-  "grunt-7-mt-cornet-tunnel-plat-1",
-  "grunt-7-mt-cornet-tunnel-plat-2",
+  "grunt-6-mt-cornet-tunnel",
+
+  "grunt-7-mt-cornet-tunnel",
+
   "grunt-8-mt-cornet-6f",
   "grunt-9-mt-cornet-6f",
   "grunt-10-mt-cornet-7f",
@@ -329,10 +319,10 @@ trainer_ids = [
   "youngster-donny",
   "lass-molly",
   "school-kid-chance",
-  "school-kid-mackenzie-plat-1",
-  "school-kid-mackenzie-plat-2",
-  "ace-trainer-allen-plat-1",
-  "ace-trainer-allen-plat-2",
+  "school-kid-mackenzie",
+
+  "ace-trainer-allen",
+
   "ace-trainer-catherine",
   "leader-fantina",
 ]
@@ -358,11 +348,11 @@ story_order = 27
 trainer_ids = [
   "youngster-oliver",
   "roughneck-kirby",
-  "pokefan-leonard-plat-1",
-  "pokefan-leonard-plat-2",
+  "pokefan-leonard",
+
   "pokefan-rebekah",
-  "belle-pa-beth-bob-plat-1",
-  "belle-pa-beth-bob-plat-2",
+  "belle-pa-beth-bob",
+
   "young-couple-mike-nat",
 ]
 
@@ -372,8 +362,8 @@ story_order = 28
 [sinnoh-route-210]
 story_order = 29
 trainer_ids = [
-  "ruin-maniac-karl-plat-1",
-  "ruin-maniac-karl-plat-2",
+  "ruin-maniac-karl",
+
   "jogger-wyatt",
   "rancher-marco",
   "belle-pa-ava-matt",
@@ -384,8 +374,8 @@ trainer_ids = [
   "collector-edwin",
   "collector-fernando",
   "ruin-maniac-calvin",
-  "ninja-boy-fabian-plat-1",
-  "ninja-boy-fabian-plat-2",
+  "ninja-boy-fabian",
+
   "ninja-boy-brennan",
   "ninja-boy-bruce",
   "ninja-boy-joel",
@@ -403,12 +393,11 @@ trainer_ids = [
 [sinnoh-route-215]
 story_order = 30
 trainer_ids = [
-  "jogger-craig-plat-1",
-  "jogger-craig-plat-2",
+  "jogger-craig",
+
   "black-belt-derek",
-  "black-belt-gregory-plat-1",
-  "black-belt-gregory-plat-2",
-  "black-belt-gregory-plat-3",
+  "black-belt-gregory",
+
   "black-belt-nathaniel",
   "jogger-scott",
   "ace-trainer-dennis",
@@ -418,15 +407,14 @@ trainer_ids = [
 [veilstone-city]
 story_order = 31
 trainer_ids = [
-  "black-belt-colby-plat-1",
-  "black-belt-colby-plat-2",
-  "black-belt-colby-plat-3",
+  "black-belt-colby",
+
   "black-belt-darren",
   "black-belt-rafael",
   "black-belt-jeffery",
   "leader-maylene",
-  "grunt-double-veilstone-city-plat-1",
-  "grunt-double-veilstone-city-plat-2",
+  "grunt-double-veilstone-city",
+
   "grunt-1-galactic-warehouse",
   "grunt-2-galactic-warehouse",
   "grunt-1-tghq",
@@ -434,8 +422,8 @@ trainer_ids = [
   "scientist-fredrick",
   "grunt-3-tghq",
   "grunt-4-tghq",
-  "grunt-5-tghq-plat-1",
-  "grunt-5-tghq-plat-2",
+  "grunt-5-tghq",
+
   "grunt-6-tghq",
   "scientist-darrius",
   "grunt-7-tghq",
@@ -486,20 +474,18 @@ trainer_ids = [
 story_order = 34
 trainer_ids = [
   "tuber-chelsea",
-  "tuber-jared-plat-1",
-  "tuber-jared-plat-2",
-  "tuber-jared-plat-3",
-  "fisherman-kenneth-plat-1",
-  "fisherman-kenneth-plat-2",
+  "tuber-jared",
+
+  "fisherman-kenneth",
+
   "beauty-cyndy",
   "swimmer-haley",
   "sailor-paul",
-  "swimmer-evan-plat-1",
-  "swimmer-evan-plat-2",
+  "swimmer-evan",
+
   "swimmer-mary",
-  "swimmer-sheltin-plat-1",
-  "swimmer-sheltin-plat-2",
-  "swimmer-sheltin-plat-3",
+  "swimmer-sheltin",
+
 ]
 
 [pastoria-city]
@@ -528,11 +514,10 @@ trainer_ids = [
   "parasol-lady-sabrina",
   "parasol-lady-alexa",
   "fisherman-juan",
-  "fisherman-josh-plat-1",
-  "fisherman-josh-plat-2",
-  "fisherman-travis-plat-1",
-  "fisherman-travis-plat-2",
-  "fisherman-travis-plat-3",
+  "fisherman-josh",
+
+  "fisherman-travis",
+
   "collector-dean",
   "policeman-danny",
   "scientist-stefano",
@@ -570,12 +555,10 @@ trainer_ids = [
 [sinnoh-route-218]
 story_order = 40
 trainer_ids = [
-  "fisherman-miguel-plat-1",
-  "fisherman-miguel-plat-2",
-  "fisherman-luc-plat-1",
-  "fisherman-luc-plat-2",
-  "fisherman-luc-plat-3",
-  "fisherman-luc-plat-4",
+  "fisherman-miguel",
+
+  "fisherman-luc",
+
   "sailor-skyler",
   "guitarist-tony",
 ]
@@ -588,17 +571,15 @@ trainer_ids = [
   "rival-5-chimchar-canalave-city",
   "black-belt-ricky",
   "worker-gary",
-  "worker-jackson-plat-1",
-  "worker-jackson-plat-2",
-  "worker-jackson-plat-3",
+  "worker-jackson",
+
   "ace-trainer-cesar",
-  "worker-gerardo-plat-1",
-  "worker-gerardo-plat-2",
-  "black-belt-david-plat-1",
-  "black-belt-david-plat-2",
-  "ace-trainer-breanna-plat-1",
-  "ace-trainer-breanna-plat-2",
-  "ace-trainer-breanna-plat-3",
+  "worker-gerardo",
+
+  "black-belt-david",
+
+  "ace-trainer-breanna",
+
   "leader-byron",
 ]
 
@@ -607,15 +588,15 @@ story_order = 42
 trainer_ids = [
   "camper-lawrence",
   "picnicker-summer",
-  "worker-noel-plat-1",
-  "worker-noel-plat-2",
+  "worker-noel",
+
   "worker-braden",
   "hiker-damon",
   "hiker-maurice",
   "black-belt-kendal",
   "battle-girl-tyler",
-  "worker-brendon-plat-1",
-  "worker-brendon-plat-2",
+  "worker-brendon",
+
   "worker-quentin",
   "ace-trainer-jonah",
   "ace-trainer-brenda",
@@ -649,9 +630,8 @@ trainer_ids = [
 [sinnoh-route-217]
 story_order = 45
 trainer_ids = [
-  "skier-shawn-plat-1",
-  "skier-shawn-plat-2",
-  "skier-shawn-plat-3",
+  "skier-shawn",
+
   "ninja-boy-matthew",
   "skier-madison",
   "ninja-boy-ethan",
@@ -670,10 +650,10 @@ story_order = 47
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-anton",
-  "ace-trainer-alicia-plat-1",
-  "ace-trainer-alicia-plat-2",
-  "ace-trainer-savannah-plat-1",
-  "ace-trainer-savannah-plat-2",
+  "ace-trainer-alicia",
+
+  "ace-trainer-savannah",
+
   "ace-trainer-sergio",
   "ace-trainer-brenna",
   "ace-trainer-isaiah",
@@ -686,10 +666,10 @@ story_order = 48
 [spear-pillar]
 story_order = 49
 trainer_ids = [
-  "grunt-double-spear-pillar-plat-1",
-  "grunt-double-spear-pillar-plat-2",
-  "mars-and-jupiter-spear-pillar-plat-1",
-  "mars-and-jupiter-spear-pillar-plat-2",
+  "grunt-double-spear-pillar",
+
+  "mars-and-jupiter-spear-pillar",
+
   "cyrus-3-distortion-world",
 ]
 
@@ -704,11 +684,11 @@ trainer_ids = [
   "fisherman-alec",
   "fisherman-george",
   "fisherman-brett",
-  "fisherman-cole-plat-1",
-  "fisherman-cole-plat-2",
+  "fisherman-cole",
+
   "tuber-holly",
-  "poke-kid-janet-plat-1",
-  "poke-kid-janet-plat-2",
+  "poke-kid-janet",
+
   "policeman-thomas",
 ]
 
@@ -717,16 +697,14 @@ story_order = 51
 trainer_ids = [
   "school-kid-tiera",
   "school-kid-forrest",
-  "guitarist-jerry-plat-1",
-  "guitarist-jerry-plat-2",
-  "poke-kid-meghan-plat-1",
-  "poke-kid-meghan-plat-2",
-  "poke-kid-meghan-plat-3",
-  "poke-kid-meghan-plat-4",
+  "guitarist-jerry",
+
+  "poke-kid-meghan",
+
   "guitarist-lonnie",
   "ace-trainer-destiny",
-  "guitarist-preston-plat-1",
-  "guitarist-preston-plat-2",
+  "guitarist-preston",
+
   "ace-trainer-zachery",
   "leader-volkner",
 ]
@@ -798,26 +776,24 @@ trainer_ids = [
 [fuego-ironworks]
 trainer_ids = [
   "worker-dillan",
-  "worker-holden-plat-1",
-  "worker-holden-plat-2",
-  "worker-holden-plat-3",
+  "worker-holden",
+
   "worker-conrad",
 ]
 
 [sinnoh-route-219]
 trainer_ids = [
-  "tuber-mariel-plat-1",
-  "tuber-mariel-plat-2",
-  "tuber-trenton-plat-1",
-  "tuber-trenton-plat-2",
+  "tuber-mariel",
+
+  "tuber-trenton",
+
 ]
 
 [sinnoh-sea-route-220]
 trainer_ids = [
   "swimmer-katelyn",
-  "swimmer-jessica-plat-1",
-  "swimmer-jessica-plat-2",
-  "swimmer-jessica-plat-3",
+  "swimmer-jessica",
+
   "swimmer-erica",
   "swimmer-adrian",
   "swimmer-vincent",
@@ -829,9 +805,8 @@ trainer_ids = [
 
 [sinnoh-route-221]
 trainer_ids = [
-  "fisherman-cory-plat-1",
-  "fisherman-cory-plat-2",
-  "fisherman-cory-plat-3",
+  "fisherman-cory",
+
   "ace-trainer-shannon",
   "ace-trainer-jake",
   "collector-ivan",
