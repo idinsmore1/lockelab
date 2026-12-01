@@ -377,6 +377,7 @@ function WorkspaceShell({
         badgesEarned={badgesEarned}
         totalBadges={totalBadges}
         levelCap={levelCap}
+        levelCapTrainerName={nextBoss ? formatTrainerDisplayName(nextBoss.trainer) : null}
         workspaceMode={workspaceMode}
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
@@ -387,6 +388,14 @@ function WorkspaceShell({
           setWorkspaceMode("tracker");
           activateTab(RUN_TAB.id);
         }}
+        onGoToLevelCapTrainer={
+          nextBoss
+            ? () => {
+                setWorkspaceMode("tracker");
+                openTab("trainer", nextBoss.id, formatTrainerDisplayName(nextBoss.trainer));
+              }
+            : undefined
+        }
       />
 
       {workspaceMode === "tracker" ? (

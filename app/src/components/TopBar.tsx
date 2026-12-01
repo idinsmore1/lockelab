@@ -18,6 +18,7 @@ export interface TopBarProps {
   badgesEarned: number;
   totalBadges: number;
   levelCap: number | null;
+  levelCapTrainerName?: string | null;
   workspaceMode: WorkspaceMode;
   feedbackUrl: string;
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void;
@@ -25,6 +26,7 @@ export interface TopBarProps {
   onSelectRun: (runId: string) => void;
   onOpenNewRun: () => void;
   onGoToRunTab?: () => void;
+  onGoToLevelCapTrainer?: () => void;
 }
 
 /**
@@ -37,6 +39,7 @@ export function TopBar({
   badgesEarned,
   totalBadges,
   levelCap,
+  levelCapTrainerName,
   workspaceMode,
   feedbackUrl,
   onChangeWorkspaceMode,
@@ -44,6 +47,7 @@ export function TopBar({
   onSelectRun,
   onOpenNewRun,
   onGoToRunTab,
+  onGoToLevelCapTrainer,
 }: TopBarProps): ReactElement {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -83,9 +87,14 @@ export function TopBar({
       <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         {/* Left: Brand, Run Switcher & Mode Toggle */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight text-white sm:inline">
+          <button
+            type="button"
+            onClick={onGoToRunTab}
+            title="Go to Run tab"
+            className="hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-white transition hover:bg-slate-800/90 hover:text-indigo-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:inline-flex sm:items-center"
+          >
             Catch&apos;Em
-          </span>
+          </button>
           <span className="hidden h-4 w-px bg-slate-700 sm:inline-block" />
 
           <div ref={dropdownRef} className="relative max-w-[130px] sm:max-w-[200px]">
@@ -238,12 +247,18 @@ export function TopBar({
             {levelCap !== null && (
               <>
                 <span className="h-3.5 w-px bg-slate-700" />
-                <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onGoToLevelCapTrainer}
+                  disabled={!onGoToLevelCapTrainer}
+                  title={levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer"}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-slate-800/90 hover:text-white hover:ring-1 hover:ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-slate-300 disabled:hover:ring-0"
+                >
                   <span className="text-slate-400">Level cap</span>
                   <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-semibold text-indigo-200 ring-1 ring-indigo-400/30 tabular-nums">
                     {levelCap}
                   </span>
-                </div>
+                </button>
               </>
             )}
           </div>
