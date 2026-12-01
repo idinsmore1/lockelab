@@ -1,7 +1,8 @@
 import type { TabDescriptor, TabKind } from "../types/run";
 
-export const GITHUB_ISSUES_NEW_URL =
-  "https://github.com/idinsmore1/catchem/issues/new";
+export const GITHUB_REPO_URL = "https://github.com/idinsmore1/catchem";
+
+export const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;
 
 export interface FeedbackContext {
   gameId: string;
