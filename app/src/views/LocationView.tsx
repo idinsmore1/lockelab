@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
+import { TrainerOverworldIcon } from "../components/TrainerSprite";
 import {
   filterTrainersForStarter,
   findDupeEncounter,
@@ -814,15 +815,21 @@ export function LocationView({
                   return (
                     <tr key={trainerId} className="align-middle">
                       <td className="py-3 pr-4 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenTab("trainer", trainerId, trainerLabel)
-                          }
-                          className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                        >
-                          {trainerLabel}
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <TrainerOverworldIcon
+                            meta={bundle.meta}
+                            trainer={trainer}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenTab("trainer", trainerId, trainerLabel)
+                            }
+                            className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          >
+                            {trainerLabel}
+                          </button>
+                        </div>
                       </td>
                       <td className="py-3 pr-4 text-slate-700">
                         {teamSummary || "—"}

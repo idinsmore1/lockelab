@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import {
   getBossVsSpriteObjectPosition,
   getBossVsSpriteUrls,
+  getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
@@ -141,6 +142,55 @@ export function BossVsSprite({
         maskImage: "linear-gradient(to right, transparent 0%, black 22%)",
         WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 22%)",
       }}
+    />
+  );
+}
+
+export interface TrainerOverworldIconProps {
+  meta: Pick<GameMeta, "generation">;
+  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
+  className?: string;
+}
+
+/**
+ * Compact inline Gen 4 overworld sprite displayed next to trainer names in
+ * route/location tables so trainers are recognizable at a glance.
+ */
+export function TrainerOverworldIcon({
+  meta,
+  trainer,
+  className = "",
+}: TrainerOverworldIconProps): ReactElement | null {
+  const urls = getTrainerOverworldSpriteUrls(meta, trainer);
+  const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(urls?.primary ?? null);
+    setFailed(false);
+  }, [urls?.primary]);
+
+  if (!urls || !src || failed) {
+    return null;
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      width={24}
+      height={24}
+      loading="lazy"
+      onError={() => {
+        if (src !== urls.fallback) {
+          setSrc(urls.fallback);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className={`inline-block h-6 w-6 shrink-0 object-contain object-bottom ${className}`.trim()}
+      style={{ imageRendering: "pixelated" }}
     />
   );
 }
