@@ -9,17 +9,26 @@ import {
 } from "react";
 import { Check, Upload, X } from "lucide-react";
 import type { GameCatalogEntry } from "../types/bundle";
-import type { RunState } from "../types/run";
+import { KNOWN_RULES, type RunState } from "../types/run";
 
 export interface NewRunModalProps {
   isOpen: boolean;
   catalog: GameCatalogEntry[];
   existingRuns: RunState[];
   canClose: boolean;
-  onCreateRun: (gameId: string, name: string) => void;
+  onCreateRun: (gameId: string, name: string, rules: string[]) => void;
   onImportRunFile: (file: File) => void;
   onClose: () => void;
 }
+
+const DEFAULT_RUN_RULES = [
+  "first-encounter",
+  "dupes-clause",
+  "level-caps",
+  "nicknames",
+  "set-mode",
+  "no-items-in-battle",
+];
 
 function getShortGameName(name: string): string {
   const stripped = name.replace(/^Pok[eé]mon\s+/i, "").trim();
@@ -61,6 +70,9 @@ export function NewRunModal({
     suggestRunName(catalog[0], existingRuns),
   );
   const [hasEditedName, setHasEditedName] = useState<boolean>(false);
+  const [selectedRules, setSelectedRules] = useState<string[]>(
+    () => DEFAULT_RUN_RULES,
+  );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -84,6 +96,7 @@ export function NewRunModal({
       setRunName("New run");
     }
     setHasEditedName(false);
+    setSelectedRules(DEFAULT_RUN_RULES);
   }, [isOpen, catalog]);
 
   useEffect(() => {
@@ -111,11 +124,29 @@ export function NewRunModal({
     }
   };
 
+  const handleToggleRule = (ruleId: string): void => {
+    const isSelected = selectedRules.includes(ruleId);
+    if (isSelected) {
+      setSelectedRules(selectedRules.filter((id) => id !== ruleId));
+      return;
+    }
+    const knownOrder = Object.keys(KNOWN_RULES);
+    const updated = [...selectedRules, ruleId].sort((a, b) => {
+      const ia = knownOrder.indexOf(a);
+      const ib = knownOrder.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b);
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    setSelectedRules(updated);
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (!selectedGame) return;
     const finalName = runName.trim() || fallbackSuggestion;
-    onCreateRun(selectedGame.id, finalName);
+    onCreateRun(selectedGame.id, finalName, selectedRules);
   };
 
   const handleImportClick = (): void => {
@@ -241,6 +272,44 @@ export function NewRunModal({
               placeholder={fallbackSuggestion}
               className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             />
+          </div>
+
+          {/* Run rules */}
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-700">Run rules</span>
+              <span className="text-[11px] text-slate-400">Locked once the run starts.</span>
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {Object.entries(KNOWN_RULES).map(([ruleId, meta]) => {
+                const checked = selectedRules.includes(ruleId);
+                return (
+                  <label
+                    key={ruleId}
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                      checked
+                        ? "border-indigo-200 bg-indigo-50/50"
+                        : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => handleToggleRule(ruleId)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-semibold text-slate-900">
+                        {meta.label}
+                      </span>
+                      <span className="block text-[11px] leading-snug text-slate-500">
+                        {meta.description}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           {/* Footer: import existing run or create */}

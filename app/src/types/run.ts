@@ -57,6 +57,7 @@ export interface PersistedRunsV1 {
 
 export type TabKind =
   | "run"
+  | "roster"
   | "pokemon"
   | "location"
   | "trainer"
@@ -81,8 +82,17 @@ export const RUN_TAB: TabDescriptor = {
   label: "Run",
 };
 
+export const ROSTER_TAB: TabDescriptor = {
+  id: "roster",
+  kind: "roster",
+  slug: "",
+  label: "Roster",
+};
+
 export function makeTabId(kind: TabKind, slug: string): string {
-  return kind === "run" ? "run" : `${kind}:${slug}`;
+  if (kind === "run") return "run";
+  if (kind === "roster") return "roster";
+  return `${kind}:${slug}`;
 }
 
 export const KNOWN_RULES: Record<string, { label: string; description: string }> = {

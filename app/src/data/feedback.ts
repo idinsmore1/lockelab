@@ -20,6 +20,7 @@ export interface FeedbackContext {
 
 const TAB_KIND_LABELS: Record<TabKind, string> = {
   run: "Run",
+  roster: "Roster",
   pokemon: "Pokémon",
   location: "Location",
   trainer: "Trainer",

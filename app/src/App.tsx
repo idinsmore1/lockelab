@@ -26,10 +26,11 @@ import { buildOmnisearchIndex } from "./data/search";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle, GameCatalog } from "./types/bundle";
-import { RUN_TAB, type RunState, type TabKind } from "./types/run";
+import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
 import { LocationView } from "./views/LocationView";
 import { PokemonView } from "./views/PokemonView";
 import { AbilityView, ItemView, MoveView, TypeView } from "./views/ReferenceViews";
+import { RosterView } from "./views/RosterView";
 import { RunView } from "./views/RunView";
 import { TrainerView } from "./views/TrainerView";
 
@@ -42,6 +43,8 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
   switch (kind) {
     case "run":
       return "Run";
+    case "roster":
+      return "Roster";
     case "pokemon":
       return bundle.pokemon[slug]?.display_name ?? null;
     case "location":
@@ -85,10 +88,10 @@ function WorkspaceShell({
   const {
     runs,
     selectRun,
-    setRules,
     upsertEncounter,
     deleteEncounter,
     setPokemonStatus,
+    swapPartyMember,
     setTrainerBeaten,
     addCustomLocation,
     removeCustomLocation,
@@ -161,7 +164,7 @@ function WorkspaceShell({
     ],
   );
 
-  // Global keyboard shortcuts: Cmd+Shift+C / Ctrl+Shift+C toggles Calc mode; Cmd+K / Ctrl+K or '/' opens Omnisearch
+  // Global keyboard shortcuts: T (Tracker mode), C (Calc mode), R (Run tab), X (close tab); Cmd+K / Ctrl+K or '/' opens Omnisearch
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (
@@ -182,7 +185,12 @@ function WorkspaceShell({
       const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
       if (
         (event.key === "/" ||
-          (isUnmodified && (keyLower === "r" || keyLower === "x"))) &&
+          (isUnmodified &&
+            (keyLower === "r" ||
+              keyLower === "b" ||
+              keyLower === "x" ||
+              keyLower === "t" ||
+              keyLower === "c"))) &&
         !isSearchOpen &&
         !isLegalModalOpen &&
         encounterModalLocationId === null &&
@@ -203,10 +211,21 @@ function WorkspaceShell({
             event.preventDefault();
             setWorkspaceMode("tracker");
             activateTab(RUN_TAB.id);
+          } else if (keyLower === "b") {
+            event.preventDefault();
+            setWorkspaceMode("tracker");
+            activateTab(ROSTER_TAB.id);
+          } else if (keyLower === "t") {
+            event.preventDefault();
+            setWorkspaceMode("tracker");
+          } else if (keyLower === "c") {
+            event.preventDefault();
+            setWorkspaceMode("calc");
           } else if (
             keyLower === "x" &&
             workspaceMode === "tracker" &&
-            activeTabId !== RUN_TAB.id
+            activeTabId !== RUN_TAB.id &&
+            activeTabId !== ROSTER_TAB.id
           ) {
             event.preventDefault();
             closeTab(activeTabId);
@@ -284,11 +303,23 @@ function WorkspaceShell({
             run={activeRun}
             onOpenTab={openTab}
             onOpenEncounterModal={handleOpenEncounterModal}
-            onUpdateRules={setRules}
             onSetPokemonStatus={setPokemonStatus}
             onToggleTrainerBeaten={setTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
+          />
+        );
+      case "roster":
+        return (
+          <RosterView
+            bundle={bundle}
+            run={activeRun}
+            onOpenTab={openTab}
+            onSetPokemonStatus={setPokemonStatus}
+            onSwapPartyMember={swapPartyMember}
+            onEditPokemonSet={setSetModalLocationId}
+            onOpenEncounterModal={handleOpenEncounterModal}
+            onOpenCalc={() => setWorkspaceMode("calc")}
           />
         );
       case "pokemon":
@@ -575,7 +606,7 @@ function AppContent(): ReactElement {
   }, [catalog, activeRun?.gameId]);
 
   const handleCreateRun = useCallback(
-    (gameId: string, name: string) => {
+    (gameId: string, name: string, rules: string[]) => {
       if (!catalog) {
         return;
       }
@@ -586,18 +617,13 @@ function AppContent(): ReactElement {
       }
       fetchGameBundle(entry.bundle_file)
         .then((loaded) => {
-          createRun(gameId, name, loaded.meta.default_rules);
+          createRun(gameId, name, rules);
           setBundle(loaded);
           setIsNewRunOpen(false);
           showToast("info", `Started "${name}".`);
         })
         .catch(() => {
-          createRun(gameId, name, [
-            "first-encounter",
-            "dupes-clause",
-            "level-caps",
-            "nicknames",
-          ]);
+          createRun(gameId, name, rules);
           setIsNewRunOpen(false);
         });
     },

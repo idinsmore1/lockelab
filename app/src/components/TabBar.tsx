@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import {
   Backpack,
+  Boxes,
   Compass,
   LayoutDashboard,
   MapPin,
@@ -45,6 +46,8 @@ function renderTabIcon(kind: TabKind): ReactElement {
   switch (kind) {
     case "run":
       return <LayoutDashboard className={iconClass} />;
+    case "roster":
+      return <Boxes className={iconClass} />;
     case "pokemon":
       return <PokeBallIcon className={iconClass} />;
     case "location":
@@ -79,7 +82,7 @@ export function TabBar({
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTabId;
-        const canClose = tab.kind !== "run";
+        const canClose = tab.kind !== "run" && tab.kind !== "roster";
 
         return (
           <div
@@ -100,7 +103,13 @@ export function TabBar({
               type="button"
               onClick={() => onActivate(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              title={tab.kind === "run" ? "Jump to Run tab (R)" : undefined}
+              title={
+                tab.kind === "run"
+                  ? "Jump to Run tab (R)"
+                  : tab.kind === "roster"
+                    ? "Jump to Roster tab (B)"
+                    : undefined
+              }
               className={`flex items-center gap-1.5 py-2 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:py-1.5 ${
                 canClose ? "pl-3 pr-1 sm:pr-1.5" : "px-3.5"
               }`}

@@ -20,7 +20,6 @@ export interface RunViewProps {
   run: RunState;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
-  onUpdateRules: (rules: string[]) => void;
   onSetPokemonStatus: (
     locationId: string,
     status: PokemonStatus,
@@ -213,13 +212,11 @@ export function RunView({
   run,
   onOpenTab,
   onOpenEncounterModal,
-  onUpdateRules,
   onSetPokemonStatus,
   onToggleTrainerBeaten,
   onAddCustomLocation,
   onRemoveCustomLocation,
 }: RunViewProps): ReactElement {
-  const [isEditingRules, setIsEditingRules] = useState(false);
   const [showAllBosses, setShowAllBosses] = useState(false);
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -468,24 +465,6 @@ export function RunView({
     [dexIndex, run.beatenTrainers],
   );
 
-  const handleToggleRule = (ruleId: string): void => {
-    const isSelected = run.rules.includes(ruleId);
-    if (isSelected) {
-      onUpdateRules(run.rules.filter((id) => id !== ruleId));
-      return;
-    }
-    const knownOrder = Object.keys(KNOWN_RULES);
-    const updated = [...run.rules, ruleId].sort((a, b) => {
-      const ia = knownOrder.indexOf(a);
-      const ib = knownOrder.indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b);
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-    onUpdateRules(updated);
-  };
-
   return (
     <div className="space-y-6">
       {/* Header row */}
@@ -510,60 +489,8 @@ export function RunView({
                 {formatRuleLabel(ruleId)}
               </span>
             ))}
-            <button
-              type="button"
-              onClick={() => setIsEditingRules((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {isEditingRules ? "Done" : "Edit rules"}
-            </button>
           </div>
         </div>
-
-        {isEditingRules && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Run rules</h2>
-              <button
-                type="button"
-                onClick={() => setIsEditingRules(false)}
-                className="text-xs font-medium text-slate-500 hover:text-slate-800"
-              >
-                Close
-              </button>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {Object.entries(KNOWN_RULES).map(([ruleId, meta]) => {
-                const checked = run.rules.includes(ruleId);
-                return (
-                  <label
-                    key={ruleId}
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5 text-left transition ${
-                      checked
-                        ? "border-indigo-200 bg-indigo-50/50"
-                        : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleToggleRule(ruleId)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-slate-900">
-                        {meta.label}
-                      </span>
-                      <span className="block text-[11px] leading-snug text-slate-500">
-                        {meta.description}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </header>
 
       {/* Gym leaders / Bosses card */}

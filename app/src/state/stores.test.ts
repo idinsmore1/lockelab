@@ -13,6 +13,7 @@ import {
 } from "./runStore.tsx";
 import {
   RUN_TAB,
+  ROSTER_TAB,
   makeTabId,
   type EncounterRecord,
   type PersistedRunsV1,
@@ -185,6 +186,44 @@ describe("runReducer", () => {
       { id: "jubilife-city", name: "Jubilife City" },
     ]);
   });
+
+  it("swaps a boxed Pokémon into a full 6-member party atomically", () => {
+    const run1 = createNewRun("platinum", "Swap Test", ["first-encounter"]);
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+
+    const partyPicks = [
+      ["loc-1", "p1"],
+      ["loc-2", "p2"],
+      ["loc-3", "p3"],
+      ["loc-4", "p4"],
+      ["loc-5", "p5"],
+      ["loc-6", "p6"],
+    ] as const;
+
+    for (const [loc, slug] of partyPicks) {
+      state = runReducer(state, {
+        type: "UPSERT_ENCOUNTER",
+        record: makeEncounter(loc, slug, "party"),
+      });
+    }
+
+    // Add a boxed Pokémon
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-box", "incoming-mon", "box"),
+    });
+
+    // Swap boxed incoming-mon into party, replacing p1
+    state = runReducer(state, {
+      type: "SWAP_PARTY_MEMBER",
+      incomingLocationId: "loc-box",
+      outgoingLocationId: "loc-1",
+    });
+
+    const active = state.runs.find((r) => r.id === state.activeRunId)!;
+    expect(active.encounters["loc-box"].status).toBe("party");
+    expect(active.encounters["loc-1"].status).toBe("box");
+  });
 });
 
 describe("exportRunToJson and parseImportedRunJson", () => {
@@ -257,6 +296,14 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       slug: "",
     });
 
+    const rosterHash = encodeTabHash("platinum", ROSTER_TAB);
+    expect(rosterHash).toBe("#/platinum/roster");
+    expect(decodeTabHash(rosterHash)).toEqual({
+      gameId: "platinum",
+      kind: "roster",
+      slug: "",
+    });
+
     const giratinaTab: TabDescriptor = {
       id: makeTabId("pokemon", "giratina-origin"),
       kind: "pokemon",
@@ -272,7 +319,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
   });
 
-  it("prevents closing the run tab, activates adjacent tab on close, and deduplicates OPEN_TAB", () => {
+  it("prevents closing the run and roster tabs, activates adjacent tab on close, and deduplicates OPEN_TAB", () => {
     const starlyTab: TabDescriptor = {
       id: makeTabId("pokemon", "starly"),
       kind: "pokemon",
@@ -291,15 +338,15 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       tab: starlyTab,
     });
     state = tabReducer(state, { type: "OPEN_TAB", tab: roarkTab });
-    expect(state.tabs).toHaveLength(3);
+    expect(state.tabs).toHaveLength(4); // [RUN_TAB, ROSTER_TAB, starlyTab, roarkTab]
     expect(state.activeTabId).toBe(roarkTab.id);
 
     // OPEN_TAB on an already-open tab activates it without duplicating
     state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab });
-    expect(state.tabs).toHaveLength(3);
+    expect(state.tabs).toHaveLength(4);
     expect(state.activeTabId).toBe(starlyTab.id);
 
-    // CLOSE_TAB never closes "run"
+    // CLOSE_TAB never closes "run" or "roster"
     const afterCloseRun = tabReducer(state, {
       type: "CLOSE_TAB",
       tabId: RUN_TAB.id,
@@ -307,14 +354,21 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     expect(afterCloseRun).toBe(state);
     expect(afterCloseRun.tabs.some((t) => t.id === RUN_TAB.id)).toBe(true);
 
-    // Activate roarkTab (index 2), then close it -> activates adjacent starlyTab (index 1)
+    const afterCloseRoster = tabReducer(state, {
+      type: "CLOSE_TAB",
+      tabId: ROSTER_TAB.id,
+    });
+    expect(afterCloseRoster).toBe(state);
+    expect(afterCloseRoster.tabs.some((t) => t.id === ROSTER_TAB.id)).toBe(true);
+
+    // Activate roarkTab, then close it -> activates adjacent starlyTab
     state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: roarkTab.id });
     state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
-    expect(state.tabs).toHaveLength(2);
+    expect(state.tabs).toHaveLength(3);
     expect(state.activeTabId).toBe(starlyTab.id);
   });
 
-  it("replaces active non-Run tab in place when replaceActive is true, but preserves pinned Run tab", () => {
+  it("replaces active non-Run/Roster tab in place when replaceActive is true, but preserves pinned Run and Roster tabs", () => {
     const starlyTab: TabDescriptor = {
       id: makeTabId("pokemon", "starly"),
       kind: "pokemon",
@@ -334,13 +388,22 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       label: "Scizor",
     };
 
-    // From pinned Run tab, replaceActive still opens a new tab instead of overwriting Run
+    // From pinned Roster tab, replaceActive still opens a new tab instead of overwriting Roster
     let state = tabReducer(INITIAL_TAB_STATE, {
+      type: "ACTIVATE_TAB",
+      tabId: ROSTER_TAB.id,
+    });
+    state = tabReducer(state, {
       type: "OPEN_TAB",
       tab: starlyTab,
       replaceActive: true,
     });
-    expect(state.tabs.map((t) => t.id)).toEqual([RUN_TAB.id, starlyTab.id]);
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(state.activeTabId).toBe(starlyTab.id);
     expect(state.activeTabId).toBe(starlyTab.id);
 
     // From non-Run tab (Starly), replaceActive switches that tab in place to Roark
@@ -349,7 +412,11 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       tab: roarkTab,
       replaceActive: true,
     });
-    expect(state.tabs.map((t) => t.id)).toEqual([RUN_TAB.id, roarkTab.id]);
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      roarkTab.id,
+    ]);
     expect(state.activeTabId).toBe(roarkTab.id);
 
     // Explicit new tab (replaceActive: false) appends a separate tab
@@ -360,6 +427,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      ROSTER_TAB.id,
       roarkTab.id,
       scizorTab.id,
     ]);
@@ -373,6 +441,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      ROSTER_TAB.id,
       roarkTab.id,
       scizorTab.id,
     ]);

@@ -180,7 +180,7 @@ export function TopBar({
               type="button"
               onClick={() => onChangeWorkspaceMode("tracker")}
               aria-pressed={workspaceMode === "tracker"}
-              title="Run Tracker (⌘⇧C)"
+              title="Run Tracker (T)"
               className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                 workspaceMode === "tracker"
                   ? "bg-indigo-600 text-white shadow-xs"
@@ -193,7 +193,7 @@ export function TopBar({
               type="button"
               onClick={() => onChangeWorkspaceMode("calc")}
               aria-pressed={workspaceMode === "calc"}
-              title="Damage Calculator (⌘⇧C)"
+              title="Damage Calculator (C)"
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                 workspaceMode === "calc"
                   ? "bg-indigo-600 text-white shadow-xs"
