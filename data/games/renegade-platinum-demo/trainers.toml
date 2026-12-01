@@ -1,0 +1,30 @@
+# Sample ROM hack boss override (Roark buffed to level cap 16 with Nosepass added).
+
+[leader-roark]
+level_cap = 16
+notes = "Renegade Platinum Demo — Buffed Oreburgh Gym Leader"
+
+[[leader-roark.party]]
+pokemon_id = "geodude"
+level = 14
+ability = "sturdy"
+moves = ["stealth-rock", "rock-throw", "magnitude"]
+
+[[leader-roark.party]]
+pokemon_id = "nosepass"
+level = 15
+ability = "sturdy"
+moves = ["rock-tomb", "thunder-wave", "shock-wave"]
+
+[[leader-roark.party]]
+pokemon_id = "onix"
+level = 15
+ability = "rock-head"
+moves = ["stealth-rock", "rock-throw", "screech", "bind"]
+
+[[leader-roark.party]]
+pokemon_id = "cranidos"
+level = 16
+ability = "mold-breaker"
+held_item = "oran-berry"
+moves = ["headbutt", "pursuit", "rock-tomb", "leer"]

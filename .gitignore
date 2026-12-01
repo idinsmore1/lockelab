@@ -1,3 +1,10 @@
+# User Defined
+AGENTS.md
+resources/mockup/
+resources/data/pokeapi_v2_csv/
+resources/data/kingler/
+dist/
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -9,10 +16,17 @@ wheels/
 # Virtual environments
 .venv
 
+# Frontend / Bun
+node_modules/
+app/dist/
+*.tsbuildinfo
+.worktrees/
+
 # Jupyter Notebook
 .ipynb_checkpoints/
 *.ipynb
 
 # My Stuff
 old_init.py
-
+.DS_Store
+**/.DS_Store

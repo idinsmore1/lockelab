@@ -1,0 +1,4 @@
+[game]
+id = "renegade-platinum-demo"
+name = "Pokémon Renegade Platinum (Demo)"
+extends = "platinum"

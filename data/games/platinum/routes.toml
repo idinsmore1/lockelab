@@ -1,0 +1,249 @@
+# Pokémon Platinum story progression order and key route adjacencies.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[twinleaf-town]
+story_order = 2
+nearby = [{ location_id = "sinnoh-route-201", direction = "North" }]
+
+[sinnoh-route-201]
+story_order = 3
+nearby = [
+  { location_id = "twinleaf-town", direction = "South" },
+  { location_id = "lake-verity", direction = "West" },
+  { location_id = "sandgem-town", direction = "East" },
+]
+
+[lake-verity]
+story_order = 4
+nearby = [{ location_id = "sinnoh-route-201", direction = "East" }]
+
+[sandgem-town]
+name = "Sandgem Town"
+story_order = 5
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-201", direction = "West" },
+  { location_id = "sinnoh-route-202", direction = "North" },
+  { location_id = "sinnoh-route-219", direction = "South" },
+]
+
+[sinnoh-route-202]
+story_order = 6
+nearby = [
+  { location_id = "sandgem-town", direction = "South" },
+  { location_id = "jubilife-city", direction = "North" },
+]
+
+[jubilife-city]
+name = "Jubilife City"
+story_order = 7
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-202", direction = "South" },
+  { location_id = "sinnoh-route-203", direction = "East" },
+  { location_id = "sinnoh-route-204", direction = "North" },
+  { location_id = "sinnoh-route-218", direction = "West" },
+]
+
+[sinnoh-route-203]
+story_order = 8
+nearby = [
+  { location_id = "jubilife-city", direction = "West" },
+  { location_id = "oreburgh-gate", direction = "East" },
+]
+trainer_ids = [
+  "rival-2-chimchar-r203",
+  "rival-2-piplup-r203",
+  "rival-2-turtwig-r203",
+  "youngster-michael",
+  "youngster-dallas",
+  "lass-kaitlin",
+  "lass-madeline",
+]
+
+[oreburgh-gate]
+story_order = 9
+nearby = [
+  { location_id = "sinnoh-route-203", direction = "West" },
+  { location_id = "oreburgh-city", direction = "East" },
+]
+
+[oreburgh-city]
+name = "Oreburgh City"
+story_order = 10
+is_encounter_area = false
+nearby = [
+  { location_id = "oreburgh-gate", direction = "West" },
+  { location_id = "oreburgh-mine", direction = "South" },
+  { location_id = "sinnoh-route-207", direction = "North" },
+]
+trainer_ids = ["leader-roark"]
+
+[oreburgh-mine]
+story_order = 11
+nearby = [{ location_id = "oreburgh-city", direction = "North" }]
+
+[sinnoh-route-204]
+story_order = 12
+nearby = [
+  { location_id = "jubilife-city", direction = "South" },
+  { location_id = "ravaged-path", direction = "North" },
+]
+
+[ravaged-path]
+story_order = 13
+nearby = [{ location_id = "sinnoh-route-204", direction = "South" }]
+
+[sinnoh-route-207]
+story_order = 14
+nearby = [
+  { location_id = "oreburgh-city", direction = "South" },
+  { location_id = "mt-coronet", direction = "East" },
+]
+
+[valley-windworks]
+story_order = 15
+
+[sinnoh-route-205]
+story_order = 16
+
+[eterna-forest]
+story_order = 17
+
+[old-chateau]
+story_order = 18
+
+[eterna-city]
+story_order = 19
+trainer_ids = ["leader-gardenia"]
+
+[sinnoh-route-211]
+story_order = 20
+
+[sinnoh-route-206]
+story_order = 21
+
+[wayward-cave]
+story_order = 22
+
+[mt-coronet]
+story_order = 23
+
+[sinnoh-route-208]
+story_order = 24
+
+[hearthome-city]
+story_order = 25
+trainer_ids = ["leader-fantina"]
+
+[sinnoh-route-209]
+story_order = 26
+
+[lost-tower]
+story_order = 27
+
+[solaceon-ruins]
+story_order = 28
+
+[sinnoh-route-210]
+story_order = 29
+
+[sinnoh-route-215]
+story_order = 30
+
+[veilstone-city]
+story_order = 31
+trainer_ids = ["leader-maylene"]
+
+[sinnoh-route-214]
+story_order = 32
+
+[valor-lakefront]
+story_order = 33
+
+[sinnoh-route-213]
+story_order = 34
+
+[pastoria-city]
+story_order = 35
+trainer_ids = ["leader-wake"]
+
+[great-marsh]
+story_order = 36
+
+[sinnoh-route-212]
+story_order = 37
+
+[trophy-garden]
+story_order = 38
+
+[celestic-town]
+story_order = 39
+
+[sinnoh-route-218]
+story_order = 40
+
+[canalave-city]
+story_order = 41
+trainer_ids = ["leader-byron"]
+
+[iron-island]
+story_order = 42
+
+[lake-valor]
+story_order = 43
+
+[sinnoh-route-216]
+story_order = 44
+
+[sinnoh-route-217]
+story_order = 45
+
+[acuity-lakefront]
+story_order = 46
+
+[snowpoint-city]
+name = "Snowpoint City"
+story_order = 47
+is_encounter_area = false
+trainer_ids = ["leader-candice"]
+
+[lake-acuity]
+story_order = 48
+
+[spear-pillar]
+story_order = 49
+
+[sinnoh-route-222]
+story_order = 50
+
+[sunyshore-city]
+story_order = 51
+trainer_ids = ["leader-volkner"]
+
+[sinnoh-sea-route-223]
+story_order = 52
+
+[sinnoh-victory-road]
+story_order = 53
+
+[sinnoh-pokemon-league]
+story_order = 54
+trainer_ids = [
+  "elite-four-aaron",
+  "elite-four-bertha",
+  "elite-four-flint",
+  "elite-four-lucian",
+  "champion-cynthia",
+]

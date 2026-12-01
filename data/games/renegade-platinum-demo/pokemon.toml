@@ -1,0 +1,12 @@
+# Sample ROM hack Pokémon overrides demonstrating partial stat, type, and learnset patching.
+
+[farfetchd]
+types = ["fighting", "flying"]
+
+[farfetchd.base_stats]
+attack = 95
+speed = 90
+
+[starly.learnset]
+level_up_add = [{ level = 15, move = "aerial-ace" }]
+level_up_remove = ["double-team"]

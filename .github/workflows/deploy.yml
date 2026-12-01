@@ -1,0 +1,73 @@
+# Build and deploy the static site to Cloudflare on every push to main.
+#
+# Required GitHub repository secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   - API token with "Workers Scripts: Edit" permission
+#   CLOUDFLARE_ACCOUNT_ID  - Cloudflare account ID
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
+
+# Never run two deploys at once; a newer push cancels an in-progress one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+env:
+  # PokeAPI commit whose data/v2/csv exactly matches resources/data/pokeapi_v2_csv.
+  # Bump deliberately (and review the bundle diff) to pick up upstream data fixes.
+  POKEAPI_SHA: 8553d46a17054aa5c794bc5ff7d8c2a4ed0eeb71
+  CSV_DIR: resources/data/pokeapi_v2_csv
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache PokeAPI CSVs
+        id: csv-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CSV_DIR }}
+          key: pokeapi-csv-${{ env.POKEAPI_SHA }}
+
+      - name: Download PokeAPI CSVs (pinned commit)
+        if: steps.csv-cache.outputs.cache-hit != 'true'
+        run: |
+          git init -q /tmp/pokeapi
+          cd /tmp/pokeapi
+          git remote add origin https://github.com/PokeAPI/pokeapi.git
+          git sparse-checkout set data/v2/csv
+          git fetch -q --depth 1 --filter=blob:none origin "$POKEAPI_SHA"
+          git checkout -q FETCH_HEAD
+          mkdir -p "$GITHUB_WORKSPACE/$CSV_DIR"
+          cp data/v2/csv/*.csv "$GITHUB_WORKSPACE/$CSV_DIR/"
+
+      - name: Python checks and tests
+        run: |
+          uv sync --frozen
+          uv run ruff check src
+          uv run mypy src
+          uv run pytest -q
+
+      - name: Install app dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: App tests
+        working-directory: app
+        run: bun run test
+
+      - name: Build and deploy
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run deploy

@@ -1,0 +1,381 @@
+import { describe, expect, it } from "vitest";
+import {
+  INITIAL_TAB_STATE,
+  decodeTabHash,
+  encodeTabHash,
+  tabReducer,
+} from "./tabStore.tsx";
+import {
+  createNewRun,
+  exportRunToJson,
+  parseImportedRunJson,
+  runReducer,
+} from "./runStore.tsx";
+import {
+  RUN_TAB,
+  makeTabId,
+  type EncounterRecord,
+  type PersistedRunsV1,
+  type TabDescriptor,
+} from "../types/run.ts";
+
+function makeEncounter(
+  locationId: string,
+  pokemonSlug: string,
+  status: EncounterRecord["status"] = "party",
+): EncounterRecord {
+  return {
+    locationId,
+    outcome: "caught",
+    pokemonSlug,
+    nickname: pokemonSlug.toUpperCase(),
+    level: 5,
+    status,
+    deathNote: "",
+    caughtAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
+const EMPTY_RUNS: PersistedRunsV1 = {
+  version: 1,
+  activeRunId: null,
+  runs: [],
+};
+
+describe("runReducer", () => {
+  it("creates and selects runs and enforces the 6-Pokémon party limit", () => {
+    const run1 = createNewRun("platinum", "Platinum Attempt 1", [
+      "first-encounter",
+      "dupes-clause",
+    ]);
+    const run2 = createNewRun("platinum", "Platinum Attempt 2", [
+      "first-encounter",
+    ]);
+
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+    expect(state.activeRunId).toBe(run1.id);
+    expect(state.runs).toHaveLength(1);
+
+    state = runReducer(state, { type: "CREATE_RUN", run: run2 });
+    expect(state.activeRunId).toBe(run2.id);
+    expect(state.runs).toHaveLength(2);
+
+    state = runReducer(state, { type: "SELECT_RUN", runId: run1.id });
+    expect(state.activeRunId).toBe(run1.id);
+
+    // Fill 6 party slots
+    const partyPicks = [
+      ["__starter__", "chimchar"],
+      ["sinnoh-route-201", "starly"],
+      ["sinnoh-route-202", "shinx"],
+      ["sinnoh-route-203", "abra"],
+      ["sinnoh-route-204", "budew"],
+      ["oreburgh-gate", "psyduck"],
+    ] as const;
+
+    for (const [loc, slug] of partyPicks) {
+      state = runReducer(state, {
+        type: "UPSERT_ENCOUNTER",
+        record: makeEncounter(loc, slug, "party"),
+      });
+    }
+
+    // 7th caught Pokémon requesting "party" must automatically land in "box"
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("oreburgh-mine", "geodude", "party"),
+    });
+
+    const active = state.runs.find((r) => r.id === state.activeRunId)!;
+    expect(active.encounters["oreburgh-mine"].status).toBe("box");
+    const partyMembers = Object.values(active.encounters).filter(
+      (e) => e.outcome === "caught" && e.status === "party",
+    );
+    expect(partyMembers).toHaveLength(6);
+  });
+
+  it("handles marking a Pokémon dead with deathNote, evolving, and deleting active runs", () => {
+    const run1 = createNewRun("platinum", "Run One", ["first-encounter"]);
+    const run2 = createNewRun("platinum", "Run Two", ["first-encounter"]);
+
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+    state = runReducer(state, { type: "CREATE_RUN", run: run2 });
+    state = runReducer(state, { type: "SELECT_RUN", runId: run1.id });
+
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("sinnoh-route-201", "starly", "party"),
+    });
+
+    state = runReducer(state, {
+      type: "EVOLVE_ENCOUNTER",
+      locationId: "sinnoh-route-201",
+      newPokemonSlug: "staravia",
+    });
+    expect(
+      state.runs.find((r) => r.id === run1.id)!.encounters["sinnoh-route-201"]
+        .pokemonSlug,
+    ).toBe("staravia");
+
+    state = runReducer(state, {
+      type: "SET_POKEMON_STATUS",
+      locationId: "sinnoh-route-201",
+      status: "dead",
+      deathNote: "Crit by Cranidos",
+    });
+    const updatedEncounter = state.runs.find((r) => r.id === run1.id)!
+      .encounters["sinnoh-route-201"];
+    expect(updatedEncounter.status).toBe("dead");
+    expect(updatedEncounter.deathNote).toBe("Crit by Cranidos");
+
+    // Deleting active run1 falls back to remaining run2
+    state = runReducer(state, { type: "DELETE_RUN", runId: run1.id });
+    expect(state.runs).toHaveLength(1);
+    expect(state.activeRunId).toBe(run2.id);
+
+    // Deleting last remaining run2 sets activeRunId to null
+    state = runReducer(state, { type: "DELETE_RUN", runId: run2.id });
+    expect(state.runs).toHaveLength(0);
+    expect(state.activeRunId).toBeNull();
+  });
+
+  it("adds, deduplicates, and removes custom encounter locations", () => {
+    const run1 = createNewRun("platinum", "Egg Clause Run", [
+      "first-encounter",
+      "egg-hatch-clause",
+    ]);
+
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+    state = runReducer(state, {
+      type: "ADD_CUSTOM_LOCATION",
+      location: { id: "jubilife-city", name: "Jubilife City" },
+    });
+    state = runReducer(state, {
+      type: "ADD_CUSTOM_LOCATION",
+      location: { id: "custom:hearthome-city-egg", name: "  Hearthome City (Egg)  " },
+    });
+    // Duplicate id should be ignored
+    state = runReducer(state, {
+      type: "ADD_CUSTOM_LOCATION",
+      location: { id: "jubilife-city", name: "Jubilife City" },
+    });
+
+    const afterAdd = state.runs.find((r) => r.id === run1.id)!;
+    expect(afterAdd.customLocations).toEqual([
+      { id: "jubilife-city", name: "Jubilife City" },
+      { id: "custom:hearthome-city-egg", name: "Hearthome City (Egg)" },
+    ]);
+
+    // Logging an encounter on the added location works independently
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("jubilife-city", "happiny", "box"),
+    });
+    expect(
+      state.runs.find((r) => r.id === run1.id)!.encounters["jubilife-city"]
+        .pokemonSlug,
+    ).toBe("happiny");
+
+    // Removing the unlogged custom location leaves Jubilife City intact
+    state = runReducer(state, {
+      type: "REMOVE_CUSTOM_LOCATION",
+      locationId: "custom:hearthome-city-egg",
+    });
+    expect(state.runs.find((r) => r.id === run1.id)!.customLocations).toEqual([
+      { id: "jubilife-city", name: "Jubilife City" },
+    ]);
+  });
+});
+
+describe("exportRunToJson and parseImportedRunJson", () => {
+  it("round-trips a populated RunState with a fresh id", () => {
+    const baseRun = createNewRun("platinum", "Exported Run", [
+      "first-encounter",
+      "level-caps",
+    ]);
+    baseRun.encounters["sinnoh-route-201"] = makeEncounter(
+      "sinnoh-route-201",
+      "starly",
+      "party",
+    );
+    baseRun.beatenTrainers["leader-roark"] = {
+      beaten: true,
+      notes: "Clean sweep",
+    };
+    baseRun.customLocations = [
+      { id: "jubilife-city", name: "Jubilife City" },
+      { id: "custom:solaceon-egg", name: "Solaceon Town (Egg)" },
+    ];
+
+    const json = exportRunToJson(baseRun);
+    const parsed = parseImportedRunJson(json);
+
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(parsed.run.id).not.toBe(baseRun.id);
+    expect(parsed.run.name).toBe(baseRun.name);
+    expect(parsed.run.gameId).toBe(baseRun.gameId);
+    expect(parsed.run.rules).toEqual(baseRun.rules);
+    expect(parsed.run.encounters).toEqual(baseRun.encounters);
+    expect(parsed.run.beatenTrainers).toEqual(baseRun.beatenTrainers);
+    expect(parsed.run.customLocations).toEqual(baseRun.customLocations);
+  });
+
+  it("rejects malformed JSON or missing required fields", () => {
+    const badSyntax = parseImportedRunJson("{not valid json");
+    expect(badSyntax.ok).toBe(false);
+    if (!badSyntax.ok) {
+      expect(badSyntax.error.length).toBeGreaterThan(0);
+    }
+
+    const missingFields = parseImportedRunJson(
+      JSON.stringify({
+        format: "catchem-run-v1",
+        run: {
+          name: "Missing gameId",
+          rules: [],
+          encounters: {},
+          beatenTrainers: {},
+        },
+      }),
+    );
+    expect(missingFields.ok).toBe(false);
+    if (!missingFields.ok) {
+      expect(missingFields.error).toContain("gameId");
+    }
+  });
+});
+
+describe("encodeTabHash / decodeTabHash and tabReducer", () => {
+  it("round-trips run and entity tab hashes", () => {
+    const runHash = encodeTabHash("platinum", RUN_TAB);
+    expect(runHash).toBe("#/platinum/run");
+    expect(decodeTabHash(runHash)).toEqual({
+      gameId: "platinum",
+      kind: "run",
+      slug: "",
+    });
+
+    const giratinaTab: TabDescriptor = {
+      id: makeTabId("pokemon", "giratina-origin"),
+      kind: "pokemon",
+      slug: "giratina-origin",
+      label: "Giratina (Origin)",
+    };
+    const giratinaHash = encodeTabHash("platinum", giratinaTab);
+    expect(giratinaHash).toBe("#/platinum/pokemon/giratina-origin");
+    expect(decodeTabHash(giratinaHash)).toEqual({
+      gameId: "platinum",
+      kind: "pokemon",
+      slug: "giratina-origin",
+    });
+  });
+
+  it("prevents closing the run tab, activates adjacent tab on close, and deduplicates OPEN_TAB", () => {
+    const starlyTab: TabDescriptor = {
+      id: makeTabId("pokemon", "starly"),
+      kind: "pokemon",
+      slug: "starly",
+      label: "Starly",
+    };
+    const roarkTab: TabDescriptor = {
+      id: makeTabId("trainer", "leader-roark"),
+      kind: "trainer",
+      slug: "leader-roark",
+      label: "Roark",
+    };
+
+    let state = tabReducer(INITIAL_TAB_STATE, {
+      type: "OPEN_TAB",
+      tab: starlyTab,
+    });
+    state = tabReducer(state, { type: "OPEN_TAB", tab: roarkTab });
+    expect(state.tabs).toHaveLength(3);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // OPEN_TAB on an already-open tab activates it without duplicating
+    state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab });
+    expect(state.tabs).toHaveLength(3);
+    expect(state.activeTabId).toBe(starlyTab.id);
+
+    // CLOSE_TAB never closes "run"
+    const afterCloseRun = tabReducer(state, {
+      type: "CLOSE_TAB",
+      tabId: RUN_TAB.id,
+    });
+    expect(afterCloseRun).toBe(state);
+    expect(afterCloseRun.tabs.some((t) => t.id === RUN_TAB.id)).toBe(true);
+
+    // Activate roarkTab (index 2), then close it -> activates adjacent starlyTab (index 1)
+    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: roarkTab.id });
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
+    expect(state.tabs).toHaveLength(2);
+    expect(state.activeTabId).toBe(starlyTab.id);
+  });
+
+  it("replaces active non-Run tab in place when replaceActive is true, but preserves pinned Run tab", () => {
+    const starlyTab: TabDescriptor = {
+      id: makeTabId("pokemon", "starly"),
+      kind: "pokemon",
+      slug: "starly",
+      label: "Starly",
+    };
+    const roarkTab: TabDescriptor = {
+      id: makeTabId("trainer", "leader-roark"),
+      kind: "trainer",
+      slug: "leader-roark",
+      label: "Roark",
+    };
+    const scizorTab: TabDescriptor = {
+      id: makeTabId("pokemon", "scizor"),
+      kind: "pokemon",
+      slug: "scizor",
+      label: "Scizor",
+    };
+
+    // From pinned Run tab, replaceActive still opens a new tab instead of overwriting Run
+    let state = tabReducer(INITIAL_TAB_STATE, {
+      type: "OPEN_TAB",
+      tab: starlyTab,
+      replaceActive: true,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([RUN_TAB.id, starlyTab.id]);
+    expect(state.activeTabId).toBe(starlyTab.id);
+
+    // From non-Run tab (Starly), replaceActive switches that tab in place to Roark
+    state = tabReducer(state, {
+      type: "OPEN_TAB",
+      tab: roarkTab,
+      replaceActive: true,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([RUN_TAB.id, roarkTab.id]);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Explicit new tab (replaceActive: false) appends a separate tab
+    state = tabReducer(state, {
+      type: "OPEN_TAB",
+      tab: scizorTab,
+      replaceActive: false,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      roarkTab.id,
+      scizorTab.id,
+    ]);
+    expect(state.activeTabId).toBe(scizorTab.id);
+
+    // Clicking an already-open tab with replaceActive activates it without deleting the current tab
+    state = tabReducer(state, {
+      type: "OPEN_TAB",
+      tab: roarkTab,
+      replaceActive: true,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      roarkTab.id,
+      scizorTab.id,
+    ]);
+    expect(state.activeTabId).toBe(roarkTab.id);
+  });
+});

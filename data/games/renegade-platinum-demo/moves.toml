@@ -1,0 +1,7 @@
+# Sample ROM hack move buff override.
+
+[cut]
+type = "grass"
+power = 60
+accuracy = 100
+short_effect = "Inflicts regular damage. High critical hit ratio (Renegade Platinum buff)."

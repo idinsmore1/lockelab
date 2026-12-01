@@ -1,0 +1,282 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import type { GameBundle } from "../types/bundle.ts";
+import type { EncounterRecord, TrainerProgress } from "../types/run.ts";
+import {
+  buildDerivedDexIndex,
+  filterTrainersForStarter,
+  findDupeEncounter,
+  formatTrainerDisplayName,
+  getBadgesEarned,
+  getGameStarterSlugs,
+  getLocationDisplayName,
+  getLocationEncounterAreas,
+  getNextBoss,
+  getTypeEffectiveness,
+} from "./dex.ts";
+import {
+  getBossVsSpriteUrls,
+  getPokemonSpriteUrls,
+  getTrainerSpriteUrls,
+} from "./sprites.ts";
+
+const platinumBundle = JSON.parse(
+  readFileSync(
+    path.resolve(__dirname, "../../../dist/games/platinum.json"),
+    "utf8",
+  ),
+) as GameBundle;
+
+const dexIndex = buildDerivedDexIndex(platinumBundle);
+
+describe("buildDerivedDexIndex", () => {
+  it("indexes sinnoh-route-201 in pokemonLocations for starly", () => {
+    const starlyLocations = dexIndex.pokemonLocations["starly"];
+    expect(starlyLocations).toBeDefined();
+    expect(
+      starlyLocations.some(
+        (loc) => loc.locationId === "sinnoh-route-201",
+      ),
+    ).toBe(true);
+  });
+
+  it("indexes multi-area locations like sinnoh-route-204 in pokemonLocations and exposes separate areas", () => {
+    const r204 = platinumBundle.locations["sinnoh-route-204"];
+    const areas = getLocationEncounterAreas(r204);
+    expect(areas.map((a) => a.id)).toEqual([
+      "south-towards-jubilife-city",
+      "north-towards-floaroma-town",
+    ]);
+
+    const starlyLocations = dexIndex.pokemonLocations["starly"];
+    expect(
+      starlyLocations.some((loc) => loc.locationId === "sinnoh-route-204"),
+    ).toBe(true);
+
+    const sunkernLocations = dexIndex.pokemonLocations["sunkern"];
+    expect(
+      sunkernLocations.some((loc) => loc.locationId === "sinnoh-route-204"),
+    ).toBe(true);
+  });
+});
+
+describe("findDupeEncounter", () => {
+  it("matches caught starly across the entire starly evolutionary family", () => {
+    const starlyEncounter: EncounterRecord = {
+      locationId: "sinnoh-route-201",
+      outcome: "caught",
+      pokemonSlug: "starly",
+      nickname: "Jet",
+      level: 3,
+      status: "party",
+      deathNote: "",
+      caughtAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    const encounters: Record<string, EncounterRecord> = {
+      "sinnoh-route-201": starlyEncounter,
+    };
+
+    expect(findDupeEncounter(dexIndex, encounters, "starly")).toEqual(
+      starlyEncounter,
+    );
+    expect(findDupeEncounter(dexIndex, encounters, "staravia")).toEqual(
+      starlyEncounter,
+    );
+    expect(findDupeEncounter(dexIndex, encounters, "staraptor")).toEqual(
+      starlyEncounter,
+    );
+    expect(findDupeEncounter(dexIndex, encounters, "bidoof")).toBeNull();
+  });
+});
+
+describe("getTypeEffectiveness (Gen 4 accuracy)", () => {
+  it("treats Steel as resisting Ghost and Dark in Gen 4", () => {
+    expect(getTypeEffectiveness(platinumBundle, "ghost", ["steel"])).toBe(0.5);
+    expect(getTypeEffectiveness(platinumBundle, "dark", ["steel"])).toBe(0.5);
+  });
+});
+
+describe("Boss & level cap progression", () => {
+  it("starts at 0 badges with Roark (cap 14) and advances to Gardenia (cap 22)", () => {
+    const initialBeaten: Record<string, TrainerProgress> = {};
+    expect(getBadgesEarned(dexIndex, initialBeaten)).toBe(0);
+
+    const firstBoss = getNextBoss(dexIndex, initialBeaten);
+    expect(firstBoss).not.toBeNull();
+    expect(firstBoss!.id).toBe("leader-roark");
+    expect(firstBoss!.trainer.level_cap).toBe(14);
+
+    const afterRoark: Record<string, TrainerProgress> = {
+      "leader-roark": { beaten: true },
+    };
+    expect(getBadgesEarned(dexIndex, afterRoark)).toBe(1);
+
+    const secondBoss = getNextBoss(dexIndex, afterRoark);
+    expect(secondBoss).not.toBeNull();
+    expect(secondBoss!.id).toBe("leader-gardenia");
+    expect(secondBoss!.trainer.level_cap).toBe(22);
+  });
+});
+
+describe("getPokemonSpriteUrls", () => {
+  it("interpolates {id} for both primary and fallback sprite URLs", () => {
+    const starly = platinumBundle.pokemon["starly"];
+    const urls = getPokemonSpriteUrls(platinumBundle.meta, starly);
+
+    expect(urls.primary).toBe(
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/${starly.id}.png`,
+    );
+    expect(urls.fallback).toBe(
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${starly.id}.png`,
+    );
+    expect(urls.primary).not.toContain("{id}");
+    expect(urls.fallback).not.toContain("{id}");
+  });
+});
+
+describe("starter-dependent rival trainer filtering", () => {
+  it("exposes Platinum's 3 starter slugs and filters Route 203 rival variants (even after evolution)", () => {
+    const starters = getGameStarterSlugs(platinumBundle);
+    expect(starters).toEqual(["turtwig", "chimchar", "piplup"]);
+
+    const route203Trainers = platinumBundle.locations["sinnoh-route-203"].trainer_ids;
+    expect(route203Trainers).toContain("rival-2-chimchar-r203");
+    expect(route203Trainers).toContain("rival-2-piplup-r203");
+    expect(route203Trainers).toContain("rival-2-turtwig-r203");
+
+    // No starter logged yet -> all variants preserved
+    expect(
+      filterTrainersForStarter(platinumBundle, dexIndex, { encounters: {} }, route203Trainers),
+    ).toEqual(route203Trainers);
+
+    // Chimchar evolved to Infernape -> only Chimchar rival variant remains
+    const withInfernape = filterTrainersForStarter(
+      platinumBundle,
+      dexIndex,
+      {
+        encounters: {
+          starter: {
+            locationId: "starter",
+            outcome: "caught",
+            pokemonSlug: "infernape",
+            nickname: "Ember",
+            level: 36,
+            status: "party",
+            deathNote: "",
+            caughtAt: "2026-11-30T00:00:00.000Z",
+          },
+        },
+      },
+      route203Trainers,
+    );
+
+    expect(withInfernape).toContain("rival-2-chimchar-r203");
+    expect(withInfernape).not.toContain("rival-2-piplup-r203");
+    expect(withInfernape).not.toContain("rival-2-turtwig-r203");
+    expect(withInfernape.length).toBe(route203Trainers.length - 2);
+  });
+
+  it("formats clean trainer display names with trainer class and without starter qualifiers", () => {
+    expect(
+      formatTrainerDisplayName(platinumBundle.trainers["rival-2-chimchar-r203"]),
+    ).toBe("Rival");
+    expect(
+      formatTrainerDisplayName({ name: "Michael", trainer_class: "Youngster" }),
+    ).toBe("Youngster Michael");
+    expect(
+      formatTrainerDisplayName({ name: "Kaitlin", trainer_class: "Lass" }),
+    ).toBe("Lass Kaitlin");
+    expect(
+      formatTrainerDisplayName({ name: "Galactic Grunt 1", trainer_class: "Galactic Grunt" }),
+    ).toBe("Galactic Grunt 1");
+  });
+});
+
+describe("getLocationDisplayName", () => {
+  it("resolves starter, bundle locations, custom locations, and fallback ids", () => {
+    const run = {
+      customLocations: [
+        { id: "jubilife-city", name: "Jubilife City" },
+        { id: "custom:hearthome-egg", name: "Hearthome City (Egg)" },
+      ],
+    };
+
+    expect(getLocationDisplayName(platinumBundle, run, "__starter__")).toBe("Starter");
+    expect(getLocationDisplayName(platinumBundle, run, "starter")).toBe("Starter");
+    expect(getLocationDisplayName(platinumBundle, run, "jubilife-city")).toBe("Jubilife City");
+    expect(getLocationDisplayName(platinumBundle, run, "custom:hearthome-egg")).toBe(
+      "Hearthome City (Egg)",
+    );
+    expect(getLocationDisplayName(platinumBundle, run, "unknown-loc")).toBe("unknown-loc");
+  });
+});
+
+describe("getTrainerSpriteUrls", () => {
+  it("resolves portraits for Gym Leaders, Elite Four, and Champion and skips generic route trainers", () => {
+    const roark = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["leader-roark"],
+    );
+    expect(roark?.primary).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
+    );
+
+    const wake = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["leader-wake"],
+    );
+    expect(wake?.primary).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/crasherwake.png",
+    );
+
+    const cynthia = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["champion-cynthia"],
+    );
+    expect(cynthia?.primary).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/cynthia-gen4.png",
+    );
+    expect(cynthia?.fallback).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/cynthia.png",
+    );
+
+    const youngster = getTrainerSpriteUrls(platinumBundle.meta, {
+      name: "Michael",
+      trainer_class: "Youngster",
+      is_boss: false,
+      badge_number: null,
+    });
+    expect(youngster).toBeNull();
+  });
+
+  it("resolves Bulbagarden VS sprites for Platinum Gym Leaders, E4, and Champion with Showdown fallback", () => {
+    const roarkVs = getBossVsSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["leader-roark"],
+    );
+    expect(roarkVs?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/6/62/VSRoark.png",
+    );
+    expect(roarkVs?.fallback).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
+    );
+
+    const wakeVs = getBossVsSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["leader-wake"],
+    );
+    expect(wakeVs?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/f/f0/VSCrasher_Wake.png",
+    );
+
+    const cynthiaVs = getBossVsSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["champion-cynthia"],
+    );
+    expect(cynthiaVs?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
+    );
+  });
+});

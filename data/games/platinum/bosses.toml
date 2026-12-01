@@ -1,0 +1,134 @@
+# Boss metadata and key route trainer links layered over Kingler-imported trainers.toml.
+
+[leader-roark]
+location_id = "oreburgh-city"
+is_boss = true
+boss_order = 1
+badge_number = 1
+level_cap = 14
+specialty_type = "rock"
+notes = "Oreburgh Gym Leader — Coal Badge"
+
+[leader-gardenia]
+location_id = "eterna-city"
+is_boss = true
+boss_order = 2
+badge_number = 2
+level_cap = 22
+specialty_type = "grass"
+notes = "Eterna Gym Leader — Forest Badge"
+
+[leader-fantina]
+location_id = "hearthome-city"
+is_boss = true
+boss_order = 3
+badge_number = 3
+level_cap = 26
+specialty_type = "ghost"
+notes = "Hearthome Gym Leader — Relic Badge"
+
+[leader-maylene]
+location_id = "veilstone-city"
+is_boss = true
+boss_order = 4
+badge_number = 4
+level_cap = 32
+specialty_type = "fighting"
+notes = "Veilstone Gym Leader — Cobble Badge"
+
+[leader-wake]
+location_id = "pastoria-city"
+is_boss = true
+boss_order = 5
+badge_number = 5
+level_cap = 37
+specialty_type = "water"
+notes = "Pastoria Gym Leader — Fen Badge"
+
+[leader-byron]
+location_id = "canalave-city"
+is_boss = true
+boss_order = 6
+badge_number = 6
+level_cap = 41
+specialty_type = "steel"
+notes = "Canalave Gym Leader — Mine Badge"
+
+[leader-candice]
+location_id = "snowpoint-city"
+is_boss = true
+boss_order = 7
+badge_number = 7
+level_cap = 44
+specialty_type = "ice"
+notes = "Snowpoint Gym Leader — Icicle Badge"
+
+[leader-volkner]
+location_id = "sunyshore-city"
+is_boss = true
+boss_order = 8
+badge_number = 8
+level_cap = 50
+specialty_type = "electric"
+notes = "Sunyshore Gym Leader — Beacon Badge"
+
+[elite-four-aaron]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_order = 9
+level_cap = 53
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1"
+
+[elite-four-bertha]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_order = 10
+level_cap = 55
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2"
+
+[elite-four-flint]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_order = 11
+level_cap = 57
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3"
+
+[elite-four-lucian]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_order = 12
+level_cap = 59
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4"
+
+[champion-cynthia]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_order = 13
+level_cap = 62
+notes = "Sinnoh League Champion"
+
+# Early-game Route 203 trainer links
+[rival-2-chimchar-r203]
+location_id = "sinnoh-route-203"
+
+[rival-2-piplup-r203]
+location_id = "sinnoh-route-203"
+
+[rival-2-turtwig-r203]
+location_id = "sinnoh-route-203"
+
+[youngster-michael]
+location_id = "sinnoh-route-203"
+
+[youngster-dallas]
+location_id = "sinnoh-route-203"
+
+[lass-kaitlin]
+location_id = "sinnoh-route-203"
+
+[lass-madeline]
+location_id = "sinnoh-route-203"

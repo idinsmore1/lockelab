@@ -1,0 +1,102 @@
+"""Tests for the Kingler Calc SETDEX trainer importer and TOML exporter."""
+
+from __future__ import annotations
+
+import tomllib
+
+from catchem.importers.kingler import (
+    export_trainers_toml,
+    parse_kingler_setdex,
+    slugify_pokemon,
+)
+from catchem.models.toml_schema import TrainerPatchToml
+
+
+def test_slugify_pokemon_special_and_alternate_forms() -> None:
+    assert slugify_pokemon("Mr. Mime") == "mr-mime"
+    assert slugify_pokemon("Mime Jr.") == "mime-jr"
+    assert slugify_pokemon("Farfetch'd") == "farfetchd"
+    assert slugify_pokemon("Nidoran-M") == "nidoran-m"
+    assert slugify_pokemon("Nidoran♀") == "nidoran-f"
+    assert slugify_pokemon("Giratina") == "giratina-altered"
+    assert slugify_pokemon("Giratina-Origin") == "giratina-origin"
+    assert slugify_pokemon("Shaymin-Sky") == "shaymin-sky"
+    assert slugify_pokemon("Wormadam") == "wormadam-plant"
+    assert slugify_pokemon("Wormadam-Sandy") == "wormadam-sandy"
+    assert slugify_pokemon("Rattata-Alola") == "rattata-alola"
+    assert slugify_pokemon("Charizard-Mega-X") == "charizard-mega-x"
+
+
+def test_parse_kingler_js_and_roundtrip_toml() -> None:
+    sample_js = """
+    var CUSTOMSETDEX_Pl = {
+      "Cranidos": {
+        "Leader Roark | Plat ": {
+          "index": "420000000034",
+          "level": 14,
+          "ability": "Mold Breaker",
+          "item": "None",
+          "nature": "Jolly",
+          "ivs": {"hp": 6, "at": 6, "df": 6, "sa": 6, "sd": 6, "sp": 6},
+          "moves": ["Headbutt", "Pursuit", "Leer", "No Move",]
+        }
+      },
+      "Geodude": {
+        "Leader Roark | Plat ": {
+          "index": "420000000032",
+          "level": 12,
+          "ability": "Rock Head",
+          "item": "None",
+          "nature": "Lax",
+          "moves": ["Stealth Rock", "Rock Throw", "No Move", "No Move",]
+        }
+      },
+      "Infernape": {
+        "Elite Four Flint | Plat ": {
+          "index": "420000000839",
+          "level": 55,
+          "ability": "Bold",
+          "item": "None",
+          "nature": "Blaze",
+          "moves": ["Flare Blitz", "Thunder Punch",]
+        }
+      },
+      "Gengar": {
+        "Psychic Bryce | Plat ": {
+          "index": "420000000777",
+          "level": 46,
+          "ability": "Cursed Body",
+          "item": "None",
+          "nature": "Impish",
+          "moves": ["Shadow Ball",]
+        }
+      }
+    };
+    """
+
+    trainers = parse_kingler_setdex(sample_js, generation=4)
+
+    # Trailing "| Plat" stripped, party sorted ascending by string index
+    roark = trainers["leader-roark"]
+    assert roark.trainer_class == "Leader"
+    assert roark.name == "Roark"
+    assert [p.pokemon_id for p in roark.party] == ["geodude", "cranidos"]
+    assert roark.party[0].moves == ["stealth-rock", "rock-throw"]
+    assert roark.party[1].moves == ["headbutt", "pursuit", "leer"]
+    assert roark.party[1].ivs is not None
+    assert roark.party[1].ivs.attack == 6
+
+    # Auto-repaired swapped ability/nature on Flint's Infernape
+    flint_mon = trainers["elite-four-flint"].party[0]
+    assert flint_mon.ability == "blaze"
+    assert flint_mon.nature == "bold"
+
+    # Gen 4 Gengar Cursed Body normalized to Levitate
+    assert trainers["psychic-bryce"].party[0].ability == "levitate"
+
+    # Round-trip TOML serialization
+    toml_text = export_trainers_toml(trainers)
+    parsed_toml = tomllib.loads(toml_text)
+    for slug, original in trainers.items():
+        restored = TrainerPatchToml.model_validate(parsed_toml[slug])
+        assert restored == original

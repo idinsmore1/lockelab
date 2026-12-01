@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Deployed at https://catchem.<your-subdomain>.workers.dev
+  "name": "catchem",
+  "compatibility_date": "2026-11-30",
+  // Static assets only: no Worker script is needed.
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths fall back to index.html so client-side routes work.
+    "not_found_handling": "single-page-application"
+  }
+}

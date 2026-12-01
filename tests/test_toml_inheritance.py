@@ -1,0 +1,93 @@
+"""Tests for inheritable TOML loading, deep merging, deletion sentinels, and cycle detection."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from catchem.builder import build_game_bundle
+from catchem.toml_loader.merger import TomlInheritanceError, deep_merge, load_game_toml
+
+GAMES_DIR = Path("data/games")
+CSV_DIR = Path("resources/data/pokeapi_v2_csv")
+
+
+def test_renegade_platinum_demo_inheritance() -> None:
+    plat = build_game_bundle("platinum", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    hack = build_game_bundle("renegade-platinum-demo", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+
+    assert hack.meta.extends == "platinum"
+    assert hack.meta.generation == 4
+
+    # Farfetch'd partial stat & type override preserves untouched stats (hp, def, sp_atk, sp_def)
+    assert hack.pokemon["farfetchd"].types == ["fighting", "flying"]
+    assert hack.pokemon["farfetchd"].base_stats.attack == 95
+    assert hack.pokemon["farfetchd"].base_stats.speed == 90
+    assert hack.pokemon["farfetchd"].base_stats.hp == plat.pokemon["farfetchd"].base_stats.hp
+
+    # Cut move buff override
+    assert hack.moves["cut"].type == "grass"
+    assert hack.moves["cut"].power == 60
+    assert hack.moves["cut"].accuracy == 100
+    assert plat.moves["cut"].type == "normal"
+
+    # Starly learnset incremental add/remove patch
+    starly_lu = hack.pokemon["starly"].learnset.level_up
+    assert all(m.move != "double-team" for m in starly_lu)
+    assert any(m.level == 15 and m.move == "aerial-ace" for m in starly_lu)
+    # Untouched inherited learnset move still present
+    assert any(m.level == 9 and m.move == "wing-attack" for m in starly_lu)
+
+    # Roark boss override
+    roark = hack.trainers["leader-roark"]
+    assert roark.level_cap == 16
+    assert roark.is_boss is True
+    assert roark.badge_number == 1
+    assert [p.pokemon_id for p in roark.party] == ["geodude", "nosepass", "onix", "cranidos"]
+
+    # Inherited non-overridden trainer remains intact
+    assert "leader-gardenia" in hack.trainers
+    assert hack.trainers["leader-gardenia"].level_cap == 22
+
+
+def test_deep_merge_delete_sentinel() -> None:
+    base = {
+        "trainers": {
+            "a": {"name": "Alice", "level_cap": 14},
+            "b": {"name": "Bob", "level_cap": 20},
+        }
+    }
+    override = {
+        "trainers": {
+            "a": {"level_cap": 16},
+            "b": {"_delete": True},
+        }
+    }
+    merged = deep_merge(base, override)
+    assert merged["trainers"] == {"a": {"name": "Alice", "level_cap": 16}}
+
+
+def test_inheritance_cycle_detection(tmp_path: Path) -> None:
+    (tmp_path / "alpha").mkdir()
+    (tmp_path / "beta").mkdir()
+    (tmp_path / "alpha" / "game.toml").write_text(
+        '[game]\nid = "alpha"\nname = "Alpha"\nextends = "beta"\n', encoding="utf-8"
+    )
+    (tmp_path / "beta" / "game.toml").write_text(
+        '[game]\nid = "beta"\nname = "Beta"\nextends = "alpha"\n', encoding="utf-8"
+    )
+
+    with pytest.raises(TomlInheritanceError, match="cycle"):
+        load_game_toml(tmp_path, "alpha")
+
+
+def test_missing_parent_raises_error(tmp_path: Path) -> None:
+    (tmp_path / "orphan").mkdir()
+    (tmp_path / "orphan" / "game.toml").write_text(
+        '[game]\nid = "orphan"\nname = "Orphan"\nextends = "does-not-exist"\n',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(TomlInheritanceError, match="does-not-exist"):
+        load_game_toml(tmp_path, "orphan")

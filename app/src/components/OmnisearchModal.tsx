@@ -1,0 +1,351 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
+import { Search } from "lucide-react";
+import { searchOmnisearch } from "../data/search.ts";
+import type {
+  OmnisearchIndex,
+  SearchCategory,
+  SearchResultItem,
+} from "../data/search.ts";
+import type { TabKind } from "../types/run.ts";
+
+const DEFAULT_CATEGORY_LIMIT = 4;
+const MAX_RESULTS_PER_CATEGORY = 200;
+
+const CATEGORY_SINGULAR: Record<SearchCategory, string> = {
+  trainer: "trainer",
+  pokemon: "Pokémon",
+  location: "location",
+  move: "move",
+  type: "type",
+  item: "item",
+  ability: "ability",
+};
+
+const CATEGORY_PLURAL: Record<SearchCategory, string> = {
+  trainer: "trainers",
+  pokemon: "Pokémon",
+  location: "locations",
+  move: "moves",
+  type: "types",
+  item: "items",
+  ability: "abilities",
+};
+
+export interface OmnisearchModalProps {
+  isOpen: boolean;
+  gameName: string;
+  omnisearchIndex: OmnisearchIndex;
+  nextBossId: string | null;
+  onSelect: (kind: TabKind, slug: string, label: string) => void;
+  onClose: () => void;
+}
+
+interface VisibleGroup {
+  category: SearchCategory;
+  label: string;
+  items: SearchResultItem[];
+  hiddenCount: number;
+  startIndex: number;
+}
+
+function formatShowMoreLabel(category: SearchCategory, count: number): string {
+  const noun =
+    count === 1 ? CATEGORY_SINGULAR[category] : CATEGORY_PLURAL[category];
+  return `Show ${count} more ${noun}`;
+}
+
+/**
+ * Fuzzy-by-default keyboard-navigable Omnisearch modal for jumping to any
+ * trainer, Pokémon, location, move, type, item, or ability in the active game.
+ */
+export function OmnisearchModal({
+  isOpen,
+  gameName,
+  omnisearchIndex,
+  nextBossId,
+  onSelect,
+  onClose,
+}: OmnisearchModalProps): ReactElement | null {
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [expandedCategories, setExpandedCategories] = useState<
+    Set<SearchCategory>
+  >(() => new Set());
+
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const shouldScrollRef = useRef(false);
+
+  // Reset search state and focus the input whenever the modal opens.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    setQuery("");
+    setActiveIndex(0);
+    setExpandedCategories(new Set());
+    shouldScrollRef.current = false;
+
+    const frameId = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [isOpen]);
+
+  // Allow Escape to close the modal even if focus moved off the input.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const handleWindowKeyDown = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleWindowKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleWindowKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  const allGroups = useMemo(() => {
+    if (!isOpen) {
+      return [];
+    }
+    return searchOmnisearch(omnisearchIndex, query, {
+      nextBossId,
+      maxPerCategory: MAX_RESULTS_PER_CATEGORY,
+    });
+  }, [isOpen, omnisearchIndex, query, nextBossId]);
+
+  const { visibleGroups, visibleItems } = useMemo(() => {
+    const groups: VisibleGroup[] = [];
+    const items: SearchResultItem[] = [];
+
+    for (const group of allGroups) {
+      const isExpanded = expandedCategories.has(group.category);
+      const sliced = isExpanded
+        ? group.items
+        : group.items.slice(0, DEFAULT_CATEGORY_LIMIT);
+      const startIndex = items.length;
+      items.push(...sliced);
+      groups.push({
+        category: group.category,
+        label: group.label,
+        items: sliced,
+        hiddenCount: group.items.length - sliced.length,
+        startIndex,
+      });
+    }
+
+    return { visibleGroups: groups, visibleItems: items };
+  }, [allGroups, expandedCategories]);
+
+  const safeActiveIndex =
+    visibleItems.length > 0
+      ? Math.min(Math.max(activeIndex, 0), visibleItems.length - 1)
+      : -1;
+
+  // Keep the keyboard-highlighted row visible inside the scrollable results pane.
+  useEffect(() => {
+    if (!isOpen || safeActiveIndex < 0 || !shouldScrollRef.current) {
+      return;
+    }
+    shouldScrollRef.current = false;
+    const activeEl = itemRefs.current[safeActiveIndex];
+    activeEl?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, safeActiveIndex, visibleItems.length]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const trimmedQuery = query.trim();
+
+  const selectItem = (item: SearchResultItem): void => {
+    onSelect(item.kind, item.slug, item.title);
+    onClose();
+  };
+
+  const handleInputKeyDown = (
+    event: KeyboardEvent<HTMLInputElement>
+  ): void => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (visibleItems.length === 0) {
+        return;
+      }
+      shouldScrollRef.current = true;
+      setActiveIndex((prev) =>
+        prev < 0 ? 0 : (prev + 1) % visibleItems.length
+      );
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (visibleItems.length === 0) {
+        return;
+      }
+      shouldScrollRef.current = true;
+      setActiveIndex((prev) =>
+        prev <= 0 ? visibleItems.length - 1 : prev - 1
+      );
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (safeActiveIndex >= 0 && safeActiveIndex < visibleItems.length) {
+        selectItem(visibleItems[safeActiveIndex]);
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }
+  };
+
+  const handleExpandCategory = (category: SearchCategory): void => {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev);
+      next.add(category);
+      return next;
+    });
+    inputRef.current?.focus();
+  };
+
+  const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4"
+      onMouseDown={handleBackdropMouseDown}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Search ${gameName}`}
+    >
+      <div className="w-full max-w-2xl flex flex-col gap-2.5">
+        {/* Top search input bar */}
+        <div className="bg-white rounded-xl shadow-2xl border border-slate-200/80 px-4 py-3 flex items-center gap-3">
+          <Search
+            className="h-5 w-5 shrink-0 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+              shouldScrollRef.current = true;
+            }}
+            onKeyDown={handleInputKeyDown}
+            placeholder="Search Pokémon, trainers, routes, moves, items..."
+            aria-label="Search Pokémon, trainers, routes, moves, items"
+            autoComplete="off"
+            spellCheck={false}
+            className="flex-1 min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          />
+          <span className="shrink-0 text-xs font-medium text-slate-400 whitespace-nowrap">
+            {gameName}
+          </span>
+        </div>
+
+        {/* Results panel + footer */}
+        <div className="bg-white rounded-xl shadow-2xl border border-slate-200/80 overflow-hidden">
+          <div className="max-h-[65vh] overflow-y-auto py-2">
+            {visibleItems.length === 0 ? (
+              <div className="px-4 py-10 text-center text-sm text-slate-500">
+                {trimmedQuery
+                  ? `No matches for "${trimmedQuery}" in ${gameName}.`
+                  : `No entries indexed for ${gameName}.`}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {visibleGroups.map((group) => (
+                  <section key={group.category} aria-label={group.label}>
+                    <div className="px-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      {group.label}
+                    </div>
+                    <div className="flex flex-col">
+                      {group.items.map((item, offset) => {
+                        const flatIndex = group.startIndex + offset;
+                        const isActive = flatIndex === safeActiveIndex;
+
+                        return (
+                          <button
+                            key={`${item.kind}:${item.slug}`}
+                            ref={(el) => {
+                              itemRefs.current[flatIndex] = el;
+                            }}
+                            type="button"
+                            onMouseEnter={() => {
+                              shouldScrollRef.current = false;
+                              setActiveIndex(flatIndex);
+                            }}
+                            onClick={() => selectItem(item)}
+                            className={`w-full px-4 py-2 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                              isActive
+                                ? "bg-indigo-50/90"
+                                : "hover:bg-slate-50"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="font-semibold text-sm text-slate-900 truncate">
+                                {item.title}
+                              </span>
+                              {item.badge ? (
+                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                                  {item.badge}
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="shrink-0 text-xs text-slate-500 truncate max-w-[50%] text-right">
+                              {item.subtitle}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {group.hiddenCount > 0 ? (
+                      <div className="px-4 pt-1 pb-1">
+                        <button
+                          type="button"
+                          onClick={() => handleExpandCategory(group.category)}
+                          className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                        >
+                          {formatShowMoreLabel(
+                            group.category,
+                            group.hiddenCount
+                          )}
+                        </button>
+                      </div>
+                    ) : null}
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-slate-100 bg-slate-50/90 px-4 py-2 text-xs text-slate-500">
+            Enter opens the highlighted result in a new tab. Arrow keys move
+            between results.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
