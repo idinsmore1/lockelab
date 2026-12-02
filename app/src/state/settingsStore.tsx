@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { isPlainObject } from "./guards";
 
 export const SETTINGS_STORAGE_KEY = "catchem:settings:v1";
 
@@ -191,10 +192,6 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
 
 const VALID_THEME_IDS: ReadonlySet<string> = new Set(THEMES.map((t) => t.id));
 const VALID_ACCENT_IDS: ReadonlySet<string> = new Set(ACCENTS.map((a) => a.id));
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
   if (!raw) {

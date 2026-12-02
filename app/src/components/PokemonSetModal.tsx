@@ -23,8 +23,6 @@ import {
 } from "../data/stats";
 import type {
   GameBundle,
-  MoveEntry,
-  NatureEntry,
   PokemonEntry,
   StatSpread,
 } from "../types/bundle";

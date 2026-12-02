@@ -18,6 +18,7 @@ import {
 import {
   buildAggregatedWildRows,
   buildPivotedEncounterSections,
+  formatLvRange,
 } from "../data/encounters";
 import type { GameBundle, NearbyLocation } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
@@ -523,7 +524,7 @@ export function LocationView({
                         </span>
                       </div>
                       <span className="text-xs font-medium text-slate-500">
-                        {totalSpeciesCount} {totalSpeciesCount === 1 ? "species" : "species"}
+                        {totalSpeciesCount} species
                       </span>
                     </div>
 
@@ -541,10 +542,7 @@ export function LocationView({
                             : undefined;
                         const dupeLabel =
                           dupe?.nickname.trim() || dupeSpecies || "caught";
-                        const levelText =
-                          row.minLevel === row.maxLevel
-                            ? `Lv. ${row.minLevel}`
-                            : `Lv. ${row.minLevel}–${row.maxLevel}`;
+                        const levelText = formatLvRange(row.minLevel, row.maxLevel);
 
                         const renderMobileTime = (
                           label: string,

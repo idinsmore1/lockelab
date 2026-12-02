@@ -16,6 +16,7 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import { getPokemonSpriteUrls } from "../data/sprites";
+import { countPartyMembers } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   STARTER_LOCATION_ID,
@@ -118,15 +119,10 @@ export function EncounterModal({
     return filtered;
   }, [run.encounters, locationId]);
 
-  const otherPartyCount = useMemo(() => {
-    let count = 0;
-    for (const rec of Object.values(otherEncounters)) {
-      if (rec.outcome === "caught" && rec.status === "party") {
-        count += 1;
-      }
-    }
-    return count;
-  }, [otherEncounters]);
+  const otherPartyCount = useMemo(
+    () => countPartyMembers(otherEncounters),
+    [otherEncounters],
+  );
 
   const [outcome, setOutcome] = useState<EncounterOutcome>("caught");
   const [pokemonSlug, setPokemonSlug] = useState<string | null>(null);

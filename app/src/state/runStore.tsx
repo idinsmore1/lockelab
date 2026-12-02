@@ -16,6 +16,7 @@ import type {
   RunState,
   TrainerProgress,
 } from "../types/run";
+import { isPlainObject } from "./guards";
 
 export const RUNS_STORAGE_KEY = "catchem:runs:v1";
 
@@ -39,10 +40,6 @@ const VALID_STATUSES: ReadonlySet<PokemonStatus> = new Set([
 
 function generateRunId(): string {
   return `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isStatSpread(value: unknown): boolean {
@@ -225,10 +222,18 @@ function validateAndCloneRunFields(
   };
 }
 
+/** Build a `RunState` from validated fields, filling in the id and a missing timestamp. */
+function toRunState(
+  data: Omit<RunState, "id" | "createdAt"> & { createdAt?: string },
+  id: string,
+): RunState {
+  return { ...data, id, createdAt: data.createdAt ?? new Date().toISOString() };
+}
+
 /**
  * Count caught party Pokémon in a run's encounter map, optionally excluding one location.
  */
-function countPartyMembers(
+export function countPartyMembers(
   encounters: Record<string, EncounterRecord>,
   excludeLocationId?: string,
 ): number {
@@ -557,6 +562,10 @@ export function runReducer(
   }
 }
 
+function emptyRuns(): PersistedRunsV1 {
+  return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+}
+
 /**
  * Safely load persisted runs from `localStorage`, validating shape and falling back cleanly.
  */
@@ -565,11 +574,11 @@ export function loadPersistedRuns(): PersistedRunsV1 {
     const storage =
       typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
     if (!storage) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+      return emptyRuns();
     }
     const raw = storage.getItem(RUNS_STORAGE_KEY);
     if (!raw) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+      return emptyRuns();
     }
     const parsed: unknown = JSON.parse(raw);
     if (
@@ -577,25 +586,14 @@ export function loadPersistedRuns(): PersistedRunsV1 {
       parsed.version !== 1 ||
       !Array.isArray(parsed.runs)
     ) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+      return emptyRuns();
     }
 
     const runs: RunState[] = [];
     for (const item of parsed.runs) {
       const validated = validateAndCloneRunFields(item);
       if (validated.ok && validated.data.id) {
-        runs.push({
-          id: validated.data.id,
-          createdAt: validated.data.createdAt ?? new Date().toISOString(),
-          name: validated.data.name,
-          gameId: validated.data.gameId,
-          rules: validated.data.rules,
-          encounters: validated.data.encounters,
-          beatenTrainers: validated.data.beatenTrainers,
-          ...(validated.data.customLocations !== undefined
-            ? { customLocations: validated.data.customLocations }
-            : {}),
-        });
+        runs.push(toRunState(validated.data, validated.data.id));
       }
     }
 
@@ -611,7 +609,7 @@ export function loadPersistedRuns(): PersistedRunsV1 {
       runs,
     };
   } catch {
-    return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+    return emptyRuns();
   }
 }
 
@@ -678,18 +676,7 @@ export function parseImportedRunJson(
 
   return {
     ok: true,
-    run: {
-      id: generateRunId(),
-      createdAt: validated.data.createdAt ?? new Date().toISOString(),
-      name: validated.data.name,
-      gameId: validated.data.gameId,
-      rules: validated.data.rules,
-      encounters: validated.data.encounters,
-      beatenTrainers: validated.data.beatenTrainers,
-      ...(validated.data.customLocations !== undefined
-        ? { customLocations: validated.data.customLocations }
-        : {}),
-    },
+    run: toRunState(validated.data, generateRunId()),
   };
 }
 

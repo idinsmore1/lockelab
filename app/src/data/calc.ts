@@ -336,50 +336,24 @@ function resolveSmogonSpecies(
   return { speciesName: fallback, matchedInGen: false };
 }
 
-function resolveSmogonAbility(
-  gen: SmogonGeneration,
-  bundle: GameBundle,
-  abilitySlug: string | null,
+/** Resolve a bundle ability/item slug to the name @smogon/calc knows it by. */
+function resolveSmogonName(
+  lookup: { get(id: ReturnType<typeof toID>): { name: string } | undefined },
+  record: Record<string, { name: string }>,
+  slug: string | null,
 ): string | undefined {
-  if (!abilitySlug) {
+  if (!slug) {
     return undefined;
   }
-  const entry = bundle.abilities[abilitySlug];
-  const bySlug = gen.abilities.get(toID(abilitySlug));
+  const bySlug = lookup.get(toID(slug));
   if (bySlug) {
     return bySlug.name;
   }
+  const entry = record[slug];
   if (entry) {
-    const byName = gen.abilities.get(toID(entry.name));
-    if (byName) {
-      return byName.name;
-    }
-    return entry.name;
+    return lookup.get(toID(entry.name))?.name ?? entry.name;
   }
-  return formatSlugFallback(abilitySlug);
-}
-
-function resolveSmogonItem(
-  gen: SmogonGeneration,
-  bundle: GameBundle,
-  itemSlug: string | null,
-): string | undefined {
-  if (!itemSlug) {
-    return undefined;
-  }
-  const entry = bundle.items[itemSlug];
-  const bySlug = gen.items.get(toID(itemSlug));
-  if (bySlug) {
-    return bySlug.name;
-  }
-  if (entry) {
-    const byName = gen.items.get(toID(entry.name));
-    if (byName) {
-      return byName.name;
-    }
-    return entry.name;
-  }
-  return formatSlugFallback(itemSlug);
+  return formatSlugFallback(slug);
 }
 
 function resolveSmogonNature(
@@ -462,9 +436,9 @@ function buildSmogonPokemon(
       ? {}
       : { name: (pokemonEntry?.display_name ?? state.label) as State.Pokemon["name"] }),
     level: clampInt(state.level, 1, 100),
-    ability: resolveSmogonAbility(gen, bundle, state.ability),
+    ability: resolveSmogonName(gen.abilities, bundle.abilities, state.ability),
     nature: resolveSmogonNature(gen, bundle, state.nature),
-    item: resolveSmogonItem(gen, bundle, state.heldItem),
+    item: resolveSmogonName(gen.items, bundle.items, state.heldItem),
     ivs: toSmogonStats(state.ivs, gen.num, 31),
     evs: toSmogonStats(state.evs, gen.num, 252),
     boosts: toSmogonBoosts(state.boosts, gen.num),

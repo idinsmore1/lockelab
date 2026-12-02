@@ -547,7 +547,7 @@ export function buildAggregatedWildRows(
   return allRows;
 }
 
-function formatLvRange(min: number, max: number): string {
+export function formatLvRange(min: number, max: number): string {
   return min === max ? `Lv. ${min}` : `Lv. ${min}–${max}`;
 }
 
