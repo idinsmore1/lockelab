@@ -38,10 +38,12 @@ const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set([
   "commander",
+  "galacticboss",
   "pokemontrainer",
 ]);
 
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
+const GEN4DP_CLASS_SLUGS = new Set(["bugcatcher"]);
 
 const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
   roark: "https://archives.bulbagarden.net/media/upload/6/62/VSRoark.png",
@@ -59,6 +61,229 @@ const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
   lucian: "https://archives.bulbagarden.net/media/upload/4/45/VSLucian.png",
   cynthia: "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
 };
+
+const BULBAGARDEN_NAMED_OVERWORLD_SPRITES: Record<string, string> = {
+  roark: "https://archives.bulbagarden.net/media/upload/b/bc/Roark_IV_OD.png",
+  gardenia:
+    "https://archives.bulbagarden.net/media/upload/e/e7/Gardenia_IV_OD.png",
+  fantina:
+    "https://archives.bulbagarden.net/media/upload/0/0c/Fantina_IV_OD.png",
+  maylene:
+    "https://archives.bulbagarden.net/media/upload/6/61/Maylene_IV_OD.png",
+  crasherwake:
+    "https://archives.bulbagarden.net/media/upload/3/3b/Crasher_Wake_IV_OD.png",
+  byron: "https://archives.bulbagarden.net/media/upload/7/78/Byron_IV_OD.png",
+  candice:
+    "https://archives.bulbagarden.net/media/upload/c/ce/Candice_IV_OD.png",
+  volkner:
+    "https://archives.bulbagarden.net/media/upload/9/9a/Volkner_IV_OD.png",
+  aaron: "https://archives.bulbagarden.net/media/upload/3/39/Aaron_OD.png",
+  bertha: "https://archives.bulbagarden.net/media/upload/d/d0/Bertha_OD.png",
+  flint: "https://archives.bulbagarden.net/media/upload/c/c7/Flint_OD.png",
+  lucian: "https://archives.bulbagarden.net/media/upload/c/c2/Lucian_OD.png",
+  cynthia:
+    "https://archives.bulbagarden.net/media/upload/e/e3/Cynthia_IV_OD.png",
+  barry: "https://archives.bulbagarden.net/media/upload/9/91/Barry_OD.png",
+  cyrus: "https://archives.bulbagarden.net/media/upload/5/53/Cyrus_OD.png",
+  mars: "https://archives.bulbagarden.net/media/upload/6/64/Mars_OD.png",
+  jupiter: "https://archives.bulbagarden.net/media/upload/9/96/Jupiter_OD.png",
+  saturn: "https://archives.bulbagarden.net/media/upload/8/89/Saturn_OD.png",
+};
+
+const BULBAGARDEN_CLASS_OVERWORLD_SPRITES: Record<string, string> = {
+  acetrainer:
+    "https://archives.bulbagarden.net/media/upload/f/f4/Ace_Trainer_m_IV_OD.png",
+  acetrainerf:
+    "https://archives.bulbagarden.net/media/upload/4/47/Ace_Trainer_f_IV_OD.png",
+  aromalady:
+    "https://archives.bulbagarden.net/media/upload/d/d6/Aroma_Lady_IV_OD.png",
+  artist: "https://archives.bulbagarden.net/media/upload/2/2c/Artist_IV_OD.png",
+  battlegirl:
+    "https://archives.bulbagarden.net/media/upload/6/66/Battle_Girl_IV_OD.png",
+  beauty:
+    "https://archives.bulbagarden.net/media/upload/0/0f/Beauty_DPPt_OD.png",
+  birdkeeper:
+    "https://archives.bulbagarden.net/media/upload/4/47/Ace_Trainer_f_IV_OD.png",
+  blackbelt:
+    "https://archives.bulbagarden.net/media/upload/f/fb/Black_Belt_DPPt_OD.png",
+  bugcatcher:
+    "https://archives.bulbagarden.net/media/upload/f/fd/Bug_Catcher_IV_OD.png",
+  cameraman:
+    "https://archives.bulbagarden.net/media/upload/8/80/Cameraman_OD.png",
+  camper: "https://archives.bulbagarden.net/media/upload/1/18/Camper_OD.png",
+  collector:
+    "https://archives.bulbagarden.net/media/upload/d/d9/Collector_OD.png",
+  cowgirl: "https://archives.bulbagarden.net/media/upload/3/35/Cowgirl_OD.png",
+  cyclist:
+    "https://archives.bulbagarden.net/media/upload/2/23/Cyclist_m_IV_OD.png",
+  cyclistf:
+    "https://archives.bulbagarden.net/media/upload/5/59/Cyclist_f_IV_OD.png",
+  doubleteam:
+    "https://archives.bulbagarden.net/media/upload/f/f4/Ace_Trainer_m_IV_OD.png",
+  dragontamer:
+    "https://archives.bulbagarden.net/media/upload/f/f4/Ace_Trainer_m_IV_OD.png",
+  fisherman:
+    "https://archives.bulbagarden.net/media/upload/3/3c/Fisherman_IV_OD.png",
+  galacticgrunt:
+    "https://archives.bulbagarden.net/media/upload/e/e8/Galactic_Grunt_m_OD.png",
+  galacticgruntf:
+    "https://archives.bulbagarden.net/media/upload/9/91/Galactic_Grunt_f_OD.png",
+  gentleman:
+    "https://archives.bulbagarden.net/media/upload/c/c6/Gentleman_DPPt_OD.png",
+  guitarist:
+    "https://archives.bulbagarden.net/media/upload/6/65/Guitarist_IV_OD.png",
+  hiker: "https://archives.bulbagarden.net/media/upload/a/ae/Hiker_IV_OD.png",
+  jogger: "https://archives.bulbagarden.net/media/upload/3/33/Jogger_OD.png",
+  lady: "https://archives.bulbagarden.net/media/upload/e/e9/Lady_IV_OD.png",
+  lass: "https://archives.bulbagarden.net/media/upload/7/75/Lass_IV_OD.png",
+  maid: "https://archives.bulbagarden.net/media/upload/4/46/Maid_IV_OD.png",
+  ninjaboy:
+    "https://archives.bulbagarden.net/media/upload/c/c4/Ninja_Boy_OD.png",
+  parasollady:
+    "https://archives.bulbagarden.net/media/upload/3/33/Parasol_Lady_IV_OD.png",
+  pi: "https://archives.bulbagarden.net/media/upload/8/82/Looker_IV_OD.png",
+  picnicker:
+    "https://archives.bulbagarden.net/media/upload/6/64/Picnicker_OD.png",
+  pokefan:
+    "https://archives.bulbagarden.net/media/upload/0/01/Pok%C3%A9fan_m_IV_OD.png",
+  pokefanf:
+    "https://archives.bulbagarden.net/media/upload/7/72/Pok%C3%A9fan_f_IV_OD.png",
+  pokekid:
+    "https://archives.bulbagarden.net/media/upload/a/a1/Twin_IV_OD.png",
+  pokemonbreeder:
+    "https://archives.bulbagarden.net/media/upload/3/38/Pok%C3%A9mon_Breeder_m_IV_OD.png",
+  pokemonbreederf:
+    "https://archives.bulbagarden.net/media/upload/e/e3/Pokemon_Breeder_f_OD.png",
+  pokemonranger:
+    "https://archives.bulbagarden.net/media/upload/9/96/Pokemon_Ranger_m_OD.png",
+  pokemonrangerf:
+    "https://archives.bulbagarden.net/media/upload/d/d6/Pokemon_Ranger_f_OD.png",
+  policeman:
+    "https://archives.bulbagarden.net/media/upload/8/8b/Policeman_IV_OD.png",
+  psychic:
+    "https://archives.bulbagarden.net/media/upload/7/7b/Psychic_m_OD.png",
+  psychicf:
+    "https://archives.bulbagarden.net/media/upload/0/0e/Psychic_f_OD.png",
+  rancher: "https://archives.bulbagarden.net/media/upload/d/db/Rancher_OD.png",
+  reporter:
+    "https://archives.bulbagarden.net/media/upload/3/36/Reporter_OD.png",
+  richboy:
+    "https://archives.bulbagarden.net/media/upload/3/31/Rich_Boy_IV_OD.png",
+  roughneck:
+    "https://archives.bulbagarden.net/media/upload/7/73/Roughneck_IV_OD.png",
+  ruinmaniac:
+    "https://archives.bulbagarden.net/media/upload/e/e6/Ruin_Maniac_OD.png",
+  sailor: "https://archives.bulbagarden.net/media/upload/9/96/Sailor_OD.png",
+  schoolkid:
+    "https://archives.bulbagarden.net/media/upload/a/a9/School_Kid_m_IV_OD.png",
+  schoolkidf:
+    "https://archives.bulbagarden.net/media/upload/0/0a/School_Kid_f_IV_OD.png",
+  scientist:
+    "https://archives.bulbagarden.net/media/upload/3/34/Scientist_IV_OD.png",
+  scientistf:
+    "https://archives.bulbagarden.net/media/upload/d/df/Scientist_f_IV_OD.png",
+  skier: "https://archives.bulbagarden.net/media/upload/9/92/Skier_m_OD.png",
+  skierf: "https://archives.bulbagarden.net/media/upload/7/72/Skier_f_OD.png",
+  socialite:
+    "https://archives.bulbagarden.net/media/upload/5/5e/Socialite_IV_OD.png",
+  swimmer:
+    "https://archives.bulbagarden.net/media/upload/2/2c/Swimmer_m_IV_OD.png",
+  swimmerf:
+    "https://archives.bulbagarden.net/media/upload/9/97/Swimmer_f_IV_OD.png",
+  tuber: "https://archives.bulbagarden.net/media/upload/2/2e/Tuber_m_OD.png",
+  tuberf: "https://archives.bulbagarden.net/media/upload/5/52/Tuber_f_OD.png",
+  twins: "https://archives.bulbagarden.net/media/upload/a/a1/Twin_IV_OD.png",
+  veteran:
+    "https://archives.bulbagarden.net/media/upload/c/c4/Veteran_DPPt_OD.png",
+  waiter: "https://archives.bulbagarden.net/media/upload/2/21/Waiter_IV_OD.png",
+  waitress:
+    "https://archives.bulbagarden.net/media/upload/2/25/Waitress_IV_OD.png",
+  worker: "https://archives.bulbagarden.net/media/upload/8/87/Worker_IV_OD.png",
+  youngcouple:
+    "https://archives.bulbagarden.net/media/upload/7/75/Lass_IV_OD.png",
+  youngster:
+    "https://archives.bulbagarden.net/media/upload/2/23/Youngster_DPPt_OD.png",
+  bellepa: "https://archives.bulbagarden.net/media/upload/3/35/Cowgirl_OD.png",
+};
+
+const FEMALE_DUAL_CLASS_TRAINER_NAMES = new Set([
+  "abigail",
+  "alicia",
+  "allison",
+  "alyssa",
+  "amber",
+  "andrea",
+  "ashlee",
+  "aubree",
+  "brandi",
+  "brenda",
+  "brenna",
+  "brittney",
+  "caitlyn",
+  "cassandra",
+  "catherine",
+  "chelsea",
+  "chelsey",
+  "christine",
+  "claire",
+  "clarice",
+  "crystal",
+  "daisy",
+  "dana",
+  "deanna",
+  "desiree",
+  "destiny",
+  "erica",
+  "felicia",
+  "gabriella",
+  "haley",
+  "holly",
+  "jasmin",
+  "jennifer",
+  "jessica",
+  "joanna",
+  "kaitlyn",
+  "kassandra",
+  "katelyn",
+  "kayla",
+  "kaylee",
+  "kendra",
+  "krista",
+  "laura",
+  "lexie",
+  "lindsey",
+  "lydia",
+  "mackenzie",
+  "madison",
+  "mallory",
+  "maria",
+  "mariah",
+  "mariel",
+  "mary",
+  "maya",
+  "meagan",
+  "megan",
+  "meredith",
+  "mikayla",
+  "miranda",
+  "moira",
+  "monique",
+  "natasha",
+  "nicole",
+  "olivia",
+  "paige",
+  "rachael",
+  "rachel",
+  "rebekah",
+  "sandra",
+  "savannah",
+  "shannon",
+  "sophia",
+  "sydney",
+  "tiera",
+  "valencia",
+  "vanessa",
+]);
 
 /**
  * Per-boss horizontal object-position overrides for Gen 4 VS banners whose faces
@@ -106,10 +331,14 @@ function resolveClassSpriteUrls(
   classSlug: string,
 ): PokemonSpriteUrls {
   const fallback = `${SHOWDOWN_TRAINER_BASE}/${classSlug}.png`;
-  const primary =
-    meta.generation === 4
-      ? `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4.png`
-      : fallback;
+  let primary = fallback;
+  if (meta.generation === 4) {
+    if (GEN4DP_CLASS_SLUGS.has(classSlug)) {
+      primary = `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4dp.png`;
+    } else {
+      primary = `${SHOWDOWN_TRAINER_BASE}/${classSlug}-gen4.png`;
+    }
+  }
   return { primary, fallback };
 }
 
@@ -162,8 +391,18 @@ export function getTrainerSpriteUrls(
   const trimmedClass = trainer.trainer_class.trim();
   if (!trimmedClass) {
     const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
-    if (nameSlug.startsWith("bellepa")) {
-      return resolveClassSpriteUrls(meta, "bellepa");
+    for (const entry of EMPTY_CLASS_OVERWORLD_PREFIXES) {
+      if (nameSlug.startsWith(entry.prefix)) {
+        if (entry.isNamed) {
+          const fallback = `${SHOWDOWN_TRAINER_BASE}/${entry.key}.png`;
+          const primary =
+            meta.generation === 4 && GEN4_VARIANT_SLUGS.has(entry.key)
+              ? `${SHOWDOWN_TRAINER_BASE}/${entry.key}-gen4.png`
+              : fallback;
+          return { primary, fallback };
+        }
+        return resolveClassSpriteUrls(meta, entry.key);
+      }
     }
     return null;
   }
@@ -189,6 +428,111 @@ export function getTrainerSpriteUrls(
 
   const classSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
   return resolveClassSpriteUrls(meta, classSlug);
+}
+
+const EMPTY_CLASS_OVERWORLD_PREFIXES: ReadonlyArray<{
+  prefix: string;
+  key: string;
+  isNamed?: boolean;
+}> = [
+  { prefix: "bellepa", key: "bellepa" },
+  { prefix: "doubleteam", key: "doubleteam" },
+  { prefix: "cameraman", key: "cameraman" },
+  { prefix: "reporter", key: "reporter" },
+  { prefix: "cyclist", key: "cyclist" },
+  { prefix: "pokekid", key: "pokekid" },
+  { prefix: "pokefan", key: "pokefan" },
+  { prefix: "grunt", key: "galacticgrunt" },
+  { prefix: "cyrus", key: "cyrus", isNamed: true },
+  { prefix: "commandersmars", key: "mars", isNamed: true },
+  { prefix: "mars", key: "mars", isNamed: true },
+  { prefix: "jupiter", key: "jupiter", isNamed: true },
+  { prefix: "saturn", key: "saturn", isNamed: true },
+  { prefix: "volkner", key: "volkner", isNamed: true },
+];
+
+/**
+ * Resolve Gen 4 overworld sprite URLs (Bulbagarden Archives) for inline
+ * display next to trainer names on Location tabs, falling back to Showdown
+ * trainer sprites if an overworld sprite is unavailable.
+ */
+export function getTrainerOverworldSpriteUrls(
+  meta: Pick<GameMeta, "generation">,
+  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
+): PokemonSpriteUrls | null {
+  const fallback = getTrainerSpriteUrls(meta, trainer)?.primary ?? null;
+  const wrap = (primary: string): PokemonSpriteUrls => ({
+    primary,
+    fallback: fallback ?? primary,
+  });
+
+  if (isFeaturedTrainer(trainer)) {
+    const slug = normalizeTrainerSpriteSlug(trainer.name);
+    const namedUrl = BULBAGARDEN_NAMED_OVERWORLD_SPRITES[slug];
+    if (namedUrl) {
+      return wrap(namedUrl);
+    }
+    return fallback ? { primary: fallback, fallback } : null;
+  }
+
+  const trimmedClass = trainer.trainer_class.trim();
+  const firstWordSlug = toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "");
+
+  if (trimmedClass === "Rival" && meta.generation === 4) {
+    return wrap(BULBAGARDEN_NAMED_OVERWORLD_SPRITES.barry);
+  }
+
+  if (!trimmedClass) {
+    const nameSlug = toAlnumSlug(trainer.name);
+    for (const entry of EMPTY_CLASS_OVERWORLD_PREFIXES) {
+      if (nameSlug.startsWith(entry.prefix)) {
+        if (entry.isNamed) {
+          const namedUrl = BULBAGARDEN_NAMED_OVERWORLD_SPRITES[entry.key];
+          if (namedUrl) {
+            return wrap(namedUrl);
+          }
+        } else {
+          const remainderSlug = nameSlug.slice(entry.prefix.length);
+          const femaleKey = `${entry.key}f`;
+          if (
+            FEMALE_DUAL_CLASS_TRAINER_NAMES.has(remainderSlug) &&
+            BULBAGARDEN_CLASS_OVERWORLD_SPRITES[femaleKey]
+          ) {
+            return wrap(BULBAGARDEN_CLASS_OVERWORLD_SPRITES[femaleKey]);
+          }
+          const classUrl = BULBAGARDEN_CLASS_OVERWORLD_SPRITES[entry.key];
+          if (classUrl) {
+            return wrap(classUrl);
+          }
+        }
+      }
+    }
+    return fallback ? { primary: fallback, fallback } : null;
+  }
+
+  const rawClassSlug = toAlnumSlug(trimmedClass);
+  if (NAME_RESOLVED_TRAINER_CLASSES.has(rawClassSlug)) {
+    const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
+    const namedUrl = BULBAGARDEN_NAMED_OVERWORLD_SPRITES[nameSlug];
+    if (namedUrl) {
+      return wrap(namedUrl);
+    }
+  }
+
+  const femaleKey = `${rawClassSlug}f`;
+  if (
+    FEMALE_DUAL_CLASS_TRAINER_NAMES.has(firstWordSlug) &&
+    BULBAGARDEN_CLASS_OVERWORLD_SPRITES[femaleKey]
+  ) {
+    return wrap(BULBAGARDEN_CLASS_OVERWORLD_SPRITES[femaleKey]);
+  }
+
+  const classUrl = BULBAGARDEN_CLASS_OVERWORLD_SPRITES[rawClassSlug];
+  if (classUrl) {
+    return wrap(classUrl);
+  }
+
+  return fallback ? { primary: fallback, fallback } : null;
 }
 
 function applyTemplate(

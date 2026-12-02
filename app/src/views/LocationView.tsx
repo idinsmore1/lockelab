@@ -1,17 +1,13 @@
 import { Fragment, useEffect, useMemo, useState, type ReactElement } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
   Calculator,
-  Check,
   Pencil,
   RotateCcw,
-  Search,
   Sparkles,
-  X,
 } from "lucide-react";
+import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
+import { TrainerOverworldIcon } from "../components/TrainerSprite";
 import {
   filterTrainersForStarter,
   findDupeEncounter,
@@ -21,9 +17,7 @@ import {
 } from "../data/dex";
 import {
   buildAggregatedWildRows,
-  buildLocationFilterOptions,
-  matchesLocationFilter,
-  type ConditionBadge,
+  buildPivotedEncounterSections,
 } from "../data/encounters";
 import type { GameBundle, NearbyLocation } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
@@ -42,16 +36,6 @@ export interface LocationViewProps {
     startTrainerId?: string,
   ) => void;
 }
-
-type WildSortKey =
-  | "default"
-  | "pokemon"
-  | "location"
-  | "minLevel"
-  | "maxLevel"
-  | "rate";
-
-type SortDirection = "asc" | "desc";
 
 function formatRate(rate: number): string {
   const rounded = Math.round(rate * 10) / 10;
@@ -97,25 +81,18 @@ export function LocationView({
   const activeArea =
     areas.find((area) => area.id === selectedAreaId) ?? areas[0] ?? null;
 
-  const [pokemonQuery, setPokemonQuery] = useState("");
-  const [locationFilter, setLocationFilter] = useState("all");
-  const [conditionFilter, setConditionFilter] = useState("all");
+  const [selectedMethod, setSelectedMethod] = useState("all");
+  const [hideSpecialEncounters, setHideSpecialEncounters] = useState(false);
   const [newSpeciesOnly, setNewSpeciesOnly] = useState(false);
-  const [sortKey, setSortKey] = useState<WildSortKey>("default");
-  const [sortDir, setSortDir] = useState<SortDirection>("asc");
 
   useEffect(() => {
-    setPokemonQuery("");
-    setLocationFilter("all");
-    setConditionFilter("all");
+    setSelectedMethod("all");
+    setHideSpecialEncounters(false);
     setNewSpeciesOnly(false);
-    setSortKey("default");
-    setSortDir("asc");
   }, [locationId]);
 
   useEffect(() => {
-    setLocationFilter("all");
-    setConditionFilter("all");
+    setSelectedMethod("all");
   }, [activeArea?.id]);
 
   const allWildRows = useMemo(
@@ -123,44 +100,46 @@ export function LocationView({
     [activeArea, bundle.pokemon],
   );
 
-  const locationFilterOptions = useMemo(
-    () => buildLocationFilterOptions(allWildRows),
-    [allWildRows],
-  );
-
-  const conditionFilterOptions = useMemo<ConditionBadge[]>(() => {
-    const map = new Map<string, ConditionBadge>();
+  // Identify species whose encounters in a method are exclusively GBA Slot (slot2-*)
+  const gbaOnlySpeciesKeys = useMemo(() => {
+    const hasNonGba = new Set<string>();
+    const hasGba = new Set<string>();
     for (const row of allWildRows) {
-      for (const badge of row.conditions) {
-        if (!map.has(badge.key)) {
-          map.set(badge.key, badge);
-        }
+      const key = `${row.method}|${row.pokemonId}`;
+      const isGbaRow =
+        row.conditions.length > 0 &&
+        row.conditions.every((c) => c.key.startsWith("slot2-"));
+      if (isGbaRow) {
+        hasGba.add(key);
+      } else {
+        hasNonGba.add(key);
       }
     }
-    return Array.from(map.values()).sort((a, b) =>
-      a.label.localeCompare(b.label),
-    );
+    const onlyGba = new Set<string>();
+    for (const key of hasGba) {
+      if (!hasNonGba.has(key)) {
+        onlyGba.add(key);
+      }
+    }
+    return onlyGba;
   }, [allWildRows]);
 
-  const hasStandardConditionRows = useMemo(
-    () => allWildRows.some((row) => row.conditions.length === 0),
-    [allWildRows],
+  const hasSpecialEncounters = useMemo(
+    () =>
+      gbaOnlySpeciesKeys.size > 0 ||
+      allWildRows.some(
+        (row) => row.method === "swarm" || row.method === "poke-radar",
+      ),
+    [allWildRows, gbaOnlySpeciesKeys],
   );
 
-  const filteredAndSortedRows = useMemo(() => {
-    const query = pokemonQuery.trim().toLowerCase();
-
-    const filtered = allWildRows.filter((row) => {
-      if (query && !row.displayName.toLowerCase().includes(query)) {
-        return false;
-      }
-      if (!matchesLocationFilter(row, locationFilter)) {
-        return false;
-      }
-      if (conditionFilter === "standard") {
-        if (row.conditions.length > 0) return false;
-      } else if (conditionFilter !== "all") {
-        if (!row.conditions.some((c) => c.key === conditionFilter)) {
+  const baseFilteredRows = useMemo(() => {
+    return allWildRows.filter((row) => {
+      if (hideSpecialEncounters) {
+        if (row.method === "swarm" || row.method === "poke-radar") {
+          return false;
+        }
+        if (gbaOnlySpeciesKeys.has(`${row.method}|${row.pokemonId}`)) {
           return false;
         }
       }
@@ -171,87 +150,48 @@ export function LocationView({
       }
       return true;
     });
-
-    if (sortKey === "default") {
-      return filtered;
-    }
-
-    const dir = sortDir === "asc" ? 1 : -1;
-    return [...filtered].sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case "pokemon":
-          cmp = a.displayName.localeCompare(b.displayName);
-          break;
-        case "location":
-          cmp =
-            a.locationInfo.sortOrder - b.locationInfo.sortOrder ||
-            a.locationInfo.label.localeCompare(b.locationInfo.label) ||
-            (a.locationInfo.annotation ?? "").localeCompare(
-              b.locationInfo.annotation ?? "",
-            );
-          break;
-        case "minLevel":
-          cmp = a.minLevel - b.minLevel || a.maxLevel - b.maxLevel;
-          break;
-        case "maxLevel":
-          cmp = a.maxLevel - b.maxLevel || a.minLevel - b.minLevel;
-          break;
-        case "rate":
-          cmp = a.rate - b.rate;
-          break;
-      }
-      return cmp * dir || a.displayName.localeCompare(b.displayName);
-    });
   }, [
     allWildRows,
-    conditionFilter,
     dexIndex,
     dupesClauseActive,
-    locationFilter,
+    gbaOnlySpeciesKeys,
+    hideSpecialEncounters,
     newSpeciesOnly,
-    pokemonQuery,
     run.encounters,
-    sortDir,
-    sortKey,
   ]);
 
+  const availableMethodSections = useMemo(
+    () => buildPivotedEncounterSections(baseFilteredRows),
+    [baseFilteredRows],
+  );
+
+  useEffect(() => {
+    if (
+      selectedMethod !== "all" &&
+      !availableMethodSections.some((sec) => sec.method === selectedMethod)
+    ) {
+      setSelectedMethod("all");
+    }
+  }, [availableMethodSections, selectedMethod]);
+
+  const pivotedSections = useMemo(() => {
+    if (selectedMethod === "all") {
+      return availableMethodSections;
+    }
+    return availableMethodSections.filter(
+      (sec) => sec.method === selectedMethod,
+    );
+  }, [availableMethodSections, selectedMethod]);
+
   const hasActiveFilters =
-    pokemonQuery.trim().length > 0 ||
-    locationFilter !== "all" ||
-    conditionFilter !== "all" ||
+    selectedMethod !== "all" ||
+    hideSpecialEncounters ||
     (dupesClauseActive && newSpeciesOnly);
 
   function handleResetFilters(): void {
-    setPokemonQuery("");
-    setLocationFilter("all");
-    setConditionFilter("all");
+    setSelectedMethod("all");
+    setHideSpecialEncounters(false);
     setNewSpeciesOnly(false);
-  }
-
-  function handleToggleSort(column: Exclude<WildSortKey, "default">): void {
-    if (sortKey === column) {
-      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(column);
-      setSortDir(column === "rate" ? "desc" : "asc");
-    }
-  }
-
-  function renderSortIcon(column: Exclude<WildSortKey, "default">): ReactElement {
-    if (sortKey !== column) {
-      return (
-        <ArrowUpDown
-          className="h-3 w-3 text-slate-400 opacity-70"
-          aria-hidden="true"
-        />
-      );
-    }
-    return sortDir === "asc" ? (
-      <ArrowUp className="h-3 w-3 text-indigo-600" aria-hidden="true" />
-    ) : (
-      <ArrowDown className="h-3 w-3 text-indigo-600" aria-hidden="true" />
-    );
   }
 
   if (!location) {
@@ -299,7 +239,7 @@ export function LocationView({
       {/* Header row */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {location.name}
           </h1>
 
@@ -339,7 +279,7 @@ export function LocationView({
         </div>
 
         {/* Your encounter here card */}
-        <div className="min-w-[260px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div className="w-full sm:w-auto sm:min-w-[260px] rounded-xl border border-slate-200 bg-white px-4 py-3">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-xs font-medium text-slate-500">
@@ -419,7 +359,7 @@ export function LocationView({
 
       {/* Wild Pokémon card */}
       {areas.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-slate-900">Wild Pokémon</h2>
@@ -433,13 +373,6 @@ export function LocationView({
 
             {hasActiveFilters && (
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span>
-                  Showing{" "}
-                  <span className="font-semibold text-slate-700">
-                    {filteredAndSortedRows.length}
-                  </span>{" "}
-                  of {allWildRows.length}
-                </span>
                 <button
                   type="button"
                   onClick={handleResetFilters}
@@ -498,275 +431,366 @@ export function LocationView({
             </div>
           )}
 
-          {/* Filter toolbar */}
-          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5">
-            <div className="relative min-w-[180px] flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                type="text"
-                value={pokemonQuery}
-                onChange={(e) => setPokemonQuery(e.target.value)}
-                placeholder="Filter Pokémon..."
-                aria-label="Filter wild Pokémon by name"
-                className="w-full rounded-md border border-slate-200 bg-white py-1.5 pr-7 pl-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-              />
-              {pokemonQuery && (
+          {/* Method pill filter bar */}
+          <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3 py-2.5 text-xs">
+            <div
+              className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
+              role="group"
+              aria-label="Filter by encounter method"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedMethod("all")}
+                aria-pressed={selectedMethod === "all"}
+                className={`shrink-0 min-h-[34px] sm:min-h-0 cursor-pointer rounded-lg px-2.5 py-1 font-medium transition ${
+                  selectedMethod === "all"
+                    ? "bg-indigo-600 text-white shadow-2xs"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                All methods
+              </button>
+              {availableMethodSections.map((sec) => {
+                const active = selectedMethod === sec.method;
+                return (
+                  <button
+                    key={sec.method}
+                    type="button"
+                    onClick={() => setSelectedMethod(sec.method)}
+                    aria-pressed={active}
+                    className={`shrink-0 min-h-[34px] sm:min-h-0 cursor-pointer rounded-lg px-2.5 py-1 font-medium transition ${
+                      active
+                        ? "bg-indigo-600 text-white shadow-2xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {sec.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-slate-600">
+              {hasSpecialEncounters && (
+                <label className="inline-flex cursor-pointer items-center gap-1.5 select-none">
+                  <input
+                    type="checkbox"
+                    checked={hideSpecialEncounters}
+                    onChange={(e) => setHideSpecialEncounters(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span>Hide Swarm / Radar / GBA-only</span>
+                </label>
+              )}
+
+              {dupesClauseActive && (
                 <button
                   type="button"
-                  onClick={() => setPokemonQuery("")}
-                  aria-label="Clear Pokémon filter"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                  onClick={() => setNewSpeciesOnly((prev) => !prev)}
+                  aria-pressed={newSpeciesOnly}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                    newSpeciesOnly
+                      ? "border-indigo-300 bg-indigo-50 text-indigo-800"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  New species only
                 </button>
               )}
             </div>
-
-            {locationFilterOptions.length > 1 && (
-              <select
-                value={locationFilter}
-                onChange={(e) => setLocationFilter(e.target.value)}
-                aria-label="Filter by encounter location"
-                className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-              >
-                <option value="all">All locations</option>
-                {locationFilterOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {conditionFilterOptions.length > 0 && (
-              <select
-                value={conditionFilter}
-                onChange={(e) => setConditionFilter(e.target.value)}
-                aria-label="Filter by encounter condition"
-                className="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
-              >
-                <option value="all">All conditions</option>
-                {hasStandardConditionRows && (
-                  <option value="standard">Standard (Any)</option>
-                )}
-                {conditionFilterOptions.map((cond) => (
-                  <option key={cond.key} value={cond.key}>
-                    {cond.label}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {dupesClauseActive && (
-              <button
-                type="button"
-                onClick={() => setNewSpeciesOnly((prev) => !prev)}
-                aria-pressed={newSpeciesOnly}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
-                  newSpeciesOnly
-                    ? "border-indigo-300 bg-indigo-50 text-indigo-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                New species only
-              </button>
-            )}
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="py-2.5 pr-4 font-medium">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleSort("pokemon")}
-                      className="inline-flex cursor-pointer items-center gap-1 transition hover:text-slate-800"
-                    >
-                      <span>Pokémon</span>
-                      {renderSortIcon("pokemon")}
-                    </button>
-                  </th>
-                  <th className="py-2.5 pr-4 font-medium">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleSort("location")}
-                      className="inline-flex cursor-pointer items-center gap-1 transition hover:text-slate-800"
-                    >
-                      <span>Location</span>
-                      {renderSortIcon("location")}
-                    </button>
-                  </th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleSort("minLevel")}
-                      className="inline-flex cursor-pointer items-center gap-1 transition hover:text-slate-800"
-                    >
-                      <span>Min. Level</span>
-                      {renderSortIcon("minLevel")}
-                    </button>
-                  </th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleSort("maxLevel")}
-                      className="inline-flex cursor-pointer items-center gap-1 transition hover:text-slate-800"
-                    >
-                      <span>Max Level</span>
-                      {renderSortIcon("maxLevel")}
-                    </button>
-                  </th>
-                  <th className="py-2.5 pr-4 font-medium">Conditions</th>
-                  <th className="py-2.5 pr-4 font-medium">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleSort("rate")}
-                      className="inline-flex cursor-pointer items-center gap-1 transition hover:text-slate-800"
-                    >
-                      <span>Rate</span>
-                      {renderSortIcon("rate")}
-                    </button>
-                  </th>
-                  {dupesClauseActive && (
-                    <th className="py-2.5 font-medium">With the dupes clause</th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredAndSortedRows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={dupesClauseActive ? 7 : 6}
-                      className="py-8 text-center text-xs text-slate-500"
-                    >
-                      No wild Pokémon match the current filters.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredAndSortedRows.map((row, idx) => {
-                    const prevRow = idx > 0 ? filteredAndSortedRows[idx - 1] : null;
-                    const isSectionBreak =
-                      prevRow !== null &&
-                      (sortKey === "default" || sortKey === "location") &&
-                      prevRow.method !== row.method;
-                    const rowBorderClass =
-                      idx === 0
-                        ? ""
-                        : isSectionBreak
-                          ? "border-t-2 border-slate-300/90"
-                          : "border-t border-slate-100";
+          <div className="space-y-4">
+            {pivotedSections.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                No wild Pokémon match the current filters.
+              </div>
+            ) : (
+              pivotedSections.map((section) => {
+                const totalSpeciesCount = section.rows.length;
+                return (
+                  <div
+                    key={section.method}
+                    className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2">
+                      <div className="inline-flex items-center gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${section.locationInfo.badgeClass}`}
+                        >
+                          {section.title}
+                        </span>
+                      </div>
+                      <span className="text-xs font-medium text-slate-500">
+                        {totalSpeciesCount} {totalSpeciesCount === 1 ? "species" : "species"}
+                      </span>
+                    </div>
 
-                    const dupe = dupesClauseActive
-                      ? findDupeEncounter(dexIndex, run.encounters, row.pokemonId)
-                      : null;
-                    const dupeSpecies =
-                      dupe?.pokemonSlug !== null &&
-                      dupe?.pokemonSlug !== undefined
-                        ? bundle.pokemon[dupe.pokemonSlug]?.display_name ??
-                          dupe.pokemonSlug
-                        : undefined;
-                    const dupeLabel =
-                      dupe?.nickname.trim() || dupeSpecies || "already caught";
+                    {/* Mobile Wild Encounter Cards (< md) */}
+                    <div className="divide-y divide-slate-100 md:hidden">
+                      {section.rows.map((row) => {
+                        const dupe = dupesClauseActive
+                          ? findDupeEncounter(dexIndex, run.encounters, row.pokemonId)
+                          : null;
+                        const dupeSpecies =
+                          dupe?.pokemonSlug !== null &&
+                          dupe?.pokemonSlug !== undefined
+                            ? bundle.pokemon[dupe.pokemonSlug]?.display_name ??
+                              dupe.pokemonSlug
+                            : undefined;
+                        const dupeLabel =
+                          dupe?.nickname.trim() || dupeSpecies || "caught";
+                        const levelText =
+                          row.minLevel === row.maxLevel
+                            ? `Lv. ${row.minLevel}`
+                            : `Lv. ${row.minLevel}–${row.maxLevel}`;
 
-                    return (
-                      <tr
-                        key={row.key}
-                        className={`${rowBorderClass} align-middle transition hover:bg-slate-50/70`}
-                      >
-                        <td className="py-3 pr-4 whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
-                            {bundle.pokemon[row.pokemonId] && (
-                              <PokemonBoxIcon
-                                pokemon={bundle.pokemon[row.pokemonId]}
-                              />
-                            )}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onOpenTab(
-                                  "pokemon",
-                                  row.pokemonId,
-                                  row.displayName,
-                                )
-                              }
-                              className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                            >
-                              {row.displayName}
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-3 pr-4 whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
-                            <span
-                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${row.locationInfo.badgeClass}`}
-                            >
-                              {row.locationInfo.label}
+                        const renderMobileTime = (
+                          label: string,
+                          timeRate: typeof row.morning,
+                        ) => (
+                          <div className="flex flex-col items-center rounded-md border border-slate-100 bg-slate-50/70 px-2 py-1">
+                            <span className="text-[10px] font-medium text-slate-400">
+                              {label}
                             </span>
-                            {row.locationInfo.annotation && (
-                              <span className="text-xs text-slate-500">
-                                {row.locationInfo.annotation}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-slate-700">
-                          {row.minLevel}
-                        </td>
-                        <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-slate-700">
-                          {row.maxLevel}
-                        </td>
-                        <td className="py-3 pr-4">
-                          {row.conditions.length === 0 ? (
-                            <span className="text-xs text-slate-400">Any</span>
-                          ) : (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {row.conditions.map((cond) => (
-                                <span
-                                  key={cond.key}
-                                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cond.badgeClass}`}
-                                >
-                                  {cond.label}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-slate-700">
-                          {formatRate(row.rate)}
-                        </td>
-                        {dupesClauseActive && (
-                          <td className="py-3 whitespace-nowrap">
-                            {dupe ? (
-                              <span className="text-slate-500">
-                                {dupe.locationId === locationId
-                                  ? `Dupe, caught here as ${dupeLabel}`
-                                  : `Dupe, you have ${dupeLabel}`}
+                            {timeRate ? (
+                              <span
+                                className={`text-xs font-semibold tabular-nums ${
+                                  timeRate.boosted
+                                    ? "text-indigo-700"
+                                    : "text-slate-700"
+                                }`}
+                              >
+                                {Math.round(timeRate.rate * 10) / 10}%
                               </span>
                             ) : (
-                              <span className="font-semibold text-slate-900">
-                                New species
-                              </span>
+                              <span className="text-xs text-slate-300">—</span>
                             )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                          </div>
+                        );
+
+                        return (
+                          <div key={`mobile-${row.key}`} className="space-y-2 px-3.5 py-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                {bundle.pokemon[row.pokemonId] && (
+                                  <PokemonBoxIcon
+                                    pokemon={bundle.pokemon[row.pokemonId]}
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onOpenTab(
+                                      "pokemon",
+                                      row.pokemonId,
+                                      row.displayName,
+                                    )
+                                  }
+                                  className="truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
+                                >
+                                  {row.displayName}
+                                </button>
+                                <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">
+                                  {levelText}
+                                </span>
+                              </div>
+
+                              {dupesClauseActive ? (
+                                dupe ? (
+                                  <span className="shrink-0 max-w-[44%] truncate rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                                    Dupe ({dupeLabel})
+                                  </span>
+                                ) : (
+                                  <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                                    New
+                                  </span>
+                                )
+                              ) : !section.hasTimeSplit ? (
+                                <span className="shrink-0 text-xs font-semibold text-slate-700 tabular-nums">
+                                  {formatRate(row.baseRate)}
+                                </span>
+                              ) : null}
+                            </div>
+
+                            {section.hasTimeSplit ? (
+                              <div className="grid grid-cols-3 gap-1.5">
+                                {renderMobileTime("Morn", row.morning)}
+                                {renderMobileTime("Day", row.day)}
+                                {renderMobileTime("Night", row.night)}
+                              </div>
+                            ) : dupesClauseActive ? (
+                              <div className="text-xs text-slate-600 tabular-nums">
+                                Encounter rate:{" "}
+                                <span className="font-semibold text-slate-800">
+                                  {formatRate(row.baseRate)}
+                                </span>
+                              </div>
+                            ) : null}
+
+                            {row.notes.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1">
+                                {row.notes.map((note, nIdx) => (
+                                  <span
+                                    key={nIdx}
+                                    className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                                  >
+                                    {note}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop Wild Encounter Table (md+) */}
+                    <div className="hidden overflow-x-auto md:block">
+                      <table className="w-full border-collapse text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                            <th className="py-2.5 pr-4 pl-4 font-medium">Pokémon</th>
+                            <th className="py-2.5 pr-4 font-medium whitespace-nowrap">Lv.</th>
+                            {section.hasTimeSplit ? (
+                              <>
+                                <th className="py-2.5 pr-4 font-medium text-center">Morning</th>
+                                <th className="py-2.5 pr-4 font-medium text-center">Day</th>
+                                <th className="py-2.5 pr-4 font-medium text-center">Night</th>
+                              </>
+                            ) : (
+                              <th className="py-2.5 pr-4 font-medium text-center">Rate</th>
+                            )}
+                            <th className="py-2.5 pr-4 font-medium">Notes</th>
+                            {dupesClauseActive && (
+                              <th className="py-2.5 pr-4 font-medium">Dupes clause</th>
+                            )}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {section.rows.map((row) => {
+                            const dupe = dupesClauseActive
+                              ? findDupeEncounter(dexIndex, run.encounters, row.pokemonId)
+                              : null;
+                            const dupeSpecies =
+                              dupe?.pokemonSlug !== null &&
+                              dupe?.pokemonSlug !== undefined
+                                ? bundle.pokemon[dupe.pokemonSlug]?.display_name ??
+                                  dupe.pokemonSlug
+                                : undefined;
+                            const dupeLabel =
+                              dupe?.nickname.trim() || dupeSpecies || "already caught";
+
+                            const renderTimeRate = (timeRate: typeof row.morning) => {
+                              if (!timeRate) {
+                                return <span className="text-slate-300">—</span>;
+                              }
+                              const text = `${Math.round(timeRate.rate * 10) / 10}%`;
+                              if (timeRate.boosted) {
+                                return (
+                                  <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 tabular-nums">
+                                    {text}
+                                  </span>
+                                );
+                              }
+                              return <span className="tabular-nums text-slate-700">{text}</span>;
+                            };
+
+                            return (
+                              <tr key={row.key} className="align-middle transition hover:bg-slate-50/70">
+                                <td className="py-3 pr-4 pl-4 whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    {bundle.pokemon[row.pokemonId] && (
+                                      <PokemonBoxIcon
+                                        pokemon={bundle.pokemon[row.pokemonId]}
+                                      />
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onOpenTab(
+                                          "pokemon",
+                                          row.pokemonId,
+                                          row.displayName,
+                                        )
+                                      }
+                                      className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                                    >
+                                      {row.displayName}
+                                    </button>
+                                  </div>
+                                </td>
+                                <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-slate-700">
+                                  {row.minLevel === row.maxLevel
+                                    ? row.minLevel
+                                    : `${row.minLevel}–${row.maxLevel}`}
+                                </td>
+                                {section.hasTimeSplit ? (
+                                  <>
+                                    <td className="py-3 pr-4 whitespace-nowrap text-center">
+                                      {renderTimeRate(row.morning)}
+                                    </td>
+                                    <td className="py-3 pr-4 whitespace-nowrap text-center">
+                                      {renderTimeRate(row.day)}
+                                    </td>
+                                    <td className="py-3 pr-4 whitespace-nowrap text-center">
+                                      {renderTimeRate(row.night)}
+                                    </td>
+                                  </>
+                                ) : (
+                                  <td className="py-3 pr-4 whitespace-nowrap text-center tabular-nums text-slate-700">
+                                    {formatRate(row.baseRate)}
+                                  </td>
+                                )}
+                                <td className="py-3 pr-4">
+                                  {row.notes.length === 0 ? (
+                                    <span className="text-slate-300">—</span>
+                                  ) : (
+                                    <div className="flex flex-wrap items-center gap-1">
+                                      {row.notes.map((note, nIdx) => (
+                                        <span
+                                          key={nIdx}
+                                          className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                                        >
+                                          {note}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </td>
+                                {dupesClauseActive && (
+                                  <td className="py-3 pr-4 whitespace-nowrap">
+                                    {dupe ? (
+                                      <span className="text-slate-500">
+                                        {dupe.locationId === locationId
+                                          ? `Dupe, caught here as ${dupeLabel}`
+                                          : `Dupe, you have ${dupeLabel}`}
+                                      </span>
+                                    ) : (
+                                      <span className="font-semibold text-slate-900">
+                                        New species
+                                      </span>
+                                    )}
+                                  </td>
+                                )}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
       )}
 
       {/* Trainers card */}
       {trainers.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-slate-900">Trainers</h2>
             {onOpenCalcForRoute && (
@@ -775,7 +799,7 @@ export function LocationView({
                 onClick={() =>
                   onOpenCalcForRoute(location.name, visibleTrainerIds)
                 }
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="inline-flex min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <Calculator
                   className="h-3.5 w-3.5 text-indigo-600"
@@ -788,7 +812,74 @@ export function LocationView({
             )}
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Trainer Cards (< md) */}
+          <div className="divide-y divide-slate-100 md:hidden">
+            {trainers.map(({ id: trainerId, trainer }) => {
+              const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
+              const teamSummary = trainer.party
+                .map((mon) => {
+                  const species =
+                    bundle.pokemon[mon.pokemon_id]?.display_name ??
+                    mon.pokemon_id;
+                  return `${species} Lv. ${mon.level}`;
+                })
+                .join(", ");
+              const trainerLabel = formatTrainerDisplayName(trainer);
+
+              return (
+                <div key={`mobile-trainer-${trainerId}`} className="space-y-2 py-3 first:pt-1 last:pb-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <TrainerOverworldIcon meta={bundle.meta} trainer={trainer} />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenTab("trainer", trainerId, trainerLabel)
+                        }
+                        className="truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
+                      >
+                        {trainerLabel}
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    {teamSummary || "—"}
+                  </p>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <BeatenToggleButton
+                      resetKey={trainerId}
+                      isBeaten={isBeaten}
+                      onToggle={(next) => onToggleTrainerBeaten(trainerId, next)}
+                      variant="table"
+                    />
+                    {onOpenCalcForRoute && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenCalcForRoute(
+                            location.name,
+                            visibleTrainerIds,
+                            trainerId,
+                          )
+                        }
+                        title="Calc starting from this trainer"
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        <Calculator
+                          className="h-3.5 w-3.5 text-indigo-600"
+                          aria-hidden="true"
+                        />
+                        <span>Calc</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Trainer Table (md+) */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
@@ -814,44 +905,35 @@ export function LocationView({
                   return (
                     <tr key={trainerId} className="align-middle">
                       <td className="py-3 pr-4 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenTab("trainer", trainerId, trainerLabel)
-                          }
-                          className="font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                        >
-                          {trainerLabel}
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <TrainerOverworldIcon
+                            meta={bundle.meta}
+                            trainer={trainer}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenTab("trainer", trainerId, trainerLabel)
+                            }
+                            className="cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          >
+                            {trainerLabel}
+                          </button>
+                        </div>
                       </td>
                       <td className="py-3 pr-4 text-slate-700">
                         {teamSummary || "—"}
                       </td>
                       <td className="py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          {isBeaten ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onToggleTrainerBeaten(trainerId, false)
-                              }
-                              title="Click to mark as unbeaten"
-                              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
-                            >
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              Beaten
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onToggleTrainerBeaten(trainerId, true)
-                              }
-                              className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                            >
-                              Mark as beaten
-                            </button>
-                          )}
+                          <BeatenToggleButton
+                            resetKey={trainerId}
+                            isBeaten={isBeaten}
+                            onToggle={(next) =>
+                              onToggleTrainerBeaten(trainerId, next)
+                            }
+                            variant="table"
+                          />
                           {onOpenCalcForRoute && (
                             <button
                               type="button"

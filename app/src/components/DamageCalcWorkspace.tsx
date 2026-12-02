@@ -18,6 +18,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { BeatenToggleButton } from "./BeatenToggleButton";
 import {
   buildCalcStateFromEncounter,
   buildCalcStateFromPokemon,
@@ -35,6 +36,7 @@ import {
 import {
   formatTrainerDisplayName,
   getNextBoss,
+  getTrainerRouteQueue,
   type DerivedDexIndex,
 } from "../data/dex";
 import {
@@ -477,6 +479,7 @@ function PokemonEditorCard({
               <span className="font-medium">Lv.</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={100}
                 aria-label={`${side} level`}
@@ -488,7 +491,7 @@ function PokemonEditorCard({
                     level: Number.isNaN(parsed) ? 1 : clampInt(parsed, 1, 100),
                   });
                 }}
-                className="w-14 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="w-16 sm:w-14 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-base sm:text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
               />
             </label>
 
@@ -500,7 +503,7 @@ function PokemonEditorCard({
                 onChange={(e) =>
                   onChange({ ...state, status: e.target.value as CalcStatus })
                 }
-                className="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt.value || "healthy"} value={opt.value}>
@@ -514,6 +517,7 @@ function PokemonEditorCard({
               <span className="font-medium">HP%</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={100}
                 aria-label={`${side} HP percent`}
@@ -527,7 +531,7 @@ function PokemonEditorCard({
                       : clampInt(parsed, 1, 100),
                   });
                 }}
-                className="w-14 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="w-16 sm:w-14 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-base sm:text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
               />
             </label>
           </div>
@@ -544,7 +548,7 @@ function PokemonEditorCard({
             onChange={(e) =>
               onChange({ ...state, ability: e.target.value || null })
             }
-            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
           >
             <option value="">(None)</option>
             {speciesAbilities.length > 0 && (
@@ -574,7 +578,7 @@ function PokemonEditorCard({
             onChange={(e) =>
               onChange({ ...state, nature: e.target.value || null })
             }
-            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
           >
             {catalog.sortedNatures.map((nat) => (
               <option key={nat.slug} value={nat.slug}>
@@ -592,7 +596,7 @@ function PokemonEditorCard({
             onChange={(e) =>
               onChange({ ...state, heldItem: e.target.value || null })
             }
-            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
           >
             <option value="">(None)</option>
             {catalog.sortedItems.map((item) => (
@@ -643,7 +647,7 @@ function PokemonEditorCard({
                   onChange={(e) =>
                     handleBoostChange(key, Number.parseInt(e.target.value, 10))
                   }
-                  className={`w-full rounded-md border px-1 py-1 text-center text-xs focus:border-indigo-500 focus:outline-none ${highlightClass}`}
+                  className={`w-full rounded-md border px-1 py-1.5 sm:py-1 text-center text-base sm:text-xs focus:border-indigo-500 focus:outline-none ${highlightClass}`}
                 >
                   {BOOST_VALUES.map((n) => (
                     <option key={n} value={n}>
@@ -669,7 +673,7 @@ function PokemonEditorCard({
                   aria-label={`${side} move ${slotIdx + 1}`}
                   value={slotSlug}
                   onChange={(e) => handleMoveSlotChange(slotIdx, e.target.value)}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
                 >
                   <option value="">— Move {slotIdx + 1} —</option>
                   {learnsetSlugs.length > 0 && (
@@ -751,7 +755,7 @@ function PokemonEditorCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-1.5">
             {STAT_KEYS.map((stat) => (
               <div key={stat} className="space-y-1 text-center">
                 <span className="block text-[10px] font-semibold text-slate-500">
@@ -759,21 +763,25 @@ function PokemonEditorCard({
                 </span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={31}
                   aria-label={`${side} ${STAT_SHORT_LABELS[stat]} IV`}
+                  placeholder="IV"
                   value={state.ivs[stat]}
                   onChange={(e) => handleSpreadChange("ivs", stat, e.target.value)}
-                  className="w-full rounded border border-slate-300 bg-white px-1 py-0.5 text-center text-[11px] text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] text-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={252}
                   aria-label={`${side} ${STAT_SHORT_LABELS[stat]} EV`}
+                  placeholder="EV"
                   value={state.evs[stat]}
                   onChange={(e) => handleSpreadChange("evs", stat, e.target.value)}
-                  className="w-full rounded border border-slate-300 bg-white px-1 py-0.5 text-center text-[11px] text-slate-600 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] text-slate-600 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             ))}
@@ -902,6 +910,8 @@ export function DamageCalcWorkspace({
     side: "player" | "opponent";
     index: number;
   } | null>(null);
+  const [mobileActiveSide, setMobileActiveSide] = useState<"player" | "opponent">("player");
+  const [mobileFieldOpen, setMobileFieldOpen] = useState<boolean>(false);
 
   // Sync player state when switching runs or games.
   useEffect(() => {
@@ -1032,7 +1042,9 @@ export function DamageCalcWorkspace({
       const locName = trainer.location_id
         ? (bundle.locations[trainer.location_id]?.name ?? "")
         : "";
+      const displayName = formatTrainerDisplayName(trainer).toLowerCase();
       return (
+        displayName.includes(q) ||
         trainer.name.toLowerCase().includes(q) ||
         trainer.trainer_class.toLowerCase().includes(q) ||
         locName.toLowerCase().includes(q) ||
@@ -1050,7 +1062,9 @@ export function DamageCalcWorkspace({
       const locName = trainer.location_id
         ? (bundle.locations[trainer.location_id]?.name ?? "")
         : "";
+      const displayName = formatTrainerDisplayName(trainer).toLowerCase();
       return (
+        displayName.includes(q) ||
         trainer.name.toLowerCase().includes(q) ||
         trainer.trainer_class.toLowerCase().includes(q) ||
         locName.toLowerCase().includes(q) ||
@@ -1058,6 +1072,30 @@ export function DamageCalcWorkspace({
       );
     });
   }, [catalog.sortedAllTrainers, trainerSearch, bundle.locations]);
+
+  const trainerSearchResults = useMemo(() => {
+    if (!trainerSearch.trim()) {
+      return [];
+    }
+    const seen = new Set<string>();
+    const combined: Array<{ id: string; trainer: TrainerEntry }> = [];
+    for (const item of filteredBosses) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        combined.push(item);
+      }
+    }
+    for (const item of filteredAllTrainers) {
+      if (combined.length >= 12) {
+        break;
+      }
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        combined.push(item);
+      }
+    }
+    return combined.slice(0, 12);
+  }, [filteredAllTrainers, filteredBosses, trainerSearch]);
 
   const isActiveTrainerInFiltered = useMemo(() => {
     if (!effectiveTrainerId || !trainerSearch.trim()) {
@@ -1084,19 +1122,10 @@ export function DamageCalcWorkspace({
     );
   };
 
-  const leagueBossIds = useMemo(
-    () =>
-      dexIndex.bosses
-        .filter(
-          ({ trainer }) =>
-            trainer.trainer_class === "Elite Four" ||
-            trainer.trainer_class === "Champion",
-        )
-        .map(({ id }) => id),
-    [dexIndex.bosses],
-  );
-
-  const handleSelectTrainer = (trainerId: string): void => {
+  const handleSelectTrainer = (
+    trainerId: string,
+    options?: { syncQueue?: boolean },
+  ): void => {
     const trainer = bundle.trainers[trainerId];
     setSelectedTrainerId(trainerId);
     setSelectedPartyIndex(0);
@@ -1108,16 +1137,14 @@ export function DamageCalcWorkspace({
         gameType: trainer.battle_format === "doubles" ? "Doubles" : "Singles",
       }));
     }
-    if (
-      !isQueueActive &&
-      onActivateTrainerQueue &&
-      leagueBossIds.length > 1 &&
-      leagueBossIds.includes(trainerId)
-    ) {
-      onActivateTrainerQueue({
-        title: "Elite Four & Champion",
-        trainerIds: leagueBossIds,
-      });
+    if (options?.syncQueue) {
+      setTrainerSearch("");
+      const queue = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
+      if (queue && onActivateTrainerQueue) {
+        onActivateTrainerQueue(queue);
+      } else if (!queue && onClearTrainerQueue) {
+        onClearTrainerQueue();
+      }
     }
   };
 
@@ -1165,6 +1192,18 @@ export function DamageCalcWorkspace({
 
   const containerClass = compact ? "space-y-3" : "space-y-4";
   const bannerPadding = compact ? "p-2.5" : "p-3";
+
+  const activeFieldModifierCount =
+    (fieldState.gameType === "Doubles" ? 1 : 0) +
+    (fieldState.weather !== "" ? 1 : 0) +
+    (fieldState.playerSide.isReflect ? 1 : 0) +
+    (fieldState.playerSide.isLightScreen ? 1 : 0) +
+    (fieldState.playerSide.isHelpingHand ? 1 : 0) +
+    (fieldState.opponentSide.isReflect ? 1 : 0) +
+    (fieldState.opponentSide.isLightScreen ? 1 : 0);
+
+  const playerPokemonEntry = bundle.pokemon[playerState.pokemonSlug];
+  const opponentPokemonEntry = bundle.pokemon[opponentState.pokemonSlug];
 
   const renderMoveList = (
     moves: MoveCalcResult[],
@@ -1278,14 +1317,14 @@ export function DamageCalcWorkspace({
         </div>
 
         {/* Selected Move Formula & 16 Rolls Bar */}
-        <div className="rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-slate-100 shadow-xs">
+        <div className="rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3 py-2 text-[var(--ce-header-text)] shadow-xs">
           {activeMoveSelection ? (
             <div className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-white">
+                <span className="font-medium text-[var(--ce-header-text)]">
                   {activeMoveSelection.result.fullDesc}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">
                   <span>
                     {activeMoveSelection.result.minDamage}–
                     {activeMoveSelection.result.maxDamage} /{" "}
@@ -1293,12 +1332,12 @@ export function DamageCalcWorkspace({
                   </span>
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-indigo-200">
+              <div className="break-words font-mono text-[11px] leading-relaxed text-indigo-300">
                 Rolls: ({activeMoveSelection.result.rolls.join(", ")})
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[var(--ce-header-muted)]">
               Select a move above or configure movesets below to inspect damage
               rolls.
             </div>
@@ -1307,15 +1346,57 @@ export function DamageCalcWorkspace({
       </div>
 
       {/* 2. Speed & Field Modifiers Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
-        <div
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}
-        >
-          <Zap className="h-3.5 w-3.5 shrink-0" />
-          <span>{speedBadge.text}</span>
+      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 md:w-auto md:justify-center">
+          <div
+            className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}
+          >
+            <Zap className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{speedBadge.text}</span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() =>
+                setFieldState((prev) => ({ ...prev, isCrit: !prev.isCrit }))
+              }
+              className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                fieldState.isCrit
+                  ? "border-amber-300 bg-amber-100 text-amber-900"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
+            >
+              <Sparkles className="h-3 w-3" />
+              Crit
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileFieldOpen((open) => !open)}
+              aria-expanded={mobileFieldOpen}
+              className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                mobileFieldOpen || activeFieldModifierCount > 0
+                  ? "border-indigo-300 bg-indigo-50 text-indigo-800"
+                  : "border-slate-200 bg-white text-slate-700"
+              }`}
+            >
+              <span>
+                Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  mobileFieldOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div
+          className={`${
+            mobileFieldOpen ? "flex" : "hidden md:flex"
+          } w-full flex-wrap items-center justify-center gap-2 border-t border-slate-100 pt-2 text-xs md:w-auto md:border-t-0 md:pt-0`}
+        >
           {/* Singles / Doubles */}
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
             {(["Singles", "Doubles"] as const).map((mode) => {
@@ -1362,13 +1443,13 @@ export function DamageCalcWorkspace({
             })}
           </div>
 
-          {/* Crit Toggle */}
+          {/* Crit Toggle (Desktop; mobile shows in top speed bar) */}
           <button
             type="button"
             onClick={() =>
               setFieldState((prev) => ({ ...prev, isCrit: !prev.isCrit }))
             }
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+            className={`hidden md:inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
               fieldState.isCrit
                 ? "border-amber-300 bg-amber-100 text-amber-900"
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -1489,9 +1570,52 @@ export function DamageCalcWorkspace({
         </div>
       </div>
 
+      {/* Mobile Side Switcher (< lg) so live results stay right above the active editor */}
+      <div
+        role="tablist"
+        aria-label="Calculator side"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:hidden"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileActiveSide === "player"}
+          onClick={() => setMobileActiveSide("player")}
+          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            mobileActiveSide === "player"
+              ? "bg-indigo-600 text-white shadow-xs"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {playerPokemonEntry && (
+            <PokemonBoxIcon pokemon={playerPokemonEntry} className="h-5 w-6" />
+          )}
+          <span className="truncate">{playerState.label}</span>
+          <span className="shrink-0 text-[10px] opacity-80">Lv.{playerState.level}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileActiveSide === "opponent"}
+          onClick={() => setMobileActiveSide("opponent")}
+          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            mobileActiveSide === "opponent"
+              ? "bg-rose-600 text-white shadow-xs"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {opponentPokemonEntry && (
+            <PokemonBoxIcon pokemon={opponentPokemonEntry} className="h-5 w-6" />
+          )}
+          <span className="truncate">{opponentState.label}</span>
+          <span className="shrink-0 text-[10px] opacity-80">Lv.{opponentState.level}</span>
+        </button>
+      </div>
+
       {/* 3. Two-Side Matchup Editor */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Left Panel — Your Pokémon */}
+        <div className={mobileActiveSide === "player" ? "block" : "hidden lg:block"}>
         <PokemonEditorCard
           side="player"
           bundle={bundle}
@@ -1508,7 +1632,7 @@ export function DamageCalcWorkspace({
                   <span className="mb-1 block text-[11px] font-medium text-slate-500">
                     Party &amp; Box
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                     {aliveCaught.map((record) => {
                       const species = record.pokemonSlug
                         ? bundle.pokemon[record.pokemonSlug]
@@ -1526,7 +1650,7 @@ export function DamageCalcWorkspace({
                           key={record.locationId}
                           type="button"
                           onClick={() => handleSelectCaughtEncounter(record)}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition ${
+                          className={`inline-flex shrink-0 min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition ${
                             isActive
                               ? "border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 shadow-2xs"
                               : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white"
@@ -1560,7 +1684,7 @@ export function DamageCalcWorkspace({
                   aria-label="Custom player Pokémon"
                   value={playerState.pokemonSlug}
                   onChange={(e) => handleSelectCustomPlayerPokemon(e.target.value)}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
                 >
                   {catalog.sortedPokemon.map(({ slug, entry }) => (
                     <option key={slug} value={slug}>
@@ -1572,8 +1696,10 @@ export function DamageCalcWorkspace({
             </div>
           }
         />
+        </div>
 
         {/* Right Panel — Opponent Pokémon */}
+        <div className={mobileActiveSide === "opponent" ? "block" : "hidden lg:block"}>
         <PokemonEditorCard
           side="opponent"
           bundle={bundle}
@@ -1584,6 +1710,160 @@ export function DamageCalcWorkspace({
           onOpenTab={onOpenTab}
           topSlot={
             <div className="space-y-2">
+              {!lockTrainer && (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                      <input
+                        type="text"
+                        value={trainerSearch}
+                        onChange={(e) => setTrainerSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape" && trainerSearch) {
+                            setTrainerSearch("");
+                          } else if (
+                            e.key === "Enter" &&
+                            trainerSearchResults.length > 0
+                          ) {
+                            e.preventDefault();
+                            handleSelectTrainer(trainerSearchResults[0].id, {
+                              syncQueue: true,
+                            });
+                          }
+                        }}
+                        placeholder="Search trainers or gyms..."
+                        aria-label="Filter opponent trainers"
+                        enterKeyHint="search"
+                        className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                      />
+                      {trainerSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setTrainerSearch("")}
+                          aria-label="Clear trainer search"
+                          className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      {trainerSearch.trim().length > 0 && (
+                        <div
+                          role="listbox"
+                          aria-label="Matching trainers"
+                          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                        >
+                          {trainerSearchResults.length === 0 ? (
+                            <div className="px-2.5 py-2 text-xs text-slate-500">
+                              No matching trainers
+                            </div>
+                          ) : (
+                            trainerSearchResults.map(({ id, trainer }) => {
+                              const locName = trainer.location_id
+                                ? bundle.locations[trainer.location_id]?.name
+                                : undefined;
+                              return (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={id === effectiveTrainerId}
+                                  onClick={() =>
+                                    handleSelectTrainer(id, { syncQueue: true })
+                                  }
+                                  className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800"
+                                >
+                                  <span className="truncate font-medium">
+                                    {formatTrainerDisplayName(trainer)}
+                                  </span>
+                                  {locName && (
+                                    <span className="shrink-0 text-[10px] text-slate-500">
+                                      {locName}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <select
+                      aria-label="Opponent trainer"
+                      value={effectiveTrainerId ?? ""}
+                      onChange={(e) =>
+                        handleSelectTrainer(e.target.value, { syncQueue: true })
+                      }
+                      className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                    >
+                      {!isActiveTrainerInFiltered &&
+                        activeTrainer &&
+                        effectiveTrainerId && (
+                          <option value={effectiveTrainerId}>
+                            {formatTrainerDisplayName(activeTrainer)} (Current)
+                          </option>
+                        )}
+                      {filteredBosses.length > 0 && (
+                        <optgroup label="Bosses (Gyms & E4)">
+                          {filteredBosses.map(({ id, trainer }) => (
+                            <option key={`boss:${id}`} value={id}>
+                              {formatTrainerDisplayName(trainer)}
+                              {trainer.level_cap !== null
+                                ? ` (Cap ${trainer.level_cap})`
+                                : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                      {filteredAllTrainers.length > 0 && (
+                        <optgroup label="All Trainers">
+                          {filteredAllTrainers.map(({ id, trainer }) => {
+                            const locName = trainer.location_id
+                              ? bundle.locations[trainer.location_id]?.name
+                              : null;
+                            return (
+                              <option key={`all:${id}`} value={id}>
+                                {formatTrainerDisplayName(trainer)}
+                                {locName ? ` — ${locName}` : ""}
+                              </option>
+                            );
+                          })}
+                        </optgroup>
+                      )}
+                    </select>
+                  </div>
+
+                  {!isQueueActive && activeTrainer && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <span className="truncate">
+                        {activeTrainer.trainer_class} {activeTrainer.name}
+                        {activeTrainer.location_id &&
+                        bundle.locations[activeTrainer.location_id]
+                          ? ` · ${bundle.locations[activeTrainer.location_id].name}`
+                          : ""}
+                      </span>
+                      {onOpenTab && effectiveTrainerId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenTab(
+                              "trainer",
+                              effectiveTrainerId,
+                              activeTrainer.name,
+                            )
+                          }
+                          className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"
+                        >
+                          <span>Trainer card</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {!lockTrainer && isQueueActive && trainerQueue && (
                 <div className="space-y-2 rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1621,30 +1901,15 @@ export function DamageCalcWorkspace({
                       </div>
 
                       {onToggleTrainerBeaten && effectiveTrainerId && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onToggleTrainerBeaten(
-                              effectiveTrainerId,
-                              !activeTrainerBeaten,
-                            )
+                        <BeatenToggleButton
+                          resetKey={effectiveTrainerId}
+                          isBeaten={activeTrainerBeaten}
+                          onToggle={(next) =>
+                            onToggleTrainerBeaten(effectiveTrainerId, next)
                           }
-                          aria-pressed={activeTrainerBeaten}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
-                            activeTrainerBeaten
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                              : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
-                          }`}
-                        >
-                          {activeTrainerBeaten ? (
-                            <>
-                              <Check className="h-3 w-3" aria-hidden="true" />
-                              <span>Beaten</span>
-                            </>
-                          ) : (
-                            <span>Mark beaten</span>
-                          )}
-                        </button>
+                          variant="calc"
+                          unbeatenLabel="Mark defeated"
+                        />
                       )}
 
                       {onClearTrainerQueue && (
@@ -1660,7 +1925,7 @@ export function DamageCalcWorkspace({
                     </div>
                   </div>
 
-                  <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
+                  <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:max-h-24 sm:flex-wrap sm:overflow-y-auto sm:pb-0">
                     {validQueueIds.map((id) => {
                       const trainer = bundle.trainers[id];
                       const trainerLabel = formatTrainerDisplayName(trainer);
@@ -1673,7 +1938,7 @@ export function DamageCalcWorkspace({
                           type="button"
                           onClick={() => handleSelectTrainer(id)}
                           title={`${trainerLabel} (${trainer.party.length} Pokémon)`}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] transition ${
+                          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 py-1 sm:py-0.5 text-[11px] transition ${
                             isCurrent
                               ? "border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 shadow-2xs ring-1 ring-indigo-200"
                               : isBeaten
@@ -1721,95 +1986,13 @@ export function DamageCalcWorkspace({
                 </div>
               )}
 
-              {!lockTrainer && !isQueueActive && (
-                <div className="space-y-1.5">
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        value={trainerSearch}
-                        onChange={(e) => setTrainerSearch(e.target.value)}
-                        placeholder="Filter trainers or gyms..."
-                        aria-label="Filter opponent trainers"
-                        className="w-full rounded-md border border-slate-300 bg-white py-1 pr-2 pl-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <select
-                      aria-label="Opponent trainer"
-                      value={effectiveTrainerId ?? ""}
-                      onChange={(e) => handleSelectTrainer(e.target.value)}
-                      className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
-                    >
-                      {!isActiveTrainerInFiltered &&
-                        activeTrainer &&
-                        effectiveTrainerId && (
-                          <option value={effectiveTrainerId}>
-                            {activeTrainer.name} (Current)
-                          </option>
-                        )}
-                      {filteredBosses.length > 0 && (
-                        <optgroup label="Bosses (Gyms & E4)">
-                          {filteredBosses.map(({ id, trainer }) => (
-                            <option key={`boss:${id}`} value={id}>
-                              {trainer.name}
-                              {trainer.level_cap !== null
-                                ? ` (Cap ${trainer.level_cap})`
-                                : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      {filteredAllTrainers.length > 0 && (
-                        <optgroup label="All Trainers">
-                          {filteredAllTrainers.map(({ id, trainer }) => (
-                            <option key={`all:${id}`} value={id}>
-                              {trainer.name} — {trainer.trainer_class}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </select>
-                  </div>
-
-                  {activeTrainer && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                      <span className="truncate">
-                        {activeTrainer.trainer_class} {activeTrainer.name}
-                        {activeTrainer.location_id &&
-                        bundle.locations[activeTrainer.location_id]
-                          ? ` · ${bundle.locations[activeTrainer.location_id].name}`
-                          : ""}
-                      </span>
-                      {onOpenTab && effectiveTrainerId && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenTab(
-                              "trainer",
-                              effectiveTrainerId,
-                              activeTrainer.name,
-                            )
-                          }
-                          className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"
-                        >
-                          <span>Trainer card</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
               {/* Enemy Party Strip */}
               {activeTrainer && activeTrainer.party.length > 0 && (
                 <div>
                   <span className="mb-1 block text-[11px] font-medium text-slate-500">
                     Enemy Party
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                     {activeTrainer.party.map((mon, idx) => {
                       const species = bundle.pokemon[mon.pokemon_id];
                       const isActive = selectedPartyIndex === idx;
@@ -1819,7 +2002,7 @@ export function DamageCalcWorkspace({
                           key={`${mon.pokemon_id}-${idx}`}
                           type="button"
                           onClick={() => handleSelectEnemyPartyMon(idx)}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition ${
+                          className={`inline-flex shrink-0 min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition ${
                             isActive
                               ? "border-rose-500 bg-rose-50 font-semibold text-rose-800 shadow-2xs"
                               : "border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300 hover:bg-white"
@@ -1847,6 +2030,7 @@ export function DamageCalcWorkspace({
             </div>
           }
         />
+        </div>
       </div>
     </div>
   );

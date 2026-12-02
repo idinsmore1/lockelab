@@ -358,6 +358,13 @@ def build_game_bundle(
             if trainer_slug not in loc.trainer_ids:
                 loc.trainer_ids.append(trainer_slug)
 
+    # Sync location.trainer_ids -> trainer.location_id when not explicitly set on the trainer
+    for loc_slug, loc in locations.items():
+        for trainer_slug in loc.trainer_ids:
+            trainer = trainers.get(trainer_slug)
+            if trainer is not None and trainer.location_id is None:
+                trainer.location_id = loc_slug
+
     meta = GameMeta(
         id=config.game.id,
         name=config.game.name,

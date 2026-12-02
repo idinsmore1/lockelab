@@ -462,13 +462,13 @@ _KNOWN_NATURES: frozenset[str] = frozenset(
 )
 
 _TRAILING_GAME_TAG_RE = re.compile(
-    r"\s*\|\s*(?:Plat|Platinum|DP|Diamond|Pearl|HGSS|Em|Emerald|RS|FRLG|BW|B2W2|XY|ORAS|SM|USUM|SS|SV|BDSP)\s*$",
+    r"\s*\|\s*(?:Plat|Platinum|DP|Diamond|Pearl|HGSS|Em|Emerald|RS|FRLG|BW|B2W2|XY|ORAS|SM|USUM|SS|SV|BDSP)(?:\s*\(\d+\))?\s*$",
     re.IGNORECASE,
 )
 
 
 def _clean_trainer_label(label: str) -> str:
-    """Strip trailing Kingler game tags (e.g. ' | Plat ') and normalize pipe qualifiers."""
+    """Strip trailing Kingler game tags (e.g. ' | Plat (1)') and normalize pipe qualifiers."""
     cleaned = _TRAILING_GAME_TAG_RE.sub("", label.strip()).strip()
     if "|" in cleaned:
         parts = [part.strip() for part in cleaned.split("|") if part.strip()]
@@ -675,7 +675,8 @@ def _parse_species_keyed_setdex(
                 sort_value = insertion_counter
             is_double = bool(set_data.get("isDouble"))
 
-            grouped_sets.setdefault(trainer_label, []).append(
+            cleaned_label = _clean_trainer_label(trainer_label)
+            grouped_sets.setdefault(cleaned_label, []).append(
                 (sort_group, sort_value, mon, is_double)
             )
             insertion_counter += 1
@@ -683,15 +684,14 @@ def _parse_species_keyed_setdex(
     trainers: dict[str, TrainerPatchToml] = {}
     used_slugs: set[str] = set()
 
-    for trainer_label, entries in grouped_sets.items():
+    for cleaned_label, entries in grouped_sets.items():
         # Python's Timsort is stable; sorting by (sort_group, sort_value) preserves insertion order
         # for sets without an explicit numeric `index` and orders indexed sets ascending.
         entries.sort(key=lambda item: (item[0], item[1]))
         party = [item[2] for item in entries]
         is_double = any(item[3] for item in entries)
         battle_format: BattleFormat = "doubles" if is_double else "singles"
-        cleaned_label = _clean_trainer_label(trainer_label)
-        trainer_class, name = _parse_trainer_label(trainer_label)
+        trainer_class, name = _parse_trainer_label(cleaned_label)
 
         slug = _unique_trainer_slug(slugify_identifier(cleaned_label), used_slugs)
         used_slugs.add(slug)

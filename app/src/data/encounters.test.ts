@@ -5,6 +5,7 @@ import { getLocationEncounterAreas } from "./dex";
 import {
   buildAggregatedWildRows,
   buildLocationFilterOptions,
+  buildPivotedEncounterSections,
   formatConditionBadge,
   getLocationMethodInfo,
   matchesLocationFilter,
@@ -263,5 +264,70 @@ describe("buildAggregatedWildRows", () => {
     }
 
     expect(checkedTables).toBeGreaterThan(100);
+  });
+
+  it("verifies Route-like Grass data collapses Bidoof correctly", () => {
+    const sampleLocation: LocationEntry = {
+      name: "Route 202 Test",
+      story_order: 2,
+      is_encounter_area: true,
+      nearby: [],
+      trainer_ids: [],
+      encounters: {
+        grass: [
+          { pokemon_id: "bidoof", min_level: 2, max_level: 4, rate: 40, conditions: [] },
+          { pokemon_id: "bidoof", min_level: 3, max_level: 3, rate: 10, conditions: ["time-day"] },
+          { pokemon_id: "bidoof", min_level: 3, max_level: 3, rate: 10, conditions: ["time-night"] },
+          { pokemon_id: "bidoof", min_level: 2, max_level: 2, rate: 4, conditions: ["slot2-ruby"] },
+          { pokemon_id: "bidoof", min_level: 2, max_level: 2, rate: 4, conditions: ["slot2-sapphire"] },
+          { pokemon_id: "bidoof", min_level: 2, max_level: 2, rate: 4, conditions: ["slot2-emerald"] },
+          { pokemon_id: "bidoof", min_level: 2, max_level: 2, rate: 4, conditions: ["slot2-firered"] },
+        ],
+      },
+    };
+
+    const aggRows = buildAggregatedWildRows(sampleLocation, mockPokemonMap);
+    const sections = buildPivotedEncounterSections(aggRows);
+
+    expect(sections).toHaveLength(1);
+    const grassSec = sections[0];
+    expect(grassSec.hasTimeSplit).toBe(true);
+    expect(grassSec.rows).toHaveLength(1);
+
+    const bidoofRow = grassSec.rows[0];
+    expect(bidoofRow.morning?.rate).toBe(40);
+    expect(bidoofRow.morning?.boosted).toBe(false);
+    expect(bidoofRow.day?.rate).toBe(50);
+    expect(bidoofRow.day?.boosted).toBe(true);
+    expect(bidoofRow.night?.rate).toBe(50);
+    expect(bidoofRow.night?.boosted).toBe(true);
+
+    expect(bidoofRow.notes).toContain("Day & Night: Lv. 3 (+10%)");
+    expect(bidoofRow.notes).toContain("GBA Emerald / FireRed / Ruby / Sapphire: +4% (Lv. 2)");
+  });
+
+  it("verifies Surf / Rod sections have hasTimeSplit: false and collapse cleanly to a single baseRate", () => {
+    const sampleLocation: LocationEntry = {
+      name: "Water Test",
+      story_order: 3,
+      is_encounter_area: true,
+      nearby: [],
+      trainer_ids: [],
+      encounters: {
+        surf: [
+          { pokemon_id: "gyarados", min_level: 20, max_level: 40, rate: 100, conditions: [] },
+        ],
+      },
+    };
+
+    const aggRows = buildAggregatedWildRows(sampleLocation, mockPokemonMap);
+    const sections = buildPivotedEncounterSections(aggRows);
+
+    expect(sections).toHaveLength(1);
+    const surfSec = sections[0];
+    expect(surfSec.hasTimeSplit).toBe(false);
+    expect(surfSec.rows).toHaveLength(1);
+    expect(surfSec.rows[0].baseRate).toBe(100);
+    expect(surfSec.rows[0].morning).toBeNull();
   });
 });

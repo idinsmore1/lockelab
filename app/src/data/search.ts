@@ -1,3 +1,4 @@
+import { formatTrainerDisplayName } from "./dex.ts";
 import type { GameBundle } from "../types/bundle.ts";
 
 export type SearchCategory =
@@ -404,13 +405,15 @@ export function buildOmnisearchIndex(bundle: GameBundle): OmnisearchIndex {
         : "Boss"
       : undefined;
 
+    const displayName = formatTrainerDisplayName(trainer);
     const doc = makeDocument({
       kind: "trainer",
       slug,
-      title: trainer.name,
+      title: displayName,
       subtitle,
-      primary: trainer.name,
+      primary: displayName,
       secondary: [
+        trainer.name,
         trainer.trainer_class,
         trainer.specialty_type ?? "",
         trainer.notes ?? "",

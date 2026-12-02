@@ -3,6 +3,7 @@ import { Check, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
 import { getNextBoss, type DerivedDexIndex } from "../data/dex";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import {
   KNOWN_RULES,
@@ -20,7 +21,6 @@ export interface RunViewProps {
   run: RunState;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
-  onUpdateRules: (rules: string[]) => void;
   onSetPokemonStatus: (
     locationId: string,
     status: PokemonStatus,
@@ -213,13 +213,12 @@ export function RunView({
   run,
   onOpenTab,
   onOpenEncounterModal,
-  onUpdateRules,
   onSetPokemonStatus,
   onToggleTrainerBeaten,
   onAddCustomLocation,
   onRemoveCustomLocation,
 }: RunViewProps): ReactElement {
-  const [isEditingRules, setIsEditingRules] = useState(false);
+  const { isCompact } = useSettingsStore();
   const [showAllBosses, setShowAllBosses] = useState(false);
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -468,109 +467,59 @@ export function RunView({
     [dexIndex, run.beatenTrainers],
   );
 
-  const handleToggleRule = (ruleId: string): void => {
-    const isSelected = run.rules.includes(ruleId);
-    if (isSelected) {
-      onUpdateRules(run.rules.filter((id) => id !== ruleId));
-      return;
-    }
-    const knownOrder = Object.keys(KNOWN_RULES);
-    const updated = [...run.rules, ruleId].sort((a, b) => {
-      const ia = knownOrder.indexOf(a);
-      const ib = knownOrder.indexOf(b);
-      if (ia === -1 && ib === -1) return a.localeCompare(b);
-      if (ia === -1) return 1;
-      if (ib === -1) return -1;
-      return ia - ib;
-    });
-    onUpdateRules(updated);
-  };
-
   return (
-    <div className="space-y-6">
+    <div className={isCompact ? "space-y-3" : "space-y-6"}>
       {/* Header row */}
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+      <header className={isCompact ? "space-y-1.5" : "space-y-3"}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
+            <h1
+              className={`font-bold tracking-tight text-slate-900 ${
+                isCompact ? "text-xl" : "text-2xl sm:text-3xl"
+              }`}
+            >
               {run.name}
             </h1>
-            <p className="text-sm text-slate-500">
+            <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
               {aliveCount} alive, {deadCount} dead, {openCount} encounters open
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-1.5 sm:justify-end">
             {run.rules.map((ruleId) => (
               <span
                 key={ruleId}
-                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                className={`inline-flex items-center rounded-full border border-slate-200 bg-white font-medium text-slate-700 ${
+                  isCompact ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
+                }`}
                 title={KNOWN_RULES[ruleId]?.description}
               >
                 {formatRuleLabel(ruleId)}
               </span>
             ))}
-            <button
-              type="button"
-              onClick={() => setIsEditingRules((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {isEditingRules ? "Done" : "Edit rules"}
-            </button>
           </div>
         </div>
-
-        {isEditingRules && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-900">Run rules</h2>
-              <button
-                type="button"
-                onClick={() => setIsEditingRules(false)}
-                className="text-xs font-medium text-slate-500 hover:text-slate-800"
-              >
-                Close
-              </button>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {Object.entries(KNOWN_RULES).map(([ruleId, meta]) => {
-                const checked = run.rules.includes(ruleId);
-                return (
-                  <label
-                    key={ruleId}
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5 text-left transition ${
-                      checked
-                        ? "border-indigo-200 bg-indigo-50/50"
-                        : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleToggleRule(ruleId)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-slate-900">
-                        {meta.label}
-                      </span>
-                      <span className="block text-[11px] leading-snug text-slate-500">
-                        {meta.description}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </header>
 
       {/* Gym leaders / Bosses card */}
       {displayedBosses.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-slate-900">Gym leaders</h2>
+        <section
+          className={`rounded-xl border border-slate-200 bg-white ${
+            isCompact ? "p-3" : "p-4 sm:p-5"
+          }`}
+        >
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 ${
+              isCompact ? "mb-2.5" : "mb-4"
+            }`}
+          >
+            <h2
+              className={`font-bold text-slate-900 ${
+                isCompact ? "text-sm" : "text-base"
+              }`}
+            >
+              Gym leaders
+            </h2>
             {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
                 <input
@@ -584,7 +533,11 @@ export function RunView({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-4">
+          <div
+            className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 ${
+              isCompact ? "gap-1.5" : "gap-2.5"
+            }`}
+          >
             {displayedBosses.map((boss) => {
               const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
               const isNext = !isBeaten && nextBoss?.id === boss.id;
@@ -595,7 +548,7 @@ export function RunView({
               const typeStyle = getBossTypeStyle(boss.trainer.specialty_type);
 
               const cardClasses = isNext
-                ? `border-[#161e2e] bg-[#161e2e] text-white hover:bg-slate-800 ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
+                ? `border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] hover:bg-[var(--ce-header-chip-hover)] ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
                 : isBeaten
                   ? "border-emerald-200/90 bg-gradient-to-br from-emerald-50/60 to-white text-slate-800 hover:border-emerald-300 hover:from-emerald-50"
                   : `${typeStyle.cardTint} text-slate-900 hover:brightness-[0.98]`;
@@ -615,12 +568,16 @@ export function RunView({
                       onOpenTab("trainer", boss.id, boss.trainer.name);
                     }
                   }}
-                  className={`group relative flex min-h-[92px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${cardClasses}`}
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    isCompact
+                      ? "min-h-[68px] px-2.5 py-2"
+                      : "min-h-[92px] px-3.5 py-2.5"
+                  } ${cardClasses}`}
                 >
                   <BossVsSprite
                     meta={bundle.meta}
                     trainer={boss.trainer}
-                    className={`absolute top-0 right-0 h-full w-28 transition-opacity ${
+                    className={`absolute top-0 right-0 h-full w-20 sm:w-28 transition-opacity ${
                       isNext
                         ? "opacity-95 group-hover:opacity-100"
                         : isBeaten
@@ -629,7 +586,7 @@ export function RunView({
                     }`}
                   />
 
-                  <div className="relative z-10 pr-16">
+                  <div className="relative z-10 pr-11 sm:pr-16">
                     <div className="truncate text-sm font-bold">
                       {boss.trainer.name}
                     </div>
@@ -655,7 +612,7 @@ export function RunView({
                       >
                         <span
                           className={`text-[10px] font-semibold tracking-wider uppercase ${
-                            isNext ? "text-slate-300" : "text-slate-500"
+                            isNext ? "text-[var(--ce-header-muted)]" : "text-slate-500"
                           }`}
                         >
                           Cap
@@ -674,7 +631,7 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, true);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as beaten"
+                        title="Mark as defeated"
                         className="cursor-pointer rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px] transition hover:bg-emerald-500/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         Next
@@ -687,11 +644,11 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, false);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as unbeaten"
+                        title="Mark as undefeated"
                         className="inline-flex cursor-pointer items-center gap-0.5 rounded-full bg-emerald-100/95 px-2 py-0.5 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-200 hover:text-emerald-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
-                        Beaten
+                        Defeated
                       </button>
                     ) : (
                       <button
@@ -701,11 +658,11 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, true);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as beaten"
+                        title="Mark as defeated"
                         className="inline-flex cursor-pointer items-center gap-0.5 rounded-full border border-slate-900/15 bg-white/85 px-2 py-0.5 text-[10px] font-bold text-slate-700 opacity-0 backdrop-blur-[2px] transition group-hover:opacity-100 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
-                        Beat
+                        Defeat
                       </button>
                     )}
                   </div>
@@ -717,79 +674,96 @@ export function RunView({
       )}
 
       {/* Encounters card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900">Encounters</h2>
+      <section
+        className={`rounded-xl border border-slate-200 bg-white ${
+          isCompact ? "p-3" : "p-4 sm:p-5"
+        }`}
+      >
+        <div
+          className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${
+            isCompact ? "mb-2.5" : "mb-4"
+          }`}
+        >
+          <h2
+            className={`font-bold text-slate-900 ${
+              isCompact ? "text-sm" : "text-base"
+            }`}
+          >
+            Encounters
+          </h2>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="relative w-full sm:w-auto">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                 aria-hidden="true"
               />
               <input
                 type="text"
+                enterKeyHint="search"
                 value={locationSearch}
                 onChange={(event) => setLocationSearch(event.target.value)}
                 placeholder="Search locations..."
                 aria-label="Search locations"
-                className="w-44 rounded-lg border border-slate-200 bg-white py-1.5 pr-7 pl-8 text-xs text-slate-900 placeholder:text-slate-400 transition focus:w-56 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white py-2 sm:py-1.5 pr-7 pl-8 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 transition sm:w-44 sm:focus:w-56 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
               />
               {locationSearch && (
                 <button
                   type="button"
                   onClick={() => setLocationSearch("")}
                   aria-label="Clear location search"
-                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 sm:p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
                 >
-                  <X className="h-3 w-3" aria-hidden="true" />
+                  <X className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsAddingLocation((prev) => !prev);
-                setAddLocationError(null);
-              }}
-              className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                isAddingLocation
-                  ? "border-indigo-200 bg-indigo-50 text-indigo-800"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Add location
-            </button>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddingLocation((prev) => !prev);
+                  setAddLocationError(null);
+                }}
+                className={`inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  isAddingLocation
+                    ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add location
+              </button>
 
-            <div
-              className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
-              role="group"
-              aria-label="Encounter filter"
-            >
-              <button
-                type="button"
-                onClick={() => setEncounterFilter("story")}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  encounterFilter === "story"
-                    ? "bg-[#161e2e] text-white"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+              <div
+                className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+                role="group"
+                aria-label="Encounter filter"
               >
-                Story order
-              </button>
-              <button
-                type="button"
-                onClick={() => setEncounterFilter("open")}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  encounterFilter === "open"
-                    ? "bg-[#161e2e] text-white"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Open only
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setEncounterFilter("story")}
+                  className={`min-h-[32px] sm:min-h-0 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    encounterFilter === "story"
+                      ? "bg-[var(--ce-accent)] text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Story order
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEncounterFilter("open")}
+                  className={`min-h-[32px] sm:min-h-0 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    encounterFilter === "open"
+                      ? "bg-[var(--ce-accent)] text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Open only
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -847,7 +821,7 @@ export function RunView({
 
             <form
               onSubmit={handleCustomLocationFormSubmit}
-              className="mt-3 flex flex-wrap items-center gap-2"
+              className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
             >
               <label htmlFor="custom-location-name" className="sr-only">
                 Custom location name
@@ -861,21 +835,23 @@ export function RunView({
                   if (addLocationError) setAddLocationError(null);
                 }}
                 placeholder="Or enter any location (e.g. Jubilife City, Solaceon Town, Hearthome City (Egg))..."
-                className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className="w-full sm:min-w-[220px] sm:flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
               />
-              <button
-                type="submit"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-              >
-                Add
-              </button>
-              <button
-                type="button"
-                onClick={() => submitCustomLocation(true)}
-                className="rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-800"
-              >
-                Add &amp; log
-              </button>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                <button
+                  type="submit"
+                  className="min-h-[38px] sm:min-h-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+                >
+                  Add
+                </button>
+                <button
+                  type="button"
+                  onClick={() => submitCustomLocation(true)}
+                  className="min-h-[38px] sm:min-h-0 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-800 cursor-pointer"
+                >
+                  Add &amp; log
+                </button>
+              </div>
             </form>
 
             {addLocationError && (
@@ -906,7 +882,192 @@ export function RunView({
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        {/* Mobile Encounter Rows (< sm) — zero horizontal scrolling */}
+        <div className="divide-y divide-slate-100 sm:hidden">
+          {displayedRows.length === 0 ? (
+            <div className="py-8 text-center text-sm text-slate-500">
+              {locationSearch.trim()
+                ? `No encounters matching "${locationSearch.trim()}".`
+                : "All story encounters have been logged."}
+            </div>
+          ) : (
+            displayedRows.map((row) => {
+              const record = row.record;
+              const pokemon =
+                record?.pokemonSlug !== null && record?.pokemonSlug !== undefined
+                  ? bundle.pokemon[record.pokemonSlug]
+                  : undefined;
+              const speciesDisplay =
+                pokemon?.display_name ?? record?.pokemonSlug ?? "";
+              const trimmedNickname = record?.nickname.trim() ?? "";
+
+              const locationTitle =
+                row.isStarter || !row.hasBundleLocation ? (
+                  <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-slate-900">
+                    <span className="truncate">{row.locationName}</span>
+                    {row.isCustomAdded && (
+                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                        Custom
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenTab("location", row.locationId, row.locationName)
+                      }
+                      className="truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
+                    >
+                      {row.locationName}
+                    </button>
+                    {row.isCustomAdded && (
+                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                        Added
+                      </span>
+                    )}
+                  </span>
+                );
+
+              if (!record) {
+                return (
+                  <div
+                    key={`mobile-${row.locationId}`}
+                    className="flex items-center justify-between gap-2.5 py-2.5"
+                  >
+                    <div className="min-w-0 flex-1">{locationTitle}</div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenEncounterModal(row.locationId)}
+                        className="inline-flex min-h-[34px] items-center rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white transition active:scale-95"
+                      >
+                        Log
+                      </button>
+                      {row.isCustomAdded && (
+                        <button
+                          type="button"
+                          onClick={() => onRemoveCustomLocation(row.locationId)}
+                          aria-label={`Remove ${row.locationName}`}
+                          className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+
+              const statusBadge =
+                record.outcome === "caught" ? (
+                  record.status === "dead" ? (
+                    <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
+                      Dead{record.level !== null ? ` · Lv.${record.level}` : ""}
+                    </span>
+                  ) : record.status === "party" ? (
+                    <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200">
+                      Party{record.level !== null ? ` · Lv.${record.level}` : ""}
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      Box{record.level !== null ? ` · Lv.${record.level}` : ""}
+                    </span>
+                  )
+                ) : (
+                  <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                    {record.outcome === "missed" ? "Missed" : "Skipped"}
+                  </span>
+                );
+
+              return (
+                <div
+                  key={`mobile-${row.locationId}`}
+                  className="space-y-2 py-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">{locationTitle}</div>
+                    {statusBadge}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    {record.outcome === "caught" && record.pokemonSlug ? (
+                      <div className="flex min-w-0 items-center gap-1.5 text-sm">
+                        {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
+                        <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                          {trimmedNickname && (
+                            <span className="truncate font-semibold text-slate-900">
+                              {trimmedNickname}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenTab(
+                                "pokemon",
+                                record.pokemonSlug!,
+                                speciesDisplay,
+                              )
+                            }
+                            className={`truncate text-indigo-700 underline decoration-indigo-300 underline-offset-2 ${
+                              trimmedNickname ? "text-xs font-normal" : "font-semibold"
+                            }`}
+                          >
+                            {speciesDisplay}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400">
+                        {record.outcome === "missed"
+                          ? "Missed encounter"
+                          : "Skipped encounter"}
+                        {speciesDisplay ? ` (${speciesDisplay})` : ""}
+                      </span>
+                    )}
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {record.outcome === "caught" && record.status !== "dead" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSetPokemonStatus(
+                              row.locationId,
+                              record.status === "party" ? "box" : "party",
+                            )
+                          }
+                          className="min-h-[32px] rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition active:bg-slate-100"
+                        >
+                          {record.status === "party" ? "Box" : "Party"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenEncounterModal(row.locationId)}
+                        className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition active:bg-slate-100"
+                      >
+                        <Pencil className="h-3 w-3" aria-hidden="true" />
+                        Edit
+                      </button>
+                    </div>
+                  </div>
+
+                  {record.outcome === "caught" &&
+                    record.status === "dead" &&
+                    record.deathNote.trim() && (
+                      <p className="text-xs text-rose-700/90">
+                        {record.deathNote.trim()}
+                      </p>
+                    )}
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop / Tablet Table (sm+) */}
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">

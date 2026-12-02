@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
-import { TypeBadge } from "../components/TypeBadge";
+import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import {
+  findDupeEncounter,
   formatGrowthRate,
   formatMethodName,
   formatStatName,
@@ -23,6 +25,7 @@ export interface PokemonViewProps {
   run: RunState;
   pokemonSlug: string;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onEditPokemonSet?: (locationId: string) => void;
 }
 
 type MoveTabKey = "level_up" | "machine" | "tutor" | "egg";
@@ -108,11 +111,15 @@ export function PokemonView({
   run,
   pokemonSlug,
   onOpenTab,
+  onEditPokemonSet,
 }: PokemonViewProps): ReactElement {
   const pokemon = bundle.pokemon[pokemonSlug];
 
   const [activeMoveTab, setActiveMoveTab] = useState<MoveTabKey>("level_up");
   const [selectedMoveKey, setSelectedMoveKey] = useState<string | null>(null);
+  const [expandedMobileMoveKey, setExpandedMobileMoveKey] = useState<string | null>(
+    null,
+  );
 
   const moveCounts = useMemo(() => {
     if (!pokemon) {
@@ -181,6 +188,10 @@ export function PokemonView({
   );
 
   const locations = dexIndex.pokemonLocations[pokemonSlug] ?? [];
+  const runEncounter = useMemo(
+    () => findDupeEncounter(dexIndex, run.encounters, pokemonSlug),
+    [dexIndex, run.encounters, pokemonSlug],
+  );
 
   if (!pokemon) {
     return (
@@ -235,19 +246,19 @@ export function PokemonView({
   return (
     <div className="flex flex-col gap-4">
       {/* 1. Top Hero Header */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <div className="flex min-w-0 flex-row items-start gap-4">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50/70">
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={80} />
+          <div className="flex min-w-0 flex-row items-start gap-3 sm:gap-4">
+            <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50/70">
+              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={72} />
             </div>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   {pokemon.display_name}
                 </h1>
-                <span className="text-sm text-slate-500">{dexNumberLine}</span>
+                <span className="text-xs sm:text-sm text-slate-500">{dexNumberLine}</span>
               </div>
 
               {/* Types & Abilities */}
@@ -326,7 +337,7 @@ export function PokemonView({
 
           {/* Visual Evolution Tree (to the right of Pokémon info when space permits, otherwise full-width without clipping) */}
           {evolutionTree && (
-            <div className="w-fit max-w-full">
+            <div className="w-full sm:w-fit max-w-full">
               <EvolutionTree
                 meta={bundle.meta}
                 root={evolutionTree}
@@ -335,12 +346,44 @@ export function PokemonView({
             </div>
           )}
         </div>
+
+        {/* Mobile/Tablet Inline Run Status Strip (< lg; desktop shows full card in right Sidebar) */}
+        {runEncounter && runEncounter.pokemonSlug && (
+          <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2 lg:hidden">
+            <div className="min-w-0 text-xs">
+              <span className="font-semibold text-slate-900">
+                In your run:{" "}
+                {runEncounter.nickname.trim() ||
+                  bundle.pokemon[runEncounter.pokemonSlug]?.display_name ||
+                  runEncounter.pokemonSlug}
+              </span>
+              <span className="text-slate-600">
+                {runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""}
+                {" · "}
+                {runEncounter.status === "party"
+                  ? "Party"
+                  : runEncounter.status === "box"
+                    ? "Box"
+                    : "Dead"}
+              </span>
+            </div>
+            {onEditPokemonSet && (
+              <button
+                type="button"
+                onClick={() => onEditPokemonSet(runEncounter.locationId)}
+                className="shrink-0 rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50 cursor-pointer"
+              >
+                Edit set
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 2. Middle Two-Column Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Base stats card */}
-        <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Base stats</h2>
             <div className="mt-3.5 space-y-2.5">
@@ -386,22 +429,22 @@ export function PokemonView({
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-4 border-t border-slate-100 pt-3.5">
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4 border-t border-slate-100 pt-3.5">
             <div>
               <div className="text-xs text-slate-500">EV yield</div>
-              <div className="mt-0.5 text-sm font-semibold text-slate-900">
+              <div className="mt-0.5 text-xs sm:text-sm font-semibold text-slate-900">
                 {evYieldText}
               </div>
             </div>
             <div>
               <div className="text-xs text-slate-500">Catch rate</div>
-              <div className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">
+              <div className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-slate-900">
                 {pokemon.capture_rate}
               </div>
             </div>
             <div>
               <div className="text-xs text-slate-500">Growth</div>
-              <div className="mt-0.5 text-sm font-semibold text-slate-900">
+              <div className="mt-0.5 text-xs sm:text-sm font-semibold text-slate-900">
                 {formatGrowthRate(pokemon.growth_rate)}
               </div>
             </div>
@@ -409,7 +452,7 @@ export function PokemonView({
         </section>
 
         {/* Where to find it card */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
           <h2 className="text-base font-semibold text-slate-900">
             Where to find it
           </h2>
@@ -419,7 +462,7 @@ export function PokemonView({
               Not found in the wild (evolution, starter, gift, or special encounter).
             </p>
           ) : (
-            <div className="mt-3 max-h-72 overflow-y-auto">
+            <div className="mt-3 max-h-72 overflow-y-auto overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
@@ -499,11 +542,11 @@ export function PokemonView({
       </div>
 
       {/* 3. Moves card (full width) */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
+        <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <h2 className="text-base font-semibold text-slate-900">Moves</h2>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {moveTabConfig.map((tab) => {
               const isActive = activeMoveTab === tab.key;
               const isEmpty = tab.count === 0;
@@ -512,8 +555,11 @@ export function PokemonView({
                   key={tab.key}
                   type="button"
                   disabled={isEmpty}
-                  onClick={() => setActiveMoveTab(tab.key)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  onClick={() => {
+                    setActiveMoveTab(tab.key);
+                    setExpandedMobileMoveKey(null);
+                  }}
+                  className={`shrink-0 min-h-[34px] sm:min-h-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     isActive
                       ? "border-slate-900 bg-slate-900 text-white"
                       : isEmpty
@@ -540,9 +586,86 @@ export function PokemonView({
             No moves in this learnset category for {bundle.meta.name}.
           </p>
         ) : (
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
-            {/* Left (2 cols): Scrollable moves table */}
-            <div className="lg:col-span-2 max-h-[460px] overflow-y-auto rounded-lg border border-slate-200">
+          <>
+            {/* Mobile Expandable Move Accordion (< sm) — zero 7-column overflow */}
+            <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 sm:hidden">
+              {activeMoveRows.map((row) => {
+                const move = bundle.moves[row.moveSlug];
+                const moveName = move?.name ?? toTitleCase(row.moveSlug);
+                const isExpanded = expandedMobileMoveKey === row.key;
+
+                return (
+                  <div key={`mobile-${row.key}`} className={isExpanded ? "bg-indigo-50/40" : ""}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedMobileMoveKey((prev) =>
+                          prev === row.key ? null : row.key,
+                        )
+                      }
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50 cursor-pointer"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {activeMoveTab === "level_up" && row.level !== null && (
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+                              Lv.{row.level}
+                            </span>
+                          )}
+                          <span className="truncate text-sm font-semibold text-slate-900">
+                            {moveName}
+                          </span>
+                          {move && <TypeBadge type={move.type} size="xs" />}
+                          {move && <CategoryBadge category={move.category} />}
+                        </div>
+                        <div className="text-[11px] text-slate-500 tabular-nums">
+                          Pow {move?.power ?? "—"} · Acc{" "}
+                          {move?.accuracy !== null && move?.accuracy !== undefined
+                            ? `${move.accuracy}%`
+                            : "—"}{" "}
+                          · PP {move?.pp ?? "—"}
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                          isExpanded ? "rotate-180 text-indigo-600" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isExpanded && move && (
+                      <div className="space-y-2.5 border-t border-slate-200/70 bg-white/80 px-3 py-3 text-xs">
+                        <p className="leading-relaxed text-slate-600">
+                          {move.short_effect || "No description available."}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <span className="text-[11px] text-slate-500">
+                            Priority:{" "}
+                            <strong className="text-slate-700">
+                              {move.priority > 0 ? `+${move.priority}` : move.priority}
+                            </strong>{" "}
+                            · {learnMethodText(row)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onOpenTab("move", row.moveSlug, move.name)}
+                            className="font-semibold text-indigo-700 hover:underline cursor-pointer"
+                          >
+                            View all learners →
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop Table + Detail Grid (sm+) */}
+            <div className="hidden grid-cols-1 items-start gap-5 sm:grid lg:grid-cols-3">
+              {/* Left (2 cols): Scrollable moves table */}
+              <div className="lg:col-span-2 max-h-[460px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200">
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="sticky top-0 z-10 bg-white border-b border-slate-200 text-xs font-medium text-slate-500">
                   <tr>
@@ -617,8 +740,8 @@ export function PokemonView({
               </table>
             </div>
 
-            {/* Right (1 col): Sticky Move Detail card */}
-            <div className="lg:col-span-1 lg:sticky lg:top-4">
+            {/* Right (1 col): Sticky Move Detail card (shown above table on sm–lg tablet) */}
+            <div className="order-first lg:order-last lg:col-span-1 lg:sticky lg:top-4">
               {selectedRow && selectedMove ? (
                 <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                   <div className="flex flex-wrap items-center gap-2">
@@ -710,6 +833,7 @@ export function PokemonView({
               )}
             </div>
           </div>
+          </>
         )}
       </section>
     </div>

@@ -13,11 +13,13 @@ import {
   getLocationDisplayName,
   getLocationEncounterAreas,
   getNextBoss,
+  getTrainerRouteQueue,
   getTypeEffectiveness,
 } from "./dex.ts";
 import {
   getBossVsSpriteUrls,
   getPokemonSpriteUrls,
+  getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "./sprites.ts";
 
@@ -213,6 +215,28 @@ describe("getLocationDisplayName", () => {
   });
 });
 
+describe("getTrainerRouteQueue", () => {
+  it("resolves route trainer queues, gym queues, and Elite Four gauntlet queues", () => {
+    const dex = buildDerivedDexIndex(platinumBundle);
+    const run = { encounters: {} };
+
+    const r202Queue = getTrainerRouteQueue(platinumBundle, dex, run, "lass-natalie");
+    expect(r202Queue).toEqual({
+      title: "Route 202",
+      trainerIds: ["youngster-tristan", "lass-natalie", "youngster-logan"],
+    });
+
+    const oreburghQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-roark");
+    expect(oreburghQueue?.title).toBe("Oreburgh City");
+    expect(oreburghQueue?.trainerIds).toContain("leader-roark");
+    expect(oreburghQueue?.trainerIds.length).toBeGreaterThan(1);
+
+    const e4Queue = getTrainerRouteQueue(platinumBundle, dex, run, "elite-four-aaron");
+    expect(e4Queue?.title).toBe("Elite Four & Champion");
+    expect(e4Queue?.trainerIds).toHaveLength(5);
+  });
+});
+
 describe("getTrainerSpriteUrls", () => {
   it("resolves portraits for Gym Leaders, Elite Four, Champion, and generic route trainers", () => {
     const roark = getTrainerSpriteUrls(
@@ -312,5 +336,66 @@ describe("getTrainerSpriteUrls", () => {
     expect(cynthiaVs?.primary).toBe(
       "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
     );
+  });
+});
+
+describe("getTrainerOverworldSpriteUrls", () => {
+  it("resolves Gen 4 Bulbagarden overworld sprites for every mapped Platinum trainer", () => {
+    const tristan = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["youngster-tristan"],
+    );
+    expect(tristan?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/2/23/Youngster_DPPt_OD.png",
+    );
+
+    const roark = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["leader-roark"],
+    );
+    expect(roark?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/b/bc/Roark_IV_OD.png",
+    );
+
+    const rival = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["rival-2-chimchar-r203"],
+    );
+    expect(rival?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/9/91/Barry_OD.png",
+    );
+
+    const femaleAce = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["ace-trainer-catherine"],
+    );
+    expect(femaleAce?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/4/47/Ace_Trainer_f_IV_OD.png",
+    );
+
+    const maleAce = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["ace-trainer-allen"],
+    );
+    expect(maleAce?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/f/f4/Ace_Trainer_m_IV_OD.png",
+    );
+
+    const grunt = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      platinumBundle.trainers["grunt-1-valley-windworks"],
+    );
+    expect(grunt?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/e/e8/Galactic_Grunt_m_OD.png",
+    );
+
+    for (const loc of Object.values(platinumBundle.locations)) {
+      for (const tid of loc.trainer_ids) {
+        const trainer = platinumBundle.trainers[tid];
+        expect(trainer, `missing trainer ${tid}`).toBeDefined();
+        const urls = getTrainerOverworldSpriteUrls(platinumBundle.meta, trainer);
+        expect(urls?.primary, `missing overworld sprite for ${tid}`).toBeTruthy();
+      }
+    }
   });
 });

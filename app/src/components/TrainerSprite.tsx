@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import {
   getBossVsSpriteObjectPosition,
   getBossVsSpriteUrls,
+  getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
@@ -12,7 +13,7 @@ export interface TrainerSpriteProps {
     TrainerEntry,
     "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type"
   >;
-  size?: number;
+  size?: number | null;
   className?: string;
 }
 
@@ -68,15 +69,16 @@ export function TrainerSprite({
 
   return (
     <div
-      style={{ width: size, height: size }}
+      style={size ? { width: size, height: size } : undefined}
       className={`relative shrink-0 overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
     >
       <img
         src={src}
         alt={`${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`}
-        width={size}
-        height={size}
+        width={size ?? 116}
+        height={size ?? 116}
         loading="lazy"
+        referrerPolicy="no-referrer"
         onError={() => {
           if (src !== urls.fallback) {
             setSrc(urls.fallback);
@@ -127,6 +129,7 @@ export function BossVsSprite({
       alt=""
       aria-hidden="true"
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => {
         if (src !== urls.fallback) {
           setSrc(urls.fallback);
@@ -141,6 +144,56 @@ export function BossVsSprite({
         maskImage: "linear-gradient(to right, transparent 0%, black 22%)",
         WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 22%)",
       }}
+    />
+  );
+}
+
+export interface TrainerOverworldIconProps {
+  meta: Pick<GameMeta, "generation">;
+  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
+  className?: string;
+}
+
+/**
+ * Compact inline Gen 4 overworld sprite displayed next to trainer names in
+ * route/location tables so trainers are recognizable at a glance.
+ */
+export function TrainerOverworldIcon({
+  meta,
+  trainer,
+  className = "",
+}: TrainerOverworldIconProps): ReactElement | null {
+  const urls = getTrainerOverworldSpriteUrls(meta, trainer);
+  const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(urls?.primary ?? null);
+    setFailed(false);
+  }, [urls?.primary]);
+
+  if (!urls || !src || failed) {
+    return null;
+  }
+
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      width={24}
+      height={24}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (src !== urls.fallback) {
+          setSrc(urls.fallback);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className={`inline-block h-6 w-6 shrink-0 object-contain object-bottom ${className}`.trim()}
+      style={{ imageRendering: "pixelated" }}
     />
   );
 }

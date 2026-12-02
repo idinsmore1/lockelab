@@ -308,7 +308,7 @@ export function EvolutionTree({
       <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
         Evolution
       </div>
-      <div className="overflow-x-auto pb-0.5">
+      <div className="overflow-x-auto overscroll-x-contain no-scrollbar pb-0.5">
         <div className="inline-flex items-center">
           <EvolutionBranch
             meta={meta}

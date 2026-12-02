@@ -28,6 +28,35 @@ export interface AggregatedWildRow {
   conditions: ConditionBadge[];
 }
 
+export interface PivotedTimeRate {
+  rate: number;
+  boosted: boolean;
+}
+
+export interface PivotedSpeciesRow {
+  key: string;
+  method: string;
+  locationInfo: LocationMethodInfo;
+  pokemonId: string;
+  displayName: string;
+  minLevel: number;
+  maxLevel: number;
+  morning: PivotedTimeRate | null;
+  day: PivotedTimeRate | null;
+  night: PivotedTimeRate | null;
+  baseRate: number;
+  peakRate: number;
+  notes: string[];
+}
+
+export interface PivotedMethodSection {
+  method: string;
+  locationInfo: LocationMethodInfo;
+  title: string;
+  hasTimeSplit: boolean;
+  rows: PivotedSpeciesRow[];
+}
+
 export interface LocationFilterOption {
   value: string;
   label: string;
@@ -523,6 +552,281 @@ export function buildAggregatedWildRows(
   }
 
   return allRows;
+}
+
+function formatLvRange(min: number, max: number): string {
+  return min === max ? `Lv. ${min}` : `Lv. ${min}–${max}`;
+}
+
+export function buildPivotedEncounterSections(
+  rows: AggregatedWildRow[],
+): PivotedMethodSection[] {
+  // Group rows by method
+  const byMethod = new Map<string, { method: string; locationInfo: LocationMethodInfo; rows: AggregatedWildRow[] }>();
+
+  for (const row of rows) {
+    let entry = byMethod.get(row.method);
+    if (!entry) {
+      entry = {
+        method: row.method,
+        locationInfo: row.locationInfo,
+        rows: [],
+      };
+      byMethod.set(row.method, entry);
+    }
+    entry.rows.push(row);
+  }
+
+  const sortedMethods = Array.from(byMethod.values()).sort((a, b) => {
+    const orderDiff = getMethodSortOrder(a.method) - getMethodSortOrder(b.method);
+    if (orderDiff !== 0) return orderDiff;
+    return a.method.localeCompare(b.method);
+  });
+
+  const sections: PivotedMethodSection[] = [];
+
+  for (const methodGroup of sortedMethods) {
+    const locationInfo = methodGroup.locationInfo;
+    const title = locationInfo.annotation ?? locationInfo.label;
+    const methodRows = methodGroup.rows;
+
+    const hasTimeSplit = methodRows.some((r) =>
+      r.conditions.some(
+        (c) =>
+          c.key === "time-morning" ||
+          c.key === "time-day" ||
+          c.key === "time-night",
+      ),
+    );
+
+    // Group rows in this section by pokemonId
+    const byPokemon = new Map<string, AggregatedWildRow[]>();
+    for (const r of methodRows) {
+      let pRows = byPokemon.get(r.pokemonId);
+      if (!pRows) {
+        pRows = [];
+        byPokemon.set(r.pokemonId, pRows);
+      }
+      pRows.push(r);
+    }
+
+    const speciesRows: PivotedSpeciesRow[] = [];
+
+    for (const [pokemonId, groupRows] of byPokemon.entries()) {
+      const sample = groupRows[0];
+      const displayName = sample.displayName;
+
+      const minLevel = Math.min(...groupRows.map((r) => r.minLevel));
+      const maxLevel = Math.max(...groupRows.map((r) => r.maxLevel));
+
+      const anyRows = groupRows.filter((r) => r.conditions.length === 0);
+      const morningRows = groupRows.filter(
+        (r) => r.conditions.length === 1 && r.conditions[0].key === "time-morning",
+      );
+      const dayRows = groupRows.filter(
+        (r) => r.conditions.length === 1 && r.conditions[0].key === "time-day",
+      );
+      const nightRows = groupRows.filter(
+        (r) => r.conditions.length === 1 && r.conditions[0].key === "time-night",
+      );
+
+      const timeKeys = new Set(["time-morning", "time-day", "time-night"]);
+      const specialRows = groupRows.filter((r) => {
+        if (r.conditions.length === 0) return false;
+        if (r.conditions.length === 1 && timeKeys.has(r.conditions[0].key)) return false;
+        return true;
+      });
+
+      const anyRate = anyRows.reduce((acc, r) => acc + r.rate, 0);
+      const morningExtra = morningRows.reduce((acc, r) => acc + r.rate, 0);
+      const dayExtra = dayRows.reduce((acc, r) => acc + r.rate, 0);
+      const nightExtra = nightRows.reduce((acc, r) => acc + r.rate, 0);
+
+      let morning: PivotedTimeRate | null = null;
+      let day: PivotedTimeRate | null = null;
+      let night: PivotedTimeRate | null = null;
+
+      if (hasTimeSplit) {
+        const mTotal = anyRate + morningExtra;
+        const dTotal = anyRate + dayExtra;
+        const nTotal = anyRate + nightExtra;
+
+        morning = mTotal > 0 ? { rate: mTotal, boosted: morningExtra > 0 } : null;
+        day = dTotal > 0 ? { rate: dTotal, boosted: dayExtra > 0 } : null;
+        night = nTotal > 0 ? { rate: nTotal, boosted: nightExtra > 0 } : null;
+      }
+
+      const baseRate = anyRate > 0 ? anyRate : Math.max(0, ...groupRows.map((r) => r.rate));
+      const peakRate = Math.max(
+        anyRate,
+        morning?.rate ?? 0,
+        day?.rate ?? 0,
+        night?.rate ?? 0,
+        ...specialRows.map((r) => r.rate),
+      );
+
+      // Build notes
+      const notes: string[] = [];
+
+      // Helper for time-specific rows
+      const getTimeDetails = (tRows: AggregatedWildRow[]) => {
+        if (tRows.length === 0) return null;
+        const tMin = Math.min(...tRows.map((r) => r.minLevel));
+        const tMax = Math.max(...tRows.map((r) => r.maxLevel));
+        const tExtra = tRows.reduce((acc, r) => acc + r.rate, 0);
+        return {
+          min: tMin,
+          max: tMax,
+          extra: tExtra,
+          lvStr: formatLvRange(tMin, tMax),
+        };
+      };
+
+      const mDetails = getTimeDetails(morningRows);
+      const dDetails = getTimeDetails(dayRows);
+      const nDetails = getTimeDetails(nightRows);
+
+      if (hasTimeSplit) {
+        // Compare with anyRows if any
+        const anyMin = anyRows.length > 0 ? Math.min(...anyRows.map((r) => r.minLevel)) : null;
+        const anyMax = anyRows.length > 0 ? Math.max(...anyRows.map((r) => r.maxLevel)) : null;
+
+        // Group times with matching level+extra
+        const timeEntries: { name: string; details: NonNullable<ReturnType<typeof getTimeDetails>> }[] = [];
+        if (mDetails) timeEntries.push({ name: "Morning", details: mDetails });
+        if (dDetails) timeEntries.push({ name: "Day", details: dDetails });
+        if (nDetails) timeEntries.push({ name: "Night", details: nDetails });
+
+        // Check if time rows have different level range than anyRows or if anyRows doesn't exist
+        const needsNote = timeEntries.filter((entry) => {
+          if (anyRows.length === 0) return true;
+          return entry.details.min !== anyMin || entry.details.max !== anyMax || entry.details.extra > 0;
+        });
+
+        if (anyRows.length === 0 && specialRows.length === 0 && timeEntries.length > 0) {
+          // If only 1 time slot has entries
+          if (timeEntries.length === 1) {
+            const single = timeEntries[0];
+            notes.push(`${single.name} only (${single.details.lvStr})`);
+          } else {
+            // Group matching or list individually
+            // Group by details (lvStr + extra)
+            const byDetails = new Map<string, string[]>();
+            for (const te of timeEntries) {
+              const key = `${te.details.lvStr}|${te.details.extra}`;
+              let list = byDetails.get(key);
+              if (!list) {
+                list = [];
+                byDetails.set(key, list);
+              }
+              list.push(te.name);
+            }
+            for (const [key, names] of byDetails.entries()) {
+              const [lvStr, extraStr] = key.split("|");
+              const extraNum = Number(extraStr);
+              const labelPrefix = names.join(" & ");
+              const extraPart = extraNum > 0 ? ` (+${extraNum}%)` : "";
+              notes.push(`${labelPrefix}: ${lvStr}${extraPart}`);
+            }
+          }
+        } else if (needsNote.length > 0) {
+          const byDetails = new Map<string, string[]>();
+          for (const te of needsNote) {
+            const key = `${te.details.lvStr}|${te.details.extra}`;
+            let list = byDetails.get(key);
+            if (!list) {
+              list = [];
+              byDetails.set(key, list);
+            }
+            list.push(te.name);
+          }
+          for (const [key, names] of byDetails.entries()) {
+            const [lvStr, extraStr] = key.split("|");
+            const extraNum = Number(extraStr);
+            const labelPrefix = names.join(" & ");
+            const extraPart = extraNum > 0 ? ` (+${extraNum}%)` : "";
+            notes.push(`${labelPrefix}: ${lvStr}${extraPart}`);
+          }
+        }
+      }
+
+      // Special rows
+      // Group GBA Slot rows: conditions.length === 1 && key.startsWith("slot2-")
+      const gbaRows = specialRows.filter(
+        (r) => r.conditions.length === 1 && r.conditions[0].key.startsWith("slot2-"),
+      );
+      const otherSpecialRows = specialRows.filter(
+        (r) => !(r.conditions.length === 1 && r.conditions[0].key.startsWith("slot2-")),
+      );
+
+      if (gbaRows.length > 0) {
+        // Group by (rate, minLevel, maxLevel)
+        const byRateLv = new Map<string, string[]>();
+        for (const gr of gbaRows) {
+          const condKeyStr = `${gr.rate}|${gr.minLevel}|${gr.maxLevel}`;
+          let games = byRateLv.get(condKeyStr);
+          if (!games) {
+            games = [];
+            byRateLv.set(condKeyStr, games);
+          }
+          // extract game name from condition key, e.g. slot2-emerald -> Emerald
+          const badge = gr.conditions[0];
+          const gameName = badge.label.startsWith("GBA Slot: ")
+            ? badge.label.slice("GBA Slot: ".length)
+            : badge.label;
+          games.push(gameName);
+        }
+
+        for (const [condKeyStr, games] of byRateLv.entries()) {
+          const [rateStr, minStr, maxStr] = condKeyStr.split("|");
+          const rateNum = Number(rateStr);
+          const lvMin = Number(minStr);
+          const lvMax = Number(maxStr);
+          const rateLabel = anyRate > 0 ? `+${rateNum}%` : `${rateNum}%`;
+          const gamesJoined = games.join(" / ");
+          notes.push(`GBA ${gamesJoined}: ${rateLabel} (${formatLvRange(lvMin, lvMax)})`);
+        }
+      }
+
+      for (const sr of otherSpecialRows) {
+        const condLabels = sr.conditions.map((c) => c.label).join(", ");
+        notes.push(`${condLabels}: ${sr.rate}% (${formatLvRange(sr.minLevel, sr.maxLevel)})`);
+      }
+
+      speciesRows.push({
+        key: `${methodGroup.method}|${pokemonId}`,
+        method: methodGroup.method,
+        locationInfo,
+        pokemonId,
+        displayName,
+        minLevel,
+        maxLevel,
+        morning,
+        day,
+        night,
+        baseRate,
+        peakRate,
+        notes,
+      });
+    }
+
+    // Sort species rows within each section by peakRate desc, then displayName asc
+    speciesRows.sort((a, b) => {
+      const peakDiff = b.peakRate - a.peakRate;
+      if (peakDiff !== 0) return peakDiff;
+      return a.displayName.localeCompare(b.displayName);
+    });
+
+    sections.push({
+      method: methodGroup.method,
+      locationInfo,
+      title,
+      hasTimeSplit,
+      rows: speciesRows,
+    });
+  }
+
+  return sections;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useEffect, type ReactElement } from "react";
 import { ExternalLink, Scale, ShieldCheck, X } from "lucide-react";
 import { GITHUB_REPO_URL } from "../data/feedback";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 export type LegalSection = "credits" | "privacy";
 
@@ -23,9 +24,14 @@ const ATTRIBUTIONS: AttributionEntry[] = [
     role: "Species stats, moves, abilities, items, type charts, evolutions, encounter tables, and Pokémon & item sprites.",
   },
   {
+    name: "PokéSprite (msikma/pokesprite)",
+    url: "https://github.com/msikma/pokesprite",
+    role: "Compact PC box and party menu Pokémon icons used across the Roster, Sidebar, and route tables.",
+  },
+  {
     name: "@smogon/calc & Pokémon Showdown",
     url: "https://github.com/smogon/damage-calc",
-    role: "Damage calculation engine, Showdown/PKHeX set import compatibility, and featured trainer portraits.",
+    role: "Damage calculation engine, Showdown/PKHeX set import compatibility, and trainer portraits.",
   },
   {
     name: "Kingler Calc (VanillaNuzlockeCalc)",
@@ -35,7 +41,12 @@ const ATTRIBUTIONS: AttributionEntry[] = [
   {
     name: "Bulbagarden Archives",
     url: "https://archives.bulbagarden.net/",
-    role: "VS battle-intro portraits for supported Gym Leaders, Elite Four members, and Champions.",
+    role: "VS battle-intro portraits for supported bosses and Gen 4 trainer overworld sprites.",
+  },
+  {
+    name: "Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Pok%C3%A9_Ball_icon.svg",
+    role: "Poké Ball SVG vector icon used for the site favicon.",
   },
   {
     name: "ROM Hack Creators",
@@ -52,6 +63,7 @@ export function LegalModal({
   onChangeSection,
   onClose,
 }: LegalModalProps): ReactElement | null {
+  useBodyScrollLock(activeSection !== null);
   useEffect(() => {
     if (!activeSection) {
       return;
@@ -72,7 +84,7 @@ export function LegalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -82,9 +94,12 @@ export function LegalModal({
       aria-modal="true"
       aria-labelledby="legal-modal-title"
     >
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="ce-sheet-enter flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[88dvh] sm:rounded-2xl">
+        <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h2
               id="legal-modal-title"
@@ -101,7 +116,7 @@ export function LegalModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -112,7 +127,7 @@ export function LegalModal({
         <div
           role="tablist"
           aria-label="Legal and attribution sections"
-          className="flex gap-1 border-b border-slate-100 bg-slate-50/70 px-6 py-2"
+          className="flex shrink-0 gap-1 border-b border-slate-100 bg-slate-50/70 px-4 py-2 sm:px-6"
         >
           <button
             type="button"
@@ -145,7 +160,7 @@ export function LegalModal({
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto px-6 py-5 text-sm leading-relaxed text-slate-700">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 text-sm leading-relaxed text-slate-700 sm:px-6 sm:py-5">
           {activeSection === "credits" ? (
             <div className="space-y-5">
               <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
@@ -224,19 +239,23 @@ export function LegalModal({
                   Local Browser Storage
                 </h3>
                 <p className="mt-1">
-                  Your Nuzlocke runs, caught Pokémon, encounter notes, beaten
-                  trainers, and open workspace tabs are saved strictly inside
-                  your browser&apos;s{" "}
+                  Your Nuzlocke runs, caught Pokémon, encounter notes, defeated
+                  trainers, open workspace tabs, and keyboard tour dismissal
+                  state are saved strictly inside your browser&apos;s{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     localStorage
                   </code>{" "}
                   (keys{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     catchem:runs:v1
-                  </code>{" "}
-                  and{" "}
+                  </code>
+                  ,{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     catchem:tabs:v1:*
+                  </code>
+                  , and{" "}
+                  <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
+                    catchem:shortcuts-tour-seen:v1
                   </code>
                   ). None of your run data is sent to or stored on a Catch&apos;Em
                   server. You can export your runs as JSON backups or clear your
@@ -259,7 +278,7 @@ export function LegalModal({
                   <li>
                     Pokémon, item, and trainer sprite images hosted by{" "}
                     <span className="font-medium text-slate-800">
-                      GitHub (PokeAPI/sprites)
+                      GitHub (PokeAPI/sprites &amp; PokéSprite)
                     </span>
                     ,{" "}
                     <span className="font-medium text-slate-800">
@@ -288,11 +307,11 @@ export function LegalModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-slate-100 bg-slate-50/60 px-6 py-3">
+        <div className="flex shrink-0 items-center justify-end border-t border-slate-100 bg-slate-50/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
           >
             Close
           </button>

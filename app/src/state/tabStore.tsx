@@ -12,6 +12,7 @@ import {
 import {
   makeTabId,
   RUN_TAB,
+  ROSTER_TAB,
   type TabDescriptor,
   type TabKind,
 } from "../types/run.ts";
@@ -22,12 +23,14 @@ export interface TabWorkspaceState {
 }
 
 export const INITIAL_TAB_STATE: TabWorkspaceState = {
-  tabs: [RUN_TAB],
+  tabs: [RUN_TAB, ROSTER_TAB],
   activeTabId: RUN_TAB.id,
 };
 
 const VALID_TAB_KINDS: ReadonlySet<string> = new Set<TabKind>([
   "run",
+  "roster",
+  "new",
   "pokemon",
   "location",
   "trainer",
@@ -49,11 +52,17 @@ export function encodeTabHash(gameId: string, tab: TabDescriptor): string {
   if (tab.kind === "run") {
     return `#/${encodedGame}/run`;
   }
+  if (tab.kind === "roster") {
+    return `#/${encodedGame}/roster`;
+  }
+  if (tab.kind === "new") {
+    return `#/${encodedGame}/new`;
+  }
   return `#/${encodedGame}/${tab.kind}/${encodeURIComponent(tab.slug)}`;
 }
 
 /**
- * Parses a URL hash fragment (`#/<gameId>/run` or `#/<gameId>/<kind>/<slug>`).
+ * Parses a URL hash fragment (`#/<gameId>/run`, `#/<gameId>/roster`, `#/<gameId>/new`, or `#/<gameId>/<kind>/<slug>`).
  * Returns null if the hash is malformed or references an unknown TabKind.
  */
 export function decodeTabHash(
@@ -71,7 +80,10 @@ export function decodeTabHash(
   const parts = body.split("/");
   if (parts.length === 2) {
     const [rawGameId, rawKind] = parts;
-    if (!rawGameId || rawKind !== "run") {
+    if (
+      !rawGameId ||
+      (rawKind !== "run" && rawKind !== "roster" && rawKind !== "new")
+    ) {
       return null;
     }
     try {
@@ -79,7 +91,7 @@ export function decodeTabHash(
       if (!gameId) {
         return null;
       }
-      return { gameId, kind: "run", slug: "" };
+      return { gameId, kind: rawKind, slug: "" };
     } catch {
       return null;
     }
@@ -90,7 +102,12 @@ export function decodeTabHash(
     if (!rawGameId || !rawKind || !rawSlug) {
       return null;
     }
-    if (rawKind === "run" || !isValidTabKind(rawKind)) {
+    if (
+      rawKind === "run" ||
+      rawKind === "roster" ||
+      rawKind === "new" ||
+      !isValidTabKind(rawKind)
+    ) {
       return null;
     }
     try {
@@ -118,11 +135,16 @@ export type TabAction =
 function normalizeWorkspaceState(
   candidate: TabWorkspaceState,
 ): TabWorkspaceState {
-  const seen = new Set<string>([RUN_TAB.id]);
+  const seen = new Set<string>([RUN_TAB.id, ROSTER_TAB.id]);
   const extraTabs: TabDescriptor[] = [];
 
   for (const tab of candidate.tabs) {
-    if (tab.id === RUN_TAB.id || tab.kind === "run") {
+    if (
+      tab.id === RUN_TAB.id ||
+      tab.id === ROSTER_TAB.id ||
+      tab.kind === "run" ||
+      tab.kind === "roster"
+    ) {
       continue;
     }
     if (seen.has(tab.id)) {
@@ -132,7 +154,7 @@ function normalizeWorkspaceState(
     extraTabs.push(tab);
   }
 
-  const tabs: TabDescriptor[] = [RUN_TAB, ...extraTabs];
+  const tabs: TabDescriptor[] = [RUN_TAB, ROSTER_TAB, ...extraTabs];
   const activeExists = tabs.some((t) => t.id === candidate.activeTabId);
   const activeTabId = activeExists ? candidate.activeTabId : RUN_TAB.id;
 
@@ -151,7 +173,9 @@ export function tabReducer(
       const incoming =
         action.tab.kind === "run" || action.tab.id === RUN_TAB.id
           ? { ...RUN_TAB, label: action.tab.label || RUN_TAB.label }
-          : action.tab;
+          : action.tab.kind === "roster" || action.tab.id === ROSTER_TAB.id
+            ? { ...ROSTER_TAB, label: action.tab.label || ROSTER_TAB.label }
+            : action.tab;
 
       const existingIndex = state.tabs.findIndex((t) => t.id === incoming.id);
       if (existingIndex !== -1) {
@@ -171,7 +195,7 @@ export function tabReducer(
         };
       }
 
-      if (action.replaceActive && state.activeTabId !== RUN_TAB.id) {
+      if (action.replaceActive && state.activeTabId !== RUN_TAB.id && state.activeTabId !== ROSTER_TAB.id) {
         const activeIndex = state.tabs.findIndex(
           (t) => t.id === state.activeTabId,
         );
@@ -207,7 +231,7 @@ export function tabReducer(
     }
 
     case "CLOSE_TAB": {
-      if (action.tabId === RUN_TAB.id) {
+      if (action.tabId === RUN_TAB.id || action.tabId === ROSTER_TAB.id) {
         return state;
       }
       const index = state.tabs.findIndex((t) => t.id === action.tabId);

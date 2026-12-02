@@ -85,7 +85,7 @@ function PokemonGridSection({
     .sort((a, b) => comparePokemonEntries(a.entry, b.entry));
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
       <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">
         {title} ({entries.length})
       </h2>
@@ -240,14 +240,14 @@ export function MoveView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
           <Swords className="h-3.5 w-3.5 text-indigo-500" />
           <span>Move</span>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {move.name}
           </h1>
           <TypeBadge
@@ -284,18 +284,51 @@ export function MoveView({
       </header>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-200 px-5 py-3.5">
+        <div className="border-b border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5">
           <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">
             Pokémon that learn {move.name} ({learners.length})
           </h2>
         </div>
 
         {learners.length === 0 ? (
-          <div className="p-5 text-sm text-slate-500">
+          <div className="p-4 sm:p-5 text-sm text-slate-500">
             No Pokémon in {bundle.meta.name} learn this move.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Learners List (< sm) */}
+            <div className="divide-y divide-slate-100 sm:hidden">
+              {learners.map(({ learn, pokemon }) => (
+                <button
+                  key={`mobile-${learn.pokemonSlug}`}
+                  type="button"
+                  onClick={() =>
+                    onOpenTab("pokemon", learn.pokemonSlug, pokemon.display_name)
+                  }
+                  className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition active:bg-slate-50 cursor-pointer"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={32} />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-slate-900">
+                        {pokemon.display_name}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap gap-1">
+                        {pokemon.types.map((typeSlug) => (
+                          <TypeBadge key={typeSlug} type={typeSlug} size="xs" />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-right text-xs font-medium text-slate-600 tabular-nums">
+                    {formatLearnMethods(learn)}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Desktop Learners Table (sm+) */}
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase">
@@ -357,6 +390,7 @@ export function MoveView({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </div>
@@ -396,14 +430,14 @@ export function TypeView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
           <Tag className="h-3.5 w-3.5 text-indigo-500" />
           <span>Type</span>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {typeEntry.name}
           </h1>
           <TypeBadge type={slug} />
@@ -516,14 +550,14 @@ export function ItemView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
           <Backpack className="h-3.5 w-3.5 text-indigo-500" />
           <span>Item</span>
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             {item.name}
           </h1>
           {item.category && (
@@ -538,7 +572,7 @@ export function ItemView({
         </p>
       </header>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">
           Trainers holding {item.name} ({trainerIds.length})
         </h2>
@@ -631,13 +665,13 @@ export function AbilityView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
           <Compass className="h-3.5 w-3.5 text-indigo-500" />
           <span>Ability</span>
         </div>
 
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           {ability.name}
         </h1>
 

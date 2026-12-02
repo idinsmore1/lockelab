@@ -100,3 +100,77 @@ def test_parse_kingler_js_and_roundtrip_toml() -> None:
     for slug, original in trainers.items():
         restored = TrainerPatchToml.model_validate(parsed_toml[slug])
         assert restored == original
+
+
+def test_parse_kingler_merges_duplicate_species_slots() -> None:
+    sample_js = """
+    var CUSTOMSETDEX_Pl = {
+      "Gastly": {
+        "Ace Trainer Allen | Plat (1) ": {
+          "index": "420000000172",
+          "level": 21,
+          "ability": "Levitate",
+          "item": "None",
+          "nature": "Quirky",
+          "moves": ["Night Shade", "Sucker Punch"]
+        },
+        "Ace Trainer Allen | Plat (2) ": {
+          "index": "420000000173",
+          "level": 22,
+          "ability": "Levitate",
+          "item": "None",
+          "nature": "Calm",
+          "moves": ["Night Shade", "Hypnosis"]
+        }
+      },
+      "Haunter": {
+        "Ace Trainer Allen | Plat (1) ": {
+          "index": "420000000174",
+          "level": 24,
+          "ability": "Levitate",
+          "item": "None",
+          "nature": "Serious",
+          "moves": ["Shadow Ball"]
+        }
+      },
+      "Burmy": {
+        "Bug Catcher Donald | Plat (1) ": {
+          "index": "420000000075",
+          "level": 14,
+          "ability": "Shed Skin",
+          "item": "None",
+          "nature": "Hardy",
+          "moves": ["Protect", "Tackle"]
+        },
+        "Bug Catcher Donald | Plat (2) ": {
+          "index": "420000000076",
+          "level": 14,
+          "ability": "Shed Skin",
+          "item": "None",
+          "nature": "Bold",
+          "moves": ["Protect", "Tackle"]
+        }
+      }
+    };
+    """
+
+    trainers = parse_kingler_setdex(sample_js, generation=4)
+
+    assert set(trainers.keys()) == {"ace-trainer-allen", "bug-catcher-donald"}
+
+    allen = trainers["ace-trainer-allen"]
+    assert allen.trainer_class == "Ace Trainer"
+    assert allen.name == "Allen"
+    assert [(m.pokemon_id, m.level) for m in allen.party] == [
+        ("gastly", 21),
+        ("gastly", 22),
+        ("haunter", 24),
+    ]
+
+    donald = trainers["bug-catcher-donald"]
+    assert donald.trainer_class == "Bug Catcher"
+    assert donald.name == "Donald"
+    assert [(m.pokemon_id, m.level) for m in donald.party] == [
+        ("burmy", 14),
+        ("burmy", 14),
+    ]

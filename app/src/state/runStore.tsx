@@ -306,6 +306,11 @@ export type RunAction =
     }
   | { type: "ADD_CUSTOM_LOCATION"; location: CustomLocation }
   | { type: "REMOVE_CUSTOM_LOCATION"; locationId: string }
+  | {
+      type: "SWAP_PARTY_MEMBER";
+      incomingLocationId: string;
+      outgoingLocationId: string;
+    }
   | { type: "IMPORT_RUN"; run: RunState };
 
 /**
@@ -504,6 +509,34 @@ export function runReducer(
       });
     }
 
+    case "SWAP_PARTY_MEMBER": {
+      return updateActiveRun(state, (run) => {
+        const incoming = run.encounters[action.incomingLocationId];
+        const outgoing = run.encounters[action.outgoingLocationId];
+        if (
+          !incoming ||
+          !outgoing ||
+          action.incomingLocationId === action.outgoingLocationId
+        ) {
+          return run;
+        }
+        return {
+          ...run,
+          encounters: {
+            ...run.encounters,
+            [action.outgoingLocationId]: {
+              ...outgoing,
+              status: "box",
+            },
+            [action.incomingLocationId]: {
+              ...incoming,
+              status: "party",
+            },
+          },
+        };
+      });
+    }
+
     case "IMPORT_RUN": {
       const exists = state.runs.some((run) => run.id === action.run.id);
       const nextRuns = exists
@@ -676,6 +709,10 @@ export interface RunStoreValue {
     status: PokemonStatus,
     deathNote?: string,
   ) => void;
+  swapPartyMember: (
+    incomingLocationId: string,
+    outgoingLocationId: string,
+  ) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string) => void;
   setTrainerBeaten: (
     trainerId: string,
@@ -761,6 +798,17 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     [],
   );
 
+  const swapPartyMember = useCallback(
+    (incomingLocationId: string, outgoingLocationId: string): void => {
+      dispatch({
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId,
+        outgoingLocationId,
+      });
+    },
+    [],
+  );
+
   const evolveEncounter = useCallback(
     (locationId: string, newPokemonSlug: string): void => {
       dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug });
@@ -811,6 +859,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       upsertEncounter,
       deleteEncounter,
       setPokemonStatus,
+      swapPartyMember,
       evolveEncounter,
       setTrainerBeaten,
       addCustomLocation,
@@ -830,6 +879,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       upsertEncounter,
       deleteEncounter,
       setPokemonStatus,
+      swapPartyMember,
       evolveEncounter,
       setTrainerBeaten,
       addCustomLocation,
