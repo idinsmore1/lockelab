@@ -715,7 +715,7 @@ def _extract_pokemon(
     tutor_raw: dict[str, set[str]] = defaultdict(set)
     egg_raw: dict[str, set[str]] = defaultdict(set)
 
-    for row in loader.read_csv("pokemon_moves.csv"):
+    for row in loader.iter_csv("pokemon_moves.csv"):
         if row["version_group_id"] != ctx.version_group_id:
             continue
         pid = row["pokemon_id"]
