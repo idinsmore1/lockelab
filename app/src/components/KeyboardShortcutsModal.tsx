@@ -50,7 +50,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md"
+        className="ce-force-dark-slate relative w-full max-w-lg rounded-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -403,7 +403,7 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
 
   return (
     <div className="shortcut-tour-enter fixed bottom-5 left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2">
-      <div className="relative rounded-2xl border border-slate-700/90 bg-[#161e2e]/95 text-white shadow-2xl backdrop-blur-md overflow-hidden">
+      <div className="ce-force-dark-slate relative rounded-2xl border border-slate-700/90 bg-[#161e2e]/95 text-white shadow-2xl backdrop-blur-md overflow-hidden">
         {/* Progress bar at top */}
         <div className="h-1 w-full bg-slate-800">
           <div

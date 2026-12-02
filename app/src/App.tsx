@@ -1004,7 +1004,7 @@ function AppContent(): ReactElement {
           className={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg ${
             toast.kind === "error"
               ? "bg-red-600 text-white"
-              : "bg-slate-900 text-white"
+              : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"
           }`}
         >
           {toast.text}

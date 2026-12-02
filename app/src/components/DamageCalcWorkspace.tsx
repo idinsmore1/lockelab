@@ -1297,14 +1297,14 @@ export function DamageCalcWorkspace({
         </div>
 
         {/* Selected Move Formula & 16 Rolls Bar */}
-        <div className="rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-slate-100 shadow-xs">
+        <div className="rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3 py-2 text-[var(--ce-header-text)] shadow-xs">
           {activeMoveSelection ? (
             <div className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-white">
+                <span className="font-medium text-[var(--ce-header-text)]">
                   {activeMoveSelection.result.fullDesc}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">
                   <span>
                     {activeMoveSelection.result.minDamage}–
                     {activeMoveSelection.result.maxDamage} /{" "}
@@ -1312,12 +1312,12 @@ export function DamageCalcWorkspace({
                   </span>
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-indigo-200">
+              <div className="font-mono text-[11px] text-indigo-300">
                 Rolls: ({activeMoveSelection.result.rolls.join(", ")})
               </div>
             </div>
           ) : (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[var(--ce-header-muted)]">
               Select a move above or configure movesets below to inspect damage
               rolls.
             </div>

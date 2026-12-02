@@ -804,16 +804,86 @@
 [data-theme-mode="dark"] .bg-white\/85,
 [data-theme-mode="dark"] .bg-white\/80,
 [data-theme-mode="dark"] .bg-white\/70,
-[data-theme-mode="dark"] .bg-white\/60 {
+[data-theme-mode="dark"] .bg-white\/60,
+[data-theme-mode="dark"] .focus\:bg-white:focus {
   background-color: var(--ce-surface);
 }
 
-[data-theme-mode="dark"] .hover\:bg-white:hover {
+[data-theme-mode="dark"] .hover\:bg-white:hover,
+[data-theme-mode="dark"] .hover\:bg-white\/60:hover {
   background-color: var(--ce-surface-muted);
+}
+
+[data-theme-mode="dark"] .to-white {
+  --tw-gradient-to: var(--ce-surface);
+}
+
+[data-theme-mode="dark"] .from-white {
+  --tw-gradient-from: var(--ce-surface);
+}
+
+[data-theme-mode="dark"] .via-white {
+  --tw-gradient-via: var(--ce-surface);
 }
 
 [data-theme-mode="dark"] .hover\:bg-indigo-700:hover {
   background-color: var(--ce-accent-hover);
+}
+
+/* Keep dark primary buttons & modal backdrops dark instead of inverting to white */
+[data-theme-mode="dark"] .bg-slate-900 {
+  background-color: var(--ce-accent);
+}
+
+[data-theme-mode="dark"] .hover\:bg-slate-800:hover {
+  background-color: var(--ce-accent-hover);
+}
+
+[data-theme-mode="dark"] .bg-slate-900\/75 {
+  background-color: rgba(0, 0, 0, 0.72);
+}
+
+[data-theme-mode="dark"] .bg-slate-900\/50,
+[data-theme-mode="dark"] .bg-slate-900\/45,
+[data-theme-mode="dark"] .bg-slate-900\/40 {
+  background-color: rgba(0, 0, 0, 0.58);
+}
+
+/* Prevent jarring white ring offsets and native select option flashes in dark mode */
+[data-theme-mode="dark"] {
+  --tw-ring-offset-color: var(--ce-surface);
+}
+
+[data-theme-mode="dark"] select option {
+  background-color: var(--ce-surface);
+  color: var(--ce-text);
+}
+
+/* Preserve standard Tailwind slate scale inside intentionally dark-chrome overlays */
+.ce-force-dark-slate {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+}
+
+.ce-force-dark-slate .bg-slate-900 {
+  background-color: #0f172a;
+}
+
+.ce-force-dark-slate .bg-slate-900\/40 {
+  background-color: rgba(15, 23, 42, 0.4);
+}
+
+.ce-force-dark-slate .hover\:bg-slate-800:hover {
+  background-color: #1e293b;
 }
 
 /* Soften light-pastel status & boss-type tints in dark mode */
@@ -844,6 +914,8 @@
   --color-emerald-700: #6ee7b7;
   --color-emerald-800: #a7f3d0;
   --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+  --color-indigo-950: #eef2ff;
 
   --color-green-50: rgba(34, 197, 94, 0.14);
   --color-green-100: rgba(34, 197, 94, 0.22);
@@ -911,8 +983,13 @@
 
 /* Warm Paper uses ivory cards instead of stark pure white */
 [data-theme="warm"] .bg-white,
-[data-theme="warm"] .bg-white\/70 {
+[data-theme="warm"] .bg-white\/70,
+[data-theme="warm"] .focus\:bg-white:focus {
   background-color: var(--ce-surface);
+}
+
+[data-theme="warm"] .to-white {
+  --tw-gradient-to: var(--ce-surface);
 }
 
 /* ============================================================================

@@ -548,7 +548,7 @@ export function RunView({
               const typeStyle = getBossTypeStyle(boss.trainer.specialty_type);
 
               const cardClasses = isNext
-                ? `border-[#161e2e] bg-[#161e2e] text-white hover:bg-slate-800 ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
+                ? `border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] hover:bg-[var(--ce-header-chip-hover)] ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
                 : isBeaten
                   ? "border-emerald-200/90 bg-gradient-to-br from-emerald-50/60 to-white text-slate-800 hover:border-emerald-300 hover:from-emerald-50"
                   : `${typeStyle.cardTint} text-slate-900 hover:brightness-[0.98]`;
@@ -612,7 +612,7 @@ export function RunView({
                       >
                         <span
                           className={`text-[10px] font-semibold tracking-wider uppercase ${
-                            isNext ? "text-slate-300" : "text-slate-500"
+                            isNext ? "text-[var(--ce-header-muted)]" : "text-slate-500"
                           }`}
                         >
                           Cap
@@ -744,7 +744,7 @@ export function RunView({
                 onClick={() => setEncounterFilter("story")}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                   encounterFilter === "story"
-                    ? "bg-[#161e2e] text-white"
+                    ? "bg-[var(--ce-accent)] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -755,7 +755,7 @@ export function RunView({
                 onClick={() => setEncounterFilter("open")}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                   encounterFilter === "open"
-                    ? "bg-[#161e2e] text-white"
+                    ? "bg-[var(--ce-accent)] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
