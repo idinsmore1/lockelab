@@ -18,6 +18,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { BeatenToggleButton } from "./BeatenToggleButton";
 import {
   buildCalcStateFromEncounter,
   buildCalcStateFromPokemon,
@@ -1786,30 +1787,15 @@ export function DamageCalcWorkspace({
                       </div>
 
                       {onToggleTrainerBeaten && effectiveTrainerId && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onToggleTrainerBeaten(
-                              effectiveTrainerId,
-                              !activeTrainerBeaten,
-                            )
+                        <BeatenToggleButton
+                          resetKey={effectiveTrainerId}
+                          isBeaten={activeTrainerBeaten}
+                          onToggle={(next) =>
+                            onToggleTrainerBeaten(effectiveTrainerId, next)
                           }
-                          aria-pressed={activeTrainerBeaten}
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition ${
-                            activeTrainerBeaten
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                              : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
-                          }`}
-                        >
-                          {activeTrainerBeaten ? (
-                            <>
-                              <Check className="h-3 w-3" aria-hidden="true" />
-                              <span>Beaten</span>
-                            </>
-                          ) : (
-                            <span>Mark beaten</span>
-                          )}
-                        </button>
+                          variant="calc"
+                          unbeatenLabel="Mark beaten"
+                        />
                       )}
 
                       {onClearTrainerQueue && (
