@@ -2,6 +2,7 @@ import { memo, useMemo, useState, type FormEvent, type ReactElement } from "reac
 import { Check, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
+import { POKEMONDB_TYPE_COLORS } from "../components/TypeBadge";
 import { getNextBoss, type DerivedDexIndex } from "../data/dex";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
@@ -74,114 +75,97 @@ const DEFAULT_BOSS_TYPE_STYLE: BossTypeStyle = {
   ring: "ring-indigo-500",
 };
 
-// Official PokémonDB type palette
-const BOSS_TYPE_STYLES: Record<string, BossTypeStyle> = {
+// Card tint and ring per type. The ring repeats the PokémonDB hex from
+// POKEMONDB_TYPE_COLORS because Tailwind needs the class name written out.
+const BOSS_TYPE_STYLES: Record<string, Omit<BossTypeStyle, "badgeBg">> = {
   normal: {
     cardTint:
       "border-stone-300/90 bg-gradient-to-br from-stone-50 via-stone-50/70 to-stone-200/50",
-    badgeBg: "#aaaa99",
     ring: "ring-[#aaaa99]",
   },
   fire: {
     cardTint:
       "border-orange-200 bg-gradient-to-br from-orange-50/85 via-orange-50/40 to-amber-100/60",
-    badgeBg: "#ff4422",
     ring: "ring-[#ff4422]",
   },
   water: {
     cardTint:
       "border-blue-200 bg-gradient-to-br from-sky-50/85 via-blue-50/40 to-blue-100/60",
-    badgeBg: "#3399ff",
     ring: "ring-[#3399ff]",
   },
   grass: {
     cardTint:
       "border-emerald-200 bg-gradient-to-br from-emerald-50/85 via-emerald-50/40 to-green-100/60",
-    badgeBg: "#77cc55",
     ring: "ring-[#77cc55]",
   },
   electric: {
     cardTint:
       "border-amber-200 bg-gradient-to-br from-amber-50/85 via-yellow-50/40 to-amber-100/60",
-    badgeBg: "#ffcc33",
     ring: "ring-[#ffcc33]",
   },
   ice: {
     cardTint:
       "border-cyan-200 bg-gradient-to-br from-cyan-50/85 via-sky-50/40 to-cyan-100/60",
-    badgeBg: "#66ccff",
     ring: "ring-[#66ccff]",
   },
   fighting: {
     cardTint:
       "border-red-200 bg-gradient-to-br from-red-50/85 via-rose-50/40 to-red-100/60",
-    badgeBg: "#bb5544",
     ring: "ring-[#bb5544]",
   },
   poison: {
     cardTint:
       "border-purple-200 bg-gradient-to-br from-purple-50/85 via-purple-50/40 to-fuchsia-100/60",
-    badgeBg: "#aa5599",
     ring: "ring-[#aa5599]",
   },
   ground: {
     cardTint:
       "border-amber-300 bg-gradient-to-br from-yellow-50/85 via-amber-50/40 to-orange-100/55",
-    badgeBg: "#ddbb55",
     ring: "ring-[#ddbb55]",
   },
   flying: {
     cardTint:
       "border-sky-200 bg-gradient-to-br from-sky-50/85 via-indigo-50/35 to-sky-100/60",
-    badgeBg: "#8899ff",
     ring: "ring-[#8899ff]",
   },
   psychic: {
     cardTint:
       "border-pink-200 bg-gradient-to-br from-pink-50/85 via-pink-50/40 to-rose-100/60",
-    badgeBg: "#ff5599",
     ring: "ring-[#ff5599]",
   },
   bug: {
     cardTint:
       "border-lime-200 bg-gradient-to-br from-lime-50/85 via-lime-50/40 to-emerald-100/55",
-    badgeBg: "#aabb22",
     ring: "ring-[#aabb22]",
   },
   rock: {
     cardTint:
       "border-stone-300/90 bg-gradient-to-br from-stone-50 via-amber-50/40 to-amber-100/55",
-    badgeBg: "#bbaa66",
     ring: "ring-[#bbaa66]",
   },
   ghost: {
     cardTint:
       "border-violet-200 bg-gradient-to-br from-violet-50/85 via-violet-50/40 to-purple-100/60",
-    badgeBg: "#6666bb",
     ring: "ring-[#6666bb]",
   },
   dragon: {
     cardTint:
       "border-indigo-300 bg-gradient-to-br from-indigo-50/85 via-indigo-50/40 to-violet-100/60",
-    badgeBg: "#7766ee",
     ring: "ring-[#7766ee]",
   },
   dark: {
     cardTint:
       "border-slate-300 bg-gradient-to-br from-slate-100/90 via-slate-100/60 to-slate-200/70",
-    badgeBg: "#775544",
     ring: "ring-[#775544]",
   },
   steel: {
     cardTint:
       "border-slate-300 bg-gradient-to-br from-slate-50 via-zinc-100/60 to-slate-200/55",
-    badgeBg: "#aaaabb",
     ring: "ring-[#aaaabb]",
   },
   fairy: {
     cardTint:
       "border-rose-200 bg-gradient-to-br from-rose-50/85 via-pink-50/40 to-fuchsia-100/55",
-    badgeBg: "#ee99ee",
     ring: "ring-[#ee99ee]",
   },
 };
@@ -190,10 +174,11 @@ function getBossTypeStyle(specialtyType: string | null): BossTypeStyle {
   if (!specialtyType) {
     return DEFAULT_BOSS_TYPE_STYLE;
   }
-  return (
-    BOSS_TYPE_STYLES[specialtyType.trim().toLowerCase()] ??
-    DEFAULT_BOSS_TYPE_STYLE
-  );
+  const type = specialtyType.trim().toLowerCase();
+  const style = BOSS_TYPE_STYLES[type];
+  return style
+    ? { ...style, badgeBg: POKEMONDB_TYPE_COLORS[type] }
+    : DEFAULT_BOSS_TYPE_STYLE;
 }
 
 function formatSpecialty(specialtyType: string | null, trainerClass: string): string {
@@ -458,6 +443,26 @@ function RunViewImpl({
       return false;
     });
   }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
+
+  // Per-row display values, shared by the mobile cards and the desktop table.
+  const displayedRowViews = useMemo(
+    () =>
+      displayedRows.map((row) => {
+        const record = row.record;
+        const pokemon =
+          record?.pokemonSlug !== null && record?.pokemonSlug !== undefined
+            ? bundle.pokemon[record.pokemonSlug]
+            : undefined;
+        return {
+          row,
+          record,
+          pokemon,
+          speciesDisplay: pokemon?.display_name ?? record?.pokemonSlug ?? "",
+          trimmedNickname: record?.nickname.trim() ?? "",
+        };
+      }),
+    [displayedRows, bundle.pokemon],
+  );
 
   const hasNonGymBosses = dexIndex.bosses.length > dexIndex.gymLeaders.length;
   const displayedBosses = useMemo(() => {
@@ -896,15 +901,7 @@ function RunViewImpl({
                 : "All story encounters have been logged."}
             </div>
           ) : (
-            displayedRows.map((row) => {
-              const record = row.record;
-              const pokemon =
-                record?.pokemonSlug !== null && record?.pokemonSlug !== undefined
-                  ? bundle.pokemon[record.pokemonSlug]
-                  : undefined;
-              const speciesDisplay =
-                pokemon?.display_name ?? record?.pokemonSlug ?? "";
-              const trimmedNickname = record?.nickname.trim() ?? "";
+            displayedRowViews.map(({ row, record, pokemon, speciesDisplay, trimmedNickname }) => {
 
               const locationTitle =
                 row.isStarter || !row.hasBundleLocation ? (
@@ -1094,15 +1091,7 @@ function RunViewImpl({
                   </td>
                 </tr>
               ) : (
-                displayedRows.map((row) => {
-                  const record = row.record;
-                  const pokemon =
-                    record?.pokemonSlug !== null && record?.pokemonSlug !== undefined
-                      ? bundle.pokemon[record.pokemonSlug]
-                      : undefined;
-                  const speciesDisplay =
-                    pokemon?.display_name ?? record?.pokemonSlug ?? "";
-                  const trimmedNickname = record?.nickname.trim() ?? "";
+                displayedRowViews.map(({ row, record, pokemon, speciesDisplay, trimmedNickname }) => {
 
                   return (
                     <tr key={row.locationId} className="align-middle">

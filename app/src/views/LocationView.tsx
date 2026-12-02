@@ -195,6 +195,17 @@ function LocationViewImpl({
     setNewSpeciesOnly(false);
   }
 
+  const describeDupe = (pokemonId: string) => {
+    const dupe = dupesClauseActive
+      ? findDupeEncounter(dexIndex, run.encounters, pokemonId)
+      : null;
+    const dupeSpecies =
+      dupe?.pokemonSlug !== null && dupe?.pokemonSlug !== undefined
+        ? (bundle.pokemon[dupe.pokemonSlug]?.display_name ?? dupe.pokemonSlug)
+        : undefined;
+    return { dupe, dupeSpecies };
+  };
+
   if (!location) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
@@ -531,15 +542,7 @@ function LocationViewImpl({
                     {/* Mobile Wild Encounter Cards (< md) */}
                     <div className="divide-y divide-slate-100 md:hidden">
                       {section.rows.map((row) => {
-                        const dupe = dupesClauseActive
-                          ? findDupeEncounter(dexIndex, run.encounters, row.pokemonId)
-                          : null;
-                        const dupeSpecies =
-                          dupe?.pokemonSlug !== null &&
-                          dupe?.pokemonSlug !== undefined
-                            ? bundle.pokemon[dupe.pokemonSlug]?.display_name ??
-                              dupe.pokemonSlug
-                            : undefined;
+                        const { dupe, dupeSpecies } = describeDupe(row.pokemonId);
                         const dupeLabel =
                           dupe?.nickname.trim() || dupeSpecies || "caught";
                         const levelText = formatLvRange(row.minLevel, row.maxLevel);
@@ -668,15 +671,7 @@ function LocationViewImpl({
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {section.rows.map((row) => {
-                            const dupe = dupesClauseActive
-                              ? findDupeEncounter(dexIndex, run.encounters, row.pokemonId)
-                              : null;
-                            const dupeSpecies =
-                              dupe?.pokemonSlug !== null &&
-                              dupe?.pokemonSlug !== undefined
-                                ? bundle.pokemon[dupe.pokemonSlug]?.display_name ??
-                                  dupe.pokemonSlug
-                                : undefined;
+                            const { dupe, dupeSpecies } = describeDupe(row.pokemonId);
                             const dupeLabel =
                               dupe?.nickname.trim() || dupeSpecies || "already caught";
 

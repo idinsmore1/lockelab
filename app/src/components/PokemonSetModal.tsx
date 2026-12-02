@@ -348,6 +348,28 @@ export function PokemonSetModal({
   const displaySpeciesName = pokemon?.display_name ?? record.pokemonSlug ?? "Pokémon";
   const displayNickname = nickname.trim();
 
+  // Per-stat display values, shared by the mobile cards and the desktop table.
+  const statRows = STAT_META.map(({ key, label }) => {
+    const mult = getNatureMultiplier(natureEntry, key);
+    const solvedRange = solvedRanges[key];
+    return {
+      key,
+      label,
+      isBoosted: mult > 1,
+      isLowered: mult < 1,
+      baseValue: pokemon ? pokemon.base_stats[key] : "—",
+      actualValue: actualStats ? actualStats[key] : "—",
+      solvedRange,
+      hasInvalidObserved: solvedRange === null,
+      observedText:
+        observedInputs[key] !== undefined
+          ? observedInputs[key]
+          : actualStats
+            ? String(actualStats[key])
+            : "",
+    };
+  });
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
@@ -657,20 +679,18 @@ export function PokemonSetModal({
 
             {/* Mobile Stat Cards (< sm) — zero horizontal overflow */}
             <div className="space-y-2 sm:hidden">
-              {STAT_META.map(({ key, label }) => {
-                const mult = getNatureMultiplier(natureEntry, key);
-                const isBoosted = mult > 1;
-                const isLowered = mult < 1;
-                const baseValue = pokemon ? pokemon.base_stats[key] : "—";
-                const actualValue = actualStats ? actualStats[key] : "—";
-                const solvedRange = solvedRanges[key];
-                const hasInvalidObserved = solvedRange === null;
-                const observedText =
-                  observedInputs[key] !== undefined
-                    ? observedInputs[key]
-                    : actualStats
-                      ? String(actualStats[key])
-                      : "";
+              {statRows.map((stat) => {
+                const {
+                  key,
+                  label,
+                  isBoosted,
+                  isLowered,
+                  baseValue,
+                  actualValue,
+                  solvedRange,
+                  hasInvalidObserved,
+                  observedText,
+                } = stat;
 
                 return (
                   <div
@@ -795,20 +815,18 @@ export function PokemonSetModal({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {STAT_META.map(({ key, label }) => {
-                    const mult = getNatureMultiplier(natureEntry, key);
-                    const isBoosted = mult > 1;
-                    const isLowered = mult < 1;
-                    const baseValue = pokemon ? pokemon.base_stats[key] : "—";
-                    const actualValue = actualStats ? actualStats[key] : "—";
-                    const solvedRange = solvedRanges[key];
-                    const hasInvalidObserved = solvedRange === null;
-                    const observedText =
-                      observedInputs[key] !== undefined
-                        ? observedInputs[key]
-                        : actualStats
-                          ? String(actualStats[key])
-                          : "";
+                  {statRows.map((stat) => {
+                    const {
+                      key,
+                      label,
+                      isBoosted,
+                      isLowered,
+                      baseValue,
+                      actualValue,
+                      solvedRange,
+                      hasInvalidObserved,
+                      observedText,
+                    } = stat;
 
                     return (
                       <tr key={key} className="hover:bg-slate-50/70">
