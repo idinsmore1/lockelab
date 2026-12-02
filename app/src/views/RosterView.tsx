@@ -1,4 +1,4 @@
-import { useMemo, useState, type DragEvent, type ReactElement } from "react";
+import { useEffect, useMemo, useState, type DragEvent, type ReactElement } from "react";
 import {
   ArrowDownToLine,
   Box as BoxIcon,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
 import { TypeBadge } from "../components/TypeBadge";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   STARTER_LOCATION_ID,
@@ -67,6 +68,31 @@ export function RosterView({
   const [dropTarget, setDropTarget] = useState<DropTarget>(null);
   const [isPickingSwap, setIsPickingSwap] = useState<boolean>(false);
   const [deathNoteDraft, setDeathNoteDraft] = useState<string>("");
+  const [isMobileInspectorOpen, setIsMobileInspectorOpen] = useState<boolean>(false);
+
+  useBodyScrollLock(isMobileInspectorOpen);
+
+  useEffect(() => {
+    if (!isMobileInspectorOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsMobileInspectorOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileInspectorOpen]);
+
+  const handleSelectPokemon = (locationId: string): void => {
+    setSelectedLocationId(locationId);
+    setIsPickingSwap(false);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsMobileInspectorOpen(true);
+    }
+  };
 
   // Collect all caught encounters
   const caughtMons = useMemo(() => {
@@ -226,8 +252,8 @@ export function RosterView({
   return (
     <div className="space-y-6">
       {/* Top Active Party Dock (6 slots) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-sm">
               <UserCheck className="h-4 w-4" />
@@ -236,12 +262,15 @@ export function RosterView({
               Active Party ({partyMons.length}/6)
             </h2>
           </div>
-          <span className="text-xs text-slate-500 font-medium">
+          <span className="hidden lg:inline text-xs text-slate-500 font-medium">
             Drag Pokémon here or click slots to manage team
+          </span>
+          <span className="text-xs text-slate-500 font-medium lg:hidden">
+            Tap any Pokémon to inspect or swap
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
           {Array.from({ length: 6 }).map((_, index) => {
             const mon = partyMons[index];
             const slotKey: `slot:${string}` = `slot:${mon?.locationId || `empty-${index}`}`;
@@ -266,8 +295,11 @@ export function RosterView({
                   }`}
                 >
                   <span className="text-xs font-semibold text-slate-400">Slot {index + 1}</span>
-                  <span className="mt-1 text-[11px] text-slate-400 text-center">
+                  <span className="mt-1 hidden text-[11px] text-slate-400 text-center lg:inline">
                     Drop Pokémon here
+                  </span>
+                  <span className="mt-1 text-[11px] text-slate-400 text-center lg:hidden">
+                    Empty slot
                   </span>
                 </div>
               );
@@ -284,10 +316,7 @@ export function RosterView({
                 onDragOver={(e) => handleDragOver(e, slotKey)}
                 onDragLeave={() => setDropTarget(null)}
                 onDrop={(e) => handleDrop(e, slotKey)}
-                onClick={() => {
-                  setSelectedLocationId(mon.locationId);
-                  setIsPickingSwap(false);
-                }}
+                onClick={() => handleSelectPokemon(mon.locationId)}
                 className={`group relative flex flex-col justify-between h-28 rounded-xl border p-2.5 transition-all cursor-pointer select-none ${
                   isSelected
                     ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
@@ -395,20 +424,22 @@ export function RosterView({
               </div>
 
               {/* Search input */}
-              <div className="relative min-w-[220px]">
+              <div className="relative w-full sm:w-auto sm:min-w-[220px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                 <input
                   type="text"
+                  enterKeyHint="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter by nickname, species, type, route…"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 sm:py-1.5 pl-9 pr-8 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    aria-label="Clear roster filter"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -435,10 +466,7 @@ export function RosterView({
                       draggable
                       onDragStart={(e) => handleDragStart(e, mon.locationId)}
                       onDragEnd={handleDragEnd}
-                      onClick={() => {
-                        setSelectedLocationId(mon.locationId);
-                        setIsPickingSwap(false);
-                      }}
+                      onClick={() => handleSelectPokemon(mon.locationId)}
                       className={`group relative flex flex-col justify-between h-32 rounded-xl border p-2.5 transition-all cursor-pointer select-none ${
                         isSelected
                           ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
@@ -522,10 +550,40 @@ export function RosterView({
           </div>
         </div>
 
-        {/* Right: Sticky Inspector Drawer (4 cols) */}
-        <div className="lg:col-span-4 sticky top-6 space-y-4">
+        {/* Right: Sticky Inspector Drawer on lg+, Bottom Sheet on < lg */}
+        <div
+          onClick={(event) => {
+            if (event.target === event.currentTarget && isMobileInspectorOpen) {
+              setIsMobileInspectorOpen(false);
+            }
+          }}
+          role={isMobileInspectorOpen ? "dialog" : undefined}
+          aria-modal={isMobileInspectorOpen ? "true" : undefined}
+          aria-label={isMobileInspectorOpen ? "Pokémon inspector" : undefined}
+          className={
+            isMobileInspectorOpen
+              ? "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[1px] lg:static lg:inset-auto lg:z-auto lg:col-span-4 lg:block lg:bg-transparent lg:backdrop-blur-none lg:sticky lg:top-6"
+              : "hidden lg:col-span-4 lg:block lg:sticky lg:top-6 space-y-4"
+          }
+        >
           {activeSelectedMon && activePokemon && activeRecord ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+            <div className="ce-sheet-enter flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl lg:animate-none lg:max-h-none lg:rounded-xl lg:border lg:shadow-sm">
+              {/* Mobile Bottom Sheet Handle & Close Row */}
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 pt-2.5 pb-2 lg:hidden">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Pokémon Inspector
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileInspectorOpen(false)}
+                  aria-label="Close inspector"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5 lg:overflow-visible lg:p-5">
               {/* Header: Sprite + Name + Status Badge */}
               <div className="flex items-center gap-4">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
@@ -773,38 +831,49 @@ export function RosterView({
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => onEditPokemonSet(activeSelectedMon.locationId)}
-                  className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all"
+                  onClick={() => {
+                    setIsMobileInspectorOpen(false);
+                    onEditPokemonSet(activeSelectedMon.locationId);
+                  }}
+                  className="w-full min-h-[40px] lg:min-h-0 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                  Edit Set & Moves
+                  Edit Set &amp; Moves
                 </button>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={onOpenCalc}
-                    className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+                    onClick={() => {
+                      setIsMobileInspectorOpen(false);
+                      onOpenCalc();
+                    }}
+                    className="min-h-[40px] lg:min-h-0 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
                   >
                     Open in Calc
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenEncounterModal(activeSelectedMon.locationId)}
-                    className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all"
+                    onClick={() => {
+                      setIsMobileInspectorOpen(false);
+                      onOpenEncounterModal(activeSelectedMon.locationId);
+                    }}
+                    className="min-h-[40px] lg:min-h-0 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
                   >
                     Edit Encounter
                   </button>
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    onOpenTab("pokemon", activePokemon.species_slug, activePokemon.display_name)
-                  }
-                  className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-indigo-600 text-xs font-semibold transition-all"
+                  onClick={() => {
+                    setIsMobileInspectorOpen(false);
+                    onOpenTab("pokemon", activePokemon.species_slug, activePokemon.display_name);
+                  }}
+                  className="w-full min-h-[40px] lg:min-h-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-indigo-600 text-xs font-semibold transition-all cursor-pointer"
                 >
                   Pokédex Page
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
+              </div>
               </div>
             </div>
           ) : (
