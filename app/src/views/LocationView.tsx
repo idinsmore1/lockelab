@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactElement } from "react";
+import { memo, Fragment, useEffect, useMemo, useState, type ReactElement } from "react";
 import {
   Calculator,
   Pencil,
@@ -47,7 +47,7 @@ function formatRate(rate: number): string {
  * Location detail tab: connected routes, user encounter status card,
  * wild Pokémon encounter table with dupes-clause annotations, and trainers.
  */
-export function LocationView({
+function LocationViewImpl({
   bundle,
   dexIndex,
   run,
@@ -965,3 +965,6 @@ export function LocationView({
     </div>
   );
 }
+
+/** Memoised: re-renders only when its props change, not on every shell update. */
+export const LocationView = memo(LocationViewImpl);

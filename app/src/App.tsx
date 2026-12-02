@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
-  DamageCalcWorkspace,
-  type CalcTrainerQueue,
-} from "./components/DamageCalcWorkspace";
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
+import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
 import { LegalModal, type LegalSection } from "./components/LegalModal";
@@ -46,6 +52,14 @@ import { AbilityView, ItemView, MoveView, TypeView } from "./views/ReferenceView
 import { RosterView } from "./views/RosterView";
 import { RunView } from "./views/RunView";
 import { TrainerView } from "./views/TrainerView";
+
+// The calculator pulls in @smogon/calc (all-generation data, ~700 KB of the
+// bundle), so it is fetched only when Calc mode is first opened.
+const DamageCalcWorkspace = lazy(() =>
+  import("./components/DamageCalcWorkspace").then((module) => ({
+    default: module.DamageCalcWorkspace,
+  })),
+);
 
 interface ToastMessage {
   kind: "info" | "error";
@@ -638,22 +652,30 @@ function WorkspaceShell({
         </>
       ) : (
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
-          <DamageCalcWorkspace
-            bundle={bundle}
-            dexIndex={dexIndex}
-            run={activeRun}
-            initialTrainerId={calcTarget.trainerId}
-            initialPartyIndex={calcTarget.partyIndex}
-            trainerQueue={calcTarget.trainerQueue ?? null}
-            onActivateTrainerQueue={(queue) =>
-              setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))
+          <Suspense
+            fallback={
+              <p className="py-10 text-center text-sm text-slate-500">
+                Loading damage calculator…
+              </p>
             }
-            onClearTrainerQueue={() =>
-              setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
-            }
-            onToggleTrainerBeaten={setTrainerBeaten}
-            onOpenTab={handleOpenTabAndReturnToTracker}
-          />
+          >
+            <DamageCalcWorkspace
+              bundle={bundle}
+              dexIndex={dexIndex}
+              run={activeRun}
+              initialTrainerId={calcTarget.trainerId}
+              initialPartyIndex={calcTarget.partyIndex}
+              trainerQueue={calcTarget.trainerQueue ?? null}
+              onActivateTrainerQueue={(queue) =>
+                setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))
+              }
+              onClearTrainerQueue={() =>
+                setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
+              }
+              onToggleTrainerBeaten={setTrainerBeaten}
+              onOpenTab={handleOpenTabAndReturnToTracker}
+            />
+          </Suspense>
         </main>
       )}
 

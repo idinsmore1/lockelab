@@ -177,6 +177,41 @@ export function PokemonSetModal({
     [bundle.moves],
   );
 
+  // Memoised so typing in other fields does not rebuild hundreds of <option>s;
+  // the four move selects share one list.
+  const moveOptions = useMemo(
+    () => (
+      <>
+        {learnsetMoveSlugs.length > 0 && (
+          <optgroup label="Learnset moves">
+            {learnsetMoveSlugs.map((slug) => (
+              <option key={`learnset-${slug}`} value={slug}>
+                {bundle.moves[slug].name}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        <optgroup label="All moves">
+          {allMovesSorted.map(([slug, entry]) => (
+            <option key={`all-${slug}`} value={slug}>
+              {entry.name}
+            </option>
+          ))}
+        </optgroup>
+      </>
+    ),
+    [learnsetMoveSlugs, allMovesSorted, bundle.moves],
+  );
+  const itemOptions = useMemo(
+    () =>
+      filteredItems.map(([slug, entry]) => (
+        <option key={slug} value={slug}>
+          {entry.name}
+        </option>
+      )),
+    [filteredItems],
+  );
+
   const natureEntry = nature ? bundle.natures[nature] : undefined;
 
   const actualStats = useMemo<StatSpread | null>(() => {
@@ -545,11 +580,7 @@ export function PokemonSetModal({
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                 >
                   <option value="">None</option>
-                  {filteredItems.map(([slug, entry]) => (
-                    <option key={slug} value={slug}>
-                      {entry.name}
-                    </option>
-                  ))}
+                  {itemOptions}
                 </select>
               </div>
             </div>
@@ -575,22 +606,7 @@ export function PokemonSetModal({
                       className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                     >
                       <option value="">— Empty slot —</option>
-                      {learnsetMoveSlugs.length > 0 && (
-                        <optgroup label="Learnset moves">
-                          {learnsetMoveSlugs.map((slug) => (
-                            <option key={`learnset-${slug}`} value={slug}>
-                              {bundle.moves[slug].name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      <optgroup label="All moves">
-                        {allMovesSorted.map(([slug, entry]) => (
-                          <option key={`all-${slug}`} value={slug}>
-                            {entry.name}
-                          </option>
-                        ))}
-                      </optgroup>
+                      {moveOptions}
                     </select>
 
                     <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-slate-600">

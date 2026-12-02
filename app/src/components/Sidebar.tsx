@@ -1,5 +1,5 @@
 import { titleCaseSlug } from "../data/format";
-import { useMemo, useRef, type ChangeEvent, type ReactElement } from "react";
+import { memo, useMemo, useRef, type ChangeEvent, type ReactElement } from "react";
 import { AlertTriangle, Download, SlidersHorizontal, Upload } from "lucide-react";
 import { PokemonBoxIcon } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
@@ -161,7 +161,7 @@ function findRunEncounterForFamily(
  * Contextual right-hand sidebar adapting to the active workspace tab
  * (Run, Pokémon, Location, or reference views).
  */
-export function Sidebar({
+function SidebarImpl({
   bundle,
   dexIndex,
   run,
@@ -831,3 +831,6 @@ export function Sidebar({
     </aside>
   );
 }
+
+/** Memoised: re-renders only when its props change, not on every shell update. */
+export const Sidebar = memo(SidebarImpl);

@@ -308,6 +308,68 @@ function PokemonEditorCard({
     [catalog.sortedAbilities, speciesAbilitySet],
   );
 
+  // These lists hold hundreds of <option>s. Memoising the elements lets React
+  // skip them when unrelated card state (level, EVs, HP%) changes, and the
+  // four move selects share one list.
+  const moveOptions = useMemo(
+    () => (
+      <>
+        {learnsetSlugs.length > 0 && (
+          <optgroup label="Learnset">
+            {learnsetSlugs.map((slug) => {
+              const mv = bundle.moves[slug];
+              return (
+                <option key={`ls:${slug}`} value={slug}>
+                  {mv.name} ({mv.type}
+                  {mv.power ? ` · ${mv.power}` : ""})
+                </option>
+              );
+            })}
+          </optgroup>
+        )}
+        <optgroup label="All Moves">
+          {nonLearnsetMoves.map(({ slug, entry }) => (
+            <option key={`all:${slug}`} value={slug}>
+              {entry.name} ({entry.type}
+              {entry.power ? ` · ${entry.power}` : ""})
+            </option>
+          ))}
+        </optgroup>
+      </>
+    ),
+    [learnsetSlugs, nonLearnsetMoves, bundle.moves],
+  );
+  const otherAbilityOptions = useMemo(
+    () => (
+      <optgroup label="All Abilities">
+        {otherAbilities.map((ab) => (
+          <option key={`all:${ab.slug}`} value={ab.slug}>
+            {ab.name}
+          </option>
+        ))}
+      </optgroup>
+    ),
+    [otherAbilities],
+  );
+  const natureOptions = useMemo(
+    () =>
+      catalog.sortedNatures.map((nat) => (
+        <option key={nat.slug} value={nat.slug}>
+          {nat.label}
+        </option>
+      )),
+    [catalog.sortedNatures],
+  );
+  const itemOptions = useMemo(
+    () =>
+      catalog.sortedItems.map((item) => (
+        <option key={item.slug} value={item.slug}>
+          {item.name}
+        </option>
+      )),
+    [catalog.sortedItems],
+  );
+
   const totalEvs = getTotalEvs(state.evs);
   const paddingClass = "p-4 space-y-3";
   const accentBorder =
@@ -526,13 +588,7 @@ function PokemonEditorCard({
                 ))}
               </optgroup>
             )}
-            <optgroup label="All Abilities">
-              {otherAbilities.map((ab) => (
-                <option key={`all:${ab.slug}`} value={ab.slug}>
-                  {ab.name}
-                </option>
-              ))}
-            </optgroup>
+            {otherAbilityOptions}
           </select>
         </label>
 
@@ -546,11 +602,7 @@ function PokemonEditorCard({
             }
             className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
           >
-            {catalog.sortedNatures.map((nat) => (
-              <option key={nat.slug} value={nat.slug}>
-                {nat.label}
-              </option>
-            ))}
+            {natureOptions}
           </select>
         </label>
 
@@ -565,11 +617,7 @@ function PokemonEditorCard({
             className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
           >
             <option value="">(None)</option>
-            {catalog.sortedItems.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
+            {itemOptions}
           </select>
         </label>
       </div>
@@ -642,27 +690,7 @@ function PokemonEditorCard({
                   className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
                 >
                   <option value="">— Move {slotIdx + 1} —</option>
-                  {learnsetSlugs.length > 0 && (
-                    <optgroup label="Learnset">
-                      {learnsetSlugs.map((slug) => {
-                        const mv = bundle.moves[slug];
-                        return (
-                          <option key={`ls:${slug}`} value={slug}>
-                            {mv.name} ({mv.type}
-                            {mv.power ? ` · ${mv.power}` : ""})
-                          </option>
-                        );
-                      })}
-                    </optgroup>
-                  )}
-                  <optgroup label="All Moves">
-                    {nonLearnsetMoves.map(({ slug, entry }) => (
-                      <option key={`all:${slug}`} value={slug}>
-                        {entry.name} ({entry.type}
-                        {entry.power ? ` · ${entry.power}` : ""})
-                      </option>
-                    ))}
-                  </optgroup>
+                  {moveOptions}
                 </select>
                 {onOpenTab && moveEntry && (
                   <button
@@ -989,6 +1017,16 @@ export function DamageCalcWorkspace({
 
     return null;
   }, [selectedMoveKey, matchup]);
+
+  const pokemonOptions = useMemo(
+    () =>
+      catalog.sortedPokemon.map(({ slug, entry }) => (
+        <option key={slug} value={slug}>
+          #{entry.regional_dex ?? entry.id} {entry.display_name}
+        </option>
+      )),
+    [catalog.sortedPokemon],
+  );
 
   const { filteredBosses, filteredAllTrainers } = useMemo(() => {
     const q = trainerSearch.trim().toLowerCase();
@@ -1552,11 +1590,7 @@ export function DamageCalcWorkspace({
                   onChange={(e) => handleSelectCustomPlayerPokemon(e.target.value)}
                   className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
                 >
-                  {catalog.sortedPokemon.map(({ slug, entry }) => (
-                    <option key={slug} value={slug}>
-                      #{entry.regional_dex ?? entry.id} {entry.display_name}
-                    </option>
-                  ))}
+                  {pokemonOptions}
                 </select>
               </label>
             </div>

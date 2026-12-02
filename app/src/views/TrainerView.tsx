@@ -1,5 +1,5 @@
 import { titleCaseSlug } from "../data/format";
-import type { ReactElement } from "react";
+import { memo, type ReactElement } from "react";
 import {
   Award,
   Backpack,
@@ -281,7 +281,7 @@ function PartyPokemonCard({
 /**
  * Detailed trainer card view displaying boss metadata, beaten toggle, notes, and party breakdown.
  */
-export function TrainerView({
+function TrainerViewImpl({
   bundle,
   dexIndex,
   run,
@@ -480,3 +480,6 @@ export function TrainerView({
     </div>
   );
 }
+
+/** Memoised: re-renders only when its props change, not on every shell update. */
+export const TrainerView = memo(TrainerViewImpl);

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactElement } from "react";
+import { memo, useMemo, useState, type FormEvent, type ReactElement } from "react";
 import { Check, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
@@ -41,6 +41,9 @@ interface EncounterRowItem {
   isCustomAdded: boolean;
   record: EncounterRecord | undefined;
 }
+
+// Stable reference so memos keyed on the list survive re-renders.
+const NO_CUSTOM_LOCATIONS: CustomLocation[] = [];
 
 function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): string {
   const baseSlug =
@@ -209,7 +212,7 @@ function formatRuleLabel(ruleId: string): string {
  * Primary run overview tab: summary header, rules editor, boss progression grid,
  * and story-order Nuzlocke encounter log.
  */
-export function RunView({
+function RunViewImpl({
   bundle,
   dexIndex,
   run,
@@ -231,7 +234,7 @@ export function RunView({
     null,
   );
 
-  const customLocations = run.customLocations ?? [];
+  const customLocations = run.customLocations ?? NO_CUSTOM_LOCATIONS;
 
   const encounterRows = useMemo<EncounterRowItem[]>(() => {
     const customIdSet = new Set(customLocations.map((loc) => loc.id));
@@ -1268,3 +1271,6 @@ export function RunView({
     </div>
   );
 }
+
+/** Memoised: re-renders only when its props change, not on every shell update. */
+export const RunView = memo(RunViewImpl);

@@ -1,5 +1,5 @@
 import { titleCaseSlug } from "../data/format";
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -93,7 +93,7 @@ function buildMoveRows(
 /**
  * Detailed Pokédex + live Nuzlocke run context view for a single Pokémon or form.
  */
-export function PokemonView({
+function PokemonViewImpl({
   bundle,
   dexIndex,
   run,
@@ -827,3 +827,6 @@ export function PokemonView({
     </div>
   );
 }
+
+/** Memoised: re-renders only when its props change, not on every shell update. */
+export const PokemonView = memo(PokemonViewImpl);
