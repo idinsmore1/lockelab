@@ -105,6 +105,41 @@ const BOOST_VALUES: ReadonlyArray<number> = [
   6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6,
 ];
 
+type SideKey = "playerSide" | "opponentSide";
+type SideToggleKey = keyof CalcFieldState["playerSide"];
+
+const SCREEN_TOGGLES: ReadonlyArray<{ key: SideToggleKey; label: string }> = [
+  { key: "isReflect", label: "Reflect" },
+  { key: "isLightScreen", label: "Light Screen" },
+];
+
+// Class names are written out in full so Tailwind's scanner can see them.
+const SIDE_MODIFIER_GROUPS: ReadonlyArray<{
+  side: SideKey;
+  title: string;
+  wrapperClass: string;
+  titleClass: string;
+  activeClass: string;
+  toggles: ReadonlyArray<{ key: SideToggleKey; label: string }>;
+}> = [
+  {
+    side: "playerSide",
+    title: "You",
+    wrapperClass: "border-indigo-200/80 bg-indigo-50/40",
+    titleClass: "text-indigo-700",
+    activeClass: "bg-indigo-600 text-white",
+    toggles: [...SCREEN_TOGGLES, { key: "isHelpingHand", label: "Helping Hand" }],
+  },
+  {
+    side: "opponentSide",
+    title: "Opp",
+    wrapperClass: "border-rose-200/80 bg-rose-50/40",
+    titleClass: "text-rose-700",
+    activeClass: "bg-rose-600 text-white",
+    toggles: SCREEN_TOGGLES,
+  },
+];
+
 const STATUS_OPTIONS: ReadonlyArray<{ value: CalcStatus; label: string }> = [
   { value: "", label: "Healthy" },
   { value: "brn", label: "Burned" },
@@ -970,45 +1005,31 @@ export function DamageCalcWorkspace({
     return null;
   }, [selectedMoveKey, matchup]);
 
-  const filteredBosses = useMemo(() => {
+  const { filteredBosses, filteredAllTrainers } = useMemo(() => {
     const q = trainerSearch.trim().toLowerCase();
     if (!q) {
-      return dexIndex.bosses;
+      return {
+        filteredBosses: dexIndex.bosses,
+        filteredAllTrainers: catalog.sortedAllTrainers,
+      };
     }
-    return dexIndex.bosses.filter(({ id, trainer }) => {
+    const matches = ({ id, trainer }: { id: string; trainer: TrainerEntry }): boolean => {
       const locName = trainer.location_id
         ? (bundle.locations[trainer.location_id]?.name ?? "")
         : "";
-      const displayName = formatTrainerDisplayName(trainer).toLowerCase();
       return (
-        displayName.includes(q) ||
+        formatTrainerDisplayName(trainer).toLowerCase().includes(q) ||
         trainer.name.toLowerCase().includes(q) ||
         trainer.trainer_class.toLowerCase().includes(q) ||
         locName.toLowerCase().includes(q) ||
         id.toLowerCase().includes(q)
       );
-    });
-  }, [dexIndex.bosses, trainerSearch, bundle.locations]);
-
-  const filteredAllTrainers = useMemo(() => {
-    const q = trainerSearch.trim().toLowerCase();
-    if (!q) {
-      return catalog.sortedAllTrainers;
-    }
-    return catalog.sortedAllTrainers.filter(({ id, trainer }) => {
-      const locName = trainer.location_id
-        ? (bundle.locations[trainer.location_id]?.name ?? "")
-        : "";
-      const displayName = formatTrainerDisplayName(trainer).toLowerCase();
-      return (
-        displayName.includes(q) ||
-        trainer.name.toLowerCase().includes(q) ||
-        trainer.trainer_class.toLowerCase().includes(q) ||
-        locName.toLowerCase().includes(q) ||
-        id.toLowerCase().includes(q)
-      );
-    });
-  }, [catalog.sortedAllTrainers, trainerSearch, bundle.locations]);
+    };
+    return {
+      filteredBosses: dexIndex.bosses.filter(matches),
+      filteredAllTrainers: catalog.sortedAllTrainers.filter(matches),
+    };
+  }, [dexIndex.bosses, catalog.sortedAllTrainers, trainerSearch, bundle.locations]);
 
   const trainerSearchResults = useMemo(() => {
     if (!trainerSearch.trim()) {
@@ -1396,114 +1417,38 @@ export function DamageCalcWorkspace({
             Crit
           </button>
 
-          {/* Player Side Modifiers */}
-          <div className="inline-flex items-center gap-1 rounded-lg border border-indigo-200/80 bg-indigo-50/40 px-1.5 py-0.5">
-            <span className="text-[10px] font-semibold text-indigo-700 uppercase">
-              You
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setFieldState((prev) => ({
-                  ...prev,
-                  playerSide: {
-                    ...prev.playerSide,
-                    isReflect: !prev.playerSide.isReflect,
-                  },
-                }))
-              }
-              className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                fieldState.playerSide.isReflect
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:bg-white"
-              }`}
+          {SIDE_MODIFIER_GROUPS.map((group) => (
+            <div
+              key={group.side}
+              className={`inline-flex items-center gap-1 rounded-lg border px-1.5 py-0.5 ${group.wrapperClass}`}
             >
-              Reflect
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setFieldState((prev) => ({
-                  ...prev,
-                  playerSide: {
-                    ...prev.playerSide,
-                    isLightScreen: !prev.playerSide.isLightScreen,
-                  },
-                }))
-              }
-              className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                fieldState.playerSide.isLightScreen
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              Light Screen
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setFieldState((prev) => ({
-                  ...prev,
-                  playerSide: {
-                    ...prev.playerSide,
-                    isHelpingHand: !prev.playerSide.isHelpingHand,
-                  },
-                }))
-              }
-              className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                fieldState.playerSide.isHelpingHand
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              Helping Hand
-            </button>
-          </div>
-
-          {/* Opponent Side Modifiers */}
-          <div className="inline-flex items-center gap-1 rounded-lg border border-rose-200/80 bg-rose-50/40 px-1.5 py-0.5">
-            <span className="text-[10px] font-semibold text-rose-700 uppercase">
-              Opp
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setFieldState((prev) => ({
-                  ...prev,
-                  opponentSide: {
-                    ...prev.opponentSide,
-                    isReflect: !prev.opponentSide.isReflect,
-                  },
-                }))
-              }
-              className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                fieldState.opponentSide.isReflect
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              Reflect
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setFieldState((prev) => ({
-                  ...prev,
-                  opponentSide: {
-                    ...prev.opponentSide,
-                    isLightScreen: !prev.opponentSide.isLightScreen,
-                  },
-                }))
-              }
-              className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                fieldState.opponentSide.isLightScreen
-                  ? "bg-rose-600 text-white"
-                  : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              Light Screen
-            </button>
-          </div>
+              <span className={`text-[10px] font-semibold uppercase ${group.titleClass}`}>
+                {group.title}
+              </span>
+              {group.toggles.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() =>
+                    setFieldState((prev) => ({
+                      ...prev,
+                      [group.side]: {
+                        ...prev[group.side],
+                        [key]: !prev[group.side][key],
+                      },
+                    }))
+                  }
+                  className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
+                    fieldState[group.side][key]
+                      ? group.activeClass
+                      : "text-slate-600 hover:bg-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 

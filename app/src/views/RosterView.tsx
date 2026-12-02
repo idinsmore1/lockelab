@@ -208,11 +208,7 @@ export function RosterView({
       const draggedMon = caughtMons.find((m) => m.locationId === draggedLocationId);
 
       if (targetMon && draggedMon && targetMon.locationId !== draggedMon.locationId) {
-        if (draggedMon.record.status === "party") {
-          onSwapPartyMember(draggedLocationId, targetMon.locationId);
-        } else {
-          onSwapPartyMember(draggedLocationId, targetMon.locationId);
-        }
+        onSwapPartyMember(draggedLocationId, targetMon.locationId);
       } else if (!targetMon) {
         onSetPokemonStatus(draggedLocationId, "party");
       }

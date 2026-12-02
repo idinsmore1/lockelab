@@ -12,7 +12,11 @@ import type {
   RunState,
   TrainerProgress,
 } from "../types/run";
-import { STARTER_LOCATION_ID } from "../types/run";
+import {
+  BUNDLE_STARTER_LOCATION_ID,
+  isStarterLocationId,
+  STARTER_LOCATION_ID,
+} from "../types/run";
 
 export interface PokemonLocationAppearance {
   locationId: string;
@@ -529,7 +533,7 @@ export function findDupeEncounter(
  * Return the base starter Pokémon slugs defined for this game (from `bundle.locations.starter.encounters`).
  */
 export function getGameStarterSlugs(bundle: GameBundle): string[] {
-  const starterLoc = bundle.locations["starter"];
+  const starterLoc = bundle.locations[BUNDLE_STARTER_LOCATION_ID];
   if (!starterLoc) {
     return [];
   }
@@ -550,7 +554,7 @@ export function getRunStarterRootSlug(
   run: Pick<RunState, "encounters">,
 ): string | null {
   const rec =
-    run.encounters["starter"] ?? run.encounters[STARTER_LOCATION_ID] ?? null;
+    run.encounters[BUNDLE_STARTER_LOCATION_ID] ?? run.encounters[STARTER_LOCATION_ID] ?? null;
   if (!rec || rec.outcome !== "caught" || !rec.pokemonSlug) {
     return null;
   }
@@ -731,7 +735,7 @@ export function getLocationDisplayName(
   run: Pick<RunState, "customLocations">,
   locationId: string,
 ): string {
-  if (locationId === STARTER_LOCATION_ID || locationId === "starter") {
+  if (isStarterLocationId(locationId)) {
     return "Starter";
   }
   const bundleLoc = bundle.locations[locationId];

@@ -7,7 +7,18 @@ import type { StatSpread } from "./bundle";
 export type EncounterOutcome = "caught" | "missed" | "skipped";
 export type PokemonStatus = "party" | "box" | "dead";
 
+/** Key the run store files the starter encounter under. */
 export const STARTER_LOCATION_ID = "__starter__";
+/** Id of the starter pseudo-location in the game bundle. */
+export const BUNDLE_STARTER_LOCATION_ID = "starter";
+
+/** True for either id that refers to the starter slot. */
+export function isStarterLocationId(locationId: string): boolean {
+  return (
+    locationId === STARTER_LOCATION_ID ||
+    locationId === BUNDLE_STARTER_LOCATION_ID
+  );
+}
 
 export interface EncounterRecord {
   locationId: string;

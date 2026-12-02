@@ -14,7 +14,7 @@ import { calculateActualStats } from "../data/stats";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
-  STARTER_LOCATION_ID,
+  isStarterLocationId,
   type EncounterRecord,
   type RunState,
   type TabDescriptor,
@@ -284,8 +284,7 @@ export function Sidebar({
                 viewedPokemonRunEncounter.status,
               );
               const isStarter =
-                viewedPokemonRunEncounter.locationId === STARTER_LOCATION_ID ||
-                viewedPokemonRunEncounter.locationId === "starter";
+                isStarterLocationId(viewedPokemonRunEncounter.locationId);
               const caughtLocationName = getLocationDisplayName(
                 bundle,
                 run,

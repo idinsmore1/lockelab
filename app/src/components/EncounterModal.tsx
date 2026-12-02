@@ -19,6 +19,8 @@ import { getPokemonSpriteUrls } from "../data/sprites";
 import { countPartyMembers } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
+  BUNDLE_STARTER_LOCATION_ID,
+  isStarterLocationId,
   STARTER_LOCATION_ID,
   type EncounterOutcome,
   type EncounterRecord,
@@ -101,11 +103,10 @@ export function EncounterModal({
   onDelete,
   onClose,
 }: EncounterModalProps): ReactElement | null {
-  const isStarterSlot =
-    locationId === "starter" || locationId === STARTER_LOCATION_ID;
+  const isStarterSlot = isStarterLocationId(locationId);
   const location =
     locationId === STARTER_LOCATION_ID
-      ? (bundle.locations["starter"] ?? null)
+      ? (bundle.locations[BUNDLE_STARTER_LOCATION_ID] ?? null)
       : (bundle.locations[locationId] ?? null);
   const locationName = getLocationDisplayName(bundle, run, locationId);
 

@@ -7,6 +7,8 @@ import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import {
   KNOWN_RULES,
+  BUNDLE_STARTER_LOCATION_ID,
+  isStarterLocationId,
   STARTER_LOCATION_ID,
   type CustomLocation,
   type EncounterRecord,
@@ -236,7 +238,7 @@ export function RunView({
     const includedIds = new Set<string>();
 
     const hasBundleStarter = dexIndex.storyLocations.some(
-      ({ id, location }) => id === "starter" && location.is_encounter_area,
+      ({ id, location }) => id === BUNDLE_STARTER_LOCATION_ID && location.is_encounter_area,
     );
     const rows: EncounterRowItem[] = hasBundleStarter
       ? []
@@ -264,7 +266,7 @@ export function RunView({
       rows.push({
         locationId: id,
         locationName: location.name,
-        isStarter: id === "starter",
+        isStarter: id === BUNDLE_STARTER_LOCATION_ID,
         hasBundleLocation: true,
         isCustomAdded: !location.is_encounter_area && isAdded,
         record: run.encounters[id],
@@ -298,7 +300,7 @@ export function RunView({
       rows.push({
         locationId: id,
         locationName: bundleLoc?.name ?? id,
-        isStarter: id === STARTER_LOCATION_ID || id === "starter",
+        isStarter: isStarterLocationId(id),
         hasBundleLocation: Boolean(bundleLoc),
         isCustomAdded: false,
         record,
