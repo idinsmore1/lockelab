@@ -23,9 +23,14 @@ const ATTRIBUTIONS: AttributionEntry[] = [
     role: "Species stats, moves, abilities, items, type charts, evolutions, encounter tables, and Pokémon & item sprites.",
   },
   {
+    name: "PokéSprite (msikma/pokesprite)",
+    url: "https://github.com/msikma/pokesprite",
+    role: "Compact PC box and party menu Pokémon icons used across the Roster, Sidebar, and route tables.",
+  },
+  {
     name: "@smogon/calc & Pokémon Showdown",
     url: "https://github.com/smogon/damage-calc",
-    role: "Damage calculation engine, Showdown/PKHeX set import compatibility, and featured trainer portraits.",
+    role: "Damage calculation engine, Showdown/PKHeX set import compatibility, and trainer portraits.",
   },
   {
     name: "Kingler Calc (VanillaNuzlockeCalc)",
@@ -35,7 +40,12 @@ const ATTRIBUTIONS: AttributionEntry[] = [
   {
     name: "Bulbagarden Archives",
     url: "https://archives.bulbagarden.net/",
-    role: "VS battle-intro portraits for supported Gym Leaders, Elite Four members, and Champions.",
+    role: "VS battle-intro portraits for supported bosses and Gen 4 trainer overworld sprites.",
+  },
+  {
+    name: "Wikimedia Commons",
+    url: "https://commons.wikimedia.org/wiki/File:Pok%C3%A9_Ball_icon.svg",
+    role: "Poké Ball SVG vector icon used for the site favicon.",
   },
   {
     name: "ROM Hack Creators",
@@ -225,18 +235,22 @@ export function LegalModal({
                 </h3>
                 <p className="mt-1">
                   Your Nuzlocke runs, caught Pokémon, encounter notes, beaten
-                  trainers, and open workspace tabs are saved strictly inside
-                  your browser&apos;s{" "}
+                  trainers, open workspace tabs, and keyboard tour dismissal
+                  state are saved strictly inside your browser&apos;s{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     localStorage
                   </code>{" "}
                   (keys{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     catchem:runs:v1
-                  </code>{" "}
-                  and{" "}
+                  </code>
+                  ,{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
                     catchem:tabs:v1:*
+                  </code>
+                  , and{" "}
+                  <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
+                    catchem:shortcuts-tour-seen:v1
                   </code>
                   ). None of your run data is sent to or stored on a Catch&apos;Em
                   server. You can export your runs as JSON backups or clear your
@@ -259,7 +273,7 @@ export function LegalModal({
                   <li>
                     Pokémon, item, and trainer sprite images hosted by{" "}
                     <span className="font-medium text-slate-800">
-                      GitHub (PokeAPI/sprites)
+                      GitHub (PokeAPI/sprites &amp; PokéSprite)
                     </span>
                     ,{" "}
                     <span className="font-medium text-slate-800">
