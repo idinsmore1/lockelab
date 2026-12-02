@@ -648,7 +648,22 @@ export function formatTrainerDisplayName(
   if (/^rival\s+\d+$/i.test(cleaned)) {
     cleaned = "Rival";
   }
-  const cls = trainer.trainer_class.trim();
+  const galacticCommanderMatch = cleaned.match(/^(jupiter|mars|saturn)(?:\s+\d+)?$/i);
+  const galacticBossMatch = cleaned.match(/^cyrus(?:\s+\d+)?$/i);
+  let cls = trainer.trainer_class.trim();
+  if (galacticCommanderMatch) {
+    cleaned =
+      galacticCommanderMatch[1].charAt(0).toUpperCase() +
+      galacticCommanderMatch[1].slice(1).toLowerCase();
+    if (!cls) {
+      cls = "Commander";
+    }
+  } else if (galacticBossMatch) {
+    cleaned = "Cyrus";
+    if (!cls) {
+      cls = "Galactic Boss";
+    }
+  }
   if (!cls) {
     return cleaned || trainer.name;
   }

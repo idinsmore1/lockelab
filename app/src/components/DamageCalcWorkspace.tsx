@@ -1693,14 +1693,14 @@ export function DamageCalcWorkspace({
                         activeTrainer &&
                         effectiveTrainerId && (
                           <option value={effectiveTrainerId}>
-                            {activeTrainer.name} (Current)
+                            {formatTrainerDisplayName(activeTrainer)} (Current)
                           </option>
                         )}
                       {filteredBosses.length > 0 && (
                         <optgroup label="Bosses (Gyms & E4)">
                           {filteredBosses.map(({ id, trainer }) => (
                             <option key={`boss:${id}`} value={id}>
-                              {trainer.name}
+                              {formatTrainerDisplayName(trainer)}
                               {trainer.level_cap !== null
                                 ? ` (Cap ${trainer.level_cap})`
                                 : ""}
@@ -1710,11 +1710,17 @@ export function DamageCalcWorkspace({
                       )}
                       {filteredAllTrainers.length > 0 && (
                         <optgroup label="All Trainers">
-                          {filteredAllTrainers.map(({ id, trainer }) => (
-                            <option key={`all:${id}`} value={id}>
-                              {trainer.name} — {trainer.trainer_class}
-                            </option>
-                          ))}
+                          {filteredAllTrainers.map(({ id, trainer }) => {
+                            const locName = trainer.location_id
+                              ? bundle.locations[trainer.location_id]?.name
+                              : null;
+                            return (
+                              <option key={`all:${id}`} value={id}>
+                                {formatTrainerDisplayName(trainer)}
+                                {locName ? ` — ${locName}` : ""}
+                              </option>
+                            );
+                          })}
                         </optgroup>
                       )}
                     </select>

@@ -38,6 +38,7 @@ const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set([
   "commander",
+  "galacticboss",
   "pokemontrainer",
 ]);
 
@@ -443,6 +444,7 @@ const EMPTY_CLASS_OVERWORLD_PREFIXES: ReadonlyArray<{
   { prefix: "pokefan", key: "pokefan" },
   { prefix: "grunt", key: "galacticgrunt" },
   { prefix: "cyrus", key: "cyrus", isNamed: true },
+  { prefix: "commandersmars", key: "mars", isNamed: true },
   { prefix: "mars", key: "mars", isNamed: true },
   { prefix: "jupiter", key: "jupiter", isNamed: true },
   { prefix: "saturn", key: "saturn", isNamed: true },
