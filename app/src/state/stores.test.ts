@@ -12,6 +12,12 @@ import {
   runReducer,
 } from "./runStore.tsx";
 import {
+  DEFAULT_SETTINGS,
+  THEMES,
+  parsePersistedSettings,
+  resolveEffectiveTheme,
+} from "./settingsStore.tsx";
+import {
   RUN_TAB,
   ROSTER_TAB,
   makeTabId,
@@ -446,5 +452,77 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       scizorTab.id,
     ]);
     expect(state.activeTabId).toBe(roarkTab.id);
+  });
+});
+
+describe("settingsStore helpers", () => {
+  it("exposes all 4 light themes and 8 dark themes", () => {
+    const light = THEMES.filter((t) => t.mode === "light");
+    const dark = THEMES.filter((t) => t.mode === "dark");
+    expect(light).toHaveLength(4);
+    expect(dark).toHaveLength(8);
+  });
+
+  it("parses valid settings and falls back safely on invalid persisted values", () => {
+    expect(parsePersistedSettings(null)).toEqual(DEFAULT_SETTINGS);
+    expect(parsePersistedSettings("{not json")).toEqual(DEFAULT_SETTINGS);
+    expect(
+      parsePersistedSettings(
+        JSON.stringify({
+          version: 1,
+          theme: "gengar",
+          accent: "emerald",
+          density: "compact",
+          followSystem: true,
+        }),
+      ),
+    ).toEqual({
+      version: 1,
+      theme: "gengar",
+      accent: "emerald",
+      density: "compact",
+      followSystem: true,
+    });
+
+    expect(
+      parsePersistedSettings(
+        JSON.stringify({
+          theme: "unknown-theme",
+          accent: "neon",
+          density: "ultra",
+          followSystem: false,
+        }),
+      ),
+    ).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("resolves effective theme based on followSystem and OS preference", () => {
+    expect(
+      resolveEffectiveTheme(
+        { ...DEFAULT_SETTINGS, theme: "gengar", followSystem: false },
+        false,
+      ),
+    ).toBe("gengar");
+
+    expect(
+      resolveEffectiveTheme(
+        { ...DEFAULT_SETTINGS, theme: "classic", followSystem: true },
+        true,
+      ),
+    ).toBe("midnight");
+
+    expect(
+      resolveEffectiveTheme(
+        { ...DEFAULT_SETTINGS, theme: "oled", followSystem: true },
+        false,
+      ),
+    ).toBe("classic");
+
+    expect(
+      resolveEffectiveTheme(
+        { ...DEFAULT_SETTINGS, theme: "viridian", followSystem: true },
+        true,
+      ),
+    ).toBe("viridian");
   });
 });

@@ -5,6 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Catch'Em</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("catchem:settings:v1");
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          var darkThemes = {
+            midnight: 1,
+            graphite: 1,
+            oled: 1,
+            gengar: 1,
+            rocket: 1,
+            viridian: 1,
+            nord: 1,
+            espresso: 1
+          };
+          var lightThemes = {
+            classic: 1,
+            pokedex: 1,
+            emerald: 1,
+            warm: 1
+          };
+          var theme = typeof parsed.theme === "string" && (darkThemes[parsed.theme] || lightThemes[parsed.theme])
+            ? parsed.theme
+            : "classic";
+          if (parsed.followSystem && window.matchMedia) {
+            var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (prefersDark && !darkThemes[theme]) theme = "midnight";
+            if (!prefersDark && !lightThemes[theme]) theme = "classic";
+          }
+          var mode = darkThemes[theme] ? "dark" : "light";
+          var root = document.documentElement;
+          root.setAttribute("data-theme", theme);
+          root.setAttribute("data-theme-mode", mode);
+          root.setAttribute("data-density", parsed.density === "compact" ? "compact" : "comfortable");
+          if (parsed.accent && parsed.accent !== "default") {
+            root.setAttribute("data-accent", parsed.accent);
+          }
+          root.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-slate-100 text-slate-900 antialiased">
     <div id="root"></div>
