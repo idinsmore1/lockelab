@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "../data/format";
 import type { ReactElement } from "react";
 import {
   Award,
@@ -14,6 +15,7 @@ import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import { formatStatName, formatTrainerDisplayName, getNextBoss } from "../data/dex";
 import type { DerivedDexIndex } from "../data/dex";
+import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import type {
   BattleFormat,
   GameBundle,
@@ -32,22 +34,10 @@ export interface TrainerViewProps {
   onOpenCalcForTrainer?: (trainerId: string, partyIndex?: number) => void;
 }
 
-const STAT_ABBREVIATIONS: Array<{ key: keyof StatSpread; label: string }> = [
-  { key: "hp", label: "HP" },
-  { key: "attack", label: "Atk" },
-  { key: "defense", label: "Def" },
-  { key: "sp_atk", label: "SpA" },
-  { key: "sp_def", label: "SpD" },
-  { key: "speed", label: "Spe" },
-];
-
-function formatSlugLabel(slug: string): string {
-  return slug
-    .split(/[-_]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
+const STAT_ABBREVIATIONS = STAT_KEYS.map((key) => ({
+  key,
+  label: STAT_SHORT_LABELS[key],
+}));
 
 function formatBattleFormat(format: BattleFormat): string {
   return format === "doubles" ? "Doubles" : "Multi Battle";
@@ -63,7 +53,7 @@ function hasNonZeroSpread(spread: StatSpread | null): spread is StatSpread {
 function formatNatureLabel(natureSlug: string, bundle: GameBundle): string {
   const entry = bundle.natures[natureSlug];
   if (!entry) {
-    return formatSlugLabel(natureSlug);
+    return titleCaseSlug(natureSlug);
   }
   if (entry.increased_stat && entry.decreased_stat) {
     return `${entry.name} (+${formatStatName(entry.increased_stat)} / -${formatStatName(entry.decreased_stat)})`;
@@ -107,14 +97,14 @@ function PartyPokemonCard({
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
 }): ReactElement {
   const pokemon = bundle.pokemon[mon.pokemon_id];
-  const displayName = pokemon?.display_name ?? formatSlugLabel(mon.pokemon_id);
+  const displayName = pokemon?.display_name ?? titleCaseSlug(mon.pokemon_id);
   const abilityEntry = mon.ability ? bundle.abilities[mon.ability] : undefined;
   const abilityLabel = mon.ability
-    ? (abilityEntry?.name ?? formatSlugLabel(mon.ability))
+    ? (abilityEntry?.name ?? titleCaseSlug(mon.ability))
     : null;
   const itemEntry = mon.held_item ? bundle.items[mon.held_item] : undefined;
   const itemLabel = mon.held_item
-    ? (itemEntry?.name ?? formatSlugLabel(mon.held_item))
+    ? (itemEntry?.name ?? titleCaseSlug(mon.held_item))
     : null;
   const natureLabel = mon.nature
     ? formatNatureLabel(mon.nature, bundle)
@@ -164,7 +154,7 @@ function PartyPokemonCard({
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {pokemon.types.map((typeSlug) => {
                   const typeLabel =
-                    bundle.types[typeSlug]?.name ?? formatSlugLabel(typeSlug);
+                    bundle.types[typeSlug]?.name ?? titleCaseSlug(typeSlug);
                   return (
                     <TypeBadge
                       key={typeSlug}
@@ -229,7 +219,7 @@ function PartyPokemonCard({
             <div className="grid grid-cols-1 gap-1.5">
               {visibleMoves.map((moveSlug, idx) => {
                 const moveEntry = bundle.moves[moveSlug];
-                const moveName = moveEntry?.name ?? formatSlugLabel(moveSlug);
+                const moveName = moveEntry?.name ?? titleCaseSlug(moveSlug);
                 const powerText =
                   moveEntry?.power !== null && moveEntry?.power !== undefined
                     ? `Pow ${moveEntry.power}`
@@ -321,7 +311,7 @@ export function TrainerView({
   const isNextBoss = nextBoss?.id === trainerId && !isBeaten;
   const specialtyLabel = trainer.specialty_type
     ? (bundle.types[trainer.specialty_type]?.name ??
-      formatSlugLabel(trainer.specialty_type))
+      titleCaseSlug(trainer.specialty_type))
     : null;
 
   const displayName = formatTrainerDisplayName(trainer);
@@ -330,7 +320,7 @@ export function TrainerView({
       const entry = bundle.locations[trainer.location_id];
       return {
         id: trainer.location_id,
-        name: entry?.name ?? formatSlugLabel(trainer.location_id),
+        name: entry?.name ?? titleCaseSlug(trainer.location_id),
         isNavigable: Boolean(entry),
       };
     }

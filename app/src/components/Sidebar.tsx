@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "../data/format";
 import { useMemo, useRef, type ChangeEvent, type ReactElement } from "react";
 import { AlertTriangle, Download, SlidersHorizontal, Upload } from "lucide-react";
 import { PokemonBoxIcon } from "./PokemonSprite";
@@ -113,13 +114,7 @@ function sortCaughtRecords(records: EncounterRecord[]): EncounterRecord[] {
   return [...records].sort((a, b) => a.caughtAt.localeCompare(b.caughtAt));
 }
 
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_\s]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
+const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
 function formatRunStatusLabel(status: EncounterRecord["status"]): string {
   if (status === "party") return "in party";

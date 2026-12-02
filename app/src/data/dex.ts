@@ -1,3 +1,5 @@
+import { titleCaseSlug } from "./format";
+import { STAT_LABELS } from "./stats";
 import type {
   EvolutionStep,
   GameBundle,
@@ -54,23 +56,10 @@ const METHOD_DISPLAY_NAMES: Record<string, string> = {
 };
 
 const STAT_DISPLAY_NAMES: Record<string, string> = {
-  hp: "HP",
-  attack: "Attack",
-  defense: "Defense",
-  sp_atk: "Sp. Atk",
-  sp_def: "Sp. Def",
-  speed: "Speed",
+  ...STAT_LABELS,
   "special-attack": "Sp. Atk",
   "special-defense": "Sp. Def",
 };
-
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 /**
  * Return the encounter sub-areas for a location. Multi-area locations (e.g.
@@ -760,19 +749,19 @@ export function getLocationDisplayName(
  * Format an encounter method slug into a human-readable label.
  */
 export function formatMethodName(method: string): string {
-  return METHOD_DISPLAY_NAMES[method] ?? toTitleCase(method);
+  return METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);
 }
 
 /**
  * Format a stat key or slug into a human-readable label.
  */
 export function formatStatName(stat: string): string {
-  return STAT_DISPLAY_NAMES[stat] ?? toTitleCase(stat);
+  return STAT_DISPLAY_NAMES[stat] ?? titleCaseSlug(stat);
 }
 
 /**
  * Format a Pokémon growth-rate slug into a human-readable label.
  */
 export function formatGrowthRate(rate: string): string {
-  return toTitleCase(rate);
+  return titleCaseSlug(rate);
 }

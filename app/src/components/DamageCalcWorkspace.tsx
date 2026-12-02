@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "../data/format";
 import {
   useEffect,
   useMemo,
@@ -40,17 +41,19 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import {
+  clampInt,
+  formatNatureLabel,
+  getLearnsetMoveSlugs,
   getTotalEvs,
   MAX_IV_SPREAD,
-  normalizeNatureStatKey,
   STAT_KEYS,
+  STAT_SHORT_LABELS,
   ZERO_SPREAD,
   type StatKey,
 } from "../data/stats";
 import type {
   GameBundle,
   MoveEntry,
-  NatureEntry,
   PokemonEntry,
   StatSpread,
   TrainerEntry,
@@ -102,15 +105,6 @@ const BOOST_VALUES: ReadonlyArray<number> = [
   6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6,
 ];
 
-const STAT_SHORT_LABELS: Record<StatKey, string> = {
-  hp: "HP",
-  attack: "Atk",
-  defense: "Def",
-  sp_atk: "SpA",
-  sp_def: "SpD",
-  speed: "Spe",
-};
-
 const STATUS_OPTIONS: ReadonlyArray<{ value: CalcStatus; label: string }> = [
   { value: "", label: "Healthy" },
   { value: "brn", label: "Burned" },
@@ -128,64 +122,7 @@ const WEATHER_OPTIONS: ReadonlyArray<{ value: CalcWeather; label: string }> = [
   { value: "Hail", label: "Hail" },
 ];
 
-function clampInt(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-  return Math.min(max, Math.max(min, Math.floor(value)));
-}
-
-function formatSlugFallback(slug: string): string {
-  return slug
-    .split("-")
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-function formatNatureLabel(nature: NatureEntry): string {
-  const inc = normalizeNatureStatKey(nature.increased_stat);
-  const dec = normalizeNatureStatKey(nature.decreased_stat);
-  if (inc && dec && inc !== dec) {
-    return `${nature.name} (+${STAT_SHORT_LABELS[inc]} / -${STAT_SHORT_LABELS[dec]})`;
-  }
-  return `${nature.name} (Neutral)`;
-}
-
-function getLearnsetMoveSlugs(
-  pokemon: PokemonEntry | undefined,
-  movesRecord: Record<string, MoveEntry>,
-): string[] {
-  if (!pokemon) {
-    return [];
-  }
-  const seen = new Set<string>();
-  const ordered: string[] = [];
-
-  const collect = (slug: string): void => {
-    if (!seen.has(slug) && Object.prototype.hasOwnProperty.call(movesRecord, slug)) {
-      seen.add(slug);
-      ordered.push(slug);
-    }
-  };
-
-  for (const entry of pokemon.learnset.level_up) {
-    collect(entry.move);
-  }
-  for (const slug of pokemon.learnset.machine) {
-    collect(slug);
-  }
-  for (const slug of pokemon.learnset.tutor) {
-    collect(slug);
-  }
-  for (const slug of pokemon.learnset.egg) {
-    collect(slug);
-  }
-
-  return ordered.sort((a, b) =>
-    movesRecord[a].name.localeCompare(movesRecord[b].name),
-  );
-}
+const formatSlugFallback = (slug: string): string => titleCaseSlug(slug, "-");
 
 function getKoBadgeClasses(koText: string, side: "player" | "opponent"): string {
   const isFastKo = /OHKO|2HKO/i.test(koText);
@@ -829,7 +766,7 @@ export function DamageCalcWorkspace({
       .sort((a, b) => a.name.localeCompare(b.name));
 
     const sortedNatures = Object.entries(bundle.natures)
-      .map(([slug, entry]) => ({ slug, label: formatNatureLabel(entry) }))
+      .map(([slug, entry]) => ({ slug, label: formatNatureLabel(entry, STAT_SHORT_LABELS) }))
       .sort((a, b) => a.label.localeCompare(b.label));
 
     const sortedItems = Object.entries(bundle.items)

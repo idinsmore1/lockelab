@@ -8,11 +8,15 @@ import { ClipboardPaste, Sparkles, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import {
   calculateActualStats,
+  clampInt,
+  formatNatureLabel,
+  getLearnsetMoveSlugs,
   getNatureMultiplier,
   getTotalEvs,
-  normalizeNatureStatKey,
   parseShowdownSet,
   solveIvRangeForStat,
+  STAT_KEYS,
+  STAT_LABELS,
   ZERO_SPREAD,
   type IvRange,
   type StatKey,
@@ -36,30 +40,9 @@ export interface PokemonSetModalProps {
   onClose: () => void;
 }
 
-const STAT_META: ReadonlyArray<{ key: StatKey; label: string; shortLabel: string }> = [
-  { key: "hp", label: "HP", shortLabel: "HP" },
-  { key: "attack", label: "Attack", shortLabel: "Atk" },
-  { key: "defense", label: "Defense", shortLabel: "Def" },
-  { key: "sp_atk", label: "Sp. Atk", shortLabel: "SpA" },
-  { key: "sp_def", label: "Sp. Def", shortLabel: "SpD" },
-  { key: "speed", label: "Speed", shortLabel: "Spe" },
-];
-
-const STAT_LABEL_BY_KEY: Record<StatKey, string> = {
-  hp: "HP",
-  attack: "Attack",
-  defense: "Defense",
-  sp_atk: "Sp. Atk",
-  sp_def: "Sp. Def",
-  speed: "Speed",
-};
-
-function clampInt(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-  return Math.min(max, Math.max(min, Math.floor(value)));
-}
+const STAT_META: ReadonlyArray<{ key: StatKey; label: string }> = STAT_KEYS.map(
+  (key) => ({ key, label: STAT_LABELS[key] }),
+);
 
 function createSpread(value: number): StatSpread {
   return {
@@ -79,47 +62,6 @@ function toMoveSlots(moves: string[] | undefined): [string, string, string, stri
     moves?.[2] ?? "",
     moves?.[3] ?? "",
   ];
-}
-
-function formatNatureLabel(nature: NatureEntry): string {
-  const inc = normalizeNatureStatKey(nature.increased_stat);
-  const dec = normalizeNatureStatKey(nature.decreased_stat);
-  if (inc && dec && inc !== dec) {
-    return `${nature.name} (+${STAT_LABEL_BY_KEY[inc]} / -${STAT_LABEL_BY_KEY[dec]})`;
-  }
-  return `${nature.name} (Neutral)`;
-}
-
-function getLearnsetMoveSlugs(
-  pokemon: PokemonEntry | undefined,
-  movesRecord: Record<string, MoveEntry>,
-): string[] {
-  if (!pokemon) {
-    return [];
-  }
-  const seen = new Set<string>();
-  const collect = (slug: string): void => {
-    if (Object.prototype.hasOwnProperty.call(movesRecord, slug)) {
-      seen.add(slug);
-    }
-  };
-
-  for (const entry of pokemon.learnset.level_up) {
-    collect(entry.move);
-  }
-  for (const slug of pokemon.learnset.machine) {
-    collect(slug);
-  }
-  for (const slug of pokemon.learnset.tutor) {
-    collect(slug);
-  }
-  for (const slug of pokemon.learnset.egg) {
-    collect(slug);
-  }
-
-  return Array.from(seen).sort((a, b) =>
-    movesRecord[a].name.localeCompare(movesRecord[b].name),
-  );
 }
 
 /**
@@ -599,7 +541,7 @@ export function PokemonSetModal({
                   <option value="">—</option>
                   {sortedNatures.map(([slug, entry]) => (
                     <option key={slug} value={slug}>
-                      {formatNatureLabel(entry)}
+                      {formatNatureLabel(entry, STAT_LABELS)}
                     </option>
                   ))}
                 </select>

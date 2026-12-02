@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "./format";
 import {
   calculate,
   Field,
@@ -19,7 +20,7 @@ import type {
   TrainerPokemon,
 } from "../types/bundle";
 import type { EncounterRecord } from "../types/run";
-import { ZERO_SPREAD } from "./stats";
+import { clampInt, ZERO_SPREAD } from "./stats";
 
 export type CalcStatus = "" | "brn" | "par" | "psn" | "tox" | "slp";
 export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail";
@@ -146,24 +147,11 @@ const MOVE_CATEGORY_MAP: Record<MoveCategory, SmogonMoveCategory> = {
 
 const ROLL_COUNT = 16;
 
-function clampInt(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-  return Math.min(max, Math.max(min, Math.floor(value)));
-}
-
 function roundToOneDecimal(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
-function formatSlugFallback(slug: string): string {
-  return slug
-    .split("-")
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
+const formatSlugFallback = (slug: string): string => titleCaseSlug(slug, "-");
 
 function toSmogonType(raw: string): SmogonTypeName {
   return TYPE_NAME_MAP[raw.trim().toLowerCase()] ?? "Normal";

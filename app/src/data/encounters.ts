@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "./format";
 import { formatMethodName } from "./dex";
 import type { EncounterEntry, GameBundle } from "../types/bundle";
 
@@ -106,14 +107,6 @@ const GBA_SLOT_GAMES: Record<string, { name: string; badgeClass: string }> = {
     badgeClass: "border-green-200 bg-green-50 text-green-700",
   },
 };
-
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 export function getMethodSortOrder(method: string): number {
   const idx = METHOD_ORDER.indexOf(method);
@@ -334,7 +327,7 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
     const known = GBA_SLOT_GAMES[gameKey];
     return {
       key: raw,
-      label: `GBA Slot: ${known ? known.name : toTitleCase(gameKey)}`,
+      label: `GBA Slot: ${known ? known.name : titleCaseSlug(gameKey)}`,
       badgeClass:
         known?.badgeClass ?? "border-rose-200 bg-rose-50 text-rose-700",
     };
@@ -343,7 +336,7 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
   if (raw.startsWith("weekday-")) {
     return {
       key: raw,
-      label: toTitleCase(raw.slice("weekday-".length)),
+      label: titleCaseSlug(raw.slice("weekday-".length)),
       badgeClass: "border-teal-200 bg-teal-50 text-teal-800",
     };
   }
@@ -351,7 +344,7 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
   if (raw.startsWith("story-progress-")) {
     return {
       key: raw,
-      label: toTitleCase(raw.slice("story-progress-".length)),
+      label: titleCaseSlug(raw.slice("story-progress-".length)),
       badgeClass: "border-slate-200 bg-slate-100 text-slate-700",
     };
   }
@@ -359,7 +352,7 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
   if (raw.startsWith("item-")) {
     return {
       key: raw,
-      label: toTitleCase(raw.slice("item-".length)),
+      label: titleCaseSlug(raw.slice("item-".length)),
       badgeClass: "border-amber-200 bg-amber-50/70 text-amber-900",
     };
   }
@@ -367,14 +360,14 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
   if (raw.startsWith("other-")) {
     return {
       key: raw,
-      label: toTitleCase(raw.slice("other-".length)),
+      label: titleCaseSlug(raw.slice("other-".length)),
       badgeClass: "border-slate-200 bg-slate-100 text-slate-700",
     };
   }
 
   return {
     key: raw,
-    label: toTitleCase(raw),
+    label: titleCaseSlug(raw),
     badgeClass: "border-slate-200 bg-slate-100 text-slate-700",
   };
 }

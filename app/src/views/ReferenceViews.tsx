@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "../data/format";
 import type { ReactElement } from "react";
 import { Backpack, Compass, MapPin, Shield, Swords, Tag } from "lucide-react";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -19,14 +20,6 @@ const LEARN_METHOD_LABELS: Record<string, string> = {
   tutor: "Tutor",
   egg: "Egg",
 };
-
-function formatSlugLabel(slug: string): string {
-  return slug
-    .split(/[-_]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 function NotFoundCard({
   entityLabel,
@@ -131,7 +124,7 @@ function formatLearnMethods(learn: PokemonMoveLearn): string {
     if (method === "level-up") {
       continue;
     }
-    parts.push(LEARN_METHOD_LABELS[method] ?? formatSlugLabel(method));
+    parts.push(LEARN_METHOD_LABELS[method] ?? titleCaseSlug(method));
   }
   return parts.join(" · ");
 }
@@ -164,7 +157,7 @@ function MatchupRow({
         <div className="flex flex-wrap gap-1.5">
           {types.map((typeSlug) => {
             const typeLabel =
-              bundle.types[typeSlug]?.name ?? formatSlugLabel(typeSlug);
+              bundle.types[typeSlug]?.name ?? titleCaseSlug(typeSlug);
             return (
               <TypeBadge
                 key={typeSlug}
@@ -200,7 +193,7 @@ export function MoveView({
   }
 
   const moveTypeLabel =
-    bundle.types[move.type]?.name ?? formatSlugLabel(move.type);
+    bundle.types[move.type]?.name ?? titleCaseSlug(move.type);
   const learners = (dexIndex.pokemonByMove[slug] ?? [])
     .map((learn) => {
       const pokemon = bundle.pokemon[learn.pokemonSlug];
@@ -368,7 +361,7 @@ export function MoveView({
                         {pokemon.types.map((typeSlug) => {
                           const typeLabel =
                             bundle.types[typeSlug]?.name ??
-                            formatSlugLabel(typeSlug);
+                            titleCaseSlug(typeSlug);
                           return (
                             <TypeBadge
                               key={typeSlug}
@@ -562,7 +555,7 @@ export function ItemView({
           </h1>
           {item.category && (
             <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-              {formatSlugLabel(item.category)}
+              {titleCaseSlug(item.category)}
             </span>
           )}
         </div>
@@ -593,7 +586,7 @@ export function ItemView({
                 .map((mon) => {
                   const monName =
                     bundle.pokemon[mon.pokemon_id]?.display_name ??
-                    formatSlugLabel(mon.pokemon_id);
+                    titleCaseSlug(mon.pokemon_id);
                   return `${monName} (Lv. ${mon.level})`;
                 });
 

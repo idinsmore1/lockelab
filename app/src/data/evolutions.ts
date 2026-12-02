@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "./format";
 import type { DerivedDexIndex } from "./dex";
 import type { EvolutionStep, GameBundle, PokemonEntry } from "../types/bundle";
 
@@ -28,13 +29,7 @@ export interface EvolutionTreeNode {
   edges: EvolutionTreeEdge[];
 }
 
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_\s]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
+const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
 function normalizeLookupKey(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "");

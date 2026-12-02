@@ -1,3 +1,4 @@
+import { titleCaseSlug } from "../data/format";
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
@@ -11,8 +12,8 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import { buildEvolutionTree } from "../data/evolutions";
+import { STAT_KEYS, STAT_LABELS } from "../data/stats";
 import type {
-  BaseStats,
   GameBundle,
   MoveCategory,
   PokemonEntry,
@@ -36,14 +37,7 @@ interface DisplayMoveRow {
   level: number | null;
 }
 
-const STAT_ROWS: Array<{ key: keyof Omit<BaseStats, "bst">; label: string }> = [
-  { key: "hp", label: "HP" },
-  { key: "attack", label: "Attack" },
-  { key: "defense", label: "Defense" },
-  { key: "sp_atk", label: "Sp. Atk" },
-  { key: "sp_def", label: "Sp. Def" },
-  { key: "speed", label: "Speed" },
-];
+const STAT_ROWS = STAT_KEYS.map((key) => ({ key, label: STAT_LABELS[key] }));
 
 const STAT_BAR_MAX = 180;
 
@@ -53,13 +47,7 @@ const CATEGORY_LABELS: Record<MoveCategory, string> = {
   status: "Status",
 };
 
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_\s]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
+const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
 function formatDexNumber(num: number): string {
   return String(num).padStart(3, "0");

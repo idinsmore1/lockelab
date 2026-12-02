@@ -1,4 +1,11 @@
-import type { BaseStats, GameBundle, NatureEntry, StatSpread } from "../types/bundle";
+import type {
+  BaseStats,
+  GameBundle,
+  MoveEntry,
+  NatureEntry,
+  PokemonEntry,
+  StatSpread,
+} from "../types/bundle";
 
 export const ZERO_SPREAD: StatSpread = {
   hp: 0,
@@ -28,6 +35,24 @@ export const STAT_KEYS: StatKey[] = [
   "sp_def",
   "speed",
 ];
+
+export const STAT_LABELS: Record<StatKey, string> = {
+  hp: "HP",
+  attack: "Attack",
+  defense: "Defense",
+  sp_atk: "Sp. Atk",
+  sp_def: "Sp. Def",
+  speed: "Speed",
+};
+
+export const STAT_SHORT_LABELS: Record<StatKey, string> = {
+  hp: "HP",
+  attack: "Atk",
+  defense: "Def",
+  sp_atk: "SpA",
+  sp_def: "SpD",
+  speed: "Spe",
+};
 
 const NON_HP_STAT_KEYS: Exclude<StatKey, "hp">[] = [
   "attack",
@@ -72,7 +97,7 @@ export interface ParsedShowdownSet {
   evs?: StatSpread;
 }
 
-function clampInt(value: number, min: number, max: number): number {
+export function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) {
     return min;
   }
@@ -426,4 +451,39 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
   }
 
   return parsed;
+}
+
+/** Formats a nature for a dropdown, e.g. "Adamant (+Atk / -SpA)". */
+export function formatNatureLabel(
+  nature: NatureEntry,
+  labels: Record<StatKey, string>,
+): string {
+  const inc = normalizeNatureStatKey(nature.increased_stat);
+  const dec = normalizeNatureStatKey(nature.decreased_stat);
+  if (inc && dec && inc !== dec) {
+    return `${nature.name} (+${labels[inc]} / -${labels[dec]})`;
+  }
+  return `${nature.name} (Neutral)`;
+}
+
+/**
+ * Every move a Pokemon can learn (level-up, machine, tutor, egg) that exists
+ * in `movesRecord`, de-duplicated and sorted by move name.
+ */
+export function getLearnsetMoveSlugs(
+  pokemon: PokemonEntry | undefined,
+  movesRecord: Record<string, MoveEntry>,
+): string[] {
+  if (!pokemon) {
+    return [];
+  }
+  const { level_up, machine, tutor, egg } = pokemon.learnset;
+  const slugs = new Set(
+    [...level_up.map((entry) => entry.move), ...machine, ...tutor, ...egg].filter(
+      (slug) => Object.prototype.hasOwnProperty.call(movesRecord, slug),
+    ),
+  );
+  return Array.from(slugs).sort((a, b) =>
+    movesRecord[a].name.localeCompare(movesRecord[b].name),
+  );
 }
