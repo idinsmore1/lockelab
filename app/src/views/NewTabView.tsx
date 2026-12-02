@@ -191,8 +191,8 @@ export function NewTabView({
   const trimmedQuery = query.trim();
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col items-center pt-8 pb-12 sm:pt-14">
-      <div className="mb-6 text-center">
+    <div className="mx-auto flex w-full max-w-2xl flex-col items-center pt-3 pb-6 sm:pt-14 sm:pb-12">
+      <div className="mb-4 text-center sm:mb-6">
         <div className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-2xs">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
         </div>
@@ -215,6 +215,7 @@ export function NewTabView({
           <input
             ref={inputRef}
             type="text"
+            enterKeyHint="search"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -243,7 +244,7 @@ export function NewTabView({
         </div>
 
         {/* Live Grouped Results */}
-        <div className="max-h-[55vh] overflow-y-auto px-2 py-2">
+        <div className="max-h-[58dvh] overflow-y-auto overscroll-contain px-2 py-2 sm:max-h-[55vh]">
           {visibleGroups.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-slate-500">
               No results found for{" "}
@@ -274,7 +275,7 @@ export function NewTabView({
                           type="button"
                           onMouseEnter={() => setActiveIndex(flatIndex)}
                           onClick={() => handleSelectItem(item)}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition ${
+                          className={`flex min-h-[44px] sm:min-h-0 w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition ${
                             isActive
                               ? "bg-indigo-50 text-indigo-950"
                               : "text-slate-800 hover:bg-slate-50"
@@ -316,7 +317,7 @@ export function NewTabView({
         </div>
 
         {/* Subtle Keyboard Hint Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500">
+        <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500">
           <div className="flex items-center gap-3">
             <span>
               <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600">

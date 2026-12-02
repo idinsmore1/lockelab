@@ -245,23 +245,28 @@ function PartyPokemonCard({
                     key={`${moveSlug}-${idx}`}
                     type="button"
                     onClick={() => onOpenTab("move", moveSlug, moveName)}
-                    className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.75rem_3.75rem] items-center gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-1.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    className="flex flex-col gap-1 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:grid sm:grid-cols-[minmax(0,1fr)_4.75rem_1.75rem_3.75rem] sm:items-center sm:gap-2 sm:py-1.5 cursor-pointer"
                   >
-                    <span className="min-w-0 text-left text-xs leading-snug font-semibold text-slate-800">
-                      {moveName}
-                    </span>
-                    <span className="flex justify-start">
-                      {moveEntry && (
-                        <TypeBadge type={moveEntry.type} size="xs" />
-                      )}
-                    </span>
-                    <span className="flex justify-start">
-                      {moveEntry && (
-                        <CategoryBadge category={moveEntry.category} />
-                      )}
-                    </span>
-                    <span className="flex flex-col items-start text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
+                    <div className="flex w-full items-center justify-between gap-2 sm:contents">
+                      <span className="min-w-0 truncate text-left text-xs leading-snug font-semibold text-slate-800">
+                        {moveName}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5 sm:contents">
+                        <span className="flex justify-start">
+                          {moveEntry && (
+                            <TypeBadge type={moveEntry.type} size="xs" />
+                          )}
+                        </span>
+                        <span className="flex justify-start">
+                          {moveEntry && (
+                            <CategoryBadge category={moveEntry.category} />
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="flex items-center gap-2 text-[10px] leading-tight font-medium text-slate-500 tabular-nums sm:flex-col sm:items-start sm:gap-0">
                       <span>{powerText}</span>
+                      <span className="sm:hidden">·</span>
                       <span>{accuracyText}</span>
                     </span>
                   </button>
@@ -348,14 +353,19 @@ export function TrainerView({
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       {/* Header Card */}
-      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <TrainerSprite meta={bundle.meta} trainer={trainer} size={116} />
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <TrainerSprite
+              meta={bundle.meta}
+              trainer={trainer}
+              size={null}
+              className="h-20 w-20 sm:h-[116px] sm:w-[116px]"
+            />
 
-            <div className="min-w-0 space-y-2">
+            <div className="min-w-0 space-y-1.5 sm:space-y-2">
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   {displayName}
                 </h1>
                 {trainerLocation && (
@@ -430,15 +440,15 @@ export function TrainerView({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
             {onOpenCalcForTrainer && (
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="inline-flex min-h-[40px] flex-1 sm:min-h-0 sm:flex-none shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
               >
                 <Calculator className="h-4 w-4 text-indigo-600" />
-                <span>Calc vs {displayName}</span>
+                <span className="truncate">Calc vs {displayName}</span>
               </button>
             )}
 

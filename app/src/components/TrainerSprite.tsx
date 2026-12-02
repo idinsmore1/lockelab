@@ -13,7 +13,7 @@ export interface TrainerSpriteProps {
     TrainerEntry,
     "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type"
   >;
-  size?: number;
+  size?: number | null;
   className?: string;
 }
 
@@ -69,14 +69,14 @@ export function TrainerSprite({
 
   return (
     <div
-      style={{ width: size, height: size }}
+      style={size ? { width: size, height: size } : undefined}
       className={`relative shrink-0 overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
     >
       <img
         src={src}
         alt={`${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`}
-        width={size}
-        height={size}
+        width={size ?? 116}
+        height={size ?? 116}
         loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => {
