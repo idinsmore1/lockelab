@@ -390,8 +390,18 @@ export function getTrainerSpriteUrls(
   const trimmedClass = trainer.trainer_class.trim();
   if (!trimmedClass) {
     const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
-    if (nameSlug.startsWith("bellepa")) {
-      return resolveClassSpriteUrls(meta, "bellepa");
+    for (const entry of EMPTY_CLASS_OVERWORLD_PREFIXES) {
+      if (nameSlug.startsWith(entry.prefix)) {
+        if (entry.isNamed) {
+          const fallback = `${SHOWDOWN_TRAINER_BASE}/${entry.key}.png`;
+          const primary =
+            meta.generation === 4 && GEN4_VARIANT_SLUGS.has(entry.key)
+              ? `${SHOWDOWN_TRAINER_BASE}/${entry.key}-gen4.png`
+              : fallback;
+          return { primary, fallback };
+        }
+        return resolveClassSpriteUrls(meta, entry.key);
+      }
     }
     return null;
   }

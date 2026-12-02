@@ -3,6 +3,7 @@ import {
   Award,
   Backpack,
   Calculator,
+  MapPin,
   Shield,
   Sparkles,
   Swords,
@@ -319,6 +320,22 @@ export function TrainerView({
     : null;
 
   const displayName = formatTrainerDisplayName(trainer);
+  const trainerLocation = (() => {
+    if (trainer.location_id) {
+      const entry = bundle.locations[trainer.location_id];
+      return {
+        id: trainer.location_id,
+        name: entry?.name ?? formatSlugLabel(trainer.location_id),
+        isNavigable: Boolean(entry),
+      };
+    }
+    for (const [locId, loc] of Object.entries(bundle.locations)) {
+      if (loc.trainer_ids.includes(trainerId)) {
+        return { id: locId, name: loc.name, isNavigable: true };
+      }
+    }
+    return null;
+  })();
   const showTypeAndCap = Boolean(
     (trainer.specialty_type && specialtyLabel) ||
       (trainer.is_boss && trainer.level_cap !== null),
@@ -337,9 +354,35 @@ export function TrainerView({
             <TrainerSprite meta={bundle.meta} trainer={trainer} size={116} />
 
             <div className="min-w-0 space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-                {displayName}
-              </h1>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+                  {displayName}
+                </h1>
+                {trainerLocation && (
+                  <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    {trainerLocation.isNavigable ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenTab(
+                            "location",
+                            trainerLocation.id,
+                            trainerLocation.name,
+                          )
+                        }
+                        className="cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        {trainerLocation.name}
+                      </button>
+                    ) : (
+                      <span className="font-medium text-slate-600">
+                        {trainerLocation.name}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {showTypeAndCap && (
                 <div className="flex flex-wrap items-center gap-2.5">

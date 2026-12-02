@@ -3519,7 +3519,7 @@ moves = ["charge", "spark", "bite", "roar"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyrus-1-celestic-ruins]
-name = "Cyrus 1 (Celestic Ruins)"
+name = "Cyrus (Celestic Ruins)"
 
 [[cyrus-1-celestic-ruins.party]]
 pokemon_id = "sneasel"
@@ -3547,7 +3547,7 @@ moves = ["drill-peck", "night-shade", "astonish", "feint-attack"]
 ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
 
 [cyrus-2-tghq]
-name = "Cyrus 2 (TGHQ)"
+name = "Cyrus (Galactic HQ)"
 
 [[cyrus-2-tghq.party]]
 pokemon_id = "sneasel"
@@ -3575,7 +3575,7 @@ moves = ["drill-peck", "night-shade", "astonish", "feint-attack"]
 ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
 
 [cyrus-3-distortion-world]
-name = "Cyrus 3 (Distortion World)"
+name = "Cyrus (Distortion World)"
 
 [[cyrus-3-distortion-world.party]]
 pokemon_id = "houndoom"
@@ -6093,7 +6093,7 @@ moves = ["thunder-wave", "quick-attack", "double-team", "slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [jupiter-1-tgeb]
-name = "Jupiter 1 (TGEB)"
+name = "Jupiter (Galactic Eterna Bldg.)"
 
 [[jupiter-1-tgeb.party]]
 pokemon_id = "zubat"
@@ -6113,7 +6113,7 @@ moves = ["night-slash", "poison-gas", "screech", "smokescreen"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [jupiter-3]
-name = "Jupiter 3"
+name = "Jupiter (Stark Mountain)"
 
 [[jupiter-3.party]]
 pokemon_id = "bronzong"
@@ -6824,7 +6824,7 @@ moves = ["metronome", "sing", "meteor-mash", "endure"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [mars-1-valley-windworks]
-name = "Mars 1 (Valley Windworks)"
+name = "Mars (Valley Windworks)"
 
 [[mars-1-valley-windworks.party]]
 pokemon_id = "zubat"
@@ -6844,7 +6844,7 @@ moves = ["feint-attack", "scratch", "fake-out"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [mars-2-lake-verity]
-name = "Mars 2 (Lake Verity)"
+name = "Mars (Lake Verity)"
 
 [[mars-2-lake-verity.party]]
 pokemon_id = "golbat"
@@ -6872,7 +6872,7 @@ moves = ["slash", "feint-attack", "hypnosis", "fake-out"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [mars-4]
-name = "Mars 4"
+name = "Mars (Stark Mountain)"
 
 [[mars-4.party]]
 pokemon_id = "bronzong"
@@ -10446,7 +10446,7 @@ moves = ["rain-dance", "body-slam", "muddy-water", "recover"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [saturn-1-lake-valor]
-name = "Saturn 1 (Lake Valor)"
+name = "Saturn (Lake Valor)"
 
 [[saturn-1-lake-valor.party]]
 pokemon_id = "golbat"
@@ -10474,7 +10474,7 @@ moves = ["poison-jab", "revenge", "mud-bomb", "feint-attack"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [saturn-2-tghq]
-name = "Saturn 2 (TGHQ)"
+name = "Saturn (Galactic HQ)"
 
 [[saturn-2-tghq.party]]
 pokemon_id = "golbat"
