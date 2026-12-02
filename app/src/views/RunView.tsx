@@ -3,6 +3,7 @@ import { Check, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
 import { getNextBoss, type DerivedDexIndex } from "../data/dex";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import {
   KNOWN_RULES,
@@ -217,6 +218,7 @@ export function RunView({
   onAddCustomLocation,
   onRemoveCustomLocation,
 }: RunViewProps): ReactElement {
+  const { isCompact } = useSettingsStore();
   const [showAllBosses, setShowAllBosses] = useState(false);
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -466,24 +468,30 @@ export function RunView({
   );
 
   return (
-    <div className="space-y-6">
+    <div className={isCompact ? "space-y-3" : "space-y-6"}>
       {/* Header row */}
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+      <header className={isCompact ? "space-y-1.5" : "space-y-3"}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
+            <h1
+              className={`font-bold tracking-tight text-slate-900 ${
+                isCompact ? "text-xl" : "text-3xl"
+              }`}
+            >
               {run.name}
             </h1>
-            <p className="text-sm text-slate-500">
+            <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
               {aliveCount} alive, {deadCount} dead, {openCount} encounters open
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {run.rules.map((ruleId) => (
               <span
                 key={ruleId}
-                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700"
+                className={`inline-flex items-center rounded-full border border-slate-200 bg-white font-medium text-slate-700 ${
+                  isCompact ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
+                }`}
                 title={KNOWN_RULES[ruleId]?.description}
               >
                 {formatRuleLabel(ruleId)}
@@ -495,9 +503,23 @@ export function RunView({
 
       {/* Gym leaders / Bosses card */}
       {displayedBosses.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-slate-900">Gym leaders</h2>
+        <section
+          className={`rounded-xl border border-slate-200 bg-white ${
+            isCompact ? "p-3" : "p-5"
+          }`}
+        >
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 ${
+              isCompact ? "mb-2.5" : "mb-4"
+            }`}
+          >
+            <h2
+              className={`font-bold text-slate-900 ${
+                isCompact ? "text-sm" : "text-base"
+              }`}
+            >
+              Gym leaders
+            </h2>
             {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
                 <input
@@ -511,7 +533,11 @@ export function RunView({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-4">
+          <div
+            className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 ${
+              isCompact ? "gap-1.5" : "gap-2.5"
+            }`}
+          >
             {displayedBosses.map((boss) => {
               const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
               const isNext = !isBeaten && nextBoss?.id === boss.id;
@@ -542,7 +568,11 @@ export function RunView({
                       onOpenTab("trainer", boss.id, boss.trainer.name);
                     }
                   }}
-                  className={`group relative flex min-h-[92px] cursor-pointer flex-col justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${cardClasses}`}
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    isCompact
+                      ? "min-h-[68px] px-2.5 py-2"
+                      : "min-h-[92px] px-3.5 py-2.5"
+                  } ${cardClasses}`}
                 >
                   <BossVsSprite
                     meta={bundle.meta}
@@ -644,9 +674,23 @@ export function RunView({
       )}
 
       {/* Encounters card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900">Encounters</h2>
+      <section
+        className={`rounded-xl border border-slate-200 bg-white ${
+          isCompact ? "p-3" : "p-5"
+        }`}
+      >
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 ${
+            isCompact ? "mb-2.5" : "mb-4"
+          }`}
+        >
+          <h2
+            className={`font-bold text-slate-900 ${
+              isCompact ? "text-sm" : "text-base"
+            }`}
+          >
+            Encounters
+          </h2>
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">

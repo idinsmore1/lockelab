@@ -9,6 +9,7 @@ import { LegalModal, type LegalSection } from "./components/LegalModal";
 import { NewRunModal } from "./components/NewRunModal";
 import { OmnisearchModal } from "./components/OmnisearchModal";
 import { PokemonSetModal } from "./components/PokemonSetModal";
+import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
@@ -31,6 +32,7 @@ import { buildFeedbackIssueUrl } from "./data/feedback";
 import { fetchGameBundle, fetchGameCatalog } from "./data/loader";
 import { buildOmnisearchIndex } from "./data/search";
 import { RunProvider, useRunStore } from "./state/runStore";
+import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle, GameCatalog } from "./types/bundle";
 import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
@@ -109,8 +111,10 @@ function WorkspaceShell({
     removeCustomLocation,
   } = useRunStore();
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
+  const { isCompact } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [calcTarget, setCalcTarget] = useState<{
     trainerId: string | null;
     partyIndex?: number;
@@ -246,6 +250,7 @@ function WorkspaceShell({
       if (
         !event.defaultPrevented &&
         (event.key === "/" ||
+          event.key === "," ||
           isTabDigit ||
           isTabNavKey ||
           (isUnmodified &&
@@ -257,6 +262,7 @@ function WorkspaceShell({
               keyLower === "c" ||
               keyLower === "escape"))) &&
         !isSearchOpen &&
+        !isSettingsOpen &&
         !isLegalModalOpen &&
         !isNewRunOpen &&
         !isShortcutsModalOpen &&
@@ -275,6 +281,9 @@ function WorkspaceShell({
             event.preventDefault();
             setIsSearchOpen(true);
             notifyWalkthrough("search");
+          } else if (event.key === ",") {
+            event.preventDefault();
+            setIsSettingsOpen(true);
           } else if (isTabDigit) {
             const digit = Number(event.key);
             const targetTab =
@@ -370,6 +379,7 @@ function WorkspaceShell({
     closeTab,
     openTab,
     isSearchOpen,
+    isSettingsOpen,
     isLegalModalOpen,
     isNewRunOpen,
     isShortcutsModalOpen,
@@ -558,6 +568,7 @@ function WorkspaceShell({
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
         onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
         onSelectRun={selectRun}
         onOpenNewRun={onOpenNewRun}
         onGoToRunTab={() => {
@@ -587,10 +598,22 @@ function WorkspaceShell({
             }}
           />
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <main
+            className={`mx-auto w-full max-w-[1440px] flex-1 ${
+              isCompact ? "px-3 py-3 sm:px-4" : "px-4 py-6 sm:px-6"
+            }`}
+          >
+            <div
+              className={`flex flex-col lg:flex-row lg:items-start ${
+                isCompact ? "gap-4" : "gap-6"
+              }`}
+            >
               <div className="min-w-0 flex-1">{renderActiveView()}</div>
-              <aside className="w-full shrink-0 lg:w-72 2xl:w-80">
+              <aside
+                className={`w-full shrink-0 ${
+                  isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
+                }`}
+              >
                 <Sidebar
                   bundle={bundle}
                   dexIndex={dexIndex}
@@ -628,6 +651,11 @@ function WorkspaceShell({
       )}
 
       <Footer onOpenLegal={onOpenLegal} />
+
+      <SettingsDrawer
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
 
       <OmnisearchModal
         isOpen={isSearchOpen}
@@ -988,8 +1016,10 @@ function AppContent(): ReactElement {
 
 export function App(): ReactElement {
   return (
-    <RunProvider>
-      <AppContent />
-    </RunProvider>
+    <SettingsProvider>
+      <RunProvider>
+        <AppContent />
+      </RunProvider>
+    </SettingsProvider>
   );
 }

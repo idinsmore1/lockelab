@@ -10,6 +10,7 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import { calculateActualStats } from "../data/stats";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   STARTER_LOCATION_ID,
@@ -175,6 +176,7 @@ export function Sidebar({
   onExportRun,
   onImportRunFile,
 }: SidebarProps): ReactElement {
+  const { isCompact } = useSettingsStore();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const { party, box, graveyard } = useMemo(() => {
@@ -260,7 +262,7 @@ export function Sidebar({
   };
 
   return (
-    <aside className="flex flex-col gap-4">
+    <aside className={`flex flex-col ${isCompact ? "gap-2.5" : "gap-4"}`}>
       {/* In your run card on Pokémon tab */}
       {activeTab.kind === "pokemon" && viewedPokemon && (
         <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">

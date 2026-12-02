@@ -12,6 +12,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useSettingsStore } from "../state/settingsStore";
 import type { TabDescriptor, TabKind } from "../types/run";
 
 export interface TabBarProps {
@@ -78,10 +79,14 @@ export function TabBar({
   onClose,
   onOpenSearch,
 }: TabBarProps): ReactElement {
+  const { isCompact } = useSettingsStore();
+
   return (
     <nav
       aria-label="Workspace tabs"
-      className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-slate-200/80 px-4 pt-1.5"
+      className={`flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-[var(--ce-tabbar)] px-4 ${
+        isCompact ? "pt-1" : "pt-1.5"
+      }`}
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTabId;
@@ -113,8 +118,16 @@ export function TabBar({
                     ? "Jump to Roster tab (B)"
                     : undefined
               }
-              className={`flex items-center gap-1.5 py-2 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:py-1.5 ${
-                canClose ? "pl-3 pr-1 sm:pr-1.5" : "px-3.5"
+              className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                isCompact ? "py-1" : "py-2 sm:py-1.5"
+              } ${
+                canClose
+                  ? isCompact
+                    ? "pl-2.5 pr-1"
+                    : "pl-3 pr-1 sm:pr-1.5"
+                  : isCompact
+                    ? "px-2.5"
+                    : "px-3.5"
               }`}
             >
               {renderTabIcon(tab.kind)}

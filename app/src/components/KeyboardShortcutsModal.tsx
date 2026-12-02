@@ -94,6 +94,10 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 altKeys={["Ctrl", "Shift", "C"]}
                 label="Toggle between Tracker & Calc"
               />
+              <ShortcutRow
+                keys={[","]}
+                label="Open Appearance & Settings"
+              />
             </div>
           </div>
 
