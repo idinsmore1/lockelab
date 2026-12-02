@@ -157,6 +157,71 @@ function findRunEncounterForFamily(
   return familyMatches[0] ?? null;
 }
 
+interface RosterListItemProps {
+  record: EncounterRecord;
+  bundle: GameBundle;
+  onOpenTab: SidebarProps["onOpenTab"];
+  onEditPokemonSet: SidebarProps["onEditPokemonSet"];
+}
+
+/** One caught Pokémon row in the sidebar Party and Box lists. */
+function RosterListItem({
+  record,
+  bundle,
+  onOpenTab,
+  onEditPokemonSet,
+}: RosterListItemProps): ReactElement {
+  const slug = record.pokemonSlug ?? "";
+  const species = bundle.pokemon[slug];
+  const displayName = species?.display_name ?? slug;
+  const nickname = record.nickname.trim();
+
+  return (
+    <li className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+      <button
+        type="button"
+        onClick={() => onOpenTab("pokemon", slug, displayName)}
+        title={displayName}
+        className="group flex min-w-0 items-center gap-2 text-left text-sm"
+      >
+        {species ? (
+          <PokemonBoxIcon
+            pokemon={species}
+            fallback={
+              nickname ? (
+                <span className="text-slate-500 group-hover:text-indigo-700 group-hover:underline">
+                  {displayName}
+                </span>
+              ) : null
+            }
+          />
+        ) : null}
+        <span className="truncate font-semibold text-slate-900 group-hover:text-indigo-700 group-hover:underline">
+          {nickname || displayName}
+        </span>
+      </button>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {record.level !== null && (
+          <span className="text-xs font-medium text-slate-600 tabular-nums">
+            Lv. {record.level}
+          </span>
+        )}
+        {onEditPokemonSet && (
+          <button
+            type="button"
+            onClick={() => onEditPokemonSet(record.locationId)}
+            title="Edit moves & stats"
+            aria-label={`Edit moves and stats for ${nickname || displayName}`}
+            className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700 cursor-pointer"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
 /**
  * Contextual right-hand sidebar adapting to the active workspace tab
  * (Run, Pokémon, Location, or reference views).
@@ -534,60 +599,15 @@ function SidebarImpl({
           </p>
         ) : (
           <ul className="mt-2.5 divide-y divide-slate-100">
-            {party.map((record) => {
-              const slug = record.pokemonSlug ?? "";
-              const species = bundle.pokemon[slug];
-              const displayName = species?.display_name ?? slug;
-              const nickname = record.nickname.trim();
-
-              return (
-                <li
-                  key={record.locationId}
-                  className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpenTab("pokemon", slug, displayName)}
-                    title={displayName}
-                    className="group flex min-w-0 items-center gap-2 text-left text-sm"
-                  >
-                    {species ? (
-                      <PokemonBoxIcon
-                        pokemon={species}
-                        fallback={
-                          nickname ? (
-                            <span className="text-slate-500 group-hover:text-indigo-700 group-hover:underline">
-                              {displayName}
-                            </span>
-                          ) : null
-                        }
-                      />
-                    ) : null}
-                    <span className="truncate font-semibold text-slate-900 group-hover:text-indigo-700 group-hover:underline">
-                      {nickname || displayName}
-                    </span>
-                  </button>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {record.level !== null && (
-                      <span className="text-xs font-medium text-slate-600 tabular-nums">
-                        Lv. {record.level}
-                      </span>
-                    )}
-                    {onEditPokemonSet && (
-                      <button
-                        type="button"
-                        onClick={() => onEditPokemonSet(record.locationId)}
-                        title="Edit moves & stats"
-                        aria-label={`Edit moves and stats for ${nickname || displayName}`}
-                        className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700 cursor-pointer"
-                      >
-                        <SlidersHorizontal className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+            {party.map((record) => (
+              <RosterListItem
+                key={record.locationId}
+                record={record}
+                bundle={bundle}
+                onOpenTab={onOpenTab}
+                onEditPokemonSet={onEditPokemonSet}
+              />
+            ))}
           </ul>
         )}
 
@@ -684,60 +704,15 @@ function SidebarImpl({
             </p>
           ) : (
             <ul className="mt-2.5 divide-y divide-slate-100">
-              {box.map((record) => {
-                const slug = record.pokemonSlug ?? "";
-                const species = bundle.pokemon[slug];
-                const displayName = species?.display_name ?? slug;
-                const nickname = record.nickname.trim();
-
-                return (
-                  <li
-                    key={record.locationId}
-                    className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onOpenTab("pokemon", slug, displayName)}
-                      title={displayName}
-                      className="group flex min-w-0 items-center gap-2 text-left text-sm"
-                    >
-                      {species ? (
-                        <PokemonBoxIcon
-                          pokemon={species}
-                          fallback={
-                            nickname ? (
-                              <span className="text-slate-500 group-hover:text-indigo-700 group-hover:underline">
-                                {displayName}
-                              </span>
-                            ) : null
-                          }
-                        />
-                      ) : null}
-                      <span className="truncate font-semibold text-slate-900 group-hover:text-indigo-700 group-hover:underline">
-                        {nickname || displayName}
-                      </span>
-                    </button>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {record.level !== null && (
-                        <span className="text-xs font-medium text-slate-600 tabular-nums">
-                          Lv. {record.level}
-                        </span>
-                      )}
-                      {onEditPokemonSet && (
-                        <button
-                          type="button"
-                          onClick={() => onEditPokemonSet(record.locationId)}
-                          title="Edit moves & stats"
-                          aria-label={`Edit moves and stats for ${nickname || displayName}`}
-                          className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700 cursor-pointer"
-                        >
-                          <SlidersHorizontal className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
+              {box.map((record) => (
+                <RosterListItem
+                  key={record.locationId}
+                  record={record}
+                  bundle={bundle}
+                  onOpenTab={onOpenTab}
+                  onEditPokemonSet={onEditPokemonSet}
+                />
+              ))}
             </ul>
           )}
         </section>
