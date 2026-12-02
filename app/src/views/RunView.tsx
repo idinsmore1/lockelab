@@ -631,7 +631,7 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, true);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as beaten"
+                        title="Mark as defeated"
                         className="cursor-pointer rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px] transition hover:bg-emerald-500/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         Next
@@ -644,11 +644,11 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, false);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as unbeaten"
+                        title="Mark as undefeated"
                         className="inline-flex cursor-pointer items-center gap-0.5 rounded-full bg-emerald-100/95 px-2 py-0.5 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-200 hover:text-emerald-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
-                        Beaten
+                        Defeated
                       </button>
                     ) : (
                       <button
@@ -658,11 +658,11 @@ export function RunView({
                           onToggleTrainerBeaten(boss.id, true);
                           event.currentTarget.blur();
                         }}
-                        title="Mark as beaten"
+                        title="Mark as defeated"
                         className="inline-flex cursor-pointer items-center gap-0.5 rounded-full border border-slate-900/15 bg-white/85 px-2 py-0.5 text-[10px] font-bold text-slate-700 opacity-0 backdrop-blur-[2px] transition group-hover:opacity-100 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       >
                         <Check className="h-3 w-3" aria-hidden="true" />
-                        Beat
+                        Defeat
                       </button>
                     )}
                   </div>

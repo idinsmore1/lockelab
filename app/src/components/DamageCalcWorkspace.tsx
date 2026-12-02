@@ -1794,7 +1794,7 @@ export function DamageCalcWorkspace({
                             onToggleTrainerBeaten(effectiveTrainerId, next)
                           }
                           variant="calc"
-                          unbeatenLabel="Mark beaten"
+                          unbeatenLabel="Mark defeated"
                         />
                       )}
 

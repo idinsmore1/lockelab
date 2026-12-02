@@ -118,7 +118,7 @@ export function BeatenToggleButton({
   isBeaten,
   onToggle,
   variant = "primary",
-  unbeatenLabel = "Mark as beaten",
+  unbeatenLabel = "Mark as defeated",
 }: BeatenToggleButtonProps): ReactElement {
   const [burstId, setBurstId] = useState<number | null>(null);
   const nextBurstIdRef = useRef(1);
@@ -205,13 +205,13 @@ export function BeatenToggleButton({
         type="button"
         onClick={handleClick}
         aria-pressed={isBeaten}
-        title={isBeaten ? "Click to mark as unbeaten" : undefined}
+        title={isBeaten ? "Click to mark as undefeated" : undefined}
         className={`${buttonClasses} ${burstId !== null ? "beaten-btn-pop" : ""}`}
       >
         {isBeaten ? (
           <>
             <Check className={checkClass} aria-hidden="true" />
-            <span>Beaten</span>
+            <span>Defeated</span>
           </>
         ) : (
           <span>{unbeatenLabel}</span>

@@ -234,7 +234,7 @@ export function LegalModal({
                   Local Browser Storage
                 </h3>
                 <p className="mt-1">
-                  Your Nuzlocke runs, caught Pokémon, encounter notes, beaten
+                  Your Nuzlocke runs, caught Pokémon, encounter notes, defeated
                   trainers, open workspace tabs, and keyboard tour dismissal
                   state are saved strictly inside your browser&apos;s{" "}
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800">
