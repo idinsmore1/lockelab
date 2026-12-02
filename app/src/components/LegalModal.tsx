@@ -1,6 +1,7 @@
 import { useEffect, type ReactElement } from "react";
 import { ExternalLink, Scale, ShieldCheck, X } from "lucide-react";
 import { GITHUB_REPO_URL } from "../data/feedback";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 export type LegalSection = "credits" | "privacy";
 
@@ -62,6 +63,7 @@ export function LegalModal({
   onChangeSection,
   onClose,
 }: LegalModalProps): ReactElement | null {
+  useBodyScrollLock(activeSection !== null);
   useEffect(() => {
     if (!activeSection) {
       return;
@@ -82,7 +84,7 @@ export function LegalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -92,9 +94,12 @@ export function LegalModal({
       aria-modal="true"
       aria-labelledby="legal-modal-title"
     >
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="ce-sheet-enter flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[88dvh] sm:rounded-2xl">
+        <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h2
               id="legal-modal-title"
@@ -111,7 +116,7 @@ export function LegalModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -122,7 +127,7 @@ export function LegalModal({
         <div
           role="tablist"
           aria-label="Legal and attribution sections"
-          className="flex gap-1 border-b border-slate-100 bg-slate-50/70 px-6 py-2"
+          className="flex shrink-0 gap-1 border-b border-slate-100 bg-slate-50/70 px-4 py-2 sm:px-6"
         >
           <button
             type="button"
@@ -155,7 +160,7 @@ export function LegalModal({
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto px-6 py-5 text-sm leading-relaxed text-slate-700">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 text-sm leading-relaxed text-slate-700 sm:px-6 sm:py-5">
           {activeSection === "credits" ? (
             <div className="space-y-5">
               <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
@@ -302,11 +307,11 @@ export function LegalModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-slate-100 bg-slate-50/60 px-6 py-3">
+        <div className="flex shrink-0 items-center justify-end border-t border-slate-100 bg-slate-50/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
           >
             Close
           </button>

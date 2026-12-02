@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { X, Sparkles, Play, Check, ArrowRight } from "lucide-react";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 export const SHORTCUTS_TOUR_STORAGE_KEY = "catchem:shortcuts-tour-seen:v1";
 
@@ -30,6 +31,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
   onClose,
   onReplayWalkthrough,
 }) => {
+  useBodyScrollLock(isOpen);
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -46,15 +48,15 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="ce-force-dark-slate relative w-full max-w-lg rounded-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md"
+        className="ce-force-dark-slate ce-sheet-enter relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
               <Sparkles className="h-5 w-5" />
@@ -74,7 +76,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         </div>
 
         {/* Content - 3 Groups */}
-        <div className="max-h-[65vh] space-y-6 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5 sm:max-h-[65dvh] sm:px-6">
           {/* Workspace */}
           <div>
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-indigo-400">
@@ -159,7 +161,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800 bg-slate-900/40 px-6 py-4 rounded-b-2xl">
+        <div className="flex shrink-0 flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800 bg-slate-900/40 px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4 sm:rounded-b-2xl">
           <p className="text-xs text-slate-400 text-center sm:text-left">
             Single-key shortcuts are paused while typing in inputs.
           </p>

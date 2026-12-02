@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { searchOmnisearch } from "../data/search.ts";
 import type {
   OmnisearchIndex,
@@ -72,6 +73,8 @@ export function OmnisearchModal({
   const [expandedCategories, setExpandedCategories] = useState<
     Set<SearchCategory>
   >(() => new Set());
+
+  useBodyScrollLock(isOpen);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -230,15 +233,15 @@ export function OmnisearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-4"
+      className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
       onMouseDown={handleBackdropMouseDown}
       role="dialog"
       aria-modal="true"
       aria-label={`Search ${gameName}`}
     >
-      <div className="w-full max-w-2xl flex flex-col gap-2.5">
+      <div className="flex h-[100dvh] w-full flex-col bg-slate-100 sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:bg-transparent">
         {/* Top search input bar */}
-        <div className="bg-white rounded-xl shadow-2xl border border-slate-200/80 px-4 py-3 flex items-center gap-3">
+        <div className="bg-white px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 border-b border-slate-200/80 flex items-center gap-2.5 sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl">
           <Search
             className="h-5 w-5 shrink-0 text-slate-400"
             aria-hidden="true"
@@ -246,6 +249,7 @@ export function OmnisearchModal({
           <input
             ref={inputRef}
             type="text"
+            enterKeyHint="search"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -259,14 +263,35 @@ export function OmnisearchModal({
             spellCheck={false}
             className="flex-1 min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
-          <span className="shrink-0 text-xs font-medium text-slate-400 whitespace-nowrap">
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setActiveIndex(0);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+          <span className="hidden shrink-0 text-xs font-medium text-slate-400 whitespace-nowrap sm:inline">
             {gameName}
           </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 sm:hidden cursor-pointer"
+          >
+            Cancel
+          </button>
         </div>
 
         {/* Results panel + footer */}
-        <div className="bg-white rounded-xl shadow-2xl border border-slate-200/80 overflow-hidden">
-          <div className="max-h-[65vh] overflow-y-auto py-2">
+        <div className="flex flex-1 min-h-0 flex-col bg-white overflow-hidden sm:flex-none sm:rounded-xl sm:border sm:border-slate-200/80 sm:shadow-2xl">
+          <div className="flex-1 overflow-y-auto overscroll-contain py-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[65dvh] sm:pb-2">
             {visibleItems.length === 0 ? (
               <div className="px-4 py-10 text-center text-sm text-slate-500">
                 {trimmedQuery
@@ -297,7 +322,7 @@ export function OmnisearchModal({
                               setActiveIndex(flatIndex);
                             }}
                             onClick={() => selectItem(item)}
-                            className={`w-full px-4 py-2 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                            className={`w-full min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 transition-colors cursor-pointer ${
                               isActive
                                 ? "bg-indigo-50/90"
                                 : "hover:bg-slate-50"
@@ -313,9 +338,11 @@ export function OmnisearchModal({
                                 </span>
                               ) : null}
                             </span>
-                            <span className="shrink-0 text-xs text-slate-500 truncate max-w-[50%] text-right">
-                              {item.subtitle}
-                            </span>
+                            {item.subtitle && (
+                              <span className="text-xs text-slate-500 truncate sm:shrink-0 sm:max-w-[50%] sm:text-right">
+                                {item.subtitle}
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -325,7 +352,7 @@ export function OmnisearchModal({
                         <button
                           type="button"
                           onClick={() => handleExpandCategory(group.category)}
-                          className="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                          className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
                         >
                           {formatShowMoreLabel(
                             group.category,
@@ -340,7 +367,7 @@ export function OmnisearchModal({
             )}
           </div>
 
-          <div className="border-t border-slate-100 bg-slate-50/90 px-4 py-2 text-xs text-slate-500">
+          <div className="hidden sm:block border-t border-slate-100 bg-slate-50/90 px-4 py-2 text-xs text-slate-500">
             Enter opens the highlighted result in a new tab. Arrow keys move
             between results.
           </div>

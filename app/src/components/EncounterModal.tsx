@@ -7,6 +7,7 @@ import {
   type ReactElement,
 } from "react";
 import { Search, Trash2, X } from "lucide-react";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { PokemonBoxIcon } from "./PokemonSprite";
 import {
   findDupeEncounter,
@@ -139,6 +140,8 @@ export function EncounterModal({
   const [spriteFallback, setSpriteFallback] = useState<boolean>(false);
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -358,7 +361,7 @@ export function EncounterModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -368,15 +371,18 @@ export function EncounterModal({
       aria-modal="true"
       aria-labelledby="encounter-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
-          <div>
+      <div className="ce-sheet-enter flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl">
+        <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
+        <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
               {existing ? "Edit encounter" : "Log encounter"}
             </p>
             <h2
               id="encounter-modal-title"
-              className="mt-0.5 text-lg font-semibold text-slate-900"
+              className="mt-0.5 truncate text-lg font-semibold text-slate-900"
             >
               {locationName}
             </h2>
@@ -384,14 +390,15 @@ export function EncounterModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
           {/* Outcome segmented control (hidden when restricted to game starters) */}
           {!(isStarterSlot && wildChips.length > 0) && (
             <div>
@@ -409,7 +416,7 @@ export function EncounterModal({
                         setOutcome(opt.value);
                         setValidationError(null);
                       }}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                      className={`min-h-[38px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                         active
                           ? "bg-slate-900 text-white shadow-xs"
                           : "text-slate-600 hover:text-slate-900"
@@ -540,6 +547,7 @@ export function EncounterModal({
                   <input
                     id="encounter-pokemon-search"
                     type="text"
+                    enterKeyHint="search"
                     value={searchQuery}
                     onFocus={() => setDropdownOpen(true)}
                     onChange={(event) => {
@@ -551,7 +559,7 @@ export function EncounterModal({
                         ? "Search to switch Pokémon..."
                         : "Search any Pokémon (e.g. Chimchar, Eevee, Rotom)..."
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-8 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
 
@@ -623,8 +631,8 @@ export function EncounterModal({
               )}
 
               {/* Nickname and Level */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
                   <label
                     htmlFor="encounter-nickname"
                     className="block text-xs font-medium text-slate-700"
@@ -637,7 +645,7 @@ export function EncounterModal({
                     value={nickname}
                     onChange={(event) => setNickname(event.target.value)}
                     placeholder="Optional nickname"
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -650,12 +658,13 @@ export function EncounterModal({
                   <input
                     id="encounter-level"
                     type="number"
+                    inputMode="numeric"
                     min={1}
                     max={100}
                     value={levelInput}
                     onChange={(event) => setLevelInput(event.target.value)}
                     placeholder="Lv."
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
               </div>
@@ -673,7 +682,7 @@ export function EncounterModal({
                         key={opt.value}
                         type="button"
                         onClick={() => setStatus(opt.value)}
-                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                        className={`min-h-[38px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                           active
                             ? opt.value === "dead"
                               ? "bg-rose-600 text-white shadow-xs"
@@ -709,7 +718,7 @@ export function EncounterModal({
                     value={deathNote}
                     onChange={(event) => setDeathNote(event.target.value)}
                     placeholder="e.g. Lost to the rival's Piplup on Route 203."
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
                   />
                 </div>
               )}
@@ -721,15 +730,16 @@ export function EncounterModal({
                 : "This encounter will be marked as skipped."}
             </p>
           )}
+          </div>
 
-          {/* Action footer */}
-          <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          {/* Sticky action footer */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
             <div>
               {existing && onDelete && (
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+                  className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -740,13 +750,13 @@ export function EncounterModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                className="min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800"
+                className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 cursor-pointer"
               >
                 Save encounter
               </button>

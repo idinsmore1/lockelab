@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { Check, Upload, X } from "lucide-react";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 
@@ -75,6 +76,8 @@ export function NewRunModal({
   );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useBodyScrollLock(isOpen);
 
   const catalogById = useMemo(() => {
     const map = new Map<string, GameCatalogEntry>();
@@ -163,7 +166,7 @@ export function NewRunModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (canClose && event.target === event.currentTarget) {
           onClose();
@@ -173,8 +176,11 @@ export function NewRunModal({
       aria-modal="true"
       aria-labelledby="new-run-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+      <div className="ce-sheet-enter flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl">
+        <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
+        <div className="flex shrink-0 items-start justify-between border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h2
               id="new-run-modal-title"
@@ -191,7 +197,7 @@ export function NewRunModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              className="inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
               aria-label="Close modal"
             >
               <X className="h-4 w-4" />
@@ -199,7 +205,8 @@ export function NewRunModal({
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
           {/* Game selection cards */}
           <div>
             <span className="block text-xs font-medium text-slate-700">
@@ -270,7 +277,7 @@ export function NewRunModal({
                 setHasEditedName(true);
               }}
               placeholder={fallbackSuggestion}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
             />
           </div>
 
@@ -312,16 +319,18 @@ export function NewRunModal({
             </div>
           </div>
 
-          {/* Footer: import existing run or create */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          </div>
+
+          {/* Sticky footer: import existing run or create */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
             <div>
               <button
                 type="button"
                 onClick={handleImportClick}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5 text-slate-500" />
-                Import run JSON
+                Import JSON
               </button>
               <input
                 ref={fileInputRef}
@@ -338,7 +347,7 @@ export function NewRunModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                  className="min-h-[40px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -346,7 +355,7 @@ export function NewRunModal({
               <button
                 type="submit"
                 disabled={!selectedGame}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 Start run
               </button>
