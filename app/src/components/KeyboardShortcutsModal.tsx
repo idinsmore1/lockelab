@@ -119,6 +119,19 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 keys={["X"]}
                 label="Close active tab (keeps Run & Roster pinned)"
               />
+              <ShortcutRow
+                keys={["["]}
+                altKeys={["]"]}
+                label="Switch to previous / next tab"
+              />
+              <ShortcutRow
+                keys={["1–9"]}
+                label="Jump directly to tab 1–8 (9 = last tab)"
+              />
+              <ShortcutRow
+                keys={["`"]}
+                label="Flip between your last two active tabs"
+              />
             </div>
           </div>
 
@@ -209,6 +222,9 @@ export type WalkthroughShortcutAction =
   | "roster"
   | "run"
   | "new-tab"
+  | "cycle-tab"
+  | "flip-tab"
+  | "jump-tab"
   | "close-tab"
   | "search"
   | "shortcuts";
@@ -267,6 +283,29 @@ const TOUR_STEPS: TourStep[] = [
     display: "N",
     title: "Open a New Tab",
     desc: "Press N to open a new empty tab with a centered search bar.",
+  },
+  {
+    action: "cycle-tab",
+    key: "[",
+    display: "[",
+    altKeys: ["]"],
+    altDisplay: "]",
+    title: "Cycle Previous / Next Tab",
+    desc: "Press [ or ] to step smoothly through your open tabs.",
+  },
+  {
+    action: "flip-tab",
+    key: "`",
+    display: "`",
+    title: "Flip Last Two Tabs",
+    desc: "Press ` (backtick) to bounce between your two most recent tabs.",
+  },
+  {
+    action: "jump-tab",
+    key: "1",
+    display: "1–9",
+    title: "Jump Directly to Any Tab",
+    desc: "Press 1–8 to jump straight to a tab position, or 9 for the last tab.",
   },
   {
     action: "close-tab",

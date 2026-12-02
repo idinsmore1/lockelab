@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
   DamageCalcWorkspace,
   type CalcTrainerQueue,
@@ -127,6 +127,16 @@ function WorkspaceShell({
   const [walkthroughStepAction, setWalkthroughStepAction] =
     useState<WalkthroughShortcutAction | null>(null);
 
+  const lastActiveTabIdRef = useRef<string>(activeTabId);
+  const previousTabIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (lastActiveTabIdRef.current !== activeTabId) {
+      previousTabIdRef.current = lastActiveTabIdRef.current;
+      lastActiveTabIdRef.current = activeTabId;
+    }
+  }, [activeTabId]);
+
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => {
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
@@ -224,9 +234,20 @@ function WorkspaceShell({
       }
       const keyLower = event.key.toLowerCase();
       const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
+      const isTabDigit =
+        isUnmodified &&
+        !event.shiftKey &&
+        event.key >= "1" &&
+        event.key <= "9";
+      const isTabNavKey =
+        isUnmodified &&
+        !event.shiftKey &&
+        (event.key === "[" || event.key === "]" || event.key === "`");
       if (
         !event.defaultPrevented &&
         (event.key === "/" ||
+          isTabDigit ||
+          isTabNavKey ||
           (isUnmodified &&
             (keyLower === "r" ||
               keyLower === "b" ||
@@ -254,6 +275,45 @@ function WorkspaceShell({
             event.preventDefault();
             setIsSearchOpen(true);
             notifyWalkthrough("search");
+          } else if (isTabDigit) {
+            const digit = Number(event.key);
+            const targetTab =
+              digit === 9 ? tabs[tabs.length - 1] : tabs[digit - 1];
+            if (targetTab) {
+              event.preventDefault();
+              setWorkspaceMode("tracker");
+              activateTab(targetTab.id);
+              notifyWalkthrough("jump-tab");
+            } else if (isWalkthroughOpen && walkthroughStepAction === "jump-tab") {
+              event.preventDefault();
+              notifyWalkthrough("jump-tab");
+            }
+          } else if (event.key === "[" || event.key === "]") {
+            if (tabs.length > 1) {
+              const currentIdx = tabs.findIndex((t) => t.id === activeTabId);
+              const baseIdx = currentIdx === -1 ? 0 : currentIdx;
+              const delta = event.key === "]" ? 1 : -1;
+              const nextIdx = (baseIdx + delta + tabs.length) % tabs.length;
+              event.preventDefault();
+              setWorkspaceMode("tracker");
+              activateTab(tabs[nextIdx].id);
+              notifyWalkthrough("cycle-tab");
+            }
+          } else if (event.key === "`") {
+            const prevId = previousTabIdRef.current;
+            if (
+              prevId &&
+              prevId !== activeTabId &&
+              tabs.some((t) => t.id === prevId)
+            ) {
+              event.preventDefault();
+              setWorkspaceMode("tracker");
+              activateTab(prevId);
+              notifyWalkthrough("flip-tab");
+            } else if (isWalkthroughOpen && walkthroughStepAction === "flip-tab") {
+              event.preventDefault();
+              notifyWalkthrough("flip-tab");
+            }
           } else if (keyLower === "n") {
             event.preventDefault();
             setWorkspaceMode("tracker");
@@ -306,6 +366,7 @@ function WorkspaceShell({
   }, [
     activateTab,
     activeTabId,
+    tabs,
     closeTab,
     openTab,
     isSearchOpen,
