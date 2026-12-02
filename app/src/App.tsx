@@ -6,6 +6,8 @@ import {
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
 import { LegalModal, type LegalSection } from "./components/LegalModal";
+import { MobileBottomNav } from "./components/MobileBottomNav";
+import { MobileSidebarSheet } from "./components/MobileSidebarSheet";
 import { NewRunModal } from "./components/NewRunModal";
 import { OmnisearchModal } from "./components/OmnisearchModal";
 import { PokemonSetModal } from "./components/PokemonSetModal";
@@ -13,6 +15,7 @@ import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
+import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
 import {
   KeyboardShortcutsModal,
   ShortcutsWalkthrough,
@@ -115,6 +118,7 @@ function WorkspaceShell({
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [calcTarget, setCalcTarget] = useState<{
     trainerId: string | null;
     partyIndex?: number;
@@ -145,9 +149,9 @@ function WorkspaceShell({
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
 
-  // Check first-visit walkthrough on mount
+  // Check first-visit walkthrough on mount (skip on touch-only mobile viewports)
   useEffect(() => {
-    if (!hasSeenShortcutsTour()) {
+    if (!hasSeenShortcutsTour() && !isTouchPrimaryViewport()) {
       // Small timeout to let initial render settle
       const timer = window.setTimeout(() => {
         setIsWalkthroughOpen(true);
@@ -263,6 +267,7 @@ function WorkspaceShell({
               keyLower === "escape"))) &&
         !isSearchOpen &&
         !isSettingsOpen &&
+        !isMobileSidebarOpen &&
         !isLegalModalOpen &&
         !isNewRunOpen &&
         !isShortcutsModalOpen &&
@@ -380,6 +385,7 @@ function WorkspaceShell({
     openTab,
     isSearchOpen,
     isSettingsOpen,
+    isMobileSidebarOpen,
     isLegalModalOpen,
     isNewRunOpen,
     isShortcutsModalOpen,
@@ -485,6 +491,7 @@ function WorkspaceShell({
             run={activeRun}
             pokemonSlug={activeTab.slug}
             onOpenTab={openTab}
+            onEditPokemonSet={setSetModalLocationId}
           />
         );
       case "location":
@@ -555,7 +562,7 @@ function WorkspaceShell({
   void catalog;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+    <div className="min-h-screen min-h-[100dvh] overflow-x-clip bg-slate-100 text-slate-900 flex flex-col">
       <TopBar
         activeRun={activeRun}
         runs={runs}
@@ -583,6 +590,7 @@ function WorkspaceShell({
               }
             : undefined
         }
+        onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
       />
 
       {workspaceMode === "tracker" ? (
@@ -600,7 +608,7 @@ function WorkspaceShell({
 
           <main
             className={`mx-auto w-full max-w-[1440px] flex-1 ${
-              isCompact ? "px-3 py-3 sm:px-4" : "px-4 py-6 sm:px-6"
+              isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
             }`}
           >
             <div
@@ -610,7 +618,7 @@ function WorkspaceShell({
             >
               <div className="min-w-0 flex-1">{renderActiveView()}</div>
               <aside
-                className={`w-full shrink-0 ${
+                className={`hidden w-full shrink-0 lg:block ${
                   isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
                 }`}
               >
@@ -629,7 +637,7 @@ function WorkspaceShell({
           </main>
         </>
       ) : (
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
           <DamageCalcWorkspace
             bundle={bundle}
             dexIndex={dexIndex}
@@ -652,8 +660,51 @@ function WorkspaceShell({
 
       <Footer onOpenLegal={onOpenLegal} />
 
+      <MobileBottomNav
+        workspaceMode={workspaceMode}
+        activeTabKind={activeTab.kind}
+        partyCount={partyCount}
+        isSidebarOpen={isMobileSidebarOpen}
+        onGoToRun={() => {
+          setIsMobileSidebarOpen(false);
+          setWorkspaceMode("tracker");
+          activateTab(RUN_TAB.id);
+        }}
+        onGoToRoster={() => {
+          setIsMobileSidebarOpen(false);
+          setWorkspaceMode("tracker");
+          activateTab(ROSTER_TAB.id);
+        }}
+        onOpenSearch={() => {
+          setIsMobileSidebarOpen(false);
+          setIsSearchOpen(true);
+        }}
+        onGoToCalc={() => {
+          setIsMobileSidebarOpen(false);
+          setWorkspaceMode("calc");
+        }}
+        onToggleSidebar={() => setIsMobileSidebarOpen((open) => !open)}
+      />
+
+      <MobileSidebarSheet
+        isOpen={isMobileSidebarOpen}
+        onClose={() => setIsMobileSidebarOpen(false)}
+        bundle={bundle}
+        dexIndex={dexIndex}
+        run={activeRun}
+        activeTab={activeTab}
+        onOpenTab={(kind, slug, label) => {
+          openTab(kind, slug, label);
+          setWorkspaceMode("tracker");
+        }}
+        onEditPokemonSet={setSetModalLocationId}
+        onExportRun={onExportRun}
+        onImportRunFile={onImportRunFile}
+      />
+
       <SettingsDrawer
         isOpen={isSettingsOpen}
+        feedbackUrl={feedbackUrl}
         onClose={() => setIsSettingsOpen(false)}
       />
 
@@ -1001,7 +1052,7 @@ function AppContent(): ReactElement {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-4 right-4 z-50 rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg ${
+          className={`fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:text-left ${
             toast.kind === "error"
               ? "bg-red-600 text-white"
               : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"

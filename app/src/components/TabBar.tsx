@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import {
   Backpack,
   Boxes,
@@ -80,11 +80,27 @@ export function TabBar({
   onOpenSearch,
 }: TabBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
+  const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    const activeEl = tabRefs.current[activeTabId];
+    activeEl?.scrollIntoView?.({
+      inline: "nearest",
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [activeTabId, tabs.length]);
+
+  const hasExtraTabs = tabs.some(
+    (tab) => tab.kind !== "run" && tab.kind !== "roster",
+  );
 
   return (
     <nav
       aria-label="Workspace tabs"
-      className={`flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-[var(--ce-tabbar)] px-4 ${
+      className={`${
+        hasExtraTabs ? "flex" : "hidden md:flex"
+      } items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-200 bg-[var(--ce-tabbar)] px-3 sm:px-4 ${
         isCompact ? "pt-1" : "pt-1.5"
       }`}
     >
@@ -95,6 +111,9 @@ export function TabBar({
         return (
           <div
             key={tab.id}
+            ref={(el) => {
+              tabRefs.current[tab.id] = el;
+            }}
             className={`group flex shrink-0 items-center transition-colors ${
               isActive
                 ? "rounded-t-lg border border-b-0 border-slate-200 bg-white font-semibold text-slate-900 shadow-xs"
@@ -119,7 +138,7 @@ export function TabBar({
                     : undefined
               }
               className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                isCompact ? "py-1" : "py-2 sm:py-1.5"
+                isCompact ? "py-1.5 sm:py-1" : "py-2.5 sm:py-1.5"
               } ${
                 canClose
                   ? isCompact
@@ -131,7 +150,7 @@ export function TabBar({
               }`}
             >
               {renderTabIcon(tab.kind)}
-              <span>{tab.label}</span>
+              <span className="max-w-[140px] truncate sm:max-w-none">{tab.label}</span>
             </button>
 
             {canClose && (
@@ -143,7 +162,7 @@ export function TabBar({
                 }}
                 aria-label={`Close ${tab.label} tab`}
                 title="Close tab (X)"
-                className="mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition hover:bg-slate-200/80 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:mr-1.5 sm:h-4 sm:w-4"
+                className="mr-1 inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 transition hover:bg-slate-200/80 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:mr-1.5 sm:h-4 sm:w-4"
               >
                 <X className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
               </button>
@@ -157,7 +176,7 @@ export function TabBar({
         onClick={onOpenSearch}
         aria-label="Open a new tab"
         title="New tab (N)"
-        className="mb-0.5 ml-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-300/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="mb-0.5 ml-0.5 inline-flex h-8 w-8 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-300/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         <Plus className="h-4 w-4" />
       </button>

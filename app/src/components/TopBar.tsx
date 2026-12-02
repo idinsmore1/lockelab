@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import {
+  Award,
   Calculator,
   Check,
   ChevronDown,
   MessageSquarePlus,
+  PanelRight,
   Plus,
   Search,
   Settings,
@@ -30,6 +32,7 @@ export interface TopBarProps {
   onOpenNewRun: () => void;
   onGoToRunTab?: () => void;
   onGoToLevelCapTrainer?: () => void;
+  onOpenMobileSidebar?: () => void;
 }
 
 /**
@@ -52,6 +55,7 @@ export function TopBar({
   onOpenNewRun,
   onGoToRunTab,
   onGoToLevelCapTrainer,
+  onOpenMobileSidebar,
 }: TopBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -89,31 +93,31 @@ export function TopBar({
   const activeLabel = activeRun ? activeRun.name : gameName || "Select run";
 
   return (
-    <header className="border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+    <header className="sticky top-0 z-30 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div
         className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${
-          isCompact ? "h-11" : "h-14"
+          isCompact ? "h-12 md:h-11" : "h-14"
         }`}
       >
         {/* Left: Brand, Run Switcher & Mode Toggle */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 shrink items-center gap-2 sm:gap-3 md:shrink-0">
           <button
             type="button"
             onClick={onGoToRunTab}
             title="Go to Run tab"
-            className="hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] sm:inline-flex sm:items-center"
+            className="hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:inline-flex lg:items-center"
           >
             Catch&apos;Em
           </button>
-          <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] sm:inline-block" />
+          <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
 
-          <div ref={dropdownRef} className="relative max-w-[130px] sm:max-w-[200px]">
+          <div ref={dropdownRef} className="relative min-w-0 max-w-[168px] sm:max-w-[210px] md:max-w-[140px] lg:max-w-[200px]">
             <button
               type="button"
               onClick={() => setDropdownOpen((open) => !open)}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
-              className={`inline-flex max-w-full items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2.5 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] cursor-pointer ${
+              className={`inline-flex min-h-[36px] md:min-h-0 max-w-full items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2.5 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] cursor-pointer ${
                 isCompact ? "py-1" : "py-1.5"
               }`}
             >
@@ -128,7 +132,7 @@ export function TopBar({
             {dropdownOpen && (
               <div
                 role="menu"
-                className="absolute left-0 z-50 mt-1.5 w-64 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-xl"
+                className="absolute left-0 z-50 mt-1.5 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-xl"
               >
                 <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                   Saved Runs
@@ -138,7 +142,7 @@ export function TopBar({
                     No saved runs yet
                   </div>
                 ) : (
-                  <div className="max-h-60 overflow-y-auto">
+                  <div className="max-h-60 overflow-y-auto overscroll-contain">
                     {runs.map((run) => {
                       const isActive = activeRun?.id === run.id;
                       return (
@@ -150,7 +154,7 @@ export function TopBar({
                             onSelectRun(run.id);
                             setDropdownOpen(false);
                           }}
-                          className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition ${
+                          className={`flex min-h-[40px] md:min-h-0 w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition ${
                             isActive
                               ? "bg-indigo-50 font-semibold text-indigo-700"
                               : "text-slate-700 hover:bg-slate-100"
@@ -174,7 +178,7 @@ export function TopBar({
                     setDropdownOpen(false);
                     onOpenNewRun();
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-indigo-600 transition hover:bg-indigo-50"
+                  className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-indigo-600 transition hover:bg-indigo-50"
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>New run</span>
@@ -186,7 +190,7 @@ export function TopBar({
           <div
             role="group"
             aria-label="Workspace mode"
-            className="inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)]"
+            className="hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)]"
           >
             <button
               type="button"
@@ -222,8 +226,8 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Center: Omnisearch Trigger */}
-        <div className="flex min-w-0 flex-1 justify-center px-1 sm:px-2">
+        {/* Center: Omnisearch Trigger (Desktop / Tablet; Mobile uses Bottom Nav Search) */}
+        <div className="hidden md:flex min-w-0 flex-1 justify-center px-1 sm:px-2">
           <button
             type="button"
             onClick={onOpenSearch}
@@ -237,15 +241,44 @@ export function TopBar({
                 Search Pokémon, trainers, routes, moves, items
               </span>
             </span>
-            <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] sm:inline-block">
+            <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] lg:inline-block">
               ⌘K
             </kbd>
           </button>
         </div>
 
         {/* Right: Run Stats, Settings & Beta Feedback */}
-        <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--ce-header-muted)] sm:gap-2.5">
-          <div className="hidden items-center gap-3 md:flex">
+        <div className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--ce-header-muted)] sm:gap-2">
+          {/* Compact Badges & Level Cap (Mobile & Tablet < lg) */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <button
+              type="button"
+              onClick={onGoToRunTab}
+              title="Badges earned — go to Run tab"
+              aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+              className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-header-chip)] px-2 py-1 text-[11px] font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition active:scale-95"
+            >
+              <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <span>
+                {badgesEarned}/{totalBadges}
+              </span>
+            </button>
+
+            {levelCap !== null && (
+              <button
+                type="button"
+                onClick={onGoToLevelCapTrainer}
+                disabled={!onGoToLevelCapTrainer}
+                title={levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer"}
+                className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 py-1 text-[11px] font-bold text-white tabular-nums shadow-xs transition active:scale-95 disabled:cursor-default"
+              >
+                <span className="opacity-85">Cap</span>
+                <span>{levelCap}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="hidden items-center gap-3 lg:flex">
             <button
               type="button"
               onClick={onGoToRunTab}
@@ -281,14 +314,29 @@ export function TopBar({
             )}
           </div>
 
-          <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] md:inline-block" />
+          <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+
+          {onOpenMobileSidebar && (
+            <button
+              type="button"
+              onClick={onOpenMobileSidebar}
+              title="Open Team & Run Info"
+              aria-label="Open Team and Run Info"
+              className={`hidden md:inline-flex lg:hidden items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
+                isCompact ? "py-1" : "py-1.5"
+              }`}
+            >
+              <PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" />
+              <span>Team</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onOpenSettings}
             title="Appearance & Settings (,)"
             aria-label="Open Appearance and Settings"
-            className={`inline-flex items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
+            className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 items-center justify-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
               isCompact ? "py-1" : "py-1.5"
             }`}
           >
@@ -302,7 +350,7 @@ export function TopBar({
             rel="noopener noreferrer"
             title="Report a bug or share beta feedback on GitHub"
             aria-label="Send beta feedback on GitHub"
-            className={`inline-flex items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
+            className={`hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
               isCompact ? "py-1" : "py-1.5"
             }`}
           >
