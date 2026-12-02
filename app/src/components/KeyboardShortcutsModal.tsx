@@ -112,6 +112,10 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 label="Jump to pinned Roster tab (Party, Box & Graveyard)"
               />
               <ShortcutRow
+                keys={["N"]}
+                label="Open a new tab via Omnisearch"
+              />
+              <ShortcutRow
                 keys={["X"]}
                 label="Close active tab (keeps Run & Roster pinned)"
               />
@@ -199,13 +203,27 @@ const ShortcutRow: React.FC<ShortcutRowProps> = ({ keys, altKeys, label }) => {
   );
 };
 
+export type WalkthroughShortcutAction =
+  | "calc"
+  | "tracker"
+  | "roster"
+  | "run"
+  | "new-tab"
+  | "close-tab"
+  | "search"
+  | "shortcuts";
+
 export interface ShortcutsWalkthroughProps {
   isOpen: boolean;
+  triggeredAction?: { action: WalkthroughShortcutAction; seq: number } | null;
+  onStepActionChange?: (action: WalkthroughShortcutAction | null) => void;
+  onManualNext?: (fromAction: WalkthroughShortcutAction) => void;
   onComplete: () => void;
   onDismiss: () => void;
 }
 
 interface TourStep {
+  action: WalkthroughShortcutAction;
   key: string;
   display: string;
   altKeys?: string[];
@@ -216,30 +234,49 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
+    action: "calc",
     key: "c",
     display: "C",
     title: "Switch to Damage Calc",
     desc: "Press C anytime to jump into the Damage Calculator.",
   },
   {
+    action: "tracker",
     key: "t",
     display: "T",
     title: "Back to Run Tracker",
     desc: "Press T to return to your Tracker workspace.",
   },
   {
+    action: "roster",
     key: "b",
     display: "B",
     title: "Open your Roster",
     desc: "Press B to manage your Party, Box, and Graveyard.",
   },
   {
+    action: "run",
     key: "r",
     display: "R",
     title: "Jump to Run Overview",
     desc: "Press R to jump straight back to your Run tab.",
   },
   {
+    action: "new-tab",
+    key: "n",
+    display: "N",
+    title: "Open a New Tab",
+    desc: "Press N to open a new empty tab with a centered search bar.",
+  },
+  {
+    action: "close-tab",
+    key: "x",
+    display: "X",
+    title: "Close Active Tab",
+    desc: "Press X to close the active tab (Run and Roster always stay pinned).",
+  },
+  {
+    action: "search",
     key: "/",
     display: "/",
     altKeys: ["k"],
@@ -248,6 +285,7 @@ const TOUR_STEPS: TourStep[] = [
     desc: "Press / (or ⌘K) to search any Pokémon, route, trainer, or move.",
   },
   {
+    action: "shortcuts",
     key: "escape",
     display: "Esc",
     title: "Shortcuts Cheatsheet",
@@ -257,6 +295,9 @@ const TOUR_STEPS: TourStep[] = [
 
 export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   isOpen,
+  triggeredAction = null,
+  onStepActionChange,
+  onManualNext,
   onComplete,
   onDismiss,
 }) => {
@@ -273,8 +314,18 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
     }
   }, [isOpen]);
 
+  // Report current expected action back to parent so unified key handlers stay in sync
+  useEffect(() => {
+    if (!onStepActionChange) return;
+    if (!isOpen || isFinishing) {
+      onStepActionChange(null);
+      return;
+    }
+    onStepActionChange(TOUR_STEPS[currentStepIdx]?.action ?? null);
+  }, [isOpen, isFinishing, currentStepIdx, onStepActionChange]);
+
   const advanceStep = useCallback(() => {
-    if (isFinishing) return;
+    if (isFinishing || completedFlash) return;
     setCompletedFlash(true);
 
     if (currentStepIdx >= TOUR_STEPS.length - 1) {
@@ -289,67 +340,16 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
         setCurrentStepIdx((prev) => prev + 1);
       }, 550);
     }
-  }, [currentStepIdx, isFinishing, onComplete]);
+  }, [completedFlash, currentStepIdx, isFinishing, onComplete]);
 
-  // Key listener
+  // Unified trigger from App.tsx's single keyboard handler
   useEffect(() => {
-    if (!isOpen || isFinishing) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const step = TOUR_STEPS[currentStepIdx];
-      if (!step) return;
-
-      const activeEl = document.activeElement;
-      const isTypingInput =
-        activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.tagName === "SELECT" ||
-          activeEl.hasAttribute("contenteditable"));
-
-      // For step 5 (/) or step 6 (Esc), allow typing inputs exceptions as requested
-      const isStep5 = currentStepIdx === 4;
-      const isStep6 = currentStepIdx === 5;
-
-      if (isTypingInput && !isStep5 && !isStep6) {
-        return; // paused while typing in inputs except 5 & 6
-      }
-
-      const keyLower = e.key.toLowerCase();
-      const codeLower = e.code.toLowerCase();
-
-      let matched = false;
-
-      if (step.key === "escape") {
-        if (keyLower === "escape" || codeLower === "escape") {
-          matched = true;
-        }
-      } else if (step.key === "/") {
-        if (keyLower === "/" || codeLower === "slash") {
-          matched = true;
-        }
-        if (
-          (e.metaKey || e.ctrlKey) &&
-          (keyLower === "k" || codeLower === "keyk")
-        ) {
-          matched = true;
-        }
-      } else {
-        if (keyLower === step.key || codeLower === `key${step.key}`) {
-          // If step has modifier requirement (none here except step 5 alt), check it
-          matched = true;
-        }
-      }
-
-      if (matched) {
-        // Do NOT call event.preventDefault() so real app shortcut also fires live!
-        advanceStep();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, currentStepIdx, isFinishing, advanceStep]);
+    if (!isOpen || isFinishing || completedFlash || !triggeredAction) return;
+    const step = TOUR_STEPS[currentStepIdx];
+    if (step && step.action === triggeredAction.action) {
+      advanceStep();
+    }
+  }, [isOpen, isFinishing, completedFlash, triggeredAction, currentStepIdx, advanceStep]);
 
   if (!isOpen) return null;
 
@@ -359,7 +359,7 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   );
 
   return (
-    <div className="shortcut-tour-enter fixed bottom-5 left-1/2 z-40 w-[min(92vw,460px)] -translate-x-1/2">
+    <div className="shortcut-tour-enter fixed bottom-5 left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2">
       <div className="relative rounded-2xl border border-slate-700/90 bg-[#161e2e]/95 text-white shadow-2xl backdrop-blur-md overflow-hidden">
         {/* Progress bar at top */}
         <div className="h-1 w-full bg-slate-800">
@@ -459,7 +459,10 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
               Try pressing the key now!
             </span>
             <button
-              onClick={advanceStep}
+              onClick={() => {
+                onManualNext?.(step.action);
+                advanceStep();
+              }}
               className="flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors cursor-pointer"
             >
               <span>Next</span>

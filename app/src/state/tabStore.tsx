@@ -30,6 +30,7 @@ export const INITIAL_TAB_STATE: TabWorkspaceState = {
 const VALID_TAB_KINDS: ReadonlySet<string> = new Set<TabKind>([
   "run",
   "roster",
+  "new",
   "pokemon",
   "location",
   "trainer",
@@ -54,11 +55,14 @@ export function encodeTabHash(gameId: string, tab: TabDescriptor): string {
   if (tab.kind === "roster") {
     return `#/${encodedGame}/roster`;
   }
+  if (tab.kind === "new") {
+    return `#/${encodedGame}/new`;
+  }
   return `#/${encodedGame}/${tab.kind}/${encodeURIComponent(tab.slug)}`;
 }
 
 /**
- * Parses a URL hash fragment (`#/<gameId>/run` or `#/<gameId>/<kind>/<slug>`).
+ * Parses a URL hash fragment (`#/<gameId>/run`, `#/<gameId>/roster`, `#/<gameId>/new`, or `#/<gameId>/<kind>/<slug>`).
  * Returns null if the hash is malformed or references an unknown TabKind.
  */
 export function decodeTabHash(
@@ -76,7 +80,10 @@ export function decodeTabHash(
   const parts = body.split("/");
   if (parts.length === 2) {
     const [rawGameId, rawKind] = parts;
-    if (!rawGameId || (rawKind !== "run" && rawKind !== "roster")) {
+    if (
+      !rawGameId ||
+      (rawKind !== "run" && rawKind !== "roster" && rawKind !== "new")
+    ) {
       return null;
     }
     try {
@@ -95,7 +102,12 @@ export function decodeTabHash(
     if (!rawGameId || !rawKind || !rawSlug) {
       return null;
     }
-    if (rawKind === "run" || rawKind === "roster" || !isValidTabKind(rawKind)) {
+    if (
+      rawKind === "run" ||
+      rawKind === "roster" ||
+      rawKind === "new" ||
+      !isValidTabKind(rawKind)
+    ) {
       return null;
     }
     try {

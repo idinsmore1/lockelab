@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   MapPin,
   Plus,
+  Search,
   Swords,
   Tag,
   User,
@@ -48,6 +49,8 @@ function renderTabIcon(kind: TabKind): ReactElement {
       return <LayoutDashboard className={iconClass} />;
     case "roster":
       return <Boxes className={iconClass} />;
+    case "new":
+      return <Search className={iconClass} />;
     case "pokemon":
       return <PokeBallIcon className={iconClass} />;
     case "location":
@@ -139,8 +142,8 @@ export function TabBar({
       <button
         type="button"
         onClick={onOpenSearch}
-        aria-label="Open search to add tab"
-        title="Open search (⌘K)"
+        aria-label="Open a new tab"
+        title="New tab (N)"
         className="mb-0.5 ml-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-300/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         <Plus className="h-4 w-4" />

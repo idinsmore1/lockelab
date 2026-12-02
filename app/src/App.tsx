@@ -17,6 +17,7 @@ import {
   ShortcutsWalkthrough,
   hasSeenShortcutsTour,
   markShortcutsTourSeen,
+  type WalkthroughShortcutAction,
 } from "./components/KeyboardShortcutsModal";
 import {
   buildDerivedDexIndex,
@@ -34,6 +35,7 @@ import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle, GameCatalog } from "./types/bundle";
 import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
 import { LocationView } from "./views/LocationView";
+import { NewTabView } from "./views/NewTabView";
 import { PokemonView } from "./views/PokemonView";
 import { AbilityView, ItemView, MoveView, TypeView } from "./views/ReferenceViews";
 import { RosterView } from "./views/RosterView";
@@ -51,6 +53,8 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
       return "Run";
     case "roster":
       return "Roster";
+    case "new":
+      return "New tab";
     case "pokemon":
       return bundle.pokemon[slug]?.display_name ?? null;
     case "location":
@@ -116,6 +120,16 @@ function WorkspaceShell({
   const [searchOpensNewTab, setSearchOpensNewTab] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
+  const [walkthroughTrigger, setWalkthroughTrigger] = useState<{
+    action: WalkthroughShortcutAction;
+    seq: number;
+  } | null>(null);
+  const [walkthroughStepAction, setWalkthroughStepAction] =
+    useState<WalkthroughShortcutAction | null>(null);
+
+  const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => {
+    setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   // Check first-visit walkthrough on mount
   useEffect(() => {
@@ -199,7 +213,13 @@ function WorkspaceShell({
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setIsSearchOpen((prev) => !prev);
+        setIsSearchOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            notifyWalkthrough("search");
+          }
+          return next;
+        });
         return;
       }
       const keyLower = event.key.toLowerCase();
@@ -210,6 +230,7 @@ function WorkspaceShell({
           (isUnmodified &&
             (keyLower === "r" ||
               keyLower === "b" ||
+              keyLower === "n" ||
               keyLower === "x" ||
               keyLower === "t" ||
               keyLower === "c" ||
@@ -232,31 +253,50 @@ function WorkspaceShell({
           if (event.key === "/") {
             event.preventDefault();
             setIsSearchOpen(true);
+            notifyWalkthrough("search");
+          } else if (keyLower === "n") {
+            event.preventDefault();
+            setWorkspaceMode("tracker");
+            openTab("new", "", "New tab", { newTab: true });
+            notifyWalkthrough("new-tab");
           } else if (keyLower === "escape") {
             event.preventDefault();
             setIsShortcutsModalOpen(true);
+            notifyWalkthrough("shortcuts");
           } else if (keyLower === "r") {
             event.preventDefault();
             setWorkspaceMode("tracker");
             activateTab(RUN_TAB.id);
+            notifyWalkthrough("run");
           } else if (keyLower === "b") {
             event.preventDefault();
             setWorkspaceMode("tracker");
             activateTab(ROSTER_TAB.id);
+            notifyWalkthrough("roster");
           } else if (keyLower === "t") {
             event.preventDefault();
             setWorkspaceMode("tracker");
+            notifyWalkthrough("tracker");
           } else if (keyLower === "c") {
             event.preventDefault();
             setWorkspaceMode("calc");
-          } else if (
-            keyLower === "x" &&
-            workspaceMode === "tracker" &&
-            activeTabId !== RUN_TAB.id &&
-            activeTabId !== ROSTER_TAB.id
-          ) {
-            event.preventDefault();
-            closeTab(activeTabId);
+            notifyWalkthrough("calc");
+          } else if (keyLower === "x") {
+            if (
+              workspaceMode === "tracker" &&
+              activeTabId !== RUN_TAB.id &&
+              activeTabId !== ROSTER_TAB.id
+            ) {
+              event.preventDefault();
+              closeTab(activeTabId);
+              notifyWalkthrough("close-tab");
+            } else if (
+              isWalkthroughOpen &&
+              walkthroughStepAction === "close-tab"
+            ) {
+              event.preventDefault();
+              notifyWalkthrough("close-tab");
+            }
           }
         }
       }
@@ -267,13 +307,17 @@ function WorkspaceShell({
     activateTab,
     activeTabId,
     closeTab,
+    openTab,
     isSearchOpen,
     isLegalModalOpen,
     isNewRunOpen,
     isShortcutsModalOpen,
+    isWalkthroughOpen,
+    walkthroughStepAction,
     encounterModalLocationId,
     setModalLocationId,
     workspaceMode,
+    notifyWalkthrough,
   ]);
 
   const handleOpenEncounterModal = useCallback((locationId: string) => {
@@ -350,6 +394,16 @@ function WorkspaceShell({
             onEditPokemonSet={setSetModalLocationId}
             onOpenEncounterModal={handleOpenEncounterModal}
             onOpenCalc={() => setWorkspaceMode("calc")}
+          />
+        );
+      case "new":
+        return (
+          <NewTabView
+            gameName={bundle.meta.name}
+            omnisearchIndex={omnisearchIndex}
+            nextBossId={nextBoss?.id ?? null}
+            autoFocus={!isWalkthroughOpen}
+            onSelect={(kind, slug, label) => openTab(kind, slug, label)}
           />
         );
       case "pokemon":
@@ -467,8 +521,8 @@ function WorkspaceShell({
             onActivate={activateTab}
             onClose={closeTab}
             onOpenSearch={() => {
-              setSearchOpensNewTab(true);
-              setIsSearchOpen(true);
+              setWorkspaceMode("tracker");
+              openTab("new", "", "New tab", { newTab: true });
             }}
           />
 
@@ -523,6 +577,10 @@ function WorkspaceShell({
         onClose={() => {
           setIsSearchOpen(false);
           setSearchOpensNewTab(false);
+          if (isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
+            setIsShortcutsModalOpen(true);
+            notifyWalkthrough("shortcuts");
+          }
         }}
       />
 
@@ -537,6 +595,14 @@ function WorkspaceShell({
 
       <ShortcutsWalkthrough
         isOpen={isWalkthroughOpen}
+        triggeredAction={walkthroughTrigger}
+        onStepActionChange={setWalkthroughStepAction}
+        onManualNext={(fromAction) => {
+          if (fromAction === "new-tab" || fromAction === "search") {
+            setIsSearchOpen(false);
+            setSearchOpensNewTab(false);
+          }
+        }}
         onComplete={() => {
           markShortcutsTourSeen();
           setIsWalkthroughOpen(false);
