@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Check, MessageSquarePlus, Monitor, Moon, RotateCcw, Sun, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import {
   ACCENTS,
   THEMES,
@@ -120,20 +121,7 @@ export function SettingsDrawer({
 
   const [filter, setFilter] = useState<ThemeFilter>("all");
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose, { exclusive: true });
 
   if (!isOpen) {
     return null;

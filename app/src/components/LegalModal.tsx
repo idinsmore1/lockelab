@@ -1,7 +1,8 @@
-import { useEffect, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { ExternalLink, Scale, ShieldCheck, X } from "lucide-react";
 import { GITHUB_REPO_URL } from "../data/feedback";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 export type LegalSection = "credits" | "privacy";
 
@@ -64,19 +65,7 @@ export function LegalModal({
   onClose,
 }: LegalModalProps): ReactElement | null {
   useBodyScrollLock(activeSection !== null);
-  useEffect(() => {
-    if (!activeSection) {
-      return;
-    }
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeSection, onClose]);
+  useEscapeKey(Boolean(activeSection), onClose, { preventDefault: true });
 
   if (!activeSection) {
     return null;

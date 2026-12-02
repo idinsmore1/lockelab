@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
 import { Search, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import {
   formatShowMoreLabel,
   useOmnisearchResults,
@@ -67,21 +68,7 @@ export function OmnisearchModal({
   }, [isOpen]);
 
   // Allow Escape to close the modal even if focus moved off the input.
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const handleWindowKeyDown = (event: globalThis.KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleWindowKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleWindowKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose, { preventDefault: true });
 
   const { visibleGroups, visibleItems } = useOmnisearchResults(
     omnisearchIndex,

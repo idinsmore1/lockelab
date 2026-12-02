@@ -263,127 +263,119 @@ function WorkspaceShell({
         isUnmodified &&
         !event.shiftKey &&
         (event.key === "[" || event.key === "]" || event.key === "`");
-      if (
-        !event.defaultPrevented &&
-        (event.key === "/" ||
-          event.key === "," ||
-          isTabDigit ||
-          isTabNavKey ||
-          (isUnmodified &&
-            (keyLower === "r" ||
-              keyLower === "b" ||
-              keyLower === "n" ||
-              keyLower === "x" ||
-              keyLower === "t" ||
-              keyLower === "c" ||
-              keyLower === "escape"))) &&
-        !isSearchOpen &&
-        !isSettingsOpen &&
-        !isMobileSidebarOpen &&
-        !isLegalModalOpen &&
-        !isNewRunOpen &&
-        !isShortcutsModalOpen &&
-        encounterModalLocationId === null &&
-        setModalLocationId === null
-      ) {
-        const target = event.target as HTMLElement | null;
-        const tag = target?.tagName?.toLowerCase() ?? "";
-        const isTyping =
-          tag === "input" ||
-          tag === "textarea" ||
-          tag === "select" ||
-          Boolean(target?.isContentEditable);
-        if (!isTyping) {
-          if (event.key === "/") {
-            event.preventDefault();
-            setIsSearchOpen(true);
-            notifyWalkthrough("search");
-          } else if (event.key === ",") {
-            event.preventDefault();
-            setIsSettingsOpen(true);
-          } else if (isTabDigit) {
-            const digit = Number(event.key);
-            const targetTab =
-              digit === 9 ? tabs[tabs.length - 1] : tabs[digit - 1];
-            if (targetTab) {
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(targetTab.id);
-              notifyWalkthrough("jump-tab");
-            } else if (isWalkthroughOpen && walkthroughStepAction === "jump-tab") {
-              event.preventDefault();
-              notifyWalkthrough("jump-tab");
-            }
-          } else if (event.key === "[" || event.key === "]") {
-            if (tabs.length > 1) {
-              const currentIdx = tabs.findIndex((t) => t.id === activeTabId);
-              const baseIdx = currentIdx === -1 ? 0 : currentIdx;
-              const delta = event.key === "]" ? 1 : -1;
-              const nextIdx = (baseIdx + delta + tabs.length) % tabs.length;
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(tabs[nextIdx].id);
-              notifyWalkthrough("cycle-tab");
-            }
-          } else if (event.key === "`") {
-            const prevId = previousTabIdRef.current;
-            if (
-              prevId &&
-              prevId !== activeTabId &&
-              tabs.some((t) => t.id === prevId)
-            ) {
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(prevId);
-              notifyWalkthrough("flip-tab");
-            } else if (isWalkthroughOpen && walkthroughStepAction === "flip-tab") {
-              event.preventDefault();
-              notifyWalkthrough("flip-tab");
-            }
-          } else if (keyLower === "n") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            openTab("new", "", "New tab", { newTab: true });
-            notifyWalkthrough("new-tab");
-          } else if (keyLower === "escape") {
-            event.preventDefault();
-            setIsShortcutsModalOpen(true);
-            notifyWalkthrough("shortcuts");
-          } else if (keyLower === "r") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            activateTab(RUN_TAB.id);
-            notifyWalkthrough("run");
-          } else if (keyLower === "b") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            activateTab(ROSTER_TAB.id);
-            notifyWalkthrough("roster");
-          } else if (keyLower === "t") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            notifyWalkthrough("tracker");
-          } else if (keyLower === "c") {
-            event.preventDefault();
-            setWorkspaceMode("calc");
-            notifyWalkthrough("calc");
-          } else if (keyLower === "x") {
-            if (
-              workspaceMode === "tracker" &&
-              activeTabId !== RUN_TAB.id &&
-              activeTabId !== ROSTER_TAB.id
-            ) {
-              event.preventDefault();
-              closeTab(activeTabId);
-              notifyWalkthrough("close-tab");
-            } else if (
-              isWalkthroughOpen &&
-              walkthroughStepAction === "close-tab"
-            ) {
-              event.preventDefault();
-              notifyWalkthrough("close-tab");
-            }
-          }
+      const anyOverlayOpen =
+        isSearchOpen ||
+        isSettingsOpen ||
+        isMobileSidebarOpen ||
+        isLegalModalOpen ||
+        isNewRunOpen ||
+        isShortcutsModalOpen ||
+        encounterModalLocationId !== null ||
+        setModalLocationId !== null;
+      if (event.defaultPrevented || anyOverlayOpen) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase() ?? "";
+      const isTyping =
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        Boolean(target?.isContentEditable);
+      if (isTyping) {
+        return;
+      }
+
+      if (event.key === "/") {
+        event.preventDefault();
+        setIsSearchOpen(true);
+        notifyWalkthrough("search");
+      } else if (event.key === ",") {
+        event.preventDefault();
+        setIsSettingsOpen(true);
+      } else if (isTabDigit) {
+        const digit = Number(event.key);
+        const targetTab =
+          digit === 9 ? tabs[tabs.length - 1] : tabs[digit - 1];
+        if (targetTab) {
+          event.preventDefault();
+          setWorkspaceMode("tracker");
+          activateTab(targetTab.id);
+          notifyWalkthrough("jump-tab");
+        } else if (isWalkthroughOpen && walkthroughStepAction === "jump-tab") {
+          event.preventDefault();
+          notifyWalkthrough("jump-tab");
+        }
+      } else if (isTabNavKey && event.key !== "`") {
+        if (tabs.length > 1) {
+          const currentIdx = tabs.findIndex((t) => t.id === activeTabId);
+          const baseIdx = currentIdx === -1 ? 0 : currentIdx;
+          const delta = event.key === "]" ? 1 : -1;
+          const nextIdx = (baseIdx + delta + tabs.length) % tabs.length;
+          event.preventDefault();
+          setWorkspaceMode("tracker");
+          activateTab(tabs[nextIdx].id);
+          notifyWalkthrough("cycle-tab");
+        }
+      } else if (isTabNavKey) {
+        const prevId = previousTabIdRef.current;
+        if (
+          prevId &&
+          prevId !== activeTabId &&
+          tabs.some((t) => t.id === prevId)
+        ) {
+          event.preventDefault();
+          setWorkspaceMode("tracker");
+          activateTab(prevId);
+          notifyWalkthrough("flip-tab");
+        } else if (isWalkthroughOpen && walkthroughStepAction === "flip-tab") {
+          event.preventDefault();
+          notifyWalkthrough("flip-tab");
+        }
+      } else if (!isUnmodified) {
+        // The letter shortcuts below only fire without Cmd/Ctrl/Alt.
+      } else if (keyLower === "n") {
+        event.preventDefault();
+        setWorkspaceMode("tracker");
+        openTab("new", "", "New tab", { newTab: true });
+        notifyWalkthrough("new-tab");
+      } else if (keyLower === "escape") {
+        event.preventDefault();
+        setIsShortcutsModalOpen(true);
+        notifyWalkthrough("shortcuts");
+      } else if (keyLower === "r") {
+        event.preventDefault();
+        setWorkspaceMode("tracker");
+        activateTab(RUN_TAB.id);
+        notifyWalkthrough("run");
+      } else if (keyLower === "b") {
+        event.preventDefault();
+        setWorkspaceMode("tracker");
+        activateTab(ROSTER_TAB.id);
+        notifyWalkthrough("roster");
+      } else if (keyLower === "t") {
+        event.preventDefault();
+        setWorkspaceMode("tracker");
+        notifyWalkthrough("tracker");
+      } else if (keyLower === "c") {
+        event.preventDefault();
+        setWorkspaceMode("calc");
+        notifyWalkthrough("calc");
+      } else if (keyLower === "x") {
+        if (
+          workspaceMode === "tracker" &&
+          activeTabId !== RUN_TAB.id &&
+          activeTabId !== ROSTER_TAB.id
+        ) {
+          event.preventDefault();
+          closeTab(activeTabId);
+          notifyWalkthrough("close-tab");
+        } else if (
+          isWalkthroughOpen &&
+          walkthroughStepAction === "close-tab"
+        ) {
+          event.preventDefault();
+          notifyWalkthrough("close-tab");
         }
       }
     };

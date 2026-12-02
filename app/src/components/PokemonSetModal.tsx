@@ -1,11 +1,11 @@
 import {
-  useEffect,
   useMemo,
   useState,
   type ReactElement,
 } from "react";
 import { ClipboardPaste, Sparkles, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import {
   calculateActualStats,
   clampInt,
@@ -101,15 +101,7 @@ export function PokemonSetModal({
 
   useBodyScrollLock(true);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  useEscapeKey(true, onClose);
 
   const pokemon: PokemonEntry | undefined = record.pokemonSlug
     ? bundle.pokemon[record.pokemonSlug]

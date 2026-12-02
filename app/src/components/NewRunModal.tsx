@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Check, Upload, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 
@@ -102,16 +103,7 @@ export function NewRunModal({
     setSelectedRules(DEFAULT_RUN_RULES);
   }, [isOpen, catalog]);
 
-  useEffect(() => {
-    if (!isOpen || !canClose) return;
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, canClose, onClose]);
+  useEscapeKey(isOpen && canClose, onClose);
 
   if (!isOpen) {
     return null;

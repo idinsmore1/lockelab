@@ -1,6 +1,7 @@
-import { useEffect, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import { Sidebar, type SidebarProps } from "./Sidebar";
 
 export interface MobileSidebarSheetProps extends SidebarProps {
@@ -22,20 +23,7 @@ export function MobileSidebarSheet({
 }: MobileSidebarSheetProps): ReactElement | null {
   useBodyScrollLock(isOpen);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [isOpen, onClose]);
+  useEscapeKey(isOpen, onClose, { exclusive: true });
 
   if (!isOpen) {
     return null;
