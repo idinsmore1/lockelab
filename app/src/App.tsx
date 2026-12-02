@@ -403,6 +403,11 @@ function WorkspaceShell({
     setEncounterModalLocationId(null);
   }, []);
 
+  const handleFinishWalkthrough = useCallback(() => {
+    markShortcutsTourSeen();
+    setIsWalkthroughOpen(false);
+  }, []);
+
   const handleOpenCalcForTrainer = useCallback(
     (trainerId: string, partyIndex?: number) => {
       const queue = getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId);
@@ -737,19 +742,13 @@ function WorkspaceShell({
             setSearchOpensNewTab(false);
           }
         }}
-        onComplete={() => {
-          markShortcutsTourSeen();
-          setIsWalkthroughOpen(false);
-        }}
-        onDismiss={() => {
-          markShortcutsTourSeen();
-          setIsWalkthroughOpen(false);
-        }}
+        onComplete={handleFinishWalkthrough}
+        onDismiss={handleFinishWalkthrough}
       />
 
       {encounterModalLocationId !== null && (
         <EncounterModal
-          isOpen={true}
+          key={encounterModalLocationId}
           bundle={bundle}
           dexIndex={dexIndex}
           run={activeRun}
@@ -768,7 +767,7 @@ function WorkspaceShell({
       )}
       {setModalLocationId !== null && activeRun.encounters[setModalLocationId] && (
         <PokemonSetModal
-          isOpen={true}
+          key={setModalLocationId}
           bundle={bundle}
           record={activeRun.encounters[setModalLocationId]}
           onSave={(updated) => {

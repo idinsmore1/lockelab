@@ -29,7 +29,6 @@ import {
 } from "../types/run";
 
 export interface EncounterModalProps {
-  isOpen: boolean;
   bundle: GameBundle;
   dexIndex: DerivedDexIndex;
   run: RunState;
@@ -93,7 +92,6 @@ function scorePokemonMatch(pokemon: PokemonEntry, query: string): number {
  * Modal dialog for logging or editing a Nuzlocke encounter on a location or starter slot.
  */
 export function EncounterModal({
-  isOpen,
   bundle,
   dexIndex,
   run,
@@ -102,7 +100,7 @@ export function EncounterModal({
   onSave,
   onDelete,
   onClose,
-}: EncounterModalProps): ReactElement | null {
+}: EncounterModalProps): ReactElement {
   const isStarterSlot = isStarterLocationId(locationId);
   const location =
     locationId === STARTER_LOCATION_ID
@@ -125,12 +123,24 @@ export function EncounterModal({
     [otherEncounters],
   );
 
-  const [outcome, setOutcome] = useState<EncounterOutcome>("caught");
-  const [pokemonSlug, setPokemonSlug] = useState<string | null>(null);
-  const [nickname, setNickname] = useState<string>("");
-  const [levelInput, setLevelInput] = useState<string>("");
-  const [status, setStatus] = useState<PokemonStatus>("party");
-  const [deathNote, setDeathNote] = useState<string>("");
+  // The parent mounts a fresh modal per location (keyed), so the existing
+  // record only needs to seed the form once.
+  const [outcome, setOutcome] = useState<EncounterOutcome>(
+    existing?.outcome ?? "caught",
+  );
+  const [pokemonSlug, setPokemonSlug] = useState<string | null>(
+    existing?.pokemonSlug ?? null,
+  );
+  const [nickname, setNickname] = useState<string>(existing?.nickname ?? "");
+  const [levelInput, setLevelInput] = useState<string>(
+    existing?.level !== null && existing?.level !== undefined
+      ? String(existing.level)
+      : "",
+  );
+  const [status, setStatus] = useState<PokemonStatus>(
+    existing?.status ?? (otherPartyCount >= 6 ? "box" : "party"),
+  );
+  const [deathNote, setDeathNote] = useState<string>(existing?.deathNote ?? "");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -138,30 +148,9 @@ export function EncounterModal({
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useBodyScrollLock(isOpen);
+  useBodyScrollLock(true);
 
   useEffect(() => {
-    if (!isOpen) return;
-    setOutcome(existing?.outcome ?? "caught");
-    setPokemonSlug(existing?.pokemonSlug ?? null);
-    setNickname(existing?.nickname ?? "");
-    setLevelInput(
-      existing?.level !== null && existing?.level !== undefined
-        ? String(existing.level)
-        : "",
-    );
-    setStatus(
-      existing?.status ?? (otherPartyCount >= 6 ? "box" : "party"),
-    );
-    setDeathNote(existing?.deathNote ?? "");
-    setSearchQuery("");
-    setDropdownOpen(false);
-    setValidationError(null);
-    setSpriteFallback(false);
-  }, [isOpen, locationId, existing, otherPartyCount]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
         if (dropdownOpen) {
@@ -173,7 +162,7 @@ export function EncounterModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, dropdownOpen, onClose]);
+  }, [dropdownOpen, onClose]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -272,10 +261,6 @@ export function EncounterModal({
 
     return scored.slice(0, 40).map(({ slug, entry }) => ({ slug, entry }));
   }, [allPokemonSorted, searchQuery]);
-
-  if (!isOpen) {
-    return null;
-  }
 
   const selectedPokemon = pokemonSlug ? bundle.pokemon[pokemonSlug] : undefined;
   const selectedDupe = pokemonSlug

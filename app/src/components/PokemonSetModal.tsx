@@ -31,7 +31,6 @@ import { PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
 
 export interface PokemonSetModalProps {
-  isOpen: boolean;
   bundle: GameBundle;
   record: EncounterRecord;
   onSave: (updated: EncounterRecord) => void;
@@ -66,12 +65,11 @@ function toMoveSlots(moves: string[] | undefined): [string, string, string, stri
  * Modal editor for a caught Pokémon's moves, ability, nature, held item, IVs, EVs, and computed stats.
  */
 export function PokemonSetModal({
-  isOpen,
   bundle,
   record,
   onSave,
   onClose,
-}: PokemonSetModalProps): ReactElement | null {
+}: PokemonSetModalProps): ReactElement {
   const [nickname, setNickname] = useState<string>(record.nickname);
   const [level, setLevel] = useState<number>(() => clampInt(record.level ?? 5, 1, 100));
   const [ability, setAbility] = useState<string>(record.ability ?? "");
@@ -101,28 +99,9 @@ export function PokemonSetModal({
     message: string;
   } | null>(null);
 
-  useBodyScrollLock(isOpen);
+  useBodyScrollLock(true);
 
   useEffect(() => {
-    if (!isOpen) return;
-    setNickname(record.nickname);
-    setLevel(clampInt(record.level ?? 5, 1, 100));
-    setAbility(record.ability ?? "");
-    setNature(record.nature ?? "");
-    setHeldItem(record.heldItem ?? "");
-    setItemFilter("");
-    setMoves(toMoveSlots(record.moves));
-    setIvs({ ...(record.ivs ?? ZERO_SPREAD) });
-    setEvs({ ...(record.evs ?? ZERO_SPREAD) });
-    setObservedInputs({});
-    setSolvedRanges({});
-    setPasteOpen(false);
-    setPasteText("");
-    setPasteStatus(null);
-  }, [isOpen, record]);
-
-  useEffect(() => {
-    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
         onClose();
@@ -130,7 +109,7 @@ export function PokemonSetModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [onClose]);
 
   const pokemon: PokemonEntry | undefined = record.pokemonSlug
     ? bundle.pokemon[record.pokemonSlug]
@@ -206,10 +185,6 @@ export function PokemonSetModal({
   }, [pokemon, level, natureEntry, ivs, evs]);
 
   const totalEvs = useMemo(() => getTotalEvs(evs), [evs]);
-
-  if (!isOpen) {
-    return null;
-  }
 
   const handleApplyPaste = (): void => {
     const parsed = parseShowdownSet(pasteText, bundle);
