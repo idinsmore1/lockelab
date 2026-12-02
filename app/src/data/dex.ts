@@ -88,12 +88,6 @@ export function getLocationEncounterAreas(
   return [];
 }
 
-export function hasLocationEncounters(location: LocationEntry): boolean {
-  return getLocationEncounterAreas(location).some((area) =>
-    Object.values(area.encounters).some((entries) => entries.length > 0),
-  );
-}
-
 function buildPokemonLocations(
   bundle: GameBundle,
 ): Record<string, PokemonLocationAppearance[]> {

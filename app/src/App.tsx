@@ -81,7 +81,6 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
 
 interface WorkspaceShellProps {
   bundle: GameBundle;
-  catalog: GameCatalog;
   activeRun: RunState;
   isLegalModalOpen: boolean;
   isNewRunOpen: boolean;
@@ -93,7 +92,6 @@ interface WorkspaceShellProps {
 
 function WorkspaceShell({
   bundle,
-  catalog,
   activeRun,
   isLegalModalOpen,
   isNewRunOpen,
@@ -558,9 +556,6 @@ function WorkspaceShell({
     }
   };
 
-  // Unused catalog reference guard — kept in props for future quick game metadata display
-  void catalog;
-
   return (
     <div className="min-h-screen min-h-[100dvh] overflow-x-clip bg-slate-100 text-slate-900 flex flex-col">
       <TopBar
@@ -652,7 +647,6 @@ function WorkspaceShell({
               setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
             }
             onToggleTrainerBeaten={setTrainerBeaten}
-            layout="full"
             onOpenTab={handleOpenTabAndReturnToTracker}
           />
         </main>
@@ -992,7 +986,6 @@ function AppContent(): ReactElement {
         >
           <WorkspaceShell
             bundle={bundle}
-            catalog={catalog}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
             isNewRunOpen={isNewRunOpen}

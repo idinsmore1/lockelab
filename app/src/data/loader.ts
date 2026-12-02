@@ -54,10 +54,3 @@ export async function fetchGameBundle(bundleFile: string): Promise<GameBundle> {
   return pending;
 }
 
-/**
- * Clear all cached catalog and game bundle responses from memory.
- */
-export function clearBundleCache(): void {
-  catalogCache = null;
-  bundleCache.clear();
-}

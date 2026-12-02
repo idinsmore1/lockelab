@@ -75,10 +75,6 @@ export interface DamageCalcWorkspaceProps {
   initialTrainerId?: string | null;
   /** Optional initial party index on the opponent trainer */
   initialPartyIndex?: number;
-  /** If true, hides the trainer switcher and locks opponent to initialTrainerId (great for inline TrainerView!) */
-  lockTrainer?: boolean;
-  /** Visual density: "full" (default) or "compact" (for bottom split-pane / inline embed) */
-  layout?: "full" | "compact";
   /** Optional callback to open an entity tab (e.g. clicking a Pokemon or Move name) */
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   /** Optional ordered trainer queue (e.g. from a Route/Location) for flipping trainers one by one */
@@ -270,7 +266,6 @@ interface PokemonEditorCardProps {
   bundle: GameBundle;
   state: CalcPokemonState;
   catalog: SharedOptionsCatalog;
-  compact: boolean;
   onChange: (next: CalcPokemonState) => void;
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   topSlot?: ReactElement;
@@ -281,7 +276,6 @@ function PokemonEditorCard({
   bundle,
   state,
   catalog,
-  compact,
   onChange,
   onOpenTab,
   topSlot,
@@ -315,7 +309,7 @@ function PokemonEditorCard({
   );
 
   const totalEvs = getTotalEvs(state.evs);
-  const paddingClass = compact ? "p-3 space-y-2.5" : "p-4 space-y-3";
+  const paddingClass = "p-4 space-y-3";
   const accentBorder =
     side === "player" ? "border-indigo-200/80" : "border-rose-200/80";
   const badgeClasses =
@@ -773,16 +767,12 @@ export function DamageCalcWorkspace({
   run,
   initialTrainerId,
   initialPartyIndex,
-  lockTrainer = false,
-  layout = "full",
   onOpenTab,
   trainerQueue = null,
   onActivateTrainerQueue,
   onClearTrainerQueue,
   onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
-  const compact = layout === "compact";
-
   const catalog = useMemo<SharedOptionsCatalog>(() => {
     const sortedPokemon = Object.entries(bundle.pokemon)
       .map(([slug, entry]) => ({ slug, entry }))
@@ -919,13 +909,9 @@ export function DamageCalcWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundle.meta.id, run.id, initialTrainerId, initialPartyIndex]);
 
-  const effectiveTrainerId =
-    lockTrainer && initialTrainerId && bundle.trainers[initialTrainerId]
-      ? initialTrainerId
-      : selectedTrainerId;
 
-  const activeTrainer = effectiveTrainerId
-    ? bundle.trainers[effectiveTrainerId]
+  const activeTrainer = selectedTrainerId
+    ? bundle.trainers[selectedTrainerId]
     : undefined;
 
   const validQueueIds = useMemo(
@@ -935,11 +921,10 @@ export function DamageCalcWorkspace({
       ),
     [trainerQueue, bundle.trainers],
   );
-  const isQueueActive =
-    !lockTrainer && Boolean(trainerQueue) && validQueueIds.length > 0;
+  const isQueueActive = Boolean(trainerQueue) && validQueueIds.length > 0;
   const activeQueueIndex =
-    isQueueActive && effectiveTrainerId
-      ? validQueueIds.indexOf(effectiveTrainerId)
+    isQueueActive && selectedTrainerId
+      ? validQueueIds.indexOf(selectedTrainerId)
       : -1;
   const displayQueueIndex = activeQueueIndex >= 0 ? activeQueueIndex : 0;
   const hasPrevTrainer = activeQueueIndex > 0;
@@ -947,8 +932,8 @@ export function DamageCalcWorkspace({
     activeQueueIndex >= 0
       ? activeQueueIndex < validQueueIds.length - 1
       : validQueueIds.length > 0;
-  const activeTrainerBeaten = effectiveTrainerId
-    ? Boolean(run.beatenTrainers[effectiveTrainerId]?.beaten)
+  const activeTrainerBeaten = selectedTrainerId
+    ? Boolean(run.beatenTrainers[selectedTrainerId]?.beaten)
     : false;
 
   const matchup = useMemo(
@@ -1056,14 +1041,14 @@ export function DamageCalcWorkspace({
   }, [filteredAllTrainers, filteredBosses, trainerSearch]);
 
   const isActiveTrainerInFiltered = useMemo(() => {
-    if (!effectiveTrainerId || !trainerSearch.trim()) {
+    if (!selectedTrainerId || !trainerSearch.trim()) {
       return true;
     }
     return (
-      filteredBosses.some(({ id }) => id === effectiveTrainerId) ||
-      filteredAllTrainers.some(({ id }) => id === effectiveTrainerId)
+      filteredBosses.some(({ id }) => id === selectedTrainerId) ||
+      filteredAllTrainers.some(({ id }) => id === selectedTrainerId)
     );
-  }, [effectiveTrainerId, trainerSearch, filteredBosses, filteredAllTrainers]);
+  }, [selectedTrainerId, trainerSearch, filteredBosses, filteredAllTrainers]);
 
   const handleSelectCaughtEncounter = (record: EncounterRecord): void => {
     setSelectedEncounterLocId(record.locationId);
@@ -1148,8 +1133,8 @@ export function DamageCalcWorkspace({
     };
   }, [matchup, playerState.label, opponentState.label]);
 
-  const containerClass = compact ? "space-y-3" : "space-y-4";
-  const bannerPadding = compact ? "p-2.5" : "p-3";
+  const containerClass = "space-y-4";
+  const bannerPadding = "p-3";
 
   const activeFieldModifierCount =
     (fieldState.gameType === "Doubles" ? 1 : 0) +
@@ -1503,7 +1488,6 @@ export function DamageCalcWorkspace({
           bundle={bundle}
           state={playerState}
           catalog={catalog}
-          compact={compact}
           onChange={(next) => setPlayerState(next)}
           onOpenTab={onOpenTab}
           topSlot={
@@ -1587,166 +1571,163 @@ export function DamageCalcWorkspace({
           bundle={bundle}
           state={opponentState}
           catalog={catalog}
-          compact={compact}
           onChange={(next) => setOpponentState(next)}
           onOpenTab={onOpenTab}
           topSlot={
             <div className="space-y-2">
-              {!lockTrainer && (
-                <div className="space-y-1.5">
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        value={trainerSearch}
-                        onChange={(e) => setTrainerSearch(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Escape" && trainerSearch) {
-                            setTrainerSearch("");
-                          } else if (
-                            e.key === "Enter" &&
-                            trainerSearchResults.length > 0
-                          ) {
-                            e.preventDefault();
-                            handleSelectTrainer(trainerSearchResults[0].id, {
-                              syncQueue: true,
-                            });
-                          }
-                        }}
-                        placeholder="Search trainers or gyms..."
-                        aria-label="Filter opponent trainers"
-                        enterKeyHint="search"
-                        className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
-                      />
-                      {trainerSearch && (
-                        <button
-                          type="button"
-                          onClick={() => setTrainerSearch("")}
-                          aria-label="Clear trainer search"
-                          className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
-                        >
-                          <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                      {trainerSearch.trim().length > 0 && (
-                        <div
-                          role="listbox"
-                          aria-label="Matching trainers"
-                          className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
-                        >
-                          {trainerSearchResults.length === 0 ? (
-                            <div className="px-2.5 py-2 text-xs text-slate-500">
-                              No matching trainers
-                            </div>
-                          ) : (
-                            trainerSearchResults.map(({ id, trainer }) => {
-                              const locName = trainer.location_id
-                                ? bundle.locations[trainer.location_id]?.name
-                                : undefined;
-                              return (
-                                <button
-                                  key={id}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={id === effectiveTrainerId}
-                                  onClick={() =>
-                                    handleSelectTrainer(id, { syncQueue: true })
-                                  }
-                                  className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800"
-                                >
-                                  <span className="truncate font-medium">
-                                    {formatTrainerDisplayName(trainer)}
-                                  </span>
-                                  {locName && (
-                                    <span className="shrink-0 text-[10px] text-slate-500">
-                                      {locName}
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <select
-                      aria-label="Opponent trainer"
-                      value={effectiveTrainerId ?? ""}
-                      onChange={(e) =>
-                        handleSelectTrainer(e.target.value, { syncQueue: true })
-                      }
-                      className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
-                    >
-                      {!isActiveTrainerInFiltered &&
-                        activeTrainer &&
-                        effectiveTrainerId && (
-                          <option value={effectiveTrainerId}>
-                            {formatTrainerDisplayName(activeTrainer)} (Current)
-                          </option>
-                        )}
-                      {filteredBosses.length > 0 && (
-                        <optgroup label="Bosses (Gyms & E4)">
-                          {filteredBosses.map(({ id, trainer }) => (
-                            <option key={`boss:${id}`} value={id}>
-                              {formatTrainerDisplayName(trainer)}
-                              {trainer.level_cap !== null
-                                ? ` (Cap ${trainer.level_cap})`
-                                : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      {filteredAllTrainers.length > 0 && (
-                        <optgroup label="All Trainers">
-                          {filteredAllTrainers.map(({ id, trainer }) => {
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={trainerSearch}
+                      onChange={(e) => setTrainerSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && trainerSearch) {
+                          setTrainerSearch("");
+                        } else if (
+                          e.key === "Enter" &&
+                          trainerSearchResults.length > 0
+                        ) {
+                          e.preventDefault();
+                          handleSelectTrainer(trainerSearchResults[0].id, {
+                            syncQueue: true,
+                          });
+                        }
+                      }}
+                      placeholder="Search trainers or gyms..."
+                      aria-label="Filter opponent trainers"
+                      enterKeyHint="search"
+                      className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                    />
+                    {trainerSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setTrainerSearch("")}
+                        aria-label="Clear trainer search"
+                        className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                    {trainerSearch.trim().length > 0 && (
+                      <div
+                        role="listbox"
+                        aria-label="Matching trainers"
+                        className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+                      >
+                        {trainerSearchResults.length === 0 ? (
+                          <div className="px-2.5 py-2 text-xs text-slate-500">
+                            No matching trainers
+                          </div>
+                        ) : (
+                          trainerSearchResults.map(({ id, trainer }) => {
                             const locName = trainer.location_id
                               ? bundle.locations[trainer.location_id]?.name
-                              : null;
+                              : undefined;
                             return (
-                              <option key={`all:${id}`} value={id}>
-                                {formatTrainerDisplayName(trainer)}
-                                {locName ? ` — ${locName}` : ""}
-                              </option>
+                              <button
+                                key={id}
+                                type="button"
+                                role="option"
+                                aria-selected={id === selectedTrainerId}
+                                onClick={() =>
+                                  handleSelectTrainer(id, { syncQueue: true })
+                                }
+                                className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800"
+                              >
+                                <span className="truncate font-medium">
+                                  {formatTrainerDisplayName(trainer)}
+                                </span>
+                                {locName && (
+                                  <span className="shrink-0 text-[10px] text-slate-500">
+                                    {locName}
+                                  </span>
+                                )}
+                              </button>
                             );
-                          })}
-                        </optgroup>
-                      )}
-                    </select>
+                          })
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  {!isQueueActive && activeTrainer && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                      <span className="truncate">
-                        {activeTrainer.trainer_class} {activeTrainer.name}
-                        {activeTrainer.location_id &&
-                        bundle.locations[activeTrainer.location_id]
-                          ? ` · ${bundle.locations[activeTrainer.location_id].name}`
-                          : ""}
-                      </span>
-                      {onOpenTab && effectiveTrainerId && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenTab(
-                              "trainer",
-                              effectiveTrainerId,
-                              activeTrainer.name,
-                            )
-                          }
-                          className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"
-                        >
-                          <span>Trainer card</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
+                  <select
+                    aria-label="Opponent trainer"
+                    value={selectedTrainerId ?? ""}
+                    onChange={(e) =>
+                      handleSelectTrainer(e.target.value, { syncQueue: true })
+                    }
+                    className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  >
+                    {!isActiveTrainerInFiltered &&
+                      activeTrainer &&
+                      selectedTrainerId && (
+                        <option value={selectedTrainerId}>
+                          {formatTrainerDisplayName(activeTrainer)} (Current)
+                        </option>
                       )}
-                    </div>
-                  )}
+                    {filteredBosses.length > 0 && (
+                      <optgroup label="Bosses (Gyms & E4)">
+                        {filteredBosses.map(({ id, trainer }) => (
+                          <option key={`boss:${id}`} value={id}>
+                            {formatTrainerDisplayName(trainer)}
+                            {trainer.level_cap !== null
+                              ? ` (Cap ${trainer.level_cap})`
+                              : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {filteredAllTrainers.length > 0 && (
+                      <optgroup label="All Trainers">
+                        {filteredAllTrainers.map(({ id, trainer }) => {
+                          const locName = trainer.location_id
+                            ? bundle.locations[trainer.location_id]?.name
+                            : null;
+                          return (
+                            <option key={`all:${id}`} value={id}>
+                              {formatTrainerDisplayName(trainer)}
+                              {locName ? ` — ${locName}` : ""}
+                            </option>
+                          );
+                        })}
+                      </optgroup>
+                    )}
+                  </select>
                 </div>
-              )}
 
-              {!lockTrainer && isQueueActive && trainerQueue && (
+                {!isQueueActive && activeTrainer && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span className="truncate">
+                      {activeTrainer.trainer_class} {activeTrainer.name}
+                      {activeTrainer.location_id &&
+                      bundle.locations[activeTrainer.location_id]
+                        ? ` · ${bundle.locations[activeTrainer.location_id].name}`
+                        : ""}
+                    </span>
+                    {onOpenTab && selectedTrainerId && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenTab(
+                            "trainer",
+                            selectedTrainerId,
+                            activeTrainer.name,
+                          )
+                        }
+                        className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"
+                      >
+                        <span>Trainer card</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {isQueueActive && trainerQueue && (
                 <div className="space-y-2 rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1782,12 +1763,12 @@ export function DamageCalcWorkspace({
                         </button>
                       </div>
 
-                      {onToggleTrainerBeaten && effectiveTrainerId && (
+                      {onToggleTrainerBeaten && selectedTrainerId && (
                         <BeatenToggleButton
-                          resetKey={effectiveTrainerId}
+                          resetKey={selectedTrainerId}
                           isBeaten={activeTrainerBeaten}
                           onToggle={(next) =>
-                            onToggleTrainerBeaten(effectiveTrainerId, next)
+                            onToggleTrainerBeaten(selectedTrainerId, next)
                           }
                           variant="calc"
                           unbeatenLabel="Mark defeated"
@@ -1811,7 +1792,7 @@ export function DamageCalcWorkspace({
                     {validQueueIds.map((id) => {
                       const trainer = bundle.trainers[id];
                       const trainerLabel = formatTrainerDisplayName(trainer);
-                      const isCurrent = id === effectiveTrainerId;
+                      const isCurrent = id === selectedTrainerId;
                       const isBeaten = Boolean(run.beatenTrainers[id]?.beaten);
 
                       return (
@@ -1847,13 +1828,13 @@ export function DamageCalcWorkspace({
                       <span className="truncate">
                         {formatTrainerDisplayName(activeTrainer)}
                       </span>
-                      {onOpenTab && effectiveTrainerId && (
+                      {onOpenTab && selectedTrainerId && (
                         <button
                           type="button"
                           onClick={() =>
                             onOpenTab(
                               "trainer",
-                              effectiveTrainerId,
+                              selectedTrainerId,
                               activeTrainer.name,
                             )
                           }
