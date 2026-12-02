@@ -267,6 +267,10 @@ export function applySettingsToDocument(
     root.setAttribute("data-accent", settings.accent);
   }
   root.style.colorScheme = def.mode;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", def.swatches[0]);
+  }
 }
 
 interface SettingsContextValue {

@@ -983,6 +983,8 @@
 
 /* Warm Paper uses ivory cards instead of stark pure white */
 [data-theme="warm"] .bg-white,
+[data-theme="warm"] .bg-white\/95,
+[data-theme="warm"] .bg-white\/90,
 [data-theme="warm"] .bg-white\/70,
 [data-theme="warm"] .focus\:bg-white:focus {
   background-color: var(--ce-surface);
@@ -1022,11 +1024,18 @@
   body,
   #root {
     min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     background-color: var(--ce-bg);
     color: var(--ce-text);
+    -webkit-tap-highlight-color: transparent;
     font-family:
       Inter,
       ui-sans-serif,
@@ -1037,6 +1046,51 @@
       Roboto,
       sans-serif;
   }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Smooth hidden scrollbars for horizontal mobile pill/tab rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe-area inset helpers for notched / home-indicator mobile devices */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Mobile bottom-sheet entrance transition */
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ce-sheet-enter {
+  animation: sheetSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
 /* Pixel-crisp rendering for generation-matched Pokemon sprites */
@@ -1155,7 +1209,8 @@
 
   .shortcut-tour-enter,
   .shortcut-key-pulse,
-  .shortcut-success-pop {
+  .shortcut-success-pop,
+  .ce-sheet-enter {
     animation: none;
   }
 }
