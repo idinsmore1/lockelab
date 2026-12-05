@@ -1,7 +1,8 @@
 import { titleCaseSlug } from "../data/format";
-import { memo, useMemo, useRef, type ChangeEvent, type ReactElement } from "react";
+import { memo, useMemo, useRef, useState, type ChangeEvent, type ReactElement } from "react";
 import { AlertTriangle, Download, SlidersHorizontal, Upload } from "lucide-react";
 import { PokemonBoxIcon } from "./PokemonSprite";
+import { RosterInspectorCard } from "./RosterInspectorCard";
 import { TypeBadge } from "./TypeBadge";
 import {
   getActiveLevelCap,
@@ -11,11 +12,13 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import { calculateActualStats } from "../data/stats";
+import { sortPartyByOrder } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   isStarterLocationId,
   type EncounterRecord,
+  type PokemonStatus,
   type RunState,
   type TabDescriptor,
   type TabKind,
@@ -26,8 +29,21 @@ export interface SidebarProps {
   dexIndex: DerivedDexIndex;
   run: RunState;
   activeTab: TabDescriptor;
+  selectedRosterLocationId?: string | null;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onEditPokemonSet?: (locationId: string) => void;
+  onSetPokemonStatus?: (
+    locationId: string,
+    status: PokemonStatus,
+    deathNote?: string,
+  ) => void;
+  onSwapPartyMember?: (
+    incomingLocationId: string,
+    outgoingLocationId: string,
+  ) => void;
+  onEvolvePokemon?: (locationId: string, newPokemonSlug: string) => void;
+  onOpenEncounterModal?: (locationId: string) => void;
+  onOpenCalc?: () => void;
   onExportRun: () => void;
   onImportRunFile: (file: File) => void;
 }
@@ -231,13 +247,20 @@ function SidebarImpl({
   dexIndex,
   run,
   activeTab,
+  selectedRosterLocationId = null,
   onOpenTab,
   onEditPokemonSet,
+  onSetPokemonStatus,
+  onSwapPartyMember,
+  onEvolvePokemon,
+  onOpenEncounterModal,
+  onOpenCalc,
   onExportRun,
   onImportRunFile,
 }: SidebarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isGraveyardDropActive, setIsGraveyardDropActive] = useState(false);
 
   const { party, box, graveyard } = useMemo(() => {
     const partyList: EncounterRecord[] = [];
@@ -258,11 +281,11 @@ function SidebarImpl({
     }
 
     return {
-      party: sortCaughtRecords(partyList),
+      party: sortPartyByOrder(partyList, run.partyOrder),
       box: sortCaughtRecords(boxList),
       graveyard: sortCaughtRecords(deadList),
     };
-  }, [run.encounters]);
+  }, [run.encounters, run.partyOrder]);
 
   const nextBoss = useMemo(
     () => getNextBoss(dexIndex, run.beatenTrainers),
@@ -587,7 +610,8 @@ function SidebarImpl({
         </section>
       )}
 
-      {/* Party card (always shown) */}
+      {/* Party card (hidden on Roster tab, where Active Party is at the top) */}
+      {activeTab.kind !== "roster" && (
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <h2 className="text-sm font-semibold text-slate-900">
           {activeTab.kind === "run" ? `Party, ${party.length} of 6` : "Party"}
@@ -635,6 +659,7 @@ function SidebarImpl({
           </div>
         )}
       </section>
+      )}
 
       {/* Next boss card on Pokémon tab */}
       {activeTab.kind === "pokemon" && nextBoss && (
@@ -718,8 +743,36 @@ function SidebarImpl({
         </section>
       )}
 
-      {/* Graveyard card (always shown) */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      {/* Graveyard card (always shown; accepts dragged Pokémon on Roster tab) */}
+      <section
+        onDragOver={(e) => {
+          if (!onSetPokemonStatus) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          if (!isGraveyardDropActive) {
+            setIsGraveyardDropActive(true);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsGraveyardDropActive(false);
+          }
+        }}
+        onDrop={(e) => {
+          setIsGraveyardDropActive(false);
+          if (!onSetPokemonStatus) return;
+          const locationId = e.dataTransfer.getData("text/plain");
+          if (locationId && locationId in run.encounters) {
+            e.preventDefault();
+            onSetPokemonStatus(locationId, "dead");
+          }
+        }}
+        className={`rounded-xl border bg-white p-4 shadow-xs transition-all ${
+          isGraveyardDropActive
+            ? "border-rose-400 bg-rose-50/60 ring-2 ring-rose-500/40"
+            : "border-slate-200"
+        }`}
+      >
         <h2 className="text-sm font-semibold text-slate-900">Graveyard</h2>
         {graveyard.length === 0 ? (
           <p className="mt-2.5 text-xs text-slate-500">No losses yet.</p>
@@ -775,6 +828,28 @@ function SidebarImpl({
           </ul>
         )}
       </section>
+
+      {/* Selected Pokémon inspector underneath Graveyard on Roster tab */}
+      {activeTab.kind === "roster" &&
+        onSetPokemonStatus &&
+        onSwapPartyMember &&
+        onEvolvePokemon &&
+        onEditPokemonSet &&
+        onOpenEncounterModal &&
+        onOpenCalc && (
+          <RosterInspectorCard
+            bundle={bundle}
+            run={run}
+            selectedLocationId={selectedRosterLocationId}
+            onOpenTab={onOpenTab}
+            onSetPokemonStatus={onSetPokemonStatus}
+            onSwapPartyMember={onSwapPartyMember}
+            onEvolvePokemon={onEvolvePokemon}
+            onEditPokemonSet={onEditPokemonSet}
+            onOpenEncounterModal={onOpenEncounterModal}
+            onOpenCalc={onOpenCalc}
+          />
+        )}
 
       {/* Export / Import run row */}
       <div className="grid grid-cols-2 gap-2.5">

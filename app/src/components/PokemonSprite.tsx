@@ -70,6 +70,7 @@ export function PokemonSprite({
       width={size}
       height={size}
       style={{ width: size, height: size }}
+      draggable={false}
       onError={handleError}
       loading="lazy"
       className={`sprite-pixelated shrink-0 object-contain select-none ${className}`}
@@ -123,6 +124,7 @@ export function PokemonBoxIcon({
       title={pokemon.display_name}
       width={48}
       height={40}
+      draggable={false}
       onError={handleError}
       loading="lazy"
       className={`sprite-pixelated h-10 w-12 shrink-0 -my-2 -translate-y-1.5 object-contain object-bottom select-none ${className}`}

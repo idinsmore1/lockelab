@@ -121,6 +121,8 @@ function WorkspaceShell({
     deleteEncounter,
     setPokemonStatus,
     swapPartyMember,
+    reorderParty,
+    evolveEncounter,
     setTrainerBeaten,
     addCustomLocation,
     removeCustomLocation,
@@ -173,6 +175,7 @@ function WorkspaceShell({
   }, []);
   const [encounterModalLocationId, setEncounterModalLocationId] = useState<string | null>(null);
   const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
+  const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
 
   const dexIndex = useMemo(() => buildDerivedDexIndex(bundle), [bundle]);
   const omnisearchIndex = useMemo(() => buildOmnisearchIndex(bundle), [bundle]);
@@ -409,6 +412,10 @@ function WorkspaceShell({
     setEncounterModalLocationId(null);
   }, []);
 
+  const handleOpenCalc = useCallback(() => {
+    setWorkspaceMode("calc");
+  }, []);
+
   const handleFinishWalkthrough = useCallback(() => {
     markShortcutsTourSeen();
     setIsWalkthroughOpen(false);
@@ -474,12 +481,16 @@ function WorkspaceShell({
           <RosterView
             bundle={bundle}
             run={activeRun}
+            selectedLocationId={selectedRosterLocationId}
+            onSelectLocationId={setSelectedRosterLocationId}
             onOpenTab={openTab}
             onSetPokemonStatus={setPokemonStatus}
             onSwapPartyMember={swapPartyMember}
+            onReorderParty={reorderParty}
+            onEvolvePokemon={evolveEncounter}
             onEditPokemonSet={setSetModalLocationId}
             onOpenEncounterModal={handleOpenEncounterModal}
-            onOpenCalc={() => setWorkspaceMode("calc")}
+            onOpenCalc={handleOpenCalc}
           />
         );
       case "new":
@@ -633,8 +644,14 @@ function WorkspaceShell({
                   dexIndex={dexIndex}
                   run={activeRun}
                   activeTab={activeTab}
+                  selectedRosterLocationId={selectedRosterLocationId}
                   onOpenTab={openTab}
                   onEditPokemonSet={setSetModalLocationId}
+                  onSetPokemonStatus={setPokemonStatus}
+                  onSwapPartyMember={swapPartyMember}
+                  onEvolvePokemon={evolveEncounter}
+                  onOpenEncounterModal={handleOpenEncounterModal}
+                  onOpenCalc={handleOpenCalc}
                   onExportRun={onExportRun}
                   onImportRunFile={onImportRunFile}
                 />
@@ -706,11 +723,17 @@ function WorkspaceShell({
         dexIndex={dexIndex}
         run={activeRun}
         activeTab={activeTab}
+        selectedRosterLocationId={selectedRosterLocationId}
         onOpenTab={(kind, slug, label) => {
           openTab(kind, slug, label);
           setWorkspaceMode("tracker");
         }}
         onEditPokemonSet={setSetModalLocationId}
+        onSetPokemonStatus={setPokemonStatus}
+        onSwapPartyMember={swapPartyMember}
+        onEvolvePokemon={evolveEncounter}
+        onOpenEncounterModal={handleOpenEncounterModal}
+        onOpenCalc={handleOpenCalc}
         onExportRun={onExportRun}
         onImportRunFile={onImportRunFile}
       />
@@ -784,6 +807,7 @@ function WorkspaceShell({
           key={setModalLocationId}
           bundle={bundle}
           record={activeRun.encounters[setModalLocationId]}
+          onEvolve={evolveEncounter}
           onSave={(updated) => {
             upsertEncounter(updated);
             setSetModalLocationId(null);

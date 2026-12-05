@@ -19,6 +19,8 @@ export function MobileSidebarSheet({
   onClose,
   onOpenTab,
   onEditPokemonSet,
+  onOpenEncounterModal,
+  onOpenCalc,
   ...sidebarProps
 }: MobileSidebarSheetProps): ReactElement | null {
   useBodyScrollLock(isOpen);
@@ -83,6 +85,22 @@ export function MobileSidebarSheet({
                 ? (locationId) => {
                     onClose();
                     onEditPokemonSet(locationId);
+                  }
+                : undefined
+            }
+            onOpenEncounterModal={
+              onOpenEncounterModal
+                ? (locationId) => {
+                    onClose();
+                    onOpenEncounterModal(locationId);
+                  }
+                : undefined
+            }
+            onOpenCalc={
+              onOpenCalc
+                ? () => {
+                    onClose();
+                    onOpenCalc();
                   }
                 : undefined
             }

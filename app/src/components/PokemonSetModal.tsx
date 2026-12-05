@@ -3,9 +3,10 @@ import {
   useState,
   type ReactElement,
 } from "react";
-import { ClipboardPaste, Sparkles, X } from "lucide-react";
+import { ClipboardPaste, Dna, Sparkles, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { getNextEvolutions } from "../data/evolutions";
 import {
   calculateActualStats,
   clampInt,
@@ -28,11 +29,13 @@ import type {
 } from "../types/bundle";
 import type { EncounterRecord } from "../types/run";
 import { PokemonSprite } from "./PokemonSprite";
+import { EvolutionModal } from "./RosterInspectorCard";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
 
 export interface PokemonSetModalProps {
   bundle: GameBundle;
   record: EncounterRecord;
+  onEvolve?: (locationId: string, newPokemonSlug: string) => void;
   onSave: (updated: EncounterRecord) => void;
   onClose: () => void;
 }
@@ -67,6 +70,7 @@ function toMoveSlots(moves: string[] | undefined): [string, string, string, stri
 export function PokemonSetModal({
   bundle,
   record,
+  onEvolve,
   onSave,
   onClose,
 }: PokemonSetModalProps): ReactElement {
@@ -98,14 +102,20 @@ export function PokemonSetModal({
     tone: "success" | "warn";
     message: string;
   } | null>(null);
+  const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState<boolean>(false);
 
   useBodyScrollLock(true);
 
-  useEscapeKey(true, onClose);
+  useEscapeKey(!isEvolutionModalOpen, onClose);
 
   const pokemon: PokemonEntry | undefined = record.pokemonSlug
     ? bundle.pokemon[record.pokemonSlug]
     : undefined;
+
+  const nextEvolutions = useMemo(
+    () => (record.pokemonSlug ? getNextEvolutions(bundle, record.pokemonSlug) : []),
+    [bundle, record.pokemonSlug],
+  );
 
   const speciesAbilitySlugs = useMemo<string[]>(() => {
     if (!pokemon) return [];
@@ -441,6 +451,16 @@ export function PokemonSetModal({
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
+              {onEvolve && pokemon && nextEvolutions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsEvolutionModalOpen(true)}
+                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 cursor-pointer"
+                >
+                  <Dna className="h-3.5 w-3.5" />
+                  Evolve
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setPasteOpen((prev) => !prev)}
@@ -511,15 +531,17 @@ export function PokemonSetModal({
         <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           {/* Build Details */}
           <section aria-label="Build details">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
               {/* Ability */}
               <div>
-                <label
-                  htmlFor="set-ability-select"
-                  className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-                >
-                  Ability
-                </label>
+                <div className="mb-1 flex min-h-6 items-center">
+                  <label
+                    htmlFor="set-ability-select"
+                    className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
+                  >
+                    Ability
+                  </label>
+                </div>
                 <select
                   id="set-ability-select"
                   value={ability}
@@ -548,12 +570,14 @@ export function PokemonSetModal({
 
               {/* Nature */}
               <div>
-                <label
-                  htmlFor="set-nature-select"
-                  className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-                >
-                  Nature
-                </label>
+                <div className="mb-1 flex min-h-6 items-center">
+                  <label
+                    htmlFor="set-nature-select"
+                    className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
+                  >
+                    Nature
+                  </label>
+                </div>
                 <select
                   id="set-nature-select"
                   value={nature}
@@ -571,7 +595,7 @@ export function PokemonSetModal({
 
               {/* Held Item */}
               <div>
-                <div className="mb-1 flex items-center justify-between gap-2">
+                <div className="mb-1 flex min-h-6 items-center justify-between gap-2">
                   <label
                     htmlFor="set-item-select"
                     className="text-xs font-semibold tracking-wide text-slate-600 uppercase"
@@ -946,6 +970,20 @@ export function PokemonSetModal({
           </button>
         </div>
       </div>
+
+      {isEvolutionModalOpen && onEvolve && pokemon && nextEvolutions.length > 0 && (
+        <EvolutionModal
+          bundle={bundle}
+          sourcePokemon={pokemon}
+          sourceName={displayNickname || displaySpeciesName}
+          options={nextEvolutions}
+          onSelect={(targetSlug) => {
+            onEvolve(record.locationId, targetSlug);
+            setIsEvolutionModalOpen(false);
+          }}
+          onClose={() => setIsEvolutionModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
