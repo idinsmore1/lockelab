@@ -229,6 +229,47 @@ describe("runReducer", () => {
     const active = state.runs.find((r) => r.id === state.activeRunId)!;
     expect(active.encounters["loc-box"].status).toBe("party");
     expect(active.encounters["loc-1"].status).toBe("box");
+    expect(active.partyOrder?.[0]).toBe("loc-box");
+  });
+
+  it("reorders party members without removing or boxing them", () => {
+    const run1 = createNewRun("platinum", "Reorder Test", ["first-encounter"]);
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-1", "chimchar", "party"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-2", "starly", "party"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-3", "shinx", "party"),
+    });
+
+    // Drag loc-3 (index 2) to slot 0
+    state = runReducer(state, {
+      type: "REORDER_PARTY",
+      locationId: "loc-3",
+      toIndex: 0,
+    });
+
+    let active = state.runs.find((r) => r.id === state.activeRunId)!;
+    expect(active.partyOrder).toEqual(["loc-3", "loc-1", "loc-2"]);
+    expect(active.encounters["loc-1"].status).toBe("party");
+    expect(active.encounters["loc-2"].status).toBe("party");
+    expect(active.encounters["loc-3"].status).toBe("party");
+
+    // Drag loc-3 (index 0) to slot 1
+    state = runReducer(state, {
+      type: "REORDER_PARTY",
+      locationId: "loc-3",
+      toIndex: 1,
+    });
+    active = state.runs.find((r) => r.id === state.activeRunId)!;
+    expect(active.partyOrder).toEqual(["loc-1", "loc-3", "loc-2"]);
   });
 });
 

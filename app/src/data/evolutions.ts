@@ -29,6 +29,12 @@ export interface EvolutionTreeNode {
   edges: EvolutionTreeEdge[];
 }
 
+export interface NextEvolutionOption {
+  slug: string;
+  pokemon: PokemonEntry;
+  conditions: EvolutionConditionBadge[];
+}
+
 const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
 function normalizeLookupKey(text: string): string {
@@ -383,6 +389,46 @@ export function buildEvolutionTree(
   }
 
   return buildNode(rootSlug);
+}
+
+/**
+ * Return the direct next evolution options for `pokemonSlug` in this game bundle,
+ * with deduplicated human-readable evolution condition badges.
+ */
+export function getNextEvolutions(
+  bundle: GameBundle,
+  pokemonSlug: string,
+): NextEvolutionOption[] {
+  const entry = bundle.pokemon[pokemonSlug];
+  if (!entry || entry.evolutions.length === 0) {
+    return [];
+  }
+
+  const groupedByTarget = new Map<string, EvolutionConditionBadge[]>();
+  for (const step of entry.evolutions) {
+    const targetSlug = resolvePokemonSlug(bundle, step.to_species);
+    if (!targetSlug || targetSlug === pokemonSlug) continue;
+    const badge = parseEvolutionCondition(bundle, step);
+    const list = groupedByTarget.get(targetSlug);
+    if (list) {
+      list.push(badge);
+    } else {
+      groupedByTarget.set(targetSlug, [badge]);
+    }
+  }
+
+  const options: NextEvolutionOption[] = [];
+  for (const [targetSlug, rawConditions] of groupedByTarget.entries()) {
+    const targetPokemon = bundle.pokemon[targetSlug];
+    if (!targetPokemon) continue;
+    options.push({
+      slug: targetSlug,
+      pokemon: targetPokemon,
+      conditions: deduplicateEdgeConditions(bundle, rawConditions),
+    });
+  }
+
+  return options;
 }
 
 /**

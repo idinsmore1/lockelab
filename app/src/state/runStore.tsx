@@ -204,6 +204,27 @@ function validateAndCloneRunFields(
     }
   }
 
+  let partyOrder: string[] | undefined;
+  if (raw.partyOrder !== undefined) {
+    if (
+      !Array.isArray(raw.partyOrder) ||
+      !raw.partyOrder.every((id) => typeof id === "string")
+    ) {
+      return {
+        ok: false,
+        error: "Invalid 'partyOrder' array.",
+      };
+    }
+    const seenPartyIds = new Set<string>();
+    partyOrder = [];
+    for (const id of raw.partyOrder) {
+      if (id.trim().length > 0 && !seenPartyIds.has(id)) {
+        seenPartyIds.add(id);
+        partyOrder.push(id);
+      }
+    }
+  }
+
   return {
     ok: true,
     data: {
@@ -218,6 +239,7 @@ function validateAndCloneRunFields(
       encounters,
       beatenTrainers,
       ...(customLocations !== undefined ? { customLocations } : {}),
+      ...(partyOrder !== undefined ? { partyOrder } : {}),
     },
   };
 }
@@ -228,6 +250,66 @@ function toRunState(
   id: string,
 ): RunState {
   return { ...data, id, createdAt: data.createdAt ?? new Date().toISOString() };
+}
+
+/**
+ * Build a deduplicated, valid list of party locationIds preserving any existing
+ * custom ordering and appending newly added party members in caughtAt order.
+ */
+export function normalizePartyOrder(
+  encounters: Record<string, EncounterRecord>,
+  existingOrder?: string[],
+): string[] {
+  const partyMap = new Map<string, EncounterRecord>();
+  for (const [locationId, record] of Object.entries(encounters)) {
+    if (record.outcome === "caught" && record.status === "party") {
+      partyMap.set(locationId, record);
+    }
+  }
+
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  if (existingOrder) {
+    for (const id of existingOrder) {
+      if (partyMap.has(id) && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(id);
+      }
+    }
+  }
+
+  const remaining = Array.from(partyMap.entries())
+    .filter(([id]) => !seen.has(id))
+    .sort(([, a], [, b]) => a.caughtAt.localeCompare(b.caughtAt));
+
+  for (const [id] of remaining) {
+    ordered.push(id);
+  }
+
+  return ordered;
+}
+
+/**
+ * Sort an array of party items according to `run.partyOrder`, falling back to
+ * `caughtAt` order for any members not listed yet.
+ */
+export function sortPartyByOrder<
+  T extends { locationId: string; caughtAt?: string; record?: { caughtAt: string } },
+>(items: T[], partyOrder?: string[]): T[] {
+  const indexMap = new Map<string, number>();
+  if (partyOrder) {
+    partyOrder.forEach((id, idx) => indexMap.set(id, idx));
+  }
+  return [...items].sort((a, b) => {
+    const idxA = indexMap.get(a.locationId);
+    const idxB = indexMap.get(b.locationId);
+    if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
+    if (idxA !== undefined) return -1;
+    if (idxB !== undefined) return 1;
+    const ca = a.caughtAt ?? a.record?.caughtAt ?? "";
+    const cb = b.caughtAt ?? b.record?.caughtAt ?? "";
+    return ca.localeCompare(cb);
+  });
 }
 
 /**
@@ -316,6 +398,11 @@ export type RunAction =
       incomingLocationId: string;
       outgoingLocationId: string;
     }
+  | {
+      type: "REORDER_PARTY";
+      locationId: string;
+      toIndex: number;
+    }
   | { type: "IMPORT_RUN"; run: RunState };
 
 /**
@@ -384,12 +471,14 @@ export function runReducer(
         ) {
           nextRecord.status = "box";
         }
+        const nextEncounters = {
+          ...run.encounters,
+          [nextRecord.locationId]: nextRecord,
+        };
         return {
           ...run,
-          encounters: {
-            ...run.encounters,
-            [nextRecord.locationId]: nextRecord,
-          },
+          encounters: nextEncounters,
+          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
         };
       });
     }
@@ -404,6 +493,7 @@ export function runReducer(
         return {
           ...run,
           encounters: nextEncounters,
+          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
         };
       });
     }
@@ -425,16 +515,18 @@ export function runReducer(
           nextStatus === "dead" && action.deathNote !== undefined
             ? action.deathNote
             : existing.deathNote;
+        const nextEncounters = {
+          ...run.encounters,
+          [action.locationId]: {
+            ...existing,
+            status: nextStatus,
+            deathNote: nextDeathNote,
+          },
+        };
         return {
           ...run,
-          encounters: {
-            ...run.encounters,
-            [action.locationId]: {
-              ...existing,
-              status: nextStatus,
-              deathNote: nextDeathNote,
-            },
-          },
+          encounters: nextEncounters,
+          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
         };
       });
     }
@@ -525,19 +617,49 @@ export function runReducer(
         ) {
           return run;
         }
+        const prevOrder = normalizePartyOrder(run.encounters, run.partyOrder);
+        const nextEncounters = {
+          ...run.encounters,
+          [action.outgoingLocationId]: {
+            ...outgoing,
+            status: "box" as const,
+          },
+          [action.incomingLocationId]: {
+            ...incoming,
+            status: "party" as const,
+          },
+        };
+        const replacedOrder = prevOrder.map((id) =>
+          id === action.outgoingLocationId ? action.incomingLocationId : id,
+        );
         return {
           ...run,
-          encounters: {
-            ...run.encounters,
-            [action.outgoingLocationId]: {
-              ...outgoing,
-              status: "box",
-            },
-            [action.incomingLocationId]: {
-              ...incoming,
-              status: "party",
-            },
-          },
+          encounters: nextEncounters,
+          partyOrder: normalizePartyOrder(nextEncounters, replacedOrder),
+        };
+      });
+    }
+
+    case "REORDER_PARTY": {
+      return updateActiveRun(state, (run) => {
+        const currentOrder = normalizePartyOrder(run.encounters, run.partyOrder);
+        const fromIndex = currentOrder.indexOf(action.locationId);
+        if (fromIndex === -1) {
+          return run;
+        }
+        const clampedTarget = Math.max(
+          0,
+          Math.min(action.toIndex, currentOrder.length - 1),
+        );
+        if (fromIndex === clampedTarget) {
+          return run;
+        }
+        const nextOrder = [...currentOrder];
+        const [moved] = nextOrder.splice(fromIndex, 1);
+        nextOrder.splice(clampedTarget, 0, moved);
+        return {
+          ...run,
+          partyOrder: nextOrder,
         };
       });
     }
@@ -700,6 +822,7 @@ export interface RunStoreValue {
     incomingLocationId: string,
     outgoingLocationId: string,
   ) => void;
+  reorderParty: (locationId: string, toIndex: number) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string) => void;
   setTrainerBeaten: (
     trainerId: string,
@@ -796,6 +919,13 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     [],
   );
 
+  const reorderParty = useCallback(
+    (locationId: string, toIndex: number): void => {
+      dispatch({ type: "REORDER_PARTY", locationId, toIndex });
+    },
+    [],
+  );
+
   const evolveEncounter = useCallback(
     (locationId: string, newPokemonSlug: string): void => {
       dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug });
@@ -847,6 +977,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       deleteEncounter,
       setPokemonStatus,
       swapPartyMember,
+      reorderParty,
       evolveEncounter,
       setTrainerBeaten,
       addCustomLocation,
@@ -867,6 +998,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       deleteEncounter,
       setPokemonStatus,
       swapPartyMember,
+      reorderParty,
       evolveEncounter,
       setTrainerBeaten,
       addCustomLocation,

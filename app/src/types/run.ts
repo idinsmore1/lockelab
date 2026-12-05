@@ -58,6 +58,8 @@ export interface RunState {
   beatenTrainers: Record<string, TrainerProgress>;
   /** Extra user-added encounter locations (e.g. towns for egg hatches or custom areas). */
   customLocations?: CustomLocation[];
+  /** Ordered list of locationIds currently in the Active Party (slots 1–6). */
+  partyOrder?: string[];
 }
 
 export interface PersistedRunsV1 {
