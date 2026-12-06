@@ -515,6 +515,8 @@ describe("settingsStore helpers", () => {
           accent: "emerald",
           density: "compact",
           followSystem: true,
+          showLeagueBosses: true,
+          showStoryBattles: true,
         }),
       ),
     ).toEqual({
@@ -523,6 +525,8 @@ describe("settingsStore helpers", () => {
       accent: "emerald",
       density: "compact",
       followSystem: true,
+      showLeagueBosses: true,
+      showStoryBattles: true,
     });
 
     expect(

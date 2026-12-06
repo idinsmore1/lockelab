@@ -59,6 +59,8 @@ export interface UserSettingsV1 {
   accent: AccentId;
   density: UiDensity;
   followSystem: boolean;
+  showLeagueBosses: boolean;
+  showStoryBattles: boolean;
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
@@ -188,6 +190,8 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   accent: "default",
   density: "comfortable",
   followSystem: false,
+  showLeagueBosses: false,
+  showStoryBattles: false,
 };
 
 const VALID_THEME_IDS: ReadonlySet<string> = new Set(THEMES.map((t) => t.id));
@@ -213,12 +217,16 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
     const density: UiDensity =
       parsed.density === "compact" ? "compact" : "comfortable";
     const followSystem = Boolean(parsed.followSystem);
+    const showLeagueBosses = Boolean(parsed.showLeagueBosses);
+    const showStoryBattles = Boolean(parsed.showStoryBattles);
     return {
       version: 1,
       theme,
       accent,
       density,
       followSystem,
+      showLeagueBosses,
+      showStoryBattles,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -279,6 +287,8 @@ interface SettingsContextValue {
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
   setFollowSystem: (followSystem: boolean) => void;
+  setShowLeagueBosses: (showLeagueBosses: boolean) => void;
+  setShowStoryBattles: (showStoryBattles: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -332,6 +342,10 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
         setSettings((prev) => ({ ...prev, density })),
       setFollowSystem: (followSystem: boolean) =>
         setSettings((prev) => ({ ...prev, followSystem })),
+      setShowLeagueBosses: (showLeagueBosses: boolean) =>
+        setSettings((prev) => ({ ...prev, showLeagueBosses })),
+      setShowStoryBattles: (showStoryBattles: boolean) =>
+        setSettings((prev) => ({ ...prev, showStoryBattles })),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     }),
     [],

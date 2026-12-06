@@ -160,10 +160,7 @@ function formatBossCardTitle(bundle: GameBundle, trainer: TrainerEntry): string 
 }
 
 function getBossLocationSubtitle(bundle: GameBundle, trainer: TrainerEntry): string | null {
-  if (!isMajorStoryBattle(trainer)) {
-    return null;
-  }
-  if (trainer.notes) {
+  if (isMajorStoryBattle(trainer) && trainer.notes) {
     const [prefix] = trainer.notes.split(" — ");
     if (prefix?.trim()) {
       return prefix.trim();
@@ -196,6 +193,10 @@ function BossCard({
 }): ReactElement {
   const cardTitle = formatBossCardTitle(bundle, trainer);
   const locationSubtitle = getBossLocationSubtitle(bundle, trainer);
+  const tabLabel =
+    isMajorStoryBattle(trainer) && locationSubtitle
+      ? `${cardTitle} (${locationSubtitle})`
+      : cardTitle;
   const specialtyLabel = formatSpecialty(trainer);
   const typeStyle = getBossTypeStyle(trainer);
   const aceLevel =
@@ -239,11 +240,11 @@ function BossCard({
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onOpenTab("trainer", bossId, locationSubtitle ? `${cardTitle} (${locationSubtitle})` : cardTitle)}
+      onClick={() => onOpenTab("trainer", bossId, tabLabel)}
       onKeyDown={(event) => {
         if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
-          onOpenTab("trainer", bossId, locationSubtitle ? `${cardTitle} (${locationSubtitle})` : cardTitle);
+          onOpenTab("trainer", bossId, tabLabel);
         }
       }}
       className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border text-left transition ${FOCUS_RING} ${
@@ -514,9 +515,14 @@ function RunViewImpl({
   onAddCustomLocation,
   onRemoveCustomLocation,
 }: RunViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
-  const [showAllBosses, setShowAllBosses] = useState(false);
-  const [showStoryBattles, setShowStoryBattles] = useState(false);
+  const {
+    isCompact,
+    settings,
+    setShowLeagueBosses,
+    setShowStoryBattles,
+  } = useSettingsStore();
+  const showAllBosses = settings.showLeagueBosses;
+  const showStoryBattles = settings.showStoryBattles;
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
@@ -757,7 +763,7 @@ function RunViewImpl({
                     <input
                       type="checkbox"
                       checked={showAllBosses}
-                      onChange={(event) => setShowAllBosses(event.target.checked)}
+                      onChange={(event) => setShowLeagueBosses(event.target.checked)}
                       className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
                     />
                     Show Elite Four &amp; Champion
