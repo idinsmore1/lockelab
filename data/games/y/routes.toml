@@ -1,0 +1,475 @@
+# Pokémon Y story progression order, route adjacencies, and boss/story trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "chespin", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "fennekin", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "froakie", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[vaniville-town]
+name = "Vaniville Town"
+story_order = 2
+is_encounter_area = false
+nearby = [{ location_id = "kalos-route-1", direction = "North" }]
+
+[kalos-route-1]
+name = "Route 1"
+story_order = 3
+is_encounter_area = false
+nearby = [
+  { location_id = "vaniville-town", direction = "South" },
+  { location_id = "aquacorde-town", direction = "North" },
+]
+
+[aquacorde-town]
+story_order = 4
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-1", direction = "South" },
+  { location_id = "kalos-route-2", direction = "North" },
+]
+trainer_ids = [
+  "shauna-1-aquacorde-chespin",
+  "shauna-1-aquacorde-fennekin",
+  "shauna-1-aquacorde-froakie",
+]
+
+[kalos-route-2]
+story_order = 5
+nearby = [
+  { location_id = "aquacorde-town", direction = "South" },
+  { location_id = "santalune-forest", direction = "North" },
+]
+
+[santalune-forest]
+story_order = 6
+nearby = [
+  { location_id = "kalos-route-2", direction = "South" },
+  { location_id = "kalos-route-3", direction = "North" },
+]
+
+[kalos-route-3]
+story_order = 7
+nearby = [
+  { location_id = "santalune-forest", direction = "South" },
+  { location_id = "santalune-city", direction = "North" },
+]
+
+[santalune-city]
+name = "Santalune City"
+story_order = 8
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-3", direction = "South" },
+  { location_id = "kalos-route-22", direction = "East" },
+  { location_id = "kalos-route-4", direction = "North" },
+]
+trainer_ids = ["leader-viola"]
+
+[kalos-route-22]
+story_order = 9
+nearby = [
+  { location_id = "santalune-city", direction = "West" },
+  { location_id = "kalos-victory-road", direction = "East" },
+]
+
+[kalos-route-4]
+story_order = 10
+nearby = [
+  { location_id = "santalune-city", direction = "South" },
+  { location_id = "lumiose-city", direction = "North" },
+]
+
+[lumiose-city]
+story_order = 11
+nearby = [
+  { location_id = "kalos-route-4", direction = "South" },
+  { location_id = "kalos-route-5", direction = "West" },
+  { location_id = "kalos-route-13", direction = "North-West" },
+  { location_id = "kalos-route-14", direction = "North" },
+  { location_id = "kalos-route-16", direction = "East" },
+  { location_id = "lysandre-labs", direction = "Inside" },
+]
+trainer_ids = [
+  "sycamore-1-lumiose",
+  "leader-clemont",
+]
+
+[kalos-route-5]
+story_order = 12
+nearby = [
+  { location_id = "lumiose-city", direction = "East" },
+  { location_id = "camphrier-town", direction = "West" },
+]
+trainer_ids = ["tierno-1-route-5"]
+
+[camphrier-town]
+name = "Camphrier Town"
+story_order = 13
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-5", direction = "East" },
+  { location_id = "kalos-route-6", direction = "North-West" },
+  { location_id = "kalos-route-7", direction = "West" },
+]
+
+[kalos-route-6]
+story_order = 14
+nearby = [
+  { location_id = "camphrier-town", direction = "South-East" },
+  { location_id = "parfum-palace", direction = "North" },
+]
+
+[parfum-palace]
+story_order = 15
+nearby = [{ location_id = "kalos-route-6", direction = "South" }]
+
+[kalos-route-7]
+story_order = 16
+nearby = [
+  { location_id = "camphrier-town", direction = "East" },
+  { location_id = "connecting-cave", direction = "West" },
+]
+
+[connecting-cave]
+story_order = 17
+nearby = [
+  { location_id = "kalos-route-7", direction = "East" },
+  { location_id = "kalos-route-8", direction = "West" },
+]
+
+[kalos-route-8]
+story_order = 18
+nearby = [
+  { location_id = "connecting-cave", direction = "East" },
+  { location_id = "ambrette-town", direction = "South" },
+  { location_id = "cyllage-city", direction = "North" },
+]
+
+[ambrette-town]
+story_order = 19
+nearby = [
+  { location_id = "kalos-route-8", direction = "North" },
+  { location_id = "kalos-route-9", direction = "East" },
+]
+
+[kalos-route-9]
+story_order = 20
+nearby = [
+  { location_id = "ambrette-town", direction = "West" },
+  { location_id = "glittering-cave", direction = "East" },
+]
+
+[glittering-cave]
+story_order = 21
+nearby = [{ location_id = "kalos-route-9", direction = "West" }]
+
+[cyllage-city]
+story_order = 22
+nearby = [
+  { location_id = "kalos-route-8", direction = "South" },
+  { location_id = "kalos-route-10", direction = "North" },
+]
+trainer_ids = ["leader-grant"]
+
+[kalos-route-10]
+story_order = 23
+nearby = [
+  { location_id = "cyllage-city", direction = "South" },
+  { location_id = "geosenge-town", direction = "North" },
+]
+
+[geosenge-town]
+name = "Geosenge Town"
+story_order = 24
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-10", direction = "South" },
+  { location_id = "kalos-route-11", direction = "East" },
+  { location_id = "team-flare-secret-hq", direction = "Underground" },
+]
+trainer_ids = ["korrina-1-geosenge"]
+
+[kalos-route-11]
+story_order = 25
+nearby = [
+  { location_id = "geosenge-town", direction = "West" },
+  { location_id = "reflection-cave", direction = "East" },
+]
+
+[reflection-cave]
+story_order = 26
+nearby = [
+  { location_id = "kalos-route-11", direction = "West" },
+  { location_id = "shalour-city", direction = "East" },
+]
+
+[shalour-city]
+story_order = 27
+nearby = [
+  { location_id = "reflection-cave", direction = "West" },
+  { location_id = "tower-of-mastery", direction = "North" },
+  { location_id = "kalos-route-12", direction = "East" },
+]
+trainer_ids = ["leader-korrina"]
+
+[tower-of-mastery]
+story_order = 28
+nearby = [{ location_id = "shalour-city", direction = "South" }]
+trainer_ids = [
+  "rival-1-chespin-tower",
+  "rival-1-fennekin-tower",
+  "rival-1-froakie-tower",
+  "korrina-2-tower",
+]
+
+[kalos-route-12]
+story_order = 29
+nearby = [
+  { location_id = "shalour-city", direction = "West" },
+  { location_id = "azure-bay", direction = "North" },
+  { location_id = "coumarine-city", direction = "East" },
+]
+
+[azure-bay]
+story_order = 30
+nearby = [
+  { location_id = "kalos-route-12", direction = "South" },
+  { location_id = "sea-spirits-den", direction = "North" },
+]
+
+[coumarine-city]
+name = "Coumarine City"
+story_order = 31
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-12", direction = "West" },
+  { location_id = "kalos-route-13", direction = "South" },
+]
+trainer_ids = [
+  "rival-2-chespin-coumarine",
+  "rival-2-fennekin-coumarine",
+  "rival-2-froakie-coumarine",
+  "leader-ramos",
+]
+
+[kalos-route-13]
+story_order = 32
+nearby = [
+  { location_id = "coumarine-city", direction = "North" },
+  { location_id = "kalos-power-plant", direction = "West" },
+  { location_id = "lumiose-city", direction = "South-East" },
+]
+
+[kalos-power-plant]
+name = "Kalos Power Plant"
+story_order = 33
+is_encounter_area = false
+nearby = [{ location_id = "kalos-route-13", direction = "East" }]
+
+[kalos-route-14]
+story_order = 34
+nearby = [
+  { location_id = "lumiose-city", direction = "South" },
+  { location_id = "laverre-city", direction = "North" },
+]
+trainer_ids = [
+  "rival-3-chespin-r14",
+  "rival-3-fennekin-r14",
+  "rival-3-froakie-r14",
+]
+
+[laverre-city]
+story_order = 35
+nearby = [
+  { location_id = "kalos-route-14", direction = "South" },
+  { location_id = "poke-ball-factory", direction = "North" },
+  { location_id = "kalos-route-15", direction = "East" },
+]
+trainer_ids = ["leader-valerie"]
+
+[poke-ball-factory]
+name = "Poké Ball Factory"
+story_order = 36
+is_encounter_area = false
+nearby = [{ location_id = "laverre-city", direction = "South" }]
+
+[kalos-route-15]
+story_order = 37
+nearby = [
+  { location_id = "laverre-city", direction = "West" },
+  { location_id = "lost-hotel", direction = "South" },
+  { location_id = "dendemille-town", direction = "East" },
+]
+
+[lost-hotel]
+story_order = 38
+nearby = [
+  { location_id = "kalos-route-15", direction = "North" },
+  { location_id = "kalos-route-16", direction = "South" },
+]
+
+[kalos-route-16]
+story_order = 39
+nearby = [
+  { location_id = "lumiose-city", direction = "West" },
+  { location_id = "lost-hotel", direction = "North" },
+  { location_id = "dendemille-town", direction = "East" },
+]
+
+[dendemille-town]
+name = "Dendemille Town"
+story_order = 40
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-15", direction = "West" },
+  { location_id = "kalos-route-16", direction = "South-West" },
+  { location_id = "frost-cavern", direction = "North" },
+  { location_id = "kalos-route-17", direction = "East" },
+]
+
+[frost-cavern]
+story_order = 41
+nearby = [{ location_id = "dendemille-town", direction = "South" }]
+
+[kalos-route-17]
+story_order = 42
+nearby = [
+  { location_id = "dendemille-town", direction = "West" },
+  { location_id = "anistar-city", direction = "East" },
+]
+
+[anistar-city]
+name = "Anistar City"
+story_order = 43
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-17", direction = "West" },
+  { location_id = "kalos-route-18", direction = "South" },
+]
+trainer_ids = [
+  "rival-4-chespin-anistar",
+  "rival-4-fennekin-anistar",
+  "rival-4-froakie-anistar",
+  "leader-olympia",
+]
+
+[lysandre-labs]
+name = "Lysandre Labs"
+story_order = 44
+is_encounter_area = false
+nearby = [{ location_id = "lumiose-city", direction = "Exit" }]
+trainer_ids = ["lysandre-1-labs"]
+
+[team-flare-secret-hq]
+story_order = 45
+nearby = [{ location_id = "geosenge-town", direction = "Exit" }]
+trainer_ids = [
+  "lysandre-2-secret-hq",
+  "lysandre-3-secret-hq",
+]
+
+[kalos-route-18]
+story_order = 46
+nearby = [
+  { location_id = "anistar-city", direction = "North" },
+  { location_id = "terminus-cave", direction = "East" },
+  { location_id = "couriway-town", direction = "South" },
+]
+
+[terminus-cave]
+story_order = 47
+nearby = [{ location_id = "kalos-route-18", direction = "West" }]
+
+[couriway-town]
+story_order = 48
+nearby = [
+  { location_id = "kalos-route-18", direction = "North" },
+  { location_id = "kalos-route-19", direction = "West" },
+]
+trainer_ids = ["sycamore-2-couriway"]
+
+[kalos-route-19]
+story_order = 49
+nearby = [
+  { location_id = "couriway-town", direction = "East" },
+  { location_id = "snowbelle-city", direction = "West" },
+]
+
+[snowbelle-city]
+name = "Snowbelle City"
+story_order = 50
+is_encounter_area = false
+nearby = [
+  { location_id = "kalos-route-19", direction = "East" },
+  { location_id = "kalos-route-20", direction = "South" },
+  { location_id = "kalos-route-21", direction = "West" },
+]
+trainer_ids = ["leader-wulfric"]
+
+[kalos-route-20]
+story_order = 51
+nearby = [
+  { location_id = "snowbelle-city", direction = "North" },
+  { location_id = "pokemon-village", direction = "South" },
+]
+
+[pokemon-village]
+story_order = 52
+nearby = [
+  { location_id = "kalos-route-20", direction = "North" },
+  { location_id = "unknown-dungeon", direction = "Cave" },
+]
+
+[kalos-route-21]
+story_order = 53
+nearby = [
+  { location_id = "snowbelle-city", direction = "East" },
+  { location_id = "kalos-victory-road", direction = "West" },
+]
+
+[kalos-victory-road]
+story_order = 54
+nearby = [
+  { location_id = "kalos-route-21", direction = "East" },
+  { location_id = "kalos-route-22", direction = "South" },
+  { location_id = "kalos-pokemon-league", direction = "North" },
+]
+trainer_ids = [
+  "rival-5-chespin-victory-road",
+  "rival-5-fennekin-victory-road",
+  "rival-5-froakie-victory-road",
+]
+
+[kalos-pokemon-league]
+name = "Pokémon League"
+story_order = 55
+is_encounter_area = false
+nearby = [{ location_id = "kalos-victory-road", direction = "South" }]
+trainer_ids = [
+  "elite-four-malva",
+  "elite-four-siebold",
+  "elite-four-wikstrom",
+  "elite-four-drasna",
+  "champion-diantha",
+]
+
+# Post-game / Optional locations
+
+[kiloude-city]
+name = "Kiloude City"
+is_encounter_area = false
+
+[sea-spirits-den]
+nearby = [{ location_id = "azure-bay", direction = "South" }]
+
+[unknown-dungeon]
+nearby = [{ location_id = "pokemon-village", direction = "Exit" }]
+
+[roaming-kalos]

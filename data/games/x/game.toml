@@ -1,0 +1,15 @@
+[game]
+id = "x"
+name = "Pokémon X"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "x"
+version_group = "x-y"
+generation = 6
+region = "kalos"
+pokedex = "kalos-central"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vi/x-y/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
