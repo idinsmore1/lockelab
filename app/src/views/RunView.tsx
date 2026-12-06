@@ -5,6 +5,7 @@ import { BossVsSprite } from "../components/TrainerSprite";
 import { POKEMONDB_TYPE_COLORS } from "../components/TypeBadge";
 import {
   formatTrainerDisplayName,
+  getActiveLevelCapInfo,
   getDisplayedBossEntries,
   getNextBoss,
   isMajorStoryBattle,
@@ -180,6 +181,7 @@ function BossCard({
   isNext,
   isCompact,
   isParallel,
+  treatRivalAsCap,
   onOpenTab,
   onToggleTrainerBeaten,
 }: {
@@ -190,6 +192,7 @@ function BossCard({
   isNext: boolean;
   isCompact: boolean;
   isParallel: boolean;
+  treatRivalAsCap: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
 }): ReactElement {
@@ -205,6 +208,12 @@ function BossCard({
     trainer.level_cap === null && trainer.party.length > 0
       ? Math.max(...trainer.party.map((mon) => mon.level))
       : null;
+  const displayedCapLevel =
+    trainer.level_cap !== null
+      ? trainer.level_cap
+      : treatRivalAsCap && trainer.boss_category === "rival"
+        ? aceLevel
+        : null;
 
   const cardClasses = isNext
     ? `border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] hover:bg-[var(--ce-header-chip-hover)] ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
@@ -289,7 +298,7 @@ function BossCard({
       </div>
 
       <div className="relative z-10 mt-2.5 flex items-center justify-between gap-2">
-        {trainer.level_cap !== null ? (
+        {displayedCapLevel !== null ? (
           <span
             className={`inline-flex items-baseline gap-1 text-xs font-extrabold tabular-nums ${
               isNext ? "text-white" : "text-slate-800"
@@ -302,11 +311,19 @@ function BossCard({
             >
               Cap
             </span>
-            Lv. {trainer.level_cap}
+            Lv. {displayedCapLevel}
           </span>
         ) : aceLevel !== null ? (
-          <span className="inline-flex items-baseline gap-1 text-xs font-bold text-slate-700 tabular-nums">
-            <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+          <span
+            className={`inline-flex items-baseline gap-1 text-xs font-bold tabular-nums ${
+              isNext ? "text-white" : "text-slate-700"
+            }`}
+          >
+            <span
+              className={`text-[10px] font-semibold tracking-wider uppercase ${
+                isNext ? "text-[var(--ce-header-muted)]" : "text-slate-500"
+              }`}
+            >
               Ace
             </span>
             Lv. {aceLevel}
@@ -730,7 +747,13 @@ function RunViewImpl({
     }
     return { upcomingBosses: upcoming, defeatedBosses: defeated };
   }, [displayedBosses, run.beatenTrainers]);
+  const hasRivalLevelCaps = run.rules.includes("rival-level-caps");
+  const levelCapInfo = useMemo(
+    () => getActiveLevelCapInfo(bundle, dexIndex, run),
+    [bundle, dexIndex, run],
+  );
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
+  const highlightedBossId = levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
 
   const emptyMessage = locationSearch.trim()
     ? `No encounters matching "${locationSearch.trim()}".`
@@ -834,9 +857,10 @@ function RunViewImpl({
                     bossId={boss.id}
                     trainer={boss.trainer}
                     isBeaten={false}
-                    isNext={nextBoss?.id === boss.id}
+                    isNext={highlightedBossId === boss.id}
                     isCompact={isCompact}
                     isParallel={isParallel}
+                    treatRivalAsCap={hasRivalLevelCaps}
                     onOpenTab={onOpenTab}
                     onToggleTrainerBeaten={onToggleTrainerBeaten}
                   />
@@ -882,6 +906,7 @@ function RunViewImpl({
                         isNext={false}
                         isCompact={isCompact}
                         isParallel={isParallel}
+                        treatRivalAsCap={hasRivalLevelCaps}
                         onOpenTab={onOpenTab}
                         onToggleTrainerBeaten={onToggleTrainerBeaten}
                       />

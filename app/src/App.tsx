@@ -31,7 +31,7 @@ import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import {
   buildDerivedDexIndex,
   formatTrainerDisplayName,
-  getActiveLevelCap,
+  getActiveLevelCapInfo,
   getBadgesEarned,
   getNextBoss,
   getTrainerRouteQueue,
@@ -193,10 +193,11 @@ function WorkspaceShell({
     () => getNextBoss(dexIndex, activeRun.beatenTrainers),
     [dexIndex, activeRun.beatenTrainers],
   );
-  const levelCap = useMemo(
-    () => getActiveLevelCap(dexIndex, activeRun.beatenTrainers),
-    [dexIndex, activeRun.beatenTrainers],
+  const levelCapInfo = useMemo(
+    () => getActiveLevelCapInfo(bundle, dexIndex, activeRun),
+    [bundle, dexIndex, activeRun],
   );
+  const levelCap = levelCapInfo?.cap ?? null;
 
   const { partyCount, caughtCount } = useMemo(() => {
     let party = 0;
@@ -406,7 +407,7 @@ function WorkspaceShell({
         badgesEarned={badgesEarned}
         totalBadges={totalBadges}
         levelCap={levelCap}
-        levelCapTrainerName={nextBoss ? formatTrainerDisplayName(nextBoss.trainer) : null}
+        levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
         workspaceMode={workspaceMode}
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
@@ -419,10 +420,10 @@ function WorkspaceShell({
           activateTab(RUN_TAB.id);
         }}
         onGoToLevelCapTrainer={
-          nextBoss
+          levelCapInfo
             ? () => {
                 setWorkspaceMode("tracker");
-                openTab("trainer", nextBoss.id, formatTrainerDisplayName(nextBoss.trainer));
+                openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer));
               }
             : undefined
         }

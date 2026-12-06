@@ -444,7 +444,10 @@ function SidebarImpl({
   }, [run.encounters, run.partyOrder]);
 
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
-  const levelCap = useMemo(() => getActiveLevelCap(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
+  const levelCap = useMemo(
+    () => getActiveLevelCap(dexIndex, run.beatenTrainers, { bundle, run }),
+    [bundle, dexIndex, run],
+  );
   const overCapMembers = useMemo(
     () => (levelCap === null ? [] : party.filter((r) => r.level !== null && r.level > levelCap)),
     [party, levelCap],

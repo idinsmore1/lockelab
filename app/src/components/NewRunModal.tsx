@@ -22,6 +22,12 @@ export interface NewRunModalProps {
   onClose: () => void;
 }
 
+const LEVEL_CAP_RULE_IDS = new Set([
+  "level-caps",
+  "rival-level-caps",
+  "final-e4-level-cap",
+]);
+
 const DEFAULT_RUN_RULES = [
   "first-encounter",
   "dupes-clause",
@@ -234,6 +240,42 @@ export function NewRunModal({
         />
       </div>
 
+      {/* Level cap rules */}
+      <div>
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-slate-700">Level caps</span>
+          <span className="text-[11px] text-slate-400">Tracked in the top bar.</span>
+        </div>
+        <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {Object.entries(KNOWN_RULES)
+            .filter(([ruleId]) => LEVEL_CAP_RULE_IDS.has(ruleId))
+            .map(([ruleId, meta]) => {
+              const checked = selectedRules.includes(ruleId);
+              return (
+                <label
+                  key={ruleId}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                    checked
+                      ? "border-indigo-200 bg-indigo-50/50"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => handleToggleRule(ruleId)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-slate-900">{meta.label}</span>
+                    <span className="block text-[11px] leading-snug text-slate-500">{meta.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+        </div>
+      </div>
+
       {/* Run rules */}
       <div>
         <div className="flex items-center justify-between">
@@ -241,30 +283,32 @@ export function NewRunModal({
           <span className="text-[11px] text-slate-400">Locked once the run starts.</span>
         </div>
         <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {Object.entries(KNOWN_RULES).map(([ruleId, meta]) => {
-            const checked = selectedRules.includes(ruleId);
-            return (
-              <label
-                key={ruleId}
-                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition ${
-                  checked
-                    ? "border-indigo-200 bg-indigo-50/50"
-                    : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => handleToggleRule(ruleId)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                />
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold text-slate-900">{meta.label}</span>
-                  <span className="block text-[11px] leading-snug text-slate-500">{meta.description}</span>
-                </span>
-              </label>
-            );
-          })}
+          {Object.entries(KNOWN_RULES)
+            .filter(([ruleId]) => !LEVEL_CAP_RULE_IDS.has(ruleId))
+            .map(([ruleId, meta]) => {
+              const checked = selectedRules.includes(ruleId);
+              return (
+                <label
+                  key={ruleId}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                    checked
+                      ? "border-indigo-200 bg-indigo-50/50"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => handleToggleRule(ruleId)}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-slate-900">{meta.label}</span>
+                    <span className="block text-[11px] leading-snug text-slate-500">{meta.description}</span>
+                  </span>
+                </label>
+              );
+            })}
         </div>
       </div>
     </ModalShell>
