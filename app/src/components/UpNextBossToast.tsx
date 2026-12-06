@@ -71,7 +71,7 @@ function getBadgeMeta(trainer: TrainerEntry): { label: string; color: string } {
   };
 }
 
-const TOAST_DURATION_MS = 15_000;
+const TOAST_DURATION_MS = 5_000;
 
 /**
  * Floating "Up Next" notification toast shown when a mainline boss or major story battle
