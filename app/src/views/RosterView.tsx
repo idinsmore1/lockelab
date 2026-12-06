@@ -42,7 +42,13 @@ export interface RosterViewProps {
 }
 
 type RosterFilter = "all" | "party" | "box" | "dead";
-type DropTarget = "party" | "box" | "dead" | `slot:${string}` | null;
+type DropTarget =
+  | "party"
+  | "box"
+  | "dead"
+  | `slot:${string}`
+  | `swap:${string}`
+  | null;
 
 function PartyGroupIcon({ className = "h-4 w-4" }: { className?: string }): ReactElement {
   return (
@@ -191,11 +197,26 @@ export function RosterView({
     }
   };
 
-  const handleDrop = (e: DragEvent, targetStatus: PokemonStatus | `slot:${string}`): void => {
+  const handleDrop = (
+    e: DragEvent,
+    targetStatus: PokemonStatus | `slot:${string}` | `swap:${string}`,
+  ): void => {
     e.preventDefault();
     if (!draggedLocationId) return;
 
-    if (targetStatus.startsWith("slot:")) {
+    if (targetStatus.startsWith("swap:")) {
+      const targetLocId = targetStatus.replace("swap:", "");
+      const targetMon = caughtMons.find((m) => m.locationId === targetLocId);
+      const draggedMon = caughtMons.find((m) => m.locationId === draggedLocationId);
+
+      if (targetMon && draggedMon && targetMon.locationId !== draggedMon.locationId) {
+        if (draggedMon.record.status === "party" && targetMon.record.status === "box") {
+          onSwapPartyMember(targetMon.locationId, draggedMon.locationId);
+        } else if (draggedMon.record.status === "box" && targetMon.record.status === "party") {
+          onSwapPartyMember(draggedMon.locationId, targetMon.locationId);
+        }
+      }
+    } else if (targetStatus.startsWith("slot:")) {
       const targetSlotLocId = targetStatus.replace("slot:", "");
       const targetIndex = partyMons.findIndex((m) => m.locationId === targetSlotLocId);
       const targetMon = targetIndex >= 0 ? partyMons[targetIndex] : undefined;
@@ -457,7 +478,7 @@ export function RosterView({
           </div>
 
           {/* Search input */}
-          <div className="relative w-full sm:w-auto sm:min-w-[220px]">
+          <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <input
               type="text"
@@ -492,6 +513,17 @@ export function RosterView({
               const status = mon.record.status;
               const isDead = status === "dead";
               const isParty = status === "party";
+              const draggedMon = draggedLocationId
+                ? caughtMons.find((m) => m.locationId === draggedLocationId)
+                : undefined;
+              const canSwapWithTile = Boolean(
+                draggedMon &&
+                  draggedMon.locationId !== mon.locationId &&
+                  ((draggedMon.record.status === "party" && status === "box") ||
+                    (draggedMon.record.status === "box" && status === "party")),
+              );
+              const swapKey: `swap:${string}` = `swap:${mon.locationId}`;
+              const isSwapHovered = dropTarget === swapKey;
 
               return (
                 <div
@@ -499,14 +531,44 @@ export function RosterView({
                   draggable
                   onDragStart={(e) => handleDragStart(e, mon.locationId)}
                   onDragEnd={handleDragEnd}
+                  onDragOver={
+                    canSwapWithTile
+                      ? (e) => {
+                          e.stopPropagation();
+                          handleDragOver(e, swapKey);
+                        }
+                      : undefined
+                  }
+                  onDragLeave={
+                    canSwapWithTile
+                      ? (e) => {
+                          if (
+                            !e.currentTarget.contains(e.relatedTarget as Node | null) &&
+                            dropTarget === swapKey
+                          ) {
+                            setDropTarget(null);
+                          }
+                        }
+                      : undefined
+                  }
+                  onDrop={
+                    canSwapWithTile
+                      ? (e) => {
+                          e.stopPropagation();
+                          handleDrop(e, swapKey);
+                        }
+                      : undefined
+                  }
                   onClick={() => handleSelectPokemon(mon.locationId)}
                   title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
                   className={`group relative flex flex-col justify-between h-40 rounded-xl border p-2.5 transition-all cursor-pointer select-none ${
-                    isSelected
-                      ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
-                      : isDead
-                        ? "border-rose-200 bg-rose-50/30 hover:border-rose-300 opacity-80"
-                        : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm"
+                    isSwapHovered
+                      ? "border-indigo-500 bg-indigo-50/80 shadow-sm ring-2 ring-indigo-500"
+                      : isSelected
+                        ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
+                        : isDead
+                          ? "border-rose-200 bg-rose-50/30 hover:border-rose-300 opacity-80"
+                          : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm"
                   }`}
                 >
                   {/* Quick move to party / box button */}

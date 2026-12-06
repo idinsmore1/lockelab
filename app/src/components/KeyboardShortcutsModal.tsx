@@ -76,11 +76,11 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             <div className="space-y-2">
               <ShortcutRow
                 keys={["T"]}
-                label="Switch to Tracker workspace"
+                label="Switch to Tracker"
               />
               <ShortcutRow
                 keys={["C"]}
-                label="Switch to Damage Calc workspace"
+                label="Switch to Damage Calc"
               />
               <ShortcutRow
                 keys={["⌘", "⇧", "C"]}
@@ -102,19 +102,19 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             <div className="space-y-2">
               <ShortcutRow
                 keys={["R"]}
-                label="Jump to pinned Run tab"
+                label="Jump to Run Tab"
               />
               <ShortcutRow
                 keys={["B"]}
-                label="Jump to pinned Roster tab (Party, Box & Graveyard)"
+                label="Jump to Roster Tab"
               />
               <ShortcutRow
                 keys={["N"]}
-                label="Open a new tab via Omnisearch"
+                label="Open a new tab"
               />
               <ShortcutRow
                 keys={["X"]}
-                label="Close active tab (keeps Run & Roster pinned)"
+                label="Close active tab"
               />
               <ShortcutRow
                 keys={["["]}

@@ -3,7 +3,7 @@ import {
   useState,
   type ReactElement,
 } from "react";
-import { ClipboardPaste, Dna, Sparkles, X } from "lucide-react";
+import { Check, ClipboardPaste, Dna, Sparkles, SquarePen, X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { getNextEvolutions } from "../data/evolutions";
@@ -103,10 +103,11 @@ export function PokemonSetModal({
     message: string;
   } | null>(null);
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState<boolean>(false);
+  const [isEditingName, setIsEditingName] = useState<boolean>(false);
 
   useBodyScrollLock(true);
 
-  useEscapeKey(!isEvolutionModalOpen, onClose);
+  useEscapeKey(!isEvolutionModalOpen && !isEditingName, onClose);
 
   const pokemon: PokemonEntry | undefined = record.pokemonSlug
     ? bundle.pokemon[record.pokemonSlug]
@@ -408,21 +409,67 @@ export function PokemonSetModal({
                 </div>
               )}
               <div className="min-w-0">
-                <h2
-                  id="pokemon-set-modal-title"
-                  className="truncate text-base font-semibold text-slate-900"
-                >
-                  {displayNickname ? (
-                    <>
-                      {displayNickname}{" "}
-                      <span className="font-normal text-slate-500">
-                        ({displaySpeciesName})
-                      </span>
-                    </>
-                  ) : (
-                    displaySpeciesName
-                  )}
-                </h2>
+                {isEditingName ? (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={nickname}
+                      onChange={(event) => setNickname(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          setIsEditingName(false);
+                        } else if (event.key === "Escape") {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setIsEditingName(false);
+                        }
+                      }}
+                      onBlur={() => setIsEditingName(false)}
+                      autoFocus
+                      maxLength={32}
+                      placeholder={displaySpeciesName}
+                      aria-label="Pokémon nickname"
+                      className="w-40 sm:w-48 rounded-md border border-indigo-400 bg-white px-2 py-0.5 text-base sm:text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setIsEditingName(false)}
+                      aria-label="Done editing nickname"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white transition hover:bg-indigo-700 cursor-pointer"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <h2
+                      id="pokemon-set-modal-title"
+                      className="truncate text-base font-semibold text-slate-900"
+                    >
+                      {displayNickname ? (
+                        <>
+                          {displayNickname}{" "}
+                          <span className="font-normal text-slate-500">
+                            ({displaySpeciesName})
+                          </span>
+                        </>
+                      ) : (
+                        displaySpeciesName
+                      )}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingName(true)}
+                      title="Edit nickname"
+                      aria-label="Edit nickname"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer"
+                    >
+                      <SquarePen className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                     <span>Lv.</span>

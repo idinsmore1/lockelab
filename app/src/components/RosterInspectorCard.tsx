@@ -416,8 +416,20 @@ export function RosterInspectorCard({
         </div>
       </div>
 
-      {/* 3-way Status Switcher */}
-      <div className="space-y-3 border-t border-slate-100 pt-3">
+      {/* Primary Action + 3-way Status Switcher */}
+      <div className="space-y-2.5 border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          onClick={() => {
+            onAfterAction?.();
+            onEditPokemonSet(activeSelectedMon.locationId);
+          }}
+          className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-indigo-700 lg:min-h-0 cursor-pointer"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+          Edit Set &amp; Moves
+        </button>
+
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
           <button
             type="button"
@@ -637,17 +649,6 @@ export function RosterInspectorCard({
 
       {/* Action Buttons */}
       <div className="space-y-2 border-t border-slate-100 pt-3">
-        <button
-          type="button"
-          onClick={() => {
-            onAfterAction?.();
-            onEditPokemonSet(activeSelectedMon.locationId);
-          }}
-          className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-indigo-700 lg:min-h-0 cursor-pointer"
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          Edit Set &amp; Moves
-        </button>
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
