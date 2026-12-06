@@ -7,7 +7,18 @@ import type { StatSpread } from "./bundle";
 export type EncounterOutcome = "caught" | "missed" | "skipped";
 export type PokemonStatus = "party" | "box" | "dead";
 
+/** Key the run store files the starter encounter under. */
 export const STARTER_LOCATION_ID = "__starter__";
+/** Id of the starter pseudo-location in the game bundle. */
+export const BUNDLE_STARTER_LOCATION_ID = "starter";
+
+/** True for either id that refers to the starter slot. */
+export function isStarterLocationId(locationId: string): boolean {
+  return (
+    locationId === STARTER_LOCATION_ID ||
+    locationId === BUNDLE_STARTER_LOCATION_ID
+  );
+}
 
 export interface EncounterRecord {
   locationId: string;
@@ -47,6 +58,8 @@ export interface RunState {
   beatenTrainers: Record<string, TrainerProgress>;
   /** Extra user-added encounter locations (e.g. towns for egg hatches or custom areas). */
   customLocations?: CustomLocation[];
+  /** Ordered list of locationIds currently in the Active Party (slots 1–6). */
+  partyOrder?: string[];
 }
 
 export interface PersistedRunsV1 {
@@ -90,13 +103,6 @@ export const ROSTER_TAB: TabDescriptor = {
   label: "Roster",
 };
 
-export const NEW_TAB: TabDescriptor = {
-  id: "new",
-  kind: "new",
-  slug: "",
-  label: "New tab",
-};
-
 export function makeTabId(kind: TabKind, slug: string): string {
   if (kind === "run") return "run";
   if (kind === "roster") return "roster";
@@ -114,8 +120,16 @@ export const KNOWN_RULES: Record<string, { label: string; description: string }>
     description: "Skip wild encounters from an evolutionary line you have already caught.",
   },
   "level-caps": {
-    label: "Level caps",
+    label: "Gym Leader level caps",
     description: "Do not level Pokémon past the next Gym Leader's ace level.",
+  },
+  "rival-level-caps": {
+    label: "Rival battle level caps",
+    description: "Also enforce level caps for upcoming Rival battles before each Gym.",
+  },
+  "final-e4-level-cap": {
+    label: "Final E4 level cap",
+    description: "Once you reach the Elite Four, cap Pokémon at the final Elite Four trainer's ace level before the Champion.",
   },
   nicknames: {
     label: "Nicknames",

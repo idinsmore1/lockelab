@@ -1,3 +1,5 @@
+import { formatGrowthRate, titleCaseSlug } from "./format";
+import { STAT_LABELS, type StatKey } from "./stats";
 import type {
   EvolutionStep,
   GameBundle,
@@ -5,12 +7,6 @@ import type {
   LocationEntry,
   TrainerEntry,
 } from "../types/bundle";
-import type {
-  EncounterRecord,
-  RunState,
-  TrainerProgress,
-} from "../types/run";
-import { STARTER_LOCATION_ID } from "../types/run";
 
 export interface PokemonLocationAppearance {
   locationId: string;
@@ -37,6 +33,7 @@ export interface DerivedDexIndex {
   >;
   bosses: Array<{ id: string; trainer: TrainerEntry }>;
   gymLeaders: Array<{ id: string; trainer: TrainerEntry }>;
+  storyBattles: Array<{ id: string; trainer: TrainerEntry }>;
   storyLocations: Array<{ id: string; location: LocationEntry }>;
   pokemonByType: Record<string, string[]>;
   pokemonByAbility: Record<string, string[]>;
@@ -52,25 +49,6 @@ const METHOD_DISPLAY_NAMES: Record<string, string> = {
   "super-rod": "Super Rod",
   "rock-smash": "Rock Smash",
 };
-
-const STAT_DISPLAY_NAMES: Record<string, string> = {
-  hp: "HP",
-  attack: "Attack",
-  defense: "Defense",
-  sp_atk: "Sp. Atk",
-  sp_def: "Sp. Def",
-  speed: "Speed",
-  "special-attack": "Sp. Atk",
-  "special-defense": "Sp. Def",
-};
-
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
 
 /**
  * Return the encounter sub-areas for a location. Multi-area locations (e.g.
@@ -93,12 +71,6 @@ export function getLocationEncounterAreas(
     ];
   }
   return [];
-}
-
-export function hasLocationEncounters(location: LocationEntry): boolean {
-  return getLocationEncounterAreas(location).some((area) =>
-    Object.values(area.encounters).some((entries) => entries.length > 0),
-  );
 }
 
 function buildPokemonLocations(
@@ -358,6 +330,19 @@ function buildReverseIndices(bundle: GameBundle): {
 }
 
 /**
+ * Return true if a trainer is tagged as a major story battle (Rival, Evil Team, or Story wall).
+ */
+export function isMajorStoryBattle(
+  trainer: Pick<TrainerEntry, "boss_category">,
+): boolean {
+  return (
+    trainer.boss_category === "rival" ||
+    trainer.boss_category === "evil_team" ||
+    trainer.boss_category === "story"
+  );
+}
+
+/**
  * Build derived lookup indices and sorted progression lists from a loaded `GameBundle`.
  */
 export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
@@ -391,6 +376,15 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
         (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999),
     );
 
+  const storyBattles = Object.entries(bundle.trainers)
+    .filter(([, trainer]) => isMajorStoryBattle(trainer))
+    .map(([id, trainer]) => ({ id, trainer }))
+    .sort(
+      (a, b) =>
+        (a.trainer.story_order ?? 999) - (b.trainer.story_order ?? 999) ||
+        a.trainer.name.localeCompare(b.trainer.name),
+    );
+
   const storyLocations = Object.entries(bundle.locations)
     .filter(
       ([, location]) =>
@@ -410,6 +404,7 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
     preEvolutionByPokemon,
     bosses,
     gymLeaders,
+    storyBattles,
     storyLocations,
     pokemonByType,
     pokemonByAbility,
@@ -469,78 +464,28 @@ export function getDefensiveMatchups(
   return matchups;
 }
 
-/**
- * Return the next unbeaten Gym Leader, or if all Gym Leaders are beaten, the next unbeaten boss.
- */
-export function getNextBoss(
-  index: DerivedDexIndex,
-  beatenTrainers: Record<string, TrainerProgress>,
-): { id: string; trainer: TrainerEntry } | null {
-  const nextGym = index.gymLeaders.find(
-    (entry) => !beatenTrainers[entry.id]?.beaten,
-  );
-  if (nextGym) {
-    return nextGym;
-  }
-  return (
-    index.bosses.find((entry) => !beatenTrainers[entry.id]?.beaten) ?? null
-  );
-}
-
-/**
- * Return the active Nuzlocke level cap from the next unbeaten boss, or `null` if none.
- */
-export function getActiveLevelCap(
-  index: DerivedDexIndex,
-  beatenTrainers: Record<string, TrainerProgress>,
-): number | null {
-  const nextBoss = getNextBoss(index, beatenTrainers);
-  return nextBoss?.trainer.level_cap ?? null;
-}
-
-/**
- * Count the number of Gym Leaders marked as beaten in the current run.
- */
-export function getBadgesEarned(
-  index: DerivedDexIndex,
-  beatenTrainers: Record<string, TrainerProgress>,
-): number {
-  let count = 0;
-  for (const gym of index.gymLeaders) {
-    if (beatenTrainers[gym.id]?.beaten) {
-      count += 1;
-    }
-  }
-  return count;
-}
-
-/**
- * Find an already-caught encounter in the same evolutionary family as `pokemonSlug`.
- */
-export function findDupeEncounter(
-  index: DerivedDexIndex,
-  encounters: Record<string, EncounterRecord>,
-  pokemonSlug: string,
-): EncounterRecord | null {
-  const targetRoot = index.familyRootByPokemon[pokemonSlug] ?? pokemonSlug;
-  for (const record of Object.values(encounters)) {
-    if (record.outcome !== "caught" || !record.pokemonSlug) {
-      continue;
-    }
-    const recordRoot =
-      index.familyRootByPokemon[record.pokemonSlug] ?? record.pokemonSlug;
-    if (recordRoot === targetRoot) {
-      return record;
-    }
-  }
-  return null;
-}
+export {
+  filterTrainersForStarter,
+  findDupeEncounter,
+  getActiveLevelCap,
+  getActiveLevelCapInfo,
+  getBadgesEarned,
+  getDisplayedBossEntries,
+  getLocationDisplayName,
+  getNextBoss,
+  getRunStarterRootSlug,
+  getTrainerRouteQueue,
+  getUpNextBossAfterDefeat,
+  type ActiveLevelCapInfo,
+  type BossDisplayEntry,
+  type TrainerRouteQueue,
+} from "../state/runQueries";
 
 /**
  * Return the base starter Pokémon slugs defined for this game (from `bundle.locations.starter.encounters`).
  */
 export function getGameStarterSlugs(bundle: GameBundle): string[] {
-  const starterLoc = bundle.locations["starter"];
+  const starterLoc = bundle.locations.starter;
   if (!starterLoc) {
     return [];
   }
@@ -551,21 +496,6 @@ export function getGameStarterSlugs(bundle: GameBundle): string[] {
     }
   }
   return Array.from(slugs);
-}
-
-/**
- * Resolve the evolutionary family root slug of the player's logged starter in `run`, or `null` if not logged yet.
- */
-export function getRunStarterRootSlug(
-  index: DerivedDexIndex,
-  run: Pick<RunState, "encounters">,
-): string | null {
-  const rec =
-    run.encounters["starter"] ?? run.encounters[STARTER_LOCATION_ID] ?? null;
-  if (!rec || rec.outcome !== "caught" || !rec.pokemonSlug) {
-    return null;
-  }
-  return index.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug;
 }
 
 /**
@@ -613,29 +543,6 @@ export function getTrainerStarterVariant(
 }
 
 /**
- * Filter a list of trainer IDs using the player's logged starter so starter-dependent rival variants
- * are not duplicated on a route or in the Damage Calculator route queue.
- * If no starter has been logged yet, all trainers are preserved.
- */
-export function filterTrainersForStarter(
-  bundle: GameBundle,
-  index: DerivedDexIndex,
-  run: Pick<RunState, "encounters">,
-  trainerIds: string[],
-): string[] {
-  const starterRoot = getRunStarterRootSlug(index, run);
-  if (!starterRoot) {
-    return trainerIds;
-  }
-  return trainerIds.filter((tid) => {
-    const trainer = bundle.trainers[tid];
-    if (!trainer) return false;
-    const variant = getTrainerStarterVariant(tid, trainer, bundle);
-    return variant === null || variant === starterRoot;
-  });
-}
-
-/**
  * Format a trainer's clean player-facing display name:
  * - Strips parenthetical starter/location qualifiers like "(Chimchar, R203)"
  * - Simplifies numbered rival labels like "Rival 2" to "Rival"
@@ -673,106 +580,20 @@ export function formatTrainerDisplayName(
   return cleaned ? `${cls} ${cleaned}` : cls;
 }
 
-export interface TrainerRouteQueue {
-  title: string;
-  trainerIds: string[];
-}
-
-/**
- * Resolve the flippable Calc trainer queue for a given trainer:
- * - Elite Four / Champion bosses share the "Elite Four & Champion" gauntlet queue.
- * - Any trainer associated with a location returns that location's starter-filtered
- *   trainer list so the user can flip through the entire route or gym in Calc.
- */
-export function getTrainerRouteQueue(
-  bundle: GameBundle,
-  dexIndex: DerivedDexIndex,
-  run: Pick<RunState, "encounters">,
-  trainerId: string,
-): TrainerRouteQueue | null {
-  const trainer = bundle.trainers[trainerId];
-  if (!trainer) {
-    return null;
-  }
-
-  const leagueBossIds = dexIndex.bosses
-    .filter(
-      ({ trainer: boss }) =>
-        boss.trainer_class === "Elite Four" ||
-        boss.trainer_class === "Champion",
-    )
-    .map(({ id }) => id);
-  if (leagueBossIds.length > 1 && leagueBossIds.includes(trainerId)) {
-    return { title: "Elite Four & Champion", trainerIds: leagueBossIds };
-  }
-
-  const location =
-    (trainer.location_id ? bundle.locations[trainer.location_id] : undefined) ??
-    Object.values(bundle.locations).find((loc) =>
-      loc.trainer_ids.includes(trainerId),
-    );
-  if (!location || location.trainer_ids.length === 0) {
-    return null;
-  }
-
-  const visibleTrainerIds = filterTrainersForStarter(
-    bundle,
-    dexIndex,
-    run,
-    location.trainer_ids,
-  );
-  if (visibleTrainerIds.length === 0) {
-    return null;
-  }
-
-  return {
-    title: location.name,
-    trainerIds: visibleTrainerIds.includes(trainerId)
-      ? visibleTrainerIds
-      : [trainerId, ...visibleTrainerIds],
-  };
-}
-
-/**
- * Resolve a human-readable location name for any encounter `locationId`,
- * checking starter slots, `bundle.locations`, and user-added `run.customLocations`.
- */
-export function getLocationDisplayName(
-  bundle: GameBundle,
-  run: Pick<RunState, "customLocations">,
-  locationId: string,
-): string {
-  if (locationId === STARTER_LOCATION_ID || locationId === "starter") {
-    return "Starter";
-  }
-  const bundleLoc = bundle.locations[locationId];
-  if (bundleLoc) {
-    return bundleLoc.name;
-  }
-  const customLoc = run.customLocations?.find((loc) => loc.id === locationId);
-  if (customLoc) {
-    return customLoc.name;
-  }
-  return locationId;
-}
-
 /**
  * Format an encounter method slug into a human-readable label.
  */
 export function formatMethodName(method: string): string {
-  return METHOD_DISPLAY_NAMES[method] ?? toTitleCase(method);
+  return METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);
 }
 
 /**
  * Format a stat key or slug into a human-readable label.
  */
 export function formatStatName(stat: string): string {
-  return STAT_DISPLAY_NAMES[stat] ?? toTitleCase(stat);
+  if (stat === "special-attack") return STAT_LABELS.sp_atk;
+  if (stat === "special-defense") return STAT_LABELS.sp_def;
+  return STAT_LABELS[stat as StatKey] ?? titleCaseSlug(stat);
 }
 
-/**
- * Format a Pokémon growth-rate slug into a human-readable label.
- */
-export function formatGrowthRate(rate: string): string {
-  return toTitleCase(rate);
-}
+export { formatGrowthRate };

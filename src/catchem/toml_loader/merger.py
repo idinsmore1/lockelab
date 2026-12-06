@@ -51,14 +51,18 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
     - All other values (scalars, non-additive lists) in ``override`` replace
       values in ``base``.
     """
-    result: dict[str, Any] = copy.deepcopy(base)
+    # Copy only the subtrees ``override`` leaves alone; the rest are rebuilt by
+    # the recursive merge below, so copying them here would be wasted work.
+    result: dict[str, Any] = {
+        key: value if key in override else copy.deepcopy(value) for key, value in base.items()
+    }
 
     for key, override_val in override.items():
         if isinstance(override_val, dict) and override_val.get("_delete") is True:
             result.pop(key, None)
             continue
 
-        base_val = result.get(key)
+        base_val = base.get(key)
         if isinstance(base_val, dict) and isinstance(override_val, dict):
             result[key] = deep_merge(base_val, override_val)
         elif isinstance(override_val, dict):
@@ -68,7 +72,7 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
             and isinstance(base_val, list)
             and isinstance(override_val, list)
         ):
-            result[key] = [*base_val, *copy.deepcopy(override_val)]
+            result[key] = [*copy.deepcopy(base_val), *copy.deepcopy(override_val)]
         else:
             result[key] = copy.deepcopy(override_val)
 

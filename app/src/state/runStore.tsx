@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -16,6 +15,8 @@ import type {
   RunState,
   TrainerProgress,
 } from "../types/run";
+import { isPlainObject } from "./guards";
+import { loadJson, saveJson } from "./storage";
 
 export const RUNS_STORAGE_KEY = "catchem:runs:v1";
 
@@ -39,10 +40,6 @@ const VALID_STATUSES: ReadonlySet<PokemonStatus> = new Set([
 
 function generateRunId(): string {
   return `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isStatSpread(value: unknown): boolean {
@@ -70,23 +67,9 @@ function isEncounterRecord(value: unknown): value is EncounterRecord {
   if (!baseValid) return false;
 
   if (
-    value.ability !== undefined &&
-    value.ability !== null &&
-    typeof value.ability !== "string"
-  ) {
-    return false;
-  }
-  if (
-    value.nature !== undefined &&
-    value.nature !== null &&
-    typeof value.nature !== "string"
-  ) {
-    return false;
-  }
-  if (
-    value.heldItem !== undefined &&
-    value.heldItem !== null &&
-    typeof value.heldItem !== "string"
+    (["ability", "nature", "heldItem"] as const).some(
+      (k) => value[k] !== undefined && value[k] !== null && typeof value[k] !== "string",
+    )
   ) {
     return false;
   }
@@ -207,6 +190,27 @@ function validateAndCloneRunFields(
     }
   }
 
+  let partyOrder: string[] | undefined;
+  if (raw.partyOrder !== undefined) {
+    if (
+      !Array.isArray(raw.partyOrder) ||
+      !raw.partyOrder.every((id) => typeof id === "string")
+    ) {
+      return {
+        ok: false,
+        error: "Invalid 'partyOrder' array.",
+      };
+    }
+    const seenPartyIds = new Set<string>();
+    partyOrder = [];
+    for (const id of raw.partyOrder) {
+      if (id.trim().length > 0 && !seenPartyIds.has(id)) {
+        seenPartyIds.add(id);
+        partyOrder.push(id);
+      }
+    }
+  }
+
   return {
     ok: true,
     data: {
@@ -221,14 +225,83 @@ function validateAndCloneRunFields(
       encounters,
       beatenTrainers,
       ...(customLocations !== undefined ? { customLocations } : {}),
+      ...(partyOrder !== undefined ? { partyOrder } : {}),
     },
   };
+}
+
+/** Build a `RunState` from validated fields, filling in the id and a missing timestamp. */
+function toRunState(
+  data: Omit<RunState, "id" | "createdAt"> & { createdAt?: string },
+  id: string,
+): RunState {
+  return { ...data, id, createdAt: data.createdAt ?? new Date().toISOString() };
+}
+
+/**
+ * Build a deduplicated, valid list of party locationIds preserving any existing
+ * custom ordering and appending newly added party members in caughtAt order.
+ */
+export function normalizePartyOrder(
+  encounters: Record<string, EncounterRecord>,
+  existingOrder?: string[],
+): string[] {
+  const partyMap = new Map<string, EncounterRecord>();
+  for (const [locationId, record] of Object.entries(encounters)) {
+    if (record.outcome === "caught" && record.status === "party") {
+      partyMap.set(locationId, record);
+    }
+  }
+
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  if (existingOrder) {
+    for (const id of existingOrder) {
+      if (partyMap.has(id) && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(id);
+      }
+    }
+  }
+
+  const remaining = Array.from(partyMap.entries())
+    .filter(([id]) => !seen.has(id))
+    .sort(([, a], [, b]) => a.caughtAt.localeCompare(b.caughtAt));
+
+  for (const [id] of remaining) {
+    ordered.push(id);
+  }
+
+  return ordered;
+}
+
+/**
+ * Sort an array of party items according to `run.partyOrder`, falling back to
+ * `caughtAt` order for any members not listed yet.
+ */
+export function sortPartyByOrder<
+  T extends { locationId: string; caughtAt?: string; record?: { caughtAt: string } },
+>(items: T[], partyOrder?: string[]): T[] {
+  const indexMap = new Map<string, number>();
+  if (partyOrder) {
+    partyOrder.forEach((id, idx) => indexMap.set(id, idx));
+  }
+  return [...items].sort((a, b) => {
+    const idxA = indexMap.get(a.locationId);
+    const idxB = indexMap.get(b.locationId);
+    if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
+    if (idxA !== undefined) return -1;
+    if (idxB !== undefined) return 1;
+    const ca = a.caughtAt ?? a.record?.caughtAt ?? "";
+    const cb = b.caughtAt ?? b.record?.caughtAt ?? "";
+    return ca.localeCompare(cb);
+  });
 }
 
 /**
  * Count caught party Pokémon in a run's encounter map, optionally excluding one location.
  */
-function countPartyMembers(
+export function countPartyMembers(
   encounters: Record<string, EncounterRecord>,
   excludeLocationId?: string,
 ): number {
@@ -240,6 +313,18 @@ function countPartyMembers(
     }
   }
   return count;
+}
+
+function withEncounters(
+  run: RunState,
+  encounters: Record<string, EncounterRecord>,
+  partyOrder = run.partyOrder,
+): RunState {
+  return {
+    ...run,
+    encounters,
+    partyOrder: normalizePartyOrder(encounters, partyOrder),
+  };
 }
 
 /**
@@ -311,6 +396,11 @@ export type RunAction =
       incomingLocationId: string;
       outgoingLocationId: string;
     }
+  | {
+      type: "REORDER_PARTY";
+      locationId: string;
+      toIndex: number;
+    }
   | { type: "IMPORT_RUN"; run: RunState };
 
 /**
@@ -379,13 +469,10 @@ export function runReducer(
         ) {
           nextRecord.status = "box";
         }
-        return {
-          ...run,
-          encounters: {
-            ...run.encounters,
-            [nextRecord.locationId]: nextRecord,
-          },
-        };
+        return withEncounters(run, {
+          ...run.encounters,
+          [nextRecord.locationId]: nextRecord,
+        });
       });
     }
 
@@ -396,10 +483,7 @@ export function runReducer(
         }
         const nextEncounters = { ...run.encounters };
         delete nextEncounters[action.locationId];
-        return {
-          ...run,
-          encounters: nextEncounters,
-        };
+        return withEncounters(run, nextEncounters);
       });
     }
 
@@ -409,28 +493,23 @@ export function runReducer(
         if (!existing) {
           return run;
         }
-        let nextStatus = action.status;
-        if (
-          nextStatus === "party" &&
+        const nextStatus =
+          action.status === "party" &&
           countPartyMembers(run.encounters, action.locationId) >= MAX_PARTY_SIZE
-        ) {
-          nextStatus = "box";
-        }
+            ? "box"
+            : action.status;
         const nextDeathNote =
           nextStatus === "dead" && action.deathNote !== undefined
             ? action.deathNote
             : existing.deathNote;
-        return {
-          ...run,
-          encounters: {
-            ...run.encounters,
-            [action.locationId]: {
-              ...existing,
-              status: nextStatus,
-              deathNote: nextDeathNote,
-            },
+        return withEncounters(run, {
+          ...run.encounters,
+          [action.locationId]: {
+            ...existing,
+            status: nextStatus,
+            deathNote: nextDeathNote,
           },
-        };
+        });
       });
     }
 
@@ -520,19 +599,45 @@ export function runReducer(
         ) {
           return run;
         }
+        const prevOrder = normalizePartyOrder(run.encounters, run.partyOrder);
+        const nextEncounters = {
+          ...run.encounters,
+          [action.outgoingLocationId]: {
+            ...outgoing,
+            status: "box" as const,
+          },
+          [action.incomingLocationId]: {
+            ...incoming,
+            status: "party" as const,
+          },
+        };
+        const replacedOrder = prevOrder.map((id) =>
+          id === action.outgoingLocationId ? action.incomingLocationId : id,
+        );
+        return withEncounters(run, nextEncounters, replacedOrder);
+      });
+    }
+
+    case "REORDER_PARTY": {
+      return updateActiveRun(state, (run) => {
+        const currentOrder = normalizePartyOrder(run.encounters, run.partyOrder);
+        const fromIndex = currentOrder.indexOf(action.locationId);
+        if (fromIndex === -1) {
+          return run;
+        }
+        const clampedTarget = Math.max(
+          0,
+          Math.min(action.toIndex, currentOrder.length - 1),
+        );
+        if (fromIndex === clampedTarget) {
+          return run;
+        }
+        const nextOrder = [...currentOrder];
+        const [moved] = nextOrder.splice(fromIndex, 1);
+        nextOrder.splice(clampedTarget, 0, moved);
         return {
           ...run,
-          encounters: {
-            ...run.encounters,
-            [action.outgoingLocationId]: {
-              ...outgoing,
-              status: "box",
-            },
-            [action.incomingLocationId]: {
-              ...incoming,
-              status: "party",
-            },
-          },
+          partyOrder: nextOrder,
         };
       });
     }
@@ -557,76 +662,52 @@ export function runReducer(
   }
 }
 
+function emptyRuns(): PersistedRunsV1 {
+  return { ...EMPTY_PERSISTED_RUNS, runs: [] };
+}
+
 /**
  * Safely load persisted runs from `localStorage`, validating shape and falling back cleanly.
  */
 export function loadPersistedRuns(): PersistedRunsV1 {
-  try {
-    const storage =
-      typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
-    if (!storage) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
-    }
-    const raw = storage.getItem(RUNS_STORAGE_KEY);
-    if (!raw) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      !isPlainObject(parsed) ||
-      parsed.version !== 1 ||
-      !Array.isArray(parsed.runs)
-    ) {
-      return { ...EMPTY_PERSISTED_RUNS, runs: [] };
-    }
-
-    const runs: RunState[] = [];
-    for (const item of parsed.runs) {
-      const validated = validateAndCloneRunFields(item);
-      if (validated.ok && validated.data.id) {
-        runs.push({
-          id: validated.data.id,
-          createdAt: validated.data.createdAt ?? new Date().toISOString(),
-          name: validated.data.name,
-          gameId: validated.data.gameId,
-          rules: validated.data.rules,
-          encounters: validated.data.encounters,
-          beatenTrainers: validated.data.beatenTrainers,
-          ...(validated.data.customLocations !== undefined
-            ? { customLocations: validated.data.customLocations }
-            : {}),
-        });
+  return loadJson(RUNS_STORAGE_KEY, (raw) => {
+    if (!raw) return emptyRuns();
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        !isPlainObject(parsed) ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.runs)
+      ) {
+        return emptyRuns();
       }
+
+      const runs: RunState[] = [];
+      for (const item of parsed.runs) {
+        const validated = validateAndCloneRunFields(item);
+        if (validated.ok && validated.data.id) {
+          runs.push(toRunState(validated.data, validated.data.id));
+        }
+      }
+
+      const activeRunId =
+        typeof parsed.activeRunId === "string" &&
+        runs.some((run) => run.id === parsed.activeRunId)
+          ? parsed.activeRunId
+          : (runs[0]?.id ?? null);
+
+      return { version: 1, activeRunId, runs };
+    } catch {
+      return emptyRuns();
     }
-
-    const activeRunId =
-      typeof parsed.activeRunId === "string" &&
-      runs.some((run) => run.id === parsed.activeRunId)
-        ? parsed.activeRunId
-        : (runs[0]?.id ?? null);
-
-    return {
-      version: 1,
-      activeRunId,
-      runs,
-    };
-  } catch {
-    return { ...EMPTY_PERSISTED_RUNS, runs: [] };
-  }
+  });
 }
 
 /**
  * Safely persist runs state to `localStorage`.
  */
 export function savePersistedRuns(state: PersistedRunsV1): void {
-  try {
-    const storage =
-      typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
-    if (!storage) return;
-    storage.setItem(RUNS_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota or restricted-environment errors.
-  }
+  saveJson(RUNS_STORAGE_KEY, state);
 }
 
 /**
@@ -678,18 +759,7 @@ export function parseImportedRunJson(
 
   return {
     ok: true,
-    run: {
-      id: generateRunId(),
-      createdAt: validated.data.createdAt ?? new Date().toISOString(),
-      name: validated.data.name,
-      gameId: validated.data.gameId,
-      rules: validated.data.rules,
-      encounters: validated.data.encounters,
-      beatenTrainers: validated.data.beatenTrainers,
-      ...(validated.data.customLocations !== undefined
-        ? { customLocations: validated.data.customLocations }
-        : {}),
-    },
+    run: toRunState(validated.data, generateRunId()),
   };
 }
 
@@ -713,6 +783,7 @@ export interface RunStoreValue {
     incomingLocationId: string,
     outgoingLocationId: string,
   ) => void;
+  reorderParty: (locationId: string, toIndex: number) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string) => void;
   setTrainerBeaten: (
     trainerId: string,
@@ -758,136 +829,76 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     [activeRun],
   );
 
-  const createRun = useCallback(
-    (gameId: string, name: string, defaultRules: string[]): RunState => {
-      const run = createNewRun(gameId, name, defaultRules);
-      dispatch({ type: "CREATE_RUN", run });
-      return run;
-    },
+  const actions = useMemo(
+    () => ({
+      createRun: (
+        gameId: string,
+        name: string,
+        defaultRules: string[],
+      ): RunState => {
+        const run = createNewRun(gameId, name, defaultRules);
+        dispatch({ type: "CREATE_RUN", run });
+        return run;
+      },
+      selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
+      renameRun: (runId: string, name: string) =>
+        dispatch({ type: "RENAME_RUN", runId, name }),
+      deleteRun: (runId: string) => dispatch({ type: "DELETE_RUN", runId }),
+      setRules: (rules: string[]) => dispatch({ type: "SET_RULES", rules }),
+      upsertEncounter: (record: EncounterRecord) =>
+        dispatch({ type: "UPSERT_ENCOUNTER", record }),
+      deleteEncounter: (locationId: string) =>
+        dispatch({ type: "DELETE_ENCOUNTER", locationId }),
+      setPokemonStatus: (
+        locationId: string,
+        status: PokemonStatus,
+        deathNote?: string,
+      ) => dispatch({ type: "SET_POKEMON_STATUS", locationId, status, deathNote }),
+      swapPartyMember: (
+        incomingLocationId: string,
+        outgoingLocationId: string,
+      ) =>
+        dispatch({
+          type: "SWAP_PARTY_MEMBER",
+          incomingLocationId,
+          outgoingLocationId,
+        }),
+      reorderParty: (locationId: string, toIndex: number) =>
+        dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
+      evolveEncounter: (locationId: string, newPokemonSlug: string) =>
+        dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug }),
+      setTrainerBeaten: (
+        trainerId: string,
+        beaten: boolean,
+        notes?: string,
+      ) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
+      addCustomLocation: (location: CustomLocation) =>
+        dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
+      removeCustomLocation: (locationId: string) =>
+        dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId }),
+      importRunJson: (
+        raw: string,
+      ): { ok: true; run: RunState } | { ok: false; error: string } => {
+        const result = parseImportedRunJson(raw);
+        if (result.ok) {
+          dispatch({ type: "IMPORT_RUN", run: result.run });
+        }
+        return result;
+      },
+    }),
     [],
   );
-
-  const selectRun = useCallback((runId: string): void => {
-    dispatch({ type: "SELECT_RUN", runId });
-  }, []);
-
-  const renameRun = useCallback((runId: string, name: string): void => {
-    dispatch({ type: "RENAME_RUN", runId, name });
-  }, []);
-
-  const deleteRun = useCallback((runId: string): void => {
-    dispatch({ type: "DELETE_RUN", runId });
-  }, []);
-
-  const setRules = useCallback((rules: string[]): void => {
-    dispatch({ type: "SET_RULES", rules });
-  }, []);
-
-  const upsertEncounter = useCallback((record: EncounterRecord): void => {
-    dispatch({ type: "UPSERT_ENCOUNTER", record });
-  }, []);
-
-  const deleteEncounter = useCallback((locationId: string): void => {
-    dispatch({ type: "DELETE_ENCOUNTER", locationId });
-  }, []);
-
-  const setPokemonStatus = useCallback(
-    (locationId: string, status: PokemonStatus, deathNote?: string): void => {
-      dispatch({ type: "SET_POKEMON_STATUS", locationId, status, deathNote });
-    },
-    [],
-  );
-
-  const swapPartyMember = useCallback(
-    (incomingLocationId: string, outgoingLocationId: string): void => {
-      dispatch({
-        type: "SWAP_PARTY_MEMBER",
-        incomingLocationId,
-        outgoingLocationId,
-      });
-    },
-    [],
-  );
-
-  const evolveEncounter = useCallback(
-    (locationId: string, newPokemonSlug: string): void => {
-      dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug });
-    },
-    [],
-  );
-
-  const setTrainerBeaten = useCallback(
-    (trainerId: string, beaten: boolean, notes?: string): void => {
-      dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes });
-    },
-    [],
-  );
-
-  const addCustomLocation = useCallback((location: CustomLocation): void => {
-    dispatch({ type: "ADD_CUSTOM_LOCATION", location });
-  }, []);
-
-  const removeCustomLocation = useCallback((locationId: string): void => {
-    dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId });
-  }, []);
-
-  const importRunJson = useCallback(
-    (raw: string): { ok: true; run: RunState } | { ok: false; error: string } => {
-      const result = parseImportedRunJson(raw);
-      if (result.ok) {
-        dispatch({ type: "IMPORT_RUN", run: result.run });
-      }
-      return result;
-    },
-    [],
-  );
-
-  const exportActiveRunJson = useCallback((): string | null => {
-    return activeRun ? exportRunToJson(activeRun) : null;
-  }, [activeRun]);
 
   const value = useMemo<RunStoreValue>(
     () => ({
       state,
       runs: state.runs,
       activeRun,
-      createRun,
-      selectRun,
-      renameRun,
-      deleteRun,
-      setRules,
-      upsertEncounter,
-      deleteEncounter,
-      setPokemonStatus,
-      swapPartyMember,
-      evolveEncounter,
-      setTrainerBeaten,
-      addCustomLocation,
-      removeCustomLocation,
-      importRunJson,
-      exportActiveRunJson,
+      ...actions,
+      exportActiveRunJson: () => (activeRun ? exportRunToJson(activeRun) : null),
       partyCount,
     }),
-    [
-      state,
-      activeRun,
-      createRun,
-      selectRun,
-      renameRun,
-      deleteRun,
-      setRules,
-      upsertEncounter,
-      deleteEncounter,
-      setPokemonStatus,
-      swapPartyMember,
-      evolveEncounter,
-      setTrainerBeaten,
-      addCustomLocation,
-      removeCustomLocation,
-      importRunJson,
-      exportActiveRunJson,
-      partyCount,
-    ],
+    [state, activeRun, actions, partyCount],
   );
 
   return (

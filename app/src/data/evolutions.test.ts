@@ -5,6 +5,7 @@ import { buildDerivedDexIndex } from "./dex";
 import {
   buildEvolutionTree,
   countEvolutionNodes,
+  getNextEvolutions,
   resolveEvolutionItem,
 } from "./evolutions";
 import { getItemSpriteUrls } from "./sprites";
@@ -113,5 +114,20 @@ describe("visual evolution tree data builder", () => {
     expect(tree).not.toBeNull();
     expect(countEvolutionNodes(tree)).toBe(1);
     expect(tree!.edges).toHaveLength(0);
+  });
+
+  it("returns direct next evolutions for linear, branching, and final-stage Pokémon", () => {
+    const chimcharNext = getNextEvolutions(platinumBundle, "chimchar");
+    expect(chimcharNext).toHaveLength(1);
+    expect(chimcharNext[0].slug).toBe("monferno");
+    expect(chimcharNext[0].conditions[0].label).toBe("Lv. 14");
+
+    const eeveeNext = getNextEvolutions(platinumBundle, "eevee");
+    expect(eeveeNext.length).toBeGreaterThanOrEqual(7);
+    expect(eeveeNext.map((e) => e.slug)).toContain("vaporeon");
+    expect(eeveeNext.map((e) => e.slug)).toContain("espeon");
+
+    expect(getNextEvolutions(platinumBundle, "infernape")).toEqual([]);
+    expect(getNextEvolutions(platinumBundle, "nonexistent-mon")).toEqual([]);
   });
 });

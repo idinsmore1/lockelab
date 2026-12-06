@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 MoveCategory = Literal["physical", "special", "status"]
 BattleFormat = Literal["singles", "doubles", "multi"]
+BossCategory = Literal["gym", "elite_four", "champion", "rival", "evil_team", "story"]
 
 
 class BaseStats(BaseModel):
@@ -252,7 +253,9 @@ class TrainerEntry(BaseModel):
     location_id: str | None = None
     battle_format: BattleFormat = "singles"
     is_boss: bool = False
+    boss_category: BossCategory | None = None
     boss_order: int | None = None
+    story_order: int | None = None
     badge_number: int | None = None
     level_cap: int | None = None
     specialty_type: str | None = None

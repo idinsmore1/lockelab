@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildFeedbackIssueUrl, GITHUB_ISSUES_NEW_URL } from "./feedback";
+import {
+  buildFeedbackFormUrl,
+  buildFeedbackIssueUrl,
+  buildFeedbackUrl,
+  GITHUB_ISSUES_NEW_URL,
+} from "./feedback";
 import { RUN_TAB } from "../types/run";
 
 describe("buildFeedbackIssueUrl", () => {
@@ -52,5 +57,46 @@ describe("buildFeedbackIssueUrl", () => {
     const parsed = new URL(url);
     expect(parsed.searchParams.get("title")).toBe("[Beta] Damage Calc: ");
     expect(parsed.searchParams.get("body")).toContain("**Mode**: Damage Calculator");
+  });
+
+  it("builds a pre-filled Google Form URL when configured and falls back to GitHub otherwise", () => {
+    const ctx = {
+      gameId: "platinum",
+      gameName: "Pokémon Platinum",
+      workspaceMode: "tracker" as const,
+      activeTab: RUN_TAB,
+      badgesEarned: 3,
+      totalBadges: 8,
+      partyCount: 6,
+      caughtCount: 12,
+      url: "https://catchem.example.dev/#/platinum/run",
+      viewport: "1280×800",
+    };
+
+    const formUrl = buildFeedbackFormUrl(ctx, {
+      formUrl: "https://docs.google.com/forms/d/e/EXAMPLE_FORM/viewform",
+      titleEntryId: "entry.111111",
+      contextEntryId: "entry.222222",
+    });
+    const parsed = new URL(formUrl);
+    expect(parsed.origin + parsed.pathname).toBe(
+      "https://docs.google.com/forms/d/e/EXAMPLE_FORM/viewform",
+    );
+    expect(parsed.searchParams.get("usp")).toBe("pp_url");
+    expect(parsed.searchParams.get("entry.111111")).toBe("[Beta] Pokémon Platinum: ");
+    expect(parsed.searchParams.get("entry.222222")).toContain("Game: Pokémon Platinum (platinum)");
+    expect(parsed.searchParams.get("entry.222222")).toContain("3/8 badges · 6 in party · 12 caught");
+
+    // Plain form URL without entry IDs
+    expect(
+      buildFeedbackUrl(ctx, {
+        formUrl: "https://docs.google.com/forms/d/e/EXAMPLE_FORM/viewform",
+      }),
+    ).toBe("https://docs.google.com/forms/d/e/EXAMPLE_FORM/viewform");
+
+    // Empty formUrl falls back to GitHub Issues
+    expect(buildFeedbackUrl(ctx, { formUrl: "" }).startsWith(`${GITHUB_ISSUES_NEW_URL}?`)).toBe(
+      true,
+    );
   });
 });

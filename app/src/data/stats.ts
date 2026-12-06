@@ -1,4 +1,12 @@
-import type { BaseStats, GameBundle, NatureEntry, StatSpread } from "../types/bundle";
+import { resolveBundleSlug } from "./format";
+import type {
+  BaseStats,
+  GameBundle,
+  MoveEntry,
+  NatureEntry,
+  PokemonEntry,
+  StatSpread,
+} from "../types/bundle";
 
 export const ZERO_SPREAD: StatSpread = {
   hp: 0,
@@ -28,6 +36,24 @@ export const STAT_KEYS: StatKey[] = [
   "sp_def",
   "speed",
 ];
+
+export const STAT_LABELS: Record<StatKey, string> = {
+  hp: "HP",
+  attack: "Attack",
+  defense: "Defense",
+  sp_atk: "Sp. Atk",
+  sp_def: "Sp. Def",
+  speed: "Speed",
+};
+
+export const STAT_SHORT_LABELS: Record<StatKey, string> = {
+  hp: "HP",
+  attack: "Atk",
+  defense: "Def",
+  sp_atk: "SpA",
+  sp_def: "SpD",
+  speed: "Spe",
+};
 
 const NON_HP_STAT_KEYS: Exclude<StatKey, "hp">[] = [
   "attack",
@@ -72,7 +98,7 @@ export interface ParsedShowdownSet {
   evs?: StatSpread;
 }
 
-function clampInt(value: number, min: number, max: number): number {
+export function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) {
     return min;
   }
@@ -260,48 +286,6 @@ export function getTotalEvs(evs: StatSpread | undefined): number {
   return total;
 }
 
-function normalizeSlug(raw: string): string {
-  return raw
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/['’`\u2018\u2019]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function normalizeAlnum(raw: string): string {
-  return normalizeSlug(raw).replace(/-/g, "");
-}
-
-function resolveBundleSlug<T extends { name: string }>(
-  raw: string,
-  record: Record<string, T>,
-): string | null {
-  const targetSlug = normalizeSlug(raw);
-  if (!targetSlug) {
-    return null;
-  }
-  if (Object.prototype.hasOwnProperty.call(record, targetSlug)) {
-    return targetSlug;
-  }
-
-  for (const [slug, entry] of Object.entries(record)) {
-    if (normalizeSlug(slug) === targetSlug || normalizeSlug(entry.name) === targetSlug) {
-      return slug;
-    }
-  }
-
-  const targetAlnum = normalizeAlnum(raw);
-  for (const [slug, entry] of Object.entries(record)) {
-    if (normalizeAlnum(slug) === targetAlnum || normalizeAlnum(entry.name) === targetAlnum) {
-      return slug;
-    }
-  }
-
-  return null;
-}
-
 function resolveMoveSlug(raw: string, bundle: GameBundle): string | null {
   const direct = resolveBundleSlug(raw, bundle.moves);
   if (direct) {
@@ -426,4 +410,39 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
   }
 
   return parsed;
+}
+
+/** Formats a nature for a dropdown, e.g. "Adamant (+Atk / -SpA)". */
+export function formatNatureLabel(
+  nature: NatureEntry,
+  labels: Record<StatKey, string>,
+): string {
+  const inc = normalizeNatureStatKey(nature.increased_stat);
+  const dec = normalizeNatureStatKey(nature.decreased_stat);
+  if (inc && dec && inc !== dec) {
+    return `${nature.name} (+${labels[inc]} / -${labels[dec]})`;
+  }
+  return `${nature.name} (Neutral)`;
+}
+
+/**
+ * Every move a Pokemon can learn (level-up, machine, tutor, egg) that exists
+ * in `movesRecord`, de-duplicated and sorted by move name.
+ */
+export function getLearnsetMoveSlugs(
+  pokemon: PokemonEntry | undefined,
+  movesRecord: Record<string, MoveEntry>,
+): string[] {
+  if (!pokemon) {
+    return [];
+  }
+  const { level_up, machine, tutor, egg } = pokemon.learnset;
+  const slugs = new Set(
+    [...level_up.map((entry) => entry.move), ...machine, ...tutor, ...egg].filter(
+      (slug) => Object.prototype.hasOwnProperty.call(movesRecord, slug),
+    ),
+  );
+  return Array.from(slugs).sort((a, b) =>
+    movesRecord[a].name.localeCompare(movesRecord[b].name),
+  );
 }

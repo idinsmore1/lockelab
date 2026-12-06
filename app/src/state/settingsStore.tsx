@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,6 +7,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { isPlainObject } from "./guards";
+import { loadJson, saveJson } from "./storage";
 
 export const SETTINGS_STORAGE_KEY = "catchem:settings:v1";
 
@@ -36,6 +37,8 @@ export type AccentId =
 
 export type UiDensity = "comfortable" | "compact";
 
+export type RunLayoutMode = "stacked" | "parallel";
+
 export interface ThemeDefinition {
   id: ThemeId;
   name: string;
@@ -57,7 +60,10 @@ export interface UserSettingsV1 {
   theme: ThemeId;
   accent: AccentId;
   density: UiDensity;
+  runLayout: RunLayoutMode;
   followSystem: boolean;
+  showLeagueBosses: boolean;
+  showStoryBattles: boolean;
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
@@ -186,15 +192,14 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   theme: "classic",
   accent: "default",
   density: "comfortable",
+  runLayout: "parallel",
   followSystem: false,
+  showLeagueBosses: false,
+  showStoryBattles: false,
 };
 
 const VALID_THEME_IDS: ReadonlySet<string> = new Set(THEMES.map((t) => t.id));
 const VALID_ACCENT_IDS: ReadonlySet<string> = new Set(ACCENTS.map((a) => a.id));
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
   if (!raw) {
@@ -215,13 +220,20 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         : DEFAULT_SETTINGS.accent;
     const density: UiDensity =
       parsed.density === "compact" ? "compact" : "comfortable";
+    const runLayout: RunLayoutMode =
+      parsed.runLayout === "stacked" ? "stacked" : "parallel";
     const followSystem = Boolean(parsed.followSystem);
+    const showLeagueBosses = Boolean(parsed.showLeagueBosses);
+    const showStoryBattles = Boolean(parsed.showStoryBattles);
     return {
       version: 1,
       theme,
       accent,
       density,
+      runLayout,
       followSystem,
+      showLeagueBosses,
+      showStoryBattles,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -281,25 +293,19 @@ interface SettingsContextValue {
   setTheme: (theme: ThemeId) => void;
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
+  setRunLayout: (runLayout: RunLayoutMode) => void;
   setFollowSystem: (followSystem: boolean) => void;
+  setShowLeagueBosses: (showLeagueBosses: boolean) => void;
+  setShowStoryBattles: (showStoryBattles: boolean) => void;
   resetSettings: () => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-function loadInitialSettings(): UserSettingsV1 {
-  if (typeof window === "undefined") {
-    return { ...DEFAULT_SETTINGS };
-  }
-  try {
-    return parsePersistedSettings(window.localStorage.getItem(SETTINGS_STORAGE_KEY));
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
-}
-
 export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
-  const [settings, setSettings] = useState<UserSettingsV1>(loadInitialSettings);
+  const [settings, setSettings] = useState<UserSettingsV1>(() =>
+    loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings),
+  );
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
 
   useEffect(() => {
@@ -326,40 +332,34 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
   }, [settings, effectiveTheme]);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    try {
-      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore storage quota or private-browsing errors
-    }
+    saveJson(SETTINGS_STORAGE_KEY, settings);
   }, [settings]);
 
-  const setTheme = useCallback((theme: ThemeId) => {
-    setSettings((prev) => ({
-      ...prev,
-      theme,
-      // Explicitly picking a theme turns off followSystem so the user sees what they clicked
-      followSystem: false,
-    }));
-  }, []);
-
-  const setAccent = useCallback((accent: AccentId) => {
-    setSettings((prev) => ({ ...prev, accent }));
-  }, []);
-
-  const setDensity = useCallback((density: UiDensity) => {
-    setSettings((prev) => ({ ...prev, density }));
-  }, []);
-
-  const setFollowSystem = useCallback((followSystem: boolean) => {
-    setSettings((prev) => ({ ...prev, followSystem }));
-  }, []);
-
-  const resetSettings = useCallback(() => {
-    setSettings({ ...DEFAULT_SETTINGS });
-  }, []);
+  const actions = useMemo(
+    () => ({
+      setTheme: (theme: ThemeId) =>
+        setSettings((prev) => ({
+          ...prev,
+          theme,
+          // Explicitly picking a theme turns off followSystem so the user sees what they clicked
+          followSystem: false,
+        })),
+      setAccent: (accent: AccentId) =>
+        setSettings((prev) => ({ ...prev, accent })),
+      setDensity: (density: UiDensity) =>
+        setSettings((prev) => ({ ...prev, density })),
+      setRunLayout: (runLayout: RunLayoutMode) =>
+        setSettings((prev) => ({ ...prev, runLayout })),
+      setFollowSystem: (followSystem: boolean) =>
+        setSettings((prev) => ({ ...prev, followSystem })),
+      setShowLeagueBosses: (showLeagueBosses: boolean) =>
+        setSettings((prev) => ({ ...prev, showLeagueBosses })),
+      setShowStoryBattles: (showStoryBattles: boolean) =>
+        setSettings((prev) => ({ ...prev, showStoryBattles })),
+      resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
+    }),
+    [],
+  );
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -367,22 +367,9 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       effectiveTheme,
       effectiveThemeDef,
       isCompact: settings.density === "compact",
-      setTheme,
-      setAccent,
-      setDensity,
-      setFollowSystem,
-      resetSettings,
+      ...actions,
     }),
-    [
-      settings,
-      effectiveTheme,
-      effectiveThemeDef,
-      setTheme,
-      setAccent,
-      setDensity,
-      setFollowSystem,
-      resetSettings,
-    ],
+    [settings, effectiveTheme, effectiveThemeDef, actions],
   );
 
   return (

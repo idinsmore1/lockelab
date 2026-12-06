@@ -1,4 +1,5 @@
 import { formatTrainerDisplayName } from "./dex.ts";
+import { titleCaseSlug } from "./format.ts";
 import type { GameBundle } from "../types/bundle.ts";
 
 export type SearchCategory =
@@ -97,10 +98,7 @@ function buildNormalizedField(value: string): NormalizedField {
 }
 
 function capitalizeWords(value: string): string {
-  return value
-    .replace(/[-_]+/g, " ")
-    .trim()
-    .replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
+  return titleCaseSlug(value.trim(), /[-_\s]+/);
 }
 
 function truncateText(value: string, maxLength: number): string {

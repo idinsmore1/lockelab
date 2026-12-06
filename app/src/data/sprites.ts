@@ -1,3 +1,4 @@
+import { normalizeAlnum } from "./format";
 import type { GameMeta, PokemonEntry, TrainerEntry } from "../types/bundle";
 
 export interface PokemonSpriteUrls {
@@ -302,13 +303,7 @@ export function getBossVsSpriteObjectPosition(trainerName: string): string {
 }
 
 function toAlnumSlug(raw: string): string {
-  return raw
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s*\([^)]*\)\s*/g, " ")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
+  return normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " "));
 }
 
 function normalizeTrainerSpriteSlug(rawName: string): string {
@@ -348,9 +343,12 @@ function resolveClassSpriteUrls(
  */
 export function getBossVsSpriteUrls(
   meta: Pick<GameMeta, "generation">,
-  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
+  trainer: Pick<
+    TrainerEntry,
+    "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
+  >,
 ): PokemonSpriteUrls | null {
-  if (!isFeaturedTrainer(trainer)) {
+  if (!isFeaturedTrainer(trainer) && !trainer.boss_category) {
     return null;
   }
   const showdown = getTrainerSpriteUrls(meta, trainer);

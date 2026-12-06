@@ -1,10 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
-  DamageCalcWorkspace,
-  type CalcTrainerQueue,
-} from "./components/DamageCalcWorkspace";
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
+import {
+  KeyboardShortcutsModal,
+  ShortcutsWalkthrough,
+  hasSeenShortcutsTour,
+  markShortcutsTourSeen,
+  type WalkthroughShortcutAction,
+} from "./components/KeyboardShortcutsModal";
 import { LegalModal, type LegalSection } from "./components/LegalModal";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { MobileSidebarSheet } from "./components/MobileSidebarSheet";
@@ -15,29 +28,26 @@ import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
-import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
-import {
-  KeyboardShortcutsModal,
-  ShortcutsWalkthrough,
-  hasSeenShortcutsTour,
-  markShortcutsTourSeen,
-  type WalkthroughShortcutAction,
-} from "./components/KeyboardShortcutsModal";
+import { UpNextBossToast, type UpNextBossNotice } from "./components/UpNextBossToast";
 import {
   buildDerivedDexIndex,
   formatTrainerDisplayName,
-  getActiveLevelCap,
+  getActiveLevelCapInfo,
   getBadgesEarned,
   getNextBoss,
   getTrainerRouteQueue,
+  getUpNextBossAfterDefeat,
 } from "./data/dex";
-import { buildFeedbackIssueUrl } from "./data/feedback";
-import { fetchGameBundle, fetchGameCatalog } from "./data/loader";
+import { buildFeedbackUrl } from "./data/feedback";
+import { fetchGameBundle } from "./data/loader";
 import { buildOmnisearchIndex } from "./data/search";
+import { useAppShortcuts } from "./hooks/useAppShortcuts";
+import { useGameBundle } from "./hooks/useGameBundle";
+import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
-import type { GameBundle, GameCatalog } from "./types/bundle";
+import type { GameBundle } from "./types/bundle";
 import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
 import { LocationView } from "./views/LocationView";
 import { NewTabView } from "./views/NewTabView";
@@ -47,10 +57,31 @@ import { RosterView } from "./views/RosterView";
 import { RunView } from "./views/RunView";
 import { TrainerView } from "./views/TrainerView";
 
+// The calculator pulls in @smogon/calc (~700 KB), so it is fetched only when Calc mode is first opened.
+const DamageCalcWorkspace = lazy(() =>
+  import("./components/DamageCalcWorkspace").then((m) => ({ default: m.DamageCalcWorkspace })),
+);
+
 interface ToastMessage {
   kind: "info" | "error";
   text: string;
 }
+
+type WorkspaceOverlay =
+  | { kind: "none" }
+  | { kind: "settings" }
+  | { kind: "mobileSidebar" }
+  | { kind: "search"; openNewTab?: boolean }
+  | { kind: "shortcuts" }
+  | { kind: "encounter"; locationId: string }
+  | { kind: "pokemonSet"; locationId: string };
+
+const REFERENCE_VIEWS = {
+  move: MoveView,
+  type: TypeView,
+  item: ItemView,
+  ability: AbilityView,
+} as const;
 
 function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): string | null {
   switch (kind) {
@@ -65,9 +96,7 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
     case "location":
       return bundle.locations[slug]?.name ?? null;
     case "trainer":
-      return bundle.trainers[slug]
-        ? formatTrainerDisplayName(bundle.trainers[slug])
-        : null;
+      return bundle.trainers[slug] ? formatTrainerDisplayName(bundle.trainers[slug]) : null;
     case "move":
       return bundle.moves[slug]?.name ?? null;
     case "type":
@@ -81,7 +110,6 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
 
 interface WorkspaceShellProps {
   bundle: GameBundle;
-  catalog: GameCatalog;
   activeRun: RunState;
   isLegalModalOpen: boolean;
   isNewRunOpen: boolean;
@@ -93,7 +121,6 @@ interface WorkspaceShellProps {
 
 function WorkspaceShell({
   bundle,
-  catalog,
   activeRun,
   isLegalModalOpen,
   isNewRunOpen,
@@ -109,24 +136,24 @@ function WorkspaceShell({
     deleteEncounter,
     setPokemonStatus,
     swapPartyMember,
+    reorderParty,
+    evolveEncounter,
     setTrainerBeaten,
     addCustomLocation,
     removeCustomLocation,
   } = useRunStore();
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
-  const { isCompact } = useSettingsStore();
+  const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
+  const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{
     trainerId: string | null;
     partyIndex?: number;
     trainerQueue?: CalcTrainerQueue | null;
   }>({ trainerId: null });
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchOpensNewTab, setSearchOpensNewTab] = useState(false);
-  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
   const [walkthroughTrigger, setWalkthroughTrigger] = useState<{
     action: WalkthroughShortcutAction;
@@ -135,32 +162,27 @@ function WorkspaceShell({
   const [walkthroughStepAction, setWalkthroughStepAction] =
     useState<WalkthroughShortcutAction | null>(null);
 
-  const lastActiveTabIdRef = useRef<string>(activeTabId);
-  const previousTabIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (lastActiveTabIdRef.current !== activeTabId) {
-      previousTabIdRef.current = lastActiveTabIdRef.current;
-      lastActiveTabIdRef.current = activeTabId;
-    }
-  }, [activeTabId]);
+  const closeOverlay = useCallback(() => setOverlay({ kind: "none" }), []);
+  const openEncounterModal = useCallback(
+    (locationId: string) => setOverlay({ kind: "encounter", locationId }),
+    [],
+  );
+  const openPokemonSetModal = useCallback(
+    (locationId: string) => setOverlay({ kind: "pokemonSet", locationId }),
+    [],
+  );
+  const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
 
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => {
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
 
-  // Check first-visit walkthrough on mount (skip on touch-only mobile viewports)
   useEffect(() => {
     if (!hasSeenShortcutsTour() && !isTouchPrimaryViewport()) {
-      // Small timeout to let initial render settle
-      const timer = window.setTimeout(() => {
-        setIsWalkthroughOpen(true);
-      }, 800);
+      const timer = window.setTimeout(() => setIsWalkthroughOpen(true), 800);
       return () => window.clearTimeout(timer);
     }
   }, []);
-  const [encounterModalLocationId, setEncounterModalLocationId] = useState<string | null>(null);
-  const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
 
   const dexIndex = useMemo(() => buildDerivedDexIndex(bundle), [bundle]);
   const omnisearchIndex = useMemo(() => buildOmnisearchIndex(bundle), [bundle]);
@@ -174,10 +196,11 @@ function WorkspaceShell({
     () => getNextBoss(dexIndex, activeRun.beatenTrainers),
     [dexIndex, activeRun.beatenTrainers],
   );
-  const levelCap = useMemo(
-    () => getActiveLevelCap(dexIndex, activeRun.beatenTrainers),
-    [dexIndex, activeRun.beatenTrainers],
+  const levelCapInfo = useMemo(
+    () => getActiveLevelCapInfo(bundle, dexIndex, activeRun),
+    [bundle, dexIndex, activeRun],
   );
+  const levelCap = levelCapInfo?.cap ?? null;
 
   const { partyCount, caughtCount } = useMemo(() => {
     let party = 0;
@@ -185,9 +208,7 @@ function WorkspaceShell({
     for (const rec of Object.values(activeRun.encounters)) {
       if (rec.outcome === "caught" && rec.pokemonSlug) {
         caught += 1;
-        if (rec.status === "party") {
-          party += 1;
-        }
+        if (rec.status === "party") party += 1;
       }
     }
     return { partyCount: party, caughtCount: caught };
@@ -195,7 +216,7 @@ function WorkspaceShell({
 
   const feedbackUrl = useMemo(
     () =>
-      buildFeedbackIssueUrl({
+      buildFeedbackUrl({
         gameId: bundle.meta.id,
         gameName: bundle.meta.name,
         workspaceMode,
@@ -205,213 +226,43 @@ function WorkspaceShell({
         partyCount,
         caughtCount,
       }),
-    [
-      bundle.meta.id,
-      bundle.meta.name,
-      workspaceMode,
-      activeTab,
-      badgesEarned,
-      totalBadges,
-      partyCount,
-      caughtCount,
-    ],
+    [bundle.meta.id, bundle.meta.name, workspaceMode, activeTab, badgesEarned, totalBadges, partyCount, caughtCount],
   );
 
-  // Global keyboard shortcuts: T (Tracker mode), C (Calc mode), R (Run tab), X (close tab); Cmd+K / Ctrl+K or '/' opens Omnisearch; Esc opens shortcuts modal
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "c"
-      ) {
-        event.preventDefault();
-        setWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
-        return;
-      }
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setIsSearchOpen((prev) => {
-          const next = !prev;
-          if (next) {
-            notifyWalkthrough("search");
-          }
-          return next;
-        });
-        return;
-      }
-      const keyLower = event.key.toLowerCase();
-      const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
-      const isTabDigit =
-        isUnmodified &&
-        !event.shiftKey &&
-        event.key >= "1" &&
-        event.key <= "9";
-      const isTabNavKey =
-        isUnmodified &&
-        !event.shiftKey &&
-        (event.key === "[" || event.key === "]" || event.key === "`");
-      if (
-        !event.defaultPrevented &&
-        (event.key === "/" ||
-          event.key === "," ||
-          isTabDigit ||
-          isTabNavKey ||
-          (isUnmodified &&
-            (keyLower === "r" ||
-              keyLower === "b" ||
-              keyLower === "n" ||
-              keyLower === "x" ||
-              keyLower === "t" ||
-              keyLower === "c" ||
-              keyLower === "escape"))) &&
-        !isSearchOpen &&
-        !isSettingsOpen &&
-        !isMobileSidebarOpen &&
-        !isLegalModalOpen &&
-        !isNewRunOpen &&
-        !isShortcutsModalOpen &&
-        encounterModalLocationId === null &&
-        setModalLocationId === null
-      ) {
-        const target = event.target as HTMLElement | null;
-        const tag = target?.tagName?.toLowerCase() ?? "";
-        const isTyping =
-          tag === "input" ||
-          tag === "textarea" ||
-          tag === "select" ||
-          Boolean(target?.isContentEditable);
-        if (!isTyping) {
-          if (event.key === "/") {
-            event.preventDefault();
-            setIsSearchOpen(true);
-            notifyWalkthrough("search");
-          } else if (event.key === ",") {
-            event.preventDefault();
-            setIsSettingsOpen(true);
-          } else if (isTabDigit) {
-            const digit = Number(event.key);
-            const targetTab =
-              digit === 9 ? tabs[tabs.length - 1] : tabs[digit - 1];
-            if (targetTab) {
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(targetTab.id);
-              notifyWalkthrough("jump-tab");
-            } else if (isWalkthroughOpen && walkthroughStepAction === "jump-tab") {
-              event.preventDefault();
-              notifyWalkthrough("jump-tab");
-            }
-          } else if (event.key === "[" || event.key === "]") {
-            if (tabs.length > 1) {
-              const currentIdx = tabs.findIndex((t) => t.id === activeTabId);
-              const baseIdx = currentIdx === -1 ? 0 : currentIdx;
-              const delta = event.key === "]" ? 1 : -1;
-              const nextIdx = (baseIdx + delta + tabs.length) % tabs.length;
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(tabs[nextIdx].id);
-              notifyWalkthrough("cycle-tab");
-            }
-          } else if (event.key === "`") {
-            const prevId = previousTabIdRef.current;
-            if (
-              prevId &&
-              prevId !== activeTabId &&
-              tabs.some((t) => t.id === prevId)
-            ) {
-              event.preventDefault();
-              setWorkspaceMode("tracker");
-              activateTab(prevId);
-              notifyWalkthrough("flip-tab");
-            } else if (isWalkthroughOpen && walkthroughStepAction === "flip-tab") {
-              event.preventDefault();
-              notifyWalkthrough("flip-tab");
-            }
-          } else if (keyLower === "n") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            openTab("new", "", "New tab", { newTab: true });
-            notifyWalkthrough("new-tab");
-          } else if (keyLower === "escape") {
-            event.preventDefault();
-            setIsShortcutsModalOpen(true);
-            notifyWalkthrough("shortcuts");
-          } else if (keyLower === "r") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            activateTab(RUN_TAB.id);
-            notifyWalkthrough("run");
-          } else if (keyLower === "b") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            activateTab(ROSTER_TAB.id);
-            notifyWalkthrough("roster");
-          } else if (keyLower === "t") {
-            event.preventDefault();
-            setWorkspaceMode("tracker");
-            notifyWalkthrough("tracker");
-          } else if (keyLower === "c") {
-            event.preventDefault();
-            setWorkspaceMode("calc");
-            notifyWalkthrough("calc");
-          } else if (keyLower === "x") {
-            if (
-              workspaceMode === "tracker" &&
-              activeTabId !== RUN_TAB.id &&
-              activeTabId !== ROSTER_TAB.id
-            ) {
-              event.preventDefault();
-              closeTab(activeTabId);
-              notifyWalkthrough("close-tab");
-            } else if (
-              isWalkthroughOpen &&
-              walkthroughStepAction === "close-tab"
-            ) {
-              event.preventDefault();
-              notifyWalkthrough("close-tab");
-            }
-          }
-        }
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    activateTab,
-    activeTabId,
+  useAppShortcuts({
     tabs,
-    closeTab,
-    openTab,
-    isSearchOpen,
-    isSettingsOpen,
-    isMobileSidebarOpen,
-    isLegalModalOpen,
-    isNewRunOpen,
-    isShortcutsModalOpen,
+    activeTabId,
+    workspaceMode,
+    anyOverlayOpen: overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen,
     isWalkthroughOpen,
     walkthroughStepAction,
-    encounterModalLocationId,
-    setModalLocationId,
-    workspaceMode,
-    notifyWalkthrough,
-  ]);
+    onSetWorkspaceMode: setWorkspaceMode,
+    onActivateTab: activateTab,
+    onOpenTab: openTab,
+    onCloseTab: closeTab,
+    onToggleSearch: () =>
+      setOverlay((prev) => {
+        if (prev.kind === "search") return { kind: "none" };
+        notifyWalkthrough("search");
+        return { kind: "search" };
+      }),
+    onOpenSearch: () => setOverlay({ kind: "search" }),
+    onOpenSettings: () => setOverlay({ kind: "settings" }),
+    onOpenShortcuts: () => setOverlay({ kind: "shortcuts" }),
+    onNotifyWalkthrough: notifyWalkthrough,
+  });
 
-  const handleOpenEncounterModal = useCallback((locationId: string) => {
-    setEncounterModalLocationId(locationId);
-  }, []);
-
-  const handleCloseEncounterModal = useCallback(() => {
-    setEncounterModalLocationId(null);
+  const handleFinishWalkthrough = useCallback(() => {
+    markShortcutsTourSeen();
+    setIsWalkthroughOpen(false);
   }, []);
 
   const handleOpenCalcForTrainer = useCallback(
     (trainerId: string, partyIndex?: number) => {
-      const queue = getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId);
       setCalcTarget({
         trainerId,
         partyIndex,
-        trainerQueue: queue,
+        trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId),
       });
       setWorkspaceMode("calc");
     },
@@ -420,13 +271,9 @@ function WorkspaceShell({
 
   const handleOpenCalcForRoute = useCallback(
     (locationName: string, trainerIds: string[], startTrainerId?: string) => {
-      const firstUnbeatenId = trainerIds.find(
-        (id) => !activeRun.beatenTrainers[id]?.beaten,
-      );
-      const targetId =
-        startTrainerId ?? firstUnbeatenId ?? trainerIds[0] ?? null;
+      const firstUnbeatenId = trainerIds.find((id) => !activeRun.beatenTrainers[id]?.beaten);
       setCalcTarget({
-        trainerId: targetId,
+        trainerId: startTrainerId ?? firstUnbeatenId ?? trainerIds[0] ?? null,
         partyIndex: 0,
         trainerQueue: { title: locationName, trainerIds },
       });
@@ -437,11 +284,47 @@ function WorkspaceShell({
 
   const handleOpenTabAndReturnToTracker = useCallback(
     (kind: TabKind, slug: string, label: string) => {
-      openTab(kind, slug, label, searchOpensNewTab ? { newTab: true } : undefined);
-      setSearchOpensNewTab(false);
+      const openNewTab = overlay.kind === "search" && Boolean(overlay.openNewTab);
+      openTab(kind, slug, label, openNewTab ? { newTab: true } : undefined);
+      setOverlay({ kind: "none" });
       setWorkspaceMode("tracker");
     },
-    [openTab, searchOpensNewTab],
+    [openTab, overlay],
+  );
+
+  const handleToggleTrainerBeaten = useCallback(
+    (trainerId: string, beaten: boolean) => {
+      setTrainerBeaten(trainerId, beaten);
+      if (!beaten) {
+        return;
+      }
+      const defeated = bundle.trainers[trainerId];
+      if (!defeated) {
+        return;
+      }
+      const upNext = getUpNextBossAfterDefeat(
+        bundle,
+        dexIndex,
+        activeRun,
+        trainerId,
+        settings.showStoryBattles,
+      );
+      if (!upNext) {
+        return;
+      }
+      const defeatedLabel =
+        defeated.boss_category === "rival" && bundle.meta.generation === 4
+          ? "Barry"
+          : formatTrainerDisplayName(defeated);
+      setUpNextNotice({
+        id: Date.now(),
+        defeatedLabel,
+        nextBossId: upNext.id,
+        nextTrainer: upNext.trainer,
+        treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
+      });
+    },
+    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.showStoryBattles],
   );
 
   const renderActiveView = (): ReactElement => {
@@ -453,9 +336,9 @@ function WorkspaceShell({
             dexIndex={dexIndex}
             run={activeRun}
             onOpenTab={openTab}
-            onOpenEncounterModal={handleOpenEncounterModal}
+            onOpenEncounterModal={openEncounterModal}
             onSetPokemonStatus={setPokemonStatus}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
           />
@@ -465,12 +348,16 @@ function WorkspaceShell({
           <RosterView
             bundle={bundle}
             run={activeRun}
+            selectedLocationId={selectedRosterLocationId}
+            onSelectLocationId={setSelectedRosterLocationId}
             onOpenTab={openTab}
             onSetPokemonStatus={setPokemonStatus}
             onSwapPartyMember={swapPartyMember}
-            onEditPokemonSet={setSetModalLocationId}
-            onOpenEncounterModal={handleOpenEncounterModal}
-            onOpenCalc={() => setWorkspaceMode("calc")}
+            onReorderParty={reorderParty}
+            onEvolvePokemon={evolveEncounter}
+            onEditPokemonSet={openPokemonSetModal}
+            onOpenEncounterModal={openEncounterModal}
+            onOpenCalc={openCalc}
           />
         );
       case "new":
@@ -491,7 +378,7 @@ function WorkspaceShell({
             run={activeRun}
             pokemonSlug={activeTab.slug}
             onOpenTab={openTab}
-            onEditPokemonSet={setSetModalLocationId}
+            onEditPokemonSet={openPokemonSetModal}
           />
         );
       case "location":
@@ -502,8 +389,8 @@ function WorkspaceShell({
             run={activeRun}
             locationId={activeTab.slug}
             onOpenTab={openTab}
-            onOpenEncounterModal={handleOpenEncounterModal}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onOpenEncounterModal={openEncounterModal}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForRoute={handleOpenCalcForRoute}
           />
         );
@@ -515,51 +402,39 @@ function WorkspaceShell({
             run={activeRun}
             trainerId={activeTab.slug}
             onOpenTab={openTab}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForTrainer={handleOpenCalcForTrainer}
           />
         );
       case "move":
-        return (
-          <MoveView
-            bundle={bundle}
-            dexIndex={dexIndex}
-            slug={activeTab.slug}
-            onOpenTab={openTab}
-          />
-        );
       case "type":
-        return (
-          <TypeView
-            bundle={bundle}
-            dexIndex={dexIndex}
-            slug={activeTab.slug}
-            onOpenTab={openTab}
-          />
-        );
       case "item":
-        return (
-          <ItemView
-            bundle={bundle}
-            dexIndex={dexIndex}
-            slug={activeTab.slug}
-            onOpenTab={openTab}
-          />
-        );
-      case "ability":
-        return (
-          <AbilityView
-            bundle={bundle}
-            dexIndex={dexIndex}
-            slug={activeTab.slug}
-            onOpenTab={openTab}
-          />
-        );
+      case "ability": {
+        const RefView = REFERENCE_VIEWS[activeTab.kind];
+        return <RefView bundle={bundle} dexIndex={dexIndex} slug={activeTab.slug} onOpenTab={openTab} />;
+      }
     }
   };
 
-  // Unused catalog reference guard — kept in props for future quick game metadata display
-  void catalog;
+  const sharedSidebarProps = {
+    bundle,
+    dexIndex,
+    run: activeRun,
+    activeTab,
+    selectedRosterLocationId,
+    onEditPokemonSet: openPokemonSetModal,
+    onSetPokemonStatus: setPokemonStatus,
+    onSwapPartyMember: swapPartyMember,
+    onEvolvePokemon: evolveEncounter,
+    onOpenEncounterModal: openEncounterModal,
+    onOpenCalc: openCalc,
+    onExportRun,
+    onImportRunFile,
+  };
+
+  const encounterLocationId = overlay.kind === "encounter" ? overlay.locationId : null;
+  const setModalRecord =
+    overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
 
   return (
     <div className="min-h-screen min-h-[100dvh] overflow-x-clip bg-slate-100 text-slate-900 flex flex-col">
@@ -570,12 +445,12 @@ function WorkspaceShell({
         badgesEarned={badgesEarned}
         totalBadges={totalBadges}
         levelCap={levelCap}
-        levelCapTrainerName={nextBoss ? formatTrainerDisplayName(nextBoss.trainer) : null}
+        levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
         workspaceMode={workspaceMode}
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSearch={() => setOverlay({ kind: "search" })}
+        onOpenSettings={() => setOverlay({ kind: "settings" })}
         onSelectRun={selectRun}
         onOpenNewRun={onOpenNewRun}
         onGoToRunTab={() => {
@@ -583,14 +458,14 @@ function WorkspaceShell({
           activateTab(RUN_TAB.id);
         }}
         onGoToLevelCapTrainer={
-          nextBoss
+          levelCapInfo
             ? () => {
                 setWorkspaceMode("tracker");
-                openTab("trainer", nextBoss.id, formatTrainerDisplayName(nextBoss.trainer));
+                openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer));
               }
             : undefined
         }
-        onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+        onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
       />
 
       {workspaceMode === "tracker" ? (
@@ -611,50 +486,39 @@ function WorkspaceShell({
               isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
             }`}
           >
-            <div
-              className={`flex flex-col lg:flex-row lg:items-start ${
-                isCompact ? "gap-4" : "gap-6"
-              }`}
-            >
+            <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
               <div className="min-w-0 flex-1">{renderActiveView()}</div>
               <aside
                 className={`hidden w-full shrink-0 lg:block ${
                   isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
                 }`}
               >
-                <Sidebar
-                  bundle={bundle}
-                  dexIndex={dexIndex}
-                  run={activeRun}
-                  activeTab={activeTab}
-                  onOpenTab={openTab}
-                  onEditPokemonSet={setSetModalLocationId}
-                  onExportRun={onExportRun}
-                  onImportRunFile={onImportRunFile}
-                />
+                <Sidebar {...sharedSidebarProps} onOpenTab={openTab} />
               </aside>
             </div>
           </main>
         </>
       ) : (
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
-          <DamageCalcWorkspace
-            bundle={bundle}
-            dexIndex={dexIndex}
-            run={activeRun}
-            initialTrainerId={calcTarget.trainerId}
-            initialPartyIndex={calcTarget.partyIndex}
-            trainerQueue={calcTarget.trainerQueue ?? null}
-            onActivateTrainerQueue={(queue) =>
-              setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))
-            }
-            onClearTrainerQueue={() =>
-              setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))
-            }
-            onToggleTrainerBeaten={setTrainerBeaten}
-            layout="full"
-            onOpenTab={handleOpenTabAndReturnToTracker}
-          />
+          <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">Loading damage calculator…</p>}>
+            <DamageCalcWorkspace
+              bundle={bundle}
+              dexIndex={dexIndex}
+              run={activeRun}
+              initialTrainerId={calcTarget.trainerId}
+              initialPartyIndex={calcTarget.partyIndex}
+              trainerQueue={calcTarget.trainerQueue ?? null}
+              onActivateTrainerQueue={(queue) => setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))}
+              onClearTrainerQueue={() => setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))}
+              onToggleTrainerBeaten={handleToggleTrainerBeaten}
+              onUpdateEncounter={(locationId, patch) => {
+                const existing = activeRun.encounters[locationId];
+                if (!existing) return;
+                upsertEncounter({ ...existing, ...patch });
+              }}
+              onOpenTab={handleOpenTabAndReturnToTracker}
+            />
+          </Suspense>
         </main>
       )}
 
@@ -664,71 +528,63 @@ function WorkspaceShell({
         workspaceMode={workspaceMode}
         activeTabKind={activeTab.kind}
         partyCount={partyCount}
-        isSidebarOpen={isMobileSidebarOpen}
+        isSidebarOpen={overlay.kind === "mobileSidebar"}
         onGoToRun={() => {
-          setIsMobileSidebarOpen(false);
+          closeOverlay();
           setWorkspaceMode("tracker");
           activateTab(RUN_TAB.id);
         }}
         onGoToRoster={() => {
-          setIsMobileSidebarOpen(false);
+          closeOverlay();
           setWorkspaceMode("tracker");
           activateTab(ROSTER_TAB.id);
         }}
-        onOpenSearch={() => {
-          setIsMobileSidebarOpen(false);
-          setIsSearchOpen(true);
-        }}
+        onOpenSearch={() => setOverlay({ kind: "search" })}
         onGoToCalc={() => {
-          setIsMobileSidebarOpen(false);
+          closeOverlay();
           setWorkspaceMode("calc");
         }}
-        onToggleSidebar={() => setIsMobileSidebarOpen((open) => !open)}
+        onToggleSidebar={() =>
+          setOverlay((prev) => (prev.kind === "mobileSidebar" ? { kind: "none" } : { kind: "mobileSidebar" }))
+        }
       />
 
       <MobileSidebarSheet
-        isOpen={isMobileSidebarOpen}
-        onClose={() => setIsMobileSidebarOpen(false)}
-        bundle={bundle}
-        dexIndex={dexIndex}
-        run={activeRun}
-        activeTab={activeTab}
+        isOpen={overlay.kind === "mobileSidebar"}
+        onClose={closeOverlay}
+        {...sharedSidebarProps}
         onOpenTab={(kind, slug, label) => {
           openTab(kind, slug, label);
           setWorkspaceMode("tracker");
         }}
-        onEditPokemonSet={setSetModalLocationId}
-        onExportRun={onExportRun}
-        onImportRunFile={onImportRunFile}
       />
 
       <SettingsDrawer
-        isOpen={isSettingsOpen}
+        isOpen={overlay.kind === "settings"}
         feedbackUrl={feedbackUrl}
-        onClose={() => setIsSettingsOpen(false)}
+        onClose={closeOverlay}
       />
 
       <OmnisearchModal
-        isOpen={isSearchOpen}
+        isOpen={overlay.kind === "search"}
         gameName={bundle.meta.name}
         omnisearchIndex={omnisearchIndex}
         nextBossId={nextBoss?.id ?? null}
         onSelect={handleOpenTabAndReturnToTracker}
         onClose={() => {
-          setIsSearchOpen(false);
-          setSearchOpensNewTab(false);
+          closeOverlay();
           if (isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
-            setIsShortcutsModalOpen(true);
+            setOverlay({ kind: "shortcuts" });
             notifyWalkthrough("shortcuts");
           }
         }}
       />
 
       <KeyboardShortcutsModal
-        isOpen={isShortcutsModalOpen}
-        onClose={() => setIsShortcutsModalOpen(false)}
+        isOpen={overlay.kind === "shortcuts"}
+        onClose={closeOverlay}
         onReplayWalkthrough={() => {
-          setIsShortcutsModalOpen(false);
+          closeOverlay();
           setIsWalkthroughOpen(true);
         }}
       />
@@ -739,62 +595,86 @@ function WorkspaceShell({
         onStepActionChange={setWalkthroughStepAction}
         onManualNext={(fromAction) => {
           if (fromAction === "new-tab" || fromAction === "search") {
-            setIsSearchOpen(false);
-            setSearchOpensNewTab(false);
+            setOverlay((prev) => (prev.kind === "search" ? { kind: "none" } : prev));
           }
         }}
-        onComplete={() => {
-          markShortcutsTourSeen();
-          setIsWalkthroughOpen(false);
-        }}
-        onDismiss={() => {
-          markShortcutsTourSeen();
-          setIsWalkthroughOpen(false);
-        }}
+        onComplete={handleFinishWalkthrough}
+        onDismiss={handleFinishWalkthrough}
       />
 
-      {encounterModalLocationId !== null && (
+      <UpNextBossToast
+        bundle={bundle}
+        notice={upNextNotice}
+        onViewTrainer={(trainerId, label) => {
+          setWorkspaceMode("tracker");
+          openTab("trainer", trainerId, label);
+        }}
+        onOpenCalc={(trainerId) => {
+          setCalcTarget({
+            trainerId,
+            trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId),
+          });
+          setWorkspaceMode("calc");
+        }}
+        onDismiss={() => setUpNextNotice(null)}
+      />
+
+      {encounterLocationId !== null && (
         <EncounterModal
-          isOpen={true}
+          key={encounterLocationId}
           bundle={bundle}
           dexIndex={dexIndex}
           run={activeRun}
-          locationId={encounterModalLocationId}
-          existing={activeRun.encounters[encounterModalLocationId]}
+          locationId={encounterLocationId}
+          existing={activeRun.encounters[encounterLocationId]}
           onSave={(record) => {
             upsertEncounter(record);
-            handleCloseEncounterModal();
+            closeOverlay();
           }}
           onDelete={(locationId) => {
             deleteEncounter(locationId);
-            handleCloseEncounterModal();
+            closeOverlay();
           }}
-          onClose={handleCloseEncounterModal}
+          onClose={closeOverlay}
         />
       )}
-      {setModalLocationId !== null && activeRun.encounters[setModalLocationId] && (
+
+      {setModalRecord && (
         <PokemonSetModal
-          isOpen={true}
+          key={setModalRecord.locationId}
           bundle={bundle}
-          record={activeRun.encounters[setModalLocationId]}
+          record={setModalRecord}
+          onEvolve={evolveEncounter}
           onSave={(updated) => {
             upsertEncounter(updated);
-            setSetModalLocationId(null);
+            closeOverlay();
           }}
-          onClose={() => setSetModalLocationId(null)}
+          onClose={closeOverlay}
         />
       )}
     </div>
   );
 }
 
+function ShellFallback({
+  onOpenLegal,
+  children,
+}: {
+  onOpenLegal: (section: LegalSection) => void;
+  children?: ReactNode;
+}): ReactElement {
+  return (
+    <div className="min-h-screen bg-slate-100 flex flex-col">
+      <div className="flex flex-1 items-center justify-center p-6">{children}</div>
+      <Footer onOpenLegal={onOpenLegal} />
+    </div>
+  );
+}
+
 function AppContent(): ReactElement {
   const { runs, activeRun, createRun, importRunJson, exportActiveRunJson } = useRunStore();
+  const { catalog, catalogError, bundle, bundleError, setBundle } = useGameBundle(activeRun?.gameId ?? null);
 
-  const [catalog, setCatalog] = useState<GameCatalog | null>(null);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [bundle, setBundle] = useState<GameBundle | null>(null);
-  const [bundleError, setBundleError] = useState<string | null>(null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -804,69 +684,14 @@ function AppContent(): ReactElement {
   }, []);
 
   useEffect(() => {
-    if (!toast) {
-      return;
-    }
+    if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 4000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // 1. Load game catalog on startup
-  useEffect(() => {
-    let cancelled = false;
-    fetchGameCatalog()
-      .then((data) => {
-        if (!cancelled) {
-          setCatalog(data);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setCatalogError(err instanceof Error ? err.message : "Failed to load game catalog.");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // 2. Load the active run's GameBundle whenever activeRun.gameId changes
-  useEffect(() => {
-    if (!catalog || !activeRun) {
-      setBundle(null);
-      return;
-    }
-    const entry = catalog.games.find((g) => g.id === activeRun.gameId);
-    if (!entry) {
-      setBundleError(`Game '${activeRun.gameId}' was not found in the compiled catalog.`);
-      setBundle(null);
-      return;
-    }
-
-    let cancelled = false;
-    setBundleError(null);
-    fetchGameBundle(entry.bundle_file)
-      .then((loaded) => {
-        if (!cancelled) {
-          setBundle(loaded);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setBundleError(err instanceof Error ? err.message : "Failed to load game bundle.");
-          setBundle(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [catalog, activeRun?.gameId]);
-
   const handleCreateRun = useCallback(
     (gameId: string, name: string, rules: string[]) => {
-      if (!catalog) {
-        return;
-      }
+      if (!catalog) return;
       const entry = catalog.games.find((g) => g.id === gameId);
       if (!entry) {
         showToast("error", `Game '${gameId}' not found.`);
@@ -884,21 +709,16 @@ function AppContent(): ReactElement {
           setIsNewRunOpen(false);
         });
     },
-    [catalog, createRun, showToast],
+    [catalog, createRun, setBundle, showToast],
   );
 
   const handleExportRun = useCallback(() => {
     const json = exportActiveRunJson();
-    if (!json || !activeRun) {
-      return;
-    }
+    if (!json || !activeRun) return;
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    const safeName = activeRun.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    const safeName = activeRun.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     link.href = url;
     link.download = `${safeName || "nuzlocke-run"}.json`;
     document.body.appendChild(link);
@@ -921,27 +741,22 @@ function AppContent(): ReactElement {
             showToast("error", result.error);
           }
         })
-        .catch(() => {
-          showToast("error", "Could not read the selected file.");
-        });
+        .catch(() => showToast("error", "Could not read the selected file."));
     },
     [importRunJson, showToast],
   );
 
   const resolveLabel = useCallback(
-    (kind: TabKind, slug: string): string | null => {
-      if (!bundle) {
-        return null;
-      }
-      return resolveEntityLabel(bundle, kind, slug);
-    },
+    (kind: TabKind, slug: string): string | null => (bundle ? resolveEntityLabel(bundle, kind, slug) : null),
     [bundle],
   );
 
-  if (catalogError) {
-    return (
-      <div className="min-h-screen bg-slate-100 flex flex-col">
-        <div className="flex flex-1 items-center justify-center p-6">
+  const mustCreateRun = Boolean(catalog) && !activeRun;
+
+  return (
+    <>
+      {catalogError ? (
+        <ShellFallback onOpenLegal={setLegalSection}>
           <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
             <h1 className="text-lg font-semibold text-red-700">Failed to load game catalog</h1>
             <p className="mt-2 text-sm text-slate-600">{catalogError}</p>
@@ -950,49 +765,20 @@ function AppContent(): ReactElement {
               <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run catchem build --all</code>.
             </p>
           </div>
-        </div>
-        <Footer onOpenLegal={setLegalSection} />
-        <LegalModal
-          activeSection={legalSection}
-          onChangeSection={setLegalSection}
-          onClose={() => setLegalSection(null)}
-        />
-      </div>
-    );
-  }
-
-  if (!catalog) {
-    return (
-      <div className="min-h-screen bg-slate-100 flex flex-col">
-        <div className="flex flex-1 items-center justify-center">
+        </ShellFallback>
+      ) : !catalog ? (
+        <ShellFallback onOpenLegal={setLegalSection}>
           <div className="text-sm text-slate-500">Loading games…</div>
-        </div>
-        <Footer onOpenLegal={setLegalSection} />
-        <LegalModal
-          activeSection={legalSection}
-          onChangeSection={setLegalSection}
-          onClose={() => setLegalSection(null)}
-        />
-      </div>
-    );
-  }
-
-  const mustCreateRun = !activeRun;
-
-  return (
-    <>
-      {activeRun && bundle ? (
+        </ShellFallback>
+      ) : activeRun && bundle ? (
         <TabProvider
           runId={activeRun.id}
           gameId={bundle.meta.id}
           resolveLabel={resolveLabel}
-          onLongPressNewTab={(tab) =>
-            showToast("info", `Opened ${tab.label} in new tab`)
-          }
+          onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}
         >
           <WorkspaceShell
             bundle={bundle}
-            catalog={catalog}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
             isNewRunOpen={isNewRunOpen}
@@ -1003,45 +789,38 @@ function AppContent(): ReactElement {
           />
         </TabProvider>
       ) : activeRun && bundleError ? (
-        <div className="min-h-screen bg-slate-100 flex flex-col">
-          <div className="flex flex-1 items-center justify-center p-6">
-            <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
-              <h1 className="text-lg font-semibold text-red-700">Could not load game bundle</h1>
-              <p className="mt-2 text-sm text-slate-600">{bundleError}</p>
-              <button
-                type="button"
-                onClick={() => setIsNewRunOpen(true)}
-                className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-              >
-                Start a new run
-              </button>
-            </div>
+        <ShellFallback onOpenLegal={setLegalSection}>
+          <div className="max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+            <h1 className="text-lg font-semibold text-red-700">Could not load game bundle</h1>
+            <p className="mt-2 text-sm text-slate-600">{bundleError}</p>
+            <button
+              type="button"
+              onClick={() => setIsNewRunOpen(true)}
+              className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Start a new run
+            </button>
           </div>
-          <Footer onOpenLegal={setLegalSection} />
-        </div>
+        </ShellFallback>
       ) : activeRun ? (
-        <div className="min-h-screen bg-slate-100 flex flex-col">
-          <div className="flex flex-1 items-center justify-center">
-            <div className="text-sm text-slate-500">Loading game data into memory…</div>
-          </div>
-          <Footer onOpenLegal={setLegalSection} />
-        </div>
+        <ShellFallback onOpenLegal={setLegalSection}>
+          <div className="text-sm text-slate-500">Loading game data into memory…</div>
+        </ShellFallback>
       ) : (
-        <div className="min-h-screen bg-slate-100 flex flex-col">
-          <div className="flex-1" />
-          <Footer onOpenLegal={setLegalSection} />
-        </div>
+        <ShellFallback onOpenLegal={setLegalSection} />
       )}
 
-      <NewRunModal
-        isOpen={mustCreateRun || isNewRunOpen}
-        catalog={catalog.games}
-        existingRuns={runs}
-        canClose={!mustCreateRun}
-        onCreateRun={handleCreateRun}
-        onImportRunFile={handleImportRunFile}
-        onClose={() => setIsNewRunOpen(false)}
-      />
+      {catalog && (
+        <NewRunModal
+          isOpen={mustCreateRun || isNewRunOpen}
+          catalog={catalog.games}
+          existingRuns={runs}
+          canClose={!mustCreateRun}
+          onCreateRun={handleCreateRun}
+          onImportRunFile={handleImportRunFile}
+          onClose={() => setIsNewRunOpen(false)}
+        />
+      )}
 
       <LegalModal
         activeSection={legalSection}

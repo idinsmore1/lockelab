@@ -1,3 +1,4 @@
+import { normalizeAlnum, normalizeSlug, titleCaseSlug } from "./format";
 import type { DerivedDexIndex } from "./dex";
 import type { EvolutionStep, GameBundle, PokemonEntry } from "../types/bundle";
 
@@ -28,25 +29,13 @@ export interface EvolutionTreeNode {
   edges: EvolutionTreeEdge[];
 }
 
-function toTitleCase(slug: string): string {
-  return slug
-    .split(/[-_\s]+/)
-    .filter((part) => part.length > 0)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+export interface NextEvolutionOption {
+  slug: string;
+  pokemon: PokemonEntry;
+  conditions: EvolutionConditionBadge[];
 }
 
-function normalizeLookupKey(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "");
-}
-
-function toItemSlugFallback(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
 function resolvePokemonSlug(
   bundle: GameBundle,
@@ -86,9 +75,9 @@ export function resolveEvolutionItem(
     };
   }
 
-  const targetNorm = normalizeLookupKey(trimmed);
+  const targetNorm = normalizeAlnum(trimmed);
   for (const [slug, item] of Object.entries(bundle.items)) {
-    if (normalizeLookupKey(item.name) === targetNorm || normalizeLookupKey(slug) === targetNorm) {
+    if (normalizeAlnum(item.name) === targetNorm || normalizeAlnum(slug) === targetNorm) {
       return {
         slug,
         name: item.name,
@@ -98,41 +87,44 @@ export function resolveEvolutionItem(
   }
 
   return {
-    slug: toItemSlugFallback(trimmed),
+    slug: normalizeSlug(trimmed),
     name: trimmed.includes("-") ? toTitleCase(trimmed) : trimmed,
     inBundle: false,
   };
 }
 
+const EXTRA_CONDITION_RULES: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+  [/^time:\s*(.+)$/i, (m) => toTitleCase(m[1])],
+  [/^gender:\s*(.+)$/i, (m) => toTitleCase(m[1].trim().toLowerCase())],
+  [/^happiness\s*>=\s*\d+$/i, () => "Friendship"],
+  [/^beauty\s*>=\s*(\d+)$/i, (m) => `Beauty ≥ ${m[1]}`],
+  [/^knows\s+(.+)$/i, (m) => `Knows ${m[1].trim()}`],
+  [/^at\s+(.+)$/i, (m) => `At ${m[1].trim()}`],
+];
+
 function formatExtraConditionPart(part: string): string {
   const trimmed = part.trim();
-  const timeMatch = /^time:\s*(.+)$/i.exec(trimmed);
-  if (timeMatch) {
-    return toTitleCase(timeMatch[1]);
-  }
-  const genderMatch = /^gender:\s*(.+)$/i.exec(trimmed);
-  if (genderMatch) {
-    const g = genderMatch[1].trim().toLowerCase();
-    if (g === "male") return "Male";
-    if (g === "female") return "Female";
-    return toTitleCase(g);
-  }
-  if (/^happiness\s*>=\s*\d+$/i.test(trimmed)) {
-    return "Friendship";
-  }
-  const beautyMatch = /^beauty\s*>=\s*(\d+)$/i.exec(trimmed);
-  if (beautyMatch) {
-    return `Beauty ≥ ${beautyMatch[1]}`;
-  }
-  const knowsMatch = /^knows\s+(.+)$/i.exec(trimmed);
-  if (knowsMatch) {
-    return `Knows ${knowsMatch[1].trim()}`;
-  }
-  const atMatch = /^at\s+(.+)$/i.exec(trimmed);
-  if (atMatch) {
-    return `At ${atMatch[1].trim()}`;
+  for (const [pattern, format] of EXTRA_CONDITION_RULES) {
+    const match = pattern.exec(trimmed);
+    if (match) return format(match);
   }
   return trimmed;
+}
+
+function makeConditionBadge(
+  label: string,
+  subParts: string[],
+  item: { slug: string; name: string; inBundle: boolean } | null = null,
+  locationName?: string | null,
+): EvolutionConditionBadge {
+  return {
+    label,
+    sublabel: subParts.length > 0 ? subParts.join(" · ") : null,
+    itemSlug: item?.slug ?? null,
+    itemName: item?.name ?? null,
+    itemInBundle: item?.inBundle ?? false,
+    ...(locationName !== undefined ? { locationName } : {}),
+  };
 }
 
 /**
@@ -164,112 +156,40 @@ export function parseEvolutionCondition(
     remainingParts.push(formatExtraConditionPart(part));
   }
 
-  const resolvedItem = step.item
-    ? resolveEvolutionItem(bundle, step.item)
-    : heldItemRaw
-      ? resolveEvolutionItem(bundle, heldItemRaw)
-      : null;
+  const rawItem = step.item ?? heldItemRaw;
+  const resolvedItem = rawItem ? resolveEvolutionItem(bundle, rawItem) : null;
 
-  if (step.trigger === "trade") {
-    if (resolvedItem) {
-      const subParts = ["Trade", ...remainingParts];
-      return {
-        label: `Holding ${resolvedItem.name}`,
-        sublabel: subParts.join(" · "),
-        itemSlug: resolvedItem.slug,
-        itemName: resolvedItem.name,
-        itemInBundle: resolvedItem.inBundle,
-      };
+  switch (step.trigger) {
+    case "trade":
+      return resolvedItem
+        ? makeConditionBadge(`Holding ${resolvedItem.name}`, ["Trade", ...remainingParts], resolvedItem)
+        : makeConditionBadge("Trade", remainingParts);
+    case "use-item":
+      return resolvedItem
+        ? makeConditionBadge(resolvedItem.name, remainingParts, resolvedItem)
+        : makeConditionBadge("Use item", remainingParts);
+    case "shed":
+      return makeConditionBadge(
+        step.min_level !== null ? `Lv. ${step.min_level}` : "Level up",
+        ["Empty party slot"],
+      );
+    case "level-up": {
+      if (resolvedItem) {
+        const prefix = step.min_level !== null ? `Lv. ${step.min_level}` : "Lv. up";
+        return makeConditionBadge(`Holding ${resolvedItem.name}`, [prefix, ...remainingParts], resolvedItem);
+      }
+      if (step.min_level !== null) {
+        return makeConditionBadge(`Lv. ${step.min_level}`, remainingParts, null, locationName);
+      }
+      if (remainingParts.length > 0) {
+        const [first, ...rest] = remainingParts;
+        return makeConditionBadge(first, rest, null, locationName);
+      }
+      return makeConditionBadge("Level up", []);
     }
-    return {
-      label: "Trade",
-      sublabel: remainingParts.length > 0 ? remainingParts.join(" · ") : null,
-      itemSlug: null,
-      itemName: null,
-      itemInBundle: false,
-    };
+    default:
+      return makeConditionBadge(toTitleCase(step.trigger), remainingParts, resolvedItem);
   }
-
-  if (step.trigger === "use-item") {
-    if (resolvedItem) {
-      return {
-        label: resolvedItem.name,
-        sublabel: remainingParts.length > 0 ? remainingParts.join(" · ") : null,
-        itemSlug: resolvedItem.slug,
-        itemName: resolvedItem.name,
-        itemInBundle: resolvedItem.inBundle,
-      };
-    }
-    return {
-      label: "Use item",
-      sublabel: remainingParts.length > 0 ? remainingParts.join(" · ") : null,
-      itemSlug: null,
-      itemName: null,
-      itemInBundle: false,
-    };
-  }
-
-  if (step.trigger === "shed") {
-    return {
-      label: step.min_level !== null ? `Lv. ${step.min_level}` : "Level up",
-      sublabel: "Empty party slot",
-      itemSlug: null,
-      itemName: null,
-      itemInBundle: false,
-    };
-  }
-
-  if (step.trigger === "level-up") {
-    if (resolvedItem) {
-      const subParts = [
-        step.min_level !== null ? `Lv. ${step.min_level}` : "Lv. up",
-        ...remainingParts,
-      ];
-      return {
-        label: `Holding ${resolvedItem.name}`,
-        sublabel: subParts.join(" · "),
-        itemSlug: resolvedItem.slug,
-        itemName: resolvedItem.name,
-        itemInBundle: resolvedItem.inBundle,
-      };
-    }
-    if (step.min_level !== null) {
-      return {
-        label: `Lv. ${step.min_level}`,
-        sublabel: remainingParts.length > 0 ? remainingParts.join(" · ") : null,
-        itemSlug: null,
-        itemName: null,
-        itemInBundle: false,
-        locationName,
-      };
-    }
-    if (remainingParts.length > 0) {
-      const [first, ...rest] = remainingParts;
-      return {
-        label: first,
-        sublabel: rest.length > 0 ? rest.join(" · ") : null,
-        itemSlug: null,
-        itemName: null,
-        itemInBundle: false,
-        locationName,
-      };
-    }
-    return {
-      label: "Level up",
-      sublabel: null,
-      itemSlug: null,
-      itemName: null,
-      itemInBundle: false,
-    };
-  }
-
-  return {
-    label: toTitleCase(step.trigger),
-    sublabel: remainingParts.length > 0 ? remainingParts.join(" · ") : null,
-    itemSlug: resolvedItem?.slug ?? null,
-    itemName: resolvedItem?.name ?? null,
-    itemInBundle: resolvedItem?.inBundle ?? false,
-  };
 }
 
 function deduplicateEdgeConditions(
@@ -280,17 +200,17 @@ function deduplicateEdgeConditions(
   // drop out-of-region location duplicates (e.g. Pinwheel Forest / Twist Mountain in Platinum)
   // when an in-game location condition (e.g. Eterna Forest / Route 217) is present.
   const bundleLocationNames = new Set(
-    Object.values(bundle.locations).map((loc) => normalizeLookupKey(loc.name)),
+    Object.values(bundle.locations).map((loc) => normalizeAlnum(loc.name)),
   );
 
   const locationBadges = rawConditions.filter((c) => Boolean(c.locationName));
   const hasInGameLocation = locationBadges.some(
-    (c) => c.locationName && bundleLocationNames.has(normalizeLookupKey(c.locationName)),
+    (c) => c.locationName && bundleLocationNames.has(normalizeAlnum(c.locationName)),
   );
 
   const filtered = rawConditions.filter((c) => {
     if (c.locationName && hasInGameLocation) {
-      return bundleLocationNames.has(normalizeLookupKey(c.locationName));
+      return bundleLocationNames.has(normalizeAlnum(c.locationName));
     }
     // Drop generic bare "Level up" if there are more specific conditions for the same target
     if (
@@ -388,6 +308,46 @@ export function buildEvolutionTree(
   }
 
   return buildNode(rootSlug);
+}
+
+/**
+ * Return the direct next evolution options for `pokemonSlug` in this game bundle,
+ * with deduplicated human-readable evolution condition badges.
+ */
+export function getNextEvolutions(
+  bundle: GameBundle,
+  pokemonSlug: string,
+): NextEvolutionOption[] {
+  const entry = bundle.pokemon[pokemonSlug];
+  if (!entry || entry.evolutions.length === 0) {
+    return [];
+  }
+
+  const groupedByTarget = new Map<string, EvolutionConditionBadge[]>();
+  for (const step of entry.evolutions) {
+    const targetSlug = resolvePokemonSlug(bundle, step.to_species);
+    if (!targetSlug || targetSlug === pokemonSlug) continue;
+    const badge = parseEvolutionCondition(bundle, step);
+    const list = groupedByTarget.get(targetSlug);
+    if (list) {
+      list.push(badge);
+    } else {
+      groupedByTarget.set(targetSlug, [badge]);
+    }
+  }
+
+  const options: NextEvolutionOption[] = [];
+  for (const [targetSlug, rawConditions] of groupedByTarget.entries()) {
+    const targetPokemon = bundle.pokemon[targetSlug];
+    if (!targetPokemon) continue;
+    options.push({
+      slug: targetSlug,
+      pokemon: targetPokemon,
+      conditions: deduplicateEdgeConditions(bundle, rawConditions),
+    });
+  }
+
+  return options;
 }
 
 /**

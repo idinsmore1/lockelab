@@ -8,13 +8,16 @@ import {
   filterTrainersForStarter,
   findDupeEncounter,
   formatTrainerDisplayName,
+  getActiveLevelCapInfo,
   getBadgesEarned,
+  getDisplayedBossEntries,
   getGameStarterSlugs,
   getLocationDisplayName,
   getLocationEncounterAreas,
   getNextBoss,
   getTrainerRouteQueue,
   getTypeEffectiveness,
+  getUpNextBossAfterDefeat,
 } from "./dex.ts";
 import {
   getBossVsSpriteUrls,
@@ -215,6 +218,234 @@ describe("getLocationDisplayName", () => {
   });
 });
 
+describe("getDisplayedBossEntries", () => {
+  it("supports Gym Leaders, Elite Four & Champion, and chronologically interleaved Major Story Battles", () => {
+    const emptyRun = { encounters: {}, beatenTrainers: {} };
+
+    // Indexes all 27 raw Platinum story battle entries (6x3 Rival + 9 Evil Team)
+    expect(dexIndex.storyBattles).toHaveLength(27);
+
+    // Default: Gym Leaders only (8)
+    const gymsOnly = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: false,
+      showStoryBattles: false,
+    });
+    expect(gymsOnly).toHaveLength(8);
+    expect(gymsOnly[0].id).toBe("leader-roark");
+    expect(gymsOnly[7].id).toBe("leader-volkner");
+
+    // Elite Four & Champion toggled on (13)
+    const withLeague = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: true,
+      showStoryBattles: false,
+    });
+    expect(withLeague).toHaveLength(13);
+    expect(withLeague[12].id).toBe("champion-cynthia");
+
+    // Major Story Battles toggled on without starter logged -> deduplicates Rival slots (8 + 6 + 9 = 23)
+    const withStoryNoStarter = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: false,
+      showStoryBattles: true,
+    });
+    expect(withStoryNoStarter).toHaveLength(23);
+    expect(withStoryNoStarter[0].trainer.boss_category).toBe("rival");
+    expect(withStoryNoStarter[0].isStarterPlaceholder).toBe(true);
+    expect(withStoryNoStarter[2].id).toBe("leader-roark");
+    expect(withStoryNoStarter[3].id).toBe("mars-1-valley-windworks");
+    expect(withStoryNoStarter[4].id).toBe("leader-gardenia");
+    expect(withStoryNoStarter[5].id).toBe("jupiter-1-tgeb");
+
+    // Both toggles on with a logged evolved starter (Empoleon -> piplup family) -> 28 chronological fights
+    const piplupRun = {
+      encounters: {
+        starter: {
+          locationId: "starter",
+          outcome: "caught" as const,
+          pokemonSlug: "empoleon",
+          nickname: "Pip",
+          level: 36,
+          status: "party" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+      beatenTrainers: {},
+    };
+    const allFights = getDisplayedBossEntries(platinumBundle, dexIndex, piplupRun, {
+      showLeague: true,
+      showStoryBattles: true,
+    });
+    expect(allFights).toHaveLength(28);
+    expect(allFights[0].id).toBe("rival-1-piplup-r201");
+    expect(allFights[0].isStarterPlaceholder).toBe(false);
+    expect(allFights[1].id).toBe("rival-2-piplup-r203");
+    expect(allFights[2].id).toBe("leader-roark");
+    expect(allFights[19].id).toBe("mars-and-jupiter-spear-pillar");
+    expect(allFights[20].id).toBe("cyrus-3-distortion-world");
+    expect(allFights[22].id).toBe("rival-6-piplup-pokemon-league");
+    expect(allFights[27].id).toBe("champion-cynthia");
+
+    // Progression helpers remain strictly governed by Gym/League bosses
+    expect(getNextBoss(dexIndex, {})?.id).toBe("leader-roark");
+  });
+});
+
+describe("getActiveLevelCapInfo", () => {
+  const allGymsBeaten: Record<string, TrainerProgress> = Object.fromEntries(
+    dexIndex.gymLeaders.map(({ id }) => [id, { beaten: true }]),
+  );
+
+  it("enforces Gym Leader caps, Rival battle caps, and Final E4 level cap rules", () => {
+    // 1. No level-cap rules enabled -> null
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["first-encounter"],
+      }),
+    ).toBeNull();
+
+    // 2. Gym Leader caps only -> Roark (14), then per-E4 stepping (Aaron 53 -> Cynthia 62)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 14, trainerId: "leader-roark" });
+
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 53, trainerId: "elite-four-aaron" });
+
+    // 3. Final E4 level cap -> once all Gyms are beaten, cap locks to Lucian (59) until Cynthia is defeated
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+
+    // Still 59 after beating all 4 E4 members before Cynthia
+    const allE4Beaten: Record<string, TrainerProgress> = {
+      ...allGymsBeaten,
+      "elite-four-aaron": { beaten: true },
+      "elite-four-bertha": { beaten: true },
+      "elite-four-flint": { beaten: true },
+      "elite-four-lucian": { beaten: true },
+    };
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allE4Beaten,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+
+    // Null after beating Champion Cynthia
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: { ...allE4Beaten, "champion-cynthia": { beaten: true } },
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toBeNull();
+
+    // 4. Rival battle level caps -> Barry R201 (5) -> Barry R203 (9) -> Roark (14)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["level-caps", "rival-level-caps"],
+      }),
+    ).toMatchObject({ cap: 5, trainerId: "rival-1-chimchar-r201" });
+
+    // Skipping early rival checkoffs doesn't get stuck once Roark is beaten -> advances to Gardenia (22)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: { "leader-roark": { beaten: true } },
+        rules: ["level-caps", "rival-level-caps"],
+      }),
+    ).toMatchObject({ cap: 22, trainerId: "leader-gardenia" });
+
+    // After all 8 Gyms with Rival + Final E4 caps -> Barry Pokémon League (51) -> then Lucian (59)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 51, trainerId: "rival-6-chimchar-pokemon-league" });
+
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {
+          ...allGymsBeaten,
+          "rival-6-chimchar-pokemon-league": { beaten: true },
+        },
+        rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+  });
+});
+
+describe("getUpNextBossAfterDefeat", () => {
+  it("resolves the next boss after defeating a mainline boss or major story battle", () => {
+    const emptyRun = { encounters: {}, beatenTrainers: {} };
+
+    // Beating Barry on Route 203 -> Up Next is Roark (even if Barry R201 wasn't checked off)
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "rival-2-chimchar-r203",
+        true,
+      )?.id,
+    ).toBe("leader-roark");
+
+    // Beating Roark with story battles enabled -> Mars (Valley Windworks)
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "leader-roark",
+        true,
+      )?.id,
+    ).toBe("mars-1-valley-windworks");
+
+    // Beating Roark with story battles disabled -> Gardenia
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "leader-roark",
+        false,
+      )?.id,
+    ).toBe("leader-gardenia");
+
+    // Regular route trainer does not trigger an Up Next boss pop-up
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "lass-natalie",
+        true,
+      ),
+    ).toBeNull();
+  });
+});
+
 describe("getTrainerRouteQueue", () => {
   it("resolves route trainer queues, gym queues, and Elite Four gauntlet queues", () => {
     const dex = buildDerivedDexIndex(platinumBundle);
@@ -307,6 +538,32 @@ describe("getTrainerSpriteUrls", () => {
         badge_number: null,
       }),
     ).toBeNull();
+
+    // Major Story Battles resolve Showdown portraits for boss cards
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["rival-1-chimchar-r201"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/barry.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["mars-1-valley-windworks"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/mars.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["cyrus-3-distortion-world"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/cyrus.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["mars-and-jupiter-spear-pillar"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/mars.png");
   });
 
   it("resolves Bulbagarden VS sprites for Platinum Gym Leaders, E4, and Champion with Showdown fallback", () => {

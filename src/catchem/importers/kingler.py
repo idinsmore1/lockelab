@@ -71,190 +71,69 @@ _POKEMON_FORM_ALIASES: dict[str, str] = {
     "tauros-paldea-aqua": "tauros-paldea-aqua-breed",
 }
 
-_STAT_KEY_MAP: dict[str, str] = {
-    "hp": "hp",
-    "at": "attack",
-    "atk": "attack",
-    "attack": "attack",
-    "df": "defense",
-    "def": "defense",
-    "defense": "defense",
-    "sa": "sp_atk",
-    "spa": "sp_atk",
-    "sp_atk": "sp_atk",
-    "sd": "sp_def",
-    "spd": "sp_def",
-    "sp_def": "sp_def",
-    "sp": "speed",
-    "spe": "speed",
-    "speed": "speed",
+_STAT_ALIASES: dict[str, tuple[str, ...]] = {
+    "hp": ("hp",),
+    "attack": ("at", "atk", "attack"),
+    "defense": ("df", "def", "defense"),
+    "sp_atk": ("sa", "spa", "sp_atk"),
+    "sp_def": ("sd", "spd", "sp_def"),
+    "speed": ("sp", "spe", "speed"),
 }
+_STAT_KEY_MAP = {alias: field for field, aliases in _STAT_ALIASES.items() for alias in aliases}
 
 _EMPTY_SENTINELS = {"", "none", "(none)", "no item", "(no item)", "no move", "(no move)", "-"}
 
-# Sorted by length descending at lookup time so multi-word classes match before single-word ones.
+
+def _split_words(text: str) -> list[str]:
+    return [" ".join(part.split()) for part in text.split(",")]
+
+
+# Sorted by length descending so multi-word classes match before single-word ones.
 _TRAINER_CLASS_PREFIXES: tuple[str, ...] = tuple(
     sorted(
-        {
-            "Gym Leader",
-            "Elite Four",
-            "Trial Captain",
-            "Team Rocket Executive",
-            "Team Rocket Boss",
-            "Team Rocket Grunt",
-            "Team Galactic Commander",
-            "Team Galactic Boss",
-            "Team Galactic Grunt",
-            "Team Magma Leader",
-            "Team Magma Admin",
-            "Team Magma Grunt",
-            "Team Aqua Leader",
-            "Team Aqua Admin",
-            "Team Aqua Grunt",
-            "Team Plasma Boss",
-            "Team Plasma Grunt",
-            "Team Flare Boss",
-            "Team Flare Admin",
-            "Team Flare Scientist",
-            "Team Flare Grunt",
-            "Team Skull Boss",
-            "Team Skull Admin",
-            "Team Skull Grunt",
-            "Team Yell Grunt",
-            "Team Star Boss",
-            "Team Star Grunt",
-            "Aether Foundation Employee",
-            "Aether Employee",
-            "Rocket Executive",
-            "Rocket Boss",
-            "Rocket Grunt",
-            "Galactic Commander",
-            "Galactic Boss",
-            "Galactic Grunt",
-            "Magma Leader",
-            "Magma Admin",
-            "Magma Grunt",
-            "Aqua Leader",
-            "Aqua Admin",
-            "Aqua Grunt",
-            "Plasma Grunt",
-            "Flare Grunt",
-            "Skull Grunt",
-            "Pokémon Trainer",
-            "Pokemon Trainer",
-            "PKMN Trainer",
-            "Pokémon Breeder",
-            "Pokemon Breeder",
-            "PKMN Breeder",
-            "Pokémon Ranger",
-            "Pokemon Ranger",
-            "PKMN Ranger",
-            "Ace Trainer",
-            "Cool Trainer",
-            "Cooltrainer",
-            "Bug Catcher",
-            "Super Nerd",
-            "Bird Keeper",
-            "Cue Ball",
-            "Black Belt",
-            "Battle Girl",
-            "Hex Maniac",
-            "Aroma Lady",
-            "Parasol Lady",
-            "Dragon Tamer",
-            "Ruin Maniac",
-            "Ninja Boy",
-            "Kimono Girl",
-            "Nursery Aide",
-            "Rising Star",
-            "Furisode Girl",
-            "Roller Skater",
-            "Punk Guy",
-            "Punk Girl",
-            "School Kid",
-            "Schoolkid",
-            "Young Couple",
-            "Old Couple",
-            "Sr. and Jr.",
-            "Sis & Bro",
-            "Rich Boy",
-            "Depot Agent",
-            "Youngster",
-            "Champion",
-            "Leader",
-            "Kahuna",
-            "Captain",
-            "Rival",
-            "Lass",
-            "Hiker",
-            "Camper",
-            "Picnicker",
-            "Swimmer",
-            "Psychic",
-            "Scientist",
-            "Engineer",
-            "Burglar",
-            "Juggler",
-            "Tamer",
-            "Biker",
-            "Roughneck",
-            "Fisherman",
-            "Sailor",
-            "Gentleman",
-            "Socialite",
-            "Lady",
-            "Beauty",
-            "Veteran",
-            "Collector",
-            "Tuber",
-            "Twins",
-            "Triathlete",
-            "Guitarist",
-            "Kindler",
-            "Expert",
-            "Boarder",
-            "Skier",
-            "Sage",
-            "Medium",
-            "Firebreather",
-            "Officer",
-            "Policeman",
-            "Waiter",
-            "Waitress",
-            "Worker",
-            "Clown",
-            "Jogger",
-            "Idol",
-            "Artist",
-            "Painter",
-            "Rancher",
-            "Cowgirl",
-            "PI",
-            "Maid",
-            "Backpacker",
-            "Clerk",
-            "Dancer",
-            "Doctor",
-            "Harlequin",
-            "Hoopster",
-            "Infielder",
-            "Janitor",
-            "Linebacker",
-            "Musician",
-            "Nurse",
-            "Pilot",
-            "Smasher",
-            "Striker",
-            "Baker",
-            "Chef",
-            "Gardener",
-            "Tourist",
-            "Butler",
-            "Bellhop",
-            "Sightseer",
-        },
+        set(
+            _split_words(
+                """
+    Gym Leader, Elite Four, Trial Captain, Team Rocket Executive, Team Rocket Boss,
+    Team Rocket Grunt, Team Galactic Commander, Team Galactic Boss, Team Galactic
+    Grunt, Team Magma Leader, Team Magma Admin, Team Magma Grunt, Team Aqua Leader,
+    Team Aqua Admin, Team Aqua Grunt, Team Plasma Boss, Team Plasma Grunt, Team
+    Flare Boss, Team Flare Admin, Team Flare Scientist, Team Flare Grunt, Team Skull
+    Boss, Team Skull Admin, Team Skull Grunt, Team Yell Grunt, Team Star Boss, Team
+    Star Grunt, Aether Foundation Employee, Aether Employee, Rocket Executive,
+    Rocket Boss, Rocket Grunt, Galactic Commander, Galactic Boss, Galactic Grunt,
+    Magma Leader, Magma Admin, Magma Grunt, Aqua Leader, Aqua Admin, Aqua Grunt,
+    Plasma Grunt, Flare Grunt, Skull Grunt, Pokémon Trainer, Pokemon Trainer, PKMN
+    Trainer, Pokémon Breeder, Pokemon Breeder, PKMN Breeder, Pokémon Ranger, Pokemon
+    Ranger, PKMN Ranger, Ace Trainer, Cool Trainer, Cooltrainer, Bug Catcher, Super
+    Nerd, Bird Keeper, Cue Ball, Black Belt, Battle Girl, Hex Maniac, Aroma Lady,
+    Parasol Lady, Dragon Tamer, Ruin Maniac, Ninja Boy, Kimono Girl, Nursery Aide,
+    Rising Star, Furisode Girl, Roller Skater, Punk Guy, Punk Girl, School Kid,
+    Schoolkid, Young Couple, Old Couple, Sr. and Jr., Sis & Bro, Rich Boy, Depot
+    Agent, Youngster, Champion, Leader, Kahuna, Captain, Rival, Lass, Hiker, Camper,
+    Picnicker, Swimmer, Psychic, Scientist, Engineer, Burglar, Juggler, Tamer,
+    Biker, Roughneck, Fisherman, Sailor, Gentleman, Socialite, Lady, Beauty,
+    Veteran, Collector, Tuber, Twins, Triathlete, Guitarist, Kindler, Expert,
+    Boarder, Skier, Sage, Medium, Firebreather, Officer, Policeman, Waiter,
+    Waitress, Worker, Clown, Jogger, Idol, Artist, Painter, Rancher, Cowgirl, PI,
+    Maid, Backpacker, Clerk, Dancer, Doctor, Harlequin, Hoopster, Infielder,
+    Janitor, Linebacker, Musician, Nurse, Pilot, Smasher, Striker, Baker, Chef,
+    Gardener, Tourist, Butler, Bellhop, Sightseer
+"""
+            )
+        ),
         key=len,
         reverse=True,
+    )
+)
+
+_KNOWN_NATURES = frozenset(
+    _split_words(
+        """
+    hardy, lonely, brave, adamant, naughty, bold, docile, relaxed, impish, lax,
+    timid, hasty, serious, jolly, naive, modest, mild, quiet, bashful, rash, calm,
+    gentle, sassy, careful, quirky
+"""
     )
 )
 
@@ -263,107 +142,40 @@ _STRIP_PUNCT_RE = re.compile(r"['’`.,:!?()\[\]%\"“”]")
 _SEPARATOR_RE = re.compile(r"[\s_/&]+")
 _NON_SLUG_RE = re.compile(r"[^a-z0-9-]+")
 _MULTI_HYPHEN_RE = re.compile(r"-{2,}")
+_STRING_RE = r'"(?:\\.|[^"\\])*(?:"|\Z)'
+_COMMENT_RE = re.compile(rf"({_STRING_RE})|//[^\n]*|/\*.*?(?:\*/|\Z)", re.DOTALL)
+_TRAILING_COMMA_RE = re.compile(rf"({_STRING_RE})|,(?=\s*[}}\]])")
+_TRAILING_GAME_TAG_RE = re.compile(
+    r"\s*\|\s*(?:Plat|Platinum|DP|Diamond|Pearl|HGSS|Em|Emerald|RS|FRLG|BW|B2W2|XY|ORAS|SM|USUM"
+    r"|SS|SV|BDSP)(?:\s*\(\d+\))?\s*$",
+    re.IGNORECASE,
+)
 
 
 def slugify_identifier(name: str) -> str:
     """Normalize a move, ability, item, nature, or trainer name to a lowercase hyphenated slug."""
     normalized = unicodedata.normalize("NFKD", name)
-    ascii_text = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
-    ascii_text = ascii_text.strip().lower()
-    ascii_text = _STRIP_PUNCT_RE.sub("", ascii_text)
-    ascii_text = _SEPARATOR_RE.sub("-", ascii_text)
-    ascii_text = _NON_SLUG_RE.sub("", ascii_text)
-    ascii_text = _MULTI_HYPHEN_RE.sub("-", ascii_text)
-    return ascii_text.strip("-")
+    text = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+    text = _STRIP_PUNCT_RE.sub("", text.strip().lower())
+    text = _SEPARATOR_RE.sub("-", text)
+    text = _MULTI_HYPHEN_RE.sub("-", _NON_SLUG_RE.sub("", text))
+    return text.strip("-")
 
 
 def slugify_pokemon(name: str) -> str:
     """Normalize a Showdown/Kingler Pokémon name to a PokeAPI pokemon.csv slug."""
-    cleaned = name.strip().replace("♂", "-m").replace("♀", "-f")
-    slug = slugify_identifier(cleaned)
+    slug = slugify_identifier(name.strip().replace("♂", "-m").replace("♀", "-f"))
     return _POKEMON_FORM_ALIASES.get(slug, slug)
 
 
 def _strip_js_comments(text: str) -> str:
     """Remove // and /* */ comments outside double-quoted JSON strings."""
-    out: list[str] = []
-    in_string = False
-    escape = False
-    i = 0
-    length = len(text)
-
-    while i < length:
-        ch = text[i]
-        if in_string:
-            out.append(ch)
-            if escape:
-                escape = False
-            elif ch == "\\":
-                escape = True
-            elif ch == '"':
-                in_string = False
-            i += 1
-            continue
-
-        if ch == '"':
-            in_string = True
-            out.append(ch)
-            i += 1
-        elif ch == "/" and i + 1 < length and text[i + 1] == "/":
-            i += 2
-            while i < length and text[i] != "\n":
-                i += 1
-        elif ch == "/" and i + 1 < length and text[i + 1] == "*":
-            i += 2
-            while i + 1 < length and not (text[i] == "*" and text[i + 1] == "/"):
-                i += 1
-            i += 2
-        else:
-            out.append(ch)
-            i += 1
-
-    return "".join(out)
+    return _COMMENT_RE.sub(lambda m: m.group(1) or "", text)
 
 
 def _strip_trailing_commas(text: str) -> str:
     """Remove trailing commas immediately preceding '}' or ']' outside string literals."""
-    out: list[str] = []
-    in_string = False
-    escape = False
-    i = 0
-    length = len(text)
-
-    while i < length:
-        ch = text[i]
-        if in_string:
-            out.append(ch)
-            if escape:
-                escape = False
-            elif ch == "\\":
-                escape = True
-            elif ch == '"':
-                in_string = False
-            i += 1
-            continue
-
-        if ch == '"':
-            in_string = True
-            out.append(ch)
-            i += 1
-        elif ch == ",":
-            lookahead = i + 1
-            while lookahead < length and text[lookahead].isspace():
-                lookahead += 1
-            if lookahead < length and text[lookahead] in ("}", "]"):
-                i += 1
-                continue
-            out.append(ch)
-            i += 1
-        else:
-            out.append(ch)
-            i += 1
-
-    return "".join(out)
+    return _TRAILING_COMMA_RE.sub(lambda m: m.group(1) or "", text)
 
 
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
@@ -372,8 +184,7 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     if not stripped:
         raise ValueError("Kingler Calc input is empty")
 
-    # Fast path for valid pure JSON.
-    if stripped.startswith("{"):
+    if stripped.startswith("{"):  # fast path for valid pure JSON
         try:
             loaded = json.loads(stripped)
             if isinstance(loaded, dict):
@@ -381,22 +192,19 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
         except json.JSONDecodeError:
             pass
 
-    no_comments = _strip_js_comments(stripped)
-    start = no_comments.find("{")
-    end = no_comments.rfind("}")
-    if start == -1 or end == -1 or end <= start:
+    text = _strip_js_comments(stripped)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
         raise ValueError("Could not locate a JSON object in Kingler Calc input")
 
-    prefix = no_comments[:start].strip()
+    prefix = text[:start].strip()
     if prefix and "=" not in prefix:
         raise ValueError(f"Unexpected prefix before JSON object: {prefix!r}")
-
-    suffix = no_comments[end + 1 :].strip()
+    suffix = text[end + 1 :].strip()
     if suffix and suffix != ";":
         raise ValueError(f"Unexpected trailing content after JSON object: {suffix!r}")
 
-    json_body = _strip_trailing_commas(no_comments[start : end + 1])
-    loaded = json.loads(json_body)
+    loaded = json.loads(_strip_trailing_commas(text[start : end + 1]))
     if not isinstance(loaded, dict):
         raise ValueError("Kingler Calc root JSON value must be an object")
     return loaded
@@ -404,67 +212,21 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
 
 def _clean_optional_slug(value: Any) -> str | None:
     """Convert an optional Showdown string field to a slug, or None if blank/empty sentinel."""
-    if not isinstance(value, str):
+    if not isinstance(value, str) or value.strip().lower() in _EMPTY_SENTINELS:
         return None
-    stripped = value.strip()
-    if stripped.lower() in _EMPTY_SENTINELS:
-        return None
-    slug = slugify_identifier(stripped)
-    return slug or None
+    return slugify_identifier(value) or None
 
 
 def _parse_stat_spread(raw_spread: Any) -> StatSpread | None:
     """Map Showdown/Kingler stat keys (hp/at/df/sa/sd/sp or full names) into StatSpread."""
-    if not isinstance(raw_spread, dict) or not raw_spread:
+    if not isinstance(raw_spread, dict):
         return None
-
-    mapped: dict[str, int] = {}
-    for raw_key, raw_val in raw_spread.items():
-        if raw_val is None:
-            continue
-        target_field = _STAT_KEY_MAP.get(str(raw_key).strip().lower())
-        if target_field is not None:
-            mapped[target_field] = int(raw_val)
-
-    if not mapped:
-        return None
-    return StatSpread(**mapped)
-
-
-_KNOWN_NATURES: frozenset[str] = frozenset(
-    {
-        "hardy",
-        "lonely",
-        "brave",
-        "adamant",
-        "naughty",
-        "bold",
-        "docile",
-        "relaxed",
-        "impish",
-        "lax",
-        "timid",
-        "hasty",
-        "serious",
-        "jolly",
-        "naive",
-        "modest",
-        "mild",
-        "quiet",
-        "bashful",
-        "rash",
-        "calm",
-        "gentle",
-        "sassy",
-        "careful",
-        "quirky",
+    mapped = {
+        _STAT_KEY_MAP[key]: int(val)
+        for raw_key, val in raw_spread.items()
+        if val is not None and (key := str(raw_key).strip().lower()) in _STAT_KEY_MAP
     }
-)
-
-_TRAILING_GAME_TAG_RE = re.compile(
-    r"\s*\|\s*(?:Plat|Platinum|DP|Diamond|Pearl|HGSS|Em|Emerald|RS|FRLG|BW|B2W2|XY|ORAS|SM|USUM|SS|SV|BDSP)(?:\s*\(\d+\))?\s*$",
-    re.IGNORECASE,
-)
+    return StatSpread(**mapped) if mapped else None
 
 
 def _clean_trainer_label(label: str) -> str:
@@ -483,12 +245,8 @@ def _parse_moves(raw_moves: Any) -> list[str]:
     """Normalize a list of Showdown move names to PokeAPI move slugs."""
     if not isinstance(raw_moves, list):
         return []
-    moves: list[str] = []
-    for raw_move in raw_moves:
-        slug = _clean_optional_slug(raw_move)
-        if slug is not None and slug != "no-move":
-            moves.append(slug)
-    return moves
+    slugs = (_clean_optional_slug(move) for move in raw_moves)
+    return [slug for slug in slugs if slug is not None and slug != "no-move"]
 
 
 def _parse_trainer_label(label: str) -> tuple[str, str]:
@@ -496,17 +254,16 @@ def _parse_trainer_label(label: str) -> tuple[str, str]:
     cleaned = _clean_trainer_label(label)
     lowered = cleaned.lower()
     for prefix in _TRAINER_CLASS_PREFIXES:
-        prefix_lower = prefix.lower()
-        if lowered.startswith(prefix_lower) and len(cleaned) > len(prefix):
-            boundary = cleaned[len(prefix)]
-            if boundary.isspace():
-                remainder = cleaned[len(prefix) :].strip()
-                if remainder:
-                    # Keep the class prefix in the display name when the remainder starts with a
-                    # number (e.g. "Rival 2 (Chimchar, R203)" or "Galactic Grunt 1").
-                    if remainder[0].isdigit():
-                        return (prefix, cleaned)
-                    return (prefix, remainder)
+        if (
+            lowered.startswith(prefix.lower())
+            and len(cleaned) > len(prefix)
+            and cleaned[len(prefix)].isspace()
+        ):
+            remainder = cleaned[len(prefix) :].strip()
+            if remainder:
+                # Keep the class prefix when the remainder starts with a number
+                # (e.g. "Rival 2 (Chimchar, R203)" or "Galactic Grunt 1").
+                return (prefix, cleaned if remainder[0].isdigit() else remainder)
     return ("", cleaned)
 
 
@@ -526,9 +283,7 @@ def _build_trainer_pokemon(
         raise ValueError(f"Missing Pokémon species in trainer set: {set_data!r}")
 
     pokemon_id = slugify_pokemon(raw_species)
-    level = int(set_data.get("level", 1))
     ability = _clean_optional_slug(set_data.get("ability"))
-    held_item = _clean_optional_slug(set_data.get("held_item") or set_data.get("item"))
     nature = _clean_optional_slug(set_data.get("nature"))
 
     # Auto-repair swapped ability/nature fields (e.g. Kingler Plat.js Infernape rows)
@@ -544,41 +299,34 @@ def _build_trainer_pokemon(
     ):
         ability = "levitate"
 
-    moves = _parse_moves(set_data.get("moves"))
-    ivs = _parse_stat_spread(set_data.get("ivs"))
-    evs = _parse_stat_spread(set_data.get("evs"))
-
     return TrainerPokemon(
         pokemon_id=pokemon_id,
-        level=level,
+        level=int(set_data.get("level", 1)),
         ability=ability,
-        held_item=held_item,
-        moves=moves,
+        held_item=_clean_optional_slug(set_data.get("held_item") or set_data.get("item")),
+        moves=_parse_moves(set_data.get("moves")),
         nature=nature,
-        ivs=ivs,
-        evs=evs,
+        ivs=_parse_stat_spread(set_data.get("ivs")),
+        evs=_parse_stat_spread(set_data.get("evs")),
     )
 
 
-def _unique_trainer_slug(base_slug: str, used: set[str]) -> str:
-    """Return a unique slug if distinct trainer labels collapse to the same slug."""
-    candidate = base_slug or "trainer"
-    if candidate not in used:
-        return candidate
-    suffix = 2
-    while f"{candidate}-{suffix}" in used:
+def _add_trainer(trainers: dict[str, TrainerPatchToml], slug_source: str, **fields: Any) -> None:
+    """Insert a trainer under a slug made unique if distinct labels collapse to the same slug."""
+    base = slugify_identifier(slug_source) or "trainer"
+    slug, suffix = base, 2
+    while slug in trainers:
+        slug = f"{base}-{suffix}"
         suffix += 1
-    return f"{candidate}-{suffix}"
+    trainers[slug] = TrainerPatchToml(**fields)
 
 
 def _is_trainer_keyed(root: dict[str, Any]) -> bool:
     """Detect trainer-keyed JSON (`{slug: {name: ..., party: [...]}}`) vs species-keyed SETDEX."""
-    for value in root.values():
-        if isinstance(value, dict) and (
-            isinstance(value.get("party"), list) or isinstance(value.get("name"), str)
-        ):
-            return True
-    return False
+    return any(
+        isinstance(v, dict) and (isinstance(v.get("party"), list) or isinstance(v.get("name"), str))
+        for v in root.values()
+    )
 
 
 def _parse_trainer_keyed(
@@ -586,49 +334,41 @@ def _parse_trainer_keyed(
 ) -> dict[str, TrainerPatchToml]:
     """Parse trainer-keyed JSON into validated TrainerPatchToml entries."""
     trainers: dict[str, TrainerPatchToml] = {}
-    used_slugs: set[str] = set()
+    for raw_key, entry in root.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"Expected object for trainer {raw_key!r}, got {type(entry)}")
 
-    for raw_key, raw_entry in root.items():
-        if not isinstance(raw_entry, dict):
-            raise ValueError(f"Expected object for trainer {raw_key!r}, got {type(raw_entry)}")
-
-        raw_name = str(raw_entry.get("name") or raw_key).strip()
-        if "trainer_class" in raw_entry and raw_entry["trainer_class"] is not None:
-            trainer_class = str(raw_entry["trainer_class"]).strip()
-            name = raw_name
+        raw_name = str(entry.get("name") or raw_key).strip()
+        if entry.get("trainer_class") is not None:
+            trainer_class, name = str(entry["trainer_class"]).strip(), raw_name
         else:
             trainer_class, name = _parse_trainer_label(raw_name)
 
-        raw_party = raw_entry.get("party", [])
+        raw_party = entry.get("party", [])
         if not isinstance(raw_party, list):
             raise ValueError(f"Expected list for trainer {raw_key!r} party")
 
-        party = [_build_trainer_pokemon(None, item, generation=generation) for item in raw_party]
-
         battle_format: BattleFormat = "singles"
-        raw_format = raw_entry.get("battle_format")
-        if raw_format in ("singles", "doubles", "multi"):
-            battle_format = raw_format
-        elif raw_entry.get("isDouble"):
+        if entry.get("battle_format") in ("singles", "doubles", "multi"):
+            battle_format = entry["battle_format"]
+        elif entry.get("isDouble"):
             battle_format = "doubles"
 
-        slug = _unique_trainer_slug(slugify_identifier(raw_key), used_slugs)
-        used_slugs.add(slug)
-
-        trainers[slug] = TrainerPatchToml(
+        _add_trainer(
+            trainers,
+            raw_key,
             name=name,
             trainer_class=trainer_class,
-            location_id=_clean_optional_slug(raw_entry.get("location_id")),
+            location_id=_clean_optional_slug(entry.get("location_id")),
             battle_format=battle_format,
-            is_boss=bool(raw_entry.get("is_boss", False)),
-            boss_order=raw_entry.get("boss_order"),
-            badge_number=raw_entry.get("badge_number"),
-            level_cap=raw_entry.get("level_cap"),
-            specialty_type=_clean_optional_slug(raw_entry.get("specialty_type")),
-            notes=raw_entry.get("notes"),
-            party=party,
+            is_boss=bool(entry.get("is_boss", False)),
+            boss_order=entry.get("boss_order"),
+            badge_number=entry.get("badge_number"),
+            level_cap=entry.get("level_cap"),
+            specialty_type=_clean_optional_slug(entry.get("specialty_type")),
+            notes=entry.get("notes"),
+            party=[_build_trainer_pokemon(None, item, generation=generation) for item in raw_party],
         )
-
     return trainers
 
 
@@ -636,10 +376,8 @@ def _parse_sort_index(raw_index: Any) -> int | None:
     """Parse an int or numeric string index (e.g. '420000000032') for party sorting."""
     if isinstance(raw_index, int) and not isinstance(raw_index, bool):
         return raw_index
-    if isinstance(raw_index, str):
-        stripped = raw_index.strip()
-        if stripped.isdigit():
-            return int(stripped)
+    if isinstance(raw_index, str) and raw_index.strip().isdigit():
+        return int(raw_index.strip())
     return None
 
 
@@ -647,62 +385,42 @@ def _parse_species_keyed_setdex(
     root: dict[str, Any], *, generation: int | None = None
 ) -> dict[str, TrainerPatchToml]:
     """Parse species-keyed Showdown/Kingler SETDEX into grouped TrainerPatchToml entries."""
-    # Group by exact trainer label first to preserve party order and combine sets.
-    grouped_sets: dict[str, list[tuple[int, int, TrainerPokemon, bool]]] = {}
-    insertion_counter = 0
-
+    # label -> [(sort key, mon, is_double)]; indexed sets sort first by index, the rest keep
+    # insertion order (sort is stable).
+    grouped: dict[str, list[tuple[tuple[int, int], TrainerPokemon, bool]]] = {}
+    counter = 0
     for species_name, trainer_map in root.items():
         if not isinstance(trainer_map, dict):
             raise ValueError(
                 f"Expected object of trainer sets under species {species_name!r}, "
                 f"got {type(trainer_map)}"
             )
-
         for trainer_label, set_data in trainer_map.items():
             if not isinstance(set_data, dict):
                 raise ValueError(
                     f"Expected set object for {species_name!r} / {trainer_label!r}, "
                     f"got {type(set_data)}"
                 )
-
             mon = _build_trainer_pokemon(species_name, set_data, generation=generation)
-            parsed_index = _parse_sort_index(set_data.get("index"))
-            if parsed_index is not None:
-                sort_group = 0
-                sort_value = parsed_index
-            else:
-                sort_group = 1
-                sort_value = insertion_counter
-            is_double = bool(set_data.get("isDouble"))
-
-            cleaned_label = _clean_trainer_label(trainer_label)
-            grouped_sets.setdefault(cleaned_label, []).append(
-                (sort_group, sort_value, mon, is_double)
+            index = _parse_sort_index(set_data.get("index"))
+            key = (0, index) if index is not None else (1, counter)
+            grouped.setdefault(_clean_trainer_label(trainer_label), []).append(
+                (key, mon, bool(set_data.get("isDouble")))
             )
-            insertion_counter += 1
+            counter += 1
 
     trainers: dict[str, TrainerPatchToml] = {}
-    used_slugs: set[str] = set()
-
-    for cleaned_label, entries in grouped_sets.items():
-        # Python's Timsort is stable; sorting by (sort_group, sort_value) preserves insertion order
-        # for sets without an explicit numeric `index` and orders indexed sets ascending.
-        entries.sort(key=lambda item: (item[0], item[1]))
-        party = [item[2] for item in entries]
-        is_double = any(item[3] for item in entries)
-        battle_format: BattleFormat = "doubles" if is_double else "singles"
-        trainer_class, name = _parse_trainer_label(cleaned_label)
-
-        slug = _unique_trainer_slug(slugify_identifier(cleaned_label), used_slugs)
-        used_slugs.add(slug)
-
-        trainers[slug] = TrainerPatchToml(
+    for label, entries in grouped.items():
+        entries.sort(key=lambda item: item[0])
+        trainer_class, name = _parse_trainer_label(label)
+        _add_trainer(
+            trainers,
+            label,
             name=name,
             trainer_class=trainer_class,
-            battle_format=battle_format,
-            party=party,
+            battle_format="doubles" if any(e[2] for e in entries) else "singles",
+            party=[e[1] for e in entries],
         )
-
     return trainers
 
 
@@ -711,102 +429,87 @@ def parse_kingler_setdex(
 ) -> dict[str, TrainerPatchToml]:
     """Parse a Kingler Calc SETDEX JS/JSON string or trainer-keyed JSON into TrainerPatchToml."""
     root = _extract_json_object(raw_text)
-    if _is_trainer_keyed(root):
-        return _parse_trainer_keyed(root, generation=generation)
-    return _parse_species_keyed_setdex(root, generation=generation)
-
-
-def _toml_key(key: str) -> str:
-    """Format a TOML key segment, quoting when characters outside [A-Za-z0-9_-] appear."""
-    if _BARE_TOML_KEY_RE.match(key):
-        return key
-    return _toml_str(key)
+    parse = _parse_trainer_keyed if _is_trainer_keyed(root) else _parse_species_keyed_setdex
+    return parse(root, generation=generation)
 
 
 def _toml_str(value: str) -> str:
     """Serialize a Python string as a valid TOML basic string literal."""
-    encoded = json.dumps(value, ensure_ascii=False)
     # TOML forbids literal DEL (U+007F) in basic strings, whereas json.dumps leaves it unescaped.
-    return encoded.replace("\x7f", "\\u007f")
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
-def _toml_inline_spread(spread: StatSpread) -> str:
-    """Serialize a StatSpread as a single-line TOML inline table."""
-    fields = (
-        f"hp = {spread.hp}, "
-        f"attack = {spread.attack}, "
-        f"defense = {spread.defense}, "
-        f"sp_atk = {spread.sp_atk}, "
-        f"sp_def = {spread.sp_def}, "
-        f"speed = {spread.speed}"
-    )
-    return f"{{ {fields} }}"
+def _toml_key(key: str) -> str:
+    """Format a TOML key segment, quoting when characters outside [A-Za-z0-9_-] appear."""
+    return key if _BARE_TOML_KEY_RE.match(key) else _toml_str(key)
+
+
+def _toml_value(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return _toml_str(value)
+    if isinstance(value, list):
+        return f"[{', '.join(_toml_str(v) for v in value)}]"
+    if isinstance(value, StatSpread):
+        fields = ("hp", "attack", "defense", "sp_atk", "sp_def", "speed")
+        return "{ " + ", ".join(f"{f} = {getattr(value, f)}" for f in fields) + " }"
+    return str(value)
+
+
+def _toml_lines(pairs: list[tuple[str, Any]]) -> list[str]:
+    return [f"{key} = {_toml_value(val)}" for key, val in pairs if val is not None]
 
 
 def export_trainers_toml(trainers: dict[str, TrainerPatchToml]) -> str:
     """Serialize a mapping of trainer slugs to TrainerPatchToml into deterministic, valid TOML."""
-    if not trainers:
-        return ""
-
     blocks: list[str] = []
     for trainer_id in sorted(trainers):
         trainer = trainers[trainer_id]
         key_expr = _toml_key(trainer_id)
-        lines: list[str] = [f"[{key_expr}]", f"name = {_toml_str(trainer.name)}"]
-
-        if trainer.trainer_class:
-            lines.append(f"trainer_class = {_toml_str(trainer.trainer_class)}")
-        if trainer.location_id is not None:
-            lines.append(f"location_id = {_toml_str(trainer.location_id)}")
-        if trainer.battle_format != "singles":
-            lines.append(f"battle_format = {_toml_str(trainer.battle_format)}")
-        if trainer.is_boss:
-            lines.append("is_boss = true")
-        if trainer.boss_order is not None:
-            lines.append(f"boss_order = {trainer.boss_order}")
-        if trainer.badge_number is not None:
-            lines.append(f"badge_number = {trainer.badge_number}")
-        if trainer.level_cap is not None:
-            lines.append(f"level_cap = {trainer.level_cap}")
-        if trainer.specialty_type is not None:
-            lines.append(f"specialty_type = {_toml_str(trainer.specialty_type)}")
-        if trainer.notes is not None:
-            lines.append(f"notes = {_toml_str(trainer.notes)}")
-
+        lines = [f"[{key_expr}]"] + _toml_lines(
+            [
+                ("name", trainer.name),
+                ("trainer_class", trainer.trainer_class or None),
+                ("location_id", trainer.location_id),
+                (
+                    "battle_format",
+                    None if trainer.battle_format == "singles" else trainer.battle_format,
+                ),
+                ("is_boss", True if trainer.is_boss else None),
+                ("boss_order", trainer.boss_order),
+                ("badge_number", trainer.badge_number),
+                ("level_cap", trainer.level_cap),
+                ("specialty_type", trainer.specialty_type),
+                ("notes", trainer.notes),
+            ]
+        )
         if not trainer.party:
             lines.append("party = []")
-        else:
-            for mon in trainer.party:
-                lines.append("")
-                lines.append(f"[[{key_expr}.party]]")
-                lines.append(f"pokemon_id = {_toml_str(mon.pokemon_id)}")
-                lines.append(f"level = {mon.level}")
-                if mon.ability is not None:
-                    lines.append(f"ability = {_toml_str(mon.ability)}")
-                if mon.held_item is not None:
-                    lines.append(f"held_item = {_toml_str(mon.held_item)}")
-                if mon.nature is not None:
-                    lines.append(f"nature = {_toml_str(mon.nature)}")
-                if mon.moves:
-                    moves_literal = ", ".join(_toml_str(m) for m in mon.moves)
-                    lines.append(f"moves = [{moves_literal}]")
-                if mon.ivs is not None:
-                    lines.append(f"ivs = {_toml_inline_spread(mon.ivs)}")
-                if mon.evs is not None:
-                    lines.append(f"evs = {_toml_inline_spread(mon.evs)}")
-
+        for mon in trainer.party:
+            lines += ["", f"[[{key_expr}.party]]"] + _toml_lines(
+                [
+                    ("pokemon_id", mon.pokemon_id),
+                    ("level", mon.level),
+                    ("ability", mon.ability),
+                    ("held_item", mon.held_item),
+                    ("nature", mon.nature),
+                    ("moves", mon.moves or None),
+                    ("ivs", mon.ivs),
+                    ("evs", mon.evs),
+                ]
+            )
         blocks.append("\n".join(lines))
-
-    return "\n\n".join(blocks) + "\n"
+    return "\n\n".join(blocks) + "\n" if blocks else ""
 
 
 def import_kingler_file(
     input_path: Path, output_path: Path, *, generation: int | None = None
 ) -> dict[str, TrainerPatchToml]:
     """Read a Kingler Calc SETDEX JS/JSON file, parse trainers, and write trainers.toml."""
-    raw_text = input_path.read_text(encoding="utf-8-sig")
-    trainers = parse_kingler_setdex(raw_text, generation=generation)
-    toml_text = export_trainers_toml(trainers)
+    trainers = parse_kingler_setdex(
+        input_path.read_text(encoding="utf-8-sig"), generation=generation
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(toml_text, encoding="utf-8")
+    output_path.write_text(export_trainers_toml(trainers), encoding="utf-8")
     return trainers
