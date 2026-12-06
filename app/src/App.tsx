@@ -28,6 +28,7 @@ import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
+import { UpNextBossToast, type UpNextBossNotice } from "./components/UpNextBossToast";
 import {
   buildDerivedDexIndex,
   formatTrainerDisplayName,
@@ -35,6 +36,7 @@ import {
   getBadgesEarned,
   getNextBoss,
   getTrainerRouteQueue,
+  getUpNextBossAfterDefeat,
 } from "./data/dex";
 import { buildFeedbackIssueUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
@@ -141,10 +143,11 @@ function WorkspaceShell({
     removeCustomLocation,
   } = useRunStore();
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
-  const { isCompact } = useSettingsStore();
+  const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
+  const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{
     trainerId: string | null;
     partyIndex?: number;
@@ -289,6 +292,41 @@ function WorkspaceShell({
     [openTab, overlay],
   );
 
+  const handleToggleTrainerBeaten = useCallback(
+    (trainerId: string, beaten: boolean) => {
+      setTrainerBeaten(trainerId, beaten);
+      if (!beaten) {
+        return;
+      }
+      const defeated = bundle.trainers[trainerId];
+      if (!defeated) {
+        return;
+      }
+      const upNext = getUpNextBossAfterDefeat(
+        bundle,
+        dexIndex,
+        activeRun,
+        trainerId,
+        settings.showStoryBattles,
+      );
+      if (!upNext) {
+        return;
+      }
+      const defeatedLabel =
+        defeated.boss_category === "rival" && bundle.meta.generation === 4
+          ? "Barry"
+          : formatTrainerDisplayName(defeated);
+      setUpNextNotice({
+        id: Date.now(),
+        defeatedLabel,
+        nextBossId: upNext.id,
+        nextTrainer: upNext.trainer,
+        treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
+      });
+    },
+    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.showStoryBattles],
+  );
+
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
@@ -300,7 +338,7 @@ function WorkspaceShell({
             onOpenTab={openTab}
             onOpenEncounterModal={openEncounterModal}
             onSetPokemonStatus={setPokemonStatus}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
           />
@@ -352,7 +390,7 @@ function WorkspaceShell({
             locationId={activeTab.slug}
             onOpenTab={openTab}
             onOpenEncounterModal={openEncounterModal}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForRoute={handleOpenCalcForRoute}
           />
         );
@@ -364,7 +402,7 @@ function WorkspaceShell({
             run={activeRun}
             trainerId={activeTab.slug}
             onOpenTab={openTab}
-            onToggleTrainerBeaten={setTrainerBeaten}
+            onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForTrainer={handleOpenCalcForTrainer}
           />
         );
@@ -472,7 +510,7 @@ function WorkspaceShell({
               trainerQueue={calcTarget.trainerQueue ?? null}
               onActivateTrainerQueue={(queue) => setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))}
               onClearTrainerQueue={() => setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))}
-              onToggleTrainerBeaten={setTrainerBeaten}
+              onToggleTrainerBeaten={handleToggleTrainerBeaten}
               onUpdateEncounter={(locationId, patch) => {
                 const existing = activeRun.encounters[locationId];
                 if (!existing) return;
@@ -562,6 +600,23 @@ function WorkspaceShell({
         }}
         onComplete={handleFinishWalkthrough}
         onDismiss={handleFinishWalkthrough}
+      />
+
+      <UpNextBossToast
+        bundle={bundle}
+        notice={upNextNotice}
+        onViewTrainer={(trainerId, label) => {
+          setWorkspaceMode("tracker");
+          openTab("trainer", trainerId, label);
+        }}
+        onOpenCalc={(trainerId) => {
+          setCalcTarget({
+            trainerId,
+            trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId),
+          });
+          setWorkspaceMode("calc");
+        }}
+        onDismiss={() => setUpNextNotice(null)}
       />
 
       {encounterLocationId !== null && (

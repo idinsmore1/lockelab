@@ -1,5 +1,5 @@
 import type { DerivedDexIndex } from "../data/dex";
-import { getTrainerStarterVariant } from "../data/dex";
+import { getTrainerStarterVariant, isMajorStoryBattle } from "../data/dex";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type {
   EncounterRecord,
@@ -402,6 +402,73 @@ export function getDisplayedBossEntries(
   });
 
   return entries;
+}
+
+/**
+ * Resolve the "Up Next" mainline boss or major story battle immediately after marking
+ * `defeatedTrainerId` as defeated. Returns `null` if the defeated trainer is not a mainline
+ * boss / major story battle, or if no unbeaten boss remains.
+ */
+export function getUpNextBossAfterDefeat(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  defeatedTrainerId: string,
+  includeStoryBattles: boolean,
+): { id: string; trainer: TrainerEntry } | null {
+  const defeatedTrainer = bundle.trainers[defeatedTrainerId];
+  if (
+    !defeatedTrainer ||
+    (!defeatedTrainer.is_boss && !isMajorStoryBattle(defeatedTrainer))
+  ) {
+    return null;
+  }
+
+  const nextBeaten: Record<string, TrainerProgress> = {
+    ...run.beatenTrainers,
+    [defeatedTrainerId]: {
+      ...run.beatenTrainers[defeatedTrainerId],
+      beaten: true,
+    },
+  };
+
+  const candidates = getDisplayedBossEntries(
+    bundle,
+    index,
+    { encounters: run.encounters, beatenTrainers: nextBeaten },
+    {
+      showLeague: true,
+      showStoryBattles:
+        includeStoryBattles || isMajorStoryBattle(defeatedTrainer),
+    },
+  );
+
+  const defeatedOrder =
+    defeatedTrainer.story_order ??
+    (defeatedTrainer.boss_order != null
+      ? defeatedTrainer.boss_order * 10
+      : -1);
+
+  const nextAfter = candidates.find((entry) => {
+    if (nextBeaten[entry.id]?.beaten) {
+      return false;
+    }
+    const entryOrder =
+      entry.trainer.story_order ??
+      (entry.trainer.boss_order != null ? entry.trainer.boss_order * 10 : 9999);
+    return entryOrder > defeatedOrder;
+  });
+
+  if (nextAfter) {
+    return { id: nextAfter.id, trainer: nextAfter.trainer };
+  }
+
+  const firstRemaining = candidates.find(
+    (entry) => !nextBeaten[entry.id]?.beaten,
+  );
+  return firstRemaining
+    ? { id: firstRemaining.id, trainer: firstRemaining.trainer }
+    : null;
 }
 
 export interface TrainerRouteQueue {

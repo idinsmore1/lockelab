@@ -17,6 +17,7 @@ import {
   getNextBoss,
   getTrainerRouteQueue,
   getTypeEffectiveness,
+  getUpNextBossAfterDefeat,
 } from "./dex.ts";
 import {
   getBossVsSpriteUrls,
@@ -392,6 +393,56 @@ describe("getActiveLevelCapInfo", () => {
         rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
       }),
     ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+  });
+});
+
+describe("getUpNextBossAfterDefeat", () => {
+  it("resolves the next boss after defeating a mainline boss or major story battle", () => {
+    const emptyRun = { encounters: {}, beatenTrainers: {} };
+
+    // Beating Barry on Route 203 -> Up Next is Roark (even if Barry R201 wasn't checked off)
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "rival-2-chimchar-r203",
+        true,
+      )?.id,
+    ).toBe("leader-roark");
+
+    // Beating Roark with story battles enabled -> Mars (Valley Windworks)
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "leader-roark",
+        true,
+      )?.id,
+    ).toBe("mars-1-valley-windworks");
+
+    // Beating Roark with story battles disabled -> Gardenia
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "leader-roark",
+        false,
+      )?.id,
+    ).toBe("leader-gardenia");
+
+    // Regular route trainer does not trigger an Up Next boss pop-up
+    expect(
+      getUpNextBossAfterDefeat(
+        platinumBundle,
+        dexIndex,
+        emptyRun,
+        "lass-natalie",
+        true,
+      ),
+    ).toBeNull();
   });
 });
 

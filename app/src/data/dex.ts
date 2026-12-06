@@ -475,6 +475,7 @@ export {
   getNextBoss,
   getRunStarterRootSlug,
   getTrainerRouteQueue,
+  getUpNextBossAfterDefeat,
   type ActiveLevelCapInfo,
   type BossDisplayEntry,
   type TrainerRouteQueue,
