@@ -25,8 +25,8 @@ const DENSITY_OPTIONS: Array<{ id: UiDensity; label: string; description: string
 ];
 
 const RUN_LAYOUT_OPTIONS: Array<{ id: RunLayoutMode; label: string; description: string }> = [
-  { id: "stacked", label: "Stacked", description: "Boss Fights above Encounters" },
   { id: "parallel", label: "Parallel", description: "Encounters left, Boss Fights right" },
+  { id: "stacked", label: "Stacked", description: "Boss Fights above Encounters" },
 ];
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";

@@ -192,7 +192,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   theme: "classic",
   accent: "default",
   density: "comfortable",
-  runLayout: "stacked",
+  runLayout: "parallel",
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
@@ -221,7 +221,7 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
     const density: UiDensity =
       parsed.density === "compact" ? "compact" : "comfortable";
     const runLayout: RunLayoutMode =
-      parsed.runLayout === "parallel" ? "parallel" : "stacked";
+      parsed.runLayout === "stacked" ? "stacked" : "parallel";
     const followSystem = Boolean(parsed.followSystem);
     const showLeagueBosses = Boolean(parsed.showLeagueBosses);
     const showStoryBattles = Boolean(parsed.showStoryBattles);
