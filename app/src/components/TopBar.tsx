@@ -10,6 +10,7 @@ import {
   Search,
   Settings,
 } from "lucide-react";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
 
@@ -34,6 +35,8 @@ export interface TopBarProps {
   onGoToLevelCapTrainer?: () => void;
   onOpenMobileSidebar?: () => void;
 }
+
+const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]";
 
 /**
  * Top navigation header with run switcher, workspace mode toggle, Omnisearch trigger, and run progress stats.
@@ -61,36 +64,33 @@ export function TopBar({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  useEscapeKey(dropdownOpen, () => setDropdownOpen(false));
+
   useEffect(() => {
-    if (!dropdownOpen) {
-      return;
-    }
-
+    if (!dropdownOpen) return;
     const handlePointerDown = (event: MouseEvent): void => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
       }
     };
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setDropdownOpen(false);
-      }
-    };
-
     document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [dropdownOpen]);
 
+  const padY = isCompact ? "py-1" : "py-1.5";
+  const chipClass = `items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${padY}`;
+  const statBtnClass = `inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)] hover:ring-1 hover:ring-[var(--ce-header-chip-border)] ${FOCUS_RING}`;
+  const modeBtnClass = (mode: WorkspaceMode): string =>
+    `inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+      isCompact ? "py-0.5" : "py-1"
+    } ${
+      workspaceMode === mode
+        ? "bg-[var(--ce-accent)] text-white shadow-xs"
+        : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
+    }`;
+
   const activeLabel = activeRun ? activeRun.name : gameName || "Select run";
+  const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
 
   return (
     <header className="sticky top-0 z-30 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
@@ -105,7 +105,7 @@ export function TopBar({
             type="button"
             onClick={onGoToRunTab}
             title="Go to Run tab"
-            className="hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:inline-flex lg:items-center"
+            className={`hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] ${FOCUS_RING} lg:inline-flex lg:items-center`}
           >
             Catch&apos;Em
           </button>
@@ -117,9 +117,7 @@ export function TopBar({
               onClick={() => setDropdownOpen((open) => !open)}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
-              className={`inline-flex min-h-[36px] md:min-h-0 max-w-full items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2.5 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] cursor-pointer ${
-                isCompact ? "py-1" : "py-1.5"
-              }`}
+              className={`inline-flex min-h-[36px] md:min-h-0 max-w-full px-2.5 ${chipClass}`}
             >
               <span className="truncate">{activeLabel}</span>
               <ChevronDown
@@ -138,9 +136,7 @@ export function TopBar({
                   Saved Runs
                 </div>
                 {runs.length === 0 ? (
-                  <div className="px-3 py-2 text-xs text-slate-500">
-                    No saved runs yet
-                  </div>
+                  <div className="px-3 py-2 text-xs text-slate-500">No saved runs yet</div>
                 ) : (
                   <div className="max-h-60 overflow-y-auto overscroll-contain">
                     {runs.map((run) => {
@@ -155,15 +151,11 @@ export function TopBar({
                             setDropdownOpen(false);
                           }}
                           className={`flex min-h-[40px] md:min-h-0 w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition ${
-                            isActive
-                              ? "bg-indigo-50 font-semibold text-indigo-700"
-                              : "text-slate-700 hover:bg-slate-100"
+                            isActive ? "bg-indigo-50 font-semibold text-indigo-700" : "text-slate-700 hover:bg-slate-100"
                           }`}
                         >
                           <span className="truncate">{run.name}</span>
-                          {isActive && (
-                            <Check className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
-                          )}
+                          {isActive && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-600" />}
                         </button>
                       );
                     })}
@@ -197,13 +189,7 @@ export function TopBar({
               onClick={() => onChangeWorkspaceMode("tracker")}
               aria-pressed={workspaceMode === "tracker"}
               title="Run Tracker (T)"
-              className={`inline-flex items-center rounded-md px-2.5 text-xs font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
-                isCompact ? "py-0.5" : "py-1"
-              } ${
-                workspaceMode === "tracker"
-                  ? "bg-[var(--ce-accent)] text-white shadow-xs"
-                  : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
-              }`}
+              className={modeBtnClass("tracker")}
             >
               Tracker
             </button>
@@ -212,13 +198,7 @@ export function TopBar({
               onClick={() => onChangeWorkspaceMode("calc")}
               aria-pressed={workspaceMode === "calc"}
               title="Damage Calculator (C)"
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
-                isCompact ? "py-0.5" : "py-1"
-              } ${
-                workspaceMode === "calc"
-                  ? "bg-[var(--ce-accent)] text-white shadow-xs"
-                  : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
-              }`}
+              className={modeBtnClass("calc")}
             >
               <Calculator className="h-3.5 w-3.5 shrink-0" />
               <span>Calc</span>
@@ -226,20 +206,18 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Center: Omnisearch Trigger (Desktop / Tablet; Mobile uses Bottom Nav Search) */}
+        {/* Center: Omnisearch Trigger */}
         <div className="hidden md:flex min-w-0 flex-1 justify-center px-1 sm:px-2">
           <button
             type="button"
             onClick={onOpenSearch}
-            className={`flex w-full max-w-xl items-center justify-between gap-3 rounded-lg bg-[var(--ce-search-bg)] px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
+            className={`flex w-full max-w-xl items-center justify-between gap-3 rounded-lg bg-[var(--ce-search-bg)] px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${
               isCompact ? "py-1 text-xs" : "py-1.5 text-sm"
             }`}
           >
             <span className="flex min-w-0 items-center gap-2">
               <Search className="h-4 w-4 shrink-0 opacity-70" />
-              <span className="truncate">
-                Search Pokémon, trainers, routes, moves, items
-              </span>
+              <span className="truncate">Search Pokémon, trainers, routes, moves, items</span>
             </span>
             <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] lg:inline-block">
               ⌘K
@@ -249,7 +227,6 @@ export function TopBar({
 
         {/* Right: Run Stats, Settings & Beta Feedback */}
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--ce-header-muted)] sm:gap-2">
-          {/* Compact Badges & Level Cap (Mobile & Tablet < lg) */}
           <div className="flex items-center gap-1.5 lg:hidden">
             <button
               type="button"
@@ -259,9 +236,7 @@ export function TopBar({
               className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-header-chip)] px-2 py-1 text-[11px] font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition active:scale-95"
             >
               <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-              <span>
-                {badgesEarned}/{totalBadges}
-              </span>
+              <span>{badgesEarned}/{totalBadges}</span>
             </button>
 
             {levelCap !== null && (
@@ -269,7 +244,7 @@ export function TopBar({
                 type="button"
                 onClick={onGoToLevelCapTrainer}
                 disabled={!onGoToLevelCapTrainer}
-                title={levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer"}
+                title={levelCapTitle}
                 className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 py-1 text-[11px] font-bold text-white tabular-nums shadow-xs transition active:scale-95 disabled:cursor-default"
               >
                 <span className="opacity-85">Cap</span>
@@ -279,20 +254,11 @@ export function TopBar({
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <button
-              type="button"
-              onClick={onGoToRunTab}
-              title="Go to Run tab"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)] hover:ring-1 hover:ring-[var(--ce-header-chip-border)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"
-            >
+            <button type="button" onClick={onGoToRunTab} title="Go to Run tab" className={statBtnClass}>
               <span>Badges</span>
-              <span className="font-semibold text-[var(--ce-header-text)] tabular-nums">
-                {badgesEarned}
-              </span>
+              <span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{badgesEarned}</span>
               <span>of</span>
-              <span className="font-semibold text-[var(--ce-header-text)] tabular-nums">
-                {totalBadges}
-              </span>
+              <span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{totalBadges}</span>
             </button>
 
             {levelCap !== null && (
@@ -302,8 +268,8 @@ export function TopBar({
                   type="button"
                   onClick={onGoToLevelCapTrainer}
                   disabled={!onGoToLevelCapTrainer}
-                  title={levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer"}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)] hover:ring-1 hover:ring-[var(--ce-header-chip-border)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] disabled:cursor-default disabled:hover:bg-transparent disabled:hover:ring-0"
+                  title={levelCapTitle}
+                  className={`${statBtnClass} disabled:cursor-default disabled:hover:bg-transparent disabled:hover:ring-0`}
                 >
                   <span>Level cap</span>
                   <span className="rounded bg-[var(--ce-accent)] px-1.5 py-0.5 font-semibold text-white tabular-nums">
@@ -322,9 +288,7 @@ export function TopBar({
               onClick={onOpenMobileSidebar}
               title="Open Team & Run Info"
               aria-label="Open Team and Run Info"
-              className={`hidden md:inline-flex lg:hidden items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
-                isCompact ? "py-1" : "py-1.5"
-              }`}
+              className={`hidden md:inline-flex lg:hidden ${chipClass}`}
             >
               <PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" />
               <span>Team</span>
@@ -336,9 +300,7 @@ export function TopBar({
             onClick={onOpenSettings}
             title="Appearance & Settings (,)"
             aria-label="Open Appearance and Settings"
-            className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 items-center justify-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
-              isCompact ? "py-1" : "py-1.5"
-            }`}
+            className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipClass}`}
           >
             <Settings className="h-3.5 w-3.5 shrink-0 opacity-85" />
             <span className="hidden lg:inline">Settings</span>
@@ -350,9 +312,7 @@ export function TopBar({
             rel="noopener noreferrer"
             title="Report a bug or share beta feedback on GitHub"
             aria-label="Send beta feedback on GitHub"
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] lg:px-2.5 ${
-              isCompact ? "py-1" : "py-1.5"
-            }`}
+            className={`hidden sm:inline-flex lg:px-2.5 ${chipClass}`}
           >
             <MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" />
             <span className="hidden xl:inline">Feedback</span>
