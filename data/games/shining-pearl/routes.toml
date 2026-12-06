@@ -1,0 +1,975 @@
+# Pokémon Shining Pearl story progression order, Sinnoh route/Grand Underground adjacencies, encounters, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[twinleaf-town]
+name = "Twinleaf Town"
+story_order = 2
+is_encounter_area = false
+nearby = [{ location_id = "sinnoh-route-201", direction = "North" }]
+
+[sinnoh-route-201]
+name = "Route 201"
+story_order = 3
+is_encounter_area = true
+nearby = [
+  { location_id = "twinleaf-town", direction = "South" },
+  { location_id = "lake-verity", direction = "West" },
+  { location_id = "sandgem-town", direction = "East" },
+]
+
+[sinnoh-route-201.encounters]
+grass = [
+  { pokemon_id = "starly", min_level = 2, max_level = 3, rate = 50 },
+  { pokemon_id = "bidoof", min_level = 2, max_level = 3, rate = 50 },
+]
+
+[lake-verity]
+name = "Lake Verity"
+story_order = 4
+is_encounter_area = true
+nearby = [{ location_id = "sinnoh-route-201", direction = "East" }]
+trainer_ids = ["mars-2-lake-verity"]
+
+[lake-verity.encounters]
+grass = [
+  { pokemon_id = "starly", min_level = 2, max_level = 4, rate = 50 },
+  { pokemon_id = "bidoof", min_level = 2, max_level = 4, rate = 50 },
+]
+surf = [
+  { pokemon_id = "golduck", min_level = 20, max_level = 40, rate = 90 },
+  { pokemon_id = "psyduck", min_level = 20, max_level = 30, rate = 10 },
+]
+
+[sandgem-town]
+name = "Sandgem Town"
+story_order = 5
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-201", direction = "West" },
+  { location_id = "sinnoh-route-202", direction = "North" },
+  { location_id = "sinnoh-route-219", direction = "South" },
+]
+
+[sinnoh-route-202]
+name = "Route 202"
+story_order = 6
+is_encounter_area = true
+nearby = [
+  { location_id = "sandgem-town", direction = "South" },
+  { location_id = "jubilife-city", direction = "North" },
+]
+
+[sinnoh-route-202.encounters]
+grass = [
+  { pokemon_id = "starly", min_level = 3, max_level = 4, rate = 40 },
+  { pokemon_id = "bidoof", min_level = 3, max_level = 4, rate = 30 },
+  { pokemon_id = "shinx", min_level = 3, max_level = 4, rate = 30 },
+]
+
+[jubilife-city]
+name = "Jubilife City"
+story_order = 7
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-202", direction = "South" },
+  { location_id = "sinnoh-route-203", direction = "East" },
+  { location_id = "sinnoh-route-204", direction = "North" },
+  { location_id = "sinnoh-route-218", direction = "West" },
+]
+
+[sinnoh-route-203]
+name = "Route 203"
+story_order = 8
+is_encounter_area = true
+nearby = [
+  { location_id = "jubilife-city", direction = "West" },
+  { location_id = "oreburgh-gate", direction = "East" },
+]
+trainer_ids = [
+  "rival-1-piplup-r203",
+  "rival-1-turtwig-r203",
+  "rival-1-chimchar-r203",
+]
+
+[sinnoh-route-203.encounters]
+grass = [
+  { pokemon_id = "starly", min_level = 4, max_level = 6, rate = 35 },
+  { pokemon_id = "shinx", min_level = 4, max_level = 6, rate = 25 },
+  { pokemon_id = "bidoof", min_level = 4, max_level = 6, rate = 20 },
+  { pokemon_id = "abra", min_level = 4, max_level = 6, rate = 15 },
+  { pokemon_id = "kricketot", min_level = 4, max_level = 6, rate = 5 },
+]
+
+[oreburgh-gate]
+name = "Oreburgh Gate"
+story_order = 9
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-203", direction = "West" },
+  { location_id = "oreburgh-city", direction = "East" },
+]
+
+[oreburgh-gate.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 5, max_level = 8, rate = 50 },
+  { pokemon_id = "geodude", min_level = 5, max_level = 8, rate = 35 },
+  { pokemon_id = "psyduck", min_level = 6, max_level = 8, rate = 15 },
+]
+
+[oreburgh-city]
+name = "Oreburgh City"
+story_order = 10
+is_encounter_area = false
+nearby = [
+  { location_id = "oreburgh-gate", direction = "West" },
+  { location_id = "oreburgh-mine", direction = "South" },
+  { location_id = "sinnoh-route-207", direction = "North" },
+]
+trainer_ids = ["leader-roark"]
+
+[oreburgh-mine]
+name = "Oreburgh Mine"
+story_order = 11
+is_encounter_area = true
+nearby = [{ location_id = "oreburgh-city", direction = "North" }]
+
+[oreburgh-mine.encounters]
+grass = [
+  { pokemon_id = "geodude", min_level = 5, max_level = 9, rate = 60 },
+  { pokemon_id = "zubat", min_level = 6, max_level = 9, rate = 25 },
+  { pokemon_id = "onix", min_level = 7, max_level = 10, rate = 15 },
+]
+
+[sinnoh-route-204]
+name = "Route 204"
+story_order = 12
+is_encounter_area = true
+nearby = [
+  { location_id = "jubilife-city", direction = "South" },
+  { location_id = "ravaged-path", direction = "North" },
+  { location_id = "floaroma-town", direction = "North" },
+]
+
+[sinnoh-route-204.encounters]
+grass = [
+  { pokemon_id = "starly", min_level = 4, max_level = 6, rate = 35 },
+  { pokemon_id = "bidoof", min_level = 4, max_level = 6, rate = 25 },
+  { pokemon_id = "budew", min_level = 4, max_level = 6, rate = 25 },
+  { pokemon_id = "shinx", min_level = 4, max_level = 6, rate = 15 },
+]
+
+[ravaged-path]
+name = "Ravaged Path"
+story_order = 13
+is_encounter_area = true
+nearby = [{ location_id = "sinnoh-route-204", direction = "South" }]
+
+[ravaged-path.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 5, max_level = 8, rate = 60 },
+  { pokemon_id = "geodude", min_level = 5, max_level = 8, rate = 30 },
+  { pokemon_id = "psyduck", min_level = 6, max_level = 8, rate = 10 },
+]
+
+[floaroma-town]
+name = "Floaroma Town"
+story_order = 14
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-204", direction = "South" },
+  { location_id = "floaroma-meadow", direction = "North" },
+  { location_id = "valley-windworks", direction = "East" },
+  { location_id = "sinnoh-route-205", direction = "Northeast" },
+]
+
+[floaroma-meadow]
+name = "Floaroma Meadow"
+story_order = 15
+is_encounter_area = false
+nearby = [{ location_id = "floaroma-town", direction = "South" }]
+
+[valley-windworks]
+name = "Valley Windworks"
+story_order = 16
+is_encounter_area = true
+nearby = [{ location_id = "floaroma-town", direction = "West" }]
+trainer_ids = ["mars-1-valley-windworks"]
+
+[valley-windworks.encounters]
+grass = [
+  { pokemon_id = "buizel", min_level = 7, max_level = 10, rate = 35 },
+  { pokemon_id = "shellos", min_level = 7, max_level = 10, rate = 35 },
+  { pokemon_id = "pachirisu", min_level = 7, max_level = 10, rate = 20 },
+  { pokemon_id = "shinx", min_level = 8, max_level = 10, rate = 10 },
+]
+
+[sinnoh-route-205]
+name = "Route 205"
+story_order = 17
+is_encounter_area = true
+nearby = [
+  { location_id = "floaroma-town", direction = "Southwest" },
+  { location_id = "eterna-forest", direction = "North" },
+  { location_id = "eterna-city", direction = "East" },
+]
+
+[sinnoh-route-205.encounters]
+grass = [
+  { pokemon_id = "buizel", min_level = 8, max_level = 11, rate = 30 },
+  { pokemon_id = "shellos", min_level = 8, max_level = 11, rate = 30 },
+  { pokemon_id = "bidoof", min_level = 8, max_level = 11, rate = 20 },
+  { pokemon_id = "pachirisu", min_level = 9, max_level = 11, rate = 20 },
+]
+
+[eterna-forest]
+name = "Eterna Forest"
+story_order = 18
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-205", direction = "South" },
+  { location_id = "old-chateau", direction = "North" },
+]
+
+[eterna-forest.encounters]
+grass = [
+  { pokemon_id = "misdreavus", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "buneary", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "wurmple", min_level = 10, max_level = 12, rate = 20 },
+  { pokemon_id = "budew", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "silcoon", min_level = 11, max_level = 12, rate = 10 },
+  { pokemon_id = "cascoon", min_level = 11, max_level = 12, rate = 10 },
+]
+
+[old-chateau]
+name = "Old Chateau"
+story_order = 19
+is_encounter_area = true
+nearby = [{ location_id = "eterna-forest", direction = "South" }]
+
+[old-chateau.encounters]
+grass = [{ pokemon_id = "gastly", min_level = 12, max_level = 16, rate = 100 }]
+
+[eterna-city]
+name = "Eterna City"
+story_order = 20
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-205", direction = "West" },
+  { location_id = "sinnoh-route-211", direction = "East" },
+  { location_id = "sinnoh-route-206", direction = "South" },
+]
+trainer_ids = [
+  "leader-gardenia",
+  "jupiter-1-tgeb",
+]
+
+[sinnoh-route-211]
+name = "Route 211"
+story_order = 21
+is_encounter_area = true
+nearby = [
+  { location_id = "eterna-city", direction = "West" },
+  { location_id = "mt-coronet", direction = "East" },
+  { location_id = "celestic-town", direction = "East" },
+]
+
+[sinnoh-route-211.encounters]
+grass = [
+  { pokemon_id = "ponyta", min_level = 14, max_level = 17, rate = 30 },
+  { pokemon_id = "meditite", min_level = 14, max_level = 17, rate = 30 },
+  { pokemon_id = "chingling", min_level = 14, max_level = 17, rate = 20 },
+  { pokemon_id = "machop", min_level = 14, max_level = 17, rate = 20 },
+]
+
+[sinnoh-route-206]
+name = "Route 206"
+story_order = 22
+is_encounter_area = true
+nearby = [
+  { location_id = "eterna-city", direction = "North" },
+  { location_id = "wayward-cave", direction = "North" },
+  { location_id = "sinnoh-route-207", direction = "South" },
+]
+
+[sinnoh-route-206.encounters]
+grass = [
+  { pokemon_id = "ponyta", min_level = 14, max_level = 18, rate = 35 },
+  { pokemon_id = "glameow", min_level = 15, max_level = 18, rate = 30 },
+  { pokemon_id = "geodude", min_level = 14, max_level = 17, rate = 20 },
+  { pokemon_id = "kricketune", min_level = 15, max_level = 18, rate = 15 },
+]
+
+[wayward-cave]
+name = "Wayward Cave"
+story_order = 23
+is_encounter_area = true
+nearby = [{ location_id = "sinnoh-route-206", direction = "South" }]
+
+[wayward-cave.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 14, max_level = 18, rate = 35 },
+  { pokemon_id = "geodude", min_level = 14, max_level = 18, rate = 25 },
+  { pokemon_id = "bronzor", min_level = 14, max_level = 18, rate = 25 },
+  { pokemon_id = "gible", min_level = 15, max_level = 18, rate = 15 },
+]
+
+[sinnoh-route-207]
+name = "Route 207"
+story_order = 24
+is_encounter_area = true
+nearby = [
+  { location_id = "oreburgh-city", direction = "South" },
+  { location_id = "sinnoh-route-206", direction = "North" },
+  { location_id = "mt-coronet", direction = "East" },
+]
+
+[sinnoh-route-207.encounters]
+grass = [
+  { pokemon_id = "ponyta", min_level = 6, max_level = 8, rate = 30 },
+  { pokemon_id = "machop", min_level = 5, max_level = 7, rate = 30 },
+  { pokemon_id = "geodude", min_level = 5, max_level = 7, rate = 25 },
+  { pokemon_id = "kricketot", min_level = 5, max_level = 7, rate = 15 },
+]
+
+[mt-coronet]
+name = "Mt. Coronet"
+story_order = 25
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-207", direction = "West" },
+  { location_id = "sinnoh-route-208", direction = "East" },
+  { location_id = "sinnoh-route-211", direction = "West" },
+  { location_id = "sinnoh-route-216", direction = "North" },
+  { location_id = "spear-pillar", direction = "North" },
+]
+
+[mt-coronet.encounters]
+grass = [
+  { pokemon_id = "meditite", min_level = 15, max_level = 20, rate = 30 },
+  { pokemon_id = "machop", min_level = 15, max_level = 20, rate = 25 },
+  { pokemon_id = "clefairy", min_level = 15, max_level = 20, rate = 20 },
+  { pokemon_id = "zubat", min_level = 15, max_level = 20, rate = 15 },
+  { pokemon_id = "chingling", min_level = 15, max_level = 20, rate = 10 },
+]
+
+[sinnoh-route-208]
+name = "Route 208"
+story_order = 26
+is_encounter_area = true
+nearby = [
+  { location_id = "mt-coronet", direction = "West" },
+  { location_id = "hearthome-city", direction = "East" },
+]
+
+[sinnoh-route-208.encounters]
+grass = [
+  { pokemon_id = "bibarel", min_level = 16, max_level = 19, rate = 30 },
+  { pokemon_id = "meditite", min_level = 16, max_level = 19, rate = 25 },
+  { pokemon_id = "psyduck", min_level = 16, max_level = 19, rate = 25 },
+  { pokemon_id = "roselia", min_level = 17, max_level = 19, rate = 20 },
+]
+
+[hearthome-city]
+name = "Hearthome City"
+story_order = 27
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-208", direction = "West" },
+  { location_id = "sinnoh-route-209", direction = "East" },
+  { location_id = "sinnoh-route-212", direction = "South" },
+]
+trainer_ids = [
+  "rival-2-piplup-hearthome",
+  "rival-2-turtwig-hearthome",
+  "rival-2-chimchar-hearthome",
+  "leader-fantina",
+]
+
+[sinnoh-route-209]
+name = "Route 209"
+story_order = 28
+is_encounter_area = true
+nearby = [
+  { location_id = "hearthome-city", direction = "West" },
+  { location_id = "lost-tower", direction = "East" },
+  { location_id = "solaceon-town", direction = "North" },
+]
+
+[sinnoh-route-209.encounters]
+grass = [
+  { pokemon_id = "bibarel", min_level = 16, max_level = 19, rate = 25 },
+  { pokemon_id = "staravia", min_level = 16, max_level = 19, rate = 25 },
+  { pokemon_id = "roselia", min_level = 16, max_level = 19, rate = 20 },
+  { pokemon_id = "mime-jr", min_level = 16, max_level = 19, rate = 15 },
+  { pokemon_id = "chansey", min_level = 16, max_level = 19, rate = 15 },
+]
+
+[lost-tower]
+name = "Lost Tower"
+story_order = 29
+is_encounter_area = true
+nearby = [{ location_id = "sinnoh-route-209", direction = "West" }]
+
+[lost-tower.encounters]
+grass = [
+  { pokemon_id = "gastly", min_level = 17, max_level = 21, rate = 45 },
+  { pokemon_id = "zubat", min_level = 17, max_level = 20, rate = 30 },
+  { pokemon_id = "misdreavus", min_level = 18, max_level = 21, rate = 25 },
+]
+
+[solaceon-town]
+name = "Solaceon Town"
+story_order = 30
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-209", direction = "South" },
+  { location_id = "solaceon-ruins", direction = "East" },
+  { location_id = "sinnoh-route-210", direction = "North" },
+]
+
+[solaceon-ruins]
+name = "Solaceon Ruins"
+story_order = 31
+is_encounter_area = true
+nearby = [{ location_id = "solaceon-town", direction = "West" }]
+
+[solaceon-ruins.encounters]
+grass = [{ pokemon_id = "unown", min_level = 14, max_level = 26, rate = 100 }]
+
+[sinnoh-route-210]
+name = "Route 210"
+story_order = 32
+is_encounter_area = true
+nearby = [
+  { location_id = "solaceon-town", direction = "South" },
+  { location_id = "sinnoh-route-215", direction = "East" },
+  { location_id = "celestic-town", direction = "West" },
+]
+
+[sinnoh-route-210.encounters]
+grass = [
+  { pokemon_id = "ponyta", min_level = 19, max_level = 22, rate = 30 },
+  { pokemon_id = "pinsir", min_level = 20, max_level = 23, rate = 25 },
+  { pokemon_id = "geodude", min_level = 19, max_level = 22, rate = 25 },
+  { pokemon_id = "chansey", min_level = 20, max_level = 22, rate = 20 },
+]
+
+[sinnoh-route-215]
+name = "Route 215"
+story_order = 33
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-210", direction = "West" },
+  { location_id = "veilstone-city", direction = "East" },
+]
+
+[sinnoh-route-215.encounters]
+grass = [
+  { pokemon_id = "ponyta", min_level = 20, max_level = 24, rate = 30 },
+  { pokemon_id = "pinsir", min_level = 20, max_level = 24, rate = 25 },
+  { pokemon_id = "kadabra", min_level = 21, max_level = 24, rate = 25 },
+  { pokemon_id = "marill", min_level = 20, max_level = 23, rate = 20 },
+]
+
+[veilstone-city]
+name = "Veilstone City"
+story_order = 34
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-215", direction = "West" },
+  { location_id = "sinnoh-route-214", direction = "South" },
+  { location_id = "galactic-hq", direction = "North" },
+]
+trainer_ids = ["leader-maylene"]
+
+[sinnoh-route-214]
+name = "Route 214"
+story_order = 35
+is_encounter_area = true
+nearby = [
+  { location_id = "veilstone-city", direction = "North" },
+  { location_id = "valor-lakefront", direction = "South" },
+]
+
+[sinnoh-route-214.encounters]
+grass = [
+  { pokemon_id = "glameow", min_level = 22, max_level = 25, rate = 30 },
+  { pokemon_id = "graveler", min_level = 22, max_level = 25, rate = 25 },
+  { pokemon_id = "girafarig", min_level = 22, max_level = 25, rate = 25 },
+  { pokemon_id = "ponyta", min_level = 22, max_level = 25, rate = 20 },
+]
+
+[valor-lakefront]
+name = "Valor Lakefront"
+story_order = 36
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-214", direction = "North" },
+  { location_id = "lake-valor", direction = "West" },
+  { location_id = "sinnoh-route-213", direction = "South" },
+  { location_id = "sinnoh-route-222", direction = "East" },
+]
+
+[valor-lakefront.encounters]
+grass = [
+  { pokemon_id = "girafarig", min_level = 22, max_level = 26, rate = 30 },
+  { pokemon_id = "bibarel", min_level = 22, max_level = 26, rate = 30 },
+  { pokemon_id = "staravia", min_level = 22, max_level = 26, rate = 20 },
+  { pokemon_id = "kricketune", min_level = 22, max_level = 26, rate = 20 },
+]
+
+[sinnoh-route-213]
+name = "Route 213"
+story_order = 37
+is_encounter_area = true
+nearby = [
+  { location_id = "valor-lakefront", direction = "East" },
+  { location_id = "pastoria-city", direction = "West" },
+]
+
+[sinnoh-route-213.encounters]
+grass = [
+  { pokemon_id = "floatzel", min_level = 23, max_level = 26, rate = 35 },
+  { pokemon_id = "shellos", min_level = 22, max_level = 25, rate = 35 },
+  { pokemon_id = "wingull", min_level = 22, max_level = 25, rate = 30 },
+]
+
+[pastoria-city]
+name = "Pastoria City"
+story_order = 38
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-213", direction = "East" },
+  { location_id = "great-marsh", direction = "North" },
+  { location_id = "sinnoh-route-212", direction = "West" },
+]
+trainer_ids = [
+  "rival-3-piplup-pastoria-city",
+  "rival-3-turtwig-pastoria-city",
+  "rival-3-chimchar-pastoria-city",
+  "leader-wake",
+]
+
+[great-marsh]
+name = "Great Marsh"
+story_order = 39
+is_encounter_area = true
+nearby = [{ location_id = "pastoria-city", direction = "South" }]
+
+[great-marsh.encounters]
+grass = [
+  { pokemon_id = "wooper", min_level = 20, max_level = 26, rate = 25 },
+  { pokemon_id = "quagsire", min_level = 22, max_level = 26, rate = 25 },
+  { pokemon_id = "marill", min_level = 20, max_level = 26, rate = 20 },
+  { pokemon_id = "skorupi", min_level = 22, max_level = 26, rate = 15 },
+  { pokemon_id = "croagunk", min_level = 22, max_level = 26, rate = 15 },
+]
+
+[sinnoh-route-212]
+name = "Route 212"
+story_order = 40
+is_encounter_area = true
+nearby = [
+  { location_id = "pastoria-city", direction = "East" },
+  { location_id = "hearthome-city", direction = "North" },
+]
+
+[sinnoh-route-212.encounters]
+grass = [
+  { pokemon_id = "roselia", min_level = 22, max_level = 26, rate = 30 },
+  { pokemon_id = "staravia", min_level = 22, max_level = 26, rate = 25 },
+  { pokemon_id = "wooper", min_level = 22, max_level = 26, rate = 25 },
+  { pokemon_id = "kricketune", min_level = 22, max_level = 26, rate = 20 },
+]
+
+[celestic-town]
+name = "Celestic Town"
+story_order = 41
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-210", direction = "East" },
+  { location_id = "sinnoh-route-211", direction = "West" },
+]
+trainer_ids = ["cyrus-1-celestic-ruins"]
+
+[sinnoh-route-218]
+name = "Route 218"
+story_order = 42
+is_encounter_area = true
+nearby = [
+  { location_id = "jubilife-city", direction = "East" },
+  { location_id = "canalave-city", direction = "West" },
+]
+
+[sinnoh-route-218.encounters]
+grass = [
+  { pokemon_id = "floatzel", min_level = 28, max_level = 31, rate = 35 },
+  { pokemon_id = "gastrodon", min_level = 28, max_level = 31, rate = 35 },
+  { pokemon_id = "mr-mime", min_level = 28, max_level = 31, rate = 30 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 32, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 28, max_level = 35, rate = 40 },
+]
+
+[canalave-city]
+name = "Canalave City"
+story_order = 43
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-218", direction = "East" },
+  { location_id = "iron-island", direction = "West" },
+]
+trainer_ids = [
+  "rival-4-piplup-canalave-city",
+  "rival-4-turtwig-canalave-city",
+  "rival-4-chimchar-canalave-city",
+  "leader-byron",
+]
+
+[iron-island]
+name = "Iron Island"
+story_order = 44
+is_encounter_area = true
+nearby = [{ location_id = "canalave-city", direction = "East" }]
+
+[iron-island.encounters]
+grass = [
+  { pokemon_id = "graveler", min_level = 30, max_level = 34, rate = 35 },
+  { pokemon_id = "golbat", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "steelix", min_level = 31, max_level = 34, rate = 25 },
+  { pokemon_id = "onix", min_level = 30, max_level = 33, rate = 15 },
+]
+
+[lake-valor]
+name = "Lake Valor"
+story_order = 45
+is_encounter_area = true
+nearby = [{ location_id = "valor-lakefront", direction = "East" }]
+trainer_ids = ["saturn-1-lake-valor"]
+
+[lake-valor.encounters]
+grass = [
+  { pokemon_id = "bibarel", min_level = 32, max_level = 35, rate = 40 },
+  { pokemon_id = "staravia", min_level = 32, max_level = 35, rate = 30 },
+  { pokemon_id = "chingling", min_level = 32, max_level = 35, rate = 30 },
+]
+
+[sinnoh-route-216]
+name = "Route 216"
+story_order = 46
+is_encounter_area = true
+nearby = [
+  { location_id = "mt-coronet", direction = "South" },
+  { location_id = "sinnoh-route-217", direction = "North" },
+]
+
+[sinnoh-route-216.encounters]
+grass = [
+  { pokemon_id = "snover", min_level = 32, max_level = 35, rate = 35 },
+  { pokemon_id = "sneasel", min_level = 32, max_level = 35, rate = 25 },
+  { pokemon_id = "medicham", min_level = 32, max_level = 35, rate = 20 },
+  { pokemon_id = "graveler", min_level = 32, max_level = 35, rate = 20 },
+]
+
+[sinnoh-route-217]
+name = "Route 217"
+story_order = 47
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-216", direction = "South" },
+  { location_id = "acuity-lakefront", direction = "North" },
+]
+
+[sinnoh-route-217.encounters]
+grass = [
+  { pokemon_id = "snover", min_level = 33, max_level = 36, rate = 35 },
+  { pokemon_id = "sneasel", min_level = 33, max_level = 36, rate = 30 },
+  { pokemon_id = "medicham", min_level = 33, max_level = 36, rate = 20 },
+  { pokemon_id = "machoke", min_level = 33, max_level = 36, rate = 15 },
+]
+
+[acuity-lakefront]
+name = "Acuity Lakefront"
+story_order = 48
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-route-217", direction = "South" },
+  { location_id = "snowpoint-city", direction = "East" },
+  { location_id = "lake-acuity", direction = "West" },
+]
+
+[acuity-lakefront.encounters]
+grass = [
+  { pokemon_id = "snover", min_level = 34, max_level = 37, rate = 40 },
+  { pokemon_id = "sneasel", min_level = 34, max_level = 37, rate = 30 },
+  { pokemon_id = "medicham", min_level = 34, max_level = 37, rate = 30 },
+]
+
+[snowpoint-city]
+name = "Snowpoint City"
+story_order = 49
+is_encounter_area = false
+nearby = [{ location_id = "acuity-lakefront", direction = "West" }]
+trainer_ids = ["leader-candice"]
+
+[lake-acuity]
+name = "Lake Acuity"
+story_order = 50
+is_encounter_area = true
+nearby = [{ location_id = "acuity-lakefront", direction = "East" }]
+
+[lake-acuity.encounters]
+grass = [
+  { pokemon_id = "snover", min_level = 34, max_level = 37, rate = 35 },
+  { pokemon_id = "sneasel", min_level = 34, max_level = 37, rate = 35 },
+  { pokemon_id = "bibarel", min_level = 34, max_level = 37, rate = 30 },
+]
+
+[galactic-hq]
+name = "Galactic HQ"
+story_order = 51
+is_encounter_area = false
+nearby = [{ location_id = "veilstone-city", direction = "South" }]
+trainer_ids = [
+  "cyrus-2-tghq",
+  "saturn-2-tghq",
+]
+
+[spear-pillar]
+name = "Spear Pillar"
+story_order = 52
+is_encounter_area = true
+nearby = [{ location_id = "mt-coronet", direction = "South" }]
+trainer_ids = [
+  "mars-and-jupiter-spear-pillar",
+  "cyrus-3-spear-pillar",
+]
+
+[spear-pillar.encounters]
+only-one = [{ pokemon_id = "palkia", min_level = 47, max_level = 47, rate = 100 }]
+
+[sinnoh-route-222]
+name = "Route 222"
+story_order = 53
+is_encounter_area = true
+nearby = [
+  { location_id = "valor-lakefront", direction = "West" },
+  { location_id = "sunyshore-city", direction = "East" },
+]
+
+[sinnoh-route-222.encounters]
+grass = [
+  { pokemon_id = "luxio", min_level = 39, max_level = 42, rate = 30 },
+  { pokemon_id = "floatzel", min_level = 39, max_level = 42, rate = 25 },
+  { pokemon_id = "mr-mime", min_level = 39, max_level = 42, rate = 25 },
+  { pokemon_id = "wingull", min_level = 38, max_level = 41, rate = 20 },
+]
+
+[sunyshore-city]
+name = "Sunyshore City"
+story_order = 54
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-222", direction = "West" },
+  { location_id = "sinnoh-sea-route-223", direction = "North" },
+]
+trainer_ids = ["leader-volkner"]
+
+[sinnoh-sea-route-223]
+name = "Route 223"
+story_order = 55
+is_encounter_area = true
+nearby = [
+  { location_id = "sunyshore-city", direction = "South" },
+  { location_id = "sinnoh-victory-road", direction = "North" },
+]
+
+[sinnoh-sea-route-223.encounters]
+surf = [
+  { pokemon_id = "pelipper", min_level = 35, max_level = 45, rate = 40 },
+  { pokemon_id = "tentacruel", min_level = 35, max_level = 45, rate = 40 },
+  { pokemon_id = "mantyke", min_level = 35, max_level = 45, rate = 20 },
+]
+
+[sinnoh-victory-road]
+name = "Victory Road"
+story_order = 56
+is_encounter_area = true
+nearby = [
+  { location_id = "sinnoh-sea-route-223", direction = "South" },
+  { location_id = "sinnoh-pokemon-league", direction = "North" },
+]
+
+[sinnoh-victory-road.encounters]
+grass = [
+  { pokemon_id = "graveler", min_level = 40, max_level = 45, rate = 25 },
+  { pokemon_id = "onix", min_level = 40, max_level = 45, rate = 20 },
+  { pokemon_id = "steelix", min_level = 42, max_level = 46, rate = 20 },
+  { pokemon_id = "medicham", min_level = 41, max_level = 45, rate = 20 },
+  { pokemon_id = "gabite", min_level = 42, max_level = 46, rate = 15 },
+]
+
+[sinnoh-pokemon-league]
+name = "Pokémon League"
+story_order = 57
+is_encounter_area = false
+nearby = [{ location_id = "sinnoh-victory-road", direction = "South" }]
+trainer_ids = [
+  "rival-5-piplup-pokemon-league",
+  "rival-5-turtwig-pokemon-league",
+  "rival-5-chimchar-pokemon-league",
+  "elite-four-aaron",
+  "elite-four-bertha",
+  "elite-four-flint",
+  "elite-four-lucian",
+  "champion-cynthia",
+]
+
+# --- Grand Underground & Additional Sinnoh Locations ---
+
+[grand-underground]
+name = "Grand Underground"
+story_order = 58
+is_encounter_area = true
+nearby = [
+  { location_id = "spacious-cave" },
+  { location_id = "grassland-cave" },
+  { location_id = "fountainspring-cave" },
+  { location_id = "rocky-cave" },
+  { location_id = "volcanic-cave" },
+  { location_id = "swampy-cave" },
+  { location_id = "dazzling-cave" },
+  { location_id = "icy-cave" },
+]
+
+[grand-underground.encounters]
+grass = [
+  { pokemon_id = "shieldon", min_level = 16, max_level = 45, rate = 20 },
+  { pokemon_id = "magby", min_level = 16, max_level = 45, rate = 20 },
+  { pokemon_id = "teddiursa", min_level = 16, max_level = 45, rate = 20 },
+  { pokemon_id = "houndoom", min_level = 16, max_level = 45, rate = 20 },
+  { pokemon_id = "togepi", min_level = 16, max_level = 45, rate = 20 },
+]
+
+[spacious-cave]
+name = "Spacious Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[spacious-cave.encounters]
+grass = [
+  { pokemon_id = "lickitung", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "rhyhorn", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "munchlax", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "pinsir", min_level = 16, max_level = 45, rate = 25 },
+]
+
+[grassland-cave]
+name = "Grassland Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[grassland-cave.encounters]
+grass = [
+  { pokemon_id = "roselia", min_level = 16, max_level = 45, rate = 30 },
+  { pokemon_id = "cherubi", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "lotad", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "stantler", min_level = 16, max_level = 45, rate = 20 },
+]
+
+[fountainspring-cave]
+name = "Fountainspring Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[fountainspring-cave.encounters]
+grass = [
+  { pokemon_id = "slowpoke", min_level = 16, max_level = 45, rate = 30 },
+  { pokemon_id = "shellos", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "barboach", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "togepi", min_level = 16, max_level = 45, rate = 20 },
+]
+
+[rocky-cave]
+name = "Rocky Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[rocky-cave.encounters]
+grass = [
+  { pokemon_id = "shieldon", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "bagon", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "sableye", min_level = 16, max_level = 45, rate = 25 },
+  { pokemon_id = "teddiursa", min_level = 16, max_level = 45, rate = 25 },
+]
+
+[volcanic-cave]
+name = "Volcanic Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[volcanic-cave.encounters]
+grass = [
+  { pokemon_id = "magby", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "vulpix", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "houndoom", min_level = 16, max_level = 45, rate = 30 },
+]
+
+[swampy-cave]
+name = "Swampy Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[swampy-cave.encounters]
+grass = [
+  { pokemon_id = "skorupi", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "croagunk", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "glameow", min_level = 16, max_level = 45, rate = 30 },
+]
+
+[dazzling-cave]
+name = "Dazzling Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[dazzling-cave.encounters]
+grass = [
+  { pokemon_id = "ralts", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "misdreavus", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "absol", min_level = 16, max_level = 45, rate = 30 },
+]
+
+[icy-cave]
+name = "Icy Cave"
+is_encounter_area = true
+nearby = [{ location_id = "grand-underground" }]
+
+[icy-cave.encounters]
+grass = [
+  { pokemon_id = "swinub", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "snorunt", min_level = 16, max_level = 45, rate = 35 },
+  { pokemon_id = "spheal", min_level = 16, max_level = 45, rate = 30 },
+]
+
+[sinnoh-route-219]
+name = "Route 219"
+is_encounter_area = true
+nearby = [{ location_id = "sandgem-town", direction = "North" }]
+
+[sinnoh-route-219.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 30, rate = 60 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 30, rate = 40 },
+]

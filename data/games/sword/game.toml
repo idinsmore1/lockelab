@@ -1,0 +1,15 @@
+[game]
+id = "sword"
+name = "Pokémon Sword"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "sword"
+version_group = "sword-shield"
+generation = 8
+region = "galar"
+pokedex = "galar"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

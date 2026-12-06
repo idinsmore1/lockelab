@@ -1,0 +1,15 @@
+[game]
+id = "shining-pearl"
+name = "Pokémon Shining Pearl"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "shining-pearl"
+version_group = "brilliant-diamond-and-shining-pearl"
+generation = 8
+region = "sinnoh"
+pokedex = "original-sinnoh"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
