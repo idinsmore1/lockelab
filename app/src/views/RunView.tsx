@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Check, Pencil, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
 import { POKEMONDB_TYPE_COLORS } from "../components/TypeBadge";
@@ -533,6 +533,7 @@ function RunViewImpl({
   const showStoryBattles = settings.showStoryBattles;
   const isParallel = settings.runLayout === "parallel";
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
+  const [showDefeatedBosses, setShowDefeatedBosses] = useState(true);
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
   const [customLocationInput, setCustomLocationInput] = useState("");
@@ -717,6 +718,18 @@ function RunViewImpl({
     () => showStoryBattles && displayedBosses.some((entry) => entry.isStarterPlaceholder),
     [displayedBosses, showStoryBattles],
   );
+  const { upcomingBosses, defeatedBosses } = useMemo(() => {
+    const upcoming: typeof displayedBosses = [];
+    const defeated: typeof displayedBosses = [];
+    for (const entry of displayedBosses) {
+      if (run.beatenTrainers[entry.id]?.beaten) {
+        defeated.push(entry);
+      } else {
+        upcoming.push(entry);
+      }
+    }
+    return { upcomingBosses: upcoming, defeatedBosses: defeated };
+  }, [displayedBosses, run.beatenTrainers]);
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
 
   const emptyMessage = locationSearch.trim()
@@ -808,29 +821,75 @@ function RunViewImpl({
               ) : null}
             </div>
 
-            <div
-              className={`grid ${
-                isParallel ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
-              } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
-            >
-              {displayedBosses.map((boss) => {
-                const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
-                return (
+            {upcomingBosses.length > 0 ? (
+              <div
+                className={`grid ${
+                  isParallel ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
+              >
+                {upcomingBosses.map((boss) => (
                   <BossCard
                     key={boss.id}
                     bundle={bundle}
                     bossId={boss.id}
                     trainer={boss.trainer}
-                    isBeaten={isBeaten}
-                    isNext={!isBeaten && nextBoss?.id === boss.id}
+                    isBeaten={false}
+                    isNext={nextBoss?.id === boss.id}
                     isCompact={isCompact}
                     isParallel={isParallel}
                     onOpenTab={onOpenTab}
                     onToggleTrainerBeaten={onToggleTrainerBeaten}
                   />
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-emerald-200/80 bg-emerald-50/50 px-3 py-2.5 text-center text-xs font-medium text-emerald-800">
+                All shown boss fights defeated!
+              </p>
+            )}
+
+            {defeatedBosses.length > 0 && (
+              <div className={isCompact ? "mt-3 border-t border-slate-200 pt-2.5" : "mt-4 border-t border-slate-200 pt-3.5"}>
+                <button
+                  type="button"
+                  onClick={() => setShowDefeatedBosses((prev) => !prev)}
+                  aria-expanded={showDefeatedBosses}
+                  className={`mb-2 inline-flex cursor-pointer items-center gap-1.5 rounded text-xs font-semibold tracking-wider text-slate-500 uppercase transition hover:text-slate-800 ${FOCUS_RING}`}
+                >
+                  {showDefeatedBosses ? (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>Defeated ({defeatedBosses.length})</span>
+                </button>
+
+                {showDefeatedBosses && (
+                  <div
+                    className={`grid ${
+                      isParallel
+                        ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1"
+                        : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                    } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
+                  >
+                    {defeatedBosses.map((boss) => (
+                      <BossCard
+                        key={boss.id}
+                        bundle={bundle}
+                        bossId={boss.id}
+                        trainer={boss.trainer}
+                        isBeaten
+                        isNext={false}
+                        isCompact={isCompact}
+                        isParallel={isParallel}
+                        onOpenTab={onOpenTab}
+                        onToggleTrainerBeaten={onToggleTrainerBeaten}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
         )}
 
