@@ -343,9 +343,12 @@ function resolveClassSpriteUrls(
  */
 export function getBossVsSpriteUrls(
   meta: Pick<GameMeta, "generation">,
-  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
+  trainer: Pick<
+    TrainerEntry,
+    "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
+  >,
 ): PokemonSpriteUrls | null {
-  if (!isFeaturedTrainer(trainer)) {
+  if (!isFeaturedTrainer(trainer) && !trainer.boss_category) {
     return null;
   }
   const showdown = getTrainerSpriteUrls(meta, trainer);

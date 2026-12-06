@@ -377,6 +377,32 @@ describe("getTrainerSpriteUrls", () => {
         badge_number: null,
       }),
     ).toBeNull();
+
+    // Major Story Battles resolve Showdown portraits for boss cards
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["rival-1-chimchar-r201"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/barry.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["mars-1-valley-windworks"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/mars.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["cyrus-3-distortion-world"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/cyrus.png");
+    expect(
+      getBossVsSpriteUrls(
+        platinumBundle.meta,
+        platinumBundle.trainers["mars-and-jupiter-spear-pillar"],
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/mars.png");
   });
 
   it("resolves Bulbagarden VS sprites for Platinum Gym Leaders, E4, and Champion with Showdown fallback", () => {

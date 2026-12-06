@@ -95,7 +95,10 @@ export function TrainerSprite({
 
 export interface BossVsSpriteProps {
   meta: Pick<GameMeta, "generation">;
-  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
+  trainer: Pick<
+    TrainerEntry,
+    "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
+  >;
   className?: string;
 }
 
@@ -121,7 +124,8 @@ export function BossVsSprite({
     return null;
   }
 
-  const objectPosition = getBossVsSpriteObjectPosition(trainer.name);
+  const isVsBanner = src.includes("archives.bulbagarden.net");
+  const objectPosition = isVsBanner ? getBossVsSpriteObjectPosition(trainer.name) : "right bottom";
 
   return (
     <img
@@ -137,12 +141,16 @@ export function BossVsSprite({
           setFailed(true);
         }
       }}
-      className={`pointer-events-none select-none object-cover ${className}`.trim()}
+      className={`pointer-events-none select-none ${isVsBanner ? "object-cover" : "object-contain"} ${className}`.trim()}
       style={{
         imageRendering: "pixelated",
         objectPosition,
-        maskImage: "linear-gradient(to right, transparent 0%, black 22%)",
-        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 22%)",
+        maskImage: isVsBanner
+          ? "linear-gradient(to right, transparent 0%, black 22%)"
+          : "linear-gradient(to right, transparent 0%, black 16%)",
+        WebkitMaskImage: isVsBanner
+          ? "linear-gradient(to right, transparent 0%, black 22%)"
+          : "linear-gradient(to right, transparent 0%, black 16%)",
       }}
     />
   );
