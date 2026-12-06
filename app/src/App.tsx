@@ -472,6 +472,11 @@ function WorkspaceShell({
               onActivateTrainerQueue={(queue) => setCalcTarget((prev) => ({ ...prev, trainerQueue: queue }))}
               onClearTrainerQueue={() => setCalcTarget((prev) => ({ ...prev, trainerQueue: null }))}
               onToggleTrainerBeaten={setTrainerBeaten}
+              onUpdateEncounterMoves={(locationId, moves) => {
+                const existing = activeRun.encounters[locationId];
+                if (!existing) return;
+                upsertEncounter({ ...existing, moves });
+              }}
               onOpenTab={handleOpenTabAndReturnToTracker}
             />
           </Suspense>

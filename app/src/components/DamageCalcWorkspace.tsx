@@ -33,6 +33,8 @@ export interface DamageCalcWorkspaceProps {
   onClearTrainerQueue?: () => void;
   /** Optional callback to mark/unmark the active trainer as beaten */
   onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
+  /** Optional callback to persist move changes on a caught run Pokémon back to the run state */
+  onUpdateEncounterMoves?: (locationId: string, moves: string[]) => void;
 }
 
 type Side = "player" | "opponent";
@@ -130,7 +132,8 @@ const parseOr = (raw: string, fallback: number, min: number, max: number): numbe
 const gameTypeOf = (trainer: TrainerEntry): "Doubles" | "Singles" =>
   trainer.battle_format === "doubles" ? "Doubles" : "Singles";
 const byLabel = <T,>(key: (item: T) => string) => (a: T, b: T): number => key(a).localeCompare(key(b));
-const moveLabel = (mv: MoveEntry): string => `${mv.name} (${mv.type}${mv.power ? ` · ${mv.power}` : ""})`;
+const moveLabel = (mv: MoveEntry): string =>
+  `${mv.name} (${titleCaseSlug(mv.type, "-")}${mv.power ? ` · ${mv.power}` : ""})`;
 
 function getKoBadgeClasses(koText: string, side: Side): string {
   if (/OHKO|2HKO/i.test(koText)) {
@@ -827,6 +830,7 @@ export function DamageCalcWorkspace({
   onActivateTrainerQueue,
   onClearTrainerQueue,
   onToggleTrainerBeaten,
+  onUpdateEncounterMoves,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
   const aliveCaught = useMemo(() => getAliveCaughtEncounters(bundle, run), [bundle, run]);
@@ -981,6 +985,17 @@ export function DamageCalcWorkspace({
     !selectedTrainerId ||
     !trainerSearch.trim() ||
     [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
+
+  const handlePlayerStateChange = (next: CalcPokemonState): void => {
+    setPlayerState(next);
+    if (selectedEncounterLocId && onUpdateEncounterMoves) {
+      const prevMoves = [0, 1, 2, 3].map((i) => playerState.moves[i] ?? "");
+      const nextMoves = [0, 1, 2, 3].map((i) => next.moves[i] ?? "");
+      if (nextMoves.some((m, i) => m !== prevMoves[i])) {
+        onUpdateEncounterMoves(selectedEncounterLocId, nextMoves.filter(Boolean));
+      }
+    }
+  };
 
   const handleSelectCaughtEncounter = (record: EncounterRecord): void => {
     setSelectedEncounterLocId(record.locationId);
@@ -1481,7 +1496,7 @@ export function DamageCalcWorkspace({
             bundle={bundle}
             state={playerState}
             catalog={catalog}
-            onChange={setPlayerState}
+            onChange={handlePlayerStateChange}
             onOpenTab={onOpenTab}
           />
         </div>
