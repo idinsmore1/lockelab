@@ -13,18 +13,25 @@ export interface FeedbackFormConfig {
   contextEntryId?: string;
 }
 
+export const DEFAULT_FEEDBACK_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeOatZuqyW8CJlADQTaQZpUB4S23A50nWXtJhtB1I_VWd9zOQ/viewform";
+
 /**
  * Google Form feedback configuration.
- * Set `VITE_FEEDBACK_FORM_URL` (and optional `VITE_FEEDBACK_FORM_TITLE_ENTRY` /
- * `VITE_FEEDBACK_FORM_CONTEXT_ENTRY`) in your build environment, or paste the values here.
- * When `formUrl` is empty, the Feedback button falls back to a pre-filled GitHub Issue link.
+ * Defaults to the Catch'Em beta feedback Google Form; override via
+ * `VITE_FEEDBACK_FORM_URL`, `VITE_FEEDBACK_FORM_TITLE_ENTRY`, and
+ * `VITE_FEEDBACK_FORM_CONTEXT_ENTRY` if needed.
  */
 export const DEFAULT_FEEDBACK_FORM_CONFIG: FeedbackFormConfig = {
-  formUrl: (import.meta.env.VITE_FEEDBACK_FORM_URL as string | undefined)?.trim() ?? "",
+  formUrl:
+    (import.meta.env.VITE_FEEDBACK_FORM_URL as string | undefined)?.trim() ||
+    DEFAULT_FEEDBACK_FORM_URL,
   titleEntryId:
-    (import.meta.env.VITE_FEEDBACK_FORM_TITLE_ENTRY as string | undefined)?.trim() || undefined,
+    (import.meta.env.VITE_FEEDBACK_FORM_TITLE_ENTRY as string | undefined)?.trim() ||
+    "entry.845717421",
   contextEntryId:
-    (import.meta.env.VITE_FEEDBACK_FORM_CONTEXT_ENTRY as string | undefined)?.trim() || undefined,
+    (import.meta.env.VITE_FEEDBACK_FORM_CONTEXT_ENTRY as string | undefined)?.trim() ||
+    "entry.721225993",
 };
 
 export interface FeedbackContext {
