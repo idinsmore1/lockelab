@@ -4,6 +4,7 @@ import {
   ACCENTS,
   THEMES,
   useSettingsStore,
+  type RunLayoutMode,
   type ThemeDefinition,
   type ThemeMode,
   type UiDensity,
@@ -21,6 +22,11 @@ type ThemeFilter = "all" | ThemeMode;
 const DENSITY_OPTIONS: Array<{ id: UiDensity; label: string; description: string }> = [
   { id: "comfortable", label: "Comfortable", description: "Default generous spacing" },
   { id: "compact", label: "Compact", description: "High-density rows & slim bars" },
+];
+
+const RUN_LAYOUT_OPTIONS: Array<{ id: RunLayoutMode; label: string; description: string }> = [
+  { id: "stacked", label: "Stacked", description: "Boss Fights above Encounters" },
+  { id: "parallel", label: "Parallel", description: "Encounters left, Boss Fights right" },
 ];
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
@@ -108,6 +114,7 @@ export function SettingsDrawer({
     setTheme,
     setAccent,
     setDensity,
+    setRunLayout,
     setFollowSystem,
     resetSettings,
   } = useSettingsStore();
@@ -185,6 +192,57 @@ export function SettingsDrawer({
                   active ? ACTIVE_CARD : "border-slate-200 bg-white hover:bg-slate-50"
                 }`}
               >
+                <div className="text-xs font-semibold text-slate-900">{opt.label}</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">{opt.description}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Run Overview Layout */}
+      <section className="space-y-2.5 border-t border-slate-200 pt-5">
+        <div>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Run Overview Layout</h3>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Choose whether Boss Fights and Encounters stack vertically or sit side-by-side on desktop.
+          </p>
+        </div>
+        <div role="group" aria-label="Run Overview Layout" className="grid grid-cols-2 gap-2">
+          {RUN_LAYOUT_OPTIONS.map((opt) => {
+            const active = settings.runLayout === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setRunLayout(opt.id)}
+                aria-pressed={active}
+                className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${
+                  active ? ACTIVE_CARD : "border-slate-200 bg-white hover:bg-slate-50"
+                }`}
+              >
+                <div className="mb-2 flex h-9 flex-col gap-1 rounded-md border border-slate-200/80 bg-slate-50 p-1">
+                  {opt.id === "stacked" ? (
+                    <>
+                      <div className="grid h-2.5 grid-cols-4 gap-0.5">
+                        <span className="rounded-[2px] bg-[var(--ce-accent)]/35" />
+                        <span className="rounded-[2px] bg-[var(--ce-accent)]/35" />
+                        <span className="rounded-[2px] bg-[var(--ce-accent)]/35" />
+                        <span className="rounded-[2px] bg-[var(--ce-accent)]/35" />
+                      </div>
+                      <div className="flex-1 rounded-[2px] bg-slate-300/70" />
+                    </>
+                  ) : (
+                    <div className="grid h-full grid-cols-[1.45fr_1fr] gap-1">
+                      <div className="rounded-[2px] bg-slate-300/70" />
+                      <div className="flex flex-col gap-0.5">
+                        <span className="flex-1 rounded-[2px] bg-[var(--ce-accent)]/40" />
+                        <span className="flex-1 rounded-[2px] bg-[var(--ce-accent)]/30" />
+                        <span className="flex-1 rounded-[2px] bg-[var(--ce-accent)]/25" />
+                      </div>
+                    </div>
+                  )}
+                </div>
                 <div className="text-xs font-semibold text-slate-900">{opt.label}</div>
                 <div className="mt-0.5 text-[11px] text-slate-500">{opt.description}</div>
               </button>

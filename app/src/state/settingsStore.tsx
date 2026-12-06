@@ -37,6 +37,8 @@ export type AccentId =
 
 export type UiDensity = "comfortable" | "compact";
 
+export type RunLayoutMode = "stacked" | "parallel";
+
 export interface ThemeDefinition {
   id: ThemeId;
   name: string;
@@ -58,6 +60,7 @@ export interface UserSettingsV1 {
   theme: ThemeId;
   accent: AccentId;
   density: UiDensity;
+  runLayout: RunLayoutMode;
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
@@ -189,6 +192,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   theme: "classic",
   accent: "default",
   density: "comfortable",
+  runLayout: "stacked",
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
@@ -216,6 +220,8 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         : DEFAULT_SETTINGS.accent;
     const density: UiDensity =
       parsed.density === "compact" ? "compact" : "comfortable";
+    const runLayout: RunLayoutMode =
+      parsed.runLayout === "parallel" ? "parallel" : "stacked";
     const followSystem = Boolean(parsed.followSystem);
     const showLeagueBosses = Boolean(parsed.showLeagueBosses);
     const showStoryBattles = Boolean(parsed.showStoryBattles);
@@ -224,6 +230,7 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       theme,
       accent,
       density,
+      runLayout,
       followSystem,
       showLeagueBosses,
       showStoryBattles,
@@ -286,6 +293,7 @@ interface SettingsContextValue {
   setTheme: (theme: ThemeId) => void;
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
+  setRunLayout: (runLayout: RunLayoutMode) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
@@ -340,6 +348,8 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
         setSettings((prev) => ({ ...prev, accent })),
       setDensity: (density: UiDensity) =>
         setSettings((prev) => ({ ...prev, density })),
+      setRunLayout: (runLayout: RunLayoutMode) =>
+        setSettings((prev) => ({ ...prev, runLayout })),
       setFollowSystem: (followSystem: boolean) =>
         setSettings((prev) => ({ ...prev, followSystem })),
       setShowLeagueBosses: (showLeagueBosses: boolean) =>

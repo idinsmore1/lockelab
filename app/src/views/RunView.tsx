@@ -179,6 +179,7 @@ function BossCard({
   isBeaten,
   isNext,
   isCompact,
+  isParallel,
   onOpenTab,
   onToggleTrainerBeaten,
 }: {
@@ -188,6 +189,7 @@ function BossCard({
   isBeaten: boolean;
   isNext: boolean;
   isCompact: boolean;
+  isParallel: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
 }): ReactElement {
@@ -248,7 +250,11 @@ function BossCard({
         }
       }}
       className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border text-left transition ${FOCUS_RING} ${
-        isCompact ? "min-h-[68px] px-2.5 py-2" : "min-h-[92px] px-3.5 py-2.5"
+        isCompact
+          ? "min-h-[68px] px-2.5 py-2"
+          : isParallel
+            ? "min-h-[82px] px-3 py-2 lg:min-h-[76px]"
+            : "min-h-[92px] px-3.5 py-2.5"
       } ${cardClasses}`}
     >
       <BossVsSprite
@@ -523,6 +529,7 @@ function RunViewImpl({
   } = useSettingsStore();
   const showAllBosses = settings.showLeagueBosses;
   const showStoryBattles = settings.showStoryBattles;
+  const isParallel = settings.runLayout === "parallel";
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
@@ -743,69 +750,93 @@ function RunViewImpl({
         </div>
       </header>
 
-      {displayedBosses.length > 0 && (
-        <section className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"}`}>
-          <div className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
-                Boss Fights
-              </h2>
-              {hasStarterPlaceholderRivals && (
-                <span className="text-[11px] text-slate-500">
-                  Log your starter below to match your rival&apos;s exact team
-                </span>
-              )}
-            </div>
-            {(hasNonGymBosses && dexIndex.gymLeaders.length > 0) || hasStoryBattles ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
-                    <input
-                      type="checkbox"
-                      checked={showAllBosses}
-                      onChange={(event) => setShowLeagueBosses(event.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                    />
-                    Show Elite Four &amp; Champion
-                  </label>
-                )}
-                {hasStoryBattles && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
-                    <input
-                      type="checkbox"
-                      checked={showStoryBattles}
-                      onChange={(event) => setShowStoryBattles(event.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                    />
-                    Show Major Story Battles
-                  </label>
+      <div
+        className={
+          isParallel && displayedBosses.length > 0
+            ? `grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(265px,0.85fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] lg:items-start ${
+                isCompact ? "gap-3" : "gap-5"
+              }`
+            : isCompact
+              ? "space-y-3"
+              : "space-y-6"
+        }
+      >
+        {displayedBosses.length > 0 && (
+          <section
+            className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"} ${
+              isParallel ? "min-w-0 lg:order-2" : ""
+            }`}
+          >
+            <div className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
+                  Boss Fights
+                </h2>
+                {hasStarterPlaceholderRivals && (
+                  <span className="text-[11px] text-slate-500">
+                    Log your starter {isParallel ? "on the left" : "below"} to match your rival&apos;s exact team
+                  </span>
                 )}
               </div>
-            ) : null}
-          </div>
+              {(hasNonGymBosses && dexIndex.gymLeaders.length > 0) || hasStoryBattles ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
+                      <input
+                        type="checkbox"
+                        checked={showAllBosses}
+                        onChange={(event) => setShowLeagueBosses(event.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                      />
+                      Show Elite Four &amp; Champion
+                    </label>
+                  )}
+                  {hasStoryBattles && (
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
+                      <input
+                        type="checkbox"
+                        checked={showStoryBattles}
+                        onChange={(event) => setShowStoryBattles(event.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                      />
+                      Show Major Story Battles
+                    </label>
+                  )}
+                </div>
+              ) : null}
+            </div>
 
-          <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 ${isCompact ? "gap-1.5" : "gap-2.5"}`}>
-            {displayedBosses.map((boss) => {
-              const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
-              return (
-                <BossCard
-                  key={boss.id}
-                  bundle={bundle}
-                  bossId={boss.id}
-                  trainer={boss.trainer}
-                  isBeaten={isBeaten}
-                  isNext={!isBeaten && nextBoss?.id === boss.id}
-                  isCompact={isCompact}
-                  onOpenTab={onOpenTab}
-                  onToggleTrainerBeaten={onToggleTrainerBeaten}
-                />
-              );
-            })}
-          </div>
-        </section>
-      )}
+            <div
+              className={`grid ${
+                isParallel ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+              } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
+            >
+              {displayedBosses.map((boss) => {
+                const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
+                return (
+                  <BossCard
+                    key={boss.id}
+                    bundle={bundle}
+                    bossId={boss.id}
+                    trainer={boss.trainer}
+                    isBeaten={isBeaten}
+                    isNext={!isBeaten && nextBoss?.id === boss.id}
+                    isCompact={isCompact}
+                    isParallel={isParallel}
+                    onOpenTab={onOpenTab}
+                    onToggleTrainerBeaten={onToggleTrainerBeaten}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
 
-      <section className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"}`}>
+        <section
+          className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"} ${
+            isParallel ? "min-w-0 lg:order-1" : ""
+          }`}
+        >
         <div
           className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${
             isCompact ? "mb-2.5" : "mb-4"
@@ -1155,6 +1186,7 @@ function RunViewImpl({
           </table>
         </div>
       </section>
+      </div>
     </div>
   );
 }
