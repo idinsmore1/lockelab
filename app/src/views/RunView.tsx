@@ -742,7 +742,7 @@ function RunViewImpl({
           <div className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
               <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
-                {showStoryBattles ? "Bosses & story battles" : "Gym leaders"}
+                Boss Fights
               </h2>
               {hasStarterPlaceholderRivals && (
                 <span className="text-[11px] text-slate-500">
