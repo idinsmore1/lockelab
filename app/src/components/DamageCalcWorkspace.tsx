@@ -1,14 +1,14 @@
 import { titleCaseSlug } from "../data/format";
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Search, Shield, Sparkles, Swords, X, Zap } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
 import { BeatenToggleButton } from "./BeatenToggleButton";
-import { buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, DEFAULT_FIELD_STATE, ZERO_BOOSTS, type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcStatus, type CalcWeather, type MoveCalcResult } from "../data/calc";
+import { buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, ZERO_BOOSTS, type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcWeather, type MoveCalcResult } from "../data/calc";
 import { formatTrainerDisplayName, getNextBoss, getTrainerRouteQueue, type DerivedDexIndex } from "../data/dex";
 import { clampInt, formatNatureLabel, getLearnsetMoveSlugs, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
 import type { GameBundle, MoveEntry, PokemonEntry, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
-import { TypeBadge } from "./TypeBadge";
+import { CategoryBadge, TypeBadge } from "./TypeBadge";
 
 export interface CalcTrainerQueue {
   title: string;
@@ -38,7 +38,8 @@ export interface DamageCalcWorkspaceProps {
 type Side = "player" | "opponent";
 type OpenTab = DamageCalcWorkspaceProps["onOpenTab"];
 type SideKey = "playerSide" | "opponentSide";
-type SideToggleKey = keyof CalcFieldState["playerSide"];
+type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
+type FieldTab = "screens" | "hazards" | "more";
 
 // Class names are written out in full so Tailwind's scanner can see them.
 const THEME: Record<
@@ -93,14 +94,24 @@ const SPREAD_FIELDS = [
 ] as const;
 const SPREAD_PRESETS = [["31 IVs", "ivs", MAX_IV_SPREAD], ["0 IVs", "ivs", ZERO_SPREAD], ["0 EVs", "evs", ZERO_SPREAD]] as const;
 
-const SCREEN_TOGGLES: ReadonlyArray<{ key: SideToggleKey; label: string }> = [
+const FIELD_SCREENS_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
   { key: "isReflect", label: "Reflect" },
   { key: "isLightScreen", label: "Light Screen" },
+  { key: "isTailwind", label: "Tailwind" },
+  { key: "isHelpingHand", label: "Helping Hand" },
 ];
-const SIDE_MODIFIER_GROUPS: ReadonlyArray<{ side: SideKey; theme: Side; title: string; toggles: ReadonlyArray<{ key: SideToggleKey; label: string }> }> = [
-  { side: "playerSide", theme: "player", title: "You", toggles: [...SCREEN_TOGGLES, { key: "isHelpingHand", label: "Helping Hand" }] },
-  { side: "opponentSide", theme: "opponent", title: "Opp", toggles: SCREEN_TOGGLES },
+const FIELD_MORE_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
+  { key: "isProtected", label: "Protect" },
+  { key: "isSeeded", label: "Leech Seed" },
+  { key: "isForesight", label: "Foresight" },
 ];
+const FIELD_TABS: ReadonlyArray<{ id: FieldTab; label: string }> = [
+  { id: "screens", label: "Screens" },
+  { id: "hazards", label: "Hazards" },
+  { id: "more", label: "More" },
+];
+const SPIKES_LEVELS: ReadonlyArray<0 | 1 | 2 | 3> = [0, 1, 2, 3];
+const SPIKES_LEVELS_REVERSED: ReadonlyArray<0 | 1 | 2 | 3> = [3, 2, 1, 0];
 
 const STATUS_OPTIONS: ReadonlyArray<[CalcStatus, string]> = [
   ["", "Healthy"], ["brn", "Burned"], ["par", "Paralyzed"], ["psn", "Poisoned"], ["tox", "Toxic"], ["slp", "Asleep"],
@@ -260,21 +271,294 @@ function PickStrip({ label, children }: { label: string; children: ReactNode }):
 }
 
 /** Segmented pill group (game type, weather). */
-function Segmented<T extends string>({ options, value, onChange, className = "" }: { options: ReadonlyArray<{ value: T; label: string }>; value: T; onChange: (v: T) => void; className?: string }): ReactElement {
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className = "",
+  fullWidth = false,
+}: {
+  options: ReadonlyArray<{ value: T; label: string }>;
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+  fullWidth?: boolean;
+}): ReactElement {
   return (
-    <div className={`inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 ${className}`}>
+    <div className={`${fullWidth ? "flex w-full" : "inline-flex"} items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 ${className}`}>
       {options.map((o) => (
         <button
           key={o.value || "none"}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
-            value === o.value ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-600 hover:text-slate-900"
+          className={`${fullWidth ? "flex-1" : ""} cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
+            value === o.value ? "bg-white text-indigo-700 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
           }`}>
           {o.label}
         </button>
       ))}
     </div>
+  );
+}
+
+function countSideModifiers(side: CalcSideField): number {
+  return (
+    Number(side.isReflect) +
+    Number(side.isLightScreen) +
+    Number(side.isTailwind) +
+    Number(side.isHelpingHand) +
+    Number(side.isSR) +
+    Number(side.spikes > 0) +
+    Number(side.isProtected) +
+    Number(side.isSeeded) +
+    Number(side.isForesight)
+  );
+}
+
+function countTabModifiers(field: CalcFieldState, tab: FieldTab): number {
+  const { playerSide: p, opponentSide: o } = field;
+  if (tab === "screens") {
+    return (
+      Number(p.isReflect) + Number(o.isReflect) +
+      Number(p.isLightScreen) + Number(o.isLightScreen) +
+      Number(p.isTailwind) + Number(o.isTailwind) +
+      Number(p.isHelpingHand) + Number(o.isHelpingHand)
+    );
+  }
+  if (tab === "hazards") {
+    return Number(p.isSR) + Number(o.isSR) + Number(p.spikes > 0) + Number(o.spikes > 0);
+  }
+  return (
+    Number(p.isProtected) + Number(o.isProtected) +
+    Number(p.isSeeded) + Number(o.isSeeded) +
+    Number(p.isForesight) + Number(o.isForesight)
+  );
+}
+
+interface CalcFieldPanelProps {
+  fieldState: CalcFieldState;
+  fieldTab: FieldTab;
+  onChangeTab: (tab: FieldTab) => void;
+  playerLabel: string;
+  opponentLabel: string;
+  playerSpeed: number;
+  opponentSpeed: number;
+  fasterSide: "player" | "opponent" | "tie";
+  hasActiveModifiers: boolean;
+  onPatchField: (patch: Partial<CalcFieldState>) => void;
+  onToggleSideFlag: (side: SideKey, key: SideBoolKey) => void;
+  onSetSpikes: (side: SideKey, layers: 0 | 1 | 2 | 3) => void;
+  onResetField: () => void;
+}
+
+/** Centered Kingler-style Field column combining Option B's Speed Check header with Option C's compact tabbed side modifiers. */
+function CalcFieldPanel({
+  fieldState,
+  fieldTab,
+  onChangeTab,
+  playerLabel,
+  opponentLabel,
+  playerSpeed,
+  opponentSpeed,
+  fasterSide,
+  hasActiveModifiers,
+  onPatchField,
+  onToggleSideFlag,
+  onSetSpikes,
+  onResetField,
+}: CalcFieldPanelProps): ReactElement {
+  const speedBoxTone =
+    fasterSide === "player"
+      ? "border-indigo-200/90 bg-indigo-50/70"
+      : fasterSide === "opponent"
+        ? "border-rose-200/90 bg-rose-50/70"
+        : "border-slate-200 bg-slate-50/80";
+
+  const renderSideToggle = (sideKey: SideKey, theme: Side, key: SideBoolKey, label: string): ReactElement => {
+    const active = fieldState[sideKey][key];
+    return (
+      <button
+        key={`${sideKey}-${key}`}
+        type="button"
+        aria-pressed={active}
+        onClick={() => onToggleSideFlag(sideKey, key)}
+        className={`cursor-pointer truncate rounded-md border px-2 py-1 text-center text-[11px] font-medium transition ${
+          active
+            ? `${THEME[theme].toggleOn} border-transparent shadow-2xs font-semibold`
+            : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white"
+        }`}>
+        {label}
+      </button>
+    );
+  };
+
+  return (
+    <aside
+      aria-label="Field conditions"
+      className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs space-y-3">
+      {/* Option B: Speed Check Header */}
+      <div className={`rounded-lg border px-2.5 py-2 space-y-1 ${speedBoxTone}`}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wide text-slate-600 uppercase">
+            <Zap className="h-3 w-3 shrink-0" />
+            Speed Check
+          </span>
+          {hasActiveModifiers && (
+            <button
+              type="button"
+              onClick={onResetField}
+              title="Reset field modifiers and crits"
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-indigo-600 transition hover:text-indigo-800">
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold tabular-nums">
+          <span
+            title={playerLabel}
+            className={`max-w-[92px] truncate ${fasterSide === "player" ? "text-indigo-700" : "text-slate-500"}`}>
+            {playerLabel}
+          </span>
+          <span className={fasterSide === "player" ? "text-indigo-700" : "text-slate-600"}>{playerSpeed}</span>
+          <span className="text-[10px] text-slate-400" aria-hidden="true">
+            {fasterSide === "player" ? "▶" : fasterSide === "opponent" ? "◀" : "="}
+          </span>
+          <span className={fasterSide === "opponent" ? "text-rose-700" : "text-slate-600"}>{opponentSpeed}</span>
+          <span
+            title={opponentLabel}
+            className={`max-w-[92px] truncate ${fasterSide === "opponent" ? "text-rose-700" : "text-slate-500"}`}>
+            {opponentLabel}
+          </span>
+        </div>
+      </div>
+
+      {/* Global Field Controls */}
+      <div className="space-y-1.5">
+        <Segmented
+          fullWidth
+          options={GAME_TYPE_OPTIONS}
+          value={fieldState.gameType}
+          onChange={(gameType) => onPatchField({ gameType })}
+        />
+        <Segmented
+          fullWidth
+          options={WEATHER_OPTIONS}
+          value={fieldState.weather}
+          onChange={(weather) => onPatchField({ weather })}
+        />
+        <button
+          type="button"
+          aria-pressed={fieldState.isGravity}
+          onClick={() => onPatchField({ isGravity: !fieldState.isGravity })}
+          className={`w-full cursor-pointer rounded-md border px-2 py-1 text-center text-[11px] font-medium transition ${
+            fieldState.isGravity
+              ? "border-indigo-500 bg-indigo-600 font-semibold text-white shadow-2xs"
+              : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white"
+          }`}>
+          Gravity
+        </button>
+      </div>
+
+      {/* Option C: Tabbed Side Modifiers */}
+      <div className="border-t border-slate-200/80 pt-2.5 space-y-2">
+        <div role="tablist" aria-label="Field modifier category" className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+          {FIELD_TABS.map(({ id, label }) => {
+            const count = countTabModifiers(fieldState, id);
+            const active = fieldTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onChangeTab(id)}
+                className={`flex-1 cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
+                  active ? "bg-white font-semibold text-slate-900 shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                }`}>
+                {label}
+                {count > 0 && <span className="ml-0.5 text-[10px] font-semibold text-indigo-600">({count})</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5 text-center text-[10px] font-semibold tracking-wide uppercase">
+          <span className={THEME.player.text}>Your Side</span>
+          <span className={THEME.opponent.text}>Opp Side</span>
+        </div>
+
+        {fieldTab === "screens" && (
+          <div className="grid grid-cols-2 gap-1.5">
+            {FIELD_SCREENS_TOGGLES.map(({ key, label }) => (
+              <div key={key} className="contents">
+                {renderSideToggle("playerSide", "player", key, label)}
+                {renderSideToggle("opponentSide", "opponent", key, label)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {fieldTab === "hazards" && (
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              {renderSideToggle("playerSide", "player", "isSR", "Stealth Rock")}
+              {renderSideToggle("opponentSide", "opponent", "isSR", "Stealth Rock")}
+            </div>
+            <div className="space-y-1">
+              <div className="text-center text-[10px] font-medium text-slate-500">Spikes</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <div className="flex overflow-hidden rounded-md border border-slate-200 bg-slate-50 divide-x divide-slate-200">
+                  {SPIKES_LEVELS.map((n) => (
+                    <button
+                      key={`p-sp-${n}`}
+                      type="button"
+                      aria-label={`Your side ${n} Spikes`}
+                      aria-pressed={fieldState.playerSide.spikes === n}
+                      onClick={() => onSetSpikes("playerSide", n)}
+                      className={`flex-1 cursor-pointer py-1 text-[11px] font-medium transition ${
+                        fieldState.playerSide.spikes === n
+                          ? `${THEME.player.toggleOn} font-semibold`
+                          : "text-slate-600 hover:bg-white hover:text-slate-900"
+                      }`}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex overflow-hidden rounded-md border border-slate-200 bg-slate-50 divide-x divide-slate-200">
+                  {SPIKES_LEVELS_REVERSED.map((n) => (
+                    <button
+                      key={`o-sp-${n}`}
+                      type="button"
+                      aria-label={`Opponent side ${n} Spikes`}
+                      aria-pressed={fieldState.opponentSide.spikes === n}
+                      onClick={() => onSetSpikes("opponentSide", n)}
+                      className={`flex-1 cursor-pointer py-1 text-[11px] font-medium transition ${
+                        fieldState.opponentSide.spikes === n
+                          ? `${THEME.opponent.toggleOn} font-semibold`
+                          : "text-slate-600 hover:bg-white hover:text-slate-900"
+                      }`}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {fieldTab === "more" && (
+          <div className="grid grid-cols-2 gap-1.5">
+            {FIELD_MORE_TOGGLES.map(({ key, label }) => (
+              <div key={key} className="contents">
+                {renderSideToggle("playerSide", "player", key, label)}
+                {renderSideToggle("opponentSide", "opponent", key, label)}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </aside>
   );
 }
 
@@ -569,17 +853,40 @@ export function DamageCalcWorkspace({
     return {
       ...DEFAULT_FIELD_STATE,
       gameType: t ? gameTypeOf(t) : "Singles",
-      playerSide: { ...DEFAULT_FIELD_STATE.playerSide },
-      opponentSide: { ...DEFAULT_FIELD_STATE.opponentSide },
+      playerCrits: [...NO_CRITS],
+      opponentCrits: [...NO_CRITS],
+      playerSide: { ...DEFAULT_SIDE_FIELD },
+      opponentSide: { ...DEFAULT_SIDE_FIELD },
     };
   });
+  const [fieldTab, setFieldTab] = useState<FieldTab>("screens");
   const [selectedMoveKey, setSelectedMoveKey] = useState<{ side: Side; index: number } | null>(null);
   const [mobileActiveSide, setMobileActiveSide] = useState<Side>("player");
   const [mobileFieldOpen, setMobileFieldOpen] = useState<boolean>(false);
 
   const patchField = (patch: Partial<CalcFieldState>): void => setFieldState((prev) => ({ ...prev, ...patch }));
-  const toggleSideFlag = (side: SideKey, key: SideToggleKey): void =>
+  const toggleSideFlag = (side: SideKey, key: SideBoolKey): void =>
     setFieldState((prev) => ({ ...prev, [side]: { ...prev[side], [key]: !prev[side][key] } }));
+  const setSideSpikes = (side: SideKey, spikes: 0 | 1 | 2 | 3): void =>
+    setFieldState((prev) => ({ ...prev, [side]: { ...prev[side], spikes } }));
+  const toggleMoveCrit = (side: Side, slotIndex: number): void =>
+    setFieldState((prev) => {
+      const key = side === "player" ? "playerCrits" : "opponentCrits";
+      const next = [...prev[key]] as [boolean, boolean, boolean, boolean];
+      if (slotIndex >= 0 && slotIndex < 4) {
+        next[slotIndex] = !next[slotIndex];
+      }
+      return { ...prev, isCrit: false, [key]: next };
+    });
+  const resetField = (): void =>
+    setFieldState((prev) => ({
+      ...DEFAULT_FIELD_STATE,
+      gameType: prev.gameType,
+      playerCrits: [...NO_CRITS],
+      opponentCrits: [...NO_CRITS],
+      playerSide: { ...DEFAULT_SIDE_FIELD },
+      opponentSide: { ...DEFAULT_SIDE_FIELD },
+    }));
 
   // Sync player state when switching runs or games.
   useEffect(() => {
@@ -680,12 +987,14 @@ export function DamageCalcWorkspace({
   const handleSelectCaughtEncounter = (record: EncounterRecord): void => {
     setSelectedEncounterLocId(record.locationId);
     setPlayerState(buildCalcStateFromEncounter(bundle, record));
+    patchField({ playerCrits: [...NO_CRITS] });
   };
 
   const handleSelectCustomPlayerPokemon = (pokemonSlug: string): void => {
     if (!pokemonSlug) return;
     setSelectedEncounterLocId(null);
     setPlayerState(buildCalcStateFromPokemon(bundle, pokemonSlug, playerState.level));
+    patchField({ playerCrits: [...NO_CRITS] });
   };
 
   const handleSelectTrainer = (trainerId: string, options?: { syncQueue?: boolean }): void => {
@@ -695,7 +1004,7 @@ export function DamageCalcWorkspace({
     setSelectedMoveKey(null);
     if (trainer && trainer.party.length > 0) {
       setOpponentState(buildCalcStateFromTrainerPokemon(bundle, trainer.party[0]));
-      patchField({ gameType: gameTypeOf(trainer) });
+      patchField({ gameType: gameTypeOf(trainer), opponentCrits: [...NO_CRITS] });
     }
     if (options?.syncQueue) {
       setTrainerSearch("");
@@ -713,6 +1022,7 @@ export function DamageCalcWorkspace({
     setSelectedPartyIndex(index);
     setSelectedMoveKey(null);
     setOpponentState(buildCalcStateFromTrainerPokemon(bundle, activeTrainer.party[index]));
+    patchField({ opponentCrits: [...NO_CRITS] });
   };
 
   const handleStepQueue = (delta: -1 | 1): void => {
@@ -725,13 +1035,14 @@ export function DamageCalcWorkspace({
   };
 
   const speedBadge = speedBadgeFor(matchup, playerState, opponentState);
+  const activeCritCount =
+    fieldState.playerCrits.filter(Boolean).length + fieldState.opponentCrits.filter(Boolean).length;
   const activeFieldModifierCount =
-    Number(fieldState.gameType === "Doubles") +
     Number(fieldState.weather !== "") +
-    SIDE_MODIFIER_GROUPS.reduce(
-      (n, g) => n + g.toggles.filter(({ key }) => fieldState[g.side][key]).length,
-      0,
-    );
+    Number(fieldState.isGravity) +
+    countSideModifiers(fieldState.playerSide) +
+    countSideModifiers(fieldState.opponentSide);
+  const hasAnyResettableState = activeFieldModifierCount > 0 || activeCritCount > 0 || fieldState.isCrit;
 
   const sides = [
     { side: "player" as const, state: playerState, set: setPlayerState },
@@ -751,7 +1062,9 @@ export function DamageCalcWorkspace({
       <div className="rounded-xl border border-slate-200 bg-white shadow-xs p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h3 className={`truncate text-xs font-semibold ${THEME[side].text}`}>{title}</h3>
-          <span className="shrink-0 text-[11px] text-slate-400">Target HP: {side === "player" ? matchup.opponentMaxHp : matchup.playerMaxHp}</span>
+          <span className="shrink-0 text-[11px] tabular-nums text-slate-400">
+            Target HP: {side === "player" ? matchup.opponentMaxHp : matchup.playerMaxHp}
+          </span>
         </div>
         {moves.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">No moves selected</p>
@@ -762,9 +1075,11 @@ export function DamageCalcWorkspace({
               const rowAccent = selected
                 ? `${side === "player" ? "border-indigo-400 bg-indigo-50/70 ring-1 ring-indigo-300" : "border-rose-400 bg-rose-50/70 ring-1 ring-rose-300"}`
                 : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50";
+              const isStatusMove = move.category === "status";
+              const displayKo = isStatusMove ? "—" : move.koText;
               return (
                 <div
-                  key={`${side}-${move.moveSlug}-${idx}`}
+                  key={`${side}-${move.moveSlug}-${move.slotIndex}`}
                   role="button"
                   tabIndex={0}
                   onClick={() => select(idx)}
@@ -774,12 +1089,10 @@ export function DamageCalcWorkspace({
                       select(idx);
                     }
                   }}
-                  className={`flex cursor-pointer flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${rowAccent}`}>
-                  <div className="flex min-w-0 max-w-full items-center gap-1.5">
+                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:grid-cols-[minmax(0,1fr)_64px_28px_40px_minmax(82px,auto)_minmax(52px,112px)] ${rowAccent}`}>
+                  {/* Col 1: Move Name + External Link */}
+                  <div className="flex min-w-0 items-center gap-1">
                     <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
-                    <span className="shrink-0">
-                      <TypeBadge type={move.moveType} size="xs" />
-                    </span>
                     {onOpenTab && (
                       <ExternalButton
                         title={`View ${move.moveName}`}
@@ -790,14 +1103,49 @@ export function DamageCalcWorkspace({
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600" />
                     )}
                   </div>
-                  <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-2 gap-y-1">
-                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-medium text-slate-700">
-                      {move.minPercent}% – {move.maxPercent}%
-                    </span>
-                    <span
-                      className={`min-w-0 max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeClasses(move.koText, side)}`}>
-                      {move.koText}
-                    </span>
+                  {/* Col 2: Vertically Left-Aligned Type Badge */}
+                  <div className="flex items-center justify-start">
+                    <TypeBadge type={move.moveType} size="xs" />
+                  </div>
+                  {/* Col 3: Physical / Special / Status Icon */}
+                  <div className="flex items-center justify-center">
+                    <CategoryBadge category={move.category} />
+                  </div>
+                  {/* Cols 4-6: Per-Move Crit, Damage %, KO Pill (inline on sm+, second row on < sm) */}
+                  <div className="col-span-3 flex items-center justify-between gap-2 sm:contents">
+                    <div className="flex w-10 shrink-0 items-center justify-center sm:w-auto">
+                      {isStatusMove ? (
+                        <span className="select-none text-[11px] text-slate-400/50" aria-hidden="true">—</span>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-pressed={move.isCrit}
+                          title={`Toggle critical hit for ${move.moveName}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleMoveCrit(side, move.slotIndex);
+                            select(idx);
+                          }}
+                          className={`w-full cursor-pointer rounded border px-1.5 py-0.5 text-center text-[10px] font-semibold transition ${
+                            move.isCrit
+                              ? "border-amber-400 bg-amber-100 text-amber-900 shadow-2xs"
+                              : "border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-slate-800"
+                          }`}>
+                          Crit
+                        </button>
+                      )}
+                    </div>
+                    <div className="ml-auto flex items-center gap-2 sm:contents">
+                      <span className="shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">
+                        {move.minPercent}% – {move.maxPercent}%
+                      </span>
+                      <div className="flex justify-end">
+                        <span
+                          className={`min-w-[44px] max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeClasses(displayKo, side)}`}>
+                          {displayKo}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               );
@@ -807,18 +1155,6 @@ export function DamageCalcWorkspace({
       </div>
     );
   };
-
-  const critButton = (className: string): ReactElement => (
-    <button
-      type="button"
-      onClick={() => patchField({ isCrit: !fieldState.isCrit })}
-      className={`${className} cursor-pointer items-center gap-1 rounded-lg border font-medium transition ${
-        fieldState.isCrit ? "border-amber-300 bg-amber-100 text-amber-900" : "border-slate-200 bg-white text-slate-600"
-      }`}>
-      <Sparkles className="h-3 w-3" />
-      Crit
-    </button>
-  );
 
   const opponentTopSlot = (
     <div className="space-y-2">
@@ -1028,11 +1364,29 @@ export function DamageCalcWorkspace({
     </div>
   );
 
+  const fieldPanel = (
+    <CalcFieldPanel
+      fieldState={fieldState}
+      fieldTab={fieldTab}
+      onChangeTab={setFieldTab}
+      playerLabel={playerState.label}
+      opponentLabel={opponentState.label}
+      playerSpeed={matchup.playerSpeed}
+      opponentSpeed={matchup.opponentSpeed}
+      fasterSide={matchup.fasterSide}
+      hasActiveModifiers={hasAnyResettableState}
+      onPatchField={patchField}
+      onToggleSideFlag={toggleSideFlag}
+      onSetSpikes={setSideSpikes}
+      onResetField={resetField}
+    />
+  );
+
   return (
     <div className="space-y-4">
       {/* 1. Top Bidirectional Move Results Banner */}
       <div className="space-y-2">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {sides.map(({ side, state }) => renderMoveList(side, `${state.label} → ${otherLabel(side)}`))}
         </div>
         {/* Selected Move Formula & 16 Rolls Bar */}
@@ -1050,55 +1404,30 @@ export function DamageCalcWorkspace({
           ) : <div className="text-xs text-[var(--ce-header-muted)]">Select a move above or configure movesets below to inspect damage rolls.</div>}
         </div>
       </div>
-      {/* 2. Speed & Field Modifiers Strip */}
-      <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 md:w-auto md:justify-center">
+
+      {/* 2. Compact Speed & Field Drawer (< xl; on xl+ this lives centered between the two Pokémon) */}
+      <div className="space-y-2 xl:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
           <div className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}>
             <Zap className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{speedBadge.text}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
-            {critButton("inline-flex min-h-[32px] px-2.5 py-1 text-xs")}
-            <button
-              type="button"
-              onClick={() => setMobileFieldOpen((open) => !open)}
-              aria-expanded={mobileFieldOpen}
-              className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                mobileFieldOpen || activeFieldModifierCount > 0
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-800"
-                  : "border-slate-200 bg-white text-slate-700"
-              }`}>
-              <span>Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}</span>
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFieldOpen ? "rotate-180" : ""}`} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMobileFieldOpen((open) => !open)}
+            aria-expanded={mobileFieldOpen}
+            className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+              mobileFieldOpen || activeFieldModifierCount > 0
+                ? "border-indigo-300 bg-indigo-50 text-indigo-800"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+            }`}>
+            <span>Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}</span>
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFieldOpen ? "rotate-180" : ""}`} />
+          </button>
         </div>
-        <div
-          className={`${
-            mobileFieldOpen ? "flex" : "hidden md:flex"
-          } w-full flex-wrap items-center justify-center gap-2 border-t border-slate-100 pt-2 text-xs md:w-auto md:border-t-0 md:pt-0`}>
-          <Segmented options={GAME_TYPE_OPTIONS} value={fieldState.gameType} onChange={(gameType) => patchField({ gameType })} />
-          <Segmented options={WEATHER_OPTIONS} value={fieldState.weather} onChange={(weather) => patchField({ weather })} className="flex-wrap gap-0.5" />
-          {/* Crit Toggle (Desktop; mobile shows in top speed bar) */}
-          {critButton("hidden md:inline-flex px-2 py-1 text-[11px] hover:border-slate-300")}
-          {SIDE_MODIFIER_GROUPS.map((group) => (
-            <div key={group.side} className={`inline-flex items-center gap-1 rounded-lg border px-1.5 py-0.5 ${THEME[group.theme].group}`}>
-              <span className={`text-[10px] font-semibold uppercase ${THEME[group.theme].text}`}>{group.title}</span>
-              {group.toggles.map(({ key, label }) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => toggleSideFlag(group.side, key)}
-                  className={`cursor-pointer rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
-                    fieldState[group.side][key] ? THEME[group.theme].toggleOn : "text-slate-600 hover:bg-white"
-                  }`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
+        {mobileFieldOpen && fieldPanel}
       </div>
+
       {/* Mobile Side Switcher (< lg) so live results stay right above the active editor */}
       <div role="tablist" aria-label="Calculator side" className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:hidden">
         {sides.map(({ side, state }) => {
@@ -1120,13 +1449,32 @@ export function DamageCalcWorkspace({
           );
         })}
       </div>
-      {/* 3. Two-Side Matchup Editor */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {sides.map(({ side, state, set }) => (
-          <div key={side} className={mobileActiveSide === side ? "block" : "hidden lg:block"}>
-            <CalcSidePanel side={side} bundle={bundle} state={state} catalog={catalog} onChange={set} onOpenTab={onOpenTab} topSlot={side === "player" ? playerTopSlot : opponentTopSlot} />
-          </div>
-        ))}
+
+      {/* 3. Three-Column Matchup Editor (Your Pokémon | Centered Field on xl+ | Opponent Pokémon) */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
+        <div className={mobileActiveSide === "player" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
+          <CalcSidePanel
+            side="player"
+            bundle={bundle}
+            state={playerState}
+            catalog={catalog}
+            onChange={setPlayerState}
+            onOpenTab={onOpenTab}
+            topSlot={playerTopSlot}
+          />
+        </div>
+        <div className="hidden min-w-0 xl:block">{fieldPanel}</div>
+        <div className={mobileActiveSide === "opponent" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
+          <CalcSidePanel
+            side="opponent"
+            bundle={bundle}
+            state={opponentState}
+            catalog={catalog}
+            onChange={setOpponentState}
+            onOpenTab={onOpenTab}
+            topSlot={opponentTopSlot}
+          />
+        </div>
       </div>
     </div>
   );
