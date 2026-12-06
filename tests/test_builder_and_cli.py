@@ -13,6 +13,7 @@ from catchem.builder import (
     validate_bundle_integrity,
 )
 from catchem.cli import main
+from catchem.toml_loader.merger import discover_game_ids
 
 GAMES_DIR = Path("data/games")
 CSV_DIR = Path("resources/data/pokeapi_v2_csv")
@@ -96,7 +97,9 @@ def test_cli_build_and_schema(tmp_path: Path) -> None:
     assert (out_dir / "platinum.json").is_file()
     assert (out_dir / "renegade-platinum-demo.json").is_file()
     catalog = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
-    assert {g["id"] for g in catalog["games"]} == {"platinum", "renegade-platinum-demo"}
+    expected_ids = set(discover_game_ids(GAMES_DIR))
+    assert {g["id"] for g in catalog["games"]} == expected_ids
+    assert {g["generation"] for g in catalog["games"]} == set(range(1, 10))
 
     with pytest.raises(SystemExit) as schema_exit:
         main(["schema", "--output", str(schema_path)])
