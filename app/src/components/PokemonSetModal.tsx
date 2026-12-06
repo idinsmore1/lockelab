@@ -2,10 +2,9 @@ import {
   useMemo,
   useState,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import { Check, ClipboardPaste, Dna, Sparkles, SquarePen, X } from "lucide-react";
-import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import { getNextEvolutions } from "../data/evolutions";
 import {
   calculateActualStats,
@@ -22,12 +21,9 @@ import {
   type IvRange,
   type StatKey,
 } from "../data/stats";
-import type {
-  GameBundle,
-  PokemonEntry,
-  StatSpread,
-} from "../types/bundle";
+import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
 import type { EncounterRecord } from "../types/run";
+import { ModalShell } from "./ModalShell";
 import { PokemonSprite } from "./PokemonSprite";
 import { EvolutionModal } from "./RosterInspectorCard";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
@@ -44,24 +40,156 @@ const STAT_META: ReadonlyArray<{ key: StatKey; label: string }> = STAT_KEYS.map(
   (key) => ({ key, label: STAT_LABELS[key] }),
 );
 
+const SELECT_CLASS =
+  "w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none";
+
+const FOCUS_INPUT_CLASS =
+  "focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none";
+
 function createSpread(value: number): StatSpread {
-  return {
-    hp: value,
-    attack: value,
-    defense: value,
-    sp_atk: value,
-    sp_def: value,
-    speed: value,
-  };
+  return { hp: value, attack: value, defense: value, sp_atk: value, sp_def: value, speed: value };
 }
 
 function toMoveSlots(moves: string[] | undefined): [string, string, string, string] {
-  return [
-    moves?.[0] ?? "",
-    moves?.[1] ?? "",
-    moves?.[2] ?? "",
-    moves?.[3] ?? "",
-  ];
+  return [moves?.[0] ?? "", moves?.[1] ?? "", moves?.[2] ?? "", moves?.[3] ?? ""];
+}
+
+function omitKey<T>(obj: Partial<Record<StatKey, T>>, key: StatKey): Partial<Record<StatKey, T>> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
+}
+
+function getStatToneClass(isBoosted: boolean, isLowered: boolean, fallback: string): string {
+  return isBoosted ? "font-semibold text-emerald-700" : isLowered ? "font-semibold text-sky-700" : fallback;
+}
+
+function getActualInputToneClass(
+  hasInvalidObserved: boolean,
+  isBoosted: boolean,
+  isLowered: boolean,
+): string {
+  if (hasInvalidObserved) {
+    return "border-amber-400 bg-amber-50 text-amber-800 focus:border-amber-500 focus:ring-amber-500/20";
+  }
+  const textTone = isBoosted ? "text-emerald-700" : isLowered ? "text-sky-700" : "text-slate-900";
+  return `border-slate-200 bg-white ${textTone} focus:border-indigo-500 focus:ring-indigo-500/20`;
+}
+
+function SelectField({
+  id,
+  label,
+  value,
+  onChange,
+  headerExtra,
+  children,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  headerExtra?: ReactNode;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <div>
+      <div className="mb-1 flex min-h-6 items-center justify-between gap-2">
+        <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+          {label}
+        </label>
+        {headerExtra}
+      </div>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={SELECT_CLASS}
+      >
+        {children}
+      </select>
+    </div>
+  );
+}
+
+interface StatRowModel {
+  key: StatKey;
+  label: string;
+  isBoosted: boolean;
+  isLowered: boolean;
+  baseValue: number | string;
+  actualValue: number | string;
+  solvedRange: IvRange | null | undefined;
+  hasInvalidObserved: boolean;
+  observedText: string;
+}
+
+function StatLabel({ stat, fallbackClass }: { stat: StatRowModel; fallbackClass: string }): ReactElement {
+  return (
+    <span className={getStatToneClass(stat.isBoosted, stat.isLowered, fallbackClass)}>
+      {stat.label}
+      {stat.isBoosted && <span className="ml-1 text-emerald-600">+</span>}
+      {stat.isLowered && <span className="ml-1 text-sky-600">-</span>}
+    </span>
+  );
+}
+
+function IvInput({
+  stat,
+  value,
+  onChange,
+  className,
+}: {
+  stat: StatRowModel;
+  value: number;
+  onChange: (raw: string) => void;
+  className: string;
+}): ReactElement {
+  return (
+    <>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={31}
+        aria-label={`${stat.label} IV`}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={className}
+      />
+      {stat.solvedRange && (
+        <span className="mt-0.5 block text-center text-[10px] font-medium text-indigo-600 tabular-nums">
+          {stat.solvedRange.min === stat.solvedRange.max
+            ? `exact ${stat.solvedRange.min}`
+            : `${stat.solvedRange.min}–${stat.solvedRange.max}`}
+        </span>
+      )}
+    </>
+  );
+}
+
+function EvInput({
+  label,
+  value,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: number;
+  onChange: (raw: string) => void;
+  className: string;
+}): ReactElement {
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={0}
+      max={252}
+      aria-label={`${label} EV`}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={className}
+    />
+  );
 }
 
 /**
@@ -80,34 +208,17 @@ export function PokemonSetModal({
   const [nature, setNature] = useState<string>(record.nature ?? "");
   const [heldItem, setHeldItem] = useState<string>(record.heldItem ?? "");
   const [itemFilter, setItemFilter] = useState<string>("");
-  const [moves, setMoves] = useState<[string, string, string, string]>(() =>
-    toMoveSlots(record.moves),
-  );
-  const [ivs, setIvs] = useState<StatSpread>(() => ({
-    ...(record.ivs ?? ZERO_SPREAD),
-  }));
-  const [evs, setEvs] = useState<StatSpread>(() => ({
-    ...(record.evs ?? ZERO_SPREAD),
-  }));
-  const [observedInputs, setObservedInputs] = useState<
-    Partial<Record<StatKey, string>>
-  >({});
-  const [solvedRanges, setSolvedRanges] = useState<
-    Partial<Record<StatKey, IvRange | null>>
-  >({});
+  const [moves, setMoves] = useState<[string, string, string, string]>(() => toMoveSlots(record.moves));
+  const [ivs, setIvs] = useState<StatSpread>(() => ({ ...(record.ivs ?? ZERO_SPREAD) }));
+  const [evs, setEvs] = useState<StatSpread>(() => ({ ...(record.evs ?? ZERO_SPREAD) }));
+  const [observedInputs, setObservedInputs] = useState<Partial<Record<StatKey, string>>>({});
+  const [solvedRanges, setSolvedRanges] = useState<Partial<Record<StatKey, IvRange | null>>>({});
 
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
   const [pasteText, setPasteText] = useState<string>("");
-  const [pasteStatus, setPasteStatus] = useState<{
-    tone: "success" | "warn";
-    message: string;
-  } | null>(null);
+  const [pasteStatus, setPasteStatus] = useState<{ tone: "success" | "warn"; message: string } | null>(null);
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState<boolean>(false);
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
-
-  useBodyScrollLock(true);
-
-  useEscapeKey(!isEvolutionModalOpen && !isEditingName, onClose);
 
   const pokemon: PokemonEntry | undefined = record.pokemonSlug
     ? bundle.pokemon[record.pokemonSlug]
@@ -120,15 +231,7 @@ export function PokemonSetModal({
 
   const speciesAbilitySlugs = useMemo<string[]>(() => {
     if (!pokemon) return [];
-    const unique: string[] = [];
-    const seen = new Set<string>();
-    for (const slug of pokemon.abilities) {
-      if (!seen.has(slug)) {
-        seen.add(slug);
-        unique.push(slug);
-      }
-    }
-    return unique;
+    return Array.from(new Set(pokemon.abilities));
   }, [pokemon]);
 
   const otherAbilityEntries = useMemo(() => {
@@ -139,31 +242,21 @@ export function PokemonSetModal({
   }, [bundle.abilities, speciesAbilitySlugs]);
 
   const sortedNatures = useMemo(
-    () =>
-      Object.entries(bundle.natures).sort((a, b) =>
-        a[1].name.localeCompare(b[1].name),
-      ),
+    () => Object.entries(bundle.natures).sort((a, b) => a[1].name.localeCompare(b[1].name)),
     [bundle.natures],
   );
 
   const sortedItems = useMemo(
-    () =>
-      Object.entries(bundle.items).sort((a, b) =>
-        a[1].name.localeCompare(b[1].name),
-      ),
+    () => Object.entries(bundle.items).sort((a, b) => a[1].name.localeCompare(b[1].name)),
     [bundle.items],
   );
 
   const filteredItems = useMemo(() => {
     const query = itemFilter.trim().toLowerCase();
-    if (!query) {
-      return sortedItems;
-    }
+    if (!query) return sortedItems;
     return sortedItems.filter(
       ([slug, entry]) =>
-        slug === heldItem ||
-        entry.name.toLowerCase().includes(query) ||
-        slug.toLowerCase().includes(query),
+        slug === heldItem || entry.name.toLowerCase().includes(query) || slug.toLowerCase().includes(query),
     );
   }, [sortedItems, itemFilter, heldItem]);
 
@@ -173,10 +266,7 @@ export function PokemonSetModal({
   );
 
   const allMovesSorted = useMemo(
-    () =>
-      Object.entries(bundle.moves).sort((a, b) =>
-        a[1].name.localeCompare(b[1].name),
-      ),
+    () => Object.entries(bundle.moves).sort((a, b) => a[1].name.localeCompare(b[1].name)),
     [bundle.moves],
   );
 
@@ -205,6 +295,7 @@ export function PokemonSetModal({
     ),
     [learnsetMoveSlugs, allMovesSorted, bundle.moves],
   );
+
   const itemOptions = useMemo(
     () =>
       filteredItems.map(([slug, entry]) => (
@@ -228,7 +319,7 @@ export function PokemonSetModal({
     const parsed = parseShowdownSet(pasteText, bundle);
     const appliedFields: string[] = [];
 
-    if (parsed.nickname !== undefined && parsed.nickname.trim() !== "") {
+    if (parsed.nickname?.trim()) {
       setNickname(parsed.nickname.trim());
       appliedFields.push("nickname");
     }
@@ -261,52 +352,28 @@ export function PokemonSetModal({
       appliedFields.push("EVs");
     }
 
-    if (appliedFields.length === 0) {
-      setPasteStatus({
-        tone: "warn",
-        message: "No matching Showdown or PKHeX fields found for this game.",
-      });
-      return;
-    }
-
-    setPasteStatus({
-      tone: "success",
-      message: `Applied ${appliedFields.join(", ")}.`,
-    });
+    setPasteStatus(
+      appliedFields.length === 0
+        ? { tone: "warn", message: "No matching Showdown or PKHeX fields found for this game." }
+        : { tone: "success", message: `Applied ${appliedFields.join(", ")}.` },
+    );
   };
 
   const handleMoveChange = (slotIndex: number, slug: string): void => {
     setMoves((prev) => {
-      const next: [string, string, string, string] = [...prev] as [
-        string,
-        string,
-        string,
-        string,
-      ];
+      const next = [...prev] as [string, string, string, string];
       next[slotIndex] = slug;
       return next;
     });
   };
 
-  const handleStatValueChange = (
-    kind: "iv" | "ev",
-    stat: StatKey,
-    raw: string,
-  ): void => {
+  const handleStatValueChange = (kind: "iv" | "ev", stat: StatKey, raw: string): void => {
     const max = kind === "iv" ? 31 : 252;
     const numeric = raw === "" ? 0 : clampInt(Number.parseInt(raw, 10), 0, max);
     if (kind === "iv") {
       setIvs((prev) => ({ ...prev, [stat]: numeric }));
-      setObservedInputs((prev) => {
-        const next = { ...prev };
-        delete next[stat];
-        return next;
-      });
-      setSolvedRanges((prev) => {
-        const next = { ...prev };
-        delete next[stat];
-        return next;
-      });
+      setObservedInputs((prev) => omitKey(prev, stat));
+      setSolvedRanges((prev) => omitKey(prev, stat));
     } else {
       setEvs((prev) => ({ ...prev, [stat]: numeric }));
     }
@@ -315,11 +382,7 @@ export function PokemonSetModal({
   const handleObservedStatChange = (stat: StatKey, raw: string): void => {
     setObservedInputs((prev) => ({ ...prev, [stat]: raw }));
     if (!pokemon || raw.trim() === "") {
-      setSolvedRanges((prev) => {
-        const next = { ...prev };
-        delete next[stat];
-        return next;
-      });
+      setSolvedRanges((prev) => omitKey(prev, stat));
       return;
     }
     const parsed = Number.parseInt(raw, 10);
@@ -359,8 +422,7 @@ export function PokemonSetModal({
   const displaySpeciesName = pokemon?.display_name ?? record.pokemonSlug ?? "Pokémon";
   const displayNickname = nickname.trim();
 
-  // Per-stat display values, shared by the mobile cards and the desktop table.
-  const statRows = STAT_META.map(({ key, label }) => {
+  const statRows: StatRowModel[] = STAT_META.map(({ key, label }) => {
     const mult = getNatureMultiplier(natureEntry, key);
     const solvedRange = solvedRanges[key];
     return {
@@ -374,30 +436,60 @@ export function PokemonSetModal({
       hasInvalidObserved: solvedRange === null,
       observedText:
         observedInputs[key] !== undefined
-          ? observedInputs[key]
+          ? (observedInputs[key] ?? "")
           : actualStats
             ? String(actualStats[key])
             : "",
     };
   });
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pokemon-set-modal-title"
-    >
-      <div className="ce-sheet-enter flex h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl">
-        <div className="flex justify-center bg-slate-50/70 pt-2 pb-0.5 sm:hidden">
-          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+  const renderActualControl = (stat: StatRowModel, isDesktop: boolean): ReactElement => {
+    if (!pokemon) {
+      return isDesktop ? (
+        <span className="font-mono text-sm font-semibold text-slate-900">{stat.actualValue}</span>
+      ) : (
+        <div className="flex h-[38px] items-center justify-center font-mono text-sm font-semibold text-slate-900">
+          {stat.actualValue}
         </div>
-        {/* Header */}
+      );
+    }
+
+    const tone = getActualInputToneClass(stat.hasInvalidObserved, stat.isBoosted, stat.isLowered);
+    const sizeClass = isDesktop
+      ? "w-16 rounded-md border px-2 py-1 text-right font-mono text-sm font-semibold focus:ring-2 focus:outline-none"
+      : "w-full rounded-md border px-2 py-1.5 text-center font-mono text-base font-semibold focus:ring-2 focus:outline-none";
+
+    return (
+      <input
+        type="number"
+        inputMode={isDesktop ? undefined : "numeric"}
+        min={1}
+        max={999}
+        aria-label={`${stat.label} actual stat`}
+        title={
+          isDesktop
+            ? stat.hasInvalidObserved
+              ? "No valid IV (0–31) produces this stat for the current level, nature, and EV"
+              : "Type your Pokémon's in-game stat to auto-compute its IV range"
+            : undefined
+        }
+        value={stat.observedText}
+        onChange={(event) => handleObservedStatChange(stat.key, event.target.value)}
+        className={`${sizeClass} ${tone}`}
+      />
+    );
+  };
+
+  return (
+    <ModalShell
+      onClose={onClose}
+      closeOnEscape={!isEvolutionModalOpen && !isEditingName}
+      titleId="pokemon-set-modal-title"
+      maxWidthClass="max-w-3xl"
+      panelClassName="ce-sheet-enter flex h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl"
+      bodyClassName="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+      footerClassName="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/70 px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3"
+      header={
         <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -444,16 +536,11 @@ export function PokemonSetModal({
                   </div>
                 ) : (
                   <div className="flex items-center gap-1.5">
-                    <h2
-                      id="pokemon-set-modal-title"
-                      className="truncate text-base font-semibold text-slate-900"
-                    >
+                    <h2 id="pokemon-set-modal-title" className="truncate text-base font-semibold text-slate-900">
                       {displayNickname ? (
                         <>
                           {displayNickname}{" "}
-                          <span className="font-normal text-slate-500">
-                            ({displaySpeciesName})
-                          </span>
+                          <span className="font-normal text-slate-500">({displaySpeciesName})</span>
                         </>
                       ) : (
                         displaySpeciesName
@@ -483,7 +570,7 @@ export function PokemonSetModal({
                         const val = Number.parseInt(event.target.value, 10);
                         setLevel(Number.isFinite(val) ? clampInt(val, 1, 100) : 1);
                       }}
-                      className="w-16 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-base sm:text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                      className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-base sm:text-xs font-semibold text-slate-900 ${FOCUS_INPUT_CLASS}`}
                     />
                   </label>
                   {pokemon && pokemon.types.length > 0 && (
@@ -540,7 +627,7 @@ export function PokemonSetModal({
                 value={pasteText}
                 onChange={(event) => setPasteText(event.target.value)}
                 placeholder={`Garchomp @ Choice Scarf\nAbility: Rough Skin\nLevel: 50\nEVs: 252 Atk / 4 SpD / 252 Spe\nJolly Nature\n- Earthquake\n- Outrage`}
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-2.5 py-2 font-mono text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className={`w-full rounded-lg border border-slate-300 bg-slate-50/50 px-2.5 py-2 font-mono text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white ${FOCUS_INPUT_CLASS}`}
               />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs">
@@ -573,434 +660,9 @@ export function PokemonSetModal({
             </div>
           )}
         </div>
-
-        {/* Scrollable body */}
-        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
-          {/* Build Details */}
-          <section aria-label="Build details">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
-              {/* Ability */}
-              <div>
-                <div className="mb-1 flex min-h-6 items-center">
-                  <label
-                    htmlFor="set-ability-select"
-                    className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-                  >
-                    Ability
-                  </label>
-                </div>
-                <select
-                  id="set-ability-select"
-                  value={ability}
-                  onChange={(event) => setAbility(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                >
-                  <option value="">—</option>
-                  {speciesAbilitySlugs.length > 0 && (
-                    <optgroup label="Species abilities">
-                      {speciesAbilitySlugs.map((slug) => (
-                        <option key={`species-${slug}`} value={slug}>
-                          {bundle.abilities[slug]?.name ?? slug}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  <optgroup label="Other abilities">
-                    {otherAbilityEntries.map(([slug, entry]) => (
-                      <option key={`other-${slug}`} value={slug}>
-                        {entry.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </div>
-
-              {/* Nature */}
-              <div>
-                <div className="mb-1 flex min-h-6 items-center">
-                  <label
-                    htmlFor="set-nature-select"
-                    className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-                  >
-                    Nature
-                  </label>
-                </div>
-                <select
-                  id="set-nature-select"
-                  value={nature}
-                  onChange={(event) => setNature(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                >
-                  <option value="">—</option>
-                  {sortedNatures.map(([slug, entry]) => (
-                    <option key={slug} value={slug}>
-                      {formatNatureLabel(entry, STAT_LABELS)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Held Item */}
-              <div>
-                <div className="mb-1 flex min-h-6 items-center justify-between gap-2">
-                  <label
-                    htmlFor="set-item-select"
-                    className="text-xs font-semibold tracking-wide text-slate-600 uppercase"
-                  >
-                    Held Item
-                  </label>
-                  <input
-                    type="search"
-                    value={itemFilter}
-                    onChange={(event) => setItemFilter(event.target.value)}
-                    placeholder="Filter..."
-                    aria-label="Filter held items"
-                    className="w-28 sm:w-24 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-base sm:text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <select
-                  id="set-item-select"
-                  value={heldItem}
-                  onChange={(event) => setHeldItem(event.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                >
-                  <option value="">None</option>
-                  {itemOptions}
-                </select>
-              </div>
-            </div>
-          </section>
-
-          {/* Current Moves */}
-          <section aria-label="Current moves">
-            <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-              Current Moves
-            </h3>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {moves.map((moveSlug, index) => {
-                const selectedMove = moveSlug ? bundle.moves[moveSlug] : undefined;
-                return (
-                  <div
-                    key={index}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5"
-                  >
-                    <select
-                      aria-label={`Move slot ${index + 1}`}
-                      value={moveSlug}
-                      onChange={(event) => handleMoveChange(index, event.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                    >
-                      <option value="">— Empty slot —</option>
-                      {moveOptions}
-                    </select>
-
-                    <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-slate-600">
-                      {selectedMove ? (
-                        <>
-                          <TypeBadge type={selectedMove.type} size="xs" />
-                          <CategoryBadge category={selectedMove.category} />
-                          <span className="ml-auto font-medium text-slate-600">
-                            Pow {selectedMove.power ?? "—"} · Acc{" "}
-                            {selectedMove.accuracy !== null
-                              ? `${selectedMove.accuracy}%`
-                              : "—"}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-slate-400">No move selected</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Stats, IVs & EVs */}
-          <section aria-label="Stats, IVs, and EVs">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
-                Stats, IVs &amp; EVs
-              </h3>
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-1 text-xs text-slate-500">
-                  <span>All IVs:</span>
-                  {[0, 15, 31].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setIvs(createSpread(preset))}
-                      className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-                <span
-                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                    totalEvs > 510
-                      ? "border-amber-300 bg-amber-100 text-amber-800"
-                      : "border-slate-200 bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {totalEvs} / 510 EVs
-                </span>
-              </div>
-            </div>
-
-            {/* Mobile Stat Cards (< sm) — zero horizontal overflow */}
-            <div className="space-y-2 sm:hidden">
-              {statRows.map((stat) => {
-                const {
-                  key,
-                  label,
-                  isBoosted,
-                  isLowered,
-                  baseValue,
-                  actualValue,
-                  solvedRange,
-                  hasInvalidObserved,
-                  observedText,
-                } = stat;
-
-                return (
-                  <div
-                    key={`mobile-${key}`}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5"
-                  >
-                    <div className="mb-2 flex items-center justify-between text-xs">
-                      <span
-                        className={
-                          isBoosted
-                            ? "font-semibold text-emerald-700"
-                            : isLowered
-                              ? "font-semibold text-sky-700"
-                              : "font-semibold text-slate-800"
-                        }
-                      >
-                        {label}
-                        {isBoosted && <span className="ml-1 text-emerald-600">+</span>}
-                        {isLowered && <span className="ml-1 text-sky-600">-</span>}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500">
-                        Base {baseValue}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      <label className="block">
-                        <span className="mb-0.5 block text-[10px] font-medium text-slate-500">
-                          IV (0–31)
-                        </span>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={31}
-                          aria-label={`${label} IV`}
-                          value={ivs[key]}
-                          onChange={(event) =>
-                            handleStatValueChange("iv", key, event.target.value)
-                          }
-                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                        />
-                        {solvedRange && (
-                          <span className="mt-0.5 block text-center text-[10px] font-medium text-indigo-600 tabular-nums">
-                            {solvedRange.min === solvedRange.max
-                              ? `exact ${solvedRange.min}`
-                              : `${solvedRange.min}–${solvedRange.max}`}
-                          </span>
-                        )}
-                      </label>
-
-                      <label className="block">
-                        <span className="mb-0.5 block text-[10px] font-medium text-slate-500">
-                          EV (0–252)
-                        </span>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={252}
-                          aria-label={`${label} EV`}
-                          value={evs[key]}
-                          onChange={(event) =>
-                            handleStatValueChange("ev", key, event.target.value)
-                          }
-                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                        />
-                      </label>
-
-                      <label className="block">
-                        <span className="mb-0.5 block text-[10px] font-medium text-slate-500">
-                          Actual
-                        </span>
-                        {pokemon ? (
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            max={999}
-                            aria-label={`${label} actual stat`}
-                            value={observedText}
-                            onChange={(event) =>
-                              handleObservedStatChange(key, event.target.value)
-                            }
-                            className={`w-full rounded-md border px-2 py-1.5 text-center font-mono text-base font-semibold focus:ring-2 focus:outline-none ${
-                              hasInvalidObserved
-                                ? "border-amber-400 bg-amber-50 text-amber-800 focus:border-amber-500 focus:ring-amber-500/20"
-                                : isBoosted
-                                  ? "border-slate-200 bg-white text-emerald-700 focus:border-indigo-500 focus:ring-indigo-500/20"
-                                  : isLowered
-                                    ? "border-slate-200 bg-white text-sky-700 focus:border-indigo-500 focus:ring-indigo-500/20"
-                                    : "border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-indigo-500/20"
-                            }`}
-                          />
-                        ) : (
-                          <div className="flex h-[38px] items-center justify-center font-mono text-sm font-semibold text-slate-900">
-                            {actualValue}
-                          </div>
-                        )}
-                      </label>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Desktop Stat Table (sm+) */}
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-200 sm:block">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-500">
-                    <th className="px-3 py-2">Stat</th>
-                    <th className="px-3 py-2 text-right">Base</th>
-                    <th className="px-3 py-2 text-center">IV (0–31)</th>
-                    <th className="px-3 py-2 text-center">EV (0–252)</th>
-                    <th className="px-3 py-2 text-right">
-                      Actual{" "}
-                      <span className="font-normal text-slate-400">
-                        (type to solve IV)
-                      </span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {statRows.map((stat) => {
-                    const {
-                      key,
-                      label,
-                      isBoosted,
-                      isLowered,
-                      baseValue,
-                      actualValue,
-                      solvedRange,
-                      hasInvalidObserved,
-                      observedText,
-                    } = stat;
-
-                    return (
-                      <tr key={key} className="hover:bg-slate-50/70">
-                        <td className="px-3 py-1.5 font-medium">
-                          <span
-                            className={
-                              isBoosted
-                                ? "font-semibold text-emerald-700"
-                                : isLowered
-                                  ? "font-semibold text-sky-700"
-                                  : "text-slate-700"
-                            }
-                          >
-                            {label}
-                            {isBoosted && (
-                              <span className="ml-1 text-emerald-600">+</span>
-                            )}
-                            {isLowered && (
-                              <span className="ml-1 text-sky-600">-</span>
-                            )}
-                          </span>
-                        </td>
-                        <td className="px-3 py-1.5 text-right font-mono text-xs text-slate-500">
-                          {baseValue}
-                        </td>
-                        <td className="px-3 py-1.5 text-center">
-                          <div className="inline-flex flex-col items-center gap-0.5">
-                            <input
-                              type="number"
-                              min={0}
-                              max={31}
-                              aria-label={`${label} IV`}
-                              value={ivs[key]}
-                              onChange={(event) =>
-                                handleStatValueChange("iv", key, event.target.value)
-                              }
-                              className="w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                            />
-                            {solvedRange && (
-                              <span className="text-[10px] font-medium text-indigo-600 tabular-nums">
-                                {solvedRange.min === solvedRange.max
-                                  ? `exact ${solvedRange.min}`
-                                  : `${solvedRange.min}–${solvedRange.max}`}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-3 py-1.5 text-center">
-                          <input
-                            type="number"
-                            min={0}
-                            max={252}
-                            aria-label={`${label} EV`}
-                            value={evs[key]}
-                            onChange={(event) =>
-                              handleStatValueChange("ev", key, event.target.value)
-                            }
-                            className="w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                          />
-                        </td>
-                        <td className="px-3 py-1.5 text-right">
-                          {pokemon ? (
-                            <input
-                              type="number"
-                              min={1}
-                              max={999}
-                              aria-label={`${label} actual stat`}
-                              title={
-                                hasInvalidObserved
-                                  ? "No valid IV (0–31) produces this stat for the current level, nature, and EV"
-                                  : "Type your Pokémon's in-game stat to auto-compute its IV range"
-                              }
-                              value={observedText}
-                              onChange={(event) =>
-                                handleObservedStatChange(key, event.target.value)
-                              }
-                              className={`w-16 rounded-md border px-2 py-1 text-right font-mono text-sm font-semibold focus:ring-2 focus:outline-none ${
-                                hasInvalidObserved
-                                  ? "border-amber-400 bg-amber-50 text-amber-800 focus:border-amber-500 focus:ring-amber-500/20"
-                                  : isBoosted
-                                    ? "border-slate-200 bg-white text-emerald-700 focus:border-indigo-500 focus:ring-indigo-500/20"
-                                    : isLowered
-                                      ? "border-slate-200 bg-white text-sky-700 focus:border-indigo-500 focus:ring-indigo-500/20"
-                                      : "border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-indigo-500/20"
-                              }`}
-                            />
-                          ) : (
-                            <span className="font-mono text-sm font-semibold text-slate-900">
-                              {actualValue}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-
-        {/* Footer */}
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/70 px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
+      }
+      footer={
+        <>
           <button
             type="button"
             onClick={onClose}
@@ -1015,22 +677,228 @@ export function PokemonSetModal({
           >
             Save moves &amp; stats
           </button>
-        </div>
-      </div>
+        </>
+      }
+      afterPanel={
+        isEvolutionModalOpen && onEvolve && pokemon && nextEvolutions.length > 0 ? (
+          <EvolutionModal
+            bundle={bundle}
+            sourcePokemon={pokemon}
+            sourceName={displayNickname || displaySpeciesName}
+            options={nextEvolutions}
+            onSelect={(targetSlug) => {
+              onEvolve(record.locationId, targetSlug);
+              setIsEvolutionModalOpen(false);
+            }}
+            onClose={() => setIsEvolutionModalOpen(false)}
+          />
+        ) : undefined
+      }
+    >
+      {/* Build Details */}
+      <section aria-label="Build details">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
+          <SelectField id="set-ability-select" label="Ability" value={ability} onChange={setAbility}>
+            <option value="">—</option>
+            {speciesAbilitySlugs.length > 0 && (
+              <optgroup label="Species abilities">
+                {speciesAbilitySlugs.map((slug) => (
+                  <option key={`species-${slug}`} value={slug}>
+                    {bundle.abilities[slug]?.name ?? slug}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Other abilities">
+              {otherAbilityEntries.map(([slug, entry]) => (
+                <option key={`other-${slug}`} value={slug}>
+                  {entry.name}
+                </option>
+              ))}
+            </optgroup>
+          </SelectField>
 
-      {isEvolutionModalOpen && onEvolve && pokemon && nextEvolutions.length > 0 && (
-        <EvolutionModal
-          bundle={bundle}
-          sourcePokemon={pokemon}
-          sourceName={displayNickname || displaySpeciesName}
-          options={nextEvolutions}
-          onSelect={(targetSlug) => {
-            onEvolve(record.locationId, targetSlug);
-            setIsEvolutionModalOpen(false);
-          }}
-          onClose={() => setIsEvolutionModalOpen(false)}
-        />
-      )}
-    </div>
+          <SelectField id="set-nature-select" label="Nature" value={nature} onChange={setNature}>
+            <option value="">—</option>
+            {sortedNatures.map(([slug, entry]) => (
+              <option key={slug} value={slug}>
+                {formatNatureLabel(entry, STAT_LABELS)}
+              </option>
+            ))}
+          </SelectField>
+
+          <SelectField
+            id="set-item-select"
+            label="Held Item"
+            value={heldItem}
+            onChange={setHeldItem}
+            headerExtra={
+              <input
+                type="search"
+                value={itemFilter}
+                onChange={(event) => setItemFilter(event.target.value)}
+                placeholder="Filter..."
+                aria-label="Filter held items"
+                className="w-28 sm:w-24 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-base sm:text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
+              />
+            }
+          >
+            <option value="">None</option>
+            {itemOptions}
+          </SelectField>
+        </div>
+      </section>
+
+      {/* Current Moves */}
+      <section aria-label="Current moves">
+        <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">Current Moves</h3>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {moves.map((moveSlug, index) => {
+            const selectedMove = moveSlug ? bundle.moves[moveSlug] : undefined;
+            return (
+              <div key={index} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
+                <select
+                  aria-label={`Move slot ${index + 1}`}
+                  value={moveSlug}
+                  onChange={(event) => handleMoveChange(index, event.target.value)}
+                  className={`w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 ${FOCUS_INPUT_CLASS}`}
+                >
+                  <option value="">— Empty slot —</option>
+                  {moveOptions}
+                </select>
+
+                <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5 text-xs text-slate-600">
+                  {selectedMove ? (
+                    <>
+                      <TypeBadge type={selectedMove.type} size="xs" />
+                      <CategoryBadge category={selectedMove.category} />
+                      <span className="ml-auto font-medium text-slate-600">
+                        Pow {selectedMove.power ?? "—"} · Acc{" "}
+                        {selectedMove.accuracy !== null ? `${selectedMove.accuracy}%` : "—"}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-slate-400">No move selected</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Stats, IVs & EVs */}
+      <section aria-label="Stats, IVs, and EVs">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Stats, IVs &amp; EVs</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1 text-xs text-slate-500">
+              <span>All IVs:</span>
+              {[0, 15, 31].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setIvs(createSpread(preset))}
+                  className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                totalEvs > 510
+                  ? "border-amber-300 bg-amber-100 text-amber-800"
+                  : "border-slate-200 bg-slate-100 text-slate-700"
+              }`}
+            >
+              {totalEvs} / 510 EVs
+            </span>
+          </div>
+        </div>
+
+        {/* Mobile Stat Cards (< sm) */}
+        <div className="space-y-2 sm:hidden">
+          {statRows.map((stat) => (
+            <div key={`mobile-${stat.key}`} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <StatLabel stat={stat} fallbackClass="font-semibold text-slate-800" />
+                <span className="font-mono text-[11px] text-slate-500">Base {stat.baseValue}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="block">
+                  <span className="mb-0.5 block text-[10px] font-medium text-slate-500">IV (0–31)</span>
+                  <IvInput
+                    stat={stat}
+                    value={ivs[stat.key]}
+                    onChange={(raw) => handleStatValueChange("iv", stat.key, raw)}
+                    className={`w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT_CLASS}`}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-0.5 block text-[10px] font-medium text-slate-500">EV (0–252)</span>
+                  <EvInput
+                    label={stat.label}
+                    value={evs[stat.key]}
+                    onChange={(raw) => handleStatValueChange("ev", stat.key, raw)}
+                    className={`w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT_CLASS}`}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-0.5 block text-[10px] font-medium text-slate-500">Actual</span>
+                  {renderActualControl(stat, false)}
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Stat Table (sm+) */}
+        <div className="hidden overflow-x-auto rounded-xl border border-slate-200 sm:block">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-500">
+                <th className="px-3 py-2">Stat</th>
+                <th className="px-3 py-2 text-right">Base</th>
+                <th className="px-3 py-2 text-center">IV (0–31)</th>
+                <th className="px-3 py-2 text-center">EV (0–252)</th>
+                <th className="px-3 py-2 text-right">
+                  Actual <span className="font-normal text-slate-400">(type to solve IV)</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {statRows.map((stat) => (
+                <tr key={stat.key} className="hover:bg-slate-50/70">
+                  <td className="px-3 py-1.5 font-medium">
+                    <StatLabel stat={stat} fallbackClass="text-slate-700" />
+                  </td>
+                  <td className="px-3 py-1.5 text-right font-mono text-xs text-slate-500">{stat.baseValue}</td>
+                  <td className="px-3 py-1.5 text-center">
+                    <div className="inline-flex flex-col items-center gap-0.5">
+                      <IvInput
+                        stat={stat}
+                        value={ivs[stat.key]}
+                        onChange={(raw) => handleStatValueChange("iv", stat.key, raw)}
+                        className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT_CLASS}`}
+                      />
+                    </div>
+                  </td>
+                  <td className="px-3 py-1.5 text-center">
+                    <EvInput
+                      label={stat.label}
+                      value={evs[stat.key]}
+                      onChange={(raw) => handleStatValueChange("ev", stat.key, raw)}
+                      className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT_CLASS}`}
+                    />
+                  </td>
+                  <td className="px-3 py-1.5 text-right">{renderActualControl(stat, true)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </ModalShell>
   );
 }
