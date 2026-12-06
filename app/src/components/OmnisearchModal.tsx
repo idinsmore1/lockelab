@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
+import type { KeyboardEvent, ReactElement } from "react";
 import { Search, X } from "lucide-react";
-import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import {
   formatShowMoreLabel,
   useOmnisearchResults,
@@ -13,6 +11,7 @@ import type {
   SearchResultItem,
 } from "../data/search.ts";
 import type { TabKind } from "../types/run.ts";
+import { OverlayBackdrop } from "./ModalShell";
 
 const DEFAULT_CATEGORY_LIMIT = 4;
 
@@ -43,32 +42,21 @@ export function OmnisearchModal({
     Set<SearchCategory>
   >(() => new Set());
 
-  useBodyScrollLock(isOpen);
-
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shouldScrollRef = useRef(false);
 
   // Reset search state and focus the input whenever the modal opens.
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     setQuery("");
     setActiveIndex(0);
     setExpandedCategories(new Set());
     shouldScrollRef.current = false;
 
-    const frameId = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
-    return () => {
-      cancelAnimationFrame(frameId);
-    };
+    const frameId = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frameId);
   }, [isOpen]);
-
-  // Allow Escape to close the modal even if focus moved off the input.
-  useEscapeKey(isOpen, onClose, { preventDefault: true });
 
   const { visibleGroups, visibleItems } = useOmnisearchResults(
     omnisearchIndex,
@@ -88,17 +76,10 @@ export function OmnisearchModal({
 
   // Keep the keyboard-highlighted row visible inside the scrollable results pane.
   useEffect(() => {
-    if (!isOpen || safeActiveIndex < 0 || !shouldScrollRef.current) {
-      return;
-    }
+    if (!isOpen || safeActiveIndex < 0 || !shouldScrollRef.current) return;
     shouldScrollRef.current = false;
-    const activeEl = itemRefs.current[safeActiveIndex];
-    activeEl?.scrollIntoView?.({ block: "nearest" });
+    itemRefs.current[safeActiveIndex]?.scrollIntoView?.({ block: "nearest" });
   }, [isOpen, safeActiveIndex, visibleItems.length]);
-
-  if (!isOpen) {
-    return null;
-  }
 
   const trimmedQuery = query.trim();
 
@@ -107,42 +88,27 @@ export function OmnisearchModal({
     onClose();
   };
 
-  const handleInputKeyDown = (
-    event: KeyboardEvent<HTMLInputElement>
-  ): void => {
+  const stepActive = (delta: number): void => {
+    if (visibleItems.length === 0) return;
+    shouldScrollRef.current = true;
+    setActiveIndex((prev) =>
+      prev < 0 ? 0 : (prev + delta + visibleItems.length) % visibleItems.length,
+    );
+  };
+
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      if (visibleItems.length === 0) {
-        return;
-      }
-      shouldScrollRef.current = true;
-      setActiveIndex((prev) =>
-        prev < 0 ? 0 : (prev + 1) % visibleItems.length
-      );
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
+      stepActive(1);
+    } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      if (visibleItems.length === 0) {
-        return;
-      }
-      shouldScrollRef.current = true;
-      setActiveIndex((prev) =>
-        prev <= 0 ? visibleItems.length - 1 : prev - 1
-      );
-      return;
-    }
-
-    if (event.key === "Enter") {
+      stepActive(-1);
+    } else if (event.key === "Enter") {
       event.preventDefault();
       if (safeActiveIndex >= 0 && safeActiveIndex < visibleItems.length) {
         selectItem(visibleItems[safeActiveIndex]);
       }
-      return;
-    }
-
-    if (event.key === "Escape") {
+    } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       onClose();
@@ -150,35 +116,22 @@ export function OmnisearchModal({
   };
 
   const handleExpandCategory = (category: SearchCategory): void => {
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      next.add(category);
-      return next;
-    });
+    setExpandedCategories((prev) => new Set(prev).add(category));
     inputRef.current?.focus();
   };
 
-  const handleBackdropMouseDown = (event: MouseEvent<HTMLDivElement>): void => {
-    if (event.target === event.currentTarget) {
-      onClose();
-    }
-  };
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
-      onMouseDown={handleBackdropMouseDown}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Search ${gameName}`}
+    <OverlayBackdrop
+      isOpen={isOpen}
+      onClose={onClose}
+      escapeOptions={{ preventDefault: true }}
+      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
+      ariaLabel={`Search ${gameName}`}
     >
       <div className="flex h-[100dvh] w-full flex-col bg-slate-100 sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:bg-transparent">
         {/* Top search input bar */}
         <div className="bg-white px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 border-b border-slate-200/80 flex items-center gap-2.5 sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl">
-          <Search
-            className="h-5 w-5 shrink-0 text-slate-400"
-            aria-hidden="true"
-          />
+          <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -256,9 +209,7 @@ export function OmnisearchModal({
                             }}
                             onClick={() => selectItem(item)}
                             className={`w-full min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 transition-colors cursor-pointer ${
-                              isActive
-                                ? "bg-indigo-50/90"
-                                : "hover:bg-slate-50"
+                              isActive ? "bg-indigo-50/90" : "hover:bg-slate-50"
                             }`}
                           >
                             <span className="flex items-center gap-2 min-w-0">
@@ -287,10 +238,7 @@ export function OmnisearchModal({
                           onClick={() => handleExpandCategory(group.category)}
                           className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
                         >
-                          {formatShowMoreLabel(
-                            group.category,
-                            group.hiddenCount
-                          )}
+                          {formatShowMoreLabel(group.category, group.hiddenCount)}
                         </button>
                       </div>
                     ) : null}
@@ -301,11 +249,10 @@ export function OmnisearchModal({
           </div>
 
           <div className="hidden sm:block border-t border-slate-100 bg-slate-50/90 px-4 py-2 text-xs text-slate-500">
-            Enter opens the highlighted result in a new tab. Arrow keys move
-            between results.
+            Enter opens the highlighted result in a new tab. Arrow keys move between results.
           </div>
         </div>
       </div>
-    </div>
+    </OverlayBackdrop>
   );
 }
