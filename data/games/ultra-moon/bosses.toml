@@ -1,0 +1,1148 @@
+# Boss metadata, Island Trials (Totems), Grand Trials (Kahunas), Elite Four, Champion, and major story battles for Pokémon Ultra Moon.
+
+# --- Island Trials (Totems), Grand Trials (Kahunas), Elite Four & Champion ---
+
+[totem-raticate-alola]
+name = "Totem Raticate"
+trainer_class = "Totem Pokémon"
+location_id = "verdant-cavern"
+is_boss = true
+boss_category = "story"
+boss_order = 1
+story_order = 2
+level_cap = 12
+specialty_type = "dark"
+notes = "Melemele Trial — Verdant Cavern (Normalium Z)"
+
+[[totem-raticate-alola.party]]
+pokemon_id = "raticate-totem-alola"
+level = 12
+ability = "gluttony"
+held_item = "oran-berry"
+moves = ["tackle", "tail-whip", "quick-attack", "bite"]
+
+[kahuna-hala]
+name = "Hala"
+trainer_class = "Island Kahuna"
+location_id = "iki-town"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 3
+badge_number = 1
+level_cap = 16
+specialty_type = "fighting"
+notes = "Melemele Grand Trial — Fightinium Z"
+
+[[kahuna-hala.party]]
+pokemon_id = "machop"
+level = 15
+ability = "guts"
+moves = ["karate-chop", "focus-energy", "leer"]
+
+[[kahuna-hala.party]]
+pokemon_id = "makuhita"
+level = 15
+ability = "thick-fat"
+moves = ["arm-thrust", "sand-attack", "fake-out"]
+
+[[kahuna-hala.party]]
+pokemon_id = "crabrawler"
+level = 16
+ability = "iron-fist"
+held_item = "fightinium-z--held"
+moves = ["power-up-punch", "pursuit", "leer"]
+
+[totem-araquanid]
+name = "Totem Araquanid"
+trainer_class = "Totem Pokémon"
+location_id = "brooklet-hill"
+is_boss = true
+boss_category = "story"
+boss_order = 3
+story_order = 6
+level_cap = 20
+specialty_type = "water"
+notes = "Akala Trial #1 — Brooklet Hill (Waterium Z)"
+
+[[totem-araquanid.party]]
+pokemon_id = "araquanid-totem"
+level = 20
+ability = "water-bubble"
+held_item = "wacan-berry"
+moves = ["bubble", "bite", "bug-bite", "aurora-beam"]
+
+[totem-marowak-alola]
+name = "Totem Marowak"
+trainer_class = "Totem Pokémon"
+location_id = "wela-volcano-park"
+is_boss = true
+boss_category = "story"
+boss_order = 4
+story_order = 7
+level_cap = 22
+specialty_type = "fire"
+notes = "Akala Trial #2 — Wela Volcano Park (Firium Z)"
+
+[[totem-marowak-alola.party]]
+pokemon_id = "marowak-totem"
+level = 22
+ability = "cursed-body"
+held_item = "thick-club"
+moves = ["flame-wheel", "hex", "brick-break", "detect"]
+
+[totem-lurantis]
+name = "Totem Lurantis"
+trainer_class = "Totem Pokémon"
+location_id = "lush-jungle"
+is_boss = true
+boss_category = "story"
+boss_order = 5
+story_order = 8
+level_cap = 24
+specialty_type = "grass"
+notes = "Akala Trial #3 — Lush Jungle (Grassium Z)"
+
+[[totem-lurantis.party]]
+pokemon_id = "lurantis-totem"
+level = 24
+ability = "leaf-guard"
+held_item = "power-herb"
+moves = ["solar-blade", "low-sweep", "x-scissor", "synthesis"]
+
+[kahuna-olivia]
+name = "Olivia"
+trainer_class = "Island Kahuna"
+location_id = "ruins-of-life"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 9
+badge_number = 2
+level_cap = 28
+specialty_type = "rock"
+notes = "Akala Grand Trial — Rockium Z"
+
+[[kahuna-olivia.party]]
+pokemon_id = "anorith"
+level = 27
+ability = "battle-armor"
+moves = ["rock-blast", "bug-bite", "metal-claw", "smack-down"]
+
+[[kahuna-olivia.party]]
+pokemon_id = "lileep"
+level = 27
+ability = "suction-cups"
+moves = ["ancient-power", "giga-drain", "confuse-ray", "brine"]
+
+[[kahuna-olivia.party]]
+pokemon_id = "lycanroc-midnight"
+level = 28
+ability = "keen-eye"
+held_item = "rockium-z--held"
+moves = ["rock-throw", "bite", "crunch"]
+
+[totem-togedemaru]
+name = "Totem Togedemaru"
+trainer_class = "Totem Pokémon"
+location_id = "mount-hokulani"
+is_boss = true
+boss_category = "story"
+boss_order = 7
+story_order = 12
+level_cap = 33
+specialty_type = "steel"
+notes = "Ula'ula Trial #1 — Hokulani Observatory (Electrium Z)"
+
+[[totem-togedemaru.party]]
+pokemon_id = "togedemaru-totem"
+level = 33
+ability = "iron-barbs"
+held_item = "occa-berry"
+moves = ["zing-zap", "iron-head", "bounce", "spiky-shield"]
+
+[totem-mimikyu]
+name = "Totem Mimikyu"
+trainer_class = "Totem Pokémon"
+location_id = "thrifty-megamart"
+is_boss = true
+boss_category = "story"
+boss_order = 8
+story_order = 13
+level_cap = 35
+specialty_type = "ghost"
+notes = "Ula'ula Trial #2 — Thrifty Megamart (Ghostium Z)"
+
+[[totem-mimikyu.party]]
+pokemon_id = "mimikyu-totem-disguised"
+level = 35
+ability = "disguise"
+held_item = "lum-berry"
+moves = ["shadow-claw", "play-rough", "leech-life", "hone-claws"]
+
+[kahuna-nanu]
+name = "Nanu"
+trainer_class = "Island Kahuna"
+location_id = "malie-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 9
+story_order = 15
+badge_number = 3
+level_cap = 44
+specialty_type = "dark"
+notes = "Ula'ula Grand Trial — Darkinium Z"
+
+[[kahuna-nanu.party]]
+pokemon_id = "sableye"
+level = 43
+ability = "prankster"
+moves = ["shadow-claw", "power-gem", "fake-out", "quash"]
+
+[[kahuna-nanu.party]]
+pokemon_id = "krokorok"
+level = 43
+ability = "intimidate"
+moves = ["crunch", "swagger", "earthquake", "assurance"]
+
+[[kahuna-nanu.party]]
+pokemon_id = "absol"
+level = 43
+ability = "super-luck"
+moves = ["night-slash", "psycho-cut", "slash", "taunt"]
+
+[[kahuna-nanu.party]]
+pokemon_id = "persian-alola"
+level = 44
+ability = "fur-coat"
+held_item = "darkinium-z--held"
+moves = ["power-gem", "fake-out", "dark-pulse", "feint-attack"]
+
+[totem-ribombee]
+name = "Totem Ribombee"
+trainer_class = "Totem Pokémon"
+location_id = "seafolk-village"
+is_boss = true
+boss_category = "story"
+boss_order = 10
+story_order = 21
+level_cap = 55
+specialty_type = "fairy"
+notes = "Poni Trial #1 — Mina's Trial (Fairium Z)"
+
+[[totem-ribombee.party]]
+pokemon_id = "ribombee-totem"
+level = 55
+ability = "shield-dust"
+held_item = "occa-berry"
+moves = ["pollen-puff", "dazzling-gleam", "psychic", "quiver-dance"]
+
+[kahuna-hapu]
+name = "Hapu"
+trainer_class = "Island Kahuna"
+location_id = "exeggutor-island"
+is_boss = true
+boss_category = "gym"
+boss_order = 11
+story_order = 22
+badge_number = 4
+level_cap = 54
+specialty_type = "ground"
+notes = "Poni Grand Trial — Exeggutor Island (Groundium Z)"
+
+[[kahuna-hapu.party]]
+pokemon_id = "golurk"
+level = 53
+ability = "iron-fist"
+moves = ["stomping-tantrum", "shadow-punch", "hammer-arm", "heavy-slam"]
+
+[[kahuna-hapu.party]]
+pokemon_id = "gastrodon"
+level = 53
+ability = "storm-drain"
+moves = ["muddy-water", "earth-power", "recover", "rain-dance"]
+
+[[kahuna-hapu.party]]
+pokemon_id = "flygon"
+level = 53
+ability = "levitate"
+moves = ["earth-power", "dragon-breath", "crunch", "rock-slide"]
+
+[[kahuna-hapu.party]]
+pokemon_id = "mudsdale"
+level = 54
+ability = "stamina"
+held_item = "groundium-z--held"
+moves = ["high-horsepower", "heavy-slam", "counter", "double-kick"]
+
+[totem-kommo-o]
+name = "Totem Kommo-o"
+trainer_class = "Totem Pokémon"
+location_id = "vast-poni-canyon"
+is_boss = true
+boss_category = "story"
+boss_order = 12
+story_order = 23
+level_cap = 49
+specialty_type = "dragon"
+notes = "Poni Trial #2 — Vast Poni Canyon (Dragonium Z)"
+
+[[totem-kommo-o.party]]
+pokemon_id = "kommo-o-totem"
+level = 49
+ability = "bulletproof"
+held_item = "roseli-berry"
+moves = ["clanging-scales", "drain-punch", "poison-jab", "thunder-punch"]
+
+[elite-four-molayne]
+name = "Molayne"
+trainer_class = "Elite Four"
+location_id = "alola-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 13
+story_order = 25
+level_cap = 57
+specialty_type = "steel"
+notes = "Alola Elite Four #1"
+
+[[elite-four-molayne.party]]
+pokemon_id = "klefki"
+level = 56
+ability = "prankster"
+moves = ["spikes", "thunder-wave", "reflect", "dazzling-gleam"]
+
+[[elite-four-molayne.party]]
+pokemon_id = "bisharp"
+level = 56
+ability = "defiant"
+moves = ["iron-head", "night-slash", "metal-burst", "x-scissor"]
+
+[[elite-four-molayne.party]]
+pokemon_id = "magnezone"
+level = 56
+ability = "sturdy"
+moves = ["thunderbolt", "flash-cannon", "thunder-wave", "tri-attack"]
+
+[[elite-four-molayne.party]]
+pokemon_id = "metagross"
+level = 56
+ability = "clear-body"
+moves = ["meteor-mash", "zen-headbutt", "hammer-arm", "bullet-punch"]
+
+[[elite-four-molayne.party]]
+pokemon_id = "dugtrio-alola"
+level = 57
+ability = "tangling-hair"
+held_item = "steelium-z--held"
+moves = ["iron-head", "earthquake", "stone-edge", "sucker-punch"]
+
+[elite-four-olivia]
+name = "Olivia"
+trainer_class = "Elite Four"
+location_id = "alola-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 14
+story_order = 26
+level_cap = 57
+specialty_type = "rock"
+notes = "Alola Elite Four #2"
+
+[[elite-four-olivia.party]]
+pokemon_id = "armaldo"
+level = 56
+ability = "battle-armor"
+moves = ["x-scissor", "rock-blast", "crush-claw", "aqua-tail"]
+
+[[elite-four-olivia.party]]
+pokemon_id = "cradily"
+level = 56
+ability = "suction-cups"
+moves = ["giga-drain", "ancient-power", "confuse-ray", "sludge-bomb"]
+
+[[elite-four-olivia.party]]
+pokemon_id = "gigalith"
+level = 56
+ability = "sand-stream"
+moves = ["stone-edge", "earthquake", "iron-head", "stealth-rock"]
+
+[[elite-four-olivia.party]]
+pokemon_id = "probopass"
+level = 56
+ability = "sturdy"
+moves = ["power-gem", "earth-power", "thunder-wave", "discharge"]
+
+[[elite-four-olivia.party]]
+pokemon_id = "lycanroc-midnight"
+level = 57
+ability = "keen-eye"
+held_item = "rockium-z--held"
+moves = ["stone-edge", "crunch", "crush-claw", "counter"]
+
+[elite-four-acerola]
+name = "Acerola"
+trainer_class = "Elite Four"
+location_id = "alola-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 15
+story_order = 27
+level_cap = 57
+specialty_type = "ghost"
+notes = "Alola Elite Four #3"
+
+[[elite-four-acerola.party]]
+pokemon_id = "banette"
+level = 56
+ability = "insomnia"
+moves = ["shadow-claw", "will-o-wisp", "feint-attack", "sucker-punch"]
+
+[[elite-four-acerola.party]]
+pokemon_id = "drifblim"
+level = 56
+ability = "aftermath"
+moves = ["shadow-ball", "ominous-wind", "focus-energy", "amnesia"]
+
+[[elite-four-acerola.party]]
+pokemon_id = "dhelmise"
+level = 56
+ability = "steelworker"
+moves = ["anchor-shot", "phantom-force", "power-whip", "slam"]
+
+[[elite-four-acerola.party]]
+pokemon_id = "froslass"
+level = 56
+ability = "snow-cloak"
+moves = ["blizzard", "shadow-ball", "confuse-ray", "hail"]
+
+[[elite-four-acerola.party]]
+pokemon_id = "palossand"
+level = 57
+ability = "water-compaction"
+held_item = "ghostium-z--held"
+moves = ["shadow-ball", "earth-power", "giga-drain", "iron-defense"]
+
+[elite-four-kahili]
+name = "Kahili"
+trainer_class = "Elite Four"
+location_id = "alola-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 16
+story_order = 28
+level_cap = 57
+specialty_type = "flying"
+notes = "Alola Elite Four #4"
+
+[[elite-four-kahili.party]]
+pokemon_id = "braviary"
+level = 56
+ability = "keen-eye"
+moves = ["brave-bird", "superpower", "crush-claw", "tailwind"]
+
+[[elite-four-kahili.party]]
+pokemon_id = "hawlucha"
+level = 56
+ability = "limber"
+moves = ["flying-press", "high-jump-kick", "sky-attack", "throat-chop"]
+
+[[elite-four-kahili.party]]
+pokemon_id = "oricorio-baile"
+level = 56
+ability = "dancer"
+moves = ["revelation-dance", "air-slash", "teeter-dance", "feather-dance"]
+
+[[elite-four-kahili.party]]
+pokemon_id = "mandibuzz"
+level = 56
+ability = "big-pecks"
+moves = ["brave-bird", "dark-pulse", "bone-rush", "flatter"]
+
+[[elite-four-kahili.party]]
+pokemon_id = "toucannon"
+level = 57
+ability = "skill-link"
+held_item = "flyinium-z--held"
+moves = ["beak-blast", "rock-blast", "bullet-seed", "brick-break"]
+
+[champion-hau]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "alola-pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 17
+story_order = 29
+level_cap = 60
+notes = "Mount Lanakila — Final Championship Battle"
+
+[[champion-hau.party]]
+pokemon_id = "raichu-alola"
+level = 59
+ability = "surge-surfer"
+moves = ["thunderbolt", "psychic", "focus-blast", "quick-attack"]
+
+[[champion-hau.party]]
+pokemon_id = "tauros"
+level = 58
+ability = "intimidate"
+moves = ["zen-headbutt", "earthquake", "iron-head", "double-edge"]
+
+[[champion-hau.party]]
+pokemon_id = "noivern"
+level = 58
+ability = "frisk"
+moves = ["dragon-pulse", "air-slash", "super-fang", "boomburst"]
+
+[[champion-hau.party]]
+pokemon_id = "crabominable"
+level = 59
+ability = "iron-fist"
+moves = ["ice-hammer", "close-combat", "stone-edge", "dizzy-punch"]
+
+[[champion-hau.party]]
+pokemon_id = "vaporeon"
+level = 58
+ability = "water-absorb"
+moves = ["hydro-pump", "ice-beam", "quick-attack", "charm"]
+
+[[champion-hau.party]]
+pokemon_id = "decidueye"
+level = 60
+ability = "overgrow"
+held_item = "decidium-z--held"
+moves = ["spirit-shackle", "leaf-blade", "sucker-punch", "brave-bird"]
+
+# --- Major Story Battles: Ultra Necrozma ---
+
+[ultra-necrozma]
+name = "Ultra Necrozma"
+trainer_class = "Ultra Beast"
+location_id = "ultra-megalopolis"
+is_boss = false
+boss_category = "story"
+story_order = 20
+specialty_type = "psychic"
+notes = "Ultra Megalopolis — Blinding One Story Boss (Lv 60)"
+
+[[ultra-necrozma.party]]
+pokemon_id = "necrozma-ultra"
+level = 60
+ability = "neuroforce"
+moves = ["photon-geyser", "smart-strike", "dragon-pulse", "power-gem"]
+
+# --- Major Story Battles: Rival (Hau) ---
+
+[rival-hau-1-rowlet]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "iki-town"
+boss_category = "rival"
+story_order = 1
+notes = "Iki Town — Rival Battle #1 (if player chose Rowlet)"
+
+[[rival-hau-1-rowlet.party]]
+pokemon_id = "popplio"
+level = 6
+ability = "torrent"
+moves = ["pound", "water-gun", "growl"]
+
+[rival-hau-1-litten]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "iki-town"
+boss_category = "rival"
+story_order = 1
+notes = "Iki Town — Rival Battle #1 (if player chose Litten)"
+
+[[rival-hau-1-litten.party]]
+pokemon_id = "rowlet"
+level = 6
+ability = "overgrow"
+moves = ["tackle", "leafage", "growl"]
+
+[rival-hau-1-popplio]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "iki-town"
+boss_category = "rival"
+story_order = 1
+notes = "Iki Town — Rival Battle #1 (if player chose Popplio)"
+
+[[rival-hau-1-popplio.party]]
+pokemon_id = "litten"
+level = 6
+ability = "blaze"
+moves = ["scratch", "ember", "growl"]
+
+[rival-hau-2-rowlet]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "hauoli-city"
+boss_category = "rival"
+story_order = 2
+notes = "Hau'oli City — Rival Battle #2 (if player chose Rowlet)"
+
+[[rival-hau-2-rowlet.party]]
+pokemon_id = "pikachu"
+level = 12
+ability = "static"
+moves = ["thunder-shock", "quick-attack", "thunder-wave"]
+
+[[rival-hau-2-rowlet.party]]
+pokemon_id = "popplio"
+level = 13
+ability = "torrent"
+moves = ["water-gun", "disarming-voice", "baby-doll-eyes"]
+
+[rival-hau-2-litten]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "hauoli-city"
+boss_category = "rival"
+story_order = 2
+notes = "Hau'oli City — Rival Battle #2 (if player chose Litten)"
+
+[[rival-hau-2-litten.party]]
+pokemon_id = "pikachu"
+level = 12
+ability = "static"
+moves = ["thunder-shock", "quick-attack", "thunder-wave"]
+
+[[rival-hau-2-litten.party]]
+pokemon_id = "rowlet"
+level = 13
+ability = "overgrow"
+moves = ["leafage", "peck", "astonish"]
+
+[rival-hau-2-popplio]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "hauoli-city"
+boss_category = "rival"
+story_order = 2
+notes = "Hau'oli City — Rival Battle #2 (if player chose Popplio)"
+
+[[rival-hau-2-popplio.party]]
+pokemon_id = "pikachu"
+level = 12
+ability = "static"
+moves = ["thunder-shock", "quick-attack", "thunder-wave"]
+
+[[rival-hau-2-popplio.party]]
+pokemon_id = "litten"
+level = 13
+ability = "blaze"
+moves = ["ember", "bite", "lick"]
+
+[rival-hau-3-rowlet]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "paniola-town"
+boss_category = "rival"
+story_order = 4
+notes = "Paniola Town — Rival Battle #3 (if player chose Rowlet)"
+
+[[rival-hau-3-rowlet.party]]
+pokemon_id = "pikachu"
+level = 17
+ability = "static"
+moves = ["electro-ball", "quick-attack", "thunder-wave"]
+
+[[rival-hau-3-rowlet.party]]
+pokemon_id = "eevee"
+level = 16
+ability = "adaptability"
+moves = ["quick-attack", "bite", "sand-attack"]
+
+[[rival-hau-3-rowlet.party]]
+pokemon_id = "noibat"
+level = 16
+ability = "frisk"
+moves = ["wing-attack", "bite", "air-cutter"]
+
+[[rival-hau-3-rowlet.party]]
+pokemon_id = "brionne"
+level = 18
+ability = "torrent"
+moves = ["bubble-beam", "disarming-voice", "icy-wind"]
+
+[rival-hau-3-litten]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "paniola-town"
+boss_category = "rival"
+story_order = 4
+notes = "Paniola Town — Rival Battle #3 (if player chose Litten)"
+
+[[rival-hau-3-litten.party]]
+pokemon_id = "pikachu"
+level = 17
+ability = "static"
+moves = ["electro-ball", "quick-attack", "thunder-wave"]
+
+[[rival-hau-3-litten.party]]
+pokemon_id = "eevee"
+level = 16
+ability = "adaptability"
+moves = ["quick-attack", "bite", "sand-attack"]
+
+[[rival-hau-3-litten.party]]
+pokemon_id = "noibat"
+level = 16
+ability = "frisk"
+moves = ["wing-attack", "bite", "air-cutter"]
+
+[[rival-hau-3-litten.party]]
+pokemon_id = "dartrix"
+level = 18
+ability = "overgrow"
+moves = ["razor-leaf", "pluck", "foresight"]
+
+[rival-hau-3-popplio]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "paniola-town"
+boss_category = "rival"
+story_order = 4
+notes = "Paniola Town — Rival Battle #3 (if player chose Popplio)"
+
+[[rival-hau-3-popplio.party]]
+pokemon_id = "pikachu"
+level = 17
+ability = "static"
+moves = ["electro-ball", "quick-attack", "thunder-wave"]
+
+[[rival-hau-3-popplio.party]]
+pokemon_id = "eevee"
+level = 16
+ability = "adaptability"
+moves = ["quick-attack", "bite", "sand-attack"]
+
+[[rival-hau-3-popplio.party]]
+pokemon_id = "noibat"
+level = 16
+ability = "frisk"
+moves = ["wing-attack", "bite", "air-cutter"]
+
+[[rival-hau-3-popplio.party]]
+pokemon_id = "torracat"
+level = 18
+ability = "blaze"
+moves = ["fire-fang", "bite", "fury-swipes"]
+
+[rival-hau-4-rowlet]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "malie-city"
+boss_category = "rival"
+story_order = 10
+notes = "Malie City — Rival Battle #4 (if player chose Rowlet)"
+
+[[rival-hau-4-rowlet.party]]
+pokemon_id = "raichu-alola"
+level = 30
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "quick-attack", "thunder-wave"]
+
+[[rival-hau-4-rowlet.party]]
+pokemon_id = "noibat"
+level = 30
+ability = "frisk"
+moves = ["air-cutter", "bite", "roost", "tailwind"]
+
+[[rival-hau-4-rowlet.party]]
+pokemon_id = "flareon"
+level = 30
+ability = "flash-fire"
+moves = ["fire-fang", "bite", "quick-attack", "sand-attack"]
+
+[[rival-hau-4-rowlet.party]]
+pokemon_id = "brionne"
+level = 32
+ability = "torrent"
+moves = ["bubble-beam", "hyper-voice", "encore", "icy-wind"]
+
+[rival-hau-4-litten]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "malie-city"
+boss_category = "rival"
+story_order = 10
+notes = "Malie City — Rival Battle #4 (if player chose Litten)"
+
+[[rival-hau-4-litten.party]]
+pokemon_id = "raichu-alola"
+level = 30
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "quick-attack", "thunder-wave"]
+
+[[rival-hau-4-litten.party]]
+pokemon_id = "noibat"
+level = 30
+ability = "frisk"
+moves = ["air-cutter", "bite", "roost", "tailwind"]
+
+[[rival-hau-4-litten.party]]
+pokemon_id = "vaporeon"
+level = 30
+ability = "water-absorb"
+moves = ["water-pulse", "bite", "quick-attack", "aurora-beam"]
+
+[[rival-hau-4-litten.party]]
+pokemon_id = "dartrix"
+level = 32
+ability = "overgrow"
+moves = ["razor-leaf", "pluck", "ominous-wind", "synthesis"]
+
+[rival-hau-4-popplio]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "malie-city"
+boss_category = "rival"
+story_order = 10
+notes = "Malie City — Rival Battle #4 (if player chose Popplio)"
+
+[[rival-hau-4-popplio.party]]
+pokemon_id = "raichu-alola"
+level = 30
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "quick-attack", "thunder-wave"]
+
+[[rival-hau-4-popplio.party]]
+pokemon_id = "noibat"
+level = 30
+ability = "frisk"
+moves = ["air-cutter", "bite", "roost", "tailwind"]
+
+[[rival-hau-4-popplio.party]]
+pokemon_id = "leafeon"
+level = 30
+ability = "leaf-guard"
+moves = ["razor-leaf", "quick-attack", "grass-whistle", "bite"]
+
+[[rival-hau-4-popplio.party]]
+pokemon_id = "torracat"
+level = 32
+ability = "blaze"
+moves = ["fire-fang", "bite", "swagger", "thrash"]
+
+[rival-hau-5-rowlet]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "aether-paradise"
+boss_category = "rival"
+story_order = 17
+notes = "Aether Paradise — Rival Battle #5 (if player chose Rowlet)"
+
+[[rival-hau-5-rowlet.party]]
+pokemon_id = "tauros"
+level = 44
+ability = "intimidate"
+moves = ["zen-headbutt", "thrash", "payback", "scary-face"]
+
+[[rival-hau-5-rowlet.party]]
+pokemon_id = "raichu-alola"
+level = 44
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "brick-break", "quick-attack"]
+
+[[rival-hau-5-rowlet.party]]
+pokemon_id = "noibat"
+level = 44
+ability = "frisk"
+moves = ["air-slash", "super-fang", "roost", "tailwind"]
+
+[[rival-hau-5-rowlet.party]]
+pokemon_id = "flareon"
+level = 44
+ability = "flash-fire"
+moves = ["fire-fang", "bite", "quick-attack", "scary-face"]
+
+[[rival-hau-5-rowlet.party]]
+pokemon_id = "primarina"
+level = 45
+ability = "torrent"
+moves = ["sparkling-aria", "moonblast", "hyper-voice", "encore"]
+
+[rival-hau-5-litten]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "aether-paradise"
+boss_category = "rival"
+story_order = 17
+notes = "Aether Paradise — Rival Battle #5 (if player chose Litten)"
+
+[[rival-hau-5-litten.party]]
+pokemon_id = "tauros"
+level = 44
+ability = "intimidate"
+moves = ["zen-headbutt", "thrash", "payback", "scary-face"]
+
+[[rival-hau-5-litten.party]]
+pokemon_id = "raichu-alola"
+level = 44
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "brick-break", "quick-attack"]
+
+[[rival-hau-5-litten.party]]
+pokemon_id = "noibat"
+level = 44
+ability = "frisk"
+moves = ["air-slash", "super-fang", "roost", "tailwind"]
+
+[[rival-hau-5-litten.party]]
+pokemon_id = "vaporeon"
+level = 44
+ability = "water-absorb"
+moves = ["muddy-water", "aurora-beam", "quick-attack", "bite"]
+
+[[rival-hau-5-litten.party]]
+pokemon_id = "decidueye"
+level = 45
+ability = "overgrow"
+moves = ["spirit-shackle", "leaf-blade", "sucker-punch", "synthesis"]
+
+[rival-hau-5-popplio]
+name = "Hau"
+trainer_class = "Pokémon Trainer"
+location_id = "aether-paradise"
+boss_category = "rival"
+story_order = 17
+notes = "Aether Paradise — Rival Battle #5 (if player chose Popplio)"
+
+[[rival-hau-5-popplio.party]]
+pokemon_id = "tauros"
+level = 44
+ability = "intimidate"
+moves = ["zen-headbutt", "thrash", "payback", "scary-face"]
+
+[[rival-hau-5-popplio.party]]
+pokemon_id = "raichu-alola"
+level = 44
+ability = "surge-surfer"
+moves = ["psychic", "thunderbolt", "brick-break", "quick-attack"]
+
+[[rival-hau-5-popplio.party]]
+pokemon_id = "noibat"
+level = 44
+ability = "frisk"
+moves = ["air-slash", "super-fang", "roost", "tailwind"]
+
+[[rival-hau-5-popplio.party]]
+pokemon_id = "leafeon"
+level = 44
+ability = "leaf-guard"
+moves = ["leaf-blade", "x-scissor", "quick-attack", "swords-dance"]
+
+[[rival-hau-5-popplio.party]]
+pokemon_id = "incineroar"
+level = 45
+ability = "blaze"
+moves = ["darkest-lariat", "flamethrower", "thrash", "swagger"]
+
+# --- Major Story Battles: Gladion ---
+
+[gladion-1-route-5]
+name = "Gladion"
+trainer_class = "Team Skull Enforcer"
+location_id = "alola-route-5"
+boss_category = "rival"
+story_order = 5
+notes = "Route 5 — Gladion Battle #1"
+
+[[gladion-1-route-5.party]]
+pokemon_id = "zorua"
+level = 18
+ability = "illusion"
+moves = ["feint-attack", "fury-swipes", "fake-tears", "pursuit"]
+
+[[gladion-1-route-5.party]]
+pokemon_id = "zubat"
+level = 18
+ability = "inner-focus"
+moves = ["wing-attack", "bite", "confuse-ray"]
+
+[[gladion-1-route-5.party]]
+pokemon_id = "type-null"
+level = 19
+ability = "battle-armor"
+moves = ["crush-claw", "pursuit", "metal-sound", "rage"]
+
+[gladion-2-aether-paradise]
+name = "Gladion"
+trainer_class = "Pokémon Trainer"
+location_id = "aether-paradise"
+boss_category = "rival"
+story_order = 16
+notes = "Aether Paradise — Gladion Battle #2"
+
+[[gladion-2-aether-paradise.party]]
+pokemon_id = "golbat"
+level = 38
+ability = "inner-focus"
+moves = ["acrobatics", "poison-fang", "confuse-ray", "bite"]
+
+[[gladion-2-aether-paradise.party]]
+pokemon_id = "zorua"
+level = 38
+ability = "illusion"
+moves = ["night-daze", "foul-play", "nasty-plot", "taunt"]
+
+[[gladion-2-aether-paradise.party]]
+pokemon_id = "type-null"
+level = 39
+ability = "battle-armor"
+moves = ["crush-claw", "x-scissor", "iron-head", "double-hit"]
+
+[gladion-3-mount-lanakila]
+name = "Gladion"
+trainer_class = "Pokémon Trainer"
+location_id = "mount-lanakila"
+boss_category = "rival"
+story_order = 24
+notes = "Mount Lanakila — Gladion Final Battle"
+
+[[gladion-3-mount-lanakila.party]]
+pokemon_id = "crobat"
+level = 53
+ability = "inner-focus"
+moves = ["acrobatics", "cross-poison", "x-scissor", "confuse-ray"]
+
+[[gladion-3-mount-lanakila.party]]
+pokemon_id = "zoroark"
+level = 53
+ability = "illusion"
+moves = ["night-daze", "foul-play", "flamethrower", "focus-blast"]
+
+[[gladion-3-mount-lanakila.party]]
+pokemon_id = "lucario"
+level = 53
+ability = "steadfast"
+moves = ["aura-sphere", "flash-cannon", "dragon-pulse", "extreme-speed"]
+
+[[gladion-3-mount-lanakila.party]]
+pokemon_id = "silvally"
+level = 55
+ability = "rks-system"
+held_item = "normalium-z--held"
+moves = ["multi-attack", "crush-claw", "x-scissor", "crunch"]
+
+# --- Major Story Battles: Team Skull & Aether Foundation ---
+
+[guzma-1-malie-garden]
+name = "Guzma"
+trainer_class = "Team Skull Boss"
+location_id = "malie-garden"
+boss_category = "evil_team"
+story_order = 11
+notes = "Malie Garden — Guzma Battle #1"
+
+[[guzma-1-malie-garden.party]]
+pokemon_id = "golisopod"
+level = 34
+ability = "emergency-exit"
+moves = ["first-impression", "razor-shell", "sucker-punch", "fury-cutter"]
+
+[[guzma-1-malie-garden.party]]
+pokemon_id = "masquerain"
+level = 32
+ability = "intimidate"
+moves = ["bug-buzz", "air-slash", "scary-face", "ominous-wind"]
+
+[guzma-2-po-town]
+name = "Guzma"
+trainer_class = "Team Skull Boss"
+location_id = "po-town"
+boss_category = "evil_team"
+story_order = 14
+notes = "Po Town Shady House — Guzma Battle #2"
+
+[[guzma-2-po-town.party]]
+pokemon_id = "golisopod"
+level = 38
+ability = "emergency-exit"
+moves = ["first-impression", "razor-shell", "sucker-punch", "swords-dance"]
+
+[[guzma-2-po-town.party]]
+pokemon_id = "masquerain"
+level = 37
+ability = "intimidate"
+moves = ["bug-buzz", "air-slash", "quiver-dance", "scald"]
+
+[[guzma-2-po-town.party]]
+pokemon_id = "pinsir"
+level = 37
+ability = "hyper-cutter"
+moves = ["x-scissor", "brick-break", "thrash", "storm-throw"]
+
+[guzma-3-aether-paradise]
+name = "Guzma"
+trainer_class = "Team Skull Boss"
+location_id = "aether-paradise"
+boss_category = "evil_team"
+story_order = 18
+notes = "Aether Paradise — Guzma Battle #3"
+
+[[guzma-3-aether-paradise.party]]
+pokemon_id = "golisopod"
+level = 45
+ability = "emergency-exit"
+moves = ["first-impression", "razor-shell", "sucker-punch", "swords-dance"]
+
+[[guzma-3-aether-paradise.party]]
+pokemon_id = "masquerain"
+level = 44
+ability = "intimidate"
+moves = ["bug-buzz", "air-slash", "quiver-dance", "scald"]
+
+[[guzma-3-aether-paradise.party]]
+pokemon_id = "pinsir"
+level = 44
+ability = "hyper-cutter"
+moves = ["x-scissor", "brick-break", "stone-edge", "thrash"]
+
+[[guzma-3-aether-paradise.party]]
+pokemon_id = "vikavolt"
+level = 44
+ability = "levitate"
+moves = ["thunderbolt", "bug-buzz", "crunch", "guillotine"]
+
+[lusamine-1-aether-paradise]
+name = "Lusamine"
+trainer_class = "Aether President"
+location_id = "aether-paradise"
+boss_category = "evil_team"
+story_order = 19
+notes = "Aether Paradise — Lusamine Story Battle"
+
+[[lusamine-1-aether-paradise.party]]
+pokemon_id = "clefable"
+level = 47
+ability = "magic-guard"
+moves = ["moonblast", "cosmic-power", "metronome", "follow-me"]
+
+[[lusamine-1-aether-paradise.party]]
+pokemon_id = "lilligant"
+level = 47
+ability = "own-tempo"
+moves = ["petal-dance", "quiver-dance", "teeter-dance", "stun-spore"]
+
+[[lusamine-1-aether-paradise.party]]
+pokemon_id = "mismagius"
+level = 47
+ability = "levitate"
+moves = ["shadow-ball", "power-gem", "pain-split", "mystical-fire"]
+
+[[lusamine-1-aether-paradise.party]]
+pokemon_id = "milotic"
+level = 47
+ability = "marvel-scale"
+moves = ["hydro-pump", "flail", "recover", "safeguard"]
+
+[[lusamine-1-aether-paradise.party]]
+pokemon_id = "lopunny"
+level = 47
+ability = "cute-charm"
+moves = ["dizzy-punch", "high-jump-kick", "mirror-coat", "entrainment"]

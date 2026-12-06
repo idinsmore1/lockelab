@@ -1,0 +1,15 @@
+[game]
+id = "ultra-sun"
+name = "Pokémon Ultra Sun"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "ultra-sun"
+version_group = "ultra-sun-ultra-moon"
+generation = 7
+region = "alola"
+pokedex = "updated-alola"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/ultra-sun-ultra-moon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

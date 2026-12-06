@@ -1,0 +1,558 @@
+# Pokémon Moon story progression order, key route adjacencies, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+nearby = [{ location_id = "alola-route-1", direction = "South" }]
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "rowlet", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "litten", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "popplio", min_level = 5, max_level = 5, rate = 100 },
+]
+
+# --- Melemele Island ---
+
+[iki-town]
+name = "Iki Town"
+story_order = 2
+is_encounter_area = false
+nearby = [
+  { location_id = "alola-route-1", direction = "South" },
+  { location_id = "ruins-of-conflict", direction = "North" },
+]
+trainer_ids = [
+  "rival-hau-1-rowlet",
+  "rival-hau-1-litten",
+  "rival-hau-1-popplio",
+  "kahuna-hala",
+]
+
+[alola-route-1]
+story_order = 3
+nearby = [
+  { location_id = "iki-town", direction = "North" },
+  { location_id = "hauoli-city", direction = "West" },
+  { location_id = "melemele-sea", direction = "South" },
+]
+
+[hauoli-city]
+story_order = 4
+nearby = [
+  { location_id = "alola-route-1", direction = "East" },
+  { location_id = "alola-route-2", direction = "North" },
+  { location_id = "ten-carat-hill", direction = "South" },
+  { location_id = "melemele-sea", direction = "South" },
+]
+trainer_ids = [
+  "rival-hau-2-rowlet",
+  "rival-hau-2-litten",
+  "rival-hau-2-popplio",
+]
+
+[alola-route-2]
+story_order = 5
+nearby = [
+  { location_id = "hauoli-city", direction = "South" },
+  { location_id = "hauoli-cemetery", direction = "East" },
+  { location_id = "berry-fields", direction = "West" },
+  { location_id = "verdant-cavern", direction = "North" },
+  { location_id = "alola-route-3", direction = "East" },
+]
+
+[hauoli-cemetery]
+story_order = 6
+nearby = [{ location_id = "alola-route-2", direction = "West" }]
+
+[berry-fields]
+story_order = 7
+nearby = [{ location_id = "alola-route-2", direction = "East" }]
+
+[verdant-cavern]
+story_order = 8
+nearby = [{ location_id = "alola-route-2", direction = "South" }]
+trainer_ids = ["totem-raticate-alola"]
+
+[alola-route-3]
+story_order = 9
+nearby = [
+  { location_id = "alola-route-2", direction = "West" },
+  { location_id = "melemele-meadow", direction = "South" },
+  { location_id = "kalae-bay", direction = "South" },
+  { location_id = "iki-town", direction = "South" },
+]
+
+[melemele-meadow]
+story_order = 10
+nearby = [
+  { location_id = "alola-route-3", direction = "North" },
+  { location_id = "seaward-cave", direction = "South" },
+]
+
+[seaward-cave]
+story_order = 11
+nearby = [
+  { location_id = "melemele-meadow", direction = "North" },
+  { location_id = "kalae-bay", direction = "South" },
+]
+
+[kalae-bay]
+story_order = 12
+nearby = [
+  { location_id = "seaward-cave", direction = "North" },
+  { location_id = "alola-route-3", direction = "North" },
+]
+
+[ten-carat-hill]
+story_order = 13
+nearby = [{ location_id = "hauoli-city", direction = "North" }]
+
+[melemele-sea]
+story_order = 14
+nearby = [
+  { location_id = "alola-route-1", direction = "North" },
+  { location_id = "hauoli-city", direction = "North" },
+]
+
+# --- Akala Island ---
+
+[heahea-city]
+name = "Heahea City"
+story_order = 15
+is_encounter_area = false
+nearby = [
+  { location_id = "alola-route-4", direction = "East" },
+  { location_id = "hano-beach", direction = "East" },
+]
+
+[alola-route-4]
+story_order = 16
+nearby = [
+  { location_id = "heahea-city", direction = "West" },
+  { location_id = "paniola-town", direction = "North" },
+]
+
+[paniola-town]
+story_order = 17
+nearby = [
+  { location_id = "alola-route-4", direction = "South" },
+  { location_id = "paniola-ranch", direction = "North" },
+  { location_id = "alola-route-6", direction = "South" },
+]
+trainer_ids = [
+  "rival-hau-3-rowlet",
+  "rival-hau-3-litten",
+  "rival-hau-3-popplio",
+]
+
+[paniola-ranch]
+story_order = 18
+nearby = [
+  { location_id = "paniola-town", direction = "South" },
+  { location_id = "alola-route-5", direction = "East" },
+]
+
+[alola-route-5]
+story_order = 19
+nearby = [
+  { location_id = "paniola-ranch", direction = "West" },
+  { location_id = "brooklet-hill", direction = "West" },
+  { location_id = "alola-route-6", direction = "South" },
+  { location_id = "alola-route-8", direction = "East" },
+]
+trainer_ids = ["gladion-1-route-5"]
+
+[brooklet-hill]
+story_order = 20
+nearby = [{ location_id = "alola-route-5", direction = "East" }]
+trainer_ids = ["totem-wishiwashi"]
+
+[alola-route-6]
+story_order = 21
+nearby = [
+  { location_id = "paniola-town", direction = "North" },
+  { location_id = "alola-route-5", direction = "North" },
+  { location_id = "royal-avenue", direction = "South" },
+]
+
+[royal-avenue]
+name = "Royal Avenue"
+story_order = 22
+is_encounter_area = false
+nearby = [
+  { location_id = "alola-route-6", direction = "North" },
+  { location_id = "alola-route-7", direction = "East" },
+]
+
+[alola-route-7]
+story_order = 23
+nearby = [
+  { location_id = "royal-avenue", direction = "West" },
+  { location_id = "wela-volcano-park", direction = "North" },
+  { location_id = "alola-route-8", direction = "North" },
+]
+
+[wela-volcano-park]
+story_order = 24
+nearby = [{ location_id = "alola-route-7", direction = "South" }]
+trainer_ids = ["totem-salazzle"]
+
+[alola-route-8]
+story_order = 25
+nearby = [
+  { location_id = "alola-route-7", direction = "South" },
+  { location_id = "alola-route-5", direction = "West" },
+  { location_id = "lush-jungle", direction = "South" },
+  { location_id = "digletts-tunnel", direction = "East" },
+]
+
+[lush-jungle]
+story_order = 26
+nearby = [{ location_id = "alola-route-8", direction = "North" }]
+trainer_ids = ["totem-lurantis"]
+
+[digletts-tunnel]
+story_order = 27
+nearby = [
+  { location_id = "alola-route-8", direction = "West" },
+  { location_id = "alola-route-9", direction = "East" },
+]
+
+[alola-route-9]
+story_order = 28
+nearby = [
+  { location_id = "digletts-tunnel", direction = "West" },
+  { location_id = "konikoni-city", direction = "South" },
+  { location_id = "memorial-hill", direction = "East" },
+]
+
+[konikoni-city]
+name = "Konikoni City"
+story_order = 29
+is_encounter_area = false
+nearby = [{ location_id = "alola-route-9", direction = "North" }]
+trainer_ids = ["kahuna-olivia"]
+
+[memorial-hill]
+story_order = 30
+nearby = [
+  { location_id = "alola-route-9", direction = "West" },
+  { location_id = "akala-outskirts", direction = "East" },
+]
+
+[akala-outskirts]
+story_order = 31
+nearby = [
+  { location_id = "memorial-hill", direction = "West" },
+  { location_id = "ruins-of-life", direction = "East" },
+]
+
+[ruins-of-life]
+story_order = 32
+nearby = [{ location_id = "akala-outskirts", direction = "West" }]
+
+[hano-beach]
+story_order = 33
+nearby = [{ location_id = "heahea-city", direction = "West" }]
+
+# --- Ula'ula Island ---
+
+[malie-city]
+story_order = 34
+nearby = [
+  { location_id = "malie-garden", direction = "North" },
+  { location_id = "alola-route-10", direction = "West" },
+  { location_id = "alola-route-11", direction = "South" },
+  { location_id = "aether-paradise", direction = "South" },
+]
+trainer_ids = [
+  "rival-hau-4-rowlet",
+  "rival-hau-4-litten",
+  "rival-hau-4-popplio",
+  "kahuna-nanu",
+]
+
+[malie-garden]
+story_order = 35
+nearby = [{ location_id = "malie-city", direction = "South" }]
+trainer_ids = ["guzma-1-malie-garden"]
+
+[alola-route-10]
+story_order = 36
+nearby = [
+  { location_id = "malie-city", direction = "East" },
+  { location_id = "mount-hokulani", direction = "North" },
+]
+
+[mount-hokulani]
+story_order = 37
+nearby = [{ location_id = "alola-route-10", direction = "South" }]
+trainer_ids = ["totem-vikavolt"]
+
+[alola-route-11]
+story_order = 38
+nearby = [
+  { location_id = "malie-city", direction = "North" },
+  { location_id = "alola-route-12", direction = "South" },
+]
+
+[alola-route-12]
+story_order = 39
+nearby = [
+  { location_id = "alola-route-11", direction = "North" },
+  { location_id = "blush-mountain", direction = "North" },
+  { location_id = "secluded-shore", direction = "South" },
+  { location_id = "alola-route-13", direction = "West" },
+]
+
+[blush-mountain]
+story_order = 40
+nearby = [{ location_id = "alola-route-12", direction = "South" }]
+
+[secluded-shore]
+story_order = 41
+nearby = [{ location_id = "alola-route-12", direction = "North" }]
+
+[alola-route-13]
+story_order = 42
+nearby = [
+  { location_id = "alola-route-12", direction = "East" },
+  { location_id = "tapu-village", direction = "West" },
+  { location_id = "haina-desert", direction = "North" },
+]
+
+[tapu-village]
+story_order = 43
+nearby = [
+  { location_id = "alola-route-13", direction = "East" },
+  { location_id = "alola-route-14", direction = "South" },
+  { location_id = "alola-route-15", direction = "West" },
+  { location_id = "mount-lanakila", direction = "North" },
+]
+
+[alola-route-14]
+story_order = 44
+nearby = [
+  { location_id = "tapu-village", direction = "North" },
+  { location_id = "thrifty-megamart", direction = "East" },
+]
+
+[thrifty-megamart]
+story_order = 45
+nearby = [{ location_id = "alola-route-14", direction = "West" }]
+trainer_ids = ["totem-mimikyu"]
+
+[alola-route-15]
+story_order = 46
+nearby = [
+  { location_id = "tapu-village", direction = "East" },
+  { location_id = "alola-route-16", direction = "North" },
+]
+
+[alola-route-16]
+story_order = 47
+nearby = [
+  { location_id = "alola-route-15", direction = "South" },
+  { location_id = "ulaula-meadow", direction = "East" },
+  { location_id = "alola-route-17", direction = "North" },
+]
+
+[ulaula-meadow]
+story_order = 48
+nearby = [
+  { location_id = "alola-route-16", direction = "West" },
+  { location_id = "lake-of-the-moone", direction = "North" },
+]
+
+[alola-route-17]
+story_order = 49
+nearby = [
+  { location_id = "alola-route-16", direction = "South" },
+  { location_id = "po-town", direction = "North" },
+]
+
+[po-town]
+name = "Po Town"
+story_order = 50
+is_encounter_area = false
+nearby = [{ location_id = "alola-route-17", direction = "South" }]
+trainer_ids = ["guzma-2-po-town"]
+
+# --- Aether Paradise ---
+
+[aether-paradise]
+story_order = 51
+nearby = [
+  { location_id = "malie-city", direction = "North" },
+  { location_id = "seafolk-village", direction = "South" },
+]
+trainer_ids = [
+  "gladion-2-aether-paradise",
+  "rival-hau-5-rowlet",
+  "rival-hau-5-litten",
+  "rival-hau-5-popplio",
+  "guzma-3-aether-paradise",
+  "lusamine-1-aether-paradise",
+]
+
+# --- Poni Island & Ultra Space ---
+
+[seafolk-village]
+story_order = 52
+nearby = [
+  { location_id = "aether-paradise", direction = "North" },
+  { location_id = "poni-wilds", direction = "East" },
+  { location_id = "exeggutor-island", direction = "West" },
+]
+
+[poni-wilds]
+story_order = 53
+nearby = [
+  { location_id = "seafolk-village", direction = "West" },
+  { location_id = "ancient-poni-path", direction = "North" },
+  { location_id = "poni-breaker-coast", direction = "East" },
+]
+
+[ancient-poni-path]
+story_order = 54
+nearby = [
+  { location_id = "poni-wilds", direction = "South" },
+  { location_id = "poni-breaker-coast", direction = "East" },
+  { location_id = "vast-poni-canyon", direction = "North" },
+  { location_id = "poni-grove", direction = "East" },
+]
+
+[poni-breaker-coast]
+story_order = 55
+nearby = [
+  { location_id = "poni-wilds", direction = "West" },
+  { location_id = "ancient-poni-path", direction = "West" },
+  { location_id = "ruins-of-hope", direction = "North" },
+]
+
+[ruins-of-hope]
+story_order = 56
+nearby = [{ location_id = "poni-breaker-coast", direction = "South" }]
+
+[exeggutor-island]
+story_order = 57
+nearby = [{ location_id = "seafolk-village", direction = "East" }]
+
+[vast-poni-canyon]
+story_order = 58
+nearby = [
+  { location_id = "ancient-poni-path", direction = "South" },
+  { location_id = "altar-of-the-moone", direction = "North" },
+]
+trainer_ids = [
+  "kahuna-hapu",
+  "totem-kommo-o",
+]
+
+[altar-of-the-moone]
+story_order = 59
+nearby = [
+  { location_id = "vast-poni-canyon", direction = "South" },
+  { location_id = "ultra-space", direction = "North" },
+]
+
+[ultra-space]
+name = "Ultra Space"
+story_order = 60
+is_encounter_area = false
+nearby = [{ location_id = "altar-of-the-moone", direction = "South" }]
+trainer_ids = ["lusamine-2-ultra-space"]
+
+# --- Mount Lanakila & Pokémon League ---
+
+[mount-lanakila]
+story_order = 61
+nearby = [
+  { location_id = "tapu-village", direction = "South" },
+  { location_id = "alola-pokemon-league", direction = "North" },
+]
+trainer_ids = [
+  "gladion-3-mount-lanakila",
+  "rival-hau-6-rowlet",
+  "rival-hau-6-litten",
+  "rival-hau-6-popplio",
+]
+
+[alola-pokemon-league]
+name = "Pokémon League"
+story_order = 62
+is_encounter_area = false
+nearby = [{ location_id = "mount-lanakila", direction = "South" }]
+trainer_ids = [
+  "elite-four-hala",
+  "elite-four-olivia",
+  "elite-four-acerola",
+  "elite-four-kahili",
+  "champion-kukui",
+]
+
+# --- Optional & Post-Game Locations ---
+
+[ruins-of-conflict]
+nearby = [{ location_id = "iki-town", direction = "South" }]
+
+[haina-desert]
+nearby = [
+  { location_id = "alola-route-13", direction = "South" },
+  { location_id = "ruins-of-abundance", direction = "North" },
+]
+
+[ruins-of-abundance]
+nearby = [{ location_id = "haina-desert", direction = "South" }]
+
+[lake-of-the-moone]
+nearby = [{ location_id = "ulaula-meadow", direction = "South" }]
+
+[poni-grove]
+nearby = [
+  { location_id = "ancient-poni-path", direction = "West" },
+  { location_id = "poni-plains", direction = "North" },
+]
+
+[poni-plains]
+nearby = [
+  { location_id = "poni-grove", direction = "South" },
+  { location_id = "poni-coast", direction = "North" },
+  { location_id = "poni-meadow", direction = "East" },
+]
+
+[poni-meadow]
+nearby = [
+  { location_id = "poni-plains", direction = "West" },
+  { location_id = "resolution-cave", direction = "North" },
+]
+
+[resolution-cave]
+nearby = [{ location_id = "poni-meadow", direction = "South" }]
+
+[poni-coast]
+nearby = [
+  { location_id = "poni-plains", direction = "South" },
+  { location_id = "poni-gauntlet", direction = "East" },
+]
+
+[poni-gauntlet]
+nearby = [
+  { location_id = "poni-coast", direction = "West" },
+  { location_id = "battle-tree", direction = "North" },
+]
+
+[battle-tree]
+name = "Battle Tree"
+is_encounter_area = false
+nearby = [{ location_id = "poni-gauntlet", direction = "South" }]
+
+[verdant-cavern--trial-site]
+nearby = [{ location_id = "verdant-cavern", direction = "South" }]
+
+[poke-pelago]
+
+[kalos-route-12]
+is_encounter_area = false
