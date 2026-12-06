@@ -371,7 +371,7 @@ export function SettingsDrawer({
           >
             <span className="inline-flex items-center gap-2">
               <MessageSquarePlus className="h-4 w-4 text-slate-500" />
-              <span>Send Beta Feedback on GitHub</span>
+              <span>Send Beta Feedback</span>
             </span>
             <span className="text-[11px] font-normal text-slate-400">↗</span>
           </a>

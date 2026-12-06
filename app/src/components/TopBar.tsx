@@ -310,8 +310,8 @@ export function TopBar({
             href={feedbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            title="Report a bug or share beta feedback on GitHub"
-            aria-label="Send beta feedback on GitHub"
+            title="Report a bug or share beta feedback"
+            aria-label="Send beta feedback"
             className={`hidden sm:inline-flex lg:px-2.5 ${chipClass}`}
           >
             <MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" />

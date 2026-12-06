@@ -38,7 +38,7 @@ import {
   getTrainerRouteQueue,
   getUpNextBossAfterDefeat,
 } from "./data/dex";
-import { buildFeedbackIssueUrl } from "./data/feedback";
+import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
 import { buildOmnisearchIndex } from "./data/search";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
@@ -216,7 +216,7 @@ function WorkspaceShell({
 
   const feedbackUrl = useMemo(
     () =>
-      buildFeedbackIssueUrl({
+      buildFeedbackUrl({
         gameId: bundle.meta.id,
         gameName: bundle.meta.name,
         workspaceMode,
