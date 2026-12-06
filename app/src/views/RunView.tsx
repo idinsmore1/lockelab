@@ -3,7 +3,13 @@ import { Check, Pencil, Plus, Search, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { BossVsSprite } from "../components/TrainerSprite";
 import { POKEMONDB_TYPE_COLORS } from "../components/TypeBadge";
-import { getNextBoss, type DerivedDexIndex } from "../data/dex";
+import {
+  formatTrainerDisplayName,
+  getDisplayedBossEntries,
+  getNextBoss,
+  isMajorStoryBattle,
+  type DerivedDexIndex,
+} from "../data/dex";
 import { normalizeSlug } from "../data/format";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, TrainerEntry } from "../types/bundle";
@@ -76,11 +82,45 @@ const BOSS_TYPE_STYLES: Record<string, [string, string]> = {
   fairy: ["border-rose-200 bg-gradient-to-br from-rose-50/85 via-pink-50/40 to-fuchsia-100/55", "ring-[#ee99ee]"],
 };
 
-function getBossTypeStyle(specialtyType: string | null): BossTypeStyle {
-  if (!specialtyType) return DEFAULT_BOSS_TYPE_STYLE;
-  const type = specialtyType.trim().toLowerCase();
-  const entry = BOSS_TYPE_STYLES[type];
-  return entry ? { cardTint: entry[0], ring: entry[1], badgeBg: POKEMONDB_TYPE_COLORS[type] } : DEFAULT_BOSS_TYPE_STYLE;
+const STORY_CATEGORY_STYLES: Record<string, { style: BossTypeStyle; label: string }> = {
+  rival: {
+    label: "Rival",
+    style: {
+      cardTint: "border-sky-200/90 bg-gradient-to-br from-sky-50/85 via-blue-50/35 to-amber-50/55",
+      badgeBg: "#0284c7",
+      ring: "ring-sky-500",
+    },
+  },
+  evil_team: {
+    label: "Evil Team",
+    style: {
+      cardTint: "border-rose-200/90 bg-gradient-to-br from-rose-50/80 via-fuchsia-50/35 to-purple-100/55",
+      badgeBg: "#be123c",
+      ring: "ring-rose-500",
+    },
+  },
+  story: {
+    label: "Story",
+    style: {
+      cardTint: "border-violet-200 bg-gradient-to-br from-violet-50/85 via-slate-50/50 to-indigo-100/55",
+      badgeBg: "#6d28d9",
+      ring: "ring-violet-500",
+    },
+  },
+};
+
+function getBossTypeStyle(trainer: Pick<TrainerEntry, "specialty_type" | "boss_category">): BossTypeStyle {
+  if (trainer.specialty_type) {
+    const type = trainer.specialty_type.trim().toLowerCase();
+    const entry = BOSS_TYPE_STYLES[type];
+    if (entry) {
+      return { cardTint: entry[0], ring: entry[1], badgeBg: POKEMONDB_TYPE_COLORS[type] };
+    }
+  }
+  if (trainer.boss_category && trainer.boss_category in STORY_CATEGORY_STYLES) {
+    return STORY_CATEGORY_STYLES[trainer.boss_category].style;
+  }
+  return DEFAULT_BOSS_TYPE_STYLE;
 }
 
 function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): string {
@@ -92,9 +132,47 @@ function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): s
   return candidate;
 }
 
-function formatSpecialty(specialtyType: string | null, trainerClass: string): string {
-  const trimmed = specialtyType?.trim();
-  return trimmed ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1) : trainerClass;
+function formatSpecialty(
+  trainer: Pick<TrainerEntry, "specialty_type" | "trainer_class" | "boss_category">,
+): string {
+  const trimmed = trainer.specialty_type?.trim();
+  if (trimmed) {
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  }
+  if (trainer.boss_category && trainer.boss_category in STORY_CATEGORY_STYLES) {
+    return STORY_CATEGORY_STYLES[trainer.boss_category].label;
+  }
+  return trainer.trainer_class;
+}
+
+function formatBossCardTitle(bundle: GameBundle, trainer: TrainerEntry): string {
+  if (!isMajorStoryBattle(trainer)) {
+    return trainer.name;
+  }
+  if (trainer.boss_category === "rival" && bundle.meta.generation === 4) {
+    return "Barry";
+  }
+  const stripped = trainer.name.replace(/^Commanders\s+/i, "").trim();
+  if (stripped !== trainer.name) {
+    return stripped;
+  }
+  return formatTrainerDisplayName(trainer).replace(/^(?:Commander|Galactic Boss)\s+/i, "");
+}
+
+function getBossLocationSubtitle(bundle: GameBundle, trainer: TrainerEntry): string | null {
+  if (!isMajorStoryBattle(trainer)) {
+    return null;
+  }
+  if (trainer.notes) {
+    const [prefix] = trainer.notes.split(" — ");
+    if (prefix?.trim()) {
+      return prefix.trim();
+    }
+  }
+  if (trainer.location_id && bundle.locations[trainer.location_id]) {
+    return bundle.locations[trainer.location_id].name;
+  }
+  return null;
 }
 
 function BossCard({
@@ -116,8 +194,14 @@ function BossCard({
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
 }): ReactElement {
-  const specialtyLabel = formatSpecialty(trainer.specialty_type, trainer.trainer_class);
-  const typeStyle = getBossTypeStyle(trainer.specialty_type);
+  const cardTitle = formatBossCardTitle(bundle, trainer);
+  const locationSubtitle = getBossLocationSubtitle(bundle, trainer);
+  const specialtyLabel = formatSpecialty(trainer);
+  const typeStyle = getBossTypeStyle(trainer);
+  const aceLevel =
+    trainer.level_cap === null && trainer.party.length > 0
+      ? Math.max(...trainer.party.map((mon) => mon.level))
+      : null;
 
   const cardClasses = isNext
     ? `border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] hover:bg-[var(--ce-header-chip-hover)] ring-2 ring-offset-1 shadow-xs ${typeStyle.ring}`
@@ -155,11 +239,11 @@ function BossCard({
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onOpenTab("trainer", bossId, trainer.name)}
+      onClick={() => onOpenTab("trainer", bossId, locationSubtitle ? `${cardTitle} (${locationSubtitle})` : cardTitle)}
       onKeyDown={(event) => {
         if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
           event.preventDefault();
-          onOpenTab("trainer", bossId, trainer.name);
+          onOpenTab("trainer", bossId, locationSubtitle ? `${cardTitle} (${locationSubtitle})` : cardTitle);
         }
       }}
       className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-xl border text-left transition ${FOCUS_RING} ${
@@ -179,8 +263,13 @@ function BossCard({
       />
 
       <div className="relative z-10 pr-11 sm:pr-16">
-        <div className="truncate text-sm font-bold">{trainer.name}</div>
-        <div className="mt-1.5 flex items-center gap-1.5">
+        <div className="truncate text-sm font-bold">{cardTitle}</div>
+        {locationSubtitle && (
+          <div className={`truncate text-[11px] font-medium ${isNext ? "text-[var(--ce-header-muted)]" : "text-slate-500"}`}>
+            {locationSubtitle}
+          </div>
+        )}
+        <div className={`${locationSubtitle ? "mt-1" : "mt-1.5"} flex items-center gap-1.5`}>
           <span
             style={{ backgroundColor: typeStyle.badgeBg, textShadow: "0 1px 2px rgba(0, 0, 0, 0.45)" }}
             className="inline-flex items-center rounded-md border border-black/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase shadow-2xs"
@@ -205,6 +294,13 @@ function BossCard({
               Cap
             </span>
             Lv. {trainer.level_cap}
+          </span>
+        ) : aceLevel !== null ? (
+          <span className="inline-flex items-baseline gap-1 text-xs font-bold text-slate-700 tabular-nums">
+            <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+              Ace
+            </span>
+            Lv. {aceLevel}
           </span>
         ) : (
           <span />
@@ -420,6 +516,7 @@ function RunViewImpl({
 }: RunViewProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [showAllBosses, setShowAllBosses] = useState(false);
+  const [showStoryBattles, setShowStoryBattles] = useState(false);
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
@@ -592,9 +689,18 @@ function RunViewImpl({
   }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
 
   const hasNonGymBosses = dexIndex.bosses.length > dexIndex.gymLeaders.length;
+  const hasStoryBattles = dexIndex.storyBattles.length > 0;
   const displayedBosses = useMemo(
-    () => (showAllBosses || dexIndex.gymLeaders.length === 0 ? dexIndex.bosses : dexIndex.gymLeaders),
-    [dexIndex.bosses, dexIndex.gymLeaders, showAllBosses],
+    () =>
+      getDisplayedBossEntries(bundle, dexIndex, run, {
+        showLeague: showAllBosses,
+        showStoryBattles,
+      }),
+    [bundle, dexIndex, run, showAllBosses, showStoryBattles],
+  );
+  const hasStarterPlaceholderRivals = useMemo(
+    () => showStoryBattles && displayedBosses.some((entry) => entry.isStarterPlaceholder),
+    [displayedBosses, showStoryBattles],
   );
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
 
@@ -634,18 +740,42 @@ function RunViewImpl({
       {displayedBosses.length > 0 && (
         <section className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"}`}>
           <div className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-            <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Gym leaders</h2>
-            {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
-                <input
-                  type="checkbox"
-                  checked={showAllBosses}
-                  onChange={(event) => setShowAllBosses(event.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                />
-                Show Elite Four &amp; Champion
-              </label>
-            )}
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
+                {showStoryBattles ? "Bosses & story battles" : "Gym leaders"}
+              </h2>
+              {hasStarterPlaceholderRivals && (
+                <span className="text-[11px] text-slate-500">
+                  Log your starter below to match your rival&apos;s exact team
+                </span>
+              )}
+            </div>
+            {(hasNonGymBosses && dexIndex.gymLeaders.length > 0) || hasStoryBattles ? (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                {hasNonGymBosses && dexIndex.gymLeaders.length > 0 && (
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
+                    <input
+                      type="checkbox"
+                      checked={showAllBosses}
+                      onChange={(event) => setShowAllBosses(event.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                    />
+                    Show Elite Four &amp; Champion
+                  </label>
+                )}
+                {hasStoryBattles && (
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
+                    <input
+                      type="checkbox"
+                      checked={showStoryBattles}
+                      onChange={(event) => setShowStoryBattles(event.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                    />
+                    Show Major Story Battles
+                  </label>
+                )}
+              </div>
+            ) : null}
           </div>
 
           <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 ${isCompact ? "gap-1.5" : "gap-2.5"}`}>
