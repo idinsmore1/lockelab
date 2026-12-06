@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,6 +8,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { useNewTabGesture } from "../hooks/useNewTabGesture";
+import { loadJson, saveJson } from "./storage";
 import {
   makeTabId,
   RUN_TAB,
@@ -281,44 +282,30 @@ function isTabDescriptor(value: unknown): value is TabDescriptor {
 }
 
 function loadPersistedTabs(runId: string): TabWorkspaceState | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  try {
-    const raw = window.localStorage.getItem(getTabStorageKey(runId));
-    if (!raw) {
+  return loadJson(getTabStorageKey(runId), (raw) => {
+    if (!raw) return null;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed !== "object" || parsed === null) return null;
+      const record = parsed as Record<string, unknown>;
+      if (!Array.isArray(record.tabs) || typeof record.activeTabId !== "string") {
+        return null;
+      }
+      return normalizeWorkspaceState({
+        tabs: record.tabs.filter(isTabDescriptor),
+        activeTabId: record.activeTabId,
+      });
+    } catch {
       return null;
     }
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) {
-      return null;
-    }
-    const record = parsed as Record<string, unknown>;
-    if (!Array.isArray(record.tabs) || typeof record.activeTabId !== "string") {
-      return null;
-    }
-    const validTabs = record.tabs.filter(isTabDescriptor);
-    return normalizeWorkspaceState({
-      tabs: validTabs,
-      activeTabId: record.activeTabId,
-    });
-  } catch {
-    return null;
-  }
+  });
 }
 
 function savePersistedTabs(runId: string, state: TabWorkspaceState): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.localStorage.setItem(
-      getTabStorageKey(runId),
-      JSON.stringify({ tabs: state.tabs, activeTabId: state.activeTabId }),
-    );
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
+  saveJson(getTabStorageKey(runId), {
+    tabs: state.tabs,
+    activeTabId: state.activeTabId,
+  });
 }
 
 interface HistoryTabState {
@@ -449,110 +436,7 @@ export function TabProvider({
   const workspaceRef = useRef(internalState.workspace);
   workspaceRef.current = internalState.workspace;
 
-  const newTabModifierHeldRef = useRef(false);
-  const longPressNewTabRef = useRef(false);
-
-  // Track modifier keys (Cmd / Ctrl / Alt) on desktop and touch long-press (>= 450ms)
-  // on mobile so either opens any clicked entity link in a new tab.
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const LONG_PRESS_MS = 450;
-    const MOVE_TOLERANCE_PX = 10;
-
-    let touchStartTime = 0;
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchMoved = false;
-    let clearLongPressTimer: number | null = null;
-
-    const syncModifier = (event: KeyboardEvent | MouseEvent): void => {
-      newTabModifierHeldRef.current =
-        event.metaKey || event.ctrlKey || event.altKey;
-    };
-    const resetModifier = (): void => {
-      newTabModifierHeldRef.current = false;
-      longPressNewTabRef.current = false;
-    };
-
-    const handlePointerDown = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch") {
-        return;
-      }
-      touchStartTime = Date.now();
-      touchStartX = event.clientX;
-      touchStartY = event.clientY;
-      touchMoved = false;
-    };
-
-    const handlePointerMove = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch" || touchStartTime === 0 || touchMoved) {
-        return;
-      }
-      if (
-        Math.abs(event.clientX - touchStartX) > MOVE_TOLERANCE_PX ||
-        Math.abs(event.clientY - touchStartY) > MOVE_TOLERANCE_PX
-      ) {
-        touchMoved = true;
-      }
-    };
-
-    const handlePointerUp = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch" || touchStartTime === 0) {
-        return;
-      }
-      const heldMs = Date.now() - touchStartTime;
-      const wasLongPress = !touchMoved && heldMs >= LONG_PRESS_MS;
-      touchStartTime = 0;
-      touchMoved = false;
-
-      if (wasLongPress) {
-        longPressNewTabRef.current = true;
-        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-          try {
-            navigator.vibrate(15);
-          } catch {
-            // Ignore unsupported vibration
-          }
-        }
-        if (clearLongPressTimer !== null) {
-          window.clearTimeout(clearLongPressTimer);
-        }
-        clearLongPressTimer = window.setTimeout(() => {
-          longPressNewTabRef.current = false;
-          clearLongPressTimer = null;
-        }, 250);
-      }
-    };
-
-    const handlePointerCancel = (): void => {
-      touchStartTime = 0;
-      touchMoved = false;
-    };
-
-    window.addEventListener("mousedown", syncModifier, true);
-    window.addEventListener("keydown", syncModifier, true);
-    window.addEventListener("keyup", syncModifier, true);
-    window.addEventListener("pointerdown", handlePointerDown, true);
-    window.addEventListener("pointermove", handlePointerMove, true);
-    window.addEventListener("pointerup", handlePointerUp, true);
-    window.addEventListener("pointercancel", handlePointerCancel, true);
-    window.addEventListener("blur", resetModifier);
-    return () => {
-      if (clearLongPressTimer !== null) {
-        window.clearTimeout(clearLongPressTimer);
-      }
-      window.removeEventListener("mousedown", syncModifier, true);
-      window.removeEventListener("keydown", syncModifier, true);
-      window.removeEventListener("keyup", syncModifier, true);
-      window.removeEventListener("pointerdown", handlePointerDown, true);
-      window.removeEventListener("pointermove", handlePointerMove, true);
-      window.removeEventListener("pointerup", handlePointerUp, true);
-      window.removeEventListener("pointercancel", handlePointerCancel, true);
-      window.removeEventListener("blur", resetModifier);
-    };
-  }, []);
+  const { newTabModifierHeldRef, longPressNewTabRef } = useNewTabGesture();
 
   const initialHashRef = useRef<string>(
     typeof window !== "undefined" ? window.location.hash : "",
@@ -688,61 +572,8 @@ export function TabProvider({
     };
   }, [runId, gameId]);
 
-  const openTab = useCallback(
-    (
-      kind: TabKind,
-      slug: string,
-      label: string,
-      options?: OpenTabOptions,
-    ): void => {
-      const tab: TabDescriptor =
-        kind === "run"
-          ? RUN_TAB
-          : {
-              id: makeTabId(kind, slug),
-              kind,
-              slug,
-              label,
-            };
-
-      const triggeredByLongPress = longPressNewTabRef.current;
-      longPressNewTabRef.current = false;
-
-      const openInNewTab =
-        Boolean(options?.newTab) ||
-        newTabModifierHeldRef.current ||
-        triggeredByLongPress;
-      const replaceActive = !openInNewTab;
-
-      const current = workspaceRef.current;
-      const wasAlreadyOpen = current.tabs.some((t) => t.id === tab.id);
-      const next = tabReducer(current, {
-        type: "OPEN_TAB",
-        tab,
-        replaceActive,
-      });
-      if (next === current) {
-        return;
-      }
-
-      workspaceRef.current = next;
-      dispatch({ type: "OPEN_TAB", tab, replaceActive });
-
-      if (triggeredByLongPress && !wasAlreadyOpen && tab.kind !== "run") {
-        onLongPressNewTabRef.current?.(tab);
-      }
-
-      if (next.activeTabId !== current.activeTabId) {
-        pushTabHistory(tab, runId, gameId);
-      } else {
-        replaceTabHistory(tab, runId, gameId);
-      }
-    },
-    [runId, gameId],
-  );
-
-  const activateTab = useCallback(
-    (tabId: string): void => {
+  const actions = useMemo(() => {
+    const activateTab = (tabId: string): void => {
       const current = workspaceRef.current;
       const target = current.tabs.find((t) => t.id === tabId);
       if (!target || current.activeTabId === tabId) {
@@ -753,33 +584,75 @@ export function TabProvider({
       workspaceRef.current = next;
       dispatch({ type: "ACTIVATE_TAB", tabId });
       pushTabHistory(target, runId, gameId);
-    },
-    [runId, gameId],
-  );
+    };
 
-  const closeTab = useCallback(
-    (tabId: string): void => {
-      const current = workspaceRef.current;
-      const next = tabReducer(current, { type: "CLOSE_TAB", tabId });
-      if (next === current) {
-        return;
-      }
+    return {
+      openTab: (
+        kind: TabKind,
+        slug: string,
+        label: string,
+        options?: OpenTabOptions,
+      ): void => {
+        const tab: TabDescriptor =
+          kind === "run"
+            ? RUN_TAB
+            : { id: makeTabId(kind, slug), kind, slug, label };
 
-      workspaceRef.current = next;
-      dispatch({ type: "CLOSE_TAB", tabId });
+        const triggeredByLongPress = longPressNewTabRef.current;
+        longPressNewTabRef.current = false;
 
-      if (next.activeTabId !== current.activeTabId) {
-        const nextActive =
-          next.tabs.find((t) => t.id === next.activeTabId) ?? RUN_TAB;
-        replaceTabHistory(nextActive, runId, gameId);
-      }
-    },
-    [runId, gameId],
-  );
+        const openInNewTab =
+          Boolean(options?.newTab) ||
+          newTabModifierHeldRef.current ||
+          triggeredByLongPress;
+        const replaceActive = !openInNewTab;
 
-  const openRunTab = useCallback((): void => {
-    activateTab(RUN_TAB.id);
-  }, [activateTab]);
+        const current = workspaceRef.current;
+        const wasAlreadyOpen = current.tabs.some((t) => t.id === tab.id);
+        const next = tabReducer(current, {
+          type: "OPEN_TAB",
+          tab,
+          replaceActive,
+        });
+        if (next === current) {
+          return;
+        }
+
+        workspaceRef.current = next;
+        dispatch({ type: "OPEN_TAB", tab, replaceActive });
+
+        if (triggeredByLongPress && !wasAlreadyOpen && tab.kind !== "run") {
+          onLongPressNewTabRef.current?.(tab);
+        }
+
+        if (next.activeTabId !== current.activeTabId) {
+          pushTabHistory(tab, runId, gameId);
+        } else {
+          replaceTabHistory(tab, runId, gameId);
+        }
+      },
+      activateTab,
+      closeTab: (tabId: string): void => {
+        const current = workspaceRef.current;
+        const next = tabReducer(current, { type: "CLOSE_TAB", tabId });
+        if (next === current) {
+          return;
+        }
+
+        workspaceRef.current = next;
+        dispatch({ type: "CLOSE_TAB", tabId });
+
+        if (next.activeTabId !== current.activeTabId) {
+          const nextActive =
+            next.tabs.find((t) => t.id === next.activeTabId) ?? RUN_TAB;
+          replaceTabHistory(nextActive, runId, gameId);
+        }
+      },
+      openRunTab: (): void => {
+        activateTab(RUN_TAB.id);
+      },
+    };
+  }, [runId, gameId, longPressNewTabRef, newTabModifierHeldRef]);
 
   const { tabs, activeTabId } = internalState.workspace;
   const activeTab = useMemo(
@@ -792,12 +665,9 @@ export function TabProvider({
       tabs,
       activeTab,
       activeTabId,
-      openTab,
-      activateTab,
-      closeTab,
-      openRunTab,
+      ...actions,
     }),
-    [tabs, activeTab, activeTabId, openTab, activateTab, closeTab, openRunTab],
+    [tabs, activeTab, activeTabId, actions],
   );
 
   return (

@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -17,6 +16,7 @@ import type {
   TrainerProgress,
 } from "../types/run";
 import { isPlainObject } from "./guards";
+import { loadJson, saveJson } from "./storage";
 
 export const RUNS_STORAGE_KEY = "catchem:runs:v1";
 
@@ -67,23 +67,9 @@ function isEncounterRecord(value: unknown): value is EncounterRecord {
   if (!baseValid) return false;
 
   if (
-    value.ability !== undefined &&
-    value.ability !== null &&
-    typeof value.ability !== "string"
-  ) {
-    return false;
-  }
-  if (
-    value.nature !== undefined &&
-    value.nature !== null &&
-    typeof value.nature !== "string"
-  ) {
-    return false;
-  }
-  if (
-    value.heldItem !== undefined &&
-    value.heldItem !== null &&
-    typeof value.heldItem !== "string"
+    (["ability", "nature", "heldItem"] as const).some(
+      (k) => value[k] !== undefined && value[k] !== null && typeof value[k] !== "string",
+    )
   ) {
     return false;
   }
@@ -329,6 +315,18 @@ export function countPartyMembers(
   return count;
 }
 
+function withEncounters(
+  run: RunState,
+  encounters: Record<string, EncounterRecord>,
+  partyOrder = run.partyOrder,
+): RunState {
+  return {
+    ...run,
+    encounters,
+    partyOrder: normalizePartyOrder(encounters, partyOrder),
+  };
+}
+
 /**
  * Update the currently active run in state, returning state unchanged if no active run exists.
  */
@@ -471,15 +469,10 @@ export function runReducer(
         ) {
           nextRecord.status = "box";
         }
-        const nextEncounters = {
+        return withEncounters(run, {
           ...run.encounters,
           [nextRecord.locationId]: nextRecord,
-        };
-        return {
-          ...run,
-          encounters: nextEncounters,
-          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
-        };
+        });
       });
     }
 
@@ -490,11 +483,7 @@ export function runReducer(
         }
         const nextEncounters = { ...run.encounters };
         delete nextEncounters[action.locationId];
-        return {
-          ...run,
-          encounters: nextEncounters,
-          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
-        };
+        return withEncounters(run, nextEncounters);
       });
     }
 
@@ -504,30 +493,23 @@ export function runReducer(
         if (!existing) {
           return run;
         }
-        let nextStatus = action.status;
-        if (
-          nextStatus === "party" &&
+        const nextStatus =
+          action.status === "party" &&
           countPartyMembers(run.encounters, action.locationId) >= MAX_PARTY_SIZE
-        ) {
-          nextStatus = "box";
-        }
+            ? "box"
+            : action.status;
         const nextDeathNote =
           nextStatus === "dead" && action.deathNote !== undefined
             ? action.deathNote
             : existing.deathNote;
-        const nextEncounters = {
+        return withEncounters(run, {
           ...run.encounters,
           [action.locationId]: {
             ...existing,
             status: nextStatus,
             deathNote: nextDeathNote,
           },
-        };
-        return {
-          ...run,
-          encounters: nextEncounters,
-          partyOrder: normalizePartyOrder(nextEncounters, run.partyOrder),
-        };
+        });
       });
     }
 
@@ -632,11 +614,7 @@ export function runReducer(
         const replacedOrder = prevOrder.map((id) =>
           id === action.outgoingLocationId ? action.incomingLocationId : id,
         );
-        return {
-          ...run,
-          encounters: nextEncounters,
-          partyOrder: normalizePartyOrder(nextEncounters, replacedOrder),
-        };
+        return withEncounters(run, nextEncounters, replacedOrder);
       });
     }
 
@@ -692,61 +670,44 @@ function emptyRuns(): PersistedRunsV1 {
  * Safely load persisted runs from `localStorage`, validating shape and falling back cleanly.
  */
 export function loadPersistedRuns(): PersistedRunsV1 {
-  try {
-    const storage =
-      typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
-    if (!storage) {
-      return emptyRuns();
-    }
-    const raw = storage.getItem(RUNS_STORAGE_KEY);
-    if (!raw) {
-      return emptyRuns();
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      !isPlainObject(parsed) ||
-      parsed.version !== 1 ||
-      !Array.isArray(parsed.runs)
-    ) {
-      return emptyRuns();
-    }
-
-    const runs: RunState[] = [];
-    for (const item of parsed.runs) {
-      const validated = validateAndCloneRunFields(item);
-      if (validated.ok && validated.data.id) {
-        runs.push(toRunState(validated.data, validated.data.id));
+  return loadJson(RUNS_STORAGE_KEY, (raw) => {
+    if (!raw) return emptyRuns();
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        !isPlainObject(parsed) ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.runs)
+      ) {
+        return emptyRuns();
       }
+
+      const runs: RunState[] = [];
+      for (const item of parsed.runs) {
+        const validated = validateAndCloneRunFields(item);
+        if (validated.ok && validated.data.id) {
+          runs.push(toRunState(validated.data, validated.data.id));
+        }
+      }
+
+      const activeRunId =
+        typeof parsed.activeRunId === "string" &&
+        runs.some((run) => run.id === parsed.activeRunId)
+          ? parsed.activeRunId
+          : (runs[0]?.id ?? null);
+
+      return { version: 1, activeRunId, runs };
+    } catch {
+      return emptyRuns();
     }
-
-    const activeRunId =
-      typeof parsed.activeRunId === "string" &&
-      runs.some((run) => run.id === parsed.activeRunId)
-        ? parsed.activeRunId
-        : (runs[0]?.id ?? null);
-
-    return {
-      version: 1,
-      activeRunId,
-      runs,
-    };
-  } catch {
-    return emptyRuns();
-  }
+  });
 }
 
 /**
  * Safely persist runs state to `localStorage`.
  */
 export function savePersistedRuns(state: PersistedRunsV1): void {
-  try {
-    const storage =
-      typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
-    if (!storage) return;
-    storage.setItem(RUNS_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota or restricted-environment errors.
-  }
+  saveJson(RUNS_STORAGE_KEY, state);
 }
 
 /**
@@ -868,145 +829,76 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     [activeRun],
   );
 
-  const createRun = useCallback(
-    (gameId: string, name: string, defaultRules: string[]): RunState => {
-      const run = createNewRun(gameId, name, defaultRules);
-      dispatch({ type: "CREATE_RUN", run });
-      return run;
-    },
+  const actions = useMemo(
+    () => ({
+      createRun: (
+        gameId: string,
+        name: string,
+        defaultRules: string[],
+      ): RunState => {
+        const run = createNewRun(gameId, name, defaultRules);
+        dispatch({ type: "CREATE_RUN", run });
+        return run;
+      },
+      selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
+      renameRun: (runId: string, name: string) =>
+        dispatch({ type: "RENAME_RUN", runId, name }),
+      deleteRun: (runId: string) => dispatch({ type: "DELETE_RUN", runId }),
+      setRules: (rules: string[]) => dispatch({ type: "SET_RULES", rules }),
+      upsertEncounter: (record: EncounterRecord) =>
+        dispatch({ type: "UPSERT_ENCOUNTER", record }),
+      deleteEncounter: (locationId: string) =>
+        dispatch({ type: "DELETE_ENCOUNTER", locationId }),
+      setPokemonStatus: (
+        locationId: string,
+        status: PokemonStatus,
+        deathNote?: string,
+      ) => dispatch({ type: "SET_POKEMON_STATUS", locationId, status, deathNote }),
+      swapPartyMember: (
+        incomingLocationId: string,
+        outgoingLocationId: string,
+      ) =>
+        dispatch({
+          type: "SWAP_PARTY_MEMBER",
+          incomingLocationId,
+          outgoingLocationId,
+        }),
+      reorderParty: (locationId: string, toIndex: number) =>
+        dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
+      evolveEncounter: (locationId: string, newPokemonSlug: string) =>
+        dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug }),
+      setTrainerBeaten: (
+        trainerId: string,
+        beaten: boolean,
+        notes?: string,
+      ) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
+      addCustomLocation: (location: CustomLocation) =>
+        dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
+      removeCustomLocation: (locationId: string) =>
+        dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId }),
+      importRunJson: (
+        raw: string,
+      ): { ok: true; run: RunState } | { ok: false; error: string } => {
+        const result = parseImportedRunJson(raw);
+        if (result.ok) {
+          dispatch({ type: "IMPORT_RUN", run: result.run });
+        }
+        return result;
+      },
+    }),
     [],
   );
-
-  const selectRun = useCallback((runId: string): void => {
-    dispatch({ type: "SELECT_RUN", runId });
-  }, []);
-
-  const renameRun = useCallback((runId: string, name: string): void => {
-    dispatch({ type: "RENAME_RUN", runId, name });
-  }, []);
-
-  const deleteRun = useCallback((runId: string): void => {
-    dispatch({ type: "DELETE_RUN", runId });
-  }, []);
-
-  const setRules = useCallback((rules: string[]): void => {
-    dispatch({ type: "SET_RULES", rules });
-  }, []);
-
-  const upsertEncounter = useCallback((record: EncounterRecord): void => {
-    dispatch({ type: "UPSERT_ENCOUNTER", record });
-  }, []);
-
-  const deleteEncounter = useCallback((locationId: string): void => {
-    dispatch({ type: "DELETE_ENCOUNTER", locationId });
-  }, []);
-
-  const setPokemonStatus = useCallback(
-    (locationId: string, status: PokemonStatus, deathNote?: string): void => {
-      dispatch({ type: "SET_POKEMON_STATUS", locationId, status, deathNote });
-    },
-    [],
-  );
-
-  const swapPartyMember = useCallback(
-    (incomingLocationId: string, outgoingLocationId: string): void => {
-      dispatch({
-        type: "SWAP_PARTY_MEMBER",
-        incomingLocationId,
-        outgoingLocationId,
-      });
-    },
-    [],
-  );
-
-  const reorderParty = useCallback(
-    (locationId: string, toIndex: number): void => {
-      dispatch({ type: "REORDER_PARTY", locationId, toIndex });
-    },
-    [],
-  );
-
-  const evolveEncounter = useCallback(
-    (locationId: string, newPokemonSlug: string): void => {
-      dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug });
-    },
-    [],
-  );
-
-  const setTrainerBeaten = useCallback(
-    (trainerId: string, beaten: boolean, notes?: string): void => {
-      dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes });
-    },
-    [],
-  );
-
-  const addCustomLocation = useCallback((location: CustomLocation): void => {
-    dispatch({ type: "ADD_CUSTOM_LOCATION", location });
-  }, []);
-
-  const removeCustomLocation = useCallback((locationId: string): void => {
-    dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId });
-  }, []);
-
-  const importRunJson = useCallback(
-    (raw: string): { ok: true; run: RunState } | { ok: false; error: string } => {
-      const result = parseImportedRunJson(raw);
-      if (result.ok) {
-        dispatch({ type: "IMPORT_RUN", run: result.run });
-      }
-      return result;
-    },
-    [],
-  );
-
-  const exportActiveRunJson = useCallback((): string | null => {
-    return activeRun ? exportRunToJson(activeRun) : null;
-  }, [activeRun]);
 
   const value = useMemo<RunStoreValue>(
     () => ({
       state,
       runs: state.runs,
       activeRun,
-      createRun,
-      selectRun,
-      renameRun,
-      deleteRun,
-      setRules,
-      upsertEncounter,
-      deleteEncounter,
-      setPokemonStatus,
-      swapPartyMember,
-      reorderParty,
-      evolveEncounter,
-      setTrainerBeaten,
-      addCustomLocation,
-      removeCustomLocation,
-      importRunJson,
-      exportActiveRunJson,
+      ...actions,
+      exportActiveRunJson: () => (activeRun ? exportRunToJson(activeRun) : null),
       partyCount,
     }),
-    [
-      state,
-      activeRun,
-      createRun,
-      selectRun,
-      renameRun,
-      deleteRun,
-      setRules,
-      upsertEncounter,
-      deleteEncounter,
-      setPokemonStatus,
-      swapPartyMember,
-      reorderParty,
-      evolveEncounter,
-      setTrainerBeaten,
-      addCustomLocation,
-      removeCustomLocation,
-      importRunJson,
-      exportActiveRunJson,
-      partyCount,
-    ],
+    [state, activeRun, actions, partyCount],
   );
 
   return (
