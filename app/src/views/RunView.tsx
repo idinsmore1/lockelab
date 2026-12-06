@@ -225,10 +225,10 @@ function BossCard({
     ? {
         nextBeaten: true,
         title: "Mark as defeated",
-        label: "Next",
-        showCheck: false,
+        label: "Defeat",
+        showCheck: true,
         className:
-          "cursor-pointer rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-[2px] transition hover:bg-emerald-500/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
+          "inline-flex cursor-pointer items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-[2px] transition group-hover:border group-hover:border-white/25 group-hover:bg-white/90 group-hover:text-slate-800 hover:!border-emerald-300 hover:!bg-emerald-500 hover:!text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
       }
     : isBeaten
       ? {
@@ -342,8 +342,22 @@ function BossCard({
           title={actionBtn.title}
           className={actionBtn.className}
         >
-          {actionBtn.showCheck && <Check className="h-3 w-3" aria-hidden="true" />}
-          {actionBtn.label}
+          {isNext ? (
+            <>
+              <span className="tracking-wider uppercase group-hover:hidden group-focus-within:hidden">
+                Next
+              </span>
+              <span className="hidden items-center gap-0.5 group-hover:inline-flex group-focus-within:inline-flex">
+                <Check className="h-3 w-3" aria-hidden="true" />
+                Defeat
+              </span>
+            </>
+          ) : (
+            <>
+              {actionBtn.showCheck && <Check className="h-3 w-3" aria-hidden="true" />}
+              {actionBtn.label}
+            </>
+          )}
         </button>
       </div>
     </div>
