@@ -260,7 +260,9 @@ function BossCard({
       <BossVsSprite
         meta={bundle.meta}
         trainer={trainer}
-        className={`absolute top-0 right-0 h-full w-20 transition-opacity sm:w-28 ${
+        className={`absolute top-0 right-0 h-full transition-opacity ${
+          isParallel ? "w-20 md:w-20 xl:w-24" : "w-20 sm:w-28"
+        } ${
           isNext
             ? "opacity-95 group-hover:opacity-100"
             : isBeaten
@@ -269,7 +271,7 @@ function BossCard({
         }`}
       />
 
-      <div className="relative z-10 pr-11 sm:pr-16">
+      <div className={`relative z-10 ${isParallel ? "pr-12 md:pr-14 xl:pr-16" : "pr-11 sm:pr-16"}`}>
         <div className="truncate text-sm font-bold">{cardTitle}</div>
         {locationSubtitle && (
           <div className={`truncate text-[11px] font-medium ${isNext ? "text-[var(--ce-header-muted)]" : "text-slate-500"}`}>
@@ -753,8 +755,8 @@ function RunViewImpl({
       <div
         className={
           isParallel && displayedBosses.length > 0
-            ? `grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(265px,0.85fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] lg:items-start ${
-                isCompact ? "gap-3" : "gap-5"
+            ? `grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.85fr)] lg:grid-cols-[minmax(0,1.4fr)_minmax(255px,0.85fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] md:items-start ${
+                isCompact ? "gap-3" : "gap-4 xl:gap-5"
               }`
             : isCompact
               ? "space-y-3"
@@ -764,10 +766,10 @@ function RunViewImpl({
         {displayedBosses.length > 0 && (
           <section
             className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"} ${
-              isParallel ? "min-w-0 lg:order-2" : ""
+              isParallel ? "min-w-0 md:order-2 md:p-3.5 xl:p-4" : ""
             }`}
           >
-            <div className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-2.5 ${isCompact ? "mb-2.5" : "mb-4"}`}>
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                 <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
                   Boss Fights
@@ -808,7 +810,7 @@ function RunViewImpl({
 
             <div
               className={`grid ${
-                isParallel ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                isParallel ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
               } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
             >
               {displayedBosses.map((boss) => {
@@ -834,7 +836,7 @@ function RunViewImpl({
 
         <section
           className={`rounded-xl border border-slate-200 bg-white ${isCompact ? "p-3" : "p-4 sm:p-5"} ${
-            isParallel ? "min-w-0 lg:order-1" : ""
+            isParallel ? "min-w-0 md:order-1 md:p-4" : ""
           }`}
         >
         <div
@@ -857,7 +859,9 @@ function RunViewImpl({
                 onChange={(event) => setLocationSearch(event.target.value)}
                 placeholder="Search locations..."
                 aria-label="Search locations"
-                className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-7 pl-8 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none sm:w-44 sm:py-1.5 sm:text-xs sm:focus:w-56"
+                className={`w-full rounded-lg border border-slate-200 bg-white py-2 pr-7 pl-8 text-base text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none sm:py-1.5 sm:text-xs ${
+                  isParallel ? "sm:w-36 xl:w-44 xl:focus:w-52" : "sm:w-44 sm:focus:w-56"
+                }`}
               />
               {locationSearch && (
                 <button
