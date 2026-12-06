@@ -1,0 +1,15 @@
+[game]
+id = "leafgreen"
+name = "Pokémon LeafGreen"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "leafgreen"
+version_group = "firered-leafgreen"
+generation = 3
+region = "kanto"
+pokedex = "kanto"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/firered-leafgreen/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

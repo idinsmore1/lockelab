@@ -1,0 +1,977 @@
+# Pokémon Emerald boss metadata, Gym Leaders, Elite Four, Champion, and major story battles.
+
+# --- Gym Leaders, Elite Four & Champion (progression / level-cap bosses) ---
+
+[leader-roxanne]
+name = "Roxanne"
+trainer_class = "Leader"
+location_id = "rustboro-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 2
+badge_number = 1
+level_cap = 15
+specialty_type = "rock"
+notes = "Rustboro Gym Leader — Stone Badge"
+
+[[leader-roxanne.party]]
+pokemon_id = "geodude"
+level = 12
+ability = "rock-head"
+moves = ["tackle", "defense-curl", "rock-throw", "rock-tomb"]
+
+[[leader-roxanne.party]]
+pokemon_id = "geodude"
+level = 12
+ability = "rock-head"
+moves = ["tackle", "defense-curl", "rock-throw", "rock-tomb"]
+
+[[leader-roxanne.party]]
+pokemon_id = "nosepass"
+level = 15
+ability = "sturdy"
+held_item = "oran-berry"
+moves = ["block", "harden", "rock-throw", "rock-tomb"]
+
+[leader-brawly]
+name = "Brawly"
+trainer_class = "Leader"
+location_id = "dewford-town"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 3
+badge_number = 2
+level_cap = 19
+specialty_type = "fighting"
+notes = "Dewford Gym Leader — Knuckle Badge"
+
+[[leader-brawly.party]]
+pokemon_id = "machop"
+level = 16
+ability = "guts"
+moves = ["karate-chop", "leer", "seismic-toss", "bulk-up"]
+
+[[leader-brawly.party]]
+pokemon_id = "meditite"
+level = 16
+ability = "pure-power"
+moves = ["focus-punch", "light-screen", "reflect", "bulk-up"]
+
+[[leader-brawly.party]]
+pokemon_id = "makuhita"
+level = 19
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["arm-thrust", "vital-throw", "reversal", "bulk-up"]
+
+[leader-wattson]
+name = "Wattson"
+trainer_class = "Leader"
+location_id = "mauville-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 6
+badge_number = 3
+level_cap = 24
+specialty_type = "electric"
+notes = "Mauville Gym Leader — Dynamo Badge"
+
+[[leader-wattson.party]]
+pokemon_id = "voltorb"
+level = 20
+ability = "soundproof"
+moves = ["rollout", "spark", "self-destruct", "shock-wave"]
+
+[[leader-wattson.party]]
+pokemon_id = "electrike"
+level = 20
+ability = "static"
+moves = ["shock-wave", "leer", "quick-attack", "howl"]
+
+[[leader-wattson.party]]
+pokemon_id = "magneton"
+level = 22
+ability = "magnet-pull"
+moves = ["supersonic", "shock-wave", "thunder-wave", "sonic-boom"]
+
+[[leader-wattson.party]]
+pokemon_id = "manectric"
+level = 24
+ability = "static"
+held_item = "sitrus-berry"
+moves = ["quick-attack", "thunder-wave", "shock-wave", "howl"]
+
+[leader-flannery]
+name = "Flannery"
+trainer_class = "Leader"
+location_id = "lavaridge-town"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 8
+badge_number = 4
+level_cap = 29
+specialty_type = "fire"
+notes = "Lavaridge Gym Leader — Heat Badge"
+
+[[leader-flannery.party]]
+pokemon_id = "numel"
+level = 24
+ability = "oblivious"
+moves = ["overheat", "take-down", "magnitude", "sunny-day"]
+
+[[leader-flannery.party]]
+pokemon_id = "slugma"
+level = 24
+ability = "magma-armor"
+moves = ["overheat", "smog", "light-screen", "sunny-day"]
+
+[[leader-flannery.party]]
+pokemon_id = "camerupt"
+level = 26
+ability = "magma-armor"
+moves = ["overheat", "tackle", "sunny-day", "attract"]
+
+[[leader-flannery.party]]
+pokemon_id = "torkoal"
+level = 29
+ability = "white-smoke"
+held_item = "white-herb"
+moves = ["overheat", "sunny-day", "body-slam", "attract"]
+
+[leader-norman]
+name = "Norman"
+trainer_class = "Leader"
+location_id = "petalburg-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 9
+badge_number = 5
+level_cap = 31
+specialty_type = "normal"
+notes = "Petalburg Gym Leader — Balance Badge"
+
+[[leader-norman.party]]
+pokemon_id = "spinda"
+level = 27
+ability = "own-tempo"
+moves = ["teeter-dance", "psybeam", "facade", "encore"]
+
+[[leader-norman.party]]
+pokemon_id = "vigoroth"
+level = 27
+ability = "vital-spirit"
+moves = ["slash", "facade", "encore", "feint-attack"]
+
+[[leader-norman.party]]
+pokemon_id = "linoone"
+level = 29
+ability = "pickup"
+moves = ["slash", "belly-drum", "facade", "headbutt"]
+
+[[leader-norman.party]]
+pokemon_id = "slaking"
+level = 31
+ability = "truant"
+held_item = "sitrus-berry"
+moves = ["counter", "yawn", "facade", "feint-attack"]
+
+[leader-winona]
+name = "Winona"
+trainer_class = "Leader"
+location_id = "fortree-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 11
+badge_number = 6
+level_cap = 33
+specialty_type = "flying"
+notes = "Fortree Gym Leader — Feather Badge"
+
+[[leader-winona.party]]
+pokemon_id = "swablu"
+level = 29
+ability = "natural-cure"
+moves = ["perish-song", "mirror-move", "safeguard", "aerial-ace"]
+
+[[leader-winona.party]]
+pokemon_id = "tropius"
+level = 29
+ability = "chlorophyll"
+moves = ["sunny-day", "aerial-ace", "solar-beam", "synthesis"]
+
+[[leader-winona.party]]
+pokemon_id = "pelipper"
+level = 30
+ability = "keen-eye"
+moves = ["water-gun", "supersonic", "protect", "aerial-ace"]
+
+[[leader-winona.party]]
+pokemon_id = "skarmory"
+level = 31
+ability = "keen-eye"
+moves = ["sand-attack", "fury-attack", "steel-wing", "aerial-ace"]
+
+[[leader-winona.party]]
+pokemon_id = "altaria"
+level = 33
+ability = "natural-cure"
+held_item = "oran-berry"
+moves = ["earthquake", "dragon-breath", "dragon-dance", "aerial-ace"]
+
+[leader-tate-and-liza]
+name = "Tate & Liza"
+trainer_class = "Leader"
+location_id = "mossdeep-city"
+battle_format = "doubles"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 14
+badge_number = 7
+level_cap = 42
+specialty_type = "psychic"
+notes = "Mossdeep Gym Leaders — Mind Badge (Double Battle)"
+
+[[leader-tate-and-liza.party]]
+pokemon_id = "claydol"
+level = 41
+ability = "levitate"
+moves = ["earthquake", "ancient-power", "psychic", "light-screen"]
+
+[[leader-tate-and-liza.party]]
+pokemon_id = "xatu"
+level = 41
+ability = "synchronize"
+moves = ["psychic", "sunny-day", "confuse-ray", "calm-mind"]
+
+[[leader-tate-and-liza.party]]
+pokemon_id = "lunatone"
+level = 42
+ability = "levitate"
+held_item = "sitrus-berry"
+moves = ["light-screen", "psychic", "hypnosis", "calm-mind"]
+
+[[leader-tate-and-liza.party]]
+pokemon_id = "solrock"
+level = 42
+ability = "levitate"
+held_item = "sitrus-berry"
+moves = ["sunny-day", "solar-beam", "psychic", "flamethrower"]
+
+[leader-juan]
+name = "Juan"
+trainer_class = "Leader"
+location_id = "sootopolis-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 16
+badge_number = 8
+level_cap = 46
+specialty_type = "water"
+notes = "Sootopolis Gym Leader — Rain Badge"
+
+[[leader-juan.party]]
+pokemon_id = "luvdisc"
+level = 41
+ability = "swift-swim"
+moves = ["water-pulse", "attract", "sweet-kiss", "flail"]
+
+[[leader-juan.party]]
+pokemon_id = "whiscash"
+level = 41
+ability = "oblivious"
+moves = ["rain-dance", "water-pulse", "amnesia", "earthquake"]
+
+[[leader-juan.party]]
+pokemon_id = "sealeo"
+level = 43
+ability = "thick-fat"
+moves = ["encore", "body-slam", "aurora-beam", "water-pulse"]
+
+[[leader-juan.party]]
+pokemon_id = "crawdaunt"
+level = 43
+ability = "hyper-cutter"
+moves = ["water-pulse", "crabhammer", "taunt", "leer"]
+
+[[leader-juan.party]]
+pokemon_id = "kingdra"
+level = 46
+ability = "swift-swim"
+held_item = "chesto-berry"
+moves = ["water-pulse", "double-team", "ice-beam", "rest"]
+
+[elite-four-sidney]
+name = "Sidney"
+trainer_class = "Elite Four"
+location_id = "ever-grande-city"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 18
+level_cap = 49
+specialty_type = "dark"
+notes = "Hoenn Elite Four #1"
+
+[[elite-four-sidney.party]]
+pokemon_id = "mightyena"
+level = 46
+ability = "intimidate"
+moves = ["roar", "double-edge", "sand-attack", "crunch"]
+
+[[elite-four-sidney.party]]
+pokemon_id = "shiftry"
+level = 48
+ability = "chlorophyll"
+moves = ["torment", "double-team", "swagger", "extrasensory"]
+
+[[elite-four-sidney.party]]
+pokemon_id = "cacturne"
+level = 46
+ability = "sand-veil"
+moves = ["leech-seed", "feint-attack", "needle-arm", "cotton-spore"]
+
+[[elite-four-sidney.party]]
+pokemon_id = "crawdaunt"
+level = 48
+ability = "hyper-cutter"
+moves = ["surf", "swords-dance", "strength", "facade"]
+
+[[elite-four-sidney.party]]
+pokemon_id = "absol"
+level = 49
+ability = "pressure"
+held_item = "sitrus-berry"
+moves = ["aerial-ace", "rock-slide", "swords-dance", "slash"]
+
+[elite-four-phoebe]
+name = "Phoebe"
+trainer_class = "Elite Four"
+location_id = "ever-grande-city"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 19
+level_cap = 51
+specialty_type = "ghost"
+notes = "Hoenn Elite Four #2"
+
+[[elite-four-phoebe.party]]
+pokemon_id = "dusclops"
+level = 48
+ability = "pressure"
+moves = ["protect", "confuse-ray", "curse", "seismic-toss"]
+
+[[elite-four-phoebe.party]]
+pokemon_id = "banette"
+level = 49
+ability = "insomnia"
+moves = ["shadow-ball", "grudge", "will-o-wisp", "psychic"]
+
+[[elite-four-phoebe.party]]
+pokemon_id = "sableye"
+level = 50
+ability = "keen-eye"
+moves = ["shadow-ball", "double-team", "night-shade", "feint-attack"]
+
+[[elite-four-phoebe.party]]
+pokemon_id = "banette"
+level = 49
+ability = "insomnia"
+moves = ["shadow-ball", "facade", "thunderbolt", "feint-attack"]
+
+[[elite-four-phoebe.party]]
+pokemon_id = "dusclops"
+level = 51
+ability = "pressure"
+held_item = "sitrus-berry"
+moves = ["shadow-ball", "ice-beam", "rock-slide", "earthquake"]
+
+[elite-four-glacia]
+name = "Glacia"
+trainer_class = "Elite Four"
+location_id = "ever-grande-city"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 20
+level_cap = 53
+specialty_type = "ice"
+notes = "Hoenn Elite Four #3"
+
+[[elite-four-glacia.party]]
+pokemon_id = "sealeo"
+level = 50
+ability = "thick-fat"
+moves = ["encore", "body-slam", "hail", "ice-ball"]
+
+[[elite-four-glacia.party]]
+pokemon_id = "glalie"
+level = 50
+ability = "inner-focus"
+moves = ["light-screen", "crunch", "icy-wind", "ice-beam"]
+
+[[elite-four-glacia.party]]
+pokemon_id = "sealeo"
+level = 52
+ability = "thick-fat"
+moves = ["attract", "double-edge", "blizzard", "hail"]
+
+[[elite-four-glacia.party]]
+pokemon_id = "glalie"
+level = 52
+ability = "inner-focus"
+moves = ["ice-beam", "shadow-ball", "hail", "explosion"]
+
+[[elite-four-glacia.party]]
+pokemon_id = "walrein"
+level = 53
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["surf", "blizzard", "sheer-cold", "body-slam"]
+
+[elite-four-drake]
+name = "Drake"
+trainer_class = "Elite Four"
+location_id = "ever-grande-city"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 21
+level_cap = 55
+specialty_type = "dragon"
+notes = "Hoenn Elite Four #4"
+
+[[elite-four-drake.party]]
+pokemon_id = "shelgon"
+level = 52
+ability = "rock-head"
+moves = ["rock-tomb", "dragon-claw", "protect", "double-edge"]
+
+[[elite-four-drake.party]]
+pokemon_id = "altaria"
+level = 54
+ability = "natural-cure"
+moves = ["double-edge", "dragon-breath", "dragon-dance", "aerial-ace"]
+
+[[elite-four-drake.party]]
+pokemon_id = "kingdra"
+level = 53
+ability = "swift-swim"
+moves = ["smokescreen", "dragon-dance", "surf", "body-slam"]
+
+[[elite-four-drake.party]]
+pokemon_id = "flygon"
+level = 53
+ability = "levitate"
+moves = ["flamethrower", "crunch", "dragon-breath", "earthquake"]
+
+[[elite-four-drake.party]]
+pokemon_id = "salamence"
+level = 55
+ability = "intimidate"
+held_item = "sitrus-berry"
+moves = ["flamethrower", "dragon-claw", "rock-slide", "crunch"]
+
+[champion-wallace]
+name = "Wallace"
+trainer_class = "Champion"
+location_id = "ever-grande-city"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 22
+level_cap = 58
+specialty_type = "water"
+notes = "Hoenn League Champion"
+
+[[champion-wallace.party]]
+pokemon_id = "wailord"
+level = 57
+ability = "water-veil"
+moves = ["rain-dance", "water-spout", "double-edge", "blizzard"]
+
+[[champion-wallace.party]]
+pokemon_id = "tentacruel"
+level = 55
+ability = "clear-body"
+moves = ["toxic", "hydro-pump", "sludge-bomb", "ice-beam"]
+
+[[champion-wallace.party]]
+pokemon_id = "ludicolo"
+level = 56
+ability = "swift-swim"
+moves = ["giga-drain", "surf", "leech-seed", "double-team"]
+
+[[champion-wallace.party]]
+pokemon_id = "whiscash"
+level = 56
+ability = "oblivious"
+moves = ["earthquake", "surf", "amnesia", "hyper-beam"]
+
+[[champion-wallace.party]]
+pokemon_id = "gyarados"
+level = 56
+ability = "intimidate"
+moves = ["dragon-dance", "earthquake", "hyper-beam", "surf"]
+
+[[champion-wallace.party]]
+pokemon_id = "milotic"
+level = 58
+ability = "marvel-scale"
+held_item = "sitrus-berry"
+moves = ["recover", "surf", "ice-beam", "toxic"]
+
+# --- Major Story Battles: Rival (May / Brendan) ---
+
+[rival-1-treecko-r103]
+name = "May (Treecko, R103)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-103"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Route 103 — Rival Battle #1 (Player chose Treecko)"
+
+[[rival-1-treecko-r103.party]]
+pokemon_id = "torchic"
+level = 5
+ability = "blaze"
+moves = ["scratch", "growl"]
+
+[rival-1-torchic-r103]
+name = "May (Torchic, R103)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-103"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Route 103 — Rival Battle #1 (Player chose Torchic)"
+
+[[rival-1-torchic-r103.party]]
+pokemon_id = "mudkip"
+level = 5
+ability = "torrent"
+moves = ["tackle", "growl"]
+
+[rival-1-mudkip-r103]
+name = "May (Mudkip, R103)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-103"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Route 103 — Rival Battle #1 (Player chose Mudkip)"
+
+[[rival-1-mudkip-r103.party]]
+pokemon_id = "treecko"
+level = 5
+ability = "overgrow"
+moves = ["pound", "leer"]
+
+[rival-2-treecko-r110]
+name = "May (Treecko, R110)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-110"
+is_boss = false
+boss_category = "rival"
+story_order = 5
+notes = "Route 110 — Rival Battle #2 (Player chose Treecko)"
+
+[[rival-2-treecko-r110.party]]
+pokemon_id = "wingull"
+level = 18
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "mist"]
+
+[[rival-2-treecko-r110.party]]
+pokemon_id = "lombre"
+level = 18
+ability = "swift-swim"
+moves = ["astonish", "growl", "absorb", "nature-power"]
+
+[[rival-2-treecko-r110.party]]
+pokemon_id = "combusken"
+level = 20
+ability = "blaze"
+moves = ["focus-energy", "ember", "double-kick", "peck"]
+
+[rival-2-torchic-r110]
+name = "May (Torchic, R110)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-110"
+is_boss = false
+boss_category = "rival"
+story_order = 5
+notes = "Route 110 — Rival Battle #2 (Player chose Torchic)"
+
+[[rival-2-torchic-r110.party]]
+pokemon_id = "lombre"
+level = 18
+ability = "swift-swim"
+moves = ["astonish", "growl", "absorb", "nature-power"]
+
+[[rival-2-torchic-r110.party]]
+pokemon_id = "slugma"
+level = 18
+ability = "magma-armor"
+moves = ["yawn", "smog", "ember", "rock-throw"]
+
+[[rival-2-torchic-r110.party]]
+pokemon_id = "marshtomp"
+level = 20
+ability = "torrent"
+moves = ["mud-shot", "water-gun", "bide", "foresight"]
+
+[rival-2-mudkip-r110]
+name = "May (Mudkip, R110)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-110"
+is_boss = false
+boss_category = "rival"
+story_order = 5
+notes = "Route 110 — Rival Battle #2 (Player chose Mudkip)"
+
+[[rival-2-mudkip-r110.party]]
+pokemon_id = "slugma"
+level = 18
+ability = "magma-armor"
+moves = ["yawn", "smog", "ember", "rock-throw"]
+
+[[rival-2-mudkip-r110.party]]
+pokemon_id = "wingull"
+level = 18
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "mist"]
+
+[[rival-2-mudkip-r110.party]]
+pokemon_id = "grovyle"
+level = 20
+ability = "overgrow"
+moves = ["absorb", "quick-attack", "pursuit", "fury-cutter"]
+
+[rival-3-treecko-r119]
+name = "May (Treecko, R119)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-119"
+is_boss = false
+boss_category = "rival"
+story_order = 10
+notes = "Route 119 — Rival Battle #3 (Player chose Treecko)"
+
+[[rival-3-treecko-r119.party]]
+pokemon_id = "pelipper"
+level = 29
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "protect"]
+
+[[rival-3-treecko-r119.party]]
+pokemon_id = "lombre"
+level = 29
+ability = "swift-swim"
+moves = ["fake-out", "fury-swipes", "nature-power", "water-sport"]
+
+[[rival-3-treecko-r119.party]]
+pokemon_id = "combusken"
+level = 31
+ability = "blaze"
+moves = ["double-kick", "peck", "sand-attack", "bulk-up"]
+
+[rival-3-torchic-r119]
+name = "May (Torchic, R119)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-119"
+is_boss = false
+boss_category = "rival"
+story_order = 10
+notes = "Route 119 — Rival Battle #3 (Player chose Torchic)"
+
+[[rival-3-torchic-r119.party]]
+pokemon_id = "lombre"
+level = 29
+ability = "swift-swim"
+moves = ["fake-out", "fury-swipes", "nature-power", "water-sport"]
+
+[[rival-3-torchic-r119.party]]
+pokemon_id = "slugma"
+level = 29
+ability = "magma-armor"
+moves = ["ember", "rock-throw", "harden", "amnesia"]
+
+[[rival-3-torchic-r119.party]]
+pokemon_id = "marshtomp"
+level = 31
+ability = "torrent"
+moves = ["mud-shot", "foresight", "mud-sport", "take-down"]
+
+[rival-3-mudkip-r119]
+name = "May (Mudkip, R119)"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-route-119"
+is_boss = false
+boss_category = "rival"
+story_order = 10
+notes = "Route 119 — Rival Battle #3 (Player chose Mudkip)"
+
+[[rival-3-mudkip-r119.party]]
+pokemon_id = "slugma"
+level = 29
+ability = "magma-armor"
+moves = ["ember", "rock-throw", "harden", "amnesia"]
+
+[[rival-3-mudkip-r119.party]]
+pokemon_id = "pelipper"
+level = 29
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "protect"]
+
+[[rival-3-mudkip-r119.party]]
+pokemon_id = "grovyle"
+level = 31
+ability = "overgrow"
+moves = ["pursuit", "fury-cutter", "quick-attack", "leaf-blade"]
+
+[rival-4-treecko-lilycove]
+name = "May (Treecko, Lilycove)"
+trainer_class = "Pokémon Trainer"
+location_id = "lilycove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 13
+notes = "Lilycove City — Rival Battle #4 (Player chose Treecko)"
+
+[[rival-4-treecko-lilycove.party]]
+pokemon_id = "tropius"
+level = 31
+ability = "chlorophyll"
+moves = ["razor-leaf", "stomp", "sweet-scent", "whirlwind"]
+
+[[rival-4-treecko-lilycove.party]]
+pokemon_id = "pelipper"
+level = 32
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "protect"]
+
+[[rival-4-treecko-lilycove.party]]
+pokemon_id = "ludicolo"
+level = 32
+ability = "swift-swim"
+moves = ["astonish", "growl", "absorb", "nature-power"]
+
+[[rival-4-treecko-lilycove.party]]
+pokemon_id = "combusken"
+level = 34
+ability = "blaze"
+moves = ["peck", "double-kick", "sand-attack", "bulk-up"]
+
+[rival-4-torchic-lilycove]
+name = "May (Torchic, Lilycove)"
+trainer_class = "Pokémon Trainer"
+location_id = "lilycove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 13
+notes = "Lilycove City — Rival Battle #4 (Player chose Torchic)"
+
+[[rival-4-torchic-lilycove.party]]
+pokemon_id = "tropius"
+level = 31
+ability = "chlorophyll"
+moves = ["razor-leaf", "stomp", "sweet-scent", "whirlwind"]
+
+[[rival-4-torchic-lilycove.party]]
+pokemon_id = "ludicolo"
+level = 32
+ability = "swift-swim"
+moves = ["astonish", "growl", "absorb", "nature-power"]
+
+[[rival-4-torchic-lilycove.party]]
+pokemon_id = "slugma"
+level = 32
+ability = "magma-armor"
+moves = ["flamethrower", "rock-throw", "harden", "amnesia"]
+
+[[rival-4-torchic-lilycove.party]]
+pokemon_id = "marshtomp"
+level = 34
+ability = "torrent"
+moves = ["mud-shot", "foresight", "mud-sport", "take-down"]
+
+[rival-4-mudkip-lilycove]
+name = "May (Mudkip, Lilycove)"
+trainer_class = "Pokémon Trainer"
+location_id = "lilycove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 13
+notes = "Lilycove City — Rival Battle #4 (Player chose Mudkip)"
+
+[[rival-4-mudkip-lilycove.party]]
+pokemon_id = "tropius"
+level = 31
+ability = "chlorophyll"
+moves = ["razor-leaf", "stomp", "sweet-scent", "whirlwind"]
+
+[[rival-4-mudkip-lilycove.party]]
+pokemon_id = "slugma"
+level = 32
+ability = "magma-armor"
+moves = ["flamethrower", "rock-throw", "harden", "amnesia"]
+
+[[rival-4-mudkip-lilycove.party]]
+pokemon_id = "pelipper"
+level = 32
+ability = "keen-eye"
+moves = ["water-gun", "wing-attack", "supersonic", "protect"]
+
+[[rival-4-mudkip-lilycove.party]]
+pokemon_id = "grovyle"
+level = 34
+ability = "overgrow"
+moves = ["fury-cutter", "quick-attack", "leaf-blade", "pursuit"]
+
+# --- Major Story Battles: Wally ---
+
+[wally-1-mauville]
+name = "Wally"
+trainer_class = "Pokémon Trainer"
+location_id = "mauville-city"
+is_boss = false
+boss_category = "rival"
+story_order = 4
+notes = "Mauville City — Wally Battle #1"
+
+[[wally-1-mauville.party]]
+pokemon_id = "ralts"
+level = 16
+ability = "synchronize"
+moves = ["growl", "confusion", "double-team", "teleport"]
+
+[wally-2-victory-road]
+name = "Wally"
+trainer_class = "Pokémon Trainer"
+location_id = "hoenn-victory-road"
+is_boss = false
+boss_category = "rival"
+story_order = 17
+notes = "Victory Road — Wally Battle #2"
+
+[[wally-2-victory-road.party]]
+pokemon_id = "altaria"
+level = 44
+ability = "natural-cure"
+moves = ["aerial-ace", "safeguard", "dragon-breath", "dragon-dance"]
+
+[[wally-2-victory-road.party]]
+pokemon_id = "delcatty"
+level = 43
+ability = "cute-charm"
+moves = ["sing", "assist", "charm", "feint-attack"]
+
+[[wally-2-victory-road.party]]
+pokemon_id = "roselia"
+level = 44
+ability = "natural-cure"
+moves = ["magical-leaf", "leech-seed", "giga-drain", "toxic"]
+
+[[wally-2-victory-road.party]]
+pokemon_id = "magneton"
+level = 41
+ability = "magnet-pull"
+moves = ["supersonic", "thunderbolt", "tri-attack", "screech"]
+
+[[wally-2-victory-road.party]]
+pokemon_id = "gardevoir"
+level = 45
+ability = "synchronize"
+moves = ["double-team", "calm-mind", "psychic", "future-sight"]
+
+# --- Major Story Battles: Evil Teams (Team Magma & Team Aqua) ---
+
+[maxie-1-mt-chimney]
+name = "Maxie"
+trainer_class = "Magma Leader"
+location_id = "mt-chimney"
+is_boss = false
+boss_category = "evil_team"
+story_order = 7
+notes = "Mt. Chimney — Team Magma Leader Battle #1"
+
+[[maxie-1-mt-chimney.party]]
+pokemon_id = "mightyena"
+level = 24
+ability = "intimidate"
+moves = ["bite", "sand-attack", "odor-sleuth", "roar"]
+
+[[maxie-1-mt-chimney.party]]
+pokemon_id = "zubat"
+level = 24
+ability = "inner-focus"
+moves = ["bite", "wing-attack", "supersonic", "astonish"]
+
+[[maxie-1-mt-chimney.party]]
+pokemon_id = "camerupt"
+level = 25
+ability = "magma-armor"
+moves = ["ember", "magnitude", "focus-energy", "tackle"]
+
+[maxie-2-magma-hideout]
+name = "Maxie"
+trainer_class = "Magma Leader"
+location_id = "magma-hideout"
+is_boss = false
+boss_category = "evil_team"
+story_order = 12
+notes = "Magma Hideout — Team Magma Leader Battle #2"
+
+[[maxie-2-magma-hideout.party]]
+pokemon_id = "mightyena"
+level = 37
+ability = "intimidate"
+moves = ["take-down", "scary-face", "swagger", "roar"]
+
+[[maxie-2-magma-hideout.party]]
+pokemon_id = "crobat"
+level = 38
+ability = "inner-focus"
+moves = ["bite", "wing-attack", "confuse-ray", "air-cutter"]
+
+[[maxie-2-magma-hideout.party]]
+pokemon_id = "camerupt"
+level = 39
+ability = "magma-armor"
+moves = ["take-down", "amnesia", "rock-slide", "earthquake"]
+
+[archie-1-seafloor-cavern]
+name = "Archie"
+trainer_class = "Aqua Leader"
+location_id = "seafloor-cavern"
+is_boss = false
+boss_category = "evil_team"
+story_order = 15
+notes = "Seafloor Cavern — Team Aqua Leader Battle"
+
+[[archie-1-seafloor-cavern.party]]
+pokemon_id = "mightyena"
+level = 41
+ability = "intimidate"
+moves = ["take-down", "scary-face", "swagger", "roar"]
+
+[[archie-1-seafloor-cavern.party]]
+pokemon_id = "crobat"
+level = 41
+ability = "inner-focus"
+moves = ["bite", "wing-attack", "confuse-ray", "air-cutter"]
+
+[[archie-1-seafloor-cavern.party]]
+pokemon_id = "sharpedo"
+level = 43
+ability = "rough-skin"
+moves = ["slash", "screech", "scary-face", "crunch"]

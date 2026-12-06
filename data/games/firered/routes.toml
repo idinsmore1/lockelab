@@ -1,0 +1,506 @@
+# Pokémon FireRed story progression order, route adjacencies, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "bulbasaur", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "charmander", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "squirtle", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[pallet-town]
+story_order = 2
+nearby = [
+  { location_id = "kanto-route-1", direction = "North" },
+  { location_id = "kanto-sea-route-21", direction = "South" },
+]
+
+[kanto-route-1]
+story_order = 3
+nearby = [
+  { location_id = "pallet-town", direction = "South" },
+  { location_id = "viridian-city", direction = "North" },
+]
+
+[viridian-city]
+story_order = 4
+nearby = [
+  { location_id = "kanto-route-1", direction = "South" },
+  { location_id = "kanto-route-22", direction = "West" },
+  { location_id = "kanto-route-2", direction = "North" },
+]
+trainer_ids = ["leader-giovanni"]
+
+[kanto-route-22]
+story_order = 5
+nearby = [
+  { location_id = "viridian-city", direction = "East" },
+  { location_id = "kanto-route-23", direction = "West" },
+]
+trainer_ids = [
+  "rival-1-bulbasaur-r22",
+  "rival-1-charmander-r22",
+  "rival-1-squirtle-r22",
+  "rival-6-bulbasaur-r22",
+  "rival-6-charmander-r22",
+  "rival-6-squirtle-r22",
+]
+
+[kanto-route-2]
+story_order = 6
+nearby = [
+  { location_id = "viridian-city", direction = "South" },
+  { location_id = "viridian-forest", direction = "Inside" },
+  { location_id = "pewter-city", direction = "North" },
+  { location_id = "digletts-cave", direction = "East" },
+]
+
+[viridian-forest]
+story_order = 7
+nearby = [{ location_id = "kanto-route-2", direction = "Outside" }]
+
+[pewter-city]
+name = "Pewter City"
+story_order = 8
+is_encounter_area = false
+nearby = [
+  { location_id = "kanto-route-2", direction = "South" },
+  { location_id = "kanto-route-3", direction = "East" },
+]
+trainer_ids = ["leader-brock"]
+
+[kanto-route-3]
+story_order = 9
+nearby = [
+  { location_id = "pewter-city", direction = "West" },
+  { location_id = "mt-moon", direction = "East" },
+]
+
+[mt-moon]
+story_order = 10
+nearby = [
+  { location_id = "kanto-route-3", direction = "West" },
+  { location_id = "kanto-route-4", direction = "East" },
+]
+
+[kanto-route-4]
+story_order = 11
+nearby = [
+  { location_id = "mt-moon", direction = "West" },
+  { location_id = "cerulean-city", direction = "East" },
+]
+
+[cerulean-city]
+story_order = 12
+nearby = [
+  { location_id = "kanto-route-4", direction = "West" },
+  { location_id = "kanto-route-24", direction = "North" },
+  { location_id = "kanto-route-5", direction = "South" },
+  { location_id = "kanto-route-9", direction = "East" },
+  { location_id = "cerulean-cave", direction = "Northwest" },
+]
+trainer_ids = [
+  "rival-2-bulbasaur-cerulean",
+  "rival-2-charmander-cerulean",
+  "rival-2-squirtle-cerulean",
+  "leader-misty",
+]
+
+[kanto-route-24]
+story_order = 13
+nearby = [
+  { location_id = "cerulean-city", direction = "South" },
+  { location_id = "kanto-route-25", direction = "East" },
+]
+
+[kanto-route-25]
+story_order = 14
+nearby = [{ location_id = "kanto-route-24", direction = "West" }]
+
+[kanto-route-5]
+story_order = 15
+nearby = [
+  { location_id = "cerulean-city", direction = "North" },
+  { location_id = "saffron-city", direction = "South" },
+  { location_id = "kanto-route-6", direction = "Underground" },
+]
+
+[kanto-route-6]
+story_order = 16
+nearby = [
+  { location_id = "saffron-city", direction = "North" },
+  { location_id = "vermilion-city", direction = "South" },
+]
+
+[vermilion-city]
+story_order = 17
+nearby = [
+  { location_id = "kanto-route-6", direction = "North" },
+  { location_id = "ss-anne", direction = "South" },
+  { location_id = "kanto-route-11", direction = "East" },
+]
+trainer_ids = ["leader-lt-surge"]
+
+[ss-anne]
+story_order = 18
+nearby = [{ location_id = "vermilion-city", direction = "North" }]
+trainer_ids = [
+  "rival-3-bulbasaur-ss-anne",
+  "rival-3-charmander-ss-anne",
+  "rival-3-squirtle-ss-anne",
+]
+
+[kanto-route-11]
+story_order = 19
+nearby = [
+  { location_id = "vermilion-city", direction = "West" },
+  { location_id = "digletts-cave", direction = "West" },
+  { location_id = "kanto-route-12", direction = "East" },
+]
+
+[digletts-cave]
+story_order = 20
+nearby = [
+  { location_id = "kanto-route-2", direction = "West" },
+  { location_id = "kanto-route-11", direction = "East" },
+]
+
+[kanto-route-9]
+story_order = 21
+nearby = [
+  { location_id = "cerulean-city", direction = "West" },
+  { location_id = "kanto-route-10", direction = "East" },
+]
+
+[kanto-route-10]
+story_order = 22
+nearby = [
+  { location_id = "kanto-route-9", direction = "West" },
+  { location_id = "rock-tunnel", direction = "Inside" },
+  { location_id = "power-plant", direction = "Surf" },
+  { location_id = "lavender-town", direction = "South" },
+]
+
+[rock-tunnel]
+story_order = 23
+nearby = [
+  { location_id = "kanto-route-10", direction = "North" },
+  { location_id = "lavender-town", direction = "South" },
+]
+
+[lavender-town]
+name = "Lavender Town"
+story_order = 24
+is_encounter_area = false
+nearby = [
+  { location_id = "kanto-route-10", direction = "North" },
+  { location_id = "pokemon-tower", direction = "East" },
+  { location_id = "kanto-route-8", direction = "West" },
+  { location_id = "kanto-route-12", direction = "South" },
+]
+
+[kanto-route-8]
+story_order = 25
+nearby = [
+  { location_id = "lavender-town", direction = "East" },
+  { location_id = "saffron-city", direction = "West" },
+  { location_id = "kanto-route-7", direction = "Underground" },
+]
+
+[kanto-route-7]
+story_order = 26
+nearby = [
+  { location_id = "saffron-city", direction = "East" },
+  { location_id = "celadon-city", direction = "West" },
+]
+
+[celadon-city]
+story_order = 27
+nearby = [
+  { location_id = "kanto-route-7", direction = "East" },
+  { location_id = "kanto-route-16", direction = "West" },
+]
+trainer_ids = [
+  "giovanni-1-rocket-hideout",
+  "leader-erika",
+]
+
+[pokemon-tower]
+story_order = 28
+nearby = [{ location_id = "lavender-town", direction = "West" }]
+trainer_ids = [
+  "rival-4-bulbasaur-pokemon-tower",
+  "rival-4-charmander-pokemon-tower",
+  "rival-4-squirtle-pokemon-tower",
+]
+
+[saffron-city]
+story_order = 29
+nearby = [
+  { location_id = "kanto-route-5", direction = "North" },
+  { location_id = "kanto-route-6", direction = "South" },
+  { location_id = "kanto-route-7", direction = "West" },
+  { location_id = "kanto-route-8", direction = "East" },
+]
+trainer_ids = [
+  "rival-5-bulbasaur-silph-co",
+  "rival-5-charmander-silph-co",
+  "rival-5-squirtle-silph-co",
+  "giovanni-2-silph-co",
+  "leader-sabrina",
+]
+
+[kanto-route-16]
+story_order = 30
+nearby = [
+  { location_id = "celadon-city", direction = "East" },
+  { location_id = "kanto-route-17", direction = "South" },
+]
+
+[kanto-route-17]
+story_order = 31
+nearby = [
+  { location_id = "kanto-route-16", direction = "North" },
+  { location_id = "kanto-route-18", direction = "South" },
+]
+
+[kanto-route-18]
+story_order = 32
+nearby = [
+  { location_id = "kanto-route-17", direction = "North" },
+  { location_id = "fuchsia-city", direction = "East" },
+]
+
+[kanto-route-12]
+story_order = 33
+nearby = [
+  { location_id = "lavender-town", direction = "North" },
+  { location_id = "kanto-route-11", direction = "West" },
+  { location_id = "kanto-route-13", direction = "South" },
+]
+
+[kanto-route-13]
+story_order = 34
+nearby = [
+  { location_id = "kanto-route-12", direction = "North" },
+  { location_id = "kanto-route-14", direction = "West" },
+]
+
+[kanto-route-14]
+story_order = 35
+nearby = [
+  { location_id = "kanto-route-13", direction = "East" },
+  { location_id = "kanto-route-15", direction = "West" },
+]
+
+[kanto-route-15]
+story_order = 36
+nearby = [
+  { location_id = "kanto-route-14", direction = "East" },
+  { location_id = "fuchsia-city", direction = "West" },
+]
+
+[fuchsia-city]
+story_order = 37
+nearby = [
+  { location_id = "kanto-route-18", direction = "West" },
+  { location_id = "kanto-route-15", direction = "East" },
+  { location_id = "kanto-safari-zone", direction = "North" },
+  { location_id = "kanto-sea-route-19", direction = "South" },
+]
+trainer_ids = ["leader-koga"]
+
+[kanto-safari-zone]
+story_order = 38
+nearby = [{ location_id = "fuchsia-city", direction = "South" }]
+
+[power-plant]
+story_order = 39
+nearby = [{ location_id = "kanto-route-10", direction = "West" }]
+
+[kanto-sea-route-19]
+story_order = 40
+nearby = [
+  { location_id = "fuchsia-city", direction = "North" },
+  { location_id = "kanto-sea-route-20", direction = "West" },
+]
+
+[kanto-sea-route-20]
+story_order = 41
+nearby = [
+  { location_id = "kanto-sea-route-19", direction = "East" },
+  { location_id = "seafoam-islands", direction = "Inside" },
+  { location_id = "cinnabar-island", direction = "West" },
+]
+
+[seafoam-islands]
+story_order = 42
+nearby = [{ location_id = "kanto-sea-route-20", direction = "Outside" }]
+
+[cinnabar-island]
+story_order = 43
+nearby = [
+  { location_id = "kanto-sea-route-20", direction = "East" },
+  { location_id = "pokemon-mansion", direction = "Inside" },
+  { location_id = "kanto-sea-route-21", direction = "North" },
+]
+trainer_ids = ["leader-blaine"]
+
+[pokemon-mansion]
+story_order = 44
+nearby = [{ location_id = "cinnabar-island", direction = "Outside" }]
+
+[kanto-sea-route-21]
+story_order = 45
+nearby = [
+  { location_id = "cinnabar-island", direction = "South" },
+  { location_id = "pallet-town", direction = "North" },
+]
+
+[one-island]
+story_order = 46
+nearby = [
+  { location_id = "kindle-road", direction = "North" },
+  { location_id = "treasure-beach", direction = "South" },
+]
+
+[kindle-road]
+story_order = 47
+nearby = [
+  { location_id = "one-island", direction = "South" },
+  { location_id = "mt-ember", direction = "North" },
+]
+
+[mt-ember]
+story_order = 48
+nearby = [{ location_id = "kindle-road", direction = "South" }]
+
+[treasure-beach]
+story_order = 49
+nearby = [{ location_id = "one-island", direction = "North" }]
+
+[three-isle-port]
+story_order = 50
+nearby = [{ location_id = "bond-bridge", direction = "West" }]
+
+[bond-bridge]
+story_order = 51
+nearby = [
+  { location_id = "three-isle-port", direction = "East" },
+  { location_id = "berry-forest", direction = "West" },
+]
+
+[berry-forest]
+story_order = 52
+nearby = [{ location_id = "bond-bridge", direction = "East" }]
+
+[kanto-route-23]
+story_order = 53
+nearby = [
+  { location_id = "kanto-route-22", direction = "South" },
+  { location_id = "kanto-victory-road-2", direction = "North" },
+]
+
+[kanto-victory-road-2]
+story_order = 54
+nearby = [
+  { location_id = "kanto-route-23", direction = "South" },
+  { location_id = "indigo-plateau", direction = "North" },
+]
+
+[indigo-plateau]
+name = "Indigo Plateau"
+story_order = 55
+is_encounter_area = false
+nearby = [{ location_id = "kanto-victory-road-2", direction = "South" }]
+trainer_ids = [
+  "elite-four-lorelei",
+  "elite-four-bruno",
+  "elite-four-agatha",
+  "elite-four-lance",
+  "champion-blue-bulbasaur",
+  "champion-blue-charmander",
+  "champion-blue-squirtle",
+]
+
+# Post-game Sevii Islands & Cerulean Cave
+
+[cerulean-cave]
+nearby = [{ location_id = "cerulean-city", direction = "South" }]
+
+[cape-brink]
+nearby = [{ location_id = "one-island", direction = "Ferry" }]
+
+[four-island]
+nearby = [{ location_id = "icefall-cave", direction = "East" }]
+
+[icefall-cave]
+nearby = [{ location_id = "four-island", direction = "West" }]
+
+[five-island]
+nearby = [
+  { location_id = "five-isle-meadow", direction = "East" },
+  { location_id = "water-labyrinth", direction = "North" },
+]
+
+[five-isle-meadow]
+nearby = [
+  { location_id = "five-island", direction = "West" },
+  { location_id = "memorial-pillar", direction = "South" },
+]
+
+[memorial-pillar]
+nearby = [{ location_id = "five-isle-meadow", direction = "North" }]
+
+[water-labyrinth]
+nearby = [
+  { location_id = "five-island", direction = "South" },
+  { location_id = "resort-gorgeous", direction = "North" },
+]
+
+[resort-gorgeous]
+nearby = [
+  { location_id = "water-labyrinth", direction = "South" },
+  { location_id = "lost-cave", direction = "Inside" },
+]
+
+[lost-cave]
+nearby = [{ location_id = "resort-gorgeous", direction = "Outside" }]
+
+[outcast-island]
+nearby = [{ location_id = "green-path", direction = "South" }]
+
+[green-path]
+nearby = [
+  { location_id = "outcast-island", direction = "North" },
+  { location_id = "water-path", direction = "East" },
+]
+
+[water-path]
+nearby = [
+  { location_id = "green-path", direction = "West" },
+  { location_id = "ruin-valley", direction = "South" },
+  { location_id = "pattern-bush", direction = "Inside" },
+]
+
+[pattern-bush]
+nearby = [{ location_id = "water-path", direction = "Outside" }]
+
+[ruin-valley]
+nearby = [{ location_id = "water-path", direction = "North" }]
+
+[canyon-entrance]
+nearby = [{ location_id = "sevault-canyon", direction = "South" }]
+
+[sevault-canyon]
+nearby = [
+  { location_id = "canyon-entrance", direction = "North" },
+  { location_id = "tanoby-ruins", direction = "South" },
+]
+
+[tanoby-ruins]
+nearby = [{ location_id = "sevault-canyon", direction = "North" }]

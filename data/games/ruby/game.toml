@@ -1,0 +1,15 @@
+[game]
+id = "ruby"
+name = "Pokémon Ruby"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "ruby"
+version_group = "ruby-sapphire"
+generation = 3
+region = "hoenn"
+pokedex = "hoenn"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iii/ruby-sapphire/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
