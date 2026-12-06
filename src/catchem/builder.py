@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
 
 from catchem.models.bundle import (
-    BaseStats,
     GameBundle,
     GameCatalog,
     GameCatalogEntry,
@@ -40,276 +43,176 @@ class BundleValidationError(Exception):
         )
 
 
+def _patch_list[T](
+    original: list[T],
+    replacement: list[T] | None,
+    additions: list[T],
+    removals: list[str],
+    *,
+    key: Callable[[T], Any],
+    move_of: Callable[[T], str],
+) -> list[T]:
+    """Replace a list wholesale, or apply add/remove deltas (deduped, sorted by `key`)."""
+    if replacement is not None:
+        items = list(replacement)
+    else:
+        removed = set(removals)
+        items = [x for x in original if move_of(x) not in removed]
+        items.extend(additions)
+    unique: dict[Any, T] = {}
+    for x in items:
+        unique.setdefault(key(x), x)
+    return sorted(unique.values(), key=key)
+
+
 def _apply_learnset_patch(base: Learnset, patch: LearnsetPatch) -> Learnset:
     """Apply full-replacement or incremental add/remove patches to a Learnset."""
     if patch.level_up is not None:
         level_up = list(patch.level_up)
     else:
-        removed_lu = set(patch.level_up_remove)
-        level_up = [entry for entry in base.level_up if entry.move not in removed_lu]
-        existing_pairs = {(entry.level, entry.move) for entry in level_up}
-        for added in patch.level_up_add:
-            pair = (added.level, added.move)
-            if pair not in existing_pairs:
-                level_up.append(added)
-                existing_pairs.add(pair)
-        level_up.sort(key=lambda entry: (entry.level, entry.move))
+        level_up = _patch_list(
+            base.level_up,
+            None,
+            patch.level_up_add,
+            patch.level_up_remove,
+            key=lambda e: (e.level, e.move),
+            move_of=lambda e: e.move,
+        )
+    lists = {
+        name: _patch_list(
+            getattr(base, name),
+            getattr(patch, name),
+            getattr(patch, f"{name}_add"),
+            getattr(patch, f"{name}_remove"),
+            key=str,
+            move_of=str,
+        )
+        for name in ("machine", "tutor", "egg")
+    }
+    return Learnset(level_up=[LevelUpMove(level=e.level, move=e.move) for e in level_up], **lists)
 
-    def _patch_str_list(
-        original: list[str],
-        replacement: list[str] | None,
-        additions: list[str],
-        removals: list[str],
-    ) -> list[str]:
-        if replacement is not None:
-            return sorted(set(replacement))
-        removed = set(removals)
-        items = {m for m in original if m not in removed}
-        items.update(additions)
-        return sorted(items)
 
-    return Learnset(
-        level_up=[LevelUpMove(level=e.level, move=e.move) for e in level_up],
-        machine=_patch_str_list(
-            base.machine, patch.machine, patch.machine_add, patch.machine_remove
-        ),
-        tutor=_patch_str_list(base.tutor, patch.tutor, patch.tutor_add, patch.tutor_remove),
-        egg=_patch_str_list(base.egg, patch.egg, patch.egg_add, patch.egg_remove),
-    )
+def _apply_patch[M: BaseModel](base: M, kind: str, slug: str, over: dict[str, Any]) -> M:
+    """Overlay `over` onto `base`'s data and revalidate."""
+    try:
+        return type(base).model_validate(
+            {**base.model_dump(exclude={"base_stats": {"bst"}}), **over}
+        )
+    except Exception as exc:
+        raise ValueError(f"Invalid {kind} patch for '{slug}': {exc}") from exc
 
 
 def _apply_pokemon_patch(slug: str, base: PokemonEntry, patch: PokemonPatchToml) -> PokemonEntry:
     """Apply partial TOML overrides to an extracted PokemonEntry."""
-    data = base.model_dump()
-    # Remove computed field before rebuilding BaseStats/PokemonEntry
-    if "base_stats" in data and isinstance(data["base_stats"], dict):
-        data["base_stats"].pop("bst", None)
-
-    for field in (
-        "name",
-        "display_name",
-        "form_name",
-        "aliases",
-        "types",
-        "abilities",
-        "capture_rate",
-        "growth_rate",
-        "evolutions",
-    ):
-        val = getattr(patch, field)
-        if val is not None:
-            data[field] = val
-
+    over = patch.model_dump(exclude_none=True, exclude={"base_stats", "learnset"})
     if patch.base_stats is not None:
-        stats_data = dict(data["base_stats"])
-        for stat_key in ("hp", "attack", "defense", "sp_atk", "sp_def", "speed"):
-            override_val = getattr(patch.base_stats, stat_key)
-            if override_val is not None:
-                stats_data[stat_key] = override_val
-        data["base_stats"] = BaseStats(**stats_data)
-    else:
-        data["base_stats"] = BaseStats(**data["base_stats"])
-
+        over["base_stats"] = {
+            **base.base_stats.model_dump(exclude={"bst"}),
+            **patch.base_stats.model_dump(exclude_none=True),
+        }
     if patch.learnset is not None:
-        data["learnset"] = _apply_learnset_patch(base.learnset, patch.learnset)
-    else:
-        data["learnset"] = base.learnset
-
-    try:
-        return PokemonEntry.model_validate(data)
-    except Exception as exc:
-        raise ValueError(f"Invalid Pokémon patch for '{slug}': {exc}") from exc
+        over["learnset"] = _apply_learnset_patch(base.learnset, patch.learnset)
+    return _apply_patch(base, "Pokémon", slug, over)
 
 
 def _apply_move_patch(slug: str, base: MoveEntry, patch: MovePatchToml) -> MoveEntry:
     """Apply partial TOML overrides to an extracted MoveEntry."""
-    data = base.model_dump()
-    for field in (
-        "name",
-        "type",
-        "category",
-        "power",
-        "accuracy",
-        "pp",
-        "priority",
-        "short_effect",
-    ):
-        val = getattr(patch, field)
-        if val is not None:
-            data[field] = val
-    try:
-        return MoveEntry.model_validate(data)
-    except Exception as exc:
-        raise ValueError(f"Invalid move patch for '{slug}': {exc}") from exc
+    return _apply_patch(base, "move", slug, patch.model_dump(exclude_none=True))
 
 
 def _apply_location_patch(
     slug: str, base: LocationEntry | None, patch: LocationPatchToml
 ) -> LocationEntry:
     """Apply TOML route/location overrides or create a new location (e.g. Starter/City)."""
+    over = patch.model_dump(exclude_none=True)
     if base is None:
-        return LocationEntry(
-            name=patch.name or humanize_slug(slug),
-            story_order=patch.story_order,
-            is_encounter_area=(
-                patch.is_encounter_area if patch.is_encounter_area is not None else True
-            ),
-            nearby=list(patch.nearby) if patch.nearby is not None else [],
-            encounters=dict(patch.encounters) if patch.encounters is not None else {},
-            areas=list(patch.areas) if patch.areas is not None else [],
-            trainer_ids=list(patch.trainer_ids) if patch.trainer_ids is not None else [],
-        )
-
-    data = base.model_dump()
-    for field in (
-        "name",
-        "story_order",
-        "is_encounter_area",
-        "nearby",
-        "encounters",
-        "areas",
-        "trainer_ids",
-    ):
-        val = getattr(patch, field)
-        if val is not None:
-            data[field] = val
+        return LocationEntry.model_validate({"name": humanize_slug(slug), **over})
+    # Replacing one of encounters/areas without the other clears the other.
     if patch.encounters is not None and patch.areas is None:
-        data["areas"] = []
+        over["areas"] = []
     elif patch.areas is not None and patch.encounters is None:
-        data["encounters"] = {}
-    return LocationEntry.model_validate(data)
+        over["encounters"] = {}
+    return LocationEntry.model_validate({**base.model_dump(), **over})
 
 
 def validate_bundle_integrity(bundle: GameBundle) -> None:
     """Verify all cross-references inside a compiled GameBundle."""
     errors: list[str] = []
+    valid = {
+        "type": bundle.types.keys(),
+        "ability": bundle.abilities.keys(),
+        "move": bundle.moves.keys(),
+        "pokemon": bundle.pokemon.keys(),
+        "item": bundle.items.keys(),
+        "nature": bundle.natures.keys(),
+        "location": bundle.locations.keys(),
+        "trainer": bundle.trainers.keys(),
+    }
 
-    valid_types = set(bundle.types.keys())
-    valid_abilities = set(bundle.abilities.keys())
-    valid_moves = set(bundle.moves.keys())
-    valid_pokemon = set(bundle.pokemon.keys())
-    valid_items = set(bundle.items.keys())
-    valid_natures = set(bundle.natures.keys())
-    valid_locations = set(bundle.locations.keys())
-    valid_trainers = set(bundle.trainers.keys())
+    def check(kind: str, value: str | None, owner: str, what: str = "") -> None:
+        """Record an error unless `value` is None/unset or names a known `kind`."""
+        if value is not None and value not in valid[kind]:
+            errors.append(f"{owner} references unknown {what or kind} '{value}'")
 
-    # Moves
     for move_id, move in bundle.moves.items():
-        if move.type != "unknown" and move.type not in valid_types:
-            errors.append(f"Move '{move_id}' references unknown type '{move.type}'")
+        if move.type != "unknown":
+            check("type", move.type, f"Move '{move_id}'")
 
-    # Pokémon
-    for poke_id, mon in bundle.pokemon.items():
+    for pid, mon in bundle.pokemon.items():
+        owner = f"Pokemon '{pid}'"
         for t in mon.types:
-            if t not in valid_types:
-                errors.append(f"Pokemon '{poke_id}' references unknown type '{t}'")
+            check("type", t, owner)
         for ab in mon.abilities:
-            if ab not in valid_abilities:
-                errors.append(f"Pokemon '{poke_id}' references unknown ability '{ab}'")
+            check("ability", ab, owner)
         for form_slug in mon.other_forms:
-            if form_slug not in valid_pokemon:
-                errors.append(f"Pokemon '{poke_id}' references unknown other_form '{form_slug}'")
+            check("pokemon", form_slug, owner, "other_form")
         for evo in mon.evolutions:
-            if evo.to_species not in valid_pokemon:
-                errors.append(
-                    f"Pokemon '{poke_id}' evolution references unknown species '{evo.to_species}'"
-                )
+            check("pokemon", evo.to_species, f"{owner} evolution", "species")
         for lu in mon.learnset.level_up:
-            if lu.move not in valid_moves:
-                errors.append(
-                    f"Pokemon '{poke_id}' level-up learnset references unknown move '{lu.move}'"
-                )
-        for method_name, move_list in (
-            ("machine", mon.learnset.machine),
-            ("tutor", mon.learnset.tutor),
-            ("egg", mon.learnset.egg),
-        ):
-            for m in move_list:
-                if m not in valid_moves:
-                    errors.append(
-                        f"Pokemon '{poke_id}' {method_name} learnset references unknown move '{m}'"
-                    )
+            check("move", lu.move, f"{owner} level-up learnset")
+        for method in ("machine", "tutor", "egg"):
+            for m in getattr(mon.learnset, method):
+                check("move", m, f"{owner} {method} learnset")
 
-    # Locations
     for loc_id, loc in bundle.locations.items():
+        owner = f"Location '{loc_id}'"
         for nb in loc.nearby:
-            if nb.location_id not in valid_locations:
-                errors.append(
-                    f"Location '{loc_id}' nearby references unknown location '{nb.location_id}'"
-                )
+            check("location", nb.location_id, f"{owner} nearby")
         for method, entries in loc.encounters.items():
             for enc in entries:
-                if enc.pokemon_id not in valid_pokemon:
-                    errors.append(
-                        f"Location '{loc_id}' encounter ({method}) references unknown "
-                        f"pokemon '{enc.pokemon_id}'"
-                    )
+                check("pokemon", enc.pokemon_id, f"{owner} encounter ({method})")
         for area in loc.areas:
             for method, entries in area.encounters.items():
                 for enc in entries:
-                    if enc.pokemon_id not in valid_pokemon:
-                        errors.append(
-                            f"Location '{loc_id}' area '{area.id}' encounter ({method}) "
-                            f"references unknown pokemon '{enc.pokemon_id}'"
-                        )
+                    check(
+                        "pokemon", enc.pokemon_id, f"{owner} area '{area.id}' encounter ({method})"
+                    )
         for tid in loc.trainer_ids:
-            if tid not in valid_trainers:
-                errors.append(f"Location '{loc_id}' references unknown trainer '{tid}'")
+            check("trainer", tid, owner)
 
-    # Trainers & Bosses
-    seen_boss_orders: dict[int, str] = {}
-    seen_badges: dict[int, str] = {}
+    seen: dict[str, dict[int, str]] = {"boss_order": {}, "badge_number": {}}
     for trainer_id, trainer in bundle.trainers.items():
-        if trainer.location_id is not None and trainer.location_id not in valid_locations:
-            errors.append(
-                f"Trainer '{trainer_id}' references unknown location '{trainer.location_id}'"
-            )
-        if trainer.specialty_type is not None and trainer.specialty_type not in valid_types:
-            errors.append(
-                f"Trainer '{trainer_id}' references unknown specialty_type "
-                f"'{trainer.specialty_type}'"
-            )
-        if trainer.boss_order is not None:
-            if trainer.boss_order in seen_boss_orders:
+        owner = f"Trainer '{trainer_id}'"
+        check("location", trainer.location_id, owner)
+        check("type", trainer.specialty_type, owner, "specialty_type")
+        for attr, seen_map in seen.items():
+            num = getattr(trainer, attr)
+            if num is None:
+                continue
+            if num in seen_map:
                 errors.append(
-                    f"Duplicate boss_order {trainer.boss_order} on trainers "
-                    f"'{seen_boss_orders[trainer.boss_order]}' and '{trainer_id}'"
+                    f"Duplicate {attr} {num} on trainers '{seen_map[num]}' and '{trainer_id}'"
                 )
-            seen_boss_orders[trainer.boss_order] = trainer_id
-        if trainer.badge_number is not None:
-            if trainer.badge_number in seen_badges:
-                errors.append(
-                    f"Duplicate badge_number {trainer.badge_number} on trainers "
-                    f"'{seen_badges[trainer.badge_number]}' and '{trainer_id}'"
-                )
-            seen_badges[trainer.badge_number] = trainer_id
+            seen_map[num] = trainer_id
 
         for idx, member in enumerate(trainer.party):
-            if member.pokemon_id not in valid_pokemon:
-                errors.append(
-                    f"Trainer '{trainer_id}' party[{idx}] references unknown pokemon "
-                    f"'{member.pokemon_id}'"
-                )
-            if member.ability is not None and member.ability not in valid_abilities:
-                errors.append(
-                    f"Trainer '{trainer_id}' party[{idx}] references unknown ability "
-                    f"'{member.ability}'"
-                )
-            if member.held_item is not None and member.held_item not in valid_items:
-                errors.append(
-                    f"Trainer '{trainer_id}' party[{idx}] references unknown item "
-                    f"'{member.held_item}'"
-                )
-            if member.nature is not None and member.nature not in valid_natures:
-                errors.append(
-                    f"Trainer '{trainer_id}' party[{idx}] references unknown nature "
-                    f"'{member.nature}'"
-                )
+            party_owner = f"{owner} party[{idx}]"
+            check("pokemon", member.pokemon_id, party_owner)
+            check("ability", member.ability, party_owner)
+            check("item", member.held_item, party_owner)
+            check("nature", member.nature, party_owner)
             for m in member.moves:
-                if m not in valid_moves:
-                    errors.append(
-                        f"Trainer '{trainer_id}' party[{idx}] references unknown move '{m}'"
-                    )
+                check("move", m, party_owner)
 
     if errors:
         raise BundleValidationError(errors)
