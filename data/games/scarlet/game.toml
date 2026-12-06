@@ -1,0 +1,15 @@
+[game]
+id = "scarlet"
+name = "Pokémon Scarlet"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "scarlet"
+version_group = "scarlet-violet"
+generation = 9
+region = "paldea"
+pokedex = "paldea"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

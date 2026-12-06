@@ -1,0 +1,1537 @@
+# Pokémon Scarlet Gym Leaders, Elite Four, Top Champion, Rival, Team Star, Titans, and Area Zero bosses.
+
+# --- Paldea Gym Leaders (canonical level order: boss_order 1..8) ---
+
+[leader-katy]
+name = "Katy"
+trainer_class = "Gym Leader"
+location_id = "cortondo"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 3
+badge_number = 1
+level_cap = 15
+specialty_type = "bug"
+notes = "Cortondo Gym Leader — Bug Badge (Teddiursa Terastallizes into Bug)"
+
+[[leader-katy.party]]
+pokemon_id = "nymble"
+level = 14
+ability = "swarm"
+moves = ["struggle-bug", "double-kick"]
+
+[[leader-katy.party]]
+pokemon_id = "tarountula"
+level = 14
+ability = "insomnia"
+moves = ["bug-bite", "assurance"]
+
+[[leader-katy.party]]
+pokemon_id = "teddiursa"
+level = 15
+ability = "pickup"
+moves = ["fury-cutter", "fury-swipes"]
+
+[leader-brassius]
+name = "Brassius"
+trainer_class = "Gym Leader"
+location_id = "artazon"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 5
+badge_number = 2
+level_cap = 17
+specialty_type = "grass"
+notes = "Artazon Gym Leader — Grass Badge (Sudowoodo Terastallizes into Grass)"
+
+[[leader-brassius.party]]
+pokemon_id = "petilil"
+level = 16
+ability = "own-tempo"
+moves = ["mega-drain", "sleep-powder"]
+
+[[leader-brassius.party]]
+pokemon_id = "smoliv"
+level = 16
+ability = "early-bird"
+moves = ["tackle", "razor-leaf"]
+
+[[leader-brassius.party]]
+pokemon_id = "sudowoodo"
+level = 17
+ability = "sturdy"
+moves = ["trailblaze", "rock-throw"]
+
+[leader-iono]
+name = "Iono"
+trainer_class = "Gym Leader"
+location_id = "levincia"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 9
+badge_number = 3
+level_cap = 24
+specialty_type = "electric"
+notes = "Levincia Gym Leader — Electric Badge (Mismagius Terastallizes into Electric)"
+
+[[leader-iono.party]]
+pokemon_id = "wattrel"
+level = 23
+ability = "wind-power"
+moves = ["pluck", "quick-attack", "spark"]
+
+[[leader-iono.party]]
+pokemon_id = "bellibolt"
+level = 23
+ability = "electromorphosis"
+moves = ["water-gun", "spark"]
+
+[[leader-iono.party]]
+pokemon_id = "luxio"
+level = 23
+ability = "intimidate"
+moves = ["bite", "spark", "shock-wave"]
+
+[[leader-iono.party]]
+pokemon_id = "mismagius"
+level = 24
+ability = "levitate"
+moves = ["confuse-ray", "charge-beam", "hex", "shock-wave"]
+
+[leader-kofu]
+name = "Kofu"
+trainer_class = "Gym Leader"
+location_id = "cascarrafa"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 12
+badge_number = 4
+level_cap = 30
+specialty_type = "water"
+notes = "Cascarrafa Gym Leader — Water Badge (Crabominable Terastallizes into Water)"
+
+[[leader-kofu.party]]
+pokemon_id = "veluza"
+level = 29
+ability = "mold-breaker"
+moves = ["aqua-cutter", "pluck", "slash"]
+
+[[leader-kofu.party]]
+pokemon_id = "wugtrio"
+level = 29
+ability = "gooey"
+moves = ["water-pulse", "mud-slap", "headbutt"]
+
+[[leader-kofu.party]]
+pokemon_id = "crabominable"
+level = 30
+ability = "iron-fist"
+moves = ["crabhammer", "slam", "rock-smash"]
+
+[leader-larry]
+name = "Larry"
+trainer_class = "Gym Leader"
+location_id = "medali"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 15
+badge_number = 5
+level_cap = 36
+specialty_type = "normal"
+notes = "Medali Gym Leader — Normal Badge (Staraptor Terastallizes into Normal)"
+
+[[leader-larry.party]]
+pokemon_id = "komala"
+level = 35
+ability = "comatose"
+moves = ["yawn", "slam", "sucker-punch"]
+
+[[leader-larry.party]]
+pokemon_id = "dudunsparce-two-segment"
+level = 35
+ability = "serene-grace"
+moves = ["hyper-drill", "glare", "roost"]
+
+[[leader-larry.party]]
+pokemon_id = "staraptor"
+level = 36
+ability = "intimidate"
+moves = ["facade", "aerial-ace", "close-combat"]
+
+[leader-ryme]
+name = "Ryme"
+trainer_class = "Gym Leader"
+location_id = "montenevera"
+battle_format = "doubles"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 16
+badge_number = 6
+level_cap = 42
+specialty_type = "ghost"
+notes = "Montenevera Gym Leader — Ghost Badge (Double Battle; Toxtricity Terastallizes into Ghost)"
+
+[[leader-ryme.party]]
+pokemon_id = "banette"
+level = 41
+ability = "insomnia"
+moves = ["icy-wind", "sucker-punch", "shadow-sneak"]
+
+[[leader-ryme.party]]
+pokemon_id = "mimikyu-disguised"
+level = 41
+ability = "disguise"
+moves = ["light-screen", "shadow-sneak", "slash"]
+
+[[leader-ryme.party]]
+pokemon_id = "houndstone"
+level = 41
+ability = "sand-rush"
+moves = ["phantom-force", "crunch", "play-rough"]
+
+[[leader-ryme.party]]
+pokemon_id = "toxtricity-amped"
+level = 42
+ability = "punk-rock"
+moves = ["discharge", "hex", "hyper-voice"]
+
+[leader-tulip]
+name = "Tulip"
+trainer_class = "Gym Leader"
+location_id = "alfornada"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 19
+badge_number = 7
+level_cap = 45
+specialty_type = "psychic"
+notes = "Alfornada Gym Leader — Psychic Badge (Florges Terastallizes into Psychic)"
+
+[[leader-tulip.party]]
+pokemon_id = "farigiraf"
+level = 44
+ability = "armor-tail"
+moves = ["crunch", "zen-headbutt", "reflect"]
+
+[[leader-tulip.party]]
+pokemon_id = "gardevoir"
+level = 44
+ability = "synchronize"
+moves = ["psychic", "dazzling-gleam", "energy-ball"]
+
+[[leader-tulip.party]]
+pokemon_id = "espathra"
+level = 44
+ability = "opportunist"
+moves = ["lumina-crash", "quick-attack", "shadow-ball"]
+
+[[leader-tulip.party]]
+pokemon_id = "florges"
+level = 45
+ability = "flower-veil"
+moves = ["psychic", "moonblast", "petal-blizzard"]
+
+[leader-grusha]
+name = "Grusha"
+trainer_class = "Gym Leader"
+location_id = "glaseado-mountain"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 20
+badge_number = 8
+level_cap = 48
+specialty_type = "ice"
+notes = "Glaseado Gym Leader — Ice Badge (Altaria Terastallizes into Ice)"
+
+[[leader-grusha.party]]
+pokemon_id = "frosmoth"
+level = 47
+ability = "shield-dust"
+moves = ["blizzard", "bug-buzz", "tailwind"]
+
+[[leader-grusha.party]]
+pokemon_id = "beartic"
+level = 47
+ability = "snow-cloak"
+moves = ["icicle-crash", "aqua-jet", "earthquake"]
+
+[[leader-grusha.party]]
+pokemon_id = "cetitan"
+level = 47
+ability = "thick-fat"
+moves = ["ice-spinner", "liquidation", "body-slam"]
+
+[[leader-grusha.party]]
+pokemon_id = "altaria"
+level = 48
+ability = "natural-cure"
+moves = ["ice-beam", "dragon-pulse", "moonblast", "hurricane"]
+
+# --- Paldea Pokémon League: Elite Four & Top Champion (boss_order 9..13) ---
+
+[elite-four-rika]
+name = "Rika"
+trainer_class = "Elite Four"
+location_id = "pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 26
+level_cap = 58
+specialty_type = "ground"
+notes = "Paldea Elite Four #1 — Ground specialist (Clodsire Terastallizes into Ground)"
+
+[[elite-four-rika.party]]
+pokemon_id = "whiscash"
+level = 57
+ability = "oblivious"
+moves = ["muddy-water", "earth-power", "blizzard", "future-sight"]
+
+[[elite-four-rika.party]]
+pokemon_id = "camerupt"
+level = 57
+ability = "magma-armor"
+moves = ["earth-power", "fire-blast", "flash-cannon", "yawn"]
+
+[[elite-four-rika.party]]
+pokemon_id = "donphan"
+level = 57
+ability = "sturdy"
+moves = ["earthquake", "stone-edge", "iron-head", "poison-jab"]
+
+[[elite-four-rika.party]]
+pokemon_id = "dugtrio"
+level = 57
+ability = "sand-veil"
+moves = ["earthquake", "rock-slide", "sucker-punch", "sandstorm"]
+
+[[elite-four-rika.party]]
+pokemon_id = "clodsire"
+level = 58
+ability = "water-absorb"
+moves = ["earthquake", "liquidation", "toxic", "protect"]
+
+[elite-four-poppy]
+name = "Poppy"
+trainer_class = "Elite Four"
+location_id = "pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 27
+level_cap = 59
+specialty_type = "steel"
+notes = "Paldea Elite Four #2 — Steel specialist (Tinkaton Terastallizes into Steel)"
+
+[[elite-four-poppy.party]]
+pokemon_id = "copperajah"
+level = 58
+ability = "sheer-force"
+moves = ["high-horsepower", "play-rough", "heavy-slam", "stealth-rock"]
+
+[[elite-four-poppy.party]]
+pokemon_id = "magnezone"
+level = 58
+ability = "sturdy"
+moves = ["discharge", "flash-cannon", "light-screen", "tri-attack"]
+
+[[elite-four-poppy.party]]
+pokemon_id = "bronzong"
+level = 58
+ability = "levitate"
+moves = ["iron-head", "zen-headbutt", "rock-blast", "earthquake"]
+
+[[elite-four-poppy.party]]
+pokemon_id = "corviknight"
+level = 58
+ability = "pressure"
+moves = ["brave-bird", "iron-head", "body-press", "iron-defense"]
+
+[[elite-four-poppy.party]]
+pokemon_id = "tinkaton"
+level = 59
+ability = "mold-breaker"
+moves = ["play-rough", "gigaton-hammer", "brick-break", "stone-edge"]
+
+[elite-four-larry]
+name = "Larry"
+trainer_class = "Elite Four"
+location_id = "pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 28
+level_cap = 60
+specialty_type = "flying"
+notes = "Paldea Elite Four #3 — Flying specialist (Flamigo Terastallizes into Flying)"
+
+[[elite-four-larry.party]]
+pokemon_id = "tropius"
+level = 59
+ability = "chlorophyll"
+moves = ["air-slash", "solar-beam", "dragon-pulse", "sunny-day"]
+
+[[elite-four-larry.party]]
+pokemon_id = "oricorio-pom-pom"
+level = 59
+ability = "dancer"
+moves = ["revelation-dance", "air-slash", "teeter-dance", "icy-wind"]
+
+[[elite-four-larry.party]]
+pokemon_id = "altaria"
+level = 59
+ability = "natural-cure"
+moves = ["moonblast", "flamethrower", "ice-beam", "dragon-pulse"]
+
+[[elite-four-larry.party]]
+pokemon_id = "staraptor"
+level = 59
+ability = "intimidate"
+moves = ["facade", "brave-bird", "close-combat", "thief"]
+
+[[elite-four-larry.party]]
+pokemon_id = "flamigo"
+level = 60
+ability = "scrappy"
+moves = ["brave-bird", "close-combat", "throat-chop", "liquidation"]
+
+[elite-four-hassel]
+name = "Hassel"
+trainer_class = "Elite Four"
+location_id = "pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 29
+level_cap = 61
+specialty_type = "dragon"
+notes = "Paldea Elite Four #4 — Dragon specialist (Baxcalibur Terastallizes into Dragon)"
+
+[[elite-four-hassel.party]]
+pokemon_id = "noivern"
+level = 60
+ability = "infiltrator"
+moves = ["air-slash", "dragon-pulse", "super-fang", "hyper-voice"]
+
+[[elite-four-hassel.party]]
+pokemon_id = "haxorus"
+level = 60
+ability = "mold-breaker"
+moves = ["dragon-claw", "crunch", "iron-head", "rock-tomb"]
+
+[[elite-four-hassel.party]]
+pokemon_id = "dragalge"
+level = 60
+ability = "poison-point"
+moves = ["sludge-bomb", "dragon-pulse", "hydro-pump", "thunderbolt"]
+
+[[elite-four-hassel.party]]
+pokemon_id = "flapple"
+level = 60
+ability = "ripen"
+moves = ["dragon-rush", "seed-bomb", "aerial-ace", "leech-seed"]
+
+[[elite-four-hassel.party]]
+pokemon_id = "baxcalibur"
+level = 61
+ability = "thermal-exchange"
+moves = ["icicle-crash", "brick-break", "glaive-rush", "crunch"]
+
+[champion-geeta]
+name = "Geeta"
+trainer_class = "Top Champion"
+location_id = "pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 30
+level_cap = 62
+notes = "Paldea Top Champion — Champion Assessment (Glimmora Terastallizes into Rock)"
+
+[[champion-geeta.party]]
+pokemon_id = "espathra"
+level = 61
+ability = "opportunist"
+moves = ["lumina-crash", "dazzling-gleam", "quick-attack", "reflect"]
+
+[[champion-geeta.party]]
+pokemon_id = "gogoat"
+level = 61
+ability = "sap-sipper"
+moves = ["horn-leech", "zen-headbutt", "play-rough", "bulk-up"]
+
+[[champion-geeta.party]]
+pokemon_id = "veluza"
+level = 61
+ability = "mold-breaker"
+moves = ["aqua-jet", "liquidation", "psycho-cut", "ice-fang"]
+
+[[champion-geeta.party]]
+pokemon_id = "avalugg"
+level = 61
+ability = "own-tempo"
+moves = ["avalanche", "crunch", "earthquake", "body-press"]
+
+[[champion-geeta.party]]
+pokemon_id = "kingambit"
+level = 61
+ability = "supreme-overlord"
+moves = ["iron-head", "kowtow-cleave", "zen-headbutt", "stone-edge"]
+
+[[champion-geeta.party]]
+pokemon_id = "glimmora"
+level = 62
+ability = "toxic-debris"
+moves = ["tera-blast", "sludge-wave", "earth-power", "dazzling-gleam"]
+
+# --- Final Story Champions / Bosses (boss_order 14..15) ---
+
+[champion-nemona]
+name = "Nemona"
+trainer_class = "Champion"
+location_id = "mesagoza"
+is_boss = true
+boss_category = "champion"
+boss_order = 14
+story_order = 31
+level_cap = 66
+notes = "Mesagoza — Victory Road Final Champion Battle (Sprigatito/Meowscarada variant; see rival-final-nemona-* for Fuecoco/Quaxly)"
+
+[[champion-nemona.party]]
+pokemon_id = "lycanroc-midday"
+level = 65
+ability = "sand-rush"
+moves = ["accelerock", "stone-edge", "crunch", "stealth-rock"]
+
+[[champion-nemona.party]]
+pokemon_id = "goodra"
+level = 65
+ability = "sap-sipper"
+moves = ["dragon-pulse", "muddy-water", "ice-beam", "sludge-bomb"]
+
+[[champion-nemona.party]]
+pokemon_id = "dudunsparce-two-segment"
+level = 65
+ability = "serene-grace"
+moves = ["hyper-drill", "dragon-rush", "drill-run", "coil"]
+
+[[champion-nemona.party]]
+pokemon_id = "orthworm"
+level = 65
+ability = "earth-eater"
+moves = ["iron-tail", "earthquake", "rock-blast", "body-press"]
+
+[[champion-nemona.party]]
+pokemon_id = "pawmot"
+level = 65
+ability = "volt-absorb"
+moves = ["double-shock", "close-combat", "ice-punch", "quick-attack"]
+
+[[champion-nemona.party]]
+pokemon_id = "meowscarada"
+level = 66
+ability = "overgrow"
+moves = ["flower-trick", "night-slash", "play-rough", "shadow-claw"]
+
+[ai-sada]
+name = "AI Sada"
+trainer_class = "Professor AI"
+location_id = "zero-lab"
+is_boss = true
+boss_category = "story"
+boss_order = 15
+story_order = 32
+level_cap = 67
+notes = "Zero Lab — The Way Home Final Boss (Ancient Paradox team; Roaring Moon holds Booster Energy in-game)"
+
+[[ai-sada.party]]
+pokemon_id = "slither-wing"
+level = 66
+ability = "protosynthesis"
+moves = ["lunge", "leech-life", "low-sweep", "zen-headbutt"]
+
+[[ai-sada.party]]
+pokemon_id = "scream-tail"
+level = 66
+ability = "protosynthesis"
+moves = ["play-rough", "drain-punch", "ice-punch", "zen-headbutt"]
+
+[[ai-sada.party]]
+pokemon_id = "brute-bonnet"
+level = 66
+ability = "protosynthesis"
+moves = ["payback", "sucker-punch", "giga-drain", "earth-power"]
+
+[[ai-sada.party]]
+pokemon_id = "flutter-mane"
+level = 66
+ability = "protosynthesis"
+moves = ["shadow-ball", "mystical-fire", "power-gem", "thunderbolt"]
+
+[[ai-sada.party]]
+pokemon_id = "sandy-shocks"
+level = 66
+ability = "protosynthesis"
+moves = ["discharge", "earth-power", "flash-cannon", "power-gem"]
+
+[[ai-sada.party]]
+pokemon_id = "roaring-moon"
+level = 67
+ability = "protosynthesis"
+moves = ["dragon-claw", "night-slash", "stone-edge", "earthquake"]
+
+# --- Major Story Battles: Champion Nemona Alternate Starter Variants ---
+
+[rival-final-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Champion"
+location_id = "mesagoza"
+boss_category = "rival"
+story_order = 31
+level_cap = 66
+notes = "Mesagoza — Victory Road Final Champion Battle (Skeledirge variant, if player chose Quaxly)"
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "lycanroc-midday"
+level = 65
+ability = "sand-rush"
+moves = ["accelerock", "stone-edge", "crunch", "stealth-rock"]
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "goodra"
+level = 65
+ability = "sap-sipper"
+moves = ["dragon-pulse", "muddy-water", "ice-beam", "sludge-bomb"]
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "dudunsparce-two-segment"
+level = 65
+ability = "serene-grace"
+moves = ["hyper-drill", "dragon-rush", "drill-run", "coil"]
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "orthworm"
+level = 65
+ability = "earth-eater"
+moves = ["iron-tail", "earthquake", "rock-blast", "body-press"]
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "pawmot"
+level = 65
+ability = "volt-absorb"
+moves = ["double-shock", "close-combat", "ice-punch", "quick-attack"]
+
+[[rival-final-nemona-fuecoco.party]]
+pokemon_id = "skeledirge"
+level = 66
+ability = "blaze"
+moves = ["torch-song", "shadow-ball", "earth-power", "snarl"]
+
+[rival-final-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Champion"
+location_id = "mesagoza"
+boss_category = "rival"
+story_order = 31
+level_cap = 66
+notes = "Mesagoza — Victory Road Final Champion Battle (Quaquaval variant, if player chose Sprigatito)"
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "lycanroc-midday"
+level = 65
+ability = "sand-rush"
+moves = ["accelerock", "stone-edge", "crunch", "stealth-rock"]
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "goodra"
+level = 65
+ability = "sap-sipper"
+moves = ["dragon-pulse", "muddy-water", "ice-beam", "sludge-bomb"]
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "dudunsparce-two-segment"
+level = 65
+ability = "serene-grace"
+moves = ["hyper-drill", "dragon-rush", "drill-run", "coil"]
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "orthworm"
+level = 65
+ability = "earth-eater"
+moves = ["iron-tail", "earthquake", "rock-blast", "body-press"]
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "pawmot"
+level = 65
+ability = "volt-absorb"
+moves = ["double-shock", "close-combat", "ice-punch", "quick-attack"]
+
+[[rival-final-nemona-quaxly.party]]
+pokemon_id = "quaquaval"
+level = 66
+ability = "torrent"
+moves = ["aqua-step", "brick-break", "aerial-ace", "ice-spinner"]
+
+# --- Major Story Battles: Rival (Nemona progression battles) ---
+
+[rival-1-nemona-sprigatito]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "cabo-poco"
+boss_category = "rival"
+story_order = 1
+notes = "Cabo Poco Beach — Rival Battle #1 (if player chose Fuecoco)"
+
+[[rival-1-nemona-sprigatito.party]]
+pokemon_id = "sprigatito"
+level = 5
+ability = "overgrow"
+moves = ["scratch", "tail-whip", "leafage"]
+
+[rival-1-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "cabo-poco"
+boss_category = "rival"
+story_order = 1
+notes = "Cabo Poco Beach — Rival Battle #1 (if player chose Quaxly)"
+
+[[rival-1-nemona-fuecoco.party]]
+pokemon_id = "fuecoco"
+level = 5
+ability = "blaze"
+moves = ["tackle", "leer", "ember"]
+
+[rival-1-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "cabo-poco"
+boss_category = "rival"
+story_order = 1
+notes = "Cabo Poco Beach — Rival Battle #1 (if player chose Sprigatito)"
+
+[[rival-1-nemona-quaxly.party]]
+pokemon_id = "quaxly"
+level = 5
+ability = "torrent"
+moves = ["pound", "growl", "water-gun"]
+
+[rival-2-nemona-sprigatito]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "mesagoza"
+boss_category = "rival"
+story_order = 2
+notes = "Mesagoza Gates — Rival Battle #2 (Pawmi Terastallizes into Electric)"
+
+[[rival-2-nemona-sprigatito.party]]
+pokemon_id = "sprigatito"
+level = 8
+ability = "overgrow"
+moves = ["scratch", "bite", "leafage"]
+
+[[rival-2-nemona-sprigatito.party]]
+pokemon_id = "pawmi"
+level = 9
+ability = "static"
+moves = ["scratch", "quick-attack", "thunder-shock"]
+
+[rival-2-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "mesagoza"
+boss_category = "rival"
+story_order = 2
+notes = "Mesagoza Gates — Rival Battle #2 (Pawmi Terastallizes into Electric)"
+
+[[rival-2-nemona-fuecoco.party]]
+pokemon_id = "fuecoco"
+level = 8
+ability = "blaze"
+moves = ["tackle", "round", "ember"]
+
+[[rival-2-nemona-fuecoco.party]]
+pokemon_id = "pawmi"
+level = 9
+ability = "static"
+moves = ["scratch", "quick-attack", "thunder-shock"]
+
+[rival-2-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "mesagoza"
+boss_category = "rival"
+story_order = 2
+notes = "Mesagoza Gates — Rival Battle #2 (Pawmi Terastallizes into Electric)"
+
+[[rival-2-nemona-quaxly.party]]
+pokemon_id = "quaxly"
+level = 8
+ability = "torrent"
+moves = ["pound", "work-up", "water-gun"]
+
+[[rival-2-nemona-quaxly.party]]
+pokemon_id = "pawmi"
+level = 9
+ability = "static"
+moves = ["scratch", "quick-attack", "thunder-shock"]
+
+[rival-3-nemona-sprigatito]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "levincia"
+boss_category = "rival"
+story_order = 8
+notes = "Levincia (after 2 Gyms) — Rival Battle #3 (Floragato Terastallizes into Grass)"
+
+[[rival-3-nemona-sprigatito.party]]
+pokemon_id = "rockruff"
+level = 21
+ability = "vital-spirit"
+moves = ["rock-throw", "bite", "howl"]
+
+[[rival-3-nemona-sprigatito.party]]
+pokemon_id = "pawmi"
+level = 21
+ability = "static"
+moves = ["nuzzle", "quick-attack", "bite"]
+
+[[rival-3-nemona-sprigatito.party]]
+pokemon_id = "floragato"
+level = 22
+ability = "overgrow"
+moves = ["seed-bomb", "bite", "quick-attack"]
+
+[rival-3-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "levincia"
+boss_category = "rival"
+story_order = 8
+notes = "Levincia (after 2 Gyms) — Rival Battle #3 (Crocalor Terastallizes into Fire)"
+
+[[rival-3-nemona-fuecoco.party]]
+pokemon_id = "rockruff"
+level = 21
+ability = "vital-spirit"
+moves = ["rock-throw", "bite", "howl"]
+
+[[rival-3-nemona-fuecoco.party]]
+pokemon_id = "pawmi"
+level = 21
+ability = "static"
+moves = ["nuzzle", "quick-attack", "bite"]
+
+[[rival-3-nemona-fuecoco.party]]
+pokemon_id = "crocalor"
+level = 22
+ability = "blaze"
+moves = ["incinerate", "bite", "round"]
+
+[rival-3-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "levincia"
+boss_category = "rival"
+story_order = 8
+notes = "Levincia (after 2 Gyms) — Rival Battle #3 (Quaxwell Terastallizes into Water)"
+
+[[rival-3-nemona-quaxly.party]]
+pokemon_id = "rockruff"
+level = 21
+ability = "vital-spirit"
+moves = ["rock-throw", "bite", "howl"]
+
+[[rival-3-nemona-quaxly.party]]
+pokemon_id = "pawmi"
+level = 21
+ability = "static"
+moves = ["nuzzle", "quick-attack", "bite"]
+
+[[rival-3-nemona-quaxly.party]]
+pokemon_id = "quaxwell"
+level = 22
+ability = "torrent"
+moves = ["water-pulse", "wing-attack", "low-sweep"]
+
+[rival-4-nemona-sprigatito]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "medali"
+boss_category = "rival"
+story_order = 14
+notes = "Medali (after 4 Gyms) — Rival Battle #4 (Meowscarada Terastallizes into Grass)"
+
+[[rival-4-nemona-sprigatito.party]]
+pokemon_id = "lycanroc-midday"
+level = 36
+ability = "sand-rush"
+moves = ["accelerock", "rock-tomb", "bite"]
+
+[[rival-4-nemona-sprigatito.party]]
+pokemon_id = "goomy"
+level = 36
+ability = "sap-sipper"
+moves = ["dragon-breath", "water-pulse", "flail"]
+
+[[rival-4-nemona-sprigatito.party]]
+pokemon_id = "pawmo"
+level = 36
+ability = "volt-absorb"
+moves = ["spark", "arm-thrust", "quick-attack"]
+
+[[rival-4-nemona-sprigatito.party]]
+pokemon_id = "meowscarada"
+level = 37
+ability = "overgrow"
+moves = ["flower-trick", "night-slash", "hone-claws"]
+
+[rival-4-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "medali"
+boss_category = "rival"
+story_order = 14
+notes = "Medali (after 4 Gyms) — Rival Battle #4 (Skeledirge Terastallizes into Fire)"
+
+[[rival-4-nemona-fuecoco.party]]
+pokemon_id = "lycanroc-midday"
+level = 36
+ability = "sand-rush"
+moves = ["accelerock", "rock-tomb", "bite"]
+
+[[rival-4-nemona-fuecoco.party]]
+pokemon_id = "goomy"
+level = 36
+ability = "sap-sipper"
+moves = ["dragon-breath", "water-pulse", "flail"]
+
+[[rival-4-nemona-fuecoco.party]]
+pokemon_id = "pawmo"
+level = 36
+ability = "volt-absorb"
+moves = ["spark", "arm-thrust", "quick-attack"]
+
+[[rival-4-nemona-fuecoco.party]]
+pokemon_id = "skeledirge"
+level = 37
+ability = "blaze"
+moves = ["torch-song", "shadow-ball", "snarl"]
+
+[rival-4-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "medali"
+boss_category = "rival"
+story_order = 14
+notes = "Medali (after 4 Gyms) — Rival Battle #4 (Quaquaval Terastallizes into Water)"
+
+[[rival-4-nemona-quaxly.party]]
+pokemon_id = "lycanroc-midday"
+level = 36
+ability = "sand-rush"
+moves = ["accelerock", "rock-tomb", "bite"]
+
+[[rival-4-nemona-quaxly.party]]
+pokemon_id = "goomy"
+level = 36
+ability = "sap-sipper"
+moves = ["dragon-breath", "water-pulse", "flail"]
+
+[[rival-4-nemona-quaxly.party]]
+pokemon_id = "pawmo"
+level = 36
+ability = "volt-absorb"
+moves = ["spark", "arm-thrust", "quick-attack"]
+
+[[rival-4-nemona-quaxly.party]]
+pokemon_id = "quaquaval"
+level = 37
+ability = "torrent"
+moves = ["aqua-step", "brick-break", "aerial-ace"]
+
+[rival-5-nemona-sprigatito]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "alfornada"
+boss_category = "rival"
+story_order = 18
+notes = "Alfornada (after 6 Gyms) — Rival Battle #5 (Meowscarada Terastallizes into Grass)"
+
+[[rival-5-nemona-sprigatito.party]]
+pokemon_id = "lycanroc-midday"
+level = 42
+ability = "sand-rush"
+moves = ["accelerock", "rock-slide", "crunch"]
+
+[[rival-5-nemona-sprigatito.party]]
+pokemon_id = "sliggoo"
+level = 42
+ability = "sap-sipper"
+moves = ["dragon-pulse", "water-pulse", "flail"]
+
+[[rival-5-nemona-sprigatito.party]]
+pokemon_id = "pawmo"
+level = 42
+ability = "volt-absorb"
+moves = ["thunder-punch", "arm-thrust", "quick-attack"]
+
+[[rival-5-nemona-sprigatito.party]]
+pokemon_id = "meowscarada"
+level = 43
+ability = "overgrow"
+moves = ["flower-trick", "night-slash", "play-rough"]
+
+[rival-5-nemona-fuecoco]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "alfornada"
+boss_category = "rival"
+story_order = 18
+notes = "Alfornada (after 6 Gyms) — Rival Battle #5 (Skeledirge Terastallizes into Fire)"
+
+[[rival-5-nemona-fuecoco.party]]
+pokemon_id = "lycanroc-midday"
+level = 42
+ability = "sand-rush"
+moves = ["accelerock", "rock-slide", "crunch"]
+
+[[rival-5-nemona-fuecoco.party]]
+pokemon_id = "sliggoo"
+level = 42
+ability = "sap-sipper"
+moves = ["dragon-pulse", "water-pulse", "flail"]
+
+[[rival-5-nemona-fuecoco.party]]
+pokemon_id = "pawmo"
+level = 42
+ability = "volt-absorb"
+moves = ["thunder-punch", "arm-thrust", "quick-attack"]
+
+[[rival-5-nemona-fuecoco.party]]
+pokemon_id = "skeledirge"
+level = 43
+ability = "blaze"
+moves = ["torch-song", "shadow-ball", "earth-power"]
+
+[rival-5-nemona-quaxly]
+name = "Nemona"
+trainer_class = "Rival"
+location_id = "alfornada"
+boss_category = "rival"
+story_order = 18
+notes = "Alfornada (after 6 Gyms) — Rival Battle #5 (Quaquaval Terastallizes into Water)"
+
+[[rival-5-nemona-quaxly.party]]
+pokemon_id = "lycanroc-midday"
+level = 42
+ability = "sand-rush"
+moves = ["accelerock", "rock-slide", "crunch"]
+
+[[rival-5-nemona-quaxly.party]]
+pokemon_id = "sliggoo"
+level = 42
+ability = "sap-sipper"
+moves = ["dragon-pulse", "water-pulse", "flail"]
+
+[[rival-5-nemona-quaxly.party]]
+pokemon_id = "pawmo"
+level = 42
+ability = "volt-absorb"
+moves = ["thunder-punch", "arm-thrust", "quick-attack"]
+
+[[rival-5-nemona-quaxly.party]]
+pokemon_id = "quaquaval"
+level = 43
+ability = "torrent"
+moves = ["aqua-step", "brick-break", "ice-spinner"]
+
+# --- Major Story Battles: Team Star Bosses & Cassiopeia (Starfall Street) ---
+
+[star-giacomo]
+name = "Giacomo"
+trainer_class = "Team Star Boss"
+location_id = "segin-squads-base"
+boss_category = "evil_team"
+story_order = 7
+level_cap = 21
+specialty_type = "dark"
+notes = "Segin Squad Base (Dark Crew) — Segin Starmobile uses Wicked Torque"
+
+[[star-giacomo.party]]
+pokemon_id = "pawniard"
+level = 21
+ability = "defiant"
+moves = ["metal-claw", "fury-cutter", "aerial-ace", "snarl"]
+
+[[star-giacomo.party]]
+pokemon_id = "revavroom"
+level = 20
+ability = "intimidate"
+moves = ["wicked-torque", "snarl", "metal-sound", "swift"]
+
+[star-mela]
+name = "Mela"
+trainer_class = "Team Star Boss"
+location_id = "schedar-squads-base"
+boss_category = "evil_team"
+story_order = 10
+level_cap = 27
+specialty_type = "fire"
+notes = "Schedar Squad Base (Fire Crew) — Schedar Starmobile uses Blazing Torque"
+
+[[star-mela.party]]
+pokemon_id = "torkoal"
+level = 27
+ability = "drought"
+moves = ["clear-smog", "flame-wheel", "body-slam"]
+
+[[star-mela.party]]
+pokemon_id = "revavroom"
+level = 26
+ability = "speed-boost"
+moves = ["blazing-torque", "overheat", "screech", "swift"]
+
+[star-atticus]
+name = "Atticus"
+trainer_class = "Team Star Boss"
+location_id = "navi-squads-base"
+boss_category = "evil_team"
+story_order = 13
+level_cap = 33
+specialty_type = "poison"
+notes = "Navi Squad Base (Poison Crew) — Navi Starmobile uses Noxious Torque"
+
+[[star-atticus.party]]
+pokemon_id = "skuntank"
+level = 32
+ability = "stench"
+moves = ["sucker-punch", "toxic", "venoshock"]
+
+[[star-atticus.party]]
+pokemon_id = "muk"
+level = 32
+ability = "stench"
+moves = ["sludge-wave", "mud-slap", "minimize"]
+
+[[star-atticus.party]]
+pokemon_id = "revavroom"
+level = 33
+ability = "overcoat"
+moves = ["poison-jab", "spin-out", "assurance"]
+
+[[star-atticus.party]]
+pokemon_id = "revavroom"
+level = 32
+ability = "toxic-debris"
+moves = ["noxious-torque", "spin-out", "flame-charge", "smog"]
+
+[star-ortega]
+name = "Ortega"
+trainer_class = "Team Star Boss"
+location_id = "ruchbah-squads-base"
+boss_category = "evil_team"
+story_order = 21
+level_cap = 51
+specialty_type = "fairy"
+notes = "Ruchbah Squad Base (Fairy Crew) — Ruchbah Starmobile uses Magical Torque"
+
+[[star-ortega.party]]
+pokemon_id = "azumarill"
+level = 50
+ability = "huge-power"
+moves = ["aqua-tail", "play-rough", "bounce", "charm"]
+
+[[star-ortega.party]]
+pokemon_id = "wigglytuff"
+level = 50
+ability = "cute-charm"
+moves = ["body-slam", "play-rough", "gyro-ball", "charm"]
+
+[[star-ortega.party]]
+pokemon_id = "dachsbun"
+level = 51
+ability = "well-baked-body"
+moves = ["crunch", "play-rough", "baby-doll-eyes", "mud-slap"]
+
+[[star-ortega.party]]
+pokemon_id = "revavroom"
+level = 50
+ability = "misty-surge"
+moves = ["magical-torque", "spin-out", "steel-roller", "confuse-ray"]
+
+[star-eri]
+name = "Eri"
+trainer_class = "Team Star Boss"
+location_id = "caph-squads-base"
+boss_category = "evil_team"
+story_order = 23
+level_cap = 56
+specialty_type = "fighting"
+notes = "Caph Squad Base (Fighting Crew) — Caph Starmobile uses Combat Torque"
+
+[[star-eri.party]]
+pokemon_id = "toxicroak"
+level = 55
+ability = "anticipation"
+moves = ["poison-jab", "brick-break", "sucker-punch"]
+
+[[star-eri.party]]
+pokemon_id = "passimian"
+level = 55
+ability = "receiver"
+moves = ["close-combat", "rock-tomb", "seed-bomb"]
+
+[[star-eri.party]]
+pokemon_id = "lucario"
+level = 55
+ability = "steadfast"
+moves = ["aura-sphere", "dark-pulse", "dragon-pulse"]
+
+[[star-eri.party]]
+pokemon_id = "annihilape"
+level = 56
+ability = "vital-spirit"
+moves = ["rage-fist", "close-combat", "ice-punch", "fire-punch"]
+
+[[star-eri.party]]
+pokemon_id = "revavroom"
+level = 56
+ability = "stamina"
+moves = ["combat-torque", "high-horsepower", "shift-gear", "spin-out"]
+
+[star-penny]
+name = "Penny"
+trainer_class = "Team Star Big Boss"
+location_id = "mesagoza"
+boss_category = "evil_team"
+story_order = 25
+level_cap = 63
+notes = "Naranja Academy Schoolyard — Cassiopeia / Team Star Big Boss (Sylveon Terastallizes into Fairy)"
+
+[[star-penny.party]]
+pokemon_id = "umbreon"
+level = 62
+ability = "synchronize"
+moves = ["dark-pulse", "quick-attack", "baby-doll-eyes", "psychic"]
+
+[[star-penny.party]]
+pokemon_id = "vaporeon"
+level = 62
+ability = "water-absorb"
+moves = ["hydro-pump", "quick-attack", "baby-doll-eyes", "aurora-beam"]
+
+[[star-penny.party]]
+pokemon_id = "jolteon"
+level = 62
+ability = "quick-feet"
+moves = ["thunder", "quick-attack", "baby-doll-eyes", "pin-missile"]
+
+[[star-penny.party]]
+pokemon_id = "flareon"
+level = 62
+ability = "flash-fire"
+moves = ["flare-blitz", "quick-attack", "baby-doll-eyes", "bite"]
+
+[[star-penny.party]]
+pokemon_id = "leafeon"
+level = 62
+ability = "leaf-guard"
+moves = ["solar-blade", "quick-attack", "baby-doll-eyes", "x-scissor"]
+
+[[star-penny.party]]
+pokemon_id = "sylveon"
+level = 63
+ability = "cute-charm"
+moves = ["moonblast", "quick-attack", "baby-doll-eyes", "shadow-ball"]
+
+# --- Major Story Battles: Titans, Clavell, Arven & Paradise Protection Protocol ---
+
+[titan-klawf]
+name = "Stony Cliff Titan"
+trainer_class = "Titan"
+location_id = "paldea-south-province-area-three"
+boss_category = "story"
+story_order = 4
+level_cap = 16
+specialty_type = "rock"
+notes = "South Province (Area Three) — Path of Legends Titan #1 (Klawf)"
+
+[[titan-klawf.party]]
+pokemon_id = "klawf"
+level = 16
+ability = "anger-shell"
+moves = ["rock-tomb", "vice-grip", "rock-smash"]
+
+[titan-bombirdier]
+name = "Open Sky Titan"
+trainer_class = "Titan"
+location_id = "paldea-west-province-area-one"
+boss_category = "story"
+story_order = 6
+level_cap = 19
+specialty_type = "flying"
+notes = "West Province (Area One) — Path of Legends Titan #2 (Bombirdier)"
+
+[[titan-bombirdier.party]]
+pokemon_id = "bombirdier"
+level = 19
+ability = "rocky-payload"
+moves = ["pluck", "rock-throw", "payback", "roost"]
+
+[titan-orthworm]
+name = "Lurking Steel Titan"
+trainer_class = "Titan"
+location_id = "paldea-east-province-area-three"
+boss_category = "story"
+story_order = 11
+level_cap = 28
+specialty_type = "steel"
+notes = "East Province (Area Three) — Path of Legends Titan #3 (Orthworm)"
+
+[[titan-orthworm.party]]
+pokemon_id = "orthworm"
+level = 28
+ability = "earth-eater"
+moves = ["dig", "iron-defense", "headbutt", "smack-down"]
+
+[titan-great-tusk]
+name = "Quaking Earth Titan"
+trainer_class = "Titan"
+location_id = "asado-desert"
+boss_category = "story"
+story_order = 17
+level_cap = 44
+specialty_type = "ground"
+notes = "Asado Desert — Path of Legends Titan #4 (Great Tusk, Scarlet exclusive)"
+
+[[titan-great-tusk.party]]
+pokemon_id = "great-tusk"
+level = 44
+ability = "protosynthesis"
+moves = ["stomping-tantrum", "brick-break", "knock-off", "rapid-spin"]
+
+[titan-dondozo]
+name = "False Dragon Titan"
+trainer_class = "Titan"
+location_id = "casseroya-lake"
+boss_category = "story"
+story_order = 22
+level_cap = 55
+specialty_type = "dragon"
+notes = "Casseroya Lake — Path of Legends Titan #5 (Dondozo & Tatsugiri)"
+
+[[titan-dondozo.party]]
+pokemon_id = "dondozo"
+level = 55
+ability = "unaware"
+moves = ["order-up", "liquidation", "heavy-slam", "body-slam"]
+
+[[titan-dondozo.party]]
+pokemon_id = "tatsugiri-curly"
+level = 55
+ability = "commander"
+moves = ["muddy-water", "dragon-pulse", "nasty-plot", "recover"]
+
+[clavell-mesagoza-sprigatito]
+name = "Clavell"
+trainer_class = "Director"
+location_id = "mesagoza"
+boss_category = "story"
+story_order = 24
+level_cap = 61
+notes = "Mesagoza (Naranja Academy Gate) — Starfall Street Director Battle (if player chose Fuecoco)"
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "oranguru"
+level = 60
+ability = "inner-focus"
+moves = ["yawn", "dream-eater", "reflect"]
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "abomasnow"
+level = 60
+ability = "snow-warning"
+moves = ["blizzard", "wood-hammer", "ice-shard"]
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "polteageist"
+level = 60
+ability = "weak-armor"
+moves = ["shadow-ball", "giga-drain", "shell-smash"]
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "houndoom"
+level = 60
+ability = "flash-fire"
+moves = ["flamethrower", "dark-pulse", "sludge-bomb"]
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "gyarados"
+level = 60
+ability = "intimidate"
+moves = ["aqua-tail", "crunch", "ice-fang"]
+
+[[clavell-mesagoza-sprigatito.party]]
+pokemon_id = "quaquaval"
+level = 61
+ability = "torrent"
+moves = ["aqua-step", "brick-break", "aerial-ace", "ice-spinner"]
+
+[clavell-mesagoza-fuecoco]
+name = "Clavell"
+trainer_class = "Director"
+location_id = "mesagoza"
+boss_category = "story"
+story_order = 24
+level_cap = 61
+notes = "Mesagoza (Naranja Academy Gate) — Starfall Street Director Battle (if player chose Quaxly)"
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "oranguru"
+level = 60
+ability = "inner-focus"
+moves = ["yawn", "dream-eater", "reflect"]
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "abomasnow"
+level = 60
+ability = "snow-warning"
+moves = ["blizzard", "wood-hammer", "ice-shard"]
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "polteageist"
+level = 60
+ability = "weak-armor"
+moves = ["shadow-ball", "giga-drain", "shell-smash"]
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "gyarados"
+level = 60
+ability = "intimidate"
+moves = ["aqua-tail", "crunch", "ice-fang"]
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "amoonguss"
+level = 60
+ability = "effect-spore"
+moves = ["spore", "giga-drain", "sludge-bomb"]
+
+[[clavell-mesagoza-fuecoco.party]]
+pokemon_id = "meowscarada"
+level = 61
+ability = "overgrow"
+moves = ["flower-trick", "night-slash", "play-rough", "shadow-claw"]
+
+[clavell-mesagoza-quaxly]
+name = "Clavell"
+trainer_class = "Director"
+location_id = "mesagoza"
+boss_category = "story"
+story_order = 24
+level_cap = 61
+notes = "Mesagoza (Naranja Academy Gate) — Starfall Street Director Battle (if player chose Sprigatito)"
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "oranguru"
+level = 60
+ability = "inner-focus"
+moves = ["yawn", "dream-eater", "reflect"]
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "abomasnow"
+level = 60
+ability = "snow-warning"
+moves = ["blizzard", "wood-hammer", "ice-shard"]
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "polteageist"
+level = 60
+ability = "weak-armor"
+moves = ["shadow-ball", "giga-drain", "shell-smash"]
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "houndoom"
+level = 60
+ability = "flash-fire"
+moves = ["flamethrower", "dark-pulse", "sludge-bomb"]
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "amoonguss"
+level = 60
+ability = "effect-spore"
+moves = ["spore", "giga-drain", "sludge-bomb"]
+
+[[clavell-mesagoza-quaxly.party]]
+pokemon_id = "skeledirge"
+level = 61
+ability = "blaze"
+moves = ["torch-song", "shadow-ball", "earth-power", "snarl"]
+
+[arven-poco-path]
+name = "Arven"
+trainer_class = "Pokémon Trainer"
+location_id = "poco-path"
+boss_category = "story"
+story_order = 24
+level_cap = 63
+notes = "Poco Path Lighthouse — Path of Legends Final Battle (Mabosstiff Terastallizes into Dark)"
+
+[[arven-poco-path.party]]
+pokemon_id = "greedent"
+level = 58
+ability = "cheek-pouch"
+moves = ["bullet-seed", "body-slam", "psychic-fangs", "earthquake"]
+
+[[arven-poco-path.party]]
+pokemon_id = "cloyster"
+level = 59
+ability = "skill-link"
+moves = ["rock-blast", "icicle-spear", "liquidation", "light-screen"]
+
+[[arven-poco-path.party]]
+pokemon_id = "scovillain"
+level = 60
+ability = "chlorophyll"
+moves = ["fire-blast", "energy-ball", "zen-headbutt", "crunch"]
+
+[[arven-poco-path.party]]
+pokemon_id = "toedscruel"
+level = 61
+ability = "mycelium-might"
+moves = ["power-whip", "earth-power", "spore", "sludge-bomb"]
+
+[[arven-poco-path.party]]
+pokemon_id = "garganacl"
+level = 62
+ability = "purifying-salt"
+moves = ["stone-edge", "earthquake", "salt-cure", "recover"]
+
+[[arven-poco-path.party]]
+pokemon_id = "mabosstiff"
+level = 63
+ability = "intimidate"
+moves = ["crunch", "psychic-fangs", "play-rough", "jaw-lock"]
+
+[paradise-protocol-koraidon]
+name = "Paradise Protection Protocol"
+trainer_class = "Professor AI"
+location_id = "zero-lab"
+boss_category = "story"
+story_order = 33
+level_cap = 68
+notes = "Zero Lab — Final scripted climax battle against the aggressive Koraidon"
+
+[[paradise-protocol-koraidon.party]]
+pokemon_id = "koraidon"
+level = 68
+ability = "orichalcum-pulse"
+moves = ["collision-course", "giga-impact", "flamethrower", "taunt"]

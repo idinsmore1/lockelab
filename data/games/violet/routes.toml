@@ -1,0 +1,623 @@
+# Pokémon Violet Paldea progression order (recommended route), location metadata, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "sprigatito", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "fuecoco", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "quaxly", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[cabo-poco]
+name = "Cabo Poco"
+story_order = 2
+is_encounter_area = false
+nearby = [
+  { location_id = "poco-path", direction = "North" },
+  { location_id = "inlet-grotto", direction = "East" },
+]
+trainer_ids = [
+  "rival-1-nemona-sprigatito",
+  "rival-1-nemona-fuecoco",
+  "rival-1-nemona-quaxly",
+]
+
+[poco-path]
+name = "Poco Path"
+story_order = 3
+is_encounter_area = true
+nearby = [
+  { location_id = "cabo-poco", direction = "South" },
+  { location_id = "inlet-grotto", direction = "East" },
+  { location_id = "los-platos", direction = "North" },
+]
+trainer_ids = [
+  "arven-poco-path",
+]
+
+[inlet-grotto]
+name = "Inlet Grotto"
+story_order = 4
+is_encounter_area = true
+nearby = [
+  { location_id = "cabo-poco", direction = "West" },
+  { location_id = "poco-path", direction = "North" },
+]
+
+[los-platos]
+name = "Los Platos"
+story_order = 5
+is_encounter_area = false
+nearby = [
+  { location_id = "poco-path", direction = "South" },
+  { location_id = "paldea-south-province-area-one", direction = "North" },
+]
+
+[paldea-south-province-area-one]
+name = "South Province (Area One)"
+story_order = 6
+is_encounter_area = true
+nearby = [
+  { location_id = "los-platos", direction = "South" },
+  { location_id = "mesagoza", direction = "North" },
+  { location_id = "paldea-south-province-area-two", direction = "West" },
+  { location_id = "paldea-south-province-area-four", direction = "East" },
+  { location_id = "grasswither-shrine", direction = "Southeast" },
+]
+
+[mesagoza]
+name = "Mesagoza"
+story_order = 7
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-south-province-area-one", direction = "South" },
+  { location_id = "uva-academy", direction = "North" },
+  { location_id = "paldea-south-province-area-two", direction = "West" },
+  { location_id = "paldea-east-province-area-one", direction = "East" },
+  { location_id = "pokemon-league", direction = "Northwest" },
+  { location_id = "area-zero", direction = "North" },
+]
+trainer_ids = [
+  "rival-2-nemona-sprigatito",
+  "rival-2-nemona-fuecoco",
+  "rival-2-nemona-quaxly",
+  "clavell-mesagoza-sprigatito",
+  "clavell-mesagoza-fuecoco",
+  "clavell-mesagoza-quaxly",
+  "star-penny",
+  "champion-nemona",
+  "rival-final-nemona-fuecoco",
+  "rival-final-nemona-quaxly",
+]
+
+[uva-academy]
+name = "Uva Academy"
+story_order = 8
+is_encounter_area = false
+nearby = [
+  { location_id = "mesagoza", direction = "South" },
+]
+
+[paldea-south-province-area-two]
+name = "South Province (Area Two)"
+story_order = 9
+is_encounter_area = true
+nearby = [
+  { location_id = "mesagoza", direction = "East" },
+  { location_id = "paldea-south-province-area-one", direction = "Southeast" },
+  { location_id = "cortondo", direction = "West" },
+  { location_id = "paldea-south-province-area-six", direction = "South" },
+]
+
+[cortondo]
+name = "Cortondo"
+story_order = 10
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-south-province-area-two", direction = "East" },
+  { location_id = "paldea-west-province-area-one", direction = "North" },
+]
+trainer_ids = [
+  "leader-katy",
+]
+
+[paldea-south-province-area-four]
+name = "South Province (Area Four)"
+story_order = 11
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-one", direction = "West" },
+  { location_id = "paldea-south-province-area-three", direction = "North" },
+  { location_id = "paldea-south-province-area-five", direction = "East" },
+]
+
+[paldea-south-province-area-three]
+name = "South Province (Area Three)"
+story_order = 12
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-four", direction = "South" },
+  { location_id = "artazon", direction = "East" },
+  { location_id = "paldea-east-province-area-one", direction = "North" },
+]
+trainer_ids = [
+  "titan-klawf",
+]
+
+[artazon]
+name = "Artazon"
+story_order = 13
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-south-province-area-three", direction = "West" },
+  { location_id = "paldea-east-province-area-one", direction = "North" },
+]
+trainer_ids = [
+  "leader-brassius",
+]
+
+[paldea-south-province-area-five]
+name = "South Province (Area Five)"
+story_order = 14
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-four", direction = "West" },
+  { location_id = "south-paldean-sea", direction = "South" },
+]
+
+[south-paldean-sea]
+name = "South Paldean Sea"
+story_order = 15
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-five", direction = "North" },
+  { location_id = "east-paldean-sea", direction = "East" },
+  { location_id = "west-paldean-sea", direction = "West" },
+]
+
+[paldea-west-province-area-one]
+name = "West Province (Area One)"
+story_order = 16
+is_encounter_area = true
+nearby = [
+  { location_id = "cortondo", direction = "South" },
+  { location_id = "segin-squads-base", direction = "North" },
+  { location_id = "cascarrafa", direction = "North" },
+  { location_id = "paldea-west-province-area-two", direction = "Northwest" },
+  { location_id = "asado-desert", direction = "North" },
+  { location_id = "icerend-shrine", direction = "West" },
+]
+trainer_ids = [
+  "titan-bombirdier",
+]
+
+[segin-squads-base]
+name = "Segin Squad's Base"
+story_order = 17
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-west-province-area-one", direction = "South" },
+]
+trainer_ids = [
+  "star-giacomo",
+]
+
+[paldea-east-province-area-one]
+name = "East Province (Area One)"
+story_order = 18
+is_encounter_area = true
+nearby = [
+  { location_id = "mesagoza", direction = "West" },
+  { location_id = "artazon", direction = "South" },
+  { location_id = "paldea-south-province-area-three", direction = "South" },
+  { location_id = "paldea-east-province-area-two", direction = "North" },
+  { location_id = "schedar-squads-base", direction = "Northeast" },
+]
+
+[paldea-east-province-area-two]
+name = "East Province (Area Two)"
+story_order = 19
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-east-province-area-one", direction = "South" },
+  { location_id = "levincia", direction = "East" },
+  { location_id = "paldea-east-province-area-three", direction = "North" },
+]
+
+[levincia]
+name = "Levincia"
+story_order = 20
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-east-province-area-two", direction = "West" },
+  { location_id = "east-paldean-sea", direction = "East" },
+]
+trainer_ids = [
+  "rival-3-nemona-sprigatito",
+  "rival-3-nemona-fuecoco",
+  "rival-3-nemona-quaxly",
+  "leader-iono",
+]
+
+[schedar-squads-base]
+name = "Schedar Squad's Base"
+story_order = 21
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-east-province-area-one", direction = "South" },
+  { location_id = "paldea-east-province-area-three", direction = "North" },
+]
+trainer_ids = [
+  "star-mela",
+]
+
+[paldea-east-province-area-three]
+name = "East Province (Area Three)"
+story_order = 22
+is_encounter_area = true
+nearby = [
+  { location_id = "schedar-squads-base", direction = "South" },
+  { location_id = "paldea-east-province-area-two", direction = "South" },
+  { location_id = "zapapico", direction = "West" },
+  { location_id = "tagtree-thicket", direction = "North" },
+]
+trainer_ids = [
+  "titan-orthworm",
+]
+
+[east-paldean-sea]
+name = "East Paldean Sea"
+story_order = 23
+is_encounter_area = true
+nearby = [
+  { location_id = "levincia", direction = "West" },
+  { location_id = "south-paldean-sea", direction = "South" },
+  { location_id = "north-paldean-sea", direction = "North" },
+]
+
+[zapapico]
+name = "Zapapico"
+story_order = 24
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-east-province-area-three", direction = "East" },
+  { location_id = "dalizapa-passage", direction = "North" },
+  { location_id = "paldea-west-province-area-three", direction = "West" },
+]
+
+[paldea-west-province-area-two]
+name = "West Province (Area Two)"
+story_order = 25
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-west-province-area-one", direction = "South" },
+  { location_id = "porto-marinada", direction = "West" },
+  { location_id = "cascarrafa", direction = "East" },
+  { location_id = "asado-desert", direction = "North" },
+]
+
+[porto-marinada]
+name = "Porto Marinada"
+story_order = 26
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-west-province-area-two", direction = "East" },
+  { location_id = "west-paldean-sea", direction = "West" },
+]
+
+[west-paldean-sea]
+name = "West Paldean Sea"
+story_order = 27
+is_encounter_area = true
+nearby = [
+  { location_id = "porto-marinada", direction = "East" },
+  { location_id = "south-paldean-sea", direction = "South" },
+  { location_id = "north-paldean-sea", direction = "North" },
+]
+
+[cascarrafa]
+name = "Cascarrafa"
+story_order = 28
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-west-province-area-one", direction = "South" },
+  { location_id = "paldea-west-province-area-two", direction = "West" },
+  { location_id = "asado-desert", direction = "North" },
+]
+trainer_ids = [
+  "leader-kofu",
+]
+
+[tagtree-thicket]
+name = "Tagtree Thicket"
+story_order = 29
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-east-province-area-three", direction = "South" },
+  { location_id = "navi-squads-base", direction = "North" },
+  { location_id = "paldea-north-province-area-two", direction = "North" },
+]
+
+[navi-squads-base]
+name = "Navi Squad's Base"
+story_order = 30
+is_encounter_area = false
+nearby = [
+  { location_id = "tagtree-thicket", direction = "South" },
+]
+trainer_ids = [
+  "star-atticus",
+]
+
+[paldea-west-province-area-three]
+name = "West Province (Area Three)"
+story_order = 31
+is_encounter_area = true
+nearby = [
+  { location_id = "zapapico", direction = "East" },
+  { location_id = "medali", direction = "North" },
+  { location_id = "dalizapa-passage", direction = "Northeast" },
+  { location_id = "casseroya-lake", direction = "Northwest" },
+  { location_id = "pokemon-league", direction = "South" },
+]
+
+[medali]
+name = "Medali"
+story_order = 32
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-west-province-area-three", direction = "South" },
+  { location_id = "dalizapa-passage", direction = "East" },
+]
+trainer_ids = [
+  "rival-4-nemona-sprigatito",
+  "rival-4-nemona-fuecoco",
+  "rival-4-nemona-quaxly",
+  "leader-larry",
+]
+
+[montenevera]
+name = "Montenevera"
+story_order = 33
+is_encounter_area = false
+nearby = [
+  { location_id = "glaseado-mountain", direction = "East" },
+  { location_id = "dalizapa-passage", direction = "South" },
+]
+trainer_ids = [
+  "leader-ryme",
+]
+
+[asado-desert]
+name = "Asado Desert"
+story_order = 34
+is_encounter_area = true
+nearby = [
+  { location_id = "cascarrafa", direction = "South" },
+  { location_id = "paldea-west-province-area-two", direction = "South" },
+  { location_id = "paldea-west-province-area-one", direction = "South" },
+]
+trainer_ids = [
+  "titan-iron-treads",
+]
+
+[paldea-south-province-area-six]
+name = "South Province (Area Six)"
+story_order = 35
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-two", direction = "North" },
+  { location_id = "alfornada-cavern", direction = "West" },
+  { location_id = "alfornada", direction = "Southwest" },
+]
+
+[alfornada-cavern]
+name = "Alfornada Cavern"
+story_order = 36
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-six", direction = "East" },
+  { location_id = "alfornada", direction = "South" },
+]
+
+[alfornada]
+name = "Alfornada"
+story_order = 37
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-south-province-area-six", direction = "Northeast" },
+  { location_id = "alfornada-cavern", direction = "North" },
+]
+trainer_ids = [
+  "rival-5-nemona-sprigatito",
+  "rival-5-nemona-fuecoco",
+  "rival-5-nemona-quaxly",
+  "leader-tulip",
+]
+
+[dalizapa-passage]
+name = "Dalizapa Passage"
+story_order = 38
+is_encounter_area = true
+nearby = [
+  { location_id = "medali", direction = "West" },
+  { location_id = "zapapico", direction = "South" },
+  { location_id = "glaseado-mountain", direction = "North" },
+  { location_id = "montenevera", direction = "North" },
+]
+
+[glaseado-mountain]
+name = "Glaseado Mountain"
+story_order = 39
+is_encounter_area = true
+nearby = [
+  { location_id = "dalizapa-passage", direction = "South" },
+  { location_id = "montenevera", direction = "West" },
+  { location_id = "paldea-north-province-area-one", direction = "North" },
+  { location_id = "paldea-north-province-area-three", direction = "Northwest" },
+  { location_id = "casseroya-lake", direction = "West" },
+]
+trainer_ids = [
+  "leader-grusha",
+]
+
+[paldea-north-province-area-three]
+name = "North Province (Area Three)"
+story_order = 40
+is_encounter_area = true
+nearby = [
+  { location_id = "glaseado-mountain", direction = "Southeast" },
+  { location_id = "ruchbah-squads-base", direction = "North" },
+  { location_id = "north-paldean-sea", direction = "North" },
+]
+
+[ruchbah-squads-base]
+name = "Ruchbah Squad's Base"
+story_order = 41
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-north-province-area-three", direction = "South" },
+]
+trainer_ids = [
+  "star-ortega",
+]
+
+[casseroya-lake]
+name = "Casseroya Lake"
+story_order = 42
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-west-province-area-three", direction = "Southeast" },
+  { location_id = "socarrat-trail", direction = "Northwest" },
+  { location_id = "glaseado-mountain", direction = "East" },
+]
+trainer_ids = [
+  "titan-dondozo",
+]
+
+[socarrat-trail]
+name = "Socarrat Trail"
+story_order = 43
+is_encounter_area = true
+nearby = [
+  { location_id = "casseroya-lake", direction = "Southeast" },
+  { location_id = "groundblight-shrine", direction = "North" },
+]
+
+[paldea-north-province-area-one]
+name = "North Province (Area One)"
+story_order = 44
+is_encounter_area = true
+nearby = [
+  { location_id = "glaseado-mountain", direction = "South" },
+  { location_id = "paldea-north-province-area-two", direction = "East" },
+  { location_id = "north-paldean-sea", direction = "North" },
+]
+
+[paldea-north-province-area-two]
+name = "North Province (Area Two)"
+story_order = 45
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-north-province-area-one", direction = "West" },
+  { location_id = "tagtree-thicket", direction = "South" },
+  { location_id = "caph-squads-base", direction = "North" },
+  { location_id = "firescourge-shrine", direction = "Northeast" },
+]
+
+[caph-squads-base]
+name = "Caph Squad's Base"
+story_order = 46
+is_encounter_area = false
+nearby = [
+  { location_id = "paldea-north-province-area-two", direction = "South" },
+]
+trainer_ids = [
+  "star-eri",
+]
+
+[north-paldean-sea]
+name = "North Paldean Sea"
+story_order = 47
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-north-province-area-one", direction = "South" },
+  { location_id = "paldea-north-province-area-three", direction = "South" },
+  { location_id = "east-paldean-sea", direction = "East" },
+  { location_id = "west-paldean-sea", direction = "West" },
+]
+
+[pokemon-league]
+name = "Pokémon League"
+story_order = 48
+is_encounter_area = false
+nearby = [
+  { location_id = "mesagoza", direction = "Southeast" },
+  { location_id = "paldea-west-province-area-three", direction = "North" },
+]
+trainer_ids = [
+  "elite-four-rika",
+  "elite-four-poppy",
+  "elite-four-larry",
+  "elite-four-hassel",
+  "champion-geeta",
+]
+
+[area-zero]
+name = "Area Zero"
+story_order = 49
+is_encounter_area = true
+nearby = [
+  { location_id = "mesagoza", direction = "South" },
+  { location_id = "zero-lab", direction = "Down" },
+]
+
+[zero-lab]
+name = "Zero Lab"
+story_order = 50
+is_encounter_area = false
+nearby = [
+  { location_id = "area-zero", direction = "Up" },
+]
+trainer_ids = [
+  "ai-turo",
+  "paradise-protocol-miraidon",
+]
+
+# Optional Ruinous Quartet Shrines
+
+[grasswither-shrine]
+name = "Grasswither Shrine"
+story_order = 51
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-south-province-area-one", direction = "Northwest" },
+]
+
+[icerend-shrine]
+name = "Icerend Shrine"
+story_order = 52
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-west-province-area-one", direction = "East" },
+]
+
+[groundblight-shrine]
+name = "Groundblight Shrine"
+story_order = 53
+is_encounter_area = true
+nearby = [
+  { location_id = "socarrat-trail", direction = "South" },
+]
+
+[firescourge-shrine]
+name = "Firescourge Shrine"
+story_order = 54
+is_encounter_area = true
+nearby = [
+  { location_id = "paldea-north-province-area-two", direction = "Southwest" },
+]
