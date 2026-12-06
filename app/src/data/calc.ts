@@ -60,12 +60,37 @@ export interface CalcSideField {
   isReflect: boolean;
   isLightScreen: boolean;
   isHelpingHand: boolean;
+  isTailwind: boolean;
+  isSR: boolean;
+  spikes: 0 | 1 | 2 | 3;
+  isProtected: boolean;
+  isSeeded: boolean;
+  isForesight: boolean;
 }
+
+export const DEFAULT_SIDE_FIELD: CalcSideField = {
+  isReflect: false,
+  isLightScreen: false,
+  isHelpingHand: false,
+  isTailwind: false,
+  isSR: false,
+  spikes: 0,
+  isProtected: false,
+  isSeeded: false,
+  isForesight: false,
+};
+
+export type MoveCritTuple = [boolean, boolean, boolean, boolean];
+
+export const NO_CRITS: MoveCritTuple = [false, false, false, false];
 
 export interface CalcFieldState {
   gameType: "Singles" | "Doubles";
   weather: CalcWeather;
+  isGravity: boolean;
   isCrit: boolean;
+  playerCrits: MoveCritTuple;
+  opponentCrits: MoveCritTuple;
   playerSide: CalcSideField;
   opponentSide: CalcSideField;
 }
@@ -73,24 +98,21 @@ export interface CalcFieldState {
 export const DEFAULT_FIELD_STATE: CalcFieldState = {
   gameType: "Singles",
   weather: "",
+  isGravity: false,
   isCrit: false,
-  playerSide: {
-    isReflect: false,
-    isLightScreen: false,
-    isHelpingHand: false,
-  },
-  opponentSide: {
-    isReflect: false,
-    isLightScreen: false,
-    isHelpingHand: false,
-  },
+  playerCrits: [...NO_CRITS],
+  opponentCrits: [...NO_CRITS],
+  playerSide: { ...DEFAULT_SIDE_FIELD },
+  opponentSide: { ...DEFAULT_SIDE_FIELD },
 };
 
 export interface MoveCalcResult {
+  slotIndex: number;
   moveSlug: string;
   moveName: string;
   moveType: string;
   category: MoveCategory;
+  isCrit: boolean;
   minDamage: number;
   maxDamage: number;
   minPercent: number;
@@ -451,6 +473,12 @@ function buildSmogonSide(side: CalcSideField): Side {
     isReflect: side.isReflect,
     isLightScreen: side.isLightScreen,
     isHelpingHand: side.isHelpingHand,
+    isTailwind: side.isTailwind,
+    isSR: side.isSR,
+    spikes: side.spikes,
+    isProtected: side.isProtected,
+    isSeeded: side.isSeeded,
+    isForesight: side.isForesight,
   });
 }
 
@@ -462,6 +490,7 @@ function buildSmogonField(
   return new Field({
     gameType: field.gameType,
     weather: field.weather === "" ? undefined : field.weather,
+    isGravity: field.isGravity,
     attackerSide: buildSmogonSide(attackerSide),
     defenderSide: buildSmogonSide(defenderSide),
   });
@@ -551,6 +580,7 @@ function calculateSingleMove(
   attackerState: CalcPokemonState,
   defenderState: CalcPokemonState,
   moveSlug: string,
+  slotIndex: number,
   smogonField: Field,
   isCrit: boolean,
 ): MoveCalcResult {
@@ -562,17 +592,19 @@ function calculateSingleMove(
 
   if (!moveEntry || category === "status") {
     return {
+      slotIndex,
       moveSlug,
       moveName,
       moveType,
       category,
+      isCrit: false,
       minDamage: 0,
       maxDamage: 0,
       minPercent: 0,
       maxPercent: 0,
       defenderMaxHp,
       rolls: createFilledRolls(0),
-      koText: "Status move",
+      koText: "—",
       fullDesc: `${attackerState.label} ${moveName} vs. ${defenderState.label}: Status move`,
     };
   }
@@ -589,10 +621,12 @@ function calculateSingleMove(
 
     if (maxDamage === 0) {
       return {
+        slotIndex,
         moveSlug,
         moveName,
         moveType,
         category,
+        isCrit,
         minDamage: 0,
         maxDamage: 0,
         minPercent: 0,
@@ -609,10 +643,12 @@ function calculateSingleMove(
     const fullDesc = result.fullDesc("%", false);
 
     return {
+      slotIndex,
       moveSlug,
       moveName,
       moveType,
       category,
+      isCrit,
       minDamage,
       maxDamage,
       minPercent,
@@ -624,10 +660,12 @@ function calculateSingleMove(
     };
   } catch {
     return {
+      slotIndex,
       moveSlug,
       moveName,
       moveType,
       category,
+      isCrit,
       minDamage: 0,
       maxDamage: 0,
       minPercent: 0,
@@ -644,6 +682,7 @@ function computeEffectiveSpeed(
   mon: Pokemon,
   state: CalcPokemonState,
   weather: CalcWeather,
+  isTailwind: boolean,
   genNum: number,
 ): number {
   let speed = mon.stats.spe;
@@ -668,6 +707,10 @@ function computeEffectiveSpeed(
     (weather === "Rain" && (mon.hasAbility("Swift Swim") || state.ability === "swift-swim")) ||
     (weather === "Sun" && (mon.hasAbility("Chlorophyll") || state.ability === "chlorophyll"))
   ) {
+    speed *= 2;
+  }
+
+  if (isTailwind) {
     speed *= 2;
   }
 
@@ -702,10 +745,11 @@ export function calculateMatchup(
     field.playerSide,
   );
 
-  const playerMoves = player.moves
-    .slice(0, 4)
-    .filter((slug) => slug.trim().length > 0)
-    .map((moveSlug) =>
+  const playerMoves: MoveCalcResult[] = [];
+  for (let slotIndex = 0; slotIndex < Math.min(4, player.moves.length); slotIndex += 1) {
+    const moveSlug = player.moves[slotIndex];
+    if (!moveSlug || moveSlug.trim().length === 0) continue;
+    playerMoves.push(
       calculateSingleMove(
         gen,
         bundle,
@@ -714,15 +758,18 @@ export function calculateMatchup(
         player,
         opponent,
         moveSlug,
+        slotIndex,
         playerAttackField,
-        field.isCrit,
+        Boolean(field.isCrit || field.playerCrits?.[slotIndex]),
       ),
     );
+  }
 
-  const opponentMoves = opponent.moves
-    .slice(0, 4)
-    .filter((slug) => slug.trim().length > 0)
-    .map((moveSlug) =>
+  const opponentMoves: MoveCalcResult[] = [];
+  for (let slotIndex = 0; slotIndex < Math.min(4, opponent.moves.length); slotIndex += 1) {
+    const moveSlug = opponent.moves[slotIndex];
+    if (!moveSlug || moveSlug.trim().length === 0) continue;
+    opponentMoves.push(
       calculateSingleMove(
         gen,
         bundle,
@@ -731,21 +778,25 @@ export function calculateMatchup(
         opponent,
         player,
         moveSlug,
+        slotIndex,
         opponentAttackField,
-        field.isCrit,
+        Boolean(field.isCrit || field.opponentCrits?.[slotIndex]),
       ),
     );
+  }
 
   const playerSpeed = computeEffectiveSpeed(
     playerMon,
     player,
     field.weather,
+    field.playerSide.isTailwind,
     genNum,
   );
   const opponentSpeed = computeEffectiveSpeed(
     opponentMon,
     opponent,
     field.weather,
+    field.opponentSide.isTailwind,
     genNum,
   );
 

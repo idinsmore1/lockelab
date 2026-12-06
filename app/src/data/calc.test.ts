@@ -9,6 +9,7 @@ import {
   buildCalcStateFromTrainerPokemon,
   calculateMatchup,
   DEFAULT_FIELD_STATE,
+  DEFAULT_SIDE_FIELD,
   ZERO_BOOSTS,
   type CalcFieldState,
   type CalcPokemonState,
@@ -80,7 +81,8 @@ describe("calculateMatchup (vanilla Platinum)", () => {
     expect(leer.minDamage).toBe(0);
     expect(leer.maxDamage).toBe(0);
     expect(leer.rolls).toEqual(new Array(16).fill(0));
-    expect(leer.koText).toBe("Status move");
+    expect(leer.koText).toBe("—");
+    expect(leer.fullDesc).toContain("Status move");
   });
 });
 
@@ -144,6 +146,82 @@ describe("field and status modifiers", () => {
     );
   });
 
+  it("supports per-move critical hit toggles independently per side and slot", () => {
+    const attacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "cranidos", 20),
+      moves: ["", "headbutt", "pursuit", ""],
+    };
+    const defender: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "onix", 20),
+      moves: ["rock-throw", "tackle"],
+    };
+
+    const base = calculateMatchup(platinumBundle, attacker, defender);
+    const critSecondSlot = calculateMatchup(platinumBundle, attacker, defender, {
+      ...DEFAULT_FIELD_STATE,
+      playerCrits: [false, true, false, false],
+      opponentCrits: [false, true, false, false],
+    });
+
+    // Player slot 1 (Headbutt) crit boosted; slot 2 (Pursuit) unchanged
+    expect(critSecondSlot.playerMoves[0].slotIndex).toBe(1);
+    expect(critSecondSlot.playerMoves[0].isCrit).toBe(true);
+    expect(critSecondSlot.playerMoves[0].maxDamage).toBeGreaterThan(base.playerMoves[0].maxDamage);
+    expect(critSecondSlot.playerMoves[1].isCrit).toBe(false);
+    expect(critSecondSlot.playerMoves[1].maxDamage).toBe(base.playerMoves[1].maxDamage);
+
+    // Opponent slot 0 (Rock Throw) unchanged; slot 1 (Tackle) crit boosted
+    expect(critSecondSlot.opponentMoves[0].isCrit).toBe(false);
+    expect(critSecondSlot.opponentMoves[0].maxDamage).toBe(base.opponentMoves[0].maxDamage);
+    expect(critSecondSlot.opponentMoves[1].isCrit).toBe(true);
+    expect(critSecondSlot.opponentMoves[1].maxDamage).toBeGreaterThan(base.opponentMoves[1].maxDamage);
+  });
+
+  it("applies Tailwind speed doubling, Stealth Rock KO impact, Protect, and Gravity", () => {
+    const garchomp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "garchomp", 50),
+      moves: ["earthquake"],
+    };
+    const staraptor: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "staraptor", 50),
+      moves: ["brave-bird"],
+    };
+
+    const base = calculateMatchup(platinumBundle, garchomp, staraptor);
+    // Ground immune vs Flying without Gravity
+    expect(base.playerMoves[0].maxDamage).toBe(0);
+
+    // Gravity grounds Staraptor so Earthquake hits
+    const gravityRes = calculateMatchup(platinumBundle, garchomp, staraptor, {
+      ...DEFAULT_FIELD_STATE,
+      isGravity: true,
+    });
+    expect(gravityRes.playerMoves[0].maxDamage).toBeGreaterThan(0);
+
+    // Tailwind doubles effective speed on that side
+    const tailwindRes = calculateMatchup(platinumBundle, garchomp, staraptor, {
+      ...DEFAULT_FIELD_STATE,
+      opponentSide: { ...DEFAULT_SIDE_FIELD, isTailwind: true },
+    });
+    expect(tailwindRes.opponentSpeed).toBe(base.opponentSpeed * 2);
+    expect(tailwindRes.playerSpeed).toBe(base.playerSpeed);
+
+    // Protect zeroes incoming damage
+    const protectRes = calculateMatchup(platinumBundle, garchomp, staraptor, {
+      ...DEFAULT_FIELD_STATE,
+      playerSide: { ...DEFAULT_SIDE_FIELD, isProtected: true },
+    });
+    expect(protectRes.opponentMoves[0].maxDamage).toBe(0);
+
+    // Stealth Rock included in opponent KO description
+    const srRes = calculateMatchup(platinumBundle, garchomp, staraptor, {
+      ...DEFAULT_FIELD_STATE,
+      isGravity: true,
+      opponentSide: { ...DEFAULT_SIDE_FIELD, isSR: true },
+    });
+    expect(srRes.playerMoves[0].fullDesc).toContain("Stealth Rock");
+  });
+
   it("reduces physical damage behind Reflect", () => {
     const attacker: CalcPokemonState = {
       ...buildCalcStateFromPokemon(platinumBundle, "staraptor", 40),
@@ -155,9 +233,8 @@ describe("field and status modifiers", () => {
     const reflectField: CalcFieldState = {
       ...DEFAULT_FIELD_STATE,
       opponentSide: {
+        ...DEFAULT_SIDE_FIELD,
         isReflect: true,
-        isLightScreen: false,
-        isHelpingHand: false,
       },
     };
     const behindReflect = calculateMatchup(
