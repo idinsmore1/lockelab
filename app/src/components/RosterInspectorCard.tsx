@@ -1,31 +1,14 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
-import {
-  ArrowRight,
-  ChevronRight,
-  Dna,
-  ExternalLink,
-  Pencil,
-  Skull,
-  X,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, Dna, ExternalLink, Pencil, Skull, X } from "lucide-react";
+import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
 import { getLocationDisplayName } from "../data/dex";
+import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
-import {
-  getNextEvolutions,
-  type EvolutionConditionBadge,
-  type NextEvolutionOption,
-} from "../data/evolutions";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
-import type {
-  EncounterRecord,
-  PokemonStatus,
-  RunState,
-  TabKind,
-} from "../types/run";
+import type { EncounterRecord, PokemonStatus, RunState, TabKind } from "../types/run";
 
 export interface CaughtPokemonItem {
   locationId: string;
@@ -35,10 +18,7 @@ export interface CaughtPokemonItem {
   record: EncounterRecord;
 }
 
-export function collectCaughtPokemon(
-  bundle: GameBundle,
-  run: RunState,
-): CaughtPokemonItem[] {
+export function collectCaughtPokemon(bundle: GameBundle, run: RunState): CaughtPokemonItem[] {
   const list: CaughtPokemonItem[] = [];
   for (const [locId, record] of Object.entries(run.encounters)) {
     if (record.outcome === "caught" && record.pokemonSlug) {
@@ -75,9 +55,37 @@ export function resolveSelectedCaughtPokemon(
 }
 
 function formatConditionSummary(conditions: EvolutionConditionBadge[]): string {
-  return conditions
-    .map((c) => (c.sublabel ? `${c.label} · ${c.sublabel}` : c.label))
-    .join(" / ");
+  return conditions.map((c) => (c.sublabel ? `${c.label} · ${c.sublabel}` : c.label)).join(" / ");
+}
+
+function EvoPreviewCard({
+  meta,
+  pokemon,
+  highlight = false,
+}: {
+  meta: GameBundle["meta"];
+  pokemon: PokemonEntry;
+  highlight?: boolean;
+}): ReactElement {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+      <div
+        className={`flex h-16 w-16 items-center justify-center rounded-xl border bg-white ${
+          highlight ? "border-indigo-200 shadow-2xs" : "border-slate-200"
+        }`}
+      >
+        <PokemonSprite meta={meta} pokemon={pokemon} size={56} />
+      </div>
+      <p className={`mt-2 truncate text-xs font-bold ${highlight ? "text-indigo-700" : "text-slate-800"}`}>
+        {pokemon.display_name}
+      </p>
+      <div className="mt-1 flex flex-wrap justify-center gap-1">
+        {pokemon.types.map((t) => (
+          <TypeBadge key={t} type={t} size="xs" />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export interface EvolutionModalProps {
@@ -97,166 +105,104 @@ export function EvolutionModal({
   onSelect,
   onClose,
 }: EvolutionModalProps): ReactElement | null {
-  useEscapeKey(true, onClose, { exclusive: true });
-
-  if (typeof document === "undefined" || options.length === 0) {
-    return null;
-  }
+  if (typeof document === "undefined" || options.length === 0) return null;
 
   const isSingle = options.length === 1;
   const singleTarget = isSingle ? options[0] : null;
-  const singleCondText = singleTarget
-    ? formatConditionSummary(singleTarget.conditions)
-    : "";
+  const singleCondText = singleTarget ? formatConditionSummary(singleTarget.conditions) : "";
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="evolution-picker-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
-    >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="min-w-0">
-            <h2
-              id="evolution-picker-title"
-              className="flex items-center gap-1.5 text-sm font-bold text-slate-900"
+    <ModalShell
+      isOpen
+      onClose={onClose}
+      escapeOptions={{ exclusive: true }}
+      maxWidthClass="max-w-md"
+      backdropClassName="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      panelClassName="ce-sheet-enter flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      titleId="evolution-picker-title"
+      closeLabel="Close evolution dialog"
+      headerContent={
+        <div className="min-w-0">
+          <h2 id="evolution-picker-title" className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+            <Dna className="h-4 w-4 text-indigo-600" />
+            {isSingle ? `Evolve ${sourceName}?` : `Evolve ${sourceName}`}
+          </h2>
+          {!isSingle && <p className="mt-0.5 text-xs text-slate-500">Choose which evolution stage to update to:</p>}
+        </div>
+      }
+      bodyClassName={
+        isSingle
+          ? "space-y-4 p-5"
+          : "grid max-h-[65dvh] grid-cols-1 gap-2.5 overflow-y-auto p-4 sm:grid-cols-2"
+      }
+      footer={
+        isSingle && singleTarget ? (
+          <>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
             >
-              <Dna className="h-4 w-4 text-indigo-600" />
-              {isSingle ? `Evolve ${sourceName}?` : `Evolve ${sourceName}`}
-            </h2>
-            {!isSingle && (
-              <p className="mt-0.5 text-xs text-slate-500">
-                Choose which evolution stage to update to:
-              </p>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelect(singleTarget.slug)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 cursor-pointer"
+            >
+              <Dna className="h-3.5 w-3.5" />
+              Evolve into {singleTarget.pokemon.display_name}
+            </button>
+          </>
+        ) : undefined
+      }
+    >
+      {isSingle && singleTarget ? (
+        <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+          <EvoPreviewCard meta={bundle.meta} pokemon={sourcePokemon} />
+          <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-indigo-600">
+            <ArrowRight className="h-5 w-5" />
+            {singleCondText && (
+              <span className="max-w-[120px] truncate text-center text-sm font-semibold text-slate-600" title={singleCondText}>
+                {singleCondText}
+              </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close evolution dialog"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <EvoPreviewCard meta={bundle.meta} pokemon={singleTarget.pokemon} highlight />
         </div>
-
-        {isSingle && singleTarget ? (
-          <div className="space-y-4 p-5">
-            <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <div className="flex min-w-0 flex-1 flex-col items-center text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white">
-                  <PokemonSprite
-                    meta={bundle.meta}
-                    pokemon={sourcePokemon}
-                    size={56}
-                  />
-                </div>
-                <p className="mt-2 truncate text-xs font-bold text-slate-800">
-                  {sourcePokemon.display_name}
+      ) : (
+        options.map((option) => {
+          const condText = formatConditionSummary(option.conditions);
+          return (
+            <button
+              key={option.slug}
+              type="button"
+              onClick={() => onSelect(option.slug)}
+              className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-xs cursor-pointer"
+            >
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 group-hover:border-indigo-200 group-hover:bg-white">
+                <PokemonSprite meta={bundle.meta} pokemon={option.pokemon} size={52} />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                  {option.pokemon.display_name}
                 </p>
-                <div className="mt-1 flex flex-wrap justify-center gap-1">
-                  {sourcePokemon.types.map((t) => (
+                <div className="flex flex-wrap items-center gap-1">
+                  {option.pokemon.types.map((t) => (
                     <TypeBadge key={t} type={t} size="xs" />
                   ))}
                 </div>
-              </div>
-
-              <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-indigo-600">
-                <ArrowRight className="h-5 w-5" />
-                {singleCondText && (
-                  <span
-                    className="max-w-[120px] truncate text-center text-sm font-semibold text-slate-600"
-                    title={singleCondText}
-                  >
-                    {singleCondText}
-                  </span>
+                {condText && (
+                  <p className="truncate text-[11px] text-slate-500" title={condText}>
+                    {condText}
+                  </p>
                 )}
               </div>
-
-              <div className="flex min-w-0 flex-1 flex-col items-center text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-indigo-200 bg-white shadow-2xs">
-                  <PokemonSprite
-                    meta={bundle.meta}
-                    pokemon={singleTarget.pokemon}
-                    size={56}
-                  />
-                </div>
-                <p className="mt-2 truncate text-xs font-bold text-indigo-700">
-                  {singleTarget.pokemon.display_name}
-                </p>
-                <div className="mt-1 flex flex-wrap justify-center gap-1">
-                  {singleTarget.pokemon.types.map((t) => (
-                    <TypeBadge key={t} type={t} size="xs" />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelect(singleTarget.slug)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 cursor-pointer"
-              >
-                <Dna className="h-3.5 w-3.5" />
-                Evolve into {singleTarget.pokemon.display_name}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid max-h-[65dvh] grid-cols-1 gap-2.5 overflow-y-auto p-4 sm:grid-cols-2">
-            {options.map((option) => {
-              const condText = formatConditionSummary(option.conditions);
-              return (
-                <button
-                  key={option.slug}
-                  type="button"
-                  onClick={() => onSelect(option.slug)}
-                  className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-xs cursor-pointer"
-                >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 group-hover:border-indigo-200 group-hover:bg-white">
-                    <PokemonSprite
-                      meta={bundle.meta}
-                      pokemon={option.pokemon}
-                      size={52}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-700">
-                      {option.pokemon.display_name}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {option.pokemon.types.map((t) => (
-                        <TypeBadge key={t} type={t} size="xs" />
-                      ))}
-                    </div>
-                    {condText && (
-                      <p className="truncate text-[11px] text-slate-500" title={condText}>
-                        {condText}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>,
+            </button>
+          );
+        })
+      )}
+    </ModalShell>,
     document.body,
   );
 }
@@ -266,15 +212,8 @@ export interface RosterInspectorCardProps {
   run: RunState;
   selectedLocationId: string | null;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
-  onSetPokemonStatus: (
-    locationId: string,
-    status: PokemonStatus,
-    deathNote?: string,
-  ) => void;
-  onSwapPartyMember: (
-    incomingLocationId: string,
-    outgoingLocationId: string,
-  ) => void;
+  onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
+  onSwapPartyMember: (incomingLocationId: string, outgoingLocationId: string) => void;
   onEvolvePokemon: (locationId: string, newPokemonSlug: string) => void;
   onEditPokemonSet: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
@@ -282,6 +221,18 @@ export interface RosterInspectorCardProps {
   onAfterAction?: () => void;
   embedded?: boolean;
 }
+
+const STATUS_BADGE_CLASS: Record<PokemonStatus, string> = {
+  party: "bg-indigo-100 text-indigo-700",
+  dead: "bg-rose-100 text-rose-700",
+  box: "bg-slate-100 text-slate-600",
+};
+
+const STATUS_TABS: Array<{ status: PokemonStatus; label: string; activeText: string }> = [
+  { status: "party", label: "Party", activeText: "text-indigo-600" },
+  { status: "box", label: "Box", activeText: "text-indigo-600" },
+  { status: "dead", label: "Graveyard", activeText: "text-rose-600" },
+];
 
 export function RosterInspectorCard({
   bundle,
@@ -301,14 +252,8 @@ export function RosterInspectorCard({
   const [isEvolutionPickerOpen, setIsEvolutionPickerOpen] = useState(false);
   const [deathNoteDraft, setDeathNoteDraft] = useState("");
 
-  const caughtMons = useMemo(
-    () => collectCaughtPokemon(bundle, run),
-    [bundle, run],
-  );
-  const partyMons = useMemo(
-    () => caughtMons.filter((m) => m.record.status === "party"),
-    [caughtMons],
-  );
+  const caughtMons = useMemo(() => collectCaughtPokemon(bundle, run), [bundle, run]);
+  const partyMons = useMemo(() => caughtMons.filter((m) => m.record.status === "party"), [caughtMons]);
   const activeSelectedMon = useMemo(
     () => resolveSelectedCaughtPokemon(caughtMons, selectedLocationId),
     [caughtMons, selectedLocationId],
@@ -324,46 +269,54 @@ export function RosterInspectorCard({
   }, [activeLocationId, activeDeathNote]);
 
   const nextEvolutions = useMemo(
-    () =>
-      activeSelectedMon
-        ? getNextEvolutions(bundle, activeSelectedMon.pokemonSlug)
-        : [],
+    () => (activeSelectedMon ? getNextEvolutions(bundle, activeSelectedMon.pokemonSlug) : []),
     [bundle, activeSelectedMon],
   );
 
-  if (!activeSelectedMon) {
-    return null;
-  }
+  if (!activeSelectedMon) return null;
 
   const { pokemon: activePokemon, record: activeRecord } = activeSelectedMon;
   const displayName = activeRecord.nickname.trim() || activePokemon.display_name;
-  const formattedNature = activeRecord.nature
-    ? (bundle.natures[activeRecord.nature]?.name ??
-      titleCaseSlug(activeRecord.nature, /[-_\s]+/))
-    : "Not set";
-  const rawAbility = activeRecord.ability || activePokemon.abilities[0] || null;
-  const formattedAbility = rawAbility
-    ? (bundle.abilities[rawAbility]?.name ??
-      titleCaseSlug(rawAbility, /[-_\s]+/))
-    : "Not set";
-  const formattedHeldItem = activeRecord.heldItem
-    ? (bundle.items[activeRecord.heldItem]?.name ??
-      titleCaseSlug(activeRecord.heldItem, /[-_\s]+/))
-    : "None";
+  const resolveLabel = (slug: string | null | undefined, map: Record<string, { name: string }>, fallback: string) =>
+    slug ? map[slug]?.name ?? titleCaseSlug(slug, /[-_\s]+/) : fallback;
 
-  const handleEvolveClick = (): void => {
-    if (nextEvolutions.length === 0) return;
-    setIsEvolutionPickerOpen(true);
-  };
+  const metaRows = [
+    { label: "Nature", value: resolveLabel(activeRecord.nature, bundle.natures, "Not set") },
+    { label: "Ability", value: resolveLabel(activeRecord.ability || activePokemon.abilities[0], bundle.abilities, "Not set") },
+    { label: "Held Item", value: resolveLabel(activeRecord.heldItem, bundle.items, "None") },
+  ];
 
   const evolveTitle =
     nextEvolutions.length === 1
       ? `Evolve into ${nextEvolutions[0].pokemon.display_name}${
-          nextEvolutions[0].conditions[0]
-            ? ` (${formatConditionSummary(nextEvolutions[0].conditions)})`
-            : ""
+          nextEvolutions[0].conditions[0] ? ` (${formatConditionSummary(nextEvolutions[0].conditions)})` : ""
         }`
       : `Choose evolution (${nextEvolutions.length} options)`;
+
+  const handleStatusTabClick = (target: PokemonStatus): void => {
+    if (target === "party") {
+      if (activeRecord.status === "party") return;
+      if (partyMons.length < 6) {
+        onSetPokemonStatus(activeSelectedMon.locationId, "party");
+        setIsPickingSwap(false);
+      } else {
+        setIsPickingSwap(true);
+      }
+      return;
+    }
+    setIsPickingSwap(false);
+    if (target === "dead") {
+      setDeathNoteDraft(activeRecord.deathNote || "");
+      onSetPokemonStatus(activeSelectedMon.locationId, "dead", activeRecord.deathNote);
+    } else {
+      onSetPokemonStatus(activeSelectedMon.locationId, "box");
+    }
+  };
+
+  const runAction = (fn: () => void) => {
+    onAfterAction?.();
+    fn();
+  };
 
   const content = (
     <div className="space-y-4">
@@ -377,24 +330,12 @@ export function RosterInspectorCard({
             <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">
               Lv. {activeRecord.level ?? "?"}
             </span>
-            <span
-              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                activeRecord.status === "party"
-                  ? "bg-indigo-100 text-indigo-700"
-                  : activeRecord.status === "dead"
-                    ? "bg-rose-100 text-rose-700"
-                    : "bg-slate-100 text-slate-600"
-              }`}
-            >
+            <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${STATUS_BADGE_CLASS[activeRecord.status]}`}>
               {activeRecord.status}
             </span>
           </div>
-          <h3 className="truncate text-sm font-bold text-slate-900">
-            {displayName}
-          </h3>
-          <p className="truncate text-xs text-slate-500">
-            {activePokemon.display_name}
-          </p>
+          <h3 className="truncate text-sm font-bold text-slate-900">{displayName}</h3>
+          <p className="truncate text-xs text-slate-500">{activePokemon.display_name}</p>
           <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
             <div className="flex items-center gap-1">
               {activePokemon.types.map((t) => (
@@ -404,7 +345,7 @@ export function RosterInspectorCard({
             {nextEvolutions.length > 0 && (
               <button
                 type="button"
-                onClick={handleEvolveClick}
+                onClick={() => setIsEvolutionPickerOpen(true)}
                 title={evolveTitle}
                 className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 cursor-pointer"
               >
@@ -420,10 +361,7 @@ export function RosterInspectorCard({
       <div className="space-y-2.5 border-t border-slate-100 pt-3">
         <button
           type="button"
-          onClick={() => {
-            onAfterAction?.();
-            onEditPokemonSet(activeSelectedMon.locationId);
-          }}
+          onClick={() => runAction(() => onEditPokemonSet(activeSelectedMon.locationId))}
           className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-indigo-700 lg:min-h-0 cursor-pointer"
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -431,73 +369,25 @@ export function RosterInspectorCard({
         </button>
 
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => {
-              if (activeRecord.status === "party") return;
-              if (partyMons.length < 6) {
-                onSetPokemonStatus(activeSelectedMon.locationId, "party");
-                setIsPickingSwap(false);
-              } else {
-                setIsPickingSwap(true);
-              }
-            }}
-            className={`rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
-              activeRecord.status === "party"
-                ? "bg-white text-indigo-600 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Party
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsPickingSwap(false);
-              onSetPokemonStatus(activeSelectedMon.locationId, "box");
-            }}
-            className={`rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
-              activeRecord.status === "box"
-                ? "bg-white text-indigo-600 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Box
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsPickingSwap(false);
-              setDeathNoteDraft(activeRecord.deathNote || "");
-              onSetPokemonStatus(
-                activeSelectedMon.locationId,
-                "dead",
-                activeRecord.deathNote,
-              );
-            }}
-            className={`rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
-              activeRecord.status === "dead"
-                ? "bg-white text-rose-600 shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Graveyard
-          </button>
+          {STATUS_TABS.map(({ status, label, activeText }) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => handleStatusTabClick(status)}
+              className={`rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                activeRecord.status === status ? `bg-white ${activeText} shadow-2xs` : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        {/* Swap Picker if party is full and clicking Party on a non-party mon */}
         {isPickingSwap && (
           <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-indigo-900">
-                Party is full (6/6) — pick who to swap to Box:
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsPickingSwap(false)}
-                aria-label="Cancel swap"
-                className="text-indigo-500 hover:text-indigo-700 cursor-pointer"
-              >
+              <span className="text-xs font-bold text-indigo-900">Party is full (6/6) — pick who to swap to Box:</span>
+              <button type="button" onClick={() => setIsPickingSwap(false)} aria-label="Cancel swap" className="text-indigo-500 hover:text-indigo-700 cursor-pointer">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -517,17 +407,11 @@ export function RosterInspectorCard({
                     <div className="flex items-center gap-2 overflow-hidden">
                       {pMon && <PokemonBoxIcon pokemon={pMon} />}
                       <div className="overflow-hidden">
-                        <p className="truncate text-xs font-bold text-slate-900">
-                          {p.record.nickname || pMon?.display_name || "Pokémon"}
-                        </p>
-                        <p className="text-[10px] text-slate-500">
-                          Lv. {p.record.level ?? "?"}
-                        </p>
+                        <p className="truncate text-xs font-bold text-slate-900">{p.record.nickname || pMon?.display_name || "Pokémon"}</p>
+                        <p className="text-[10px] text-slate-500">Lv. {p.record.level ?? "?"}</p>
                       </div>
                     </div>
-                    <span className="rounded bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600">
-                      Swap
-                    </span>
+                    <span className="rounded bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600">Swap</span>
                   </button>
                 );
               })}
@@ -543,43 +427,22 @@ export function RosterInspectorCard({
           {bundle.locations[activeSelectedMon.locationId] ? (
             <button
               type="button"
-              onClick={() => {
-                onAfterAction?.();
-                onOpenTab(
-                  "location",
-                  activeSelectedMon.locationId,
-                  activeSelectedMon.locationName,
-                );
-              }}
+              onClick={() => runAction(() => onOpenTab("location", activeSelectedMon.locationId, activeSelectedMon.locationName))}
               className="flex items-center gap-1 truncate font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
             >
               <span className="truncate">{activeSelectedMon.locationName}</span>
               <ExternalLink className="h-3 w-3 shrink-0" />
             </button>
           ) : (
-            <span className="truncate font-semibold text-slate-900">
-              {activeSelectedMon.locationName}
-            </span>
+            <span className="truncate font-semibold text-slate-900">{activeSelectedMon.locationName}</span>
           )}
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-slate-500">Nature</span>
-          <span className="truncate font-semibold text-slate-900">
-            {formattedNature}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-slate-500">Ability</span>
-          <span className="truncate font-semibold text-slate-900">
-            {formattedAbility}
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-slate-500">Held Item</span>
-          <span className="truncate font-semibold text-slate-900">
-            {formattedHeldItem}
-          </span>
-        </div>
+        {metaRows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2">
+            <span className="font-medium text-slate-500">{row.label}</span>
+            <span className="truncate font-semibold text-slate-900">{row.value}</span>
+          </div>
+        ))}
       </div>
 
       {/* Moves 2x2 Grid */}
@@ -590,24 +453,15 @@ export function RosterInspectorCard({
             const moveName = activeRecord.moves?.[i];
             const moveEntry = moveName ? bundle.moves[moveName] : null;
             return (
-              <div
-                key={`move-${i}`}
-                className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-2"
-              >
-                <span className="truncate text-xs font-bold text-slate-900">
-                  {moveEntry?.name || moveName || "—"}
-                </span>
+              <div key={`move-${i}`} className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-2">
+                <span className="truncate text-xs font-bold text-slate-900">{moveEntry?.name || moveName || "—"}</span>
                 {moveEntry ? (
                   <div className="mt-1 flex items-center justify-between border-t border-slate-100 pt-1">
                     <TypeBadge type={moveEntry.type} size="xs" />
-                    <span className="text-[10px] font-medium uppercase text-slate-500">
-                      {moveEntry.category}
-                    </span>
+                    <span className="text-[10px] font-medium uppercase text-slate-500">{moveEntry.category}</span>
                   </div>
                 ) : (
-                  <span className="mt-1 text-[10px] text-slate-400">
-                    Not set
-                  </span>
+                  <span className="mt-1 text-[10px] text-slate-400">Not set</span>
                 )}
               </div>
             );
@@ -632,13 +486,7 @@ export function RosterInspectorCard({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() =>
-                onSetPokemonStatus(
-                  activeSelectedMon.locationId,
-                  "dead",
-                  deathNoteDraft,
-                )
-              }
+              onClick={() => onSetPokemonStatus(activeSelectedMon.locationId, "dead", deathNoteDraft)}
               className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-rose-700 cursor-pointer"
             >
               Save Note
@@ -650,37 +498,23 @@ export function RosterInspectorCard({
       {/* Action Buttons */}
       <div className="space-y-2 border-t border-slate-100 pt-3">
         <div className="grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              onAfterAction?.();
-              onOpenCalc();
-            }}
-            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 lg:min-h-0 cursor-pointer"
-          >
-            Open in Calc
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onAfterAction?.();
-              onOpenEncounterModal(activeSelectedMon.locationId);
-            }}
-            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 lg:min-h-0 cursor-pointer"
-          >
-            Edit Encounter
-          </button>
+          {[
+            { label: "Open in Calc", onClick: () => runAction(onOpenCalc) },
+            { label: "Edit Encounter", onClick: () => runAction(() => onOpenEncounterModal(activeSelectedMon.locationId)) },
+          ].map((btn) => (
+            <button
+              key={btn.label}
+              type="button"
+              onClick={btn.onClick}
+              className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 lg:min-h-0 cursor-pointer"
+            >
+              {btn.label}
+            </button>
+          ))}
         </div>
         <button
           type="button"
-          onClick={() => {
-            onAfterAction?.();
-            onOpenTab(
-              "pokemon",
-              activePokemon.species_slug,
-              activePokemon.display_name,
-            );
-          }}
+          onClick={() => runAction(() => onOpenTab("pokemon", activePokemon.species_slug, activePokemon.display_name))}
           className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-600 transition-all hover:bg-slate-50 lg:min-h-0 cursor-pointer"
         >
           Pokédex Page
@@ -704,13 +538,5 @@ export function RosterInspectorCard({
     </div>
   );
 
-  if (embedded) {
-    return content;
-  }
-
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      {content}
-    </section>
-  );
+  return embedded ? content : <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">{content}</section>;
 }
