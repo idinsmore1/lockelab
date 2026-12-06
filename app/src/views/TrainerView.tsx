@@ -1,27 +1,18 @@
-import { titleCaseSlug } from "../data/format";
 import { memo, type ReactElement } from "react";
-import {
-  Award,
-  Backpack,
-  Calculator,
-  MapPin,
-  Shield,
-  Sparkles,
-  Swords,
-} from "lucide-react";
+import { Award, Backpack, Calculator, MapPin, Shield, Sparkles, Swords } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { formatStatName, formatTrainerDisplayName, getNextBoss } from "../data/dex";
-import type { DerivedDexIndex } from "../data/dex";
+import {
+  formatStatName,
+  formatTrainerDisplayName,
+  getNextBoss,
+  type DerivedDexIndex,
+} from "../data/dex";
+import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
-import type {
-  BattleFormat,
-  GameBundle,
-  StatSpread,
-  TrainerPokemon,
-} from "../types/bundle";
+import type { GameBundle, StatSpread, TrainerPokemon } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 
 export interface TrainerViewProps {
@@ -34,52 +25,35 @@ export interface TrainerViewProps {
   onOpenCalcForTrainer?: (trainerId: string, partyIndex?: number) => void;
 }
 
-const STAT_ABBREVIATIONS = STAT_KEYS.map((key) => ({
-  key,
-  label: STAT_SHORT_LABELS[key],
-}));
-
-function formatBattleFormat(format: BattleFormat): string {
-  return format === "doubles" ? "Doubles" : "Multi Battle";
-}
+const STAT_ABBREVIATIONS = STAT_KEYS.map((key) => ({ key, label: STAT_SHORT_LABELS[key] }));
+const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 function hasNonZeroSpread(spread: StatSpread | null): spread is StatSpread {
-  if (!spread) {
-    return false;
-  }
-  return STAT_ABBREVIATIONS.some(({ key }) => spread[key] !== 0);
+  return Boolean(spread && STAT_ABBREVIATIONS.some(({ key }) => spread[key] !== 0));
+}
+
+function resolveName(record: Record<string, { name: string }>, slug: string | null): string | null {
+  return slug ? (record[slug]?.name ?? titleCaseSlug(slug)) : null;
 }
 
 function formatNatureLabel(natureSlug: string, bundle: GameBundle): string {
   const entry = bundle.natures[natureSlug];
-  if (!entry) {
-    return titleCaseSlug(natureSlug);
-  }
+  if (!entry) return titleCaseSlug(natureSlug);
   if (entry.increased_stat && entry.decreased_stat) {
     return `${entry.name} (+${formatStatName(entry.increased_stat)} / -${formatStatName(entry.decreased_stat)})`;
   }
   return `${entry.name} (Neutral)`;
 }
 
-function StatSpreadRow({
-  label,
-  spread,
-}: {
-  label: string;
-  spread: StatSpread;
-}): ReactElement {
+function StatSpreadRow({ label, spread }: { label: string; spread: StatSpread }): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
-      <span className="font-semibold tracking-wide text-slate-500 uppercase">
-        {label}:
-      </span>
+      <span className="font-semibold tracking-wide text-slate-500 uppercase">{label}:</span>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums">
         {STAT_ABBREVIATIONS.map((stat) => (
           <span key={stat.key}>
             <span className="text-slate-400">{stat.label}</span>{" "}
-            <span className="font-medium text-slate-700">
-              {spread[stat.key]}
-            </span>
+            <span className="font-medium text-slate-700">{spread[stat.key]}</span>
           </span>
         ))}
       </div>
@@ -98,18 +72,9 @@ function PartyPokemonCard({
 }): ReactElement {
   const pokemon = bundle.pokemon[mon.pokemon_id];
   const displayName = pokemon?.display_name ?? titleCaseSlug(mon.pokemon_id);
-  const abilityEntry = mon.ability ? bundle.abilities[mon.ability] : undefined;
-  const abilityLabel = mon.ability
-    ? (abilityEntry?.name ?? titleCaseSlug(mon.ability))
-    : null;
-  const itemEntry = mon.held_item ? bundle.items[mon.held_item] : undefined;
-  const itemLabel = mon.held_item
-    ? (itemEntry?.name ?? titleCaseSlug(mon.held_item))
-    : null;
-  const natureLabel = mon.nature
-    ? formatNatureLabel(mon.nature, bundle)
-    : null;
-
+  const abilityLabel = resolveName(bundle.abilities, mon.ability);
+  const itemLabel = resolveName(bundle.items, mon.held_item);
+  const natureLabel = mon.nature ? formatNatureLabel(mon.nature, bundle) : null;
   const visibleMoves = mon.moves.slice(0, 4);
   const showIvs = hasNonZeroSpread(mon.ivs);
   const showEvs = hasNonZeroSpread(mon.evs);
@@ -117,14 +82,13 @@ function PartyPokemonCard({
   return (
     <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
       <div className="space-y-3">
-        {/* Card Header: Sprite, Name, Level, Types */}
         <div className="flex items-start gap-3">
           {pokemon ? (
             <button
               type="button"
               onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
               aria-label={`Open ${displayName} details`}
-              className="shrink-0 rounded-lg border border-slate-200/80 bg-slate-50 p-1 transition hover:border-indigo-300 hover:bg-indigo-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className={`shrink-0 rounded-lg border border-slate-200/80 bg-slate-50 p-1 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
             >
               <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={56} />
             </button>
@@ -138,10 +102,8 @@ function PartyPokemonCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  onOpenTab("pokemon", mon.pokemon_id, displayName)
-                }
-                className="truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
+                className={`truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}
               >
                 {displayName}
               </button>
@@ -152,50 +114,43 @@ function PartyPokemonCard({
 
             {pokemon && pokemon.types.length > 0 && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                {pokemon.types.map((typeSlug) => {
-                  const typeLabel =
-                    bundle.types[typeSlug]?.name ?? titleCaseSlug(typeSlug);
-                  return (
-                    <TypeBadge
-                      key={typeSlug}
-                      type={typeSlug}
-                      onClick={() => onOpenTab("type", typeSlug, typeLabel)}
-                    />
-                  );
-                })}
+                {pokemon.types.map((typeSlug) => (
+                  <TypeBadge
+                    key={typeSlug}
+                    type={typeSlug}
+                    onClick={() =>
+                      onOpenTab("type", typeSlug, resolveName(bundle.types, typeSlug) ?? typeSlug)
+                    }
+                  />
+                ))}
               </div>
             )}
           </div>
         </div>
 
-        {/* Metadata Pills: Ability, Held Item, Nature */}
         {(abilityLabel || itemLabel || natureLabel) && (
           <div className="flex flex-wrap items-center gap-1.5">
             {mon.ability && abilityLabel && (
               <button
                 type="button"
-                onClick={() =>
-                  onOpenTab("ability", mon.ability!, abilityLabel)
-                }
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                onClick={() => onOpenTab("ability", mon.ability!, abilityLabel)}
+                className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}
               >
                 <Sparkles className="h-3 w-3 text-slate-400" />
                 <span className="text-slate-500">Ability:</span>
                 <span className="font-medium">{abilityLabel}</span>
               </button>
             )}
-
             {mon.held_item && itemLabel && (
               <button
                 type="button"
                 onClick={() => onOpenTab("item", mon.held_item!, itemLabel)}
-                className="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-2 py-1 text-xs text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className={`inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-2 py-1 text-xs text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 ${FOCUS_RING}`}
               >
                 <Backpack className="h-3 w-3 text-amber-600" />
                 <span className="font-medium">{itemLabel}</span>
               </button>
             )}
-
             {natureLabel && (
               <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700">
                 {natureLabel}
@@ -204,7 +159,6 @@ function PartyPokemonCard({
           </div>
         )}
 
-        {/* Moves List */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
             <Swords className="h-3 w-3" />
@@ -220,22 +174,12 @@ function PartyPokemonCard({
               {visibleMoves.map((moveSlug, idx) => {
                 const moveEntry = bundle.moves[moveSlug];
                 const moveName = moveEntry?.name ?? titleCaseSlug(moveSlug);
-                const powerText =
-                  moveEntry?.power !== null && moveEntry?.power !== undefined
-                    ? `Pow ${moveEntry.power}`
-                    : "Pow —";
-                const accuracyText =
-                  moveEntry?.accuracy !== null &&
-                  moveEntry?.accuracy !== undefined
-                    ? `Acc ${moveEntry.accuracy}%`
-                    : "Acc —";
-
                 return (
                   <button
                     key={`${moveSlug}-${idx}`}
                     type="button"
                     onClick={() => onOpenTab("move", moveSlug, moveName)}
-                    className="flex flex-col gap-1 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:grid sm:grid-cols-[minmax(0,1fr)_4.75rem_1.75rem_3.75rem] sm:items-center sm:gap-2 sm:py-1.5 cursor-pointer"
+                    className={`flex cursor-pointer flex-col gap-1 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 sm:grid sm:grid-cols-[minmax(0,1fr)_4.75rem_1.75rem_3.75rem] sm:items-center sm:gap-2 sm:py-1.5 ${FOCUS_RING}`}
                   >
                     <div className="flex w-full items-center justify-between gap-2 sm:contents">
                       <span className="min-w-0 truncate text-left text-xs leading-snug font-semibold text-slate-800">
@@ -243,21 +187,19 @@ function PartyPokemonCard({
                       </span>
                       <div className="flex shrink-0 items-center gap-1.5 sm:contents">
                         <span className="flex justify-start">
-                          {moveEntry && (
-                            <TypeBadge type={moveEntry.type} size="xs" />
-                          )}
+                          {moveEntry && <TypeBadge type={moveEntry.type} size="xs" />}
                         </span>
                         <span className="flex justify-start">
-                          {moveEntry && (
-                            <CategoryBadge category={moveEntry.category} />
-                          )}
+                          {moveEntry && <CategoryBadge category={moveEntry.category} />}
                         </span>
                       </div>
                     </div>
                     <span className="flex items-center gap-2 text-[10px] leading-tight font-medium text-slate-500 tabular-nums sm:flex-col sm:items-start sm:gap-0">
-                      <span>{powerText}</span>
+                      <span>{moveEntry?.power != null ? `Pow ${moveEntry.power}` : "Pow —"}</span>
                       <span className="sm:hidden">·</span>
-                      <span>{accuracyText}</span>
+                      <span>
+                        {moveEntry?.accuracy != null ? `Acc ${moveEntry.accuracy}%` : "Acc —"}
+                      </span>
                     </span>
                   </button>
                 );
@@ -267,7 +209,6 @@ function PartyPokemonCard({
         </div>
       </div>
 
-      {/* Compact IVs / EVs Footer */}
       {(showIvs || showEvs) && (
         <div className="mt-3 space-y-1 border-t border-slate-100 pt-2.5">
           {showIvs && mon.ivs && <StatSpreadRow label="IVs" spread={mon.ivs} />}
@@ -291,59 +232,46 @@ function TrainerViewImpl({
   onOpenCalcForTrainer,
 }: TrainerViewProps): ReactElement {
   const trainer = bundle.trainers[trainerId];
-
   if (!trainer) {
     return (
       <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs">
-        <h1 className="text-lg font-semibold text-slate-900">
-          Trainer not found
-        </h1>
+        <h1 className="text-lg font-semibold text-slate-900">Trainer not found</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Could not find trainer <code className="font-mono">{trainerId}</code>{" "}
-          in {bundle.meta.name}.
+          Could not find trainer <code className="font-mono">{trainerId}</code> in{" "}
+          {bundle.meta.name}.
         </p>
       </div>
     );
   }
 
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
-  const nextBoss = getNextBoss(dexIndex, run.beatenTrainers);
-  const isNextBoss = nextBoss?.id === trainerId && !isBeaten;
-  const specialtyLabel = trainer.specialty_type
-    ? (bundle.types[trainer.specialty_type]?.name ??
-      titleCaseSlug(trainer.specialty_type))
-    : null;
-
+  const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
+  const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
   const displayName = formatTrainerDisplayName(trainer);
-  const trainerLocation = (() => {
-    if (trainer.location_id) {
-      const entry = bundle.locations[trainer.location_id];
-      return {
+
+  const trainerLocation = trainer.location_id
+    ? {
         id: trainer.location_id,
-        name: entry?.name ?? titleCaseSlug(trainer.location_id),
-        isNavigable: Boolean(entry),
-      };
-    }
-    for (const [locId, loc] of Object.entries(bundle.locations)) {
-      if (loc.trainer_ids.includes(trainerId)) {
-        return { id: locId, name: loc.name, isNavigable: true };
+        name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id),
+        isNavigable: Boolean(bundle.locations[trainer.location_id]),
       }
-    }
-    return null;
-  })();
-  const showTypeAndCap = Boolean(
-    (trainer.specialty_type && specialtyLabel) ||
-      (trainer.is_boss && trainer.level_cap !== null),
-  );
-  const hasBattleFormatPill =
-    trainer.battle_format === "doubles" || trainer.battle_format === "multi";
-  const showTagPills =
-    isNextBoss || trainer.badge_number !== null || hasBattleFormatPill;
+    : (() => {
+        const found = Object.entries(bundle.locations).find(([, loc]) =>
+          loc.trainer_ids.includes(trainerId),
+        );
+        return found ? { id: found[0], name: found[1].name, isNavigable: true } : null;
+      })();
+
+  const battleFormatLabel =
+    trainer.battle_format === "doubles"
+      ? "Doubles"
+      : trainer.battle_format === "multi"
+        ? "Multi Battle"
+        : null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      {/* Header Card */}
-      <header className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
+      <header className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <TrainerSprite
@@ -355,7 +283,7 @@ function TrainerViewImpl({
 
             <div className="min-w-0 space-y-1.5 sm:space-y-2">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                   {displayName}
                 </h1>
                 {trainerLocation && (
@@ -365,26 +293,21 @@ function TrainerViewImpl({
                       <button
                         type="button"
                         onClick={() =>
-                          onOpenTab(
-                            "location",
-                            trainerLocation.id,
-                            trainerLocation.name,
-                          )
+                          onOpenTab("location", trainerLocation.id, trainerLocation.name)
                         }
-                        className="cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                        className={`cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
                       >
                         {trainerLocation.name}
                       </button>
                     ) : (
-                      <span className="font-medium text-slate-600">
-                        {trainerLocation.name}
-                      </span>
+                      <span className="font-medium text-slate-600">{trainerLocation.name}</span>
                     )}
                   </div>
                 )}
               </div>
 
-              {showTypeAndCap && (
+              {((trainer.specialty_type && specialtyLabel) ||
+                (trainer.is_boss && trainer.level_cap !== null)) && (
                 <div className="flex flex-wrap items-center gap-2.5">
                   {trainer.specialty_type && specialtyLabel && (
                     <TypeBadge
@@ -394,7 +317,6 @@ function TrainerViewImpl({
                       }
                     />
                   )}
-
                   {trainer.is_boss && trainer.level_cap !== null && (
                     <span className="inline-flex items-baseline gap-1 text-sm font-extrabold text-slate-800 tabular-nums">
                       <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -406,7 +328,7 @@ function TrainerViewImpl({
                 </div>
               )}
 
-              {showTagPills && (
+              {(isNextBoss || trainer.badge_number !== null || battleFormatLabel) && (
                 <div className="flex flex-wrap items-center gap-2">
                   {isNextBoss && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
@@ -420,9 +342,9 @@ function TrainerViewImpl({
                       Badge #{trainer.badge_number}
                     </span>
                   )}
-                  {hasBattleFormatPill && (
+                  {battleFormatLabel && (
                     <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">
-                      {formatBattleFormat(trainer.battle_format)}
+                      {battleFormatLabel}
                     </span>
                   )}
                 </div>
@@ -435,13 +357,12 @@ function TrainerViewImpl({
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className="inline-flex min-h-[40px] flex-1 sm:min-h-0 sm:flex-none shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+                className={`inline-flex min-h-[40px] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 sm:flex-none ${FOCUS_RING}`}
               >
                 <Calculator className="h-4 w-4 text-indigo-600" />
                 <span className="truncate">Calc vs {displayName}</span>
               </button>
             )}
-
             <BeatenToggleButton
               resetKey={trainerId}
               isBeaten={isBeaten}
@@ -452,13 +373,10 @@ function TrainerViewImpl({
         </div>
       </header>
 
-      {/* Party Section */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">
-            Party ({trainer.party.length})
-          </h2>
-        </div>
+        <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">
+          Party ({trainer.party.length})
+        </h2>
 
         {trainer.party.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
