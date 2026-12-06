@@ -11,6 +11,7 @@ const SHOWDOWN_TRAINER_BASE =
 
 const TRAINER_SPRITE_CLASSES = new Set([
   "Leader",
+  "Leaders",
   "Gym Leader",
   "Elite Four",
   "Champion",
@@ -29,6 +30,64 @@ const TRAINER_SPRITE_ALIASES: Record<string, string> = {
   alder: "alder",
   iris: "iris",
   diantha: "diantha",
+  tateliza: "tateandliza",
+  cilanchilicress: "cilan",
+  calemserena: "calem",
+  maybrendan: "may",
+  professorsycamore: "sycamore",
+  professorkukui: "kukui",
+  marsjupiter: "mars",
+  aisada: "sada-ai",
+  aituro: "turo-ai",
+  paradiseprotectionprotocol: "sada-ai",
+  arven: "arven-s",
+  clavell: "clavell-s",
+  nemona: "nemona-s",
+};
+
+/**
+ * Showdown trainer sprites that only exist under generation-suffixed filenames
+ * (no bare `<slug>.png` exists on play.pokemonshowdown.com).
+ */
+const SHOWDOWN_GEN_ONLY_SLUGS: Record<
+  string,
+  { default: string; byGen?: Partial<Record<number, string>> }
+> = {
+  agatha: { default: "agatha-gen3", byGen: { 1: "agatha-gen1", 3: "agatha-gen3" } },
+  lorelei: { default: "lorelei-gen3", byGen: { 1: "lorelei-gen1", 3: "lorelei-gen3" } },
+  archie: { default: "archie-gen3", byGen: { 3: "archie-gen3", 6: "archie-gen6", 7: "archie-usum" } },
+  maxie: { default: "maxie-gen3", byGen: { 3: "maxie-gen3", 6: "maxie-gen6" } },
+  drake: { default: "drake-gen3" },
+  phoebe: { default: "phoebe-gen3", byGen: { 3: "phoebe-gen3", 6: "phoebe-gen6" } },
+  tateandliza: {
+    default: "tateandliza-gen3",
+    byGen: { 3: "tateandliza-gen3", 6: "tateandliza-gen6" },
+  },
+};
+
+/**
+ * Non-human boss encounters (Alola Totem Pokémon, Ultra Necrozma, Paldea Titans)
+ * resolved to PokeAPI Pokémon sprites instead of Showdown human trainer sprites.
+ */
+const POKEMON_BOSS_SPRITE_IDS: Record<string, number> = {
+  totemgumshoos: 735,
+  totemraticate: 10092,
+  totemwishiwashi: 10127,
+  totemaraquanid: 752,
+  totemsalazzle: 758,
+  totemmarowak: 10115,
+  totemlurantis: 754,
+  totemvikavolt: 738,
+  totemtogedemaru: 777,
+  totemmimikyu: 778,
+  totemkommoo: 784,
+  totemribombee: 743,
+  ultranecrozma: 10157,
+  stonyclifftitan: 950,
+  openskytitan: 962,
+  lurkingsteeltitan: 968,
+  quakingearthtitan: 984,
+  falsedragontitan: 977,
 };
 
 const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
@@ -38,9 +97,36 @@ const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
 };
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set([
+  "aetherpresident",
+  "aquaadmin",
+  "aqualeader",
   "commander",
+  "director",
   "galacticboss",
+  "galacticcommander",
+  "galacticcommanders",
+  "macrocosmosvicepresident",
+  "magmaadmin",
+  "magmaleader",
+  "mysticalman",
+  "pokemonprofessor",
   "pokemontrainer",
+  "professorai",
+  "rival",
+  "rocketboss",
+  "successor",
+  "teamflareboss",
+  "teamplasma",
+  "teamplasmaboss",
+  "teamrocketboss",
+  "teamrocketexecutive",
+  "teamskullboss",
+  "teamskullenforcer",
+  "teamstarbigboss",
+  "teamstarboss",
+  "titan",
+  "totempokemon",
+  "ultrabeast",
 ]);
 
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
@@ -363,6 +449,34 @@ export function getBossVsSpriteUrls(
   return showdown;
 }
 
+function resolveNamedTrainerSpriteUrls(
+  meta: Pick<GameMeta, "generation">,
+  slug: string,
+): PokemonSpriteUrls {
+  const pokemonBossId = POKEMON_BOSS_SPRITE_IDS[slug];
+  if (pokemonBossId !== undefined) {
+    const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonBossId}.png`;
+    return { primary: url, fallback: url };
+  }
+
+  const genOnly = SHOWDOWN_GEN_ONLY_SLUGS[slug];
+  if (genOnly) {
+    const primarySlug = genOnly.byGen?.[meta.generation] ?? genOnly.default;
+    return {
+      primary: `${SHOWDOWN_TRAINER_BASE}/${primarySlug}.png`,
+      fallback: `${SHOWDOWN_TRAINER_BASE}/${genOnly.default}.png`,
+    };
+  }
+
+  const fallback = `${SHOWDOWN_TRAINER_BASE}/${slug}.png`;
+  const primary =
+    meta.generation === 4 && GEN4_VARIANT_SLUGS.has(slug)
+      ? `${SHOWDOWN_TRAINER_BASE}/${slug}-gen4.png`
+      : fallback;
+
+  return { primary, fallback };
+}
+
 /**
  * Resolve Pokémon Showdown trainer portrait URLs for featured bosses as well
  * as generic/route trainers and companions.
@@ -377,13 +491,7 @@ export function getTrainerSpriteUrls(
       return null;
     }
 
-    const fallback = `${SHOWDOWN_TRAINER_BASE}/${slug}.png`;
-    const primary =
-      meta.generation === 4 && GEN4_VARIANT_SLUGS.has(slug)
-        ? `${SHOWDOWN_TRAINER_BASE}/${slug}-gen4.png`
-        : fallback;
-
-    return { primary, fallback };
+    return resolveNamedTrainerSpriteUrls(meta, slug);
   }
 
   const trimmedClass = trainer.trainer_class.trim();
@@ -392,12 +500,7 @@ export function getTrainerSpriteUrls(
     for (const entry of EMPTY_CLASS_OVERWORLD_PREFIXES) {
       if (nameSlug.startsWith(entry.prefix)) {
         if (entry.isNamed) {
-          const fallback = `${SHOWDOWN_TRAINER_BASE}/${entry.key}.png`;
-          const primary =
-            meta.generation === 4 && GEN4_VARIANT_SLUGS.has(entry.key)
-              ? `${SHOWDOWN_TRAINER_BASE}/${entry.key}-gen4.png`
-              : fallback;
-          return { primary, fallback };
+          return resolveNamedTrainerSpriteUrls(meta, entry.key);
         }
         return resolveClassSpriteUrls(meta, entry.key);
       }
@@ -405,7 +508,11 @@ export function getTrainerSpriteUrls(
     return null;
   }
 
-  if (trimmedClass === "Rival" && meta.generation === 4) {
+  if (
+    trimmedClass === "Rival" &&
+    meta.generation === 4 &&
+    /^rival\b/i.test(trainer.name.trim())
+  ) {
     const url = `${SHOWDOWN_TRAINER_BASE}/barry.png`;
     return { primary: url, fallback: url };
   }
@@ -420,8 +527,7 @@ export function getTrainerSpriteUrls(
     if (!nameSlug) {
       return null;
     }
-    const url = `${SHOWDOWN_TRAINER_BASE}/${nameSlug}.png`;
-    return { primary: url, fallback: url };
+    return resolveNamedTrainerSpriteUrls(meta, nameSlug);
   }
 
   const classSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
