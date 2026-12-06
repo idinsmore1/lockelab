@@ -33,8 +33,8 @@ export interface DamageCalcWorkspaceProps {
   onClearTrainerQueue?: () => void;
   /** Optional callback to mark/unmark the active trainer as beaten */
   onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
-  /** Optional callback to persist move changes on a caught run Pokémon back to the run state */
-  onUpdateEncounterMoves?: (locationId: string, moves: string[]) => void;
+  /** Optional callback to persist level or move changes on a caught run Pokémon back to the run state */
+  onUpdateEncounter?: (locationId: string, patch: { level?: number; moves?: string[] }) => void;
 }
 
 type Side = "player" | "opponent";
@@ -830,7 +830,7 @@ export function DamageCalcWorkspace({
   onActivateTrainerQueue,
   onClearTrainerQueue,
   onToggleTrainerBeaten,
-  onUpdateEncounterMoves,
+  onUpdateEncounter,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
   const aliveCaught = useMemo(() => getAliveCaughtEncounters(bundle, run), [bundle, run]);
@@ -988,11 +988,18 @@ export function DamageCalcWorkspace({
 
   const handlePlayerStateChange = (next: CalcPokemonState): void => {
     setPlayerState(next);
-    if (selectedEncounterLocId && onUpdateEncounterMoves) {
+    if (selectedEncounterLocId && onUpdateEncounter) {
+      const patch: { level?: number; moves?: string[] } = {};
+      if (next.level !== playerState.level) {
+        patch.level = next.level;
+      }
       const prevMoves = [0, 1, 2, 3].map((i) => playerState.moves[i] ?? "");
       const nextMoves = [0, 1, 2, 3].map((i) => next.moves[i] ?? "");
       if (nextMoves.some((m, i) => m !== prevMoves[i])) {
-        onUpdateEncounterMoves(selectedEncounterLocId, nextMoves.filter(Boolean));
+        patch.moves = nextMoves.filter(Boolean);
+      }
+      if (patch.level !== undefined || patch.moves !== undefined) {
+        onUpdateEncounter(selectedEncounterLocId, patch);
       }
     }
   };
