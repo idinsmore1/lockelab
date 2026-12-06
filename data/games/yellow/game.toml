@@ -1,0 +1,15 @@
+[game]
+id = "yellow"
+name = "Pokémon Yellow"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "yellow"
+version_group = "yellow"
+generation = 1
+region = "kanto"
+pokedex = "kanto"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-i/yellow/transparent/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
