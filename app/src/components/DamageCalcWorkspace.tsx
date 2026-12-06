@@ -1089,7 +1089,7 @@ export function DamageCalcWorkspace({
                       select(idx);
                     }
                   }}
-                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:grid-cols-[minmax(0,1fr)_64px_28px_40px_minmax(82px,auto)_minmax(52px,112px)] ${rowAccent}`}>
+                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:grid-cols-[minmax(0,1fr)_64px_28px_40px_98px_112px] ${rowAccent}`}>
                   {/* Col 1: Move Name + External Link */}
                   <div className="flex min-w-0 items-center gap-1">
                     <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
