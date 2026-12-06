@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from catchem.models.bundle import (
     BattleFormat,
+    BossCategory,
     EncounterEntry,
     EvolutionStep,
     LevelUpMove,
@@ -147,7 +148,9 @@ class TrainerPatchToml(BaseModel):
     location_id: str | None = None
     battle_format: BattleFormat = "singles"
     is_boss: bool = False
+    boss_category: BossCategory | None = None
     boss_order: int | None = None
+    story_order: int | None = None
     badge_number: int | None = None
     level_cap: int | None = None
     specialty_type: str | None = None

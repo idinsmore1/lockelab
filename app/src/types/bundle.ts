@@ -4,6 +4,13 @@
 
 export type MoveCategory = "physical" | "special" | "status";
 export type BattleFormat = "singles" | "doubles" | "multi";
+export type BossCategory =
+  | "gym"
+  | "elite_four"
+  | "champion"
+  | "rival"
+  | "evil_team"
+  | "story";
 
 export interface BaseStats {
   hp: number;
@@ -166,7 +173,9 @@ export interface TrainerEntry {
   location_id: string | null;
   battle_format: BattleFormat;
   is_boss: boolean;
+  boss_category?: BossCategory | null;
   boss_order: number | null;
+  story_order?: number | null;
   badge_number: number | null;
   level_cap: number | null;
   specialty_type: string | null;

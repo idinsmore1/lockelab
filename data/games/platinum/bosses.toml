@@ -1,9 +1,13 @@
-# Boss metadata and key route trainer links layered over Kingler-imported trainers.toml.
+# Boss metadata, major story battles, and key route trainer links layered over Kingler-imported trainers.toml.
+
+# --- Gym Leaders, Elite Four & Champion (progression / level-cap bosses) ---
 
 [leader-roark]
 location_id = "oreburgh-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 1
+story_order = 3
 badge_number = 1
 level_cap = 14
 specialty_type = "rock"
@@ -12,7 +16,9 @@ notes = "Oreburgh Gym Leader — Coal Badge"
 [leader-gardenia]
 location_id = "eterna-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 2
+story_order = 5
 badge_number = 2
 level_cap = 22
 specialty_type = "grass"
@@ -21,7 +27,9 @@ notes = "Eterna Gym Leader — Forest Badge"
 [leader-fantina]
 location_id = "hearthome-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 3
+story_order = 7
 badge_number = 3
 level_cap = 26
 specialty_type = "ghost"
@@ -30,7 +38,9 @@ notes = "Hearthome Gym Leader — Relic Badge"
 [leader-maylene]
 location_id = "veilstone-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 4
+story_order = 9
 badge_number = 4
 level_cap = 32
 specialty_type = "fighting"
@@ -39,7 +49,9 @@ notes = "Veilstone Gym Leader — Cobble Badge"
 [leader-wake]
 location_id = "pastoria-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 5
+story_order = 11
 badge_number = 5
 level_cap = 37
 specialty_type = "water"
@@ -48,7 +60,9 @@ notes = "Pastoria Gym Leader — Fen Badge"
 [leader-byron]
 location_id = "canalave-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 6
+story_order = 14
 badge_number = 6
 level_cap = 41
 specialty_type = "steel"
@@ -57,7 +71,9 @@ notes = "Canalave Gym Leader — Mine Badge"
 [leader-candice]
 location_id = "snowpoint-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 7
+story_order = 17
 badge_number = 7
 level_cap = 44
 specialty_type = "ice"
@@ -66,7 +82,9 @@ notes = "Snowpoint Gym Leader — Icicle Badge"
 [leader-volkner]
 location_id = "sunyshore-city"
 is_boss = true
+boss_category = "gym"
 boss_order = 8
+story_order = 22
 badge_number = 8
 level_cap = 50
 specialty_type = "electric"
@@ -75,7 +93,9 @@ notes = "Sunyshore Gym Leader — Beacon Badge"
 [elite-four-aaron]
 location_id = "sinnoh-pokemon-league"
 is_boss = true
+boss_category = "elite_four"
 boss_order = 9
+story_order = 24
 level_cap = 53
 specialty_type = "bug"
 notes = "Sinnoh Elite Four #1"
@@ -83,7 +103,9 @@ notes = "Sinnoh Elite Four #1"
 [elite-four-bertha]
 location_id = "sinnoh-pokemon-league"
 is_boss = true
+boss_category = "elite_four"
 boss_order = 10
+story_order = 25
 level_cap = 55
 specialty_type = "ground"
 notes = "Sinnoh Elite Four #2"
@@ -91,7 +113,9 @@ notes = "Sinnoh Elite Four #2"
 [elite-four-flint]
 location_id = "sinnoh-pokemon-league"
 is_boss = true
+boss_category = "elite_four"
 boss_order = 11
+story_order = 26
 level_cap = 57
 specialty_type = "fire"
 notes = "Sinnoh Elite Four #3"
@@ -99,7 +123,9 @@ notes = "Sinnoh Elite Four #3"
 [elite-four-lucian]
 location_id = "sinnoh-pokemon-league"
 is_boss = true
+boss_category = "elite_four"
 boss_order = 12
+story_order = 27
 level_cap = 59
 specialty_type = "psychic"
 notes = "Sinnoh Elite Four #4"
@@ -107,20 +133,155 @@ notes = "Sinnoh Elite Four #4"
 [champion-cynthia]
 location_id = "sinnoh-pokemon-league"
 is_boss = true
+boss_category = "champion"
 boss_order = 13
+story_order = 28
 level_cap = 62
 notes = "Sinnoh League Champion"
 
-# Early-game Route 203 trainer links
+# --- Major Story Battles: Rival (Barry) ---
+
+[rival-1-chimchar-r201]
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Battle #1"
+
+[rival-1-piplup-r201]
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Battle #1"
+
+[rival-1-turtwig-r201]
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Battle #1"
+
 [rival-2-chimchar-r203]
 location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 2
+notes = "Route 203 — Rival Battle #2"
 
 [rival-2-piplup-r203]
 location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 2
+notes = "Route 203 — Rival Battle #2"
 
 [rival-2-turtwig-r203]
 location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 2
+notes = "Route 203 — Rival Battle #2"
 
+[rival-3-chimchar-r209]
+boss_category = "rival"
+story_order = 8
+notes = "Route 209 — Rival Battle #3"
+
+[rival-3-piplup-r209]
+boss_category = "rival"
+story_order = 8
+notes = "Route 209 — Rival Battle #3"
+
+[rival-3-turtwig-r209]
+boss_category = "rival"
+story_order = 8
+notes = "Route 209 — Rival Battle #3"
+
+[rival-4-chimchar-pastoria-city]
+boss_category = "rival"
+story_order = 10
+notes = "Pastoria City — Rival Battle #4"
+
+[rival-4-piplup-pastoria-city]
+boss_category = "rival"
+story_order = 10
+notes = "Pastoria City — Rival Battle #4"
+
+[rival-4-turtwig-pastoria-city]
+boss_category = "rival"
+story_order = 10
+notes = "Pastoria City — Rival Battle #4"
+
+[rival-5-chimchar-canalave-city]
+boss_category = "rival"
+story_order = 13
+notes = "Canalave City — Rival Battle #5"
+
+[rival-5-piplup-canalave-city]
+boss_category = "rival"
+story_order = 13
+notes = "Canalave City — Rival Battle #5"
+
+[rival-5-turtwig-canalave-city]
+boss_category = "rival"
+story_order = 13
+notes = "Canalave City — Rival Battle #5"
+
+[rival-6-chimchar-pokemon-league]
+boss_category = "rival"
+story_order = 23
+notes = "Pokémon League — Rival Battle #6"
+
+[rival-6-piplup-pokemon-league]
+boss_category = "rival"
+story_order = 23
+notes = "Pokémon League — Rival Battle #6"
+
+[rival-6-turtwig-pokemon-league]
+boss_category = "rival"
+story_order = 23
+notes = "Pokémon League — Rival Battle #6"
+
+# --- Major Story Battles: Evil Team (Team Galactic) ---
+
+[mars-1-valley-windworks]
+boss_category = "evil_team"
+story_order = 4
+notes = "Valley Windworks — Team Galactic Commander"
+
+[jupiter-1-tgeb]
+boss_category = "evil_team"
+story_order = 6
+notes = "Eterna Galactic Building — Team Galactic Commander"
+
+[cyrus-1-celestic-ruins]
+boss_category = "evil_team"
+story_order = 12
+notes = "Celestic Ruins — Team Galactic Boss"
+
+[saturn-1-lake-valor]
+boss_category = "evil_team"
+story_order = 15
+notes = "Valor Cavern — Team Galactic Commander"
+
+[mars-2-lake-verity]
+boss_category = "evil_team"
+story_order = 16
+notes = "Lake Verity — Team Galactic Commander"
+
+[cyrus-2-tghq]
+boss_category = "evil_team"
+story_order = 18
+notes = "Galactic HQ — Team Galactic Boss"
+
+[saturn-2-tghq]
+boss_category = "evil_team"
+story_order = 19
+notes = "Galactic HQ — Team Galactic Commander"
+
+[mars-and-jupiter-spear-pillar]
+boss_category = "evil_team"
+story_order = 20
+notes = "Spear Pillar — Multi Battle with Barry"
+
+[cyrus-3-distortion-world]
+boss_category = "evil_team"
+story_order = 21
+notes = "Distortion World — Team Galactic Boss"
+
+# Early-game Route 203 trainer links
 [youngster-michael]
 location_id = "sinnoh-route-203"
 
