@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { isPlainObject } from "./guards";
+import { loadJson, saveJson } from "./storage";
 
 export const SETTINGS_STORAGE_KEY = "catchem:settings:v1";
 
@@ -284,19 +284,10 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-function loadInitialSettings(): UserSettingsV1 {
-  if (typeof window === "undefined") {
-    return { ...DEFAULT_SETTINGS };
-  }
-  try {
-    return parsePersistedSettings(window.localStorage.getItem(SETTINGS_STORAGE_KEY));
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
-}
-
 export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
-  const [settings, setSettings] = useState<UserSettingsV1>(loadInitialSettings);
+  const [settings, setSettings] = useState<UserSettingsV1>(() =>
+    loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings),
+  );
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
 
   useEffect(() => {
@@ -323,40 +314,28 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
   }, [settings, effectiveTheme]);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    try {
-      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore storage quota or private-browsing errors
-    }
+    saveJson(SETTINGS_STORAGE_KEY, settings);
   }, [settings]);
 
-  const setTheme = useCallback((theme: ThemeId) => {
-    setSettings((prev) => ({
-      ...prev,
-      theme,
-      // Explicitly picking a theme turns off followSystem so the user sees what they clicked
-      followSystem: false,
-    }));
-  }, []);
-
-  const setAccent = useCallback((accent: AccentId) => {
-    setSettings((prev) => ({ ...prev, accent }));
-  }, []);
-
-  const setDensity = useCallback((density: UiDensity) => {
-    setSettings((prev) => ({ ...prev, density }));
-  }, []);
-
-  const setFollowSystem = useCallback((followSystem: boolean) => {
-    setSettings((prev) => ({ ...prev, followSystem }));
-  }, []);
-
-  const resetSettings = useCallback(() => {
-    setSettings({ ...DEFAULT_SETTINGS });
-  }, []);
+  const actions = useMemo(
+    () => ({
+      setTheme: (theme: ThemeId) =>
+        setSettings((prev) => ({
+          ...prev,
+          theme,
+          // Explicitly picking a theme turns off followSystem so the user sees what they clicked
+          followSystem: false,
+        })),
+      setAccent: (accent: AccentId) =>
+        setSettings((prev) => ({ ...prev, accent })),
+      setDensity: (density: UiDensity) =>
+        setSettings((prev) => ({ ...prev, density })),
+      setFollowSystem: (followSystem: boolean) =>
+        setSettings((prev) => ({ ...prev, followSystem })),
+      resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
+    }),
+    [],
+  );
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -364,22 +343,9 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       effectiveTheme,
       effectiveThemeDef,
       isCompact: settings.density === "compact",
-      setTheme,
-      setAccent,
-      setDensity,
-      setFollowSystem,
-      resetSettings,
+      ...actions,
     }),
-    [
-      settings,
-      effectiveTheme,
-      effectiveThemeDef,
-      setTheme,
-      setAccent,
-      setDensity,
-      setFollowSystem,
-      resetSettings,
-    ],
+    [settings, effectiveTheme, effectiveThemeDef, actions],
   );
 
   return (

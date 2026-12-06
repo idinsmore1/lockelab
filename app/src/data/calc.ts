@@ -117,27 +117,11 @@ type SmogonMoveOverrides = NonNullable<State.Move["overrides"]>;
 type SmogonMoveCategory = NonNullable<SmogonMoveOverrides["category"]>;
 type SmogonSpecieOverrides = NonNullable<State.Pokemon["overrides"]>;
 
-const TYPE_NAME_MAP: Record<string, SmogonTypeName> = {
-  normal: "Normal",
-  fire: "Fire",
-  water: "Water",
-  electric: "Electric",
-  grass: "Grass",
-  ice: "Ice",
-  fighting: "Fighting",
-  poison: "Poison",
-  ground: "Ground",
-  flying: "Flying",
-  psychic: "Psychic",
-  bug: "Bug",
-  rock: "Rock",
-  ghost: "Ghost",
-  dragon: "Dragon",
-  dark: "Dark",
-  steel: "Steel",
-  fairy: "Fairy",
-  stellar: "Stellar",
-};
+const VALID_SMOGON_TYPES = new Set<string>([
+  "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison",
+  "Ground", "Flying", "Psychic", "Bug", "Rock", "Ghost", "Dragon", "Dark",
+  "Steel", "Fairy", "Stellar",
+]);
 
 const MOVE_CATEGORY_MAP: Record<MoveCategory, SmogonMoveCategory> = {
   physical: "Physical",
@@ -154,7 +138,8 @@ function roundToOneDecimal(value: number): number {
 const formatSlugFallback = (slug: string): string => titleCaseSlug(slug, "-");
 
 function toSmogonType(raw: string): SmogonTypeName {
-  return TYPE_NAME_MAP[raw.trim().toLowerCase()] ?? "Normal";
+  const formatted = titleCaseSlug(raw.trim().toLowerCase(), "-");
+  return (VALID_SMOGON_TYPES.has(formatted) ? formatted : "Normal") as SmogonTypeName;
 }
 
 function toSmogonTypes(
@@ -193,6 +178,51 @@ function getLevelUpMovesAtOrBelow(
   return mode === "first" ? deduped.slice(0, 4) : deduped.slice(-4);
 }
 
+function buildBaseCalcState(
+  bundle: GameBundle,
+  opts: {
+    pokemonSlug: string;
+    level?: number | null;
+    label?: string | null;
+    ability?: string | null;
+    nature?: string | null;
+    heldItem?: string | null;
+    moves?: string[] | null;
+    ivs?: StatSpread | null;
+    evs?: StatSpread | null;
+    moveMode: "first" | "latest";
+  },
+): CalcPokemonState {
+  const pokemon = opts.pokemonSlug ? bundle.pokemon[opts.pokemonSlug] : undefined;
+  const clampedLevel = clampInt(opts.level ?? 50, 1, 100);
+  const configuredMoves = (opts.moves ?? [])
+    .filter((slug) => slug.trim().length > 0)
+    .slice(0, 4);
+  const moves =
+    configuredMoves.length > 0
+      ? configuredMoves
+      : getLevelUpMovesAtOrBelow(pokemon, clampedLevel, opts.moveMode);
+
+  return {
+    pokemonSlug: opts.pokemonSlug,
+    label:
+      opts.label?.trim() ||
+      pokemon?.display_name ||
+      (opts.pokemonSlug ? formatSlugFallback(opts.pokemonSlug) : "") ||
+      "Unknown",
+    level: clampedLevel,
+    ability: opts.ability ?? pokemon?.abilities[0] ?? null,
+    nature: opts.nature ?? "hardy",
+    heldItem: opts.heldItem ?? null,
+    moves,
+    ivs: opts.ivs ? { ...opts.ivs } : { ...ZERO_SPREAD },
+    evs: opts.evs ? { ...opts.evs } : { ...ZERO_SPREAD },
+    boosts: { ...ZERO_BOOSTS },
+    status: "",
+    curHpPercent: 100,
+  };
+}
+
 /**
  * Builds a default `CalcPokemonState` for a species at `level`, auto-filling
  * the first 4 level-up moves at or below `level`, first ability, Hardy nature,
@@ -203,23 +233,11 @@ export function buildCalcStateFromPokemon(
   pokemonSlug: string,
   level = 50,
 ): CalcPokemonState {
-  const clampedLevel = clampInt(level, 1, 100);
-  const pokemon = bundle.pokemon[pokemonSlug];
-
-  return {
+  return buildBaseCalcState(bundle, {
     pokemonSlug,
-    label: pokemon?.display_name ?? (formatSlugFallback(pokemonSlug) || "Unknown"),
-    level: clampedLevel,
-    ability: pokemon?.abilities[0] ?? null,
-    nature: "hardy",
-    heldItem: null,
-    moves: getLevelUpMovesAtOrBelow(pokemon, clampedLevel, "first"),
-    ivs: { ...ZERO_SPREAD },
-    evs: { ...ZERO_SPREAD },
-    boosts: { ...ZERO_BOOSTS },
-    status: "",
-    curHpPercent: 100,
-  };
+    level,
+    moveMode: "first",
+  });
 }
 
 /**
@@ -230,37 +248,18 @@ export function buildCalcStateFromEncounter(
   bundle: GameBundle,
   record: EncounterRecord,
 ): CalcPokemonState {
-  const pokemonSlug = record.pokemonSlug ?? "";
-  const pokemon = pokemonSlug ? bundle.pokemon[pokemonSlug] : undefined;
-  const clampedLevel = clampInt(record.level ?? 50, 1, 100);
-  const trimmedNick = record.nickname.trim();
-  const label =
-    trimmedNick ||
-    pokemon?.display_name ||
-    (pokemonSlug ? formatSlugFallback(pokemonSlug) : "Unknown");
-
-  const configuredMoves = (record.moves ?? [])
-    .filter((slug) => slug.trim().length > 0)
-    .slice(0, 4);
-  const moves =
-    configuredMoves.length > 0
-      ? configuredMoves
-      : getLevelUpMovesAtOrBelow(pokemon, clampedLevel, "latest");
-
-  return {
-    pokemonSlug,
-    label,
-    level: clampedLevel,
-    ability: record.ability ?? pokemon?.abilities[0] ?? null,
-    nature: record.nature ?? "hardy",
-    heldItem: record.heldItem ?? null,
-    moves,
-    ivs: record.ivs ? { ...record.ivs } : { ...ZERO_SPREAD },
-    evs: record.evs ? { ...record.evs } : { ...ZERO_SPREAD },
-    boosts: { ...ZERO_BOOSTS },
-    status: "",
-    curHpPercent: 100,
-  };
+  return buildBaseCalcState(bundle, {
+    pokemonSlug: record.pokemonSlug ?? "",
+    level: record.level,
+    label: record.nickname,
+    ability: record.ability,
+    nature: record.nature,
+    heldItem: record.heldItem,
+    moves: record.moves,
+    ivs: record.ivs,
+    evs: record.evs,
+    moveMode: "latest",
+  });
 }
 
 /**
@@ -270,30 +269,17 @@ export function buildCalcStateFromTrainerPokemon(
   bundle: GameBundle,
   mon: TrainerPokemon,
 ): CalcPokemonState {
-  const pokemon = bundle.pokemon[mon.pokemon_id];
-  const clampedLevel = clampInt(mon.level, 1, 100);
-  const configuredMoves = mon.moves
-    .filter((slug) => slug.trim().length > 0)
-    .slice(0, 4);
-  const moves =
-    configuredMoves.length > 0
-      ? configuredMoves
-      : getLevelUpMovesAtOrBelow(pokemon, clampedLevel, "latest");
-
-  return {
+  return buildBaseCalcState(bundle, {
     pokemonSlug: mon.pokemon_id,
-    label: pokemon?.display_name ?? formatSlugFallback(mon.pokemon_id),
-    level: clampedLevel,
-    ability: mon.ability ?? pokemon?.abilities[0] ?? null,
-    nature: mon.nature ?? "hardy",
-    heldItem: mon.held_item ?? null,
-    moves,
-    ivs: mon.ivs ? { ...mon.ivs } : { ...ZERO_SPREAD },
-    evs: mon.evs ? { ...mon.evs } : { ...ZERO_SPREAD },
-    boosts: { ...ZERO_BOOSTS },
-    status: "",
-    curHpPercent: 100,
-  };
+    level: mon.level,
+    ability: mon.ability,
+    nature: mon.nature,
+    heldItem: mon.held_item,
+    moves: mon.moves,
+    ivs: mon.ivs,
+    evs: mon.evs,
+    moveMode: "latest",
+  });
 }
 
 interface ResolvedSpecies {

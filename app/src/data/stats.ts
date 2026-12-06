@@ -1,3 +1,4 @@
+import { resolveBundleSlug } from "./format";
 import type {
   BaseStats,
   GameBundle,
@@ -283,48 +284,6 @@ export function getTotalEvs(evs: StatSpread | undefined): number {
     }
   }
   return total;
-}
-
-function normalizeSlug(raw: string): string {
-  return raw
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/['’`\u2018\u2019]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function normalizeAlnum(raw: string): string {
-  return normalizeSlug(raw).replace(/-/g, "");
-}
-
-function resolveBundleSlug<T extends { name: string }>(
-  raw: string,
-  record: Record<string, T>,
-): string | null {
-  const targetSlug = normalizeSlug(raw);
-  if (!targetSlug) {
-    return null;
-  }
-  if (Object.prototype.hasOwnProperty.call(record, targetSlug)) {
-    return targetSlug;
-  }
-
-  for (const [slug, entry] of Object.entries(record)) {
-    if (normalizeSlug(slug) === targetSlug || normalizeSlug(entry.name) === targetSlug) {
-      return slug;
-    }
-  }
-
-  const targetAlnum = normalizeAlnum(raw);
-  for (const [slug, entry] of Object.entries(record)) {
-    if (normalizeAlnum(slug) === targetAlnum || normalizeAlnum(entry.name) === targetAlnum) {
-      return slug;
-    }
-  }
-
-  return null;
 }
 
 function resolveMoveSlug(raw: string, bundle: GameBundle): string | null {
