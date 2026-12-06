@@ -1,0 +1,15 @@
+[game]
+id = "pearl"
+name = "Pokémon Pearl"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "pearl"
+version_group = "diamond-pearl"
+generation = 4
+region = "sinnoh"
+pokedex = "original-sinnoh"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/diamond-pearl/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

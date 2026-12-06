@@ -1,0 +1,51 @@
+# Gen 4 (HeartGold) base stat corrections for species that received +10 base stat buffs in Gen 6+.
+# PokeAPI CSVs do not include a pokemon_stats_past table, so these are applied via TOML patches.
+
+[staraptor.base_stats]
+sp_def = 50
+
+[alakazam.base_stats]
+sp_def = 85
+
+[pikachu.base_stats]
+defense = 30
+sp_def = 40
+
+[raichu.base_stats]
+speed = 100
+
+[clefable.base_stats]
+sp_atk = 85
+
+[wigglytuff.base_stats]
+sp_atk = 75
+
+[butterfree.base_stats]
+sp_atk = 80
+
+[beedrill.base_stats]
+attack = 80
+
+[pidgeot.base_stats]
+speed = 91
+
+[nidoking.base_stats]
+attack = 92
+
+[nidoqueen.base_stats]
+attack = 82
+
+[poliwrath.base_stats]
+attack = 85
+
+[victreebel.base_stats]
+sp_def = 60
+
+[golem.base_stats]
+attack = 110
+
+[exploud.base_stats]
+sp_def = 63
+
+[roserade.base_stats]
+defense = 55

@@ -1,0 +1,748 @@
+# Pokémon HeartGold story progression order, key route adjacencies, and boss/story trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "chikorita", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "cyndaquil", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "totodile", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[new-bark-town]
+story_order = 2
+nearby = [
+  { location_id = "johto-route-29", direction = "West" },
+  { location_id = "kanto-route-27", direction = "East" },
+]
+
+[johto-route-29]
+story_order = 3
+nearby = [
+  { location_id = "new-bark-town", direction = "East" },
+  { location_id = "johto-route-46", direction = "North" },
+  { location_id = "cherrygrove-city", direction = "West" },
+]
+
+[cherrygrove-city]
+story_order = 4
+nearby = [
+  { location_id = "johto-route-29", direction = "East" },
+  { location_id = "johto-route-30", direction = "North" },
+]
+trainer_ids = [
+  "rival-1-chikorita-cherrygrove-city",
+  "rival-1-cyndaquil-cherrygrove-city",
+  "rival-1-totodile-cherrygrove-city",
+]
+
+[johto-route-30]
+story_order = 5
+nearby = [
+  { location_id = "cherrygrove-city", direction = "South" },
+  { location_id = "johto-route-31", direction = "North" },
+]
+
+[johto-route-31]
+story_order = 6
+nearby = [
+  { location_id = "johto-route-30", direction = "South" },
+  { location_id = "dark-cave", direction = "East" },
+  { location_id = "violet-city", direction = "West" },
+]
+
+[dark-cave]
+story_order = 7
+nearby = [
+  { location_id = "johto-route-31", direction = "West" },
+  { location_id = "johto-route-45", direction = "North" },
+  { location_id = "johto-route-46", direction = "South" },
+]
+
+[violet-city]
+story_order = 8
+nearby = [
+  { location_id = "johto-route-31", direction = "East" },
+  { location_id = "sprout-tower", direction = "North" },
+  { location_id = "johto-route-32", direction = "South" },
+  { location_id = "johto-route-36", direction = "West" },
+]
+trainer_ids = ["leader-falkner"]
+
+[sprout-tower]
+story_order = 9
+nearby = [{ location_id = "violet-city", direction = "South" }]
+
+[ruins-of-alph]
+story_order = 10
+nearby = [
+  { location_id = "johto-route-32", direction = "East" },
+  { location_id = "johto-route-36", direction = "North" },
+  { location_id = "union-cave", direction = "South" },
+]
+
+[johto-route-32]
+story_order = 11
+nearby = [
+  { location_id = "violet-city", direction = "North" },
+  { location_id = "ruins-of-alph", direction = "West" },
+  { location_id = "union-cave", direction = "South" },
+]
+
+[union-cave]
+story_order = 12
+nearby = [
+  { location_id = "johto-route-32", direction = "North" },
+  { location_id = "ruins-of-alph", direction = "North" },
+  { location_id = "johto-route-33", direction = "West" },
+]
+
+[johto-route-33]
+story_order = 13
+nearby = [
+  { location_id = "union-cave", direction = "East" },
+  { location_id = "azalea-town", direction = "West" },
+]
+
+[azalea-town]
+name = "Azalea Town"
+story_order = 14
+is_encounter_area = false
+nearby = [
+  { location_id = "johto-route-33", direction = "East" },
+  { location_id = "slowpoke-well", direction = "East" },
+  { location_id = "ilex-forest", direction = "West" },
+]
+trainer_ids = [
+  "leader-bugsy",
+  "rival-2-chikorita-azalea-town",
+  "rival-2-cyndaquil-azalea-town",
+  "rival-2-totodile-azalea-town",
+]
+
+[slowpoke-well]
+story_order = 15
+nearby = [{ location_id = "azalea-town", direction = "West" }]
+trainer_ids = ["proton-1-slowpoke-well"]
+
+[ilex-forest]
+story_order = 16
+nearby = [
+  { location_id = "azalea-town", direction = "East" },
+  { location_id = "johto-route-34", direction = "North" },
+]
+
+[johto-route-34]
+story_order = 17
+nearby = [
+  { location_id = "ilex-forest", direction = "South" },
+  { location_id = "goldenrod-city", direction = "North" },
+]
+
+[goldenrod-city]
+story_order = 18
+nearby = [
+  { location_id = "johto-route-34", direction = "South" },
+  { location_id = "johto-route-35", direction = "North" },
+  { location_id = "goldenrod-tunnel", direction = "West" },
+  { location_id = "goldenrod-radio-tower", direction = "North" },
+]
+trainer_ids = ["leader-whitney"]
+
+[johto-route-35]
+story_order = 19
+nearby = [
+  { location_id = "goldenrod-city", direction = "South" },
+  { location_id = "national-park", direction = "North" },
+  { location_id = "johto-route-36", direction = "North" },
+]
+
+[national-park]
+story_order = 20
+nearby = [
+  { location_id = "johto-route-35", direction = "South" },
+  { location_id = "johto-route-36", direction = "East" },
+]
+
+[johto-route-36]
+story_order = 21
+nearby = [
+  { location_id = "johto-route-35", direction = "South" },
+  { location_id = "national-park", direction = "West" },
+  { location_id = "ruins-of-alph", direction = "South" },
+  { location_id = "violet-city", direction = "East" },
+  { location_id = "johto-route-37", direction = "North" },
+]
+
+[johto-route-37]
+story_order = 22
+nearby = [
+  { location_id = "johto-route-36", direction = "South" },
+  { location_id = "ecruteak-city", direction = "North" },
+]
+
+[ecruteak-city]
+story_order = 23
+nearby = [
+  { location_id = "johto-route-37", direction = "South" },
+  { location_id = "burned-tower", direction = "North" },
+  { location_id = "bell-tower", direction = "North" },
+  { location_id = "johto-route-38", direction = "West" },
+  { location_id = "johto-route-42", direction = "East" },
+]
+trainer_ids = [
+  "leader-morty",
+  "kimono-girl-zuki",
+  "kimono-girl-naoko",
+  "kimono-girl-miki",
+  "kimono-girl-sayo",
+  "kimono-girl-kuni",
+]
+
+[burned-tower]
+story_order = 24
+nearby = [{ location_id = "ecruteak-city", direction = "South" }]
+trainer_ids = [
+  "rival-3-chikorita-burned-tower",
+  "rival-3-cyndaquil-burned-tower",
+  "rival-3-totodile-burned-tower",
+]
+
+[johto-route-38]
+story_order = 25
+nearby = [
+  { location_id = "ecruteak-city", direction = "East" },
+  { location_id = "johto-route-39", direction = "West" },
+]
+
+[johto-route-39]
+story_order = 26
+nearby = [
+  { location_id = "johto-route-38", direction = "East" },
+  { location_id = "olivine-city", direction = "South" },
+]
+
+[olivine-city]
+story_order = 27
+nearby = [
+  { location_id = "johto-route-39", direction = "North" },
+  { location_id = "johto-sea-route-40", direction = "West" },
+]
+trainer_ids = ["leader-jasmine"]
+
+[johto-sea-route-40]
+story_order = 28
+nearby = [
+  { location_id = "olivine-city", direction = "East" },
+  { location_id = "johto-sea-route-41", direction = "South" },
+]
+
+[johto-sea-route-41]
+story_order = 29
+nearby = [
+  { location_id = "johto-sea-route-40", direction = "North" },
+  { location_id = "whirl-islands", direction = "East" },
+  { location_id = "cianwood-city", direction = "West" },
+]
+
+[cianwood-city]
+story_order = 30
+nearby = [
+  { location_id = "johto-sea-route-41", direction = "East" },
+  { location_id = "johto-route-47", direction = "West" },
+]
+trainer_ids = ["leader-chuck"]
+
+[johto-route-47]
+story_order = 31
+nearby = [
+  { location_id = "cianwood-city", direction = "East" },
+  { location_id = "johto-route-48", direction = "North" },
+]
+
+[johto-route-48]
+story_order = 32
+nearby = [
+  { location_id = "johto-route-47", direction = "South" },
+  { location_id = "johto-safari-zone", direction = "North" },
+]
+
+[johto-safari-zone]
+story_order = 33
+nearby = [{ location_id = "johto-route-48", direction = "South" }]
+
+[johto-route-42]
+story_order = 34
+nearby = [
+  { location_id = "ecruteak-city", direction = "West" },
+  { location_id = "mt-mortar", direction = "North" },
+  { location_id = "mahogany-town", direction = "East" },
+]
+
+[mt-mortar]
+story_order = 35
+nearby = [{ location_id = "johto-route-42", direction = "South" }]
+
+[mahogany-town]
+name = "Mahogany Town"
+story_order = 36
+is_encounter_area = false
+nearby = [
+  { location_id = "johto-route-42", direction = "West" },
+  { location_id = "johto-route-43", direction = "North" },
+  { location_id = "johto-route-44", direction = "East" },
+  { location_id = "team-rocket-hq", direction = "South" },
+]
+trainer_ids = ["leader-pryce"]
+
+[johto-route-43]
+story_order = 37
+nearby = [
+  { location_id = "mahogany-town", direction = "South" },
+  { location_id = "lake-of-rage", direction = "North" },
+]
+
+[lake-of-rage]
+story_order = 38
+nearby = [{ location_id = "johto-route-43", direction = "South" }]
+
+[team-rocket-hq]
+story_order = 39
+nearby = [{ location_id = "mahogany-town", direction = "North" }]
+trainer_ids = [
+  "petrel-1-team-rocket-hq",
+  "ariana-1-team-rocket-hq",
+]
+
+[goldenrod-tunnel]
+name = "Goldenrod Tunnel"
+story_order = 40
+is_encounter_area = false
+nearby = [{ location_id = "goldenrod-city", direction = "East" }]
+trainer_ids = [
+  "rival-4-chikorita-goldenrod-tunnel",
+  "rival-4-cyndaquil-goldenrod-tunnel",
+  "rival-4-totodile-goldenrod-tunnel",
+]
+
+[goldenrod-radio-tower]
+name = "Goldenrod Radio Tower"
+story_order = 41
+is_encounter_area = false
+nearby = [{ location_id = "goldenrod-city", direction = "South" }]
+trainer_ids = [
+  "proton-2-radio-tower",
+  "petrel-2-radio-tower",
+  "ariana-2-radio-tower",
+  "archer-radio-tower",
+]
+
+[johto-route-44]
+story_order = 42
+nearby = [
+  { location_id = "mahogany-town", direction = "West" },
+  { location_id = "ice-path", direction = "East" },
+]
+
+[ice-path]
+story_order = 43
+nearby = [
+  { location_id = "johto-route-44", direction = "West" },
+  { location_id = "blackthorn-city", direction = "South" },
+]
+
+[blackthorn-city]
+story_order = 44
+nearby = [
+  { location_id = "ice-path", direction = "North" },
+  { location_id = "dragons-den", direction = "North" },
+  { location_id = "johto-route-45", direction = "South" },
+]
+trainer_ids = ["leader-clair"]
+
+[dragons-den]
+story_order = 45
+nearby = [{ location_id = "blackthorn-city", direction = "South" }]
+
+[bell-tower]
+story_order = 46
+nearby = [{ location_id = "ecruteak-city", direction = "South" }]
+
+[whirl-islands]
+story_order = 47
+nearby = [{ location_id = "johto-sea-route-41", direction = "West" }]
+
+[johto-route-45]
+story_order = 48
+nearby = [
+  { location_id = "blackthorn-city", direction = "North" },
+  { location_id = "dark-cave", direction = "West" },
+  { location_id = "johto-route-46", direction = "South" },
+]
+
+[johto-route-46]
+story_order = 49
+nearby = [
+  { location_id = "johto-route-45", direction = "North" },
+  { location_id = "dark-cave", direction = "North" },
+  { location_id = "johto-route-29", direction = "South" },
+]
+
+[kanto-route-27]
+story_order = 50
+nearby = [
+  { location_id = "new-bark-town", direction = "West" },
+  { location_id = "tohjo-falls", direction = "North" },
+  { location_id = "kanto-route-26", direction = "East" },
+]
+
+[tohjo-falls]
+story_order = 51
+nearby = [{ location_id = "kanto-route-27", direction = "South" }]
+
+[kanto-route-26]
+story_order = 52
+nearby = [
+  { location_id = "kanto-route-27", direction = "West" },
+  { location_id = "kanto-victory-road-1", direction = "North" },
+]
+
+[kanto-victory-road-1]
+story_order = 53
+nearby = [
+  { location_id = "kanto-route-26", direction = "South" },
+  { location_id = "indigo-plateau", direction = "North" },
+]
+trainer_ids = [
+  "rival-5-chikorita-victory-road",
+  "rival-5-cyndaquil-victory-road",
+  "rival-5-totodile-victory-road",
+]
+
+[indigo-plateau]
+name = "Indigo Plateau"
+story_order = 54
+is_encounter_area = false
+nearby = [{ location_id = "kanto-victory-road-1", direction = "South" }]
+trainer_ids = [
+  "elite-four-will",
+  "elite-four-koga",
+  "elite-four-bruno",
+  "elite-four-karen",
+  "champion-lance",
+]
+
+# Kanto Post-League Story Progression
+
+[vermilion-city]
+story_order = 55
+nearby = [
+  { location_id = "kanto-route-6", direction = "North" },
+  { location_id = "kanto-route-11", direction = "East" },
+  { location_id = "digletts-cave", direction = "East" },
+]
+trainer_ids = ["leader-lt-surge"]
+
+[kanto-route-6]
+story_order = 56
+nearby = [
+  { location_id = "vermilion-city", direction = "South" },
+  { location_id = "saffron-city", direction = "North" },
+]
+
+[saffron-city]
+story_order = 57
+nearby = [
+  { location_id = "kanto-route-6", direction = "South" },
+  { location_id = "kanto-route-5", direction = "North" },
+  { location_id = "kanto-route-7", direction = "West" },
+  { location_id = "kanto-route-8", direction = "East" },
+]
+trainer_ids = ["leader-sabrina"]
+
+[kanto-route-5]
+story_order = 58
+nearby = [
+  { location_id = "saffron-city", direction = "South" },
+  { location_id = "cerulean-city", direction = "North" },
+]
+
+[cerulean-city]
+story_order = 59
+nearby = [
+  { location_id = "kanto-route-5", direction = "South" },
+  { location_id = "kanto-route-24", direction = "North" },
+  { location_id = "kanto-route-9", direction = "East" },
+  { location_id = "kanto-route-4", direction = "West" },
+  { location_id = "cerulean-cave", direction = "West" },
+]
+trainer_ids = ["leader-misty"]
+
+[kanto-route-24]
+story_order = 60
+nearby = [
+  { location_id = "cerulean-city", direction = "South" },
+  { location_id = "kanto-route-25", direction = "East" },
+]
+
+[kanto-route-25]
+story_order = 61
+nearby = [{ location_id = "kanto-route-24", direction = "West" }]
+
+[kanto-route-9]
+story_order = 62
+nearby = [
+  { location_id = "cerulean-city", direction = "West" },
+  { location_id = "kanto-route-10", direction = "East" },
+]
+
+[kanto-route-10]
+story_order = 63
+nearby = [
+  { location_id = "kanto-route-9", direction = "West" },
+  { location_id = "rock-tunnel", direction = "South" },
+]
+
+[rock-tunnel]
+story_order = 64
+nearby = [
+  { location_id = "kanto-route-10", direction = "North" },
+  { location_id = "lavender-town", direction = "South" },
+]
+
+[lavender-town]
+name = "Lavender Town"
+story_order = 65
+is_encounter_area = false
+nearby = [
+  { location_id = "rock-tunnel", direction = "North" },
+  { location_id = "kanto-route-8", direction = "West" },
+  { location_id = "kanto-route-12", direction = "South" },
+]
+
+[kanto-route-8]
+story_order = 66
+nearby = [
+  { location_id = "lavender-town", direction = "East" },
+  { location_id = "saffron-city", direction = "West" },
+]
+
+[kanto-route-7]
+story_order = 67
+nearby = [
+  { location_id = "saffron-city", direction = "East" },
+  { location_id = "celadon-city", direction = "West" },
+]
+
+[celadon-city]
+story_order = 68
+nearby = [
+  { location_id = "kanto-route-7", direction = "East" },
+  { location_id = "kanto-route-16", direction = "West" },
+]
+trainer_ids = ["leader-erika"]
+
+[kanto-route-16]
+story_order = 69
+nearby = [
+  { location_id = "celadon-city", direction = "East" },
+  { location_id = "kanto-route-17", direction = "South" },
+]
+
+[kanto-route-17]
+story_order = 70
+nearby = [
+  { location_id = "kanto-route-16", direction = "North" },
+  { location_id = "kanto-route-18", direction = "South" },
+]
+
+[kanto-route-18]
+story_order = 71
+nearby = [
+  { location_id = "kanto-route-17", direction = "North" },
+  { location_id = "fuchsia-city", direction = "East" },
+]
+
+[fuchsia-city]
+story_order = 72
+nearby = [
+  { location_id = "kanto-route-18", direction = "West" },
+  { location_id = "kanto-route-15", direction = "East" },
+  { location_id = "kanto-sea-route-19", direction = "South" },
+]
+trainer_ids = ["leader-janine"]
+
+[kanto-route-15]
+story_order = 73
+nearby = [
+  { location_id = "fuchsia-city", direction = "West" },
+  { location_id = "kanto-route-14", direction = "East" },
+]
+
+[kanto-route-14]
+story_order = 74
+nearby = [
+  { location_id = "kanto-route-15", direction = "West" },
+  { location_id = "kanto-route-13", direction = "North" },
+]
+
+[kanto-route-13]
+story_order = 75
+nearby = [
+  { location_id = "kanto-route-14", direction = "South" },
+  { location_id = "kanto-route-12", direction = "North" },
+]
+
+[kanto-route-12]
+story_order = 76
+nearby = [
+  { location_id = "kanto-route-13", direction = "South" },
+  { location_id = "lavender-town", direction = "North" },
+  { location_id = "kanto-route-11", direction = "West" },
+]
+
+[kanto-route-11]
+story_order = 77
+nearby = [
+  { location_id = "kanto-route-12", direction = "East" },
+  { location_id = "vermilion-city", direction = "West" },
+  { location_id = "digletts-cave", direction = "West" },
+]
+
+[digletts-cave]
+story_order = 78
+nearby = [
+  { location_id = "kanto-route-11", direction = "East" },
+  { location_id = "kanto-route-2", direction = "West" },
+]
+
+[kanto-route-2]
+story_order = 79
+nearby = [
+  { location_id = "digletts-cave", direction = "East" },
+  { location_id = "viridian-forest", direction = "North" },
+  { location_id = "pewter-city", direction = "North" },
+  { location_id = "viridian-city", direction = "South" },
+]
+
+[viridian-forest]
+story_order = 80
+nearby = [{ location_id = "kanto-route-2", direction = "South" }]
+
+[pewter-city]
+name = "Pewter City"
+story_order = 81
+is_encounter_area = false
+nearby = [
+  { location_id = "kanto-route-2", direction = "South" },
+  { location_id = "kanto-route-3", direction = "East" },
+]
+trainer_ids = ["leader-brock"]
+
+[kanto-route-3]
+story_order = 82
+nearby = [
+  { location_id = "pewter-city", direction = "West" },
+  { location_id = "mt-moon", direction = "East" },
+]
+
+[mt-moon]
+story_order = 83
+nearby = [
+  { location_id = "kanto-route-3", direction = "West" },
+  { location_id = "kanto-route-4", direction = "East" },
+]
+
+[kanto-route-4]
+story_order = 84
+nearby = [
+  { location_id = "mt-moon", direction = "West" },
+  { location_id = "cerulean-city", direction = "East" },
+]
+
+[kanto-sea-route-19]
+story_order = 85
+nearby = [
+  { location_id = "fuchsia-city", direction = "North" },
+  { location_id = "kanto-sea-route-20", direction = "West" },
+]
+
+[kanto-sea-route-20]
+story_order = 86
+nearby = [
+  { location_id = "kanto-sea-route-19", direction = "East" },
+  { location_id = "seafoam-islands", direction = "North" },
+  { location_id = "cinnabar-island", direction = "West" },
+]
+
+[seafoam-islands]
+story_order = 87
+nearby = [{ location_id = "kanto-sea-route-20", direction = "South" }]
+trainer_ids = ["leader-blaine"]
+
+[cinnabar-island]
+story_order = 88
+nearby = [
+  { location_id = "kanto-sea-route-20", direction = "East" },
+  { location_id = "kanto-sea-route-21", direction = "North" },
+]
+
+[kanto-sea-route-21]
+story_order = 89
+nearby = [
+  { location_id = "cinnabar-island", direction = "South" },
+  { location_id = "pallet-town", direction = "North" },
+]
+
+[pallet-town]
+story_order = 90
+nearby = [
+  { location_id = "kanto-sea-route-21", direction = "South" },
+  { location_id = "kanto-route-1", direction = "North" },
+]
+
+[kanto-route-1]
+story_order = 91
+nearby = [
+  { location_id = "pallet-town", direction = "South" },
+  { location_id = "viridian-city", direction = "North" },
+]
+
+[viridian-city]
+story_order = 92
+nearby = [
+  { location_id = "kanto-route-1", direction = "South" },
+  { location_id = "kanto-route-2", direction = "North" },
+  { location_id = "kanto-route-22", direction = "West" },
+]
+trainer_ids = ["leader-blue"]
+
+[kanto-route-22]
+story_order = 93
+nearby = [
+  { location_id = "viridian-city", direction = "East" },
+  { location_id = "kanto-route-28", direction = "West" },
+]
+
+[kanto-route-28]
+story_order = 94
+nearby = [
+  { location_id = "kanto-route-22", direction = "East" },
+  { location_id = "mt-silver", direction = "West" },
+]
+
+[mt-silver]
+story_order = 95
+nearby = [{ location_id = "kanto-route-28", direction = "East" }]
+trainer_ids = ["champion-red"]
+
+# Optional post-game areas
+
+[cerulean-cave]
+nearby = [{ location_id = "cerulean-city", direction = "East" }]
+
+[embedded-tower]
+nearby = [{ location_id = "johto-route-47", direction = "East" }]

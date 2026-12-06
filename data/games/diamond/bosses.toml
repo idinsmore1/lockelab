@@ -1,0 +1,1364 @@
+# Pokémon Diamond Gym Leaders, Elite Four, Champion, Rival Barry, and Team Galactic story battles.
+
+# --- Gym Leaders, Elite Four & Champion (progression / level-cap bosses) ---
+
+[leader-roark]
+name = "Roark"
+trainer_class = "Leader"
+location_id = "oreburgh-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 2
+badge_number = 1
+level_cap = 14
+specialty_type = "rock"
+notes = "Oreburgh Gym Leader — Coal Badge"
+
+[[leader-roark.party]]
+pokemon_id = "geodude"
+level = 12
+ability = "rock-head"
+moves = ["stealth-rock", "rock-throw", "rock-polish", "mud-sport"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[leader-roark.party]]
+pokemon_id = "onix"
+level = 12
+ability = "rock-head"
+moves = ["stealth-rock", "rock-throw", "screech", "bind"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[leader-roark.party]]
+pokemon_id = "cranidos"
+level = 14
+ability = "mold-breaker"
+moves = ["headbutt", "pursuit", "leer"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[leader-gardenia]
+name = "Gardenia"
+trainer_class = "Leader"
+location_id = "eterna-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 4
+badge_number = 2
+level_cap = 22
+specialty_type = "grass"
+notes = "Eterna Gym Leader — Forest Badge"
+
+[[leader-gardenia.party]]
+pokemon_id = "cherubi"
+level = 19
+ability = "chlorophyll"
+moves = ["grass-knot", "leech-seed", "safeguard", "growth"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[leader-gardenia.party]]
+pokemon_id = "turtwig"
+level = 19
+ability = "overgrow"
+moves = ["grass-knot", "razor-leaf", "withdraw", "reflect"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[leader-gardenia.party]]
+pokemon_id = "roserade"
+level = 22
+ability = "natural-cure"
+held_item = "sitrus-berry"
+moves = ["grass-knot", "magical-leaf", "poison-sting", "stun-spore"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[leader-maylene]
+name = "Maylene"
+trainer_class = "Leader"
+location_id = "veilstone-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 7
+badge_number = 3
+level_cap = 30
+specialty_type = "fighting"
+notes = "Veilstone Gym Leader — Cobble Badge"
+
+[[leader-maylene.party]]
+pokemon_id = "meditite"
+level = 27
+ability = "pure-power"
+moves = ["drain-punch", "confusion", "meditate", "detect"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[leader-maylene.party]]
+pokemon_id = "machoke"
+level = 27
+ability = "guts"
+moves = ["brick-break", "rock-tomb", "leer", "foresight"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[leader-maylene.party]]
+pokemon_id = "lucario"
+level = 30
+ability = "steadfast"
+held_item = "sitrus-berry"
+moves = ["drain-punch", "metal-claw", "bone-rush", "force-palm"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[leader-wake]
+name = "Wake"
+trainer_class = "Leader"
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 9
+badge_number = 4
+level_cap = 30
+specialty_type = "water"
+notes = "Pastoria Gym Leader — Fen Badge"
+
+[[leader-wake.party]]
+pokemon_id = "gyarados"
+level = 27
+ability = "intimidate"
+moves = ["brine", "swagger", "dragon-rage", "bite"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[leader-wake.party]]
+pokemon_id = "quagsire"
+level = 27
+ability = "damp"
+moves = ["slam", "mud-bomb", "mud-sport", "tail-whip"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[leader-wake.party]]
+pokemon_id = "floatzel"
+level = 30
+ability = "swift-swim"
+held_item = "sitrus-berry"
+moves = ["brine", "ice-fang", "pursuit", "swift"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[leader-fantina]
+name = "Fantina"
+trainer_class = "Leader"
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 10
+badge_number = 5
+level_cap = 36
+specialty_type = "ghost"
+notes = "Hearthome Gym Leader — Relic Badge"
+
+[[leader-fantina.party]]
+pokemon_id = "drifblim"
+level = 32
+ability = "aftermath"
+moves = ["ominous-wind", "gust", "astonish", "minimize"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-fantina.party]]
+pokemon_id = "gengar"
+level = 34
+ability = "levitate"
+moves = ["shadow-claw", "poison-jab", "confuse-ray", "spite"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-fantina.party]]
+pokemon_id = "mismagius"
+level = 36
+ability = "levitate"
+held_item = "sitrus-berry"
+moves = ["shadow-ball", "psybeam", "magical-leaf", "confuse-ray"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[leader-byron]
+name = "Byron"
+trainer_class = "Leader"
+location_id = "canalave-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 12
+badge_number = 6
+level_cap = 39
+specialty_type = "steel"
+notes = "Canalave Gym Leader — Mine Badge"
+
+[[leader-byron.party]]
+pokemon_id = "bronzor"
+level = 36
+ability = "levitate"
+moves = ["flash-cannon", "extrasensory", "confuse-ray", "hypnosis"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-byron.party]]
+pokemon_id = "steelix"
+level = 36
+ability = "rock-head"
+moves = ["gyro-ball", "ice-fang", "dragon-breath", "sandstorm"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-byron.party]]
+pokemon_id = "bastiodon"
+level = 39
+ability = "sturdy"
+held_item = "sitrus-berry"
+moves = ["flash-cannon", "ancient-power", "iron-defense", "taunt"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[leader-candice]
+name = "Candice"
+trainer_class = "Leader"
+location_id = "snowpoint-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 15
+badge_number = 7
+level_cap = 42
+specialty_type = "ice"
+notes = "Snowpoint Gym Leader — Icicle Badge"
+
+[[leader-candice.party]]
+pokemon_id = "snover"
+level = 38
+ability = "snow-warning"
+moves = ["avalanche", "razor-leaf", "ingrain", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-candice.party]]
+pokemon_id = "sneasel"
+level = 38
+ability = "inner-focus"
+moves = ["avalanche", "slash", "feint-attack", "taunt"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-candice.party]]
+pokemon_id = "medicham"
+level = 40
+ability = "pure-power"
+moves = ["ice-punch", "force-palm", "detect", "bulk-up"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[leader-candice.party]]
+pokemon_id = "abomasnow"
+level = 42
+ability = "snow-warning"
+held_item = "sitrus-berry"
+moves = ["avalanche", "wood-hammer", "grass-whistle", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[leader-volkner]
+name = "Volkner"
+trainer_class = "Leader"
+location_id = "sunyshore-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 20
+badge_number = 8
+level_cap = 49
+specialty_type = "electric"
+notes = "Sunyshore Gym Leader — Beacon Badge"
+
+[[leader-volkner.party]]
+pokemon_id = "raichu"
+level = 46
+ability = "static"
+moves = ["charge-beam", "brick-break", "light-screen", "thunder-wave"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[leader-volkner.party]]
+pokemon_id = "ambipom"
+level = 47
+ability = "technician"
+moves = ["shock-wave", "nasty-plot", "agility", "baton-pass"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[leader-volkner.party]]
+pokemon_id = "octillery"
+level = 47
+ability = "suction-cups"
+moves = ["charge-beam", "octazooka", "aurora-beam", "bullet-seed"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[leader-volkner.party]]
+pokemon_id = "luxray"
+level = 49
+ability = "intimidate"
+held_item = "sitrus-berry"
+moves = ["charge-beam", "thunder-fang", "crunch", "thunder-wave"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[elite-four-aaron]
+name = "Aaron"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 22
+level_cap = 57
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1"
+
+[[elite-four-aaron.party]]
+pokemon_id = "dustox"
+level = 53
+ability = "shield-dust"
+moves = ["toxic", "protect", "giga-drain", "silver-wind"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-aaron.party]]
+pokemon_id = "beautifly"
+level = 53
+ability = "swarm"
+moves = ["giga-drain", "psychic", "shadow-ball", "silver-wind"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-aaron.party]]
+pokemon_id = "vespiquen"
+level = 54
+ability = "pressure"
+moves = ["attack-order", "defend-order", "heal-order", "power-gem"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-aaron.party]]
+pokemon_id = "heracross"
+level = 54
+ability = "swarm"
+moves = ["close-combat", "megahorn", "stone-edge", "aerial-ace"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-aaron.party]]
+pokemon_id = "drapion"
+level = 57
+ability = "battle-armor"
+held_item = "sitrus-berry"
+moves = ["cross-poison", "ice-fang", "aerial-ace", "x-scissor"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[elite-four-bertha]
+name = "Bertha"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 23
+level_cap = 59
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2"
+
+[[elite-four-bertha.party]]
+pokemon_id = "quagsire"
+level = 55
+ability = "water-absorb"
+moves = ["surf", "earthquake", "stone-edge", "rain-dance"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-bertha.party]]
+pokemon_id = "sudowoodo"
+level = 56
+ability = "rock-head"
+moves = ["sucker-punch", "wood-hammer", "stone-edge", "earthquake"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-bertha.party]]
+pokemon_id = "golem"
+level = 56
+ability = "rock-head"
+moves = ["stone-edge", "earthquake", "gyro-ball", "thunder-punch"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-bertha.party]]
+pokemon_id = "whiscash"
+level = 55
+ability = "oblivious"
+moves = ["aqua-tail", "earth-power", "zen-headbutt", "amnesia"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-bertha.party]]
+pokemon_id = "hippowdon"
+level = 59
+ability = "sand-stream"
+held_item = "sitrus-berry"
+moves = ["earthquake", "stone-edge", "crunch", "ice-fang"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[elite-four-flint]
+name = "Flint"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 24
+level_cap = 61
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3"
+
+[[elite-four-flint.party]]
+pokemon_id = "rapidash"
+level = 58
+ability = "flash-fire"
+moves = ["flare-blitz", "sunny-day", "solar-beam", "bounce"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-flint.party]]
+pokemon_id = "steelix"
+level = 57
+ability = "rock-head"
+moves = ["fire-fang", "iron-tail", "stone-edge", "sunny-day"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-flint.party]]
+pokemon_id = "drifblim"
+level = 58
+ability = "aftermath"
+moves = ["ominous-wind", "psychic", "baton-pass", "will-o-wisp"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-flint.party]]
+pokemon_id = "lopunny"
+level = 57
+ability = "cute-charm"
+moves = ["fire-punch", "high-jump-kick", "mirror-coat", "sunny-day"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-flint.party]]
+pokemon_id = "infernape"
+level = 61
+ability = "blaze"
+held_item = "sitrus-berry"
+moves = ["flare-blitz", "close-combat", "thunder-punch", "earthquake"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[elite-four-lucian]
+name = "Lucian"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 25
+level_cap = 63
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4"
+
+[[elite-four-lucian.party]]
+pokemon_id = "mr-mime"
+level = 59
+ability = "soundproof"
+moves = ["psychic", "thunderbolt", "light-screen", "reflect"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-lucian.party]]
+pokemon_id = "girafarig"
+level = 59
+ability = "inner-focus"
+moves = ["psychic", "crunch", "shadow-ball", "double-hit"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-lucian.party]]
+pokemon_id = "medicham"
+level = 60
+ability = "pure-power"
+moves = ["brick-break", "fire-punch", "ice-punch", "thunder-punch"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-lucian.party]]
+pokemon_id = "alakazam"
+level = 60
+ability = "synchronize"
+moves = ["psychic", "focus-blast", "shadow-ball", "recover"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[elite-four-lucian.party]]
+pokemon_id = "bronzong"
+level = 63
+ability = "levitate"
+held_item = "sitrus-berry"
+moves = ["psychic", "gyro-ball", "earthquake", "calm-mind"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[champion-cynthia]
+name = "Cynthia"
+trainer_class = "Champion"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 26
+level_cap = 66
+notes = "Sinnoh League Champion"
+
+[[champion-cynthia.party]]
+pokemon_id = "spiritomb"
+level = 61
+ability = "pressure"
+moves = ["dark-pulse", "psychic", "silver-wind", "embargo"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[champion-cynthia.party]]
+pokemon_id = "roserade"
+level = 60
+ability = "natural-cure"
+moves = ["energy-ball", "sludge-bomb", "shadow-ball", "extrasensory"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[champion-cynthia.party]]
+pokemon_id = "gastrodon"
+level = 60
+ability = "sticky-hold"
+moves = ["muddy-water", "earthquake", "sludge-bomb", "stone-edge"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[champion-cynthia.party]]
+pokemon_id = "lucario"
+level = 63
+ability = "steadfast"
+moves = ["aura-sphere", "dragon-pulse", "psychic", "earthquake"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[champion-cynthia.party]]
+pokemon_id = "milotic"
+level = 63
+ability = "marvel-scale"
+moves = ["surf", "ice-beam", "mirror-coat", "aqua-ring"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[champion-cynthia.party]]
+pokemon_id = "garchomp"
+level = 66
+ability = "sand-veil"
+held_item = "sitrus-berry"
+moves = ["dragon-rush", "earthquake", "brick-break", "giga-impact"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+# --- Major Story Battles: Rival (Barry) ---
+
+[rival-1-turtwig-r203]
+name = "Rival 1 (Turtwig, R203)"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1"
+
+[[rival-1-turtwig-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-1-turtwig-r203.party]]
+pokemon_id = "chimchar"
+level = 9
+ability = "blaze"
+moves = ["scratch", "leer", "ember", "taunt"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-1-chimchar-r203]
+name = "Rival 1 (Chimchar, R203)"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1"
+
+[[rival-1-chimchar-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-1-chimchar-r203.party]]
+pokemon_id = "piplup"
+level = 9
+ability = "torrent"
+moves = ["pound", "growl", "bubble"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-1-piplup-r203]
+name = "Rival 1 (Piplup, R203)"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1"
+
+[[rival-1-piplup-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-1-piplup-r203.party]]
+pokemon_id = "turtwig"
+level = 9
+ability = "overgrow"
+moves = ["tackle", "withdraw", "absorb"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-2-turtwig-hearthome-city]
+name = "Rival 2 (Turtwig, Hearthome)"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 6
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-turtwig-hearthome-city.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-turtwig-hearthome-city.party]]
+pokemon_id = "buizel"
+level = 20
+ability = "swift-swim"
+moves = ["water-gun", "quick-attack", "pursuit", "growl"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-turtwig-hearthome-city.party]]
+pokemon_id = "roselia"
+level = 20
+ability = "natural-cure"
+moves = ["mega-drain", "poison-sting", "leech-seed", "stun-spore"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-turtwig-hearthome-city.party]]
+pokemon_id = "monferno"
+level = 21
+ability = "blaze"
+moves = ["ember", "mach-punch", "fury-swipes", "leer"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[rival-2-chimchar-hearthome-city]
+name = "Rival 2 (Chimchar, Hearthome)"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 6
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-chimchar-hearthome-city.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-chimchar-hearthome-city.party]]
+pokemon_id = "roselia"
+level = 20
+ability = "natural-cure"
+moves = ["mega-drain", "poison-sting", "leech-seed", "stun-spore"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-chimchar-hearthome-city.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "run-away"
+moves = ["ember", "tackle", "tail-whip", "growl"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-chimchar-hearthome-city.party]]
+pokemon_id = "prinplup"
+level = 21
+ability = "torrent"
+moves = ["water-gun", "peck", "metal-claw", "growl"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[rival-2-piplup-hearthome-city]
+name = "Rival 2 (Piplup, Hearthome)"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 6
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-piplup-hearthome-city.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-piplup-hearthome-city.party]]
+pokemon_id = "buizel"
+level = 20
+ability = "swift-swim"
+moves = ["water-gun", "quick-attack", "pursuit", "growl"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-piplup-hearthome-city.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "run-away"
+moves = ["ember", "tackle", "tail-whip", "growl"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[rival-2-piplup-hearthome-city.party]]
+pokemon_id = "grotle"
+level = 21
+ability = "overgrow"
+moves = ["razor-leaf", "bite", "withdraw", "absorb"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[rival-3-turtwig-pastoria-city]
+name = "Rival 3 (Turtwig, Pastoria)"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 8
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "staravia"
+level = 26
+ability = "intimidate"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "buizel"
+level = 25
+ability = "swift-swim"
+moves = ["water-gun", "quick-attack", "pursuit", "swift"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "roselia"
+level = 25
+ability = "natural-cure"
+moves = ["mega-drain", "toxic-spikes", "leech-seed", "stun-spore"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "monferno"
+level = 28
+ability = "blaze"
+moves = ["flame-wheel", "mach-punch", "fury-swipes", "taunt"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[rival-3-chimchar-pastoria-city]
+name = "Rival 3 (Chimchar, Pastoria)"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 8
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "staravia"
+level = 26
+ability = "intimidate"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "roselia"
+level = 25
+ability = "natural-cure"
+moves = ["mega-drain", "toxic-spikes", "leech-seed", "stun-spore"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "ponyta"
+level = 25
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "ember", "tail-whip"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "prinplup"
+level = 28
+ability = "torrent"
+moves = ["bubble-beam", "peck", "metal-claw", "fury-attack"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[rival-3-piplup-pastoria-city]
+name = "Rival 3 (Piplup, Pastoria)"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 8
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "staravia"
+level = 26
+ability = "intimidate"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "buizel"
+level = 25
+ability = "swift-swim"
+moves = ["water-gun", "quick-attack", "pursuit", "swift"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "ponyta"
+level = 25
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "ember", "tail-whip"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "grotle"
+level = 28
+ability = "overgrow"
+moves = ["razor-leaf", "bite", "mega-drain", "withdraw"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[rival-4-turtwig-canalave-city]
+name = "Rival 4 (Turtwig, Canalave)"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "staravia"
+level = 31
+ability = "intimidate"
+moves = ["aerial-ace", "wing-attack", "quick-attack", "double-team"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "heracross"
+level = 30
+ability = "swarm"
+moves = ["aerial-ace", "horn-attack", "endure", "brick-break"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "buizel"
+level = 30
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "pursuit", "swift"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "roselia"
+level = 30
+ability = "natural-cure"
+moves = ["magical-leaf", "toxic-spikes", "leech-seed", "stun-spore"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "infernape"
+level = 32
+ability = "blaze"
+moves = ["flame-wheel", "mach-punch", "fury-swipes", "taunt"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[rival-4-chimchar-canalave-city]
+name = "Rival 4 (Chimchar, Canalave)"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "staravia"
+level = 31
+ability = "intimidate"
+moves = ["aerial-ace", "wing-attack", "quick-attack", "double-team"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "heracross"
+level = 30
+ability = "swarm"
+moves = ["aerial-ace", "horn-attack", "endure", "brick-break"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "roselia"
+level = 30
+ability = "natural-cure"
+moves = ["magical-leaf", "toxic-spikes", "leech-seed", "stun-spore"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "ponyta"
+level = 30
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "agility", "fire-spin"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "empoleon"
+level = 32
+ability = "torrent"
+moves = ["brine", "drill-peck", "metal-claw", "fury-attack"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[rival-4-piplup-canalave-city]
+name = "Rival 4 (Piplup, Canalave)"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "staravia"
+level = 31
+ability = "intimidate"
+moves = ["aerial-ace", "wing-attack", "quick-attack", "double-team"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "heracross"
+level = 30
+ability = "swarm"
+moves = ["aerial-ace", "horn-attack", "endure", "brick-break"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "buizel"
+level = 30
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "pursuit", "swift"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "ponyta"
+level = 30
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "agility", "fire-spin"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "torterra"
+level = 32
+ability = "overgrow"
+moves = ["razor-leaf", "bite", "earthquake", "curse"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[rival-5-turtwig-pokemon-league]
+name = "Rival 5 (Turtwig, Pokémon League)"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 21
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["close-combat", "aerial-ace", "quick-attack", "whirlwind"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 48
+ability = "swarm"
+moves = ["megahorn", "close-combat", "night-slash", "stone-edge"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "rest", "snore"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "floatzel"
+level = 47
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "ice-fang", "whirlpool"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "roserade"
+level = 47
+ability = "natural-cure"
+moves = ["sludge-bomb", "giga-drain", "shadow-ball", "extrasensory"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "infernape"
+level = 51
+ability = "blaze"
+held_item = "sitrus-berry"
+moves = ["flare-blitz", "close-combat", "mach-punch", "shadow-claw"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[rival-5-chimchar-pokemon-league]
+name = "Rival 5 (Chimchar, Pokémon League)"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 21
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["close-combat", "aerial-ace", "quick-attack", "whirlwind"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 48
+ability = "swarm"
+moves = ["megahorn", "close-combat", "night-slash", "stone-edge"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "rest", "snore"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "roserade"
+level = 47
+ability = "natural-cure"
+moves = ["sludge-bomb", "giga-drain", "shadow-ball", "extrasensory"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "rapidash"
+level = 47
+ability = "flash-fire"
+moves = ["flare-blitz", "bounce", "quick-attack", "fire-spin"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "empoleon"
+level = 51
+ability = "torrent"
+held_item = "sitrus-berry"
+moves = ["surf", "drill-peck", "flash-cannon", "ice-beam"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[rival-5-piplup-pokemon-league]
+name = "Rival 5 (Piplup, Pokémon League)"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 21
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["close-combat", "aerial-ace", "quick-attack", "whirlwind"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 48
+ability = "swarm"
+moves = ["megahorn", "close-combat", "night-slash", "stone-edge"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "rest", "snore"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "floatzel"
+level = 47
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "ice-fang", "whirlpool"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "rapidash"
+level = 47
+ability = "flash-fire"
+moves = ["flare-blitz", "bounce", "quick-attack", "fire-spin"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "torterra"
+level = 51
+ability = "overgrow"
+held_item = "sitrus-berry"
+moves = ["earthquake", "giga-drain", "leech-seed", "crunch"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+# --- Major Story Battles: Evil Team (Team Galactic) ---
+
+[mars-1-valley-windworks]
+name = "Mars"
+trainer_class = "Commander"
+location_id = "valley-windworks"
+boss_category = "evil_team"
+story_order = 3
+notes = "Valley Windworks — Team Galactic Commander"
+
+[[mars-1-valley-windworks.party]]
+pokemon_id = "zubat"
+level = 14
+ability = "inner-focus"
+moves = ["absorb", "supersonic", "astonish", "bite"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[mars-1-valley-windworks.party]]
+pokemon_id = "purugly"
+level = 16
+ability = "thick-fat"
+held_item = "oran-berry"
+moves = ["fake-out", "scratch", "growl", "feint-attack"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[jupiter-1-tgeb]
+name = "Jupiter"
+trainer_class = "Commander"
+location_id = "eterna-city"
+boss_category = "evil_team"
+story_order = 5
+notes = "Eterna Galactic Building — Team Galactic Commander"
+
+[[jupiter-1-tgeb.party]]
+pokemon_id = "zubat"
+level = 18
+ability = "inner-focus"
+moves = ["absorb", "supersonic", "astonish", "bite"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[jupiter-1-tgeb.party]]
+pokemon_id = "skuntank"
+level = 20
+ability = "stench"
+held_item = "sitrus-berry"
+moves = ["night-slash", "poison-gas", "screech", "smokescreen"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[saturn-1-lake-valor]
+name = "Saturn"
+trainer_class = "Commander"
+location_id = "lake-valor"
+boss_category = "evil_team"
+story_order = 13
+notes = "Valor Cavern — Team Galactic Commander"
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "kadabra"
+level = 35
+ability = "synchronize"
+moves = ["psychic", "psybeam", "miracle-eye", "recover"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "bronzor"
+level = 35
+ability = "levitate"
+moves = ["gyro-ball", "hypnosis", "confuse-ray", "imprison"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "toxicroak"
+level = 37
+ability = "anticipation"
+held_item = "sitrus-berry"
+moves = ["poison-jab", "brick-break", "sucker-punch", "swagger"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[mars-2-lake-verity]
+name = "Mars"
+trainer_class = "Commander"
+location_id = "lake-verity"
+boss_category = "evil_team"
+story_order = 14
+notes = "Lake Verity — Team Galactic Commander"
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "golbat"
+level = 37
+ability = "inner-focus"
+moves = ["poison-fang", "air-cutter", "bite", "confuse-ray"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "bronzor"
+level = 37
+ability = "levitate"
+moves = ["gyro-ball", "hypnosis", "confuse-ray", "imprison"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "purugly"
+level = 39
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["fake-out", "slash", "feint-attack", "hypnosis"]
+ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
+
+[cyrus-1-tghq]
+name = "Cyrus"
+trainer_class = "Galactic Boss"
+location_id = "veilstone-city"
+boss_category = "evil_team"
+story_order = 16
+notes = "Galactic HQ — Team Galactic Boss"
+
+[[cyrus-1-tghq.party]]
+pokemon_id = "murkrow"
+level = 40
+ability = "insomnia"
+moves = ["drill-peck", "night-shade", "feint-attack", "astonish"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[cyrus-1-tghq.party]]
+pokemon_id = "golbat"
+level = 40
+ability = "inner-focus"
+moves = ["poison-fang", "air-cutter", "bite", "supersonic"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[cyrus-1-tghq.party]]
+pokemon_id = "sneasel"
+level = 43
+ability = "inner-focus"
+moves = ["ice-punch", "slash", "feint-attack", "screech"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[saturn-2-tghq]
+name = "Saturn"
+trainer_class = "Commander"
+location_id = "veilstone-city"
+boss_category = "evil_team"
+story_order = 17
+notes = "Galactic HQ — Team Galactic Commander"
+
+[[saturn-2-tghq.party]]
+pokemon_id = "kadabra"
+level = 38
+ability = "synchronize"
+moves = ["psychic", "psybeam", "miracle-eye", "recover"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[saturn-2-tghq.party]]
+pokemon_id = "bronzor"
+level = 38
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "hypnosis", "confuse-ray"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[saturn-2-tghq.party]]
+pokemon_id = "toxicroak"
+level = 40
+ability = "anticipation"
+held_item = "sitrus-berry"
+moves = ["poison-jab", "brick-break", "sucker-punch", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[mars-and-jupiter-spear-pillar]
+name = "Commanders Mars & Jupiter"
+location_id = "spear-pillar"
+battle_format = "multi"
+boss_category = "evil_team"
+story_order = 18
+notes = "Spear Pillar — Multi Battle with Barry"
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "bronzor"
+level = 41
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "light-screen", "confuse-ray"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "golbat"
+level = 42
+ability = "inner-focus"
+moves = ["air-cutter", "bite", "poison-fang", "confuse-ray"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "purugly"
+level = 45
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["slash", "feint-attack", "aerial-ace", "hypnosis"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "bronzor"
+level = 41
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "rock-slide", "reflect"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "golbat"
+level = 42
+ability = "inner-focus"
+moves = ["sludge-bomb", "air-cutter", "giga-drain", "mean-look"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "skuntank"
+level = 46
+ability = "stench"
+held_item = "sitrus-berry"
+moves = ["night-slash", "poison-jab", "flamethrower", "smokescreen"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[cyrus-2-spear-pillar]
+name = "Cyrus"
+trainer_class = "Galactic Boss"
+location_id = "spear-pillar"
+boss_category = "evil_team"
+story_order = 19
+notes = "Spear Pillar — Team Galactic Boss"
+
+[[cyrus-2-spear-pillar.party]]
+pokemon_id = "honchkrow"
+level = 45
+ability = "insomnia"
+moves = ["drill-peck", "dark-pulse", "night-shade", "steel-wing"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[cyrus-2-spear-pillar.party]]
+pokemon_id = "crobat"
+level = 46
+ability = "inner-focus"
+moves = ["cross-poison", "air-slash", "bite", "confuse-ray"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[cyrus-2-spear-pillar.party]]
+pokemon_id = "gyarados"
+level = 45
+ability = "intimidate"
+moves = ["aqua-tail", "ice-fang", "earthquake", "giga-impact"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+
+[[cyrus-2-spear-pillar.party]]
+pokemon_id = "weavile"
+level = 48
+ability = "pressure"
+held_item = "sitrus-berry"
+moves = ["ice-punch", "night-slash", "brick-break", "x-scissor"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }

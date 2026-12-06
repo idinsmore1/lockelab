@@ -1,0 +1,552 @@
+# Pokémon Diamond story progression order, key route adjacencies, and boss/story trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[twinleaf-town]
+story_order = 2
+nearby = [{ location_id = "sinnoh-route-201", direction = "North" }]
+
+[sinnoh-route-201]
+story_order = 3
+nearby = [
+  { location_id = "twinleaf-town", direction = "South" },
+  { location_id = "lake-verity", direction = "West" },
+  { location_id = "sandgem-town", direction = "East" },
+]
+
+[lake-verity]
+story_order = 4
+nearby = [{ location_id = "sinnoh-route-201", direction = "East" }]
+trainer_ids = ["mars-2-lake-verity"]
+
+[sandgem-town]
+name = "Sandgem Town"
+story_order = 5
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-201", direction = "West" },
+  { location_id = "sinnoh-route-202", direction = "North" },
+  { location_id = "sinnoh-route-219", direction = "South" },
+]
+
+[sinnoh-route-202]
+story_order = 6
+nearby = [
+  { location_id = "sandgem-town", direction = "South" },
+  { location_id = "jubilife-city", direction = "North" },
+]
+
+[jubilife-city]
+name = "Jubilife City"
+story_order = 7
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-202", direction = "South" },
+  { location_id = "sinnoh-route-203", direction = "East" },
+  { location_id = "sinnoh-route-204", direction = "North" },
+  { location_id = "sinnoh-route-218", direction = "West" },
+]
+
+[sinnoh-route-203]
+story_order = 8
+nearby = [
+  { location_id = "jubilife-city", direction = "West" },
+  { location_id = "oreburgh-gate", direction = "East" },
+]
+trainer_ids = [
+  "rival-1-turtwig-r203",
+  "rival-1-chimchar-r203",
+  "rival-1-piplup-r203",
+]
+
+[oreburgh-gate]
+story_order = 9
+nearby = [
+  { location_id = "sinnoh-route-203", direction = "West" },
+  { location_id = "oreburgh-city", direction = "East" },
+]
+
+[oreburgh-city]
+name = "Oreburgh City"
+story_order = 10
+is_encounter_area = false
+nearby = [
+  { location_id = "oreburgh-gate", direction = "West" },
+  { location_id = "oreburgh-mine", direction = "South" },
+  { location_id = "sinnoh-route-207", direction = "North" },
+]
+trainer_ids = ["leader-roark"]
+
+[oreburgh-mine]
+story_order = 11
+nearby = [{ location_id = "oreburgh-city", direction = "North" }]
+
+[sinnoh-route-204]
+story_order = 12
+nearby = [
+  { location_id = "jubilife-city", direction = "South" },
+  { location_id = "ravaged-path", direction = "North" },
+  { location_id = "floaroma-town", direction = "North" },
+]
+
+[ravaged-path]
+story_order = 13
+nearby = [{ location_id = "sinnoh-route-204", direction = "South" }]
+
+[floaroma-town]
+name = "Floaroma Town"
+story_order = 14
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-204", direction = "South" },
+  { location_id = "floaroma-meadow", direction = "North" },
+  { location_id = "sinnoh-route-205", direction = "East" },
+]
+
+[floaroma-meadow]
+name = "Floaroma Meadow"
+story_order = 15
+is_encounter_area = false
+nearby = [{ location_id = "floaroma-town", direction = "South" }]
+
+[valley-windworks]
+story_order = 16
+nearby = [{ location_id = "sinnoh-route-205", direction = "West" }]
+trainer_ids = ["mars-1-valley-windworks"]
+
+[sinnoh-route-205]
+story_order = 17
+nearby = [
+  { location_id = "floaroma-town", direction = "West" },
+  { location_id = "valley-windworks", direction = "East" },
+  { location_id = "eterna-forest", direction = "North" },
+  { location_id = "eterna-city", direction = "East" },
+  { location_id = "fuego-ironworks", direction = "North" },
+]
+
+[eterna-forest]
+story_order = 18
+nearby = [
+  { location_id = "sinnoh-route-205", direction = "South" },
+  { location_id = "old-chateau", direction = "North" },
+]
+
+[old-chateau]
+story_order = 19
+nearby = [{ location_id = "eterna-forest", direction = "South" }]
+
+[eterna-city]
+story_order = 20
+nearby = [
+  { location_id = "sinnoh-route-205", direction = "West" },
+  { location_id = "sinnoh-route-206", direction = "South" },
+  { location_id = "sinnoh-route-211", direction = "East" },
+]
+trainer_ids = [
+  "leader-gardenia",
+  "jupiter-1-tgeb",
+]
+
+[sinnoh-route-211]
+story_order = 21
+nearby = [
+  { location_id = "eterna-city", direction = "West" },
+  { location_id = "mt-coronet", direction = "East" },
+  { location_id = "celestic-town", direction = "East" },
+]
+
+[sinnoh-route-206]
+story_order = 22
+nearby = [
+  { location_id = "eterna-city", direction = "North" },
+  { location_id = "wayward-cave", direction = "East" },
+  { location_id = "sinnoh-route-207", direction = "South" },
+]
+
+[wayward-cave]
+story_order = 23
+nearby = [{ location_id = "sinnoh-route-206", direction = "West" }]
+
+[sinnoh-route-207]
+story_order = 24
+nearby = [
+  { location_id = "oreburgh-city", direction = "South" },
+  { location_id = "sinnoh-route-206", direction = "North" },
+  { location_id = "mt-coronet", direction = "East" },
+]
+
+[mt-coronet]
+story_order = 25
+nearby = [
+  { location_id = "sinnoh-route-207", direction = "West" },
+  { location_id = "sinnoh-route-208", direction = "East" },
+  { location_id = "sinnoh-route-211", direction = "West" },
+  { location_id = "sinnoh-route-216", direction = "North" },
+  { location_id = "spear-pillar", direction = "North" },
+]
+
+[sinnoh-route-208]
+story_order = 26
+nearby = [
+  { location_id = "mt-coronet", direction = "West" },
+  { location_id = "hearthome-city", direction = "East" },
+]
+
+[hearthome-city]
+story_order = 27
+nearby = [
+  { location_id = "sinnoh-route-208", direction = "West" },
+  { location_id = "sinnoh-route-209", direction = "East" },
+  { location_id = "sinnoh-route-212", direction = "South" },
+]
+trainer_ids = [
+  "rival-2-turtwig-hearthome-city",
+  "rival-2-chimchar-hearthome-city",
+  "rival-2-piplup-hearthome-city",
+  "leader-fantina",
+]
+
+[sinnoh-route-209]
+story_order = 28
+nearby = [
+  { location_id = "hearthome-city", direction = "West" },
+  { location_id = "lost-tower", direction = "East" },
+  { location_id = "solaceon-town", direction = "North" },
+]
+
+[lost-tower]
+story_order = 29
+nearby = [{ location_id = "sinnoh-route-209", direction = "West" }]
+
+[solaceon-town]
+name = "Solaceon Town"
+story_order = 30
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-209", direction = "South" },
+  { location_id = "solaceon-ruins", direction = "East" },
+  { location_id = "sinnoh-route-210", direction = "North" },
+]
+
+[solaceon-ruins]
+story_order = 31
+nearby = [{ location_id = "solaceon-town", direction = "West" }]
+
+[sinnoh-route-210]
+story_order = 32
+nearby = [
+  { location_id = "solaceon-town", direction = "South" },
+  { location_id = "sinnoh-route-215", direction = "East" },
+  { location_id = "celestic-town", direction = "West" },
+]
+
+[sinnoh-route-215]
+story_order = 33
+nearby = [
+  { location_id = "sinnoh-route-210", direction = "West" },
+  { location_id = "veilstone-city", direction = "East" },
+]
+
+[veilstone-city]
+name = "Veilstone City"
+story_order = 34
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-215", direction = "West" },
+  { location_id = "sinnoh-route-214", direction = "South" },
+]
+trainer_ids = [
+  "leader-maylene",
+  "cyrus-1-tghq",
+  "saturn-2-tghq",
+]
+
+[sinnoh-route-214]
+story_order = 35
+nearby = [
+  { location_id = "veilstone-city", direction = "North" },
+  { location_id = "maniac-tunnel", direction = "West" },
+  { location_id = "ruin-maniac-cave", direction = "West" },
+  { location_id = "valor-lakefront", direction = "South" },
+]
+
+[valor-lakefront]
+story_order = 36
+nearby = [
+  { location_id = "sinnoh-route-214", direction = "North" },
+  { location_id = "lake-valor", direction = "West" },
+  { location_id = "sinnoh-route-213", direction = "South" },
+  { location_id = "sinnoh-route-222", direction = "East" },
+]
+
+[sinnoh-route-213]
+story_order = 37
+nearby = [
+  { location_id = "valor-lakefront", direction = "East" },
+  { location_id = "pastoria-city", direction = "West" },
+]
+
+[pastoria-city]
+story_order = 38
+nearby = [
+  { location_id = "sinnoh-route-213", direction = "East" },
+  { location_id = "great-marsh", direction = "North" },
+  { location_id = "sinnoh-route-212", direction = "West" },
+]
+trainer_ids = [
+  "rival-3-turtwig-pastoria-city",
+  "rival-3-chimchar-pastoria-city",
+  "rival-3-piplup-pastoria-city",
+  "leader-wake",
+]
+
+[great-marsh]
+story_order = 39
+nearby = [{ location_id = "pastoria-city", direction = "South" }]
+
+[sinnoh-route-212]
+story_order = 40
+nearby = [
+  { location_id = "pastoria-city", direction = "East" },
+  { location_id = "trophy-garden", direction = "North" },
+  { location_id = "hearthome-city", direction = "North" },
+]
+
+[trophy-garden]
+story_order = 41
+nearby = [{ location_id = "sinnoh-route-212", direction = "South" }]
+
+[celestic-town]
+story_order = 42
+nearby = [
+  { location_id = "sinnoh-route-210", direction = "East" },
+  { location_id = "sinnoh-route-211", direction = "West" },
+]
+
+[sinnoh-route-218]
+story_order = 43
+nearby = [
+  { location_id = "jubilife-city", direction = "East" },
+  { location_id = "canalave-city", direction = "West" },
+]
+
+[canalave-city]
+story_order = 44
+nearby = [
+  { location_id = "sinnoh-route-218", direction = "East" },
+  { location_id = "iron-island", direction = "West" },
+]
+trainer_ids = [
+  "rival-4-turtwig-canalave-city",
+  "rival-4-chimchar-canalave-city",
+  "rival-4-piplup-canalave-city",
+  "leader-byron",
+]
+
+[iron-island]
+story_order = 45
+nearby = [{ location_id = "canalave-city", direction = "East" }]
+
+[lake-valor]
+story_order = 46
+nearby = [{ location_id = "valor-lakefront", direction = "East" }]
+trainer_ids = ["saturn-1-lake-valor"]
+
+[sinnoh-route-216]
+story_order = 47
+nearby = [
+  { location_id = "mt-coronet", direction = "South" },
+  { location_id = "sinnoh-route-217", direction = "West" },
+]
+
+[sinnoh-route-217]
+story_order = 48
+nearby = [
+  { location_id = "sinnoh-route-216", direction = "East" },
+  { location_id = "acuity-lakefront", direction = "North" },
+]
+
+[acuity-lakefront]
+story_order = 49
+nearby = [
+  { location_id = "sinnoh-route-217", direction = "South" },
+  { location_id = "lake-acuity", direction = "West" },
+  { location_id = "snowpoint-city", direction = "East" },
+]
+
+[snowpoint-city]
+name = "Snowpoint City"
+story_order = 50
+is_encounter_area = false
+nearby = [
+  { location_id = "acuity-lakefront", direction = "West" },
+  { location_id = "snowpoint-temple", direction = "North" },
+]
+trainer_ids = ["leader-candice"]
+
+[lake-acuity]
+story_order = 51
+nearby = [{ location_id = "acuity-lakefront", direction = "East" }]
+
+[spear-pillar]
+story_order = 52
+nearby = [{ location_id = "mt-coronet", direction = "South" }]
+trainer_ids = [
+  "mars-and-jupiter-spear-pillar",
+  "cyrus-2-spear-pillar",
+]
+
+[sinnoh-route-222]
+story_order = 53
+nearby = [
+  { location_id = "valor-lakefront", direction = "West" },
+  { location_id = "sunyshore-city", direction = "East" },
+]
+
+[sunyshore-city]
+story_order = 54
+nearby = [
+  { location_id = "sinnoh-route-222", direction = "West" },
+  { location_id = "sinnoh-sea-route-223", direction = "North" },
+]
+trainer_ids = ["leader-volkner"]
+
+[sinnoh-sea-route-223]
+story_order = 55
+nearby = [
+  { location_id = "sunyshore-city", direction = "South" },
+  { location_id = "sinnoh-victory-road", direction = "North" },
+]
+
+[sinnoh-victory-road]
+story_order = 56
+nearby = [
+  { location_id = "sinnoh-sea-route-223", direction = "South" },
+  { location_id = "sinnoh-pokemon-league", direction = "North" },
+  { location_id = "sinnoh-route-224", direction = "East" },
+]
+
+[sinnoh-pokemon-league]
+story_order = 57
+nearby = [{ location_id = "sinnoh-victory-road", direction = "South" }]
+trainer_ids = [
+  "rival-5-turtwig-pokemon-league",
+  "rival-5-chimchar-pokemon-league",
+  "rival-5-piplup-pokemon-league",
+  "elite-four-aaron",
+  "elite-four-bertha",
+  "elite-four-flint",
+  "elite-four-lucian",
+  "champion-cynthia",
+]
+
+# Optional & post-game locations
+
+[fuego-ironworks]
+nearby = [{ location_id = "sinnoh-route-205", direction = "South" }]
+
+[sinnoh-route-219]
+nearby = [
+  { location_id = "sandgem-town", direction = "North" },
+  { location_id = "sinnoh-sea-route-220", direction = "South" },
+]
+
+[sinnoh-sea-route-220]
+nearby = [
+  { location_id = "sinnoh-route-219", direction = "North" },
+  { location_id = "sinnoh-route-221", direction = "East" },
+]
+
+[sinnoh-route-221]
+nearby = [{ location_id = "sinnoh-sea-route-220", direction = "West" }]
+
+[maniac-tunnel]
+nearby = [{ location_id = "sinnoh-route-214", direction = "East" }]
+
+[ruin-maniac-cave]
+nearby = [{ location_id = "sinnoh-route-214", direction = "East" }]
+
+[sendoff-spring]
+nearby = [
+  { location_id = "sinnoh-route-214", direction = "West" },
+  { location_id = "turnback-cave", direction = "East" },
+]
+
+[turnback-cave]
+nearby = [{ location_id = "sendoff-spring", direction = "West" }]
+
+[snowpoint-temple]
+nearby = [{ location_id = "snowpoint-city", direction = "South" }]
+
+[sinnoh-route-224]
+nearby = [{ location_id = "sinnoh-victory-road", direction = "West" }]
+
+[fight-area]
+name = "Fight Area"
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-225", direction = "North" },
+  { location_id = "sinnoh-sea-route-230", direction = "East" },
+]
+
+[sinnoh-route-225]
+nearby = [
+  { location_id = "fight-area", direction = "South" },
+  { location_id = "survival-area", direction = "East" },
+]
+
+[survival-area]
+name = "Survival Area"
+is_encounter_area = false
+nearby = [
+  { location_id = "sinnoh-route-225", direction = "West" },
+  { location_id = "sinnoh-sea-route-226", direction = "East" },
+]
+
+[sinnoh-sea-route-226]
+nearby = [
+  { location_id = "survival-area", direction = "West" },
+  { location_id = "sinnoh-route-227", direction = "East" },
+  { location_id = "sinnoh-route-228", direction = "South" },
+]
+
+[sinnoh-route-227]
+nearby = [
+  { location_id = "sinnoh-sea-route-226", direction = "South" },
+  { location_id = "stark-mountain", direction = "North" },
+]
+
+[stark-mountain]
+nearby = [{ location_id = "sinnoh-route-227", direction = "South" }]
+
+[sinnoh-route-228]
+nearby = [
+  { location_id = "sinnoh-sea-route-226", direction = "North" },
+  { location_id = "sinnoh-route-229", direction = "South" },
+]
+
+[sinnoh-route-229]
+nearby = [
+  { location_id = "sinnoh-route-228", direction = "North" },
+  { location_id = "resort-area", direction = "West" },
+  { location_id = "sinnoh-sea-route-230", direction = "West" },
+]
+
+[resort-area]
+nearby = [{ location_id = "sinnoh-route-229", direction = "East" }]
+
+[sinnoh-sea-route-230]
+nearby = [
+  { location_id = "fight-area", direction = "West" },
+  { location_id = "sinnoh-route-229", direction = "East" },
+]
