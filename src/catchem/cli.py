@@ -23,28 +23,29 @@ DEFAULT_OUT_DIR = Path("dist/games")
 DEFAULT_SCHEMA_PATH = Path("dist/schema/game_bundle.schema.json")
 
 
-def _resolve_target_games(games_dir: Path, game_id: str | None, build_all: bool) -> list[str]:
-    if build_all:
-        ids = discover_game_ids(games_dir)
-        if not ids:
+def _build_target_bundles(args: argparse.Namespace) -> list[tuple[str, GameBundle]]:
+    """Resolve target game IDs from CLI args and compile each bundle."""
+    games_dir = Path(args.games_dir)
+    csv_dir = Path(args.csv_dir)
+    if args.all:
+        target_ids = discover_game_ids(games_dir)
+        if not target_ids:
             raise SystemExit(f"No games found under '{games_dir}'")
-        return ids
-    if game_id:
-        return [game_id]
-    raise SystemExit("Specify a <game_id> or pass --all")
+    elif args.game_id:
+        target_ids = [args.game_id]
+    else:
+        raise SystemExit("Specify a <game_id> or pass --all")
+
+    return [
+        (gid, build_game_bundle(gid, games_dir=games_dir, csv_dir=csv_dir)) for gid in target_ids
+    ]
 
 
 def _cmd_build(args: argparse.Namespace) -> int:
-    games_dir = Path(args.games_dir)
-    csv_dir = Path(args.csv_dir)
     out_dir = Path(args.out_dir)
-    target_ids = _resolve_target_games(games_dir, args.game_id, args.all)
-
-    bundles: list[GameBundle] = []
-    for gid in target_ids:
-        bundle = build_game_bundle(gid, games_dir=games_dir, csv_dir=csv_dir)
+    compiled = _build_target_bundles(args)
+    for gid, bundle in compiled:
         out_path = write_game_bundle(bundle, out_dir, pretty=args.pretty)
-        bundles.append(bundle)
         size_kb = out_path.stat().st_size / 1024
         print(
             f"Built {gid}: {len(bundle.pokemon)} pokemon, {len(bundle.moves)} moves, "
@@ -53,19 +54,16 @@ def _cmd_build(args: argparse.Namespace) -> int:
         )
 
     if args.all:
-        catalog_path = write_catalog(bundles, out_dir, pretty=args.pretty)
+        catalog_path = write_catalog(
+            [bundle for _, bundle in compiled], out_dir, pretty=args.pretty
+        )
         print(f"Wrote catalog -> {catalog_path}")
 
     return 0
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
-    games_dir = Path(args.games_dir)
-    csv_dir = Path(args.csv_dir)
-    target_ids = _resolve_target_games(games_dir, args.game_id, args.all)
-
-    for gid in target_ids:
-        bundle = build_game_bundle(gid, games_dir=games_dir, csv_dir=csv_dir)
+    for gid, bundle in _build_target_bundles(args):
         print(
             f"Validated {gid}: OK ({len(bundle.pokemon)} pokemon, {len(bundle.moves)} moves, "
             f"{len(bundle.trainers)} trainers)"
@@ -95,22 +93,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_build = sub.add_parser("build", help="Compile TOML + PokeAPI data into JSON bundles")
-    p_build.add_argument("game_id", nargs="?", help="Game ID to build (e.g. platinum)")
-    p_build.add_argument("--all", action="store_true", help="Build all games under --games-dir")
-    p_build.add_argument("--games-dir", default=str(DEFAULT_GAMES_DIR))
-    p_build.add_argument("--csv-dir", default=str(DEFAULT_CSV_DIR))
+    common_game = argparse.ArgumentParser(add_help=False)
+    common_game.add_argument("game_id", nargs="?", help="Game ID (e.g. platinum)")
+    common_game.add_argument(
+        "--all", action="store_true", help="Process all games under --games-dir"
+    )
+    common_game.add_argument("--games-dir", default=str(DEFAULT_GAMES_DIR))
+    common_game.add_argument("--csv-dir", default=str(DEFAULT_CSV_DIR))
+
+    p_build = sub.add_parser(
+        "build", parents=[common_game], help="Compile TOML + PokeAPI data into JSON bundles"
+    )
     p_build.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
     p_build.add_argument(
         "--pretty", action="store_true", help="Write indented JSON instead of minified"
     )
     p_build.set_defaults(func=_cmd_build)
 
-    p_val = sub.add_parser("validate", help="Validate TOML inheritance and cross-references")
-    p_val.add_argument("game_id", nargs="?", help="Game ID to validate (e.g. platinum)")
-    p_val.add_argument("--all", action="store_true", help="Validate all games under --games-dir")
-    p_val.add_argument("--games-dir", default=str(DEFAULT_GAMES_DIR))
-    p_val.add_argument("--csv-dir", default=str(DEFAULT_CSV_DIR))
+    p_val = sub.add_parser(
+        "validate", parents=[common_game], help="Validate TOML inheritance and cross-references"
+    )
     p_val.set_defaults(func=_cmd_validate)
 
     p_imp = sub.add_parser(

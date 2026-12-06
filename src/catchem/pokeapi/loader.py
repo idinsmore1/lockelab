@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import csv
 import re
-from collections.abc import Iterator
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 _MARKUP_RE = re.compile(r"\[([^\]]*)\]\{(?:[^:}]+:)?([^}]+)\}")
@@ -40,6 +41,19 @@ def clean_prose(text: str, effect_chance: str | int | None = None) -> str:
 
     cleaned = _MARKUP_RE.sub(_replace_markup, cleaned)
     return _WHITESPACE_RE.sub(" ", cleaned).strip()
+
+
+def group_by[K, R](rows: Iterable[R], key: Callable[[R], K]) -> dict[K, list[R]]:
+    """Group `rows` by `key(row)`, preserving row order within each group."""
+    groups: dict[K, list[R]] = defaultdict(list)
+    for row in rows:
+        groups[key(row)].append(row)
+    return dict(groups)
+
+
+def id_to_slug(rows: Iterable[dict[str, str]]) -> dict[str, str]:
+    """Map each row's `id` to its `identifier`."""
+    return {r["id"]: r["identifier"] for r in rows}
 
 
 # Parsed rows keyed by (path, mtime, size). The PokeAPI export is static, so every
