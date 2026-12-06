@@ -1086,6 +1086,21 @@
   will-change: transform, opacity;
 }
 
+@keyframes ceToastCountdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ce-toast-countdown {
+  transform-origin: left center;
+  animation: ceToastCountdown 15s linear forwards;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beaten-star-particle {
     animation: none;
@@ -1096,7 +1111,8 @@
   .shortcut-tour-enter,
   .shortcut-key-pulse,
   .shortcut-success-pop,
-  .ce-sheet-enter {
+  .ce-sheet-enter,
+  .ce-toast-countdown {
     animation: none;
   }
 }

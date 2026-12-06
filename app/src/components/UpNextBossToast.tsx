@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { ArrowRight, Calculator, CheckCircle2, X } from "lucide-react";
 import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { TrainerSprite } from "./TrainerSprite";
@@ -71,6 +71,8 @@ function getBadgeMeta(trainer: TrainerEntry): { label: string; color: string } {
   };
 }
 
+const TOAST_DURATION_MS = 15_000;
+
 /**
  * Floating "Up Next" notification toast shown when a mainline boss or major story battle
  * is marked defeated, offering one-click navigation to the next boss or Damage Calculator.
@@ -82,11 +84,25 @@ export function UpNextBossToast({
   onOpenCalc,
   onDismiss,
 }: UpNextBossToastProps): ReactElement | null {
+  const [isPaused, setIsPaused] = useState(false);
+
   useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(onDismiss, 8500);
+    setIsPaused(false);
+  }, [notice?.id]);
+
+  // Fallback timer for users with prefers-reduced-motion where the CSS countdown animation is disabled.
+  useEffect(() => {
+    if (!notice || isPaused) return;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(onDismiss, TOAST_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [notice, onDismiss]);
+  }, [notice, isPaused, onDismiss]);
 
   if (!notice) {
     return null;
@@ -115,9 +131,21 @@ export function UpNextBossToast({
     <aside
       role="status"
       aria-live="polite"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
       className="ce-force-dark-slate fixed right-3 bottom-16 z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md sm:right-5 sm:bottom-5"
     >
-      <div className="h-1 w-full bg-gradient-to-r from-emerald-400 via-indigo-400 to-sky-400" />
+      <div className="h-1 w-full bg-slate-800">
+        <div
+          key={notice.id}
+          onAnimationEnd={onDismiss}
+          style={{
+            animationDuration: `${TOAST_DURATION_MS}ms`,
+            animationPlayState: isPaused ? "paused" : "running",
+          }}
+          className="ce-toast-countdown h-full w-full bg-gradient-to-r from-emerald-400 via-indigo-400 to-sky-400"
+        />
+      </div>
       <div className="p-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
