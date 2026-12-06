@@ -1,0 +1,1436 @@
+# Pokémon White bosses and major story battles.
+
+# --- Gym Leaders, Elite Four & Final Bosses (progression / level-cap bosses) ---
+
+[leader-striaton]
+name = "Cilan / Chili / Cress"
+trainer_class = "Gym Leader"
+location_id = "striaton-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 4
+badge_number = 1
+level_cap = 14
+notes = "Striaton Gym Leader — Trio Badge (opponent & monkey depend on starter)"
+
+[[leader-striaton.party]]
+pokemon_id = "lillipup"
+level = 12
+ability = "vital-spirit"
+moves = ["bite", "work-up"]
+
+[[leader-striaton.party]]
+pokemon_id = "pansage"
+level = 14
+ability = "gluttony"
+moves = ["vine-whip", "work-up"]
+
+[leader-lenora]
+name = "Lenora"
+trainer_class = "Gym Leader"
+location_id = "nacrene-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 7
+badge_number = 2
+level_cap = 20
+specialty_type = "normal"
+notes = "Nacrene Gym Leader — Basic Badge"
+
+[[leader-lenora.party]]
+pokemon_id = "herdier"
+level = 18
+ability = "intimidate"
+moves = ["take-down", "bite", "leer", "work-up"]
+
+[[leader-lenora.party]]
+pokemon_id = "watchog"
+level = 20
+ability = "illuminate"
+moves = ["retaliate", "crunch", "hypnosis", "leer"]
+
+[leader-burgh]
+name = "Burgh"
+trainer_class = "Gym Leader"
+location_id = "castelia-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 9
+badge_number = 3
+level_cap = 23
+specialty_type = "bug"
+notes = "Castelia Gym Leader — Insect Badge"
+
+[[leader-burgh.party]]
+pokemon_id = "whirlipede"
+level = 21
+ability = "poison-point"
+moves = ["poison-tail", "pursuit", "screech", "struggle-bug"]
+
+[[leader-burgh.party]]
+pokemon_id = "dwebble"
+level = 21
+ability = "sturdy"
+moves = ["smack-down", "feint-attack", "sand-attack", "struggle-bug"]
+
+[[leader-burgh.party]]
+pokemon_id = "leavanny"
+level = 23
+ability = "swarm"
+moves = ["razor-leaf", "struggle-bug", "string-shot", "protect"]
+
+[leader-elesa]
+name = "Elesa"
+trainer_class = "Gym Leader"
+location_id = "nimbasa-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 12
+badge_number = 4
+level_cap = 27
+specialty_type = "electric"
+notes = "Nimbasa Gym Leader — Bolt Badge"
+
+[[leader-elesa.party]]
+pokemon_id = "emolga"
+level = 25
+ability = "static"
+moves = ["volt-switch", "aerial-ace", "quick-attack", "pursuit"]
+
+[[leader-elesa.party]]
+pokemon_id = "emolga"
+level = 25
+ability = "static"
+moves = ["volt-switch", "aerial-ace", "quick-attack", "pursuit"]
+
+[[leader-elesa.party]]
+pokemon_id = "zebstrika"
+level = 27
+ability = "motor-drive"
+moves = ["volt-switch", "spark", "flame-charge", "quick-attack"]
+
+[leader-clay]
+name = "Clay"
+trainer_class = "Gym Leader"
+location_id = "driftveil-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 14
+badge_number = 5
+level_cap = 31
+specialty_type = "ground"
+notes = "Driftveil Gym Leader — Quake Badge"
+
+[[leader-clay.party]]
+pokemon_id = "krokorok"
+level = 29
+ability = "intimidate"
+moves = ["bulldoze", "crunch", "swagger", "torment"]
+
+[[leader-clay.party]]
+pokemon_id = "palpitoad"
+level = 29
+ability = "swift-swim"
+moves = ["bulldoze", "muddy-water", "bubble-beam", "aqua-ring"]
+
+[[leader-clay.party]]
+pokemon_id = "excadrill"
+level = 31
+ability = "sand-rush"
+moves = ["bulldoze", "rock-slide", "slash", "hone-claws"]
+
+[leader-skyla]
+name = "Skyla"
+trainer_class = "Gym Leader"
+location_id = "mistralton-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 16
+badge_number = 6
+level_cap = 35
+specialty_type = "flying"
+notes = "Mistralton Gym Leader — Jet Badge"
+
+[[leader-skyla.party]]
+pokemon_id = "swoobat"
+level = 33
+ability = "unaware"
+moves = ["acrobatics", "heart-stamp", "assurance", "amnesia"]
+
+[[leader-skyla.party]]
+pokemon_id = "unfezant"
+level = 33
+ability = "super-luck"
+moves = ["air-slash", "razor-wind", "quick-attack", "leer"]
+
+[[leader-skyla.party]]
+pokemon_id = "swanna"
+level = 35
+ability = "keen-eye"
+moves = ["air-slash", "bubble-beam", "aqua-ring", "aerial-ace"]
+
+[leader-brycen]
+name = "Brycen"
+trainer_class = "Gym Leader"
+location_id = "icirrus-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 19
+badge_number = 7
+level_cap = 39
+specialty_type = "ice"
+notes = "Icirrus Gym Leader — Freeze Badge"
+
+[[leader-brycen.party]]
+pokemon_id = "vanillish"
+level = 37
+ability = "ice-body"
+moves = ["frost-breath", "mirror-shot", "acid-armor", "astonish"]
+
+[[leader-brycen.party]]
+pokemon_id = "cryogonal"
+level = 37
+ability = "levitate"
+moves = ["frost-breath", "aurora-beam", "rapid-spin", "reflect"]
+
+[[leader-brycen.party]]
+pokemon_id = "beartic"
+level = 39
+ability = "snow-cloak"
+moves = ["icicle-crash", "brine", "slash", "swagger"]
+
+[leader-iris]
+name = "Iris"
+trainer_class = "Gym Leader"
+location_id = "opelucid-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 21
+badge_number = 8
+level_cap = 43
+specialty_type = "dragon"
+notes = "Opelucid Gym Leader — Legend Badge"
+
+[[leader-iris.party]]
+pokemon_id = "fraxure"
+level = 41
+ability = "mold-breaker"
+moves = ["dragon-tail", "assurance", "slash", "dragon-dance"]
+
+[[leader-iris.party]]
+pokemon_id = "druddigon"
+level = 41
+ability = "rough-skin"
+moves = ["dragon-tail", "revenge", "chip-away", "night-slash"]
+
+[[leader-iris.party]]
+pokemon_id = "haxorus"
+level = 43
+ability = "mold-breaker"
+moves = ["dragon-tail", "slash", "assurance", "dragon-dance"]
+
+[elite-four-shauntal]
+name = "Shauntal"
+trainer_class = "Elite Four"
+location_id = "unova-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 23
+level_cap = 50
+specialty_type = "ghost"
+notes = "Unova Elite Four #1"
+
+[[elite-four-shauntal.party]]
+pokemon_id = "cofagrigus"
+level = 48
+ability = "mummy"
+moves = ["shadow-ball", "psychic", "grass-knot", "will-o-wisp"]
+
+[[elite-four-shauntal.party]]
+pokemon_id = "jellicent"
+level = 48
+ability = "cursed-body"
+moves = ["surf", "shadow-ball", "energy-ball", "brine"]
+
+[[elite-four-shauntal.party]]
+pokemon_id = "golurk"
+level = 48
+ability = "iron-fist"
+moves = ["earthquake", "shadow-punch", "brick-break", "curse"]
+
+[[elite-four-shauntal.party]]
+pokemon_id = "chandelure"
+level = 50
+ability = "flash-fire"
+moves = ["fire-blast", "shadow-ball", "psychic", "payback"]
+
+[elite-four-grimsley]
+name = "Grimsley"
+trainer_class = "Elite Four"
+location_id = "unova-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 24
+level_cap = 50
+specialty_type = "dark"
+notes = "Unova Elite Four #2"
+
+[[elite-four-grimsley.party]]
+pokemon_id = "scrafty"
+level = 48
+ability = "moxie"
+moves = ["brick-break", "crunch", "poison-jab", "sand-attack"]
+
+[[elite-four-grimsley.party]]
+pokemon_id = "krookodile"
+level = 48
+ability = "intimidate"
+moves = ["earthquake", "crunch", "foul-play", "dragon-claw"]
+
+[[elite-four-grimsley.party]]
+pokemon_id = "liepard"
+level = 48
+ability = "limber"
+moves = ["night-slash", "aerial-ace", "fake-out", "attract"]
+
+[[elite-four-grimsley.party]]
+pokemon_id = "bisharp"
+level = 50
+ability = "defiant"
+moves = ["night-slash", "metal-claw", "x-scissor", "aerial-ace"]
+
+[elite-four-caitlin]
+name = "Caitlin"
+trainer_class = "Elite Four"
+location_id = "unova-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 25
+level_cap = 50
+specialty_type = "psychic"
+notes = "Unova Elite Four #3"
+
+[[elite-four-caitlin.party]]
+pokemon_id = "reuniclus"
+level = 48
+ability = "magic-guard"
+moves = ["psychic", "focus-blast", "energy-ball", "thunder"]
+
+[[elite-four-caitlin.party]]
+pokemon_id = "musharna"
+level = 48
+ability = "synchronize"
+moves = ["psychic", "shadow-ball", "charge-beam", "hypnosis"]
+
+[[elite-four-caitlin.party]]
+pokemon_id = "sigilyph"
+level = 48
+ability = "wonder-skin"
+moves = ["psychic", "air-slash", "ice-beam", "shadow-ball"]
+
+[[elite-four-caitlin.party]]
+pokemon_id = "gothitelle"
+level = 50
+ability = "frisk"
+moves = ["psychic", "shadow-ball", "thunderbolt", "calm-mind"]
+
+[elite-four-marshal]
+name = "Marshal"
+trainer_class = "Elite Four"
+location_id = "unova-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 26
+level_cap = 50
+specialty_type = "fighting"
+notes = "Unova Elite Four #4"
+
+[[elite-four-marshal.party]]
+pokemon_id = "throh"
+level = 48
+ability = "guts"
+moves = ["storm-throw", "stone-edge", "bulldoze", "payback"]
+
+[[elite-four-marshal.party]]
+pokemon_id = "sawk"
+level = 48
+ability = "sturdy"
+moves = ["karate-chop", "stone-edge", "grass-knot", "retaliate"]
+
+[[elite-four-marshal.party]]
+pokemon_id = "conkeldurr"
+level = 48
+ability = "sheer-force"
+moves = ["hammer-arm", "stone-edge", "grass-knot", "retaliate"]
+
+[[elite-four-marshal.party]]
+pokemon_id = "mienshao"
+level = 50
+ability = "inner-focus"
+moves = ["jump-kick", "u-turn", "rock-slide", "retaliate"]
+
+[n-castle]
+name = "N"
+trainer_class = "Team Plasma King"
+location_id = "ns-castle"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 27
+level_cap = 52
+notes = "N's Castle — Champion-tier Final Battle #1 (Reshiram)"
+
+[[n-castle.party]]
+pokemon_id = "reshiram"
+level = 52
+ability = "turboblaze"
+moves = ["fusion-flare", "extrasensory", "hyper-beam", "reflect"]
+
+[[n-castle.party]]
+pokemon_id = "carracosta"
+level = 50
+ability = "solid-rock"
+moves = ["stone-edge", "aqua-jet", "crunch", "waterfall"]
+
+[[n-castle.party]]
+pokemon_id = "vanilluxe"
+level = 50
+ability = "ice-body"
+moves = ["blizzard", "flash-cannon", "frost-breath", "hail"]
+
+[[n-castle.party]]
+pokemon_id = "archeops"
+level = 50
+ability = "defeatist"
+moves = ["stone-edge", "acrobatics", "crunch", "dragon-claw"]
+
+[[n-castle.party]]
+pokemon_id = "zoroark"
+level = 50
+ability = "illusion"
+moves = ["night-slash", "flamethrower", "focus-blast", "retaliate"]
+
+[[n-castle.party]]
+pokemon_id = "klinklang"
+level = 50
+ability = "plus"
+moves = ["gear-grind", "thunderbolt", "flash-cannon", "hyper-beam"]
+
+[ghetsis-castle]
+name = "Ghetsis"
+trainer_class = "Team Plasma"
+location_id = "ns-castle"
+is_boss = true
+boss_category = "champion"
+boss_order = 14
+story_order = 28
+level_cap = 54
+notes = "N's Castle — Final Boss Battle"
+
+[[ghetsis-castle.party]]
+pokemon_id = "cofagrigus"
+level = 52
+ability = "mummy"
+moves = ["shadow-ball", "psychic", "toxic", "protect"]
+
+[[ghetsis-castle.party]]
+pokemon_id = "bouffalant"
+level = 52
+ability = "reckless"
+moves = ["head-charge", "wild-charge", "earthquake", "poison-jab"]
+
+[[ghetsis-castle.party]]
+pokemon_id = "seismitoad"
+level = 52
+ability = "swift-swim"
+moves = ["muddy-water", "earthquake", "sludge-wave", "rain-dance"]
+
+[[ghetsis-castle.party]]
+pokemon_id = "bisharp"
+level = 52
+ability = "defiant"
+moves = ["night-slash", "stone-edge", "x-scissor", "metal-burst"]
+
+[[ghetsis-castle.party]]
+pokemon_id = "eelektross"
+level = 52
+ability = "levitate"
+moves = ["wild-charge", "flamethrower", "crunch", "acrobatics"]
+
+[[ghetsis-castle.party]]
+pokemon_id = "hydreigon"
+level = 54
+ability = "levitate"
+moves = ["dragon-pulse", "surf", "fire-blast", "focus-blast"]
+
+# --- Major Story Battles: N ---
+
+[n-1-accumula]
+name = "N"
+trainer_class = "Team Plasma"
+location_id = "accumula-town"
+boss_category = "story"
+story_order = 1
+notes = "Accumula Town — N Battle #1"
+
+[[n-1-accumula.party]]
+pokemon_id = "purrloin"
+level = 7
+ability = "limber"
+moves = ["scratch", "growl", "assist"]
+
+[n-2-nacrene]
+name = "N"
+trainer_class = "Team Plasma"
+location_id = "nacrene-city"
+boss_category = "story"
+story_order = 6
+notes = "Nacrene City — N Battle #2"
+
+[[n-2-nacrene.party]]
+pokemon_id = "pidove"
+level = 13
+ability = "big-pecks"
+moves = ["gust", "quick-attack", "growl", "leer"]
+
+[[n-2-nacrene.party]]
+pokemon_id = "timburr"
+level = 13
+ability = "guts"
+moves = ["low-kick", "leer", "focus-energy", "bide"]
+
+[[n-2-nacrene.party]]
+pokemon_id = "tympole"
+level = 13
+ability = "swift-swim"
+moves = ["bubble-beam", "growl", "supersonic", "round"]
+
+[n-3-nimbasa]
+name = "N"
+trainer_class = "Team Plasma"
+location_id = "nimbasa-city"
+boss_category = "story"
+story_order = 11
+notes = "Nimbasa City — N Battle #3"
+
+[[n-3-nimbasa.party]]
+pokemon_id = "sandile"
+level = 22
+ability = "intimidate"
+moves = ["swagger", "assurance", "mud-slap", "embargo"]
+
+[[n-3-nimbasa.party]]
+pokemon_id = "scraggy"
+level = 22
+ability = "shed-skin"
+moves = ["feint-attack", "headbutt", "swagger", "brick-break"]
+
+[[n-3-nimbasa.party]]
+pokemon_id = "sigilyph"
+level = 22
+ability = "wonder-skin"
+moves = ["psybeam", "air-cutter", "tailwind", "whirlwind"]
+
+[[n-3-nimbasa.party]]
+pokemon_id = "darumaka"
+level = 22
+ability = "hustle"
+moves = ["fire-punch", "headbutt", "flare-blitz", "thrash"]
+
+[n-4-chargestone-cave]
+name = "N"
+trainer_class = "Team Plasma"
+location_id = "chargestone-cave"
+boss_category = "story"
+story_order = 15
+notes = "Chargestone Cave — N Battle #4"
+
+[[n-4-chargestone-cave.party]]
+pokemon_id = "boldore"
+level = 28
+ability = "sturdy"
+moves = ["power-gem", "rock-blast", "mud-slap", "iron-defense"]
+
+[[n-4-chargestone-cave.party]]
+pokemon_id = "ferroseed"
+level = 28
+ability = "iron-barbs"
+moves = ["iron-head", "pin-missile", "curse", "metal-claw"]
+
+[[n-4-chargestone-cave.party]]
+pokemon_id = "joltik"
+level = 28
+ability = "compound-eyes"
+moves = ["electroweb", "bug-bite", "slash", "thunder-wave"]
+
+[[n-4-chargestone-cave.party]]
+pokemon_id = "klink"
+level = 28
+ability = "plus"
+moves = ["gear-grind", "charge-beam", "bind", "thunder-shock"]
+
+# --- Major Story Battles: Rivals (Cheren & Bianca) ---
+
+[bianca-route-2-snivy]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Bianca Battle (Player chose Snivy)"
+
+[[bianca-route-2-snivy.party]]
+pokemon_id = "lillipup"
+level = 6
+ability = "vital-spirit"
+moves = ["tackle", "leer"]
+
+[[bianca-route-2-snivy.party]]
+pokemon_id = "oshawott"
+level = 7
+ability = "torrent"
+moves = ["tackle", "tail-whip", "water-gun"]
+
+[bianca-route-2-tepig]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Bianca Battle (Player chose Tepig)"
+
+[[bianca-route-2-tepig.party]]
+pokemon_id = "lillipup"
+level = 6
+ability = "vital-spirit"
+moves = ["tackle", "leer"]
+
+[[bianca-route-2-tepig.party]]
+pokemon_id = "snivy"
+level = 7
+ability = "overgrow"
+moves = ["tackle", "leer", "vine-whip"]
+
+[bianca-route-2-oshawott]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Bianca Battle (Player chose Oshawott)"
+
+[[bianca-route-2-oshawott.party]]
+pokemon_id = "lillipup"
+level = 6
+ability = "vital-spirit"
+moves = ["tackle", "leer"]
+
+[[bianca-route-2-oshawott.party]]
+pokemon_id = "tepig"
+level = 7
+ability = "blaze"
+moves = ["tackle", "tail-whip", "ember"]
+
+[cheren-striaton-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "striaton-city"
+boss_category = "rival"
+story_order = 3
+notes = "Striaton Trainers' School — Cheren Battle (Player chose Snivy)"
+
+[[cheren-striaton-snivy.party]]
+pokemon_id = "tepig"
+level = 8
+ability = "blaze"
+moves = ["tackle", "tail-whip", "ember"]
+
+[[cheren-striaton-snivy.party]]
+pokemon_id = "purrloin"
+level = 8
+ability = "limber"
+moves = ["scratch", "growl", "assist"]
+
+[cheren-striaton-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "striaton-city"
+boss_category = "rival"
+story_order = 3
+notes = "Striaton Trainers' School — Cheren Battle (Player chose Tepig)"
+
+[[cheren-striaton-tepig.party]]
+pokemon_id = "oshawott"
+level = 8
+ability = "torrent"
+moves = ["tackle", "tail-whip", "water-gun"]
+
+[[cheren-striaton-tepig.party]]
+pokemon_id = "purrloin"
+level = 8
+ability = "limber"
+moves = ["scratch", "growl", "assist"]
+
+[cheren-striaton-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "striaton-city"
+boss_category = "rival"
+story_order = 3
+notes = "Striaton Trainers' School — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-striaton-oshawott.party]]
+pokemon_id = "snivy"
+level = 8
+ability = "overgrow"
+moves = ["tackle", "leer", "vine-whip"]
+
+[[cheren-striaton-oshawott.party]]
+pokemon_id = "purrloin"
+level = 8
+ability = "limber"
+moves = ["scratch", "growl", "assist"]
+
+[cheren-route-3-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-3"
+boss_category = "rival"
+story_order = 5
+notes = "Route 3 — Cheren Battle (Player chose Snivy)"
+
+[[cheren-route-3-snivy.party]]
+pokemon_id = "tepig"
+level = 14
+ability = "blaze"
+moves = ["ember", "defense-curl", "odor-sleuth", "tackle"]
+
+[[cheren-route-3-snivy.party]]
+pokemon_id = "purrloin"
+level = 12
+ability = "limber"
+moves = ["scratch", "growl", "assist", "sand-attack"]
+
+[cheren-route-3-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-3"
+boss_category = "rival"
+story_order = 5
+notes = "Route 3 — Cheren Battle (Player chose Tepig)"
+
+[[cheren-route-3-tepig.party]]
+pokemon_id = "oshawott"
+level = 14
+ability = "torrent"
+moves = ["water-gun", "focus-energy", "tail-whip", "tackle"]
+
+[[cheren-route-3-tepig.party]]
+pokemon_id = "purrloin"
+level = 12
+ability = "limber"
+moves = ["scratch", "growl", "assist", "sand-attack"]
+
+[cheren-route-3-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-3"
+boss_category = "rival"
+story_order = 5
+notes = "Route 3 — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-route-3-oshawott.party]]
+pokemon_id = "snivy"
+level = 14
+ability = "overgrow"
+moves = ["vine-whip", "growth", "wrap", "leer"]
+
+[[cheren-route-3-oshawott.party]]
+pokemon_id = "purrloin"
+level = 12
+ability = "limber"
+moves = ["scratch", "growl", "assist", "sand-attack"]
+
+[bianca-castelia-snivy]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "castelia-city"
+boss_category = "rival"
+story_order = 8
+notes = "Castelia City — Bianca Battle (Player chose Snivy)"
+
+[[bianca-castelia-snivy.party]]
+pokemon_id = "herdier"
+level = 18
+ability = "intimidate"
+moves = ["take-down", "bite", "helping-hand", "leer"]
+
+[[bianca-castelia-snivy.party]]
+pokemon_id = "pansear"
+level = 18
+ability = "gluttony"
+moves = ["incinerate", "fury-swipes", "yawn", "lick"]
+
+[[bianca-castelia-snivy.party]]
+pokemon_id = "munna"
+level = 18
+ability = "forewarn"
+moves = ["psybeam", "yawn", "moonlight", "lucky-chant"]
+
+[[bianca-castelia-snivy.party]]
+pokemon_id = "dewott"
+level = 20
+ability = "torrent"
+moves = ["razor-shell", "water-pulse", "fury-cutter", "focus-energy"]
+
+[bianca-castelia-tepig]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "castelia-city"
+boss_category = "rival"
+story_order = 8
+notes = "Castelia City — Bianca Battle (Player chose Tepig)"
+
+[[bianca-castelia-tepig.party]]
+pokemon_id = "herdier"
+level = 18
+ability = "intimidate"
+moves = ["take-down", "bite", "helping-hand", "leer"]
+
+[[bianca-castelia-tepig.party]]
+pokemon_id = "panpour"
+level = 18
+ability = "gluttony"
+moves = ["scald", "fury-swipes", "water-sport", "lick"]
+
+[[bianca-castelia-tepig.party]]
+pokemon_id = "munna"
+level = 18
+ability = "forewarn"
+moves = ["psybeam", "yawn", "moonlight", "lucky-chant"]
+
+[[bianca-castelia-tepig.party]]
+pokemon_id = "servine"
+level = 20
+ability = "overgrow"
+moves = ["leaf-tornado", "growth", "wrap", "leer"]
+
+[bianca-castelia-oshawott]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "castelia-city"
+boss_category = "rival"
+story_order = 8
+notes = "Castelia City — Bianca Battle (Player chose Oshawott)"
+
+[[bianca-castelia-oshawott.party]]
+pokemon_id = "herdier"
+level = 18
+ability = "intimidate"
+moves = ["take-down", "bite", "helping-hand", "leer"]
+
+[[bianca-castelia-oshawott.party]]
+pokemon_id = "pansage"
+level = 18
+ability = "gluttony"
+moves = ["vine-whip", "fury-swipes", "leech-seed", "lick"]
+
+[[bianca-castelia-oshawott.party]]
+pokemon_id = "munna"
+level = 18
+ability = "forewarn"
+moves = ["psybeam", "yawn", "moonlight", "lucky-chant"]
+
+[[bianca-castelia-oshawott.party]]
+pokemon_id = "pignite"
+level = 20
+ability = "blaze"
+moves = ["arm-thrust", "flame-charge", "smog", "defense-curl"]
+
+[cheren-route-4-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-4"
+boss_category = "rival"
+story_order = 10
+notes = "Route 4 — Cheren Battle (Player chose Snivy)"
+
+[[cheren-route-4-snivy.party]]
+pokemon_id = "pidove"
+level = 20
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "leer"]
+
+[[cheren-route-4-snivy.party]]
+pokemon_id = "liepard"
+level = 20
+ability = "limber"
+moves = ["pursuit", "fury-swipes", "fake-out", "sand-attack"]
+
+[[cheren-route-4-snivy.party]]
+pokemon_id = "panpour"
+level = 20
+ability = "gluttony"
+moves = ["scald", "fury-swipes", "bite", "taunt"]
+
+[[cheren-route-4-snivy.party]]
+pokemon_id = "pignite"
+level = 22
+ability = "blaze"
+moves = ["arm-thrust", "flame-charge", "rollout", "smog"]
+
+[cheren-route-4-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-4"
+boss_category = "rival"
+story_order = 10
+notes = "Route 4 — Cheren Battle (Player chose Tepig)"
+
+[[cheren-route-4-tepig.party]]
+pokemon_id = "pidove"
+level = 20
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "leer"]
+
+[[cheren-route-4-tepig.party]]
+pokemon_id = "liepard"
+level = 20
+ability = "limber"
+moves = ["pursuit", "fury-swipes", "fake-out", "sand-attack"]
+
+[[cheren-route-4-tepig.party]]
+pokemon_id = "pansage"
+level = 20
+ability = "gluttony"
+moves = ["seed-bomb", "fury-swipes", "bite", "taunt"]
+
+[[cheren-route-4-tepig.party]]
+pokemon_id = "dewott"
+level = 22
+ability = "torrent"
+moves = ["razor-shell", "water-pulse", "fury-cutter", "focus-energy"]
+
+[cheren-route-4-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-4"
+boss_category = "rival"
+story_order = 10
+notes = "Route 4 — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-route-4-oshawott.party]]
+pokemon_id = "pidove"
+level = 20
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "leer"]
+
+[[cheren-route-4-oshawott.party]]
+pokemon_id = "liepard"
+level = 20
+ability = "limber"
+moves = ["pursuit", "fury-swipes", "fake-out", "sand-attack"]
+
+[[cheren-route-4-oshawott.party]]
+pokemon_id = "pansear"
+level = 20
+ability = "gluttony"
+moves = ["incinerate", "fury-swipes", "bite", "taunt"]
+
+[[cheren-route-4-oshawott.party]]
+pokemon_id = "servine"
+level = 22
+ability = "overgrow"
+moves = ["leaf-tornado", "leech-seed", "slam", "growth"]
+
+[cheren-route-5-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-5"
+boss_category = "rival"
+story_order = 13
+notes = "Route 5 — Cheren Battle (Player chose Snivy)"
+
+[[cheren-route-5-snivy.party]]
+pokemon_id = "tranquill"
+level = 24
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "detect"]
+
+[[cheren-route-5-snivy.party]]
+pokemon_id = "liepard"
+level = 24
+ability = "limber"
+moves = ["pursuit", "slash", "fake-out", "torment"]
+
+[[cheren-route-5-snivy.party]]
+pokemon_id = "panpour"
+level = 24
+ability = "gluttony"
+moves = ["scald", "bite", "fury-swipes", "taunt"]
+
+[[cheren-route-5-snivy.party]]
+pokemon_id = "pignite"
+level = 26
+ability = "blaze"
+moves = ["arm-thrust", "flame-charge", "take-down", "smog"]
+
+[cheren-route-5-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-5"
+boss_category = "rival"
+story_order = 13
+notes = "Route 5 — Cheren Battle (Player chose Tepig)"
+
+[[cheren-route-5-tepig.party]]
+pokemon_id = "tranquill"
+level = 24
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "detect"]
+
+[[cheren-route-5-tepig.party]]
+pokemon_id = "liepard"
+level = 24
+ability = "limber"
+moves = ["pursuit", "slash", "fake-out", "torment"]
+
+[[cheren-route-5-tepig.party]]
+pokemon_id = "pansage"
+level = 24
+ability = "gluttony"
+moves = ["seed-bomb", "bite", "fury-swipes", "taunt"]
+
+[[cheren-route-5-tepig.party]]
+pokemon_id = "dewott"
+level = 26
+ability = "torrent"
+moves = ["razor-shell", "revenge", "fury-cutter", "aqua-jet"]
+
+[cheren-route-5-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-5"
+boss_category = "rival"
+story_order = 13
+notes = "Route 5 — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-route-5-oshawott.party]]
+pokemon_id = "tranquill"
+level = 24
+ability = "big-pecks"
+moves = ["air-cutter", "quick-attack", "roost", "detect"]
+
+[[cheren-route-5-oshawott.party]]
+pokemon_id = "liepard"
+level = 24
+ability = "limber"
+moves = ["pursuit", "slash", "fake-out", "torment"]
+
+[[cheren-route-5-oshawott.party]]
+pokemon_id = "pansear"
+level = 24
+ability = "gluttony"
+moves = ["incinerate", "bite", "fury-swipes", "taunt"]
+
+[[cheren-route-5-oshawott.party]]
+pokemon_id = "servine"
+level = 26
+ability = "overgrow"
+moves = ["leaf-tornado", "leech-seed", "slam", "leaf-blade"]
+
+[cheren-route-7-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-7"
+boss_category = "rival"
+story_order = 17
+notes = "Route 7 — Cheren Battle (Player chose Snivy)"
+
+[[cheren-route-7-snivy.party]]
+pokemon_id = "unfezant"
+level = 33
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-route-7-snivy.party]]
+pokemon_id = "liepard"
+level = 33
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-route-7-snivy.party]]
+pokemon_id = "panpour"
+level = 33
+ability = "gluttony"
+moves = ["scald", "acrobatics", "crunch", "work-up"]
+
+[[cheren-route-7-snivy.party]]
+pokemon_id = "pignite"
+level = 35
+ability = "blaze"
+moves = ["arm-thrust", "heat-crash", "take-down", "work-up"]
+
+[cheren-route-7-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-7"
+boss_category = "rival"
+story_order = 17
+notes = "Route 7 — Cheren Battle (Player chose Tepig)"
+
+[[cheren-route-7-tepig.party]]
+pokemon_id = "unfezant"
+level = 33
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-route-7-tepig.party]]
+pokemon_id = "liepard"
+level = 33
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-route-7-tepig.party]]
+pokemon_id = "pansage"
+level = 33
+ability = "gluttony"
+moves = ["seed-bomb", "acrobatics", "crunch", "work-up"]
+
+[[cheren-route-7-tepig.party]]
+pokemon_id = "dewott"
+level = 35
+ability = "torrent"
+moves = ["razor-shell", "revenge", "slash", "aqua-jet"]
+
+[cheren-route-7-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-7"
+boss_category = "rival"
+story_order = 17
+notes = "Route 7 — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-route-7-oshawott.party]]
+pokemon_id = "unfezant"
+level = 33
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-route-7-oshawott.party]]
+pokemon_id = "liepard"
+level = 33
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-route-7-oshawott.party]]
+pokemon_id = "pansear"
+level = 33
+ability = "gluttony"
+moves = ["flamethrower", "acrobatics", "crunch", "work-up"]
+
+[[cheren-route-7-oshawott.party]]
+pokemon_id = "servine"
+level = 35
+ability = "overgrow"
+moves = ["leaf-blade", "giga-drain", "coil", "slam"]
+
+[cheren-twist-mountain-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "twist-mountain"
+boss_category = "rival"
+story_order = 18
+notes = "Twist Mountain — Cheren Battle (Player chose Snivy)"
+
+[[cheren-twist-mountain-snivy.party]]
+pokemon_id = "unfezant"
+level = 35
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-twist-mountain-snivy.party]]
+pokemon_id = "liepard"
+level = 35
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-twist-mountain-snivy.party]]
+pokemon_id = "simipour"
+level = 35
+ability = "gluttony"
+moves = ["scald", "acrobatics", "crunch", "work-up"]
+
+[[cheren-twist-mountain-snivy.party]]
+pokemon_id = "emboar"
+level = 37
+ability = "blaze"
+moves = ["arm-thrust", "heat-crash", "take-down", "work-up"]
+
+[cheren-twist-mountain-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "twist-mountain"
+boss_category = "rival"
+story_order = 18
+notes = "Twist Mountain — Cheren Battle (Player chose Tepig)"
+
+[[cheren-twist-mountain-tepig.party]]
+pokemon_id = "unfezant"
+level = 35
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-twist-mountain-tepig.party]]
+pokemon_id = "liepard"
+level = 35
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-twist-mountain-tepig.party]]
+pokemon_id = "simisage"
+level = 35
+ability = "gluttony"
+moves = ["seed-bomb", "acrobatics", "crunch", "work-up"]
+
+[[cheren-twist-mountain-tepig.party]]
+pokemon_id = "samurott"
+level = 37
+ability = "torrent"
+moves = ["razor-shell", "revenge", "slash", "aqua-jet"]
+
+[cheren-twist-mountain-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "twist-mountain"
+boss_category = "rival"
+story_order = 18
+notes = "Twist Mountain — Cheren Battle (Player chose Oshawott)"
+
+[[cheren-twist-mountain-oshawott.party]]
+pokemon_id = "unfezant"
+level = 35
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "swagger"]
+
+[[cheren-twist-mountain-oshawott.party]]
+pokemon_id = "liepard"
+level = 35
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "hone-claws"]
+
+[[cheren-twist-mountain-oshawott.party]]
+pokemon_id = "simisear"
+level = 35
+ability = "gluttony"
+moves = ["flamethrower", "acrobatics", "crunch", "work-up"]
+
+[[cheren-twist-mountain-oshawott.party]]
+pokemon_id = "serperior"
+level = 37
+ability = "overgrow"
+moves = ["leaf-blade", "giga-drain", "coil", "slam"]
+
+[bianca-route-8-snivy]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-8"
+boss_category = "rival"
+story_order = 20
+notes = "Route 8 — Bianca Battle (Player chose Snivy)"
+
+[[bianca-route-8-snivy.party]]
+pokemon_id = "stoutland"
+level = 38
+ability = "intimidate"
+moves = ["take-down", "crunch", "retaliate", "work-up"]
+
+[[bianca-route-8-snivy.party]]
+pokemon_id = "simisear"
+level = 38
+ability = "gluttony"
+moves = ["fire-blast", "crunch", "acrobatics", "yawn"]
+
+[[bianca-route-8-snivy.party]]
+pokemon_id = "musharna"
+level = 38
+ability = "forewarn"
+moves = ["psychic", "shadow-ball", "hypnosis", "calm-mind"]
+
+[[bianca-route-8-snivy.party]]
+pokemon_id = "samurott"
+level = 40
+ability = "torrent"
+moves = ["razor-shell", "aqua-tail", "megahorn", "revenge"]
+
+[bianca-route-8-tepig]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-8"
+boss_category = "rival"
+story_order = 20
+notes = "Route 8 — Bianca Battle (Player chose Tepig)"
+
+[[bianca-route-8-tepig.party]]
+pokemon_id = "stoutland"
+level = 38
+ability = "intimidate"
+moves = ["take-down", "crunch", "retaliate", "work-up"]
+
+[[bianca-route-8-tepig.party]]
+pokemon_id = "simipour"
+level = 38
+ability = "gluttony"
+moves = ["scald", "crunch", "acrobatics", "work-up"]
+
+[[bianca-route-8-tepig.party]]
+pokemon_id = "musharna"
+level = 38
+ability = "forewarn"
+moves = ["psychic", "shadow-ball", "hypnosis", "calm-mind"]
+
+[[bianca-route-8-tepig.party]]
+pokemon_id = "serperior"
+level = 40
+ability = "overgrow"
+moves = ["leaf-blade", "giga-drain", "coil", "wring-out"]
+
+[bianca-route-8-oshawott]
+name = "Bianca"
+trainer_class = "Rival"
+location_id = "unova-route-8"
+boss_category = "rival"
+story_order = 20
+notes = "Route 8 — Bianca Battle (Player chose Oshawott)"
+
+[[bianca-route-8-oshawott.party]]
+pokemon_id = "stoutland"
+level = 38
+ability = "intimidate"
+moves = ["take-down", "crunch", "retaliate", "work-up"]
+
+[[bianca-route-8-oshawott.party]]
+pokemon_id = "simisage"
+level = 38
+ability = "gluttony"
+moves = ["seed-bomb", "crunch", "acrobatics", "work-up"]
+
+[[bianca-route-8-oshawott.party]]
+pokemon_id = "musharna"
+level = 38
+ability = "forewarn"
+moves = ["psychic", "shadow-ball", "hypnosis", "calm-mind"]
+
+[[bianca-route-8-oshawott.party]]
+pokemon_id = "emboar"
+level = 40
+ability = "blaze"
+moves = ["flare-blitz", "brick-break", "head-smash", "heat-crash"]
+
+[cheren-route-10-snivy]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-10"
+boss_category = "rival"
+story_order = 22
+notes = "Route 10 — Final Cheren Battle (Player chose Snivy)"
+
+[[cheren-route-10-snivy.party]]
+pokemon_id = "unfezant"
+level = 43
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "quick-attack"]
+
+[[cheren-route-10-snivy.party]]
+pokemon_id = "liepard"
+level = 43
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "aerial-ace"]
+
+[[cheren-route-10-snivy.party]]
+pokemon_id = "simipour"
+level = 43
+ability = "gluttony"
+moves = ["scald", "crunch", "acrobatics", "focus-blast"]
+
+[[cheren-route-10-snivy.party]]
+pokemon_id = "emboar"
+level = 45
+ability = "blaze"
+moves = ["flare-blitz", "brick-break", "head-smash", "stone-edge"]
+
+[cheren-route-10-tepig]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-10"
+boss_category = "rival"
+story_order = 22
+notes = "Route 10 — Final Cheren Battle (Player chose Tepig)"
+
+[[cheren-route-10-tepig.party]]
+pokemon_id = "unfezant"
+level = 43
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "quick-attack"]
+
+[[cheren-route-10-tepig.party]]
+pokemon_id = "liepard"
+level = 43
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "aerial-ace"]
+
+[[cheren-route-10-tepig.party]]
+pokemon_id = "simisage"
+level = 43
+ability = "gluttony"
+moves = ["seed-bomb", "crunch", "acrobatics", "focus-blast"]
+
+[[cheren-route-10-tepig.party]]
+pokemon_id = "samurott"
+level = 45
+ability = "torrent"
+moves = ["razor-shell", "megahorn", "revenge", "surf"]
+
+[cheren-route-10-oshawott]
+name = "Cheren"
+trainer_class = "Rival"
+location_id = "unova-route-10"
+boss_category = "rival"
+story_order = 22
+notes = "Route 10 — Final Cheren Battle (Player chose Oshawott)"
+
+[[cheren-route-10-oshawott.party]]
+pokemon_id = "unfezant"
+level = 43
+ability = "big-pecks"
+moves = ["air-slash", "facade", "roost", "quick-attack"]
+
+[[cheren-route-10-oshawott.party]]
+pokemon_id = "liepard"
+level = 43
+ability = "limber"
+moves = ["night-slash", "slash", "fake-out", "aerial-ace"]
+
+[[cheren-route-10-oshawott.party]]
+pokemon_id = "simisear"
+level = 43
+ability = "gluttony"
+moves = ["flamethrower", "crunch", "acrobatics", "focus-blast"]
+
+[[cheren-route-10-oshawott.party]]
+pokemon_id = "serperior"
+level = 45
+ability = "overgrow"
+moves = ["leaf-blade", "giga-drain", "coil", "dragon-tail"]

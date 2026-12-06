@@ -1,0 +1,590 @@
+# Pokémon White 2 story progression order, key route adjacencies, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "snivy", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "tepig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "oshawott", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[aspertia-city]
+story_order = 2
+nearby = [{ location_id = "unova-route-19", direction = "North" }]
+trainer_ids = [
+  "hugh-1-snivy-aspertia",
+  "hugh-1-tepig-aspertia",
+  "hugh-1-oshawott-aspertia",
+  "leader-cheren",
+]
+
+[unova-route-19]
+story_order = 3
+nearby = [
+  { location_id = "aspertia-city", direction = "South" },
+  { location_id = "floccesy-town", direction = "North" },
+]
+
+[floccesy-town]
+story_order = 4
+nearby = [
+  { location_id = "unova-route-19", direction = "South" },
+  { location_id = "unova-route-20", direction = "East" },
+]
+
+[unova-route-20]
+story_order = 5
+nearby = [
+  { location_id = "floccesy-town", direction = "West" },
+  { location_id = "floccesy-ranch", direction = "North" },
+  { location_id = "virbank-city", direction = "East" },
+]
+
+[floccesy-ranch]
+story_order = 6
+nearby = [{ location_id = "unova-route-20", direction = "South" }]
+trainer_ids = [
+  "hugh-2-snivy-floccesy",
+  "hugh-2-tepig-floccesy",
+  "hugh-2-oshawott-floccesy",
+]
+
+[virbank-city]
+story_order = 7
+nearby = [
+  { location_id = "unova-route-20", direction = "West" },
+  { location_id = "virbank-complex", direction = "South" },
+  { location_id = "castelia-city", direction = "East" },
+]
+trainer_ids = [
+  "leader-roxie",
+]
+
+[virbank-complex]
+story_order = 8
+nearby = [{ location_id = "virbank-city", direction = "North" }]
+
+[castelia-city]
+story_order = 9
+nearby = [
+  { location_id = "virbank-city", direction = "West" },
+  { location_id = "castelia-sewers", direction = "South" },
+  { location_id = "skyarrow-bridge", direction = "East" },
+  { location_id = "unova-route-4", direction = "North" },
+]
+trainer_ids = [
+  "leader-burgh",
+]
+
+[castelia-sewers]
+story_order = 10
+nearby = [
+  { location_id = "castelia-city", direction = "North" },
+  { location_id = "relic-passage", direction = "East" },
+]
+
+[relic-passage]
+story_order = 11
+nearby = [
+  { location_id = "castelia-sewers", direction = "West" },
+  { location_id = "relic-castle", direction = "North" },
+  { location_id = "driftveil-city", direction = "North" },
+]
+
+[unova-route-4]
+story_order = 12
+nearby = [
+  { location_id = "castelia-city", direction = "South" },
+  { location_id = "desert-resort", direction = "West" },
+  { location_id = "nimbasa-city", direction = "North" },
+]
+trainer_ids = [
+  "colress-1-route-4",
+]
+
+[desert-resort]
+story_order = 13
+nearby = [
+  { location_id = "unova-route-4", direction = "East" },
+  { location_id = "relic-castle", direction = "North" },
+]
+
+[relic-castle]
+story_order = 14
+nearby = [
+  { location_id = "desert-resort", direction = "South" },
+  { location_id = "relic-passage", direction = "South" },
+]
+
+[nimbasa-city]
+name = "Nimbasa City"
+story_order = 15
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-4", direction = "South" },
+  { location_id = "unova-route-16", direction = "East" },
+  { location_id = "unova-route-5", direction = "West" },
+]
+trainer_ids = [
+  "leader-elesa",
+]
+
+[unova-route-16]
+story_order = 16
+nearby = [
+  { location_id = "nimbasa-city", direction = "West" },
+  { location_id = "lostlorn-forest", direction = "North" },
+  { location_id = "marvelous-bridge", direction = "East" },
+]
+
+[lostlorn-forest]
+story_order = 17
+nearby = [{ location_id = "unova-route-16", direction = "South" }]
+
+[unova-route-5]
+story_order = 18
+nearby = [
+  { location_id = "nimbasa-city", direction = "East" },
+  { location_id = "driftveil-drawbridge", direction = "West" },
+]
+
+[driftveil-drawbridge]
+story_order = 19
+nearby = [
+  { location_id = "unova-route-5", direction = "East" },
+  { location_id = "driftveil-city", direction = "West" },
+]
+
+[driftveil-city]
+story_order = 20
+nearby = [
+  { location_id = "driftveil-drawbridge", direction = "East" },
+  { location_id = "relic-passage", direction = "South" },
+  { location_id = "clay-tunnel", direction = "South" },
+  { location_id = "unova-route-6", direction = "North" },
+]
+trainer_ids = [
+  "leader-clay",
+]
+
+[unova-route-6]
+story_order = 21
+nearby = [
+  { location_id = "driftveil-city", direction = "South" },
+  { location_id = "mistralton-cave", direction = "North" },
+  { location_id = "chargestone-cave", direction = "West" },
+]
+
+[chargestone-cave]
+story_order = 22
+nearby = [
+  { location_id = "unova-route-6", direction = "East" },
+  { location_id = "mistralton-city", direction = "West" },
+]
+
+[mistralton-city]
+name = "Mistralton City"
+story_order = 23
+is_encounter_area = false
+nearby = [
+  { location_id = "chargestone-cave", direction = "East" },
+  { location_id = "unova-route-7", direction = "North" },
+  { location_id = "lentimas-town", direction = "East" },
+]
+trainer_ids = [
+  "leader-skyla",
+]
+
+[unova-route-7]
+story_order = 24
+nearby = [
+  { location_id = "mistralton-city", direction = "South" },
+  { location_id = "celestial-tower", direction = "East" },
+  { location_id = "twist-mountain", direction = "North" },
+]
+
+[celestial-tower]
+story_order = 25
+nearby = [{ location_id = "unova-route-7", direction = "West" }]
+
+[lentimas-town]
+name = "Lentimas Town"
+story_order = 26
+is_encounter_area = false
+nearby = [
+  { location_id = "mistralton-city", direction = "West" },
+  { location_id = "reversal-mountain", direction = "East" },
+]
+
+[reversal-mountain]
+story_order = 27
+nearby = [
+  { location_id = "lentimas-town", direction = "West" },
+  { location_id = "strange-house", direction = "North" },
+  { location_id = "undella-town", direction = "East" },
+]
+
+[strange-house]
+story_order = 28
+nearby = [{ location_id = "reversal-mountain", direction = "South" }]
+
+[undella-town]
+story_order = 29
+nearby = [
+  { location_id = "reversal-mountain", direction = "West" },
+  { location_id = "undella-bay", direction = "East" },
+  { location_id = "unova-route-13", direction = "North" },
+  { location_id = "unova-route-14", direction = "South" },
+]
+trainer_ids = [
+  "hugh-3-snivy-undella",
+  "hugh-3-tepig-undella",
+  "hugh-3-oshawott-undella",
+]
+
+[undella-bay]
+story_order = 30
+nearby = [
+  { location_id = "undella-town", direction = "West" },
+  { location_id = "seaside-cave", direction = "North" },
+]
+
+[unova-route-14]
+story_order = 31
+nearby = [
+  { location_id = "undella-town", direction = "North" },
+  { location_id = "abundant-shrine", direction = "West" },
+  { location_id = "white-forest", direction = "South" },
+]
+
+[abundant-shrine]
+story_order = 32
+nearby = [{ location_id = "unova-route-14", direction = "East" }]
+
+[unova-route-13]
+story_order = 33
+nearby = [
+  { location_id = "undella-town", direction = "South" },
+  { location_id = "lacunosa-town", direction = "West" },
+  { location_id = "giant-chasm", direction = "North" },
+]
+
+[lacunosa-town]
+name = "Lacunosa Town"
+story_order = 34
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-13", direction = "East" },
+  { location_id = "unova-route-12", direction = "West" },
+]
+trainer_ids = [
+  "zinzolin-1-lacunosa",
+]
+
+[unova-route-12]
+story_order = 35
+nearby = [
+  { location_id = "lacunosa-town", direction = "East" },
+  { location_id = "village-bridge", direction = "West" },
+]
+
+[village-bridge]
+story_order = 36
+nearby = [
+  { location_id = "unova-route-12", direction = "East" },
+  { location_id = "unova-route-11", direction = "West" },
+]
+
+[unova-route-11]
+story_order = 37
+nearby = [
+  { location_id = "village-bridge", direction = "East" },
+  { location_id = "opelucid-city", direction = "West" },
+]
+
+[opelucid-city]
+name = "Opelucid City"
+story_order = 38
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-11", direction = "East" },
+  { location_id = "unova-route-9", direction = "West" },
+]
+trainer_ids = [
+  "leader-drayden",
+  "zinzolin-2-opelucid",
+]
+
+[unova-route-9]
+story_order = 39
+nearby = [
+  { location_id = "opelucid-city", direction = "East" },
+  { location_id = "tubeline-bridge", direction = "West" },
+]
+
+[seaside-cave]
+story_order = 40
+nearby = [
+  { location_id = "undella-bay", direction = "South" },
+  { location_id = "unova-route-21", direction = "North" },
+]
+
+[unova-route-21]
+story_order = 41
+nearby = [
+  { location_id = "seaside-cave", direction = "South" },
+  { location_id = "humilau-city", direction = "North" },
+]
+
+[humilau-city]
+story_order = 42
+nearby = [
+  { location_id = "unova-route-21", direction = "South" },
+  { location_id = "unova-route-22", direction = "West" },
+]
+trainer_ids = [
+  "leader-marlon",
+]
+
+[unova-route-22]
+story_order = 43
+nearby = [
+  { location_id = "humilau-city", direction = "East" },
+  { location_id = "giant-chasm", direction = "West" },
+]
+
+[plasma-frigate]
+name = "Plasma Frigate"
+story_order = 44
+is_encounter_area = false
+nearby = [{ location_id = "giant-chasm", direction = "East" }]
+trainer_ids = [
+  "zinzolin-3-plasma-frigate",
+  "colress-2-plasma-frigate",
+]
+
+[giant-chasm]
+story_order = 45
+nearby = [
+  { location_id = "unova-route-22", direction = "East" },
+  { location_id = "unova-route-13", direction = "South" },
+  { location_id = "plasma-frigate", direction = "West" },
+  { location_id = "unova-route-23", direction = "North" },
+]
+trainer_ids = [
+  "ghetsis-giant-chasm",
+]
+
+[unova-route-23]
+story_order = 46
+nearby = [
+  { location_id = "giant-chasm", direction = "South" },
+  { location_id = "unova-victory-road-2", direction = "North" },
+]
+
+[unova-victory-road-2]
+story_order = 47
+nearby = [
+  { location_id = "unova-route-23", direction = "South" },
+  { location_id = "unova-victory-road", direction = "West" },
+  { location_id = "unova-pokemon-league", direction = "North" },
+]
+trainer_ids = [
+  "hugh-4-snivy-victory-road",
+  "hugh-4-tepig-victory-road",
+  "hugh-4-oshawott-victory-road",
+]
+
+[unova-pokemon-league]
+name = "Pokémon League"
+story_order = 48
+is_encounter_area = false
+nearby = [{ location_id = "unova-victory-road-2", direction = "South" }]
+trainer_ids = [
+  "elite-four-shauntal",
+  "elite-four-grimsley",
+  "elite-four-caitlin",
+  "elite-four-marshal",
+  "champion-iris",
+]
+
+# Optional & post-game locations
+
+[unova-victory-road]
+nearby = [{ location_id = "unova-victory-road-2", direction = "East" }]
+
+[mistralton-cave]
+nearby = [
+  { location_id = "unova-route-6", direction = "South" },
+  { location_id = "guidance-chamber", direction = "North" },
+]
+
+[guidance-chamber]
+nearby = [{ location_id = "mistralton-cave", direction = "South" }]
+
+[white-forest]
+name = "White Forest"
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-14", direction = "North" },
+  { location_id = "unova-route-15", direction = "West" },
+]
+
+[unova-route-15]
+nearby = [
+  { location_id = "white-forest", direction = "East" },
+  { location_id = "marvelous-bridge", direction = "West" },
+]
+
+[marvelous-bridge]
+nearby = [
+  { location_id = "unova-route-15", direction = "East" },
+  { location_id = "unova-route-16", direction = "West" },
+]
+
+[tubeline-bridge]
+name = "Tubeline Bridge"
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-9", direction = "East" },
+  { location_id = "unova-route-8", direction = "West" },
+]
+
+[unova-route-8]
+nearby = [
+  { location_id = "tubeline-bridge", direction = "East" },
+  { location_id = "moor-of-icirrus", direction = "North" },
+  { location_id = "icirrus-city", direction = "West" },
+]
+
+[moor-of-icirrus]
+nearby = [{ location_id = "unova-route-8", direction = "South" }]
+
+[icirrus-city]
+nearby = [
+  { location_id = "unova-route-8", direction = "East" },
+  { location_id = "dragonspiral-tower", direction = "North" },
+  { location_id = "twist-mountain", direction = "West" },
+]
+
+[dragonspiral-tower]
+nearby = [{ location_id = "icirrus-city", direction = "South" }]
+
+[twist-mountain]
+nearby = [
+  { location_id = "icirrus-city", direction = "East" },
+  { location_id = "unova-route-7", direction = "South" },
+  { location_id = "clay-tunnel", direction = "West" },
+]
+
+[clay-tunnel]
+nearby = [
+  { location_id = "driftveil-city", direction = "North" },
+  { location_id = "twist-mountain", direction = "East" },
+  { location_id = "underground-ruins", direction = "South" },
+]
+
+[underground-ruins]
+nearby = [
+  { location_id = "clay-tunnel", direction = "North" },
+  { location_id = "rocky-mountain-room", direction = "East" },
+  { location_id = "glacier-room", direction = "West" },
+  { location_id = "iron-room", direction = "South" },
+]
+
+[rocky-mountain-room]
+nearby = [{ location_id = "underground-ruins", direction = "West" }]
+
+[glacier-room]
+nearby = [{ location_id = "underground-ruins", direction = "East" }]
+
+[iron-room]
+nearby = [{ location_id = "underground-ruins", direction = "North" }]
+
+[skyarrow-bridge]
+name = "Skyarrow Bridge"
+is_encounter_area = false
+nearby = [
+  { location_id = "castelia-city", direction = "West" },
+  { location_id = "pinwheel-forest", direction = "East" },
+]
+
+[pinwheel-forest]
+nearby = [
+  { location_id = "skyarrow-bridge", direction = "West" },
+  { location_id = "nacrene-city", direction = "East" },
+]
+
+[nacrene-city]
+nearby = [
+  { location_id = "pinwheel-forest", direction = "West" },
+  { location_id = "unova-route-3", direction = "East" },
+]
+
+[unova-route-3]
+nearby = [
+  { location_id = "nacrene-city", direction = "West" },
+  { location_id = "wellspring-cave", direction = "North" },
+  { location_id = "striaton-city", direction = "East" },
+]
+
+[wellspring-cave]
+nearby = [{ location_id = "unova-route-3", direction = "South" }]
+
+[striaton-city]
+nearby = [
+  { location_id = "unova-route-3", direction = "West" },
+  { location_id = "dreamyard", direction = "East" },
+  { location_id = "unova-route-2", direction = "South" },
+]
+
+[dreamyard]
+nearby = [{ location_id = "striaton-city", direction = "West" }]
+
+[unova-route-2]
+nearby = [
+  { location_id = "striaton-city", direction = "North" },
+  { location_id = "accumula-town", direction = "South" },
+]
+
+[accumula-town]
+name = "Accumula Town"
+is_encounter_area = false
+nearby = [
+  { location_id = "unova-route-2", direction = "North" },
+  { location_id = "unova-route-1", direction = "South" },
+]
+
+[unova-route-1]
+nearby = [
+  { location_id = "accumula-town", direction = "North" },
+  { location_id = "nuvema-town", direction = "South" },
+  { location_id = "unova-route-17", direction = "West" },
+]
+
+[nuvema-town]
+name = "Nuvema Town"
+is_encounter_area = false
+nearby = [{ location_id = "unova-route-1", direction = "North" }]
+
+[unova-route-17]
+nearby = [
+  { location_id = "unova-route-1", direction = "East" },
+  { location_id = "unova-route-18", direction = "West" },
+]
+
+[unova-route-18]
+nearby = [
+  { location_id = "unova-route-17", direction = "East" },
+  { location_id = "p2-laboratory", direction = "North" },
+]
+
+[p2-laboratory]
+nearby = [{ location_id = "unova-route-18", direction = "South" }]
+
+[nature-sanctuary]
+nearby = [{ location_id = "mistralton-city", direction = "West" }]
