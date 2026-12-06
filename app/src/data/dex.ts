@@ -33,6 +33,7 @@ export interface DerivedDexIndex {
   >;
   bosses: Array<{ id: string; trainer: TrainerEntry }>;
   gymLeaders: Array<{ id: string; trainer: TrainerEntry }>;
+  storyBattles: Array<{ id: string; trainer: TrainerEntry }>;
   storyLocations: Array<{ id: string; location: LocationEntry }>;
   pokemonByType: Record<string, string[]>;
   pokemonByAbility: Record<string, string[]>;
@@ -329,6 +330,19 @@ function buildReverseIndices(bundle: GameBundle): {
 }
 
 /**
+ * Return true if a trainer is tagged as a major story battle (Rival, Evil Team, or Story wall).
+ */
+export function isMajorStoryBattle(
+  trainer: Pick<TrainerEntry, "boss_category">,
+): boolean {
+  return (
+    trainer.boss_category === "rival" ||
+    trainer.boss_category === "evil_team" ||
+    trainer.boss_category === "story"
+  );
+}
+
+/**
  * Build derived lookup indices and sorted progression lists from a loaded `GameBundle`.
  */
 export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
@@ -362,6 +376,15 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
         (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999),
     );
 
+  const storyBattles = Object.entries(bundle.trainers)
+    .filter(([, trainer]) => isMajorStoryBattle(trainer))
+    .map(([id, trainer]) => ({ id, trainer }))
+    .sort(
+      (a, b) =>
+        (a.trainer.story_order ?? 999) - (b.trainer.story_order ?? 999) ||
+        a.trainer.name.localeCompare(b.trainer.name),
+    );
+
   const storyLocations = Object.entries(bundle.locations)
     .filter(
       ([, location]) =>
@@ -381,6 +404,7 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
     preEvolutionByPokemon,
     bosses,
     gymLeaders,
+    storyBattles,
     storyLocations,
     pokemonByType,
     pokemonByAbility,
@@ -445,10 +469,12 @@ export {
   findDupeEncounter,
   getActiveLevelCap,
   getBadgesEarned,
+  getDisplayedBossEntries,
   getLocationDisplayName,
   getNextBoss,
   getRunStarterRootSlug,
   getTrainerRouteQueue,
+  type BossDisplayEntry,
   type TrainerRouteQueue,
 } from "../state/runQueries";
 

@@ -9,6 +9,7 @@ import {
   findDupeEncounter,
   formatTrainerDisplayName,
   getBadgesEarned,
+  getDisplayedBossEntries,
   getGameStarterSlugs,
   getLocationDisplayName,
   getLocationEncounterAreas,
@@ -212,6 +213,75 @@ describe("getLocationDisplayName", () => {
       "Hearthome City (Egg)",
     );
     expect(getLocationDisplayName(platinumBundle, run, "unknown-loc")).toBe("unknown-loc");
+  });
+});
+
+describe("getDisplayedBossEntries", () => {
+  it("supports Gym Leaders, Elite Four & Champion, and chronologically interleaved Major Story Battles", () => {
+    const emptyRun = { encounters: {}, beatenTrainers: {} };
+
+    // Indexes all 27 raw Platinum story battle entries (6x3 Rival + 9 Evil Team)
+    expect(dexIndex.storyBattles).toHaveLength(27);
+
+    // Default: Gym Leaders only (8)
+    const gymsOnly = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: false,
+      showStoryBattles: false,
+    });
+    expect(gymsOnly).toHaveLength(8);
+    expect(gymsOnly[0].id).toBe("leader-roark");
+    expect(gymsOnly[7].id).toBe("leader-volkner");
+
+    // Elite Four & Champion toggled on (13)
+    const withLeague = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: true,
+      showStoryBattles: false,
+    });
+    expect(withLeague).toHaveLength(13);
+    expect(withLeague[12].id).toBe("champion-cynthia");
+
+    // Major Story Battles toggled on without starter logged -> deduplicates Rival slots (8 + 6 + 9 = 23)
+    const withStoryNoStarter = getDisplayedBossEntries(platinumBundle, dexIndex, emptyRun, {
+      showLeague: false,
+      showStoryBattles: true,
+    });
+    expect(withStoryNoStarter).toHaveLength(23);
+    expect(withStoryNoStarter[0].trainer.boss_category).toBe("rival");
+    expect(withStoryNoStarter[0].isStarterPlaceholder).toBe(true);
+    expect(withStoryNoStarter[2].id).toBe("leader-roark");
+    expect(withStoryNoStarter[3].id).toBe("mars-1-valley-windworks");
+    expect(withStoryNoStarter[4].id).toBe("leader-gardenia");
+    expect(withStoryNoStarter[5].id).toBe("jupiter-1-tgeb");
+
+    // Both toggles on with a logged evolved starter (Empoleon -> piplup family) -> 28 chronological fights
+    const piplupRun = {
+      encounters: {
+        starter: {
+          locationId: "starter",
+          outcome: "caught" as const,
+          pokemonSlug: "empoleon",
+          nickname: "Pip",
+          status: "alive" as const,
+        },
+      },
+      beatenTrainers: {},
+    };
+    const allFights = getDisplayedBossEntries(platinumBundle, dexIndex, piplupRun, {
+      showLeague: true,
+      showStoryBattles: true,
+    });
+    expect(allFights).toHaveLength(28);
+    expect(allFights[0].id).toBe("rival-1-piplup-r201");
+    expect(allFights[0].isStarterPlaceholder).toBe(false);
+    expect(allFights[1].id).toBe("rival-2-piplup-r203");
+    expect(allFights[2].id).toBe("leader-roark");
+    expect(allFights[19].id).toBe("mars-and-jupiter-spear-pillar");
+    expect(allFights[20].id).toBe("cyrus-3-distortion-world");
+    expect(allFights[22].id).toBe("rival-6-piplup-pokemon-league");
+    expect(allFights[27].id).toBe("champion-cynthia");
+
+    // Progression helpers remain strictly governed by Gym/League bosses
+    expect(getNextBoss(dexIndex, {})?.id).toBe("leader-roark");
   });
 });
 

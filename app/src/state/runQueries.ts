@@ -119,6 +119,93 @@ export function filterTrainersForStarter(
   });
 }
 
+export interface BossDisplayEntry {
+  id: string;
+  trainer: TrainerEntry;
+  /** True when this entry is a starter-dependent rival battle shown as a fallback before a starter is logged. */
+  isStarterPlaceholder: boolean;
+}
+
+/**
+ * Resolve the ordered list of boss cards for the Run overview based on the active toggles:
+ * - Default: Gym Leaders only (or all bosses if the game defines no badge gym leaders).
+ * - `showLeague`: includes Elite Four & Champion alongside Gym Leaders.
+ * - `showStoryBattles`: interleaves Major Story Battles (Rival, Evil Team, Story) in
+ *   chronological `story_order`, automatically filtering starter-dependent rival fights to
+ *   the player's logged starter (or collapsing to one representative slot if no starter is logged).
+ */
+export function getDisplayedBossEntries(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  options: { showLeague: boolean; showStoryBattles: boolean },
+): BossDisplayEntry[] {
+  const baseBosses =
+    options.showLeague || index.gymLeaders.length === 0
+      ? index.bosses
+      : index.gymLeaders;
+
+  const entries: BossDisplayEntry[] = baseBosses.map(({ id, trainer }) => ({
+    id,
+    trainer,
+    isStarterPlaceholder: false,
+  }));
+
+  if (!options.showStoryBattles || index.storyBattles.length === 0) {
+    return entries;
+  }
+
+  const starterRoot = getRunStarterRootSlug(index, run);
+  const seenRivalSlots = new Map<string, number>();
+
+  for (const { id, trainer } of index.storyBattles) {
+    const variant = getTrainerStarterVariant(id, trainer, bundle);
+    if (variant !== null) {
+      if (starterRoot !== null) {
+        if (variant !== starterRoot) {
+          continue;
+        }
+        entries.push({ id, trainer, isStarterPlaceholder: false });
+      } else {
+        const slotKey =
+          trainer.story_order != null
+            ? `order:${trainer.story_order}`
+            : `loc:${trainer.location_id ?? id}`;
+        const existingIndex = seenRivalSlots.get(slotKey);
+        const isBeaten = Boolean(run.beatenTrainers[id]?.beaten);
+        if (existingIndex === undefined) {
+          seenRivalSlots.set(slotKey, entries.length);
+          entries.push({ id, trainer, isStarterPlaceholder: true });
+        } else if (
+          isBeaten &&
+          !run.beatenTrainers[entries[existingIndex].id]?.beaten
+        ) {
+          entries[existingIndex] = { id, trainer, isStarterPlaceholder: true };
+        }
+      }
+      continue;
+    }
+
+    entries.push({ id, trainer, isStarterPlaceholder: false });
+  }
+
+  entries.sort((a, b) => {
+    const orderA =
+      a.trainer.story_order ??
+      (a.trainer.boss_order != null ? a.trainer.boss_order * 10 : 9999);
+    const orderB =
+      b.trainer.story_order ??
+      (b.trainer.boss_order != null ? b.trainer.boss_order * 10 : 9999);
+    return (
+      orderA - orderB ||
+      (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999) ||
+      a.trainer.name.localeCompare(b.trainer.name)
+    );
+  });
+
+  return entries;
+}
+
 export interface TrainerRouteQueue {
   title: string;
   trainerIds: string[];
