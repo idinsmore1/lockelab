@@ -395,7 +395,7 @@ function CalcFieldPanel({
   return (
     <aside
       aria-label="Field conditions"
-      className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs space-y-3">
+      className="h-full rounded-xl border border-slate-200 bg-white p-3 shadow-xs space-y-3">
       {/* Option B: Speed Check Header */}
       <div className={`rounded-lg border px-2.5 py-2 space-y-1 ${speedBoxTone}`}>
         <div className="flex items-center justify-between gap-2">
@@ -591,11 +591,10 @@ interface CalcSidePanelProps {
   catalog: SharedOptionsCatalog;
   onChange: (next: CalcPokemonState) => void;
   onOpenTab?: OpenTab;
-  topSlot?: ReactElement;
 }
 
 /** One editable Pokémon card; used for both the attacker (left) and defender (right). */
-function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab, topSlot }: CalcSidePanelProps): ReactElement {
+function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: CalcSidePanelProps): ReactElement {
   const pokemon = bundle.pokemon[state.pokemonSlug];
   const set = (patch: Partial<CalcPokemonState>): void => onChange({ ...state, ...patch });
   const aria = (what: string): string => `${side} ${what}`;
@@ -651,7 +650,7 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab, topS
     set({ [field]: { ...state[field], [stat]: value } });
 
   return (
-    <section className={`rounded-xl border bg-white shadow-xs ${THEME[side].border} p-4 space-y-3`}>
+    <section className={`h-full rounded-xl border bg-white shadow-xs ${THEME[side].border} p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
         <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${THEME[side].badge}`}>
           {side === "player" ? <Shield className="h-3 w-3" /> : <Swords className="h-3 w-3" />}
@@ -659,7 +658,6 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab, topS
         </span>
         {state.label && <span className="truncate text-xs font-medium text-slate-500">{state.label}</span>}
       </div>
-      {topSlot}
       {/* Header: Sprite, Species, Types, Level, Status, HP % */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5">
         {pokemon ? <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={48} /> : spriteFallback}
@@ -1156,101 +1154,110 @@ export function DamageCalcWorkspace({
     );
   };
 
-  const opponentTopSlot = (
-    <div className="space-y-2">
-      <div className="space-y-1.5">
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={trainerSearch}
-              onChange={(e) => setTrainerSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && trainerSearch) {
-                  setTrainerSearch("");
-                } else if (e.key === "Enter" && trainerSearchResults.length > 0) {
-                  e.preventDefault();
-                  handleSelectTrainer(trainerSearchResults[0].id, { syncQueue: true });
-                }
-              }}
-              placeholder="Search trainers or gyms..."
-              aria-label="Filter opponent trainers"
-              enterKeyHint="search"
-              className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none" />
-            {trainerSearch && (
-              <button
-                type="button"
-                onClick={() => setTrainerSearch("")}
-                aria-label="Clear trainer search"
-                className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600">
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-            {trainerSearch.trim().length > 0 && (
-              <div
-                role="listbox"
-                aria-label="Matching trainers"
-                className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                {trainerSearchResults.length === 0 ? (
-                  <div className="px-2.5 py-2 text-xs text-slate-500">No matching trainers</div>
-                ) : (
-                  trainerSearchResults.map(({ id, trainer }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="option"
-                      aria-selected={id === selectedTrainerId}
-                      onClick={() => handleSelectTrainer(id, { syncQueue: true })}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800">
-                      <span className="truncate font-medium">{formatTrainerDisplayName(trainer)}</span>
-                      {locationName(trainer) &&<span className="shrink-0 text-[10px] text-slate-500">{locationName(trainer)}</span>}
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
-          <select aria-label="Opponent trainer" value={selectedTrainerId ?? ""} onChange={(e) => handleSelectTrainer(e.target.value, { syncQueue: true })} className={`w-full ${SELECT_CLS}`}>
-            {!isActiveTrainerInFiltered && activeTrainer && selectedTrainerId &&<option value={selectedTrainerId}>{formatTrainerDisplayName(activeTrainer)} (Current)</option>}
-            {filteredBosses.length > 0 && (
-              <optgroup label="Bosses (Gyms & E4)">
-                {filteredBosses.map(({ id, trainer }) => (
-                  <option key={`boss:${id}`} value={id}>
-                    {formatTrainerDisplayName(trainer)}{trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {filteredAllTrainers.length > 0 && (
-              <optgroup label="All Trainers">
-                {filteredAllTrainers.map(({ id, trainer }) => (
-                  <option key={`all:${id}`} value={id}>
-                    {formatTrainerDisplayName(trainer)}{locationName(trainer) ? ` — ${locationName(trainer)}` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </div>
-        {!isQueueActive && activeTrainer && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-            <span className="truncate">
+  const opponentSelectorDock = (
+    <section
+      aria-label="Opponent trainer selector"
+      className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} space-y-2.5 ${
+        mobileActiveSide === "opponent" ? "block" : "hidden lg:block"
+      }`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>
+          Opponent Trainer
+        </span>
+        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+          {!isQueueActive && activeTrainer && (
+            <span className="hidden max-w-[200px] truncate sm:inline">
               {activeTrainer.trainer_class} {activeTrainer.name}
               {locationName(activeTrainer) ? ` · ${locationName(activeTrainer)}` : ""}
             </span>
-            {trainerCardLink}
-          </div>
-        )}
+          )}
+          {trainerCardLink}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={trainerSearch}
+            onChange={(e) => setTrainerSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && trainerSearch) {
+                setTrainerSearch("");
+              } else if (e.key === "Enter" && trainerSearchResults.length > 0) {
+                e.preventDefault();
+                handleSelectTrainer(trainerSearchResults[0].id, { syncQueue: true });
+              }
+            }}
+            placeholder="Search trainers or gyms..."
+            aria-label="Filter opponent trainers"
+            enterKeyHint="search"
+            className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none" />
+          {trainerSearch && (
+            <button
+              type="button"
+              onClick={() => setTrainerSearch("")}
+              aria-label="Clear trainer search"
+              className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600">
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {trainerSearch.trim().length > 0 && (
+            <div
+              role="listbox"
+              aria-label="Matching trainers"
+              className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+              {trainerSearchResults.length === 0 ? (
+                <div className="px-2.5 py-2 text-xs text-slate-500">No matching trainers</div>
+              ) : (
+                trainerSearchResults.map(({ id, trainer }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="option"
+                    aria-selected={id === selectedTrainerId}
+                    onClick={() => handleSelectTrainer(id, { syncQueue: true })}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800">
+                    <span className="truncate font-medium">{formatTrainerDisplayName(trainer)}</span>
+                    {locationName(trainer) && <span className="shrink-0 text-[10px] text-slate-500">{locationName(trainer)}</span>}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+        <select aria-label="Opponent trainer" value={selectedTrainerId ?? ""} onChange={(e) => handleSelectTrainer(e.target.value, { syncQueue: true })} className={`w-full ${SELECT_CLS}`}>
+          {!isActiveTrainerInFiltered && activeTrainer && selectedTrainerId && <option value={selectedTrainerId}>{formatTrainerDisplayName(activeTrainer)} (Current)</option>}
+          {filteredBosses.length > 0 && (
+            <optgroup label="Bosses (Gyms & E4)">
+              {filteredBosses.map(({ id, trainer }) => (
+                <option key={`boss:${id}`} value={id}>
+                  {formatTrainerDisplayName(trainer)}{trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : ""}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {filteredAllTrainers.length > 0 && (
+            <optgroup label="All Trainers">
+              {filteredAllTrainers.map(({ id, trainer }) => (
+                <option key={`all:${id}`} value={id}>
+                  {formatTrainerDisplayName(trainer)}{locationName(trainer) ? ` — ${locationName(trainer)}` : ""}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
       </div>
       {isQueueActive && trainerQueue && (
-        <div className={`space-y-2 rounded-lg border p-2.5 ${THEME.player.group}`}>
+        <div className={`space-y-1.5 rounded-lg border p-2 ${THEME.player.group}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
                 {trainerQueue.title}
               </span>
-              <span className="text-[11px] font-medium text-slate-600 tabular-nums">Trainer {Math.max(activeQueueIndex, 0) + 1} of {validQueueIds.length}</span>
+              <span className="text-[11px] font-medium text-slate-600 tabular-nums">
+                Trainer {Math.max(activeQueueIndex, 0) + 1} of {validQueueIds.length}
+              </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <div className="inline-flex items-center rounded-md border border-slate-200 bg-white">
@@ -1287,7 +1294,7 @@ export function DamageCalcWorkspace({
               )}
             </div>
           </div>
-          <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:max-h-24 sm:flex-wrap sm:overflow-y-auto sm:pb-0">
+          <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:max-h-20 sm:flex-wrap sm:overflow-y-auto sm:pb-0">
             {validQueueIds.map((id) => {
               const trainer = bundle.trainers[id];
               const label = formatTrainerDisplayName(trainer);
@@ -1311,12 +1318,6 @@ export function DamageCalcWorkspace({
               );
             })}
           </div>
-          {activeTrainer && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-indigo-200/60 pt-1.5 text-[11px] text-slate-500">
-              <span className="truncate">{formatTrainerDisplayName(activeTrainer)}</span>
-              {trainerCardLink}
-            </div>
-          )}
         </div>
       )}
       {activeTrainer && activeTrainer.party.length > 0 && (
@@ -1333,13 +1334,32 @@ export function DamageCalcWorkspace({
           })}
         </PickStrip>
       )}
-    </div>
+    </section>
   );
 
-  const playerTopSlot = (
-    <div className="space-y-2">
-      {aliveCaught.length > 0 && (
-        <PickStrip label="Party & Box">
+  const playerSelectorDock = (
+    <section
+      aria-label="Your team selector"
+      className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} space-y-2.5 ${
+        mobileActiveSide === "player" ? "block" : "hidden lg:block"
+      }`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>
+          Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}
+        </span>
+        <label className="flex min-w-[180px] items-center gap-1.5 text-xs">
+          <span className="shrink-0 text-[11px] font-medium text-slate-500">Custom</span>
+          <select
+            aria-label="Custom player Pokémon"
+            value={playerState.pokemonSlug}
+            onChange={(e) => handleSelectCustomPlayerPokemon(e.target.value)}
+            className={`min-w-0 flex-1 ${SELECT_CLS}`}>
+            {pokemonOptions}
+          </select>
+        </label>
+      </div>
+      {aliveCaught.length > 0 ? (
+        <div className={`${STRIP_CLS} sm:max-h-28 sm:overflow-y-auto`}>
           {aliveCaught.map((record) => {
             const species = record.pokemonSlug ? bundle.pokemon[record.pokemonSlug] : undefined;
             if (!species) return null;
@@ -1348,20 +1368,17 @@ export function DamageCalcWorkspace({
                 <PokemonBoxIcon pokemon={species} className="h-5 w-7" />
                 <span className="max-w-[96px] truncate">{record.nickname.trim() || species.display_name}</span>
                 <span className="text-[10px] text-slate-500">Lv.{record.level ?? 50}</span>
-                {record.status === "party" &&<span className="rounded bg-indigo-100 px-1 text-[9px] font-semibold text-indigo-700 uppercase">P</span>}
+                {record.status === "party" && <span className="rounded bg-indigo-100 px-1 text-[9px] font-semibold text-indigo-700 uppercase">P</span>}
               </PickChip>
             );
           })}
-        </PickStrip>
+        </div>
+      ) : (
+        <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+          No caught Pokémon in this run yet — pick any species from Custom above.
+        </p>
       )}
-      {/* Custom Pokémon Selector */}
-      <label className="flex items-center gap-2 text-xs">
-        <span className="shrink-0 font-medium text-slate-600">Custom Pokémon</span>
-        <select aria-label="Custom player Pokémon" value={playerState.pokemonSlug} onChange={(e) => handleSelectCustomPlayerPokemon(e.target.value)} className={`min-w-0 flex-1 ${SELECT_CLS}`}>
-          {pokemonOptions}
-        </select>
-      </label>
-    </div>
+    </section>
   );
 
   const fieldPanel = (
@@ -1450,8 +1467,14 @@ export function DamageCalcWorkspace({
         })}
       </div>
 
-      {/* 3. Three-Column Matchup Editor (Your Pokémon | Centered Field on xl+ | Opponent Pokémon) */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
+      {/* 3. Split Selector Dock (Team Picker | Opponent Trainer & Route Queue) */}
+      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+        {playerSelectorDock}
+        {opponentSelectorDock}
+      </div>
+
+      {/* 4. Symmetrical Three-Column Matchup Editor (Your Pokémon | Centered Field on xl+ | Opponent Pokémon) */}
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
         <div className={mobileActiveSide === "player" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
           <CalcSidePanel
             side="player"
@@ -1460,7 +1483,6 @@ export function DamageCalcWorkspace({
             catalog={catalog}
             onChange={setPlayerState}
             onOpenTab={onOpenTab}
-            topSlot={playerTopSlot}
           />
         </div>
         <div className="hidden min-w-0 xl:block">{fieldPanel}</div>
@@ -1472,7 +1494,6 @@ export function DamageCalcWorkspace({
             catalog={catalog}
             onChange={setOpponentState}
             onOpenTab={onOpenTab}
-            topSlot={opponentTopSlot}
           />
         </div>
       </div>
