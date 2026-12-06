@@ -364,7 +364,7 @@ export function EncounterModal({
               <span className="block text-xs font-medium text-slate-700">
                 {isStarterSlot ? "Choose your starter" : "Wild Pokémon here"}
               </span>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                 {wildChips.map((chip) => {
                   const selected = pokemonSlug === chip.slug;
                   const chipPokemon = bundle.pokemon[chip.slug];
@@ -373,26 +373,35 @@ export function EncounterModal({
                       key={chip.slug}
                       type="button"
                       onClick={() => selectSpecies(chip.slug, chip.minLevel)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                      className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition cursor-pointer ${
                         selected
                           ? "border-indigo-600 bg-indigo-50 text-indigo-900"
                           : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
-                      {isStarterSlot && chipPokemon && <PokemonBoxIcon pokemon={chipPokemon} />}
-                      <span>{chip.displayName}</span>
-                      <span className="text-[11px] font-normal text-slate-400">
-                        Lv.{chip.minLevel}
-                        {chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}
-                      </span>
-                      {!isStarterSlot && chip.isDupe && (
-                        <span
-                          title={chip.dupeLabel ? `Dupe of ${chip.dupeLabel}` : "Already caught in this family"}
-                          className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
-                        >
-                          Dupe
-                        </span>
+                      {chipPokemon && (
+                        <PokemonBoxIcon
+                          pokemon={chipPokemon}
+                          className="h-8 w-9 -my-1 -translate-y-0.5"
+                        />
                       )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">{chip.displayName}</span>
+                        <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">
+                          <span>
+                            Lv.{chip.minLevel}
+                            {chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}
+                          </span>
+                          {!isStarterSlot && chip.isDupe && (
+                            <span
+                              title={chip.dupeLabel ? `Dupe of ${chip.dupeLabel}` : "Already caught in this family"}
+                              className="rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-800"
+                            >
+                              Dupe
+                            </span>
+                          )}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
