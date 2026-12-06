@@ -1,6 +1,6 @@
 [project]
 name = "catchem"
-version = "0.3.1"
+version = "0.3.2"
 description = "Data pipeline and TOML compiler for the catchem Pokemon Nuzlocke tracker"
 readme = "README.md"
 requires-python = ">=3.13"
