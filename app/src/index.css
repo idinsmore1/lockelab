@@ -721,7 +721,12 @@
 [data-theme-mode="dark"] .bg-white\/80,
 [data-theme-mode="dark"] .bg-white\/70,
 [data-theme-mode="dark"] .bg-white\/60,
-[data-theme-mode="dark"] .focus\:bg-white:focus {
+[data-theme-mode="dark"] .focus\:bg-white:focus,
+[data-theme="warm"] .bg-white,
+[data-theme="warm"] .bg-white\/95,
+[data-theme="warm"] .bg-white\/90,
+[data-theme="warm"] .bg-white\/70,
+[data-theme="warm"] .focus\:bg-white:focus {
   background-color: var(--ce-surface);
 }
 
@@ -730,7 +735,8 @@
   background-color: var(--ce-surface-muted);
 }
 
-[data-theme-mode="dark"] .to-white {
+[data-theme-mode="dark"] .to-white,
+[data-theme="warm"] .to-white {
   --tw-gradient-to: var(--ce-surface);
 }
 
@@ -757,11 +763,7 @@
   background-color: rgba(0, 0, 0, 0.58);
 }
 
-/* Prevent jarring white ring offsets and native select option flashes in dark mode */
-[data-theme-mode="dark"] {
-  --tw-ring-offset-color: var(--ce-surface);
-}
-
+/* Prevent jarring white ring offsets, native select option flashes, and soften pastel tints in dark mode */
 [data-theme-mode="dark"] select option {
   background-color: var(--ce-surface);
   color: var(--ce-text);
@@ -794,8 +796,8 @@
   background-color: #1e293b;
 }
 
-/* Soften light-pastel status & boss-type tints in dark mode */
 [data-theme-mode="dark"] {
+  --tw-ring-offset-color: var(--ce-surface);
   --color-amber-50: rgba(245, 158, 11, 0.14);
   --color-amber-100: rgba(245, 158, 11, 0.2);
   --color-amber-200: rgba(251, 191, 36, 0.35);
@@ -889,19 +891,6 @@
   --color-stone-300: rgba(168, 162, 158, 0.36);
 }
 
-/* Warm Paper uses ivory cards instead of stark pure white */
-[data-theme="warm"] .bg-white,
-[data-theme="warm"] .bg-white\/95,
-[data-theme="warm"] .bg-white\/90,
-[data-theme="warm"] .bg-white\/70,
-[data-theme="warm"] .focus\:bg-white:focus {
-  background-color: var(--ce-surface);
-}
-
-[data-theme="warm"] .to-white {
-  --tw-gradient-to: var(--ce-surface);
-}
-
 /* ============================================================================
  * Compact UI Density Rules
  * Tightens spacing across shell, cards, tables, and rows when data-density="compact"
@@ -944,15 +933,7 @@
     background-color: var(--ce-bg);
     color: var(--ce-text);
     -webkit-tap-highlight-color: transparent;
-    font-family:
-      Inter,
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   button,
@@ -1111,10 +1092,7 @@
     opacity: 0;
   }
 
-  .beaten-btn-pop {
-    animation: none;
-  }
-
+  .beaten-btn-pop,
   .shortcut-tour-enter,
   .shortcut-key-pulse,
   .shortcut-success-pop,
