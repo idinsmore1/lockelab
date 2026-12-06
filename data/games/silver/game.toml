@@ -1,0 +1,15 @@
+[game]
+id = "silver"
+name = "Pokémon Silver"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "silver"
+version_group = "gold-silver"
+generation = 2
+region = "johto"
+pokedex = "original-johto"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/silver/transparent/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
