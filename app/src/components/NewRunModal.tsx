@@ -8,6 +8,8 @@ import {
   type ReactElement,
 } from "react";
 import { Check, Upload } from "lucide-react";
+import { groupCatalogByGeneration } from "../data/catalog";
+import { titleCaseSlug } from "../data/format";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -60,8 +62,22 @@ export function NewRunModal({
   onImportRunFile,
   onClose,
 }: NewRunModalProps): ReactElement | null {
-  const [selectedGameId, setSelectedGameId] = useState<string>(() => catalog[0]?.id ?? "");
-  const [runName, setRunName] = useState<string>(() => suggestRunName(catalog[0], existingRuns));
+  const generationGroups = useMemo(
+    () => groupCatalogByGeneration(catalog),
+    [catalog],
+  );
+
+  const defaultInitialGame = generationGroups[0]?.games[0] ?? catalog[0];
+
+  const [activeGeneration, setActiveGeneration] = useState<number | null>(
+    () => defaultInitialGame?.generation ?? null,
+  );
+  const [selectedGameId, setSelectedGameId] = useState<string>(
+    () => defaultInitialGame?.id ?? "",
+  );
+  const [runName, setRunName] = useState<string>(() =>
+    suggestRunName(defaultInitialGame, existingRuns),
+  );
   const [hasEditedName, setHasEditedName] = useState<boolean>(false);
   const [selectedRules, setSelectedRules] = useState<string[]>(() => DEFAULT_RUN_RULES);
 
@@ -74,20 +90,44 @@ export function NewRunModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const defaultGame = catalog.find((entry) => entry.id === selectedGameId) ?? catalog[0];
+    const defaultGame =
+      catalog.find((entry) => entry.id === selectedGameId) ??
+      generationGroups[0]?.games[0] ??
+      catalog[0];
+    setActiveGeneration(defaultGame?.generation ?? null);
     setSelectedGameId(defaultGame?.id ?? "");
     setRunName(defaultGame ? suggestRunName(defaultGame, existingRuns) : "New run");
     setHasEditedName(false);
     setSelectedRules(DEFAULT_RUN_RULES);
-  }, [isOpen, catalog]);
+  }, [isOpen, catalog, generationGroups]);
 
-  const selectedGame = catalogById.get(selectedGameId) ?? catalog[0];
+  const activeGroup =
+    generationGroups.find((group) => group.generation === activeGeneration) ??
+    generationGroups[0] ??
+    null;
+
+  const selectedGame = catalogById.get(selectedGameId) ?? defaultInitialGame;
   const fallbackSuggestion = suggestRunName(selectedGame, existingRuns);
 
   const handleSelectGame = (entry: GameCatalogEntry): void => {
     setSelectedGameId(entry.id);
+    setActiveGeneration(entry.generation);
     if (!hasEditedName || runName.trim() === "") {
       setRunName(suggestRunName(entry, existingRuns));
+    }
+  };
+
+  const handleSelectGeneration = (generation: number): void => {
+    setActiveGeneration(generation);
+    const group = generationGroups.find((item) => item.generation === generation);
+    if (!group || group.games.length === 0) return;
+    const alreadyInGroup = group.games.some((entry) => entry.id === selectedGameId);
+    if (!alreadyInGroup) {
+      const nextGame = group.games[0];
+      setSelectedGameId(nextGame.id);
+      if (!hasEditedName || runName.trim() === "") {
+        setRunName(suggestRunName(nextGame, existingRuns));
+      }
     }
   };
 
@@ -173,52 +213,99 @@ export function NewRunModal({
         </>
       }
     >
-      {/* Game selection cards */}
+      {/* Game selection by generation */}
       <div>
-        <span className="block text-xs font-medium text-slate-700">Game</span>
-        {catalog.length === 0 ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className="block text-xs font-medium text-slate-700">Game</span>
+          {activeGroup && (
+            <span className="text-[11px] text-slate-400">
+              {activeGroup.games.length}{" "}
+              {activeGroup.games.length === 1 ? "game" : "games"}
+            </span>
+          )}
+        </div>
+        {generationGroups.length === 0 ? (
           <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-500">
             No games found in the catalog.
           </p>
         ) : (
-          <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {catalog.map((entry) => {
-              const selected = entry.id === selectedGame?.id;
-              const baseGame = entry.extends
-                ? (catalogById.get(entry.extends)?.name ?? entry.extends)
-                : null;
+          <>
+            <div
+              role="tablist"
+              aria-label="Game generations"
+              className="mt-2 flex flex-wrap gap-1.5"
+            >
+              {generationGroups.map((group) => {
+                const isActive = group.generation === activeGroup?.generation;
+                return (
+                  <button
+                    key={group.generation}
+                    id={`new-run-gen-tab-${group.generation}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`new-run-gen-panel-${group.generation}`}
+                    onClick={() => handleSelectGeneration(group.generation)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      isActive
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    {group.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => handleSelectGame(entry)}
-                  className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
-                    selected
-                      ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  <div className="flex w-full items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900">{entry.name}</span>
-                    {selected && (
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                        <Check className="h-2.5 w-2.5" />
+            {activeGroup && (
+              <div
+                id={`new-run-gen-panel-${activeGroup.generation}`}
+                role="tabpanel"
+                aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`}
+                className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              >
+                {activeGroup.games.map((entry) => {
+                  const selected = entry.id === selectedGame?.id;
+                  const baseGame = entry.extends
+                    ? (catalogById.get(entry.extends)?.name ?? entry.extends)
+                    : null;
+
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => handleSelectGame(entry)}
+                      className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                        selected
+                          ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
+                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex w-full items-start justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
+                          {entry.name}
+                        </span>
+                        {selected && (
+                          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </div>
+                      <span className="mt-1 text-xs text-slate-500">
+                        Generation {entry.generation} · {titleCaseSlug(entry.region)}
                       </span>
-                    )}
-                  </div>
-                  <span className="mt-1 text-xs text-slate-500">
-                    Generation {entry.generation} · {entry.region}
-                  </span>
-                  {baseGame && (
-                    <span className="mt-2 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                      ROM Hack (extends {baseGame})
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                      {baseGame && (
+                        <span className="mt-2 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                          ROM Hack (extends {baseGame})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </div>
 
