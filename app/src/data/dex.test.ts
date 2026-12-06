@@ -8,6 +8,7 @@ import {
   filterTrainersForStarter,
   findDupeEncounter,
   formatTrainerDisplayName,
+  getActiveLevelCapInfo,
   getBadgesEarned,
   getDisplayedBossEntries,
   getGameStarterSlugs,
@@ -285,6 +286,112 @@ describe("getDisplayedBossEntries", () => {
 
     // Progression helpers remain strictly governed by Gym/League bosses
     expect(getNextBoss(dexIndex, {})?.id).toBe("leader-roark");
+  });
+});
+
+describe("getActiveLevelCapInfo", () => {
+  const allGymsBeaten: Record<string, TrainerProgress> = Object.fromEntries(
+    dexIndex.gymLeaders.map(({ id }) => [id, { beaten: true }]),
+  );
+
+  it("enforces Gym Leader caps, Rival battle caps, and Final E4 level cap rules", () => {
+    // 1. No level-cap rules enabled -> null
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["first-encounter"],
+      }),
+    ).toBeNull();
+
+    // 2. Gym Leader caps only -> Roark (14), then per-E4 stepping (Aaron 53 -> Cynthia 62)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 14, trainerId: "leader-roark" });
+
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 53, trainerId: "elite-four-aaron" });
+
+    // 3. Final E4 level cap -> once all Gyms are beaten, cap locks to Lucian (59) until Cynthia is defeated
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+
+    // Still 59 after beating all 4 E4 members before Cynthia
+    const allE4Beaten: Record<string, TrainerProgress> = {
+      ...allGymsBeaten,
+      "elite-four-aaron": { beaten: true },
+      "elite-four-bertha": { beaten: true },
+      "elite-four-flint": { beaten: true },
+      "elite-four-lucian": { beaten: true },
+    };
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allE4Beaten,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+
+    // Null after beating Champion Cynthia
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: { ...allE4Beaten, "champion-cynthia": { beaten: true } },
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toBeNull();
+
+    // 4. Rival battle level caps -> Barry R201 (5) -> Barry R203 (9) -> Roark (14)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["level-caps", "rival-level-caps"],
+      }),
+    ).toMatchObject({ cap: 5, trainerId: "rival-1-chimchar-r201" });
+
+    // Skipping early rival checkoffs doesn't get stuck once Roark is beaten -> advances to Gardenia (22)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: { "leader-roark": { beaten: true } },
+        rules: ["level-caps", "rival-level-caps"],
+      }),
+    ).toMatchObject({ cap: 22, trainerId: "leader-gardenia" });
+
+    // After all 8 Gyms with Rival + Final E4 caps -> Barry Pokémon League (51) -> then Lucian (59)
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: allGymsBeaten,
+        rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 51, trainerId: "rival-6-chimchar-pokemon-league" });
+
+    expect(
+      getActiveLevelCapInfo(platinumBundle, dexIndex, {
+        encounters: {},
+        beatenTrainers: {
+          ...allGymsBeaten,
+          "rival-6-chimchar-pokemon-league": { beaten: true },
+        },
+        rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
   });
 });
 

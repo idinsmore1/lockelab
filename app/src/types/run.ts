@@ -120,8 +120,16 @@ export const KNOWN_RULES: Record<string, { label: string; description: string }>
     description: "Skip wild encounters from an evolutionary line you have already caught.",
   },
   "level-caps": {
-    label: "Level caps",
+    label: "Gym Leader level caps",
     description: "Do not level Pokémon past the next Gym Leader's ace level.",
+  },
+  "rival-level-caps": {
+    label: "Rival battle level caps",
+    description: "Also enforce level caps for upcoming Rival battles before each Gym.",
+  },
+  "final-e4-level-cap": {
+    label: "Final E4 level cap",
+    description: "Once you reach the Elite Four, cap Pokémon at the final Elite Four trainer's ace level before the Champion.",
   },
   nicknames: {
     label: "Nicknames",

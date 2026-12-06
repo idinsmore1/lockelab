@@ -30,13 +30,211 @@ export function getNextBoss(
   );
 }
 
+export interface ActiveLevelCapInfo {
+  cap: number;
+  trainerId: string;
+  trainer: TrainerEntry;
+}
+
+function getTrainerCapLevel(trainer: TrainerEntry): number | null {
+  if (trainer.level_cap !== null) {
+    return trainer.level_cap;
+  }
+  if (trainer.party.length === 0) {
+    return null;
+  }
+  return Math.max(...trainer.party.map((mon) => mon.level));
+}
+
+function isEliteFourBoss(trainer: TrainerEntry): boolean {
+  return (
+    trainer.boss_category === "elite_four" ||
+    trainer.trainer_class === "Elite Four"
+  );
+}
+
+function isChampionBoss(trainer: TrainerEntry): boolean {
+  return (
+    trainer.boss_category === "champion" ||
+    trainer.trainer_class === "Champion"
+  );
+}
+
+function getNextEligibleRivalBattle(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  minStoryOrderExclusive: number,
+): { id: string; trainer: TrainerEntry } | null {
+  const starterRoot = getRunStarterRootSlug(index, run);
+  const rivalSlots = new Map<string, { id: string; trainer: TrainerEntry }>();
+
+  for (const entry of index.storyBattles) {
+    if (entry.trainer.boss_category !== "rival") {
+      continue;
+    }
+    const order = entry.trainer.story_order ?? 9999;
+    if (order <= minStoryOrderExclusive) {
+      continue;
+    }
+
+    const variant = getTrainerStarterVariant(entry.id, entry.trainer, bundle);
+    if (variant !== null) {
+      if (starterRoot !== null) {
+        if (variant !== starterRoot) {
+          continue;
+        }
+        const slotKey =
+          entry.trainer.story_order != null
+            ? `order:${entry.trainer.story_order}`
+            : entry.id;
+        rivalSlots.set(slotKey, entry);
+      } else {
+        const slotKey =
+          entry.trainer.story_order != null
+            ? `order:${entry.trainer.story_order}`
+            : `loc:${entry.trainer.location_id ?? entry.id}`;
+        const existing = rivalSlots.get(slotKey);
+        if (
+          !existing ||
+          (run.beatenTrainers[entry.id]?.beaten &&
+            !run.beatenTrainers[existing.id]?.beaten)
+        ) {
+          rivalSlots.set(slotKey, entry);
+        }
+      }
+    } else {
+      rivalSlots.set(entry.id, entry);
+    }
+  }
+
+  for (const entry of rivalSlots.values()) {
+    if (!run.beatenTrainers[entry.id]?.beaten) {
+      return entry;
+    }
+  }
+  return null;
+}
+
 /**
- * Return the active Nuzlocke level cap from the next unbeaten boss, or `null` if none.
+ * Resolve the active Nuzlocke level cap and the boss/rival defining it, respecting
+ * the run's configured level cap rules (`level-caps`, `rival-level-caps`, `final-e4-level-cap`).
+ */
+export function getActiveLevelCapInfo(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers" | "rules">,
+): ActiveLevelCapInfo | null {
+  const hasGymCap = run.rules.includes("level-caps");
+  const hasRivalCap = run.rules.includes("rival-level-caps");
+  const hasFinalE4Cap = run.rules.includes("final-e4-level-cap");
+
+  if (!hasGymCap && !hasRivalCap && !hasFinalE4Cap) {
+    return null;
+  }
+
+  let lastBeatenGymOrder = -1;
+  for (const gym of index.gymLeaders) {
+    if (run.beatenTrainers[gym.id]?.beaten && gym.trainer.story_order != null) {
+      lastBeatenGymOrder = Math.max(lastBeatenGymOrder, gym.trainer.story_order);
+    }
+  }
+
+  const nextGym =
+    index.gymLeaders.find((entry) => !run.beatenTrainers[entry.id]?.beaten) ??
+    null;
+
+  const nextRival = hasRivalCap
+    ? getNextEligibleRivalBattle(bundle, index, run, lastBeatenGymOrder)
+    : null;
+
+  // Before the Elite Four: Gym Leader and/or Rival caps
+  if (nextGym) {
+    if (
+      nextRival &&
+      (!hasGymCap ||
+        (nextRival.trainer.story_order ?? 9999) <
+          (nextGym.trainer.story_order ?? 9999))
+    ) {
+      const cap = getTrainerCapLevel(nextRival.trainer);
+      if (cap !== null) {
+        return { cap, trainerId: nextRival.id, trainer: nextRival.trainer };
+      }
+    }
+    if (hasGymCap) {
+      const cap = getTrainerCapLevel(nextGym.trainer);
+      if (cap !== null) {
+        return { cap, trainerId: nextGym.id, trainer: nextGym.trainer };
+      }
+    }
+    return null;
+  }
+
+  // All Gym Leaders defeated: check pre-League Rival cap first (e.g., Barry at Pokémon League)
+  const leagueBosses = index.bosses.filter(
+    ({ trainer }) => isEliteFourBoss(trainer) || isChampionBoss(trainer),
+  );
+  const firstLeagueOrder = leagueBosses.reduce(
+    (min, entry) => Math.min(min, entry.trainer.story_order ?? 9999),
+    9999,
+  );
+  if (
+    nextRival &&
+    (nextRival.trainer.story_order ?? 9999) < firstLeagueOrder
+  ) {
+    const cap = getTrainerCapLevel(nextRival.trainer);
+    if (cap !== null) {
+      return { cap, trainerId: nextRival.id, trainer: nextRival.trainer };
+    }
+  }
+
+  // Elite Four & Champion phase
+  const nextLeagueBoss =
+    leagueBosses.find((entry) => !run.beatenTrainers[entry.id]?.beaten) ?? null;
+  if (!nextLeagueBoss) {
+    return null;
+  }
+
+  if (hasFinalE4Cap) {
+    const e4Members = leagueBosses.filter(({ trainer }) =>
+      isEliteFourBoss(trainer),
+    );
+    const finalE4 = e4Members[e4Members.length - 1] ?? nextLeagueBoss;
+    const cap = getTrainerCapLevel(finalE4.trainer);
+    if (cap !== null) {
+      return { cap, trainerId: finalE4.id, trainer: finalE4.trainer };
+    }
+  }
+
+  if (hasGymCap) {
+    const cap = getTrainerCapLevel(nextLeagueBoss.trainer);
+    if (cap !== null) {
+      return {
+        cap,
+        trainerId: nextLeagueBoss.id,
+        trainer: nextLeagueBoss.trainer,
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Return the active Nuzlocke level cap from the next unbeaten boss (respecting run level-cap rules
+ * when `context` is provided), or `null` if none.
  */
 export function getActiveLevelCap(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
+  context?: {
+    bundle: GameBundle;
+    run: Pick<RunState, "encounters" | "beatenTrainers" | "rules">;
+  },
 ): number | null {
+  if (context) {
+    return getActiveLevelCapInfo(context.bundle, index, context.run)?.cap ?? null;
+  }
   const nextBoss = getNextBoss(index, beatenTrainers);
   return nextBoss?.trainer.level_cap ?? null;
 }
