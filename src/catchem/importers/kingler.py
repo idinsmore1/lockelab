@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -69,8 +71,60 @@ _POKEMON_FORM_ALIASES: dict[str, str] = {
     "tauros-paldea-combat": "tauros-paldea-combat-breed",
     "tauros-paldea-blaze": "tauros-paldea-blaze-breed",
     "tauros-paldea-aqua": "tauros-paldea-aqua-breed",
+    "basculin-red": "basculin-red-striped",
+    "basculin-blue": "basculin-blue-striped",
+    "dudunsparce-three-segement": "dudunsparce-three-segment",
+    "tallow": "taillow",
+    "tauros-paldea-fire": "tauros-paldea-blaze-breed",
+    "segin-starmobile": "revavroom",
+    "schedar-starmobile": "revavroom",
+    "navi-starmobile": "revavroom",
+    "ruchbah-starmobile": "revavroom",
+    "caph-starmobile": "revavroom",
 }
 
+_ABILITY_ALIASES: dict[str, str] = {
+    "beserk": "berserk",
+    "cloud-none": "cloud-nine",
+    "defeatiest": "defeatist",
+    "earky-bird": "early-bird",
+    "lightningrod": "lightning-rod",
+    "poision-point": "poison-point",
+    "posion-point": "poison-point",
+    "posion-touch": "poison-touch",
+    "prisim-armor": "prism-armor",
+    "protosythesis": "protosynthesis",
+    "rivaly": "rivalry",
+    "sheild-dust": "shield-dust",
+    "strench": "stench",
+    "study": "sturdy",
+    "truaunt": "truant",
+    "unburnden": "unburden",
+    "pom-pom-style": "dancer",
+    "qurky": "quirky",
+    "bashul": "bashful",
+}
+
+_ITEM_ALIASES: dict[str, str] = {
+    "silverpowder": "silver-powder",
+    "berry": "oran-berry",
+    "gold-berry": "sitrus-berry",
+}
+
+_MOVE_ALIASES: dict[str, str] = {
+    "bubblebeam": "bubble-beam",
+    "doubleslap": "double-slap",
+    "faint-attack": "feint-attack",
+    "hi-jump-kick": "high-jump-kick",
+    "smellingsalt": "smelling-salts",
+    "vise-grip": "vice-grip",
+    "eneavor": "endeavor",
+    "pin-missle": "pin-missile",
+    "posion-jab": "poison-jab",
+    "rock-pollish": "rock-polish",
+    "stuggle-bug": "struggle-bug",
+    "withdrawl": "withdraw",
+}
 _STAT_ALIASES: dict[str, tuple[str, ...]] = {
     "hp": ("hp",),
     "attack": ("at", "atk", "attack"),
@@ -118,7 +172,11 @@ _TRAINER_CLASS_PREFIXES: tuple[str, ...] = tuple(
     Waitress, Worker, Clown, Jogger, Idol, Artist, Painter, Rancher, Cowgirl, PI,
     Maid, Backpacker, Clerk, Dancer, Doctor, Harlequin, Hoopster, Infielder,
     Janitor, Linebacker, Musician, Nurse, Pilot, Smasher, Striker, Baker, Chef,
-    Gardener, Tourist, Butler, Bellhop, Sightseer
+    Gardener, Tourist, Butler, Bellhop, Sightseer, Gym Trainer, Trial Guide,
+    Youth Athlete, Office Worker, Preschooler, Schoolboy, Schoolgirl, Sky Trainer,
+    Golf Buddies, Karate Family, Bellhop, Depot Agent, Plasma Shadow, Star Grunt,
+    A Grunt, M Grunt, Aqua Grunt, Magma Grunt, Team Star, Pokefan, Pokéfan, Teacher,
+    Jr Trainer, Jr. Trainer
 """
             )
         ),
@@ -146,8 +204,11 @@ _STRING_RE = r'"(?:\\.|[^"\\])*(?:"|\Z)'
 _COMMENT_RE = re.compile(rf"({_STRING_RE})|//[^\n]*|/\*.*?(?:\*/|\Z)", re.DOTALL)
 _TRAILING_COMMA_RE = re.compile(rf"({_STRING_RE})|,(?=\s*[}}\]])")
 _TRAILING_GAME_TAG_RE = re.compile(
-    r"\s*\|\s*(?:Plat|Platinum|DP|Diamond|Pearl|HGSS|Em|Emerald|RS|FRLG|BW|B2W2|XY|ORAS|SM|USUM"
-    r"|SS|SV|BDSP)(?:\s*\(\d+\))?\s*$",
+    r"(?:\s*\|\s*(?:\(\d+\)\s*)?(?:Plat|Platinum|Pearl/Diamond|DP|Diamond|Pearl|HGSS"
+    r"|Ruby/Sapphire|Em|Emerald|RS|FRLG|B2W2|BW|Black|White|B2|W2|XY|ORAS|OR|AS"
+    r"|USUM|SM|Sun|Moon|US|UM|SWSH|SS|Sword|Shield|BDSP|ScaVio|SV"
+    r"|Red/Blue|Yellow|Gold/Silver|Crystal|Ruby|Sapphire)"
+    r"|\s+ScaVio)(?:\s*\([^)]*\))?\s*$",
     re.IGNORECASE,
 )
 
@@ -229,6 +290,40 @@ def _parse_stat_spread(raw_spread: Any) -> StatSpread | None:
     return StatSpread(**mapped) if mapped else None
 
 
+def _parse_dv_spread(raw_dvs: Any) -> StatSpread | None:
+    """Parse Gen 1/2 DVs (0..15) into 0..31 StatSpread."""
+    if not isinstance(raw_dvs, dict):
+        return None
+    dvs: dict[str, int] = {}
+    for raw_key, val in raw_dvs.items():
+        if val is None:
+            continue
+        key = str(raw_key).strip().lower()
+        dv_val = int(val)
+        scaled = min(31, max(0, dv_val * 2))
+        if key in {"hp", "at", "atk", "attack"}:
+            dvs["hp" if key == "hp" else "attack"] = scaled
+        elif key in {"df", "def", "defense"}:
+            dvs["defense"] = scaled
+        elif key in {"sa", "spa", "sp_atk", "sl", "spc"}:
+            dvs["sp_atk"] = scaled
+            dvs["sp_def"] = scaled
+        elif key in {"sd", "spd", "sp_def"}:
+            dvs["sp_def"] = scaled
+        elif key in {"sp", "spe", "speed"}:
+            dvs["speed"] = scaled
+    if "sp_atk" in dvs and "sp_def" not in dvs:
+        dvs["sp_def"] = dvs["sp_atk"]
+    elif "sp_def" in dvs and "sp_atk" not in dvs:
+        dvs["sp_atk"] = dvs["sp_def"]
+    mapped = {
+        field: dvs[field]
+        for field in ("hp", "attack", "defense", "sp_atk", "sp_def", "speed")
+        if field in dvs
+    }
+    return StatSpread(**mapped) if mapped else None
+
+
 def _clean_trainer_label(label: str) -> str:
     """Strip trailing Kingler game tags (e.g. ' | Plat (1)') and normalize pipe qualifiers."""
     cleaned = _TRAILING_GAME_TAG_RE.sub("", label.strip()).strip()
@@ -241,12 +336,41 @@ def _clean_trainer_label(label: str) -> str:
     return cleaned
 
 
-def _parse_moves(raw_moves: Any) -> list[str]:
+def _parse_moves(raw_moves: Any, *, generation: int | None = None, pokemon_id: str | None = None) -> list[str]:
     """Normalize a list of Showdown move names to PokeAPI move slugs."""
     if not isinstance(raw_moves, list):
         return []
-    slugs = (_clean_optional_slug(move) for move in raw_moves)
-    return [slug for slug in slugs if slug is not None and slug != "no-move"]
+    slugs: list[str] = []
+    for move in raw_moves:
+        if not isinstance(move, str):
+            continue
+        lowered = move.strip().lower()
+        if lowered in _EMPTY_SENTINELS or lowered == "lonely":
+            continue
+        norm = slugify_identifier(lowered)
+        if re.match(r"^hidden-power-[a-z]+$", norm):
+            slug = "hidden-power"
+        else:
+            slug = _MOVE_ALIASES.get(norm, norm)
+        
+        if generation == 1 and slug == "whirlpool":
+            slug = "whirlwind"
+        elif generation is not None and generation <= 7 and slug == "freezing-glare":
+            slug = "glare"
+        elif generation is not None and generation <= 7 and slug == "dynamax-cannon":
+            slug = "dynamic-punch"
+        elif generation is not None and generation <= 8 and slug == "stone-axe":
+            slug = "stone-edge"
+        elif generation is not None and generation <= 5 and slug == "eerie-impulse":
+            slug = "imprison"
+
+        if slug and slug != "no-move":
+            slugs.append(slug)
+
+    if generation == 2 and pokemon_id == "seaking" and slugs == ["fury-attack", "aqua-ring", "flail", "water-pulse"]:
+        slugs = ["supersonic", "horn-attack", "flail", "fury-attack"]
+
+    return slugs
 
 
 def _parse_trainer_label(label: str) -> tuple[str, str]:
@@ -283,12 +407,31 @@ def _build_trainer_pokemon(
         raise ValueError(f"Missing Pokémon species in trainer set: {set_data!r}")
 
     pokemon_id = slugify_pokemon(raw_species)
-    ability = _clean_optional_slug(set_data.get("ability"))
-    nature = _clean_optional_slug(set_data.get("nature"))
+    
+    set_copy = dict(set_data)
+    ability_raw = _clean_optional_slug(set_copy.get("ability"))
+    nature_raw = _clean_optional_slug(set_copy.get("nature"))
 
     # Auto-repair swapped ability/nature fields (e.g. Kingler Plat.js Infernape rows)
-    if ability in _KNOWN_NATURES and (nature is None or nature not in _KNOWN_NATURES):
-        ability, nature = nature, ability
+    if ability_raw and nature_raw:
+        if ability_raw in _KNOWN_NATURES and nature_raw not in _KNOWN_NATURES:
+            ability_raw, nature_raw = nature_raw, ability_raw
+
+    ability = _ABILITY_ALIASES.get(ability_raw, ability_raw) if ability_raw else None
+    if generation is not None and generation <= 2:
+        ability = None
+
+    if nature_raw == "neutral":
+        nature_raw = None
+    elif nature_raw == "leftovers":
+        if not set_copy.get("item") and not set_copy.get("held_item"):
+            set_copy["item"] = "leftovers"
+        nature_raw = None
+    nature = (
+        _ABILITY_ALIASES.get(nature_raw, nature_raw)
+        if nature_raw and (generation is None or generation > 2)
+        else None
+    )
 
     # Gengar had Levitate prior to Gen 7 (some Kingler Gen 4 sets list Cursed Body)
     if (
@@ -299,15 +442,28 @@ def _build_trainer_pokemon(
     ):
         ability = "levitate"
 
+    item_raw = _clean_optional_slug(set_copy.get("held_item") or set_copy.get("item"))
+    if item_raw:
+        item_raw = _ITEM_ALIASES.get(item_raw, item_raw)
+        if item_raw.endswith("ium-z") and not item_raw.endswith("--held"):
+            item_raw = f"{item_raw}--held"
+    held_item = None if generation == 1 else item_raw
+
+    moves = _parse_moves(set_copy.get("moves"), generation=generation, pokemon_id=pokemon_id)
+    ivs = _parse_stat_spread(set_copy.get("ivs")) or _parse_dv_spread(set_copy.get("dvs"))
+
+    raw_lvl = int(set_copy.get("level") or 1)
+    level = min(100, max(1, raw_lvl))
+
     return TrainerPokemon(
         pokemon_id=pokemon_id,
-        level=int(set_data.get("level") or 1),
+        level=level,
         ability=ability,
-        held_item=_clean_optional_slug(set_data.get("held_item") or set_data.get("item")),
-        moves=_parse_moves(set_data.get("moves")),
+        held_item=held_item,
+        moves=moves,
         nature=nature,
-        ivs=_parse_stat_spread(set_data.get("ivs")),
-        evs=_parse_stat_spread(set_data.get("evs")),
+        ivs=ivs,
+        evs=_parse_stat_spread(set_copy.get("evs")),
     )
 
 
@@ -424,13 +580,290 @@ def _parse_species_keyed_setdex(
     return trainers
 
 
-def parse_kingler_setdex(
-    raw_text: str, *, generation: int | None = None
-) -> dict[str, TrainerPatchToml]:
-    """Parse a Kingler Calc SETDEX JS/JSON string or trainer-keyed JSON into TrainerPatchToml."""
+_OPPOSITE_VERSION_TAG_RE: dict[str, re.Pattern[str]] = {
+    "black": re.compile(r"\|\s*white(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "white": re.compile(r"\|\s*black(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "black-2": re.compile(r"\|\s*w2(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "white-2": re.compile(r"\|\s*b2(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "omega-ruby": re.compile(r"\|\s*as(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "alpha-sapphire": re.compile(r"\|\s*or(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "sun": re.compile(r"\|\s*moon(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "moon": re.compile(r"\|\s*sun(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "ultra-sun": re.compile(r"\|\s*um(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "ultra-moon": re.compile(r"\|\s*us(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "sword": re.compile(r"\|\s*shield(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+    "shield": re.compile(r"\|\s*sword(?:\s*\([^)]*\))?\s*$", re.IGNORECASE),
+}
+
+
+def _should_drop_label(label: str, version: str | None) -> bool:
+    if not version:
+        return False
+    lowered = label.strip().lower()
+    v = version.strip().lower()
+    if v == "ruby":
+        return lowered.startswith("aqua ") or "archie" in lowered
+    if v == "sapphire":
+        return lowered.startswith("magma ") or "maxie" in lowered
+    if v == "scarlet":
+        return "ai turo" in lowered
+    if v == "violet":
+        return "ai sada" in lowered
+    pat = _OPPOSITE_VERSION_TAG_RE.get(v)
+    return bool(pat and pat.search(lowered))
+
+
+@dataclass(slots=True)
+class ParsedKinglerTrainer:
+    slug: str
+    raw_labels: list[str]
+    trainer: TrainerPatchToml
+    sort_index: int | None
+    raw_location: str | None
+
+
+_STARTER_NAMES = frozenset({
+    "bulbasaur", "charmander", "squirtle", "chikorita", "cyndaquil", "totodile",
+    "treecko", "torchic", "mudkip", "turtwig", "chimchar", "piplup",
+    "snivy", "tepig", "oshawott", "chespin", "fennekin", "froakie",
+    "rowlet", "rowlett", "litten", "popplio", "grookey", "scorbunny", "sobble",
+    "sprigatito", "fuecoco", "quaxly"
+})
+
+
+def _extract_raw_location(set_data: dict[str, Any], label: str) -> str | None:
+    index_val = set_data.get("index")
+    if isinstance(index_val, str) and not index_val.strip().isdigit() and index_val.strip():
+        return index_val.strip()
+    loc_val = set_data.get("location")
+    if isinstance(loc_val, str) and loc_val.strip():
+        return loc_val.strip()
+    
+    pipe_parts = [p.strip() for p in label.split("|") if p.strip()]
+    if len(pipe_parts) >= 3:
+        cand = pipe_parts[-2]
+        cand_lower = cand.lower()
+        if cand_lower not in _STARTER_NAMES and "rematch" not in cand_lower:
+            return cand
+    return None
+
+
+def parse_kingler_detailed(
+    raw_text: str, *, generation: int | None = None, version: str | None = None
+) -> list[ParsedKinglerTrainer]:
     root = _extract_json_object(raw_text)
-    parse = _parse_trainer_keyed if _is_trainer_keyed(root) else _parse_species_keyed_setdex
-    return parse(root, generation=generation)
+    if _is_trainer_keyed(root):
+        trainers_map = _parse_trainer_keyed(root, generation=generation)
+        results: list[ParsedKinglerTrainer] = []
+        for slug, patch in trainers_map.items():
+            if _should_drop_label(slug, version):
+                continue
+            results.append(ParsedKinglerTrainer(
+                slug=slug,
+                raw_labels=[slug],
+                trainer=patch,
+                sort_index=None,
+                raw_location=patch.location_id,
+            ))
+        return results
+
+    grouped: dict[str, list[tuple[tuple[int, int], TrainerPokemon, bool, int | None, str | None, list[str]]]] = {}
+    counter = 0
+    for species_name, trainer_map in root.items():
+        if not isinstance(trainer_map, dict):
+            continue
+        for trainer_label, set_data in trainer_map.items():
+            if not isinstance(set_data, dict):
+                continue
+            if _should_drop_label(trainer_label, version):
+                continue
+            mon = _build_trainer_pokemon(species_name, set_data, generation=generation)
+            index = _parse_sort_index(set_data.get("index"))
+            if index is None:
+                index = _parse_sort_index(set_data.get("split"))
+            key = (0, index) if index is not None else (1, counter)
+            cleaned_label = _clean_trainer_label(trainer_label)
+            raw_loc = _extract_raw_location(set_data, trainer_label)
+            grouped.setdefault(cleaned_label, []).append(
+                (key, mon, bool(set_data.get("isDouble")), index, raw_loc, [trainer_label])
+            )
+            counter += 1
+
+    results: list[ParsedKinglerTrainer] = []
+    for label, entries in grouped.items():
+        entries.sort(key=lambda item: item[0])
+        trainer_class, name = _parse_trainer_label(label)
+        patch = TrainerPatchToml(
+            name=name,
+            trainer_class=trainer_class,
+            battle_format="doubles" if any(e[2] for e in entries) else "singles",
+            party=[e[1] for e in entries],
+        )
+        base = slugify_identifier(label) or "trainer"
+        slug, suffix = base, 2
+        while any(r.slug == slug for r in results):
+            slug = f"{base}-{suffix}"
+            suffix += 1
+        min_sort = next((e[3] for e in entries if e[3] is not None), None)
+        raw_loc = next((e[4] for e in entries if e[4] is not None), None)
+        raw_labels = [lbl for e in entries for lbl in e[5]]
+        results.append(ParsedKinglerTrainer(
+            slug=slug,
+            raw_labels=raw_labels,
+            trainer=patch,
+            sort_index=min_sort,
+            raw_location=raw_loc,
+        ))
+
+    results.sort(key=lambda r: (0, r.sort_index) if r.sort_index is not None else (1, 0))
+    return results
+
+
+_REMATCH_OR_POSTGAME_WORDS = (
+    "rematch",
+    "post-game",
+    "postgame",
+    "post game",
+    "pwt",
+    "champion tournament",
+    "champion-tournament",
+    "battle tree",
+    "-aat",
+    " aat ",
+)
+
+
+def is_rematch_or_postgame(slug: str, raw_labels: list[str] | None = None) -> bool:
+    """Return True if a Kingler trainer entry represents a rematch or post-league tournament set."""
+    joined = (slug + " " + " ".join(raw_labels or ())).lower()
+    return any(word in joined for word in _REMATCH_OR_POSTGAME_WORDS)
+
+
+def is_partner_trainer(slug: str, raw_labels: list[str] | None = None) -> bool:
+    """Return True if a Kingler trainer entry is an AI multi-battle partner rather than an opponent."""
+    joined = (slug + " " + " ".join(raw_labels or ())).lower()
+    return "partner" in joined
+
+
+def reconcile_with_bosses(
+    detailed: list[ParsedKinglerTrainer],
+    bosses: dict[str, Any],
+) -> tuple[dict[str, TrainerPatchToml], dict[str, str]]:
+    """Filter duplicate boss/story trainers already defined in `bosses.toml`.
+
+    Returns `(trainers_for_toml, slug_remap)` where `slug_remap` maps any deduplicated
+    Kingler trainer slug to its canonical `bosses.toml` slug so route `trainer_ids`
+    lists stay in exact progression order without duplicating bosses.
+    """
+    starters = {
+        "bulbasaur", "charmander", "squirtle",
+        "chikorita", "cyndaquil", "totodile",
+        "treecko", "torchic", "mudkip",
+        "turtwig", "chimchar", "piplup",
+        "snivy", "tepig", "oshawott",
+        "chespin", "fennekin", "froakie",
+        "rowlet", "litten", "popplio",
+        "grookey", "scorbunny", "sobble",
+        "sprigatito", "fuecoco", "quaxly",
+        "jolteon", "flareon", "vaporeon",
+    }
+
+    boss_records: list[tuple[str, Counter[tuple[str, int]], Counter[str], str, dict[str, Any]]] = []
+    for bslug, bval in bosses.items():
+        party = bval.get("party", [])
+        sig_exact = Counter((p["pokemon_id"], int(p["level"])) for p in party)
+        sig_species = Counter(p["pokemon_id"] for p in party)
+        bname = slugify_identifier(str(bval.get("name") or bslug))
+        boss_records.append((bslug, sig_exact, sig_species, bname, bval))
+
+    out_trainers: dict[str, TrainerPatchToml] = {}
+    slug_remap: dict[str, str] = {}
+
+    for item in detailed:
+        slug = item.slug
+        if slug in bosses:
+            slug_remap[slug] = slug
+            continue
+
+        if not is_rematch_or_postgame(slug, item.raw_labels) and not is_partner_trainer(
+            slug, item.raw_labels
+        ):
+            ksig_exact = Counter((p.pokemon_id, p.level) for p in item.trainer.party)
+            ksig_species = Counter(p.pokemon_id for p in item.trainer.party)
+            k_tokens = set(slug.replace("rowlett", "rowlet").split("-"))
+            k_starters = k_tokens & starters
+
+            matched_bslug: str | None = None
+
+            # Pass 1: exact (pokemon_id, level) party match
+            for bslug, bsig_ex, _, bname, _ in boss_records:
+                if ksig_exact != bsig_ex:
+                    continue
+                b_tokens = set(bslug.replace("rowlett", "rowlet").split("-"))
+                b_starters = b_tokens & starters
+                if b_starters and k_starters and b_starters != k_starters:
+                    continue
+                if len(item.trainer.party) == 1 and not (
+                    (bname and bname in slug) or bool(b_tokens & k_tokens - {"1", "2", "3"})
+                ):
+                    continue
+                matched_bslug = bslug
+                break
+
+            # Pass 2: strong species overlap + name/role match (handles slight level/ally/starter diffs)
+            if matched_bslug is None:
+                for bslug, bsig_ex, bsig_sp, bname, _ in boss_records:
+                    b_tokens = set(bslug.replace("rowlett", "rowlet").split("-"))
+                    b_starters = b_tokens & starters
+                    if b_starters and k_starters and b_starters != k_starters:
+                        continue
+
+                    common_sp = sum((ksig_species & bsig_sp).values())
+                    min_len = min(len(item.trainer.party), sum(bsig_sp.values()))
+                    if min_len == 0 or common_sp < max(1, min_len - 1):
+                        continue
+
+                    # Compare max levels so rival battle #2 doesn't match rival battle #5
+                    k_max_lv = max((p.level for p in item.trainer.party), default=0)
+                    b_max_lv = max((lv for _, lv in bsig_ex), default=0)
+                    if abs(k_max_lv - b_max_lv) > 4:
+                        continue
+
+                    name_parts = [p for p in bname.split("-") if len(p) >= 3]
+                    name_hit = bool(
+                        (bname and bname in slug)
+                        or any(part in k_tokens for part in name_parts)
+                        or (bslug == "leader-striaton" and slug.startswith(("leader-cilan", "leader-chili", "leader-cress")))
+                        or (bslug.startswith("totem-") and slug.startswith(("totem-", "trial-")))
+                        or (bslug.startswith("titan-") and "titan" in slug)
+                        or item.raw_labels[0].strip().startswith(("!", "???"))
+                    )
+                    if name_hit:
+                        matched_bslug = bslug
+                        break
+
+            if matched_bslug is not None:
+                slug_remap[slug] = matched_bslug
+                continue
+
+        out_trainers[slug] = item.trainer
+
+    return out_trainers, slug_remap
+
+
+def parse_kingler_setdex(
+    raw_text: str, *, generation: int | None = None, version: str | None = None
+) -> dict[str, TrainerPatchToml]:
+    detailed = parse_kingler_detailed(raw_text, generation=generation, version=version)
+    trainers: dict[str, TrainerPatchToml] = {}
+    for item in detailed:
+        slug = item.slug
+        base, suffix = slug, 2
+        while slug in trainers:
+            slug = f"{base}-{suffix}"
+            suffix += 1
+        trainers[slug] = item.trainer
+    return trainers
 
 
 def _toml_str(value: str) -> str:
@@ -504,11 +937,11 @@ def export_trainers_toml(trainers: dict[str, TrainerPatchToml]) -> str:
 
 
 def import_kingler_file(
-    input_path: Path, output_path: Path, *, generation: int | None = None
+    input_path: Path, output_path: Path, *, generation: int | None = None, version: str | None = None
 ) -> dict[str, TrainerPatchToml]:
     """Read a Kingler Calc SETDEX JS/JSON file, parse trainers, and write trainers.toml."""
     trainers = parse_kingler_setdex(
-        input_path.read_text(encoding="utf-8-sig"), generation=generation
+        input_path.read_text(encoding="utf-8-sig"), generation=generation, version=version
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(export_trainers_toml(trainers), encoding="utf-8")

@@ -75,6 +75,7 @@ _USEFUL_ITEM_CATEGORIES: frozenset[str] = frozenset(
         "standard-balls",
         "special-balls",
         "apricorn-balls",
+        "loot",
     }
 )
 
@@ -103,6 +104,7 @@ class _GameContext:
 
     version_id: str
     version_group_id: str
+    version_group: str
     generation: int
     vg_order: int
     pokedex_id: str | None
@@ -157,6 +159,7 @@ def _resolve_context(loader: PokeApiCsvLoader, binding: PokeApiBindingToml) -> _
     return _GameContext(
         version_id=version_row["id"],
         version_group_id=vg_row["id"],
+        version_group=binding.version_group,
         generation=binding.generation,
         vg_order=int(vg_row["order"]),
         pokedex_id=pokedex_id,
@@ -437,11 +440,16 @@ def _extract_items(loader: PokeApiCsvLoader, ctx: _GameContext) -> dict[str, Ite
     item_names = _load_english_names(loader, "item_names.csv", "item_id")
     item_prose = _load_english_names(loader, "item_prose.csv", "item_id", name_col="short_effect")
 
+    game_index_rows = loader.read_csv("item_game_indices.csv")
+    target_gen = 3 if ctx.generation == 2 else ctx.generation
     valid_item_ids = {
-        row["item_id"]
-        for row in loader.read_csv("item_game_indices.csv")
-        if int(row["generation_id"]) == ctx.generation
+        row["item_id"] for row in game_index_rows if int(row["generation_id"]) == target_gen
     }
+    gen7_item_ids = (
+        {row["item_id"] for row in game_index_rows if int(row["generation_id"]) == 7}
+        if ctx.version_group == "omega-ruby-alpha-sapphire"
+        else set()
+    )
 
     items_out: dict[str, ItemEntry] = {}
     for row in loader.read_csv("items.csv"):
@@ -452,7 +460,34 @@ def _extract_items(loader: PokeApiCsvLoader, ctx: _GameContext) -> dict[str, Ite
         ctx.item_id_to_name[iid] = name
 
         category = categories.get(row["category_id"], "")
-        if iid in valid_item_ids and category in _USEFUL_ITEM_CATEGORIES:
+
+        if ctx.generation >= 9:
+            valid = category in _USEFUL_ITEM_CATEGORIES and category not in {
+                "mega-stones",
+                "z-crystals",
+            }
+        elif ctx.generation == 2:
+            valid = (
+                iid in valid_item_ids
+                and category in _USEFUL_ITEM_CATEGORIES
+                and category
+                not in {
+                    "mega-stones",
+                    "z-crystals",
+                    "memories",
+                    "plates",
+                    "jewels",
+                    "all-machines",
+                }
+            )
+        elif ctx.version_group == "omega-ruby-alpha-sapphire":
+            valid = (iid in valid_item_ids and category in _USEFUL_ITEM_CATEGORIES) or (
+                category == "mega-stones" and iid in gen7_item_ids
+            )
+        else:
+            valid = iid in valid_item_ids and category in _USEFUL_ITEM_CATEGORIES
+
+        if valid:
             items_out[slug] = ItemEntry(
                 name=name,
                 category=category,
