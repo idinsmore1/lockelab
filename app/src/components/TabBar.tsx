@@ -9,6 +9,7 @@ import {
   Search,
   Swords,
   Tag,
+  Trophy,
   User,
   X,
 } from "lucide-react";
@@ -50,6 +51,8 @@ function renderTabIcon(kind: TabKind): ReactElement {
       return <LayoutDashboard className={iconClass} />;
     case "roster":
       return <Boxes className={iconClass} />;
+    case "hallOfFame":
+      return <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />;
     case "new":
       return <Search className={iconClass} />;
     case "pokemon":

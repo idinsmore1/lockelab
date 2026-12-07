@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Check, ChevronDown, ChevronRight, Dna, Pencil, Plus, Search, Skull, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Dna, Pencil, Plus, Search, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { PokemonSetModal } from "../components/PokemonSetModal";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { EvolutionModal } from "../components/RosterInspectorCard";
@@ -10,6 +10,7 @@ import {
   getActiveLevelCapInfo,
   getDisplayedBossEntries,
   getNextBoss,
+  isChampionBoss,
   isMajorStoryBattle,
   type DerivedDexIndex,
 } from "../data/dex";
@@ -40,6 +41,8 @@ export interface RunViewProps {
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onAddCustomLocation: (location: CustomLocation) => void;
   onRemoveCustomLocation: (locationId: string) => void;
+  onOpenHallOfFame?: () => void;
+  onOpenHallOfFameModal?: () => void;
 }
 
 interface EncounterRowItem {
@@ -600,6 +603,8 @@ function RunViewImpl({
   onToggleTrainerBeaten,
   onAddCustomLocation,
   onRemoveCustomLocation,
+  onOpenHallOfFame,
+  onOpenHallOfFameModal,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
   const {
@@ -909,6 +914,50 @@ function RunViewImpl({
           </div>
         </div>
       </header>
+
+      {(run.hallOfFame ||
+        dexIndex.bosses.some(
+          ({ id, trainer }) => isChampionBoss(trainer) && Boolean(run.beatenTrainers[id]?.beaten),
+        )) && (
+        <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600">
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-slate-900">
+                {run.hallOfFame ? "Champion Run Cleared — Hall of Fame Ready" : "Champion Defeated!"}
+              </div>
+              <p className="truncate text-[11px] text-slate-600">
+                {run.hallOfFame
+                  ? `${run.hallOfFame.team.length} Hall of Fame Pokémon recorded · Export your winning run for stats anytime.`
+                  : "Record your Final Gauntlet team and export your winning run."}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {run.hallOfFame && onOpenHallOfFame ? (
+              <button
+                type="button"
+                onClick={onOpenHallOfFame}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}
+              >
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Open Hall of Fame</span>
+              </button>
+            ) : onOpenHallOfFameModal ? (
+              <button
+                type="button"
+                onClick={onOpenHallOfFameModal}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}
+              >
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Record Hall of Fame</span>
+              </button>
+            ) : null}
+          </div>
+        </section>
+      )}
 
       <div
         className={

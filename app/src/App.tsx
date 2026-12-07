@@ -10,9 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { RotateCcw, X } from "lucide-react";
+import { BossVictoryModal } from "./components/BossVictoryModal";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
+import { HallOfFameModal } from "./components/HallOfFameModal";
 import {
   KeyboardShortcutsModal,
   ShortcutsWalkthrough,
@@ -39,7 +41,15 @@ import {
   getNextBoss,
   getTrainerRouteQueue,
   getUpNextBossAfterDefeat,
+  isBossVictoryPromptEligible,
+  isChampionBoss,
+  isFinalChampionBoss,
 } from "./data/dex";
+import {
+  getWinningRunExportFilename,
+  serializeWinningRunExport,
+  type WinningRunExportOptions,
+} from "./data/winningRunExport";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
 import { buildOmnisearchIndex } from "./data/search";
@@ -51,6 +61,7 @@ import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
 import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
+import { HallOfFameView } from "./views/HallOfFameView";
 import { LocationView } from "./views/LocationView";
 import { NewTabView } from "./views/NewTabView";
 import { PokemonView } from "./views/PokemonView";
@@ -76,7 +87,14 @@ type WorkspaceOverlay =
   | { kind: "search"; openNewTab?: boolean }
   | { kind: "shortcuts" }
   | { kind: "encounter"; locationId: string }
-  | { kind: "pokemonSet"; locationId: string };
+  | { kind: "pokemonSet"; locationId: string }
+  | {
+      kind: "bossVictory";
+      trainerId: string;
+      isEditing: boolean;
+      pendingUpNext?: UpNextBossNotice | null;
+    }
+  | { kind: "hallOfFame"; championTrainerId: string | null };
 
 const REFERENCE_VIEWS = {
   move: MoveView,
@@ -91,6 +109,8 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
       return "Run";
     case "roster":
       return "Roster";
+    case "hallOfFame":
+      return "Hall of Fame";
     case "new":
       return "New tab";
     case "pokemon":
@@ -157,11 +177,13 @@ function WorkspaceShell({
     reorderParty,
     evolveEncounter,
     setTrainerBeaten,
+    setTrainerVictoryDetails,
+    setHallOfFame,
     addCustomLocation,
     removeCustomLocation,
   } = useRunStore();
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
-  const { isCompact } = useSettingsStore();
+  const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
@@ -327,6 +349,34 @@ function WorkspaceShell({
     [openTab, overlay],
   );
 
+  const handleExportWinningRun = useCallback(
+    (options: WinningRunExportOptions, runOverride?: RunState) => {
+      const targetRun = runOverride ?? activeRun;
+      const json = serializeWinningRunExport(bundle, dexIndex, targetRun, options);
+      downloadJsonFile(getWinningRunExportFilename(bundle, targetRun), json);
+    },
+    [activeRun, bundle, dexIndex],
+  );
+
+  const handleOpenHallOfFameTab = useCallback(() => {
+    setWorkspaceMode("tracker");
+    openTab("hallOfFame", "", "Hall of Fame", { newTab: true });
+  }, [openTab]);
+
+  const handleOpenHallOfFameModal = useCallback(() => {
+    const championEntry = dexIndex.bosses.find(
+      ({ id, trainer }) => isChampionBoss(trainer) && Boolean(activeRun.beatenTrainers[id]?.beaten),
+    );
+    setOverlay({
+      kind: "hallOfFame",
+      championTrainerId: activeRun.hallOfFame?.championTrainerId ?? championEntry?.id ?? null,
+    });
+  }, [activeRun.beatenTrainers, activeRun.hallOfFame?.championTrainerId, dexIndex.bosses]);
+
+  const handleEditBossTeam = useCallback((trainerId: string) => {
+    setOverlay({ kind: "bossVictory", trainerId, isEditing: true });
+  }, []);
+
   const handleToggleTrainerBeaten = useCallback(
     (trainerId: string, beaten: boolean) => {
       setTrainerBeaten(trainerId, beaten);
@@ -337,32 +387,51 @@ function WorkspaceShell({
       if (!defeated) {
         return;
       }
+
+      if (isFinalChampionBoss(bundle, dexIndex, activeRun, trainerId)) {
+        setUpNextNotice(null);
+        setOverlay({ kind: "hallOfFame", championTrainerId: trainerId });
+        return;
+      }
+
       const upNext = getUpNextBossAfterDefeat(
         bundle,
         dexIndex,
         activeRun,
         trainerId,
       );
-      if (!upNext) {
+      const nextNotice: UpNextBossNotice | null = upNext
+        ? {
+            id: Date.now(),
+            defeatedLabel:
+              defeated.boss_category === "rival" && bundle.meta.generation === 4
+                ? bundle.meta.region === "sinnoh"
+                  ? "Barry"
+                  : bundle.meta.region === "johto"
+                    ? "Silver"
+                    : formatTrainerDisplayName(defeated)
+                : formatTrainerDisplayName(defeated),
+            nextBossId: upNext.id,
+            nextTrainer: upNext.trainer,
+            treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
+          }
+        : null;
+
+      if (isBossVictoryPromptEligible(defeated) && settings.promptBossVictoryTeam) {
+        setOverlay({
+          kind: "bossVictory",
+          trainerId,
+          isEditing: false,
+          pendingUpNext: nextNotice,
+        });
         return;
       }
-      const defeatedLabel =
-        defeated.boss_category === "rival" && bundle.meta.generation === 4
-          ? bundle.meta.region === "sinnoh"
-            ? "Barry"
-            : bundle.meta.region === "johto"
-              ? "Silver"
-              : formatTrainerDisplayName(defeated)
-          : formatTrainerDisplayName(defeated);
-      setUpNextNotice({
-        id: Date.now(),
-        defeatedLabel,
-        nextBossId: upNext.id,
-        nextTrainer: upNext.trainer,
-        treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
-      });
+
+      if (nextNotice) {
+        setUpNextNotice(nextNotice);
+      }
     },
-    [activeRun, bundle, dexIndex, setTrainerBeaten],
+    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.promptBossVictoryTeam],
   );
 
   const renderActiveView = (): ReactElement => {
@@ -379,6 +448,20 @@ function WorkspaceShell({
             onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
+            onOpenHallOfFame={handleOpenHallOfFameTab}
+            onOpenHallOfFameModal={handleOpenHallOfFameModal}
+          />
+        );
+      case "hallOfFame":
+        return (
+          <HallOfFameView
+            bundle={bundle}
+            dexIndex={dexIndex}
+            run={activeRun}
+            onOpenTab={openTab}
+            onEditHallOfFame={handleOpenHallOfFameModal}
+            onEditBossTeam={handleEditBossTeam}
+            onExportWinningRun={(options) => handleExportWinningRun(options)}
           />
         );
       case "roster":
@@ -442,6 +525,7 @@ function WorkspaceShell({
             onOpenTab={openTab}
             onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForTrainer={handleOpenCalcForTrainer}
+            onEditBossTeam={handleEditBossTeam}
           />
         );
       case "move":
@@ -698,6 +782,53 @@ function WorkspaceShell({
           onSave={(updated) => {
             upsertEncounter(updated);
             closeOverlay();
+          }}
+          onClose={closeOverlay}
+        />
+      )}
+
+      {overlay.kind === "bossVictory" && bundle.trainers[overlay.trainerId] && (
+        <BossVictoryModal
+          key={overlay.trainerId}
+          bundle={bundle}
+          run={activeRun}
+          trainerId={overlay.trainerId}
+          trainer={bundle.trainers[overlay.trainerId]}
+          isEditing={overlay.isEditing}
+          onSave={(details) => {
+            setTrainerVictoryDetails(overlay.trainerId, details);
+            const nextNotice = overlay.pendingUpNext;
+            closeOverlay();
+            if (nextNotice) {
+              setUpNextNotice(nextNotice);
+            }
+          }}
+          onClose={() => {
+            const nextNotice = overlay.pendingUpNext;
+            closeOverlay();
+            if (nextNotice) {
+              setUpNextNotice(nextNotice);
+            }
+          }}
+        />
+      )}
+
+      {overlay.kind === "hallOfFame" && (
+        <HallOfFameModal
+          bundle={bundle}
+          dexIndex={dexIndex}
+          run={activeRun}
+          championTrainerId={overlay.championTrainerId}
+          onSaveAndView={(record, exportOptions) => {
+            setHallOfFame(record);
+            if (exportOptions) {
+              handleExportWinningRun(exportOptions, {
+                ...activeRun,
+                hallOfFame: record,
+              });
+            }
+            closeOverlay();
+            handleOpenHallOfFameTab();
           }}
           onClose={closeOverlay}
         />
