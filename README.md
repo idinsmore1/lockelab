@@ -226,6 +226,14 @@ See `data/games/renegade-platinum-demo/` for a complete working example.
 
 ---
 
+## Support
+
+LockeLab is free, open-source, and has no ads or accounts. If it has been helpful for your runs and you'd like to support development, you can buy me a coffee on Ko-fi:
+
+[![Support LockeLab on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20LockeLab-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/idinsmore1)
+
+---
+
 ## Credits & Disclaimer
 
 LockeLab builds on the work of several open-source Pokémon community projects:
