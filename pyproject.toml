@@ -1,7 +1,7 @@
 [project]
-name = "catchem"
-version = "0.4.0"
-description = "Data pipeline and TOML compiler for the catchem Pokemon Nuzlocke tracker"
+name = "lockelab"
+version = "0.5.1"
+description = "Data pipeline and TOML compiler for the LockeLab Pokemon Nuzlocke tracker"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -16,7 +16,7 @@ dev = [
 ]
 
 [project.scripts]
-catchem = "catchem.cli:main"
+lockelab = "lockelab.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

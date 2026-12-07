@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import tomllib
 
-from catchem.importers.kingler import (
+from lockelab.importers.kingler import (
     export_trainers_toml,
     parse_kingler_setdex,
     slugify_pokemon,
 )
-from catchem.models.toml_schema import TrainerPatchToml
+from lockelab.models.toml_schema import TrainerPatchToml
 
 
 def test_slugify_pokemon_special_and_alternate_forms() -> None:
@@ -174,3 +174,26 @@ def test_parse_kingler_merges_duplicate_species_slots() -> None:
         ("burmy", 14),
         ("burmy", 14),
     ]
+
+
+def test_parse_kingler_null_level_defaults_to_one() -> None:
+    sample_json = """
+    {
+      "Pikachu": {
+        "Youngster Joey | Plat": {
+          "index": "1",
+          "level": null,
+          "ability": "Static",
+          "item": "None",
+          "nature": "Hardy",
+          "moves": ["Thunderbolt"]
+        }
+      }
+    }
+    """
+
+    trainers = parse_kingler_setdex(sample_json, generation=4)
+    joey = trainers["youngster-joey"]
+    assert len(joey.party) == 1
+    assert joey.party[0].pokemon_id == "pikachu"
+    assert joey.party[0].level == 1

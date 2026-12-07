@@ -1,0 +1,1467 @@
+# Pokémon Crystal bosses, major story battles, and Gym/Elite Four/Champion definitions.
+
+# --- Johto Gym Leaders (boss_order 1..8, badge_number 1..8) ---
+
+[leader-falkner]
+name = "Falkner"
+trainer_class = "Leader"
+location_id = "violet-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 2
+badge_number = 1
+level_cap = 9
+specialty_type = "flying"
+notes = "Violet Gym Leader — Zephyr Badge"
+
+[[leader-falkner.party]]
+pokemon_id = "pidgey"
+level = 7
+moves = ["tackle", "mud-slap"]
+
+[[leader-falkner.party]]
+pokemon_id = "pidgeotto"
+level = 9
+moves = ["tackle", "mud-slap", "gust"]
+
+[leader-bugsy]
+name = "Bugsy"
+trainer_class = "Leader"
+location_id = "azalea-town"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 5
+badge_number = 2
+level_cap = 16
+specialty_type = "bug"
+notes = "Azalea Gym Leader — Hive Badge"
+
+[[leader-bugsy.party]]
+pokemon_id = "metapod"
+level = 14
+moves = ["tackle", "string-shot", "harden"]
+
+[[leader-bugsy.party]]
+pokemon_id = "kakuna"
+level = 14
+moves = ["poison-sting", "string-shot", "harden"]
+
+[[leader-bugsy.party]]
+pokemon_id = "scyther"
+level = 16
+moves = ["quick-attack", "leer", "fury-cutter"]
+
+[leader-whitney]
+name = "Whitney"
+trainer_class = "Leader"
+location_id = "goldenrod-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 7
+badge_number = 3
+level_cap = 20
+specialty_type = "normal"
+notes = "Goldenrod Gym Leader — Plain Badge"
+
+[[leader-whitney.party]]
+pokemon_id = "clefairy"
+level = 18
+moves = ["double-slap", "mimic", "encore", "metronome"]
+
+[[leader-whitney.party]]
+pokemon_id = "miltank"
+level = 20
+moves = ["rollout", "attract", "stomp", "milk-drink"]
+
+[leader-morty]
+name = "Morty"
+trainer_class = "Leader"
+location_id = "ecruteak-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 8
+badge_number = 4
+level_cap = 25
+specialty_type = "ghost"
+notes = "Ecruteak Gym Leader — Fog Badge"
+
+[[leader-morty.party]]
+pokemon_id = "gastly"
+level = 21
+moves = ["lick", "spite", "mean-look", "curse"]
+
+[[leader-morty.party]]
+pokemon_id = "haunter"
+level = 21
+moves = ["hypnosis", "mimic", "curse", "night-shade"]
+
+[[leader-morty.party]]
+pokemon_id = "haunter"
+level = 23
+moves = ["spite", "mean-look", "mimic", "night-shade"]
+
+[[leader-morty.party]]
+pokemon_id = "gengar"
+level = 25
+moves = ["hypnosis", "shadow-ball", "mean-look", "dream-eater"]
+
+[leader-chuck]
+name = "Chuck"
+trainer_class = "Leader"
+location_id = "cianwood-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 10
+badge_number = 5
+level_cap = 30
+specialty_type = "fighting"
+notes = "Cianwood Gym Leader — Storm Badge"
+
+[[leader-chuck.party]]
+pokemon_id = "primeape"
+level = 27
+moves = ["leer", "rage", "karate-chop", "fury-swipes"]
+
+[[leader-chuck.party]]
+pokemon_id = "poliwrath"
+level = 30
+moves = ["hypnosis", "mind-reader", "surf", "dynamic-punch"]
+
+[leader-jasmine]
+name = "Jasmine"
+trainer_class = "Leader"
+location_id = "olivine-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 11
+badge_number = 6
+level_cap = 35
+specialty_type = "steel"
+notes = "Olivine Gym Leader — Mineral Badge"
+
+[[leader-jasmine.party]]
+pokemon_id = "magnemite"
+level = 30
+moves = ["thunderbolt", "supersonic", "sonic-boom", "thunder-wave"]
+
+[[leader-jasmine.party]]
+pokemon_id = "magnemite"
+level = 30
+moves = ["thunderbolt", "supersonic", "sonic-boom", "thunder-wave"]
+
+[[leader-jasmine.party]]
+pokemon_id = "steelix"
+level = 35
+moves = ["screech", "sunny-day", "rock-throw", "iron-tail"]
+
+[leader-pryce]
+name = "Pryce"
+trainer_class = "Leader"
+location_id = "mahogany-town"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 14
+badge_number = 7
+level_cap = 31
+specialty_type = "ice"
+notes = "Mahogany Gym Leader — Glacier Badge"
+
+[[leader-pryce.party]]
+pokemon_id = "seel"
+level = 27
+moves = ["headbutt", "icy-wind", "aurora-beam", "rest"]
+
+[[leader-pryce.party]]
+pokemon_id = "dewgong"
+level = 29
+moves = ["headbutt", "icy-wind", "aurora-beam", "rest"]
+
+[[leader-pryce.party]]
+pokemon_id = "piloswine"
+level = 31
+moves = ["icy-wind", "fury-attack", "mist", "blizzard"]
+
+[leader-clair]
+name = "Clair"
+trainer_class = "Leader"
+location_id = "blackthorn-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 20
+badge_number = 8
+level_cap = 40
+specialty_type = "dragon"
+notes = "Blackthorn Gym Leader — Rising Badge"
+
+[[leader-clair.party]]
+pokemon_id = "dragonair"
+level = 37
+moves = ["thunder-wave", "surf", "slam", "dragon-breath"]
+
+[[leader-clair.party]]
+pokemon_id = "dragonair"
+level = 37
+moves = ["thunder-wave", "thunderbolt", "slam", "dragon-breath"]
+
+[[leader-clair.party]]
+pokemon_id = "dragonair"
+level = 37
+moves = ["thunder-wave", "ice-beam", "slam", "dragon-breath"]
+
+[[leader-clair.party]]
+pokemon_id = "kingdra"
+level = 40
+moves = ["smokescreen", "surf", "hyper-beam", "dragon-breath"]
+
+# --- Johto Elite Four & Champion (boss_order 9..13) ---
+
+[elite-four-will]
+name = "Will"
+trainer_class = "Elite Four"
+location_id = "indigo-plateau"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 22
+level_cap = 42
+specialty_type = "psychic"
+notes = "Indigo Plateau Elite Four #1"
+
+[[elite-four-will.party]]
+pokemon_id = "xatu"
+level = 40
+moves = ["quick-attack", "future-sight", "confuse-ray", "psychic"]
+
+[[elite-four-will.party]]
+pokemon_id = "jynx"
+level = 41
+moves = ["double-slap", "lovely-kiss", "ice-punch", "psychic"]
+
+[[elite-four-will.party]]
+pokemon_id = "exeggutor"
+level = 41
+moves = ["reflect", "leech-seed", "egg-bomb", "psychic"]
+
+[[elite-four-will.party]]
+pokemon_id = "slowbro"
+level = 41
+moves = ["curse", "amnesia", "body-slam", "psychic"]
+
+[[elite-four-will.party]]
+pokemon_id = "xatu"
+level = 42
+moves = ["quick-attack", "future-sight", "confuse-ray", "psychic"]
+
+[elite-four-koga]
+name = "Koga"
+trainer_class = "Elite Four"
+location_id = "indigo-plateau"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 23
+level_cap = 44
+specialty_type = "poison"
+notes = "Indigo Plateau Elite Four #2"
+
+[[elite-four-koga.party]]
+pokemon_id = "ariados"
+level = 40
+moves = ["double-team", "spider-web", "baton-pass", "giga-drain"]
+
+[[elite-four-koga.party]]
+pokemon_id = "venomoth"
+level = 41
+moves = ["supersonic", "gust", "psychic", "toxic"]
+
+[[elite-four-koga.party]]
+pokemon_id = "forretress"
+level = 43
+moves = ["protect", "swift", "explosion", "spikes"]
+
+[[elite-four-koga.party]]
+pokemon_id = "muk"
+level = 42
+moves = ["minimize", "acid-armor", "sludge-bomb", "toxic"]
+
+[[elite-four-koga.party]]
+pokemon_id = "crobat"
+level = 44
+moves = ["double-team", "quick-attack", "wing-attack", "toxic"]
+
+[elite-four-bruno]
+name = "Bruno"
+trainer_class = "Elite Four"
+location_id = "indigo-plateau"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 24
+level_cap = 46
+specialty_type = "fighting"
+notes = "Indigo Plateau Elite Four #3"
+
+[[elite-four-bruno.party]]
+pokemon_id = "hitmontop"
+level = 42
+moves = ["pursuit", "quick-attack", "dig", "detect"]
+
+[[elite-four-bruno.party]]
+pokemon_id = "hitmonlee"
+level = 42
+moves = ["swagger", "double-kick", "high-jump-kick", "foresight"]
+
+[[elite-four-bruno.party]]
+pokemon_id = "hitmonchan"
+level = 42
+moves = ["thunder-punch", "ice-punch", "fire-punch", "mach-punch"]
+
+[[elite-four-bruno.party]]
+pokemon_id = "onix"
+level = 43
+moves = ["bind", "earthquake", "sandstorm", "rock-slide"]
+
+[[elite-four-bruno.party]]
+pokemon_id = "machamp"
+level = 46
+moves = ["rock-slide", "foresight", "vital-throw", "cross-chop"]
+
+[elite-four-karen]
+name = "Karen"
+trainer_class = "Elite Four"
+location_id = "indigo-plateau"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 25
+level_cap = 47
+specialty_type = "dark"
+notes = "Indigo Plateau Elite Four #4"
+
+[[elite-four-karen.party]]
+pokemon_id = "umbreon"
+level = 42
+moves = ["sand-attack", "confuse-ray", "feint-attack", "mean-look"]
+
+[[elite-four-karen.party]]
+pokemon_id = "vileplume"
+level = 42
+moves = ["stun-spore", "acid", "moonlight", "petal-dance"]
+
+[[elite-four-karen.party]]
+pokemon_id = "gengar"
+level = 45
+moves = ["lick", "spite", "curse", "destiny-bond"]
+
+[[elite-four-karen.party]]
+pokemon_id = "murkrow"
+level = 44
+moves = ["quick-attack", "whirlwind", "pursuit", "feint-attack"]
+
+[[elite-four-karen.party]]
+pokemon_id = "houndoom"
+level = 47
+moves = ["roar", "pursuit", "flamethrower", "crunch"]
+
+[champion-lance]
+name = "Lance"
+trainer_class = "Champion"
+location_id = "indigo-plateau"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 26
+level_cap = 50
+specialty_type = "dragon"
+notes = "Pokémon League Champion"
+
+[[champion-lance.party]]
+pokemon_id = "gyarados"
+level = 44
+moves = ["flail", "rain-dance", "surf", "hyper-beam"]
+
+[[champion-lance.party]]
+pokemon_id = "dragonite"
+level = 47
+moves = ["thunder-wave", "twister", "thunder", "hyper-beam"]
+
+[[champion-lance.party]]
+pokemon_id = "dragonite"
+level = 47
+moves = ["thunder-wave", "twister", "blizzard", "hyper-beam"]
+
+[[champion-lance.party]]
+pokemon_id = "aerodactyl"
+level = 48
+moves = ["wing-attack", "ancient-power", "rock-slide", "hyper-beam"]
+
+[[champion-lance.party]]
+pokemon_id = "charizard"
+level = 48
+moves = ["flamethrower", "wing-attack", "slash", "hyper-beam"]
+
+[[champion-lance.party]]
+pokemon_id = "dragonite"
+level = 50
+moves = ["fire-blast", "safeguard", "outrage", "hyper-beam"]
+
+# --- Kanto Gym Leaders (boss_order 14..21, badge_number 9..16) ---
+
+[leader-lt-surge]
+name = "Lt. Surge"
+trainer_class = "Leader"
+location_id = "vermilion-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 14
+story_order = 27
+badge_number = 9
+level_cap = 44
+specialty_type = "electric"
+notes = "Vermilion Gym Leader — Thunder Badge"
+
+[[leader-lt-surge.party]]
+pokemon_id = "raichu"
+level = 44
+moves = ["thunder-wave", "quick-attack", "thunderbolt", "thunder"]
+
+[[leader-lt-surge.party]]
+pokemon_id = "electrode"
+level = 38
+moves = ["light-screen", "rollout", "swift", "thunder"]
+
+[[leader-lt-surge.party]]
+pokemon_id = "magneton"
+level = 40
+moves = ["lock-on", "swift", "thunderbolt", "zap-cannon"]
+
+[[leader-lt-surge.party]]
+pokemon_id = "electrode"
+level = 38
+moves = ["light-screen", "rollout", "swift", "thunder"]
+
+[[leader-lt-surge.party]]
+pokemon_id = "electabuzz"
+level = 40
+moves = ["thunder-wave", "light-screen", "swift", "thunder-punch"]
+
+[leader-sabrina]
+name = "Sabrina"
+trainer_class = "Leader"
+location_id = "saffron-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 15
+story_order = 28
+badge_number = 10
+level_cap = 48
+specialty_type = "psychic"
+notes = "Saffron Gym Leader — Marsh Badge"
+
+[[leader-sabrina.party]]
+pokemon_id = "espeon"
+level = 46
+moves = ["sand-attack", "quick-attack", "swift", "psychic"]
+
+[[leader-sabrina.party]]
+pokemon_id = "mr-mime"
+level = 46
+moves = ["barrier", "reflect", "baton-pass", "psychic"]
+
+[[leader-sabrina.party]]
+pokemon_id = "alakazam"
+level = 48
+moves = ["recover", "future-sight", "psychic", "reflect"]
+
+[leader-misty]
+name = "Misty"
+trainer_class = "Leader"
+location_id = "cerulean-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 16
+story_order = 29
+badge_number = 11
+level_cap = 47
+specialty_type = "water"
+notes = "Cerulean Gym Leader — Cascade Badge"
+
+[[leader-misty.party]]
+pokemon_id = "golduck"
+level = 42
+moves = ["surf", "disable", "psych-up", "psychic"]
+
+[[leader-misty.party]]
+pokemon_id = "quagsire"
+level = 42
+moves = ["surf", "amnesia", "earthquake", "rain-dance"]
+
+[[leader-misty.party]]
+pokemon_id = "lapras"
+level = 44
+moves = ["surf", "perish-song", "blizzard", "rain-dance"]
+
+[[leader-misty.party]]
+pokemon_id = "starmie"
+level = 47
+moves = ["surf", "confuse-ray", "recover", "ice-beam"]
+
+[leader-erika]
+name = "Erika"
+trainer_class = "Leader"
+location_id = "celadon-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 17
+story_order = 30
+badge_number = 12
+level_cap = 46
+specialty_type = "grass"
+notes = "Celadon Gym Leader — Rainbow Badge"
+
+[[leader-erika.party]]
+pokemon_id = "tangela"
+level = 42
+moves = ["vine-whip", "bind", "giga-drain", "sleep-powder"]
+
+[[leader-erika.party]]
+pokemon_id = "jumpluff"
+level = 41
+moves = ["mega-drain", "leech-seed", "cotton-spore", "giga-drain"]
+
+[[leader-erika.party]]
+pokemon_id = "victreebel"
+level = 46
+moves = ["sunny-day", "synthesis", "acid", "razor-leaf"]
+
+[[leader-erika.party]]
+pokemon_id = "bellossom"
+level = 46
+moves = ["sunny-day", "synthesis", "petal-dance", "solar-beam"]
+
+[leader-janine]
+name = "Janine"
+trainer_class = "Leader"
+location_id = "fuchsia-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 18
+story_order = 31
+badge_number = 13
+level_cap = 40
+specialty_type = "poison"
+notes = "Fuchsia Gym Leader — Soul Badge"
+
+[[leader-janine.party]]
+pokemon_id = "crobat"
+level = 36
+moves = ["screech", "supersonic", "confuse-ray", "wing-attack"]
+
+[[leader-janine.party]]
+pokemon_id = "weezing"
+level = 33
+moves = ["smog", "sludge-bomb", "toxic", "explosion"]
+
+[[leader-janine.party]]
+pokemon_id = "weezing"
+level = 33
+moves = ["smog", "sludge-bomb", "toxic", "explosion"]
+
+[[leader-janine.party]]
+pokemon_id = "ariados"
+level = 37
+moves = ["scary-face", "giga-drain", "string-shot", "night-shade"]
+
+[[leader-janine.party]]
+pokemon_id = "venomoth"
+level = 40
+moves = ["foresight", "double-team", "gust", "psychic"]
+
+[leader-brock]
+name = "Brock"
+trainer_class = "Leader"
+location_id = "pewter-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 19
+story_order = 32
+badge_number = 14
+level_cap = 44
+specialty_type = "rock"
+notes = "Pewter Gym Leader — Boulder Badge"
+
+[[leader-brock.party]]
+pokemon_id = "graveler"
+level = 41
+moves = ["defense-curl", "rock-slide", "rollout", "earthquake"]
+
+[[leader-brock.party]]
+pokemon_id = "rhyhorn"
+level = 41
+moves = ["fury-attack", "scary-face", "earthquake", "horn-drill"]
+
+[[leader-brock.party]]
+pokemon_id = "omastar"
+level = 42
+moves = ["bite", "surf", "protect", "spike-cannon"]
+
+[[leader-brock.party]]
+pokemon_id = "onix"
+level = 44
+moves = ["bind", "rock-slide", "bide", "sandstorm"]
+
+[[leader-brock.party]]
+pokemon_id = "kabutops"
+level = 42
+moves = ["slash", "surf", "endure", "giga-drain"]
+
+[leader-blaine]
+name = "Blaine"
+trainer_class = "Leader"
+location_id = "seafoam-islands"
+is_boss = true
+boss_category = "gym"
+boss_order = 20
+story_order = 34
+badge_number = 15
+level_cap = 50
+specialty_type = "fire"
+notes = "Seafoam Islands Gym Leader — Volcano Badge"
+
+[[leader-blaine.party]]
+pokemon_id = "magcargo"
+level = 45
+moves = ["curse", "smog", "flamethrower", "rock-slide"]
+
+[[leader-blaine.party]]
+pokemon_id = "magmar"
+level = 45
+moves = ["thunder-punch", "fire-punch", "sunny-day", "confuse-ray"]
+
+[[leader-blaine.party]]
+pokemon_id = "rapidash"
+level = 50
+moves = ["quick-attack", "fire-spin", "fury-attack", "fire-blast"]
+
+[leader-blue]
+name = "Blue"
+trainer_class = "Leader"
+location_id = "viridian-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 21
+story_order = 35
+badge_number = 16
+level_cap = 58
+notes = "Viridian Gym Leader — Earth Badge"
+
+[[leader-blue.party]]
+pokemon_id = "pidgeot"
+level = 56
+moves = ["quick-attack", "whirlwind", "wing-attack", "mirror-move"]
+
+[[leader-blue.party]]
+pokemon_id = "alakazam"
+level = 54
+moves = ["disable", "recover", "psychic", "reflect"]
+
+[[leader-blue.party]]
+pokemon_id = "rhydon"
+level = 56
+moves = ["fury-attack", "sandstorm", "rock-slide", "earthquake"]
+
+[[leader-blue.party]]
+pokemon_id = "gyarados"
+level = 58
+moves = ["twister", "hydro-pump", "rain-dance", "hyper-beam"]
+
+[[leader-blue.party]]
+pokemon_id = "exeggutor"
+level = 58
+moves = ["sunny-day", "leech-seed", "egg-bomb", "solar-beam"]
+
+[[leader-blue.party]]
+pokemon_id = "arcanine"
+level = 58
+moves = ["roar", "swift", "flamethrower", "extreme-speed"]
+
+# --- Final Boss: Red at Mt. Silver (boss_order 22) ---
+
+[champion-red]
+name = "Red"
+trainer_class = "Pokemon Trainer"
+location_id = "mt-silver"
+is_boss = true
+boss_category = "champion"
+boss_order = 22
+story_order = 36
+level_cap = 81
+notes = "Mt. Silver Summit — Final Boss"
+
+[[champion-red.party]]
+pokemon_id = "pikachu"
+level = 81
+moves = ["charm", "quick-attack", "thunderbolt", "thunder"]
+
+[[champion-red.party]]
+pokemon_id = "espeon"
+level = 73
+moves = ["mud-slap", "reflect", "swift", "psychic"]
+
+[[champion-red.party]]
+pokemon_id = "snorlax"
+level = 75
+moves = ["amnesia", "snore", "rest", "body-slam"]
+
+[[champion-red.party]]
+pokemon_id = "venusaur"
+level = 77
+moves = ["sunny-day", "giga-drain", "synthesis", "solar-beam"]
+
+[[champion-red.party]]
+pokemon_id = "charizard"
+level = 77
+moves = ["flamethrower", "wing-attack", "slash", "fire-spin"]
+
+[[champion-red.party]]
+pokemon_id = "blastoise"
+level = 77
+moves = ["rain-dance", "surf", "blizzard", "whirlpool"]
+
+# --- Major Story Battles: Rival (Silver) ---
+
+[rival-1-chikorita-cherrygrove]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "cherrygrove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Cherrygrove City — Rival Battle #1 (if player chose Totodile)"
+
+[[rival-1-chikorita-cherrygrove.party]]
+pokemon_id = "chikorita"
+level = 5
+moves = ["tackle", "growl"]
+
+[rival-1-cyndaquil-cherrygrove]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "cherrygrove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Cherrygrove City — Rival Battle #1 (if player chose Chikorita)"
+
+[[rival-1-cyndaquil-cherrygrove.party]]
+pokemon_id = "cyndaquil"
+level = 5
+moves = ["tackle", "leer"]
+
+[rival-1-totodile-cherrygrove]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "cherrygrove-city"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Cherrygrove City — Rival Battle #1 (if player chose Cyndaquil)"
+
+[[rival-1-totodile-cherrygrove.party]]
+pokemon_id = "totodile"
+level = 5
+moves = ["scratch", "leer"]
+
+[rival-2-chikorita-azalea]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "azalea-town"
+is_boss = false
+boss_category = "rival"
+story_order = 4
+notes = "Azalea Town — Rival Battle #2"
+
+[[rival-2-chikorita-azalea.party]]
+pokemon_id = "gastly"
+level = 12
+moves = ["hypnosis", "lick", "spite"]
+
+[[rival-2-chikorita-azalea.party]]
+pokemon_id = "zubat"
+level = 14
+moves = ["leech-life", "supersonic", "bite"]
+
+[[rival-2-chikorita-azalea.party]]
+pokemon_id = "bayleef"
+level = 16
+moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
+
+[rival-2-cyndaquil-azalea]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "azalea-town"
+is_boss = false
+boss_category = "rival"
+story_order = 4
+notes = "Azalea Town — Rival Battle #2"
+
+[[rival-2-cyndaquil-azalea.party]]
+pokemon_id = "gastly"
+level = 12
+moves = ["hypnosis", "lick", "spite"]
+
+[[rival-2-cyndaquil-azalea.party]]
+pokemon_id = "zubat"
+level = 14
+moves = ["leech-life", "supersonic", "bite"]
+
+[[rival-2-cyndaquil-azalea.party]]
+pokemon_id = "quilava"
+level = 16
+moves = ["tackle", "leer", "smokescreen", "ember"]
+
+[rival-2-totodile-azalea]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "azalea-town"
+is_boss = false
+boss_category = "rival"
+story_order = 4
+notes = "Azalea Town — Rival Battle #2"
+
+[[rival-2-totodile-azalea.party]]
+pokemon_id = "gastly"
+level = 12
+moves = ["hypnosis", "lick", "spite"]
+
+[[rival-2-totodile-azalea.party]]
+pokemon_id = "zubat"
+level = 14
+moves = ["leech-life", "supersonic", "bite"]
+
+[[rival-2-totodile-azalea.party]]
+pokemon_id = "croconaw"
+level = 16
+moves = ["scratch", "leer", "rage", "water-gun"]
+
+[rival-3-chikorita-burned-tower]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "burned-tower"
+is_boss = false
+boss_category = "rival"
+story_order = 6
+notes = "Burned Tower — Rival Battle #3"
+
+[[rival-3-chikorita-burned-tower.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "spite", "mean-look", "curse"]
+
+[[rival-3-chikorita-burned-tower.party]]
+pokemon_id = "magnemite"
+level = 18
+moves = ["tackle", "thunder-shock", "supersonic", "sonic-boom"]
+
+[[rival-3-chikorita-burned-tower.party]]
+pokemon_id = "zubat"
+level = 20
+moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
+
+[[rival-3-chikorita-burned-tower.party]]
+pokemon_id = "bayleef"
+level = 22
+moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
+
+[rival-3-cyndaquil-burned-tower]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "burned-tower"
+is_boss = false
+boss_category = "rival"
+story_order = 6
+notes = "Burned Tower — Rival Battle #3"
+
+[[rival-3-cyndaquil-burned-tower.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "spite", "mean-look", "curse"]
+
+[[rival-3-cyndaquil-burned-tower.party]]
+pokemon_id = "magnemite"
+level = 18
+moves = ["tackle", "thunder-shock", "supersonic", "sonic-boom"]
+
+[[rival-3-cyndaquil-burned-tower.party]]
+pokemon_id = "zubat"
+level = 20
+moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
+
+[[rival-3-cyndaquil-burned-tower.party]]
+pokemon_id = "quilava"
+level = 22
+moves = ["leer", "smokescreen", "ember", "quick-attack"]
+
+[rival-3-totodile-burned-tower]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "burned-tower"
+is_boss = false
+boss_category = "rival"
+story_order = 6
+notes = "Burned Tower — Rival Battle #3"
+
+[[rival-3-totodile-burned-tower.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "spite", "mean-look", "curse"]
+
+[[rival-3-totodile-burned-tower.party]]
+pokemon_id = "magnemite"
+level = 18
+moves = ["tackle", "thunder-shock", "supersonic", "sonic-boom"]
+
+[[rival-3-totodile-burned-tower.party]]
+pokemon_id = "zubat"
+level = 20
+moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
+
+[[rival-3-totodile-burned-tower.party]]
+pokemon_id = "croconaw"
+level = 22
+moves = ["leer", "rage", "water-gun", "bite"]
+
+[rival-4-chikorita-goldenrod]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "goldenrod-tunnel"
+is_boss = false
+boss_category = "rival"
+story_order = 15
+notes = "Goldenrod Tunnel — Rival Battle #4"
+
+[[rival-4-chikorita-goldenrod.party]]
+pokemon_id = "golbat"
+level = 30
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-4-chikorita-goldenrod.party]]
+pokemon_id = "magnemite"
+level = 28
+moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+
+[[rival-4-chikorita-goldenrod.party]]
+pokemon_id = "haunter"
+level = 30
+moves = ["spite", "mean-look", "curse", "night-shade"]
+
+[[rival-4-chikorita-goldenrod.party]]
+pokemon_id = "sneasel"
+level = 32
+moves = ["leer", "quick-attack", "screech", "feint-attack"]
+
+[[rival-4-chikorita-goldenrod.party]]
+pokemon_id = "meganium"
+level = 32
+moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+
+[rival-4-cyndaquil-goldenrod]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "goldenrod-tunnel"
+is_boss = false
+boss_category = "rival"
+story_order = 15
+notes = "Goldenrod Tunnel — Rival Battle #4"
+
+[[rival-4-cyndaquil-goldenrod.party]]
+pokemon_id = "golbat"
+level = 30
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-4-cyndaquil-goldenrod.party]]
+pokemon_id = "magnemite"
+level = 28
+moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+
+[[rival-4-cyndaquil-goldenrod.party]]
+pokemon_id = "haunter"
+level = 30
+moves = ["spite", "mean-look", "curse", "night-shade"]
+
+[[rival-4-cyndaquil-goldenrod.party]]
+pokemon_id = "sneasel"
+level = 32
+moves = ["leer", "quick-attack", "screech", "feint-attack"]
+
+[[rival-4-cyndaquil-goldenrod.party]]
+pokemon_id = "typhlosion"
+level = 32
+moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
+
+[rival-4-totodile-goldenrod]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "goldenrod-tunnel"
+is_boss = false
+boss_category = "rival"
+story_order = 15
+notes = "Goldenrod Tunnel — Rival Battle #4"
+
+[[rival-4-totodile-goldenrod.party]]
+pokemon_id = "golbat"
+level = 30
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-4-totodile-goldenrod.party]]
+pokemon_id = "magnemite"
+level = 28
+moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+
+[[rival-4-totodile-goldenrod.party]]
+pokemon_id = "haunter"
+level = 30
+moves = ["spite", "mean-look", "curse", "night-shade"]
+
+[[rival-4-totodile-goldenrod.party]]
+pokemon_id = "sneasel"
+level = 32
+moves = ["leer", "quick-attack", "screech", "feint-attack"]
+
+[[rival-4-totodile-goldenrod.party]]
+pokemon_id = "feraligatr"
+level = 32
+moves = ["rage", "water-gun", "bite", "scary-face"]
+
+[rival-5-chikorita-victory-road]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "kanto-victory-road-1"
+is_boss = false
+boss_category = "rival"
+story_order = 21
+notes = "Victory Road — Rival Battle #5"
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "sneasel"
+level = 34
+moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "golbat"
+level = 36
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "magneton"
+level = 35
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "haunter"
+level = 35
+moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "kadabra"
+level = 35
+moves = ["disable", "psybeam", "recover", "future-sight"]
+
+[[rival-5-chikorita-victory-road.party]]
+pokemon_id = "meganium"
+level = 38
+moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+
+[rival-5-cyndaquil-victory-road]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "kanto-victory-road-1"
+is_boss = false
+boss_category = "rival"
+story_order = 21
+notes = "Victory Road — Rival Battle #5"
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "sneasel"
+level = 34
+moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "golbat"
+level = 36
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "magneton"
+level = 35
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "haunter"
+level = 35
+moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "kadabra"
+level = 35
+moves = ["disable", "psybeam", "recover", "future-sight"]
+
+[[rival-5-cyndaquil-victory-road.party]]
+pokemon_id = "typhlosion"
+level = 38
+moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
+
+[rival-5-totodile-victory-road]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "kanto-victory-road-1"
+is_boss = false
+boss_category = "rival"
+story_order = 21
+notes = "Victory Road — Rival Battle #5"
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "sneasel"
+level = 34
+moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "golbat"
+level = 36
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "magneton"
+level = 35
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "haunter"
+level = 35
+moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "kadabra"
+level = 35
+moves = ["disable", "psybeam", "recover", "future-sight"]
+
+[[rival-5-totodile-victory-road.party]]
+pokemon_id = "feraligatr"
+level = 38
+moves = ["water-gun", "bite", "scary-face", "slash"]
+
+[rival-6-chikorita-mt-moon]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "mt-moon"
+is_boss = false
+boss_category = "rival"
+story_order = 33
+notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "sneasel"
+level = 41
+moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "golbat"
+level = 42
+moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "magneton"
+level = 41
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "gengar"
+level = 43
+moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "alakazam"
+level = 43
+moves = ["psybeam", "recover", "future-sight", "psychic"]
+
+[[rival-6-chikorita-mt-moon.party]]
+pokemon_id = "meganium"
+level = 45
+moves = ["poison-powder", "synthesis", "body-slam", "light-screen"]
+
+[rival-6-cyndaquil-mt-moon]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "mt-moon"
+is_boss = false
+boss_category = "rival"
+story_order = 33
+notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "sneasel"
+level = 41
+moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "golbat"
+level = 42
+moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "magneton"
+level = 41
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "gengar"
+level = 43
+moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "alakazam"
+level = 43
+moves = ["psybeam", "recover", "future-sight", "psychic"]
+
+[[rival-6-cyndaquil-mt-moon.party]]
+pokemon_id = "typhlosion"
+level = 45
+moves = ["ember", "quick-attack", "flame-wheel", "swift"]
+
+[rival-6-totodile-mt-moon]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "mt-moon"
+is_boss = false
+boss_category = "rival"
+story_order = 33
+notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "sneasel"
+level = 41
+moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "golbat"
+level = 42
+moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "magneton"
+level = 41
+moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "gengar"
+level = 43
+moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "alakazam"
+level = 43
+moves = ["psybeam", "recover", "future-sight", "psychic"]
+
+[[rival-6-totodile-mt-moon.party]]
+pokemon_id = "feraligatr"
+level = 45
+moves = ["water-gun", "bite", "scary-face", "slash"]
+
+# --- Major Story Battles: Evil Team (Team Rocket) ---
+
+[rocket-proton-slowpoke-well]
+name = "Rocket Grunt"
+trainer_class = "Team Rocket"
+location_id = "slowpoke-well"
+is_boss = false
+boss_category = "evil_team"
+story_order = 3
+notes = "Slowpoke Well — Team Rocket Boss Grunt (Proton counterpart)"
+
+[[rocket-proton-slowpoke-well.party]]
+pokemon_id = "koffing"
+level = 14
+moves = ["poison-gas", "tackle", "smog"]
+
+[rocket-executive-male-hq]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "team-rocket-hq"
+is_boss = false
+boss_category = "evil_team"
+story_order = 12
+notes = "Team Rocket HQ (Mahogany Hideout) — Male Executive"
+
+[[rocket-executive-male-hq.party]]
+pokemon_id = "zubat"
+level = 22
+moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
+
+[[rocket-executive-male-hq.party]]
+pokemon_id = "raticate"
+level = 24
+moves = ["tail-whip", "quick-attack", "hyper-fang", "scary-face"]
+
+[[rocket-executive-male-hq.party]]
+pokemon_id = "koffing"
+level = 22
+moves = ["tackle", "smog", "self-destruct", "sludge"]
+
+[rocket-executive-female-hq]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "team-rocket-hq"
+is_boss = false
+boss_category = "evil_team"
+story_order = 13
+notes = "Team Rocket HQ (Mahogany Hideout) — Female Executive (Ariana counterpart)"
+
+[[rocket-executive-female-hq.party]]
+pokemon_id = "arbok"
+level = 23
+moves = ["wrap", "leer", "poison-sting", "bite"]
+
+[[rocket-executive-female-hq.party]]
+pokemon_id = "gloom"
+level = 23
+moves = ["sweet-scent", "poison-powder", "stun-spore", "sleep-powder"]
+
+[[rocket-executive-female-hq.party]]
+pokemon_id = "murkrow"
+level = 25
+moves = ["peck", "pursuit", "haze"]
+
+[rocket-executive-director-radio-tower]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "radio-tower"
+is_boss = false
+boss_category = "evil_team"
+story_order = 16
+notes = "Goldenrod Radio Tower 5F — Imposter Director (Petrel counterpart)"
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "weezing"
+level = 32
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+
+[rocket-executive-4f-radio-tower]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "radio-tower"
+is_boss = false
+boss_category = "evil_team"
+story_order = 17
+notes = "Goldenrod Radio Tower 4F — Male Executive (Proton counterpart)"
+
+[[rocket-executive-4f-radio-tower.party]]
+pokemon_id = "golbat"
+level = 36
+moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+
+[rocket-executive-female-radio-tower]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "radio-tower"
+is_boss = false
+boss_category = "evil_team"
+story_order = 18
+notes = "Goldenrod Radio Tower 5F — Female Executive (Ariana counterpart)"
+
+[[rocket-executive-female-radio-tower.party]]
+pokemon_id = "arbok"
+level = 32
+moves = ["leer", "poison-sting", "bite", "glare"]
+
+[[rocket-executive-female-radio-tower.party]]
+pokemon_id = "vileplume"
+level = 32
+moves = ["absorb", "sweet-scent", "stun-spore", "petal-dance"]
+
+[[rocket-executive-female-radio-tower.party]]
+pokemon_id = "murkrow"
+level = 32
+moves = ["pursuit", "haze", "night-shade", "feint-attack"]
+
+[rocket-executive-archer-radio-tower]
+name = "Executive"
+trainer_class = "Team Rocket"
+location_id = "radio-tower"
+is_boss = false
+boss_category = "evil_team"
+story_order = 19
+notes = "Goldenrod Radio Tower 5F — Top Executive (Archer counterpart)"
+
+[[rocket-executive-archer-radio-tower.party]]
+pokemon_id = "houndour"
+level = 33
+moves = ["roar", "smog", "bite", "feint-attack"]
+
+[[rocket-executive-archer-radio-tower.party]]
+pokemon_id = "koffing"
+level = 33
+moves = ["self-destruct", "sludge", "smokescreen", "haze"]
+
+[[rocket-executive-archer-radio-tower.party]]
+pokemon_id = "houndoom"
+level = 35
+moves = ["roar", "smog", "bite", "feint-attack"]
+
+# --- Crystal-Exclusive Story Battles ---
+
+[eusine-cianwood]
+name = "Eusine"
+trainer_class = "Mysticalman"
+location_id = "cianwood-city"
+is_boss = false
+boss_category = "story"
+story_order = 9
+notes = "Cianwood City — Suicune Researcher Battle (Crystal exclusive)"
+
+[[eusine-cianwood.party]]
+pokemon_id = "drowzee"
+level = 23
+moves = ["dream-eater", "hypnosis", "disable", "confusion"]
+
+[[eusine-cianwood.party]]
+pokemon_id = "haunter"
+level = 23
+moves = ["lick", "hypnosis", "mean-look", "curse"]
+
+[[eusine-cianwood.party]]
+pokemon_id = "electrode"
+level = 25
+moves = ["screech", "sonic-boom", "thunder", "rollout"]

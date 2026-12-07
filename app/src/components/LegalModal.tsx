@@ -57,7 +57,7 @@ const LEGAL_TABS: Array<{ id: LegalSection; label: string; Icon: LucideIcon }> =
 const CODE_CHIP = "rounded bg-slate-100 px-1 py-0.5 text-[11px] text-slate-800";
 
 /**
- * Modal dialog presenting Catch'Em's Credits & Data Attribution and Privacy Policy.
+ * Modal dialog presenting LockeLab's Credits & Data Attribution and Privacy Policy.
  */
 export function LegalModal({
   activeSection,
@@ -76,7 +76,7 @@ export function LegalModal({
       maxWidthClass="max-w-2xl"
       titleId="legal-modal-title"
       title={activeSection === "credits" ? "Credits & Ownership" : "Privacy Policy"}
-      subtitle="Catch'Em — unofficial open-source Pokémon Nuzlocke tracker"
+      subtitle="LockeLab — unofficial open-source Pokémon Nuzlocke tracker"
       closeLabel="Close dialog"
       bodyClassName="flex-1 overflow-y-auto overscroll-contain px-4 py-4 text-sm leading-relaxed text-slate-700 sm:px-6 sm:py-5"
       subHeader={
@@ -111,7 +111,7 @@ export function LegalModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+          className="min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
         >
           Close
         </button>
@@ -124,7 +124,7 @@ export function LegalModal({
               Trademark &amp; Non-Affiliation Disclaimer
             </h3>
             <p className="mt-1.5">
-              Catch&apos;Em is an unofficial, non-commercial fan project and is not affiliated with, endorsed, or
+              LockeLab is an unofficial, non-commercial fan project and is not affiliated with, endorsed, or
               sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
             </p>
             <p className="mt-2">
@@ -176,7 +176,7 @@ export function LegalModal({
           <section>
             <h3 className="text-sm font-semibold text-slate-900">No Accounts, Cookies, or Tracking</h3>
             <p className="mt-1">
-              Catch&apos;Em is a static client-side web application. No user account or login is required, and the app
+              LockeLab is a static client-side web application. No user account or login is required, and the app
               does not use advertising cookies, third-party analytics, or behavioral tracking scripts.
             </p>
           </section>
@@ -184,13 +184,14 @@ export function LegalModal({
           <section>
             <h3 className="text-sm font-semibold text-slate-900">Local Browser Storage</h3>
             <p className="mt-1">
-              Your Nuzlocke runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, and keyboard
-              tour dismissal state are saved strictly inside your browser&apos;s{" "}
+              Your Nuzlocke runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, appearance
+              settings, and keyboard tour dismissal state are saved strictly inside your browser&apos;s{" "}
               <code className={CODE_CHIP}>localStorage</code> (keys{" "}
-              <code className={CODE_CHIP}>catchem:runs:v1</code>,{" "}
-              <code className={CODE_CHIP}>catchem:tabs:v1:*</code>, and{" "}
-              <code className={CODE_CHIP}>catchem:shortcuts-tour-seen:v1</code>). None of your run data is sent to or
-              stored on a Catch&apos;Em server. You can export your runs as JSON backups or clear your browser storage
+              <code className={CODE_CHIP}>lockelab:runs:v1</code>,{" "}
+              <code className={CODE_CHIP}>lockelab:tabs:v1:*</code>,{" "}
+              <code className={CODE_CHIP}>lockelab:settings:v1</code>, and{" "}
+              <code className={CODE_CHIP}>lockelab:shortcuts-tour-seen:v1</code>). None of your run data is sent to or
+              stored on a LockeLab server. You can export your runs as JSON backups or clear your browser storage
               at any time.
             </p>
           </section>

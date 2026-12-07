@@ -5,9 +5,13 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type KeyboardEvent,
   type ReactElement,
 } from "react";
 import { Check, Upload } from "lucide-react";
+import { groupCatalogByGeneration } from "../data/catalog";
+import { titleCaseSlug } from "../data/format";
+import { getGameLogoUrl } from "../data/sprites";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -17,6 +21,7 @@ export interface NewRunModalProps {
   catalog: GameCatalogEntry[];
   existingRuns: RunState[];
   canClose: boolean;
+  isSubmitting?: boolean;
   onCreateRun: (gameId: string, name: string, rules: string[]) => void;
   onImportRunFile: (file: File) => void;
   onClose: () => void;
@@ -56,16 +61,32 @@ export function NewRunModal({
   catalog,
   existingRuns,
   canClose,
+  isSubmitting = false,
   onCreateRun,
   onImportRunFile,
   onClose,
 }: NewRunModalProps): ReactElement | null {
-  const [selectedGameId, setSelectedGameId] = useState<string>(() => catalog[0]?.id ?? "");
-  const [runName, setRunName] = useState<string>(() => suggestRunName(catalog[0], existingRuns));
+  const generationGroups = useMemo(
+    () => groupCatalogByGeneration(catalog),
+    [catalog],
+  );
+
+  const defaultInitialGame = generationGroups[0]?.games[0] ?? catalog[0];
+
+  const [activeGeneration, setActiveGeneration] = useState<number | null>(
+    () => defaultInitialGame?.generation ?? null,
+  );
+  const [selectedGameId, setSelectedGameId] = useState<string>(
+    () => defaultInitialGame?.id ?? "",
+  );
+  const [runName, setRunName] = useState<string>(() =>
+    suggestRunName(defaultInitialGame, existingRuns),
+  );
   const [hasEditedName, setHasEditedName] = useState<boolean>(false);
   const [selectedRules, setSelectedRules] = useState<string[]>(() => DEFAULT_RUN_RULES);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const genTabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const catalogById = useMemo(
     () => new Map(catalog.map((entry) => [entry.id, entry])),
@@ -74,20 +95,44 @@ export function NewRunModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const defaultGame = catalog.find((entry) => entry.id === selectedGameId) ?? catalog[0];
+    const defaultGame =
+      catalog.find((entry) => entry.id === selectedGameId) ??
+      generationGroups[0]?.games[0] ??
+      catalog[0];
+    setActiveGeneration(defaultGame?.generation ?? null);
     setSelectedGameId(defaultGame?.id ?? "");
     setRunName(defaultGame ? suggestRunName(defaultGame, existingRuns) : "New run");
     setHasEditedName(false);
     setSelectedRules(DEFAULT_RUN_RULES);
-  }, [isOpen, catalog]);
+  }, [isOpen, catalog, generationGroups]);
 
-  const selectedGame = catalogById.get(selectedGameId) ?? catalog[0];
+  const activeGroup =
+    generationGroups.find((group) => group.generation === activeGeneration) ??
+    generationGroups[0] ??
+    null;
+
+  const selectedGame = catalogById.get(selectedGameId) ?? defaultInitialGame;
   const fallbackSuggestion = suggestRunName(selectedGame, existingRuns);
 
   const handleSelectGame = (entry: GameCatalogEntry): void => {
     setSelectedGameId(entry.id);
+    setActiveGeneration(entry.generation);
     if (!hasEditedName || runName.trim() === "") {
       setRunName(suggestRunName(entry, existingRuns));
+    }
+  };
+
+  const handleSelectGeneration = (generation: number): void => {
+    setActiveGeneration(generation);
+    const group = generationGroups.find((item) => item.generation === generation);
+    if (!group || group.games.length === 0) return;
+    const alreadyInGroup = group.games.some((entry) => entry.id === selectedGameId);
+    if (!alreadyInGroup) {
+      const nextGame = group.games[0];
+      setSelectedGameId(nextGame.id);
+      if (!hasEditedName || runName.trim() === "") {
+        setRunName(suggestRunName(nextGame, existingRuns));
+      }
     }
   };
 
@@ -109,7 +154,7 @@ export function NewRunModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!selectedGame) return;
+    if (!selectedGame || isSubmitting) return;
     onCreateRun(selectedGame.id, runName.trim() || fallbackSuggestion, selectedRules);
   };
 
@@ -164,61 +209,151 @@ export function NewRunModal({
             )}
             <button
               type="submit"
-              disabled={!selectedGame}
-              className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              disabled={!selectedGame || isSubmitting}
+              className="min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              Start run
+              {isSubmitting ? "Loading…" : "Start run"}
             </button>
           </div>
         </>
       }
     >
-      {/* Game selection cards */}
+      {/* Game selection by generation */}
       <div>
-        <span className="block text-xs font-medium text-slate-700">Game</span>
-        {catalog.length === 0 ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className="block text-xs font-medium text-slate-700">Game</span>
+          {activeGroup && (
+            <span className="text-[11px] text-slate-400">
+              {activeGroup.games.length}{" "}
+              {activeGroup.games.length === 1 ? "game" : "games"}
+            </span>
+          )}
+        </div>
+        {generationGroups.length === 0 ? (
           <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-500">
             No games found in the catalog.
           </p>
         ) : (
-          <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {catalog.map((entry) => {
-              const selected = entry.id === selectedGame?.id;
-              const baseGame = entry.extends
-                ? (catalogById.get(entry.extends)?.name ?? entry.extends)
-                : null;
+          <>
+            <div
+              role="tablist"
+              aria-label="Game generations"
+              className="mt-2 flex flex-wrap gap-1.5"
+            >
+              {generationGroups.map((group, idx) => {
+                const isActive = group.generation === activeGroup?.generation;
+                const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+                  let targetIndex: number | null = null;
+                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    targetIndex = (idx + 1) % generationGroups.length;
+                  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    targetIndex = (idx - 1 + generationGroups.length) % generationGroups.length;
+                  } else if (event.key === "Home") {
+                    targetIndex = 0;
+                  } else if (event.key === "End") {
+                    targetIndex = generationGroups.length - 1;
+                  }
+                  if (targetIndex === null) return;
+                  event.preventDefault();
+                  const nextGroup = generationGroups[targetIndex];
+                  if (!nextGroup) return;
+                  handleSelectGeneration(nextGroup.generation);
+                  genTabRefs.current[nextGroup.generation]?.focus();
+                };
 
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => handleSelectGame(entry)}
-                  className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
-                    selected
-                      ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
-                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  <div className="flex w-full items-start justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900">{entry.name}</span>
-                    {selected && (
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-1 text-xs text-slate-500">
-                    Generation {entry.generation} · {entry.region}
-                  </span>
-                  {baseGame && (
-                    <span className="mt-2 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                      ROM Hack (extends {baseGame})
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                return (
+                  <button
+                    key={group.generation}
+                    ref={(el) => {
+                      genTabRefs.current[group.generation] = el;
+                    }}
+                    id={`new-run-gen-tab-${group.generation}`}
+                    type="button"
+                    role="tab"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-selected={isActive}
+                    aria-controls={`new-run-gen-panel-${group.generation}`}
+                    onClick={() => handleSelectGeneration(group.generation)}
+                    onKeyDown={handleTabKeyDown}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
+                      isActive
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    {group.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeGroup && (
+              <div
+                id={`new-run-gen-panel-${activeGroup.generation}`}
+                role="tabpanel"
+                aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`}
+                className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+              >
+                {activeGroup.games.map((entry) => {
+                  const selected = entry.id === selectedGame?.id;
+                  const baseGame = entry.extends
+                    ? (catalogById.get(entry.extends)?.name ?? entry.extends)
+                    : null;
+                  const logoUrl = getGameLogoUrl(entry.id, entry.extends);
+
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => handleSelectGame(entry)}
+                      className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
+                        selected
+                          ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
+                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      {logoUrl && (
+                        <div className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-1">
+                          <img
+                            src={logoUrl}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.parentElement?.classList.add("hidden");
+                            }}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex w-full items-start justify-between gap-2">
+                          <span className="truncate text-sm font-semibold text-slate-900">
+                            {entry.name}
+                          </span>
+                          {selected && (
+                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="mt-0.5 block text-xs text-slate-500">
+                          Generation {entry.generation} · {titleCaseSlug(entry.region)}
+                        </span>
+                        {baseGame && (
+                          <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                            ROM Hack (extends {baseGame})
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </div>
 

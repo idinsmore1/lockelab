@@ -8,6 +8,8 @@ import {
   findDupeEncounter,
   formatTrainerDisplayName,
   getLocationEncounterAreas,
+  getRunStarterRootSlug,
+  getTrainerStarterVariant,
   type DerivedDexIndex,
 } from "../data/dex";
 import {
@@ -16,6 +18,7 @@ import {
   formatLvRange,
   type PivotedSpeciesRow,
 } from "../data/encounters";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, NearbyLocation, PokemonEntry, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 
@@ -82,7 +85,7 @@ function EncounterStatusCard({
     : `${encounterRecord?.status === "party" ? "In party" : "In box"}${lvSuffix}`;
 
   return (
-    <div className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 sm:w-auto sm:min-w-[260px]">
+    <div className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:w-auto sm:min-w-[260px]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-xs font-medium text-slate-500">Your encounter here</div>
@@ -101,6 +104,7 @@ function EncounterStatusCard({
           ) : (
             <div className="mt-1 text-sm font-semibold text-slate-600">
               {encounterRecord.outcome === "missed" ? "Encounter missed" : "Encounter skipped"}
+              {speciesName ? ` (${speciesName})` : ""}
             </div>
           )}
         </div>
@@ -110,8 +114,8 @@ function EncounterStatusCard({
           onClick={() => onOpenEncounterModal(locationId)}
           className={
             !encounterRecord
-              ? `shrink-0 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-800 ${FOCUS_RING}`
-              : "inline-flex shrink-0 items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              ? `shrink-0 cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`
+              : "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
           }
         >
           {encounterRecord && <Pencil className="h-3 w-3" aria-hidden="true" />}
@@ -197,6 +201,45 @@ function TrainerLink({
   );
 }
 
+function TrainerTeamLinks({
+  party,
+  bundle,
+  onOpenTab,
+}: {
+  party: TrainerEntry["party"];
+  bundle: GameBundle;
+  onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+}): ReactElement {
+  if (party.length === 0) {
+    return <span className="text-slate-400">—</span>;
+  }
+  return (
+    <span>
+      {party.map((mon, idx) => {
+        const pokemon = bundle.pokemon[mon.pokemon_id];
+        const speciesName = pokemon?.display_name ?? mon.pokemon_id;
+        return (
+          <Fragment key={`${mon.pokemon_id}-${idx}`}>
+            {idx > 0 && ", "}
+            {pokemon ? (
+              <button
+                type="button"
+                onClick={() => onOpenTab("pokemon", mon.pokemon_id, speciesName)}
+                className={`cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}
+              >
+                {speciesName}
+              </button>
+            ) : (
+              <span>{speciesName}</span>
+            )}{" "}
+            <span className="tabular-nums text-slate-500">Lv. {mon.level}</span>
+          </Fragment>
+        );
+      })}
+    </span>
+  );
+}
+
 function TrainerActions({
   trainerId,
   isBeaten,
@@ -251,6 +294,7 @@ function LocationViewImpl({
   onToggleTrainerBeaten,
   onOpenCalcForRoute,
 }: LocationViewProps): ReactElement {
+  const { isCompact } = useSettingsStore();
   const location = bundle.locations[locationId];
   const dupesClauseActive = run.rules.includes("dupes-clause");
 
@@ -357,7 +401,7 @@ function LocationViewImpl({
 
   if (!location) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-xs">
         Location <span className="font-semibold">{locationId}</span> was not found in {bundle.meta.name}.
       </div>
     );
@@ -374,29 +418,39 @@ function LocationViewImpl({
   const caughtPokemon =
     encounterRecord?.pokemonSlug != null ? bundle.pokemon[encounterRecord.pokemonSlug] : undefined;
 
+  const starterRoot = getRunStarterRootSlug(dexIndex, run);
   const visibleTrainerIds = filterTrainersForStarter(bundle, dexIndex, run, location.trainer_ids);
+  let rivalVariantCount = 0;
+  if (starterRoot === null) {
+    for (const id of visibleTrainerIds) {
+      const trainer = bundle.trainers[id];
+      if (trainer && getTrainerStarterVariant(id, trainer, bundle) !== null) {
+        rivalVariantCount += 1;
+      }
+    }
+  }
+  const hasMultipleRivalVariants = starterRoot === null && rivalVariantCount > 1;
+
   const trainers = visibleTrainerIds
     .map((id) => {
       const trainer = bundle.trainers[id];
       if (!trainer) return null;
-      const teamSummary = trainer.party
-        .map((mon) => `${bundle.pokemon[mon.pokemon_id]?.display_name ?? mon.pokemon_id} Lv. ${mon.level}`)
-        .join(", ");
       return {
         id,
         trainer,
         label: formatTrainerDisplayName(trainer),
-        teamSummary,
         isBeaten: Boolean(run.beatenTrainers[id]?.beaten),
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
-    <div className="space-y-6">
+    <div className={isCompact ? "space-y-3" : "space-y-6"}>
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{location.name}</h1>
+        <div className={isCompact ? "space-y-1" : "space-y-1.5"}>
+          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>
+            {location.name}
+          </h1>
 
           {nearbyLocations.length > 0 && (
             <p className="text-sm text-slate-500">
@@ -427,8 +481,8 @@ function LocationViewImpl({
       </header>
 
       {areas.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <section className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3" : "p-4 sm:p-5"}`}>
+          <div className={`flex flex-wrap items-start justify-between gap-3 ${isCompact ? "mb-3" : "mb-4"}`}>
             <div>
               <h2 className="text-base font-bold text-slate-900">Wild Pokémon</h2>
               {encounterRecord && (
@@ -553,7 +607,7 @@ function LocationViewImpl({
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className={isCompact ? "space-y-3" : "space-y-4"}>
             {pivotedSections.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
                 No wild Pokémon match the current filters.
@@ -677,7 +731,7 @@ function LocationViewImpl({
                         <tbody className="divide-y divide-slate-100">
                           {enrichedRows.map(({ row, pokemon, dupe, dupeLabel }) => (
                             <tr key={row.key} className="align-middle transition hover:bg-slate-50/70">
-                              <td className="py-3 pr-4 pl-4 whitespace-nowrap">
+                              <td className={`${isCompact ? "py-2" : "py-3"} pr-4 pl-4 whitespace-nowrap`}>
                                 <PokemonLinkButton
                                   pokemon={pokemon}
                                   pokemonId={row.pokemonId}
@@ -686,21 +740,21 @@ function LocationViewImpl({
                                   className={`cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}
                                 />
                               </td>
-                              <td className="py-3 pr-4 whitespace-nowrap text-slate-700 tabular-nums">
+                              <td className={`${isCompact ? "py-2" : "py-3"} pr-4 whitespace-nowrap text-slate-700 tabular-nums`}>
                                 {formatLvRange(row.minLevel, row.maxLevel)}
                               </td>
                               {section.hasTimeSplit ? (
                                 TIME_SLOTS.map(({ key }) => (
-                                  <td key={key} className="py-3 pr-4 text-center whitespace-nowrap">
+                                  <td key={key} className={`${isCompact ? "py-2" : "py-3"} pr-4 text-center whitespace-nowrap`}>
                                     <DesktopTimeCell timeRate={row[key]} />
                                   </td>
                                 ))
                               ) : (
-                                <td className="py-3 pr-4 text-center whitespace-nowrap text-slate-700 tabular-nums">
+                                <td className={`${isCompact ? "py-2" : "py-3"} pr-4 text-center whitespace-nowrap text-slate-700 tabular-nums`}>
                                   {formatRate(row.baseRate)}
                                 </td>
                               )}
-                              <td className="py-3 pr-4">
+                              <td className={`${isCompact ? "py-2" : "py-3"} pr-4`}>
                                 {row.notes.length === 0 ? (
                                   <span className="text-slate-300">—</span>
                                 ) : (
@@ -708,7 +762,7 @@ function LocationViewImpl({
                                 )}
                               </td>
                               {dupesClauseActive && (
-                                <td className="py-3 pr-4 whitespace-nowrap">
+                                <td className={`${isCompact ? "py-2" : "py-3"} pr-4 whitespace-nowrap`}>
                                   {dupe ? (
                                     <span className="text-slate-500">
                                       {dupe.locationId === locationId
@@ -734,9 +788,16 @@ function LocationViewImpl({
       )}
 
       {trainers.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3" : "p-4 sm:p-5"}`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-slate-900">Trainers</h2>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Trainers</h2>
+              {hasMultipleRivalVariants && (
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Multiple rival variants shown — log your starter on the Run tab to filter to your rival&apos;s team.
+                </p>
+              )}
+            </div>
             {onOpenCalcForRoute && (
               <button
                 type="button"
@@ -751,8 +812,8 @@ function LocationViewImpl({
 
           {/* Mobile Trainer Cards (< md) */}
           <div className="divide-y divide-slate-100 md:hidden">
-            {trainers.map(({ id, trainer, label, teamSummary, isBeaten }) => (
-              <div key={`mobile-trainer-${id}`} className="space-y-2 py-3 first:pt-1 last:pb-1">
+            {trainers.map(({ id, trainer, label, isBeaten }) => (
+              <div key={`mobile-trainer-${id}`} className={`space-y-2 first:pt-1 last:pb-1 ${isCompact ? "py-2" : "py-3"}`}>
                 <TrainerLink
                   bundle={bundle}
                   trainerId={id}
@@ -761,7 +822,9 @@ function LocationViewImpl({
                   onOpenTab={onOpenTab}
                   className="truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"
                 />
-                <p className="text-xs leading-relaxed text-slate-600">{teamSummary || "—"}</p>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  <TrainerTeamLinks party={trainer.party} bundle={bundle} onOpenTab={onOpenTab} />
+                </p>
                 <div className="pt-0.5">
                   <TrainerActions
                     trainerId={id}
@@ -788,9 +851,9 @@ function LocationViewImpl({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {trainers.map(({ id, trainer, label, teamSummary, isBeaten }) => (
-                  <tr key={id} className="align-middle">
-                    <td className="py-3 pr-4 whitespace-nowrap">
+                {trainers.map(({ id, trainer, label, isBeaten }) => (
+                  <tr key={id} className="align-middle transition hover:bg-slate-50/70">
+                    <td className={`${isCompact ? "py-2" : "py-3"} pr-4 whitespace-nowrap`}>
                       <TrainerLink
                         bundle={bundle}
                         trainerId={id}
@@ -800,8 +863,10 @@ function LocationViewImpl({
                         className={`cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}
                       />
                     </td>
-                    <td className="py-3 pr-4 text-slate-700">{teamSummary || "—"}</td>
-                    <td className="py-3 whitespace-nowrap">
+                    <td className={`${isCompact ? "py-2" : "py-3"} pr-4 text-slate-700`}>
+                      <TrainerTeamLinks party={trainer.party} bundle={bundle} onOpenTab={onOpenTab} />
+                    </td>
+                    <td className={`${isCompact ? "py-2" : "py-3"} whitespace-nowrap`}>
                       <TrainerActions
                         trainerId={id}
                         isBeaten={isBeaten}

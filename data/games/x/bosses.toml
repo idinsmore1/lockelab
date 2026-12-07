@@ -1,0 +1,1121 @@
+# Pokémon X Gym Leaders, Elite Four, Champion, and major story battles.
+
+# --- Gym Leaders, Elite Four & Champion (progression / level-cap bosses) ---
+
+[leader-viola]
+name = "Viola"
+trainer_class = "Leader"
+location_id = "santalune-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 3
+badge_number = 1
+level_cap = 12
+specialty_type = "bug"
+notes = "Santalune Gym Leader — Bug Badge"
+
+[[leader-viola.party]]
+pokemon_id = "surskit"
+level = 10
+ability = "swift-swim"
+moves = ["water-sport", "quick-attack", "bubble"]
+
+[[leader-viola.party]]
+pokemon_id = "vivillon"
+level = 12
+ability = "compound-eyes"
+moves = ["infestation", "tackle", "harden"]
+
+[leader-grant]
+name = "Grant"
+trainer_class = "Leader"
+location_id = "cyllage-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 6
+badge_number = 2
+level_cap = 25
+specialty_type = "rock"
+notes = "Cyllage Gym Leader — Cliff Badge"
+
+[[leader-grant.party]]
+pokemon_id = "amaura"
+level = 25
+ability = "refrigerate"
+moves = ["thunder-wave", "take-down", "aurora-beam", "rock-tomb"]
+
+[[leader-grant.party]]
+pokemon_id = "tyrunt"
+level = 25
+ability = "strong-jaw"
+moves = ["bite", "stomp", "rock-tomb"]
+
+[leader-korrina]
+name = "Korrina"
+trainer_class = "Leader"
+location_id = "shalour-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 9
+badge_number = 3
+level_cap = 32
+specialty_type = "fighting"
+notes = "Shalour Gym Leader — Rumble Badge"
+
+[[leader-korrina.party]]
+pokemon_id = "mienfoo"
+level = 29
+ability = "inner-focus"
+moves = ["fake-out", "double-slap", "power-up-punch"]
+
+[[leader-korrina.party]]
+pokemon_id = "machoke"
+level = 28
+ability = "no-guard"
+moves = ["leer", "rock-tomb", "power-up-punch"]
+
+[[leader-korrina.party]]
+pokemon_id = "hawlucha"
+level = 32
+ability = "unburden"
+moves = ["hone-claws", "flying-press", "roost", "power-up-punch"]
+
+[leader-ramos]
+name = "Ramos"
+trainer_class = "Leader"
+location_id = "coumarine-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 12
+badge_number = 4
+level_cap = 34
+specialty_type = "grass"
+notes = "Coumarine Gym Leader — Plant Badge"
+
+[[leader-ramos.party]]
+pokemon_id = "jumpluff"
+level = 30
+ability = "chlorophyll"
+moves = ["acrobatics", "leech-seed", "grass-knot"]
+
+[[leader-ramos.party]]
+pokemon_id = "weepinbell"
+level = 31
+ability = "chlorophyll"
+moves = ["acid", "poison-powder", "grass-knot"]
+
+[[leader-ramos.party]]
+pokemon_id = "gogoat"
+level = 34
+ability = "sap-sipper"
+moves = ["take-down", "bulldoze", "grass-knot"]
+
+[leader-clemont]
+name = "Clemont"
+trainer_class = "Leader"
+location_id = "lumiose-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 14
+badge_number = 5
+level_cap = 37
+specialty_type = "electric"
+notes = "Lumiose Gym Leader — Voltage Badge"
+
+[[leader-clemont.party]]
+pokemon_id = "emolga"
+level = 35
+ability = "static"
+moves = ["aerial-ace", "quick-attack", "volt-switch"]
+
+[[leader-clemont.party]]
+pokemon_id = "magneton"
+level = 35
+ability = "magnet-pull"
+moves = ["electric-terrain", "mirror-shot", "volt-switch"]
+
+[[leader-clemont.party]]
+pokemon_id = "heliolisk"
+level = 37
+ability = "dry-skin"
+moves = ["quick-attack", "grass-knot", "thunderbolt", "razor-wind"]
+
+[leader-valerie]
+name = "Valerie"
+trainer_class = "Leader"
+location_id = "laverre-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 15
+badge_number = 6
+level_cap = 42
+specialty_type = "fairy"
+notes = "Laverre Gym Leader — Fairy Badge"
+
+[[leader-valerie.party]]
+pokemon_id = "mawile"
+level = 38
+ability = "hyper-cutter"
+moves = ["crunch", "iron-head", "feint-attack"]
+
+[[leader-valerie.party]]
+pokemon_id = "mr-mime"
+level = 39
+ability = "filter"
+moves = ["psychic", "light-screen", "reflect", "dazzling-gleam"]
+
+[[leader-valerie.party]]
+pokemon_id = "sylveon"
+level = 42
+ability = "cute-charm"
+moves = ["charm", "quick-attack", "swift", "dazzling-gleam"]
+
+[leader-olympia]
+name = "Olympia"
+trainer_class = "Leader"
+location_id = "anistar-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 17
+badge_number = 7
+level_cap = 48
+specialty_type = "psychic"
+notes = "Anistar Gym Leader — Psychic Badge"
+
+[[leader-olympia.party]]
+pokemon_id = "sigilyph"
+level = 44
+ability = "magic-guard"
+moves = ["air-slash", "psychic", "light-screen", "reflect"]
+
+[[leader-olympia.party]]
+pokemon_id = "slowking"
+level = 45
+ability = "oblivious"
+moves = ["power-gem", "yawn", "psychic", "calm-mind"]
+
+[[leader-olympia.party]]
+pokemon_id = "meowstic-female"
+level = 48
+ability = "infiltrator"
+moves = ["fake-out", "shadow-ball", "psychic", "disarming-voice"]
+
+[leader-wulfric]
+name = "Wulfric"
+trainer_class = "Leader"
+location_id = "snowbelle-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 22
+badge_number = 8
+level_cap = 59
+specialty_type = "ice"
+notes = "Snowbelle Gym Leader — Iceberg Badge"
+
+[[leader-wulfric.party]]
+pokemon_id = "abomasnow"
+level = 56
+ability = "snow-warning"
+moves = ["blizzard", "ice-shard", "wood-hammer", "energy-ball"]
+
+[[leader-wulfric.party]]
+pokemon_id = "cryogonal"
+level = 55
+ability = "levitate"
+moves = ["ice-beam", "freeze-dry", "recover", "confuse-ray"]
+
+[[leader-wulfric.party]]
+pokemon_id = "avalugg"
+level = 59
+ability = "ice-body"
+moves = ["avalanche", "crunch", "gyro-ball", "curse"]
+
+[elite-four-malva]
+name = "Malva"
+trainer_class = "Elite Four"
+location_id = "kalos-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 24
+level_cap = 65
+specialty_type = "fire"
+notes = "Kalos Elite Four #1 (Blazing Chamber)"
+
+[[elite-four-malva.party]]
+pokemon_id = "pyroar"
+level = 63
+ability = "rivalry"
+moves = ["hyper-voice", "noble-roar", "flamethrower", "wild-charge"]
+
+[[elite-four-malva.party]]
+pokemon_id = "torkoal"
+level = 63
+ability = "white-smoke"
+moves = ["curse", "earthquake", "stone-edge", "flame-wheel"]
+
+[[elite-four-malva.party]]
+pokemon_id = "chandelure"
+level = 63
+ability = "flash-fire"
+moves = ["confuse-ray", "flamethrower", "shadow-ball", "will-o-wisp"]
+
+[[elite-four-malva.party]]
+pokemon_id = "talonflame"
+level = 65
+ability = "gale-wings"
+moves = ["quick-attack", "brave-bird", "flare-blitz", "flail"]
+
+[elite-four-siebold]
+name = "Siebold"
+trainer_class = "Elite Four"
+location_id = "kalos-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 25
+level_cap = 65
+specialty_type = "water"
+notes = "Kalos Elite Four #2 (Flood Chamber)"
+
+[[elite-four-siebold.party]]
+pokemon_id = "clawitzer"
+level = 63
+ability = "mega-launcher"
+moves = ["water-pulse", "dragon-pulse", "aura-sphere", "dark-pulse"]
+
+[[elite-four-siebold.party]]
+pokemon_id = "gyarados"
+level = 63
+ability = "intimidate"
+moves = ["waterfall", "ice-fang", "earthquake", "dragon-dance"]
+
+[[elite-four-siebold.party]]
+pokemon_id = "starmie"
+level = 63
+ability = "natural-cure"
+moves = ["surf", "psychic", "dazzling-gleam", "light-screen"]
+
+[[elite-four-siebold.party]]
+pokemon_id = "barbaracle"
+level = 65
+ability = "tough-claws"
+moves = ["razor-shell", "stone-edge", "cross-chop", "x-scissor"]
+
+[elite-four-wikstrom]
+name = "Wikstrom"
+trainer_class = "Elite Four"
+location_id = "kalos-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 26
+level_cap = 65
+specialty_type = "steel"
+notes = "Kalos Elite Four #3 (Ironworks Chamber)"
+
+[[elite-four-wikstrom.party]]
+pokemon_id = "klefki"
+level = 63
+ability = "prankster"
+moves = ["spikes", "torment", "flash-cannon", "dazzling-gleam"]
+
+[[elite-four-wikstrom.party]]
+pokemon_id = "probopass"
+level = 63
+ability = "sturdy"
+moves = ["rock-slide", "earth-power", "power-gem", "discharge"]
+
+[[elite-four-wikstrom.party]]
+pokemon_id = "scizor"
+level = 63
+ability = "technician"
+moves = ["bullet-punch", "x-scissor", "night-slash", "iron-head"]
+
+[[elite-four-wikstrom.party]]
+pokemon_id = "aegislash-shield"
+level = 65
+ability = "stance-change"
+moves = ["kings-shield", "iron-head", "shadow-claw", "sacred-sword"]
+
+[elite-four-drasna]
+name = "Drasna"
+trainer_class = "Elite Four"
+location_id = "kalos-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 27
+level_cap = 65
+specialty_type = "dragon"
+notes = "Kalos Elite Four #4 (Dragonmark Chamber)"
+
+[[elite-four-drasna.party]]
+pokemon_id = "dragalge"
+level = 63
+ability = "poison-point"
+moves = ["sludge-bomb", "surf", "thunderbolt", "dragon-pulse"]
+
+[[elite-four-drasna.party]]
+pokemon_id = "druddigon"
+level = 63
+ability = "rough-skin"
+moves = ["revenge", "dragon-tail", "chip-away", "wild-charge"]
+
+[[elite-four-drasna.party]]
+pokemon_id = "altaria"
+level = 63
+ability = "natural-cure"
+moves = ["dragon-pulse", "moonblast", "cotton-guard", "sing"]
+
+[[elite-four-drasna.party]]
+pokemon_id = "noivern"
+level = 65
+ability = "frisk"
+moves = ["dragon-pulse", "boomburst", "air-slash", "flamethrower"]
+
+[champion-diantha]
+name = "Diantha"
+trainer_class = "Champion"
+location_id = "kalos-pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 28
+level_cap = 68
+notes = "Kalos League Champion"
+
+[[champion-diantha.party]]
+pokemon_id = "hawlucha"
+level = 64
+ability = "limber"
+moves = ["flying-press", "poison-jab", "x-scissor", "swords-dance"]
+
+[[champion-diantha.party]]
+pokemon_id = "tyrantrum"
+level = 65
+ability = "strong-jaw"
+moves = ["head-smash", "crunch", "dragon-claw", "earthquake"]
+
+[[champion-diantha.party]]
+pokemon_id = "aurorus"
+level = 65
+ability = "refrigerate"
+moves = ["thunder", "blizzard", "light-screen", "reflect"]
+
+[[champion-diantha.party]]
+pokemon_id = "gourgeist-average"
+level = 65
+ability = "frisk"
+moves = ["trick-or-treat", "phantom-force", "seed-bomb", "shadow-sneak"]
+
+[[champion-diantha.party]]
+pokemon_id = "goodra"
+level = 66
+ability = "gooey"
+moves = ["dragon-pulse", "muddy-water", "focus-blast", "fire-blast"]
+
+[[champion-diantha.party]]
+pokemon_id = "gardevoir-mega"
+level = 68
+ability = "pixilate"
+held_item = "gardevoirite"
+moves = ["moonblast", "psychic", "shadow-ball", "thunderbolt"]
+
+# --- Major Story Battles: Early Friends & Sycamore ---
+
+[shauna-1-aquacorde-chespin]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "aquacorde-town"
+boss_category = "rival"
+story_order = 1
+notes = "Aquacorde Town — First Battle (vs Fennekin)"
+
+[[shauna-1-aquacorde-chespin.party]]
+pokemon_id = "chespin"
+level = 5
+ability = "overgrow"
+moves = ["tackle", "vine-whip", "growl"]
+
+[shauna-1-aquacorde-fennekin]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "aquacorde-town"
+boss_category = "rival"
+story_order = 1
+notes = "Aquacorde Town — First Battle (vs Froakie)"
+
+[[shauna-1-aquacorde-fennekin.party]]
+pokemon_id = "fennekin"
+level = 5
+ability = "blaze"
+moves = ["scratch", "ember", "tail-whip"]
+
+[shauna-1-aquacorde-froakie]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "aquacorde-town"
+boss_category = "rival"
+story_order = 1
+notes = "Aquacorde Town — First Battle (vs Chespin)"
+
+[[shauna-1-aquacorde-froakie.party]]
+pokemon_id = "froakie"
+level = 5
+ability = "torrent"
+moves = ["pound", "bubble", "growl"]
+
+[sycamore-1-lumiose]
+name = "Professor Sycamore"
+trainer_class = "Pokémon Professor"
+location_id = "lumiose-city"
+boss_category = "story"
+story_order = 4
+notes = "Lumiose City Lab — Kanto Starter Gift Battle"
+
+[[sycamore-1-lumiose.party]]
+pokemon_id = "bulbasaur"
+level = 10
+ability = "overgrow"
+moves = ["tackle", "leech-seed", "vine-whip"]
+
+[[sycamore-1-lumiose.party]]
+pokemon_id = "charmander"
+level = 10
+ability = "blaze"
+moves = ["scratch", "ember", "smokescreen"]
+
+[[sycamore-1-lumiose.party]]
+pokemon_id = "squirtle"
+level = 10
+ability = "torrent"
+moves = ["tackle", "tail-whip", "water-gun"]
+
+[tierno-1-route-5]
+name = "Tierno"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-5"
+boss_category = "rival"
+story_order = 5
+notes = "Route 5 — Rival Battle"
+
+[[tierno-1-route-5.party]]
+pokemon_id = "corphish"
+level = 12
+ability = "hyper-cutter"
+moves = ["bubble", "leer", "vice-grip", "swords-dance"]
+
+[korrina-1-geosenge]
+name = "Korrina"
+trainer_class = "Successor"
+location_id = "geosenge-town"
+boss_category = "story"
+story_order = 7
+notes = "Geosenge Town — Story Battle"
+
+[[korrina-1-geosenge.party]]
+pokemon_id = "lucario"
+level = 25
+ability = "steadfast"
+moves = ["power-up-punch", "feint", "metal-sound", "bone-rush"]
+
+[[korrina-1-geosenge.party]]
+pokemon_id = "lucario"
+level = 25
+ability = "steadfast"
+moves = ["power-up-punch", "feint", "metal-sound", "bone-rush"]
+
+[korrina-2-tower]
+name = "Korrina"
+trainer_class = "Successor"
+location_id = "tower-of-mastery"
+boss_category = "story"
+story_order = 10
+notes = "Tower of Mastery — Mega Evolution Trial"
+
+[[korrina-2-tower.party]]
+pokemon_id = "lucario-mega"
+level = 32
+ability = "adaptability"
+held_item = "lucarionite"
+moves = ["power-up-punch", "feint", "metal-sound", "bone-rush"]
+
+# --- Major Story Battles: Rival (Calem / Serena) ---
+
+[rival-1-chespin-tower]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "tower-of-mastery"
+boss_category = "rival"
+story_order = 8
+notes = "Tower of Mastery — Rival Battle #1 (Chespin line)"
+
+[[rival-1-chespin-tower.party]]
+pokemon_id = "meowstic-male"
+level = 28
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "disarming-voice"]
+
+[[rival-1-chespin-tower.party]]
+pokemon_id = "absol"
+level = 28
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-1-chespin-tower.party]]
+pokemon_id = "quilladin"
+level = 30
+ability = "overgrow"
+moves = ["needle-arm", "take-down", "bite", "rollout"]
+
+[rival-1-fennekin-tower]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "tower-of-mastery"
+boss_category = "rival"
+story_order = 8
+notes = "Tower of Mastery — Rival Battle #1 (Fennekin line)"
+
+[[rival-1-fennekin-tower.party]]
+pokemon_id = "meowstic-male"
+level = 28
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "disarming-voice"]
+
+[[rival-1-fennekin-tower.party]]
+pokemon_id = "absol"
+level = 28
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-1-fennekin-tower.party]]
+pokemon_id = "braixen"
+level = 30
+ability = "blaze"
+moves = ["psybeam", "flame-charge", "fire-spin", "light-screen"]
+
+[rival-1-froakie-tower]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "tower-of-mastery"
+boss_category = "rival"
+story_order = 8
+notes = "Tower of Mastery — Rival Battle #1 (Froakie line)"
+
+[[rival-1-froakie-tower.party]]
+pokemon_id = "meowstic-male"
+level = 28
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "disarming-voice"]
+
+[[rival-1-froakie-tower.party]]
+pokemon_id = "absol"
+level = 28
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-1-froakie-tower.party]]
+pokemon_id = "frogadier"
+level = 30
+ability = "torrent"
+moves = ["water-pulse", "round", "lick", "smokescreen"]
+
+[rival-2-chespin-coumarine]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "coumarine-city"
+boss_category = "rival"
+story_order = 11
+notes = "Coumarine City — Rival Battle #2 (Chespin line)"
+
+[[rival-2-chespin-coumarine.party]]
+pokemon_id = "meowstic-male"
+level = 31
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "charge-beam"]
+
+[[rival-2-chespin-coumarine.party]]
+pokemon_id = "absol"
+level = 31
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-2-chespin-coumarine.party]]
+pokemon_id = "quilladin"
+level = 33
+ability = "overgrow"
+moves = ["seed-bomb", "take-down", "bite", "mud-shot"]
+
+[rival-2-fennekin-coumarine]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "coumarine-city"
+boss_category = "rival"
+story_order = 11
+notes = "Coumarine City — Rival Battle #2 (Fennekin line)"
+
+[[rival-2-fennekin-coumarine.party]]
+pokemon_id = "meowstic-male"
+level = 31
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "charge-beam"]
+
+[[rival-2-fennekin-coumarine.party]]
+pokemon_id = "absol"
+level = 31
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-2-fennekin-coumarine.party]]
+pokemon_id = "braixen"
+level = 33
+ability = "blaze"
+moves = ["psybeam", "flame-charge", "psyshock", "light-screen"]
+
+[rival-2-froakie-coumarine]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "coumarine-city"
+boss_category = "rival"
+story_order = 11
+notes = "Coumarine City — Rival Battle #2 (Froakie line)"
+
+[[rival-2-froakie-coumarine.party]]
+pokemon_id = "meowstic-male"
+level = 31
+ability = "keen-eye"
+moves = ["fake-out", "psybeam", "charge-beam"]
+
+[[rival-2-froakie-coumarine.party]]
+pokemon_id = "absol"
+level = 31
+ability = "super-luck"
+moves = ["quick-attack", "bite", "swords-dance", "slash"]
+
+[[rival-2-froakie-coumarine.party]]
+pokemon_id = "frogadier"
+level = 33
+ability = "torrent"
+moves = ["water-pulse", "quick-attack", "fling", "smokescreen"]
+
+[rival-3-chespin-r14]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-14"
+boss_category = "rival"
+story_order = 13
+notes = "Route 14 — Rival Battle #3 (Chespin line)"
+
+[[rival-3-chespin-r14.party]]
+pokemon_id = "meowstic-male"
+level = 35
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "charge-beam"]
+
+[[rival-3-chespin-r14.party]]
+pokemon_id = "absol"
+level = 35
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-3-chespin-r14.party]]
+pokemon_id = "chesnaught"
+level = 37
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "brick-break", "leech-seed"]
+
+[rival-3-fennekin-r14]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-14"
+boss_category = "rival"
+story_order = 13
+notes = "Route 14 — Rival Battle #3 (Fennekin line)"
+
+[[rival-3-fennekin-r14.party]]
+pokemon_id = "meowstic-male"
+level = 35
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "charge-beam"]
+
+[[rival-3-fennekin-r14.party]]
+pokemon_id = "absol"
+level = 35
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-3-fennekin-r14.party]]
+pokemon_id = "delphox"
+level = 37
+ability = "blaze"
+moves = ["mystical-fire", "psyshock", "will-o-wisp", "light-screen"]
+
+[rival-3-froakie-r14]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-14"
+boss_category = "rival"
+story_order = 13
+notes = "Route 14 — Rival Battle #3 (Froakie line)"
+
+[[rival-3-froakie-r14.party]]
+pokemon_id = "meowstic-male"
+level = 35
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "charge-beam"]
+
+[[rival-3-froakie-r14.party]]
+pokemon_id = "absol"
+level = 35
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-3-froakie-r14.party]]
+pokemon_id = "greninja"
+level = 37
+ability = "torrent"
+moves = ["water-shuriken", "feint-attack", "quick-attack", "double-team"]
+
+[rival-4-chespin-anistar]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "anistar-city"
+boss_category = "rival"
+story_order = 16
+notes = "Anistar City — Rival Battle #4 (Chespin line)"
+
+[[rival-4-chespin-anistar.party]]
+pokemon_id = "meowstic-male"
+level = 44
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball"]
+
+[[rival-4-chespin-anistar.party]]
+pokemon_id = "absol"
+level = 44
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-4-chespin-anistar.party]]
+pokemon_id = "flareon"
+level = 44
+ability = "flash-fire"
+moves = ["quick-attack", "bite", "fire-fang", "lava-plume"]
+
+[[rival-4-chespin-anistar.party]]
+pokemon_id = "chesnaught"
+level = 46
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "hammer-arm", "brick-break"]
+
+[rival-4-fennekin-anistar]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "anistar-city"
+boss_category = "rival"
+story_order = 16
+notes = "Anistar City — Rival Battle #4 (Fennekin line)"
+
+[[rival-4-fennekin-anistar.party]]
+pokemon_id = "meowstic-male"
+level = 44
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball"]
+
+[[rival-4-fennekin-anistar.party]]
+pokemon_id = "absol"
+level = 44
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-4-fennekin-anistar.party]]
+pokemon_id = "vaporeon"
+level = 44
+ability = "water-absorb"
+moves = ["quick-attack", "bite", "aurora-beam", "muddy-water"]
+
+[[rival-4-fennekin-anistar.party]]
+pokemon_id = "delphox"
+level = 46
+ability = "blaze"
+moves = ["mystical-fire", "psychic", "will-o-wisp", "shadow-ball"]
+
+[rival-4-froakie-anistar]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "anistar-city"
+boss_category = "rival"
+story_order = 16
+notes = "Anistar City — Rival Battle #4 (Froakie line)"
+
+[[rival-4-froakie-anistar.party]]
+pokemon_id = "meowstic-male"
+level = 44
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball"]
+
+[[rival-4-froakie-anistar.party]]
+pokemon_id = "absol"
+level = 44
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
+
+[[rival-4-froakie-anistar.party]]
+pokemon_id = "jolteon"
+level = 44
+ability = "volt-absorb"
+moves = ["quick-attack", "thunder-fang", "pin-missile", "discharge"]
+
+[[rival-4-froakie-anistar.party]]
+pokemon_id = "greninja"
+level = 46
+ability = "torrent"
+moves = ["water-shuriken", "night-slash", "extrasensory", "double-team"]
+
+[rival-5-chespin-victory-road]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-victory-road"
+boss_category = "rival"
+story_order = 23
+notes = "Victory Road — Rival Battle #5 (Chespin line)"
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "meowstic-male"
+level = 57
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "clefable"
+level = 57
+ability = "cute-charm"
+moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "absol"
+level = 57
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "flareon"
+level = 57
+ability = "flash-fire"
+moves = ["quick-attack", "fire-fang", "flare-blitz", "smog"]
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "chesnaught"
+level = 59
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "hammer-arm", "wood-hammer"]
+
+[rival-5-fennekin-victory-road]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-victory-road"
+boss_category = "rival"
+story_order = 23
+notes = "Victory Road — Rival Battle #5 (Fennekin line)"
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "meowstic-male"
+level = 57
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "clefable"
+level = 57
+ability = "cute-charm"
+moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "absol"
+level = 57
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "vaporeon"
+level = 57
+ability = "water-absorb"
+moves = ["quick-attack", "aurora-beam", "muddy-water", "hydro-pump"]
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "delphox"
+level = 59
+ability = "blaze"
+moves = ["mystical-fire", "psychic", "fire-blast", "shadow-ball"]
+
+[rival-5-froakie-victory-road]
+name = "Calem / Serena"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-victory-road"
+boss_category = "rival"
+story_order = 23
+notes = "Victory Road — Rival Battle #5 (Froakie line)"
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "meowstic-male"
+level = 57
+ability = "keen-eye"
+moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "clefable"
+level = 57
+ability = "cute-charm"
+moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "absol"
+level = 57
+ability = "super-luck"
+moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "jolteon"
+level = 57
+ability = "volt-absorb"
+moves = ["quick-attack", "thunder-fang", "discharge", "thunder"]
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "greninja"
+level = 59
+ability = "torrent"
+moves = ["water-shuriken", "night-slash", "extrasensory", "hydro-pump"]
+
+# --- Major Story Battles: Team Flare (Lysandre) & Endgame ---
+
+[lysandre-1-labs]
+name = "Lysandre"
+trainer_class = "Team Flare Boss"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 18
+notes = "Lysandre Labs — Team Flare Boss #1"
+
+[[lysandre-1-labs.party]]
+pokemon_id = "mienfoo"
+level = 45
+ability = "inner-focus"
+moves = ["drain-punch", "high-jump-kick", "swords-dance"]
+
+[[lysandre-1-labs.party]]
+pokemon_id = "murkrow"
+level = 45
+ability = "insomnia"
+moves = ["night-slash", "wing-attack", "taunt", "steel-wing"]
+
+[[lysandre-1-labs.party]]
+pokemon_id = "gyarados"
+level = 47
+ability = "intimidate"
+moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+
+[[lysandre-1-labs.party]]
+pokemon_id = "pyroar"
+level = 49
+ability = "rivalry"
+moves = ["hyper-voice", "fire-blast", "dark-pulse"]
+
+[lysandre-2-secret-hq]
+name = "Lysandre"
+trainer_class = "Team Flare Boss"
+location_id = "team-flare-secret-hq"
+boss_category = "evil_team"
+story_order = 19
+notes = "Team Flare Secret HQ — Team Flare Boss #2"
+
+[[lysandre-2-secret-hq.party]]
+pokemon_id = "mienshao"
+level = 47
+ability = "inner-focus"
+moves = ["drain-punch", "high-jump-kick", "swords-dance", "acrobatics"]
+
+[[lysandre-2-secret-hq.party]]
+pokemon_id = "honchkrow"
+level = 47
+ability = "super-luck"
+moves = ["night-slash", "aerial-ace", "retaliate", "steel-wing"]
+
+[[lysandre-2-secret-hq.party]]
+pokemon_id = "gyarados"
+level = 49
+ability = "intimidate"
+moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+
+[[lysandre-2-secret-hq.party]]
+pokemon_id = "pyroar"
+level = 51
+ability = "rivalry"
+moves = ["hyper-voice", "fire-blast", "dark-pulse"]
+
+[lysandre-3-secret-hq]
+name = "Lysandre"
+trainer_class = "Team Flare Boss"
+location_id = "team-flare-secret-hq"
+boss_category = "evil_team"
+story_order = 20
+notes = "Team Flare Secret HQ — Final Boss (Mega Gyarados)"
+
+[[lysandre-3-secret-hq.party]]
+pokemon_id = "mienshao"
+level = 49
+ability = "inner-focus"
+moves = ["high-jump-kick", "swords-dance", "acrobatics", "rock-slide"]
+
+[[lysandre-3-secret-hq.party]]
+pokemon_id = "honchkrow"
+level = 49
+ability = "super-luck"
+moves = ["night-slash", "aerial-ace", "retaliate", "steel-wing"]
+
+[[lysandre-3-secret-hq.party]]
+pokemon_id = "pyroar"
+level = 51
+ability = "rivalry"
+moves = ["hyper-voice", "fire-blast", "dark-pulse", "incinerate"]
+
+[[lysandre-3-secret-hq.party]]
+pokemon_id = "gyarados-mega"
+level = 53
+ability = "mold-breaker"
+held_item = "gyaradosite"
+moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+
+[sycamore-2-couriway]
+name = "Professor Sycamore"
+trainer_class = "Pokémon Professor"
+location_id = "couriway-town"
+boss_category = "story"
+story_order = 21
+notes = "Couriway Town — Story Battle"
+
+[[sycamore-2-couriway.party]]
+pokemon_id = "venusaur"
+level = 50
+ability = "overgrow"
+moves = ["petal-dance", "sludge-bomb", "sleep-powder", "double-edge"]
+
+[[sycamore-2-couriway.party]]
+pokemon_id = "charizard"
+level = 50
+ability = "blaze"
+moves = ["flamethrower", "air-slash", "dragon-claw", "slash"]
+
+[[sycamore-2-couriway.party]]
+pokemon_id = "blastoise"
+level = 50
+ability = "torrent"
+moves = ["hydro-pump", "flash-cannon", "bite", "skull-bash"]

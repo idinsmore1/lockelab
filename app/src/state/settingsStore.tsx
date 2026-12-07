@@ -10,7 +10,8 @@ import {
 import { isPlainObject } from "./guards";
 import { loadJson, saveJson } from "./storage";
 
-export const SETTINGS_STORAGE_KEY = "catchem:settings:v1";
+export const SETTINGS_STORAGE_KEY = "lockelab:settings:v1";
+export const LEGACY_SETTINGS_STORAGE_KEY = "catchem:settings:v1";
 
 export type ThemeMode = "light" | "dark";
 
@@ -64,6 +65,7 @@ export interface UserSettingsV1 {
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
+  promptBossVictoryTeam: boolean;
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
@@ -73,7 +75,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     name: "Classic Slate",
     mode: "light",
     tag: "Default",
-    description: "Crisp light canvas with Catch'Em's signature dark navy header.",
+    description: "Crisp light canvas with LockeLab's signature dark navy header.",
     swatches: ["#161e2e", "#f1f5f9", "#ffffff", "#4f46e5"],
   },
   {
@@ -196,6 +198,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
+  promptBossVictoryTeam: true,
 };
 
 const VALID_THEME_IDS: ReadonlySet<string> = new Set(THEMES.map((t) => t.id));
@@ -225,6 +228,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
     const followSystem = Boolean(parsed.followSystem);
     const showLeagueBosses = Boolean(parsed.showLeagueBosses);
     const showStoryBattles = Boolean(parsed.showStoryBattles);
+    const promptBossVictoryTeam =
+      typeof parsed.promptBossVictoryTeam === "boolean"
+        ? parsed.promptBossVictoryTeam
+        : DEFAULT_SETTINGS.promptBossVictoryTeam;
     return {
       version: 1,
       theme,
@@ -234,6 +241,7 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       followSystem,
       showLeagueBosses,
       showStoryBattles,
+      promptBossVictoryTeam,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -297,15 +305,22 @@ interface SettingsContextValue {
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
+  setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) => void;
   resetSettings: () => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
-  const [settings, setSettings] = useState<UserSettingsV1>(() =>
-    loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings),
+export function loadPersistedSettings(): UserSettingsV1 {
+  return loadJson(
+    SETTINGS_STORAGE_KEY,
+    parsePersistedSettings,
+    LEGACY_SETTINGS_STORAGE_KEY,
   );
+}
+
+export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
+  const [settings, setSettings] = useState<UserSettingsV1>(loadPersistedSettings);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
 
   useEffect(() => {
@@ -356,6 +371,8 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
         setSettings((prev) => ({ ...prev, showLeagueBosses })),
       setShowStoryBattles: (showStoryBattles: boolean) =>
         setSettings((prev) => ({ ...prev, showStoryBattles })),
+      setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) =>
+        setSettings((prev) => ({ ...prev, promptBossVictoryTeam })),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     }),
     [],

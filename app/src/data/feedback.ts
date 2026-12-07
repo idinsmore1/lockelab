@@ -1,6 +1,6 @@
 import type { TabDescriptor, TabKind } from "../types/run";
 
-export const GITHUB_REPO_URL = "https://github.com/idinsmore1/catchem";
+export const GITHUB_REPO_URL = "https://github.com/idinsmore1/lockelab";
 
 export const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;
 
@@ -18,7 +18,7 @@ export const DEFAULT_FEEDBACK_FORM_URL =
 
 /**
  * Google Form feedback configuration.
- * Defaults to the Catch'Em beta feedback Google Form; override via
+ * Defaults to the LockeLab beta feedback Google Form; override via
  * `VITE_FEEDBACK_FORM_URL`, `VITE_FEEDBACK_FORM_TITLE_ENTRY`, and
  * `VITE_FEEDBACK_FORM_CONTEXT_ENTRY` if needed.
  */
@@ -51,6 +51,7 @@ export interface FeedbackContext {
 const TAB_KIND_LABELS: Record<TabKind, string> = {
   run: "Run",
   roster: "Roster",
+  hallOfFame: "Hall of Fame",
   new: "New tab",
   pokemon: "Pokémon",
   location: "Location",

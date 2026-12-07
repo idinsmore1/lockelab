@@ -3,21 +3,32 @@ import {
   INITIAL_TAB_STATE,
   decodeTabHash,
   encodeTabHash,
+  loadPersistedTabs,
   tabReducer,
 } from "./tabStore.tsx";
 import {
+  LEGACY_RUNS_STORAGE_KEY,
+  RUNS_STORAGE_KEY,
   createNewRun,
+  exportAllRunsToJson,
   exportRunToJson,
+  loadPersistedRuns,
   parseImportedRunJson,
   runReducer,
+  runStoreReducer,
+  type RunStoreInternalState,
 } from "./runStore.tsx";
 import {
   DEFAULT_SETTINGS,
+  LEGACY_SETTINGS_STORAGE_KEY,
+  SETTINGS_STORAGE_KEY,
   THEMES,
+  loadPersistedSettings,
   parsePersistedSettings,
   resolveEffectiveTheme,
 } from "./settingsStore.tsx";
 import {
+  HALL_OF_FAME_TAB,
   RUN_TAB,
   ROSTER_TAB,
   makeTabId,
@@ -271,6 +282,99 @@ describe("runReducer", () => {
     active = state.runs.find((r) => r.id === state.activeRunId)!;
     expect(active.partyOrder).toEqual(["loc-1", "loc-3", "loc-2"]);
   });
+
+  it("enforces RENAME_RUN trimming/non-empty guard, SWAP_PARTY_MEMBER status/outcome guards, REMOVE_CUSTOM_LOCATION encounter cleanup, and EVOLVE_ENCOUNTER ability validation", () => {
+    const run1 = createNewRun("platinum", "Original Name", ["first-encounter"]);
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+
+    // Empty/whitespace rename leaves state unchanged; valid rename trims whitespace
+    const unchanged = runReducer(state, {
+      type: "RENAME_RUN",
+      runId: run1.id,
+      name: "   ",
+    });
+    expect(unchanged).toBe(state);
+
+    state = runReducer(state, {
+      type: "RENAME_RUN",
+      runId: run1.id,
+      name: "  Trimmed Name  ",
+    });
+    expect(state.runs[0].name).toBe("Trimmed Name");
+
+    // SWAP_PARTY_MEMBER rejects invalid outcomes/statuses
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-party", "starly", "party"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-dead", "shinx", "dead"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-missed", "abra", "box"), outcome: "missed" },
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-box", "bidoof", "box"),
+    });
+
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-dead",
+        outgoingLocationId: "loc-party",
+      }),
+    ).toBe(state);
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-missed",
+        outgoingLocationId: "loc-party",
+      }),
+    ).toBe(state);
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-box",
+        outgoingLocationId: "loc-dead",
+      }),
+    ).toBe(state);
+
+    // REMOVE_CUSTOM_LOCATION removes associated encounter and cleans partyOrder
+    state = runReducer(state, {
+      type: "ADD_CUSTOM_LOCATION",
+      location: { id: "custom:egg-1", name: "Egg 1" },
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("custom:egg-1", "togepi", "party"),
+    });
+    expect(state.runs[0].partyOrder).toContain("custom:egg-1");
+
+    state = runReducer(state, {
+      type: "REMOVE_CUSTOM_LOCATION",
+      locationId: "custom:egg-1",
+    });
+    expect(state.runs[0].customLocations).toEqual([]);
+    expect(state.runs[0].encounters["custom:egg-1"]).toBeUndefined();
+    expect(state.runs[0].partyOrder).not.toContain("custom:egg-1");
+
+    // EVOLVE_ENCOUNTER preserves ability unless validAbilities excludes it
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-evo", "eevee", "party"), ability: "run-away" },
+    });
+    state = runReducer(state, {
+      type: "EVOLVE_ENCOUNTER",
+      locationId: "loc-evo",
+      newPokemonSlug: "vaporeon",
+      validAbilities: ["water-absorb", "hydration"],
+    });
+    expect(state.runs[0].encounters["loc-evo"].pokemonSlug).toBe("vaporeon");
+    expect(state.runs[0].encounters["loc-evo"].ability).toBeNull();
+  });
 });
 
 describe("exportRunToJson and parseImportedRunJson", () => {
@@ -294,6 +398,9 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     ];
 
     const json = exportRunToJson(baseRun);
+    expect((JSON.parse(json) as { format: string }).format).toBe(
+      "lockelab-run-v1",
+    );
     const parsed = parseImportedRunJson(json);
 
     expect(parsed.ok).toBe(true);
@@ -317,7 +424,7 @@ describe("exportRunToJson and parseImportedRunJson", () => {
 
     const missingFields = parseImportedRunJson(
       JSON.stringify({
-        format: "catchem-run-v1",
+        format: "lockelab-run-v1",
         run: {
           name: "Missing gameId",
           rules: [],
@@ -330,6 +437,161 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     if (!missingFields.ok) {
       expect(missingFields.error).toContain("gameId");
     }
+  });
+
+  it("normalizes partyOrder and enforces MAX_PARTY_SIZE (6) on corrupted/hand-edited imports", () => {
+    const rawRun = {
+      format: "lockelab-run-v1",
+      run: {
+        name: "Hand Edited Run",
+        gameId: "platinum",
+        rules: ["first-encounter"],
+        encounters: {
+          "loc-1": makeEncounter("loc-1", "chimchar", "party"),
+          "loc-2": makeEncounter("loc-2", "starly", "party"),
+          "loc-3": makeEncounter("loc-3", "shinx", "party"),
+          "loc-4": makeEncounter("loc-4", "abra", "party"),
+          "loc-5": makeEncounter("loc-5", "budew", "party"),
+          "loc-6": makeEncounter("loc-6", "psyduck", "party"),
+          "loc-7": makeEncounter("loc-7", "geodude", "party"),
+          "loc-8": makeEncounter("loc-8", "ponyta", "party"),
+          "loc-box": makeEncounter("loc-box", "bidoof", "box"),
+        },
+        partyOrder: ["missing-loc", "loc-2", "loc-box", "loc-2", "loc-1"],
+        beatenTrainers: {},
+      },
+    };
+
+    const parsed = parseImportedRunJson(JSON.stringify(rawRun));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const partyMembers = Object.entries(parsed.run.encounters).filter(
+      ([, rec]) => rec.outcome === "caught" && rec.status === "party",
+    );
+    expect(partyMembers).toHaveLength(6);
+    expect(parsed.run.partyOrder).toEqual([
+      "loc-2",
+      "loc-1",
+      "loc-3",
+      "loc-4",
+      "loc-5",
+      "loc-6",
+    ]);
+    expect(parsed.run.encounters["loc-7"].status).toBe("box");
+    expect(parsed.run.encounters["loc-8"].status).toBe("box");
+  });
+
+  it("serializes all runs via exportAllRunsToJson", () => {
+    const run1 = createNewRun("platinum", "Run 1", ["first-encounter"]);
+    const run2 = createNewRun("emerald", "Run 2", ["first-encounter"]);
+    const json = exportAllRunsToJson({
+      version: 1,
+      activeRunId: run2.id,
+      runs: [run1, run2],
+    });
+    const parsed = JSON.parse(json) as {
+      format: string;
+      activeRunId: string;
+      runs: Array<{ id: string }>;
+    };
+    expect(parsed.format).toBe("lockelab-runs-v1");
+    expect(parsed.activeRunId).toBe(run2.id);
+    expect(parsed.runs.map((r) => r.id)).toEqual([run1.id, run2.id]);
+  });
+
+  it("imports legacy catchem-run-v1 JSON backups cleanly", () => {
+    const baseRun = createNewRun("emerald", "Legacy Run", ["first-encounter"]);
+    baseRun.encounters["hoenn-route-101"] = makeEncounter(
+      "hoenn-route-101",
+      "poochyena",
+      "party",
+    );
+
+    const legacyJson = JSON.stringify({
+      format: "catchem-run-v1",
+      run: baseRun,
+    });
+    const parsed = parseImportedRunJson(legacyJson);
+
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(parsed.run.id).not.toBe(baseRun.id);
+    expect(parsed.run.name).toBe("Legacy Run");
+    expect(parsed.run.gameId).toBe("emerald");
+    expect(parsed.run.encounters).toEqual(baseRun.encounters);
+  });
+});
+
+describe("runStoreReducer undo support", () => {
+  it("captures and restores snapshots for deleteRun, deleteEncounter, and overwriting caught encounters", () => {
+    const run1 = createNewRun("platinum", "Run One", ["first-encounter"]);
+    const run2 = createNewRun("emerald", "Run Two", ["first-encounter"]);
+    let store: RunStoreInternalState = {
+      persisted: EMPTY_RUNS,
+      undoSnapshot: null,
+    };
+
+    store = runStoreReducer(store, { type: "CREATE_RUN", run: run1 });
+    store = runStoreReducer(store, { type: "CREATE_RUN", run: run2 });
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-1", "treecko", "party"),
+    });
+    expect(store.undoSnapshot).toBeNull();
+
+    // Non-destructive build update (same species/outcome/caughtAt) does not create undo snapshot
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-1", "treecko", "party"), level: 16 },
+    });
+    expect(store.undoSnapshot).toBeNull();
+
+    // Overwriting an existing caught encounter captures undo snapshot
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-1", "poochyena", "party"),
+    });
+    expect(store.undoSnapshot?.label).toContain("TREECKO");
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "poochyena",
+    );
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.undoSnapshot).toBeNull();
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "treecko",
+    );
+    expect(store.persisted.runs[1].encounters["loc-1"].level).toBe(16);
+
+    // Deleting an encounter captures undo snapshot and restores cleanly
+    store = runStoreReducer(store, {
+      type: "DELETE_ENCOUNTER",
+      locationId: "loc-1",
+    });
+    expect(store.undoSnapshot?.label).toContain("TREECKO");
+    expect(store.persisted.runs[1].encounters["loc-1"]).toBeUndefined();
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "treecko",
+    );
+
+    // Deleting a run captures undo snapshot, restores on UNDO, and clears on CLEAR_UNDO
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: run2.id });
+    expect(store.undoSnapshot?.label).toContain("Run Two");
+    expect(store.persisted.runs).toHaveLength(1);
+    expect(store.persisted.activeRunId).toBe(run1.id);
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs).toHaveLength(2);
+    expect(store.persisted.activeRunId).toBe(run2.id);
+
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: run2.id });
+    expect(store.undoSnapshot).not.toBeNull();
+    store = runStoreReducer(store, { type: "CLEAR_UNDO" });
+    expect(store.undoSnapshot).toBeNull();
   });
 });
 
@@ -494,6 +756,111 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     ]);
     expect(state.activeTabId).toBe(roarkTab.id);
   });
+
+  it("pins the Hall of Fame tab next to Roster only when Champion is defeated", () => {
+    const starlyTab: TabDescriptor = {
+      id: makeTabId("pokemon", "starly"),
+      kind: "pokemon",
+      slug: "starly",
+      label: "Starly",
+    };
+    const roarkTab: TabDescriptor = {
+      id: makeTabId("trainer", "leader-roark"),
+      kind: "trainer",
+      slug: "leader-roark",
+      label: "Roark",
+    };
+
+    // Start with Run, Roster, and Starly open (Champion not yet defeated)
+    let state = tabReducer(INITIAL_TAB_STATE, {
+      type: "OPEN_TAB",
+      tab: starlyTab,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+    ]);
+
+    // Defeating Champion pins Hall of Fame immediately after Roster while keeping active tab
+    state = tabReducer(state, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: true,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(state.activeTabId).toBe(starlyTab.id);
+
+    // Hall of Fame cannot be closed while pinned
+    const afterCloseHof = tabReducer(
+      state,
+      { type: "CLOSE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    expect(afterCloseHof).toBe(state);
+
+    // Navigating from Hall of Fame with replaceActive preserves Hall of Fame and opens a new tab
+    state = tabReducer(
+      state,
+      { type: "ACTIVATE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    state = tabReducer(
+      state,
+      { type: "OPEN_TAB", tab: roarkTab, replaceActive: true },
+      { pinHallOfFame: true },
+    );
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+      roarkTab.id,
+    ]);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Restoring persisted tabs that lacked Hall of Fame re-inserts it right after Roster
+    const restored = tabReducer(
+      INITIAL_TAB_STATE,
+      {
+        type: "RESTORE_STATE",
+        state: {
+          tabs: [RUN_TAB, ROSTER_TAB, starlyTab],
+          activeTabId: starlyTab.id,
+        },
+      },
+      { pinHallOfFame: true },
+    );
+    expect(restored.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(restored.activeTabId).toBe(starlyTab.id);
+
+    // Unpinning (e.g. Champion unchecked) removes Hall of Fame and falls back to Run if active
+    const activeHof = tabReducer(
+      state,
+      { type: "ACTIVATE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    const unpinned = tabReducer(activeHof, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: false,
+    });
+    expect(unpinned.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+      roarkTab.id,
+    ]);
+    expect(unpinned.activeTabId).toBe(RUN_TAB.id);
+  });
 });
 
 describe("settingsStore helpers", () => {
@@ -518,6 +885,7 @@ describe("settingsStore helpers", () => {
           followSystem: true,
           showLeagueBosses: true,
           showStoryBattles: true,
+          promptBossVictoryTeam: false,
         }),
       ),
     ).toEqual({
@@ -529,6 +897,7 @@ describe("settingsStore helpers", () => {
       followSystem: true,
       showLeagueBosses: true,
       showStoryBattles: true,
+      promptBossVictoryTeam: false,
     });
 
     expect(
@@ -571,5 +940,122 @@ describe("settingsStore helpers", () => {
         true,
       ),
     ).toBe("viridian");
+  });
+});
+
+function createMemoryStorage(): Storage {
+  const data = new Map<string, string>();
+  return {
+    get length() {
+      return data.size;
+    },
+    clear() {
+      data.clear();
+    },
+    getItem(key: string) {
+      return data.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(data.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      data.delete(key);
+    },
+    setItem(key: string, value: string) {
+      data.set(key, String(value));
+    },
+  };
+}
+
+function withMockLocalStorage(fn: (storage: Storage) => void): void {
+  const storage = createMemoryStorage();
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    fn(storage);
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, "localStorage", original);
+    } else {
+      delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
+  }
+}
+
+describe("legacy localStorage migration", () => {
+  it("migrates legacy catchem:runs:v1 and catchem:tabs:v1:* keys to lockelab:* on load", () => {
+    withMockLocalStorage((storage) => {
+      const legacyRun = createNewRun("platinum", "Migrated Run", [
+        "first-encounter",
+      ]);
+      const legacyRunsPayload: PersistedRunsV1 = {
+        version: 1,
+        activeRunId: legacyRun.id,
+        runs: [legacyRun],
+      };
+      storage.setItem(
+        LEGACY_RUNS_STORAGE_KEY,
+        JSON.stringify(legacyRunsPayload),
+      );
+
+      const loadedRuns = loadPersistedRuns();
+      expect(loadedRuns.activeRunId).toBe(legacyRun.id);
+      expect(loadedRuns.runs).toHaveLength(1);
+      expect(loadedRuns.runs[0].name).toBe("Migrated Run");
+      expect(storage.getItem(RUNS_STORAGE_KEY)).not.toBeNull();
+      expect(storage.getItem(LEGACY_RUNS_STORAGE_KEY)).toBeNull();
+
+      const legacyTab: TabDescriptor = {
+        id: makeTabId("pokemon", "starly"),
+        kind: "pokemon",
+        slug: "starly",
+        label: "Starly",
+      };
+      storage.setItem(
+        `catchem:tabs:v1:${legacyRun.id}`,
+        JSON.stringify({
+          tabs: [RUN_TAB, ROSTER_TAB, legacyTab],
+          activeTabId: legacyTab.id,
+        }),
+      );
+
+      const loadedTabs = loadPersistedTabs(legacyRun.id);
+      expect(loadedTabs?.activeTabId).toBe(legacyTab.id);
+      expect(storage.getItem(`lockelab:tabs:v1:${legacyRun.id}`)).not.toBeNull();
+      expect(storage.getItem(`catchem:tabs:v1:${legacyRun.id}`)).toBeNull();
+    });
+  });
+
+  it("migrates legacy catchem:settings:v1 to lockelab:settings:v1 on load", () => {
+    withMockLocalStorage((storage) => {
+      storage.setItem(
+        LEGACY_SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          theme: "gengar",
+          accent: "violet",
+          density: "compact",
+          runLayout: "stacked",
+          followSystem: false,
+          showLeagueBosses: true,
+          showStoryBattles: true,
+          promptBossVictoryTeam: false,
+        }),
+      );
+
+      const loaded = loadPersistedSettings();
+      expect(loaded.theme).toBe("gengar");
+      expect(loaded.accent).toBe("violet");
+      expect(loaded.density).toBe("compact");
+      expect(loaded.runLayout).toBe("stacked");
+      expect(loaded.showLeagueBosses).toBe(true);
+      expect(loaded.promptBossVictoryTeam).toBe(false);
+      expect(storage.getItem(SETTINGS_STORAGE_KEY)).not.toBeNull();
+      expect(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)).toBeNull();
+    });
   });
 });

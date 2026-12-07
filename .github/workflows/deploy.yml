@@ -58,7 +58,7 @@ jobs:
           uv run pytest -q
 
       - name: Build game bundles
-        run: uv run catchem build --all
+        run: uv run lockelab build --all
 
       - name: Install app dependencies
         working-directory: app

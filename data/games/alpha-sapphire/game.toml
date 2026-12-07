@@ -1,0 +1,15 @@
+[game]
+id = "alpha-sapphire"
+name = "Pokémon Alpha Sapphire"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "alpha-sapphire"
+version_group = "omega-ruby-alpha-sapphire"
+generation = 6
+region = "hoenn"
+pokedex = "updated-hoenn"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vi/omegaruby-alphasapphire/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

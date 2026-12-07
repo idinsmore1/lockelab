@@ -59,10 +59,13 @@ export function TypeBadge({
     size === "xs"
       ? "px-1.5 py-0.5 text-[10px] leading-tight"
       : "px-2 py-0.5 text-[11px] leading-tight";
-  const baseClasses = `inline-flex items-center justify-center rounded-md border border-black/15 font-bold tracking-wide text-white uppercase whitespace-nowrap shadow-2xs ${sizeClasses}`;
+  const isElectric = normalized === "electric";
+  const baseClasses = `inline-flex items-center justify-center rounded-md border border-black/15 font-bold tracking-wide uppercase whitespace-nowrap shadow-2xs ${
+    isElectric ? "text-[#0f172a]" : "text-white"
+  } ${sizeClasses}`;
   const badgeStyle = {
     backgroundColor: bgColor,
-    textShadow: "0 1px 2px rgba(0, 0, 0, 0.45)",
+    ...(isElectric ? {} : { textShadow: "0 1px 2px rgba(0, 0, 0, 0.45)" }),
   };
   const label = formatTypeLabel(type);
 

@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import type { WalkthroughShortcutAction } from "../components/KeyboardShortcutsModal";
 import type { WorkspaceMode } from "../components/TopBar";
-import { ROSTER_TAB, RUN_TAB, type TabDescriptor, type TabKind } from "../types/run";
+import { HALL_OF_FAME_TAB, ROSTER_TAB, RUN_TAB, type TabDescriptor, type TabKind } from "../types/run";
 
 export interface UseAppShortcutsOptions {
   tabs: TabDescriptor[];
   activeTabId: string;
   workspaceMode: WorkspaceMode;
   anyOverlayOpen: boolean;
+  isSearchOpen: boolean;
   isWalkthroughOpen: boolean;
   walkthroughStepAction: WalkthroughShortcutAction | null;
   onSetWorkspaceMode: (mode: WorkspaceMode | ((prev: WorkspaceMode) => WorkspaceMode)) => void;
@@ -30,6 +31,7 @@ export function useAppShortcuts({
   activeTabId,
   workspaceMode,
   anyOverlayOpen,
+  isSearchOpen,
   isWalkthroughOpen,
   walkthroughStepAction,
   onSetWorkspaceMode,
@@ -56,18 +58,20 @@ export function useAppShortcuts({
     const onKeyDown = (event: KeyboardEvent): void => {
       const keyLower = event.key.toLowerCase();
 
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && keyLower === "c") {
-        event.preventDefault();
-        onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
-        return;
-      }
       if ((event.metaKey || event.ctrlKey) && keyLower === "k") {
+        if (event.defaultPrevented || (anyOverlayOpen && !isSearchOpen)) return;
         event.preventDefault();
         onToggleSearch();
         return;
       }
 
       if (event.defaultPrevented || anyOverlayOpen) return;
+
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && keyLower === "c") {
+        event.preventDefault();
+        onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
+        return;
+      }
 
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase() ?? "";
@@ -78,13 +82,13 @@ export function useAppShortcuts({
       const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
       const isPlain = isUnmodified && !event.shiftKey;
 
-      if (event.key === "/") {
+      if (isUnmodified && event.key === "/") {
         event.preventDefault();
         onOpenSearch();
         onNotifyWalkthrough("search");
         return;
       }
-      if (event.key === ",") {
+      if (isUnmodified && event.key === ",") {
         event.preventDefault();
         onOpenSettings();
         return;
@@ -166,7 +170,12 @@ export function useAppShortcuts({
           onNotifyWalkthrough("calc");
           break;
         case "x":
-          if (workspaceMode === "tracker" && activeTabId !== RUN_TAB.id && activeTabId !== ROSTER_TAB.id) {
+          if (
+            workspaceMode === "tracker" &&
+            activeTabId !== RUN_TAB.id &&
+            activeTabId !== ROSTER_TAB.id &&
+            activeTabId !== HALL_OF_FAME_TAB.id
+          ) {
             event.preventDefault();
             onCloseTab(activeTabId);
             onNotifyWalkthrough("close-tab");
@@ -185,6 +194,7 @@ export function useAppShortcuts({
     activeTabId,
     workspaceMode,
     anyOverlayOpen,
+    isSearchOpen,
     isWalkthroughOpen,
     walkthroughStepAction,
     onSetWorkspaceMode,

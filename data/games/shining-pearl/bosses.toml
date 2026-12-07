@@ -1,0 +1,1298 @@
+# Pokémon Shining Pearl bosses, Gym Leaders, Elite Four, Champion Cynthia, and major story battles.
+
+# --- Gym Leaders, Elite Four & Champion (progression / level-cap bosses) ---
+
+[leader-roark]
+name = "Roark"
+trainer_class = "Leader"
+location_id = "oreburgh-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 2
+badge_number = 1
+level_cap = 14
+specialty_type = "rock"
+notes = "Oreburgh Gym Leader — Coal Badge"
+
+[[leader-roark.party]]
+pokemon_id = "geodude"
+level = 12
+ability = "rock-head"
+moves = ["stealth-rock", "rock-throw", "rollout"]
+
+[[leader-roark.party]]
+pokemon_id = "onix"
+level = 12
+ability = "rock-head"
+moves = ["stealth-rock", "rock-throw", "bind"]
+
+[[leader-roark.party]]
+pokemon_id = "cranidos"
+level = 14
+ability = "mold-breaker"
+moves = ["headbutt", "bulldoze", "leer"]
+
+[leader-gardenia]
+name = "Gardenia"
+trainer_class = "Leader"
+location_id = "eterna-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 4
+badge_number = 2
+level_cap = 22
+specialty_type = "grass"
+notes = "Eterna Gym Leader — Forest Badge"
+
+[[leader-gardenia.party]]
+pokemon_id = "cherubi"
+level = 19
+ability = "chlorophyll"
+moves = ["grass-knot", "dazzling-gleam", "safeguard", "growth"]
+
+[[leader-gardenia.party]]
+pokemon_id = "turtwig"
+level = 19
+ability = "overgrow"
+moves = ["grass-knot", "razor-leaf", "reflect", "bite"]
+
+[[leader-gardenia.party]]
+pokemon_id = "roserade"
+level = 22
+ability = "natural-cure"
+held_item = "sitrus-berry"
+moves = ["grass-knot", "petal-blizzard", "poison-sting", "stun-spore"]
+
+[leader-maylene]
+name = "Maylene"
+trainer_class = "Leader"
+location_id = "veilstone-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 6
+badge_number = 3
+level_cap = 30
+specialty_type = "fighting"
+notes = "Veilstone Gym Leader — Cobble Badge"
+
+[[leader-maylene.party]]
+pokemon_id = "meditite"
+level = 27
+ability = "pure-power"
+moves = ["drain-punch", "flash", "light-screen", "rock-tomb"]
+
+[[leader-maylene.party]]
+pokemon_id = "machoke"
+level = 27
+ability = "guts"
+moves = ["low-sweep", "knock-off", "bulldoze", "focus-energy"]
+
+[[leader-maylene.party]]
+pokemon_id = "lucario"
+level = 30
+ability = "steadfast"
+held_item = "sitrus-berry"
+moves = ["drain-punch", "metal-claw", "bulk-up", "screech"]
+
+[leader-wake]
+name = "Crasher Wake"
+trainer_class = "Leader"
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 8
+badge_number = 4
+level_cap = 30
+specialty_type = "water"
+notes = "Pastoria Gym Leader — Fen Badge"
+
+[[leader-wake.party]]
+pokemon_id = "gyarados"
+level = 27
+ability = "intimidate"
+moves = ["waterfall", "bite", "brine", "swagger"]
+
+[[leader-wake.party]]
+pokemon_id = "quagsire"
+level = 27
+ability = "damp"
+moves = ["mud-shot", "scald", "rock-tomb", "yawn"]
+
+[[leader-wake.party]]
+pokemon_id = "floatzel"
+level = 30
+ability = "swift-swim"
+held_item = "sitrus-berry"
+moves = ["brine", "bite", "aqua-jet", "ice-fang"]
+
+[leader-fantina]
+name = "Fantina"
+trainer_class = "Leader"
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 10
+badge_number = 5
+level_cap = 36
+specialty_type = "ghost"
+notes = "Hearthome Gym Leader — Relic Badge"
+
+[[leader-fantina.party]]
+pokemon_id = "drifblim"
+level = 32
+ability = "aftermath"
+moves = ["hex", "strength-sap", "gust", "will-o-wisp"]
+
+[[leader-fantina.party]]
+pokemon_id = "gengar"
+level = 34
+ability = "cursed-body"
+moves = ["shadow-claw", "sludge-bomb", "confuse-ray", "sucker-punch"]
+
+[[leader-fantina.party]]
+pokemon_id = "mismagius"
+level = 36
+ability = "levitate"
+held_item = "sitrus-berry"
+moves = ["phantom-force", "dazzling-gleam", "mystical-fire", "confuse-ray"]
+
+[leader-byron]
+name = "Byron"
+trainer_class = "Leader"
+location_id = "canalave-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 12
+badge_number = 6
+level_cap = 39
+specialty_type = "steel"
+notes = "Canalave Gym Leader — Mine Badge"
+
+[[leader-byron.party]]
+pokemon_id = "bronzor"
+level = 36
+ability = "levitate"
+moves = ["flash-cannon", "gyro-ball", "sandstorm", "trick-room"]
+
+[[leader-byron.party]]
+pokemon_id = "steelix"
+level = 36
+ability = "sturdy"
+moves = ["gyro-ball", "earthquake", "sandstorm", "rock-slide"]
+
+[[leader-byron.party]]
+pokemon_id = "bastiodon"
+level = 39
+ability = "sturdy"
+held_item = "sitrus-berry"
+moves = ["metal-burst", "flash-cannon", "stone-edge", "iron-defense"]
+
+[leader-candice]
+name = "Candice"
+trainer_class = "Leader"
+location_id = "snowpoint-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 15
+badge_number = 7
+level_cap = 42
+specialty_type = "ice"
+notes = "Snowpoint Gym Leader — Icicle Badge"
+
+[[leader-candice.party]]
+pokemon_id = "snover"
+level = 38
+ability = "snow-warning"
+moves = ["avalanche", "razor-leaf", "ingrain", "mist"]
+
+[[leader-candice.party]]
+pokemon_id = "sneasel"
+level = 38
+ability = "inner-focus"
+moves = ["avalanche", "hone-claws", "metal-claw", "slash"]
+
+[[leader-candice.party]]
+pokemon_id = "medicham"
+level = 40
+ability = "pure-power"
+moves = ["brick-break", "fire-punch", "ice-punch", "zen-headbutt"]
+
+[[leader-candice.party]]
+pokemon_id = "abomasnow"
+level = 42
+ability = "snow-warning"
+held_item = "sitrus-berry"
+moves = ["avalanche", "wood-hammer", "aurora-veil", "earthquake"]
+
+[leader-volkner]
+name = "Volkner"
+trainer_class = "Leader"
+location_id = "sunyshore-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 19
+badge_number = 8
+level_cap = 49
+specialty_type = "electric"
+notes = "Sunyshore Gym Leader — Beacon Badge"
+
+[[leader-volkner.party]]
+pokemon_id = "raichu"
+level = 46
+ability = "static"
+moves = ["charge-beam", "volt-switch", "nuzzle", "surf"]
+
+[[leader-volkner.party]]
+pokemon_id = "ambipom"
+level = 47
+ability = "technician"
+moves = ["double-hit", "shock-wave", "fake-out", "last-resort"]
+
+[[leader-volkner.party]]
+pokemon_id = "octillery"
+level = 47
+ability = "suction-cups"
+moves = ["charge-beam", "octazooka", "aurora-beam", "bullet-seed"]
+
+[[leader-volkner.party]]
+pokemon_id = "luxray"
+level = 49
+ability = "intimidate"
+held_item = "sitrus-berry"
+moves = ["wild-charge", "ice-fang", "crunch", "iron-tail"]
+
+[elite-four-aaron]
+name = "Aaron"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 21
+level_cap = 57
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1"
+
+[[elite-four-aaron.party]]
+pokemon_id = "dustox"
+level = 53
+ability = "shield-dust"
+held_item = "black-sludge"
+nature = "timid"
+moves = ["toxic", "venoshock", "bug-buzz", "light-screen"]
+
+[[elite-four-aaron.party]]
+pokemon_id = "beautifly"
+level = 53
+ability = "swarm"
+held_item = "wise-glasses"
+nature = "modest"
+moves = ["quiver-dance", "bug-buzz", "air-cutter", "shadow-ball"]
+
+[[elite-four-aaron.party]]
+pokemon_id = "vespiquen"
+level = 54
+ability = "pressure"
+held_item = "sitrus-berry"
+nature = "impish"
+moves = ["attack-order", "defend-order", "roost", "aerial-ace"]
+
+[[elite-four-aaron.party]]
+pokemon_id = "heracross"
+level = 54
+ability = "guts"
+held_item = "flame-orb"
+nature = "jolly"
+moves = ["brick-break", "megahorn", "facade", "earthquake"]
+
+[[elite-four-aaron.party]]
+pokemon_id = "drapion"
+level = 57
+ability = "sniper"
+held_item = "scope-lens"
+nature = "jolly"
+moves = ["cross-poison", "night-slash", "earthquake", "x-scissor"]
+
+[elite-four-bertha]
+name = "Bertha"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 22
+level_cap = 59
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2"
+
+[[elite-four-bertha.party]]
+pokemon_id = "quagsire"
+level = 55
+ability = "water-absorb"
+held_item = "leftovers"
+nature = "relaxed"
+moves = ["scald", "earthquake", "recover", "toxic"]
+
+[[elite-four-bertha.party]]
+pokemon_id = "sudowoodo"
+level = 56
+ability = "sturdy"
+held_item = "sitrus-berry"
+nature = "adamant"
+moves = ["head-smash", "sucker-punch", "low-kick", "rock-polish"]
+
+[[elite-four-bertha.party]]
+pokemon_id = "whiscash"
+level = 55
+ability = "oblivious"
+held_item = "rindo-berry"
+nature = "modest"
+moves = ["earth-power", "hydro-pump", "belch", "ice-beam"]
+
+[[elite-four-bertha.party]]
+pokemon_id = "gliscor"
+level = 57
+ability = "hyper-cutter"
+held_item = "yache-berry"
+nature = "jolly"
+moves = ["earthquake", "guillotine", "x-scissor", "u-turn"]
+
+[[elite-four-bertha.party]]
+pokemon_id = "hippowdon"
+level = 59
+ability = "sand-stream"
+held_item = "sitrus-berry"
+nature = "impish"
+moves = ["earthquake", "crunch", "ice-fang", "yawn"]
+
+[elite-four-flint]
+name = "Flint"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 23
+level_cap = 61
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3"
+
+[[elite-four-flint.party]]
+pokemon_id = "rapidash"
+level = 58
+ability = "flash-fire"
+held_item = "shuca-berry"
+nature = "jolly"
+moves = ["flame-charge", "poison-jab", "iron-tail", "hypnosis"]
+
+[[elite-four-flint.party]]
+pokemon_id = "steelix"
+level = 57
+ability = "sturdy"
+held_item = "expert-belt"
+nature = "adamant"
+moves = ["earthquake", "fire-fang", "thunder-fang", "iron-tail"]
+
+[[elite-four-flint.party]]
+pokemon_id = "drifblim"
+level = 58
+ability = "unburden"
+held_item = "sitrus-berry"
+nature = "timid"
+moves = ["will-o-wisp", "strength-sap", "minimize", "baton-pass"]
+
+[[elite-four-flint.party]]
+pokemon_id = "lopunny"
+level = 57
+ability = "cute-charm"
+held_item = "chople-berry"
+nature = "jolly"
+moves = ["high-jump-kick", "fire-punch", "quick-attack", "mirror-coat"]
+
+[[elite-four-flint.party]]
+pokemon_id = "infernape"
+level = 61
+ability = "iron-fist"
+held_item = "focus-sash"
+nature = "jolly"
+moves = ["flare-blitz", "close-combat", "thunder-punch", "mach-punch"]
+
+[elite-four-lucian]
+name = "Lucian"
+trainer_class = "Elite Four"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 24
+level_cap = 63
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4"
+
+[[elite-four-lucian.party]]
+pokemon_id = "mr-mime"
+level = 59
+ability = "filter"
+held_item = "light-clay"
+nature = "timid"
+moves = ["light-screen", "reflect", "dazzling-gleam", "psychic"]
+
+[[elite-four-lucian.party]]
+pokemon_id = "girafarig"
+level = 59
+ability = "sap-sipper"
+held_item = "sitrus-berry"
+nature = "timid"
+moves = ["trick-room", "psychic", "thunderbolt", "nasty-plot"]
+
+[[elite-four-lucian.party]]
+pokemon_id = "medicham"
+level = 60
+ability = "pure-power"
+held_item = "muscle-band"
+nature = "jolly"
+moves = ["high-jump-kick", "zen-headbutt", "ice-punch", "thunder-punch"]
+
+[[elite-four-lucian.party]]
+pokemon_id = "alakazam"
+level = 60
+ability = "magic-guard"
+held_item = "life-orb"
+nature = "timid"
+moves = ["nasty-plot", "psychic", "future-sight", "shock-wave"]
+
+[[elite-four-lucian.party]]
+pokemon_id = "bronzong"
+level = 63
+ability = "levitate"
+held_item = "sitrus-berry"
+nature = "sassy"
+moves = ["trick-room", "gyro-ball", "payback", "earthquake"]
+
+[champion-cynthia]
+name = "Cynthia"
+trainer_class = "Champion"
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 25
+level_cap = 66
+notes = "Sinnoh League Champion"
+
+[[champion-cynthia.party]]
+pokemon_id = "spiritomb"
+level = 61
+ability = "pressure"
+held_item = "sitrus-berry"
+nature = "bold"
+moves = ["shadow-ball", "dark-pulse", "psychic", "sucker-punch"]
+
+[[champion-cynthia.party]]
+pokemon_id = "roserade"
+level = 61
+ability = "poison-point"
+held_item = "expert-belt"
+nature = "timid"
+moves = ["sludge-bomb", "energy-ball", "dazzling-gleam", "shadow-ball"]
+
+[[champion-cynthia.party]]
+pokemon_id = "gastrodon"
+level = 60
+ability = "storm-drain"
+held_item = "leftovers"
+nature = "relaxed"
+moves = ["scald", "earth-power", "sludge-bomb", "recover"]
+
+[[champion-cynthia.party]]
+pokemon_id = "lucario"
+level = 63
+ability = "inner-focus"
+held_item = "wise-glasses"
+nature = "timid"
+moves = ["aura-sphere", "flash-cannon", "dragon-pulse", "nasty-plot"]
+
+[[champion-cynthia.party]]
+pokemon_id = "milotic"
+level = 63
+ability = "marvel-scale"
+held_item = "flame-orb"
+nature = "bold"
+moves = ["scald", "ice-beam", "mirror-coat", "recover"]
+
+[[champion-cynthia.party]]
+pokemon_id = "garchomp"
+level = 66
+ability = "rough-skin"
+held_item = "yache-berry"
+nature = "jolly"
+moves = ["dragon-claw", "earthquake", "poison-jab", "swords-dance"]
+
+# --- Major Story Battles: Rival (Barry) ---
+
+[rival-1-chimchar-r203]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1 (if player chose Chimchar)"
+
+[[rival-1-chimchar-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+
+[[rival-1-chimchar-r203.party]]
+pokemon_id = "piplup"
+level = 9
+ability = "torrent"
+moves = ["pound", "growl", "water-gun"]
+
+[rival-1-piplup-r203]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1 (if player chose Piplup)"
+
+[[rival-1-piplup-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+
+[[rival-1-piplup-r203.party]]
+pokemon_id = "turtwig"
+level = 9
+ability = "overgrow"
+moves = ["tackle", "withdraw", "absorb"]
+
+[rival-1-turtwig-r203]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-route-203"
+boss_category = "rival"
+story_order = 1
+notes = "Route 203 — Rival Battle #1 (if player chose Turtwig)"
+
+[[rival-1-turtwig-r203.party]]
+pokemon_id = "starly"
+level = 7
+ability = "keen-eye"
+moves = ["tackle", "growl", "quick-attack"]
+
+[[rival-1-turtwig-r203.party]]
+pokemon_id = "chimchar"
+level = 9
+ability = "blaze"
+moves = ["scratch", "leer", "ember"]
+
+[rival-2-chimchar-hearthome]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 5
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-chimchar-hearthome.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+
+[[rival-2-chimchar-hearthome.party]]
+pokemon_id = "roselia"
+level = 20
+ability = "natural-cure"
+moves = ["mega-drain", "poison-sting", "leech-seed", "stun-spore"]
+
+[[rival-2-chimchar-hearthome.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "run-away"
+moves = ["flame-charge", "tail-whip", "ember", "stomp"]
+
+[[rival-2-chimchar-hearthome.party]]
+pokemon_id = "prinplup"
+level = 21
+ability = "torrent"
+moves = ["water-pulse", "metal-claw", "peck", "growl"]
+
+[rival-2-piplup-hearthome]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 5
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-piplup-hearthome.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+
+[[rival-2-piplup-hearthome.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "run-away"
+moves = ["flame-charge", "tail-whip", "ember", "stomp"]
+
+[[rival-2-piplup-hearthome.party]]
+pokemon_id = "buizel"
+level = 20
+ability = "swift-swim"
+moves = ["aqua-jet", "pursuit", "swift", "growl"]
+
+[[rival-2-piplup-hearthome.party]]
+pokemon_id = "grotle"
+level = 21
+ability = "overgrow"
+moves = ["razor-leaf", "bite", "withdraw", "curse"]
+
+[rival-2-turtwig-hearthome]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "hearthome-city"
+boss_category = "rival"
+story_order = 5
+notes = "Hearthome City — Rival Battle #2"
+
+[[rival-2-turtwig-hearthome.party]]
+pokemon_id = "starly"
+level = 19
+ability = "keen-eye"
+moves = ["wing-attack", "quick-attack", "double-team", "endeavor"]
+
+[[rival-2-turtwig-hearthome.party]]
+pokemon_id = "buizel"
+level = 20
+ability = "swift-swim"
+moves = ["aqua-jet", "pursuit", "swift", "growl"]
+
+[[rival-2-turtwig-hearthome.party]]
+pokemon_id = "roselia"
+level = 20
+ability = "natural-cure"
+moves = ["mega-drain", "poison-sting", "leech-seed", "stun-spore"]
+
+[[rival-2-turtwig-hearthome.party]]
+pokemon_id = "monferno"
+level = 21
+ability = "blaze"
+moves = ["flame-wheel", "mach-punch", "fury-swipes", "taunt"]
+
+[rival-3-chimchar-pastoria-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 7
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "starly"
+level = 26
+ability = "keen-eye"
+moves = ["wing-attack", "aerial-ace", "quick-attack", "double-team"]
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "roselia"
+level = 27
+ability = "natural-cure"
+moves = ["giga-drain", "toxic-spikes", "leech-seed", "poison-sting"]
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "ponyta"
+level = 28
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "take-down", "fire-spin"]
+
+[[rival-3-chimchar-pastoria-city.party]]
+pokemon_id = "prinplup"
+level = 31
+ability = "torrent"
+moves = ["bubble-beam", "metal-claw", "fury-attack", "swagger"]
+
+[rival-3-piplup-pastoria-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 7
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "starly"
+level = 26
+ability = "keen-eye"
+moves = ["wing-attack", "aerial-ace", "quick-attack", "double-team"]
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "ponyta"
+level = 27
+ability = "run-away"
+moves = ["flame-wheel", "stomp", "take-down", "fire-spin"]
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "buizel"
+level = 28
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "swift", "water-gun"]
+
+[[rival-3-piplup-pastoria-city.party]]
+pokemon_id = "grotle"
+level = 31
+ability = "overgrow"
+moves = ["razor-leaf", "bite", "curse", "synthesis"]
+
+[rival-3-turtwig-pastoria-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "pastoria-city"
+boss_category = "rival"
+story_order = 7
+notes = "Pastoria City — Rival Battle #3"
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "starly"
+level = 26
+ability = "keen-eye"
+moves = ["wing-attack", "aerial-ace", "quick-attack", "double-team"]
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "buizel"
+level = 27
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "swift", "water-gun"]
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "roselia"
+level = 28
+ability = "natural-cure"
+moves = ["giga-drain", "toxic-spikes", "leech-seed", "poison-sting"]
+
+[[rival-3-turtwig-pastoria-city.party]]
+pokemon_id = "monferno"
+level = 31
+ability = "blaze"
+moves = ["flame-wheel", "mach-punch", "feint", "taunt"]
+
+[rival-4-chimchar-canalave-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "staraptor"
+level = 34
+ability = "intimidate"
+moves = ["aerial-ace", "take-down", "quick-attack", "close-combat"]
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "heracross"
+level = 32
+ability = "swarm"
+moves = ["brick-break", "aerial-ace", "horn-attack", "night-slash"]
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "roserade"
+level = 35
+ability = "natural-cure"
+moves = ["giga-drain", "toxic-spikes", "grass-whistle", "poison-jab"]
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "rapidash"
+level = 35
+ability = "run-away"
+moves = ["fire-blast", "stomp", "take-down", "agility"]
+
+[[rival-4-chimchar-canalave-city.party]]
+pokemon_id = "empoleon"
+level = 38
+ability = "torrent"
+moves = ["brine", "metal-claw", "aerial-ace", "swagger"]
+
+[rival-4-piplup-canalave-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "staraptor"
+level = 34
+ability = "intimidate"
+moves = ["aerial-ace", "take-down", "quick-attack", "close-combat"]
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "heracross"
+level = 32
+ability = "swarm"
+moves = ["brick-break", "aerial-ace", "horn-attack", "night-slash"]
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "rapidash"
+level = 35
+ability = "run-away"
+moves = ["fire-blast", "stomp", "take-down", "agility"]
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "floatzel"
+level = 35
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "ice-fang", "swift"]
+
+[[rival-4-piplup-canalave-city.party]]
+pokemon_id = "torterra"
+level = 38
+ability = "overgrow"
+moves = ["razor-leaf", "earthquake", "bite", "synthesis"]
+
+[rival-4-turtwig-canalave-city]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "canalave-city"
+boss_category = "rival"
+story_order = 11
+notes = "Canalave City — Rival Battle #4"
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "staraptor"
+level = 34
+ability = "intimidate"
+moves = ["aerial-ace", "take-down", "quick-attack", "close-combat"]
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "heracross"
+level = 32
+ability = "swarm"
+moves = ["brick-break", "aerial-ace", "horn-attack", "night-slash"]
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "floatzel"
+level = 35
+ability = "swift-swim"
+moves = ["aqua-jet", "crunch", "ice-fang", "swift"]
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "roserade"
+level = 35
+ability = "natural-cure"
+moves = ["giga-drain", "toxic-spikes", "grass-whistle", "poison-jab"]
+
+[[rival-4-turtwig-canalave-city.party]]
+pokemon_id = "infernape"
+level = 38
+ability = "blaze"
+moves = ["flame-wheel", "close-combat", "mach-punch", "acrobatics"]
+
+[rival-5-chimchar-pokemon-league]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 20
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["brave-bird", "close-combat", "u-turn", "steel-wing"]
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 50
+ability = "swarm"
+moves = ["close-combat", "megahorn", "night-slash", "aerial-ace"]
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "earthquake", "rest"]
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "roserade"
+level = 49
+ability = "natural-cure"
+moves = ["giga-drain", "sludge-bomb", "shadow-ball", "toxic-spikes"]
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "rapidash"
+level = 49
+ability = "flash-fire"
+moves = ["flare-blitz", "poison-jab", "bounce", "will-o-wisp"]
+
+[[rival-5-chimchar-pokemon-league.party]]
+pokemon_id = "empoleon"
+level = 53
+ability = "torrent"
+held_item = "sitrus-berry"
+moves = ["hydro-pump", "flash-cannon", "ice-beam", "aerial-ace"]
+
+[rival-5-piplup-pokemon-league]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 20
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["brave-bird", "close-combat", "u-turn", "steel-wing"]
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 50
+ability = "swarm"
+moves = ["close-combat", "megahorn", "night-slash", "aerial-ace"]
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "earthquake", "rest"]
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "rapidash"
+level = 49
+ability = "flash-fire"
+moves = ["flare-blitz", "poison-jab", "bounce", "will-o-wisp"]
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "floatzel"
+level = 49
+ability = "swift-swim"
+moves = ["waterfall", "ice-fang", "crunch", "aqua-jet"]
+
+[[rival-5-piplup-pokemon-league.party]]
+pokemon_id = "torterra"
+level = 53
+ability = "overgrow"
+held_item = "sitrus-berry"
+moves = ["wood-hammer", "earthquake", "crunch", "synthesis"]
+
+[rival-5-turtwig-pokemon-league]
+name = "Barry"
+trainer_class = "Rival"
+location_id = "sinnoh-pokemon-league"
+boss_category = "rival"
+story_order = 20
+notes = "Pokémon League — Rival Battle #5"
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+moves = ["brave-bird", "close-combat", "u-turn", "steel-wing"]
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "heracross"
+level = 50
+ability = "swarm"
+moves = ["close-combat", "megahorn", "night-slash", "aerial-ace"]
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "snorlax"
+level = 49
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "earthquake", "rest"]
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "floatzel"
+level = 49
+ability = "swift-swim"
+moves = ["waterfall", "ice-fang", "crunch", "aqua-jet"]
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "roserade"
+level = 49
+ability = "natural-cure"
+moves = ["giga-drain", "sludge-bomb", "shadow-ball", "toxic-spikes"]
+
+[[rival-5-turtwig-pokemon-league.party]]
+pokemon_id = "infernape"
+level = 53
+ability = "blaze"
+held_item = "sitrus-berry"
+moves = ["flare-blitz", "close-combat", "mach-punch", "acrobatics"]
+
+# --- Major Story Battles: Team Galactic ---
+
+[mars-1-valley-windworks]
+name = "Mars"
+trainer_class = "Galactic Commander"
+location_id = "valley-windworks"
+boss_category = "evil_team"
+story_order = 3
+notes = "Valley Windworks — Team Galactic Commander"
+
+[[mars-1-valley-windworks.party]]
+pokemon_id = "zubat"
+level = 14
+ability = "inner-focus"
+moves = ["bite", "wing-attack", "supersonic", "toxic"]
+
+[[mars-1-valley-windworks.party]]
+pokemon_id = "purugly"
+level = 16
+ability = "thick-fat"
+held_item = "oran-berry"
+moves = ["fake-out", "scratch", "feint-attack", "growl"]
+
+[jupiter-1-tgeb]
+name = "Jupiter"
+trainer_class = "Galactic Commander"
+location_id = "eterna-city"
+boss_category = "evil_team"
+story_order = 5
+notes = "Eterna Galactic Building — Team Galactic Commander"
+
+[[jupiter-1-tgeb.party]]
+pokemon_id = "zubat"
+level = 18
+ability = "inner-focus"
+moves = ["bite", "wing-attack", "giga-drain", "supersonic"]
+
+[[jupiter-1-tgeb.party]]
+pokemon_id = "skuntank"
+level = 20
+ability = "aftermath"
+held_item = "sitrus-berry"
+moves = ["night-slash", "poison-gas", "screech", "smokescreen"]
+
+[cyrus-1-celestic-ruins]
+name = "Cyrus"
+trainer_class = "Galactic Boss"
+location_id = "celestic-town"
+boss_category = "evil_team"
+story_order = 9
+notes = "Celestic Ruins — Team Galactic Boss"
+
+[[cyrus-1-celestic-ruins.party]]
+pokemon_id = "sneasel"
+level = 34
+ability = "inner-focus"
+moves = ["ice-punch", "slash", "taunt", "screech"]
+
+[[cyrus-1-celestic-ruins.party]]
+pokemon_id = "golbat"
+level = 34
+ability = "inner-focus"
+moves = ["air-cutter", "poison-fang", "bite", "supersonic"]
+
+[[cyrus-1-celestic-ruins.party]]
+pokemon_id = "murkrow"
+level = 36
+ability = "super-luck"
+moves = ["drill-peck", "night-shade", "astonish", "taunt"]
+
+[saturn-1-lake-valor]
+name = "Saturn"
+trainer_class = "Galactic Commander"
+location_id = "lake-valor"
+boss_category = "evil_team"
+story_order = 13
+notes = "Valor Cavern — Team Galactic Commander"
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "kadabra"
+level = 35
+ability = "synchronize"
+moves = ["psybeam", "shadow-ball", "recover", "miracle-eye"]
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "bronzor"
+level = 35
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "confuse-ray", "reflect"]
+
+[[saturn-1-lake-valor.party]]
+pokemon_id = "toxicroak"
+level = 37
+ability = "anticipation"
+held_item = "sitrus-berry"
+moves = ["poison-jab", "brick-break", "swagger", "mud-bomb"]
+
+[mars-2-lake-verity]
+name = "Mars"
+trainer_class = "Galactic Commander"
+location_id = "lake-verity"
+boss_category = "evil_team"
+story_order = 14
+notes = "Lake Verity — Team Galactic Commander"
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "golbat"
+level = 37
+ability = "inner-focus"
+moves = ["air-cutter", "poison-fang", "bite", "confuse-ray"]
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "bronzor"
+level = 37
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "confuse-ray", "light-screen"]
+
+[[mars-2-lake-verity.party]]
+pokemon_id = "purugly"
+level = 39
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["fake-out", "slash", "hypnosis", "feint-attack"]
+
+[cyrus-2-tghq]
+name = "Cyrus"
+trainer_class = "Galactic Boss"
+location_id = "galactic-hq"
+boss_category = "evil_team"
+story_order = 16
+notes = "Galactic HQ — Team Galactic Boss"
+
+[[cyrus-2-tghq.party]]
+pokemon_id = "sneasel"
+level = 40
+ability = "inner-focus"
+moves = ["ice-punch", "slash", "quick-attack", "screech"]
+
+[[cyrus-2-tghq.party]]
+pokemon_id = "golbat"
+level = 40
+ability = "inner-focus"
+moves = ["air-cutter", "bite", "confuse-ray", "poison-fang"]
+
+[[cyrus-2-tghq.party]]
+pokemon_id = "honchkrow"
+level = 43
+ability = "super-luck"
+held_item = "sitrus-berry"
+moves = ["drill-peck", "night-slash", "steel-wing", "astonish"]
+
+[saturn-2-tghq]
+name = "Saturn"
+trainer_class = "Galactic Commander"
+location_id = "galactic-hq"
+boss_category = "evil_team"
+story_order = 17
+notes = "Galactic HQ — Team Galactic Commander"
+
+[[saturn-2-tghq.party]]
+pokemon_id = "kadabra"
+level = 38
+ability = "synchronize"
+moves = ["psychic", "shadow-ball", "recover", "miracle-eye"]
+
+[[saturn-2-tghq.party]]
+pokemon_id = "bronzor"
+level = 38
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "confuse-ray", "reflect"]
+
+[[saturn-2-tghq.party]]
+pokemon_id = "toxicroak"
+level = 40
+ability = "anticipation"
+held_item = "sitrus-berry"
+moves = ["poison-jab", "brick-break", "swagger", "mud-bomb"]
+
+[mars-and-jupiter-spear-pillar]
+name = "Mars & Jupiter"
+trainer_class = "Galactic Commanders"
+location_id = "spear-pillar"
+battle_format = "multi"
+boss_category = "evil_team"
+story_order = 18
+notes = "Spear Pillar — Multi Battle with Barry"
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "bronzor"
+level = 41
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "reflect", "light-screen"]
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "golbat"
+level = 42
+ability = "inner-focus"
+moves = ["air-cutter", "poison-fang", "confuse-ray", "bite"]
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "purugly"
+level = 45
+ability = "thick-fat"
+held_item = "sitrus-berry"
+moves = ["fake-out", "body-slam", "hypnosis", "feint-attack"]
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "bronzor"
+level = 41
+ability = "levitate"
+moves = ["gyro-ball", "extrasensory", "confuse-ray", "stealth-rock"]
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "golbat"
+level = 41
+ability = "inner-focus"
+moves = ["air-cutter", "giga-drain", "poison-fang", "bite"]
+
+[[mars-and-jupiter-spear-pillar.party]]
+pokemon_id = "skuntank"
+level = 46
+ability = "aftermath"
+held_item = "sitrus-berry"
+moves = ["night-slash", "flamethrower", "poison-jab", "smokescreen"]
+
+[cyrus-3-spear-pillar]
+name = "Cyrus"
+trainer_class = "Galactic Boss"
+location_id = "spear-pillar"
+boss_category = "evil_team"
+story_order = 18
+notes = "Spear Pillar — Team Galactic Boss"
+
+[[cyrus-3-spear-pillar.party]]
+pokemon_id = "honchkrow"
+level = 45
+ability = "super-luck"
+moves = ["drill-peck", "night-slash", "psychic", "heat-wave"]
+
+[[cyrus-3-spear-pillar.party]]
+pokemon_id = "gyarados"
+level = 45
+ability = "intimidate"
+moves = ["waterfall", "ice-fang", "earthquake", "giga-impact"]
+
+[[cyrus-3-spear-pillar.party]]
+pokemon_id = "crobat"
+level = 46
+ability = "inner-focus"
+moves = ["cross-poison", "air-slash", "bite", "confuse-ray"]
+
+[[cyrus-3-spear-pillar.party]]
+pokemon_id = "weavile"
+level = 48
+ability = "pressure"
+held_item = "sitrus-berry"
+moves = ["ice-punch", "night-slash", "brick-break", "fake-out"]

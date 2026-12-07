@@ -1,17 +1,19 @@
 import { memo, type ReactElement } from "react";
-import { Award, Backpack, Calculator, MapPin, Shield, Sparkles, Swords } from "lucide-react";
+import { Award, Backpack, Calculator, MapPin, Pencil, Shield, Sparkles, Star, Swords } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
-import { PokemonSprite } from "../components/PokemonSprite";
+import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import {
   formatStatName,
   formatTrainerDisplayName,
   getNextBoss,
+  isBossVictoryPromptEligible,
   type DerivedDexIndex,
 } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, StatSpread, TrainerPokemon } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 
@@ -23,6 +25,7 @@ export interface TrainerViewProps {
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onOpenCalcForTrainer?: (trainerId: string, partyIndex?: number) => void;
+  onEditBossTeam?: (trainerId: string) => void;
 }
 
 const STAT_ABBREVIATIONS = STAT_KEYS.map((key) => ({ key, label: STAT_SHORT_LABELS[key] }));
@@ -64,11 +67,15 @@ function StatSpreadRow({ label, spread }: { label: string; spread: StatSpread })
 function PartyPokemonCard({
   mon,
   bundle,
+  isCompact,
   onOpenTab,
+  onOpenCalc,
 }: {
   mon: TrainerPokemon;
   bundle: GameBundle;
+  isCompact: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenCalc?: () => void;
 }): ReactElement {
   const pokemon = bundle.pokemon[mon.pokemon_id];
   const displayName = pokemon?.display_name ?? titleCaseSlug(mon.pokemon_id);
@@ -80,8 +87,8 @@ function PartyPokemonCard({
   const showEvs = hasNonZeroSpread(mon.evs);
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <div className="space-y-3">
+    <article className={`flex flex-col justify-between rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3" : "p-4"}`}>
+      <div className={isCompact ? "space-y-2.5" : "space-y-3"}>
         <div className="flex items-start gap-3">
           {pokemon ? (
             <button
@@ -107,9 +114,22 @@ function PartyPokemonCard({
               >
                 {displayName}
               </button>
-              <span className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
-                Lv. {mon.level}
-              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {onOpenCalc && (
+                  <button
+                    type="button"
+                    onClick={onOpenCalc}
+                    title={`Open Damage Calc vs ${displayName}`}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}
+                  >
+                    <Calculator className="h-3 w-3 text-indigo-600" aria-hidden="true" />
+                    Calc
+                  </button>
+                )}
+                <span className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
+                  Lv. {mon.level}
+                </span>
+              </div>
             </div>
 
             {pokemon && pokemon.types.length > 0 && (
@@ -230,7 +250,9 @@ function TrainerViewImpl({
   onOpenTab,
   onToggleTrainerBeaten,
   onOpenCalcForTrainer,
+  onEditBossTeam,
 }: TrainerViewProps): ReactElement {
+  const { isCompact } = useSettingsStore();
   const trainer = bundle.trainers[trainerId];
   if (!trainer) {
     return (
@@ -270,8 +292,8 @@ function TrainerViewImpl({
         : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <header className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <div className={`mx-auto max-w-5xl ${isCompact ? "space-y-3" : "space-y-5"}`}>
+      <header className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <TrainerSprite
@@ -283,7 +305,7 @@ function TrainerViewImpl({
 
             <div className="min-w-0 space-y-1.5 sm:space-y-2">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>
                   {displayName}
                 </h1>
                 {trainerLocation && (
@@ -371,6 +393,80 @@ function TrainerViewImpl({
             />
           </div>
         </div>
+
+        {trainer.notes?.trim() && (
+          <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+            {trainer.notes.trim()}
+          </p>
+        )}
+
+        {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (() => {
+          const progress = run.beatenTrainers[trainerId];
+          const loggedMembers = (progress?.teamLocationIds ?? [])
+            .map((locId) => ({ locId, rec: run.encounters[locId] }))
+            .filter(
+              (item): item is { locId: string; rec: NonNullable<typeof item.rec> } =>
+                Boolean(item.rec?.pokemonSlug),
+            );
+          return (
+            <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                  Winning Team:
+                </span>
+                {loggedMembers.length > 0 ? (
+                  loggedMembers.map(({ locId, rec }) => {
+                    const mon = bundle.pokemon[rec.pokemonSlug!];
+                    const isMvp = progress?.mvpLocationId === locId;
+                    const label =
+                      rec.nickname.trim() ||
+                      mon?.display_name ||
+                      titleCaseSlug(rec.pokemonSlug!);
+                    return (
+                      <button
+                        key={locId}
+                        type="button"
+                        onClick={() =>
+                          onOpenTab(
+                            "pokemon",
+                            rec.pokemonSlug!,
+                            mon?.display_name ?? titleCaseSlug(rec.pokemonSlug!),
+                          )
+                        }
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition hover:border-indigo-300 ${
+                          isMvp
+                            ? "border-amber-300 bg-amber-50 text-amber-900"
+                            : "border-slate-200 bg-slate-50 text-slate-700"
+                        } ${FOCUS_RING}`}
+                      >
+                        {mon && <PokemonBoxIcon pokemon={mon} />}
+                        <span>{label}</span>
+                        {isMvp && (
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                        )}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <span className="text-xs text-slate-400">Not logged yet</span>
+                )}
+                {progress?.notes?.trim() && (
+                  <span className="text-xs text-slate-500 italic">
+                    — {progress.notes.trim()}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onEditBossTeam(trainerId)}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}
+              >
+                <Pencil className="h-3 w-3" aria-hidden="true" />
+                <span>{loggedMembers.length > 0 ? "Edit Team" : "Log Team"}</span>
+              </button>
+            </div>
+          );
+        })()}
       </header>
 
       <section className="space-y-3">
@@ -379,17 +475,19 @@ function TrainerViewImpl({
         </h2>
 
         {trainer.party.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-xs">
             No party Pokémon listed for this trainer.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${isCompact ? "gap-3" : "gap-4"}`}>
             {trainer.party.map((mon, idx) => (
               <PartyPokemonCard
                 key={`${mon.pokemon_id}-${idx}`}
                 mon={mon}
                 bundle={bundle}
+                isCompact={isCompact}
                 onOpenTab={onOpenTab}
+                onOpenCalc={onOpenCalcForTrainer ? () => onOpenCalcForTrainer(trainerId, idx) : undefined}
               />
             ))}
           </div>

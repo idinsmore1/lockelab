@@ -4,13 +4,17 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { RotateCcw, X } from "lucide-react";
+import { BossVictoryModal } from "./components/BossVictoryModal";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
+import { HallOfFameModal } from "./components/HallOfFameModal";
 import {
   KeyboardShortcutsModal,
   ShortcutsWalkthrough,
@@ -37,7 +41,17 @@ import {
   getNextBoss,
   getTrainerRouteQueue,
   getUpNextBossAfterDefeat,
+  hasDefeatedChampion,
+  isBossVictoryPromptEligible,
+  isChampionBoss,
+  isFinalChampionBoss,
+  type DerivedDexIndex,
 } from "./data/dex";
+import {
+  getWinningRunExportFilename,
+  serializeWinningRunExport,
+  type WinningRunExportOptions,
+} from "./data/winningRunExport";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
 import { buildOmnisearchIndex } from "./data/search";
@@ -49,6 +63,7 @@ import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
 import { ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
+import { HallOfFameView } from "./views/HallOfFameView";
 import { LocationView } from "./views/LocationView";
 import { NewTabView } from "./views/NewTabView";
 import { PokemonView } from "./views/PokemonView";
@@ -74,7 +89,14 @@ type WorkspaceOverlay =
   | { kind: "search"; openNewTab?: boolean }
   | { kind: "shortcuts" }
   | { kind: "encounter"; locationId: string }
-  | { kind: "pokemonSet"; locationId: string };
+  | { kind: "pokemonSet"; locationId: string }
+  | {
+      kind: "bossVictory";
+      trainerId: string;
+      isEditing: boolean;
+      pendingUpNext?: UpNextBossNotice | null;
+    }
+  | { kind: "hallOfFame"; championTrainerId: string | null };
 
 const REFERENCE_VIEWS = {
   move: MoveView,
@@ -89,6 +111,8 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
       return "Run";
     case "roster":
       return "Roster";
+    case "hallOfFame":
+      return "Hall of Fame";
     case "new":
       return "New tab";
     case "pokemon":
@@ -108,30 +132,48 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
   }
 }
 
+function downloadJsonFile(filename: string, json: string): void {
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 interface WorkspaceShellProps {
   bundle: GameBundle;
+  dexIndex: DerivedDexIndex;
   activeRun: RunState;
   isLegalModalOpen: boolean;
   isNewRunOpen: boolean;
   onOpenNewRun: () => void;
   onImportRunFile: (file: File) => void;
   onExportRun: () => void;
+  onExportAllRuns: () => void;
   onOpenLegal: (section: LegalSection) => void;
 }
 
 function WorkspaceShell({
   bundle,
+  dexIndex,
   activeRun,
   isLegalModalOpen,
   isNewRunOpen,
   onOpenNewRun,
   onImportRunFile,
   onExportRun,
+  onExportAllRuns,
   onOpenLegal,
 }: WorkspaceShellProps): ReactElement {
   const {
     runs,
     selectRun,
+    renameRun,
+    deleteRun,
     upsertEncounter,
     deleteEncounter,
     setPokemonStatus,
@@ -139,6 +181,8 @@ function WorkspaceShell({
     reorderParty,
     evolveEncounter,
     setTrainerBeaten,
+    setTrainerVictoryDetails,
+    setHallOfFame,
     addCustomLocation,
     removeCustomLocation,
   } = useRunStore();
@@ -146,6 +190,7 @@ function WorkspaceShell({
   const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
+  const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{
@@ -177,14 +222,28 @@ function WorkspaceShell({
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
 
+  const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen;
+  const anyOverlayOpenRef = useRef(anyOverlayOpen);
+  anyOverlayOpenRef.current = anyOverlayOpen;
+
   useEffect(() => {
+    if (workspaceMode === "calc") {
+      setHasOpenedCalc(true);
+    }
+  }, [workspaceMode]);
+
+  useEffect(() => {
+    if (anyOverlayOpenRef.current) return;
     if (!hasSeenShortcutsTour() && !isTouchPrimaryViewport()) {
-      const timer = window.setTimeout(() => setIsWalkthroughOpen(true), 800);
+      const timer = window.setTimeout(() => {
+        if (!anyOverlayOpenRef.current) {
+          setIsWalkthroughOpen(true);
+        }
+      }, 800);
       return () => window.clearTimeout(timer);
     }
   }, []);
 
-  const dexIndex = useMemo(() => buildDerivedDexIndex(bundle), [bundle]);
   const omnisearchIndex = useMemo(() => buildOmnisearchIndex(bundle), [bundle]);
 
   const badgesEarned = useMemo(
@@ -233,7 +292,8 @@ function WorkspaceShell({
     tabs,
     activeTabId,
     workspaceMode,
-    anyOverlayOpen: overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen,
+    anyOverlayOpen,
+    isSearchOpen: overlay.kind === "search" && !isLegalModalOpen && !isNewRunOpen,
     isWalkthroughOpen,
     walkthroughStepAction,
     onSetWorkspaceMode: setWorkspaceMode,
@@ -244,9 +304,9 @@ function WorkspaceShell({
       setOverlay((prev) => {
         if (prev.kind === "search") return { kind: "none" };
         notifyWalkthrough("search");
-        return { kind: "search" };
+        return { kind: "search", openNewTab: true };
       }),
-    onOpenSearch: () => setOverlay({ kind: "search" }),
+    onOpenSearch: () => setOverlay({ kind: "search", openNewTab: true }),
     onOpenSettings: () => setOverlay({ kind: "settings" }),
     onOpenShortcuts: () => setOverlay({ kind: "shortcuts" }),
     onNotifyWalkthrough: notifyWalkthrough,
@@ -292,6 +352,34 @@ function WorkspaceShell({
     [openTab, overlay],
   );
 
+  const handleExportWinningRun = useCallback(
+    (options: WinningRunExportOptions, runOverride?: RunState) => {
+      const targetRun = runOverride ?? activeRun;
+      const json = serializeWinningRunExport(bundle, dexIndex, targetRun, options);
+      downloadJsonFile(getWinningRunExportFilename(bundle, targetRun), json);
+    },
+    [activeRun, bundle, dexIndex],
+  );
+
+  const handleOpenHallOfFameTab = useCallback(() => {
+    setWorkspaceMode("tracker");
+    openTab("hallOfFame", "", "Hall of Fame", { newTab: true });
+  }, [openTab]);
+
+  const handleOpenHallOfFameModal = useCallback(() => {
+    const championEntry = dexIndex.bosses.find(
+      ({ id, trainer }) => isChampionBoss(trainer) && Boolean(activeRun.beatenTrainers[id]?.beaten),
+    );
+    setOverlay({
+      kind: "hallOfFame",
+      championTrainerId: activeRun.hallOfFame?.championTrainerId ?? championEntry?.id ?? null,
+    });
+  }, [activeRun.beatenTrainers, activeRun.hallOfFame?.championTrainerId, dexIndex.bosses]);
+
+  const handleEditBossTeam = useCallback((trainerId: string) => {
+    setOverlay({ kind: "bossVictory", trainerId, isEditing: true });
+  }, []);
+
   const handleToggleTrainerBeaten = useCallback(
     (trainerId: string, beaten: boolean) => {
       setTrainerBeaten(trainerId, beaten);
@@ -302,29 +390,51 @@ function WorkspaceShell({
       if (!defeated) {
         return;
       }
+
+      if (isFinalChampionBoss(bundle, dexIndex, activeRun, trainerId)) {
+        setUpNextNotice(null);
+        setOverlay({ kind: "hallOfFame", championTrainerId: trainerId });
+        return;
+      }
+
       const upNext = getUpNextBossAfterDefeat(
         bundle,
         dexIndex,
         activeRun,
         trainerId,
-        settings.showStoryBattles,
       );
-      if (!upNext) {
+      const nextNotice: UpNextBossNotice | null = upNext
+        ? {
+            id: Date.now(),
+            defeatedLabel:
+              defeated.boss_category === "rival" && bundle.meta.generation === 4
+                ? bundle.meta.region === "sinnoh"
+                  ? "Barry"
+                  : bundle.meta.region === "johto"
+                    ? "Silver"
+                    : formatTrainerDisplayName(defeated)
+                : formatTrainerDisplayName(defeated),
+            nextBossId: upNext.id,
+            nextTrainer: upNext.trainer,
+            treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
+          }
+        : null;
+
+      if (isBossVictoryPromptEligible(defeated) && settings.promptBossVictoryTeam) {
+        setOverlay({
+          kind: "bossVictory",
+          trainerId,
+          isEditing: false,
+          pendingUpNext: nextNotice,
+        });
         return;
       }
-      const defeatedLabel =
-        defeated.boss_category === "rival" && bundle.meta.generation === 4
-          ? "Barry"
-          : formatTrainerDisplayName(defeated);
-      setUpNextNotice({
-        id: Date.now(),
-        defeatedLabel,
-        nextBossId: upNext.id,
-        nextTrainer: upNext.trainer,
-        treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
-      });
+
+      if (nextNotice) {
+        setUpNextNotice(nextNotice);
+      }
     },
-    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.showStoryBattles],
+    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.promptBossVictoryTeam],
   );
 
   const renderActiveView = (): ReactElement => {
@@ -341,6 +451,20 @@ function WorkspaceShell({
             onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onAddCustomLocation={addCustomLocation}
             onRemoveCustomLocation={removeCustomLocation}
+            onOpenHallOfFame={handleOpenHallOfFameTab}
+            onOpenHallOfFameModal={handleOpenHallOfFameModal}
+          />
+        );
+      case "hallOfFame":
+        return (
+          <HallOfFameView
+            bundle={bundle}
+            dexIndex={dexIndex}
+            run={activeRun}
+            onOpenTab={openTab}
+            onEditHallOfFame={handleOpenHallOfFameModal}
+            onEditBossTeam={handleEditBossTeam}
+            onExportWinningRun={(options) => handleExportWinningRun(options)}
           />
         );
       case "roster":
@@ -404,6 +528,7 @@ function WorkspaceShell({
             onOpenTab={openTab}
             onToggleTrainerBeaten={handleToggleTrainerBeaten}
             onOpenCalcForTrainer={handleOpenCalcForTrainer}
+            onEditBossTeam={handleEditBossTeam}
           />
         );
       case "move":
@@ -429,8 +554,12 @@ function WorkspaceShell({
     onOpenEncounterModal: openEncounterModal,
     onOpenCalc: openCalc,
     onExportRun,
+    onExportAllRuns,
+    runCount: runs.length,
     onImportRunFile,
   };
+
+  const hasMountedCalc = hasOpenedCalc || workspaceMode === "calc";
 
   const encounterLocationId = overlay.kind === "encounter" ? overlay.locationId : null;
   const setModalRecord =
@@ -449,9 +578,11 @@ function WorkspaceShell({
         workspaceMode={workspaceMode}
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
-        onOpenSearch={() => setOverlay({ kind: "search" })}
+        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onOpenSettings={() => setOverlay({ kind: "settings" })}
         onSelectRun={selectRun}
+        onRenameRun={renameRun}
+        onDeleteRun={deleteRun}
         onOpenNewRun={onOpenNewRun}
         onGoToRunTab={() => {
           setWorkspaceMode("tracker");
@@ -468,38 +599,44 @@ function WorkspaceShell({
         onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
       />
 
-      {workspaceMode === "tracker" ? (
-        <>
-          <TabBar
-            tabs={tabs}
-            activeTabId={activeTabId}
-            onActivate={activateTab}
-            onClose={closeTab}
-            onOpenSearch={() => {
-              setWorkspaceMode("tracker");
-              openTab("new", "", "New tab", { newTab: true });
-            }}
-          />
+      <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
+        <TabBar
+          tabs={tabs}
+          activeTabId={activeTabId}
+          onActivate={activateTab}
+          onClose={closeTab}
+          onOpenSearch={() => {
+            setWorkspaceMode("tracker");
+            openTab("new", "", "New tab", { newTab: true });
+          }}
+        />
 
-          <main
-            className={`mx-auto w-full max-w-[1440px] flex-1 ${
-              isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
-            }`}
-          >
-            <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
-              <div className="min-w-0 flex-1">{renderActiveView()}</div>
-              <aside
-                className={`hidden w-full shrink-0 lg:block ${
-                  isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
-                }`}
-              >
-                <Sidebar {...sharedSidebarProps} onOpenTab={openTab} />
-              </aside>
-            </div>
-          </main>
-        </>
-      ) : (
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
+        <main
+          className={`mx-auto w-full max-w-[1440px] flex-1 ${
+            isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
+          }`}
+        >
+          <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
+            <div className="min-w-0 flex-1">{renderActiveView()}</div>
+            <aside
+              className={`hidden w-full shrink-0 lg:block ${
+                isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
+              }`}
+            >
+              <Sidebar {...sharedSidebarProps} onOpenTab={openTab} />
+            </aside>
+          </div>
+        </main>
+      </div>
+
+      {hasMountedCalc && (
+        <main
+          className={`${
+            workspaceMode === "calc" ? "block" : "hidden"
+          } mx-auto w-full max-w-[1440px] flex-1 ${
+            isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
+          }`}
+        >
           <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">Loading damage calculator…</p>}>
             <DamageCalcWorkspace
               bundle={bundle}
@@ -539,7 +676,7 @@ function WorkspaceShell({
           setWorkspaceMode("tracker");
           activateTab(ROSTER_TAB.id);
         }}
-        onOpenSearch={() => setOverlay({ kind: "search" })}
+        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onGoToCalc={() => {
           closeOverlay();
           setWorkspaceMode("calc");
@@ -571,9 +708,9 @@ function WorkspaceShell({
         omnisearchIndex={omnisearchIndex}
         nextBossId={nextBoss?.id ?? null}
         onSelect={handleOpenTabAndReturnToTracker}
-        onClose={() => {
+        onClose={(reason) => {
           closeOverlay();
-          if (isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
+          if (reason === "escape" && isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
             setOverlay({ kind: "shortcuts" });
             notifyWalkthrough("shortcuts");
           }
@@ -652,6 +789,53 @@ function WorkspaceShell({
           onClose={closeOverlay}
         />
       )}
+
+      {overlay.kind === "bossVictory" && bundle.trainers[overlay.trainerId] && (
+        <BossVictoryModal
+          key={overlay.trainerId}
+          bundle={bundle}
+          run={activeRun}
+          trainerId={overlay.trainerId}
+          trainer={bundle.trainers[overlay.trainerId]}
+          isEditing={overlay.isEditing}
+          onSave={(details) => {
+            setTrainerVictoryDetails(overlay.trainerId, details);
+            const nextNotice = overlay.pendingUpNext;
+            closeOverlay();
+            if (nextNotice) {
+              setUpNextNotice(nextNotice);
+            }
+          }}
+          onClose={() => {
+            const nextNotice = overlay.pendingUpNext;
+            closeOverlay();
+            if (nextNotice) {
+              setUpNextNotice(nextNotice);
+            }
+          }}
+        />
+      )}
+
+      {overlay.kind === "hallOfFame" && (
+        <HallOfFameModal
+          bundle={bundle}
+          dexIndex={dexIndex}
+          run={activeRun}
+          championTrainerId={overlay.championTrainerId}
+          onSaveAndView={(record, exportOptions) => {
+            setHallOfFame(record);
+            if (exportOptions) {
+              handleExportWinningRun(exportOptions, {
+                ...activeRun,
+                hallOfFame: record,
+              });
+            }
+            closeOverlay();
+            handleOpenHallOfFameTab();
+          }}
+          onClose={closeOverlay}
+        />
+      )}
     </div>
   );
 }
@@ -672,10 +856,21 @@ function ShellFallback({
 }
 
 function AppContent(): ReactElement {
-  const { runs, activeRun, createRun, importRunJson, exportActiveRunJson } = useRunStore();
+  const {
+    runs,
+    activeRun,
+    createRun,
+    importRunJson,
+    exportActiveRunJson,
+    exportAllRunsJson,
+    undo,
+    undoLabel,
+    clearUndo,
+  } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle } = useGameBundle(activeRun?.gameId ?? null);
 
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
+  const [isCreatingRun, setIsCreatingRun] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -689,14 +884,21 @@ function AppContent(): ReactElement {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (!undoLabel) return;
+    const timer = window.setTimeout(() => clearUndo(), 6000);
+    return () => window.clearTimeout(timer);
+  }, [undoLabel, clearUndo]);
+
   const handleCreateRun = useCallback(
     (gameId: string, name: string, rules: string[]) => {
-      if (!catalog) return;
+      if (!catalog || isCreatingRun) return;
       const entry = catalog.games.find((g) => g.id === gameId);
       if (!entry) {
         showToast("error", `Game '${gameId}' not found.`);
         return;
       }
+      setIsCreatingRun(true);
       fetchGameBundle(entry.bundle_file)
         .then((loaded) => {
           createRun(gameId, name, rules);
@@ -704,29 +906,32 @@ function AppContent(): ReactElement {
           setIsNewRunOpen(false);
           showToast("info", `Started "${name}".`);
         })
-        .catch(() => {
-          createRun(gameId, name, rules);
-          setIsNewRunOpen(false);
+        .catch((err: unknown) => {
+          const detail = err instanceof Error ? err.message : "Failed to load game bundle.";
+          showToast("error", `Could not start "${name}": ${detail}`);
+        })
+        .finally(() => {
+          setIsCreatingRun(false);
         });
     },
-    [catalog, createRun, setBundle, showToast],
+    [catalog, createRun, isCreatingRun, setBundle, showToast],
   );
 
   const handleExportRun = useCallback(() => {
     const json = exportActiveRunJson();
     if (!json || !activeRun) return;
-    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
     const safeName = activeRun.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    link.href = url;
-    link.download = `${safeName || "nuzlocke-run"}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadJsonFile(`${safeName || "nuzlocke-run"}.json`, json);
     showToast("info", `Exported "${activeRun.name}".`);
   }, [activeRun, exportActiveRunJson, showToast]);
+
+  const handleExportAllRuns = useCallback(() => {
+    const json = exportAllRunsJson();
+    if (!json) return;
+    const date = new Date().toISOString().slice(0, 10);
+    downloadJsonFile(`lockelab-all-runs-${date}.json`, json);
+    showToast("info", `Exported ${runs.length} ${runs.length === 1 ? "run" : "runs"}.`);
+  }, [exportAllRunsJson, runs.length, showToast]);
 
   const handleImportRunFile = useCallback(
     (file: File) => {
@@ -751,6 +956,18 @@ function AppContent(): ReactElement {
     [bundle],
   );
 
+  const dexIndex = useMemo(
+    () => (bundle ? buildDerivedDexIndex(bundle) : null),
+    [bundle],
+  );
+  const championDefeated = useMemo(
+    () =>
+      activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId
+        ? hasDefeatedChampion(bundle, dexIndex, activeRun)
+        : false,
+    [activeRun, bundle, dexIndex],
+  );
+
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   return (
@@ -762,7 +979,7 @@ function AppContent(): ReactElement {
             <p className="mt-2 text-sm text-slate-600">{catalogError}</p>
             <p className="mt-3 text-xs text-slate-500">
               Make sure you have compiled the bundles with{" "}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run catchem build --all</code>.
+              <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.
             </p>
           </div>
         </ShellFallback>
@@ -770,21 +987,25 @@ function AppContent(): ReactElement {
         <ShellFallback onOpenLegal={setLegalSection}>
           <div className="text-sm text-slate-500">Loading games…</div>
         </ShellFallback>
-      ) : activeRun && bundle ? (
+      ) : activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId ? (
         <TabProvider
           runId={activeRun.id}
           gameId={bundle.meta.id}
+          pinHallOfFame={championDefeated}
           resolveLabel={resolveLabel}
           onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}
         >
           <WorkspaceShell
+            key={activeRun.id}
             bundle={bundle}
+            dexIndex={dexIndex}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
             isNewRunOpen={isNewRunOpen}
             onOpenNewRun={() => setIsNewRunOpen(true)}
             onImportRunFile={handleImportRunFile}
             onExportRun={handleExportRun}
+            onExportAllRuns={handleExportAllRuns}
             onOpenLegal={setLegalSection}
           />
         </TabProvider>
@@ -816,6 +1037,7 @@ function AppContent(): ReactElement {
           catalog={catalog.games}
           existingRuns={runs}
           canClose={!mustCreateRun}
+          isSubmitting={isCreatingRun}
           onCreateRun={handleCreateRun}
           onImportRunFile={handleImportRunFile}
           onClose={() => setIsNewRunOpen(false)}
@@ -827,6 +1049,34 @@ function AppContent(): ReactElement {
         onChangeSection={setLegalSection}
         onClose={() => setLegalSection(null)}
       />
+
+      {undoLabel && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-[55] flex items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm"
+        >
+          <span className="min-w-0 truncate text-xs font-medium">{undoLabel}</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={undo}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={clearUndo}
+              aria-label="Dismiss undo notification"
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--ce-header-muted)] transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

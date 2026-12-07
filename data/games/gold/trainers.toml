@@ -1,0 +1,4910 @@
+[ace-trainer-allen]
+name = "Allen"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-allen.party]]
+pokemon_id = "charmeleon"
+level = 27
+moves = ["ember", "rage", "smokescreen", "scary-face"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[ace-trainer-blake]
+name = "Blake"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-blake.party]]
+pokemon_id = "magneton"
+level = 33
+moves = ["thunderbolt", "supersonic", "swift", "screech"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[ace-trainer-blake.party]]
+pokemon_id = "quagsire"
+level = 31
+moves = ["earthquake", "amnesia", "slam", "water-gun"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[ace-trainer-blake.party]]
+pokemon_id = "exeggcute"
+level = 31
+moves = ["leech-seed", "confusion", "sleep-powder", "solar-beam"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[ace-trainer-brian]
+name = "Brian"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-brian.party]]
+pokemon_id = "sandslash"
+level = 35
+moves = ["sand-attack", "poison-sting", "slash", "swift"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[ace-trainer-kelly]
+name = "Kelly"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-kelly.party]]
+pokemon_id = "marill"
+level = 27
+moves = ["tail-whip", "water-gun", "bubble-beam", "rollout"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[ace-trainer-kelly.party]]
+pokemon_id = "wartortle"
+level = 24
+moves = ["bubble", "bite", "withdraw", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[ace-trainer-kelly.party]]
+pokemon_id = "wartortle"
+level = 24
+moves = ["bubble", "bite", "withdraw", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[beauty-julia]
+name = "Julia"
+trainer_class = "Beauty"
+
+[[beauty-julia.party]]
+pokemon_id = "paras"
+level = 32
+moves = ["leech-life", "spore", "slash", "poison-powder"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-julia.party]]
+pokemon_id = "exeggcute"
+level = 32
+moves = ["leech-seed", "confusion", "fire-blast", "poison-powder"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-julia.party]]
+pokemon_id = "parasect"
+level = 35
+moves = ["leech-life", "spore", "stun-spore", "poison-powder"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[beauty-samantha]
+name = "Samantha"
+trainer_class = "Beauty"
+
+[[beauty-samantha.party]]
+pokemon_id = "meowth"
+level = 16
+moves = ["bite", "growl", "scratch", "pay-day"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-samantha.party]]
+pokemon_id = "meowth"
+level = 16
+moves = ["bite", "growl", "scratch", "pay-day"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[beauty-valeria]
+name = "Valeria"
+trainer_class = "Beauty"
+
+[[beauty-valeria.party]]
+pokemon_id = "hoppip"
+level = 17
+moves = ["synthesis", "tail-whip", "tackle", "poison-powder"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-valeria.party]]
+pokemon_id = "skiploom"
+level = 17
+moves = ["synthesis", "tail-whip", "tackle", "stun-spore"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[beauty-victoria]
+name = "Victoria"
+trainer_class = "Beauty"
+
+[[beauty-victoria.party]]
+pokemon_id = "sentret"
+level = 9
+moves = ["defense-curl", "tackle"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-victoria.party]]
+pokemon_id = "sentret"
+level = 13
+moves = ["defense-curl", "tackle", "quick-attack"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[beauty-victoria.party]]
+pokemon_id = "sentret"
+level = 17
+moves = ["defense-curl", "tackle", "quick-attack", "fury-swipes"]
+ivs = { hp = 16, attack = 12, defense = 18, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[biker-charles]
+name = "Charles"
+trainer_class = "Biker"
+
+[[biker-charles.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-charles.party]]
+pokemon_id = "charmeleon"
+level = 30
+moves = ["ember", "rage", "smokescreen", "scary-face"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-charles.party]]
+pokemon_id = "weezing"
+level = 30
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-dwayne]
+name = "Dwayne"
+trainer_class = "Biker"
+
+[[biker-dwayne.party]]
+pokemon_id = "koffing"
+level = 27
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-dwayne.party]]
+pokemon_id = "koffing"
+level = 28
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-dwayne.party]]
+pokemon_id = "koffing"
+level = 29
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-dwayne.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-glenn]
+name = "Glenn"
+trainer_class = "Biker"
+
+[[biker-glenn.party]]
+pokemon_id = "koffing"
+level = 28
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-glenn.party]]
+pokemon_id = "magmar"
+level = 30
+moves = ["fire-punch", "leer", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-glenn.party]]
+pokemon_id = "weezing"
+level = 32
+moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-harris]
+name = "Harris"
+trainer_class = "Biker"
+
+[[biker-harris.party]]
+pokemon_id = "flareon"
+level = 35
+moves = ["bite", "ember", "sand-attack", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-joel]
+name = "Joel"
+trainer_class = "Biker"
+
+[[biker-joel.party]]
+pokemon_id = "magmar"
+level = 32
+moves = ["fire-punch", "leer", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-joel.party]]
+pokemon_id = "magmar"
+level = 32
+moves = ["fire-punch", "leer", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-riley]
+name = "Riley"
+trainer_class = "Biker"
+
+[[biker-riley.party]]
+pokemon_id = "weezing"
+level = 34
+moves = ["haze", "self-destruct", "sludge", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[biker-zeke]
+name = "Zeke"
+trainer_class = "Biker"
+
+[[biker-zeke.party]]
+pokemon_id = "koffing"
+level = 32
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[biker-zeke.party]]
+pokemon_id = "koffing"
+level = 32
+moves = ["smog", "self-destruct", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-abe]
+name = "Abe"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-abe.party]]
+pokemon_id = "spearow"
+level = 9
+moves = ["growl", "leer", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-bob]
+name = "Bob"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-bob.party]]
+pokemon_id = "noctowl"
+level = 34
+moves = ["hypnosis", "peck", "reflect", "take-down"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-boris]
+name = "Boris"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-boris.party]]
+pokemon_id = "doduo"
+level = 30
+moves = ["fury-attack", "pursuit", "tri-attack", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-boris.party]]
+pokemon_id = "doduo"
+level = 28
+moves = ["fury-attack", "pursuit", "tri-attack", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-boris.party]]
+pokemon_id = "dodrio"
+level = 32
+moves = ["fury-attack", "pursuit", "tri-attack", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-bret]
+name = "Bret"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-bret.party]]
+pokemon_id = "pidgeotto"
+level = 32
+moves = ["gust", "sand-attack", "quick-attack", "whirlwind"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-bret.party]]
+pokemon_id = "fearow"
+level = 32
+moves = ["leer", "fury-attack", "pursuit", "mirror-move"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-bryan]
+name = "Bryan"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-bryan.party]]
+pokemon_id = "pidgey"
+level = 12
+moves = ["gust", "tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-bryan.party]]
+pokemon_id = "pidgeotto"
+level = 14
+moves = ["gust", "tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-denis]
+name = "Denis"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-denis.party]]
+pokemon_id = "spearow"
+level = 18
+moves = ["fury-attack", "leer", "growl", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-denis.party]]
+pokemon_id = "fearow"
+level = 20
+moves = ["fury-attack", "leer", "growl", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-denis.party]]
+pokemon_id = "spearow"
+level = 15
+moves = ["fury-attack", "leer", "growl", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-hawk]
+name = "Hawk"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-hawk.party]]
+pokemon_id = "pidgey"
+level = 12
+moves = ["gust", "sand-attack", "tackle", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-hawk.party]]
+pokemon_id = "pidgeot"
+level = 34
+moves = ["gust", "quick-attack", "wing-attack", "whirlwind"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-jose]
+name = "Jose"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-jose.party]]
+pokemon_id = "farfetchd"
+level = 35
+moves = ["agility", "fury-attack", "swords-dance", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-perry]
+name = "Perry"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-perry.party]]
+pokemon_id = "farfetchd"
+level = 34
+moves = ["agility", "leer", "fury-attack", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-peter]
+name = "Peter"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-peter.party]]
+pokemon_id = "pidgey"
+level = 6
+moves = ["tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-peter.party]]
+pokemon_id = "pidgey"
+level = 6
+moves = ["tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-peter.party]]
+pokemon_id = "spearow"
+level = 8
+moves = ["growl", "leer", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-rod]
+name = "Rod"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-rod.party]]
+pokemon_id = "pidgey"
+level = 7
+moves = ["tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-rod.party]]
+pokemon_id = "pidgey"
+level = 7
+moves = ["tackle", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-roy]
+name = "Roy"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-roy.party]]
+pokemon_id = "fearow"
+level = 29
+moves = ["growl", "leer", "fury-attack", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-roy.party]]
+pokemon_id = "fearow"
+level = 35
+moves = ["mirror-move", "leer", "fury-attack", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-theo]
+name = "Theo"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-theo.party]]
+pokemon_id = "pidgey"
+level = 17
+moves = ["gust", "sand-attack", "quick-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-theo.party]]
+pokemon_id = "pidgey"
+level = 15
+moves = ["gust", "sand-attack", "quick-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-theo.party]]
+pokemon_id = "pidgey"
+level = 15
+moves = ["gust", "sand-attack", "quick-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-theo.party]]
+pokemon_id = "pidgey"
+level = 15
+moves = ["gust", "sand-attack", "quick-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-theo.party]]
+pokemon_id = "pidgey"
+level = 19
+moves = ["gust", "sand-attack", "quick-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-toby]
+name = "Toby"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-toby.party]]
+pokemon_id = "doduo"
+level = 15
+moves = ["growl", "fury-attack", "pursuit", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-toby.party]]
+pokemon_id = "doduo"
+level = 16
+moves = ["growl", "fury-attack", "pursuit", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-toby.party]]
+pokemon_id = "doduo"
+level = 17
+moves = ["growl", "fury-attack", "pursuit", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bird-keeper-vance]
+name = "Vance"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-vance.party]]
+pokemon_id = "pidgeotto"
+level = 25
+moves = ["gust", "sand-attack", "quick-attack", "whirlwind"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bird-keeper-vance.party]]
+pokemon_id = "pidgeotto"
+level = 25
+moves = ["gust", "sand-attack", "quick-attack", "whirlwind"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[black-belt-kenji]
+name = "Kenji"
+trainer_class = "Black Belt"
+
+[[black-belt-kenji.party]]
+pokemon_id = "machoke"
+level = 28
+moves = ["foresight", "karate-chop", "focus-energy", "seismic-toss"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[black-belt-lao]
+name = "Lao"
+trainer_class = "Black Belt"
+
+[[black-belt-lao.party]]
+pokemon_id = "hitmonchan"
+level = 27
+moves = ["fire-punch", "ice-punch", "comet-punch", "thunder-punch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[black-belt-lung]
+name = "Lung"
+trainer_class = "Black Belt"
+
+[[black-belt-lung.party]]
+pokemon_id = "mankey"
+level = 23
+moves = ["fury-swipes", "karate-chop", "low-kick", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[black-belt-lung.party]]
+pokemon_id = "mankey"
+level = 23
+moves = ["fury-swipes", "karate-chop", "low-kick", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[black-belt-lung.party]]
+pokemon_id = "primeape"
+level = 25
+moves = ["low-kick", "karate-chop", "seismic-toss", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[black-belt-yoshi]
+name = "Yoshi"
+trainer_class = "Black Belt"
+
+[[black-belt-yoshi.party]]
+pokemon_id = "hitmonlee"
+level = 27
+moves = ["double-kick", "jump-kick", "focus-energy", "meditate"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[blackbelt-kiyo]
+name = "Blackbelt Kiyo"
+
+[[blackbelt-kiyo.party]]
+pokemon_id = "hitmonlee"
+level = 34
+moves = ["high-jump-kick", "jump-kick", "focus-energy", "mind-reader"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[blackbelt-kiyo.party]]
+pokemon_id = "hitmonchan"
+level = 34
+moves = ["ice-punch", "fire-punch", "mach-punch", "thunder-punch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[blackbelt-nob]
+name = "Blackbelt Nob"
+
+[[blackbelt-nob.party]]
+pokemon_id = "machop"
+level = 25
+moves = ["leer", "focus-energy", "karate-chop", "seismic-toss"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[blackbelt-nob.party]]
+pokemon_id = "machoke"
+level = 25
+moves = ["leer", "karate-chop", "seismic-toss", "rock-slide"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[boarder-brad]
+name = "Brad"
+trainer_class = "Boarder"
+
+[[boarder-brad.party]]
+pokemon_id = "swinub"
+level = 26
+moves = ["endure", "tackle", "powder-snow"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[boarder-brad.party]]
+pokemon_id = "swinub"
+level = 26
+moves = ["endure", "tackle", "powder-snow"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[boarder-ronald]
+name = "Ronald"
+trainer_class = "Boarder"
+
+[[boarder-ronald.party]]
+pokemon_id = "seel"
+level = 25
+moves = ["headbutt", "aurora-beam", "growl", "rest"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[boarder-ronald.party]]
+pokemon_id = "seel"
+level = 25
+moves = ["headbutt", "aurora-beam", "growl", "rest"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[boarder-ronald.party]]
+pokemon_id = "dewgong"
+level = 26
+moves = ["headbutt", "aurora-beam", "growl", "rest"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[border-gerado]
+name = "Border Gerado"
+
+[[border-gerado.party]]
+pokemon_id = "shellder"
+level = 24
+moves = ["tackle", "aurora-beam", "withdraw", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[border-gerado.party]]
+pokemon_id = "shellder"
+level = 24
+moves = ["tackle", "aurora-beam", "withdraw", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[border-gerado.party]]
+pokemon_id = "cloyster"
+level = 25
+moves = ["protect", "aurora-beam", "withdraw", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-al]
+name = "Al"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-al.party]]
+pokemon_id = "caterpie"
+level = 12
+moves = ["string-shot", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-al.party]]
+pokemon_id = "weedle"
+level = 12
+moves = ["poison-sting", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-arnie]
+name = "Arnie"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-arnie.party]]
+pokemon_id = "venonat"
+level = 15
+moves = ["disable", "foresight", "supersonic", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-benny]
+name = "Benny"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-benny.party]]
+pokemon_id = "weedle"
+level = 7
+moves = ["poison-sting", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-benny.party]]
+pokemon_id = "kakuna"
+level = 9
+moves = ["harden"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-benny.party]]
+pokemon_id = "beedrill"
+level = 12
+moves = ["fury-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-don]
+name = "Don"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-don.party]]
+pokemon_id = "caterpie"
+level = 3
+moves = ["tackle", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-don.party]]
+pokemon_id = "caterpie"
+level = 3
+moves = ["tackle", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-doug]
+name = "Doug"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-doug.party]]
+pokemon_id = "ariados"
+level = 34
+moves = ["constrict", "leech-life", "fury-swipes", "night-shade"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-ed]
+name = "Ed"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-ed.party]]
+pokemon_id = "beedrill"
+level = 30
+moves = ["focus-energy", "twineedle", "rage", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-ed.party]]
+pokemon_id = "beedrill"
+level = 30
+moves = ["focus-energy", "twineedle", "rage", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-ed.party]]
+pokemon_id = "beedrill"
+level = 30
+moves = ["focus-energy", "twineedle", "rage", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-josh]
+name = "Josh"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-josh.party]]
+pokemon_id = "paras"
+level = 13
+moves = ["scratch", "stun-spore", "poison-powder"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-rob]
+name = "Rob"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-rob.party]]
+pokemon_id = "beedrill"
+level = 32
+moves = ["focus-energy", "twineedle", "rage", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-rob.party]]
+pokemon_id = "butterfree"
+level = 32
+moves = ["gust", "sleep-powder", "whirlwind", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[bug-catcher-wade]
+name = "Wade"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-wade.party]]
+pokemon_id = "caterpie"
+level = 2
+moves = ["tackle", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-wade.party]]
+pokemon_id = "weedle"
+level = 3
+moves = ["poison-sting", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[bug-catcher-wade.party]]
+pokemon_id = "caterpie"
+level = 2
+moves = ["tackle", "string-shot"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[burgular-duncan]
+name = "Burgular Duncan"
+
+[[burgular-duncan.party]]
+pokemon_id = "koffing"
+level = 23
+moves = ["tackle", "smog", "smokescreen", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[burgular-duncan.party]]
+pokemon_id = "magmar"
+level = 25
+moves = ["leer", "fire-punch", "smokescreen", "smog"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[burgular-duncan.party]]
+pokemon_id = "koffing"
+level = 23
+moves = ["tackle", "smog", "smokescreen", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[burgular-eddie]
+name = "Burgular Eddie"
+
+[[burgular-eddie.party]]
+pokemon_id = "growlithe"
+level = 26
+moves = ["take-down", "leer", "ember", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[burgular-eddie.party]]
+pokemon_id = "koffing"
+level = 24
+moves = ["tackle", "smog", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-barry]
+name = "Barry"
+trainer_class = "Camper"
+
+[[camper-barry.party]]
+pokemon_id = "clefable"
+level = 36
+moves = ["horn-attack", "double-kick", "poison-sting", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-dean]
+name = "Dean"
+trainer_class = "Camper"
+
+[[camper-dean.party]]
+pokemon_id = "golduck"
+level = 33
+moves = ["disable", "confusion", "screech", "psych-up"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-dean.party]]
+pokemon_id = "sandslash"
+level = 31
+moves = ["defense-curl", "sand-attack", "slash", "poison-sting"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-eliot]
+name = "Eliot"
+trainer_class = "Camper"
+
+[[camper-eliot.party]]
+pokemon_id = "sandshrew"
+level = 13
+moves = ["defense-curl", "sand-attack", "scratch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-eliot.party]]
+pokemon_id = "marill"
+level = 15
+moves = ["defense-curl", "tail-whip", "water-gun", "rollout"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-ivan]
+name = "Ivan"
+trainer_class = "Camper"
+
+[[camper-ivan.party]]
+pokemon_id = "diglett"
+level = 10
+moves = ["growl", "magnitude", "scratch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-ivan.party]]
+pokemon_id = "zubat"
+level = 10
+moves = ["leech-life", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-ivan.party]]
+pokemon_id = "diglett"
+level = 14
+moves = ["growl", "magnitude", "karate-chop"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-jerry]
+name = "Jerry"
+trainer_class = "Camper"
+
+[[camper-jerry.party]]
+pokemon_id = "sandslash"
+level = 37
+moves = ["sand-attack", "poison-sting", "slash", "swift"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-lloyd]
+name = "Lloyd"
+trainer_class = "Camper"
+
+[[camper-lloyd.party]]
+pokemon_id = "nidoking"
+level = 34
+moves = ["double-kick", "poison-sting", "thrash", "horn-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-roland]
+name = "Roland"
+trainer_class = "Camper"
+
+[[camper-roland.party]]
+pokemon_id = "nidoran-m"
+level = 9
+moves = ["leer", "horn-attack", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-sid]
+name = "Sid"
+trainer_class = "Camper"
+
+[[camper-sid.party]]
+pokemon_id = "dugtrio"
+level = 32
+moves = ["dig", "growl", "magnitude", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-sid.party]]
+pokemon_id = "primeape"
+level = 29
+moves = ["karate-chop", "fury-swipes", "focus-energy", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-sid.party]]
+pokemon_id = "poliwrath"
+level = 29
+moves = ["hypnosis", "double-slap", "water-gun", "submission"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-spencer]
+name = "Spencer"
+trainer_class = "Camper"
+
+[[camper-spencer.party]]
+pokemon_id = "sandshrew"
+level = 17
+moves = ["sand-attack", "poison-sting", "scratch", "defense-curl"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-spencer.party]]
+pokemon_id = "zubat"
+level = 19
+moves = ["leech-life", "bite", "supersonic", "confuse-ray"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[camper-spencer.party]]
+pokemon_id = "sandslash"
+level = 17
+moves = ["sand-attack", "poison-sting", "scratch", "defense-curl"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-ted]
+name = "Ted"
+trainer_class = "Camper"
+
+[[camper-ted.party]]
+pokemon_id = "mankey"
+level = 17
+moves = ["leer", "karate-chop", "low-kick", "scratch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[camper-todd]
+name = "Todd"
+trainer_class = "Camper"
+
+[[camper-todd.party]]
+pokemon_id = "psyduck"
+level = 14
+moves = ["disable", "scratch", "tail-whip"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cool-trainer-mike]
+name = "Mike"
+trainer_class = "Cool Trainer"
+
+[[cool-trainer-mike.party]]
+pokemon_id = "dragonair"
+level = 38
+moves = ["dragon-rage", "slam", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-beth]
+name = "Beth"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-beth.party]]
+pokemon_id = "rapidash"
+level = 36
+moves = ["stomp", "fire-spin", "fury-attack", "agility"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-cody]
+name = "Cody"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-cody.party]]
+pokemon_id = "horsea"
+level = 34
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-cody.party]]
+pokemon_id = "seadra"
+level = 36
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-cybil]
+name = "Cybil"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-cybil.party]]
+pokemon_id = "butterfree"
+level = 25
+moves = ["confusion", "gust", "sleep-powder", "whirlwind"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-cybil.party]]
+pokemon_id = "bellossom"
+level = 25
+moves = ["acid", "absorb", "stun-spore", "solar-beam"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-emma]
+name = "Emma"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-emma.party]]
+pokemon_id = "poliwhirl"
+level = 28
+moves = ["hypnosis", "double-slap", "rain-dance", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-fran]
+name = "Fran"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-fran.party]]
+pokemon_id = "seadra"
+level = 37
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-gavin]
+name = "Gavin"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-gavin.party]]
+pokemon_id = "victreebel"
+level = 32
+moves = ["wrap", "toxic", "acid", "razor-leaf"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-gavin.party]]
+pokemon_id = "flareon"
+level = 32
+moves = ["sand-attack", "quick-attack", "bite", "fire-spin"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-gavin.party]]
+pokemon_id = "kingler"
+level = 32
+moves = ["bubble-beam", "stomp", "guillotine", "protect"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-gwen]
+name = "Gwen"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-gwen.party]]
+pokemon_id = "eevee"
+level = 26
+moves = ["growl", "tackle", "sand-attack", "quick-attack"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-gwen.party]]
+pokemon_id = "flareon"
+level = 22
+moves = ["ember", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-gwen.party]]
+pokemon_id = "vaporeon"
+level = 22
+moves = ["water-gun", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-gwen.party]]
+pokemon_id = "jolteon"
+level = 22
+moves = ["thunder-shock", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-irene]
+name = "Irene"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-irene.party]]
+pokemon_id = "goldeen"
+level = 22
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-irene.party]]
+pokemon_id = "seaking"
+level = 24
+moves = ["horn-attack", "flail", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-jake]
+name = "Jake"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-jake.party]]
+pokemon_id = "parasect"
+level = 33
+moves = ["leech-life", "spore", "slash", "swords-dance"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-jake.party]]
+pokemon_id = "golduck"
+level = 35
+moves = ["confusion", "screech", "psych-up", "fury-swipes"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-jenn]
+name = "Jenn"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-jenn.party]]
+pokemon_id = "staryu"
+level = 22
+moves = ["harden", "water-gun", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-jenn.party]]
+pokemon_id = "starmie"
+level = 26
+moves = ["bubble-beam", "tackle", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-joyce]
+name = "Joyce"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-joyce.party]]
+pokemon_id = "pikachu"
+level = 36
+moves = ["double-team", "quick-attack", "thunderbolt", "thunder"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-joyce.party]]
+pokemon_id = "blastoise"
+level = 32
+moves = ["bite", "horn-attack", "surf", "rain-dance"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-kate]
+name = "Kate"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-kate.party]]
+pokemon_id = "shellder"
+level = 26
+moves = ["aurora-beam", "protect", "supersonic", "withdraw"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-kate.party]]
+pokemon_id = "cloyster"
+level = 28
+moves = ["aurora-beam", "protect", "supersonic", "withdraw"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-kevin]
+name = "Kevin"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-kevin.party]]
+pokemon_id = "rhyhorn"
+level = 38
+moves = ["horn-drill", "fury-attack", "scary-face", "stomp"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-kevin.party]]
+pokemon_id = "charmeleon"
+level = 35
+moves = ["rage", "smokescreen", "scary-face", "flamethrower"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-kevin.party]]
+pokemon_id = "wartortle"
+level = 35
+moves = ["karate-chop", "water-gun", "rapid-spin", "protect"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-lola]
+name = "Lola"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-lola.party]]
+pokemon_id = "dratini"
+level = 34
+moves = ["dragon-rage", "slam", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-lola.party]]
+pokemon_id = "dragonair"
+level = 36
+moves = ["dragon-rage", "slam", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-megan]
+name = "Megan"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-megan.party]]
+pokemon_id = "bulbasaur"
+level = 32
+moves = ["growl", "leech-seed", "poison-powder", "razor-leaf"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-megan.party]]
+pokemon_id = "ivysaur"
+level = 32
+moves = ["growl", "leech-seed", "poison-powder", "razor-leaf"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-megan.party]]
+pokemon_id = "venusaur"
+level = 32
+moves = ["body-slam", "sweet-scent", "sleep-powder", "razor-leaf"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-nick]
+name = "Nick"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-nick.party]]
+pokemon_id = "charmander"
+level = 26
+moves = ["ember", "rage", "scary-face", "smokescreen"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-nick.party]]
+pokemon_id = "squirtle"
+level = 26
+moves = ["bite", "curse", "withdraw", "water-gun"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-nick.party]]
+pokemon_id = "bulbasaur"
+level = 26
+moves = ["leech-seed", "poison-powder", "sleep-powder", "razor-leaf"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-paul]
+name = "Paul"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-paul.party]]
+pokemon_id = "dratini"
+level = 34
+moves = ["slam", "dragon-rage", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-paul.party]]
+pokemon_id = "dratini"
+level = 34
+moves = ["slam", "dragon-rage", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-paul.party]]
+pokemon_id = "dratini"
+level = 34
+moves = ["slam", "dragon-rage", "twister", "thunder-wave"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-reena]
+name = "Reena"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-reena.party]]
+pokemon_id = "starmie"
+level = 31
+moves = ["bubble-beam", "recover", "rapid-spin", "tackle"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-reena.party]]
+pokemon_id = "nidoqueen"
+level = 33
+moves = ["body-slam", "pound", "tail-whip", "thief"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-reena.party]]
+pokemon_id = "starmie"
+level = 31
+moves = ["bubble-beam", "recover", "rapid-spin", "tackle"]
+ivs = { hp = 16, attack = 14, defense = 24, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[cooltrainer-ryan]
+name = "Ryan"
+trainer_class = "Cooltrainer"
+
+[[cooltrainer-ryan.party]]
+pokemon_id = "pidgeot"
+level = 25
+moves = ["sand-attack", "wing-attack", "quick-attack", "whirlwind"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[[cooltrainer-ryan.party]]
+pokemon_id = "electabuzz"
+level = 27
+moves = ["light-screen", "thunder-punch", "swift", "screech"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 24 }
+
+[fire-breather-bill]
+name = "Fire Breather Bill"
+
+[[fire-breather-bill.party]]
+pokemon_id = "koffing"
+level = 6
+moves = ["tackle", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fire-breather-bill.party]]
+pokemon_id = "koffing"
+level = 6
+moves = ["tackle", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fire-breather-ray]
+name = "Fire Breather Ray"
+
+[[fire-breather-ray.party]]
+pokemon_id = "vulpix"
+level = 9
+moves = ["ember", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-burt]
+name = "Burt"
+trainer_class = "Firebreather"
+
+[[firebreather-burt.party]]
+pokemon_id = "koffing"
+level = 32
+moves = ["self-destruct", "smog", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-burt.party]]
+pokemon_id = "magcargo"
+level = 32
+moves = ["ember", "amnesia", "harden", "rock-throw"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-irwin]
+name = "Irwin"
+trainer_class = "Firebreather"
+
+[[firebreather-irwin.party]]
+pokemon_id = "magmar"
+level = 11
+moves = ["ember", "leer", "smog", "fire-punch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-irwin.party]]
+pokemon_id = "magmar"
+level = 13
+moves = ["ember", "leer", "smog", "fire-punch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-lyle]
+name = "Lyle"
+trainer_class = "Firebreather"
+
+[[firebreather-lyle.party]]
+pokemon_id = "koffing"
+level = 28
+moves = ["smog", "smokescreen", "sludge", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-lyle.party]]
+pokemon_id = "flareon"
+level = 31
+moves = ["bite", "sand-attack", "ember", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-ned]
+name = "Ned"
+trainer_class = "Firebreather"
+
+[[firebreather-ned.party]]
+pokemon_id = "koffing"
+level = 15
+moves = ["tackle", "smog", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-ned.party]]
+pokemon_id = "koffing"
+level = 15
+moves = ["tackle", "smog", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-ned.party]]
+pokemon_id = "growlithe"
+level = 16
+moves = ["ember", "bite", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-otis]
+name = "Otis"
+trainer_class = "Firebreather"
+
+[[firebreather-otis.party]]
+pokemon_id = "magmar"
+level = 29
+moves = ["leer", "fire-punch", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-otis.party]]
+pokemon_id = "weezing"
+level = 32
+moves = ["self-destruct", "smog", "smokescreen", "sludge"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[firebreather-otis.party]]
+pokemon_id = "magmar"
+level = 29
+moves = ["leer", "fire-punch", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[firebreather-richard]
+name = "Richard"
+trainer_class = "Firebreather"
+
+[[firebreather-richard.party]]
+pokemon_id = "charmeleon"
+level = 17
+moves = ["ember", "growl", "scratch", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-arnold]
+name = "Arnold"
+trainer_class = "Fisherman"
+
+[[fisherman-arnold.party]]
+pokemon_id = "tentacruel"
+level = 34
+moves = ["constrict", "acid", "bubble-beam", "wrap"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-barney]
+name = "Barney"
+trainer_class = "Fisherman"
+
+[[fisherman-barney.party]]
+pokemon_id = "gyarados"
+level = 30
+moves = ["bite", "dragon-rage", "leer", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-barney.party]]
+pokemon_id = "gyarados"
+level = 30
+moves = ["bite", "dragon-rage", "leer", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-barney.party]]
+pokemon_id = "gyarados"
+level = 30
+moves = ["bite", "dragon-rage", "leer", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-chris]
+name = "Chris"
+trainer_class = "Fisherman"
+
+[[fisherman-chris.party]]
+pokemon_id = "qwilfish"
+level = 18
+moves = ["harden", "tackle", "poison-sting", "minimize"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-edgar]
+name = "Edgar"
+trainer_class = "Fisherman"
+
+[[fisherman-edgar.party]]
+pokemon_id = "remoraid"
+level = 28
+moves = ["lock-on", "aurora-beam", "bubble-beam", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-edgar.party]]
+pokemon_id = "remoraid"
+level = 28
+moves = ["lock-on", "aurora-beam", "bubble-beam", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-henry]
+name = "Henry"
+trainer_class = "Fisherman"
+
+[[fisherman-henry.party]]
+pokemon_id = "poliwag"
+level = 8
+moves = ["bubble", "hypnosis"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-henry.party]]
+pokemon_id = "poliwag"
+level = 8
+moves = ["bubble", "hypnosis"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-justin]
+name = "Justin"
+trainer_class = "Fisherman"
+
+[[fisherman-justin.party]]
+pokemon_id = "magikarp"
+level = 5
+moves = ["splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-justin.party]]
+pokemon_id = "magikarp"
+level = 5
+moves = ["splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-justin.party]]
+pokemon_id = "magikarp"
+level = 5
+moves = ["splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-justin.party]]
+pokemon_id = "magikarp"
+level = 15
+moves = ["splash", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-kyle]
+name = "Kyle"
+trainer_class = "Fisherman"
+
+[[fisherman-kyle.party]]
+pokemon_id = "seaking"
+level = 28
+moves = ["horn-attack", "flail", "tail-whip", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-kyle.party]]
+pokemon_id = "poliwhirl"
+level = 31
+moves = ["hypnosis", "double-slap", "rain-dance", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-kyle.party]]
+pokemon_id = "seaking"
+level = 28
+moves = ["horn-attack", "flail", "tail-whip", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-martin]
+name = "Martin"
+trainer_class = "Fisherman"
+
+[[fisherman-martin.party]]
+pokemon_id = "remoraid"
+level = 32
+moves = ["bubble-beam", "aurora-beam", "lock-on", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-martin.party]]
+pokemon_id = "remoraid"
+level = 32
+moves = ["bubble-beam", "aurora-beam", "lock-on", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-marvin]
+name = "Marvin"
+trainer_class = "Fisherman"
+
+[[fisherman-marvin.party]]
+pokemon_id = "magikarp"
+level = 10
+moves = ["splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-marvin.party]]
+pokemon_id = "magikarp"
+level = 15
+moves = ["splash", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-marvin.party]]
+pokemon_id = "gyarados"
+level = 10
+moves = ["thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-marvin.party]]
+pokemon_id = "gyarados"
+level = 20
+moves = ["thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-ralph]
+name = "Ralph"
+trainer_class = "Fisherman"
+
+[[fisherman-ralph.party]]
+pokemon_id = "goldeen"
+level = 10
+moves = ["peck", "tail-whip", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-scott]
+name = "Scott"
+trainer_class = "Fisherman"
+
+[[fisherman-scott.party]]
+pokemon_id = "qwilfish"
+level = 30
+moves = ["water-gun", "pin-missile", "minimize", "harden"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-scott.party]]
+pokemon_id = "qwilfish"
+level = 30
+moves = ["water-gun", "pin-missile", "minimize", "harden"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-scott.party]]
+pokemon_id = "seaking"
+level = 34
+moves = ["supersonic", "horn-attack", "flail", "fury-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-stephen]
+name = "Stephen"
+trainer_class = "Fisherman"
+
+[[fisherman-stephen.party]]
+pokemon_id = "magikarp"
+level = 25
+moves = ["tackle", "splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-stephen.party]]
+pokemon_id = "magikarp"
+level = 25
+moves = ["tackle", "splash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-stephen.party]]
+pokemon_id = "qwilfish"
+level = 31
+moves = ["harden", "minimize", "water-gun", "pin-missile"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-stephen.party]]
+pokemon_id = "tentacruel"
+level = 31
+moves = ["constrict", "acid", "bubble-beam", "wrap"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[fisherman-wilton]
+name = "Wilton"
+trainer_class = "Fisherman"
+
+[[fisherman-wilton.party]]
+pokemon_id = "goldeen"
+level = 23
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-wilton.party]]
+pokemon_id = "goldeen"
+level = 23
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[fisherman-wilton.party]]
+pokemon_id = "seaking"
+level = 26
+moves = ["horn-attack", "supersonic", "flail", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[gentleman-alfred]
+name = "Alfred"
+trainer_class = "Gentleman"
+
+[[gentleman-alfred.party]]
+pokemon_id = "noctowl"
+level = 20
+moves = ["growl", "foresight", "hypnosis", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[gentleman-gregory]
+name = "Gregory"
+trainer_class = "Gentleman"
+
+[[gentleman-gregory.party]]
+pokemon_id = "pikachu"
+level = 37
+moves = ["agility", "slam", "double-team", "thunderbolt"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[gentleman-gregory.party]]
+pokemon_id = "flaaffy"
+level = 33
+moves = ["cotton-spore", "growl", "thunder-shock", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[gentleman-preston]
+name = "Preston"
+trainer_class = "Gentleman"
+
+[[gentleman-preston.party]]
+pokemon_id = "growlithe"
+level = 18
+moves = ["leer", "ember", "bite", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[gentleman-preston.party]]
+pokemon_id = "growlithe"
+level = 18
+moves = ["leer", "ember", "bite", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[grunt-1-alarm-trhq]
+name = "Grunt 1 (Alarm TRHQ)"
+
+[[grunt-1-alarm-trhq.party]]
+pokemon_id = "drowzee"
+level = 17
+moves = ["hypnosis", "disable", "pound"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-1-alarm-trhq.party]]
+pokemon_id = "zubat"
+level = 19
+moves = ["leech-life", "supersonic", "confuse-ray", "bite"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-1-radio-tower]
+name = "Grunt 1 (Radio Tower)"
+
+[[grunt-1-radio-tower.party]]
+pokemon_id = "raticate"
+level = 24
+moves = ["hyper-fang", "tail-whip", "scary-face", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-1-radio-tower.party]]
+pokemon_id = "raticate"
+level = 24
+moves = ["hyper-fang", "tail-whip", "scary-face", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-1-slowpoke-well]
+name = "Grunt 1 (Slowpoke Well)"
+
+[[grunt-1-slowpoke-well.party]]
+pokemon_id = "rattata"
+level = 9
+moves = ["tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-1-slowpoke-well.party]]
+pokemon_id = "rattata"
+level = 9
+moves = ["tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-1-underground]
+name = "Grunt 1 (Underground)"
+
+[[grunt-1-underground.party]]
+pokemon_id = "rattata"
+level = 27
+moves = ["focus-energy", "tackle", "hyper-fang", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-10-radio-tower]
+name = "Grunt 10 (Radio Tower)"
+
+[[grunt-10-radio-tower.party]]
+pokemon_id = "ekans"
+level = 21
+moves = ["bite", "leer", "wrap", "poison-sting"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-10-radio-tower.party]]
+pokemon_id = "oddish"
+level = 23
+moves = ["poison-powder", "stun-spore", "sleep-powder", "acid"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-10-radio-tower.party]]
+pokemon_id = "ekans"
+level = 21
+moves = ["bite", "leer", "wrap", "poison-sting"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-10-radio-tower.party]]
+pokemon_id = "gloom"
+level = 24
+moves = ["poison-powder", "stun-spore", "sleep-powder", "acid"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-2-alarm-trhq]
+name = "Grunt 2 (Alarm TRHQ)"
+
+[[grunt-2-alarm-trhq.party]]
+pokemon_id = "zubat"
+level = 16
+moves = ["leech-life", "supersonic", "bite"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-2-alarm-trhq.party]]
+pokemon_id = "grimer"
+level = 17
+moves = ["harden", "pound", "disable", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-2-alarm-trhq.party]]
+pokemon_id = "rattata"
+level = 18
+moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-2-radio-tower]
+name = "Grunt 2 (Radio Tower)"
+
+[[grunt-2-radio-tower.party]]
+pokemon_id = "arbok"
+level = 26
+moves = ["glare", "bite", "leer", "poison-sting"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-2-slowpoke-well]
+name = "Grunt 2 (Slowpoke Well)"
+
+[[grunt-2-slowpoke-well.party]]
+pokemon_id = "zubat"
+level = 9
+moves = ["leech-life", "supersonic"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-2-slowpoke-well.party]]
+pokemon_id = "ekans"
+level = 11
+moves = ["wrap", "leer", "poison-sting"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-2-underground]
+name = "Grunt 2 (Underground)"
+
+[[grunt-2-underground.party]]
+pokemon_id = "muk"
+level = 23
+moves = ["harden", "pound", "poison-gas"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-2-underground.party]]
+pokemon_id = "koffing"
+level = 23
+moves = ["smog", "tackle", "sludge", "self-destruct"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-2-underground.party]]
+pokemon_id = "rattata"
+level = 25
+moves = ["hyper-fang", "tail-whip", "quick-attack", "focus-energy"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-3-radio-tower]
+name = "Grunt 3 (Radio Tower)"
+
+[[grunt-3-radio-tower.party]]
+pokemon_id = "rattata"
+level = 21
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-radio-tower.party]]
+pokemon_id = "rattata"
+level = 21
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-radio-tower.party]]
+pokemon_id = "rattata"
+level = 23
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-radio-tower.party]]
+pokemon_id = "rattata"
+level = 23
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-radio-tower.party]]
+pokemon_id = "rattata"
+level = 23
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-3-slowpoke-well]
+name = "Grunt 3 (Slowpoke Well)"
+
+[[grunt-3-slowpoke-well.party]]
+pokemon_id = "rattata"
+level = 7
+moves = ["tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-slowpoke-well.party]]
+pokemon_id = "zubat"
+level = 9
+moves = ["leech-life", "supersonic"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-slowpoke-well.party]]
+pokemon_id = "zubat"
+level = 9
+moves = ["leech-life", "supersonic"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-3-trhq]
+name = "Grunt 3 (TRHQ)"
+
+[[grunt-3-trhq.party]]
+pokemon_id = "rattata"
+level = 16
+moves = ["hyper-fang", "tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-trhq.party]]
+pokemon_id = "rattata"
+level = 16
+moves = ["hyper-fang", "tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-trhq.party]]
+pokemon_id = "rattata"
+level = 16
+moves = ["hyper-fang", "tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-trhq.party]]
+pokemon_id = "rattata"
+level = 16
+moves = ["hyper-fang", "tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-3-underground]
+name = "Grunt 3 (Underground)"
+
+[[grunt-3-underground.party]]
+pokemon_id = "koffing"
+level = 24
+moves = ["tackle", "smog", "smokescreen", "self-destruct"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-3-underground.party]]
+pokemon_id = "muk"
+level = 24
+moves = ["harden", "pound", "poison-gas"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-4-radio-tower]
+name = "Grunt 4 (Radio Tower)"
+
+[[grunt-4-radio-tower.party]]
+pokemon_id = "zubat"
+level = 26
+moves = ["bite", "supersonic", "confuse-ray", "leech-life"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-4-radio-tower.party]]
+pokemon_id = "zubat"
+level = 26
+moves = ["bite", "supersonic", "confuse-ray", "leech-life"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-4-trhq]
+name = "Grunt 4 (TRHQ)"
+
+[[grunt-4-trhq.party]]
+pokemon_id = "venonat"
+level = 18
+moves = ["confusion", "disable", "supersonic", "confusion"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-4-trhq.party]]
+pokemon_id = "venonat"
+level = 18
+moves = ["confusion", "disable", "supersonic", "confusion"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-4-underground]
+name = "Grunt 4 (Underground)"
+
+[[grunt-4-underground.party]]
+pokemon_id = "gloom"
+level = 25
+moves = ["poison-powder", "stun-spore", "sleep-powder", "acid"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-4-underground.party]]
+pokemon_id = "gloom"
+level = 25
+moves = ["poison-powder", "stun-spore", "sleep-powder", "acid"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-5-radio-tower]
+name = "Grunt 5 (Radio Tower)"
+
+[[grunt-5-radio-tower.party]]
+pokemon_id = "grimer"
+level = 23
+moves = ["disable", "minimize", "sludge", "harden"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-5-radio-tower.party]]
+pokemon_id = "grimer"
+level = 23
+moves = ["disable", "minimize", "sludge", "harden"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-5-radio-tower.party]]
+pokemon_id = "muk"
+level = 25
+moves = ["harden", "minimize", "pound"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-5-trhq]
+name = "Grunt 5 (TRHQ)"
+
+[[grunt-5-trhq.party]]
+pokemon_id = "golbat"
+level = 18
+moves = ["supersonic", "leech-life", "bite", "screech"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-5-underground]
+name = "Grunt 5 (Underground)"
+
+[[grunt-5-underground.party]]
+pokemon_id = "raticate"
+level = 24
+moves = ["hyper-fang", "tail-whip", "quick-attack", "scary-face"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-5-underground.party]]
+pokemon_id = "golbat"
+level = 25
+moves = ["bite", "poison-gas", "confuse-ray", "supersonic"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-6-radio-tower]
+name = "Grunt 6 (Radio Tower)"
+
+[[grunt-6-radio-tower.party]]
+pokemon_id = "koffing"
+level = 23
+moves = ["tackle", "smog", "sludge", "self-destruct"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-6-radio-tower.party]]
+pokemon_id = "grimer"
+level = 23
+moves = ["disable", "minimize", "sludge", "harden"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-6-radio-tower.party]]
+pokemon_id = "zubat"
+level = 23
+moves = ["bite", "supersonic", "confuse-ray", "leech-life"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-6-radio-tower.party]]
+pokemon_id = "rattata"
+level = 23
+moves = ["focus-energy", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-6-trhq]
+name = "Grunt 6 (TRHQ)"
+
+[[grunt-6-trhq.party]]
+pokemon_id = "ekans"
+level = 18
+moves = ["wrap", "leer", "poison-sting", "bite"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-6-trhq.party]]
+pokemon_id = "gloom"
+level = 18
+moves = ["absorb", "sweet-scent", "stun-spore", "sleep-powder"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-6-underground]
+name = "Grunt 6 (Underground)"
+
+[[grunt-6-underground.party]]
+pokemon_id = "grimer"
+level = 26
+moves = ["disable", "minimize", "harden", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-6-underground.party]]
+pokemon_id = "weezing"
+level = 23
+moves = ["smog", "tackle", "self-destruct", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-7-radio-tower]
+name = "Grunt 7 (Radio Tower)"
+
+[[grunt-7-radio-tower.party]]
+pokemon_id = "weezing"
+level = 26
+moves = ["smokescreen", "smog", "self-destruct", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-7-trhq]
+name = "Grunt 7 (TRHQ)"
+
+[[grunt-7-trhq.party]]
+pokemon_id = "raticate"
+level = 19
+moves = ["tackle", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-7-underground]
+name = "Grunt 7 (Underground)"
+
+[[grunt-7-underground.party]]
+pokemon_id = "koffing"
+level = 25
+moves = ["smokescreen", "smog", "self-destruct", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-7-underground.party]]
+pokemon_id = "koffing"
+level = 25
+moves = ["smokescreen", "smog", "self-destruct", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-8-radio-tower]
+name = "Grunt 8 (Radio Tower)"
+
+[[grunt-8-radio-tower.party]]
+pokemon_id = "zubat"
+level = 22
+moves = ["bite", "supersonic", "confuse-ray", "leech-life"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-8-radio-tower.party]]
+pokemon_id = "golbat"
+level = 24
+moves = ["bite", "supersonic", "confuse-ray", "leech-life"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-8-radio-tower.party]]
+pokemon_id = "grimer"
+level = 22
+moves = ["disable", "pound", "sludge", "harden"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-8-trhq]
+name = "Grunt 8 (TRHQ)"
+
+[[grunt-8-trhq.party]]
+pokemon_id = "rattata"
+level = 17
+moves = ["tackle", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-8-trhq.party]]
+pokemon_id = "rattata"
+level = 17
+moves = ["tackle", "hyper-fang", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-8-trhq.party]]
+pokemon_id = "zubat"
+level = 17
+moves = ["leech-life", "supersonic", "bite"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[grunt-9-radio-tower]
+name = "Grunt 9 (Radio Tower)"
+
+[[grunt-9-radio-tower.party]]
+pokemon_id = "raticate"
+level = 24
+moves = ["hyper-fang", "tail-whip", "scary-face", "quick-attack"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[grunt-9-radio-tower.party]]
+pokemon_id = "koffing"
+level = 26
+moves = ["smokescreen", "haze", "self-destruct", "sludge"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[guitarist-vincent]
+name = "Vincent"
+trainer_class = "Guitarist"
+
+[[guitarist-vincent.party]]
+pokemon_id = "magnemite"
+level = 27
+moves = ["sonic-boom", "thunder-wave", "supersonic", "lock-on"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[guitarist-vincent.party]]
+pokemon_id = "voltorb"
+level = 33
+moves = ["light-screen", "sonic-boom", "rollout", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[guitarist-vincent.party]]
+pokemon_id = "magnemite"
+level = 32
+moves = ["sonic-boom", "thunder-wave", "supersonic", "lock-on"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[guitarist-vincent.party]]
+pokemon_id = "magnemite"
+level = 32
+moves = ["sonic-boom", "thunder-wave", "supersonic", "lock-on"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-anthony]
+name = "Anthony"
+trainer_class = "Hiker"
+
+[[hiker-anthony.party]]
+pokemon_id = "geodude"
+level = 11
+moves = ["defense-curl", "tackle", "rock-throw"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-anthony.party]]
+pokemon_id = "machop"
+level = 11
+moves = ["low-kick", "leer", "focus-energy"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-bailey]
+name = "Bailey"
+trainer_class = "Hiker"
+
+[[hiker-bailey.party]]
+pokemon_id = "geodude"
+level = 13
+moves = ["defense-curl", "dig", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-bailey.party]]
+pokemon_id = "geodude"
+level = 13
+moves = ["defense-curl", "dig", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-bailey.party]]
+pokemon_id = "geodude"
+level = 13
+moves = ["defense-curl", "dig", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-bailey.party]]
+pokemon_id = "geodude"
+level = 13
+moves = ["defense-curl", "dig", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-bailey.party]]
+pokemon_id = "geodude"
+level = 13
+moves = ["defense-curl", "dig", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-benjiman]
+name = "Benjiman"
+trainer_class = "Hiker"
+
+[[hiker-benjiman.party]]
+pokemon_id = "diglett"
+level = 14
+moves = ["growl", "scratch", "magnitude"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-benjiman.party]]
+pokemon_id = "geodude"
+level = 14
+moves = ["rock-throw", "tackle", "defense-curl"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-benjiman.party]]
+pokemon_id = "dugtrio"
+level = 16
+moves = ["growl", "scratch", "magnitude"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-daniel]
+name = "Daniel"
+trainer_class = "Hiker"
+
+[[hiker-daniel.party]]
+pokemon_id = "onix"
+level = 11
+moves = ["harden", "bind", "screech"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-erik]
+name = "Erik"
+trainer_class = "Hiker"
+
+[[hiker-erik.party]]
+pokemon_id = "machop"
+level = 24
+moves = ["focus-energy", "karate-chop", "leer", "seismic-toss"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-erik.party]]
+pokemon_id = "graveler"
+level = 24
+moves = ["magnitude", "self-destruct", "rock-throw", "harden"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-erik.party]]
+pokemon_id = "machop"
+level = 24
+moves = ["focus-energy", "karate-chop", "leer", "seismic-toss"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-jim]
+name = "Jim"
+trainer_class = "Hiker"
+
+[[hiker-jim.party]]
+pokemon_id = "machamp"
+level = 35
+moves = ["karate-chop", "foresight", "vital-throw", "seismic-toss"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-kenny]
+name = "Kenny"
+trainer_class = "Hiker"
+
+[[hiker-kenny.party]]
+pokemon_id = "sandslash"
+level = 27
+moves = ["defense-curl", "sand-attack", "poison-sting", "slash"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-kenny.party]]
+pokemon_id = "graveler"
+level = 29
+moves = ["magnitude", "self-destruct", "harden", "rock-throw"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-kenny.party]]
+pokemon_id = "golem"
+level = 31
+moves = ["magnitude", "self-destruct", "harden", "rock-throw"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-kenny.party]]
+pokemon_id = "graveler"
+level = 29
+moves = ["magnitude", "self-destruct", "harden", "rock-throw"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-leonard]
+name = "Leonard"
+trainer_class = "Hiker"
+
+[[hiker-leonard.party]]
+pokemon_id = "geodude"
+level = 23
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-leonard.party]]
+pokemon_id = "machop"
+level = 25
+moves = ["focus-energy", "karate-chop", "foresight", "seismic-toss"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-micheal]
+name = "Micheal"
+trainer_class = "Hiker"
+
+[[hiker-micheal.party]]
+pokemon_id = "geodude"
+level = 25
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-micheal.party]]
+pokemon_id = "graveler"
+level = 25
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-micheal.party]]
+pokemon_id = "golem"
+level = 25
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-noland]
+name = "Noland"
+trainer_class = "Hiker"
+
+[[hiker-noland.party]]
+pokemon_id = "golem"
+level = 33
+moves = ["harden", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-noland.party]]
+pokemon_id = "sandslash"
+level = 31
+moves = ["defense-curl", "sand-attack", "slash", "poison-sting"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-parry]
+name = "Parry"
+trainer_class = "Hiker"
+
+[[hiker-parry.party]]
+pokemon_id = "onix"
+level = 29
+moves = ["bind", "harden", "rock-throw", "rage"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-phillip]
+name = "Phillip"
+trainer_class = "Hiker"
+
+[[hiker-phillip.party]]
+pokemon_id = "geodude"
+level = 23
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-phillip.party]]
+pokemon_id = "geodude"
+level = 23
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-phillip.party]]
+pokemon_id = "graveler"
+level = 23
+moves = ["defense-curl", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-russel]
+name = "Russel"
+trainer_class = "Hiker"
+
+[[hiker-russel.party]]
+pokemon_id = "geodude"
+level = 4
+moves = ["tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-russel.party]]
+pokemon_id = "geodude"
+level = 6
+moves = ["defense-curl", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-russel.party]]
+pokemon_id = "geodude"
+level = 8
+moves = ["defense-curl", "tackle"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-sidney]
+name = "Sidney"
+trainer_class = "Hiker"
+
+[[hiker-sidney.party]]
+pokemon_id = "dugtrio"
+level = 34
+moves = ["growl", "dig", "magnitude", "sand-attack"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-sidney.party]]
+pokemon_id = "onix"
+level = 32
+moves = ["bind", "harden", "rage", "rock-throw"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-tim]
+name = "Tim"
+trainer_class = "Hiker"
+
+[[hiker-tim.party]]
+pokemon_id = "graveler"
+level = 31
+moves = ["harden", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-tim.party]]
+pokemon_id = "graveler"
+level = 31
+moves = ["harden", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-tim.party]]
+pokemon_id = "graveler"
+level = 31
+moves = ["harden", "rock-throw", "magnitude", "self-destruct"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[hiker-timothy]
+name = "Timothy"
+trainer_class = "Hiker"
+
+[[hiker-timothy.party]]
+pokemon_id = "diglett"
+level = 27
+moves = ["dig", "magnitude", "sand-attack", "slash"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[hiker-timothy.party]]
+pokemon_id = "dugtrio"
+level = 27
+moves = ["dig", "magnitude", "sand-attack", "slash"]
+ivs = { hp = 16, attack = 20, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[juggler-fritz]
+name = "Fritz"
+trainer_class = "Juggler"
+
+[[juggler-fritz.party]]
+pokemon_id = "mr-mime"
+level = 29
+moves = ["light-screen", "double-slap", "meditate", "reflect"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-fritz.party]]
+pokemon_id = "magmar"
+level = 29
+moves = ["leer", "fire-punch", "smog", "smokescreen"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-fritz.party]]
+pokemon_id = "machoke"
+level = 29
+moves = ["karate-chop", "focus-energy", "seismic-toss", "foresight"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[juggler-horton]
+name = "Horton"
+trainer_class = "Juggler"
+
+[[juggler-horton.party]]
+pokemon_id = "electrode"
+level = 33
+moves = ["self-destruct", "sonic-boom", "rollout", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-horton.party]]
+pokemon_id = "electrode"
+level = 33
+moves = ["self-destruct", "sonic-boom", "rollout", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-horton.party]]
+pokemon_id = "electrode"
+level = 33
+moves = ["self-destruct", "sonic-boom", "rollout", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-horton.party]]
+pokemon_id = "electrode"
+level = 33
+moves = ["self-destruct", "sonic-boom", "rollout", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[juggler-irwin]
+name = "Irwin"
+trainer_class = "Juggler"
+
+[[juggler-irwin.party]]
+pokemon_id = "voltorb"
+level = 2
+moves = ["tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-irwin.party]]
+pokemon_id = "voltorb"
+level = 6
+moves = ["tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-irwin.party]]
+pokemon_id = "voltorb"
+level = 10
+moves = ["tackle", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[juggler-irwin.party]]
+pokemon_id = "voltorb"
+level = 14
+moves = ["tackle", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[kimono-girl-kuni]
+name = "Kuni"
+trainer_class = "Kimono Girl"
+
+[[kimono-girl-kuni.party]]
+pokemon_id = "vaporeon"
+level = 17
+moves = ["water-gun", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 20, sp_def = 20, speed = 16 }
+
+[kimono-girl-miki]
+name = "Miki"
+trainer_class = "Kimono Girl"
+
+[[kimono-girl-miki.party]]
+pokemon_id = "jolteon"
+level = 17
+moves = ["thunder-shock", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 20, sp_def = 20, speed = 16 }
+
+[kimono-girl-naoko]
+name = "Naoko"
+trainer_class = "Kimono Girl"
+
+[[kimono-girl-naoko.party]]
+pokemon_id = "flareon"
+level = 17
+moves = ["ember", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 20, sp_def = 20, speed = 16 }
+
+[kimono-girl-sayo]
+name = "Sayo"
+trainer_class = "Kimono Girl"
+
+[[kimono-girl-sayo.party]]
+pokemon_id = "espeon"
+level = 17
+moves = ["confusion", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 20, sp_def = 20, speed = 16 }
+
+[kimono-girl-zuki]
+name = "Zuki"
+trainer_class = "Kimono Girl"
+
+[[kimono-girl-zuki.party]]
+pokemon_id = "umbreon"
+level = 17
+moves = ["pursuit", "tackle", "tail-whip", "sand-attack"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 20, sp_def = 20, speed = 16 }
+
+[lass-alice]
+name = "Alice"
+trainer_class = "Lass"
+
+[[lass-alice.party]]
+pokemon_id = "gloom"
+level = 30
+moves = ["acid", "stun-spore", "sleep-powder", "poison-powder"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-alice.party]]
+pokemon_id = "arbok"
+level = 34
+moves = ["bite", "glare", "screech", "poison-sting"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-alice.party]]
+pokemon_id = "gloom"
+level = 30
+moves = ["acid", "stun-spore", "sleep-powder", "poison-powder"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-bridget]
+name = "Bridget"
+trainer_class = "Lass"
+
+[[lass-bridget.party]]
+pokemon_id = "jigglypuff"
+level = 15
+moves = ["sing", "defense-curl", "pound", "disable"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-bridget.party]]
+pokemon_id = "jigglypuff"
+level = 15
+moves = ["sing", "defense-curl", "pound", "disable"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-bridget.party]]
+pokemon_id = "jigglypuff"
+level = 15
+moves = ["sing", "defense-curl", "pound", "disable"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-carrie]
+name = "Carrie"
+trainer_class = "Lass"
+
+[[lass-carrie.party]]
+pokemon_id = "snubbull"
+level = 18
+moves = ["scary-face", "charm", "bite", "lick"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-connie]
+name = "Connie"
+trainer_class = "Lass"
+
+[[lass-connie.party]]
+pokemon_id = "marill"
+level = 21
+moves = ["bubble-beam", "rollout", "water-gun", "tail-whip"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-dana]
+name = "Dana"
+trainer_class = "Lass"
+
+[[lass-dana.party]]
+pokemon_id = "flaaffy"
+level = 18
+moves = ["growl", "tackle", "thunder-shock", "thunder-wave"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-dana.party]]
+pokemon_id = "psyduck"
+level = 16
+moves = ["disable", "confusion", "scratch", "tail-whip"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-ellen]
+name = "Ellen"
+trainer_class = "Lass"
+
+[[lass-ellen.party]]
+pokemon_id = "wigglytuff"
+level = 30
+moves = ["sing", "disable", "defense-curl", "double-slap"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-ellen.party]]
+pokemon_id = "granbull"
+level = 34
+moves = ["charm", "bite", "lick", "roar"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-krise]
+name = "Krise"
+trainer_class = "Lass"
+
+[[lass-krise.party]]
+pokemon_id = "oddish"
+level = 12
+moves = ["absorb", "sweet-scent"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-krise.party]]
+pokemon_id = "cubone"
+level = 15
+moves = ["bone-club", "headbutt", "leer", "tail-whip"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-laura]
+name = "Laura"
+trainer_class = "Lass"
+
+[[lass-laura.party]]
+pokemon_id = "gloom"
+level = 28
+moves = ["sleep-powder", "acid", "stun-spore", "poison-powder"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-laura.party]]
+pokemon_id = "bellossom"
+level = 31
+moves = ["absorb", "stun-spore", "sweet-scent", "petal-dance"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-laura.party]]
+pokemon_id = "pidgeotto"
+level = 31
+moves = ["gust", "sand-attack", "quick-attack", "whirlwind"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-linda]
+name = "Linda"
+trainer_class = "Lass"
+
+[[lass-linda.party]]
+pokemon_id = "bulbasaur"
+level = 30
+moves = ["poison-powder", "sleep-powder", "razor-leaf", "sweet-scent"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-linda.party]]
+pokemon_id = "ivysaur"
+level = 32
+moves = ["poison-powder", "sleep-powder", "razor-leaf", "sweet-scent"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-linda.party]]
+pokemon_id = "venusaur"
+level = 34
+moves = ["poison-powder", "sleep-powder", "razor-leaf", "sweet-scent"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-michelle]
+name = "Michelle"
+trainer_class = "Lass"
+
+[[lass-michelle.party]]
+pokemon_id = "skiploom"
+level = 32
+moves = ["leech-seed", "cotton-spore", "sleep-powder", "stun-spore"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-michelle.party]]
+pokemon_id = "hoppip"
+level = 33
+moves = ["leech-seed", "cotton-spore", "sleep-powder", "mega-drain"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-michelle.party]]
+pokemon_id = "jumpluff"
+level = 34
+moves = ["leech-seed", "cotton-spore", "sleep-powder", "stun-spore"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[lass-shanon]
+name = "Shanon"
+trainer_class = "Lass"
+
+[[lass-shanon.party]]
+pokemon_id = "paras"
+level = 29
+moves = ["leech-life", "stun-spore", "poison-powder", "spore"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-shanon.party]]
+pokemon_id = "paras"
+level = 29
+moves = ["leech-life", "stun-spore", "poison-powder", "spore"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[lass-shanon.party]]
+pokemon_id = "parasect"
+level = 32
+moves = ["leech-life", "stun-spore", "poison-powder", "spore"]
+ivs = { hp = 16, attack = 10, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[medium-doris]
+name = "Doris"
+trainer_class = "Medium"
+
+[[medium-doris.party]]
+pokemon_id = "slowpoke"
+level = 34
+moves = ["headbutt", "disable", "confusion", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[medium-doris.party]]
+pokemon_id = "slowbro"
+level = 36
+moves = ["headbutt", "disable", "confusion", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[medium-grace]
+name = "Grace"
+trainer_class = "Medium"
+
+[[medium-grace.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[medium-grace.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[medium-martha]
+name = "Martha"
+trainer_class = "Medium"
+
+[[medium-martha.party]]
+pokemon_id = "gastly"
+level = 18
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[medium-martha.party]]
+pokemon_id = "haunter"
+level = 20
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[medium-martha.party]]
+pokemon_id = "gastly"
+level = 20
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[medium-rebecca]
+name = "Rebecca"
+trainer_class = "Medium"
+
+[[medium-rebecca.party]]
+pokemon_id = "drowzee"
+level = 35
+moves = ["headbutt", "disable", "confusion", "poison-gas"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[medium-rebecca.party]]
+pokemon_id = "hypno"
+level = 35
+moves = ["headbutt", "disable", "confusion", "poison-gas"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[officer-dirk]
+name = "Dirk"
+trainer_class = "Officer"
+
+[[officer-dirk.party]]
+pokemon_id = "growlithe"
+level = 14
+moves = ["bite", "ember", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[officer-dirk.party]]
+pokemon_id = "growlithe"
+level = 14
+moves = ["bite", "ember", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[officer-keith]
+name = "Keith"
+trainer_class = "Officer"
+
+[[officer-keith.party]]
+pokemon_id = "growlithe"
+level = 17
+moves = ["bite", "ember", "roar"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-brent]
+name = "Picknicker Brent"
+
+[[picknicker-brent.party]]
+pokemon_id = "lickitung"
+level = 19
+moves = ["lick", "defense-curl", "stomp", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-brooke]
+name = "Picknicker Brooke"
+
+[[picknicker-brooke.party]]
+pokemon_id = "pikachu"
+level = 16
+moves = ["growl", "double-team", "thunder-shock", "quick-attack"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-cindy]
+name = "Picknicker Cindy"
+
+[[picknicker-cindy.party]]
+pokemon_id = "nidoqueen"
+level = 36
+moves = ["body-slam", "double-kick", "scratch", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-debra]
+name = "Picknicker Debra"
+
+[[picknicker-debra.party]]
+pokemon_id = "seaking"
+level = 33
+moves = ["horn-attack", "flail", "fury-attack", "supersonic"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-edna]
+name = "Picknicker Edna"
+
+[[picknicker-edna.party]]
+pokemon_id = "nidorina"
+level = 30
+moves = ["double-kick", "scratch", "poison-sting", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-edna.party]]
+pokemon_id = "raichu"
+level = 34
+moves = ["thunder-shock", "tail-whip", "quick-attack", "thunderbolt"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-erin]
+name = "Picknicker Erin"
+
+[[picknicker-erin.party]]
+pokemon_id = "ponyta"
+level = 16
+moves = ["ember", "growl", "tackle", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-erin.party]]
+pokemon_id = "ponyta"
+level = 16
+moves = ["ember", "growl", "tackle", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-gina]
+name = "Picknicker Gina"
+
+[[picknicker-gina.party]]
+pokemon_id = "hoppip"
+level = 9
+moves = ["splash", "synthesis", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-gina.party]]
+pokemon_id = "hoppip"
+level = 9
+moves = ["splash", "synthesis", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-gina.party]]
+pokemon_id = "bulbasaur"
+level = 12
+moves = ["growl", "leech-seed", "vine-whip", "tackle"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-heidi]
+name = "Picknicker Heidi"
+
+[[picknicker-heidi.party]]
+pokemon_id = "skiploom"
+level = 32
+moves = ["cotton-spore", "stun-spore", "leech-seed", "sleep-powder"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-heidi.party]]
+pokemon_id = "skiploom"
+level = 32
+moves = ["cotton-spore", "stun-spore", "leech-seed", "sleep-powder"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-hope]
+name = "Picknicker Hope"
+
+[[picknicker-hope.party]]
+pokemon_id = "flaaffy"
+level = 34
+moves = ["cotton-spore", "growl", "thunder-shock", "thunder-wave"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-kim]
+name = "Picknicker Kim"
+
+[[picknicker-kim.party]]
+pokemon_id = "vulpix"
+level = 15
+moves = ["roar", "ember", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-liz]
+name = "Picknicker Liz"
+
+[[picknicker-liz.party]]
+pokemon_id = "nidoran-f"
+level = 9
+moves = ["growl", "scratch", "tackle"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-sharon]
+name = "Picknicker Sharon"
+
+[[picknicker-sharon.party]]
+pokemon_id = "furret"
+level = 31
+moves = ["fury-swipes", "slam", "quick-attack", "defense-curl"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[picknicker-sharon.party]]
+pokemon_id = "rapidash"
+level = 33
+moves = ["ember", "fire-spin", "stomp", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-tanya]
+name = "Picknicker Tanya"
+
+[[picknicker-tanya.party]]
+pokemon_id = "exeggutor"
+level = 37
+moves = ["confusion", "stomp", "egg-bomb", "hypnosis"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[picknicker-tiffany]
+name = "Picknicker Tiffany"
+
+[[picknicker-tiffany.party]]
+pokemon_id = "clefairy"
+level = 20
+moves = ["encore", "double-slap", "minimize", "sing"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-ben]
+name = "Poke Maniac Ben"
+
+[[poke-maniac-ben.party]]
+pokemon_id = "slowbro"
+level = 19
+moves = ["growl", "curse", "tackle", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-donald]
+name = "Poke Maniac Donald"
+
+[[poke-maniac-donald.party]]
+pokemon_id = "slowpoke"
+level = 10
+moves = ["growl", "curse", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[poke-maniac-donald.party]]
+pokemon_id = "slowpoke"
+level = 10
+moves = ["growl", "curse", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-issac]
+name = "Poke Maniac Issac"
+
+[[poke-maniac-issac.party]]
+pokemon_id = "lickitung"
+level = 12
+moves = ["cut", "lick", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-larry]
+name = "Poke Maniac Larry"
+
+[[poke-maniac-larry.party]]
+pokemon_id = "slowpoke"
+level = 10
+moves = ["curse", "growl", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-ron]
+name = "Poke Maniac Ron"
+
+[[poke-maniac-ron.party]]
+pokemon_id = "nidoking"
+level = 19
+moves = ["horn-attack", "double-kick", "tackle", "poison-sting"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-shane]
+name = "Poke Maniac Shane"
+
+[[poke-maniac-shane.party]]
+pokemon_id = "nidorina"
+level = 16
+moves = ["double-kick", "scratch", "scratch", "growl"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[poke-maniac-shane.party]]
+pokemon_id = "nidorino"
+level = 16
+moves = ["double-kick", "horn-attack", "tackle", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-maniac-zach]
+name = "Poke Maniac Zach"
+
+[[poke-maniac-zach.party]]
+pokemon_id = "rhyhorn"
+level = 27
+moves = ["fury-attack", "stomp", "horn-attack", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-alex]
+name = "Alex"
+trainer_class = "Pokefan"
+
+[[pokefan-alex.party]]
+pokemon_id = "nidoking"
+level = 29
+held_item = "oran-berry"
+moves = ["double-kick", "horn-attack", "poison-sting", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-alex.party]]
+pokemon_id = "slowking"
+level = 29
+held_item = "oran-berry"
+moves = ["confusion", "growl", "disable", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-alex.party]]
+pokemon_id = "seaking"
+level = 29
+held_item = "oran-berry"
+moves = ["flail", "horn-attack", "fury-attack", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-beverly]
+name = "Beverly"
+trainer_class = "Pokefan"
+
+[[pokefan-beverly.party]]
+pokemon_id = "snubbull"
+level = 14
+held_item = "oran-berry"
+moves = ["charm", "bite", "scary-face", "tail-whip"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-brandon]
+name = "Brandon"
+trainer_class = "Pokefan"
+
+[[pokefan-brandon.party]]
+pokemon_id = "snubbull"
+level = 13
+held_item = "oran-berry"
+moves = ["charm", "bite", "scary-face", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-carter]
+name = "Carter"
+trainer_class = "Pokefan"
+
+[[pokefan-carter.party]]
+pokemon_id = "bulbasaur"
+level = 29
+held_item = "oran-berry"
+moves = ["poison-powder", "sleep-powder", "razor-leaf", "sweet-scent"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-carter.party]]
+pokemon_id = "charmander"
+level = 29
+held_item = "oran-berry"
+moves = ["bite", "water-gun", "rapid-spin", "protect"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-carter.party]]
+pokemon_id = "squirtle"
+level = 29
+held_item = "oran-berry"
+moves = ["ember", "rage", "smokescreen", "scary-face"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-colin]
+name = "Colin"
+trainer_class = "Pokefan"
+
+[[pokefan-colin.party]]
+pokemon_id = "delibird"
+level = 40
+held_item = "oran-berry"
+moves = ["present"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-derek]
+name = "Derek"
+trainer_class = "Pokefan"
+
+[[pokefan-derek.party]]
+pokemon_id = "pikachu"
+level = 17
+held_item = "oran-berry"
+moves = ["double-team", "quick-attack", "tail-whip", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-joshua]
+name = "Joshua"
+trainer_class = "Pokefan"
+
+[[pokefan-joshua.party]]
+pokemon_id = "pikachu"
+level = 23
+held_item = "oran-berry"
+moves = ["double-team", "slam", "quick-attack", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-joshua.party]]
+pokemon_id = "pikachu"
+level = 23
+held_item = "oran-berry"
+moves = ["double-team", "slam", "quick-attack", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-joshua.party]]
+pokemon_id = "pikachu"
+level = 23
+held_item = "oran-berry"
+moves = ["double-team", "slam", "quick-attack", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-joshua.party]]
+pokemon_id = "pikachu"
+level = 23
+held_item = "oran-berry"
+moves = ["double-team", "slam", "quick-attack", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokefan-joshua.party]]
+pokemon_id = "pikachu"
+level = 23
+held_item = "oran-berry"
+moves = ["double-team", "slam", "quick-attack", "thunder-wave"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-robert]
+name = "Robert"
+trainer_class = "Pokefan"
+
+[[pokefan-robert.party]]
+pokemon_id = "quagsire"
+level = 33
+moves = ["amnesia", "slam", "water-gun", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-ruth]
+name = "Ruth"
+trainer_class = "Pokefan"
+
+[[pokefan-ruth.party]]
+pokemon_id = "pikachu"
+level = 17
+held_item = "oran-berry"
+moves = ["double-team", "quick-attack", "tail-whip", "thunder-wave"]
+ivs = { hp = 16, attack = 12, defense = 26, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokefan-william]
+name = "William"
+trainer_class = "Pokefan"
+
+[[pokefan-william.party]]
+pokemon_id = "raichu"
+level = 14
+held_item = "oran-berry"
+moves = ["thunder-shock", "tail-whip", "quick-attack", "thunderbolt"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokemaniac-andrew]
+name = "Pokemaniac Andrew"
+
+[[pokemaniac-andrew.party]]
+pokemon_id = "marowak"
+level = 24
+moves = ["bone-club", "headbutt", "leer", "focus-energy"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pokemaniac-andrew.party]]
+pokemon_id = "marowak"
+level = 24
+moves = ["bone-club", "headbutt", "leer", "focus-energy"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pokemaniac-calvin]
+name = "Pokemaniac Calvin"
+
+[[pokemaniac-calvin.party]]
+pokemon_id = "kangaskhan"
+level = 26
+moves = ["leer", "bite", "tail-whip", "mega-punch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[pshycic-gilbert]
+name = "Pshycic Gilbert"
+
+[[pshycic-gilbert.party]]
+pokemon_id = "starmie"
+level = 30
+moves = ["bubble-beam", "tackle", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pshycic-gilbert.party]]
+pokemon_id = "girafarig"
+level = 34
+moves = ["confusion", "agility", "baton-pass", "stomp"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[pshycic-gilbert.party]]
+pokemon_id = "exeggcute"
+level = 30
+moves = ["confusion", "stun-spore", "leech-seed", "sleep-powder"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-fidel]
+name = "Fidel"
+trainer_class = "Psychic"
+
+[[psychic-fidel.party]]
+pokemon_id = "xatu"
+level = 34
+moves = ["leer", "teleport", "night-shade", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-franklin]
+name = "Franklin"
+trainer_class = "Psychic"
+
+[[psychic-franklin.party]]
+pokemon_id = "kadabra"
+level = 37
+moves = ["disable", "future-sight", "psybeam", "recover"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-greg]
+name = "Greg"
+trainer_class = "Psychic"
+
+[[psychic-greg.party]]
+pokemon_id = "drowzee"
+level = 17
+moves = ["disable", "dream-eater", "hypnosis"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-herman]
+name = "Herman"
+trainer_class = "Psychic"
+
+[[psychic-herman.party]]
+pokemon_id = "exeggcute"
+level = 30
+moves = ["leech-seed", "confusion", "reflect", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-herman.party]]
+pokemon_id = "exeggcute"
+level = 30
+moves = ["leech-seed", "confusion", "reflect", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-herman.party]]
+pokemon_id = "exeggutor"
+level = 30
+moves = ["barrage", "hypnosis", "confusion", "stomp"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-jared]
+name = "Jared"
+trainer_class = "Psychic"
+
+[[psychic-jared.party]]
+pokemon_id = "mr-mime"
+level = 32
+moves = ["double-slap", "encore", "light-screen", "reflect"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-jared.party]]
+pokemon_id = "exeggcute"
+level = 32
+moves = ["leech-seed", "confusion", "poison-powder", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-jared.party]]
+pokemon_id = "exeggcute"
+level = 32
+moves = ["leech-seed", "confusion", "poison-powder", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-mark]
+name = "Mark"
+trainer_class = "Psychic"
+
+[[psychic-mark.party]]
+pokemon_id = "abra"
+level = 13
+moves = ["flash", "teleport"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-mark.party]]
+pokemon_id = "abra"
+level = 13
+moves = ["flash", "teleport"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-mark.party]]
+pokemon_id = "kadabra"
+level = 15
+moves = ["confusion", "kinesis", "teleport"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-nathan]
+name = "Nathan"
+trainer_class = "Psychic"
+
+[[psychic-nathan.party]]
+pokemon_id = "girafarig"
+level = 26
+moves = ["growl", "confusion", "agility", "stomp"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-norman]
+name = "Norman"
+trainer_class = "Psychic"
+
+[[psychic-norman.party]]
+pokemon_id = "slowpoke"
+level = 17
+moves = ["growl", "tackle", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-norman.party]]
+pokemon_id = "slowpoke"
+level = 20
+moves = ["confusion", "body-slam", "curse", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-phil]
+name = "Phil"
+trainer_class = "Psychic"
+
+[[psychic-phil.party]]
+pokemon_id = "natu"
+level = 24
+moves = ["leer", "confuse-ray", "night-shade", "future-sight"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[psychic-phil.party]]
+pokemon_id = "kadabra"
+level = 26
+moves = ["disable", "future-sight", "reflect", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[psychic-richard]
+name = "Richard"
+trainer_class = "Psychic"
+
+[[psychic-richard.party]]
+pokemon_id = "espeon"
+level = 36
+moves = ["confusion", "psybeam", "quick-attack", "swift"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[rocket-exec-2-trhq]
+name = "Rocket Exec 2 (TRHQ)"
+
+[[rocket-exec-2-trhq.party]]
+pokemon_id = "arbok"
+level = 23
+moves = ["wrap", "poison-sting", "leer", "bite"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[rocket-exec-2-trhq.party]]
+pokemon_id = "murkrow"
+level = 25
+moves = ["peck", "pursuit", "haze"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[rocket-exec-2-trhq.party]]
+pokemon_id = "gastly"
+level = 23
+moves = ["absorb", "sweet-scent", "sleep-powder", "acid"]
+ivs = { hp = 16, attack = 14, defense = 28, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[rocket-grunt-r24]
+name = "(R24)"
+trainer_class = "Rocket Grunt"
+
+[[rocket-grunt-r24.party]]
+pokemon_id = "golbat"
+level = 30
+moves = ["confuse-ray", "wing-attack", "bite", "supersonic"]
+ivs = { hp = 16, attack = 26, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[sage-chow]
+name = "Chow"
+trainer_class = "Sage"
+
+[[sage-chow.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-chow.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-chow.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-edmond]
+name = "Edmond"
+trainer_class = "Sage"
+
+[[sage-edmond.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-edmond.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-edmond.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-jeffrey]
+name = "Jeffrey"
+trainer_class = "Sage"
+
+[[sage-jeffrey.party]]
+pokemon_id = "haunter"
+level = 22
+moves = ["curse", "night-shade", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-jin]
+name = "Jin"
+trainer_class = "Sage"
+
+[[sage-jin.party]]
+pokemon_id = "bellsprout"
+level = 6
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-li]
+name = "Li"
+trainer_class = "Sage"
+
+[[sage-li.party]]
+pokemon_id = "bellsprout"
+level = 7
+moves = ["vine-whip", "growth"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-li.party]]
+pokemon_id = "bellsprout"
+level = 7
+moves = ["vine-whip", "growth"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-li.party]]
+pokemon_id = "hoothoot"
+level = 10
+moves = ["growl", "foresight", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-neal]
+name = "Neal"
+trainer_class = "Sage"
+
+[[sage-neal.party]]
+pokemon_id = "bellsprout"
+level = 6
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-nico]
+name = "Nico"
+trainer_class = "Sage"
+
+[[sage-nico.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-nico.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-nico.party]]
+pokemon_id = "bellsprout"
+level = 3
+moves = ["vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-ping]
+name = "Ping"
+trainer_class = "Sage"
+
+[[sage-ping.party]]
+pokemon_id = "gastly"
+level = 16
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-ping.party]]
+pokemon_id = "gastly"
+level = 16
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-ping.party]]
+pokemon_id = "gastly"
+level = 16
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-ping.party]]
+pokemon_id = "gastly"
+level = 16
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-ping.party]]
+pokemon_id = "gastly"
+level = 16
+moves = ["lick", "curse", "mean-look", "spite"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sage-troy]
+name = "Troy"
+trainer_class = "Sage"
+
+[[sage-troy.party]]
+pokemon_id = "bellsprout"
+level = 7
+moves = ["growth", "vine-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sage-troy.party]]
+pokemon_id = "hoothoot"
+level = 7
+moves = ["growl", "foresight", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-ernest]
+name = "Ernest"
+trainer_class = "Sailor"
+
+[[sailor-ernest.party]]
+pokemon_id = "machop"
+level = 18
+moves = ["focus-energy", "karate-chop", "low-kick", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-ernest.party]]
+pokemon_id = "machop"
+level = 18
+moves = ["focus-energy", "karate-chop", "low-kick", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-ernest.party]]
+pokemon_id = "poliwhirl"
+level = 18
+moves = ["hypnosis", "bubble", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-eugene]
+name = "Eugene"
+trainer_class = "Sailor"
+
+[[sailor-eugene.party]]
+pokemon_id = "poliwhirl"
+level = 17
+moves = ["bubble", "hypnosis", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-eugene.party]]
+pokemon_id = "krabby"
+level = 19
+moves = ["leer", "harden", "bubble", "vice-grip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-eugene.party]]
+pokemon_id = "raticate"
+level = 17
+moves = ["tackle", "tail-whip", "hyper-fang", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-harry]
+name = "Harry"
+trainer_class = "Sailor"
+
+[[sailor-harry.party]]
+pokemon_id = "wooper"
+level = 19
+moves = ["slam", "water-gun", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-huey]
+name = "Huey"
+trainer_class = "Sailor"
+
+[[sailor-huey.party]]
+pokemon_id = "poliwag"
+level = 18
+moves = ["hypnosis", "water-gun", "bubble"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-huey.party]]
+pokemon_id = "poliwhirl"
+level = 18
+moves = ["hypnosis", "water-gun", "bubble"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-jeff]
+name = "Jeff"
+trainer_class = "Sailor"
+
+[[sailor-jeff.party]]
+pokemon_id = "raticate"
+level = 32
+moves = ["hyper-fang", "quick-attack", "scary-face", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-jeff.party]]
+pokemon_id = "raticate"
+level = 32
+moves = ["hyper-fang", "quick-attack", "scary-face", "pursuit"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-kent]
+name = "Kent"
+trainer_class = "Sailor"
+
+[[sailor-kent.party]]
+pokemon_id = "krabby"
+level = 18
+moves = ["bubble", "leer", "harden", "vice-grip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-kent.party]]
+pokemon_id = "krabby"
+level = 20
+moves = ["bubble-beam", "harden", "vice-grip", "leer"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-parker]
+name = "Parker"
+trainer_class = "Sailor"
+
+[[sailor-parker.party]]
+pokemon_id = "horsea"
+level = 32
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-parker.party]]
+pokemon_id = "horsea"
+level = 32
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-parker.party]]
+pokemon_id = "seadra"
+level = 35
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-stanley]
+name = "Stanley"
+trainer_class = "Sailor"
+
+[[sailor-stanley.party]]
+pokemon_id = "machop"
+level = 31
+moves = ["vital-throw", "karate-chop", "foresight", "seismic-toss"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-stanley.party]]
+pokemon_id = "machoke"
+level = 33
+moves = ["focus-energy", "karate-chop", "foresight", "seismic-toss"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[sailor-stanley.party]]
+pokemon_id = "psyduck"
+level = 26
+moves = ["confusion", "disable", "tail-whip", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[sailor-terrel]
+name = "Terrel"
+trainer_class = "Sailor"
+
+[[sailor-terrel.party]]
+pokemon_id = "poliwhirl"
+level = 20
+moves = ["hypnosis", "bubble", "double-slap", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[schhool-kid-johnny]
+name = "Schhool Kid Johnny"
+
+[[schhool-kid-johnny.party]]
+pokemon_id = "bellsprout"
+level = 29
+moves = ["acid", "sleep-powder", "poison-powder", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[schhool-kid-johnny.party]]
+pokemon_id = "weepinbell"
+level = 31
+moves = ["acid", "sleep-powder", "poison-powder", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[schhool-kid-johnny.party]]
+pokemon_id = "victreebel"
+level = 33
+moves = ["vine-whip", "sleep-powder", "sweet-scent", "razor-leaf"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[schhool-kid-tommy]
+name = "Schhool Kid Tommy"
+
+[[schhool-kid-tommy.party]]
+pokemon_id = "xatu"
+level = 32
+moves = ["leer", "peck", "night-shade", "teleport"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[schhool-kid-tommy.party]]
+pokemon_id = "alakazam"
+level = 34
+moves = ["disable", "future-sight", "recover", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-allen]
+name = "Allen"
+trainer_class = "School Kid"
+
+[[school-kid-allen.party]]
+pokemon_id = "tangela"
+level = 16
+moves = ["constrict", "absorb", "sleep-powder", "poison-powder"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-billy]
+name = "Billy"
+trainer_class = "School Kid"
+
+[[school-kid-billy.party]]
+pokemon_id = "paras"
+level = 27
+moves = ["leech-life", "poison-powder", "spore", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-billy.party]]
+pokemon_id = "paras"
+level = 27
+moves = ["leech-life", "poison-powder", "spore", "stun-spore"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-billy.party]]
+pokemon_id = "poliwhirl"
+level = 27
+moves = ["hypnosis", "double-slap", "rain-dance", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-billy.party]]
+pokemon_id = "ditto"
+level = 35
+moves = ["transform"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-chad]
+name = "Chad"
+trainer_class = "School Kid"
+
+[[school-kid-chad.party]]
+pokemon_id = "mr-mime"
+level = 19
+moves = ["barrier", "confusion", "meditate", "substitute"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-dudley]
+name = "Dudley"
+trainer_class = "School Kid"
+
+[[school-kid-dudley.party]]
+pokemon_id = "oddish"
+level = 35
+moves = ["acid", "stun-spore", "sleep-powder", "moonlight"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-jack]
+name = "Jack"
+trainer_class = "School Kid"
+
+[[school-kid-jack.party]]
+pokemon_id = "oddish"
+level = 12
+moves = ["absorb", "sweet-scent"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-jack.party]]
+pokemon_id = "voltorb"
+level = 15
+moves = ["tackle", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-joe]
+name = "Joe"
+trainer_class = "School Kid"
+
+[[school-kid-joe.party]]
+pokemon_id = "tangela"
+level = 33
+moves = ["bind", "poison-powder", "vine-whip", "mega-drain"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-joe.party]]
+pokemon_id = "vaporeon"
+level = 33
+moves = ["bite", "sand-attack", "quick-attack", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[school-kid-kipp]
+name = "Kipp"
+trainer_class = "School Kid"
+
+[[school-kid-kipp.party]]
+pokemon_id = "voltorb"
+level = 27
+moves = ["tackle", "self-destruct", "screech", "swift"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-kipp.party]]
+pokemon_id = "magnemite"
+level = 27
+moves = ["lock-on", "supersonic", "thunder-wave", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-kipp.party]]
+pokemon_id = "magneton"
+level = 31
+moves = ["lock-on", "supersonic", "thunder-wave", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[school-kid-kipp.party]]
+pokemon_id = "voltorb"
+level = 31
+moves = ["rollout", "self-destruct", "screech", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[scientist-jed]
+name = "Jed"
+trainer_class = "Scientist"
+
+[[scientist-jed.party]]
+pokemon_id = "magnemite"
+level = 20
+moves = ["thunder-shock", "supersonic", "sonic-boom", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[scientist-jed.party]]
+pokemon_id = "magnemite"
+level = 20
+moves = ["thunder-shock", "supersonic", "sonic-boom", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[scientist-jed.party]]
+pokemon_id = "magnemite"
+level = 20
+moves = ["thunder-shock", "supersonic", "sonic-boom", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[scientist-marc]
+name = "Marc"
+trainer_class = "Scientist"
+
+[[scientist-marc.party]]
+pokemon_id = "magnemite"
+level = 27
+moves = ["lock-on", "sonic-boom", "thunder-wave", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[scientist-marc.party]]
+pokemon_id = "magnemite"
+level = 27
+moves = ["lock-on", "sonic-boom", "thunder-wave", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[scientist-marc.party]]
+pokemon_id = "magnemite"
+level = 27
+moves = ["lock-on", "sonic-boom", "thunder-wave", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[scientist-mitch]
+name = "Mitch"
+trainer_class = "Scientist"
+
+[[scientist-mitch.party]]
+pokemon_id = "ditto"
+level = 24
+moves = ["transform"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[scientist-rich]
+name = "Rich"
+trainer_class = "Scientist"
+
+[[scientist-rich.party]]
+pokemon_id = "porygon"
+level = 30
+moves = ["conversion", "conversion-2", "tri-attack", "recover"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[scientist-ross]
+name = "Ross"
+trainer_class = "Scientist"
+
+[[scientist-ross.party]]
+pokemon_id = "koffing"
+level = 22
+moves = ["tackle", "smog", "smokescreen", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[scientist-ross.party]]
+pokemon_id = "koffing"
+level = 22
+moves = ["tackle", "smog", "smokescreen", "self-destruct"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[skier-clarissa]
+name = "Clarissa"
+trainer_class = "Skier"
+
+[[skier-clarissa.party]]
+pokemon_id = "dewgong"
+level = 28
+moves = ["headbutt", "rest", "growl", "aurora-beam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[skier-roxanne]
+name = "Roxanne"
+trainer_class = "Skier"
+
+[[skier-roxanne.party]]
+pokemon_id = "jynx"
+level = 28
+moves = ["ice-punch", "scary-face", "lovely-kiss", "double-slap"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[super-nerd-eric]
+name = "Eric"
+trainer_class = "Super Nerd"
+
+[[super-nerd-eric.party]]
+pokemon_id = "grimer"
+level = 11
+moves = ["harden", "mud-slap", "pound", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-eric.party]]
+pokemon_id = "grimer"
+level = 11
+moves = ["harden", "mud-slap", "pound", "poison-gas"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[super-nerd-pat]
+name = "Pat"
+trainer_class = "Super Nerd"
+
+[[super-nerd-pat.party]]
+pokemon_id = "porygon"
+level = 36
+moves = ["lock-on", "recover", "sharpen", "tri-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[super-nerd-sam]
+name = "Sam"
+trainer_class = "Super Nerd"
+
+[[super-nerd-sam.party]]
+pokemon_id = "grimer"
+level = 34
+moves = ["disable", "sludge", "minimize", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-sam.party]]
+pokemon_id = "muk"
+level = 34
+moves = ["harden", "poison-gas", "pound"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[super-nerd-teru]
+name = "Teru"
+trainer_class = "Super Nerd"
+
+[[super-nerd-teru.party]]
+pokemon_id = "magnemite"
+level = 7
+moves = ["tackle", "thunder-shock"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-teru.party]]
+pokemon_id = "voltorb"
+level = 11
+moves = ["tackle", "screech"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-teru.party]]
+pokemon_id = "magnemite"
+level = 7
+moves = ["tackle", "thunder-shock"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-teru.party]]
+pokemon_id = "magnemite"
+level = 9
+moves = ["tackle", "thunder-shock"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[super-nerd-tom]
+name = "Tom"
+trainer_class = "Super Nerd"
+
+[[super-nerd-tom.party]]
+pokemon_id = "magnemite"
+level = 32
+moves = ["supersonic", "lock-on", "thunder-wave", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-tom.party]]
+pokemon_id = "magnemite"
+level = 32
+moves = ["supersonic", "lock-on", "thunder-wave", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[super-nerd-tom.party]]
+pokemon_id = "magnemite"
+level = 32
+moves = ["supersonic", "lock-on", "thunder-wave", "sonic-boom"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-berke]
+name = "Berke"
+trainer_class = "Swimmer"
+
+[[swimmer-berke.party]]
+pokemon_id = "qwilfish"
+level = 23
+moves = ["minimize", "harden", "leer", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-brianna]
+name = "Brianna"
+trainer_class = "Swimmer"
+
+[[swimmer-brianna.party]]
+pokemon_id = "seaking"
+level = 35
+moves = ["horn-attack", "flail", "fury-attack", "supersonic"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-brianna.party]]
+pokemon_id = "seaking"
+level = 35
+moves = ["horn-attack", "flail", "fury-attack", "supersonic"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-cameron]
+name = "Cameron"
+trainer_class = "Swimmer"
+
+[[swimmer-cameron.party]]
+pokemon_id = "marill"
+level = 29
+moves = ["bubble-beam", "double-edge", "rollout", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-charlie]
+name = "Charlie"
+trainer_class = "Swimmer"
+
+[[swimmer-charlie.party]]
+pokemon_id = "shellder"
+level = 21
+moves = ["aurora-beam", "tackle", "withdraw", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-charlie.party]]
+pokemon_id = "tentacool"
+level = 20
+moves = ["acid", "constrict", "poison-sting", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-charlie.party]]
+pokemon_id = "tentacruel"
+level = 18
+moves = ["acid", "constrict", "poison-sting", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-dawn]
+name = "Dawn"
+trainer_class = "Swimmer"
+
+[[swimmer-dawn.party]]
+pokemon_id = "seaking"
+level = 34
+moves = ["horn-attack", "flail", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-denise]
+name = "Denise"
+trainer_class = "Swimmer"
+
+[[swimmer-denise.party]]
+pokemon_id = "seel"
+level = 22
+moves = ["aurora-beam", "growl", "headbutt", "rest"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-diana]
+name = "Diana"
+trainer_class = "Swimmer"
+
+[[swimmer-diana.party]]
+pokemon_id = "golduck"
+level = 37
+moves = ["confusion", "disable", "screech", "psych-up"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-elaine]
+name = "Elaine"
+trainer_class = "Swimmer"
+
+[[swimmer-elaine.party]]
+pokemon_id = "staryu"
+level = 21
+moves = ["harden", "water-gun", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-harold]
+name = "Harold"
+trainer_class = "Swimmer"
+
+[[swimmer-harold.party]]
+pokemon_id = "remoraid"
+level = 32
+moves = ["aurora-beam", "bubble-beam", "lock-on", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-harold.party]]
+pokemon_id = "seadra"
+level = 30
+moves = ["leer", "smokescreen", "water-gun", "twister"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-jerome]
+name = "Jerome"
+trainer_class = "Swimmer"
+
+[[swimmer-jerome.party]]
+pokemon_id = "seadra"
+level = 26
+moves = ["bubble", "leer", "smokescreen", "water-gun"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-jerome.party]]
+pokemon_id = "tentacool"
+level = 28
+moves = ["acid", "constrict", "bubble-beam", "wrap"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-jerome.party]]
+pokemon_id = "tentacruel"
+level = 30
+moves = ["acid", "constrict", "bubble-beam", "wrap"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-jerome.party]]
+pokemon_id = "goldeen"
+level = 28
+moves = ["horn-attack", "flail", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-kara]
+name = "Kara"
+trainer_class = "Swimmer"
+
+[[swimmer-kara.party]]
+pokemon_id = "staryu"
+level = 20
+moves = ["harden", "water-gun", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-kara.party]]
+pokemon_id = "starmie"
+level = 20
+moves = ["tackle", "bubble-beam", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-kaylee]
+name = "Kaylee"
+trainer_class = "Swimmer"
+
+[[swimmer-kaylee.party]]
+pokemon_id = "goldeen"
+level = 18
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-kaylee.party]]
+pokemon_id = "goldeen"
+level = 20
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-kaylee.party]]
+pokemon_id = "seaking"
+level = 20
+moves = ["horn-attack", "peck", "supersonic", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-kirk]
+name = "Kirk"
+trainer_class = "Swimmer"
+
+[[swimmer-kirk.party]]
+pokemon_id = "gyarados"
+level = 20
+moves = ["bite", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-kirk.party]]
+pokemon_id = "gyarados"
+level = 20
+moves = ["bite", "thrash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-lori]
+name = "Lori"
+trainer_class = "Swimmer"
+
+[[swimmer-lori.party]]
+pokemon_id = "starmie"
+level = 32
+moves = ["bubble-beam", "tackle", "recover", "rapid-spin"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-lori.party]]
+pokemon_id = "starmie"
+level = 32
+moves = ["bubble-beam", "tackle", "recover", "rapid-spin"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-matthew]
+name = "Matthew"
+trainer_class = "Swimmer"
+
+[[swimmer-matthew.party]]
+pokemon_id = "krabby"
+level = 23
+moves = ["leer", "harden", "vice-grip", "stomp"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-nicole]
+name = "Nicole"
+trainer_class = "Swimmer"
+
+[[swimmer-nicole.party]]
+pokemon_id = "marill"
+level = 29
+moves = ["bubble-beam", "double-edge", "rollout", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-nicole.party]]
+pokemon_id = "lapras"
+level = 32
+moves = ["body-slam", "confuse-ray", "perish-song", "mist"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-nicole.party]]
+pokemon_id = "marill"
+level = 29
+moves = ["bubble-beam", "double-edge", "rollout", "water-gun"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-nikki]
+name = "Nikki"
+trainer_class = "Swimmer"
+
+[[swimmer-nikki.party]]
+pokemon_id = "seel"
+level = 28
+moves = ["headbutt", "growl", "aurora-beam", "rest"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-nikki.party]]
+pokemon_id = "seel"
+level = 28
+moves = ["headbutt", "growl", "aurora-beam", "rest"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-nikki.party]]
+pokemon_id = "seel"
+level = 28
+moves = ["headbutt", "growl", "aurora-beam", "rest"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-nikki.party]]
+pokemon_id = "dewgong"
+level = 28
+moves = ["headbutt", "growl", "aurora-beam", "rest"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-paula]
+name = "Paula"
+trainer_class = "Swimmer"
+
+[[swimmer-paula.party]]
+pokemon_id = "staryu"
+level = 19
+moves = ["harden", "water-gun", "rapid-spin", "recover"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-paula.party]]
+pokemon_id = "shellder"
+level = 19
+moves = ["supersonic", "aurora-beam", "withdraw", "tackle"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-randall]
+name = "Randall"
+trainer_class = "Swimmer"
+
+[[swimmer-randall.party]]
+pokemon_id = "shellder"
+level = 18
+moves = ["supersonic", "aurora-beam", "withdraw", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-randall.party]]
+pokemon_id = "shellder"
+level = 18
+moves = ["supersonic", "aurora-beam", "withdraw", "tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-randall.party]]
+pokemon_id = "wartortle"
+level = 20
+moves = ["bite", "bubble", "water-gun", "withdraw"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-seth]
+name = "Seth"
+trainer_class = "Swimmer"
+
+[[swimmer-seth.party]]
+pokemon_id = "quagsire"
+level = 29
+moves = ["amnesia", "water-gun", "slam", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-seth.party]]
+pokemon_id = "octillery"
+level = 32
+moves = ["aurora-beam", "bubble-beam", "octazooka", "psybeam"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-seth.party]]
+pokemon_id = "quagsire"
+level = 32
+moves = ["amnesia", "water-gun", "slam", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-simon]
+name = "Simon"
+trainer_class = "Swimmer"
+
+[[swimmer-simon.party]]
+pokemon_id = "tentacool"
+level = 20
+moves = ["acid", "constrict", "supersonic", "poison-sting"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-simon.party]]
+pokemon_id = "tentacool"
+level = 20
+moves = ["acid", "constrict", "supersonic", "poison-sting"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-susie]
+name = "Susie"
+trainer_class = "Swimmer"
+
+[[swimmer-susie.party]]
+pokemon_id = "psyduck"
+level = 20
+moves = ["disable", "confusion", "pound", "tail-whip"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-susie.party]]
+pokemon_id = "goldeen"
+level = 22
+moves = ["tail-whip", "horn-attack", "supersonic", "peck"]
+ivs = { hp = 16, attack = 14, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[swimmer-tucker]
+name = "Tucker"
+trainer_class = "Swimmer"
+
+[[swimmer-tucker.party]]
+pokemon_id = "shellder"
+level = 30
+moves = ["aurora-beam", "protect", "supersonic", "withdraw"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[swimmer-tucker.party]]
+pokemon_id = "cloyster"
+level = 34
+moves = ["aurora-beam", "protect", "supersonic", "withdraw"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[teacher-colette]
+name = "Colette"
+trainer_class = "Teacher"
+
+[[teacher-colette.party]]
+pokemon_id = "clefairy"
+level = 36
+moves = ["double-slap", "defense-curl", "minimize", "metronome"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[teacher-hillary]
+name = "Hillary"
+trainer_class = "Teacher"
+
+[[teacher-hillary.party]]
+pokemon_id = "cubone"
+level = 36
+moves = ["focus-energy", "bonemerang", "false-swipe", "rage"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[teacher-hillary.party]]
+pokemon_id = "aipom"
+level = 32
+moves = ["baton-pass", "fury-swipes", "swift", "sand-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[twins-amy-may]
+name = "Amy & May"
+trainer_class = "Twins"
+
+[[twins-amy-may.party]]
+pokemon_id = "ledyba"
+level = 10
+moves = ["tackle", "supersonic"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[twins-amy-may.party]]
+pokemon_id = "spinarak"
+level = 10
+moves = ["poison-sting", "string-shot", "scary-face"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[twins-ann-anne]
+name = "Ann & Anne"
+trainer_class = "Twins"
+
+[[twins-ann-anne.party]]
+pokemon_id = "clefairy"
+level = 16
+moves = ["growl", "encore", "double-slap", "metronome"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[twins-ann-anne.party]]
+pokemon_id = "jigglypuff"
+level = 16
+moves = ["defense-curl", "disable", "pound", "sing"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[twins-jo-zoe]
+name = "Jo & Zoe"
+trainer_class = "Twins"
+
+[[twins-jo-zoe.party]]
+pokemon_id = "victreebel"
+level = 35
+moves = ["vine-whip", "sleep-powder", "sweet-scent", "razor-leaf"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[twins-jo-zoe.party]]
+pokemon_id = "vileplume"
+level = 35
+moves = ["absorb", "sweet-scent", "petal-dance", "stun-spore"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[twins-meg-peg]
+name = "Meg & Peg"
+trainer_class = "Twins"
+
+[[twins-meg-peg.party]]
+pokemon_id = "phanpy"
+level = 31
+moves = ["feint-attack", "fury-swipes", "lick", "rest"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[[twins-meg-peg.party]]
+pokemon_id = "teddiursa"
+level = 31
+moves = ["growl", "defense-curl", "flail", "take-down"]
+ivs = { hp = 16, attack = 12, defense = 16, sp_atk = 16, sp_def = 16, speed = 20 }
+
+[younger-mikey]
+name = "Younger Mikey"
+
+[[younger-mikey.party]]
+pokemon_id = "pidgey"
+level = 4
+moves = ["tackle"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[younger-mikey.party]]
+pokemon_id = "rattata"
+level = 4
+moves = ["tackle", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-albert]
+name = "Albert"
+trainer_class = "Youngster"
+
+[[youngster-albert.party]]
+pokemon_id = "rattata"
+level = 6
+moves = ["tackle", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-albert.party]]
+pokemon_id = "zubat"
+level = 8
+moves = ["leech-life", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-gordon]
+name = "Gordon"
+trainer_class = "Youngster"
+
+[[youngster-gordon.party]]
+pokemon_id = "wooper"
+level = 10
+moves = ["water-gun", "tail-whip"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-ian]
+name = "Ian"
+trainer_class = "Youngster"
+
+[[youngster-ian.party]]
+pokemon_id = "mankey"
+level = 10
+moves = ["low-kick", "leer", "scratch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-ian.party]]
+pokemon_id = "diglett"
+level = 12
+moves = ["growl", "scratch", "magnitude"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-jason]
+name = "Jason"
+trainer_class = "Youngster"
+
+[[youngster-jason.party]]
+pokemon_id = "sandslash"
+level = 33
+moves = ["sand-attack", "poison-sting", "swift", "slash"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-jason.party]]
+pokemon_id = "crobat"
+level = 33
+moves = ["bite", "confuse-ray", "wing-attack", "supersonic"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-joey]
+name = "Joey"
+trainer_class = "Youngster"
+
+[[youngster-joey.party]]
+pokemon_id = "rattata"
+level = 4
+moves = ["tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-owen]
+name = "Owen"
+trainer_class = "Youngster"
+
+[[youngster-owen.party]]
+pokemon_id = "growlithe"
+level = 35
+moves = ["ember", "leer", "flame-wheel", "take-down"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-samuel]
+name = "Samuel"
+trainer_class = "Youngster"
+
+[[youngster-samuel.party]]
+pokemon_id = "rattata"
+level = 7
+moves = ["tackle", "tail-whip", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-samuel.party]]
+pokemon_id = "sandshrew"
+level = 10
+moves = ["defense-curl", "scratch"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-samuel.party]]
+pokemon_id = "spearow"
+level = 8
+moves = ["growl", "leer", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[youngster-samuel.party]]
+pokemon_id = "spearow"
+level = 8
+moves = ["growl", "leer", "peck"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[youngster-warren]
+name = "Warren"
+trainer_class = "Youngster"
+
+[[youngster-warren.party]]
+pokemon_id = "fearow"
+level = 35
+moves = ["leer", "fury-attack", "pursuit", "mirror-move"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[younster-jimmy]
+name = "Younster Jimmy"
+
+[[younster-jimmy.party]]
+pokemon_id = "raticate"
+level = 33
+moves = ["hyper-fang", "scary-face", "pursuit", "quick-attack"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[[younster-jimmy.party]]
+pokemon_id = "arbok"
+level = 33
+moves = ["bite", "glare", "screech", "poison-sting"]
+ivs = { hp = 16, attack = 18, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }

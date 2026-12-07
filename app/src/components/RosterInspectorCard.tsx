@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ChevronRight, Dna, ExternalLink, Pencil, Skull, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Pencil, Skull, X } from "lucide-react";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
-import { TypeBadge } from "./TypeBadge";
+import { CategoryBadge, TypeBadge } from "./TypeBadge";
 import { getLocationDisplayName } from "../data/dex";
 import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
@@ -251,6 +251,7 @@ export function RosterInspectorCard({
   const [isPickingSwap, setIsPickingSwap] = useState(false);
   const [isEvolutionPickerOpen, setIsEvolutionPickerOpen] = useState(false);
   const [deathNoteDraft, setDeathNoteDraft] = useState("");
+  const [deathNoteSaved, setDeathNoteSaved] = useState(false);
 
   const caughtMons = useMemo(() => collectCaughtPokemon(bundle, run), [bundle, run]);
   const partyMons = useMemo(() => caughtMons.filter((m) => m.record.status === "party"), [caughtMons]);
@@ -265,8 +266,18 @@ export function RosterInspectorCard({
   useEffect(() => {
     setIsPickingSwap(false);
     setIsEvolutionPickerOpen(false);
+    setDeathNoteSaved(false);
+  }, [activeLocationId]);
+
+  useEffect(() => {
     setDeathNoteDraft(activeDeathNote);
   }, [activeLocationId, activeDeathNote]);
+
+  useEffect(() => {
+    if (!deathNoteSaved) return;
+    const timer = window.setTimeout(() => setDeathNoteSaved(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [deathNoteSaved]);
 
   const nextEvolutions = useMemo(
     () => (activeSelectedMon ? getNextEvolutions(bundle, activeSelectedMon.pokemonSlug) : []),
@@ -282,7 +293,7 @@ export function RosterInspectorCard({
 
   const metaRows = [
     { label: "Nature", value: resolveLabel(activeRecord.nature, bundle.natures, "Not set") },
-    { label: "Ability", value: resolveLabel(activeRecord.ability || activePokemon.abilities[0], bundle.abilities, "Not set") },
+    { label: "Ability", value: resolveLabel(activeRecord.ability, bundle.abilities, "—") },
     { label: "Held Item", value: resolveLabel(activeRecord.heldItem, bundle.items, "None") },
   ];
 
@@ -450,15 +461,16 @@ export function RosterInspectorCard({
         <span className="text-xs font-bold text-slate-700">Moves</span>
         <div className="grid grid-cols-2 gap-1.5">
           {Array.from({ length: 4 }).map((_, i) => {
-            const moveName = activeRecord.moves?.[i];
-            const moveEntry = moveName ? bundle.moves[moveName] : null;
+            const moveSlug = activeRecord.moves?.[i];
+            const moveEntry = moveSlug ? bundle.moves[moveSlug] : null;
+            const moveDisplay = moveEntry?.name ?? (moveSlug ? titleCaseSlug(moveSlug) : "—");
             return (
               <div key={`move-${i}`} className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-2">
-                <span className="truncate text-xs font-bold text-slate-900">{moveEntry?.name || moveName || "—"}</span>
+                <span className="truncate text-xs font-bold text-slate-900">{moveDisplay}</span>
                 {moveEntry ? (
                   <div className="mt-1 flex items-center justify-between border-t border-slate-100 pt-1">
                     <TypeBadge type={moveEntry.type} size="xs" />
-                    <span className="text-[10px] font-medium uppercase text-slate-500">{moveEntry.category}</span>
+                    <CategoryBadge category={moveEntry.category} />
                   </div>
                 ) : (
                   <span className="mt-1 text-[10px] text-slate-400">Not set</span>
@@ -472,13 +484,30 @@ export function RosterInspectorCard({
       {/* Death Note Input if status === "dead" */}
       {activeRecord.status === "dead" && (
         <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/50 p-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700">
-            <Skull className="h-3.5 w-3.5" />
-            Loss Note / Memorial
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700">
+              <Skull className="h-3.5 w-3.5" />
+              Loss Note / Memorial
+            </div>
+            {deathNoteSaved && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                <Check className="h-3 w-3" aria-hidden="true" />
+                Saved
+              </span>
+            )}
           </div>
           <textarea
             value={deathNoteDraft}
-            onChange={(e) => setDeathNoteDraft(e.target.value)}
+            onChange={(e) => {
+              setDeathNoteDraft(e.target.value);
+              if (deathNoteSaved) setDeathNoteSaved(false);
+            }}
+            onBlur={() => {
+              if (deathNoteDraft !== activeDeathNote) {
+                onSetPokemonStatus(activeSelectedMon.locationId, "dead", deathNoteDraft);
+                setDeathNoteSaved(true);
+              }
+            }}
             placeholder="Add memorial note (e.g. Crit by Whitney's Miltank Rollout)..."
             rows={2}
             className="w-full rounded-lg border border-rose-200 bg-white p-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
@@ -486,7 +515,10 @@ export function RosterInspectorCard({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => onSetPokemonStatus(activeSelectedMon.locationId, "dead", deathNoteDraft)}
+              onClick={() => {
+                onSetPokemonStatus(activeSelectedMon.locationId, "dead", deathNoteDraft);
+                setDeathNoteSaved(true);
+              }}
               className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-rose-700 cursor-pointer"
             >
               Save Note
@@ -514,7 +546,7 @@ export function RosterInspectorCard({
         </div>
         <button
           type="button"
-          onClick={() => runAction(() => onOpenTab("pokemon", activePokemon.species_slug, activePokemon.display_name))}
+          onClick={() => runAction(() => onOpenTab("pokemon", activeSelectedMon.pokemonSlug, activePokemon.display_name))}
           className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-600 transition-all hover:bg-slate-50 lg:min-h-0 cursor-pointer"
         >
           Pokédex Page

@@ -1,0 +1,933 @@
+# Pokémon Sword story progression order, Galar route/Wild Area adjacencies, encounters, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "grookey", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "scorbunny", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "sobble", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[postwick]
+name = "Postwick"
+story_order = 2
+is_encounter_area = false
+nearby = [
+  { location_id = "slumbering-weald", direction = "West" },
+  { location_id = "galar-route-1", direction = "North" },
+]
+trainer_ids = [
+  "hop-1-grookey-postwick",
+  "hop-1-scorbunny-postwick",
+  "hop-1-sobble-postwick",
+]
+
+[slumbering-weald]
+name = "Slumbering Weald"
+story_order = 3
+is_encounter_area = true
+nearby = [{ location_id = "postwick", direction = "East" }]
+trainer_ids = [
+  "hop-9-grookey-slumbering-weald",
+  "hop-9-scorbunny-slumbering-weald",
+  "hop-9-sobble-slumbering-weald",
+  "sordward-1-slumbering-weald",
+  "hop-10-grookey-slumber-weald-2",
+  "hop-10-scorbunny-slumbering-weald-2",
+  "hop-10-sobble-slumbering-weald-2",
+]
+
+[slumbering-weald.encounters]
+grass = [
+  { pokemon_id = "skwovet", min_level = 3, max_level = 5, rate = 25 },
+  { pokemon_id = "rookidee", min_level = 3, max_level = 5, rate = 25 },
+  { pokemon_id = "blipbug", min_level = 3, max_level = 5, rate = 25 },
+  { pokemon_id = "grubbin", min_level = 3, max_level = 5, rate = 15 },
+  { pokemon_id = "hoothoot", min_level = 4, max_level = 5, rate = 10 },
+]
+
+[galar-route-1]
+name = "Route 1"
+story_order = 4
+is_encounter_area = true
+nearby = [
+  { location_id = "postwick", direction = "South" },
+  { location_id = "wedgehurst", direction = "North" },
+]
+
+[galar-route-1.encounters]
+grass = [
+  { pokemon_id = "skwovet", min_level = 3, max_level = 5, rate = 30 },
+  { pokemon_id = "rookidee", min_level = 3, max_level = 5, rate = 25 },
+  { pokemon_id = "wooloo", min_level = 3, max_level = 5, rate = 20 },
+  { pokemon_id = "nickit", min_level = 4, max_level = 5, rate = 15 },
+  { pokemon_id = "blipbug", min_level = 3, max_level = 5, rate = 10 },
+]
+
+[wedgehurst]
+name = "Wedgehurst"
+story_order = 5
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-1", direction = "South" },
+  { location_id = "galar-route-2", direction = "North" },
+]
+trainer_ids = [
+  "sordward-and-shielber-double-wedgehurst",
+]
+
+[galar-route-2]
+name = "Route 2"
+story_order = 6
+is_encounter_area = true
+nearby = [
+  { location_id = "wedgehurst", direction = "South" },
+  { location_id = "rolling-fields", direction = "North" },
+]
+trainer_ids = [
+  "youngster-jake",
+  "lass-lauren",
+  "youngster-benjamin",
+  "hop-2-grookey-r2",
+  "hop-2-scorbunny-r2",
+  "hop-2-sobble-r2",
+]
+
+[galar-route-2.encounters]
+grass = [
+  { pokemon_id = "rookidee", min_level = 5, max_level = 7, rate = 20 },
+  { pokemon_id = "skwovet", min_level = 5, max_level = 7, rate = 20 },
+  { pokemon_id = "nickit", min_level = 5, max_level = 7, rate = 15 },
+  { pokemon_id = "zigzagoon-galar", min_level = 6, max_level = 7, rate = 15 },
+  { pokemon_id = "yamper", min_level = 6, max_level = 7, rate = 15 },
+  { pokemon_id = "seedot", min_level = 6, max_level = 7, rate = 10 },
+  { pokemon_id = "purrloin", min_level = 6, max_level = 7, rate = 5 },
+]
+surf = [
+  { pokemon_id = "chewtle", min_level = 6, max_level = 8, rate = 60 },
+  { pokemon_id = "arrokuda", min_level = 6, max_level = 8, rate = 40 },
+]
+
+[rolling-fields]
+name = "Rolling Fields"
+story_order = 7
+is_encounter_area = true
+nearby = [
+  { location_id = "galar-route-2", direction = "South" },
+  { location_id = "dappled-grove", direction = "West" },
+  { location_id = "west-lake-axewell", direction = "North" },
+  { location_id = "east-lake-axewell", direction = "Northeast" },
+  { location_id = "south-lake-miloch", direction = "East" },
+]
+
+[rolling-fields.encounters]
+grass = [
+  { pokemon_id = "bunnelby", min_level = 7, max_level = 10, rate = 20 },
+  { pokemon_id = "minccino", min_level = 7, max_level = 10, rate = 15 },
+  { pokemon_id = "pidove", min_level = 7, max_level = 10, rate = 15 },
+  { pokemon_id = "tyrogue", min_level = 8, max_level = 11, rate = 15 },
+  { pokemon_id = "combee", min_level = 7, max_level = 10, rate = 15 },
+  { pokemon_id = "mudbray", min_level = 9, max_level = 12, rate = 10 },
+  { pokemon_id = "onix", min_level = 10, max_level = 15, rate = 10 },
+]
+
+[dappled-grove]
+name = "Dappled Grove"
+story_order = 8
+is_encounter_area = true
+nearby = [
+  { location_id = "rolling-fields", direction = "East" },
+  { location_id = "watchtower-ruins", direction = "North" },
+]
+
+[dappled-grove.encounters]
+grass = [
+  { pokemon_id = "seedot", min_level = 8, max_level = 11, rate = 25 },
+  { pokemon_id = "hoothoot", min_level = 8, max_level = 11, rate = 20 },
+  { pokemon_id = "grubbin", min_level = 8, max_level = 11, rate = 20 },
+  { pokemon_id = "baltoy", min_level = 9, max_level = 12, rate = 15 },
+  { pokemon_id = "snorunt", min_level = 10, max_level = 12, rate = 10 },
+  { pokemon_id = "gossifleur", min_level = 9, max_level = 12, rate = 10 },
+]
+
+[watchtower-ruins]
+name = "Watchtower Ruins"
+story_order = 9
+is_encounter_area = true
+nearby = [
+  { location_id = "dappled-grove", direction = "South" },
+  { location_id = "west-lake-axewell", direction = "East" },
+]
+
+[watchtower-ruins.encounters]
+grass = [
+  { pokemon_id = "gastly", min_level = 11, max_level = 14, rate = 35 },
+  { pokemon_id = "woobat", min_level = 11, max_level = 14, rate = 25 },
+  { pokemon_id = "duskull", min_level = 11, max_level = 14, rate = 20 },
+  { pokemon_id = "purrloin", min_level = 11, max_level = 14, rate = 20 },
+]
+
+[west-lake-axewell]
+name = "West Lake Axewell"
+story_order = 10
+is_encounter_area = true
+nearby = [
+  { location_id = "rolling-fields", direction = "South" },
+  { location_id = "watchtower-ruins", direction = "West" },
+  { location_id = "east-lake-axewell", direction = "East" },
+  { location_id = "motostoke", direction = "North" },
+]
+
+[west-lake-axewell.encounters]
+grass = [
+  { pokemon_id = "wingull", min_level = 8, max_level = 11, rate = 25 },
+  { pokemon_id = "tympole", min_level = 8, max_level = 11, rate = 25 },
+  { pokemon_id = "purrloin", min_level = 8, max_level = 11, rate = 20 },
+  { pokemon_id = "krabby", min_level = 9, max_level = 12, rate = 15 },
+  { pokemon_id = "vulpix", min_level = 9, max_level = 12, rate = 15 },
+]
+
+[east-lake-axewell]
+name = "East Lake Axewell"
+story_order = 11
+is_encounter_area = true
+nearby = [
+  { location_id = "west-lake-axewell", direction = "West" },
+  { location_id = "axews-eye", direction = "East" },
+  { location_id = "north-lake-miloch", direction = "South" },
+  { location_id = "motostoke", direction = "North" },
+]
+
+[east-lake-axewell.encounters]
+grass = [
+  { pokemon_id = "wingull", min_level = 9, max_level = 12, rate = 25 },
+  { pokemon_id = "growlithe", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "pidove", min_level = 9, max_level = 12, rate = 20 },
+  { pokemon_id = "stunky", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "gastly", min_level = 10, max_level = 13, rate = 15 },
+]
+
+[axews-eye]
+name = "Axew's Eye"
+story_order = 12
+is_encounter_area = true
+nearby = [{ location_id = "east-lake-axewell", direction = "West" }]
+
+[axews-eye.encounters]
+grass = [
+  { pokemon_id = "axew", min_level = 14, max_level = 18, rate = 25 },
+  { pokemon_id = "machop", min_level = 13, max_level = 16, rate = 25 },
+  { pokemon_id = "corphish", min_level = 13, max_level = 16, rate = 25 },
+  { pokemon_id = "nincada", min_level = 13, max_level = 16, rate = 25 },
+]
+
+[south-lake-miloch]
+name = "South Lake Miloch"
+story_order = 13
+is_encounter_area = true
+nearby = [
+  { location_id = "rolling-fields", direction = "West" },
+  { location_id = "north-lake-miloch", direction = "North" },
+  { location_id = "giants-seat", direction = "East" },
+]
+
+[south-lake-miloch.encounters]
+grass = [
+  { pokemon_id = "tympole", min_level = 9, max_level = 12, rate = 25 },
+  { pokemon_id = "wingull", min_level = 9, max_level = 12, rate = 25 },
+  { pokemon_id = "nincada", min_level = 10, max_level = 13, rate = 20 },
+  { pokemon_id = "swinub", min_level = 10, max_level = 13, rate = 15 },
+  { pokemon_id = "delibird", min_level = 10, max_level = 13, rate = 15 },
+]
+
+[north-lake-miloch]
+name = "North Lake Miloch"
+story_order = 14
+is_encounter_area = true
+nearby = [
+  { location_id = "south-lake-miloch", direction = "South" },
+  { location_id = "east-lake-axewell", direction = "North" },
+  { location_id = "motostoke-riverbank", direction = "North" },
+]
+
+[north-lake-miloch.encounters]
+grass = [
+  { pokemon_id = "drifloon", min_level = 11, max_level = 14, rate = 25 },
+  { pokemon_id = "stunky", min_level = 11, max_level = 14, rate = 25 },
+  { pokemon_id = "krabby", min_level = 11, max_level = 14, rate = 25 },
+  { pokemon_id = "corphish", min_level = 11, max_level = 14, rate = 25 },
+]
+
+[motostoke]
+name = "Motostoke"
+story_order = 15
+is_encounter_area = false
+nearby = [
+  { location_id = "west-lake-axewell", direction = "South" },
+  { location_id = "galar-route-3", direction = "West" },
+  { location_id = "motostoke-outskirts", direction = "East" },
+]
+trainer_ids = [
+  "cafe-master-dwight",
+  "grunt-1-motostoke",
+  "grunt-2-motostoke",
+  "grunt-double-motostoke",
+  "hop-3-grookey-motostoke",
+  "hop-3-scorbunny-motostoke",
+  "hop-3-sobble-motostoke",
+  "madame-caroline",
+  "police-officer-raymond",
+  "marnie-1-motostoke",
+  "gym-trainer-darren",
+  "gym-trainer-chaka",
+  "gym-trainer-elle",
+  "leader-kabu",
+]
+
+[galar-route-3]
+name = "Route 3"
+story_order = 16
+is_encounter_area = true
+nearby = [
+  { location_id = "motostoke", direction = "East" },
+  { location_id = "galar-mine", direction = "West" },
+]
+trainer_ids = [
+  "lass-rei",
+  "schoolgirl-hannah",
+  "schoolboy-marvin",
+  "schoolgirl-kayleigh",
+  "postman-tad",
+  "schoolboy-peter",
+]
+
+[galar-route-3.encounters]
+grass = [
+  { pokemon_id = "gossifleur", min_level = 11, max_level = 14, rate = 20 },
+  { pokemon_id = "rookidee", min_level = 11, max_level = 14, rate = 20 },
+  { pokemon_id = "vulpix", min_level = 12, max_level = 14, rate = 15 },
+  { pokemon_id = "rolycoly", min_level = 11, max_level = 14, rate = 15 },
+  { pokemon_id = "sizzlipede", min_level = 12, max_level = 14, rate = 15 },
+  { pokemon_id = "machop", min_level = 12, max_level = 14, rate = 15 },
+]
+
+[galar-mine]
+name = "Galar Mine"
+story_order = 17
+is_encounter_area = true
+nearby = [
+  { location_id = "galar-route-3", direction = "East" },
+  { location_id = "galar-route-4", direction = "West" },
+]
+trainer_ids = [
+  "worker-keith",
+  "worker-georgia",
+  "worker-sandra",
+  "worker-russel",
+  "bede-1-galar-mine",
+  "grunt-double-galar-mine",
+]
+
+[galar-mine.encounters]
+grass = [
+  { pokemon_id = "rolycoly", min_level = 13, max_level = 16, rate = 25 },
+  { pokemon_id = "roggenrola", min_level = 13, max_level = 16, rate = 20 },
+  { pokemon_id = "timburr", min_level = 13, max_level = 16, rate = 20 },
+  { pokemon_id = "drilbur", min_level = 13, max_level = 16, rate = 15 },
+  { pokemon_id = "woobat", min_level = 13, max_level = 16, rate = 10 },
+  { pokemon_id = "carkol", min_level = 15, max_level = 17, rate = 10 },
+]
+
+[galar-route-4]
+name = "Route 4"
+story_order = 18
+is_encounter_area = true
+nearby = [
+  { location_id = "galar-mine", direction = "East" },
+  { location_id = "turffield", direction = "West" },
+]
+trainer_ids = [
+  "pokemon-breeder-jaime",
+  "poke-kid-shane",
+  "pokemon-breeder-bradley",
+  "poke-kid-mia",
+  "poke-kid-rhys",
+  "poke-kid-sunny",
+]
+
+[galar-route-4.encounters]
+grass = [
+  { pokemon_id = "yamper", min_level = 14, max_level = 17, rate = 20 },
+  { pokemon_id = "wooloo", min_level = 14, max_level = 17, rate = 20 },
+  { pokemon_id = "meowth-galar", min_level = 14, max_level = 17, rate = 15 },
+  { pokemon_id = "eevee", min_level = 14, max_level = 17, rate = 15 },
+  { pokemon_id = "electrike", min_level = 14, max_level = 17, rate = 15 },
+  { pokemon_id = "milcery", min_level = 14, max_level = 17, rate = 15 },
+]
+
+[turffield]
+name = "Turffield"
+story_order = 19
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-4", direction = "East" },
+  { location_id = "galar-route-5", direction = "East" },
+]
+trainer_ids = [
+  "gym-trainer-samuel",
+  "gym-trainer-mark",
+  "gym-trainer-leah",
+  "leader-milo",
+]
+
+[galar-route-5]
+name = "Route 5"
+story_order = 20
+is_encounter_area = true
+nearby = [
+  { location_id = "turffield", direction = "West" },
+  { location_id = "hulbury", direction = "East" },
+]
+trainer_ids = [
+  "reporter-gillian-cam",
+  "cook-stuart",
+  "pokemon-breeder-debra",
+  "pokemon-breeder-adrian",
+  "grunt-1-route-5",
+  "grunt-2-route-5",
+  "hop-4-grookey-r5",
+  "hop-4-scorbunny-r5",
+  "hop-4-sobble-r5",
+  "pokemon-breeder-denise",
+  "office-worker-gabrielle",
+]
+
+[galar-route-5.encounters]
+grass = [
+  { pokemon_id = "farfetchd-galar", min_level = 17, max_level = 20, rate = 20 },
+  { pokemon_id = "swirlix", min_level = 17, max_level = 20, rate = 15 },
+  { pokemon_id = "applin", min_level = 17, max_level = 20, rate = 15 },
+  { pokemon_id = "wobbuffet", min_level = 17, max_level = 20, rate = 15 },
+  { pokemon_id = "espurr", min_level = 17, max_level = 20, rate = 20 },
+  { pokemon_id = "dewpider", min_level = 17, max_level = 20, rate = 15 },
+]
+
+[hulbury]
+name = "Hulbury"
+story_order = 21
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-5", direction = "West" },
+  { location_id = "galar-mine-no-2", direction = "South" },
+]
+trainer_ids = [
+  "gym-trainer-julia",
+  "gym-trainer-heather",
+  "gym-trainer-lynn",
+  "leader-nessa",
+]
+
+[galar-mine-no-2]
+name = "Galar Mine No. 2"
+story_order = 22
+is_encounter_area = true
+nearby = [
+  { location_id = "hulbury", direction = "North" },
+  { location_id = "motostoke-outskirts", direction = "West" },
+]
+trainer_ids = [
+  "bede-2-galar-mine-2",
+  "worker-francis",
+  "worker-yvonne",
+  "rail-staff-vincent",
+]
+
+[galar-mine-no-2.encounters]
+grass = [
+  { pokemon_id = "chewtle", min_level = 20, max_level = 24, rate = 20 },
+  { pokemon_id = "shellos", min_level = 20, max_level = 24, rate = 20 },
+  { pokemon_id = "binacle", min_level = 20, max_level = 24, rate = 20 },
+  { pokemon_id = "stunfisk-galar", min_level = 21, max_level = 24, rate = 15 },
+  { pokemon_id = "noibat", min_level = 21, max_level = 24, rate = 15 },
+  { pokemon_id = "shuckle", min_level = 20, max_level = 24, rate = 10 },
+]
+
+[motostoke-outskirts]
+name = "Motostoke Outskirts"
+story_order = 23
+is_encounter_area = true
+nearby = [
+  { location_id = "galar-mine-no-2", direction = "East" },
+  { location_id = "motostoke", direction = "West" },
+]
+
+[motostoke-outskirts.encounters]
+grass = [
+  { pokemon_id = "sizzlipede", min_level = 21, max_level = 24, rate = 20 },
+  { pokemon_id = "impidimp", min_level = 21, max_level = 24, rate = 20 },
+  { pokemon_id = "hatenna", min_level = 21, max_level = 24, rate = 20 },
+  { pokemon_id = "vulpix", min_level = 21, max_level = 24, rate = 20 },
+  { pokemon_id = "zigzagoon-galar", min_level = 21, max_level = 24, rate = 20 },
+]
+
+[motostoke-riverbank]
+name = "Motostoke Riverbank"
+story_order = 24
+is_encounter_area = true
+nearby = [
+  { location_id = "north-lake-miloch", direction = "South" },
+  { location_id = "bridge-field", direction = "North" },
+]
+
+[motostoke-riverbank.encounters]
+grass = [
+  { pokemon_id = "growlithe", min_level = 25, max_level = 28, rate = 25 },
+  { pokemon_id = "electrike", min_level = 25, max_level = 28, rate = 25 },
+  { pokemon_id = "quagsire", min_level = 25, max_level = 28, rate = 25 },
+  { pokemon_id = "pelipper", min_level = 26, max_level = 29, rate = 25 },
+]
+
+[bridge-field]
+name = "Bridge Field"
+story_order = 25
+is_encounter_area = true
+nearby = [
+  { location_id = "motostoke-riverbank", direction = "South" },
+  { location_id = "stony-wilderness", direction = "North" },
+]
+
+[bridge-field.encounters]
+grass = [
+  { pokemon_id = "scraggy", min_level = 26, max_level = 30, rate = 25 },
+  { pokemon_id = "gothita", min_level = 26, max_level = 30, rate = 20 },
+  { pokemon_id = "pawniard", min_level = 26, max_level = 30, rate = 20 },
+  { pokemon_id = "cottonee", min_level = 26, max_level = 30, rate = 20 },
+  { pokemon_id = "mawile", min_level = 27, max_level = 31, rate = 15 },
+]
+
+[stony-wilderness]
+name = "Stony Wilderness"
+story_order = 26
+is_encounter_area = true
+nearby = [
+  { location_id = "bridge-field", direction = "South" },
+  { location_id = "giants-cap", direction = "West" },
+  { location_id = "giants-mirror", direction = "East" },
+  { location_id = "dusty-bowl", direction = "North" },
+]
+
+[stony-wilderness.encounters]
+grass = [
+  { pokemon_id = "sawk", min_level = 27, max_level = 31, rate = 20 },
+  { pokemon_id = "dwebble", min_level = 27, max_level = 31, rate = 20 },
+  { pokemon_id = "rhyhorn", min_level = 27, max_level = 31, rate = 20 },
+  { pokemon_id = "rufflet", min_level = 28, max_level = 31, rate = 20 },
+  { pokemon_id = "stonjourner", min_level = 28, max_level = 32, rate = 20 },
+]
+
+[giants-seat]
+name = "Giant's Seat"
+story_order = 27
+is_encounter_area = true
+nearby = [{ location_id = "south-lake-miloch", direction = "West" }]
+
+[giants-seat.encounters]
+grass = [
+  { pokemon_id = "steelix", min_level = 28, max_level = 32, rate = 25 },
+  { pokemon_id = "duraludon", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "bronzong", min_level = 28, max_level = 32, rate = 25 },
+  { pokemon_id = "glalie", min_level = 28, max_level = 32, rate = 25 },
+]
+
+[giants-cap]
+name = "Giant's Cap"
+story_order = 28
+is_encounter_area = true
+nearby = [
+  { location_id = "stony-wilderness", direction = "East" },
+  { location_id = "hammerlocke-hills", direction = "North" },
+]
+
+[giants-cap.encounters]
+grass = [
+  { pokemon_id = "vanillish", min_level = 28, max_level = 32, rate = 25 },
+  { pokemon_id = "golett", min_level = 28, max_level = 32, rate = 25 },
+  { pokemon_id = "impidimp", min_level = 28, max_level = 32, rate = 25 },
+  { pokemon_id = "cufant", min_level = 29, max_level = 33, rate = 25 },
+]
+
+[giants-mirror]
+name = "Giant's Mirror"
+story_order = 29
+is_encounter_area = true
+nearby = [{ location_id = "stony-wilderness", direction = "West" }]
+
+[giants-mirror.encounters]
+grass = [
+  { pokemon_id = "darumaka-galar", min_level = 29, max_level = 33, rate = 25 },
+  { pokemon_id = "klink", min_level = 29, max_level = 33, rate = 25 },
+  { pokemon_id = "elgyem", min_level = 29, max_level = 33, rate = 25 },
+  { pokemon_id = "clefairy", min_level = 29, max_level = 33, rate = 25 },
+]
+
+[dusty-bowl]
+name = "Dusty Bowl"
+story_order = 30
+is_encounter_area = true
+nearby = [
+  { location_id = "stony-wilderness", direction = "South" },
+  { location_id = "hammerlocke-hills", direction = "North" },
+  { location_id = "lake-of-outrage", direction = "West" },
+]
+
+[dusty-bowl.encounters]
+grass = [
+  { pokemon_id = "silicobra", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "trapinch", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "deino", min_level = 32, max_level = 35, rate = 25 },
+  { pokemon_id = "jangmo-o", min_level = 32, max_level = 35, rate = 25 },
+]
+
+[hammerlocke-hills]
+name = "Hammerlocke Hills"
+story_order = 31
+is_encounter_area = true
+nearby = [
+  { location_id = "dusty-bowl", direction = "South" },
+  { location_id = "giants-cap", direction = "South" },
+  { location_id = "hammerlocke", direction = "North" },
+]
+
+[hammerlocke-hills.encounters]
+grass = [
+  { pokemon_id = "carkol", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "boldore", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "machoke", min_level = 30, max_level = 34, rate = 25 },
+  { pokemon_id = "dusknoir", min_level = 32, max_level = 36, rate = 25 },
+]
+
+[lake-of-outrage]
+name = "Lake of Outrage"
+story_order = 32
+is_encounter_area = true
+nearby = [{ location_id = "dusty-bowl", direction = "East" }]
+
+[lake-of-outrage.encounters]
+grass = [
+  { pokemon_id = "dreepy", min_level = 38, max_level = 42, rate = 20 },
+  { pokemon_id = "turtonator", min_level = 38, max_level = 42, rate = 20 },
+  { pokemon_id = "ditto", min_level = 38, max_level = 42, rate = 20 },
+  { pokemon_id = "gastrodon", min_level = 38, max_level = 42, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 38, max_level = 42, rate = 20 },
+]
+
+[hammerlocke]
+name = "Hammerlocke"
+story_order = 33
+is_encounter_area = false
+nearby = [
+  { location_id = "hammerlocke-hills", direction = "South" },
+  { location_id = "galar-route-6", direction = "West" },
+  { location_id = "galar-route-7", direction = "East" },
+  { location_id = "energy-plant", direction = "North" },
+]
+trainer_ids = [
+  "black-belt-brian",
+  "cafe-master-bernard",
+  "gym-trainer-sebastian",
+  "gym-trainer-camilla",
+  "gym-trainer-aria",
+  "leader-raihan",
+]
+
+[galar-route-6]
+name = "Route 6"
+story_order = 34
+is_encounter_area = true
+nearby = [
+  { location_id = "hammerlocke", direction = "East" },
+  { location_id = "stow-on-side", direction = "West" },
+]
+trainer_ids = [
+  "grunt-1-route-6",
+  "grunt-2-route-6",
+  "beauty-anita",
+  "doctor-iwan-evelyn",
+  "backpacker-diane",
+  "model-nicola",
+  "backpacker-ruth",
+  "artist-duncan",
+]
+
+[galar-route-6.encounters]
+grass = [
+  { pokemon_id = "silicobra", min_level = 28, max_level = 31, rate = 20 },
+  { pokemon_id = "helioptile", min_level = 28, max_level = 31, rate = 20 },
+  { pokemon_id = "yamask-galar", min_level = 28, max_level = 31, rate = 20 },
+  { pokemon_id = "axew", min_level = 29, max_level = 32, rate = 15 },
+  { pokemon_id = "heatmor", min_level = 29, max_level = 32, rate = 15 },
+  { pokemon_id = "durant", min_level = 29, max_level = 32, rate = 10 },
+]
+
+[stow-on-side]
+name = "Stow-on-Side"
+story_order = 35
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-6", direction = "East" },
+  { location_id = "glimwood-tangle", direction = "North" },
+]
+trainer_ids = [
+  "hop-5-grookey-stow-on-side",
+  "hop-5-scorbunny-stow-on-side",
+  "hop-5-sobble-stow-on-side",
+  "gym-trainer-ian",
+  "gym-trainer-claire",
+  "gym-trainer-simon",
+  "leader-bea",
+  "bede-3-stow-on-side",
+]
+
+[glimwood-tangle]
+name = "Glimwood Tangle"
+story_order = 36
+is_encounter_area = true
+nearby = [
+  { location_id = "stow-on-side", direction = "South" },
+  { location_id = "ballonlea", direction = "North" },
+]
+trainer_ids = [
+  "cook-derek",
+  "rail-staff-robert-jacqueline",
+  "madame-judy",
+  "pokemon-breeder-elena",
+]
+
+[glimwood-tangle.encounters]
+grass = [
+  { pokemon_id = "impidimp", min_level = 33, max_level = 36, rate = 20 },
+  { pokemon_id = "morgrem", min_level = 34, max_level = 36, rate = 15 },
+  { pokemon_id = "hattrem", min_level = 34, max_level = 36, rate = 15 },
+  { pokemon_id = "sinistea", min_level = 34, max_level = 36, rate = 15 },
+  { pokemon_id = "shiinotic", min_level = 34, max_level = 36, rate = 15 },
+  { pokemon_id = "indeedee-male", min_level = 34, max_level = 36, rate = 10 },
+  { pokemon_id = "passimian", min_level = 34, max_level = 36, rate = 10 },
+]
+
+[ballonlea]
+name = "Ballonlea"
+story_order = 37
+is_encounter_area = false
+nearby = [{ location_id = "glimwood-tangle", direction = "South" }]
+trainer_ids = [
+  "gym-trainer-annette",
+  "gym-trainer-teresa",
+  "gym-trainer-theodora",
+  "leader-opal",
+]
+
+[galar-route-7]
+name = "Route 7"
+story_order = 38
+is_encounter_area = true
+nearby = [
+  { location_id = "hammerlocke", direction = "West" },
+  { location_id = "galar-route-8", direction = "North" },
+  { location_id = "galar-route-9", direction = "East" },
+]
+trainer_ids = [
+  "hop-6-grookey-r7",
+  "hop-6-scorbunny-r7",
+  "hop-6-sobble-r7",
+  "model-mila",
+  "cabbie-bruce",
+]
+
+[galar-route-7.encounters]
+grass = [
+  { pokemon_id = "thievul", min_level = 36, max_level = 39, rate = 20 },
+  { pokemon_id = "liepard", min_level = 36, max_level = 39, rate = 20 },
+  { pokemon_id = "corvisquire", min_level = 36, max_level = 39, rate = 20 },
+  { pokemon_id = "perrserker", min_level = 37, max_level = 40, rate = 20 },
+  { pokemon_id = "morpeko-full-belly", min_level = 37, max_level = 40, rate = 20 },
+]
+
+[galar-route-8]
+name = "Route 8"
+story_order = 39
+is_encounter_area = true
+nearby = [
+  { location_id = "galar-route-7", direction = "South" },
+  { location_id = "circhester", direction = "North" },
+]
+trainer_ids = [
+  "doctor-joanna",
+  "backpacker-barbara",
+  "musician-charles",
+  "office-worker-jordan-allison",
+  "police-officer-bobby",
+]
+
+[galar-route-8.encounters]
+grass = [
+  { pokemon_id = "falinks", min_level = 38, max_level = 41, rate = 25 },
+  { pokemon_id = "snom", min_level = 38, max_level = 41, rate = 20 },
+  { pokemon_id = "snover", min_level = 38, max_level = 41, rate = 20 },
+  { pokemon_id = "pawniard", min_level = 38, max_level = 41, rate = 20 },
+  { pokemon_id = "togedemaru", min_level = 38, max_level = 41, rate = 15 },
+]
+
+[circhester]
+name = "Circhester"
+story_order = 40
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-8", direction = "South" },
+  { location_id = "galar-route-9", direction = "East" },
+]
+trainer_ids = [
+  "gym-trainer-abigail",
+  "gym-trainer-kiera",
+  "gym-trainer-oliver",
+  "gym-trainer-wendy",
+  "leader-gordie",
+  "game-freaks-morimoto",
+]
+
+[galar-route-9]
+name = "Route 9"
+story_order = 41
+is_encounter_area = true
+nearby = [
+  { location_id = "circhester", direction = "West" },
+  { location_id = "galar-route-7", direction = "West" },
+  { location_id = "spikemuth", direction = "East" },
+]
+trainer_ids = [
+  "fisher-harriet",
+  "dancer-zoe",
+  "grunt-circhester-bay",
+  "black-belt-carter",
+  "swimmer-jacob",
+  "fisher-marina",
+  "black-belt-reece",
+  "swimmer-logan",
+  "swimmer-scarlett",
+  "swimmer-layla",
+  "musician-owen-andrea",
+  "marnie-2-r9",
+  "gentleman-caden",
+]
+
+[galar-route-9.encounters]
+grass = [
+  { pokemon_id = "clobbopus", min_level = 39, max_level = 42, rate = 25 },
+  { pokemon_id = "pincurchin", min_level = 39, max_level = 42, rate = 20 },
+  { pokemon_id = "pelipper", min_level = 39, max_level = 42, rate = 20 },
+  { pokemon_id = "mareanie", min_level = 39, max_level = 42, rate = 20 },
+  { pokemon_id = "octillery", min_level = 40, max_level = 43, rate = 15 },
+]
+surf = [
+  { pokemon_id = "wailmer", min_level = 39, max_level = 42, rate = 40 },
+  { pokemon_id = "mantyke", min_level = 39, max_level = 42, rate = 30 },
+  { pokemon_id = "bergmite", min_level = 39, max_level = 42, rate = 30 },
+]
+
+[spikemuth]
+name = "Spikemuth"
+story_order = 42
+is_encounter_area = false
+nearby = [{ location_id = "galar-route-9", direction = "West" }]
+trainer_ids = [
+  "grunt-1-spikemuth-gym",
+  "grunt-3-spikemuth-gym",
+  "grunt-2-spikemuth-gym",
+  "grunt-4-spikemuth-gym",
+  "grunt-5-double-spikemuth-gym",
+  "leader-piers",
+]
+
+[galar-route-10]
+name = "Route 10"
+story_order = 43
+is_encounter_area = true
+nearby = [
+  { location_id = "hammerlocke", direction = "South" },
+  { location_id = "wyndon", direction = "North" },
+]
+trainer_ids = [
+  "doctor-graham",
+  "hiker-douglas",
+  "office-worker-ronald",
+  "cabbie-geoffrey",
+  "postman-harper",
+  "hiker-donald",
+  "gentleman-glenn",
+]
+
+[galar-route-10.encounters]
+grass = [
+  { pokemon_id = "darumaka-galar", min_level = 42, max_level = 46, rate = 20 },
+  { pokemon_id = "mr-mime-galar", min_level = 42, max_level = 46, rate = 20 },
+  { pokemon_id = "stonjourner", min_level = 42, max_level = 46, rate = 15 },
+  { pokemon_id = "sneasel", min_level = 42, max_level = 46, rate = 15 },
+  { pokemon_id = "snom", min_level = 42, max_level = 46, rate = 15 },
+  { pokemon_id = "duraludon", min_level = 43, max_level = 47, rate = 15 },
+]
+
+[wyndon]
+name = "Wyndon"
+story_order = 44
+is_encounter_area = false
+nearby = [
+  { location_id = "galar-route-10", direction = "South" },
+  { location_id = "rose-tower", direction = "North" },
+  { location_id = "wyndon-stadium", direction = "North" },
+]
+trainer_ids = [
+  "league-staff-isaac",
+  "gym-leader-nessa-champion-cup",
+  "gym-leader-bea-champion-cup",
+  "gym-leader-raihan-champion-cup",
+  "champion-leon-scorbunny",
+]
+
+[rose-tower]
+name = "Rose Tower"
+story_order = 45
+is_encounter_area = false
+nearby = [{ location_id = "wyndon", direction = "South" }]
+trainer_ids = [
+  "macro-cosmoss-eric",
+  "macro-cosmoss-elijah",
+  "macro-cosmoss-jane-mateo",
+  "macro-cosmoss-kevin-carla",
+  "macro-cosmoss-adalyn-justin",
+  "oleana-rose-tower",
+]
+
+[wyndon-stadium]
+name = "Wyndon Stadium"
+story_order = 46
+is_encounter_area = false
+nearby = [{ location_id = "wyndon", direction = "South" }]
+trainer_ids = [
+  "champion-cup-marnie",
+  "champion-cup-hop",
+  "champion-cup-bede",
+  "champion-leon",
+]
+
+[energy-plant]
+name = "Hammerlocke Energy Plant"
+story_order = 47
+is_encounter_area = false
+nearby = [{ location_id = "hammerlocke", direction = "South" }]
+trainer_ids = [
+  "chairman-rose",
+  "sordward-3-energy-plant",
+]

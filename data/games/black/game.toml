@@ -1,0 +1,16 @@
+[game]
+id = "black"
+name = "Pokémon Black"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "black"
+version_group = "black-white"
+generation = 5
+region = "unova"
+pokedex = "original-unova"
+include_extra_forms = ["basculin-blue-striped"]
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

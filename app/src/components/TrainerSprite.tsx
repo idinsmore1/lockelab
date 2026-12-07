@@ -2,13 +2,69 @@ import { useEffect, useState, type ReactElement } from "react";
 import {
   getBossVsSpriteObjectPosition,
   getBossVsSpriteUrls,
+  getDualTrainerSpriteUrls,
   getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
+  type PokemonSpriteUrls,
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
 
+type SpriteGameMeta = Pick<GameMeta, "generation"> &
+  Partial<Pick<GameMeta, "region" | "id">>;
+
+function FallbackSpriteImg({
+  urls,
+  alt = "",
+  ariaHidden,
+  width,
+  height,
+  className,
+  style,
+}: {
+  urls: PokemonSpriteUrls;
+  alt?: string;
+  ariaHidden?: boolean;
+  width?: number;
+  height?: number;
+  className: string;
+  style?: React.CSSProperties;
+}): ReactElement | null {
+  const [src, setSrc] = useState<string>(urls.primary);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(urls.primary);
+    setFailed(false);
+  }, [urls.primary]);
+
+  if (failed) {
+    return null;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      aria-hidden={ariaHidden}
+      width={width}
+      height={height}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (src !== urls.fallback) {
+          setSrc(urls.fallback);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className={className}
+      style={style}
+    />
+  );
+}
+
 export interface TrainerSpriteProps {
-  meta: Pick<GameMeta, "generation">;
+  meta: SpriteGameMeta;
   trainer: Pick<
     TrainerEntry,
     "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type"
@@ -48,6 +104,7 @@ export function TrainerSprite({
   size = 88,
   className = "",
 }: TrainerSpriteProps): ReactElement | null {
+  const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getTrainerSpriteUrls(meta, trainer);
   const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
   const [failed, setFailed] = useState(false);
@@ -57,15 +114,37 @@ export function TrainerSprite({
     setFailed(false);
   }, [urls?.primary]);
 
-  if (!urls || !src || failed) {
-    return null;
-  }
-
   const frameClass =
     (trainer.specialty_type
       ? SPECIALTY_FRAME_CLASSES[trainer.specialty_type]
       : undefined) ??
     "border-indigo-200/80 bg-gradient-to-b from-slate-50 to-indigo-50/60";
+
+  if (dualUrls) {
+    return (
+      <div
+        style={size ? { width: size, height: size } : undefined}
+        className={`relative flex shrink-0 items-end justify-center overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
+      >
+        <FallbackSpriteImg
+          urls={dualUrls[0]}
+          alt={`${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`}
+          className="h-[88%] w-[64%] -mr-4 object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <FallbackSpriteImg
+          urls={dualUrls[1]}
+          ariaHidden
+          className="h-[88%] w-[64%] -ml-4 object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+      </div>
+    );
+  }
+
+  if (!urls || !src || failed) {
+    return null;
+  }
 
   return (
     <div
@@ -94,7 +173,7 @@ export function TrainerSprite({
 }
 
 export interface BossVsSpriteProps {
-  meta: Pick<GameMeta, "generation">;
+  meta: SpriteGameMeta;
   trainer: Pick<
     TrainerEntry,
     "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
@@ -111,6 +190,7 @@ export function BossVsSprite({
   trainer,
   className = "",
 }: BossVsSpriteProps): ReactElement | null {
+  const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getBossVsSpriteUrls(meta, trainer);
   const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
   const [failed, setFailed] = useState(false);
@@ -119,6 +199,32 @@ export function BossVsSprite({
     setSrc(urls?.primary ?? null);
     setFailed(false);
   }, [urls?.primary]);
+
+  if (dualUrls) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none flex items-end justify-end overflow-hidden select-none ${className}`.trim()}
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, black 18%)",
+          WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 18%)",
+        }}
+      >
+        <FallbackSpriteImg
+          urls={dualUrls[0]}
+          ariaHidden
+          className="h-full w-[62%] -mr-5 object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <FallbackSpriteImg
+          urls={dualUrls[1]}
+          ariaHidden
+          className="h-full w-[62%] object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+      </div>
+    );
+  }
 
   if (!urls || !src || failed) {
     return null;
@@ -157,7 +263,7 @@ export function BossVsSprite({
 }
 
 export interface TrainerOverworldIconProps {
-  meta: Pick<GameMeta, "generation">;
+  meta: SpriteGameMeta;
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
   className?: string;
 }
@@ -171,6 +277,7 @@ export function TrainerOverworldIcon({
   trainer,
   className = "",
 }: TrainerOverworldIconProps): ReactElement | null {
+  const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getTrainerOverworldSpriteUrls(meta, trainer);
   const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
   const [failed, setFailed] = useState(false);
@@ -179,6 +286,29 @@ export function TrainerOverworldIcon({
     setSrc(urls?.primary ?? null);
     setFailed(false);
   }, [urls?.primary]);
+
+  if (dualUrls) {
+    return (
+      <span className={`inline-flex shrink-0 items-center ${className}`.trim()} aria-hidden="true">
+        <FallbackSpriteImg
+          urls={dualUrls[0]}
+          ariaHidden
+          width={24}
+          height={24}
+          className="inline-block h-6 w-6 shrink-0 object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <FallbackSpriteImg
+          urls={dualUrls[1]}
+          ariaHidden
+          width={24}
+          height={24}
+          className="-ml-2 inline-block h-6 w-6 shrink-0 object-contain object-bottom"
+          style={{ imageRendering: "pixelated" }}
+        />
+      </span>
+    );
+  }
 
   if (!urls || !src || failed) {
     return null;

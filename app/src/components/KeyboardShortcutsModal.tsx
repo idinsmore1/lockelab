@@ -1,12 +1,19 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { X, Sparkles, Play, Check, ArrowRight } from "lucide-react";
 import { ModalShell } from "./ModalShell";
+import { readWithLegacyMigration } from "../state/storage";
 
-export const SHORTCUTS_TOUR_STORAGE_KEY = "catchem:shortcuts-tour-seen:v1";
+export const SHORTCUTS_TOUR_STORAGE_KEY = "lockelab:shortcuts-tour-seen:v1";
+export const LEGACY_SHORTCUTS_TOUR_STORAGE_KEY = "catchem:shortcuts-tour-seen:v1";
 
 export function hasSeenShortcutsTour(): boolean {
   try {
-    return localStorage.getItem(SHORTCUTS_TOUR_STORAGE_KEY) === "true";
+    return (
+      readWithLegacyMigration(
+        SHORTCUTS_TOUR_STORAGE_KEY,
+        LEGACY_SHORTCUTS_TOUR_STORAGE_KEY,
+      ) === "true"
+    );
   } catch {
     return false;
   }
@@ -14,7 +21,10 @@ export function hasSeenShortcutsTour(): boolean {
 
 export function markShortcutsTourSeen(): void {
   try {
-    localStorage.setItem(SHORTCUTS_TOUR_STORAGE_KEY, "true");
+    if (typeof globalThis !== "undefined" && globalThis.localStorage) {
+      globalThis.localStorage.setItem(SHORTCUTS_TOUR_STORAGE_KEY, "true");
+      globalThis.localStorage.removeItem(LEGACY_SHORTCUTS_TOUR_STORAGE_KEY);
+    }
   } catch {
     // Ignore storage errors (private mode / quotas)
   }
@@ -99,7 +109,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
           </div>
           <div>
             <h2 className="text-lg font-semibold text-white">Keyboard Shortcuts</h2>
-            <p className="text-xs text-slate-400">Navigate and command Catch'Em instantly</p>
+            <p className="text-xs text-slate-400">Navigate and command LockeLab instantly</p>
           </div>
         </div>
       }
@@ -264,15 +274,25 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [completedFlash, setCompletedFlash] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
+  const advanceTimerRef = useRef<number | null>(null);
 
-  // Reset internal step state when isOpen transitions to true
+  const clearAdvanceTimer = useCallback(() => {
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+  }, []);
+
+  // Reset internal step state when isOpen transitions to true and clear timers on close/unmount
   useEffect(() => {
+    clearAdvanceTimer();
     if (isOpen) {
       setCurrentStepIdx(0);
       setCompletedFlash(false);
       setIsFinishing(false);
     }
-  }, [isOpen]);
+    return clearAdvanceTimer;
+  }, [isOpen, clearAdvanceTimer]);
 
   // Report current expected action back to parent so unified key handlers stay in sync
   useEffect(() => {
@@ -283,20 +303,23 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   const advanceStep = useCallback(() => {
     if (isFinishing || completedFlash) return;
     setCompletedFlash(true);
+    clearAdvanceTimer();
 
     if (currentStepIdx >= TOUR_STEPS.length - 1) {
       setIsFinishing(true);
-      setTimeout(() => {
+      advanceTimerRef.current = window.setTimeout(() => {
+        advanceTimerRef.current = null;
         markShortcutsTourSeen();
         onComplete();
       }, 900);
     } else {
-      setTimeout(() => {
+      advanceTimerRef.current = window.setTimeout(() => {
+        advanceTimerRef.current = null;
         setCompletedFlash(false);
         setCurrentStepIdx((prev) => prev + 1);
       }, 550);
     }
-  }, [completedFlash, currentStepIdx, isFinishing, onComplete]);
+  }, [clearAdvanceTimer, completedFlash, currentStepIdx, isFinishing, onComplete]);
 
   // Unified trigger from App.tsx's single keyboard handler
   useEffect(() => {
@@ -312,12 +335,13 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   const progressPercent = Math.round(((currentStepIdx + (isFinishing ? 1 : 0)) / TOUR_STEPS.length) * 100);
 
   const handleDismiss = (): void => {
+    clearAdvanceTimer();
     markShortcutsTourSeen();
     onDismiss();
   };
 
   return (
-    <div className="shortcut-tour-enter fixed bottom-5 left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2">
+    <div className="shortcut-tour-enter fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2 md:bottom-5">
       <div className="ce-force-dark-slate relative rounded-2xl border border-slate-700/90 bg-[#161e2e]/95 text-white shadow-2xl backdrop-blur-md overflow-hidden">
         <div className="h-1 w-full bg-slate-800">
           <div
@@ -371,7 +395,7 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
               <div>
                 <h4 className="text-base font-semibold text-emerald-400">You're all set!</h4>
                 <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                  You've mastered Catch'Em keyboard navigation. Enjoy your run!
+                  You've mastered LockeLab keyboard navigation. Enjoy your run!
                 </p>
               </div>
             ) : (

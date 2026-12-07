@@ -1,0 +1,16 @@
+[game]
+id = "violet"
+name = "Pokémon Violet"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "violet"
+version_group = "scarlet-violet"
+generation = 9
+region = "paldea"
+pokedex = "paldea"
+include_extra_forms = ["dudunsparce-three-segment"]
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

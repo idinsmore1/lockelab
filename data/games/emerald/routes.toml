@@ -1,0 +1,1161 @@
+# Pokémon Emerald story progression order, route adjacencies, and trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "treecko", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "torchic", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "mudkip", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[littleroot-town]
+story_order = 2
+nearby = [{ location_id = "hoenn-route-101", direction = "North" }]
+
+[hoenn-route-101]
+story_order = 3
+nearby = [
+  { location_id = "littleroot-town", direction = "South" },
+  { location_id = "oldale-town", direction = "North" },
+]
+
+[oldale-town]
+name = "Oldale Town"
+story_order = 4
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-101", direction = "South" },
+  { location_id = "hoenn-route-103", direction = "North" },
+  { location_id = "hoenn-route-102", direction = "West" },
+]
+
+[hoenn-route-103]
+story_order = 5
+nearby = [
+  { location_id = "oldale-town", direction = "South" },
+  { location_id = "hoenn-route-110", direction = "East" },
+]
+trainer_ids = [
+  "rival-1-mudkip-r103",
+  "rival-1-torchic-r103",
+  "rival-1-treecko-r103",
+  "aroma-lady-daisy",
+  "twins-amy-liv",
+  "pokefan-miguel",
+  "fisherman-andrew",
+  "black-belt-rhett",
+  "guitarist-marcos",
+  "swimmer-isabelle",
+  "swimmer-pete",
+]
+
+[hoenn-route-102]
+story_order = 6
+nearby = [
+  { location_id = "oldale-town", direction = "East" },
+  { location_id = "petalburg-city", direction = "West" },
+]
+trainer_ids = [
+  "gatekeeper-calvin",
+  "bug-catcher-rick",
+  "youngster-allen",
+  "lass-tiana",
+]
+
+[petalburg-city]
+story_order = 7
+nearby = [
+  { location_id = "hoenn-route-102", direction = "East" },
+  { location_id = "hoenn-route-104", direction = "West" },
+]
+trainer_ids = [
+  "cooltrainer-mary",
+  "cooltrainer-george",
+  "cooltrainer-randall",
+  "cooltrainer-parker",
+  "cooltrainer-jody",
+  "cooltrainer-alexia",
+  "cooltrainer-berke",
+  "leader-norman",
+]
+
+[hoenn-route-104]
+story_order = 8
+nearby = [
+  { location_id = "petalburg-city", direction = "East" },
+  { location_id = "petalburg-woods", direction = "North" },
+  { location_id = "rustboro-city", direction = "North" },
+  { location_id = "hoenn-route-105", direction = "South" },
+]
+trainer_ids = [
+  "youngster-billy",
+  "fisherman-darian",
+  "lass-cindy",
+  "rich-boy-winston",
+  "lass-haley",
+  "twins-gina-mia",
+  "fisherman-ivan",
+  "rustboro-brendan-mudkip",
+  "rustboro-brendan-treecko",
+  "rustboro-brendan-torchic",
+  "rustboro-may-mudkip",
+  "rustboro-may-treecko",
+  "rustboro-may-torchic",
+]
+
+[petalburg-woods]
+story_order = 9
+nearby = [{ location_id = "hoenn-route-104", direction = "South" }]
+trainer_ids = [
+  "bug-catcher-lyle",
+  "aqua-grunt-petalburg-woods",
+  "bug-catcher-james",
+]
+
+[rustboro-city]
+story_order = 10
+nearby = [
+  { location_id = "hoenn-route-104", direction = "South" },
+  { location_id = "hoenn-route-116", direction = "East" },
+  { location_id = "hoenn-route-115", direction = "North" },
+]
+trainer_ids = [
+  "youngster-josh",
+  "youngster-tommy",
+  "hiker-marc",
+  "leader-roxanne",
+]
+
+[hoenn-route-116]
+story_order = 11
+nearby = [
+  { location_id = "rustboro-city", direction = "West" },
+  { location_id = "rusturf-tunnel", direction = "East" },
+]
+trainer_ids = [
+  "bug-catcher-jose",
+  "youngster-joey",
+  "school-kid-karen",
+  "hiker-clark",
+  "youngster-johnson",
+  "hiker-devan",
+  "lady-sarah",
+  "rich-boy-dawson",
+  "school-kid-jerry",
+  "lass-janice",
+]
+
+[rusturf-tunnel]
+story_order = 12
+nearby = [
+  { location_id = "hoenn-route-116", direction = "West" },
+  { location_id = "verdanturf-town", direction = "East" },
+]
+trainer_ids = [
+  "aqua-grunt-rustboro-tunnel",
+  "hiker-mike",
+]
+
+[hoenn-route-105]
+story_order = 13
+nearby = [
+  { location_id = "hoenn-route-104", direction = "North" },
+  { location_id = "hoenn-route-106", direction = "South" },
+]
+trainer_ids = [
+  "swimmer-imani",
+  "swimmer-dominik",
+  "ruin-maniac-foster",
+  "swimmer-beverly",
+  "ruin-maniac-andres",
+  "bird-keeper-josue",
+  "swimmer-luis",
+]
+
+[hoenn-route-106]
+story_order = 14
+nearby = [
+  { location_id = "hoenn-route-105", direction = "North" },
+  { location_id = "granite-cave", direction = "West" },
+  { location_id = "dewford-town", direction = "East" },
+]
+trainer_ids = [
+  "fisherman-ned",
+  "fisherman-elliot",
+  "swimmer-douglas",
+  "swimmer-kyla",
+]
+
+[dewford-town]
+story_order = 15
+nearby = [
+  { location_id = "hoenn-route-106", direction = "West" },
+  { location_id = "hoenn-route-107", direction = "East" },
+]
+trainer_ids = [
+  "battle-girl-laura",
+  "battle-girl-lilith",
+  "sailor-brenden",
+  "black-belt-takao",
+  "black-belt-cristian",
+  "battle-girl-jocelyn",
+  "leader-brawly",
+]
+
+[granite-cave]
+story_order = 16
+nearby = [{ location_id = "hoenn-route-106", direction = "East" }]
+
+[hoenn-route-107]
+story_order = 17
+nearby = [
+  { location_id = "dewford-town", direction = "West" },
+  { location_id = "hoenn-route-108", direction = "East" },
+]
+trainer_ids = [
+  "swimmer-denise",
+  "swimmer-tony",
+  "sis-bro-lisa-ray",
+  "swimmer-darrin",
+  "swimmer-beth",
+  "triathlete-camron",
+]
+
+[hoenn-route-108]
+story_order = 18
+nearby = [
+  { location_id = "hoenn-route-107", direction = "West" },
+  { location_id = "abandoned-ship", direction = "Inside" },
+  { location_id = "hoenn-route-109", direction = "East" },
+]
+trainer_ids = [
+  "swimmer-missy",
+  "swimmer-matthew",
+  "swimmer-tara",
+  "cooltrainer-carolina",
+  "sailor-cory",
+  "swimmer-jerome",
+]
+
+[abandoned-ship]
+story_order = 19
+nearby = [{ location_id = "hoenn-route-108", direction = "Outside" }]
+trainer_ids = [
+  "beauty-thalia",
+  "youngster-demetrius",
+  "sailor-duncan",
+  "tuber-charlie",
+  "ruin-maniac-garrison",
+  "tuber-jani",
+  "youg-couple-kira-dan",
+]
+
+[hoenn-route-109]
+story_order = 20
+nearby = [
+  { location_id = "hoenn-route-108", direction = "West" },
+  { location_id = "slateport-city", direction = "North" },
+]
+trainer_ids = [
+  "sailor-huey",
+  "sailor-edmond",
+  "tuber-hailey",
+  "tuber-ricky",
+  "tuber-lola",
+  "tuber-chandler",
+  "tuber-simon",
+  "beauty-johanna",
+  "sailor-dwayne",
+  "fisherman-carter",
+  "bird-keeper-elijah",
+  "tuber-austina",
+  "tuber-gwen",
+  "swimmer-alice",
+  "swimmer-david",
+  "young-couple-mel-paul",
+]
+
+[slateport-city]
+story_order = 21
+nearby = [
+  { location_id = "hoenn-route-109", direction = "South" },
+  { location_id = "hoenn-route-110", direction = "North" },
+  { location_id = "hoenn-route-134", direction = "East" },
+]
+trainer_ids = [
+  "aqua-grunt-slateport-1",
+  "aqua-grunt-slateport-2",
+]
+
+[hoenn-route-110]
+story_order = 22
+nearby = [
+  { location_id = "slateport-city", direction = "South" },
+  { location_id = "hoenn-route-103", direction = "West" },
+  { location_id = "new-mauville", direction = "East" },
+  { location_id = "mauville-city", direction = "North" },
+]
+trainer_ids = [
+  "pokefan-isabel",
+  "pokefan-kaleb",
+  "youngster-timmy",
+  "collector-edwin",
+  "guitarist-joseph",
+  "psychic-edward",
+  "triathlete-alyssa",
+  "fisherman-dale",
+  "rival-2-mudkip-r110",
+  "rival-2-torchic-r110",
+  "rival-2-treecko-r110",
+  "psychic-jaclyn",
+  "triathlete-abigail",
+  "triathlete-anthony",
+  "traithlete-benjamin",
+  "triathlete-jasmine",
+  "triathlete-jacob",
+]
+
+[mauville-city]
+name = "Mauville City"
+story_order = 23
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-110", direction = "South" },
+  { location_id = "hoenn-route-117", direction = "West" },
+  { location_id = "hoenn-route-111", direction = "North" },
+  { location_id = "hoenn-route-118", direction = "East" },
+]
+trainer_ids = [
+  "wally-1-mauville",
+  "battle-girl-vivian",
+  "guitarist-kirk",
+  "bug-maniac-angelo",
+  "guitarist-shawn",
+  "leader-wattson",
+  "youngster-ben",
+]
+
+[hoenn-route-117]
+story_order = 24
+nearby = [
+  { location_id = "mauville-city", direction = "East" },
+  { location_id = "verdanturf-town", direction = "West" },
+]
+trainer_ids = [
+  "triathlete-dylan",
+  "sr-jr-anna-meg",
+  "pokemon-breeder-isaac",
+  "triathlete-maria",
+  "bug-maniac-derek",
+  "psychic-brandi",
+  "triathlete-melina",
+  "battle-girl-aisha",
+  "pokemon-breeder-lydia",
+]
+
+[verdanturf-town]
+name = "Verdanturf Town"
+story_order = 25
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-117", direction = "East" },
+  { location_id = "rusturf-tunnel", direction = "West" },
+]
+
+[hoenn-route-111]
+story_order = 26
+nearby = [
+  { location_id = "mauville-city", direction = "South" },
+  { location_id = "hoenn-route-112", direction = "West" },
+  { location_id = "hoenn-route-113", direction = "North" },
+  { location_id = "mirage-tower", direction = "Inside" },
+]
+trainer_ids = [
+  "camper-tyron",
+  "aroma-lady-celina",
+  "picknicker-bianca",
+  "kindler-hayden",
+  "winstrate-victor",
+  "winstrate-victoria",
+  "winstrate-vivi",
+  "winstrate-vicky",
+  "interviewer-gabby-ty",
+  "camper-travis",
+  "cooltrainer-wilton",
+  "cooltrainer-brooke",
+  "black-belt-daisuke",
+  "camper-beau",
+  "picknicker-heidi",
+  "camper-drew",
+  "picknicker-becky",
+  "ruin-maniac-bryan",
+  "camper-branden",
+  "picknicker-celia",
+  "ruin-maniac-dusty",
+  "picknicker-irene",
+]
+
+[hoenn-route-112]
+story_order = 27
+nearby = [
+  { location_id = "hoenn-route-111", direction = "East" },
+  { location_id = "fiery-path", direction = "North" },
+  { location_id = "mt-chimney", direction = "Cable Car" },
+  { location_id = "jagged-pass", direction = "West" },
+]
+trainer_ids = [
+  "hiker-trent",
+  "hiker-brice",
+  "kindler-bryant",
+  "aroma-lady-shayla",
+  "picknicker-carol",
+  "camper-larry",
+]
+
+[fiery-path]
+story_order = 28
+nearby = [{ location_id = "hoenn-route-112", direction = "South" }]
+
+[hoenn-route-113]
+story_order = 29
+nearby = [
+  { location_id = "hoenn-route-111", direction = "East" },
+  { location_id = "fallarbor-town", direction = "West" },
+]
+trainer_ids = [
+  "youngster-jaylen",
+  "camper-lawrence",
+  "ninja-boy-lung",
+  "pokemaniac-wyatt",
+  "parasol-lady-madeline",
+  "twins-tori-tia",
+  "ninja-boy-lao",
+  "youngster-dillon",
+  "picknicker-sophie",
+  "bird-keeper-coby",
+]
+
+[fallarbor-town]
+name = "Fallarbor Town"
+story_order = 30
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-113", direction = "East" },
+  { location_id = "hoenn-route-114", direction = "West" },
+]
+
+[hoenn-route-114]
+story_order = 31
+nearby = [
+  { location_id = "fallarbor-town", direction = "East" },
+  { location_id = "meteor-falls", direction = "South" },
+]
+trainer_ids = [
+  "fisherman-nolan",
+  "picknicker-charlotte",
+  "fisherman-kai",
+  "fisherman-claude",
+  "picknicker-nancy",
+  "sr-and-jr-tyra-ivy",
+  "camper-shane",
+  "pokemaniac-steve",
+  "kindler-bernie",
+  "hiker-lucas",
+  "picknicker-angelina",
+  "hiker-lenny",
+]
+
+[meteor-falls]
+story_order = 32
+nearby = [
+  { location_id = "hoenn-route-114", direction = "North" },
+  { location_id = "hoenn-route-115", direction = "South" },
+]
+trainer_ids = [
+  "old-couple-john-and-jay",
+  "dragon-tamer-nicolas",
+  "pkmn-trainer-steven",
+]
+
+[mt-chimney]
+name = "Mt. Chimney"
+story_order = 33
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-112", direction = "Cable Car" },
+  { location_id = "jagged-pass", direction = "South" },
+]
+trainer_ids = [
+  "magma-grunt-mt-chimney",
+  "tabitha-1-mt-chimney",
+  "maxie-1-mt-chimney",
+  "beauty-shirley",
+  "beauty-sheila",
+  "expert-shelby",
+  "hiker-sawyer",
+  "beauty-melissa",
+]
+
+[jagged-pass]
+story_order = 34
+nearby = [
+  { location_id = "mt-chimney", direction = "North" },
+  { location_id = "magma-hideout", direction = "Inside" },
+  { location_id = "hoenn-route-112", direction = "East" },
+  { location_id = "lavaridge-town", direction = "West" },
+]
+trainer_ids = [
+  "hiker-eric",
+  "magma-grunt-jagged-pass",
+  "picknicker-diana",
+  "picknicker-autumn",
+  "triathlete-julio",
+  "camper-ethan",
+]
+
+[lavaridge-town]
+story_order = 35
+nearby = [
+  { location_id = "jagged-pass", direction = "East" },
+  { location_id = "hoenn-route-112", direction = "East" },
+]
+trainer_ids = [
+  "kindler-jeff",
+  "kindler-jace",
+  "hiker-eli",
+  "kindler-cole",
+  "cooltrainer-gerald",
+  "kindler-axle",
+  "kindler-keegan",
+  "battle-girl-danielle",
+  "leader-flannery",
+]
+
+[hoenn-route-115]
+story_order = 36
+nearby = [
+  { location_id = "meteor-falls", direction = "North" },
+  { location_id = "rustboro-city", direction = "South" },
+]
+trainer_ids = [
+  "black-belt-nob",
+  "battle-girl-cyndy",
+  "collector-hector",
+  "psychic-marlene",
+  "triathlete-kyra",
+  "black-belt-koichi",
+  "ninja-boy-jaiden",
+  "expert-timothy",
+  "battle-girl-helene",
+  "psychic-alix",
+]
+
+[new-mauville]
+story_order = 37
+nearby = [{ location_id = "hoenn-route-110", direction = "West" }]
+
+[hoenn-route-118]
+story_order = 38
+nearby = [
+  { location_id = "mauville-city", direction = "West" },
+  { location_id = "hoenn-route-119", direction = "North" },
+  { location_id = "hoenn-route-123", direction = "East" },
+]
+trainer_ids = [
+  "aroma-lady-rose",
+  "youngster-deandre",
+  "fisherman-wade",
+  "guitarist-dalton",
+  "fisherman-barny",
+  "bird-keeper-chester",
+  "bird-keeper-perry",
+]
+
+[hoenn-route-119]
+story_order = 39
+nearby = [
+  { location_id = "hoenn-route-118", direction = "South" },
+  { location_id = "fortree-city", direction = "East" },
+]
+trainer_ids = [
+  "bug-catcher-kent",
+  "bug-maniac-donald",
+  "bug-catcher-greg",
+  "bug-maniac-taylor",
+  "bug-catcher-doug",
+  "bug-maniac-brent",
+  "fisherman-chris",
+  "pokemon-ranger-catherine",
+  "pokemon-ranger-jackson",
+  "parasol-lady-rachel",
+  "bird-keeper-phil",
+  "ninja-boy-takashi",
+  "kindler-dayton",
+  "bird-keeper-hugh",
+  "rival-3-mudkip-r119",
+  "guitarist-fabian",
+  "ninja-boy-yasu",
+  "ninja-boy-hideo",
+  "rival-3-treecko-r119",
+  "rival-3-torchic-r119",
+]
+
+[fortree-city]
+name = "Fortree City"
+story_order = 40
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-119", direction = "West" },
+  { location_id = "hoenn-route-120", direction = "East" },
+]
+trainer_ids = [
+  "bird-keeper-humberto",
+  "bird-keeper-jared",
+  "picknicker-ashley",
+  "camper-flint",
+  "bird-keeper-edwardo",
+  "bird-keeper-darius",
+  "leader-winona",
+]
+
+[hoenn-route-120]
+story_order = 41
+nearby = [
+  { location_id = "fortree-city", direction = "West" },
+  { location_id = "hoenn-route-121", direction = "East" },
+]
+trainer_ids = [
+  "parasol-lady-clarissa",
+  "bird-keeper-robert",
+  "bird-keeper-colin",
+  "cooltrainer-leonel",
+  "parasol-lady-angelica",
+  "ninja-boy-riley",
+  "battle-girl-callie",
+  "cooltrainer-jennifer",
+  "pokemon-ranger-jenna",
+  "pokemon-ranger-lorenzo",
+  "bug-maniac-jeffrey",
+  "ninja-boy-keigo",
+  "ruin-maniac-chip",
+]
+
+[hoenn-route-121]
+story_order = 42
+nearby = [
+  { location_id = "hoenn-route-120", direction = "West" },
+  { location_id = "hoenn-safari-zone", direction = "North" },
+  { location_id = "hoenn-route-122", direction = "South" },
+  { location_id = "lilycove-city", direction = "East" },
+]
+trainer_ids = [
+  "bug-maniac-cale",
+  "hex-maniac-tammy",
+  "beauty-jessica",
+  "sr-and-jr-kate-joy",
+  "pokemon-breeder-pat",
+  "pokemon-breeder-myles",
+  "gentlman-walter",
+  "pokefan-vanessa",
+  "cooltrainer-marcel",
+  "cooltrainer-cristin",
+]
+
+[hoenn-safari-zone]
+story_order = 43
+nearby = [{ location_id = "hoenn-route-121", direction = "South" }]
+
+[hoenn-route-122]
+story_order = 44
+nearby = [
+  { location_id = "hoenn-route-121", direction = "North" },
+  { location_id = "mt-pyre", direction = "Inside" },
+  { location_id = "hoenn-route-123", direction = "South" },
+]
+
+[mt-pyre]
+story_order = 45
+nearby = [{ location_id = "hoenn-route-122", direction = "Outside" }]
+trainer_ids = [
+  "pokemaniac-mark",
+  "hex-maniac-leah",
+  "black-belt-zander",
+  "young-couple-dez-luke",
+  "psychic-kayla",
+  "pokemon-breeder-gabrielle",
+  "psychic-william",
+  "hex-maniac-tasha",
+  "black-belt-atsushi",
+  "hex-maniac-valerie",
+  "psychic-cedric",
+  "aqua-grunt-1-mt-pyre",
+  "aqua-grunt-2-mt-pyre",
+  "aqua-grunt-3-mt-pyre",
+  "aqua-grunt-4-mt-pyre",
+]
+
+[hoenn-route-123]
+story_order = 46
+nearby = [
+  { location_id = "hoenn-route-122", direction = "North" },
+  { location_id = "hoenn-route-118", direction = "West" },
+]
+trainer_ids = [
+  "bug-catcher-davis",
+  "cooltrainer-jazmyn",
+  "aroma-lady-violet",
+  "twins-miu-yuki",
+  "psychic-cameron",
+  "ninja-boy-jonas",
+  "parasol-lady-kayley",
+  "hex-maniac-kindra",
+  "collector-ed",
+  "cooltrainer-wendy",
+  "cooltrainer-braxton",
+  "guitarist-fernando",
+  "bird-keeper-alberto",
+  "psychic-jacki",
+  "expert-fredrick",
+]
+
+[magma-hideout]
+story_order = 47
+nearby = [{ location_id = "jagged-pass", direction = "Outside" }]
+trainer_ids = [
+  "magma-grunt-1-magma-hideout-1f",
+  "magma-grunt-3-magma-hideout-2f",
+  "magma-grunt-4-magma-hideout-2f",
+  "magma-grunt-5-magma-hideout-2f",
+  "magma-grunt-6-magma-hideout-2f",
+  "magma-grunt-7-magma-hideout-2f-room-2",
+  "magma-grunt-8-magma-hideout-2f-room-2",
+  "magma-grunt-9-magma-hideout-2f-room-2",
+  "magma-grunt-10-magma-hideout-2f-room-2",
+  "magma-grunt-2-magma-hideout-2f",
+  "magma-grunt-11-magma-hideout-3f",
+  "magma-grunt-13-magma-hideout-3f-room-2",
+  "magma-grunt-12-magma-hideout-3f",
+  "magma-grunt-14-magma-hideout-4f",
+  "magma-grunt-15-magma-hideout-4f",
+  "magma-grunt-16-magma-hideout-4f",
+  "tabitha-2-magma-hideout",
+  "maxie-2-magma-hideout",
+]
+
+[lilycove-city]
+story_order = 48
+nearby = [
+  { location_id = "hoenn-route-121", direction = "West" },
+  { location_id = "team-aqua-hideout", direction = "Northeast" },
+  { location_id = "hoenn-route-124", direction = "East" },
+]
+trainer_ids = [
+  "rival-4-mudkip-lilycove",
+  "rival-4-torchic-lilycove",
+  "rival-4-treecko-lilycove",
+]
+
+[team-aqua-hideout]
+story_order = 49
+nearby = [{ location_id = "lilycove-city", direction = "West" }]
+
+[hoenn-route-124]
+story_order = 50
+nearby = [
+  { location_id = "lilycove-city", direction = "West" },
+  { location_id = "hoenn-route-125", direction = "North" },
+  { location_id = "hoenn-route-126", direction = "South" },
+  { location_id = "mossdeep-city", direction = "East" },
+]
+trainer_ids = [
+  "swimmer-grace",
+  "swimmer-declan",
+  "swimmer-spencer",
+  "sis-and-bro-lila-roy",
+  "swimmer-jenny",
+  "swimmer-chad",
+  "triathlete-isabella",
+  "swimmer-roland",
+]
+
+[hoenn-route-125]
+story_order = 51
+nearby = [
+  { location_id = "hoenn-route-124", direction = "South" },
+  { location_id = "shoal-cave", direction = "North" },
+]
+trainer_ids = [
+  "sailor-ernest",
+  "swimmer-nolen",
+  "sr-and-jr-kim-iris",
+  "swimmer-tanya",
+  "swimmer-stan",
+  "bird-keeper-presley",
+  "expert-auron",
+  "swimmer-sharon",
+]
+
+[shoal-cave]
+story_order = 52
+nearby = [{ location_id = "hoenn-route-125", direction = "South" }]
+
+[mossdeep-city]
+story_order = 53
+nearby = [
+  { location_id = "hoenn-route-124", direction = "West" },
+  { location_id = "hoenn-route-127", direction = "South" },
+]
+trainer_ids = [
+  "psychic-preston",
+  "psychic-maura",
+  "psychic-samantha",
+  "psychic-blake",
+  "hex-maniac-kathleen",
+  "psychic-nicholas",
+  "psychic-macey",
+  "gentleman-clifford",
+  "gentleman-nate",
+  "psychic-virgil",
+  "hex-maniac-sylvia",
+  "psychic-hannah",
+  "leader-tate-and-liza",
+  "magma-grunt-1-space-center",
+  "magma-grunt-2-space-center",
+  "magma-grunt-3-space-center",
+  "magma-grunt-4-space-center",
+  "magma-grunt-5-space-center",
+  "maxie-and-tabitha-space-tag",
+]
+
+[hoenn-route-127]
+story_order = 54
+nearby = [
+  { location_id = "mossdeep-city", direction = "North" },
+  { location_id = "hoenn-route-126", direction = "West" },
+  { location_id = "hoenn-route-128", direction = "South" },
+]
+trainer_ids = [
+  "bird-keeper-aidan",
+  "cooltrainer-athena",
+  "triathlete-donny",
+  "fisherman-jonah",
+  "fisherman-henry",
+  "fisherman-roger",
+  "triathlete-camden",
+  "black-belt-koji",
+]
+
+[hoenn-route-128]
+story_order = 55
+nearby = [
+  { location_id = "hoenn-route-127", direction = "North" },
+  { location_id = "seafloor-cavern", direction = "Dive" },
+  { location_id = "ever-grande-city", direction = "East" },
+  { location_id = "hoenn-route-129", direction = "South" },
+]
+trainer_ids = [
+  "cooltrainer-ruben",
+  "fisherman-wayne",
+  "trialthete-katelyn",
+  "swimmer-carlee",
+  "swimmer-harrison",
+  "cooltrainer-alexa",
+  "trialthete-isaiah",
+]
+
+[seafloor-cavern]
+story_order = 56
+nearby = [{ location_id = "hoenn-route-128", direction = "Surface" }]
+trainer_ids = [
+  "aqua-grunt-1-seafloor-cavern-1",
+  "aqua-grunt-seafloor-cavern-2",
+  "aqua-grunt-seafloor-cavern-3",
+  "aqua-grunt-seafloor-cavern-4",
+  "aqua-grunt-seafloor-cavern-5",
+  "shelly-2-seafloor-cavern",
+  "archie-1-seafloor-cavern",
+]
+
+[hoenn-route-126]
+story_order = 57
+nearby = [
+  { location_id = "hoenn-route-124", direction = "North" },
+  { location_id = "hoenn-route-127", direction = "East" },
+  { location_id = "sootopolis-city", direction = "Dive" },
+]
+trainer_ids = [
+  "swimmer-leonardo",
+  "triathlete-isobel",
+  "swimmer-dean",
+  "swimmer-nikki",
+  "swimmer-barry",
+  "swimmer-sienna",
+  "triathlete-pablo",
+  "swimmer-brenda",
+]
+
+[cave-of-origin]
+story_order = 58
+nearby = [{ location_id = "sootopolis-city", direction = "South" }]
+
+[sky-pillar]
+story_order = 59
+nearby = [{ location_id = "hoenn-route-131", direction = "South" }]
+
+[sootopolis-city]
+story_order = 60
+nearby = [
+  { location_id = "hoenn-route-126", direction = "Surface" },
+  { location_id = "cave-of-origin", direction = "North" },
+]
+trainer_ids = [
+  "beauty-tiffany",
+  "lass-crissy",
+  "lady-brianna",
+  "beauty-bridget",
+  "pokefan-bethany",
+  "beauty-olivia",
+  "lady-daphne",
+  "pokefan-annika",
+  "lass-andrea",
+  "beauty-connie",
+  "leader-juan",
+]
+
+[hoenn-route-129]
+story_order = 61
+nearby = [
+  { location_id = "hoenn-route-128", direction = "North" },
+  { location_id = "hoenn-route-130", direction = "West" },
+]
+trainer_ids = [
+  "swimmer-reed",
+  "triathlete-chase",
+  "triathlete-allison",
+  "swimmer-clarence",
+  "swimmer-tisha",
+]
+
+[hoenn-route-130]
+story_order = 62
+nearby = [
+  { location_id = "hoenn-route-129", direction = "East" },
+  { location_id = "hoenn-route-131", direction = "West" },
+]
+trainer_ids = [
+  "swimmer-rodney",
+  "swimmer-katie",
+  "swimmer-santiago",
+]
+
+[hoenn-route-131]
+story_order = 63
+nearby = [
+  { location_id = "hoenn-route-130", direction = "East" },
+  { location_id = "sky-pillar", direction = "North" },
+  { location_id = "pacifidlog-town", direction = "West" },
+]
+trainer_ids = [
+  "swimmer-kevin",
+  "triathlete-talia",
+  "swimmer-richard",
+  "swimmer-kara",
+  "swimmer-susie",
+  "sis-and-bro-reli-ian",
+  "swimmer-herman",
+]
+
+[pacifidlog-town]
+story_order = 64
+nearby = [
+  { location_id = "hoenn-route-131", direction = "East" },
+  { location_id = "hoenn-route-132", direction = "West" },
+]
+
+[hoenn-route-132]
+story_order = 65
+nearby = [
+  { location_id = "pacifidlog-town", direction = "East" },
+  { location_id = "hoenn-route-133", direction = "West" },
+]
+trainer_ids = [
+  "fisherman-ronald",
+  "expert-paxton",
+  "cooltrainer-darcy",
+  "expert-makayla",
+  "cooltrainer-jonathan",
+  "black-belt-kiyo",
+  "swimmer-gilbert",
+  "swimmer-dana",
+]
+
+[hoenn-route-133]
+story_order = 66
+nearby = [
+  { location_id = "hoenn-route-132", direction = "East" },
+  { location_id = "hoenn-route-134", direction = "West" },
+]
+trainer_ids = [
+  "cooltrainer-warren",
+  "swimmer-debra",
+  "swimmer-franklin",
+  "expert-conor",
+  "expert-mollie",
+  "bird-keeper-beck",
+  "swimmer-linda",
+]
+
+[hoenn-route-134]
+story_order = 67
+nearby = [
+  { location_id = "hoenn-route-133", direction = "East" },
+  { location_id = "slateport-city", direction = "West" },
+]
+trainer_ids = [
+  "dragon-tamer-aaron",
+  "cooltrainer-marley",
+  "bird-keeper-alex",
+  "sailor-kelvin",
+  "sailor-hudson",
+  "swimmer-laurel",
+  "swimmer-jack",
+  "black-belt-hitoshi",
+  "batle-girl-reyna",
+]
+
+[hoenn-victory-road]
+story_order = 68
+nearby = [{ location_id = "ever-grande-city", direction = "North" }]
+trainer_ids = [
+  "cooltrainer-albert",
+  "wally-2-victory-road",
+  "cooltrainer-hope",
+  "cooltrainer-shannon",
+  "cooltrainer-samuel",
+  "cooltrainer-julie",
+  "cooltrainer-owen",
+  "cooltrainer-dianne",
+  "cooltrainer-felix",
+  "cooltrainer-caroline",
+  "cooltrainer-vito",
+  "cooltrainer-mitchell",
+  "cooltrainer-halle",
+  "cooltrainer-michelle",
+  "cooltrainer-edgar",
+  "cooltrainer-katelynn",
+  "cooltrainer-quincy",
+]
+
+[ever-grande-city]
+story_order = 69
+nearby = [
+  { location_id = "hoenn-route-128", direction = "West" },
+  { location_id = "hoenn-victory-road", direction = "South" },
+]
+
+# Optional & post-game locations
+trainer_ids = [
+  "elite-four-sidney",
+  "elite-four-phoebe",
+  "elite-four-glacia",
+  "elite-four-drake",
+  "champion-wallace",
+]
+
+[mirage-tower]
+nearby = [{ location_id = "hoenn-route-111", direction = "Outside" }]
+
+[desert-underpass]
+nearby = [{ location_id = "fallarbor-town", direction = "East" }]
+
+[desert-ruins]
+nearby = [{ location_id = "hoenn-route-111", direction = "North" }]
+
+[island-cave]
+nearby = [{ location_id = "hoenn-route-105", direction = "East" }]
+
+[ancient-tomb]
+nearby = [{ location_id = "hoenn-route-120", direction = "East" }]
+
+[artisan-cave]
+nearby = [{ location_id = "hoenn-battle-frontier", direction = "Outside" }]
+
+[hoenn-battle-frontier]
+nearby = [{ location_id = "artisan-cave", direction = "Inside" }]
+
+[southern-island]
+nearby = [{ location_id = "lilycove-city", direction = "Ferry" }]
+[trick-house]
+name = "Trick House"
+is_encounter_area = false
+trainer_ids = [
+  "lass-sally",
+  "lass-robin",
+  "youngster-eddie",
+  "school-kid-paul",
+  "school-kid-georgia",
+  "school-kid-ted",
+  "camper-justin",
+  "picknicker-martha",
+  "hiker-alan",
+  "black-belt-yuji",
+  "black-belt-cora",
+  "battle-girl-paula",
+  "pokemon-ranger-sophia",
+  "pokemon-ranger-sebastian",
+  "bird-keeper-benny",
+  "psychic-joshua",
+  "hex-maniac-patricia",
+  "psychic-mariela",
+  "gentleman-everett",
+  "psychic-alexis",
+  "psychic-alvaro",
+  "cooltrainer-keira",
+  "cooltrainer-vincent",
+  "cooltrainer-leroy",
+]
+
+[weather-institute]
+name = "Weather Institute"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-weather-ins-1",
+  "grunt-weather-ins-2",
+  "grunt-weather-ins-3",
+  "grunt-weather-ins-4",
+  "grunt-weather-ins-5",
+  "aqua-admin-shelly-1",
+]
+
+[aqua-hideout]
+name = "Aqua Hideout"
+is_encounter_area = false
+trainer_ids = [
+  "aqua-grunt-1-aqua-hideout-1f",
+  "aqua-grunt-2-aqua-hideout-b1f",
+  "aqua-grunt-3-aqua-hideout-b1f",
+  "aqua-grunt-4-aqua-hideout-b1f",
+  "aqua-grunt-5-aqua-hideout-b2f",
+  "aqua-grunt-6-aqua-hideout-b1f",
+  "aqua-grunt-7-aqua-hideout-b2f",
+  "aqua-grunt-8-aqua-hideout-b2f",
+  "aqua-admin-matt-aqua-hideout",
+]
+
+[ss-tidal]
+name = "S.S. Tidal"
+is_encounter_area = false
+trainer_ids = [
+  "young-couple-lea-jed",
+  "rich-boy-garret",
+  "gentleman-micah",
+  "sailor-phillip",
+  "sailor-leonard",
+  "lady-anette-naomi",
+  "gentleman-thomas",
+  "pokefan-colton",
+]

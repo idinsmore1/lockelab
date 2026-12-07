@@ -1,0 +1,695 @@
+# Pokémon Omega Ruby story progression order, route adjacencies, and boss/story trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "treecko", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "torchic", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "mudkip", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[littleroot-town]
+name = "Littleroot Town"
+story_order = 2
+is_encounter_area = false
+nearby = [{ location_id = "hoenn-route-101", direction = "North" }]
+
+[hoenn-route-101]
+story_order = 3
+nearby = [
+  { location_id = "littleroot-town", direction = "South" },
+  { location_id = "oldale-town", direction = "North" },
+]
+
+[oldale-town]
+name = "Oldale Town"
+story_order = 4
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-101", direction = "South" },
+  { location_id = "hoenn-route-103", direction = "North" },
+  { location_id = "hoenn-route-102", direction = "West" },
+]
+
+[hoenn-route-103]
+name = "Route 103"
+story_order = 5
+nearby = [
+  { location_id = "oldale-town", direction = "South" },
+  { location_id = "hoenn-route-110", direction = "East" },
+]
+trainer_ids = [
+  "rival-1-mudkip-r103",
+  "rival-1-treecko-r103",
+  "rival-1-torchic-r103",
+]
+
+[hoenn-route-102]
+name = "Route 102"
+story_order = 6
+nearby = [
+  { location_id = "oldale-town", direction = "East" },
+  { location_id = "petalburg-city", direction = "West" },
+]
+trainer_ids = [
+  "youngster-calvin",
+]
+
+[petalburg-city]
+name = "Petalburg City"
+story_order = 7
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-102", direction = "East" },
+  { location_id = "hoenn-route-104", direction = "West" },
+]
+trainer_ids = [
+  "ace-trainer-mary",
+  "ace-trainer-george",
+  "ace-trainer-burke",
+  "leader-norman",
+]
+
+[hoenn-route-104]
+name = "Route 104"
+story_order = 8
+nearby = [
+  { location_id = "petalburg-city", direction = "East" },
+  { location_id = "petalburg-woods", direction = "North" },
+  { location_id = "rustboro-city", direction = "North" },
+  { location_id = "hoenn-route-105", direction = "South" },
+]
+
+[petalburg-woods]
+name = "Petalburg Woods"
+story_order = 9
+nearby = [{ location_id = "hoenn-route-104", direction = "Exit" }]
+trainer_ids = [
+  "magma-grunt-petalburg-woods",
+]
+
+[rustboro-city]
+name = "Rustboro City"
+story_order = 10
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-104", direction = "South" },
+  { location_id = "hoenn-route-116", direction = "East" },
+  { location_id = "hoenn-route-115", direction = "North" },
+]
+trainer_ids = [
+  "schoolkid-georgia",
+  "leader-roxanne",
+]
+
+[hoenn-route-116]
+name = "Route 116"
+story_order = 11
+nearby = [
+  { location_id = "rustboro-city", direction = "West" },
+  { location_id = "rusturf-tunnel", direction = "East" },
+]
+trainer_ids = [
+  "hiker-clark",
+]
+
+[rusturf-tunnel]
+name = "Rusturf Tunnel"
+story_order = 12
+nearby = [
+  { location_id = "hoenn-route-116", direction = "West" },
+  { location_id = "verdanturf-town", direction = "East" },
+]
+trainer_ids = [
+  "magma-grunt-rusturf-tunnel",
+]
+
+[dewford-town]
+name = "Dewford Town"
+story_order = 13
+is_encounter_area = false
+nearby = [
+  { location_id = "granite-cave", direction = "North-West" },
+  { location_id = "hoenn-route-106", direction = "North" },
+  { location_id = "hoenn-route-107", direction = "East" },
+]
+trainer_ids = [
+  "battle-girl-laura",
+  "hideki",
+  "battle-girl-tessa",
+  "leader-brawly",
+]
+
+[granite-cave]
+name = "Granite Cave"
+story_order = 14
+nearby = [{ location_id = "dewford-town", direction = "South-East" }]
+
+[hoenn-route-109]
+name = "Route 109"
+story_order = 15
+nearby = [
+  { location_id = "hoenn-route-108", direction = "West" },
+  { location_id = "slateport-city", direction = "North" },
+]
+
+[slateport-city]
+story_order = 16
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-109", direction = "South" },
+  { location_id = "hoenn-route-110", direction = "North" },
+  { location_id = "hoenn-route-134", direction = "East" },
+]
+trainer_ids = [
+  "m-grunt-1-museum",
+  "m-grunt-2-museum",
+  "m-grunt-1-slateport-harbor",
+  "m-grunt-2-slateport-harbor",
+]
+
+[hoenn-route-110]
+name = "Route 110"
+story_order = 17
+nearby = [
+  { location_id = "slateport-city", direction = "South" },
+  { location_id = "mauville-city", direction = "North" },
+  { location_id = "new-mauville", direction = "East" },
+]
+trainer_ids = [
+  "poke-fan-isabel",
+  "rival-2-mudkip-r110",
+  "rival-2-treecko-r110",
+  "rival-2-torchic-r110",
+]
+
+[mauville-city]
+name = "Mauville City"
+story_order = 18
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-110", direction = "South" },
+  { location_id = "hoenn-route-117", direction = "West" },
+  { location_id = "hoenn-route-111", direction = "North" },
+  { location_id = "hoenn-route-118", direction = "East" },
+]
+trainer_ids = [
+  "wally-1-mauville",
+  "guitarist-kirk",
+  "youngster-ben",
+  "guitarist-shawn",
+  "leader-wattson",
+]
+
+[hoenn-route-117]
+name = "Route 117"
+story_order = 19
+nearby = [
+  { location_id = "mauville-city", direction = "East" },
+  { location_id = "verdanturf-town", direction = "West" },
+]
+
+[verdanturf-town]
+story_order = 20
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-117", direction = "East" },
+  { location_id = "rusturf-tunnel", direction = "West" },
+]
+
+[hoenn-route-111]
+name = "Route 111"
+story_order = 21
+nearby = [
+  { location_id = "mauville-city", direction = "South" },
+  { location_id = "hoenn-route-112", direction = "West" },
+  { location_id = "hoenn-route-113", direction = "North-West" },
+  { location_id = "desert-ruins", direction = "South" },
+]
+trainer_ids = [
+  "ace-trainer-wilton",
+]
+
+[hoenn-route-112]
+name = "Route 112"
+story_order = 22
+nearby = [
+  { location_id = "hoenn-route-111", direction = "East" },
+  { location_id = "fiery-path", direction = "North" },
+  { location_id = "mt-chimney", direction = "Cable Car" },
+  { location_id = "lavaridge-town", direction = "West" },
+]
+
+[fiery-path]
+name = "Fiery Path"
+story_order = 23
+nearby = [{ location_id = "hoenn-route-112", direction = "Exit" }]
+
+[hoenn-route-113]
+name = "Route 113"
+story_order = 24
+nearby = [
+  { location_id = "hoenn-route-111", direction = "East" },
+  { location_id = "fallarbor-town", direction = "West" },
+]
+trainer_ids = [
+  "youngster-neal",
+]
+
+[fallarbor-town]
+story_order = 25
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-113", direction = "East" },
+  { location_id = "hoenn-route-114", direction = "West" },
+]
+
+[hoenn-route-114]
+name = "Route 114"
+story_order = 26
+nearby = [
+  { location_id = "fallarbor-town", direction = "East" },
+  { location_id = "meteor-falls", direction = "West" },
+]
+trainer_ids = [
+  "poke-maniac-steve",
+]
+
+[meteor-falls]
+name = "Meteor Falls"
+story_order = 27
+nearby = [
+  { location_id = "hoenn-route-114", direction = "East" },
+  { location_id = "hoenn-route-115", direction = "West" },
+]
+
+[mt-chimney]
+name = "Mt. Chimney"
+story_order = 28
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-112", direction = "Cable Car" },
+  { location_id = "jagged-pass", direction = "South" },
+]
+trainer_ids = [
+  "m-grunt-mt-chimney",
+  "tabitha-2-mt-chimney",
+  "maxie-1-mt-chimney",
+  "tabitha-1-mt-chimney",
+]
+
+[jagged-pass]
+name = "Jagged Pass"
+story_order = 29
+nearby = [
+  { location_id = "mt-chimney", direction = "North" },
+  { location_id = "hoenn-route-112", direction = "South" },
+]
+
+[lavaridge-town]
+story_order = 30
+is_encounter_area = false
+nearby = [{ location_id = "hoenn-route-112", direction = "East" }]
+trainer_ids = [
+  "kindler-andy",
+  "leader-flannery",
+]
+
+[hoenn-route-118]
+name = "Route 118"
+story_order = 31
+nearby = [
+  { location_id = "mauville-city", direction = "West" },
+  { location_id = "hoenn-route-119", direction = "North" },
+  { location_id = "hoenn-route-123", direction = "East" },
+]
+
+[southern-island]
+story_order = 32
+nearby = [{ location_id = "hoenn-route-118", direction = "Story" }]
+trainer_ids = [
+  "courtney-1-southern-island",
+]
+
+[hoenn-route-119]
+story_order = 33
+nearby = [
+  { location_id = "hoenn-route-118", direction = "South" },
+  { location_id = "fortree-city", direction = "North" },
+]
+trainer_ids = [
+  "tabitha-2-weather-institute",
+  "rival-3-mudkip-r119",
+  "rival-3-treecko-r119",
+  "rival-3-torchic-r119",
+]
+
+[fortree-city]
+name = "Fortree City"
+story_order = 34
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-119", direction = "West" },
+  { location_id = "hoenn-route-120", direction = "East" },
+]
+trainer_ids = [
+  "leader-winona",
+]
+
+[hoenn-route-120]
+story_order = 35
+nearby = [
+  { location_id = "fortree-city", direction = "West" },
+  { location_id = "scorched-slab", direction = "Cave" },
+  { location_id = "ancient-tomb", direction = "Ruins" },
+  { location_id = "hoenn-route-121", direction = "South-East" },
+]
+
+[hoenn-route-121]
+name = "Route 121"
+story_order = 36
+nearby = [
+  { location_id = "hoenn-route-120", direction = "North-West" },
+  { location_id = "hoenn-safari-zone", direction = "North" },
+  { location_id = "hoenn-route-122", direction = "South" },
+  { location_id = "lilycove-city", direction = "East" },
+]
+
+[hoenn-route-122]
+name = "Route 122"
+story_order = 37
+nearby = [
+  { location_id = "hoenn-route-121", direction = "North" },
+  { location_id = "mt-pyre", direction = "Inside" },
+  { location_id = "hoenn-route-123", direction = "South" },
+]
+
+[mt-pyre]
+name = "Mt. Pyre"
+story_order = 38
+nearby = [{ location_id = "hoenn-route-122", direction = "Exit" }]
+trainer_ids = [
+  "m-grunt-1-mt-pyre",
+  "m-grunt-2-mt-pyre",
+  "m-grunt-3-mt-pyre",
+  "courtney-2-mt-pyre",
+]
+
+[lilycove-city]
+story_order = 39
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-121", direction = "West" },
+  { location_id = "team-magma-hideout", direction = "North-East" },
+  { location_id = "hoenn-route-124", direction = "East" },
+]
+trainer_ids = [
+  "rival-4-treecko-lilycove",
+  "rival-4-torchic-lilycove",
+  "rival-4-mudkip-lilycove",
+]
+
+[team-magma-hideout]
+story_order = 40
+nearby = [{ location_id = "lilycove-city", direction = "Exit" }]
+trainer_ids = [
+  "courtney-3-magma-hideout",
+]
+
+[hoenn-route-124]
+name = "Route 124"
+story_order = 41
+nearby = [
+  { location_id = "lilycove-city", direction = "West" },
+  { location_id = "mossdeep-city", direction = "East" },
+  { location_id = "hoenn-route-126", direction = "South" },
+]
+
+[mossdeep-city]
+story_order = 42
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-124", direction = "West" },
+  { location_id = "hoenn-route-125", direction = "North" },
+  { location_id = "hoenn-route-127", direction = "South" },
+]
+trainer_ids = [
+  "leader-tate-and-liza",
+]
+
+[hoenn-route-125]
+name = "Route 125"
+story_order = 43
+nearby = [
+  { location_id = "mossdeep-city", direction = "South" },
+  { location_id = "shoal-cave", direction = "North" },
+]
+
+[shoal-cave]
+name = "Shoal Cave"
+story_order = 44
+nearby = [{ location_id = "hoenn-route-125", direction = "Exit" }]
+
+[hoenn-route-127]
+name = "Route 127"
+story_order = 45
+nearby = [
+  { location_id = "mossdeep-city", direction = "North" },
+  { location_id = "hoenn-route-128", direction = "South" },
+]
+
+[hoenn-route-128]
+name = "Route 128"
+story_order = 46
+nearby = [
+  { location_id = "hoenn-route-127", direction = "North" },
+  { location_id = "seafloor-cavern", direction = "Underwater" },
+  { location_id = "ever-grande-city", direction = "East" },
+]
+
+[seafloor-cavern]
+name = "Seafloor Cavern"
+story_order = 47
+nearby = [{ location_id = "hoenn-route-128", direction = "Exit" }]
+trainer_ids = [
+  "m-grunt-1-seafloor-cavern",
+  "maxie-2-seafloor-cavern",
+]
+
+[hoenn-route-126]
+name = "Route 126"
+story_order = 48
+nearby = [
+  { location_id = "hoenn-route-124", direction = "North" },
+  { location_id = "sootopolis-city", direction = "Inside" },
+]
+
+[sootopolis-city]
+name = "Sootopolis City"
+story_order = 49
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-126", direction = "Exit" },
+  { location_id = "cave-of-origin", direction = "North" },
+]
+trainer_ids = [
+  "leader-wallace",
+]
+
+[cave-of-origin]
+story_order = 50
+nearby = [{ location_id = "sootopolis-city", direction = "Exit" }]
+
+[ever-grande-city]
+name = "Ever Grande City"
+story_order = 51
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-128", direction = "West" },
+  { location_id = "hoenn-victory-road", direction = "North" },
+]
+
+[hoenn-victory-road]
+name = "Victory Road"
+story_order = 52
+nearby = [
+  { location_id = "ever-grande-city", direction = "South" },
+  { location_id = "hoenn-pokemon-league", direction = "North" },
+]
+trainer_ids = [
+  "ace-trainer-hope",
+  "expert-bryn",
+  "ace-trainer-edgar",
+  "expert-theodore",
+  "wally-2-vr",
+  "wally-2-victory-road",
+]
+
+[hoenn-pokemon-league]
+name = "Pokémon League"
+story_order = 53
+is_encounter_area = false
+nearby = [{ location_id = "hoenn-victory-road", direction = "South" }]
+
+# Optional & Post-game locations
+trainer_ids = [
+  "elite-four-sidney",
+  "elite-four-phoebe",
+  "elite-four-glacia",
+  "elite-four-drake",
+  "champion-steven",
+]
+
+[hoenn-route-105]
+name = "Route 105"
+nearby = [
+  { location_id = "hoenn-route-104", direction = "North" },
+  { location_id = "hoenn-route-106", direction = "South" },
+  { location_id = "island-cave", direction = "West" },
+]
+
+[hoenn-route-106]
+name = "Route 106"
+nearby = [
+  { location_id = "hoenn-route-105", direction = "North" },
+  { location_id = "dewford-town", direction = "South" },
+]
+
+[hoenn-route-107]
+name = "Route 107"
+nearby = [
+  { location_id = "dewford-town", direction = "West" },
+  { location_id = "hoenn-route-108", direction = "East" },
+]
+
+[hoenn-route-108]
+name = "Route 108"
+nearby = [
+  { location_id = "hoenn-route-107", direction = "West" },
+  { location_id = "sea-mauville", direction = "North" },
+  { location_id = "hoenn-route-109", direction = "East" },
+]
+
+[hoenn-route-115]
+name = "Route 115"
+nearby = [
+  { location_id = "rustboro-city", direction = "South" },
+  { location_id = "meteor-falls", direction = "East" },
+]
+
+[hoenn-route-123]
+name = "Route 123"
+nearby = [
+  { location_id = "hoenn-route-122", direction = "North" },
+  { location_id = "hoenn-route-118", direction = "West" },
+]
+
+[hoenn-safari-zone]
+name = "Safari Zone"
+nearby = [{ location_id = "hoenn-route-121", direction = "South" }]
+
+[hoenn-route-129]
+name = "Route 129"
+nearby = [
+  { location_id = "hoenn-route-128", direction = "North" },
+  { location_id = "hoenn-route-130", direction = "West" },
+]
+
+[hoenn-route-130]
+name = "Route 130"
+nearby = [
+  { location_id = "hoenn-route-129", direction = "East" },
+  { location_id = "hoenn-route-131", direction = "West" },
+]
+
+[hoenn-route-131]
+name = "Route 131"
+nearby = [
+  { location_id = "hoenn-route-130", direction = "East" },
+  { location_id = "sky-pillar", direction = "North" },
+  { location_id = "pacifidlog-town", direction = "West" },
+]
+
+[pacifidlog-town]
+name = "Pacifidlog Town"
+is_encounter_area = false
+nearby = [
+  { location_id = "hoenn-route-131", direction = "East" },
+  { location_id = "hoenn-route-132", direction = "West" },
+]
+
+[hoenn-route-132]
+name = "Route 132"
+nearby = [
+  { location_id = "pacifidlog-town", direction = "East" },
+  { location_id = "hoenn-route-133", direction = "West" },
+]
+
+[hoenn-route-133]
+name = "Route 133"
+nearby = [
+  { location_id = "hoenn-route-132", direction = "East" },
+  { location_id = "hoenn-route-134", direction = "West" },
+]
+
+[hoenn-route-134]
+name = "Route 134"
+nearby = [
+  { location_id = "hoenn-route-133", direction = "East" },
+  { location_id = "slateport-city", direction = "West" },
+]
+
+[new-mauville]
+nearby = [{ location_id = "hoenn-route-110", direction = "Exit" }]
+
+[sea-mauville]
+nearby = [{ location_id = "hoenn-route-108", direction = "Exit" }]
+
+[scorched-slab]
+nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
+
+[desert-ruins]
+nearby = [{ location_id = "hoenn-route-111", direction = "Exit" }]
+
+[island-cave]
+nearby = [{ location_id = "hoenn-route-105", direction = "Exit" }]
+
+[ancient-tomb]
+nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
+
+[sky-pillar]
+nearby = [{ location_id = "hoenn-route-131", direction = "Exit" }]
+
+[battle-resort]
+is_encounter_area = false
+
+[mauville-space-center]
+is_encounter_area = false
+
+[soaring-in-the-sky]
+[trackless-forest]
+[nameless-cavern]
+[crescent-isle]
+[pathless-plain]
+[fabled-cave]
+[gnarled-den]
+[weather-institute]
+name = "Weather Institute"
+is_encounter_area = false
+trainer_ids = [
+  "m-grunt-1-weather-institute",
+  "m-grunt-2-weather-institute",
+]
+
+[magma-hideout]
+name = "Magma Hideout"
+is_encounter_area = false
+trainer_ids = [
+  "m-grunt-1-magma-hideout",
+  "m-grunt-2-magma-hideout",
+  "m-grunt-3-magma-hideout",
+]

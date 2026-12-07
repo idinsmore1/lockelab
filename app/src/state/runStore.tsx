@@ -10,6 +10,8 @@ import type {
   CustomLocation,
   EncounterOutcome,
   EncounterRecord,
+  HallOfFameMember,
+  HallOfFameRecord,
   PersistedRunsV1,
   PokemonStatus,
   RunState,
@@ -18,7 +20,10 @@ import type {
 import { isPlainObject } from "./guards";
 import { loadJson, saveJson } from "./storage";
 
-export const RUNS_STORAGE_KEY = "catchem:runs:v1";
+export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
+export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
+const TAB_STORAGE_KEY_PREFIX = "lockelab:tabs:v1:";
+const LEGACY_TAB_STORAGE_KEY_PREFIX = "catchem:tabs:v1:";
 
 const EMPTY_PERSISTED_RUNS: PersistedRunsV1 = {
   version: 1,
@@ -100,10 +105,95 @@ function cloneEncounterRecord(entry: EncounterRecord): EncounterRecord {
 
 function isTrainerProgress(value: unknown): value is TrainerProgress {
   if (!isPlainObject(value)) return false;
-  return (
-    typeof value.beaten === "boolean" &&
-    (value.notes === undefined || typeof value.notes === "string")
-  );
+  if (typeof value.beaten !== "boolean") return false;
+  if (value.notes !== undefined && typeof value.notes !== "string") return false;
+  if (
+    value.teamLocationIds !== undefined &&
+    (!Array.isArray(value.teamLocationIds) ||
+      !value.teamLocationIds.every((id) => typeof id === "string"))
+  ) {
+    return false;
+  }
+  if (
+    value.mvpLocationId !== undefined &&
+    value.mvpLocationId !== null &&
+    typeof value.mvpLocationId !== "string"
+  ) {
+    return false;
+  }
+  if (value.beatenAt !== undefined && typeof value.beatenAt !== "string") {
+    return false;
+  }
+  return true;
+}
+
+function cloneTrainerProgress(entry: TrainerProgress): TrainerProgress {
+  return {
+    beaten: entry.beaten,
+    ...(entry.notes !== undefined ? { notes: entry.notes } : {}),
+    ...(entry.teamLocationIds !== undefined
+      ? { teamLocationIds: [...entry.teamLocationIds] }
+      : {}),
+    ...(entry.mvpLocationId !== undefined
+      ? { mvpLocationId: entry.mvpLocationId }
+      : {}),
+    ...(entry.beatenAt !== undefined ? { beatenAt: entry.beatenAt } : {}),
+  };
+}
+
+function isHallOfFameMember(value: unknown): value is HallOfFameMember {
+  if (!isPlainObject(value)) return false;
+  if (
+    typeof value.locationId !== "string" ||
+    typeof value.pokemonSlug !== "string" ||
+    typeof value.nickname !== "string" ||
+    (value.level !== null &&
+      (typeof value.level !== "number" || !Number.isFinite(value.level))) ||
+    typeof value.survivedGauntlet !== "boolean"
+  ) {
+    return false;
+  }
+  if (
+    (["ability", "nature", "heldItem"] as const).some(
+      (k) => value[k] !== undefined && value[k] !== null && typeof value[k] !== "string",
+    )
+  ) {
+    return false;
+  }
+  if (
+    value.moves !== undefined &&
+    (!Array.isArray(value.moves) || !value.moves.every((m) => typeof m === "string"))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isHallOfFameRecord(value: unknown): value is HallOfFameRecord {
+  if (!isPlainObject(value)) return false;
+  if (typeof value.completedAt !== "string") return false;
+  if (value.championTrainerId !== null && typeof value.championTrainerId !== "string") {
+    return false;
+  }
+  if (value.notes !== undefined && typeof value.notes !== "string") {
+    return false;
+  }
+  if (!Array.isArray(value.team) || !value.team.every(isHallOfFameMember)) {
+    return false;
+  }
+  return true;
+}
+
+function cloneHallOfFameRecord(record: HallOfFameRecord): HallOfFameRecord {
+  return {
+    completedAt: record.completedAt,
+    championTrainerId: record.championTrainerId,
+    ...(record.notes !== undefined ? { notes: record.notes } : {}),
+    team: record.team.map((member) => ({
+      ...member,
+      ...(member.moves !== undefined ? { moves: [...member.moves] } : {}),
+    })),
+  };
 }
 
 function isCustomLocation(value: unknown): value is CustomLocation {
@@ -160,10 +250,7 @@ function validateAndCloneRunFields(
         error: `Invalid trainer progress for trainer '${trainerId}'.`,
       };
     }
-    beatenTrainers[trainerId] =
-      entry.notes !== undefined
-        ? { beaten: entry.beaten, notes: entry.notes }
-        : { beaten: entry.beaten };
+    beatenTrainers[trainerId] = cloneTrainerProgress(entry);
   }
 
   let customLocations: CustomLocation[] | undefined;
@@ -211,6 +298,31 @@ function validateAndCloneRunFields(
     }
   }
 
+  const candidateOrder = normalizePartyOrder(encounters, partyOrder);
+  if (candidateOrder.length > MAX_PARTY_SIZE) {
+    for (const overflowLocationId of candidateOrder.slice(MAX_PARTY_SIZE)) {
+      const overflowRecord = encounters[overflowLocationId];
+      if (overflowRecord) {
+        encounters[overflowLocationId] = {
+          ...overflowRecord,
+          status: "box",
+        };
+      }
+    }
+  }
+  const normalizedPartyOrder = normalizePartyOrder(encounters, partyOrder);
+
+  let hallOfFame: HallOfFameRecord | undefined;
+  if (raw.hallOfFame !== undefined) {
+    if (!isHallOfFameRecord(raw.hallOfFame)) {
+      return {
+        ok: false,
+        error: "Invalid 'hallOfFame' record.",
+      };
+    }
+    hallOfFame = cloneHallOfFameRecord(raw.hallOfFame);
+  }
+
   return {
     ok: true,
     data: {
@@ -225,7 +337,10 @@ function validateAndCloneRunFields(
       encounters,
       beatenTrainers,
       ...(customLocations !== undefined ? { customLocations } : {}),
-      ...(partyOrder !== undefined ? { partyOrder } : {}),
+      ...(partyOrder !== undefined || normalizedPartyOrder.length > 0
+        ? { partyOrder: normalizedPartyOrder }
+        : {}),
+      ...(hallOfFame !== undefined ? { hallOfFame } : {}),
     },
   };
 }
@@ -382,13 +497,27 @@ export type RunAction =
       status: PokemonStatus;
       deathNote?: string;
     }
-  | { type: "EVOLVE_ENCOUNTER"; locationId: string; newPokemonSlug: string }
+  | {
+      type: "EVOLVE_ENCOUNTER";
+      locationId: string;
+      newPokemonSlug: string;
+      validAbilities?: string[];
+    }
   | {
       type: "SET_TRAINER_BEATEN";
       trainerId: string;
       beaten: boolean;
       notes?: string;
     }
+  | {
+      type: "SET_TRAINER_VICTORY_DETAILS";
+      trainerId: string;
+      teamLocationIds?: string[];
+      mvpLocationId?: string | null;
+      notes?: string;
+    }
+  | { type: "SET_HALL_OF_FAME"; record: HallOfFameRecord }
+  | { type: "CLEAR_HALL_OF_FAME" }
   | { type: "ADD_CUSTOM_LOCATION"; location: CustomLocation }
   | { type: "REMOVE_CUSTOM_LOCATION"; locationId: string }
   | {
@@ -430,10 +559,14 @@ export function runReducer(
     }
 
     case "RENAME_RUN": {
+      const trimmed = action.name.trim();
+      if (!trimmed) {
+        return state;
+      }
       return {
         ...state,
         runs: state.runs.map((run) =>
-          run.id === action.runId ? { ...run, name: action.name } : run,
+          run.id === action.runId ? { ...run, name: trimmed } : run,
         ),
       };
     }
@@ -519,6 +652,11 @@ export function runReducer(
         if (!existing) {
           return run;
         }
+        const shouldClearAbility =
+          action.validAbilities !== undefined &&
+          existing.ability !== undefined &&
+          existing.ability !== null &&
+          !action.validAbilities.includes(existing.ability);
         return {
           ...run,
           encounters: {
@@ -526,6 +664,7 @@ export function runReducer(
             [action.locationId]: {
               ...existing,
               pokemonSlug: action.newPokemonSlug,
+              ...(shouldClearAbility ? { ability: null } : {}),
             },
           },
         };
@@ -537,10 +676,20 @@ export function runReducer(
         const existing = run.beatenTrainers[action.trainerId];
         const nextNotes =
           action.notes !== undefined ? action.notes : existing?.notes;
-        const nextProgress: TrainerProgress =
-          nextNotes !== undefined
-            ? { beaten: action.beaten, notes: nextNotes }
-            : { beaten: action.beaten };
+        const nextBeatenAt = action.beaten
+          ? (existing?.beatenAt ?? new Date().toISOString())
+          : existing?.beatenAt;
+        const nextProgress: TrainerProgress = {
+          beaten: action.beaten,
+          ...(nextNotes !== undefined ? { notes: nextNotes } : {}),
+          ...(existing?.teamLocationIds !== undefined
+            ? { teamLocationIds: [...existing.teamLocationIds] }
+            : {}),
+          ...(existing?.mvpLocationId !== undefined
+            ? { mvpLocationId: existing.mvpLocationId }
+            : {}),
+          ...(nextBeatenAt !== undefined ? { beatenAt: nextBeatenAt } : {}),
+        };
         return {
           ...run,
           beatenTrainers: {
@@ -548,6 +697,52 @@ export function runReducer(
             [action.trainerId]: nextProgress,
           },
         };
+      });
+    }
+
+    case "SET_TRAINER_VICTORY_DETAILS": {
+      return updateActiveRun(state, (run) => {
+        const existing = run.beatenTrainers[action.trainerId];
+        const nextTeam =
+          action.teamLocationIds !== undefined
+            ? Array.from(new Set(action.teamLocationIds))
+            : existing?.teamLocationIds;
+        const nextMvp =
+          action.mvpLocationId !== undefined
+            ? action.mvpLocationId
+            : existing?.mvpLocationId;
+        const trimmedNotes =
+          action.notes !== undefined ? action.notes.trim() : existing?.notes;
+        const nextProgress: TrainerProgress = {
+          beaten: true,
+          beatenAt: existing?.beatenAt ?? new Date().toISOString(),
+          ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+          ...(nextTeam !== undefined ? { teamLocationIds: nextTeam } : {}),
+          ...(nextMvp !== undefined ? { mvpLocationId: nextMvp } : {}),
+        };
+        return {
+          ...run,
+          beatenTrainers: {
+            ...run.beatenTrainers,
+            [action.trainerId]: nextProgress,
+          },
+        };
+      });
+    }
+
+    case "SET_HALL_OF_FAME": {
+      return updateActiveRun(state, (run) => ({
+        ...run,
+        hallOfFame: cloneHallOfFameRecord(action.record),
+      }));
+    }
+
+    case "CLEAR_HALL_OF_FAME": {
+      return updateActiveRun(state, (run) => {
+        if (!run.hallOfFame) return run;
+        const next = { ...run };
+        delete next.hallOfFame;
+        return next;
       });
     }
 
@@ -581,6 +776,14 @@ export function runReducer(
         const nextLocations = existing.filter(
           (loc) => loc.id !== action.locationId,
         );
+        if (action.locationId in run.encounters) {
+          const nextEncounters = { ...run.encounters };
+          delete nextEncounters[action.locationId];
+          return withEncounters(
+            { ...run, customLocations: nextLocations },
+            nextEncounters,
+          );
+        }
         return {
           ...run,
           customLocations: nextLocations,
@@ -595,7 +798,11 @@ export function runReducer(
         if (
           !incoming ||
           !outgoing ||
-          action.incomingLocationId === action.outgoingLocationId
+          action.incomingLocationId === action.outgoingLocationId ||
+          incoming.outcome !== "caught" ||
+          incoming.status !== "box" ||
+          outgoing.outcome !== "caught" ||
+          outgoing.status !== "party"
         ) {
           return run;
         }
@@ -662,6 +869,116 @@ export function runReducer(
   }
 }
 
+export interface UndoSnapshot {
+  label: string;
+  state: PersistedRunsV1;
+}
+
+export interface RunStoreInternalState {
+  persisted: PersistedRunsV1;
+  undoSnapshot: UndoSnapshot | null;
+}
+
+export type RunStoreAction =
+  | RunAction
+  | { type: "UNDO" }
+  | { type: "CLEAR_UNDO" };
+
+function encounterDisplayLabel(record: EncounterRecord, fallback: string): string {
+  return record.nickname.trim() || record.pokemonSlug || fallback;
+}
+
+/**
+ * Undo-aware wrapper around `runReducer` capturing in-memory snapshots for
+ * destructive actions (`DELETE_RUN`, `DELETE_ENCOUNTER`, and overwriting an
+ * existing caught encounter).
+ */
+export function runStoreReducer(
+  state: RunStoreInternalState,
+  action: RunStoreAction,
+): RunStoreInternalState {
+  if (action.type === "UNDO") {
+    if (!state.undoSnapshot) {
+      return state;
+    }
+    return {
+      persisted: state.undoSnapshot.state,
+      undoSnapshot: null,
+    };
+  }
+
+  if (action.type === "CLEAR_UNDO") {
+    if (!state.undoSnapshot) {
+      return state;
+    }
+    return {
+      ...state,
+      undoSnapshot: null,
+    };
+  }
+
+  const nextPersisted = runReducer(state.persisted, action);
+  if (nextPersisted === state.persisted) {
+    return state;
+  }
+
+  if (action.type === "DELETE_RUN") {
+    const deleted = state.persisted.runs.find((r) => r.id === action.runId);
+    if (deleted) {
+      return {
+        persisted: nextPersisted,
+        undoSnapshot: {
+          label: `Deleted "${deleted.name}"`,
+          state: state.persisted,
+        },
+      };
+    }
+  }
+
+  if (action.type === "DELETE_ENCOUNTER") {
+    const activeRun = state.persisted.runs.find(
+      (r) => r.id === state.persisted.activeRunId,
+    );
+    const existing = activeRun?.encounters[action.locationId];
+    if (existing) {
+      return {
+        persisted: nextPersisted,
+        undoSnapshot: {
+          label: `Removed ${encounterDisplayLabel(existing, "encounter")}`,
+          state: state.persisted,
+        },
+      };
+    }
+  }
+
+  if (action.type === "UPSERT_ENCOUNTER") {
+    const activeRun = state.persisted.runs.find(
+      (r) => r.id === state.persisted.activeRunId,
+    );
+    const existing = activeRun?.encounters[action.record.locationId];
+    const isDestructiveOverwrite =
+      existing !== undefined &&
+      existing.outcome === "caught" &&
+      (existing.pokemonSlug !== action.record.pokemonSlug ||
+        existing.outcome !== action.record.outcome ||
+        existing.caughtAt !== action.record.caughtAt);
+    if (isDestructiveOverwrite && existing) {
+      return {
+        persisted: nextPersisted,
+        undoSnapshot: {
+          label: `Replaced ${encounterDisplayLabel(existing, "encounter")}`,
+          state: state.persisted,
+        },
+      };
+    }
+  }
+
+  return {
+    persisted: nextPersisted,
+    undoSnapshot: action.type === "SELECT_RUN" ? state.undoSnapshot : null,
+  };
+}
+
 function emptyRuns(): PersistedRunsV1 {
   return { ...EMPTY_PERSISTED_RUNS, runs: [] };
 }
@@ -670,37 +987,41 @@ function emptyRuns(): PersistedRunsV1 {
  * Safely load persisted runs from `localStorage`, validating shape and falling back cleanly.
  */
 export function loadPersistedRuns(): PersistedRunsV1 {
-  return loadJson(RUNS_STORAGE_KEY, (raw) => {
-    if (!raw) return emptyRuns();
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        !isPlainObject(parsed) ||
-        parsed.version !== 1 ||
-        !Array.isArray(parsed.runs)
-      ) {
+  return loadJson(
+    RUNS_STORAGE_KEY,
+    (raw) => {
+      if (!raw) return emptyRuns();
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          !isPlainObject(parsed) ||
+          parsed.version !== 1 ||
+          !Array.isArray(parsed.runs)
+        ) {
+          return emptyRuns();
+        }
+
+        const runs: RunState[] = [];
+        for (const item of parsed.runs) {
+          const validated = validateAndCloneRunFields(item);
+          if (validated.ok && validated.data.id) {
+            runs.push(toRunState(validated.data, validated.data.id));
+          }
+        }
+
+        const activeRunId =
+          typeof parsed.activeRunId === "string" &&
+          runs.some((run) => run.id === parsed.activeRunId)
+            ? parsed.activeRunId
+            : (runs[0]?.id ?? null);
+
+        return { version: 1, activeRunId, runs };
+      } catch {
         return emptyRuns();
       }
-
-      const runs: RunState[] = [];
-      for (const item of parsed.runs) {
-        const validated = validateAndCloneRunFields(item);
-        if (validated.ok && validated.data.id) {
-          runs.push(toRunState(validated.data, validated.data.id));
-        }
-      }
-
-      const activeRunId =
-        typeof parsed.activeRunId === "string" &&
-        runs.some((run) => run.id === parsed.activeRunId)
-          ? parsed.activeRunId
-          : (runs[0]?.id ?? null);
-
-      return { version: 1, activeRunId, runs };
-    } catch {
-      return emptyRuns();
-    }
-  });
+    },
+    LEGACY_RUNS_STORAGE_KEY,
+  );
 }
 
 /**
@@ -716,13 +1037,34 @@ export function savePersistedRuns(state: PersistedRunsV1): void {
 export function exportRunToJson(run: RunState): string {
   return JSON.stringify(
     {
-      format: "catchem-run-v1",
+      format: "lockelab-run-v1",
       run,
     },
     null,
     2,
   );
 }
+
+/**
+ * Serialize all persisted runs into a pretty-printed versioned JSON backup string.
+ */
+export function exportAllRunsToJson(state: PersistedRunsV1): string {
+  return JSON.stringify(
+    {
+      format: "lockelab-runs-v1",
+      exportedAt: new Date().toISOString(),
+      activeRunId: state.activeRunId,
+      runs: state.runs,
+    },
+    null,
+    2,
+  );
+}
+
+const ACCEPTED_RUN_EXPORT_FORMATS: ReadonlySet<unknown> = new Set([
+  "lockelab-run-v1",
+  "catchem-run-v1",
+]);
 
 /**
  * Parse and validate an imported run JSON string, assigning a fresh run id on success.
@@ -743,7 +1085,7 @@ export function parseImportedRunJson(
 
   let candidate: unknown = parsed;
   if ("format" in parsed) {
-    if (parsed.format !== "catchem-run-v1") {
+    if (!ACCEPTED_RUN_EXPORT_FORMATS.has(parsed.format)) {
       return {
         ok: false,
         error: `Unsupported export format: '${String(parsed.format)}'.`,
@@ -784,18 +1126,36 @@ export interface RunStoreValue {
     outgoingLocationId: string,
   ) => void;
   reorderParty: (locationId: string, toIndex: number) => void;
-  evolveEncounter: (locationId: string, newPokemonSlug: string) => void;
+  evolveEncounter: (
+    locationId: string,
+    newPokemonSlug: string,
+    validAbilities?: string[],
+  ) => void;
   setTrainerBeaten: (
     trainerId: string,
     beaten: boolean,
     notes?: string,
   ) => void;
+  setTrainerVictoryDetails: (
+    trainerId: string,
+    details: {
+      teamLocationIds?: string[];
+      mvpLocationId?: string | null;
+      notes?: string;
+    },
+  ) => void;
+  setHallOfFame: (record: HallOfFameRecord) => void;
+  clearHallOfFame: () => void;
   addCustomLocation: (location: CustomLocation) => void;
   removeCustomLocation: (locationId: string) => void;
   importRunJson: (
     raw: string,
   ) => { ok: true; run: RunState } | { ok: false; error: string };
   exportActiveRunJson: () => string | null;
+  exportAllRunsJson: () => string;
+  undo: () => void;
+  undoLabel: string | null;
+  clearUndo: () => void;
   partyCount: number;
 }
 
@@ -805,15 +1165,23 @@ export interface RunProviderProps {
   children: ReactNode;
 }
 
+function initRunStoreState(): RunStoreInternalState {
+  return {
+    persisted: loadPersistedRuns(),
+    undoSnapshot: null,
+  };
+}
+
 /**
  * React context provider managing persisted Nuzlocke run state.
  */
 export function RunProvider({ children }: RunProviderProps): ReactNode {
-  const [state, dispatch] = useReducer(
-    runReducer,
+  const [storeState, dispatch] = useReducer(
+    runStoreReducer,
     undefined,
-    loadPersistedRuns,
+    initRunStoreState,
   );
+  const state = storeState.persisted;
 
   useEffect(() => {
     savePersistedRuns(state);
@@ -843,7 +1211,19 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
       renameRun: (runId: string, name: string) =>
         dispatch({ type: "RENAME_RUN", runId, name }),
-      deleteRun: (runId: string) => dispatch({ type: "DELETE_RUN", runId }),
+      deleteRun: (runId: string) => {
+        try {
+          if (typeof globalThis !== "undefined" && globalThis.localStorage) {
+            globalThis.localStorage.removeItem(`${TAB_STORAGE_KEY_PREFIX}${runId}`);
+            globalThis.localStorage.removeItem(
+              `${LEGACY_TAB_STORAGE_KEY_PREFIX}${runId}`,
+            );
+          }
+        } catch {
+          // Ignore storage errors in restricted environments
+        }
+        dispatch({ type: "DELETE_RUN", runId });
+      },
       setRules: (rules: string[]) => dispatch({ type: "SET_RULES", rules }),
       upsertEncounter: (record: EncounterRecord) =>
         dispatch({ type: "UPSERT_ENCOUNTER", record }),
@@ -865,13 +1245,40 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
         }),
       reorderParty: (locationId: string, toIndex: number) =>
         dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
-      evolveEncounter: (locationId: string, newPokemonSlug: string) =>
-        dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug }),
+      evolveEncounter: (
+        locationId: string,
+        newPokemonSlug: string,
+        validAbilities?: string[],
+      ) =>
+        dispatch({
+          type: "EVOLVE_ENCOUNTER",
+          locationId,
+          newPokemonSlug,
+          validAbilities,
+        }),
       setTrainerBeaten: (
         trainerId: string,
         beaten: boolean,
         notes?: string,
       ) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
+      setTrainerVictoryDetails: (
+        trainerId: string,
+        details: {
+          teamLocationIds?: string[];
+          mvpLocationId?: string | null;
+          notes?: string;
+        },
+      ) =>
+        dispatch({
+          type: "SET_TRAINER_VICTORY_DETAILS",
+          trainerId,
+          teamLocationIds: details.teamLocationIds,
+          mvpLocationId: details.mvpLocationId,
+          notes: details.notes,
+        }),
+      setHallOfFame: (record: HallOfFameRecord) =>
+        dispatch({ type: "SET_HALL_OF_FAME", record }),
+      clearHallOfFame: () => dispatch({ type: "CLEAR_HALL_OF_FAME" }),
       addCustomLocation: (location: CustomLocation) =>
         dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
       removeCustomLocation: (locationId: string) =>
@@ -885,6 +1292,8 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
         }
         return result;
       },
+      undo: () => dispatch({ type: "UNDO" }),
+      clearUndo: () => dispatch({ type: "CLEAR_UNDO" }),
     }),
     [],
   );
@@ -896,9 +1305,11 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       activeRun,
       ...actions,
       exportActiveRunJson: () => (activeRun ? exportRunToJson(activeRun) : null),
+      exportAllRunsJson: () => exportAllRunsToJson(state),
+      undoLabel: storeState.undoSnapshot?.label ?? null,
       partyCount,
     }),
-    [state, activeRun, actions, partyCount],
+    [state, activeRun, actions, storeState.undoSnapshot, partyCount],
   );
 
   return (

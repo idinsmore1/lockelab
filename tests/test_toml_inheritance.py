@@ -6,8 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from catchem.builder import build_game_bundle
-from catchem.toml_loader.merger import TomlInheritanceError, deep_merge, load_game_toml
+from lockelab.builder import build_game_bundle
+from lockelab.toml_loader.merger import (
+    TomlInheritanceError,
+    deep_merge,
+    discover_game_ids,
+    load_game_toml,
+)
 
 GAMES_DIR = Path("data/games")
 CSV_DIR = Path("resources/data/pokeapi_v2_csv")
@@ -91,3 +96,25 @@ def test_missing_parent_raises_error(tmp_path: Path) -> None:
 
     with pytest.raises(TomlInheritanceError, match="does-not-exist"):
         load_game_toml(tmp_path, "orphan")
+
+
+def test_discover_game_ids_excludes_demos_by_default(tmp_path: Path) -> None:
+    for game_id in ("platinum", "renegade-platinum-demo", "black-2", "sample-demo"):
+        game_dir = tmp_path / game_id
+        game_dir.mkdir()
+        (game_dir / "game.toml").write_text(
+            f'[game]\nid = "{game_id}"\nname = "{game_id}"\n',
+            encoding="utf-8",
+        )
+    # Directory without game.toml should always be ignored
+    (tmp_path / "not-a-game").mkdir()
+
+    assert discover_game_ids(tmp_path) == ["black-2", "platinum"]
+    assert discover_game_ids(tmp_path, include_demos=True) == [
+        "black-2",
+        "platinum",
+        "renegade-platinum-demo",
+        "sample-demo",
+    ]
+    assert "renegade-platinum-demo" not in discover_game_ids(GAMES_DIR)
+    assert "renegade-platinum-demo" in discover_game_ids(GAMES_DIR, include_demos=True)

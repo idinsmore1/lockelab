@@ -50,6 +50,7 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
 
     let cancelled = false;
     setBundleError(null);
+    setBundle((prev) => (prev?.meta.id === activeGameId ? prev : null));
     fetchGameBundle(entry.bundle_file)
       .then((loaded) => {
         if (!cancelled) setBundle(loaded);
@@ -65,5 +66,7 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
     };
   }, [catalog, activeGameId]);
 
-  return { catalog, catalogError, bundle, bundleError, setBundle };
+  const matchingBundle = bundle && activeGameId && bundle.meta.id === activeGameId ? bundle : null;
+
+  return { catalog, catalogError, bundle: matchingBundle, bundleError, setBundle };
 }

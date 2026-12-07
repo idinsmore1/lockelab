@@ -1,0 +1,1178 @@
+# Pokémon Shield bosses, Gym Leaders, Champion Cup, and major story battles.
+
+# --- Gym Leaders & Champion Cup / League Bosses (progression / level-cap bosses) ---
+
+[leader-milo]
+name = "Milo"
+trainer_class = "Leader"
+location_id = "turffield"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 4
+badge_number = 1
+level_cap = 20
+specialty_type = "grass"
+notes = "Turffield Stadium — Grass Badge"
+
+[[leader-milo.party]]
+pokemon_id = "gossifleur"
+level = 19
+ability = "cotton-down"
+moves = ["leafage", "rapid-spin", "round"]
+
+[[leader-milo.party]]
+pokemon_id = "eldegoss"
+level = 20
+ability = "cotton-down"
+moves = ["magical-leaf", "leafage", "round"]
+
+[leader-nessa]
+name = "Nessa"
+trainer_class = "Leader"
+location_id = "hulbury"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 6
+badge_number = 2
+level_cap = 24
+specialty_type = "water"
+notes = "Hulbury Stadium — Water Badge"
+
+[[leader-nessa.party]]
+pokemon_id = "goldeen"
+level = 22
+ability = "swift-swim"
+moves = ["water-pulse", "horn-attack", "agility"]
+
+[[leader-nessa.party]]
+pokemon_id = "arrokuda"
+level = 23
+ability = "swift-swim"
+moves = ["aqua-jet", "bite", "fury-attack"]
+
+[[leader-nessa.party]]
+pokemon_id = "drednaw"
+level = 24
+ability = "shell-armor"
+moves = ["razor-shell", "bite", "headbutt", "water-gun"]
+
+[leader-kabu]
+name = "Kabu"
+trainer_class = "Leader"
+location_id = "motostoke"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 8
+badge_number = 3
+level_cap = 27
+specialty_type = "fire"
+notes = "Motostoke Stadium — Fire Badge"
+
+[[leader-kabu.party]]
+pokemon_id = "ninetales"
+level = 25
+ability = "flash-fire"
+moves = ["will-o-wisp", "ember", "quick-attack", "tail-whip"]
+
+[[leader-kabu.party]]
+pokemon_id = "arcanine"
+level = 25
+ability = "intimidate"
+moves = ["will-o-wisp", "flame-wheel", "bite", "agility"]
+
+[[leader-kabu.party]]
+pokemon_id = "centiskorch"
+level = 27
+ability = "flame-body"
+moves = ["flame-wheel", "bug-bite", "bite", "coil"]
+
+[leader-allister]
+name = "Allister"
+trainer_class = "Leader"
+location_id = "stow-on-side"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 11
+badge_number = 4
+level_cap = 36
+specialty_type = "ghost"
+notes = "Stow-on-Side Stadium — Ghost Badge"
+
+[[leader-allister.party]]
+pokemon_id = "yamask-galar"
+level = 34
+ability = "wandering-spirit"
+moves = ["hex", "brutal-swing", "slam", "disable"]
+
+[[leader-allister.party]]
+pokemon_id = "mimikyu-disguised"
+level = 34
+ability = "disguise"
+moves = ["shadow-sneak", "hone-claws", "slash", "baby-doll-eyes"]
+
+[[leader-allister.party]]
+pokemon_id = "cursola"
+level = 35
+ability = "weak-armor"
+moves = ["hex", "ancient-power", "curse"]
+
+[[leader-allister.party]]
+pokemon_id = "gengar"
+level = 36
+ability = "cursed-body"
+moves = ["shadow-ball", "venoshock", "hypnosis", "payback"]
+
+[leader-opal]
+name = "Opal"
+trainer_class = "Leader"
+location_id = "ballonlea"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 12
+badge_number = 5
+level_cap = 38
+specialty_type = "fairy"
+notes = "Ballonlea Stadium — Fairy Badge"
+
+[[leader-opal.party]]
+pokemon_id = "weezing-galar"
+level = 36
+ability = "neutralizing-gas"
+moves = ["fairy-wind", "sludge", "tackle"]
+
+[[leader-opal.party]]
+pokemon_id = "mawile"
+level = 36
+ability = "hyper-cutter"
+moves = ["draining-kiss", "iron-head", "crunch", "astonish"]
+
+[[leader-opal.party]]
+pokemon_id = "togekiss"
+level = 37
+ability = "serene-grace"
+moves = ["draining-kiss", "air-slash", "ancient-power"]
+
+[[leader-opal.party]]
+pokemon_id = "alcremie"
+level = 38
+ability = "sweet-veil"
+moves = ["draining-kiss", "dazzling-gleam", "acid-armor", "attract"]
+
+[leader-melony]
+name = "Melony"
+trainer_class = "Leader"
+location_id = "circhester"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 13
+badge_number = 6
+level_cap = 42
+specialty_type = "ice"
+notes = "Circhester Stadium — Ice Badge"
+
+[[leader-melony.party]]
+pokemon_id = "frosmoth"
+level = 40
+ability = "shield-dust"
+moves = ["icy-wind", "bug-buzz", "feather-dance", "hail"]
+
+[[leader-melony.party]]
+pokemon_id = "darmanitan-galar-standard"
+level = 40
+ability = "gorilla-tactics"
+moves = ["icicle-crash", "fire-punch", "headbutt", "avalanche"]
+
+[[leader-melony.party]]
+pokemon_id = "eiscue-ice"
+level = 41
+ability = "ice-face"
+moves = ["freeze-dry", "hail", "amnesia", "headbutt"]
+
+[[leader-melony.party]]
+pokemon_id = "lapras"
+level = 42
+ability = "shell-armor"
+moves = ["surf", "ice-beam", "body-slam", "confuse-ray"]
+
+[leader-piers]
+name = "Piers"
+trainer_class = "Leader"
+location_id = "spikemuth"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 15
+badge_number = 7
+level_cap = 46
+specialty_type = "dark"
+notes = "Spikemuth Gym — Dark Badge"
+
+[[leader-piers.party]]
+pokemon_id = "scrafty"
+level = 44
+ability = "shed-skin"
+moves = ["brick-break", "payback", "fake-out", "scary-face"]
+
+[[leader-piers.party]]
+pokemon_id = "malamar"
+level = 45
+ability = "contrary"
+moves = ["night-slash", "psycho-cut", "foul-play", "payback"]
+
+[[leader-piers.party]]
+pokemon_id = "skuntank"
+level = 45
+ability = "aftermath"
+moves = ["sucker-punch", "toxic", "venoshock", "screech"]
+
+[[leader-piers.party]]
+pokemon_id = "obstagoon"
+level = 46
+ability = "reckless"
+moves = ["obstruct", "throat-chop", "cross-poison", "shadow-claw"]
+
+[leader-raihan]
+name = "Raihan"
+trainer_class = "Leader"
+location_id = "hammerlocke"
+battle_format = "doubles"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 16
+badge_number = 8
+level_cap = 48
+specialty_type = "dragon"
+notes = "Hammerlocke Stadium — Dragon Badge (Double Battle)"
+
+[[leader-raihan.party]]
+pokemon_id = "gigalith"
+level = 46
+ability = "sand-stream"
+moves = ["rock-blast", "stealth-rock", "sand-tomb", "body-press"]
+
+[[leader-raihan.party]]
+pokemon_id = "flygon"
+level = 47
+ability = "levitate"
+moves = ["breaking-swipe", "crunch", "thunder-punch", "steel-wing"]
+
+[[leader-raihan.party]]
+pokemon_id = "sandaconda"
+level = 46
+ability = "sand-spit"
+moves = ["protect", "fire-fang", "glare", "earth-power"]
+
+[[leader-raihan.party]]
+pokemon_id = "duraludon"
+level = 48
+ability = "light-metal"
+moves = ["breaking-swipe", "body-press", "stone-edge", "iron-head"]
+
+[champion-cup-marnie]
+name = "Marnie"
+trainer_class = "Rival"
+location_id = "wyndon-stadium"
+is_boss = true
+boss_category = "rival"
+boss_order = 9
+story_order = 18
+level_cap = 49
+specialty_type = "dark"
+notes = "Wyndon Stadium — Champion Cup Semifinals"
+
+[[champion-cup-marnie.party]]
+pokemon_id = "liepard"
+level = 47
+ability = "prankster"
+moves = ["fake-out", "snarl", "slash", "torment"]
+
+[[champion-cup-marnie.party]]
+pokemon_id = "toxicroak"
+level = 47
+ability = "dry-skin"
+moves = ["poison-jab", "sucker-punch", "swagger", "venoshock"]
+
+[[champion-cup-marnie.party]]
+pokemon_id = "scrafty"
+level = 47
+ability = "shed-skin"
+moves = ["brick-break", "crunch", "facade", "scary-face"]
+
+[[champion-cup-marnie.party]]
+pokemon_id = "morpeko-full-belly"
+level = 48
+ability = "hunger-switch"
+moves = ["aura-wheel", "bullet-seed", "quick-attack", "torment"]
+
+[[champion-cup-marnie.party]]
+pokemon_id = "grimmsnarl"
+level = 49
+ability = "prankster"
+moves = ["spirit-break", "darkest-lariat", "bulk-up", "torment"]
+
+[champion-cup-hop]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "wyndon-stadium"
+is_boss = true
+boss_category = "rival"
+boss_order = 10
+story_order = 19
+level_cap = 49
+notes = "Wyndon Stadium — Champion Cup Semifinals"
+
+[[champion-cup-hop.party]]
+pokemon_id = "dubwool"
+level = 48
+ability = "fluffy"
+moves = ["cotton-guard", "double-edge", "reversal", "zen-headbutt"]
+
+[[champion-cup-hop.party]]
+pokemon_id = "corviknight"
+level = 48
+ability = "pressure"
+moves = ["drill-peck", "steel-wing", "swagger", "scary-face"]
+
+[[champion-cup-hop.party]]
+pokemon_id = "pincurchin"
+level = 47
+ability = "lightning-rod"
+moves = ["thunderbolt", "bubble-beam", "poison-jab", "spark"]
+
+[[champion-cup-hop.party]]
+pokemon_id = "snorlax"
+level = 47
+ability = "thick-fat"
+moves = ["heavy-slam", "high-horsepower", "crunch", "hammer-arm"]
+
+[[champion-cup-hop.party]]
+pokemon_id = "cinderace"
+level = 49
+ability = "blaze"
+moves = ["pyro-ball", "counter", "quick-attack", "agility"]
+
+[champion-cup-bede]
+name = "Bede"
+trainer_class = "Leader"
+location_id = "wyndon-stadium"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 20
+level_cap = 53
+specialty_type = "fairy"
+notes = "Wyndon Stadium — Champion Cup Finals"
+
+[[champion-cup-bede.party]]
+pokemon_id = "mawile"
+level = 51
+ability = "intimidate"
+moves = ["play-rough", "iron-head", "crunch", "growl"]
+
+[[champion-cup-bede.party]]
+pokemon_id = "gardevoir"
+level = 51
+ability = "synchronize"
+moves = ["dazzling-gleam", "psychic", "calm-mind", "wish"]
+
+[[champion-cup-bede.party]]
+pokemon_id = "rapidash-galar"
+level = 52
+ability = "pastel-veil"
+moves = ["dazzling-gleam", "psycho-cut", "take-down", "quick-attack"]
+
+[[champion-cup-bede.party]]
+pokemon_id = "hatterene"
+level = 53
+ability = "anticipation"
+moves = ["dazzling-gleam", "psychic", "calm-mind", "mystical-fire"]
+
+[chairman-rose]
+name = "Rose"
+trainer_class = "Macro Cosmos Chairman"
+location_id = "energy-plant"
+is_boss = true
+boss_category = "evil_team"
+boss_order = 12
+story_order = 22
+level_cap = 57
+specialty_type = "steel"
+notes = "Hammerlocke Energy Plant — Chairman Rose"
+
+[[chairman-rose.party]]
+pokemon_id = "escavalier"
+level = 55
+ability = "shell-armor"
+moves = ["iron-head", "x-scissor", "swords-dance", "drill-run"]
+
+[[chairman-rose.party]]
+pokemon_id = "ferrothorn"
+level = 55
+ability = "iron-barbs"
+moves = ["iron-head", "power-whip", "curse", "gyro-ball"]
+
+[[chairman-rose.party]]
+pokemon_id = "perrserker"
+level = 55
+ability = "tough-claws"
+moves = ["iron-head", "screech", "slash", "metal-burst"]
+
+[[chairman-rose.party]]
+pokemon_id = "klinklang"
+level = 56
+ability = "plus"
+moves = ["gear-grind", "shift-gear", "lock-on", "zap-cannon"]
+
+[[chairman-rose.party]]
+pokemon_id = "copperajah"
+level = 57
+ability = "heavy-metal"
+moves = ["heavy-slam", "high-horsepower", "iron-head", "zen-headbutt"]
+
+[champion-leon]
+name = "Leon"
+trainer_class = "Champion"
+location_id = "wyndon-stadium"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 23
+level_cap = 65
+notes = "Wyndon Stadium — Galar Pokémon League Champion"
+
+[[champion-leon.party]]
+pokemon_id = "aegislash-shield"
+level = 62
+ability = "stance-change"
+moves = ["kings-shield", "shadow-ball", "sacred-sword", "flash-cannon"]
+
+[[champion-leon.party]]
+pokemon_id = "dragapult"
+level = 62
+ability = "clear-body"
+moves = ["shadow-ball", "flamethrower", "thunderbolt", "dragon-breath"]
+
+[[champion-leon.party]]
+pokemon_id = "haxorus"
+level = 63
+ability = "mold-breaker"
+moves = ["outrage", "earthquake", "poison-jab", "iron-tail"]
+
+[[champion-leon.party]]
+pokemon_id = "seismitoad"
+level = 64
+ability = "swift-swim"
+moves = ["muddy-water", "earthquake", "drain-punch", "sludge-bomb"]
+
+[[champion-leon.party]]
+pokemon_id = "rillaboom"
+level = 64
+ability = "overgrow"
+moves = ["drum-beating", "knock-off", "high-horsepower", "endeavor"]
+
+[[champion-leon.party]]
+pokemon_id = "charizard"
+level = 65
+ability = "blaze"
+moves = ["fire-blast", "air-slash", "solar-beam", "ancient-power"]
+
+# --- Major Story Battles: Rival (Hop) ---
+
+[hop-1-grookey-postwick]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "postwick"
+boss_category = "rival"
+story_order = 1
+notes = "Postwick — Rival Battle #1 (if player chose Grookey)"
+
+[[hop-1-grookey-postwick.party]]
+pokemon_id = "wooloo"
+level = 3
+ability = "fluffy"
+moves = ["tackle", "growl"]
+
+[[hop-1-grookey-postwick.party]]
+pokemon_id = "sobble"
+level = 5
+ability = "torrent"
+moves = ["pound", "growl", "water-gun"]
+
+[hop-1-scorbunny-postwick]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "postwick"
+boss_category = "rival"
+story_order = 1
+notes = "Postwick — Rival Battle #1 (if player chose Scorbunny)"
+
+[[hop-1-scorbunny-postwick.party]]
+pokemon_id = "wooloo"
+level = 3
+ability = "fluffy"
+moves = ["tackle", "growl"]
+
+[[hop-1-scorbunny-postwick.party]]
+pokemon_id = "grookey"
+level = 5
+ability = "overgrow"
+moves = ["scratch", "growl", "branch-poke"]
+
+[hop-1-sobble-postwick]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "postwick"
+boss_category = "rival"
+story_order = 1
+notes = "Postwick — Rival Battle #1 (if player chose Sobble)"
+
+[[hop-1-sobble-postwick.party]]
+pokemon_id = "wooloo"
+level = 3
+ability = "fluffy"
+moves = ["tackle", "growl"]
+
+[[hop-1-sobble-postwick.party]]
+pokemon_id = "scorbunny"
+level = 5
+ability = "blaze"
+moves = ["tackle", "growl", "ember"]
+
+[hop-2-grookey-r2]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Rival Battle #2"
+
+[[hop-2-grookey-r2.party]]
+pokemon_id = "wooloo"
+level = 6
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl"]
+
+[[hop-2-grookey-r2.party]]
+pokemon_id = "rookidee"
+level = 5
+ability = "keen-eye"
+moves = ["peck", "leer"]
+
+[[hop-2-grookey-r2.party]]
+pokemon_id = "sobble"
+level = 8
+ability = "torrent"
+moves = ["pound", "growl", "water-gun", "bind"]
+
+[hop-2-scorbunny-r2]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Rival Battle #2"
+
+[[hop-2-scorbunny-r2.party]]
+pokemon_id = "wooloo"
+level = 6
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl"]
+
+[[hop-2-scorbunny-r2.party]]
+pokemon_id = "rookidee"
+level = 5
+ability = "keen-eye"
+moves = ["peck", "leer"]
+
+[[hop-2-scorbunny-r2.party]]
+pokemon_id = "grookey"
+level = 8
+ability = "overgrow"
+moves = ["scratch", "growl", "branch-poke", "taunt"]
+
+[hop-2-sobble-r2]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-2"
+boss_category = "rival"
+story_order = 2
+notes = "Route 2 — Rival Battle #2"
+
+[[hop-2-sobble-r2.party]]
+pokemon_id = "wooloo"
+level = 6
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl"]
+
+[[hop-2-sobble-r2.party]]
+pokemon_id = "rookidee"
+level = 5
+ability = "keen-eye"
+moves = ["peck", "leer"]
+
+[[hop-2-sobble-r2.party]]
+pokemon_id = "scorbunny"
+level = 8
+ability = "blaze"
+moves = ["tackle", "growl", "ember", "quick-attack"]
+
+[hop-3-grookey-motostoke]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "motostoke"
+boss_category = "rival"
+story_order = 3
+notes = "Motostoke — Rival Battle #3"
+
+[[hop-3-grookey-motostoke.party]]
+pokemon_id = "wooloo"
+level = 11
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl", "copycat"]
+
+[[hop-3-grookey-motostoke.party]]
+pokemon_id = "rookidee"
+level = 12
+ability = "keen-eye"
+moves = ["peck", "leer", "power-trip", "hone-claws"]
+
+[[hop-3-grookey-motostoke.party]]
+pokemon_id = "sobble"
+level = 14
+ability = "torrent"
+moves = ["water-gun", "bind", "water-pulse", "tearful-look"]
+
+[hop-3-scorbunny-motostoke]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "motostoke"
+boss_category = "rival"
+story_order = 3
+notes = "Motostoke — Rival Battle #3"
+
+[[hop-3-scorbunny-motostoke.party]]
+pokemon_id = "wooloo"
+level = 11
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl", "copycat"]
+
+[[hop-3-scorbunny-motostoke.party]]
+pokemon_id = "rookidee"
+level = 12
+ability = "keen-eye"
+moves = ["peck", "leer", "power-trip", "hone-claws"]
+
+[[hop-3-scorbunny-motostoke.party]]
+pokemon_id = "grookey"
+level = 14
+ability = "overgrow"
+moves = ["branch-poke", "taunt", "razor-leaf", "screech"]
+
+[hop-3-sobble-motostoke]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "motostoke"
+boss_category = "rival"
+story_order = 3
+notes = "Motostoke — Rival Battle #3"
+
+[[hop-3-sobble-motostoke.party]]
+pokemon_id = "wooloo"
+level = 11
+ability = "fluffy"
+moves = ["tackle", "growl", "defense-curl", "copycat"]
+
+[[hop-3-sobble-motostoke.party]]
+pokemon_id = "rookidee"
+level = 12
+ability = "keen-eye"
+moves = ["peck", "leer", "power-trip", "hone-claws"]
+
+[[hop-3-sobble-motostoke.party]]
+pokemon_id = "scorbunny"
+level = 14
+ability = "blaze"
+moves = ["ember", "quick-attack", "double-kick", "flame-charge"]
+
+[hop-4-grookey-r5]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-5"
+boss_category = "rival"
+story_order = 5
+notes = "Route 5 — Rival Battle #4"
+
+[[hop-4-grookey-r5.party]]
+pokemon_id = "wooloo"
+level = 18
+ability = "fluffy"
+moves = ["double-kick", "take-down", "copycat", "defense-curl"]
+
+[[hop-4-grookey-r5.party]]
+pokemon_id = "corvisquire"
+level = 19
+ability = "keen-eye"
+moves = ["pluck", "fury-attack", "hone-claws", "power-trip"]
+
+[[hop-4-grookey-r5.party]]
+pokemon_id = "drizzile"
+level = 21
+ability = "torrent"
+moves = ["water-pulse", "sucker-punch", "tearful-look", "bind"]
+
+[hop-4-scorbunny-r5]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-5"
+boss_category = "rival"
+story_order = 5
+notes = "Route 5 — Rival Battle #4"
+
+[[hop-4-scorbunny-r5.party]]
+pokemon_id = "wooloo"
+level = 18
+ability = "fluffy"
+moves = ["double-kick", "take-down", "copycat", "defense-curl"]
+
+[[hop-4-scorbunny-r5.party]]
+pokemon_id = "corvisquire"
+level = 19
+ability = "keen-eye"
+moves = ["pluck", "fury-attack", "hone-claws", "power-trip"]
+
+[[hop-4-scorbunny-r5.party]]
+pokemon_id = "thwackey"
+level = 21
+ability = "overgrow"
+moves = ["razor-leaf", "double-hit", "taunt", "screech"]
+
+[hop-4-sobble-r5]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-5"
+boss_category = "rival"
+story_order = 5
+notes = "Route 5 — Rival Battle #4"
+
+[[hop-4-sobble-r5.party]]
+pokemon_id = "wooloo"
+level = 18
+ability = "fluffy"
+moves = ["double-kick", "take-down", "copycat", "defense-curl"]
+
+[[hop-4-sobble-r5.party]]
+pokemon_id = "corvisquire"
+level = 19
+ability = "keen-eye"
+moves = ["pluck", "fury-attack", "hone-claws", "power-trip"]
+
+[[hop-4-sobble-r5.party]]
+pokemon_id = "raboot"
+level = 21
+ability = "blaze"
+moves = ["flame-charge", "double-kick", "quick-attack", "agility"]
+
+[hop-5-grookey-stow-on-side]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "stow-on-side"
+boss_category = "rival"
+story_order = 10
+notes = "Stow-on-Side — Rival Battle #5"
+
+[[hop-5-grookey-stow-on-side.party]]
+pokemon_id = "cramorant"
+level = 29
+ability = "gulp-missile"
+moves = ["dive", "pluck", "spit-up", "stockpile"]
+
+[[hop-5-grookey-stow-on-side.party]]
+pokemon_id = "silicobra"
+level = 30
+ability = "sand-spit"
+moves = ["dig", "glare", "brutal-swing", "headbutt"]
+
+[[hop-5-grookey-stow-on-side.party]]
+pokemon_id = "toxel"
+level = 29
+ability = "rattled"
+moves = ["acid", "nuzzle", "flail", "growl"]
+
+[[hop-5-grookey-stow-on-side.party]]
+pokemon_id = "drizzile"
+level = 33
+ability = "torrent"
+moves = ["water-pulse", "u-turn", "sucker-punch", "tearful-look"]
+
+[hop-5-scorbunny-stow-on-side]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "stow-on-side"
+boss_category = "rival"
+story_order = 10
+notes = "Stow-on-Side — Rival Battle #5"
+
+[[hop-5-scorbunny-stow-on-side.party]]
+pokemon_id = "cramorant"
+level = 29
+ability = "gulp-missile"
+moves = ["dive", "pluck", "spit-up", "stockpile"]
+
+[[hop-5-scorbunny-stow-on-side.party]]
+pokemon_id = "silicobra"
+level = 30
+ability = "sand-spit"
+moves = ["dig", "glare", "brutal-swing", "headbutt"]
+
+[[hop-5-scorbunny-stow-on-side.party]]
+pokemon_id = "toxel"
+level = 29
+ability = "rattled"
+moves = ["acid", "nuzzle", "flail", "growl"]
+
+[[hop-5-scorbunny-stow-on-side.party]]
+pokemon_id = "thwackey"
+level = 33
+ability = "overgrow"
+moves = ["razor-leaf", "knock-off", "double-hit", "screech"]
+
+[hop-5-sobble-stow-on-side]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "stow-on-side"
+boss_category = "rival"
+story_order = 10
+notes = "Stow-on-Side — Rival Battle #5"
+
+[[hop-5-sobble-stow-on-side.party]]
+pokemon_id = "cramorant"
+level = 29
+ability = "gulp-missile"
+moves = ["dive", "pluck", "spit-up", "stockpile"]
+
+[[hop-5-sobble-stow-on-side.party]]
+pokemon_id = "silicobra"
+level = 30
+ability = "sand-spit"
+moves = ["dig", "glare", "brutal-swing", "headbutt"]
+
+[[hop-5-sobble-stow-on-side.party]]
+pokemon_id = "toxel"
+level = 29
+ability = "rattled"
+moves = ["acid", "nuzzle", "flail", "growl"]
+
+[[hop-5-sobble-stow-on-side.party]]
+pokemon_id = "raboot"
+level = 33
+ability = "blaze"
+moves = ["flame-charge", "double-kick", "headbutt", "agility"]
+
+[hop-6-grookey-r7]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-7"
+boss_category = "rival"
+story_order = 14
+notes = "Route 7 — Rival Battle #6"
+
+[[hop-6-grookey-r7.party]]
+pokemon_id = "dubwool"
+level = 40
+ability = "fluffy"
+moves = ["headbutt", "double-kick", "cotton-guard", "take-down"]
+
+[[hop-6-grookey-r7.party]]
+pokemon_id = "pincurchin"
+level = 39
+ability = "lightning-rod"
+moves = ["spark", "bubble-beam", "fury-attack", "acupressure"]
+
+[[hop-6-grookey-r7.party]]
+pokemon_id = "snorlax"
+level = 39
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "heavy-slam", "rest"]
+
+[[hop-6-grookey-r7.party]]
+pokemon_id = "corviknight"
+level = 40
+ability = "pressure"
+moves = ["drill-peck", "steel-wing", "scary-face", "swagger"]
+
+[[hop-6-grookey-r7.party]]
+pokemon_id = "inteleon"
+level = 41
+ability = "torrent"
+moves = ["snipe-shot", "sucker-punch", "u-turn", "tearful-look"]
+
+[hop-6-scorbunny-r7]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-7"
+boss_category = "rival"
+story_order = 14
+notes = "Route 7 — Rival Battle #6"
+
+[[hop-6-scorbunny-r7.party]]
+pokemon_id = "dubwool"
+level = 40
+ability = "fluffy"
+moves = ["headbutt", "double-kick", "cotton-guard", "take-down"]
+
+[[hop-6-scorbunny-r7.party]]
+pokemon_id = "pincurchin"
+level = 39
+ability = "lightning-rod"
+moves = ["spark", "bubble-beam", "fury-attack", "acupressure"]
+
+[[hop-6-scorbunny-r7.party]]
+pokemon_id = "snorlax"
+level = 39
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "heavy-slam", "rest"]
+
+[[hop-6-scorbunny-r7.party]]
+pokemon_id = "corviknight"
+level = 40
+ability = "pressure"
+moves = ["drill-peck", "steel-wing", "scary-face", "swagger"]
+
+[[hop-6-scorbunny-r7.party]]
+pokemon_id = "rillaboom"
+level = 41
+ability = "overgrow"
+moves = ["drum-beating", "knock-off", "u-turn", "screech"]
+
+[hop-6-sobble-r7]
+name = "Hop"
+trainer_class = "Rival"
+location_id = "galar-route-7"
+boss_category = "rival"
+story_order = 14
+notes = "Route 7 — Rival Battle #6"
+
+[[hop-6-sobble-r7.party]]
+pokemon_id = "dubwool"
+level = 40
+ability = "fluffy"
+moves = ["headbutt", "double-kick", "cotton-guard", "take-down"]
+
+[[hop-6-sobble-r7.party]]
+pokemon_id = "pincurchin"
+level = 39
+ability = "lightning-rod"
+moves = ["spark", "bubble-beam", "fury-attack", "acupressure"]
+
+[[hop-6-sobble-r7.party]]
+pokemon_id = "snorlax"
+level = 39
+ability = "thick-fat"
+moves = ["body-slam", "crunch", "heavy-slam", "rest"]
+
+[[hop-6-sobble-r7.party]]
+pokemon_id = "corviknight"
+level = 40
+ability = "pressure"
+moves = ["drill-peck", "steel-wing", "scary-face", "swagger"]
+
+[[hop-6-sobble-r7.party]]
+pokemon_id = "cinderace"
+level = 41
+ability = "blaze"
+moves = ["pyro-ball", "double-kick", "counter", "agility"]
+
+# --- Major Story Battles: Bede, Marnie, Oleana ---
+
+[bede-1-galar-mine]
+name = "Bede"
+trainer_class = "Rival"
+location_id = "galar-mine"
+boss_category = "rival"
+story_order = 3
+notes = "Galar Mine — Bede Battle #1"
+
+[[bede-1-galar-mine.party]]
+pokemon_id = "solosis"
+level = 13
+ability = "overcoat"
+moves = ["confusion", "endeavor", "charm"]
+
+[[bede-1-galar-mine.party]]
+pokemon_id = "gothita"
+level = 15
+ability = "frisk"
+moves = ["confusion", "tickle", "psybeam"]
+
+[[bede-1-galar-mine.party]]
+pokemon_id = "hatenna"
+level = 16
+ability = "healer"
+moves = ["confusion", "disarming-voice", "life-dew"]
+
+[bede-2-galar-mine-2]
+name = "Bede"
+trainer_class = "Rival"
+location_id = "galar-mine-no-2"
+boss_category = "rival"
+story_order = 7
+notes = "Galar Mine No. 2 — Bede Battle #2"
+
+[[bede-2-galar-mine-2.party]]
+pokemon_id = "solosis"
+level = 21
+ability = "overcoat"
+moves = ["psyshock", "endeavor", "charm", "psybeam"]
+
+[[bede-2-galar-mine-2.party]]
+pokemon_id = "gothita"
+level = 22
+ability = "frisk"
+moves = ["psybeam", "flatter", "feint-attack", "tickle"]
+
+[[bede-2-galar-mine-2.party]]
+pokemon_id = "ponyta-galar"
+level = 22
+ability = "pastel-veil"
+moves = ["psybeam", "fairy-wind", "take-down", "tail-whip"]
+
+[[bede-2-galar-mine-2.party]]
+pokemon_id = "hatenna"
+level = 23
+ability = "healer"
+moves = ["psybeam", "disarming-voice", "life-dew", "brutal-swing"]
+
+[bede-3-stow-on-side]
+name = "Bede"
+trainer_class = "Rival"
+location_id = "stow-on-side"
+boss_category = "rival"
+story_order = 9
+notes = "Stow-on-Side — Bede Battle #3"
+
+[[bede-3-stow-on-side.party]]
+pokemon_id = "duosion"
+level = 32
+ability = "overcoat"
+moves = ["psyshock", "future-sight", "recover", "charm"]
+
+[[bede-3-stow-on-side.party]]
+pokemon_id = "gothorita"
+level = 32
+ability = "frisk"
+moves = ["psyshock", "future-sight", "hypnosis", "flatter"]
+
+[[bede-3-stow-on-side.party]]
+pokemon_id = "ponyta-galar"
+level = 33
+ability = "pastel-veil"
+moves = ["psycho-cut", "dazzling-gleam", "take-down", "agility"]
+
+[[bede-3-stow-on-side.party]]
+pokemon_id = "hattrem"
+level = 35
+ability = "healer"
+moves = ["psybeam", "dazzling-gleam", "brutal-swing", "calm-mind"]
+
+[marnie-1-motostoke]
+name = "Marnie"
+trainer_class = "Rival"
+location_id = "motostoke"
+boss_category = "rival"
+story_order = 7
+notes = "Motostoke (Budew Drop Inn) — Marnie Battle #1"
+
+[[marnie-1-motostoke.party]]
+pokemon_id = "croagunk"
+level = 21
+ability = "dry-skin"
+moves = ["poison-sting", "revenge", "flatter", "taunt"]
+
+[[marnie-1-motostoke.party]]
+pokemon_id = "scraggy"
+level = 22
+ability = "shed-skin"
+moves = ["payback", "headbutt", "low-kick", "swagger"]
+
+[[marnie-1-motostoke.party]]
+pokemon_id = "morpeko-full-belly"
+level = 24
+ability = "hunger-switch"
+moves = ["bite", "quick-attack", "torment", "spark"]
+
+[marnie-2-r9]
+name = "Marnie"
+trainer_class = "Rival"
+location_id = "galar-route-9"
+boss_category = "rival"
+story_order = 14
+notes = "Spikemuth Entrance (Route 9) — Marnie Battle #2"
+
+[[marnie-2-r9.party]]
+pokemon_id = "liepard"
+level = 42
+ability = "prankster"
+moves = ["fake-out", "snarl", "slash", "torment"]
+
+[[marnie-2-r9.party]]
+pokemon_id = "toxicroak"
+level = 43
+ability = "dry-skin"
+moves = ["poison-jab", "sucker-punch", "swagger", "venoshock"]
+
+[[marnie-2-r9.party]]
+pokemon_id = "scrafty"
+level = 43
+ability = "shed-skin"
+moves = ["brick-break", "crunch", "facade", "scary-face"]
+
+[[marnie-2-r9.party]]
+pokemon_id = "morpeko-full-belly"
+level = 44
+ability = "hunger-switch"
+moves = ["aura-wheel", "bullet-seed", "quick-attack", "torment"]
+
+[oleana-rose-tower]
+name = "Oleana"
+trainer_class = "Macro Cosmos Vice President"
+location_id = "rose-tower"
+boss_category = "evil_team"
+story_order = 21
+notes = "Rose Tower — Oleana"
+
+[[oleana-rose-tower.party]]
+pokemon_id = "froslass"
+level = 50
+ability = "snow-cloak"
+moves = ["icy-wind", "hex", "will-o-wisp", "double-team"]
+
+[[oleana-rose-tower.party]]
+pokemon_id = "tsareena"
+level = 51
+ability = "queenly-majesty"
+moves = ["trop-kick", "stomp", "u-turn", "attract"]
+
+[[oleana-rose-tower.party]]
+pokemon_id = "salazzle"
+level = 50
+ability = "corrosion"
+moves = ["venoshock", "incinerate", "toxic", "venom-drench"]
+
+[[oleana-rose-tower.party]]
+pokemon_id = "milotic"
+level = 51
+ability = "competitive"
+moves = ["surf", "ice-beam", "aqua-ring", "safeguard"]
+
+[[oleana-rose-tower.party]]
+pokemon_id = "garbodor"
+level = 52
+ability = "weak-armor"
+moves = ["gunk-shot", "stomping-tantrum", "body-slam", "toxic-spikes"]

@@ -1,0 +1,15 @@
+[game]
+id = "crystal"
+name = "Pokémon Crystal"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "crystal"
+version_group = "crystal"
+generation = 2
+region = "johto"
+pokedex = "original-johto"
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-ii/crystal/transparent/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

@@ -117,7 +117,7 @@ function SegmentedControl<T extends string>({
               onClick={() => onChange(opt.value)}
               className={`min-h-[38px] sm:min-h-0 rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                 active
-                  ? (opt.activeClass ?? "bg-slate-900 text-white shadow-xs")
+                  ? (opt.activeClass ?? "bg-indigo-600 text-white shadow-xs")
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -167,11 +167,12 @@ export function EncounterModal({
     existing?.level !== null && existing?.level !== undefined ? String(existing.level) : "",
   );
   const [status, setStatus] = useState<PokemonStatus>(
-    existing?.status ?? (otherPartyCount >= 6 ? "box" : "party"),
+    existing?.outcome === "caught" ? existing.status : (otherPartyCount >= 6 ? "box" : "party"),
   );
   const [deathNote, setDeathNote] = useState<string>(existing?.deathNote ?? "");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
+  const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [spriteFallback, setSpriteFallback] = useState<boolean>(false);
 
@@ -225,7 +226,10 @@ export function EncounterModal({
   }, [location, bundle.pokemon, dexIndex, otherEncounters]);
 
   const allPokemonSorted = useMemo(
-    () => Object.entries(bundle.pokemon).sort(([, a], [, b]) => comparePokemonByDex(a, b)),
+    () =>
+      Object.entries(bundle.pokemon)
+        .filter(([, entry]) => !entry.is_mega && !entry.is_battle_only)
+        .sort(([, a], [, b]) => comparePokemonByDex(a, b)),
     [bundle.pokemon],
   );
 
@@ -250,11 +254,12 @@ export function EncounterModal({
 
   const selectSpecies = (slug: string, minLevel?: number): void => {
     setPokemonSlug(slug);
-    if (minLevel !== undefined) {
+    if (minLevel !== undefined && !levelInput.trim()) {
       setLevelInput(String(minLevel));
     }
     setSearchQuery("");
     setDropdownOpen(false);
+    setHighlightedIndex(0);
     setValidationError(null);
     setSpriteFallback(false);
   };
@@ -274,17 +279,21 @@ export function EncounterModal({
     onSave({
       ...(outcome === "caught" && existing
         ? {
-            ability: existing.ability,
+            ...(pokemonSlug === existing.pokemonSlug
+              ? {
+                  ability: existing.ability,
+                  moves: existing.moves,
+                }
+              : {}),
             nature: existing.nature,
             heldItem: existing.heldItem,
-            moves: existing.moves,
             ivs: existing.ivs,
             evs: existing.evs,
           }
         : {}),
       locationId,
       outcome,
-      pokemonSlug: outcome === "caught" ? pokemonSlug : null,
+      pokemonSlug: pokemonSlug ?? null,
       nickname: outcome === "caught" ? nickname.trim() : "",
       level: outcome === "caught" ? validLevel : null,
       status: outcome === "caught" ? status : "box",
@@ -337,7 +346,7 @@ export function EncounterModal({
             </button>
             <button
               type="submit"
-              className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 cursor-pointer"
             >
               Save encounter
             </button>
@@ -357,166 +366,233 @@ export function EncounterModal({
         />
       )}
 
-      {outcome === "caught" ? (
-        <>
-          {wildChips.length > 0 && (
-            <div>
-              <span className="block text-xs font-medium text-slate-700">
-                {isStarterSlot ? "Choose your starter" : "Wild Pokémon here"}
-              </span>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {wildChips.map((chip) => {
-                  const selected = pokemonSlug === chip.slug;
-                  const chipPokemon = bundle.pokemon[chip.slug];
-                  return (
-                    <button
-                      key={chip.slug}
-                      type="button"
-                      onClick={() => selectSpecies(chip.slug, chip.minLevel)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                        selected
-                          ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                          : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                      }`}
-                    >
-                      {isStarterSlot && chipPokemon && <PokemonBoxIcon pokemon={chipPokemon} />}
-                      <span>{chip.displayName}</span>
-                      <span className="text-[11px] font-normal text-slate-400">
+      {wildChips.length > 0 && (
+        <div>
+          <span className="block text-xs font-medium text-slate-700">
+            {isStarterSlot
+              ? "Choose your starter"
+              : outcome === "caught"
+                ? "Wild Pokémon here"
+                : "Wild Pokémon encountered (optional)"}
+          </span>
+          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+            {wildChips.map((chip) => {
+              const selected = pokemonSlug === chip.slug;
+              const chipPokemon = bundle.pokemon[chip.slug];
+              return (
+                <button
+                  key={chip.slug}
+                  type="button"
+                  onClick={() => selectSpecies(chip.slug, chip.minLevel)}
+                  className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition cursor-pointer ${
+                    selected
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  {chipPokemon && (
+                    <PokemonBoxIcon
+                      pokemon={chipPokemon}
+                      className="h-8 w-9 -my-1 -translate-y-0.5"
+                    />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{chip.displayName}</span>
+                    <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">
+                      <span>
                         Lv.{chip.minLevel}
                         {chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}
                       </span>
                       {!isStarterSlot && chip.isDupe && (
                         <span
                           title={chip.dupeLabel ? `Dupe of ${chip.dupeLabel}` : "Already caught in this family"}
-                          className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
+                          className="rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-800"
                         >
                           Dupe
                         </span>
                       )}
-                    </button>
-                  );
-                })}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {!isStarterWithChips && (
+        <div ref={searchContainerRef} className="relative">
+          <label htmlFor="encounter-pokemon-search" className="block text-xs font-medium text-slate-700">
+            {outcome === "caught" ? "Pokémon" : "Pokémon (optional)"}
+          </label>
+
+          {selectedPokemon && (
+            <div className="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {selectedSpriteUrls && (
+                  <img
+                    src={spriteFallback ? selectedSpriteUrls.fallback : selectedSpriteUrls.primary}
+                    alt={selectedPokemon.display_name}
+                    onError={() => {
+                      if (!spriteFallback) setSpriteFallback(true);
+                    }}
+                    className="sprite-pixelated h-8 w-8 shrink-0 object-contain"
+                  />
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-sm font-semibold text-slate-900">
+                      {selectedPokemon.display_name}
+                    </span>
+                    {selectedDupe && (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                        Dupe
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500">{formatTypeList(selectedPokemon.types, " / ")}</p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {outcome !== "caught" && (
+                  <button
+                    type="button"
+                    onClick={() => setPokemonSlug(null)}
+                    className="text-xs font-medium text-slate-500 hover:text-slate-700 hover:underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPokemonSlug(null);
+                    setDropdownOpen(true);
+                  }}
+                  className="text-xs font-medium text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer"
+                >
+                  Change
+                </button>
               </div>
             </div>
           )}
 
-          {!isStarterWithChips && (
-            <div ref={searchContainerRef} className="relative">
-              <label htmlFor="encounter-pokemon-search" className="block text-xs font-medium text-slate-700">
-                Pokémon
-              </label>
+          <div className="relative mt-1.5">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              id="encounter-pokemon-search"
+              type="text"
+              enterKeyHint="search"
+              value={searchQuery}
+              onFocus={() => {
+                setHighlightedIndex(0);
+                setDropdownOpen(true);
+              }}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setHighlightedIndex(0);
+                setDropdownOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  if (!dropdownOpen) {
+                    setDropdownOpen(true);
+                    setHighlightedIndex(0);
+                  } else if (filteredPokemon.length > 0) {
+                    setHighlightedIndex((prev) => (prev + 1) % filteredPokemon.length);
+                  }
+                } else if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  if (!dropdownOpen) {
+                    setDropdownOpen(true);
+                    setHighlightedIndex(Math.max(0, filteredPokemon.length - 1));
+                  } else if (filteredPokemon.length > 0) {
+                    setHighlightedIndex((prev) => (prev - 1 + filteredPokemon.length) % filteredPokemon.length);
+                  }
+                } else if (event.key === "Enter" && dropdownOpen) {
+                  event.preventDefault();
+                  if (filteredPokemon.length > 0) {
+                    const safeIdx = highlightedIndex >= 0 && highlightedIndex < filteredPokemon.length ? highlightedIndex : 0;
+                    const match = filteredPokemon[safeIdx];
+                    const matchingChip = wildChips.find((chip) => chip.slug === match.slug);
+                    selectSpecies(match.slug, matchingChip?.minLevel);
+                  }
+                }
+              }}
+              placeholder={
+                selectedPokemon
+                  ? "Search to switch Pokémon..."
+                  : "Search any Pokémon (e.g. Chimchar, Eevee, Rotom)..."
+              }
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-8 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            />
+          </div>
 
-              {selectedPokemon && (
-                <div className="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    {selectedSpriteUrls && (
-                      <img
-                        src={spriteFallback ? selectedSpriteUrls.fallback : selectedSpriteUrls.primary}
-                        alt={selectedPokemon.display_name}
-                        onError={() => {
-                          if (!spriteFallback) setSpriteFallback(true);
-                        }}
-                        className="sprite-pixelated h-8 w-8 shrink-0 object-contain"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-sm font-semibold text-slate-900">
-                          {selectedPokemon.display_name}
-                        </span>
-                        {selectedDupe && (
+          {dropdownOpen && (
+            <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+              {filteredPokemon.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-slate-500">No Pokémon matching "{searchQuery}".</p>
+              ) : (
+                filteredPokemon.map(({ slug, entry }, idx) => {
+                  const isDupe = findDupeEncounter(dexIndex, otherEncounters, slug) !== null;
+                  const isSelected = slug === pokemonSlug;
+                  const isHighlighted = idx === (highlightedIndex < filteredPokemon.length ? highlightedIndex : 0);
+                  const matchingChip = wildChips.find((chip) => chip.slug === slug);
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      onMouseEnter={() => setHighlightedIndex(idx)}
+                      onClick={() =>
+                        selectSpecies(
+                          slug,
+                          matchingChip?.minLevel,
+                        )
+                      }
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm transition ${
+                        isSelected
+                          ? "bg-indigo-50 font-medium text-indigo-900"
+                          : isHighlighted
+                            ? "bg-slate-100 text-slate-900"
+                            : "text-slate-800 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <PokemonBoxIcon
+                          pokemon={entry}
+                          className="-my-1 h-7 w-8 shrink-0 -translate-y-0.5"
+                        />
+                        <div className="min-w-0 truncate">
+                          <span>{entry.display_name}</span>
+                          {entry.regional_dex !== null && (
+                            <span className="ml-2 text-xs text-slate-400">
+                              #{String(entry.regional_dex).padStart(3, "0")}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {isDupe && (
                           <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                             Dupe
                           </span>
                         )}
+                        <span className="text-xs text-slate-400">{formatTypeList(entry.types, "/")}</span>
                       </div>
-                      <p className="text-xs text-slate-500">{formatTypeList(selectedPokemon.types, " / ")}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPokemonSlug(null);
-                      setDropdownOpen(true);
-                    }}
-                    className="text-xs font-medium text-indigo-700 hover:text-indigo-900 hover:underline"
-                  >
-                    Change
-                  </button>
-                </div>
+                    </button>
+                  );
+                })
               )}
-
-              <div className="relative mt-1.5">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="encounter-pokemon-search"
-                  type="text"
-                  enterKeyHint="search"
-                  value={searchQuery}
-                  onFocus={() => setDropdownOpen(true)}
-                  onChange={(event) => {
-                    setSearchQuery(event.target.value);
-                    setDropdownOpen(true);
-                  }}
-                  placeholder={
-                    selectedPokemon
-                      ? "Search to switch Pokémon..."
-                      : "Search any Pokémon (e.g. Chimchar, Eevee, Rotom)..."
-                  }
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-8 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
-                />
-              </div>
-
-              {dropdownOpen && (
-                <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-                  {filteredPokemon.length === 0 ? (
-                    <p className="px-3 py-2 text-xs text-slate-500">No Pokémon matching "{searchQuery}".</p>
-                  ) : (
-                    filteredPokemon.map(({ slug, entry }) => {
-                      const isDupe = findDupeEncounter(dexIndex, otherEncounters, slug) !== null;
-                      const isSelected = slug === pokemonSlug;
-                      const matchingChip = wildChips.find((chip) => chip.slug === slug);
-                      return (
-                        <button
-                          key={slug}
-                          type="button"
-                          onClick={() =>
-                            selectSpecies(
-                              slug,
-                              matchingChip && !levelInput.trim() ? matchingChip.minLevel : undefined,
-                            )
-                          }
-                          className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm transition ${
-                            isSelected ? "bg-indigo-50 font-medium text-indigo-900" : "text-slate-800 hover:bg-slate-50"
-                          }`}
-                        >
-                          <div className="min-w-0 truncate">
-                            <span>{entry.display_name}</span>
-                            {entry.regional_dex !== null && (
-                              <span className="ml-2 text-xs text-slate-400">
-                                #{String(entry.regional_dex).padStart(3, "0")}
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            {isDupe && (
-                              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                Dupe
-                              </span>
-                            )}
-                            <span className="text-xs text-slate-400">{formatTypeList(entry.types, "/")}</span>
-                          </div>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-              )}
-
-              {validationError && <p className="mt-1.5 text-xs font-medium text-rose-600">{validationError}</p>}
             </div>
           )}
 
+          {validationError && <p className="mt-1.5 text-xs font-medium text-rose-600">{validationError}</p>}
+        </div>
+      )}
+
+      {outcome === "caught" ? (
+        <>
           {isStarterWithChips && validationError && (
             <p className="text-xs font-medium text-rose-600">{validationError}</p>
           )}

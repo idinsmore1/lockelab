@@ -1,0 +1,6012 @@
+[ace-trainer-alicia]
+name = "Alicia"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-alicia.party]]
+pokemon_id = "sneasel"
+level = 37
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-alicia.party]]
+pokemon_id = "tentacruel"
+level = 37
+ability = "clear-body"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-allen]
+name = "Allen"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-allen.party]]
+pokemon_id = "gastly"
+level = 26
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-allen.party]]
+pokemon_id = "haunter"
+level = 28
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-allen.party]]
+pokemon_id = "gengar"
+level = 30
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-alyssa]
+name = "Alyssa"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-alyssa.party]]
+pokemon_id = "ponyta"
+level = 27
+ability = "run-away"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-alyssa.party]]
+pokemon_id = "grotle"
+level = 27
+ability = "overgrow"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-anton]
+name = "Anton"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-anton.party]]
+pokemon_id = "snover"
+level = 39
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-blake]
+name = "Blake"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-blake.party]]
+pokemon_id = "ambipom"
+level = 35
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-blake.party]]
+pokemon_id = "kadabra"
+level = 35
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-breanna]
+name = "Breanna"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-breanna.party]]
+pokemon_id = "azumarill"
+level = 33
+ability = "thick-fat"
+nature = "sassy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-breanna.party]]
+pokemon_id = "snover"
+level = 39
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-brenda]
+name = "Brenda"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-brenda.party]]
+pokemon_id = "pelipper"
+level = 33
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-brenda.party]]
+pokemon_id = "sudowoodo"
+level = 33
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-catherine]
+name = "Catherine"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-catherine.party]]
+pokemon_id = "misdreavus"
+level = 30
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-catherine.party]]
+pokemon_id = "drifblim"
+level = 30
+ability = "aftermath"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-cesar]
+name = "Cesar"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-cesar.party]]
+pokemon_id = "skorupi"
+level = 30
+ability = "battle-armor"
+nature = "rash"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-cesar.party]]
+pokemon_id = "steelix"
+level = 32
+ability = "rock-head"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-dalton]
+name = "Dalton"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-dalton.party]]
+pokemon_id = "raichu"
+level = 34
+ability = "static"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-dalton.party]]
+pokemon_id = "pelipper"
+level = 36
+ability = "keen-eye"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-dalton.party]]
+pokemon_id = "hippopotas"
+level = 38
+ability = "sand-stream"
+nature = "docile"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-dennis]
+name = "Dennis"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-dennis.party]]
+pokemon_id = "monferno"
+level = 23
+ability = "blaze"
+nature = "lonely"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-dennis.party]]
+pokemon_id = "gyarados"
+level = 23
+ability = "intimidate"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-destiny]
+name = "Destiny"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-destiny.party]]
+pokemon_id = "kadabra"
+level = 44
+ability = "synchronize"
+nature = "adamant"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-destiny.party]]
+pokemon_id = "raichu"
+level = 44
+ability = "static"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-ernest]
+name = "Ernest"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-ernest.party]]
+pokemon_id = "mothim"
+level = 25
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-ernest.party]]
+pokemon_id = "onix"
+level = 26
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-ernest.party]]
+pokemon_id = "luxio"
+level = 27
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-garrett]
+name = "Garrett"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-garrett.party]]
+pokemon_id = "mr-mime"
+level = 33
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-garrett.party]]
+pokemon_id = "machoke"
+level = 34
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-garrett.party]]
+pokemon_id = "sneasel"
+level = 35
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-henry]
+name = "Henry"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-henry.party]]
+pokemon_id = "honchkrow"
+level = 49
+ability = "super-luck"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-isaiah]
+name = "Isaiah"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-isaiah.party]]
+pokemon_id = "quagsire"
+level = 39
+ability = "water-absorb"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-jake]
+name = "Jake"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-jake.party]]
+pokemon_id = "staravia"
+level = 33
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-jake.party]]
+pokemon_id = "girafarig"
+level = 33
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-jonah]
+name = "Jonah"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-jonah.party]]
+pokemon_id = "ponyta"
+level = 31
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-jonah.party]]
+pokemon_id = "haunter"
+level = 31
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-jonah.party]]
+pokemon_id = "floatzel"
+level = 34
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-laura]
+name = "Laura"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-laura.party]]
+pokemon_id = "lopunny"
+level = 37
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-maria]
+name = "Maria"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-maria.party]]
+pokemon_id = "golduck"
+level = 34
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-maria.party]]
+pokemon_id = "ponyta"
+level = 35
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-maria.party]]
+pokemon_id = "sudowoodo"
+level = 33
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-mariah]
+name = "Mariah"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-mariah.party]]
+pokemon_id = "golduck"
+level = 46
+ability = "damp"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-mariah.party]]
+pokemon_id = "blissey"
+level = 48
+ability = "natural-cure"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-maya]
+name = "Maya"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-maya.party]]
+pokemon_id = "glameow"
+level = 23
+ability = "limber"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-maya.party]]
+pokemon_id = "kadabra"
+level = 23
+ability = "synchronize"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-olivia]
+name = "Olivia"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-olivia.party]]
+pokemon_id = "roselia"
+level = 37
+ability = "natural-cure"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-olivia.party]]
+pokemon_id = "seaking"
+level = 37
+ability = "swift-swim"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-omar]
+name = "Omar"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-omar.party]]
+pokemon_id = "rapidash"
+level = 45
+ability = "run-away"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-omar.party]]
+pokemon_id = "carnivine"
+level = 45
+ability = "levitate"
+nature = "brave"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-omar.party]]
+pokemon_id = "rampardos"
+level = 48
+ability = "mold-breaker"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-savannah]
+name = "Savannah"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-savannah.party]]
+pokemon_id = "pelipper"
+level = 35
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-savannah.party]]
+pokemon_id = "golduck"
+level = 36
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-savannah.party]]
+pokemon_id = "steelix"
+level = 37
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-sergio]
+name = "Sergio"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-sergio.party]]
+pokemon_id = "floatzel"
+level = 37
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-sergio.party]]
+pokemon_id = "sneasel"
+level = 37
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-shannon]
+name = "Shannon"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-shannon.party]]
+pokemon_id = "cherrim"
+level = 30
+ability = "flower-gift"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-shannon.party]]
+pokemon_id = "marill"
+level = 32
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-shannon.party]]
+pokemon_id = "lopunny"
+level = 34
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-sydney]
+name = "Sydney"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-sydney.party]]
+pokemon_id = "clefable"
+level = 46
+ability = "cute-charm"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-sydney.party]]
+pokemon_id = "torterra"
+level = 48
+ability = "overgrow"
+nature = "lonely"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ace-trainer-zachery]
+name = "Zachery"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-zachery.party]]
+pokemon_id = "steelix"
+level = 44
+ability = "rock-head"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ace-trainer-zachery.party]]
+pokemon_id = "medicham"
+level = 44
+ability = "pure-power"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[al-kay]
+name = "Al & Kay"
+
+[[al-kay.party]]
+pokemon_id = "staraptor"
+level = 47
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[al-kay.party]]
+pokemon_id = "whiscash"
+level = 47
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[aroma-lady-angela]
+name = "Angela"
+trainer_class = "Aroma Lady"
+
+[[aroma-lady-angela.party]]
+pokemon_id = "turtwig"
+level = 17
+ability = "overgrow"
+nature = "quirky"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[aroma-lady-elizabeth]
+name = "Elizabeth"
+trainer_class = "Aroma Lady"
+
+[[aroma-lady-elizabeth.party]]
+pokemon_id = "budew"
+level = 14
+ability = "poison-point"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[aroma-lady-hannah]
+name = "Hannah"
+trainer_class = "Aroma Lady"
+
+[[aroma-lady-hannah.party]]
+pokemon_id = "combee"
+level = 16
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[aroma-lady-hannah.party]]
+pokemon_id = "roselia"
+level = 18
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[aroma-lady-jenna]
+name = "Jenna"
+trainer_class = "Aroma Lady"
+
+[[aroma-lady-jenna.party]]
+pokemon_id = "budew"
+level = 14
+ability = "natural-cure"
+nature = "quirky"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[aroma-lady-jenna.party]]
+pokemon_id = "budew"
+level = 13
+ability = "natural-cure"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[aroma-lady-jenna.party]]
+pokemon_id = "budew"
+level = 15
+ability = "natural-cure"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[aroma-lady-taylor]
+name = "Taylor"
+trainer_class = "Aroma Lady"
+
+[[aroma-lady-taylor.party]]
+pokemon_id = "budew"
+level = 7
+ability = "poison-point"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[aroma-lady-taylor.party]]
+pokemon_id = "cherubi"
+level = 7
+ability = "chlorophyll"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[artist-william]
+name = "William"
+trainer_class = "Artist"
+
+[[artist-william.party]]
+pokemon_id = "mime-jr"
+level = 17
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[artist-william.party]]
+pokemon_id = "bonsly"
+level = 17
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ava-matt]
+name = "Ava & Matt"
+
+[[ava-matt.party]]
+pokemon_id = "stunky"
+level = 21
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ava-matt.party]]
+pokemon_id = "glameow"
+level = 21
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[battle-girl-helen]
+name = "Helen"
+trainer_class = "Battle Girl"
+
+[[battle-girl-helen.party]]
+pokemon_id = "meditite"
+level = 18
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[battle-girl-helen.party]]
+pokemon_id = "machop"
+level = 18
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[battle-girl-kelsey]
+name = "Kelsey"
+trainer_class = "Battle Girl"
+
+[[battle-girl-kelsey.party]]
+pokemon_id = "machop"
+level = 15
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[battle-girl-tyler]
+name = "Tyler"
+trainer_class = "Battle Girl"
+
+[[battle-girl-tyler.party]]
+pokemon_id = "medicham"
+level = 34
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beauty-cyndy]
+name = "Cyndy"
+trainer_class = "Beauty"
+
+[[beauty-cyndy.party]]
+pokemon_id = "glameow"
+level = 23
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beauty-devon]
+name = "Devon"
+trainer_class = "Beauty"
+
+[[beauty-devon.party]]
+pokemon_id = "wormadam-plant"
+level = 25
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beauty-lindsay]
+name = "Lindsay"
+trainer_class = "Beauty"
+
+[[beauty-lindsay.party]]
+pokemon_id = "roselia"
+level = 17
+ability = "natural-cure"
+nature = "brave"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beauty-nicola]
+name = "Nicola"
+trainer_class = "Beauty"
+
+[[beauty-nicola.party]]
+pokemon_id = "lopunny"
+level = 43
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beth-bob]
+name = "Beth & Bob"
+
+[[beth-bob.party]]
+pokemon_id = "ponyta"
+level = 19
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[beth-bob.party]]
+pokemon_id = "buizel"
+level = 19
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-alexandra]
+name = "Alexandra"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-alexandra.party]]
+pokemon_id = "hoothoot"
+level = 19
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-brianna]
+name = "Brianna"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-brianna.party]]
+pokemon_id = "hoothoot"
+level = 27
+ability = "insomnia"
+nature = "brave"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bird-keeper-brianna.party]]
+pokemon_id = "noctowl"
+level = 27
+ability = "insomnia"
+nature = "gentle"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-hana]
+name = "Hana"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-hana.party]]
+pokemon_id = "noctowl"
+level = 46
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bird-keeper-hana.party]]
+pokemon_id = "staraptor"
+level = 48
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-katherine]
+name = "Katherine"
+trainer_class = "Bird Keeper"
+
+[[bird-keeper-katherine.party]]
+pokemon_id = "noctowl"
+level = 31
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-adam]
+name = "Adam"
+trainer_class = "Black Belt"
+
+[[black-belt-adam.party]]
+pokemon_id = "machoke"
+level = 29
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-colby]
+name = "Colby"
+trainer_class = "Black Belt"
+
+[[black-belt-colby.party]]
+pokemon_id = "machoke"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-colby.party]]
+pokemon_id = "machoke"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-colby.party]]
+pokemon_id = "machoke"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-darren]
+name = "Darren"
+trainer_class = "Black Belt"
+
+[[black-belt-darren.party]]
+pokemon_id = "machoke"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-darren.party]]
+pokemon_id = "machoke"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-darren.party]]
+pokemon_id = "machop"
+level = 25
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-david]
+name = "David"
+trainer_class = "Black Belt"
+
+[[black-belt-david.party]]
+pokemon_id = "onix"
+level = 30
+ability = "rock-head"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-david.party]]
+pokemon_id = "steelix"
+level = 32
+ability = "rock-head"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-derek]
+name = "Derek"
+trainer_class = "Black Belt"
+
+[[black-belt-derek.party]]
+pokemon_id = "croagunk"
+level = 25
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-gregory]
+name = "Gregory"
+trainer_class = "Black Belt"
+
+[[black-belt-gregory.party]]
+pokemon_id = "meditite"
+level = 23
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-gregory.party]]
+pokemon_id = "meditite"
+level = 23
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-gregory.party]]
+pokemon_id = "machop"
+level = 22
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-jeffery]
+name = "Jeffery"
+trainer_class = "Black Belt"
+
+[[black-belt-jeffery.party]]
+pokemon_id = "meditite"
+level = 26
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-jeffery.party]]
+pokemon_id = "machoke"
+level = 26
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-kendal]
+name = "Kendal"
+trainer_class = "Black Belt"
+
+[[black-belt-kendal.party]]
+pokemon_id = "croagunk"
+level = 35
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-kyle]
+name = "Kyle"
+trainer_class = "Black Belt"
+
+[[black-belt-kyle.party]]
+pokemon_id = "machop"
+level = 19
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-luke]
+name = "Luke"
+trainer_class = "Black Belt"
+
+[[black-belt-luke.party]]
+pokemon_id = "croagunk"
+level = 36
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-luke.party]]
+pokemon_id = "onix"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-luke.party]]
+pokemon_id = "machoke"
+level = 37
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-miles]
+name = "Miles"
+trainer_class = "Black Belt"
+
+[[black-belt-miles.party]]
+pokemon_id = "machamp"
+level = 49
+ability = "guts"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-philip]
+name = "Philip"
+trainer_class = "Black Belt"
+
+[[black-belt-philip.party]]
+pokemon_id = "machoke"
+level = 40
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-rafael]
+name = "Rafael"
+trainer_class = "Black Belt"
+
+[[black-belt-rafael.party]]
+pokemon_id = "meditite"
+level = 28
+ability = "pure-power"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-ricky]
+name = "Ricky"
+trainer_class = "Black Belt"
+
+[[black-belt-ricky.party]]
+pokemon_id = "steelix"
+level = 33
+ability = "rock-head"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-sean]
+name = "Sean"
+trainer_class = "Black Belt"
+
+[[black-belt-sean.party]]
+pokemon_id = "croagunk"
+level = 28
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-sean.party]]
+pokemon_id = "meditite"
+level = 27
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[black-belt-sean.party]]
+pokemon_id = "machoke"
+level = 29
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[breeder-albert]
+name = "Breeder Albert"
+
+[[breeder-albert.party]]
+pokemon_id = "bonsly"
+level = 16
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-albert.party]]
+pokemon_id = "pichu"
+level = 17
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-albert.party]]
+pokemon_id = "budew"
+level = 15
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[breeder-amber]
+name = "Breeder Amber"
+
+[[breeder-amber.party]]
+pokemon_id = "cleffa"
+level = 19
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-amber.party]]
+pokemon_id = "clefairy"
+level = 17
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-amber.party]]
+pokemon_id = "happiny"
+level = 18
+ability = "serene-grace"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[breeder-jennifer]
+name = "Breeder Jennifer"
+
+[[breeder-jennifer.party]]
+pokemon_id = "mime-jr"
+level = 16
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-jennifer.party]]
+pokemon_id = "cleffa"
+level = 17
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-jennifer.party]]
+pokemon_id = "budew"
+level = 15
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[breeder-kahlil]
+name = "Breeder Kahlil"
+
+[[breeder-kahlil.party]]
+pokemon_id = "pichu"
+level = 18
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-kahlil.party]]
+pokemon_id = "pikachu"
+level = 19
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[breeder-kahlil.party]]
+pokemon_id = "happiny"
+level = 17
+ability = "serene-grace"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bug-catcher-brandon]
+name = "Brandon"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-brandon.party]]
+pokemon_id = "wurmple"
+level = 7
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-brandon.party]]
+pokemon_id = "kricketot"
+level = 7
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bug-catcher-donald]
+name = "Donald"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-donald.party]]
+pokemon_id = "burmy"
+level = 12
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-donald.party]]
+pokemon_id = "kricketune"
+level = 12
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bug-catcher-jack]
+name = "Jack"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-jack.party]]
+pokemon_id = "wurmple"
+level = 9
+ability = "shield-dust"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-jack.party]]
+pokemon_id = "beautifly"
+level = 13
+ability = "swarm"
+nature = "naive"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-jack.party]]
+pokemon_id = "silcoon"
+level = 11
+ability = "shed-skin"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bug-catcher-phillip]
+name = "Phillip"
+trainer_class = "Bug Catcher"
+
+[[bug-catcher-phillip.party]]
+pokemon_id = "wurmple"
+level = 9
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-phillip.party]]
+pokemon_id = "cascoon"
+level = 11
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[bug-catcher-phillip.party]]
+pokemon_id = "dustox"
+level = 13
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-anthony]
+name = "Anthony"
+trainer_class = "Camper"
+
+[[camper-anthony.party]]
+pokemon_id = "ponyta"
+level = 19
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-curtis]
+name = "Curtis"
+trainer_class = "Camper"
+
+[[camper-curtis.party]]
+pokemon_id = "shinx"
+level = 7
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-diego]
+name = "Diego"
+trainer_class = "Camper"
+
+[[camper-diego.party]]
+pokemon_id = "cascoon"
+level = 13
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[camper-diego.party]]
+pokemon_id = "dustox"
+level = 17
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-drew]
+name = "Drew"
+trainer_class = "Camper"
+
+[[camper-drew.party]]
+pokemon_id = "gastly"
+level = 27
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[camper-drew.party]]
+pokemon_id = "gastly"
+level = 27
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[camper-drew.party]]
+pokemon_id = "gastly"
+level = 27
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-jacob]
+name = "Jacob"
+trainer_class = "Camper"
+
+[[camper-jacob.party]]
+pokemon_id = "ponyta"
+level = 14
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-lawrence]
+name = "Lawrence"
+trainer_class = "Camper"
+
+[[camper-lawrence.party]]
+pokemon_id = "luxio"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[camper-lawrence.party]]
+pokemon_id = "stunky"
+level = 31
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-parker]
+name = "Parker"
+trainer_class = "Camper"
+
+[[camper-parker.party]]
+pokemon_id = "buizel"
+level = 15
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[camper-parker.party]]
+pokemon_id = "shinx"
+level = 15
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[camper-zackary]
+name = "Zackary"
+trainer_class = "Camper"
+
+[[camper-zackary.party]]
+pokemon_id = "geodude"
+level = 14
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-brady]
+name = "Brady"
+trainer_class = "Collector"
+
+[[collector-brady.party]]
+pokemon_id = "ponyta"
+level = 22
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-brady.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-brady.party]]
+pokemon_id = "ponyta"
+level = 24
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-dominique]
+name = "Dominique"
+trainer_class = "Collector"
+
+[[collector-dominique.party]]
+pokemon_id = "geodude"
+level = 18
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-dominique.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-dominique.party]]
+pokemon_id = "geodude"
+level = 19
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-douglas]
+name = "Douglas"
+trainer_class = "Collector"
+
+[[collector-douglas.party]]
+pokemon_id = "roselia"
+level = 24
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-douglas.party]]
+pokemon_id = "roselia"
+level = 24
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-douglas.party]]
+pokemon_id = "roselia"
+level = 24
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-edwin]
+name = "Edwin"
+trainer_class = "Collector"
+
+[[collector-edwin.party]]
+pokemon_id = "sudowoodo"
+level = 19
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-edwin.party]]
+pokemon_id = "sudowoodo"
+level = 19
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-edwin.party]]
+pokemon_id = "sudowoodo"
+level = 19
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-fernando]
+name = "Fernando"
+trainer_class = "Collector"
+
+[[collector-fernando.party]]
+pokemon_id = "mr-mime"
+level = 17
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-fernando.party]]
+pokemon_id = "mr-mime"
+level = 20
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-fernando.party]]
+pokemon_id = "mr-mime"
+level = 20
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-ivan]
+name = "Ivan"
+trainer_class = "Collector"
+
+[[collector-ivan.party]]
+pokemon_id = "hippopotas"
+level = 34
+ability = "sand-stream"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-ivan.party]]
+pokemon_id = "hippopotas"
+level = 34
+ability = "sand-stream"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-ivan.party]]
+pokemon_id = "hippopotas"
+level = 34
+ability = "sand-stream"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-jamal]
+name = "Jamal"
+trainer_class = "Collector"
+
+[[collector-jamal.party]]
+pokemon_id = "buizel"
+level = 24
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-jamal.party]]
+pokemon_id = "buizel"
+level = 24
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-jamal.party]]
+pokemon_id = "buizel"
+level = 24
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[collector-terry]
+name = "Terry"
+trainer_class = "Collector"
+
+[[collector-terry.party]]
+pokemon_id = "gastly"
+level = 17
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-terry.party]]
+pokemon_id = "gastly"
+level = 17
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[collector-terry.party]]
+pokemon_id = "gastly"
+level = 17
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cowgirl-shelley]
+name = "Shelley"
+trainer_class = "Cowgirl"
+
+[[cowgirl-shelley.party]]
+pokemon_id = "bidoof"
+level = 14
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cowgirl-shelley.party]]
+pokemon_id = "bidoof"
+level = 15
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cowgirl-shelley.party]]
+pokemon_id = "bidoof"
+level = 16
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cowgirl-shelley.party]]
+pokemon_id = "bidoof"
+level = 15
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cowgirl-shelley.party]]
+pokemon_id = "bidoof"
+level = 15
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-axel]
+name = "Cyclist Axel"
+
+[[cyclist-axel.party]]
+pokemon_id = "staravia"
+level = 17
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-james]
+name = "Cyclist James"
+
+[[cyclist-james.party]]
+pokemon_id = "ponyta"
+level = 17
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-john]
+name = "Cyclist John"
+
+[[cyclist-john.party]]
+pokemon_id = "starly"
+level = 15
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cyclist-john.party]]
+pokemon_id = "staravia"
+level = 15
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-kayla]
+name = "Cyclist Kayla"
+
+[[cyclist-kayla.party]]
+pokemon_id = "pikachu"
+level = 17
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-morgan]
+name = "Cyclist Morgan"
+
+[[cyclist-morgan.party]]
+pokemon_id = "shinx"
+level = 17
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-nicole]
+name = "Cyclist Nicole"
+
+[[cyclist-nicole.party]]
+pokemon_id = "starly"
+level = 15
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cyclist-nicole.party]]
+pokemon_id = "ponyta"
+level = 15
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-rachel]
+name = "Cyclist Rachel"
+
+[[cyclist-rachel.party]]
+pokemon_id = "shinx"
+level = 15
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[cyclist-rachel.party]]
+pokemon_id = "shinx"
+level = 15
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cyclist-ryan]
+name = "Cyclist Ryan"
+
+[[cyclist-ryan.party]]
+pokemon_id = "zubat"
+level = 17
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[dragon-tamer-clinton]
+name = "Clinton"
+trainer_class = "Dragon Tamer"
+
+[[dragon-tamer-clinton.party]]
+pokemon_id = "gible"
+level = 46
+ability = "sand-veil"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[dragon-tamer-clinton.party]]
+pokemon_id = "gible"
+level = 46
+ability = "sand-veil"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[dragon-tamer-clinton.party]]
+pokemon_id = "gyarados"
+level = 49
+ability = "intimidate"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[dragon-tamer-ondrej]
+name = "Ondrej"
+trainer_class = "Dragon Tamer"
+
+[[dragon-tamer-ondrej.party]]
+pokemon_id = "gabite"
+level = 49
+ability = "sand-veil"
+nature = "lonely"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[dragon-tamer-patrick]
+name = "Patrick"
+trainer_class = "Dragon Tamer"
+
+[[dragon-tamer-patrick.party]]
+pokemon_id = "gible"
+level = 39
+ability = "sand-veil"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[emma-lil]
+name = "Emma & Lil"
+
+[[emma-lil.party]]
+pokemon_id = "bonsly"
+level = 19
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[emma-lil.party]]
+pokemon_id = "mime-jr"
+level = 19
+ability = "soundproof"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherma-andrew]
+name = "Fisherma Andrew"
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherma-andrew.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-alec]
+name = "Alec"
+trainer_class = "Fisherman"
+
+[[fisherman-alec.party]]
+pokemon_id = "magikarp"
+level = 40
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-alec.party]]
+pokemon_id = "gyarados"
+level = 42
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-cameron]
+name = "Cameron"
+trainer_class = "Fisherman"
+
+[[fisherman-cameron.party]]
+pokemon_id = "goldeen"
+level = 19
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cameron.party]]
+pokemon_id = "barboach"
+level = 19
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-cody]
+name = "Cody"
+trainer_class = "Fisherman"
+
+[[fisherman-cody.party]]
+pokemon_id = "barboach"
+level = 31
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cody.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-cole]
+name = "Cole"
+trainer_class = "Fisherman"
+
+[[fisherman-cole.party]]
+pokemon_id = "gyarados"
+level = 41
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cole.party]]
+pokemon_id = "remoraid"
+level = 38
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cole.party]]
+pokemon_id = "gyarados"
+level = 41
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-cory]
+name = "Cory"
+trainer_class = "Fisherman"
+
+[[fisherman-cory.party]]
+pokemon_id = "magikarp"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cory.party]]
+pokemon_id = "gyarados"
+level = 32
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-cory.party]]
+pokemon_id = "finneon"
+level = 30
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-erick]
+name = "Erick"
+trainer_class = "Fisherman"
+
+[[fisherman-erick.party]]
+pokemon_id = "goldeen"
+level = 22
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-erick.party]]
+pokemon_id = "barboach"
+level = 24
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-erick.party]]
+pokemon_id = "gyarados"
+level = 24
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-george]
+name = "George"
+trainer_class = "Fisherman"
+
+[[fisherman-george.party]]
+pokemon_id = "magikarp"
+level = 38
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-george.party]]
+pokemon_id = "remoraid"
+level = 40
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-george.party]]
+pokemon_id = "finneon"
+level = 40
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-george.party]]
+pokemon_id = "gyarados"
+level = 42
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-joseph]
+name = "Joseph"
+trainer_class = "Fisherman"
+
+[[fisherman-joseph.party]]
+pokemon_id = "goldeen"
+level = 14
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-juan]
+name = "Juan"
+trainer_class = "Fisherman"
+
+[[fisherman-juan.party]]
+pokemon_id = "gyarados"
+level = 21
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-kenneth]
+name = "Kenneth"
+trainer_class = "Fisherman"
+
+[[fisherman-kenneth.party]]
+pokemon_id = "magikarp"
+level = 19
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-kenneth.party]]
+pokemon_id = "remoraid"
+level = 19
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-kenneth.party]]
+pokemon_id = "gyarados"
+level = 22
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-luc]
+name = "Luc"
+trainer_class = "Fisherman"
+
+[[fisherman-luc.party]]
+pokemon_id = "magikarp"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-luc.party]]
+pokemon_id = "magikarp"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-luc.party]]
+pokemon_id = "magikarp"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-luc.party]]
+pokemon_id = "magikarp"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-luc.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-miguel]
+name = "Miguel"
+trainer_class = "Fisherman"
+
+[[fisherman-miguel.party]]
+pokemon_id = "gyarados"
+level = 29
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-miguel.party]]
+pokemon_id = "gyarados"
+level = 29
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-travis]
+name = "Travis"
+trainer_class = "Fisherman"
+
+[[fisherman-travis.party]]
+pokemon_id = "barboach"
+level = 17
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-travis.party]]
+pokemon_id = "barboach"
+level = 18
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-travis.party]]
+pokemon_id = "barboach"
+level = 17
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-travis.party]]
+pokemon_id = "shellos"
+level = 20
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-walter]
+name = "Walter"
+trainer_class = "Fisherman"
+
+[[fisherman-walter.party]]
+pokemon_id = "barboach"
+level = 26
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-zachary]
+name = "Zachary"
+trainer_class = "Fisherman"
+
+[[fisherman-zachary.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-zachary.party]]
+pokemon_id = "magikarp"
+level = 10
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[fisherman-zachary.party]]
+pokemon_id = "goldeen"
+level = 13
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[gentleman-jeremy]
+name = "Jeremy"
+trainer_class = "Gentleman"
+
+[[gentleman-jeremy.party]]
+pokemon_id = "chatot"
+level = 19
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-floroma-meadows]
+name = "Grunt 1 (Floroma Meadows)"
+
+[[grunt-1-floroma-meadows.party]]
+pokemon_id = "wurmple"
+level = 9
+ability = "shield-dust"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-1-floroma-meadows.party]]
+pokemon_id = "silcoon"
+level = 9
+ability = "shed-skin"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-galactic-hq]
+name = "Grunt 1 (Galactic HQ)"
+
+[[grunt-1-galactic-hq.party]]
+pokemon_id = "golbat"
+level = 36
+ability = "inner-focus"
+nature = "gentle"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-1-galactic-hq.party]]
+pokemon_id = "golbat"
+level = 36
+ability = "inner-focus"
+nature = "gentle"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-galactic-warehouse]
+name = "Grunt 1 (Galactic Warehouse)"
+
+[[grunt-1-galactic-warehouse.party]]
+pokemon_id = "golbat"
+level = 37
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-lake-valor]
+name = "Grunt 1 (Lake Valor)"
+
+[[grunt-1-lake-valor.party]]
+pokemon_id = "glameow"
+level = 33
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-1-lake-valor.party]]
+pokemon_id = "croagunk"
+level = 33
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-lake-verity]
+name = "Grunt 1 (Lake Verity)"
+
+[[grunt-1-lake-verity.party]]
+pokemon_id = "glameow"
+level = 33
+ability = "limber"
+nature = "sassy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-mt-cornet-3f]
+name = "Grunt 1 (Mt Cornet 3F)"
+
+[[grunt-1-mt-cornet-3f.party]]
+pokemon_id = "beautifly"
+level = 40
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-tgeb-1f]
+name = "Grunt 1 (TGEB 1F)"
+
+[[grunt-1-tgeb-1f.party]]
+pokemon_id = "wurmple"
+level = 13
+ability = "shield-dust"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-1-tgeb-1f.party]]
+pokemon_id = "cascoon"
+level = 13
+ability = "shed-skin"
+nature = "jolly"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-1-valley-windworks]
+name = "Grunt 1 (Valley Windworks)"
+
+[[grunt-1-valley-windworks.party]]
+pokemon_id = "glameow"
+level = 11
+ability = "limber"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-10-mt-cornet-6f]
+name = "Grunt 10 (Mt Cornet 6F)"
+
+[[grunt-10-mt-cornet-6f.party]]
+pokemon_id = "golbat"
+level = 37
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-10-mt-cornet-6f.party]]
+pokemon_id = "bronzor"
+level = 37
+ability = "levitate"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-10-mt-cornet-6f.party]]
+pokemon_id = "glameow"
+level = 37
+ability = "limber"
+nature = "rash"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-floroma-meadows]
+name = "Grunt 2 (Floroma Meadows)"
+
+[[grunt-2-floroma-meadows.party]]
+pokemon_id = "zubat"
+level = 11
+ability = "inner-focus"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-galactic-hq]
+name = "Grunt 2 (Galactic HQ)"
+
+[[grunt-2-galactic-hq.party]]
+pokemon_id = "golbat"
+level = 36
+ability = "inner-focus"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-galactic-hq.party]]
+pokemon_id = "silcoon"
+level = 34
+ability = "shed-skin"
+nature = "impish"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-galactic-warehouse]
+name = "Grunt 2 (Galactic Warehouse)"
+
+[[grunt-2-galactic-warehouse.party]]
+pokemon_id = "dustox"
+level = 35
+ability = "shield-dust"
+nature = "adamant"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-galactic-warehouse.party]]
+pokemon_id = "bronzor"
+level = 35
+ability = "levitate"
+nature = "lonely"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-lake-valor]
+name = "Grunt 2 (Lake Valor)"
+
+[[grunt-2-lake-valor.party]]
+pokemon_id = "golbat"
+level = 32
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-lake-valor.party]]
+pokemon_id = "croagunk"
+level = 36
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-lake-verity]
+name = "Grunt 2 (Lake Verity)"
+
+[[grunt-2-lake-verity.party]]
+pokemon_id = "silcoon"
+level = 32
+ability = "shed-skin"
+nature = "sassy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-lake-verity.party]]
+pokemon_id = "golbat"
+level = 32
+ability = "inner-focus"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-lake-verity.party]]
+pokemon_id = "glameow"
+level = 32
+ability = "limber"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-mt-cornet-3f]
+name = "Grunt 2 (Mt Cornet 3F)"
+
+[[grunt-2-mt-cornet-3f.party]]
+pokemon_id = "bronzor"
+level = 39
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-tgeb-1f]
+name = "Grunt 2 (TGEB 1F)"
+
+[[grunt-2-tgeb-1f.party]]
+pokemon_id = "zubat"
+level = 14
+ability = "inner-focus"
+nature = "careful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-2-tgeb-1f.party]]
+pokemon_id = "glameow"
+level = 14
+ability = "limber"
+nature = "rash"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-2-valley-windworks]
+name = "Grunt 2 (Valley Windworks)"
+
+[[grunt-2-valley-windworks.party]]
+pokemon_id = "cascoon"
+level = 11
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-galactic-hq]
+name = "Grunt 3 (Galactic HQ)"
+
+[[grunt-3-galactic-hq.party]]
+pokemon_id = "stunky"
+level = 36
+ability = "stench"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-galactic-hq.party]]
+pokemon_id = "croagunk"
+level = 36
+ability = "anticipation"
+nature = "modest"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-galactic-warehouse]
+name = "Grunt 3 (Galactic Warehouse)"
+
+[[grunt-3-galactic-warehouse.party]]
+pokemon_id = "glameow"
+level = 37
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-lake-valor]
+name = "Grunt 3 (Lake Valor)"
+
+[[grunt-3-lake-valor.party]]
+pokemon_id = "croagunk"
+level = 34
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-lake-valor.party]]
+pokemon_id = "dustox"
+level = 31
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-lake-valor.party]]
+pokemon_id = "beautifly"
+level = 31
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-lake-verity]
+name = "Grunt 3 (Lake Verity)"
+
+[[grunt-3-lake-verity.party]]
+pokemon_id = "stunky"
+level = 32
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-lake-verity.party]]
+pokemon_id = "glameow"
+level = 32
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-mt-cornet-4f]
+name = "Grunt 3 (Mt Cornet 4F)"
+
+[[grunt-3-mt-cornet-4f.party]]
+pokemon_id = "dustox"
+level = 35
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-mt-cornet-4f.party]]
+pokemon_id = "dustox"
+level = 35
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-mt-cornet-4f.party]]
+pokemon_id = "golbat"
+level = 38
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-tgeb-2f]
+name = "Grunt 3 (TGEB 2F)"
+
+[[grunt-3-tgeb-2f.party]]
+pokemon_id = "wurmple"
+level = 13
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-tgeb-2f.party]]
+pokemon_id = "zubat"
+level = 13
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-3-valley-windworks]
+name = "Grunt 3 (Valley Windworks)"
+
+[[grunt-3-valley-windworks.party]]
+pokemon_id = "wurmple"
+level = 10
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-3-valley-windworks.party]]
+pokemon_id = "glameow"
+level = 10
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-4-galactic-hq]
+name = "Grunt 4 (Galactic HQ)"
+
+[[grunt-4-galactic-hq.party]]
+pokemon_id = "croagunk"
+level = 35
+ability = "anticipation"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-galactic-hq.party]]
+pokemon_id = "stunky"
+level = 35
+ability = "stench"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-galactic-hq.party]]
+pokemon_id = "glameow"
+level = 35
+ability = "limber"
+nature = "impish"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-4-galactic-warehouse]
+name = "Grunt 4 (Galactic Warehouse)"
+
+[[grunt-4-galactic-warehouse.party]]
+pokemon_id = "wurmple"
+level = 32
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-galactic-warehouse.party]]
+pokemon_id = "cascoon"
+level = 34
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-galactic-warehouse.party]]
+pokemon_id = "dustox"
+level = 36
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-4-lake-verity]
+name = "Grunt 4 (Lake Verity)"
+
+[[grunt-4-lake-verity.party]]
+pokemon_id = "beautifly"
+level = 31
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-lake-verity.party]]
+pokemon_id = "glameow"
+level = 33
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-4-mt-cornet-4f]
+name = "Grunt 4 (Mt Cornet 4F)"
+
+[[grunt-4-mt-cornet-4f.party]]
+pokemon_id = "stunky"
+level = 38
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-4-mt-cornet-4f.party]]
+pokemon_id = "golbat"
+level = 38
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-4-tgeb-2f]
+name = "Grunt 4 (TGEB 2F)"
+
+[[grunt-4-tgeb-2f.party]]
+pokemon_id = "silcoon"
+level = 15
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-5-galactic-warehouse]
+name = "Grunt 5 (Galactic Warehouse)"
+
+[[grunt-5-galactic-warehouse.party]]
+pokemon_id = "stunky"
+level = 37
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-5-mt-cornet-tunnel]
+name = "Grunt 5 (Mt Cornet Tunnel)"
+
+[[grunt-5-mt-cornet-tunnel.party]]
+pokemon_id = "golbat"
+level = 40
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-5-tgeb-3f]
+name = "Grunt 5 (TGEB 3F)"
+
+[[grunt-5-tgeb-3f.party]]
+pokemon_id = "wurmple"
+level = 12
+ability = "shield-dust"
+nature = "docile"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-5-tgeb-3f.party]]
+pokemon_id = "silcoon"
+level = 12
+ability = "shed-skin"
+nature = "lonely"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-5-tgeb-3f.party]]
+pokemon_id = "zubat"
+level = 12
+ability = "inner-focus"
+nature = "careful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-6-galactic-warehouse]
+name = "Grunt 6 (Galactic Warehouse)"
+
+[[grunt-6-galactic-warehouse.party]]
+pokemon_id = "bronzor"
+level = 36
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-6-galactic-warehouse.party]]
+pokemon_id = "stunky"
+level = 36
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-6-mt-cornet-tunnel]
+name = "Grunt 6 (Mt Cornet Tunnel)"
+
+[[grunt-6-mt-cornet-tunnel.party]]
+pokemon_id = "wurmple"
+level = 34
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-6-mt-cornet-tunnel.party]]
+pokemon_id = "silcoon"
+level = 36
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-6-mt-cornet-tunnel.party]]
+pokemon_id = "beautifly"
+level = 38
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-7-mt-cornet-tunnel]
+name = "Grunt 7 (Mt Cornet Tunnel)"
+
+[[grunt-7-mt-cornet-tunnel.party]]
+pokemon_id = "croagunk"
+level = 38
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-7-mt-cornet-tunnel.party]]
+pokemon_id = "croagunk"
+level = 38
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-7-mt-cornet-tunnel.party]]
+pokemon_id = "stunky"
+level = 38
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-8-mt-cornet-5f]
+name = "Grunt 8 (Mt Cornet 5F)"
+
+[[grunt-8-mt-cornet-5f.party]]
+pokemon_id = "bronzor"
+level = 38
+ability = "levitate"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-8-mt-cornet-5f.party]]
+pokemon_id = "glameow"
+level = 38
+ability = "limber"
+nature = "rash"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-9-mt-cornet-5f]
+name = "Grunt 9 (Mt Cornet 5F)"
+
+[[grunt-9-mt-cornet-5f.party]]
+pokemon_id = "bronzor"
+level = 37
+ability = "levitate"
+nature = "brave"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-9-mt-cornet-5f.party]]
+pokemon_id = "golbat"
+level = 37
+ability = "inner-focus"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-celestic-town]
+name = "Grunt (Celestic Town)"
+
+[[grunt-celestic-town.party]]
+pokemon_id = "beautifly"
+level = 25
+ability = "swarm"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-celestic-town.party]]
+pokemon_id = "croagunk"
+level = 27
+ability = "anticipation"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-double-iron-island]
+name = "Grunt Double (Iron Island)"
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "zubat"
+level = 31
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "zubat"
+level = 31
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "golbat"
+level = 34
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "glameow"
+level = 32
+ability = "limber"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "croagunk"
+level = 32
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-iron-island.party]]
+pokemon_id = "stunky"
+level = 32
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-double-jubilife-city]
+name = "Grunt Double (Jubilife City)"
+
+[[grunt-double-jubilife-city.party]]
+pokemon_id = "zubat"
+level = 9
+ability = "inner-focus"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-jubilife-city.party]]
+pokemon_id = "wurmple"
+level = 9
+ability = "shield-dust"
+nature = "jolly"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-double-spear-pillar]
+name = "Grunt Double (Spear Pillar)"
+
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "dustox"
+level = 38
+ability = "shield-dust"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "croagunk"
+level = 38
+ability = "anticipation"
+nature = "serious"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "stunky"
+level = 38
+ability = "stench"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-spear-pillar.party]]
+pokemon_id = "glameow"
+level = 38
+ability = "limber"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-double-veilstone-city]
+name = "Grunt Double (Veilstone City)"
+
+[[grunt-double-veilstone-city.party]]
+pokemon_id = "beautifly"
+level = 25
+ability = "swarm"
+nature = "gentle"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-veilstone-city.party]]
+pokemon_id = "stunky"
+level = 25
+ability = "stench"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-veilstone-city.party]]
+pokemon_id = "dustox"
+level = 25
+ability = "shield-dust"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[grunt-double-veilstone-city.party]]
+pokemon_id = "croagunk"
+level = 25
+ability = "anticipation"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[grunt-valor-lakefront]
+name = "Grunt (Valor Lakefront)"
+
+[[grunt-valor-lakefront.party]]
+pokemon_id = "glameow"
+level = 25
+ability = "limber"
+nature = "sassy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[guitarist-jerry]
+name = "Jerry"
+trainer_class = "Guitarist"
+
+[[guitarist-jerry.party]]
+pokemon_id = "luxio"
+level = 44
+ability = "rivalry"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[guitarist-lonnie]
+name = "Lonnie"
+trainer_class = "Guitarist"
+
+[[guitarist-lonnie.party]]
+pokemon_id = "raichu"
+level = 44
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[guitarist-preston]
+name = "Preston"
+trainer_class = "Guitarist"
+
+[[guitarist-preston.party]]
+pokemon_id = "luxio"
+level = 42
+ability = "rivalry"
+nature = "sassy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[guitarist-preston.party]]
+pokemon_id = "bibarel"
+level = 42
+ability = "simple"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[guitarist-tony]
+name = "Tony"
+trainer_class = "Guitarist"
+
+[[guitarist-tony.party]]
+pokemon_id = "luxio"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-alexander]
+name = "Alexander"
+trainer_class = "Hiker"
+
+[[hiker-alexander.party]]
+pokemon_id = "golbat"
+level = 35
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-alexander.party]]
+pokemon_id = "graveler"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-alexander.party]]
+pokemon_id = "onix"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-damon]
+name = "Damon"
+trainer_class = "Hiker"
+
+[[hiker-damon.party]]
+pokemon_id = "zubat"
+level = 28
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-damon.party]]
+pokemon_id = "onix"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-damon.party]]
+pokemon_id = "golbat"
+level = 31
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-daniel]
+name = "Daniel"
+trainer_class = "Hiker"
+
+[[hiker-daniel.party]]
+pokemon_id = "geodude"
+level = 11
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-daniel.party]]
+pokemon_id = "geodude"
+level = 11
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-daniel.party]]
+pokemon_id = "machop"
+level = 11
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-daniel.party]]
+pokemon_id = "bidoof"
+level = 11
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-jonathan]
+name = "Jonathan"
+trainer_class = "Hiker"
+
+[[hiker-jonathan.party]]
+pokemon_id = "onix"
+level = 19
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-justin]
+name = "Justin"
+trainer_class = "Hiker"
+
+[[hiker-justin.party]]
+pokemon_id = "geodude"
+level = 16
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-justin.party]]
+pokemon_id = "bronzor"
+level = 18
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-kevin]
+name = "Kevin"
+trainer_class = "Hiker"
+
+[[hiker-kevin.party]]
+pokemon_id = "geodude"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-kevin.party]]
+pokemon_id = "geodude"
+level = 16
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-kevin.party]]
+pokemon_id = "geodude"
+level = 16
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-kevin.party]]
+pokemon_id = "zubat"
+level = 17
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-lorenzo]
+name = "Lorenzo"
+trainer_class = "Hiker"
+
+[[hiker-lorenzo.party]]
+pokemon_id = "onix"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-louis]
+name = "Louis"
+trainer_class = "Hiker"
+
+[[hiker-louis.party]]
+pokemon_id = "geodude"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-louis.party]]
+pokemon_id = "onix"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-maurice]
+name = "Maurice"
+trainer_class = "Hiker"
+
+[[hiker-maurice.party]]
+pokemon_id = "graveler"
+level = 30
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-maurice.party]]
+pokemon_id = "machoke"
+level = 32
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-nicholas]
+name = "Nicholas"
+trainer_class = "Hiker"
+
+[[hiker-nicholas.party]]
+pokemon_id = "onix"
+level = 14
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-reginald]
+name = "Reginald"
+trainer_class = "Hiker"
+
+[[hiker-reginald.party]]
+pokemon_id = "geodude"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-reginald.party]]
+pokemon_id = "machop"
+level = 15
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-robert]
+name = "Robert"
+trainer_class = "Hiker"
+
+[[hiker-robert.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-robert.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[hiker-theodore]
+name = "Theodore"
+trainer_class = "Hiker"
+
+[[hiker-theodore.party]]
+pokemon_id = "onix"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[hiker-theodore.party]]
+pokemon_id = "onix"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jo-pat]
+name = "Jo & Pat"
+
+[[jo-pat.party]]
+pokemon_id = "gyarados"
+level = 47
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[jo-pat.party]]
+pokemon_id = "medicham"
+level = 47
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jogger-craig]
+name = "Craig"
+trainer_class = "Jogger"
+
+[[jogger-craig.party]]
+pokemon_id = "luxio"
+level = 19
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[jogger-craig.party]]
+pokemon_id = "staravia"
+level = 21
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[jogger-craig.party]]
+pokemon_id = "ponyta"
+level = 20
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jogger-raul]
+name = "Raul"
+trainer_class = "Jogger"
+
+[[jogger-raul.party]]
+pokemon_id = "staravia"
+level = 19
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jogger-richard]
+name = "Richard"
+trainer_class = "Jogger"
+
+[[jogger-richard.party]]
+pokemon_id = "luxio"
+level = 19
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jogger-scott]
+name = "Scott"
+trainer_class = "Jogger"
+
+[[jogger-scott.party]]
+pokemon_id = "staravia"
+level = 23
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[jogger-wyatt]
+name = "Wyatt"
+trainer_class = "Jogger"
+
+[[jogger-wyatt.party]]
+pokemon_id = "ponyta"
+level = 100
+ability = "flash-fire"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lady-alexa]
+name = "Alexa"
+trainer_class = "Lady"
+
+[[lady-alexa.party]]
+pokemon_id = "goldeen"
+level = 19
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lady-alexa.party]]
+pokemon_id = "buizel"
+level = 19
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lady-melissa]
+name = "Melissa"
+trainer_class = "Lady"
+
+[[lady-melissa.party]]
+pokemon_id = "buneary"
+level = 19
+ability = "klutz"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lady-sabrina]
+name = "Sabrina"
+trainer_class = "Lady"
+
+[[lady-sabrina.party]]
+pokemon_id = "psyduck"
+level = 21
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-briana]
+name = "Briana"
+trainer_class = "Lass"
+
+[[lass-briana.party]]
+pokemon_id = "pachirisu"
+level = 14
+ability = "run-away"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-caroline]
+name = "Caroline"
+trainer_class = "Lass"
+
+[[lass-caroline.party]]
+pokemon_id = "cherubi"
+level = 15
+ability = "chlorophyll"
+nature = "adamant"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lass-caroline.party]]
+pokemon_id = "roselia"
+level = 15
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-cassidy]
+name = "Cassidy"
+trainer_class = "Lass"
+
+[[lass-cassidy.party]]
+pokemon_id = "buneary"
+level = 17
+ability = "klutz"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-kaitlin]
+name = "Kaitlin"
+trainer_class = "Lass"
+
+[[lass-kaitlin.party]]
+pokemon_id = "bidoof"
+level = 4
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lass-kaitlin.party]]
+pokemon_id = "starly"
+level = 4
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lass-kaitlin.party]]
+pokemon_id = "budew"
+level = 4
+ability = "poison-point"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-madeline]
+name = "Madeline"
+trainer_class = "Lass"
+
+[[lass-madeline.party]]
+pokemon_id = "starly"
+level = 5
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lass-madeline.party]]
+pokemon_id = "bidoof"
+level = 5
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-molly]
+name = "Molly"
+trainer_class = "Lass"
+
+[[lass-molly.party]]
+pokemon_id = "misdreavus"
+level = 30
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-natalie]
+name = "Natalie"
+trainer_class = "Lass"
+
+[[lass-natalie.party]]
+pokemon_id = "bidoof"
+level = 3
+ability = "simple"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[lass-natalie.party]]
+pokemon_id = "bidoof"
+level = 3
+ability = "simple"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-samantha]
+name = "Samantha"
+trainer_class = "Lass"
+
+[[lass-samantha.party]]
+pokemon_id = "budew"
+level = 7
+ability = "poison-point"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[lass-sarah]
+name = "Sarah"
+trainer_class = "Lass"
+
+[[lass-sarah.party]]
+pokemon_id = "bidoof"
+level = 7
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[mike-nat]
+name = "Mike & Nat"
+
+[[mike-nat.party]]
+pokemon_id = "murkrow"
+level = 19
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[mike-nat.party]]
+pokemon_id = "misdreavus"
+level = 19
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-antonio]
+name = "Antonio"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-antonio.party]]
+pokemon_id = "zubat"
+level = 33
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-antonio.party]]
+pokemon_id = "zubat"
+level = 33
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-antonio.party]]
+pokemon_id = "golbat"
+level = 33
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-antonio.party]]
+pokemon_id = "croagunk"
+level = 36
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-brennan]
+name = "Brennan"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-brennan.party]]
+pokemon_id = "zubat"
+level = 25
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-brennan.party]]
+pokemon_id = "skorupi"
+level = 25
+ability = "battle-armor"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-bruce]
+name = "Bruce"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-bruce.party]]
+pokemon_id = "stunky"
+level = 27
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-davido]
+name = "Davido"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-davido.party]]
+pokemon_id = "dustox"
+level = 27
+ability = "shield-dust"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-ethan]
+name = "Ethan"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-ethan.party]]
+pokemon_id = "skorupi"
+level = 35
+ability = "battle-armor"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-ethan.party]]
+pokemon_id = "golbat"
+level = 35
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-fabian]
+name = "Fabian"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-fabian.party]]
+pokemon_id = "geodude"
+level = 23
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-fabian.party]]
+pokemon_id = "geodude"
+level = 23
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-fabian.party]]
+pokemon_id = "geodude"
+level = 26
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-joel]
+name = "Joel"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-joel.party]]
+pokemon_id = "zubat"
+level = 23
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-joel.party]]
+pokemon_id = "zubat"
+level = 23
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-joel.party]]
+pokemon_id = "golbat"
+level = 25
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-joel.party]]
+pokemon_id = "skorupi"
+level = 25
+ability = "battle-armor"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-nathan]
+name = "Nathan"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-nathan.party]]
+pokemon_id = "croagunk"
+level = 25
+ability = "anticipation"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-nathan.party]]
+pokemon_id = "golbat"
+level = 25
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-nick]
+name = "Nick"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-nick.party]]
+pokemon_id = "skorupi"
+level = 27
+ability = "battle-armor"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-nick.party]]
+pokemon_id = "golbat"
+level = 27
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ninja-boy-zach]
+name = "Zach"
+trainer_class = "Ninja Boy"
+
+[[ninja-boy-zach.party]]
+pokemon_id = "zubat"
+level = 15
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-zach.party]]
+pokemon_id = "zubat"
+level = 15
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ninja-boy-zach.party]]
+pokemon_id = "zubat"
+level = 15
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[pi-carlos]
+name = "Carlos"
+trainer_class = "PI"
+
+[[pi-carlos.party]]
+pokemon_id = "goldeen"
+level = 23
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[pi-carlos.party]]
+pokemon_id = "goldeen"
+level = 23
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[pi-carlos.party]]
+pokemon_id = "goldeen"
+level = 23
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-ana]
+name = "Picknicker Ana"
+
+[[picknicker-ana.party]]
+pokemon_id = "meditite"
+level = 17
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-cheyenne]
+name = "Picknicker Cheyenne"
+
+[[picknicker-cheyenne.party]]
+pokemon_id = "drifloon"
+level = 28
+ability = "aftermath"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[picknicker-cheyenne.party]]
+pokemon_id = "misdreavus"
+level = 28
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-diana]
+name = "Picknicker Diana"
+
+[[picknicker-diana.party]]
+pokemon_id = "budew"
+level = 5
+ability = "poison-point"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[picknicker-diana.party]]
+pokemon_id = "psyduck"
+level = 5
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-karina]
+name = "Picknicker Karina"
+
+[[picknicker-karina.party]]
+pokemon_id = "piplup"
+level = 14
+ability = "torrent"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-lauren]
+name = "Picknicker Lauren"
+
+[[picknicker-lauren.party]]
+pokemon_id = "pachirisu"
+level = 19
+ability = "run-away"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-siena]
+name = "Picknicker Siena"
+
+[[picknicker-siena.party]]
+pokemon_id = "shinx"
+level = 12
+ability = "rivalry"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[picknicker-siena.party]]
+pokemon_id = "pachirisu"
+level = 12
+ability = "run-away"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-summer]
+name = "Picknicker Summer"
+
+[[picknicker-summer.party]]
+pokemon_id = "staravia"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[picknicker-summer.party]]
+pokemon_id = "cherrim"
+level = 31
+ability = "flower-gift"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[picknicker-tori]
+name = "Picknicker Tori"
+
+[[picknicker-tori.party]]
+pokemon_id = "silcoon"
+level = 15
+ability = "shed-skin"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[picknicker-tori.party]]
+pokemon_id = "beautifly"
+level = 15
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[poke-kid-danielle]
+name = "Poke Kid Danielle"
+
+[[poke-kid-danielle.party]]
+pokemon_id = "pikachu"
+level = 19
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[poke-kid-janet]
+name = "Poke Kid Janet"
+
+[[poke-kid-janet.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[poke-kid-janet.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[poke-kid-meghan]
+name = "Poke Kid Meghan"
+
+[[poke-kid-meghan.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[poke-kid-meghan.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[poke-kid-meghan.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[poke-kid-meghan.party]]
+pokemon_id = "pikachu"
+level = 41
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[pokefan-leonard]
+name = "Leonard"
+trainer_class = "Pokefan"
+
+[[pokefan-leonard.party]]
+pokemon_id = "pichu"
+level = 15
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[pokefan-leonard.party]]
+pokemon_id = "pichu"
+level = 15
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[pokefan-leonard.party]]
+pokemon_id = "pikachu"
+level = 18
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[pokefan-rebekah]
+name = "Rebekah"
+trainer_class = "Pokefan"
+
+[[pokefan-rebekah.party]]
+pokemon_id = "bonsly"
+level = 19
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-alex]
+name = "Alex"
+trainer_class = "Policeman"
+
+[[policeman-alex.party]]
+pokemon_id = "hoothoot"
+level = 18
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-alex.party]]
+pokemon_id = "machop"
+level = 18
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-bobby]
+name = "Bobby"
+trainer_class = "Policeman"
+
+[[policeman-bobby.party]]
+pokemon_id = "hoothoot"
+level = 18
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-bobby.party]]
+pokemon_id = "machop"
+level = 18
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-calab]
+name = "Calab"
+trainer_class = "Policeman"
+
+[[policeman-calab.party]]
+pokemon_id = "hoothoot"
+level = 17
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-calab.party]]
+pokemon_id = "meditite"
+level = 19
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-danny]
+name = "Danny"
+trainer_class = "Policeman"
+
+[[policeman-danny.party]]
+pokemon_id = "hoothoot"
+level = 20
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-danny.party]]
+pokemon_id = "machop"
+level = 20
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-dylan]
+name = "Dylan"
+trainer_class = "Policeman"
+
+[[policeman-dylan.party]]
+pokemon_id = "hoothoot"
+level = 18
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-dylan.party]]
+pokemon_id = "meditite"
+level = 18
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[policeman-thomas]
+name = "Thomas"
+trainer_class = "Policeman"
+
+[[policeman-thomas.party]]
+pokemon_id = "noctowl"
+level = 42
+ability = "insomnia"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[policeman-thomas.party]]
+pokemon_id = "machoke"
+level = 42
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-abigail]
+name = "Abigail"
+trainer_class = "Psychic"
+
+[[psychic-abigail.party]]
+pokemon_id = "gastly"
+level = 22
+ability = "levitate"
+nature = "mild"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-abigail.party]]
+pokemon_id = "kadabra"
+level = 24
+ability = "synchronize"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-abigail.party]]
+pokemon_id = "misdreavus"
+level = 23
+ability = "levitate"
+nature = "docile"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-bryce]
+name = "Bryce"
+trainer_class = "Psychic"
+
+[[psychic-bryce.party]]
+pokemon_id = "haunter"
+level = 43
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-bryce.party]]
+pokemon_id = "alakazam"
+level = 46
+ability = "pickup"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-bryce.party]]
+pokemon_id = "gengar"
+level = 46
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-elijah]
+name = "Elijah"
+trainer_class = "Psychic"
+
+[[psychic-elijah.party]]
+pokemon_id = "abra"
+level = 15
+ability = "synchronize"
+nature = "naive"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-kody]
+name = "Kody"
+trainer_class = "Psychic"
+
+[[psychic-kody.party]]
+pokemon_id = "meditite"
+level = 15
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-lindsey]
+name = "Lindsey"
+trainer_class = "Psychic"
+
+[[psychic-lindsey.party]]
+pokemon_id = "abra"
+level = 15
+ability = "synchronize"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-mitchell]
+name = "Mitchell"
+trainer_class = "Psychic"
+
+[[psychic-mitchell.party]]
+pokemon_id = "haunter"
+level = 23
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-mitchell.party]]
+pokemon_id = "kadabra"
+level = 23
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-rachel]
+name = "Rachel"
+trainer_class = "Psychic"
+
+[[psychic-rachel.party]]
+pokemon_id = "psyduck"
+level = 15
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[psychic-valencia]
+name = "Valencia"
+trainer_class = "Psychic"
+
+[[psychic-valencia.party]]
+pokemon_id = "chingling"
+level = 44
+ability = "levitate"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[psychic-valencia.party]]
+pokemon_id = "chimecho"
+level = 48
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[rancho-marco]
+name = "Rancho Marco"
+
+[[rancho-marco.party]]
+pokemon_id = "aipom"
+level = 18
+ability = "pickup"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[rancho-marco.party]]
+pokemon_id = "girafarig"
+level = 17
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[rancho-marco.party]]
+pokemon_id = "psyduck"
+level = 19
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ranger-allison]
+name = "Ranger Allison"
+
+[[ranger-allison.party]]
+pokemon_id = "aipom"
+level = 21
+ability = "pickup"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ranger-allison.party]]
+pokemon_id = "marill"
+level = 21
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ranger-jeffery]
+name = "Ranger Jeffery"
+
+[[ranger-jeffery.party]]
+pokemon_id = "prinplup"
+level = 21
+ability = "torrent"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ranger-jeffery.party]]
+pokemon_id = "prinplup"
+level = 21
+ability = "torrent"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ranger-taylor]
+name = "Ranger Taylor"
+
+[[ranger-taylor.party]]
+pokemon_id = "luxio"
+level = 21
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ranger-taylor.party]]
+pokemon_id = "buizel"
+level = 21
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[rich-boy-jason]
+name = "Jason"
+trainer_class = "Rich Boy"
+
+[[rich-boy-jason.party]]
+pokemon_id = "luxio"
+level = 19
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[rich-boy-trey]
+name = "Trey"
+trainer_class = "Rich Boy"
+
+[[rich-boy-trey.party]]
+pokemon_id = "luxio"
+level = 43
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[roughneck-kirby]
+name = "Kirby"
+trainer_class = "Roughneck"
+
+[[roughneck-kirby.party]]
+pokemon_id = "cleffa"
+level = 19
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-bryan]
+name = "Bryan"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-bryan.party]]
+pokemon_id = "cranidos"
+level = 24
+ability = "mold-breaker"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-bryan.party]]
+pokemon_id = "geodude"
+level = 22
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-bryan.party]]
+pokemon_id = "bronzor"
+level = 23
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-calvin]
+name = "Calvin"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-calvin.party]]
+pokemon_id = "bronzor"
+level = 21
+ability = "levitate"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-calvin.party]]
+pokemon_id = "shieldon"
+level = 23
+ability = "sturdy"
+nature = "careful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-gerald]
+name = "Gerald"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-gerald.party]]
+pokemon_id = "geodude"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-gerald.party]]
+pokemon_id = "bronzor"
+level = 17
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-harry]
+name = "Harry"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-harry.party]]
+pokemon_id = "bronzor"
+level = 30
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-hunter]
+name = "Hunter"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-hunter.party]]
+pokemon_id = "shieldon"
+level = 26
+ability = "sturdy"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-karl]
+name = "Karl"
+trainer_class = "Ruin Maniac"
+
+[[ruin-maniac-karl.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-karl.party]]
+pokemon_id = "geodude"
+level = 17
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ruin-maniac-karl.party]]
+pokemon_id = "bronzor"
+level = 18
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-damian]
+name = "Damian"
+trainer_class = "Sailor"
+
+[[sailor-damian.party]]
+pokemon_id = "wingull"
+level = 24
+ability = "keen-eye"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-damian.party]]
+pokemon_id = "wingull"
+level = 24
+ability = "keen-eye"
+nature = "hasty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-luther]
+name = "Luther"
+trainer_class = "Sailor"
+
+[[sailor-luther.party]]
+pokemon_id = "feebas"
+level = 37
+ability = "swift-swim"
+nature = "jolly"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-luther.party]]
+pokemon_id = "machoke"
+level = 40
+ability = "guts"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-luther.party]]
+pokemon_id = "gastrodon"
+level = 43
+ability = "sticky-hold"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-marc]
+name = "Marc"
+trainer_class = "Sailor"
+
+[[sailor-marc.party]]
+pokemon_id = "mantyke"
+level = 43
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-paul]
+name = "Paul"
+trainer_class = "Sailor"
+
+[[sailor-paul.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-paul.party]]
+pokemon_id = "machop"
+level = 31
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-samson]
+name = "Samson"
+trainer_class = "Sailor"
+
+[[sailor-samson.party]]
+pokemon_id = "shellos"
+level = 24
+ability = "sticky-hold"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-samson.party]]
+pokemon_id = "wingull"
+level = 24
+ability = "keen-eye"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-samson.party]]
+pokemon_id = "shellos"
+level = 24
+ability = "sticky-hold"
+nature = "relaxed"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-skyler]
+name = "Skyler"
+trainer_class = "Sailor"
+
+[[sailor-skyler.party]]
+pokemon_id = "mantyke"
+level = 27
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-skyler.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-zachariah]
+name = "Zachariah"
+trainer_class = "Sailor"
+
+[[sailor-zachariah.party]]
+pokemon_id = "pelipper"
+level = 38
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-zachariah.party]]
+pokemon_id = "machoke"
+level = 38
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[sailor-zachariah.party]]
+pokemon_id = "gastrodon"
+level = 44
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sceintist-darrius]
+name = "Sceintist Darrius"
+
+[[sceintist-darrius.party]]
+pokemon_id = "kadabra"
+level = 37
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-chance]
+name = "Chance"
+trainer_class = "School Kid"
+
+[[school-kid-chance.party]]
+pokemon_id = "haunter"
+level = 30
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-christine]
+name = "Christine"
+trainer_class = "School Kid"
+
+[[school-kid-christine.party]]
+pokemon_id = "abra"
+level = 6
+ability = "synchronize"
+nature = "brave"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-forrest]
+name = "Forrest"
+trainer_class = "School Kid"
+
+[[school-kid-forrest.party]]
+pokemon_id = "mr-mime"
+level = 44
+ability = "soundproof"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-harrison]
+name = "Harrison"
+trainer_class = "School Kid"
+
+[[school-kid-harrison.party]]
+pokemon_id = "abra"
+level = 6
+ability = "synchronize"
+nature = "impish"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-mackenzie]
+name = "Mackenzie"
+trainer_class = "School Kid"
+
+[[school-kid-mackenzie.party]]
+pokemon_id = "drifloon"
+level = 28
+ability = "aftermath"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[school-kid-mackenzie.party]]
+pokemon_id = "drifloon"
+level = 28
+ability = "aftermath"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[school-kid-tiera]
+name = "Tiera"
+trainer_class = "School Kid"
+
+[[school-kid-tiera.party]]
+pokemon_id = "pachirisu"
+level = 44
+ability = "run-away"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[scientist-fredrick]
+name = "Fredrick"
+trainer_class = "Scientist"
+
+[[scientist-fredrick.party]]
+pokemon_id = "kadabra"
+level = 35
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[scientist-fredrick.party]]
+pokemon_id = "kadabra"
+level = 35
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[scientist-shaun]
+name = "Shaun"
+trainer_class = "Scientist"
+
+[[scientist-shaun.party]]
+pokemon_id = "abra"
+level = 19
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[scientist-shaun.party]]
+pokemon_id = "kadabra"
+level = 19
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[scientist-stefano]
+name = "Stefano"
+trainer_class = "Scientist"
+
+[[scientist-stefano.party]]
+pokemon_id = "kadabra"
+level = 21
+ability = "synchronize"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[scientist-travon]
+name = "Travon"
+trainer_class = "Scientist"
+
+[[scientist-travon.party]]
+pokemon_id = "kadabra"
+level = 15
+ability = "synchronize"
+nature = "modest"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-andrea]
+name = "Andrea"
+trainer_class = "Skier"
+
+[[skier-andrea.party]]
+pokemon_id = "staravia"
+level = 38
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-bjorn]
+name = "Bjorn"
+trainer_class = "Skier"
+
+[[skier-bjorn.party]]
+pokemon_id = "mantyke"
+level = 36
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-bjorn.party]]
+pokemon_id = "sneasel"
+level = 38
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-bradley]
+name = "Bradley"
+trainer_class = "Skier"
+
+[[skier-bradley.party]]
+pokemon_id = "geodude"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-bradley.party]]
+pokemon_id = "graveler"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-bradley.party]]
+pokemon_id = "snover"
+level = 36
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-edward]
+name = "Edward"
+trainer_class = "Skier"
+
+[[skier-edward.party]]
+pokemon_id = "sneasel"
+level = 35
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-lexie]
+name = "Lexie"
+trainer_class = "Skier"
+
+[[skier-lexie.party]]
+pokemon_id = "marill"
+level = 35
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-lexie.party]]
+pokemon_id = "clefairy"
+level = 35
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-madison]
+name = "Madison"
+trainer_class = "Skier"
+
+[[skier-madison.party]]
+pokemon_id = "snover"
+level = 37
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[skier-shawn]
+name = "Shawn"
+trainer_class = "Skier"
+
+[[skier-shawn.party]]
+pokemon_id = "snover"
+level = 34
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-shawn.party]]
+pokemon_id = "snover"
+level = 33
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-shawn.party]]
+pokemon_id = "snover"
+level = 35
+ability = "snow-warning"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[skier-shawn.party]]
+pokemon_id = "golduck"
+level = 34
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[socialite-reina]
+name = "Reina"
+trainer_class = "Socialite"
+
+[[socialite-reina.party]]
+pokemon_id = "roselia"
+level = 19
+ability = "natural-cure"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-adrian]
+name = "Adrian"
+trainer_class = "Swimmer"
+
+[[swimmer-adrian.party]]
+pokemon_id = "mantyke"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-adrian.party]]
+pokemon_id = "remoraid"
+level = 29
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-adrian.party]]
+pokemon_id = "tentacool"
+level = 29
+ability = "clear-body"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-aubree]
+name = "Aubree"
+trainer_class = "Swimmer"
+
+[[swimmer-aubree.party]]
+pokemon_id = "azurill"
+level = 41
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-aubree.party]]
+pokemon_id = "azumarill"
+level = 41
+ability = "huge-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-casandra]
+name = "Casandra"
+trainer_class = "Swimmer"
+
+[[swimmer-casandra.party]]
+pokemon_id = "finneon"
+level = 41
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-casandra.party]]
+pokemon_id = "pelipper"
+level = 41
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-claire]
+name = "Claire"
+trainer_class = "Swimmer"
+
+[[swimmer-claire.party]]
+pokemon_id = "buizel"
+level = 31
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-colton]
+name = "Colton"
+trainer_class = "Swimmer"
+
+[[swimmer-colton.party]]
+pokemon_id = "wingull"
+level = 37
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-colton.party]]
+pokemon_id = "quagsire"
+level = 42
+ability = "water-absorb"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-colton.party]]
+pokemon_id = "pelipper"
+level = 41
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-crystal]
+name = "Crystal"
+trainer_class = "Swimmer"
+
+[[swimmer-crystal.party]]
+pokemon_id = "wingull"
+level = 41
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-crystal.party]]
+pokemon_id = "seaking"
+level = 41
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-dillon]
+name = "Dillon"
+trainer_class = "Swimmer"
+
+[[swimmer-dillon.party]]
+pokemon_id = "shellos"
+level = 30
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-dillon.party]]
+pokemon_id = "gastrodon"
+level = 32
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-erica]
+name = "Erica"
+trainer_class = "Swimmer"
+
+[[swimmer-erica.party]]
+pokemon_id = "remoraid"
+level = 29
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-erica.party]]
+pokemon_id = "psyduck"
+level = 29
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-erik]
+name = "Erik"
+trainer_class = "Swimmer"
+
+[[swimmer-erik.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-evan]
+name = "Evan"
+trainer_class = "Swimmer"
+
+[[swimmer-evan.party]]
+pokemon_id = "golduck"
+level = 32
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-evan.party]]
+pokemon_id = "golduck"
+level = 32
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-francisco]
+name = "Francisco"
+trainer_class = "Swimmer"
+
+[[swimmer-francisco.party]]
+pokemon_id = "tentacool"
+level = 40
+ability = "clear-body"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-francisco.party]]
+pokemon_id = "golduck"
+level = 42
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-gabrielle]
+name = "Gabrielle"
+trainer_class = "Swimmer"
+
+[[swimmer-gabrielle.party]]
+pokemon_id = "golduck"
+level = 43
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-haley]
+name = "Haley"
+trainer_class = "Swimmer"
+
+[[swimmer-haley.party]]
+pokemon_id = "marill"
+level = 31
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-haley.party]]
+pokemon_id = "azumarill"
+level = 31
+ability = "huge-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-jessica]
+name = "Jessica"
+trainer_class = "Swimmer"
+
+[[swimmer-jessica.party]]
+pokemon_id = "goldeen"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-jessica.party]]
+pokemon_id = "goldeen"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-jessica.party]]
+pokemon_id = "goldeen"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-jessica.party]]
+pokemon_id = "goldeen"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-katelyn]
+name = "Katelyn"
+trainer_class = "Swimmer"
+
+[[swimmer-katelyn.party]]
+pokemon_id = "buizel"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-katelyn.party]]
+pokemon_id = "medicham"
+level = 28
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-katelyn.party]]
+pokemon_id = "seaking"
+level = 28
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-mary]
+name = "Mary"
+trainer_class = "Swimmer"
+
+[[swimmer-mary.party]]
+pokemon_id = "marill"
+level = 32
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-mary.party]]
+pokemon_id = "pelipper"
+level = 30
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-miranda]
+name = "Miranda"
+trainer_class = "Swimmer"
+
+[[swimmer-miranda.party]]
+pokemon_id = "lumineon"
+level = 43
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-oscar]
+name = "Oscar"
+trainer_class = "Swimmer"
+
+[[swimmer-oscar.party]]
+pokemon_id = "mantyke"
+level = 38
+ability = "swift-swim"
+nature = "adamant"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-oscar.party]]
+pokemon_id = "remoraid"
+level = 40
+ability = "hustle"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-oscar.party]]
+pokemon_id = "mantine"
+level = 42
+ability = "swift-swim"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-paige]
+name = "Paige"
+trainer_class = "Swimmer"
+
+[[swimmer-paige.party]]
+pokemon_id = "marill"
+level = 39
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-paige.party]]
+pokemon_id = "wingull"
+level = 40
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-paige.party]]
+pokemon_id = "golduck"
+level = 41
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-ricardo]
+name = "Ricardo"
+trainer_class = "Swimmer"
+
+[[swimmer-ricardo.party]]
+pokemon_id = "tentacruel"
+level = 43
+ability = "clear-body"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-sheltin]
+name = "Sheltin"
+trainer_class = "Swimmer"
+
+[[swimmer-sheltin.party]]
+pokemon_id = "gyarados"
+level = 30
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-sheltin.party]]
+pokemon_id = "gyarados"
+level = 29
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-sheltin.party]]
+pokemon_id = "gyarados"
+level = 31
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-troy]
+name = "Troy"
+trainer_class = "Swimmer"
+
+[[swimmer-troy.party]]
+pokemon_id = "gyarados"
+level = 43
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-vanessa]
+name = "Vanessa"
+trainer_class = "Swimmer"
+
+[[swimmer-vanessa.party]]
+pokemon_id = "golduck"
+level = 33
+ability = "damp"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-vincent]
+name = "Vincent"
+trainer_class = "Swimmer"
+
+[[swimmer-vincent.party]]
+pokemon_id = "pelipper"
+level = 29
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-vincent.party]]
+pokemon_id = "whiscash"
+level = 29
+ability = "oblivious"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-wesley]
+name = "Wesley"
+trainer_class = "Swimmer"
+
+[[swimmer-wesley.party]]
+pokemon_id = "buizel"
+level = 41
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[swimmer-wesley.party]]
+pokemon_id = "tentacruel"
+level = 41
+ability = "clear-body"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[teri-tia]
+name = "Teri & Tia"
+
+[[teri-tia.party]]
+pokemon_id = "pikachu"
+level = 21
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[teri-tia.party]]
+pokemon_id = "clefairy"
+level = 21
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-caitlyn]
+name = "Caitlyn"
+trainer_class = "Tuber"
+
+[[tuber-caitlyn.party]]
+pokemon_id = "azurill"
+level = 24
+ability = "thick-fat"
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[tuber-caitlyn.party]]
+pokemon_id = "marill"
+level = 24
+ability = "thick-fat"
+nature = "modest"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-chelsea]
+name = "Chelsea"
+trainer_class = "Tuber"
+
+[[tuber-chelsea.party]]
+pokemon_id = "bibarel"
+level = 23
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-conner]
+name = "Conner"
+trainer_class = "Tuber"
+
+[[tuber-conner.party]]
+pokemon_id = "remoraid"
+level = 43
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-holly]
+name = "Holly"
+trainer_class = "Tuber"
+
+[[tuber-holly.party]]
+pokemon_id = "remoraid"
+level = 43
+ability = "hustle"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-jacky]
+name = "Jacky"
+trainer_class = "Tuber"
+
+[[tuber-jacky.party]]
+pokemon_id = "buizel"
+level = 26
+ability = "swift-swim"
+nature = "modest"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-jared]
+name = "Jared"
+trainer_class = "Tuber"
+
+[[tuber-jared.party]]
+pokemon_id = "shellos"
+level = 19
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[tuber-jared.party]]
+pokemon_id = "shellos"
+level = 21
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[tuber-jared.party]]
+pokemon_id = "shellos"
+level = 20
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-mariel]
+name = "Mariel"
+trainer_class = "Tuber"
+
+[[tuber-mariel.party]]
+pokemon_id = "marill"
+level = 29
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[tuber-mariel.party]]
+pokemon_id = "marill"
+level = 29
+ability = "thick-fat"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-trenton]
+name = "Trenton"
+trainer_class = "Tuber"
+
+[[tuber-trenton.party]]
+pokemon_id = "shellos"
+level = 29
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[tuber-trenton.party]]
+pokemon_id = "shellos"
+level = 29
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[twins-liv-liz]
+name = "Liv & Liz"
+trainer_class = "Twins"
+
+[[twins-liv-liz.party]]
+pokemon_id = "pachirisu"
+level = 9
+ability = "run-away"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[twins-liv-liz.party]]
+pokemon_id = "pachirisu"
+level = 9
+ability = "run-away"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ty-sue]
+name = "Ty & Sue"
+
+[[ty-sue.party]]
+pokemon_id = "machop"
+level = 19
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[ty-sue.party]]
+pokemon_id = "meditite"
+level = 19
+ability = "pure-power"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[veteran-brian]
+name = "Brian"
+trainer_class = "Veteran"
+
+[[veteran-brian.party]]
+pokemon_id = "buizel"
+level = 26
+ability = "swift-swim"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-brian.party]]
+pokemon_id = "girafarig"
+level = 26
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-brian.party]]
+pokemon_id = "machoke"
+level = 26
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[veteran-clayton]
+name = "Clayton"
+trainer_class = "Veteran"
+
+[[veteran-clayton.party]]
+pokemon_id = "staraptor"
+level = 47
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-clayton.party]]
+pokemon_id = "hippowdon"
+level = 47
+ability = "sand-stream"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[veteran-edgar]
+name = "Edgar"
+trainer_class = "Veteran"
+
+[[veteran-edgar.party]]
+pokemon_id = "tentacruel"
+level = 45
+ability = "clear-body"
+nature = "naive"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-edgar.party]]
+pokemon_id = "golem"
+level = 45
+ability = "rock-head"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-edgar.party]]
+pokemon_id = "empoleon"
+level = 48
+ability = "torrent"
+nature = "naughty"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[veteran-grant]
+name = "Grant"
+trainer_class = "Veteran"
+
+[[veteran-grant.party]]
+pokemon_id = "riolu"
+level = 33
+ability = "steadfast"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-grant.party]]
+pokemon_id = "staraptor"
+level = 34
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[veteran-grant.party]]
+pokemon_id = "graveler"
+level = 35
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[waitress-kati]
+name = "Kati"
+trainer_class = "Waitress"
+
+[[waitress-kati.party]]
+pokemon_id = "clefairy"
+level = 22
+ability = "cute-charm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-braden]
+name = "Braden"
+trainer_class = "Worker"
+
+[[worker-braden.party]]
+pokemon_id = "graveler"
+level = 33
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-brendon]
+name = "Brendon"
+trainer_class = "Worker"
+
+[[worker-brendon.party]]
+pokemon_id = "onix"
+level = 29
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-brendon.party]]
+pokemon_id = "steelix"
+level = 33
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-colin]
+name = "Colin"
+trainer_class = "Worker"
+
+[[worker-colin.party]]
+pokemon_id = "geodude"
+level = 7
+ability = "rock-head"
+nature = "impish"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-colin.party]]
+pokemon_id = "onix"
+level = 7
+ability = "rock-head"
+nature = "quiet"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-conrad]
+name = "Conrad"
+trainer_class = "Worker"
+
+[[worker-conrad.party]]
+pokemon_id = "rapidash"
+level = 33
+ability = "run-away"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-dillan]
+name = "Dillan"
+trainer_class = "Worker"
+
+[[worker-dillan.party]]
+pokemon_id = "machop"
+level = 31
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-dillan.party]]
+pokemon_id = "machoke"
+level = 31
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-gary]
+name = "Gary"
+trainer_class = "Worker"
+
+[[worker-gary.party]]
+pokemon_id = "onix"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-gerardo]
+name = "Gerardo"
+trainer_class = "Worker"
+
+[[worker-gerardo.party]]
+pokemon_id = "onix"
+level = 29
+ability = "rock-head"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-gerardo.party]]
+pokemon_id = "onix"
+level = 29
+ability = "rock-head"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-holden]
+name = "Holden"
+trainer_class = "Worker"
+
+[[worker-holden.party]]
+pokemon_id = "steelix"
+level = 33
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-jackson]
+name = "Jackson"
+trainer_class = "Worker"
+
+[[worker-jackson.party]]
+pokemon_id = "onix"
+level = 28
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-jackson.party]]
+pokemon_id = "onix"
+level = 28
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-jackson.party]]
+pokemon_id = "onix"
+level = 28
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-mason]
+name = "Mason"
+trainer_class = "Worker"
+
+[[worker-mason.party]]
+pokemon_id = "machop"
+level = 9
+ability = "guts"
+nature = "lax"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-quentin]
+name = "Quentin"
+trainer_class = "Worker"
+
+[[worker-quentin.party]]
+pokemon_id = "geodude"
+level = 27
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-quentin.party]]
+pokemon_id = "graveler"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-quentin.party]]
+pokemon_id = "onix"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[worker-willy]
+name = "Willy"
+trainer_class = "Worker"
+
+[[worker-willy.party]]
+pokemon_id = "onix"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[worker-willy.party]]
+pokemon_id = "graveler"
+level = 31
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-austin]
+name = "Austin"
+trainer_class = "Youngster"
+
+[[youngster-austin.party]]
+pokemon_id = "starly"
+level = 15
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-austin.party]]
+pokemon_id = "geodude"
+level = 15
+ability = "rock-head"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-austin.party]]
+pokemon_id = "chimchar"
+level = 18
+ability = "blaze"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-dallas]
+name = "Dallas"
+trainer_class = "Youngster"
+
+[[youngster-dallas.party]]
+pokemon_id = "kricketot"
+level = 7
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-darius]
+name = "Darius"
+trainer_class = "Youngster"
+
+[[youngster-darius.party]]
+pokemon_id = "geodude"
+level = 8
+ability = "rock-head"
+nature = "impish"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-darius.party]]
+pokemon_id = "onix"
+level = 8
+ability = "rock-head"
+nature = "docile"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-donny]
+name = "Donny"
+trainer_class = "Youngster"
+
+[[youngster-donny.party]]
+pokemon_id = "gastly"
+level = 27
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-donny.party]]
+pokemon_id = "haunter"
+level = 29
+ability = "levitate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-jonathon]
+name = "Jonathon"
+trainer_class = "Youngster"
+
+[[youngster-jonathon.party]]
+pokemon_id = "geodude"
+level = 10
+ability = "rock-head"
+nature = "calm"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-logan]
+name = "Logan"
+trainer_class = "Youngster"
+
+[[youngster-logan.party]]
+pokemon_id = "shinx"
+level = 5
+ability = "rivalry"
+nature = "bold"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-micheal]
+name = "Micheal"
+trainer_class = "Youngster"
+
+[[youngster-micheal.party]]
+pokemon_id = "bidoof"
+level = 5
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-micheal.party]]
+pokemon_id = "zubat"
+level = 5
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-oliver]
+name = "Oliver"
+trainer_class = "Youngster"
+
+[[youngster-oliver.party]]
+pokemon_id = "stunky"
+level = 16
+ability = "stench"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-oliver.party]]
+pokemon_id = "shellos"
+level = 16
+ability = "sticky-hold"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-oliver.party]]
+pokemon_id = "kricketune"
+level = 16
+ability = "swarm"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-sebastian]
+name = "Sebastian"
+trainer_class = "Youngster"
+
+[[youngster-sebastian.party]]
+pokemon_id = "machop"
+level = 7
+ability = "guts"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-tristan]
+name = "Tristan"
+trainer_class = "Youngster"
+
+[[youngster-tristan.party]]
+pokemon_id = "starly"
+level = 5
+ability = "keen-eye"
+nature = "careful"
+moves = ["growl", "tackle", "quick-attack"]
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-tyler]
+name = "Tyler"
+trainer_class = "Youngster"
+
+[[youngster-tyler.party]]
+pokemon_id = "starly"
+level = 5
+ability = "keen-eye"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-tyler.party]]
+pokemon_id = "magikarp"
+level = 5
+ability = "swift-swim"
+nature = "hardy"
+moves = ["splash"]
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-wayne]
+name = "Wayne"
+trainer_class = "Youngster"
+
+[[youngster-wayne.party]]
+pokemon_id = "bidoof"
+level = 13
+ability = "simple"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-wayne.party]]
+pokemon_id = "zubat"
+level = 14
+ability = "inner-focus"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[youngster-wayne.party]]
+pokemon_id = "aipom"
+level = 15
+ability = "pickup"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[zac-jen]
+name = "Zac & Jen"
+
+[[zac-jen.party]]
+pokemon_id = "gyarados"
+level = 27
+ability = "intimidate"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[[zac-jen.party]]
+pokemon_id = "raichu"
+level = 27
+ability = "static"
+nature = "hardy"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }

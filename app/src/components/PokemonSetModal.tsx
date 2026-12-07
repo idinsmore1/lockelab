@@ -1,4 +1,6 @@
 import {
+  useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactElement,
@@ -58,6 +60,13 @@ function omitKey<T>(obj: Partial<Record<StatKey, T>>, key: StatKey): Partial<Rec
   const next = { ...obj };
   delete next[key];
   return next;
+}
+
+function parseClampedInt(raw: string, min: number, max: number, fallback: number): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isFinite(parsed) ? clampInt(parsed, min, max) : fallback;
 }
 
 function getStatToneClass(isBoosted: boolean, isLowered: boolean, fallback: string): string {
@@ -137,11 +146,13 @@ function IvInput({
   stat,
   value,
   onChange,
+  onBlur,
   className,
 }: {
   stat: StatRowModel;
-  value: number;
+  value: string;
   onChange: (raw: string) => void;
+  onBlur: () => void;
   className: string;
 }): ReactElement {
   return (
@@ -154,6 +165,7 @@ function IvInput({
         aria-label={`${stat.label} IV`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
         className={className}
       />
       {stat.solvedRange && (
@@ -171,11 +183,13 @@ function EvInput({
   label,
   value,
   onChange,
+  onBlur,
   className,
 }: {
   label: string;
-  value: number;
+  value: string;
   onChange: (raw: string) => void;
+  onBlur: () => void;
   className: string;
 }): ReactElement {
   return (
@@ -187,6 +201,7 @@ function EvInput({
       aria-label={`${label} EV`}
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
       className={className}
     />
   );
@@ -204,6 +219,7 @@ export function PokemonSetModal({
 }: PokemonSetModalProps): ReactElement {
   const [nickname, setNickname] = useState<string>(record.nickname);
   const [level, setLevel] = useState<number>(() => clampInt(record.level ?? 5, 1, 100));
+  const [levelInput, setLevelInput] = useState<string>(() => String(clampInt(record.level ?? 5, 1, 100)));
   const [ability, setAbility] = useState<string>(record.ability ?? "");
   const [nature, setNature] = useState<string>(record.nature ?? "");
   const [heldItem, setHeldItem] = useState<string>(record.heldItem ?? "");
@@ -211,8 +227,19 @@ export function PokemonSetModal({
   const [moves, setMoves] = useState<[string, string, string, string]>(() => toMoveSlots(record.moves));
   const [ivs, setIvs] = useState<StatSpread>(() => ({ ...(record.ivs ?? ZERO_SPREAD) }));
   const [evs, setEvs] = useState<StatSpread>(() => ({ ...(record.evs ?? ZERO_SPREAD) }));
+  const [ivDrafts, setIvDrafts] = useState<Partial<Record<StatKey, string>>>({});
+  const [evDrafts, setEvDrafts] = useState<Partial<Record<StatKey, string>>>({});
   const [observedInputs, setObservedInputs] = useState<Partial<Record<StatKey, string>>>({});
   const [solvedRanges, setSolvedRanges] = useState<Partial<Record<StatKey, IvRange | null>>>({});
+
+  const clearObservedSolver = useCallback((): void => {
+    setObservedInputs({});
+    setSolvedRanges({});
+  }, []);
+
+  useEffect(() => {
+    clearObservedSolver();
+  }, [level, nature, evs, record.pokemonSlug, clearObservedSolver]);
 
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
   const [pasteText, setPasteText] = useState<string>("");
@@ -324,7 +351,9 @@ export function PokemonSetModal({
       appliedFields.push("nickname");
     }
     if (parsed.level !== undefined) {
-      setLevel(clampInt(parsed.level, 1, 100));
+      const nextLevel = clampInt(parsed.level, 1, 100);
+      setLevel(nextLevel);
+      setLevelInput(String(nextLevel));
       appliedFields.push("level");
     }
     if (parsed.ability !== undefined) {
@@ -345,11 +374,16 @@ export function PokemonSetModal({
     }
     if (parsed.ivs !== undefined) {
       setIvs({ ...parsed.ivs });
+      setIvDrafts({});
       appliedFields.push("IVs");
     }
     if (parsed.evs !== undefined) {
       setEvs({ ...parsed.evs });
+      setEvDrafts({});
       appliedFields.push("EVs");
+    }
+    if (appliedFields.length > 0) {
+      clearObservedSolver();
     }
 
     setPasteStatus(
@@ -369,13 +403,32 @@ export function PokemonSetModal({
 
   const handleStatValueChange = (kind: "iv" | "ev", stat: StatKey, raw: string): void => {
     const max = kind === "iv" ? 31 : 252;
-    const numeric = raw === "" ? 0 : clampInt(Number.parseInt(raw, 10), 0, max);
+    const numeric = parseClampedInt(raw, 0, max, 0);
     if (kind === "iv") {
+      setIvDrafts((prev) => ({ ...prev, [stat]: raw }));
       setIvs((prev) => ({ ...prev, [stat]: numeric }));
       setObservedInputs((prev) => omitKey(prev, stat));
       setSolvedRanges((prev) => omitKey(prev, stat));
     } else {
+      setEvDrafts((prev) => ({ ...prev, [stat]: raw }));
       setEvs((prev) => ({ ...prev, [stat]: numeric }));
+    }
+  };
+
+  const handleStatValueBlur = (kind: "iv" | "ev", stat: StatKey): void => {
+    const max = kind === "iv" ? 31 : 252;
+    if (kind === "iv") {
+      const draft = ivDrafts[stat];
+      if (draft === undefined) return;
+      const committed = parseClampedInt(draft, 0, max, 0);
+      setIvs((prev) => ({ ...prev, [stat]: committed }));
+      setIvDrafts((prev) => omitKey(prev, stat));
+    } else {
+      const draft = evDrafts[stat];
+      if (draft === undefined) return;
+      const committed = parseClampedInt(draft, 0, max, 0);
+      setEvs((prev) => ({ ...prev, [stat]: committed }));
+      setEvDrafts((prev) => omitKey(prev, stat));
     }
   };
 
@@ -401,20 +454,32 @@ export function PokemonSetModal({
     setSolvedRanges((prev) => ({ ...prev, [stat]: range }));
     if (range) {
       setIvs((prev) => ({ ...prev, [stat]: range.mid }));
+      setIvDrafts((prev) => omitKey(prev, stat));
     }
   };
 
   const handleSave = (): void => {
+    const resolvedLevel = parseClampedInt(levelInput, 1, 100, 1);
+    const resolvedIvs: StatSpread = { ...ivs };
+    const resolvedEvs: StatSpread = { ...evs };
+    for (const key of STAT_KEYS) {
+      if (ivDrafts[key] !== undefined) {
+        resolvedIvs[key] = parseClampedInt(ivDrafts[key], 0, 31, 0);
+      }
+      if (evDrafts[key] !== undefined) {
+        resolvedEvs[key] = parseClampedInt(evDrafts[key], 0, 252, 0);
+      }
+    }
     onSave({
       ...record,
       nickname,
-      level: clampInt(level, 1, 100),
+      level: resolvedLevel,
       ability: ability || null,
       nature: nature || null,
       heldItem: heldItem || null,
       moves: moves.filter(Boolean),
-      ivs: { ...ivs },
-      evs: { ...evs },
+      ivs: resolvedIvs,
+      evs: resolvedEvs,
     });
     onClose();
   };
@@ -565,10 +630,21 @@ export function PokemonSetModal({
                       inputMode="numeric"
                       min={1}
                       max={100}
-                      value={level}
+                      value={levelInput}
                       onChange={(event) => {
-                        const val = Number.parseInt(event.target.value, 10);
-                        setLevel(Number.isFinite(val) ? clampInt(val, 1, 100) : 1);
+                        const raw = event.target.value;
+                        setLevelInput(raw);
+                        if (raw.trim() !== "") {
+                          const val = Number.parseInt(raw, 10);
+                          if (Number.isFinite(val)) {
+                            setLevel(clampInt(val, 1, 100));
+                          }
+                        }
+                      }}
+                      onBlur={() => {
+                        const committed = parseClampedInt(levelInput, 1, 100, 1);
+                        setLevel(committed);
+                        setLevelInput(String(committed));
                       }}
                       className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-base sm:text-xs font-semibold text-slate-900 ${FOCUS_INPUT_CLASS}`}
                     />
@@ -798,7 +874,11 @@ export function PokemonSetModal({
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => setIvs(createSpread(preset))}
+                  onClick={() => {
+                    setIvs(createSpread(preset));
+                    setIvDrafts({});
+                    clearObservedSolver();
+                  }}
                   className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   {preset}
@@ -830,8 +910,9 @@ export function PokemonSetModal({
                   <span className="mb-0.5 block text-[10px] font-medium text-slate-500">IV (0–31)</span>
                   <IvInput
                     stat={stat}
-                    value={ivs[stat.key]}
+                    value={ivDrafts[stat.key] ?? String(ivs[stat.key])}
                     onChange={(raw) => handleStatValueChange("iv", stat.key, raw)}
+                    onBlur={() => handleStatValueBlur("iv", stat.key)}
                     className={`w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT_CLASS}`}
                   />
                 </label>
@@ -839,8 +920,9 @@ export function PokemonSetModal({
                   <span className="mb-0.5 block text-[10px] font-medium text-slate-500">EV (0–252)</span>
                   <EvInput
                     label={stat.label}
-                    value={evs[stat.key]}
+                    value={evDrafts[stat.key] ?? String(evs[stat.key])}
                     onChange={(raw) => handleStatValueChange("ev", stat.key, raw)}
+                    onBlur={() => handleStatValueBlur("ev", stat.key)}
                     className={`w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT_CLASS}`}
                   />
                 </label>
@@ -878,8 +960,9 @@ export function PokemonSetModal({
                     <div className="inline-flex flex-col items-center gap-0.5">
                       <IvInput
                         stat={stat}
-                        value={ivs[stat.key]}
+                        value={ivDrafts[stat.key] ?? String(ivs[stat.key])}
                         onChange={(raw) => handleStatValueChange("iv", stat.key, raw)}
+                        onBlur={() => handleStatValueBlur("iv", stat.key)}
                         className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT_CLASS}`}
                       />
                     </div>
@@ -887,8 +970,9 @@ export function PokemonSetModal({
                   <td className="px-3 py-1.5 text-center">
                     <EvInput
                       label={stat.label}
-                      value={evs[stat.key]}
+                      value={evDrafts[stat.key] ?? String(evs[stat.key])}
                       onChange={(raw) => handleStatValueChange("ev", stat.key, raw)}
+                      onBlur={() => handleStatValueBlur("ev", stat.key)}
                       className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT_CLASS}`}
                     />
                   </td>

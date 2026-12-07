@@ -1,0 +1,1278 @@
+# Pokémon HeartGold story progression order, key route adjacencies, and boss/story trainer mappings.
+
+[starter]
+name = "Starter"
+story_order = 1
+is_encounter_area = true
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "chikorita", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "cyndaquil", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "totodile", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[new-bark-town]
+story_order = 2
+nearby = [
+  { location_id = "johto-route-29", direction = "West" },
+  { location_id = "kanto-route-27", direction = "East" },
+]
+
+[johto-route-29]
+story_order = 3
+nearby = [
+  { location_id = "new-bark-town", direction = "East" },
+  { location_id = "johto-route-46", direction = "North" },
+  { location_id = "cherrygrove-city", direction = "West" },
+]
+
+[cherrygrove-city]
+story_order = 4
+nearby = [
+  { location_id = "johto-route-29", direction = "East" },
+  { location_id = "johto-route-30", direction = "North" },
+]
+trainer_ids = [
+  "rival-1-chikorita-cherrygrove-city",
+  "rival-1-cyndaquil-cherrygrove-city",
+  "rival-1-totodile-cherrygrove-city",
+]
+
+[johto-route-30]
+story_order = 5
+nearby = [
+  { location_id = "cherrygrove-city", direction = "South" },
+  { location_id = "johto-route-31", direction = "North" },
+]
+trainer_ids = [
+  "youngster-joey",
+  "younger-mikey",
+  "bug-catcher-don",
+]
+
+[johto-route-31]
+story_order = 6
+nearby = [
+  { location_id = "johto-route-30", direction = "South" },
+  { location_id = "dark-cave", direction = "East" },
+  { location_id = "violet-city", direction = "West" },
+]
+trainer_ids = [
+  "bug-catcher-wade",
+]
+
+[dark-cave]
+story_order = 7
+nearby = [
+  { location_id = "johto-route-31", direction = "West" },
+  { location_id = "johto-route-45", direction = "North" },
+  { location_id = "johto-route-46", direction = "South" },
+]
+
+[violet-city]
+story_order = 8
+nearby = [
+  { location_id = "johto-route-31", direction = "East" },
+  { location_id = "sprout-tower", direction = "North" },
+  { location_id = "johto-route-32", direction = "South" },
+  { location_id = "johto-route-36", direction = "West" },
+]
+trainer_ids = [
+  "bird-keeper-abe",
+  "bird-keeper-rod",
+  "leader-falkner",
+]
+
+[sprout-tower]
+story_order = 9
+nearby = [{ location_id = "violet-city", direction = "South" }]
+trainer_ids = [
+  "sage-nico",
+  "sage-chow",
+  "sage-edmond",
+  "sage-jin",
+  "sage-neal",
+  "sage-troy",
+  "elder-li",
+]
+
+[ruins-of-alph]
+story_order = 10
+nearby = [
+  { location_id = "johto-route-32", direction = "East" },
+  { location_id = "johto-route-36", direction = "North" },
+  { location_id = "union-cave", direction = "South" },
+]
+trainer_ids = [
+  "psychic-nathan",
+]
+
+[johto-route-32]
+story_order = 11
+nearby = [
+  { location_id = "violet-city", direction = "North" },
+  { location_id = "ruins-of-alph", direction = "West" },
+  { location_id = "union-cave", direction = "South" },
+]
+trainer_ids = [
+  "youngster-albert",
+  "picknicker-liz",
+  "camper-roland",
+  "fisherman-henry",
+  "fisherman-justin",
+  "fisherman-ralph",
+  "youngster-gordon",
+  "bird-keeper-peter",
+]
+
+[union-cave]
+story_order = 12
+nearby = [
+  { location_id = "johto-route-32", direction = "North" },
+  { location_id = "ruins-of-alph", direction = "North" },
+  { location_id = "johto-route-33", direction = "West" },
+]
+trainer_ids = [
+  "fire-breather-ray",
+  "hiker-daniel",
+  "hiker-russel",
+  "fire-breather-bill",
+  "poke-maniac-larry",
+  "hiker-leonard",
+  "hiker-phillip",
+  "poke-maniac-andrew",
+  "poke-maniac-calvin",
+  "ace-trainer-nick",
+  "ace-trainer-gwen",
+  "ace-trainer-emma",
+]
+
+[johto-route-33]
+story_order = 13
+nearby = [
+  { location_id = "union-cave", direction = "East" },
+  { location_id = "azalea-town", direction = "West" },
+]
+trainer_ids = [
+  "hiker-anthony",
+]
+
+[azalea-town]
+name = "Azalea Town"
+story_order = 14
+is_encounter_area = false
+nearby = [
+  { location_id = "johto-route-33", direction = "East" },
+  { location_id = "slowpoke-well", direction = "East" },
+  { location_id = "ilex-forest", direction = "West" },
+]
+trainer_ids = [
+  "bug-catcher-al",
+  "bug-catcher-benny",
+  "bug-catcher-josh",
+  "amy-mimi-double",
+  "leader-bugsy",
+  "rival-2-chikorita-azalea-town",
+  "rival-2-cyndaquil-azalea-town",
+  "rival-2-totodile-azalea-town",
+]
+
+[slowpoke-well]
+story_order = 15
+nearby = [{ location_id = "azalea-town", direction = "West" }]
+trainer_ids = [
+  "grunt-1-slowpoke-well",
+  "grunt-2-slowpoke-well",
+  "grunt-3-slowpoke-well",
+  "proton-1-slowpoke-well",
+]
+
+[ilex-forest]
+story_order = 16
+nearby = [
+  { location_id = "azalea-town", direction = "East" },
+  { location_id = "johto-route-34", direction = "North" },
+]
+
+[johto-route-34]
+story_order = 17
+nearby = [
+  { location_id = "ilex-forest", direction = "South" },
+  { location_id = "goldenrod-city", direction = "North" },
+]
+trainer_ids = [
+  "youngster-samuel",
+  "pokefan-brandon",
+  "picknicker-gina",
+  "youngster-ian",
+  "policeman-keith",
+  "camper-todd",
+  "ace-trainer-jenn-irene",
+  "ace-trainer-kate",
+]
+
+[goldenrod-city]
+story_order = 18
+nearby = [
+  { location_id = "johto-route-34", direction = "South" },
+  { location_id = "johto-route-35", direction = "North" },
+  { location_id = "goldenrod-tunnel", direction = "West" },
+  { location_id = "goldenrod-radio-tower", direction = "North" },
+]
+trainer_ids = [
+  "beauty-victoria",
+  "beauty-samantha",
+  "lass-carrie",
+  "lass-cathy",
+  "leader-whitney",
+]
+
+[johto-route-35]
+story_order = 19
+nearby = [
+  { location_id = "goldenrod-city", direction = "South" },
+  { location_id = "national-park", direction = "North" },
+  { location_id = "johto-route-36", direction = "North" },
+]
+trainer_ids = [
+  "picknicker-kim",
+  "camper-elliot",
+  "picknicker-brooke",
+  "camper-ivan",
+  "juggler-irwin",
+  "firebreather-walt",
+  "policeman-dirk",
+  "bug-catcher-arnie",
+  "bird-keeper-bryan",
+]
+
+[national-park]
+story_order = 20
+nearby = [
+  { location_id = "johto-route-35", direction = "South" },
+  { location_id = "johto-route-36", direction = "East" },
+]
+trainer_ids = [
+  "pokefan-beverly",
+  "pokefan-william",
+  "school-kid-jack",
+  "lass-krise",
+]
+
+[johto-route-36]
+story_order = 21
+nearby = [
+  { location_id = "johto-route-35", direction = "South" },
+  { location_id = "national-park", direction = "West" },
+  { location_id = "ruins-of-alph", direction = "South" },
+  { location_id = "violet-city", direction = "East" },
+  { location_id = "johto-route-37", direction = "North" },
+]
+trainer_ids = [
+  "psychic-mark",
+  "school-kid-alan",
+]
+
+[johto-route-37]
+story_order = 22
+nearby = [
+  { location_id = "johto-route-36", direction = "South" },
+  { location_id = "ecruteak-city", direction = "North" },
+]
+trainer_ids = [
+  "twins-tori-til",
+  "beauty-callie",
+  "beauty-kassandra",
+  "psychic-greg",
+]
+
+[ecruteak-city]
+story_order = 23
+nearby = [
+  { location_id = "johto-route-37", direction = "South" },
+  { location_id = "burned-tower", direction = "North" },
+  { location_id = "bell-tower", direction = "North" },
+  { location_id = "johto-route-38", direction = "West" },
+  { location_id = "johto-route-42", direction = "East" },
+]
+trainer_ids = [
+  "rocket-grunt-ecruteak",
+  "medium-georgina",
+  "medium-grace",
+  "medium-edith",
+  "medium-martha",
+  "leader-morty",
+  "kimono-girl-zuki",
+  "kimono-girl-naoko",
+  "kimono-girl-miki",
+  "kimono-girl-sayo",
+  "kimono-girl-kuni",
+]
+
+[burned-tower]
+story_order = 24
+nearby = [{ location_id = "ecruteak-city", direction = "South" }]
+trainer_ids = [
+  "rival-3-chikorita-burned-tower",
+  "rival-3-cyndaquil-burned-tower",
+  "rival-3-totodile-burned-tower",
+  "firebreather-ned",
+  "firebreather-richard",
+]
+
+[johto-route-38]
+story_order = 25
+nearby = [
+  { location_id = "ecruteak-city", direction = "East" },
+  { location_id = "johto-route-39", direction = "West" },
+]
+trainer_ids = [
+  "sailor-harry",
+  "lass-dana",
+  "bird-keeper-toby",
+  "school-kid-chad",
+  "beauty-valerie",
+]
+
+[johto-route-39]
+story_order = 26
+nearby = [
+  { location_id = "johto-route-38", direction = "East" },
+  { location_id = "olivine-city", direction = "South" },
+]
+trainer_ids = [
+  "psychic-nelson",
+  "sailor-eugene",
+  "pokefan-derek",
+  "pokefan-ruth",
+]
+
+[olivine-city]
+story_order = 27
+nearby = [
+  { location_id = "johto-route-39", direction = "North" },
+  { location_id = "johto-sea-route-40", direction = "West" },
+]
+trainer_ids = [
+  "beauty-charlotte",
+  "leader-jasmine",
+]
+
+[johto-sea-route-40]
+story_order = 28
+nearby = [
+  { location_id = "olivine-city", direction = "East" },
+  { location_id = "johto-sea-route-41", direction = "South" },
+]
+
+[johto-sea-route-41]
+story_order = 29
+nearby = [
+  { location_id = "johto-sea-route-40", direction = "North" },
+  { location_id = "whirl-islands", direction = "East" },
+  { location_id = "cianwood-city", direction = "West" },
+]
+
+[cianwood-city]
+story_order = 30
+nearby = [
+  { location_id = "johto-sea-route-41", direction = "East" },
+  { location_id = "johto-route-47", direction = "West" },
+]
+trainer_ids = [
+  "eusine",
+  "black-belt-yoshi",
+  "blackbelt-nob",
+  "black-belt-lao",
+  "black-belt-lung",
+  "leader-chuck",
+]
+
+[johto-route-47]
+story_order = 31
+nearby = [
+  { location_id = "cianwood-city", direction = "East" },
+  { location_id = "johto-route-48", direction = "North" },
+]
+trainer_ids = [
+  "hiker-devin",
+  "camper-grant",
+  "thom-kae",
+  "duff-eda",
+]
+
+[johto-route-48]
+story_order = 32
+nearby = [
+  { location_id = "johto-route-47", direction = "South" },
+  { location_id = "johto-safari-zone", direction = "North" },
+]
+
+[johto-safari-zone]
+story_order = 33
+nearby = [{ location_id = "johto-route-48", direction = "South" }]
+
+[johto-route-42]
+story_order = 34
+nearby = [
+  { location_id = "ecruteak-city", direction = "West" },
+  { location_id = "mt-mortar", direction = "North" },
+  { location_id = "mahogany-town", direction = "East" },
+]
+trainer_ids = [
+  "fisher-tully",
+  "poke-maniac-shane",
+  "hiker-benjamin",
+]
+
+[mt-mortar]
+story_order = 35
+nearby = [{ location_id = "johto-route-42", direction = "South" }]
+trainer_ids = [
+  "poke-maniac-harrison",
+  "super-nerd-markus",
+  "super-nerd-hugh",
+]
+
+[mahogany-town]
+name = "Mahogany Town"
+story_order = 36
+is_encounter_area = false
+nearby = [
+  { location_id = "johto-route-42", direction = "West" },
+  { location_id = "johto-route-43", direction = "North" },
+  { location_id = "johto-route-44", direction = "East" },
+  { location_id = "team-rocket-hq", direction = "South" },
+]
+trainer_ids = [
+  "skier-diana",
+  "boarder-patton",
+  "boarder-deandre",
+  "skier-jill",
+  "boarder-gerardo",
+  "leader-pryce",
+]
+
+[johto-route-43]
+story_order = 37
+nearby = [
+  { location_id = "mahogany-town", direction = "South" },
+  { location_id = "lake-of-rage", direction = "North" },
+]
+trainer_ids = [
+  "camper-spencer",
+  "picknicker-tiffany",
+  "poke-maniac-brent",
+  "poke-maniac-beckett",
+  "poke-maniac-ron",
+  "fisherman-marvin",
+]
+
+[lake-of-rage]
+story_order = 38
+nearby = [{ location_id = "johto-route-43", direction = "South" }]
+trainer_ids = [
+  "fisherman-andre",
+  "fisherman-raymond",
+  "ace-trainer-lois",
+  "ace-trainer-alton",
+]
+
+[team-rocket-hq]
+story_order = 39
+nearby = [{ location_id = "mahogany-town", direction = "North" }]
+trainer_ids = [
+  "grunt-1-alarm-trhq",
+  "grunt-2-alarm-trhq",
+  "grunt-3-trhq-b1f",
+  "scientist-greg",
+  "grunt-4-trhq-b2f",
+  "grunt-5-trhq-b2f",
+  "grunt-6-trhq-b2f",
+  "scientist-ross",
+  "grunt-7-trhq-b3f",
+  "scientist-mitch",
+  "grunt-8-trhq-b3f",
+  "petrel-1-team-rocket-hq",
+  "ariana-1-team-rocket-hq",
+]
+
+[goldenrod-tunnel]
+name = "Goldenrod Tunnel"
+story_order = 40
+is_encounter_area = false
+nearby = [{ location_id = "goldenrod-city", direction = "East" }]
+trainer_ids = [
+  "poke-maniac-donald",
+  "super-nerd-teru",
+  "poke-maniac-issac",
+  "super-nerd-eric",
+  "rival-4-chikorita-goldenrod-tunnel",
+  "grunt-1-underground",
+  "grunt-2-underground",
+  "grunt-3-underground",
+  "burgular-duncan",
+  "burgular-orson",
+  "grunt-4-underground",
+  "grunt-5-underground",
+  "grunt-6-underground",
+  "grunt-7-underground",
+  "grunt-10-rt-3f",
+  "rival-4-cyndaquil-goldenrod-tunnel",
+  "rival-4-totodile-goldenrod-tunnel",
+]
+
+[goldenrod-radio-tower]
+name = "Goldenrod Radio Tower"
+story_order = 41
+is_encounter_area = false
+nearby = [{ location_id = "goldenrod-city", direction = "South" }]
+trainer_ids = [
+  "petrel-2-radio-tower",
+  "proton-2-radio-tower",
+  "ariana-2-radio-tower",
+  "archer-radio-tower",
+]
+
+[johto-route-44]
+story_order = 42
+nearby = [
+  { location_id = "mahogany-town", direction = "West" },
+  { location_id = "ice-path", direction = "East" },
+]
+trainer_ids = [
+  "psychic-phil",
+  "fisherman-edgar",
+  "ace-trainer-cybil",
+  "ace-trainer-allen",
+  "poke-maniac-zach",
+  "fisherman-wilton",
+  "bird-keeper-vance",
+]
+
+[ice-path]
+story_order = 43
+nearby = [
+  { location_id = "johto-route-44", direction = "West" },
+  { location_id = "blackthorn-city", direction = "South" },
+]
+
+[blackthorn-city]
+story_order = 44
+nearby = [
+  { location_id = "ice-path", direction = "North" },
+  { location_id = "dragons-den", direction = "North" },
+  { location_id = "johto-route-45", direction = "South" },
+]
+trainer_ids = [
+  "ace-trainer-paulo",
+  "ace-trainer-lola",
+  "ace-trainer-cody",
+  "ace-trainer-fran",
+  "ace-trainer-mike",
+  "leader-clair",
+]
+
+[dragons-den]
+story_order = 45
+nearby = [{ location_id = "blackthorn-city", direction = "South" }]
+trainer_ids = [
+  "ace-trainer-kobe",
+  "ace-trainer-piper",
+  "clea-gil",
+]
+
+[bell-tower]
+story_order = 46
+nearby = [{ location_id = "ecruteak-city", direction = "South" }]
+
+[whirl-islands]
+story_order = 47
+nearby = [{ location_id = "johto-sea-route-41", direction = "West" }]
+
+[johto-route-45]
+story_order = 48
+nearby = [
+  { location_id = "blackthorn-city", direction = "North" },
+  { location_id = "dark-cave", direction = "West" },
+  { location_id = "johto-route-46", direction = "South" },
+]
+trainer_ids = [
+  "hiker-erik",
+  "ace-trainer-ryan",
+  "ace-trainer-kelly",
+  "hiker-parry",
+  "black-belt-kenji",
+  "hiker-timothy",
+  "hiker-micheal",
+]
+
+[johto-route-46]
+story_order = 49
+nearby = [
+  { location_id = "johto-route-45", direction = "North" },
+  { location_id = "dark-cave", direction = "North" },
+  { location_id = "johto-route-29", direction = "South" },
+]
+trainer_ids = [
+  "ted-erin",
+  "hiker-bailey",
+]
+
+[kanto-route-27]
+story_order = 50
+nearby = [
+  { location_id = "new-bark-town", direction = "West" },
+  { location_id = "tohjo-falls", direction = "North" },
+  { location_id = "kanto-route-26", direction = "East" },
+]
+trainer_ids = [
+  "ace-trainer-megan",
+  "ace-trainer-blake",
+  "bird-keeper-jose",
+  "ace-trainer-brian",
+  "pshycic-eli",
+  "ace-trainer-reena",
+]
+
+[tohjo-falls]
+story_order = 51
+nearby = [{ location_id = "kanto-route-27", direction = "South" }]
+
+[kanto-route-26]
+story_order = 52
+nearby = [
+  { location_id = "kanto-route-27", direction = "West" },
+  { location_id = "kanto-victory-road-1", direction = "North" },
+]
+trainer_ids = [
+  "fisherman-scott",
+  "psychic-vernon",
+  "ace-trainer-joyce",
+  "ace-trainer-gaven",
+  "ace-trainer-jake",
+  "ace-trainer-jamie",
+]
+
+[kanto-victory-road-1]
+story_order = 53
+nearby = [
+  { location_id = "kanto-route-26", direction = "South" },
+  { location_id = "indigo-plateau", direction = "North" },
+]
+trainer_ids = [
+  "rival-5-chikorita-victory-road",
+  "rival-5-cyndaquil-victory-road",
+  "rival-5-totodile-victory-road",
+]
+
+[indigo-plateau]
+name = "Indigo Plateau"
+story_order = 54
+is_encounter_area = false
+nearby = [{ location_id = "kanto-victory-road-1", direction = "South" }]
+
+# Kanto Post-League Story Progression
+trainer_ids = [
+  "elite-four-will",
+  "elite-four-koga",
+  "elite-four-bruno",
+  "elite-four-karen",
+  "champion-lance",
+  "e4-will-r2",
+  "e4-koga-r2",
+  "e4-bruno-r2",
+  "e4-karen-r2",
+  "champion-lance-r2",
+]
+
+[vermilion-city]
+story_order = 55
+nearby = [
+  { location_id = "kanto-route-6", direction = "North" },
+  { location_id = "kanto-route-11", direction = "East" },
+  { location_id = "digletts-cave", direction = "East" },
+]
+trainer_ids = [
+  "juggler-horton",
+  "guitarist-vincent",
+  "gentleman-gregory",
+  "leader-lt-surge",
+]
+
+[kanto-route-6]
+story_order = 56
+nearby = [
+  { location_id = "vermilion-city", direction = "South" },
+  { location_id = "saffron-city", direction = "North" },
+]
+trainer_ids = [
+  "day-dani",
+  "camper-virgil",
+  "picknicker-selina",
+]
+
+[saffron-city]
+story_order = 57
+nearby = [
+  { location_id = "kanto-route-6", direction = "South" },
+  { location_id = "kanto-route-5", direction = "North" },
+  { location_id = "kanto-route-7", direction = "West" },
+  { location_id = "kanto-route-8", direction = "East" },
+]
+trainer_ids = [
+  "medium-rebecca",
+  "psychic-jared",
+  "medium-darcy",
+  "psychic-franklin",
+  "leader-sabrina",
+]
+
+[kanto-route-5]
+story_order = 58
+nearby = [
+  { location_id = "saffron-city", direction = "South" },
+  { location_id = "cerulean-city", direction = "North" },
+]
+
+[cerulean-city]
+story_order = 59
+nearby = [
+  { location_id = "kanto-route-5", direction = "South" },
+  { location_id = "kanto-route-24", direction = "North" },
+  { location_id = "kanto-route-9", direction = "East" },
+  { location_id = "kanto-route-4", direction = "West" },
+  { location_id = "cerulean-cave", direction = "West" },
+]
+trainer_ids = [
+  "sailor-parker",
+  "sailor-eddie",
+  "swimmer-diana",
+  "swimmer-joy",
+  "swimmer-briana",
+  "leader-misty",
+]
+
+[kanto-route-24]
+story_order = 60
+nearby = [
+  { location_id = "cerulean-city", direction = "South" },
+  { location_id = "kanto-route-25", direction = "East" },
+]
+trainer_ids = [
+  "grunt-r24",
+]
+
+[kanto-route-25]
+story_order = 61
+nearby = [{ location_id = "kanto-route-24", direction = "West" }]
+trainer_ids = [
+  "school-kid-dudley",
+  "lass-ellen",
+  "school-kid-joe",
+  "camper-lloyd",
+  "lass-laura-lass-shanon",
+  "super-nerd-pat",
+  "ace-trainer-kevin",
+]
+
+[kanto-route-9]
+story_order = 62
+nearby = [
+  { location_id = "cerulean-city", direction = "West" },
+  { location_id = "kanto-route-10", direction = "East" },
+]
+trainer_ids = [
+  "picknicker-edna",
+  "camper-sid",
+  "camper-dean",
+  "hiker-eoin",
+  "picknicker-heidi",
+  "hiker-clarke",
+]
+
+[kanto-route-10]
+story_order = 63
+nearby = [
+  { location_id = "kanto-route-9", direction = "West" },
+  { location_id = "rock-tunnel", direction = "South" },
+]
+trainer_ids = [
+  "pokefan-robert",
+  "hiker-jim",
+]
+
+[rock-tunnel]
+story_order = 64
+nearby = [
+  { location_id = "kanto-route-10", direction = "North" },
+  { location_id = "lavender-town", direction = "South" },
+]
+
+[lavender-town]
+name = "Lavender Town"
+story_order = 65
+is_encounter_area = false
+nearby = [
+  { location_id = "rock-tunnel", direction = "North" },
+  { location_id = "kanto-route-8", direction = "West" },
+  { location_id = "kanto-route-12", direction = "South" },
+]
+
+[kanto-route-8]
+story_order = 66
+nearby = [
+  { location_id = "lavender-town", direction = "East" },
+  { location_id = "saffron-city", direction = "West" },
+]
+trainer_ids = [
+  "biker-dwayne",
+  "biker-harris",
+  "biker-zeke",
+  "super-nerd-sam",
+  "moe-lulu",
+  "super-nerd-tyrone",
+  "gentleman-milton",
+]
+
+[kanto-route-7]
+story_order = 67
+nearby = [
+  { location_id = "saffron-city", direction = "East" },
+  { location_id = "celadon-city", direction = "West" },
+]
+
+[celadon-city]
+story_order = 68
+nearby = [
+  { location_id = "kanto-route-7", direction = "East" },
+  { location_id = "kanto-route-16", direction = "West" },
+]
+trainer_ids = [
+  "jo-zoe",
+  "lass-michelle",
+  "picknicker-tanya",
+  "beauty-julia",
+  "leader-erika",
+]
+
+[kanto-route-16]
+story_order = 69
+nearby = [
+  { location_id = "celadon-city", direction = "East" },
+  { location_id = "kanto-route-17", direction = "South" },
+]
+
+[kanto-route-17]
+story_order = 70
+nearby = [
+  { location_id = "kanto-route-16", direction = "North" },
+  { location_id = "kanto-route-18", direction = "South" },
+]
+trainer_ids = [
+  "biker-dale",
+  "biker-reese",
+  "biker-joel",
+  "biker-jacob",
+  "biker-ernest",
+  "biker-aiden",
+  "biker-dan",
+  "biker-theron",
+  "biker-glenn",
+  "biker-teddy",
+  "biker-markey",
+]
+
+[kanto-route-18]
+story_order = 71
+nearby = [
+  { location_id = "kanto-route-17", direction = "North" },
+  { location_id = "fuchsia-city", direction = "East" },
+]
+trainer_ids = [
+  "biker-charles",
+  "bird-keeper-bob",
+  "bird-keeper-boris",
+]
+
+[fuchsia-city]
+story_order = 72
+nearby = [
+  { location_id = "kanto-route-18", direction = "West" },
+  { location_id = "kanto-route-15", direction = "East" },
+  { location_id = "kanto-sea-route-19", direction = "South" },
+]
+trainer_ids = [
+  "picknicker-cindy",
+  "camper-barry",
+  "lass-alice",
+  "lass-linda",
+  "leader-janine",
+]
+
+[kanto-route-15]
+story_order = 73
+nearby = [
+  { location_id = "fuchsia-city", direction = "West" },
+  { location_id = "kanto-route-14", direction = "East" },
+]
+trainer_ids = [
+  "school-kid-kipp",
+  "schhool-kid-tommy",
+  "school-kid-tommy",
+  "teacher-hillary",
+  "pokefan-boone",
+  "schhool-kid-johnny",
+  "school-kid-billy",
+  "teacher-colette",
+  "kay-tia",
+  "pokefan-elanor",
+]
+
+[kanto-route-14]
+story_order = 74
+nearby = [
+  { location_id = "kanto-route-15", direction = "West" },
+  { location_id = "kanto-route-13", direction = "North" },
+]
+trainer_ids = [
+  "bird-keeper-josh",
+  "pokefan-trevor",
+  "pokefan-carter",
+  "bird-keeper-roy",
+  "school-kid-connor",
+  "teacher-clarice",
+  "school-kid-torin",
+  "school-kid-travis",
+]
+
+[kanto-route-13]
+story_order = 75
+nearby = [
+  { location_id = "kanto-route-14", direction = "South" },
+  { location_id = "kanto-route-12", direction = "North" },
+]
+trainer_ids = [
+  "bird-keeper-bret",
+  "picknicker-piper",
+  "bird-keeper-perry",
+  "tim-sue",
+  "pokefan-joshua",
+  "pokefan-alex",
+  "camper-tanner",
+  "picknicker-ginger",
+  "camper-clark",
+  "hiker-kenny",
+]
+
+[kanto-route-12]
+story_order = 76
+nearby = [
+  { location_id = "kanto-route-13", direction = "South" },
+  { location_id = "lavender-town", direction = "North" },
+  { location_id = "kanto-route-11", direction = "West" },
+]
+trainer_ids = [
+  "fisherman-kyle",
+  "bird-keeper-justin",
+  "fisherman-martin",
+  "vic-tara",
+  "fisherman-stephen",
+  "bird-keeper-gail",
+  "fisherman-barney",
+  "fisherman-kyler",
+]
+
+[kanto-route-11]
+story_order = 77
+nearby = [
+  { location_id = "kanto-route-12", direction = "East" },
+  { location_id = "vermilion-city", direction = "West" },
+  { location_id = "digletts-cave", direction = "West" },
+]
+trainer_ids = [
+  "psychic-herman",
+  "youngster-jason",
+  "youngster-owen",
+  "psychic-fidel",
+]
+
+[digletts-cave]
+story_order = 78
+nearby = [
+  { location_id = "kanto-route-11", direction = "East" },
+  { location_id = "kanto-route-2", direction = "West" },
+]
+
+[kanto-route-2]
+story_order = 79
+nearby = [
+  { location_id = "digletts-cave", direction = "East" },
+  { location_id = "viridian-forest", direction = "North" },
+  { location_id = "pewter-city", direction = "North" },
+  { location_id = "viridian-city", direction = "South" },
+]
+trainer_ids = [
+  "bug-catcher-ed",
+  "bug-catcher-doug",
+  "bug-catcher-rob",
+]
+
+[viridian-forest]
+story_order = 80
+nearby = [{ location_id = "kanto-route-2", direction = "South" }]
+trainer_ids = [
+  "bug-catcher-abner",
+  "bug-catcher-ellis",
+  "bug-catcher-stacey",
+  "bug-catcher-dion",
+  "bug-catcher-dane",
+]
+
+[pewter-city]
+name = "Pewter City"
+story_order = 81
+is_encounter_area = false
+nearby = [
+  { location_id = "kanto-route-2", direction = "South" },
+  { location_id = "kanto-route-3", direction = "East" },
+]
+trainer_ids = [
+  "camper-jerry",
+  "hiker-edwin",
+  "leader-brock",
+]
+
+[kanto-route-3]
+story_order = 82
+nearby = [
+  { location_id = "pewter-city", direction = "West" },
+  { location_id = "mt-moon", direction = "East" },
+]
+trainer_ids = [
+  "youngster-regis",
+  "youngster-warren",
+  "younster-jimmy",
+  "zac-jen",
+  "firebreather-otis",
+  "hiker-bruce",
+  "black-belt-manford",
+  "black-belt-ander",
+  "hiker-dwight",
+  "firebreather-burt",
+]
+
+[mt-moon]
+story_order = 83
+nearby = [
+  { location_id = "kanto-route-3", direction = "West" },
+  { location_id = "kanto-route-4", direction = "East" },
+]
+trainer_ids = [
+  "rival-6-chikorita-mt-moon",
+  "rival-6-cyndaquil-mt-moon",
+  "rival-6-totodile-mt-moon",
+]
+
+[kanto-route-4]
+story_order = 84
+nearby = [
+  { location_id = "mt-moon", direction = "West" },
+  { location_id = "cerulean-city", direction = "East" },
+]
+trainer_ids = [
+  "picknicker-hope",
+  "bird-keeper-hank",
+  "picknicker-sharon",
+]
+
+[kanto-sea-route-19]
+story_order = 85
+nearby = [
+  { location_id = "fuchsia-city", direction = "North" },
+  { location_id = "kanto-sea-route-20", direction = "West" },
+]
+trainer_ids = [
+  "swimmer-tucker",
+  "swimmer-debbie",
+  "swimmer-harold",
+  "swimmer-jerome",
+]
+
+[kanto-sea-route-20]
+story_order = 86
+nearby = [
+  { location_id = "kanto-sea-route-19", direction = "East" },
+  { location_id = "seafoam-islands", direction = "North" },
+  { location_id = "cinnabar-island", direction = "West" },
+]
+trainer_ids = [
+  "swimmer-frankie",
+  "bird-keeper-bert",
+  "swimmer-mina",
+  "picknicker-cheyenne",
+  "bird-keeper-ernie",
+  "swimmer-leona",
+  "picknicker-adrian",
+  "swimmer-luis",
+  "camper-pedro",
+  "swimmer-elmo",
+  "swimmer-lori",
+  "swimmer-nicole",
+]
+
+[seafoam-islands]
+story_order = 87
+nearby = [{ location_id = "kanto-sea-route-20", direction = "South" }]
+trainer_ids = [
+  "leader-blaine",
+  "skier-cady",
+  "boarder-shaun",
+  "boarder-bryce",
+]
+
+[cinnabar-island]
+story_order = 88
+nearby = [
+  { location_id = "kanto-sea-route-20", direction = "East" },
+  { location_id = "kanto-sea-route-21", direction = "North" },
+]
+trainer_ids = [
+  "scientist-lowell",
+  "scientist-daniel",
+  "super-nerd-cary",
+  "scientist-linden",
+  "super-nerd-waldo",
+  "super-nerd-merle",
+]
+
+[kanto-sea-route-21]
+story_order = 89
+nearby = [
+  { location_id = "cinnabar-island", direction = "South" },
+  { location_id = "pallet-town", direction = "North" },
+]
+trainer_ids = [
+  "swimmer-nikki",
+  "fisherman-arnold",
+  "bird-keeper-kinsley",
+  "fisherman-murphy",
+  "swimmer-chelan",
+  "fisherman-liam",
+  "swimmer-tyson",
+  "fisherman-gideon",
+  "swimmer-esteban",
+  "swimmer-duane",
+  "birdkeeper-easton",
+  "swimmer-kendra",
+]
+
+[pallet-town]
+story_order = 90
+nearby = [
+  { location_id = "kanto-sea-route-21", direction = "South" },
+  { location_id = "kanto-route-1", direction = "North" },
+]
+
+[kanto-route-1]
+story_order = 91
+nearby = [
+  { location_id = "pallet-town", direction = "South" },
+  { location_id = "viridian-city", direction = "North" },
+]
+trainer_ids = [
+  "school-kid-sherman",
+  "school-kid-danny",
+  "ace-trainer-french",
+  "ace-trainer-quinn",
+]
+
+[viridian-city]
+story_order = 92
+nearby = [
+  { location_id = "kanto-route-1", direction = "South" },
+  { location_id = "kanto-route-2", direction = "North" },
+  { location_id = "kanto-route-22", direction = "West" },
+]
+trainer_ids = [
+  "ace-trainer-arabella",
+  "ace-trainer-salma",
+  "ace-trainer-bonita",
+  "elan-ida",
+  "leader-blue",
+]
+
+[kanto-route-22]
+story_order = 93
+nearby = [
+  { location_id = "viridian-city", direction = "East" },
+  { location_id = "kanto-route-28", direction = "West" },
+]
+
+[kanto-route-28]
+story_order = 94
+nearby = [
+  { location_id = "kanto-route-22", direction = "East" },
+  { location_id = "mt-silver", direction = "West" },
+]
+
+[mt-silver]
+story_order = 95
+nearby = [{ location_id = "kanto-route-28", direction = "East" }]
+
+# Optional post-game areas
+trainer_ids = [
+  "champion-red",
+]
+
+[cerulean-cave]
+nearby = [{ location_id = "cerulean-city", direction = "East" }]
+
+[embedded-tower]
+nearby = [{ location_id = "johto-route-47", direction = "East" }]
+[lighthouse]
+name = "Lighthouse"
+is_encounter_area = false
+trainer_ids = [
+  "gentleman-alfred",
+  "sailor-huey",
+  "bird-keeper-theo",
+  "sailor-kent",
+  "bird-keeper-denis",
+  "gentleman-preston",
+  "lass-connie",
+  "sailor-terrel",
+  "sailor-roberto",
+]
+
+[radio-tower]
+name = "Radio Tower"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-rt-1f",
+  "grunt-2-rt-2f",
+  "grunt-3-rt-2f",
+  "grunt-4-rt-2f",
+  "grunt-5-rt-2f",
+  "grunt-6-rt-3f",
+  "scientist-garett",
+  "grunt-7-rt-3f",
+  "grunt-8-rt-4f",
+  "scientist-trenton",
+  "grunt-9-rt-4f",
+]
+
+[ss-aqua]
+name = "S.S. Aqua"
+is_encounter_area = false
+trainer_ids = [
+  "firebreather-lyle",
+  "sailor-stanley",
+  "pokefan-colin",
+  "meg-peg",
+  "hiker-noland",
+  "juggler-fritz",
+  "sailor-jeff",
+  "picknicker-debra",
+]
