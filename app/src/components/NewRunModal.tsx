@@ -11,6 +11,7 @@ import {
 import { Check, Upload } from "lucide-react";
 import { groupCatalogByGeneration } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
+import { getGameLogoUrl } from "../data/sprites";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -298,6 +299,7 @@ export function NewRunModal({
                   const baseGame = entry.extends
                     ? (catalogById.get(entry.extends)?.name ?? entry.extends)
                     : null;
+                  const logoUrl = getGameLogoUrl(entry.id, entry.extends);
 
                   return (
                     <button
@@ -305,30 +307,47 @@ export function NewRunModal({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => handleSelectGame(entry)}
-                      className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
+                      className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
                         selected
                           ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
                           : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
-                      <div className="flex w-full items-start justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900">
-                          {entry.name}
+                      {logoUrl && (
+                        <div className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-1">
+                          <img
+                            src={logoUrl}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.parentElement?.classList.add("hidden");
+                            }}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex w-full items-start justify-between gap-2">
+                          <span className="truncate text-sm font-semibold text-slate-900">
+                            {entry.name}
+                          </span>
+                          {selected && (
+                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="mt-0.5 block text-xs text-slate-500">
+                          Generation {entry.generation} · {titleCaseSlug(entry.region)}
                         </span>
-                        {selected && (
-                          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                            <Check className="h-2.5 w-2.5" />
+                        {baseGame && (
+                          <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                            ROM Hack (extends {baseGame})
                           </span>
                         )}
                       </div>
-                      <span className="mt-1 text-xs text-slate-500">
-                        Generation {entry.generation} · {titleCaseSlug(entry.region)}
-                      </span>
-                      {baseGame && (
-                        <span className="mt-2 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                          ROM Hack (extends {baseGame})
-                        </span>
-                      )}
                     </button>
                   );
                 })}

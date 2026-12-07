@@ -743,3 +743,57 @@ export function getItemSpriteUrls(itemSlug: string): PokemonSpriteUrls {
     fallback: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dream-world/${normalized}.png`,
   };
 }
+
+/**
+ * Core series game logos from Bulbagarden Archives (`Category:Core_series_logos`).
+ */
+const BULBAGARDEN_GAME_LOGOS: Record<string, string> = {
+  red: "https://archives.bulbagarden.net/media/upload/8/80/Red_EN_boxart.png",
+  blue: "https://archives.bulbagarden.net/media/upload/5/5a/Blue_EN_boxart.png",
+  yellow: "https://archives.bulbagarden.net/media/upload/b/bc/Pokemon_Yellow_Logo_EN.png",
+  gold: "https://archives.bulbagarden.net/media/upload/c/c7/Gold_EN_boxart.png",
+  silver: "https://archives.bulbagarden.net/media/upload/f/f5/Silver_EN_boxart.png",
+  crystal: "https://archives.bulbagarden.net/media/upload/6/60/Crystal_EN_boxart.png",
+  ruby: "https://archives.bulbagarden.net/media/upload/2/21/Pokemon_Ruby_Logo_EN.png",
+  sapphire: "https://archives.bulbagarden.net/media/upload/8/8b/Pokemon_Sapphire_Logo_EN.png",
+  emerald: "https://archives.bulbagarden.net/media/upload/8/83/Pokemon_Emerald_Logo_EN.png",
+  firered: "https://archives.bulbagarden.net/media/upload/3/39/Pokemon_FireRed_Logo_EN.png",
+  leafgreen: "https://archives.bulbagarden.net/media/upload/e/e0/Pokemon_LeafGreen_Logo_EN.png",
+  diamond: "https://archives.bulbagarden.net/media/upload/6/67/Diamond_logo.png",
+  pearl: "https://archives.bulbagarden.net/media/upload/3/35/Pearl_logo.png",
+  platinum: "https://archives.bulbagarden.net/media/upload/2/2c/Platinum_Logo.png",
+  heartgold: "https://archives.bulbagarden.net/media/upload/e/ea/HeartGoldEnglish.png",
+  soulsilver: "https://archives.bulbagarden.net/media/upload/5/52/SoulSilverEnglish.png",
+  black: "https://archives.bulbagarden.net/media/upload/a/ae/Pok%C3%A9mon_Black_EN_logo.png",
+  white: "https://archives.bulbagarden.net/media/upload/3/3e/Pok%C3%A9mon_White_EN_logo.png",
+  "black-2": "https://archives.bulbagarden.net/media/upload/5/50/Pok%C3%A9mon_Black_2_logo_EN.png",
+  "white-2": "https://archives.bulbagarden.net/media/upload/5/57/Pok%C3%A9mon_White_2_logo_EN.png",
+  x: "https://archives.bulbagarden.net/media/upload/9/9c/Pok%C3%A9mon_X_logo.png",
+  y: "https://archives.bulbagarden.net/media/upload/8/8f/Pok%C3%A9mon_Y_logo.png",
+  "omega-ruby": "https://archives.bulbagarden.net/media/upload/9/98/Pok%C3%A9mon_Omega_Ruby_EN_logo.png",
+  "alpha-sapphire": "https://archives.bulbagarden.net/media/upload/0/07/Pok%C3%A9mon_Alpha_Sapphire_EN_logo.png",
+  sun: "https://archives.bulbagarden.net/media/upload/5/58/Pok%C3%A9mon_Sun_logo.png",
+  moon: "https://archives.bulbagarden.net/media/upload/c/cc/Pok%C3%A9mon_Moon_logo.png",
+  "ultra-sun": "https://archives.bulbagarden.net/media/upload/6/62/Pok%C3%A9mon_Ultra_Sun_logo.png",
+  "ultra-moon": "https://archives.bulbagarden.net/media/upload/c/c1/Pok%C3%A9mon_Ultra_Moon_logo.png",
+  sword: "https://archives.bulbagarden.net/media/upload/b/bb/Pok%C3%A9mon_Sword_logo.png",
+  shield: "https://archives.bulbagarden.net/media/upload/2/2d/Pok%C3%A9mon_Shield_logo.png",
+  "brilliant-diamond": "https://archives.bulbagarden.net/media/upload/b/b5/Pok%C3%A9mon_Brilliant_Diamond_logo.png",
+  "shining-pearl": "https://archives.bulbagarden.net/media/upload/b/b8/Pok%C3%A9mon_Shining_Pearl_logo.png",
+  scarlet: "https://archives.bulbagarden.net/media/upload/6/6d/Pok%C3%A9mon_Scarlet_logo.png",
+  violet: "https://archives.bulbagarden.net/media/upload/7/7f/Pok%C3%A9mon_Violet_logo.png",
+};
+
+/**
+ * Resolve the official game logo URL (Bulbagarden Archives) for a game ID,
+ * falling back to its base game ID if it is a ROM hack/override.
+ */
+export function getGameLogoUrl(
+  gameId: string,
+  extendsId?: string | null,
+): string | null {
+  return (
+    BULBAGARDEN_GAME_LOGOS[gameId] ??
+    (extendsId ? BULBAGARDEN_GAME_LOGOS[extendsId] ?? null : null)
+  );
+}
