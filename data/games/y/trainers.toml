@@ -995,111 +995,6 @@ ability = "keen-eye"
 nature = "hardy"
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[calem-4-chespin-anistar-city]
-name = "Calem 4 (Chespin, Anistar City)"
-
-[[calem-4-chespin-anistar-city.party]]
-pokemon_id = "meowstic-male"
-level = 44
-ability = "keen-eye"
-nature = "quirky"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-chespin-anistar-city.party]]
-pokemon_id = "jolteon"
-level = 44
-ability = "volt-absorb"
-nature = "calm"
-moves = ["discharge", "double-kick", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-chespin-anistar-city.party]]
-pokemon_id = "delphox"
-level = 46
-ability = "blaze"
-nature = "quiet"
-moves = ["flamethrower", "psychic"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-chespin-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "quiet"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[calem-4-fennekin-anistar-city]
-name = "Calem 4 (Fennekin, Anistar City)"
-
-[[calem-4-fennekin-anistar-city.party]]
-pokemon_id = "meowstic-male"
-level = 44
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-fennekin-anistar-city.party]]
-pokemon_id = "flareon"
-level = 44
-ability = "flash-fire"
-nature = "hardy"
-moves = ["lava-plume", "bite", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-fennekin-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-fennekin-anistar-city.party]]
-pokemon_id = "greninja"
-level = 46
-ability = "torrent"
-nature = "hardy"
-moves = ["water-shuriken", "dark-pulse"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[calem-4-froakie-anistar-city]
-name = "Calem 4 (Froakie, Anistar City)"
-
-[[calem-4-froakie-anistar-city.party]]
-pokemon_id = "meowstic-male"
-level = 44
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-froakie-anistar-city.party]]
-pokemon_id = "vaporeon"
-level = 44
-ability = "water-absorb"
-nature = "hardy"
-moves = ["muddy-water", "aurora-beam", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-froakie-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-4-froakie-anistar-city.party]]
-pokemon_id = "chesnaught"
-level = 46
-ability = "overgrow"
-nature = "hardy"
-moves = ["seed-bomb", "brick-break"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
 [calem-5-chespin-vr]
 name = "Calem 5 (Chespin, VR)"
 
@@ -4349,60 +4244,6 @@ nature = "hardy"
 moves = ["tackle", "agility", "leer", "quick-attack"]
 ivs = { hp = 20, attack = 20, defense = 20, sp_atk = 20, sp_def = 20, speed = 20 }
 
-[serena-2-chespin-coumarine-city]
-name = "Serena 2 (Chespin, Coumarine City)"
-
-[[serena-2-chespin-coumarine-city.party]]
-pokemon_id = "meowstic-female"
-level = 31
-ability = "keen-eye"
-nature = "lax"
-moves = ["psybeam", "fake-out", "disarming-voice", "light-screen"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-2-chespin-coumarine-city.party]]
-pokemon_id = "braixen"
-level = 33
-ability = "blaze"
-nature = "impish"
-moves = ["psybeam", "fire-spin"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-2-chespin-coumarine-city.party]]
-pokemon_id = "absol"
-level = 31
-ability = "super-luck"
-nature = "quirky"
-moves = ["slash", "bite", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[serena-3-chespin-r14]
-name = "Serena 3 (Chespin, R14)"
-
-[[serena-3-chespin-r14.party]]
-pokemon_id = "meowstic-female"
-level = 35
-ability = "keen-eye"
-nature = "quirky"
-moves = ["psychic", "fake-out", "disarming-voice", "light-screen"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-3-chespin-r14.party]]
-pokemon_id = "absol"
-level = 35
-ability = "super-luck"
-nature = "mild"
-moves = ["slash", "swords-dance", "quick-attack", "bite"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-3-chespin-r14.party]]
-pokemon_id = "delphox"
-level = 37
-ability = "blaze"
-nature = "hasty"
-moves = ["mystical-fire", "psybeam"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
 [serena-4-chespin-anistar-city]
 name = "Serena 4 (Chespin, Anistar City)"
 
@@ -4436,76 +4277,6 @@ level = 44
 ability = "super-luck"
 nature = "relaxed"
 moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[serena-4-fennekin-anistar-city]
-name = "Serena 4 (Fennekin, Anistar City)"
-
-[[serena-4-fennekin-anistar-city.party]]
-pokemon_id = "meowstic-male"
-level = 44
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-fennekin-anistar-city.party]]
-pokemon_id = "flareon"
-level = 44
-ability = "flash-fire"
-nature = "hardy"
-moves = ["lava-plume", "bite", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-fennekin-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-fennekin-anistar-city.party]]
-pokemon_id = "greninja"
-level = 46
-ability = "torrent"
-nature = "hardy"
-moves = ["water-shuriken", "dark-pulse"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[serena-4-froakie-anistar-city]
-name = "Serena 4 (Froakie, Anistar City)"
-
-[[serena-4-froakie-anistar-city.party]]
-pokemon_id = "meowstic-male"
-level = 44
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-froakie-anistar-city.party]]
-pokemon_id = "vaporeon"
-level = 44
-ability = "water-absorb"
-nature = "hardy"
-moves = ["muddy-water", "aurora-beam", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-froakie-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-froakie-anistar-city.party]]
-pokemon_id = "chesnaught"
-level = 46
-ability = "overgrow"
-nature = "hardy"
-moves = ["seed-bomb", "brick-break"]
 ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
 
 [serena-5-chespin-vr]
@@ -4635,28 +4406,6 @@ level = 61
 ability = "blaze"
 nature = "hardy"
 moves = ["psychic", "flamethrower", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[shauna-1-chespin]
-name = "Shauna 1 (Chespin)"
-
-[[shauna-1-chespin.party]]
-pokemon_id = "froakie"
-level = 5
-ability = "torrent"
-nature = "hasty"
-moves = ["pound", "growl", "bubble"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[shauna-1-froakie]
-name = "Shauna 1 (Froakie)"
-
-[[shauna-1-froakie.party]]
-pokemon_id = "chespin"
-level = 5
-ability = "overgrow"
-nature = "hasty"
-moves = ["tackle", "growl", "vine-whip"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [shauna-2-chespin-r19]

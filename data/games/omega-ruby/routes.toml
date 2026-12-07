@@ -408,9 +408,6 @@ nearby = [
   { location_id = "hoenn-route-124", direction = "East" },
 ]
 trainer_ids = [
-  "rival-4-mudkip-lilycove-city",
-  "rival-4-treecko-lilycove-city",
-  "rival-4-torchic-lilycove-city",
   "rival-4-treecko-lilycove",
   "rival-4-torchic-lilycove",
   "rival-4-mudkip-lilycove",

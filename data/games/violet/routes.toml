@@ -21,12 +21,9 @@ nearby = [
   { location_id = "inlet-grotto", direction = "East" },
 ]
 trainer_ids = [
-  "nemona-1-fuecoco",
-  "nemona-1-sprigatito",
-  "nemona-1-quaxly",
   "rival-1-nemona-sprigatito",
-  "rival-1-nemona-fuecoco",
   "rival-1-nemona-quaxly",
+  "rival-1-nemona-fuecoco",
 ]
 
 [poco-path]
@@ -86,23 +83,18 @@ nearby = [
   { location_id = "area-zero", direction = "North" },
 ]
 trainer_ids = [
-  "rival-2-nemona-fuecoco",
   "rival-2-nemona-sprigatito",
   "rival-2-nemona-quaxly",
+  "rival-2-nemona-fuecoco",
   "star-grunt-1-naranja-academy",
   "star-grunt-2-naranja-academy",
-  "clavell-fuecoco",
-  "clavell-sprigatito",
-  "clavell-quaxly",
-  "star-penny",
-  "champion-nemona",
-  "nemona-champ-sprigatito",
-  "nemona-champ-quaxly",
   "clavell-mesagoza-sprigatito",
   "clavell-mesagoza-fuecoco",
-  "clavell-mesagoza-quaxly",
-  "rival-final-nemona-fuecoco",
+  "star-penny",
+  "champion-nemona",
   "rival-final-nemona-quaxly",
+  "rival-final-nemona-fuecoco",
+  "clavell-mesagoza-quaxly",
 ]
 
 [uva-academy]
@@ -251,9 +243,9 @@ nearby = [
   { location_id = "east-paldean-sea", direction = "East" },
 ]
 trainer_ids = [
-  "rival-3-nemona-fuecoco",
   "rival-3-nemona-sprigatito",
   "rival-3-nemona-quaxly",
+  "rival-3-nemona-fuecoco",
   "marti",
   "michael",
   "leader-iono",
@@ -397,9 +389,9 @@ trainer_ids = [
   "gisela",
   "santiago",
   "leader-larry",
-  "rival-4-nemona-fuecoco",
   "rival-4-nemona-sprigatito",
   "rival-4-nemona-quaxly",
+  "rival-4-nemona-fuecoco",
 ]
 
 [montenevera]
@@ -458,15 +450,12 @@ nearby = [
   { location_id = "alfornada-cavern", direction = "North" },
 ]
 trainer_ids = [
-  "nemona-5-fuecoco",
-  "nemona-5-sprigatito",
-  "nemona-5-quaxly",
+  "rival-5-nemona-sprigatito",
+  "rival-5-nemona-quaxly",
+  "rival-5-nemona-fuecoco",
   "emily",
   "rafael",
   "leader-tulip",
-  "rival-5-nemona-sprigatito",
-  "rival-5-nemona-fuecoco",
-  "rival-5-nemona-quaxly",
 ]
 
 [dalizapa-passage]

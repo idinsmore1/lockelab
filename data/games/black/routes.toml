@@ -23,9 +23,6 @@ nearby = [
   { location_id = "accumula-town", direction = "North" },
   { location_id = "unova-route-17", direction = "West" },
 ]
-trainer_ids = [
-  "bianca-1-tepig",
-]
 
 [accumula-town]
 name = "Accumula Town"
@@ -208,7 +205,6 @@ trainer_ids = [
   "worker-shelby",
   "cheren-route-4-snivy",
   "cheren-route-4-tepig",
-  "cheren-route-4-oshawott",
   "backpacker-anna",
   "backpacker-jill",
   "backpacker-wylon",
@@ -218,6 +214,7 @@ trainer_ids = [
   "doctor-jerry",
   "backpacker-kelsey",
   "backpacker-liz",
+  "cheren-route-4-oshawott",
 ]
 
 [desert-resort]
@@ -290,7 +287,6 @@ nearby = [
 trainer_ids = [
   "cheren-route-5-snivy",
   "cheren-route-5-tepig",
-  "cheren-route-5-oshawott",
   "preschooler-sarah",
   "preschooler-billy",
   "baker-jenn",
@@ -299,6 +295,7 @@ trainer_ids = [
   "backpacker-lois",
   "backpacker-michael",
   "youngster-kenneth",
+  "cheren-route-5-oshawott",
 ]
 
 [driftveil-drawbridge]
@@ -571,11 +568,11 @@ trainer_ids = [
   "veteran-karla",
   "cheren-route-10-snivy",
   "cheren-route-10-tepig",
-  "cheren-route-10-oshawott",
   "black-belt-corey",
   "hiker-bret",
   "ace-trainer-cheyenne",
   "veteran-chester",
+  "cheren-route-10-oshawott",
 ]
 
 [unova-victory-road]

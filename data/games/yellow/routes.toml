@@ -50,10 +50,9 @@ nearby = [
   { location_id = "kanto-route-23", direction = "West" },
 ]
 trainer_ids = [
+  "rival-1-eevee-r22",
   "rival-6-vaporeon-r22",
   "rival-6-jolteon-r22",
-  "rival-7-flareon-r22",
-  "rival-1-eevee-r22",
   "rival-6-flareon-r22",
 ]
 
@@ -328,9 +327,7 @@ nearby = [
   { location_id = "lavender-town", direction = "West" },
 ]
 trainer_ids = [
-  "rival-5-vaporeon-pokemon-tower",
   "rival-4-jolteon-pokemon-tower",
-  "rival-5-flareon-pokemon-tower",
   "channeler-1-pokemon-tower-3f",
   "channeler-2-pokemon-tower-3f",
   "channeler-3-pokemon-tower-3f",
@@ -408,6 +405,9 @@ trainer_ids = [
   "black-belt-3-fighting-dojo",
   "black-belt-4-fighting-dojo",
   "black-belt-5-fighting-dojo",
+  "rival-5-vaporeon-silph-co",
+  "rival-5-jolteon-silph-co",
+  "rival-5-flareon-silph-co",
   "giovanni-2-silph-co",
   "psychic-se-saffron-gym",
   "psychic-e-saffron-gym",
@@ -417,9 +417,6 @@ trainer_ids = [
   "channeler-n-saffron-gym",
   "psychic-nw-saffron-gym",
   "leader-sabrina",
-  "rival-5-jolteon-silph-co",
-  "rival-5-flareon-silph-co",
-  "rival-5-vaporeon-silph-co",
 ]
 
 [kanto-route-16]
@@ -784,8 +781,5 @@ trainer_ids = [
   "scientist-8-silph-co-10f",
   "rocket-15-siph-co-10f",
   "rocket-16-siph-co-11f",
-  "rival-6-vaporeon-silph-co",
-  "rival-6-jolteon-silph-co",
-  "rival-6-flareon-silph-co",
   "rocket-j-j-4-silph-co",
 ]

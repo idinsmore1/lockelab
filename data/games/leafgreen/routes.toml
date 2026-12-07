@@ -158,13 +158,13 @@ nearby = [
   { location_id = "cerulean-cave", direction = "Northwest" },
 ]
 trainer_ids = [
-  "rival-2-charmander-cerulean",
-  "rival-2-squirtle-cerulean",
   "rival-2-bulbasaur-cerulean",
   "swimmer-luis",
   "picknicker-diana",
   "leader-misty",
   "team-rocket-grunt-dig",
+  "rival-2-charmander-cerulean",
+  "rival-2-squirtle-cerulean",
 ]
 
 [kanto-route-24]
@@ -277,8 +277,8 @@ trainer_ids = [
   "lass-dawn",
   "gentlman-lamar",
   "rival-3-charmander-ss-anne",
-  "rival-3-squirtle-ss-anne",
   "rival-3-bulbasaur-ss-anne",
+  "rival-3-squirtle-ss-anne",
 ]
 
 [kanto-route-11]

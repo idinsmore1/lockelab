@@ -18,11 +18,6 @@ nearby = [
   { location_id = "kanto-route-1", direction = "North" },
   { location_id = "kanto-sea-route-21", direction = "South" },
 ]
-trainer_ids = [
-  "rival-1-bulbasaur-lab",
-  "rival-1-charmander-lab",
-  "rival-1-squirtle-lab",
-]
 
 [kanto-route-1]
 story_order = 3
@@ -57,18 +52,12 @@ nearby = [
   { location_id = "kanto-route-23", direction = "West" },
 ]
 trainer_ids = [
-  "rival-2-bulbasaur-r22",
-  "rival-2-charmander-r22",
-  "rival-2-squirtle-r22",
-  "rival-7-bulbasaur-r22",
-  "rival-7-charmander-r22",
-  "rival-7-squirtle-r22",
-  "rival-1-bulbasaur-r22",
   "rival-1-charmander-r22",
   "rival-1-squirtle-r22",
-  "rival-6-bulbasaur-r22",
+  "rival-1-bulbasaur-r22",
   "rival-6-charmander-r22",
   "rival-6-squirtle-r22",
+  "rival-6-bulbasaur-r22",
 ]
 
 [kanto-route-2]
@@ -179,16 +168,13 @@ nearby = [
   { location_id = "cerulean-cave", direction = "West" },
 ]
 trainer_ids = [
-  "rival-3-bulbasaur-cerulean-city",
-  "rival-3-charmander-cerulean-city",
-  "rival-3-squirtle-cerulean-city",
+  "rival-2-charmander-cerulean",
+  "rival-2-squirtle-cerulean",
+  "rival-2-bulbasaur-cerulean",
   "rocket-cerulean-city",
   "swimmer-cerulean-gym",
   "jr-trainer-cerulean-gym",
   "leader-misty",
-  "rival-2-bulbasaur-cerulean",
-  "rival-2-charmander-cerulean",
-  "rival-2-squirtle-cerulean",
 ]
 
 [kanto-route-24]
@@ -255,13 +241,13 @@ nearby = [
   { location_id = "kanto-route-11", direction = "East" },
 ]
 trainer_ids = [
+  "rival-3-charmander-ss-anne",
+  "rival-3-squirtle-ss-anne",
+  "rival-3-bulbasaur-ss-anne",
   "sailor-vermilion-gym",
   "rocker-vermilion-gym",
   "gentleman-vermilion-gym",
   "leader-lt-surge",
-  "rival-3-bulbasaur-ss-anne",
-  "rival-3-charmander-ss-anne",
-  "rival-3-squirtle-ss-anne",
 ]
 
 [kanto-route-11]
@@ -347,9 +333,9 @@ nearby = [
   { location_id = "lavender-town", direction = "West" },
 ]
 trainer_ids = [
-  "rival-5-bulbasaur-pokemon-tower",
-  "rival-5-charmander-pokemon-tower",
-  "rival-5-squirtle-pokemon-tower",
+  "rival-4-charmander-pokemon-tower",
+  "rival-4-squirtle-pokemon-tower",
+  "rival-4-bulbasaur-pokemon-tower",
   "channeler-1-pokemon-tower-3f",
   "channeler-2-pokemon-tower-3f",
   "channeler-3-pokemon-tower-3f",
@@ -366,9 +352,6 @@ trainer_ids = [
   "rocket-1-pokemon-tower",
   "rocket-2-pokemon-tower",
   "rocket-3-pokemon-tower",
-  "rival-4-bulbasaur-pokemon-tower",
-  "rival-4-charmander-pokemon-tower",
-  "rival-4-squirtle-pokemon-tower",
 ]
 
 [kanto-route-8]
@@ -429,6 +412,9 @@ trainer_ids = [
   "black-belt-2-fighting-dojo",
   "black-belt-3-fighting-dojo",
   "black-belt-4-fighting-dojo",
+  "rival-5-charmander-silph-co",
+  "rival-5-squirtle-silph-co",
+  "rival-5-bulbasaur-silph-co",
   "giovanni-2-silph-co",
   "psychic-se-saffron-gym",
   "psychic-e-saffron-gym",
@@ -438,9 +424,6 @@ trainer_ids = [
   "channeler-n-saffron-gym",
   "psychic-nw-saffron-gym",
   "leader-sabrina",
-  "rival-5-bulbasaur-silph-co",
-  "rival-5-charmander-silph-co",
-  "rival-5-squirtle-silph-co",
 ]
 
 [kanto-route-16]
@@ -755,9 +738,6 @@ trainer_ids = [
   "gentleman-3-ss-anne-2f",
   "gentleman-4-ss-anne-2f",
   "lass-2-ss-anne-2f",
-  "rival-4-bulbasaur-ss-anne",
-  "rival-4-charmander-ss-anne",
-  "rival-4-squirtle-ss-anne",
 ]
 
 [rocket-hideout]
@@ -807,8 +787,5 @@ trainer_ids = [
   "scientist-8-silph-co-10f",
   "rocket-15-siph-co-10f",
   "rocket-16-siph-co-11f",
-  "rival-6-bulbasaur-silph-co",
-  "rival-6-charmander-silph-co",
-  "rival-6-squirtle-silph-co",
   "rocket-17-siph-co-11f",
 ]

@@ -35,11 +35,9 @@ nearby = [
   { location_id = "kalos-route-2", direction = "North" },
 ]
 trainer_ids = [
-  "shauna-1-chespin",
-  "shauna-1-froakie",
-  "shauna-1-aquacorde-fennekin",
-  "shauna-1-aquacorde-chespin",
   "shauna-1-aquacorde-froakie",
+  "shauna-1-aquacorde-chespin",
+  "shauna-1-aquacorde-fennekin",
 ]
 
 [kalos-route-2]
@@ -380,9 +378,9 @@ trainer_ids = [
 story_order = 28
 nearby = [{ location_id = "shalour-city", direction = "South" }]
 trainer_ids = [
-  "rival-1-chespin-tower",
   "rival-1-fennekin-tower",
   "rival-1-froakie-tower",
+  "rival-1-chespin-tower",
   "korrina-2-tower",
 ]
 
@@ -428,11 +426,10 @@ nearby = [
   { location_id = "kalos-route-13", direction = "South" },
 ]
 trainer_ids = [
-  "serena-2-chespin-coumarine-city",
-  "leader-ramos",
+  "rival-2-chespin-coumarine",
   "rival-2-froakie-coumarine",
   "rival-2-fennekin-coumarine",
-  "rival-2-chespin-coumarine",
+  "leader-ramos",
 ]
 
 [kalos-route-13]
@@ -475,14 +472,13 @@ trainer_ids = [
   "pokemon-ranger-brooke",
   "pokemon-ranger-maurice",
   "pokemon-ranger-twiggy",
-  "serena-3-chespin-r14",
+  "rival-3-fennekin-r14",
+  "rival-3-chespin-r14",
+  "rival-3-froakie-r14",
   "pokemon-ranger-melina",
   "pokemon-ranger-nash",
   "hex-maniac-anina",
   "pokemon-ranger-lee",
-  "rival-3-chespin-r14",
-  "rival-3-fennekin-r14",
-  "rival-3-froakie-r14",
 ]
 
 [laverre-city]
@@ -622,20 +618,15 @@ nearby = [
   { location_id = "kalos-route-18", direction = "South" },
 ]
 trainer_ids = [
-  "calem-4-chespin-anistar-city",
-  "calem-4-fennekin-anistar-city",
-  "calem-4-froakie-anistar-city",
+  "rival-4-fennekin-anistar",
+  "rival-4-chespin-anistar",
   "serena-4-chespin-anistar-city",
-  "serena-4-fennekin-anistar-city",
-  "serena-4-froakie-anistar-city",
   "psychic-paschal",
   "psychic-harry",
   "psychic-arthur",
   "hex-maniac-melanie",
   "hex-maniac-arachna",
   "leader-olympia",
-  "rival-4-chespin-anistar",
-  "rival-4-fennekin-anistar",
   "rival-4-froakie-anistar",
 ]
 

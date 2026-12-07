@@ -185,12 +185,9 @@ trainer_ids = [
   "bug-catcher-benny",
   "bug-catcher-al",
   "leader-bugsy",
-  "rival-2-cyndaquil-azelea",
-  "rival-2-chikorita-azelea",
-  "rival-2-totodile-azelea",
-  "rival-2-chikorita-azalea",
-  "rival-2-cyndaquil-azalea",
   "rival-2-totodile-azalea",
+  "rival-2-cyndaquil-azalea",
+  "rival-2-chikorita-azalea",
 ]
 
 [slowpoke-well]
@@ -242,9 +239,6 @@ trainer_ids = [
   "lass-carrie",
   "lass-bridget",
   "leader-whitney",
-  "rival-4-cyndaquil-golden-rod",
-  "rival-4-chikorita-golden-rod",
-  "rival-4-totodile-golden-rod",
   "grunt-1-underground",
   "grunt-2-underground",
   "grunt-3-underground",
@@ -505,11 +499,11 @@ trainer_ids = [
   "poke-maniac-issac",
   "super-nerd-teru",
   "poke-maniac-donald",
+  "rival-4-totodile-goldenrod",
+  "rival-4-chikorita-goldenrod",
   "burgular-eddie",
   "burgular-duncan",
-  "rival-4-chikorita-goldenrod",
   "rival-4-cyndaquil-goldenrod",
-  "rival-4-totodile-goldenrod",
 ]
 
 [radio-tower]

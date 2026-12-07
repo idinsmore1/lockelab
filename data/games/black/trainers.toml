@@ -757,17 +757,6 @@ nature = "timid"
 moves = ["revenge", "storm-throw", "body-slam", "bulk-up"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
-[bianca-1-tepig]
-name = "Bianca 1 (Tepig)"
-
-[[bianca-1-tepig.party]]
-pokemon_id = "oshawott"
-level = 5
-ability = "overgrow"
-nature = "bold"
-moves = ["tackle", "leer"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
 [bianca-4-oshawott-driftveil-city]
 name = "Bianca 4 (Oshawott, Driftveil City)"
 

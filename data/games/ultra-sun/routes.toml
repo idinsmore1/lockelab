@@ -78,8 +78,6 @@ trainer_ids = [
   "captain-ilima-litten",
   "captain-ilima-popplio",
   "rival-hau-2-rowlet",
-  "rival-hau-2-litten",
-  "rival-hau-2-popplio",
   "ace-trainer-tori",
   "beauty-carolyn",
   "captain-ilima-3",
@@ -93,6 +91,8 @@ trainer_ids = [
   "preschooler-hannah",
   "sightseer-amy",
   "sightseer-george",
+  "rival-hau-2-litten",
+  "rival-hau-2-popplio",
 ]
 
 [alola-route-2]

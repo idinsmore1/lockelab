@@ -800,11 +800,10 @@ def reconcile_with_bosses(
                 if ksig_exact != bsig_ex:
                     continue
                 b_tokens = set(bslug.replace("rowlett", "rowlet").split("-"))
-                b_starters = b_tokens & starters
-                if b_starters and k_starters and b_starters != k_starters:
-                    continue
                 if len(item.trainer.party) == 1 and not (
-                    (bname and bname in slug) or bool(b_tokens & k_tokens - {"1", "2", "3"})
+                    (bname and bname in slug)
+                    or bool(b_tokens & k_tokens - {"1", "2", "3"})
+                    or ("rival" in b_tokens and "rival" in k_tokens)
                 ):
                     continue
                 matched_bslug = bslug
@@ -814,9 +813,6 @@ def reconcile_with_bosses(
             if matched_bslug is None:
                 for bslug, bsig_ex, bsig_sp, bname, _ in boss_records:
                     b_tokens = set(bslug.replace("rowlett", "rowlet").split("-"))
-                    b_starters = b_tokens & starters
-                    if b_starters and k_starters and b_starters != k_starters:
-                        continue
 
                     common_sp = sum((ksig_species & bsig_sp).values())
                     min_len = min(len(item.trainer.party), sum(bsig_sp.values()))
@@ -833,6 +829,8 @@ def reconcile_with_bosses(
                     name_hit = bool(
                         (bname and bname in slug)
                         or any(part in k_tokens for part in name_parts)
+                        or ("rival" in b_tokens and "rival" in k_tokens)
+                        or ("champion" in b_tokens and ("champ" in k_tokens or "champion" in k_tokens))
                         or (bslug == "leader-striaton" and slug.startswith(("leader-cilan", "leader-chili", "leader-cress")))
                         or (bslug.startswith("totem-") and slug.startswith(("totem-", "trial-")))
                         or (bslug.startswith("titan-") and "titan" in slug)

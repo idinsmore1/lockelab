@@ -509,8 +509,6 @@ trainer_ids = [
   "poke-maniac-issac",
   "super-nerd-eric",
   "rival-4-chikorita-goldenrod-tunnel",
-  "rival-4-cyndaquil-goldenrod-tunnel",
-  "rival-4-totodile-goldenrod-tunnel",
   "grunt-1-underground",
   "grunt-2-underground",
   "grunt-3-underground",
@@ -521,6 +519,8 @@ trainer_ids = [
   "grunt-6-underground",
   "grunt-7-underground",
   "grunt-10-rt-3f",
+  "rival-4-cyndaquil-goldenrod-tunnel",
+  "rival-4-totodile-goldenrod-tunnel",
 ]
 
 [goldenrod-radio-tower]
