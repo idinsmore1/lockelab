@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getBossVsSpriteUrls,
+  getGameLogoUrl,
   getPokemonBoxIconUrls,
   getTrainerSpriteUrls,
 } from "./sprites";
@@ -178,5 +179,25 @@ describe("multi-generation trainer sprite resolution", () => {
       fallback:
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1007.png",
     });
+  });
+
+  it("uses standard Showdown sprites for Gen 8 Sinnoh bosses and English logo for Platinum", () => {
+    expect(
+      getBossVsSpriteUrls(
+        { generation: 8, region: "sinnoh", id: "brilliant-diamond" },
+        { name: "Roark", trainer_class: "Leader", is_boss: true, badge_number: 1, boss_category: "gym" },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/roark.png");
+
+    expect(
+      getBossVsSpriteUrls(
+        { generation: 8, region: "sinnoh", id: "shining-pearl" },
+        { name: "Cynthia", trainer_class: "Champion", is_boss: true, badge_number: null, boss_category: "champion" },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/cynthia.png");
+
+    expect(getGameLogoUrl("platinum")).toBe(
+      "https://archives.bulbagarden.net/media/upload/9/9f/Platinum-logo.png",
+    );
   });
 });

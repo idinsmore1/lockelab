@@ -140,23 +140,6 @@ const NAME_RESOLVED_TRAINER_CLASSES = new Set([
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
 const GEN4DP_CLASS_SLUGS = new Set(["bugcatcher"]);
 
-const BULBAGARDEN_VS_SPRITES: Record<string, string> = {
-  roark: "https://archives.bulbagarden.net/media/upload/6/62/VSRoark.png",
-  gardenia: "https://archives.bulbagarden.net/media/upload/c/cb/VSGardenia.png",
-  fantina: "https://archives.bulbagarden.net/media/upload/2/2c/VSFantina.png",
-  maylene: "https://archives.bulbagarden.net/media/upload/c/c2/VSMaylene.png",
-  crasherwake:
-    "https://archives.bulbagarden.net/media/upload/f/f0/VSCrasher_Wake.png",
-  byron: "https://archives.bulbagarden.net/media/upload/5/55/VSByron.png",
-  candice: "https://archives.bulbagarden.net/media/upload/a/a6/VSCandice.png",
-  volkner: "https://archives.bulbagarden.net/media/upload/9/97/VSVolkner.png",
-  aaron: "https://archives.bulbagarden.net/media/upload/2/28/VSAaron.png",
-  bertha: "https://archives.bulbagarden.net/media/upload/9/9d/VSBertha.png",
-  flint: "https://archives.bulbagarden.net/media/upload/9/94/VSFlint.png",
-  lucian: "https://archives.bulbagarden.net/media/upload/4/45/VSLucian.png",
-  cynthia: "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
-};
-
 const BULBAGARDEN_NAMED_OVERWORLD_SPRITES: Record<string, string> = {
   roark: "https://archives.bulbagarden.net/media/upload/b/bc/Roark_IV_OD.png",
   gardenia:
@@ -380,22 +363,6 @@ const FEMALE_DUAL_CLASS_TRAINER_NAMES = new Set([
   "vanessa",
 ]);
 
-/**
- * Per-boss horizontal object-position overrides for Gen 4 VS banners whose faces
- * sit toward the left/center of the wide sprite rather than the right edge.
- */
-const BOSS_VS_OBJECT_POSITIONS: Record<string, string> = {
-  byron: "28% top",
-  candice: "25% top",
-  aaron: "32% top",
-  flint: "18% top",
-};
-
-export function getBossVsSpriteObjectPosition(trainerName: string): string {
-  const slug = normalizeTrainerSpriteSlug(trainerName);
-  return BOSS_VS_OBJECT_POSITIONS[slug] ?? "right top";
-}
-
 function toAlnumSlug(raw: string): string {
   return normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " "));
 }
@@ -441,8 +408,8 @@ function resolveClassSpriteUrls(
 }
 
 /**
- * Resolve VS battle-intro mugshot URLs (Bulbagarden Archives) for Gym Leaders,
- * Elite Four, and Champions, falling back to Showdown trainer sprites.
+ * Resolve Showdown trainer sprite URLs for boss cards on the Run overview
+ * (Gym Leaders, Elite Four, Champions, and Major Story Battles).
  */
 export function getBossVsSpriteUrls(
   meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
@@ -454,16 +421,7 @@ export function getBossVsSpriteUrls(
   if (!isFeaturedTrainer(trainer) && !trainer.boss_category) {
     return null;
   }
-  const showdown = getTrainerSpriteUrls(meta, trainer);
-  if (!showdown) {
-    return null;
-  }
-  const slug = normalizeTrainerSpriteSlug(trainer.name);
-  const vsUrl = BULBAGARDEN_VS_SPRITES[slug];
-  if (vsUrl) {
-    return { primary: vsUrl, fallback: showdown.primary };
-  }
-  return showdown;
+  return getTrainerSpriteUrls(meta, trainer);
 }
 
 const DUAL_TRAINER_SPRITE_PAIRS: Record<string, readonly [string, string]> = {
@@ -793,7 +751,7 @@ const BULBAGARDEN_GAME_LOGOS: Record<string, string> = {
   leafgreen: "https://archives.bulbagarden.net/media/upload/e/e0/Pokemon_LeafGreen_Logo_EN.png",
   diamond: "https://archives.bulbagarden.net/media/upload/6/67/Diamond_logo.png",
   pearl: "https://archives.bulbagarden.net/media/upload/3/35/Pearl_logo.png",
-  platinum: "https://archives.bulbagarden.net/media/upload/2/2c/Platinum_Logo.png",
+  platinum: "https://archives.bulbagarden.net/media/upload/9/9f/Platinum-logo.png",
   heartgold: "https://archives.bulbagarden.net/media/upload/e/ea/HeartGoldEnglish.png",
   soulsilver: "https://archives.bulbagarden.net/media/upload/5/52/SoulSilverEnglish.png",
   black: "https://archives.bulbagarden.net/media/upload/a/ae/Pok%C3%A9mon_Black_EN_logo.png",

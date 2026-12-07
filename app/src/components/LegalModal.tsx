@@ -35,7 +35,7 @@ const ATTRIBUTIONS = [
   {
     name: "Bulbagarden Archives",
     url: "https://archives.bulbagarden.net/",
-    role: "VS battle-intro portraits for supported bosses and Gen 4 trainer overworld sprites.",
+    role: "Core series game logos and Gen 4 trainer overworld sprites.",
   },
   {
     name: "Wikimedia Commons",

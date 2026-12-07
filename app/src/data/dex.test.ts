@@ -562,13 +562,13 @@ describe("getTrainerSpriteUrls", () => {
     ).toBe("https://play.pokemonshowdown.com/sprites/trainers/mars.png");
   });
 
-  it("resolves Bulbagarden VS sprites for Platinum Gym Leaders, E4, and Champion with Showdown fallback", () => {
+  it("resolves Showdown trainer sprites consistently for Platinum Gym Leaders, E4, and Champion", () => {
     const roarkVs = getBossVsSpriteUrls(
       platinumBundle.meta,
       platinumBundle.trainers["leader-roark"],
     );
     expect(roarkVs?.primary).toBe(
-      "https://archives.bulbagarden.net/media/upload/6/62/VSRoark.png",
+      "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
     );
     expect(roarkVs?.fallback).toBe(
       "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
@@ -579,7 +579,7 @@ describe("getTrainerSpriteUrls", () => {
       platinumBundle.trainers["leader-wake"],
     );
     expect(wakeVs?.primary).toBe(
-      "https://archives.bulbagarden.net/media/upload/f/f0/VSCrasher_Wake.png",
+      "https://play.pokemonshowdown.com/sprites/trainers/crasherwake.png",
     );
 
     const cynthiaVs = getBossVsSpriteUrls(
@@ -587,7 +587,10 @@ describe("getTrainerSpriteUrls", () => {
       platinumBundle.trainers["champion-cynthia"],
     );
     expect(cynthiaVs?.primary).toBe(
-      "https://archives.bulbagarden.net/media/upload/b/b1/VSCynthia.png",
+      "https://play.pokemonshowdown.com/sprites/trainers/cynthia-gen4.png",
+    );
+    expect(cynthiaVs?.fallback).toBe(
+      "https://play.pokemonshowdown.com/sprites/trainers/cynthia.png",
     );
   });
 });

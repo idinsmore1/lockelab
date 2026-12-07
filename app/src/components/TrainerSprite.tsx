@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
 import {
-  getBossVsSpriteObjectPosition,
   getBossVsSpriteUrls,
   getDualTrainerSpriteUrls,
   getTrainerOverworldSpriteUrls,
@@ -182,7 +181,7 @@ export interface BossVsSpriteProps {
 }
 
 /**
- * Right-anchored Gen 4 VS battle-intro sprite for boss cards on the Run overview.
+ * Right-anchored Showdown trainer sprite for boss cards on the Run overview.
  * Fades smoothly on the left edge so card text remains crisp and readable.
  */
 export function BossVsSprite({
@@ -230,9 +229,6 @@ export function BossVsSprite({
     return null;
   }
 
-  const isVsBanner = src.includes("archives.bulbagarden.net");
-  const objectPosition = isVsBanner ? getBossVsSpriteObjectPosition(trainer.name) : "right bottom";
-
   return (
     <img
       src={src}
@@ -247,16 +243,12 @@ export function BossVsSprite({
           setFailed(true);
         }
       }}
-      className={`pointer-events-none select-none ${isVsBanner ? "object-cover" : "object-contain"} ${className}`.trim()}
+      className={`pointer-events-none select-none object-contain ${className}`.trim()}
       style={{
         imageRendering: "pixelated",
-        objectPosition,
-        maskImage: isVsBanner
-          ? "linear-gradient(to right, transparent 0%, black 22%)"
-          : "linear-gradient(to right, transparent 0%, black 16%)",
-        WebkitMaskImage: isVsBanner
-          ? "linear-gradient(to right, transparent 0%, black 22%)"
-          : "linear-gradient(to right, transparent 0%, black 16%)",
+        objectPosition: "right bottom",
+        maskImage: "linear-gradient(to right, transparent 0%, black 16%)",
+        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 16%)",
       }}
     />
   );
