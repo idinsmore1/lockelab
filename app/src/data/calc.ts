@@ -23,7 +23,8 @@ import type { EncounterRecord } from "../types/run";
 import { clampInt, ZERO_SPREAD } from "./stats";
 
 export type CalcStatus = "" | "brn" | "par" | "psn" | "tox" | "slp";
-export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail";
+export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail" | "Snow";
+export type CalcTerrain = "None" | "Electric" | "Grassy" | "Misty" | "Psychic";
 
 export interface CalcBoosts {
   attack: number;
@@ -59,6 +60,7 @@ export interface CalcPokemonState {
 export interface CalcSideField {
   isReflect: boolean;
   isLightScreen: boolean;
+  isAuroraVeil: boolean;
   isHelpingHand: boolean;
   isTailwind: boolean;
   isSR: boolean;
@@ -71,6 +73,7 @@ export interface CalcSideField {
 export const DEFAULT_SIDE_FIELD: CalcSideField = {
   isReflect: false,
   isLightScreen: false,
+  isAuroraVeil: false,
   isHelpingHand: false,
   isTailwind: false,
   isSR: false,
@@ -87,6 +90,7 @@ export const NO_CRITS: MoveCritTuple = [false, false, false, false];
 export interface CalcFieldState {
   gameType: "Singles" | "Doubles";
   weather: CalcWeather;
+  terrain: CalcTerrain;
   isGravity: boolean;
   isCrit: boolean;
   playerCrits: MoveCritTuple;
@@ -98,6 +102,7 @@ export interface CalcFieldState {
 export const DEFAULT_FIELD_STATE: CalcFieldState = {
   gameType: "Singles",
   weather: "",
+  terrain: "None",
   isGravity: false,
   isCrit: false,
   playerCrits: [...NO_CRITS],
@@ -121,6 +126,9 @@ export interface MoveCalcResult {
   rolls: number[];
   koText: string;
   fullDesc: string;
+  recoilText?: string;
+  recoveryText?: string;
+  hits?: number;
 }
 
 export interface MatchupCalcResult {
@@ -454,6 +462,12 @@ function buildSmogonPokemon(
     overrides,
   });
 
+  // @smogon/calc falls back to slot-0 ability when ability is undefined; clear it
+  // explicitly when the user selected (None).
+  if (!state.ability) {
+    mon.ability = undefined;
+  }
+
   // Smogon's deep `extend` merges arrays element-by-element, so assign explicitly
   // in case a ROM hack overrides a dual-type species to a single type.
   if (overrideTypes) {
@@ -472,6 +486,7 @@ function buildSmogonSide(side: CalcSideField): Side {
   return new Side({
     isReflect: side.isReflect,
     isLightScreen: side.isLightScreen,
+    isAuroraVeil: side.isAuroraVeil,
     isHelpingHand: side.isHelpingHand,
     isTailwind: side.isTailwind,
     isSR: side.isSR,
@@ -490,6 +505,7 @@ function buildSmogonField(
   return new Field({
     gameType: field.gameType,
     weather: field.weather === "" ? undefined : field.weather,
+    terrain: field.terrain === "None" ? undefined : field.terrain,
     isGravity: field.isGravity,
     attackerSide: buildSmogonSide(attackerSide),
     defenderSide: buildSmogonSide(defenderSide),
@@ -612,6 +628,10 @@ function calculateSingleMove(
   try {
     const smogonMove = resolveSmogonMove(gen, moveSlug, moveEntry, attacker, isCrit);
     const result = calculate(gen, attacker, defender, smogonMove, smogonField);
+    const effectiveMoveType =
+      result.move.type && result.move.type !== "???"
+        ? result.move.type.toLowerCase()
+        : moveType;
     const [rawMin, rawMax] = result.range();
     const rolls = normalizeRolls(result.damage);
     const minDamage = Math.max(0, rawMin);
@@ -624,7 +644,7 @@ function calculateSingleMove(
         slotIndex,
         moveSlug,
         moveName,
-        moveType,
+        moveType: effectiveMoveType,
         category,
         isCrit,
         minDamage: 0,
@@ -641,12 +661,32 @@ function calculateSingleMove(
     const ko = result.kochance(false);
     const koText = ko.text || "—";
     const fullDesc = result.fullDesc("%", false);
+    let recoilText: string | undefined;
+    let recoveryText: string | undefined;
+    try {
+      const recoil = result.recoil("%");
+      if (recoil?.text) recoilText = recoil.text;
+    } catch {
+      // Ignore recoil text errors on edge-case moves
+    }
+    try {
+      const recovery = result.recovery("%");
+      if (recovery?.text) recoveryText = recovery.text;
+    } catch {
+      // Ignore recovery text errors on edge-case moves
+    }
+    const hits =
+      result.move.hits > 1
+        ? result.move.hits
+        : Array.isArray(result.damage) && Array.isArray(result.damage[0])
+          ? result.damage.length
+          : undefined;
 
     return {
       slotIndex,
       moveSlug,
       moveName,
-      moveType,
+      moveType: effectiveMoveType,
       category,
       isCrit,
       minDamage,
@@ -657,6 +697,9 @@ function calculateSingleMove(
       rolls,
       koText,
       fullDesc,
+      ...(recoilText ? { recoilText } : {}),
+      ...(recoveryText ? { recoveryText } : {}),
+      ...(hits && hits > 1 ? { hits } : {}),
     };
   } catch {
     return {
@@ -678,10 +721,41 @@ function calculateSingleMove(
   }
 }
 
+const HALVING_SPEED_ITEMS = new Set([
+  "iron-ball",
+  "macho-brace",
+  "power-weight",
+  "power-bracer",
+  "power-belt",
+  "power-lens",
+  "power-band",
+  "power-anklet",
+]);
+
+const HALVING_SPEED_ITEM_NAMES = [
+  "Iron Ball",
+  "Macho Brace",
+  "Power Weight",
+  "Power Bracer",
+  "Power Belt",
+  "Power Lens",
+  "Power Band",
+  "Power Anklet",
+] as const;
+
+function hasWeatherSuppressingAbility(mon: Pokemon, state: CalcPokemonState): boolean {
+  return (
+    mon.hasAbility("Cloud Nine", "Air Lock") ||
+    state.ability === "cloud-nine" ||
+    state.ability === "air-lock"
+  );
+}
+
 function computeEffectiveSpeed(
   mon: Pokemon,
   state: CalcPokemonState,
   weather: CalcWeather,
+  terrain: CalcTerrain,
   isTailwind: boolean,
   genNum: number,
 ): number {
@@ -694,9 +768,26 @@ function computeEffectiveSpeed(
     speed = Math.floor((speed * 2) / (2 - boost));
   }
 
-  if (state.status === "par") {
-    const paralysisMultiplier = genNum <= 6 ? 0.25 : 0.5;
-    speed = Math.floor(speed * paralysisMultiplier);
+  if (
+    (weather === "Rain" && (mon.hasAbility("Swift Swim") || state.ability === "swift-swim")) ||
+    (weather === "Sun" && (mon.hasAbility("Chlorophyll") || state.ability === "chlorophyll")) ||
+    (weather === "Sand" && (mon.hasAbility("Sand Rush") || state.ability === "sand-rush")) ||
+    ((weather === "Hail" || weather === "Snow") &&
+      (mon.hasAbility("Slush Rush") || state.ability === "slush-rush"))
+  ) {
+    speed *= 2;
+  }
+
+  if (
+    terrain === "Electric" &&
+    (mon.hasAbility("Surge Surfer") || state.ability === "surge-surfer")
+  ) {
+    speed *= 2;
+  }
+
+  const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
+  if (hasQuickFeet && state.status !== "") {
+    speed = Math.floor(speed * 1.5);
   }
 
   if (mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf") {
@@ -704,14 +795,26 @@ function computeEffectiveSpeed(
   }
 
   if (
-    (weather === "Rain" && (mon.hasAbility("Swift Swim") || state.ability === "swift-swim")) ||
-    (weather === "Sun" && (mon.hasAbility("Chlorophyll") || state.ability === "chlorophyll"))
+    (mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") &&
+    (mon.named("Ditto") || state.pokemonSlug === "ditto")
   ) {
     speed *= 2;
   }
 
+  if (
+    mon.hasItem(...HALVING_SPEED_ITEM_NAMES) ||
+    (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem))
+  ) {
+    speed = Math.floor(speed * 0.5);
+  }
+
   if (isTailwind) {
     speed *= 2;
+  }
+
+  if (state.status === "par" && !hasQuickFeet) {
+    const paralysisMultiplier = genNum <= 6 ? 0.25 : 0.5;
+    speed = Math.floor(speed * paralysisMultiplier);
   }
 
   return Math.max(0, speed);
@@ -785,17 +888,25 @@ export function calculateMatchup(
     );
   }
 
+  const activeWeather: CalcWeather =
+    hasWeatherSuppressingAbility(playerMon, player) ||
+    hasWeatherSuppressingAbility(opponentMon, opponent)
+      ? ""
+      : field.weather;
+
   const playerSpeed = computeEffectiveSpeed(
     playerMon,
     player,
-    field.weather,
+    activeWeather,
+    field.terrain,
     field.playerSide.isTailwind,
     genNum,
   );
   const opponentSpeed = computeEffectiveSpeed(
     opponentMon,
     opponent,
-    field.weather,
+    activeWeather,
+    field.terrain,
     field.opponentSide.isTailwind,
     genNum,
   );

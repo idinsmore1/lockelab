@@ -1,11 +1,12 @@
 import { titleCaseSlug } from "../data/format";
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RotateCcw, Save, Search, Shield, Swords, X, Zap } from "lucide-react";
 import { BeatenToggleButton } from "./BeatenToggleButton";
-import { buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, ZERO_BOOSTS, type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcWeather, type MoveCalcResult } from "../data/calc";
+import { buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, ZERO_BOOSTS, type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MoveCalcResult } from "../data/calc";
 import { formatTrainerDisplayName, getNextBoss, getTrainerRouteQueue, type DerivedDexIndex } from "../data/dex";
-import { clampInt, formatNatureLabel, getLearnsetMoveSlugs, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
-import type { GameBundle, MoveEntry, PokemonEntry, TrainerEntry } from "../types/bundle";
+import { fuzzyScore } from "../data/search";
+import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
+import type { GameBundle, MoveEntry, PokemonEntry, StatSpread, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
@@ -33,8 +34,13 @@ export interface DamageCalcWorkspaceProps {
   onClearTrainerQueue?: () => void;
   /** Optional callback to mark/unmark the active trainer as beaten */
   onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
-  /** Optional callback to persist level or move changes on a caught run Pokémon back to the run state */
-  onUpdateEncounter?: (locationId: string, patch: { level?: number; moves?: string[] }) => void;
+  /** Optional callback to persist build changes on a caught run Pokémon back to the run state */
+  onUpdateEncounter?: (
+    locationId: string,
+    patch: Partial<
+      Pick<EncounterRecord, "level" | "moves" | "ability" | "nature" | "heldItem" | "ivs" | "evs">
+    >,
+  ) => void;
 }
 
 type Side = "player" | "opponent";
@@ -44,29 +50,31 @@ type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
 type FieldTab = "screens" | "hazards" | "more";
 
 // Class names are written out in full so Tailwind's scanner can see them.
+// Player & Opponent use --ce-calc-player-* / --ce-calc-opponent-* CSS vars with
+// fallbacks so crimson themes never collapse both sides into red.
 const THEME: Record<
   Side,
   { border: string; badge: string; text: string; tab: string; chipActive: string; chipIdle: string; group: string; toggleOn: string }
 > = {
   player: {
-    border: "border-indigo-200/80",
-    badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    text: "text-indigo-700",
-    tab: "bg-indigo-600 text-white shadow-xs",
-    chipActive: "border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 shadow-2xs",
-    chipIdle: "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white",
-    group: "border-indigo-200/80 bg-indigo-50/40",
-    toggleOn: "bg-indigo-600 text-white",
+    border: "border-[var(--ce-calc-player-border,#c7d2fe)]",
+    badge: "bg-[var(--ce-calc-player-soft,#eef2ff)] text-[var(--ce-calc-player-text,#4338ca)] border-[var(--ce-calc-player-border,#c7d2fe)]",
+    text: "text-[var(--ce-calc-player-text,#4338ca)]",
+    tab: "bg-[var(--ce-calc-player-accent,#4f46e5)] text-white shadow-xs",
+    chipActive: "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] font-semibold text-[var(--ce-calc-player-text,#4338ca)] shadow-2xs",
+    chipIdle: "border-slate-200 bg-slate-50 text-slate-700 hover:border-[var(--ce-calc-player-border,#c7d2fe)] hover:bg-white",
+    group: "border-[var(--ce-calc-player-border,#c7d2fe)] bg-[var(--ce-calc-player-soft,#eef2ff)]",
+    toggleOn: "bg-[var(--ce-calc-player-accent,#4f46e5)] text-white",
   },
   opponent: {
-    border: "border-rose-200/80",
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
-    text: "text-rose-700",
-    tab: "bg-rose-600 text-white shadow-xs",
-    chipActive: "border-rose-500 bg-rose-50 font-semibold text-rose-800 shadow-2xs",
-    chipIdle: "border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300 hover:bg-white",
-    group: "border-rose-200/80 bg-rose-50/40",
-    toggleOn: "bg-rose-600 text-white",
+    border: "border-[var(--ce-calc-opponent-border,#fecdd3)]",
+    badge: "bg-[var(--ce-calc-opponent-soft,#fff1f2)] text-[var(--ce-calc-opponent-text,#be123c)] border-[var(--ce-calc-opponent-border,#fecdd3)]",
+    text: "text-[var(--ce-calc-opponent-text,#be123c)]",
+    tab: "bg-[var(--ce-calc-opponent-accent,#e11d48)] text-white shadow-xs",
+    chipActive: "border-[var(--ce-calc-opponent-accent,#e11d48)] bg-[var(--ce-calc-opponent-soft,#fff1f2)] font-semibold text-[var(--ce-calc-opponent-text,#be123c)] shadow-2xs",
+    chipIdle: "border-slate-200 bg-slate-50 text-slate-700 hover:border-[var(--ce-calc-opponent-border,#fecdd3)] hover:bg-white",
+    group: "border-[var(--ce-calc-opponent-border,#fecdd3)] bg-[var(--ce-calc-opponent-soft,#fff1f2)]",
+    toggleOn: "bg-[var(--ce-calc-opponent-accent,#e11d48)] text-white",
   },
 };
 
@@ -99,6 +107,7 @@ const SPREAD_PRESETS = [["31 IVs", "ivs", MAX_IV_SPREAD], ["0 IVs", "ivs", ZERO_
 const FIELD_SCREENS_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
   { key: "isReflect", label: "Reflect" },
   { key: "isLightScreen", label: "Light Screen" },
+  { key: "isAuroraVeil", label: "Aurora Veil" },
   { key: "isTailwind", label: "Tailwind" },
   { key: "isHelpingHand", label: "Helping Hand" },
 ];
@@ -118,28 +127,35 @@ const SPIKES_LEVELS_REVERSED: ReadonlyArray<0 | 1 | 2 | 3> = [3, 2, 1, 0];
 const STATUS_OPTIONS: ReadonlyArray<[CalcStatus, string]> = [
   ["", "Healthy"], ["brn", "Burned"], ["par", "Paralyzed"], ["psn", "Poisoned"], ["tox", "Toxic"], ["slp", "Asleep"],
 ];
-const WEATHER_OPTIONS = [
-  { value: "" as CalcWeather, label: "None" },
-  ...(["Sun", "Rain", "Sand", "Hail"] as const).map((w) => ({ value: w as CalcWeather, label: w })),
+const WEATHER_OPTIONS: ReadonlyArray<{ value: CalcWeather; label: string }> = [
+  { value: "", label: "None" },
+  { value: "Sun", label: "Sun" },
+  { value: "Rain", label: "Rain" },
+  { value: "Sand", label: "Sand" },
+  { value: "Hail", label: "Hail" },
+  { value: "Snow", label: "Snow" },
+];
+const TERRAIN_OPTIONS: ReadonlyArray<{ value: CalcTerrain; label: string }> = [
+  { value: "None", label: "None" },
+  { value: "Electric", label: "Electric" },
+  { value: "Grassy", label: "Grassy" },
+  { value: "Misty", label: "Misty" },
+  { value: "Psychic", label: "Psychic" },
 ];
 const GAME_TYPE_OPTIONS = (["Singles", "Doubles"] as const).map((m) => ({ value: m, label: m }));
 
 const formatSlugFallback = (slug: string): string => titleCaseSlug(slug, "-");
-const parseOr = (raw: string, fallback: number, min: number, max: number): number => {
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isNaN(parsed) ? fallback : clampInt(parsed, min, max);
-};
 const gameTypeOf = (trainer: TrainerEntry): "Doubles" | "Singles" =>
-  trainer.battle_format === "doubles" ? "Doubles" : "Singles";
+  trainer.battle_format === "doubles" || trainer.battle_format === "multi"
+    ? "Doubles"
+    : "Singles";
 const byLabel = <T,>(key: (item: T) => string) => (a: T, b: T): number => key(a).localeCompare(key(b));
-const moveLabel = (mv: MoveEntry): string =>
-  `${mv.name} (${titleCaseSlug(mv.type, "-")}${mv.power ? ` · ${mv.power}` : ""})`;
 
 function getKoBadgeClasses(koText: string, side: Side): string {
   if (/OHKO|2HKO/i.test(koText)) {
     return side === "player"
       ? "border-emerald-200 bg-emerald-100 text-emerald-800"
-      : "border-rose-200 bg-rose-100 text-rose-800";
+      : "border-[var(--ce-calc-opponent-border,#fecdd3)] bg-[var(--ce-calc-opponent-soft,#fff1f2)] text-[var(--ce-calc-opponent-text,#be123c)]";
   }
   return "border-slate-200 bg-slate-100 text-slate-600";
 }
@@ -188,7 +204,9 @@ function resolveTrainerSelection(
   const trainerId =
     initialTrainerId && bundle.trainers[initialTrainerId]
       ? initialTrainerId
-      : (getNextBoss(dexIndex, run.beatenTrainers)?.id ?? Object.keys(bundle.trainers)[0] ?? null);
+      : (getNextBoss(dexIndex, run.beatenTrainers, { bundle, run })?.id ??
+        Object.keys(bundle.trainers)[0] ??
+        null);
   const trainer = trainerId ? bundle.trainers[trainerId] : undefined;
   if (trainer && trainer.party.length > 0) {
     const partyIndex = clampInt(initialPartyIndex ?? 0, 0, trainer.party.length - 1);
@@ -244,13 +262,15 @@ function speedBadgeFor(
 ): { classes: string; text: string } {
   if (m.fasterSide === "player") {
     return {
-      classes: "border-indigo-200 bg-indigo-50 text-indigo-800",
+      classes:
+        "border-[var(--ce-calc-player-border,#c7d2fe)] bg-[var(--ce-calc-player-soft,#eef2ff)] text-[var(--ce-calc-player-text,#4338ca)]",
       text: `${p.label} (Spe ${m.playerSpeed}) outspeeds ${o.label} (Spe ${m.opponentSpeed})`,
     };
   }
   if (m.fasterSide === "opponent") {
     return {
-      classes: "border-rose-200 bg-rose-50 text-rose-800",
+      classes:
+        "border-[var(--ce-calc-opponent-border,#fecdd3)] bg-[var(--ce-calc-opponent-soft,#fff1f2)] text-[var(--ce-calc-opponent-text,#be123c)]",
       text: `${o.label} (Spe ${m.opponentSpeed}) outspeeds ${p.label} (Spe ${m.playerSpeed})`,
     };
   }
@@ -273,28 +293,34 @@ function PickStrip({ label, children }: { label: string; children: ReactNode }):
   return <div><span className="mb-1 block text-[11px] font-medium text-slate-500">{label}</span><div className={STRIP_CLS}>{children}</div></div>;
 }
 
-/** Segmented pill group (game type, weather). */
+/** Segmented pill group (game type, weather, terrain). */
 function Segmented<T extends string>({
   options,
   value,
   onChange,
   className = "",
   fullWidth = false,
+  gridCols,
 }: {
   options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   onChange: (v: T) => void;
   className?: string;
   fullWidth?: boolean;
+  gridCols?: 2 | 3;
 }): ReactElement {
+  const layoutClass = gridCols
+    ? `grid ${gridCols === 3 ? "grid-cols-3" : "grid-cols-2"} gap-0.5 w-full`
+    : `${fullWidth ? "flex w-full" : "inline-flex"} items-center`;
   return (
-    <div className={`${fullWidth ? "flex w-full" : "inline-flex"} items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 ${className}`}>
+    <div className={`${layoutClass} rounded-lg border border-slate-200 bg-slate-100 p-0.5 ${className}`}>
       {options.map((o) => (
         <button
           key={o.value || "none"}
           type="button"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`${fullWidth ? "flex-1" : ""} cursor-pointer rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
+          className={`${fullWidth && !gridCols ? "flex-1" : ""} cursor-pointer truncate rounded-md px-1.5 py-1 text-[11px] font-medium transition ${
             value === o.value ? "bg-white text-indigo-700 shadow-2xs font-semibold" : "text-slate-600 hover:text-slate-900"
           }`}>
           {o.label}
@@ -308,6 +334,7 @@ function countSideModifiers(side: CalcSideField): number {
   return (
     Number(side.isReflect) +
     Number(side.isLightScreen) +
+    Number(side.isAuroraVeil) +
     Number(side.isTailwind) +
     Number(side.isHelpingHand) +
     Number(side.isSR) +
@@ -324,6 +351,7 @@ function countTabModifiers(field: CalcFieldState, tab: FieldTab): number {
     return (
       Number(p.isReflect) + Number(o.isReflect) +
       Number(p.isLightScreen) + Number(o.isLightScreen) +
+      Number(p.isAuroraVeil) + Number(o.isAuroraVeil) +
       Number(p.isTailwind) + Number(o.isTailwind) +
       Number(p.isHelpingHand) + Number(o.isHelpingHand)
     );
@@ -372,9 +400,9 @@ function CalcFieldPanel({
 }: CalcFieldPanelProps): ReactElement {
   const speedBoxTone =
     fasterSide === "player"
-      ? "border-indigo-200/90 bg-indigo-50/70"
+      ? "border-[var(--ce-calc-player-border,#c7d2fe)] bg-[var(--ce-calc-player-soft,#eef2ff)]"
       : fasterSide === "opponent"
-        ? "border-rose-200/90 bg-rose-50/70"
+        ? "border-[var(--ce-calc-opponent-border,#fecdd3)] bg-[var(--ce-calc-opponent-soft,#fff1f2)]"
         : "border-slate-200 bg-slate-50/80";
 
   const renderSideToggle = (sideKey: SideKey, theme: Side, key: SideBoolKey, label: string): ReactElement => {
@@ -420,47 +448,72 @@ function CalcFieldPanel({
         <div className="flex items-center justify-center gap-1.5 text-xs font-semibold tabular-nums">
           <span
             title={playerLabel}
-            className={`max-w-[92px] truncate ${fasterSide === "player" ? "text-indigo-700" : "text-slate-500"}`}>
+            className={`max-w-[92px] truncate ${fasterSide === "player" ? "text-[var(--ce-calc-player-text,#4338ca)]" : "text-slate-500"}`}>
             {playerLabel}
           </span>
-          <span className={fasterSide === "player" ? "text-indigo-700" : "text-slate-600"}>{playerSpeed}</span>
+          <span className={fasterSide === "player" ? "text-[var(--ce-calc-player-text,#4338ca)]" : "text-slate-600"}>{playerSpeed}</span>
           <span className="text-[10px] text-slate-400" aria-hidden="true">
             {fasterSide === "player" ? "▶" : fasterSide === "opponent" ? "◀" : "="}
           </span>
-          <span className={fasterSide === "opponent" ? "text-rose-700" : "text-slate-600"}>{opponentSpeed}</span>
+          <span className={fasterSide === "opponent" ? "text-[var(--ce-calc-opponent-text,#be123c)]" : "text-slate-600"}>{opponentSpeed}</span>
           <span
             title={opponentLabel}
-            className={`max-w-[92px] truncate ${fasterSide === "opponent" ? "text-rose-700" : "text-slate-500"}`}>
+            className={`max-w-[92px] truncate ${fasterSide === "opponent" ? "text-[var(--ce-calc-opponent-text,#be123c)]" : "text-slate-500"}`}>
             {opponentLabel}
           </span>
         </div>
       </div>
 
       {/* Global Field Controls */}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Segmented
           fullWidth
           options={GAME_TYPE_OPTIONS}
           value={fieldState.gameType}
           onChange={(gameType) => onPatchField({ gameType })}
         />
-        <Segmented
-          fullWidth
-          options={WEATHER_OPTIONS}
-          value={fieldState.weather}
-          onChange={(weather) => onPatchField({ weather })}
-        />
-        <button
-          type="button"
-          aria-pressed={fieldState.isGravity}
-          onClick={() => onPatchField({ isGravity: !fieldState.isGravity })}
-          className={`w-full cursor-pointer rounded-md border px-2 py-1 text-center text-[11px] font-medium transition ${
-            fieldState.isGravity
-              ? "border-indigo-500 bg-indigo-600 font-semibold text-white shadow-2xs"
-              : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white"
-          }`}>
-          Gravity
-        </button>
+        <div>
+          <span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Weather</span>
+          <Segmented
+            gridCols={3}
+            options={WEATHER_OPTIONS}
+            value={fieldState.weather}
+            onChange={(weather) => onPatchField({ weather })}
+          />
+        </div>
+        <div>
+          <span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Terrain</span>
+          <Segmented
+            gridCols={3}
+            options={TERRAIN_OPTIONS}
+            value={fieldState.terrain}
+            onChange={(terrain) => onPatchField({ terrain })}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            aria-pressed={fieldState.isGravity}
+            onClick={() => onPatchField({ isGravity: !fieldState.isGravity })}
+            className={`cursor-pointer rounded-md border px-2 py-1 text-center text-[11px] font-medium transition ${
+              fieldState.isGravity
+                ? "border-indigo-500 bg-indigo-600 font-semibold text-white shadow-2xs"
+                : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white"
+            }`}>
+            Gravity
+          </button>
+          <button
+            type="button"
+            aria-pressed={fieldState.isCrit}
+            onClick={() => onPatchField({ isCrit: !fieldState.isCrit })}
+            className={`cursor-pointer rounded-md border px-2 py-1 text-center text-[11px] font-medium transition ${
+              fieldState.isCrit
+                ? "border-amber-400 bg-amber-100 font-semibold text-amber-900 shadow-2xs"
+                : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-amber-300 hover:bg-white"
+            }`}>
+            Force Crit (All)
+          </button>
+        </div>
       </div>
 
       {/* Option C: Tabbed Side Modifiers */}
@@ -578,11 +631,356 @@ function LabeledSelect({ label, aria, value, onChange, children }: { label: stri
   );
 }
 
+interface ComboboxOption {
+  value: string;
+  label: string;
+  meta?: string;
+  group?: string;
+  searchText?: string;
+}
+
+function normalizeFilterStr(raw: string): string {
+  return raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/** Lightweight, accessible filterable combobox replacing huge native <select> elements. */
+function FilterableCombobox({
+  ariaLabel,
+  value,
+  options,
+  onChange,
+  placeholder = "Select...",
+  emptyLabel = "(None)",
+  allowClear = false,
+  className = "",
+}: {
+  ariaLabel: string;
+  value: string;
+  options: ReadonlyArray<ComboboxOption>;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  emptyLabel?: string;
+  allowClear?: boolean;
+  className?: string;
+}): ReactElement {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
+
+  const indexedOptions = useMemo(
+    () =>
+      options.map((opt) => ({
+        ...opt,
+        normLabel: normalizeFilterStr(opt.label),
+        normSearch: normalizeFilterStr(opt.searchText ?? `${opt.label} ${opt.meta ?? ""}`),
+      })),
+    [options],
+  );
+
+  const selectedOption = useMemo(
+    () => options.find((o) => o.value === value),
+    [options, value],
+  );
+
+  const normQuery = normalizeFilterStr(query);
+
+  const filteredItems = useMemo<ComboboxOption[]>(() => {
+    const clearItem: ComboboxOption[] =
+      allowClear && (!normQuery || normalizeFilterStr(emptyLabel).includes(normQuery))
+        ? [{ value: "", label: emptyLabel }]
+        : [];
+    if (!normQuery) {
+      return [...clearItem, ...indexedOptions];
+    }
+    const tokens = normQuery.split(/\s+/).filter(Boolean);
+    const prefixMatches: ComboboxOption[] = [];
+    const otherMatches: ComboboxOption[] = [];
+    for (const opt of indexedOptions) {
+      if (tokens.every((tok) => opt.normSearch.includes(tok))) {
+        if (opt.normLabel.startsWith(normQuery)) {
+          prefixMatches.push(opt);
+        } else {
+          otherMatches.push(opt);
+        }
+      }
+    }
+    return [...clearItem, ...prefixMatches, ...otherMatches];
+  }, [allowClear, emptyLabel, indexedOptions, normQuery]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onMouseDown = (event: MouseEvent): void => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+        setQuery("");
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const activeEl = listRef.current?.querySelector<HTMLElement>(`[data-combo-idx="${activeIndex}"]`);
+    activeEl?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, isOpen]);
+
+  const openDropdown = (): void => {
+    setIsOpen(true);
+    setQuery("");
+    const currentIdx = filteredItems.findIndex((o) => o.value === value);
+    setActiveIndex(currentIdx >= 0 ? currentIdx : 0);
+  };
+
+  const commitSelection = (nextValue: string): void => {
+    onChange(nextValue);
+    setIsOpen(false);
+    setQuery("");
+    inputRef.current?.blur();
+  };
+
+  const displayValue = isOpen ? query : (selectedOption?.label ?? "");
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <div className="relative flex items-center">
+        <input
+          ref={inputRef}
+          type="text"
+          role="combobox"
+          aria-label={ariaLabel}
+          aria-expanded={isOpen}
+          aria-controls={listboxId}
+          aria-autocomplete="list"
+          aria-activedescendant={
+            isOpen && filteredItems[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined
+          }
+          value={displayValue}
+          placeholder={isOpen ? (selectedOption?.label || "Type to filter...") : placeholder}
+          onFocus={() => {
+            if (!isOpen) openDropdown();
+          }}
+          onClick={() => {
+            if (!isOpen) openDropdown();
+          }}
+          onChange={(e) => {
+            if (!isOpen) setIsOpen(true);
+            setQuery(e.target.value);
+            setActiveIndex(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              if (!isOpen) {
+                openDropdown();
+              } else {
+                setActiveIndex((prev) => Math.min(prev + 1, Math.max(0, filteredItems.length - 1)));
+              }
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              if (!isOpen) {
+                openDropdown();
+              } else {
+                setActiveIndex((prev) => Math.max(prev - 1, 0));
+              }
+            } else if (e.key === "Enter") {
+              if (isOpen && filteredItems[activeIndex]) {
+                e.preventDefault();
+                commitSelection(filteredItems[activeIndex].value);
+              }
+            } else if (e.key === "Escape") {
+              if (isOpen) {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsOpen(false);
+                setQuery("");
+                inputRef.current?.blur();
+              }
+            } else if (e.key === "Tab") {
+              setIsOpen(false);
+              setQuery("");
+            }
+          }}
+          className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-7 pl-2 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+        />
+        {allowClear && value !== "" && !isOpen ? (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={`Clear ${ariaLabel}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onChange("")}
+            className="absolute right-1.5 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+            <X className="h-3 w-3" aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={`Toggle ${ariaLabel} options`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (isOpen) {
+                setIsOpen(false);
+                setQuery("");
+              } else {
+                inputRef.current?.focus();
+                openDropdown();
+              }
+            }}
+            className="absolute right-1.5 cursor-pointer rounded p-0.5 text-slate-400 hover:text-slate-600">
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {isOpen && (
+        <div
+          ref={listRef}
+          id={listboxId}
+          role="listbox"
+          aria-label={`${ariaLabel} options`}
+          className="absolute left-0 top-full z-40 mt-1 max-h-60 min-w-full w-max max-w-[min(320px,85vw)] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+          {filteredItems.length === 0 ? (
+            <div className="px-2.5 py-2 text-xs text-slate-500">No matches found</div>
+          ) : (
+            (() => {
+              let lastGroup: string | undefined;
+              return filteredItems.map((opt, idx) => {
+                const showGroupHeader = !normQuery && opt.group && opt.group !== lastGroup;
+                if (!normQuery && opt.group) {
+                  lastGroup = opt.group;
+                }
+                const isSelected = opt.value === value;
+                const isActive = idx === activeIndex;
+                return (
+                  <div key={`${opt.group ?? "base"}:${opt.value || "empty"}`}>
+                    {showGroupHeader && (
+                      <div
+                        role="presentation"
+                        className="border-t border-slate-100 px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold tracking-wide text-slate-400 uppercase first:border-t-0">
+                        {opt.group}
+                      </div>
+                    )}
+                    <button
+                      id={`${listboxId}-opt-${idx}`}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      data-combo-idx={idx}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => commitSelection(opt.value)}
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs transition ${
+                        isActive
+                          ? "bg-indigo-50 text-indigo-900"
+                          : isSelected
+                            ? "bg-slate-50 font-semibold text-slate-900"
+                            : "text-slate-700 hover:bg-slate-50"
+                      }`}>
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        {isSelected && <Check className="h-3 w-3 shrink-0 text-indigo-600" aria-hidden="true" />}
+                        <span className={`truncate ${isSelected ? "font-semibold" : ""}`}>{opt.label}</span>
+                      </span>
+                      {opt.meta && <span className="shrink-0 text-[10px] text-slate-400">{opt.meta}</span>}
+                    </button>
+                  </div>
+                );
+              });
+            })()
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BufferedNumberInput({
+  value,
+  min,
+  max,
+  fallback,
+  onCommit,
+  ariaLabel,
+  placeholder,
+  className,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  fallback: number;
+  onCommit: (value: number) => void;
+  ariaLabel: string;
+  placeholder?: string;
+  className: string;
+}): ReactElement {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const commitRaw = (raw: string): void => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      if (fallback !== value) onCommit(fallback);
+      return;
+    }
+    const parsed = Number.parseInt(trimmed, 10);
+    const next = Number.isNaN(parsed) ? fallback : clampInt(parsed, min, max);
+    if (next !== value) onCommit(next);
+  };
+
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      aria-label={ariaLabel}
+      placeholder={placeholder}
+      value={draft ?? String(value)}
+      onFocus={() => setDraft(String(value))}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        const trimmed = raw.trim();
+        if (/^-?\d+$/.test(trimmed)) {
+          const parsed = Number.parseInt(trimmed, 10);
+          if (parsed >= min && parsed <= max && parsed !== value) {
+            onCommit(parsed);
+          }
+        }
+      }}
+      onBlur={() => {
+        if (draft !== null) {
+          commitRaw(draft);
+          setDraft(null);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.currentTarget.blur();
+        }
+      }}
+      className={className}
+    />
+  );
+}
+
 function NumField({ label, aria, value, fallback, onChange }: { label: string; aria: string; value: number; fallback: number; onChange: (v: number) => void }): ReactElement {
   return (
     <label className="inline-flex items-center gap-1 text-xs text-slate-600">
       <span className="font-medium">{label}</span>
-      <input type="number" inputMode="numeric" min={1} max={100} aria-label={aria} value={value} onChange={(e) => onChange(parseOr(e.target.value, fallback, 1, 100))} className={NUM_CLS} />
+      <BufferedNumberInput
+        value={value}
+        min={1}
+        max={100}
+        fallback={fallback}
+        onCommit={onChange}
+        ariaLabel={aria}
+        className={NUM_CLS}
+      />
     </label>
   );
 }
@@ -594,17 +992,30 @@ interface CalcSidePanelProps {
   catalog: SharedOptionsCatalog;
   onChange: (next: CalcPokemonState) => void;
   onOpenTab?: OpenTab;
+  isTheorycraft?: boolean;
+  hasUnsavedChanges?: boolean;
+  onSaveChanges?: () => void;
+  onResetChanges?: () => void;
 }
 
 /** One editable Pokémon card; used for both the attacker (left) and defender (right). */
-function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: CalcSidePanelProps): ReactElement {
+function CalcSidePanel({
+  side,
+  bundle,
+  state,
+  catalog,
+  onChange,
+  onOpenTab,
+  isTheorycraft = false,
+  hasUnsavedChanges = false,
+  onSaveChanges,
+  onResetChanges,
+}: CalcSidePanelProps): ReactElement {
   const pokemon = bundle.pokemon[state.pokemonSlug];
   const set = (patch: Partial<CalcPokemonState>): void => onChange({ ...state, ...patch });
   const aria = (what: string): string => `${side} ${what}`;
 
-  // These lists hold hundreds of <option>s. Memoising the elements lets React skip
-  // them when unrelated card state changes, and the four move selects share one list.
-  const { moveOptions, abilityOptions, natureOptions, itemOptions } = useMemo(() => {
+  const { moveComboOptions, abilityComboOptions, itemComboOptions, natureOptions } = useMemo(() => {
     const learnset = getLearnsetMoveSlugs(pokemon, bundle.moves);
     const learnSet = new Set(learnset);
     const species = (pokemon?.abilities ?? []).map((slug) => ({
@@ -612,41 +1023,72 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
       name: bundle.abilities[slug]?.name ?? formatSlugFallback(slug),
     }));
     const speciesSet = new Set(species.map((a) => a.slug));
-    const opts = (items: Array<{ slug: string; name: string }>, prefix: string): ReactElement[] =>
-      items.map((i) => (
-        <option key={`${prefix}:${i.slug}`} value={i.slug}>
-          {i.name}
-        </option>
-      ));
+
+    const moveOpts: ComboboxOption[] = [
+      ...learnset.map((slug) => {
+        const entry = bundle.moves[slug];
+        return {
+          value: slug,
+          label: entry.name,
+          meta: `${titleCaseSlug(entry.type, "-")}${entry.power ? ` · ${entry.power}` : ""}`,
+          group: "Learnset",
+          searchText: `${entry.name} ${entry.type} ${slug}`,
+        };
+      }),
+      ...catalog.sortedMoves
+        .filter(({ slug }) => !learnSet.has(slug))
+        .map(({ slug, entry }) => ({
+          value: slug,
+          label: entry.name,
+          meta: `${titleCaseSlug(entry.type, "-")}${entry.power ? ` · ${entry.power}` : ""}`,
+          group: "All Moves",
+          searchText: `${entry.name} ${entry.type} ${slug}`,
+        })),
+    ];
+
+    const abilityOpts: ComboboxOption[] = [
+      ...species.map((a) => ({
+        value: a.slug,
+        label: a.name,
+        group: "Species Abilities",
+        searchText: `${a.name} ${a.slug}`,
+      })),
+      ...catalog.sortedAbilities
+        .filter((a) => !speciesSet.has(a.slug))
+        .map((a) => ({
+          value: a.slug,
+          label: a.name,
+          group: "All Abilities",
+          searchText: `${a.name} ${a.slug}`,
+        })),
+    ];
+
+    const itemOpts: ComboboxOption[] = catalog.sortedItems.map((item) => ({
+      value: item.slug,
+      label: item.name,
+      searchText: `${item.name} ${item.slug}`,
+    }));
+
     return {
-      moveOptions: (
-        <>
-          {learnset.length > 0 && (
-            <optgroup label="Learnset">
-              {learnset.map((slug) => <option key={`ls:${slug}`} value={slug}>{moveLabel(bundle.moves[slug])}</option>)}
-            </optgroup>
-          )}
-          <optgroup label="All Moves">
-            {catalog.sortedMoves.filter(({ slug }) => !learnSet.has(slug)).map(({ slug, entry }) => (
-              <option key={`all:${slug}`} value={slug}>{moveLabel(entry)}</option>
-            ))}
-          </optgroup>
-        </>
-      ),
-      abilityOptions: (
-        <>
-          <option value="">(None)</option>
-          {species.length > 0 && <optgroup label="Species Abilities">{opts(species, "sp")}</optgroup>}
-          <optgroup label="All Abilities">
-            {opts(catalog.sortedAbilities.filter((a) => !speciesSet.has(a.slug)), "all")}
-          </optgroup>
-        </>
-      ),
-      natureOptions: opts(catalog.sortedNatures.map((n) => ({ slug: n.slug, name: n.label })), "n"),
-      itemOptions: opts(catalog.sortedItems, "i"),
+      moveComboOptions: moveOpts,
+      abilityComboOptions: abilityOpts,
+      itemComboOptions: itemOpts,
+      natureOptions: catalog.sortedNatures.map((n) => (
+        <option key={`n:${n.slug}`} value={n.slug}>
+          {n.label}
+        </option>
+      )),
     };
   }, [pokemon, bundle.moves, bundle.abilities, catalog]);
 
+  const natureEntry = state.nature ? bundle.natures[state.nature] : undefined;
+  const actualStats = useMemo<StatSpread | null>(() => {
+    if (!pokemon) return null;
+    return calculateActualStats(pokemon.base_stats, state.level, natureEntry, state.ivs, state.evs);
+  }, [pokemon, state.level, natureEntry, state.ivs, state.evs]);
+
+  const totalEvs = getTotalEvs(state.evs);
+  const evOverflow = totalEvs > 510;
   const typeLabel = (slug: string): string => bundle.types[slug]?.name ?? formatSlugFallback(slug);
   const spriteFallback = <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">?</div>;
   const setSpread = (field: "ivs" | "evs", stat: (typeof STAT_KEYS)[number], value: number): void =>
@@ -655,12 +1097,49 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
   return (
     <section className={`h-full rounded-xl border bg-white shadow-xs ${THEME[side].border} p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${THEME[side].badge}`}>
-          {side === "player" ? <Shield className="h-3 w-3" /> : <Swords className="h-3 w-3" />}
-          {side === "player" ? "Your Pokémon" : "Opponent Pokémon"}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${THEME[side].badge}`}>
+            {side === "player" ? <Shield className="h-3 w-3" /> : <Swords className="h-3 w-3" />}
+            {side === "player" ? "Your Pokémon" : "Opponent Pokémon"}
+          </span>
+          {side === "player" && isTheorycraft && (
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+              Theorycraft
+            </span>
+          )}
+        </div>
         {state.label && <span className="truncate text-xs font-medium text-slate-500">{state.label}</span>}
       </div>
+
+      {side === "player" && hasUnsavedChanges && (
+        <div
+          role="region"
+          aria-label="Unsaved theorycraft changes"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50/90 px-2.5 py-2 text-xs text-amber-950">
+          <span className="font-medium">What-if edits differ from saved run set</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onResetChanges && (
+              <button
+                type="button"
+                onClick={onResetChanges}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-amber-900 transition hover:bg-amber-100">
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                Reset to run
+              </button>
+            )}
+            {onSaveChanges && (
+              <button
+                type="button"
+                onClick={onSaveChanges}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-calc-player-accent,#4f46e5)] px-2.5 py-1 text-[11px] font-semibold text-white shadow-2xs transition hover:opacity-90">
+                <Save className="h-3 w-3" aria-hidden="true" />
+                Save changes to run
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Header: Sprite, Species, Types, Level, Status, HP % */}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5">
         {pokemon ? <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={48} /> : spriteFallback}
@@ -695,18 +1174,63 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
           </div>
         </div>
       </div>
+
+      {/* 6-Stat Mini Bar */}
+      {actualStats && (
+        <div
+          aria-label={aria("calculated stats")}
+          className="grid grid-cols-6 gap-1 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2 py-1.5 text-center">
+          {STAT_KEYS.map((stat) => {
+            const mult = getNatureMultiplier(natureEntry, stat);
+            const tone =
+              mult > 1
+                ? "text-emerald-700 font-bold"
+                : mult < 1
+                  ? "text-sky-700 font-bold"
+                  : "text-slate-800 font-semibold";
+            return (
+              <div key={stat} className="min-w-0">
+                <span className="block text-[10px] font-medium text-slate-500">
+                  {STAT_SHORT_LABELS[stat]}
+                </span>
+                <span className={`block font-mono text-xs tabular-nums ${tone}`}>
+                  {actualStats[stat]}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Ability, Nature, Held Item */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <LabeledSelect label="Ability" aria={aria("ability")} value={state.ability ?? ""} onChange={(v) => set({ ability: v || null })}>
-          {abilityOptions}
-        </LabeledSelect>
+        <div className="block text-xs">
+          <span className={CAPTION_CLS}>Ability</span>
+          <FilterableCombobox
+            ariaLabel={aria("ability")}
+            value={state.ability ?? ""}
+            options={abilityComboOptions}
+            onChange={(v) => set({ ability: v || null })}
+            placeholder="(None)"
+            emptyLabel="(None)"
+            allowClear
+          />
+        </div>
         <LabeledSelect label="Nature" aria={aria("nature")} value={state.nature ?? "hardy"} onChange={(v) => set({ nature: v || null })}>
           {natureOptions}
         </LabeledSelect>
-        <LabeledSelect label="Held Item" aria={aria("held item")} value={state.heldItem ?? ""} onChange={(v) => set({ heldItem: v || null })}>
-          <option value="">(None)</option>
-          {itemOptions}
-        </LabeledSelect>
+        <div className="block text-xs">
+          <span className={CAPTION_CLS}>Held Item</span>
+          <FilterableCombobox
+            ariaLabel={aria("held item")}
+            value={state.heldItem ?? ""}
+            options={itemComboOptions}
+            onChange={(v) => set({ heldItem: v || null })}
+            placeholder="(None)"
+            emptyLabel="(None)"
+            allowClear
+          />
+        </div>
       </div>
       {/* Stat Boosts Row */}
       <div>
@@ -716,12 +1240,12 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
             <button type="button" onClick={() => set({ boosts: { ...ZERO_BOOSTS } })} className="cursor-pointer text-[11px] font-medium text-indigo-600 hover:text-indigo-800">Reset stages</button>
           )}
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
           {BOOST_FIELDS.map(([key, label]) => {
             const val = state.boosts[key];
             const tone =
               val > 0
-                ? "border-indigo-300 bg-indigo-50 text-indigo-800 font-semibold"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold"
                 : val < 0
                   ? "border-rose-300 bg-rose-50 text-rose-800 font-semibold"
                   : "border-slate-300 bg-white text-slate-700";
@@ -742,25 +1266,37 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
       </div>
       {/* 4 Move Slots (2x2) */}
       <div>
-        <span className="mb-1 block text-xs font-medium text-slate-600">Moves</span>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-slate-600">Moves</span>
+          {state.moves.some(Boolean) && (
+            <button
+              type="button"
+              onClick={() => set({ moves: ["", "", "", ""] })}
+              className="cursor-pointer text-[11px] font-medium text-slate-500 hover:text-rose-600">
+              Clear moves
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {[0, 1, 2, 3].map((idx) => {
             const slug = state.moves[idx] ?? "";
             const entry = slug ? bundle.moves[slug] : undefined;
             return (
               <div key={idx} className="flex items-center gap-1">
-                <select
-                  aria-label={aria(`move ${idx + 1}`)}
+                <FilterableCombobox
+                  ariaLabel={aria(`move ${idx + 1}`)}
                   value={slug}
-                  onChange={(e) => {
+                  options={moveComboOptions}
+                  onChange={(nextSlug) => {
                     const moves = [0, 1, 2, 3].map((i) => state.moves[i] ?? "");
-                    moves[idx] = e.target.value;
+                    moves[idx] = nextSlug;
                     set({ moves });
                   }}
-                  className={`min-w-0 flex-1 ${SELECT_CLS}`}>
-                  <option value="">— Move {idx + 1} —</option>
-                  {moveOptions}
-                </select>
+                  placeholder={`— Move ${idx + 1} —`}
+                  emptyLabel={`— Move ${idx + 1} —`}
+                  allowClear
+                  className="min-w-0 flex-1"
+                />
                 {onOpenTab && entry && (
                   <ExternalButton
                     title={`Open ${entry.name} tab`}
@@ -779,9 +1315,23 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
             <ChevronDown className="h-3.5 w-3.5 text-slate-400 transition group-open:rotate-180" />
             IVs &amp; EVs
           </span>
-          <span className="text-[11px] text-slate-500">EVs: {getTotalEvs(state.evs)}/510</span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+              evOverflow
+                ? "border-amber-300 bg-amber-100 text-amber-800"
+                : "border-transparent text-slate-500"
+            }`}>
+            {evOverflow && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}
+            {totalEvs} / 510 EVs
+          </span>
         </summary>
         <div className="space-y-2 border-t border-slate-200 px-2.5 py-2">
+          {evOverflow && (
+            <div className="flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>Total EVs ({totalEvs}) exceed the 510 EV limit.</span>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="text-[11px] text-slate-500">IVs (0–31) / EVs (0–252)</span>
             <div className="flex items-center gap-1">
@@ -795,17 +1345,17 @@ function CalcSidePanel({ side, bundle, state, catalog, onChange, onOpenTab }: Ca
               <div key={stat} className="space-y-1 text-center">
                 <span className="block text-[10px] font-semibold text-slate-500">{STAT_SHORT_LABELS[stat]}</span>
                 {SPREAD_FIELDS.map(({ field, label, max, cls }) => (
-                  <input
+                  <BufferedNumberInput
                     key={field}
-                    type="number"
-                    inputMode="numeric"
+                    value={state[field][stat]}
                     min={0}
                     max={max}
-                    aria-label={aria(`${STAT_SHORT_LABELS[stat]} ${label}`)}
+                    fallback={0}
+                    onCommit={(val) => setSpread(field, stat, val)}
+                    ariaLabel={aria(`${STAT_SHORT_LABELS[stat]} ${label}`)}
                     placeholder={label}
-                    value={state[field][stat]}
-                    onChange={(e) => setSpread(field, stat, parseOr(e.target.value, 0, 0, max))}
-                    className={`w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] ${cls} focus:border-indigo-500 focus:outline-none`} />
+                    className={`w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] ${cls} focus:border-indigo-500 focus:outline-none`}
+                  />
                 ))}
               </div>
             ))}
@@ -846,6 +1396,9 @@ export function DamageCalcWorkspace({
 
   const [playerState, setPlayerState] = useState<CalcPokemonState>(initialPlayer.state);
   const [selectedEncounterLocId, setSelectedEncounterLocId] = useState<string | null>(initialPlayer.locationId);
+  const lastSyncedEncounterRef = useRef<EncounterRecord | undefined>(
+    initialPlayer.locationId ? run.encounters[initialPlayer.locationId] : undefined,
+  );
   const [selectedTrainerId, setSelectedTrainerId] = useState<string | null>(initialOpp.trainerId);
   const [selectedPartyIndex, setSelectedPartyIndex] = useState<number>(initialOpp.partyIndex);
   const [opponentState, setOpponentState] = useState<CalcPokemonState>(initialOpp.state);
@@ -895,8 +1448,77 @@ export function DamageCalcWorkspace({
     const next = getInitialPlayerSelection(bundle, run);
     setPlayerState(next.state);
     setSelectedEncounterLocId(next.locationId);
+    lastSyncedEncounterRef.current = next.locationId ? run.encounters[next.locationId] : undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundle.meta.id, run.id]);
+
+  // Re-sync playerState if the currently selected caught encounter is modified/evolved/killed externally
+  // (e.g. via MobileSidebarSheet), without clobbering manual theorycraft edits when unchanged.
+  const selectedEncounterRecord = selectedEncounterLocId
+    ? run.encounters[selectedEncounterLocId]
+    : undefined;
+
+  useEffect(() => {
+    if (!selectedEncounterLocId) {
+      lastSyncedEncounterRef.current = undefined;
+      return;
+    }
+
+    const prev = lastSyncedEncounterRef.current;
+    const current = selectedEncounterRecord;
+    if (current === prev) {
+      return;
+    }
+
+    if (
+      !current ||
+      current.outcome !== "caught" ||
+      current.status === "dead" ||
+      !current.pokemonSlug ||
+      !bundle.pokemon[current.pokemonSlug]
+    ) {
+      const next = getInitialPlayerSelection(bundle, run);
+      setPlayerState(next.state);
+      setSelectedEncounterLocId(next.locationId);
+      lastSyncedEncounterRef.current = next.locationId ? run.encounters[next.locationId] : undefined;
+      patchField({ playerCrits: [...NO_CRITS] });
+      return;
+    }
+
+    lastSyncedEncounterRef.current = current;
+    const nextFromRecord = buildCalcStateFromEncounter(bundle, current);
+
+    if (!prev || prev.pokemonSlug !== current.pokemonSlug) {
+      setPlayerState(nextFromRecord);
+      return;
+    }
+
+    setPlayerState((prevPlayer) => {
+      const patch: Partial<CalcPokemonState> = {};
+      if (prev.nickname !== current.nickname) patch.label = nextFromRecord.label;
+      if (prev.level !== current.level && current.level !== prevPlayer.level) {
+        patch.level = nextFromRecord.level;
+      }
+      if (prev.ability !== current.ability) patch.ability = nextFromRecord.ability;
+      if (prev.nature !== current.nature) patch.nature = nextFromRecord.nature;
+      if (prev.heldItem !== current.heldItem) patch.heldItem = nextFromRecord.heldItem;
+      if (prev.ivs !== current.ivs) patch.ivs = nextFromRecord.ivs;
+      if (prev.evs !== current.evs) patch.evs = nextFromRecord.evs;
+      const movesEqual = (a: string[] | undefined, b: string[] | undefined): boolean => {
+        const arrA = a ?? [];
+        const arrB = b ?? [];
+        return arrA.length === arrB.length && arrA.every((v, i) => v === arrB[i]);
+      };
+      if (!movesEqual(prev.moves, current.moves)) {
+        const currentPlayerMoves = prevPlayer.moves.filter(Boolean);
+        if (!movesEqual(current.moves, currentPlayerMoves)) {
+          patch.moves = nextFromRecord.moves;
+        }
+      }
+      return Object.keys(patch).length > 0 ? { ...prevPlayer, ...patch } : prevPlayer;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedEncounterLocId, selectedEncounterRecord, bundle]);
 
   // Sync opponent trainer & party slot when initialTrainerId / initialPartyIndex / game / run changes.
   useEffect(() => {
@@ -948,64 +1570,131 @@ export function DamageCalcWorkspace({
     return null;
   }, [selectedMoveKey, matchup]);
 
-  const pokemonOptions = useMemo(
+  const pokemonComboOptions = useMemo<ComboboxOption[]>(
     () =>
-      catalog.sortedPokemon.map(({ slug, entry }) => <option key={slug} value={slug}>#{entry.regional_dex ?? entry.id} {entry.display_name}</option>),
+      catalog.sortedPokemon.map(({ slug, entry }) => ({
+        value: slug,
+        label: entry.display_name,
+        meta: `#${entry.regional_dex ?? entry.id}`,
+        searchText: `${entry.display_name} ${entry.name} ${slug} ${entry.aliases.join(" ")} #${entry.regional_dex ?? entry.id}`,
+      })),
     [catalog.sortedPokemon],
   );
 
   const locationName = (trainer: TrainerEntry): string | undefined =>
     trainer.location_id ? bundle.locations[trainer.location_id]?.name : undefined;
 
-  const { filteredBosses, filteredAllTrainers } = useMemo(() => {
-    const q = trainerSearch.trim().toLowerCase();
+  const { filteredBosses, filteredAllTrainers, trainerSearchResults } = useMemo(() => {
+    const q = trainerSearch.trim();
     if (!q) {
-      return { filteredBosses: dexIndex.bosses, filteredAllTrainers: catalog.sortedAllTrainers };
+      return {
+        filteredBosses: dexIndex.bosses,
+        filteredAllTrainers: catalog.sortedAllTrainers,
+        trainerSearchResults: [] as Array<{ id: string; trainer: TrainerEntry }>,
+      };
     }
-    const matches = ({ id, trainer }: { id: string; trainer: TrainerEntry }): boolean =>
-      [formatTrainerDisplayName(trainer), trainer.name, trainer.trainer_class, locationName(trainer) ?? "", id].some(
-        (s) => s.toLowerCase().includes(q),
-      );
+
+    const scoreTrainer = ({ id, trainer }: { id: string; trainer: TrainerEntry }): number => {
+      const fields = [
+        formatTrainerDisplayName(trainer),
+        trainer.name,
+        trainer.trainer_class,
+        locationName(trainer) ?? "",
+        id,
+      ];
+      let best = 0;
+      for (const f of fields) {
+        if (!f) continue;
+        const s = fuzzyScore(q, f);
+        if (s > best) best = s;
+      }
+      return best;
+    };
+
+    const rankList = (items: Array<{ id: string; trainer: TrainerEntry }>) =>
+      items
+        .map((item) => ({ item, score: scoreTrainer(item) }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.item);
+
+    const bosses = rankList(dexIndex.bosses);
+    const allTrainers = rankList(catalog.sortedAllTrainers);
+    const seen = new Set<string>();
+    const combined = [...bosses, ...allTrainers]
+      .filter((item) => !seen.has(item.id) && seen.add(item.id))
+      .slice(0, 12);
+
     return {
-      filteredBosses: dexIndex.bosses.filter(matches),
-      filteredAllTrainers: catalog.sortedAllTrainers.filter(matches),
+      filteredBosses: bosses,
+      filteredAllTrainers: allTrainers,
+      trainerSearchResults: combined,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dexIndex.bosses, catalog.sortedAllTrainers, trainerSearch, bundle.locations]);
-
-  const trainerSearchResults = useMemo(() => {
-    if (!trainerSearch.trim()) return [];
-    const seen = new Set<string>();
-    return [...filteredBosses, ...filteredAllTrainers]
-      .filter((item) => !seen.has(item.id) && seen.add(item.id))
-      .slice(0, 12);
-  }, [filteredAllTrainers, filteredBosses, trainerSearch]);
 
   const isActiveTrainerInFiltered =
     !selectedTrainerId ||
     !trainerSearch.trim() ||
     [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
 
+  const isSpreadEqual = (a: StatSpread, b: StatSpread): boolean =>
+    STAT_KEYS.every((k) => a[k] === b[k]);
+
+  const isMovesEqual = (a: string[], b: string[]): boolean => {
+    const cleanA = a.filter(Boolean);
+    const cleanB = b.filter(Boolean);
+    return cleanA.length === cleanB.length && cleanA.every((m, i) => m === cleanB[i]);
+  };
+
+  const hasUnsavedPlayerChanges = useMemo(() => {
+    if (
+      !selectedEncounterLocId ||
+      !selectedEncounterRecord ||
+      selectedEncounterRecord.outcome !== "caught" ||
+      selectedEncounterRecord.status === "dead"
+    ) {
+      return false;
+    }
+    const baseline = buildCalcStateFromEncounter(bundle, selectedEncounterRecord);
+    return (
+      playerState.pokemonSlug !== baseline.pokemonSlug ||
+      playerState.level !== baseline.level ||
+      (playerState.ability ?? null) !== (baseline.ability ?? null) ||
+      (playerState.nature ?? "hardy") !== (baseline.nature ?? "hardy") ||
+      (playerState.heldItem ?? null) !== (baseline.heldItem ?? null) ||
+      !isMovesEqual(playerState.moves, baseline.moves) ||
+      !isSpreadEqual(playerState.ivs, baseline.ivs) ||
+      !isSpreadEqual(playerState.evs, baseline.evs)
+    );
+  }, [bundle, playerState, selectedEncounterLocId, selectedEncounterRecord]);
+
   const handlePlayerStateChange = (next: CalcPokemonState): void => {
     setPlayerState(next);
-    if (selectedEncounterLocId && onUpdateEncounter) {
-      const patch: { level?: number; moves?: string[] } = {};
-      if (next.level !== playerState.level) {
-        patch.level = next.level;
-      }
-      const prevMoves = [0, 1, 2, 3].map((i) => playerState.moves[i] ?? "");
-      const nextMoves = [0, 1, 2, 3].map((i) => next.moves[i] ?? "");
-      if (nextMoves.some((m, i) => m !== prevMoves[i])) {
-        patch.moves = nextMoves.filter(Boolean);
-      }
-      if (patch.level !== undefined || patch.moves !== undefined) {
-        onUpdateEncounter(selectedEncounterLocId, patch);
-      }
-    }
+  };
+
+  const handleSavePlayerToRun = (): void => {
+    if (!selectedEncounterLocId || !onUpdateEncounter) return;
+    onUpdateEncounter(selectedEncounterLocId, {
+      level: playerState.level,
+      moves: playerState.moves.filter(Boolean),
+      ability: playerState.ability,
+      nature: playerState.nature,
+      heldItem: playerState.heldItem,
+      ivs: { ...playerState.ivs },
+      evs: { ...playerState.evs },
+    });
+  };
+
+  const handleResetPlayerToRun = (): void => {
+    if (!selectedEncounterRecord) return;
+    lastSyncedEncounterRef.current = selectedEncounterRecord;
+    setPlayerState(buildCalcStateFromEncounter(bundle, selectedEncounterRecord));
   };
 
   const handleSelectCaughtEncounter = (record: EncounterRecord): void => {
     setSelectedEncounterLocId(record.locationId);
+    lastSyncedEncounterRef.current = record;
     setPlayerState(buildCalcStateFromEncounter(bundle, record));
     patchField({ playerCrits: [...NO_CRITS] });
   };
@@ -1013,6 +1702,7 @@ export function DamageCalcWorkspace({
   const handleSelectCustomPlayerPokemon = (pokemonSlug: string): void => {
     if (!pokemonSlug) return;
     setSelectedEncounterLocId(null);
+    lastSyncedEncounterRef.current = undefined;
     setPlayerState(buildCalcStateFromPokemon(bundle, pokemonSlug, playerState.level));
     patchField({ playerCrits: [...NO_CRITS] });
   };
@@ -1024,8 +1714,13 @@ export function DamageCalcWorkspace({
     setSelectedMoveKey(null);
     if (trainer && trainer.party.length > 0) {
       setOpponentState(buildCalcStateFromTrainerPokemon(bundle, trainer.party[0]));
-      patchField({ gameType: gameTypeOf(trainer), opponentCrits: [...NO_CRITS] });
+    } else {
+      setOpponentState(buildCalcStateFromPokemon(bundle, getFallbackPokemonSlug(bundle), 50));
     }
+    patchField({
+      ...(trainer ? { gameType: gameTypeOf(trainer) } : {}),
+      opponentCrits: [...NO_CRITS],
+    });
     if (options?.syncQueue) {
       setTrainerSearch("");
       const queue = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
@@ -1059,6 +1754,7 @@ export function DamageCalcWorkspace({
     fieldState.playerCrits.filter(Boolean).length + fieldState.opponentCrits.filter(Boolean).length;
   const activeFieldModifierCount =
     Number(fieldState.weather !== "") +
+    Number(fieldState.terrain !== "None") +
     Number(fieldState.isGravity) +
     countSideModifiers(fieldState.playerSide) +
     countSideModifiers(fieldState.opponentSide);
@@ -1093,47 +1789,39 @@ export function DamageCalcWorkspace({
             {moves.map((move, idx) => {
               const selected = activeMoveSelection?.side === side && activeMoveSelection.index === idx;
               const rowAccent = selected
-                ? `${side === "player" ? "border-indigo-400 bg-indigo-50/70 ring-1 ring-indigo-300" : "border-rose-400 bg-rose-50/70 ring-1 ring-rose-300"}`
+                ? `${side === "player" ? "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] ring-1 ring-[var(--ce-calc-player-border,#c7d2fe)]" : "border-[var(--ce-calc-opponent-accent,#e11d48)] bg-[var(--ce-calc-opponent-soft,#fff1f2)] ring-1 ring-[var(--ce-calc-opponent-border,#fecdd3)]"}`
                 : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50";
               const isStatusMove = move.category === "status";
               const displayKo = isStatusMove ? "—" : move.koText;
               return (
                 <div
                   key={`${side}-${move.moveSlug}-${move.slotIndex}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => select(idx)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      select(idx);
-                    }
-                  }}
-                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:grid-cols-[minmax(0,1fr)_64px_28px_40px_98px_112px] ${rowAccent}`}>
-                  {/* Col 1: Move Name + External Link */}
-                  <div className="flex min-w-0 items-center gap-1">
-                    <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
+                  className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:flex-nowrap ${rowAccent}`}>
+                  {/* Cols 1-3: Move Name + Type + Category (primary select button, no nested buttons) */}
+                  <div className="flex min-w-0 flex-1 items-center gap-1">
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => select(idx)}
+                      className="grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 text-left focus:outline-none">
+                      <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
+                      <span className="flex items-center justify-start">
+                        <TypeBadge type={move.moveType} size="xs" />
+                      </span>
+                      <span className="flex items-center justify-center">
+                        <CategoryBadge category={move.category} />
+                      </span>
+                    </button>
                     {onOpenTab && (
                       <ExternalButton
                         title={`View ${move.moveName}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenTab("move", move.moveSlug, move.moveName);
-                        }}
+                        onClick={() => onOpenTab("move", move.moveSlug, move.moveName)}
                         className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600" />
                     )}
                   </div>
-                  {/* Col 2: Vertically Left-Aligned Type Badge */}
-                  <div className="flex items-center justify-start">
-                    <TypeBadge type={move.moveType} size="xs" />
-                  </div>
-                  {/* Col 3: Physical / Special / Status Icon */}
-                  <div className="flex items-center justify-center">
-                    <CategoryBadge category={move.category} />
-                  </div>
-                  {/* Cols 4-6: Per-Move Crit, Damage %, KO Pill (inline on sm+, second row on < sm) */}
-                  <div className="col-span-3 flex items-center justify-between gap-2 sm:contents">
-                    <div className="flex w-10 shrink-0 items-center justify-center sm:w-auto">
+                  {/* Cols 4-6: Per-Move Crit, Damage %, KO Pill (second row on < sm, inline on sm+) */}
+                  <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0">
+                    <div className="flex w-10 shrink-0 items-center justify-center">
                       {isStatusMove ? (
                         <span className="select-none text-[11px] text-slate-400/50" aria-hidden="true">—</span>
                       ) : (
@@ -1141,8 +1829,7 @@ export function DamageCalcWorkspace({
                           type="button"
                           aria-pressed={move.isCrit}
                           title={`Toggle critical hit for ${move.moveName}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onClick={() => {
                             toggleMoveCrit(side, move.slotIndex);
                             select(idx);
                           }}
@@ -1155,17 +1842,20 @@ export function DamageCalcWorkspace({
                         </button>
                       )}
                     </div>
-                    <div className="ml-auto flex items-center gap-2 sm:contents">
-                      <span className="shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => select(idx)}
+                      className="ml-auto flex cursor-pointer items-center gap-2 text-right focus:outline-none sm:ml-0">
+                      <span className="w-[98px] shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">
                         {move.minPercent}% – {move.maxPercent}%
                       </span>
-                      <div className="flex justify-end">
+                      <span className="flex w-[112px] shrink-0 justify-end">
                         <span
                           className={`min-w-[44px] max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeClasses(displayKo, side)}`}>
                           {displayKo}
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   </div>
                 </div>
               );
@@ -1356,6 +2046,14 @@ export function DamageCalcWorkspace({
           })}
         </PickStrip>
       )}
+      {activeTrainer?.notes && activeTrainer.notes.trim().length > 0 && (
+        <div
+          aria-label="Trainer battle notes"
+          className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-2 text-xs text-amber-950">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+          <p className="leading-relaxed">{activeTrainer.notes}</p>
+        </div>
+      )}
     </section>
   );
 
@@ -1369,16 +2067,17 @@ export function DamageCalcWorkspace({
         <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>
           Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}
         </span>
-        <label className="flex min-w-[180px] items-center gap-1.5 text-xs">
+        <div className="flex min-w-[200px] items-center gap-1.5 text-xs">
           <span className="shrink-0 text-[11px] font-medium text-slate-500">Custom</span>
-          <select
-            aria-label="Custom player Pokémon"
+          <FilterableCombobox
+            ariaLabel="Custom player Pokémon"
             value={playerState.pokemonSlug}
-            onChange={(e) => handleSelectCustomPlayerPokemon(e.target.value)}
-            className={`min-w-0 flex-1 ${SELECT_CLS}`}>
-            {pokemonOptions}
-          </select>
-        </label>
+            options={pokemonComboOptions}
+            onChange={handleSelectCustomPlayerPokemon}
+            placeholder="Choose species..."
+            className="min-w-0 flex-1"
+          />
+        </div>
       </div>
       {aliveCaught.length > 0 ? (
         <div className={`${STRIP_CLS} sm:max-h-28 sm:overflow-y-auto`}>
@@ -1390,7 +2089,11 @@ export function DamageCalcWorkspace({
                 <PokemonBoxIcon pokemon={species} className="h-5 w-7" />
                 <span className="max-w-[96px] truncate">{record.nickname.trim() || species.display_name}</span>
                 <span className="text-[10px] text-slate-500">Lv.{record.level ?? 50}</span>
-                {record.status === "party" && <span className="rounded bg-indigo-100 px-1 text-[9px] font-semibold text-indigo-700 uppercase">P</span>}
+                {record.status === "party" && (
+                  <span className="rounded border border-[var(--ce-calc-player-border,#c7d2fe)] bg-[var(--ce-calc-player-soft,#eef2ff)] px-1 text-[9px] font-semibold text-[var(--ce-calc-player-text,#4338ca)] uppercase">
+                    P
+                  </span>
+                )}
               </PickChip>
             );
           })}
@@ -1438,7 +2141,24 @@ export function DamageCalcWorkspace({
                   {activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP
                 </span>
               </div>
-              <div className="break-words font-mono text-[11px] leading-relaxed text-indigo-300">Rolls: ({activeMoveSelection.result.rolls.join(", ")})</div>
+              {(activeMoveSelection.result.recoilText ||
+                activeMoveSelection.result.recoveryText ||
+                (activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1)) && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  {activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1 && (
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-medium text-[var(--ce-header-text)]">
+                      {activeMoveSelection.result.hits}-hit move
+                    </span>
+                  )}
+                  {activeMoveSelection.result.recoilText && (
+                    <span className="text-amber-200">Recoil: {activeMoveSelection.result.recoilText}</span>
+                  )}
+                  {activeMoveSelection.result.recoveryText && (
+                    <span className="text-emerald-200">Recovery: {activeMoveSelection.result.recoveryText}</span>
+                  )}
+                </div>
+              )}
+              <div className="break-words font-mono text-[11px] leading-relaxed text-[var(--ce-header-muted)]">Rolls: ({activeMoveSelection.result.rolls.join(", ")})</div>
             </div>
           ) : <div className="text-xs text-[var(--ce-header-muted)]">Select a move above or configure movesets below to inspect damage rolls.</div>}
         </div>
@@ -1505,6 +2225,10 @@ export function DamageCalcWorkspace({
             catalog={catalog}
             onChange={handlePlayerStateChange}
             onOpenTab={onOpenTab}
+            isTheorycraft={selectedEncounterLocId === null || hasUnsavedPlayerChanges}
+            hasUnsavedChanges={hasUnsavedPlayerChanges}
+            onSaveChanges={onUpdateEncounter ? handleSavePlayerToRun : undefined}
+            onResetChanges={selectedEncounterRecord ? handleResetPlayerToRun : undefined}
           />
         </div>
         <div className="hidden min-w-0 xl:block">{fieldPanel}</div>
