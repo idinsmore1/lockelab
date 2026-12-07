@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import tomllib
 
-from catchem.importers.kingler import (
+from lockelab.importers.kingler import (
     export_trainers_toml,
     parse_kingler_setdex,
     slugify_pokemon,
 )
-from catchem.models.toml_schema import TrainerPatchToml
+from lockelab.models.toml_schema import TrainerPatchToml
 
 
 def test_slugify_pokemon_special_and_alternate_forms() -> None:

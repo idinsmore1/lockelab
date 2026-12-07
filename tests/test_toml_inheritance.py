@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from catchem.builder import build_game_bundle
-from catchem.toml_loader.merger import (
+from lockelab.builder import build_game_bundle
+from lockelab.toml_loader.merger import (
     TomlInheritanceError,
     deep_merge,
     discover_game_ids,

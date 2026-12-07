@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from catchem.builder import (
+from lockelab.builder import (
     BundleValidationError,
     build_game_bundle,
     validate_bundle_integrity,
 )
-from catchem.cli import main
-from catchem.pokeapi.extractor import ExtractedPokeApiData
-from catchem.toml_loader.merger import discover_game_ids
+from lockelab.cli import main
+from lockelab.pokeapi.extractor import ExtractedPokeApiData
+from lockelab.toml_loader.merger import discover_game_ids
 
 GAMES_DIR = Path("data/games")
 CSV_DIR = Path("resources/data/pokeapi_v2_csv")
@@ -181,7 +181,7 @@ location_id = "route-b"
     )
 
     monkeypatch.setattr(
-        "catchem.builder.extract_game_data",
+        "lockelab.builder.extract_game_data",
         lambda _csv_dir, _binding: ExtractedPokeApiData(
             pokemon={},
             moves={},

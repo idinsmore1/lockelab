@@ -1,4 +1,4 @@
-"""Bundle compiler and cross-reference integrity validator for catchem."""
+"""Bundle compiler and cross-reference integrity validator for LockeLab."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from catchem.models.bundle import (
+from lockelab.models.bundle import (
     GameBundle,
     GameCatalog,
     GameCatalogEntry,
@@ -21,15 +21,15 @@ from catchem.models.bundle import (
     PokemonEntry,
     TrainerEntry,
 )
-from catchem.models.toml_schema import (
+from lockelab.models.toml_schema import (
     LearnsetPatch,
     LocationPatchToml,
     MovePatchToml,
     PokemonPatchToml,
 )
-from catchem.pokeapi.extractor import extract_game_data
-from catchem.pokeapi.loader import humanize_slug
-from catchem.toml_loader.merger import load_game_toml
+from lockelab.pokeapi.extractor import extract_game_data
+from lockelab.pokeapi.loader import humanize_slug
+from lockelab.toml_loader.merger import load_game_toml
 
 
 class BundleValidationError(Exception):

@@ -10,8 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from catchem.models.bundle import BattleFormat, StatSpread, TrainerPokemon
-from catchem.models.toml_schema import TrainerPatchToml
+from lockelab.models.bundle import BattleFormat, StatSpread, TrainerPokemon
+from lockelab.models.toml_schema import TrainerPatchToml
 
 # Default species slugs whose default form in PokeAPI pokemon.csv carries a form suffix.
 # Derived from resources/data/pokeapi_v2_csv/pokemon.csv + pokemon_species.csv.

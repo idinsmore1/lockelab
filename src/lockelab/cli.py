@@ -1,4 +1,4 @@
-"""Command-line interface for the catchem data pipeline."""
+"""Command-line interface for the LockeLab data pipeline."""
 
 from __future__ import annotations
 
@@ -6,16 +6,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from catchem.builder import (
+from lockelab.builder import (
     BundleValidationError,
     build_game_bundle,
     write_catalog,
     write_game_bundle,
     write_json_schema,
 )
-from catchem.importers.kingler import import_kingler_file
-from catchem.models.bundle import GameBundle
-from catchem.toml_loader.merger import TomlInheritanceError, discover_game_ids
+from lockelab.importers.kingler import import_kingler_file
+from lockelab.models.bundle import GameBundle
+from lockelab.toml_loader.merger import TomlInheritanceError, discover_game_ids
 
 DEFAULT_GAMES_DIR = Path("data/games")
 DEFAULT_CSV_DIR = Path("resources/data/pokeapi_v2_csv")
@@ -86,10 +86,10 @@ def _cmd_schema(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create the argument parser for the catchem CLI."""
+    """Create the argument parser for the lockelab CLI."""
     parser = argparse.ArgumentParser(
-        prog="catchem",
-        description="Build and validate game data bundles for the catchem Nuzlocke tracker.",
+        prog="lockelab",
+        description="Build and validate game data bundles for the LockeLab Nuzlocke tracker.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

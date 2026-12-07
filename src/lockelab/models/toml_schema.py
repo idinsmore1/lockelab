@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from catchem.models.bundle import (
+from lockelab.models.bundle import (
     BattleFormat,
     BossCategory,
     EncounterEntry,

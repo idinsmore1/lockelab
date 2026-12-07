@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from catchem.models.toml_schema import GameTomlConfig
+from lockelab.models.toml_schema import GameTomlConfig
 
 ADDITIVE_LEARNSET_FIELDS: frozenset[str] = frozenset(
     {

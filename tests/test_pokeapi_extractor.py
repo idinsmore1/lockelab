@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from catchem.models.toml_schema import PokeApiBindingToml
-from catchem.pokeapi.extractor import extract_game_data
+from lockelab.models.toml_schema import PokeApiBindingToml
+from lockelab.pokeapi.extractor import extract_game_data
 
 CSV_DIR = Path("resources/data/pokeapi_v2_csv")
 

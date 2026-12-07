@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from catchem.models.bundle import (
+from lockelab.models.bundle import (
     AbilityEntry,
     BaseStats,
     EncounterEntry,
@@ -27,8 +27,8 @@ from catchem.models.bundle import (
     TypeDamageRelations,
     TypeEntry,
 )
-from catchem.models.toml_schema import PokeApiBindingToml
-from catchem.pokeapi.loader import (
+from lockelab.models.toml_schema import PokeApiBindingToml
+from lockelab.pokeapi.loader import (
     PokeApiCsvLoader,
     clean_prose,
     group_by,

@@ -80,7 +80,7 @@ wheels = [
 ]
 
 [[package]]
-name = "catchem"
+name = "lockelab"
 version = "0.5.0"
 source = { editable = "." }
 dependencies = [
