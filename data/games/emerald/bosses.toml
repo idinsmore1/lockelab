@@ -532,7 +532,7 @@ moves = ["recover", "surf", "ice-beam", "toxic"]
 # --- Major Story Battles: Rival (May / Brendan) ---
 
 [rival-1-treecko-r103]
-name = "May (Treecko, R103)"
+name = "May / Brendan (Treecko, R103)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 is_boss = false
@@ -547,7 +547,7 @@ ability = "blaze"
 moves = ["scratch", "growl"]
 
 [rival-1-torchic-r103]
-name = "May (Torchic, R103)"
+name = "May / Brendan (Torchic, R103)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 is_boss = false
@@ -562,7 +562,7 @@ ability = "torrent"
 moves = ["tackle", "growl"]
 
 [rival-1-mudkip-r103]
-name = "May (Mudkip, R103)"
+name = "May / Brendan (Mudkip, R103)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 is_boss = false
@@ -577,7 +577,7 @@ ability = "overgrow"
 moves = ["pound", "leer"]
 
 [rival-2-treecko-r110]
-name = "May (Treecko, R110)"
+name = "May / Brendan (Treecko, R110)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 is_boss = false
@@ -604,7 +604,7 @@ ability = "blaze"
 moves = ["focus-energy", "ember", "double-kick", "peck"]
 
 [rival-2-torchic-r110]
-name = "May (Torchic, R110)"
+name = "May / Brendan (Torchic, R110)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 is_boss = false
@@ -631,7 +631,7 @@ ability = "torrent"
 moves = ["mud-shot", "water-gun", "bide", "foresight"]
 
 [rival-2-mudkip-r110]
-name = "May (Mudkip, R110)"
+name = "May / Brendan (Mudkip, R110)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 is_boss = false
@@ -658,7 +658,7 @@ ability = "overgrow"
 moves = ["absorb", "quick-attack", "pursuit", "fury-cutter"]
 
 [rival-3-treecko-r119]
-name = "May (Treecko, R119)"
+name = "May / Brendan (Treecko, R119)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 is_boss = false
@@ -685,7 +685,7 @@ ability = "blaze"
 moves = ["double-kick", "peck", "sand-attack", "bulk-up"]
 
 [rival-3-torchic-r119]
-name = "May (Torchic, R119)"
+name = "May / Brendan (Torchic, R119)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 is_boss = false
@@ -712,7 +712,7 @@ ability = "torrent"
 moves = ["mud-shot", "foresight", "mud-sport", "take-down"]
 
 [rival-3-mudkip-r119]
-name = "May (Mudkip, R119)"
+name = "May / Brendan (Mudkip, R119)"
 trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 is_boss = false
@@ -739,7 +739,7 @@ ability = "overgrow"
 moves = ["pursuit", "fury-cutter", "quick-attack", "leaf-blade"]
 
 [rival-4-treecko-lilycove]
-name = "May (Treecko, Lilycove)"
+name = "May / Brendan (Treecko, Lilycove)"
 trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 is_boss = false
@@ -772,7 +772,7 @@ ability = "blaze"
 moves = ["peck", "double-kick", "sand-attack", "bulk-up"]
 
 [rival-4-torchic-lilycove]
-name = "May (Torchic, Lilycove)"
+name = "May / Brendan (Torchic, Lilycove)"
 trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 is_boss = false
@@ -805,7 +805,7 @@ ability = "torrent"
 moves = ["mud-shot", "foresight", "mud-sport", "take-down"]
 
 [rival-4-mudkip-lilycove]
-name = "May (Mudkip, Lilycove)"
+name = "May / Brendan (Mudkip, Lilycove)"
 trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 is_boss = false

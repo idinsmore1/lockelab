@@ -466,8 +466,13 @@ export function getBossVsSpriteUrls(
   return showdown;
 }
 
+const DUAL_TRAINER_SPRITE_PAIRS: Record<string, readonly [string, string]> = {
+  maybrendan: ["may", "brendan"],
+  calemserena: ["calem", "serena"],
+};
+
 function resolveNamedTrainerSpriteUrls(
-  meta: Pick<GameMeta, "generation">,
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
   slug: string,
 ): PokemonSpriteUrls {
   const pokemonBossId = POKEMON_BOSS_SPRITE_IDS[slug];
@@ -486,12 +491,39 @@ function resolveNamedTrainerSpriteUrls(
   }
 
   const fallback = `${SHOWDOWN_TRAINER_BASE}/${slug}.png`;
+  if (meta.generation === 3 && (slug === "may" || slug === "brendan")) {
+    const variant = meta.id === "emerald" ? `${slug}-e` : `${slug}-gen3rs`;
+    return {
+      primary: `${SHOWDOWN_TRAINER_BASE}/${variant}.png`,
+      fallback,
+    };
+  }
   const primary =
     meta.generation === 4 && GEN4_VARIANT_SLUGS.has(slug)
       ? `${SHOWDOWN_TRAINER_BASE}/${slug}-gen4.png`
       : fallback;
 
   return { primary, fallback };
+}
+
+/**
+ * Resolve a pair of Showdown trainer sprite URLs for gender-dependent rival
+ * encounters (e.g. `May / Brendan`, `Calem / Serena`). Returns `null` for
+ * single-character trainers.
+ */
+export function getDualTrainerSpriteUrls(
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
+  trainer: Pick<TrainerEntry, "name">,
+): readonly [PokemonSpriteUrls, PokemonSpriteUrls] | null {
+  const rawSlug = toAlnumSlug(trainer.name.replace(/\([^)]*\)/g, "").trim());
+  const pair = DUAL_TRAINER_SPRITE_PAIRS[rawSlug];
+  if (!pair) {
+    return null;
+  }
+  return [
+    resolveNamedTrainerSpriteUrls(meta, pair[0]),
+    resolveNamedTrainerSpriteUrls(meta, pair[1]),
+  ];
 }
 
 function isGen4JohtoGame(
