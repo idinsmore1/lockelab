@@ -13,6 +13,7 @@ from catchem.builder import (
     validate_bundle_integrity,
 )
 from catchem.cli import main
+from catchem.pokeapi.extractor import ExtractedPokeApiData
 from catchem.toml_loader.merger import discover_game_ids
 
 GAMES_DIR = Path("data/games")
@@ -95,7 +96,7 @@ def test_cli_build_and_schema(tmp_path: Path) -> None:
     assert build_exit.value.code == 0
 
     assert (out_dir / "platinum.json").is_file()
-    assert (out_dir / "renegade-platinum-demo.json").is_file()
+    assert not (out_dir / "renegade-platinum-demo.json").exists()
     catalog = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
     expected_ids = set(discover_game_ids(GAMES_DIR))
     assert {g["id"] for g in catalog["games"]} == expected_ids
@@ -106,3 +107,96 @@ def test_cli_build_and_schema(tmp_path: Path) -> None:
     assert schema_exit.value.code == 0
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     assert schema["title"] == "GameBundle"
+
+
+def test_child_trainer_location_override_removes_from_parent_route(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    games_dir = tmp_path / "games"
+    parent_dir = games_dir / "base-game"
+    child_dir = games_dir / "hack-game"
+    parent_dir.mkdir(parents=True)
+    child_dir.mkdir(parents=True)
+
+    (parent_dir / "game.toml").write_text(
+        """
+[game]
+id = "base-game"
+name = "Base Game"
+
+[game.pokeapi]
+generation = 4
+version = "platinum"
+version_group = "platinum"
+region = "sinnoh"
+
+[game.sprites]
+url_template = "https://example.com/{id}.png"
+fallback_url_template = "https://example.com/fallback/{id}.png"
+""",
+        encoding="utf-8",
+    )
+    (parent_dir / "routes.toml").write_text(
+        """
+[route-a]
+name = "Route A"
+story_order = 1
+trainer_ids = ["rival-1", "youngster-joey"]
+
+[route-b]
+name = "Route B"
+story_order = 2
+trainer_ids = []
+""",
+        encoding="utf-8",
+    )
+    (parent_dir / "trainers.toml").write_text(
+        """
+[rival-1]
+name = "Barry"
+trainer_class = "Rival"
+
+[youngster-joey]
+name = "Joey"
+trainer_class = "Youngster"
+""",
+        encoding="utf-8",
+    )
+
+    (child_dir / "game.toml").write_text(
+        """
+[game]
+id = "hack-game"
+name = "Hack Game"
+extends = "base-game"
+""",
+        encoding="utf-8",
+    )
+    (child_dir / "trainers.toml").write_text(
+        """
+[rival-1]
+location_id = "route-b"
+""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(
+        "catchem.builder.extract_game_data",
+        lambda _csv_dir, _binding: ExtractedPokeApiData(
+            pokemon={},
+            moves={},
+            abilities={},
+            types={},
+            items={},
+            natures={},
+            locations={},
+        ),
+    )
+
+    bundle = build_game_bundle("hack-game", games_dir=games_dir, csv_dir=tmp_path)
+
+    assert bundle.trainers["rival-1"].location_id == "route-b"
+    assert bundle.trainers["youngster-joey"].location_id == "route-a"
+    assert "rival-1" not in bundle.locations["route-a"].trainer_ids
+    assert bundle.locations["route-a"].trainer_ids == ["youngster-joey"]
+    assert bundle.locations["route-b"].trainer_ids == ["rival-1"]

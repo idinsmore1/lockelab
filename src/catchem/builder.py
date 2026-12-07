@@ -256,10 +256,13 @@ def build_game_bundle(
     for trainer_slug, trainer_patch in config.trainers.items():
         entry = TrainerEntry.model_validate(trainer_patch.model_dump())
         trainers[trainer_slug] = entry
-        if entry.location_id is not None and entry.location_id in locations:
-            loc = locations[entry.location_id]
-            if trainer_slug not in loc.trainer_ids:
-                loc.trainer_ids.append(trainer_slug)
+        if entry.location_id is not None:
+            for loc_slug, loc in locations.items():
+                if loc_slug == entry.location_id:
+                    if trainer_slug not in loc.trainer_ids:
+                        loc.trainer_ids.append(trainer_slug)
+                elif trainer_slug in loc.trainer_ids:
+                    loc.trainer_ids = [tid for tid in loc.trainer_ids if tid != trainer_slug]
 
     # Sync location.trainer_ids -> trainer.location_id when not explicitly set on the trainer
     for loc_slug, loc in locations.items():

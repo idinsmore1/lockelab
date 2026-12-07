@@ -172,13 +172,18 @@ def load_game_toml(games_dir: Path, game_id: str) -> GameTomlConfig:
     return GameTomlConfig.model_validate(merged)
 
 
-def discover_game_ids(games_dir: Path) -> list[str]:
-    """Return sorted directory names under ``games_dir`` that contain a ``game.toml``."""
+def discover_game_ids(games_dir: Path, include_demos: bool = False) -> list[str]:
+    """Return sorted directory names under ``games_dir`` that contain a ``game.toml``.
+
+    Directories ending in ``-demo`` are excluded unless ``include_demos=True``.
+    """
     if not games_dir.is_dir():
         return []
 
     return sorted(
         entry.name
         for entry in games_dir.iterdir()
-        if entry.is_dir() and (entry / "game.toml").is_file()
+        if entry.is_dir()
+        and (entry / "game.toml").is_file()
+        and (include_demos or not entry.name.endswith("-demo"))
     )

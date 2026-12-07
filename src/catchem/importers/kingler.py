@@ -301,7 +301,7 @@ def _build_trainer_pokemon(
 
     return TrainerPokemon(
         pokemon_id=pokemon_id,
-        level=int(set_data.get("level", 1)),
+        level=int(set_data.get("level") or 1),
         ability=ability,
         held_item=_clean_optional_slug(set_data.get("held_item") or set_data.get("item")),
         moves=_parse_moves(set_data.get("moves")),
