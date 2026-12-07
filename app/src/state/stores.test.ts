@@ -7,9 +7,12 @@ import {
 } from "./tabStore.tsx";
 import {
   createNewRun,
+  exportAllRunsToJson,
   exportRunToJson,
   parseImportedRunJson,
   runReducer,
+  runStoreReducer,
+  type RunStoreInternalState,
 } from "./runStore.tsx";
 import {
   DEFAULT_SETTINGS,
@@ -271,6 +274,99 @@ describe("runReducer", () => {
     active = state.runs.find((r) => r.id === state.activeRunId)!;
     expect(active.partyOrder).toEqual(["loc-1", "loc-3", "loc-2"]);
   });
+
+  it("enforces RENAME_RUN trimming/non-empty guard, SWAP_PARTY_MEMBER status/outcome guards, REMOVE_CUSTOM_LOCATION encounter cleanup, and EVOLVE_ENCOUNTER ability validation", () => {
+    const run1 = createNewRun("platinum", "Original Name", ["first-encounter"]);
+    let state = runReducer(EMPTY_RUNS, { type: "CREATE_RUN", run: run1 });
+
+    // Empty/whitespace rename leaves state unchanged; valid rename trims whitespace
+    const unchanged = runReducer(state, {
+      type: "RENAME_RUN",
+      runId: run1.id,
+      name: "   ",
+    });
+    expect(unchanged).toBe(state);
+
+    state = runReducer(state, {
+      type: "RENAME_RUN",
+      runId: run1.id,
+      name: "  Trimmed Name  ",
+    });
+    expect(state.runs[0].name).toBe("Trimmed Name");
+
+    // SWAP_PARTY_MEMBER rejects invalid outcomes/statuses
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-party", "starly", "party"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-dead", "shinx", "dead"),
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-missed", "abra", "box"), outcome: "missed" },
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-box", "bidoof", "box"),
+    });
+
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-dead",
+        outgoingLocationId: "loc-party",
+      }),
+    ).toBe(state);
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-missed",
+        outgoingLocationId: "loc-party",
+      }),
+    ).toBe(state);
+    expect(
+      runReducer(state, {
+        type: "SWAP_PARTY_MEMBER",
+        incomingLocationId: "loc-box",
+        outgoingLocationId: "loc-dead",
+      }),
+    ).toBe(state);
+
+    // REMOVE_CUSTOM_LOCATION removes associated encounter and cleans partyOrder
+    state = runReducer(state, {
+      type: "ADD_CUSTOM_LOCATION",
+      location: { id: "custom:egg-1", name: "Egg 1" },
+    });
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("custom:egg-1", "togepi", "party"),
+    });
+    expect(state.runs[0].partyOrder).toContain("custom:egg-1");
+
+    state = runReducer(state, {
+      type: "REMOVE_CUSTOM_LOCATION",
+      locationId: "custom:egg-1",
+    });
+    expect(state.runs[0].customLocations).toEqual([]);
+    expect(state.runs[0].encounters["custom:egg-1"]).toBeUndefined();
+    expect(state.runs[0].partyOrder).not.toContain("custom:egg-1");
+
+    // EVOLVE_ENCOUNTER preserves ability unless validAbilities excludes it
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-evo", "eevee", "party"), ability: "run-away" },
+    });
+    state = runReducer(state, {
+      type: "EVOLVE_ENCOUNTER",
+      locationId: "loc-evo",
+      newPokemonSlug: "vaporeon",
+      validAbilities: ["water-absorb", "hydration"],
+    });
+    expect(state.runs[0].encounters["loc-evo"].pokemonSlug).toBe("vaporeon");
+    expect(state.runs[0].encounters["loc-evo"].ability).toBeNull();
+  });
 });
 
 describe("exportRunToJson and parseImportedRunJson", () => {
@@ -330,6 +426,138 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     if (!missingFields.ok) {
       expect(missingFields.error).toContain("gameId");
     }
+  });
+
+  it("normalizes partyOrder and enforces MAX_PARTY_SIZE (6) on corrupted/hand-edited imports", () => {
+    const rawRun = {
+      format: "catchem-run-v1",
+      run: {
+        name: "Hand Edited Run",
+        gameId: "platinum",
+        rules: ["first-encounter"],
+        encounters: {
+          "loc-1": makeEncounter("loc-1", "chimchar", "party"),
+          "loc-2": makeEncounter("loc-2", "starly", "party"),
+          "loc-3": makeEncounter("loc-3", "shinx", "party"),
+          "loc-4": makeEncounter("loc-4", "abra", "party"),
+          "loc-5": makeEncounter("loc-5", "budew", "party"),
+          "loc-6": makeEncounter("loc-6", "psyduck", "party"),
+          "loc-7": makeEncounter("loc-7", "geodude", "party"),
+          "loc-8": makeEncounter("loc-8", "ponyta", "party"),
+          "loc-box": makeEncounter("loc-box", "bidoof", "box"),
+        },
+        partyOrder: ["missing-loc", "loc-2", "loc-box", "loc-2", "loc-1"],
+        beatenTrainers: {},
+      },
+    };
+
+    const parsed = parseImportedRunJson(JSON.stringify(rawRun));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const partyMembers = Object.entries(parsed.run.encounters).filter(
+      ([, rec]) => rec.outcome === "caught" && rec.status === "party",
+    );
+    expect(partyMembers).toHaveLength(6);
+    expect(parsed.run.partyOrder).toEqual([
+      "loc-2",
+      "loc-1",
+      "loc-3",
+      "loc-4",
+      "loc-5",
+      "loc-6",
+    ]);
+    expect(parsed.run.encounters["loc-7"].status).toBe("box");
+    expect(parsed.run.encounters["loc-8"].status).toBe("box");
+  });
+
+  it("serializes all runs via exportAllRunsToJson", () => {
+    const run1 = createNewRun("platinum", "Run 1", ["first-encounter"]);
+    const run2 = createNewRun("emerald", "Run 2", ["first-encounter"]);
+    const json = exportAllRunsToJson({
+      version: 1,
+      activeRunId: run2.id,
+      runs: [run1, run2],
+    });
+    const parsed = JSON.parse(json) as {
+      format: string;
+      activeRunId: string;
+      runs: Array<{ id: string }>;
+    };
+    expect(parsed.format).toBe("catchem-runs-v1");
+    expect(parsed.activeRunId).toBe(run2.id);
+    expect(parsed.runs.map((r) => r.id)).toEqual([run1.id, run2.id]);
+  });
+});
+
+describe("runStoreReducer undo support", () => {
+  it("captures and restores snapshots for deleteRun, deleteEncounter, and overwriting caught encounters", () => {
+    const run1 = createNewRun("platinum", "Run One", ["first-encounter"]);
+    const run2 = createNewRun("emerald", "Run Two", ["first-encounter"]);
+    let store: RunStoreInternalState = {
+      persisted: EMPTY_RUNS,
+      undoSnapshot: null,
+    };
+
+    store = runStoreReducer(store, { type: "CREATE_RUN", run: run1 });
+    store = runStoreReducer(store, { type: "CREATE_RUN", run: run2 });
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-1", "treecko", "party"),
+    });
+    expect(store.undoSnapshot).toBeNull();
+
+    // Non-destructive build update (same species/outcome/caughtAt) does not create undo snapshot
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("loc-1", "treecko", "party"), level: 16 },
+    });
+    expect(store.undoSnapshot).toBeNull();
+
+    // Overwriting an existing caught encounter captures undo snapshot
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeEncounter("loc-1", "poochyena", "party"),
+    });
+    expect(store.undoSnapshot?.label).toContain("TREECKO");
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "poochyena",
+    );
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.undoSnapshot).toBeNull();
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "treecko",
+    );
+    expect(store.persisted.runs[1].encounters["loc-1"].level).toBe(16);
+
+    // Deleting an encounter captures undo snapshot and restores cleanly
+    store = runStoreReducer(store, {
+      type: "DELETE_ENCOUNTER",
+      locationId: "loc-1",
+    });
+    expect(store.undoSnapshot?.label).toContain("TREECKO");
+    expect(store.persisted.runs[1].encounters["loc-1"]).toBeUndefined();
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs[1].encounters["loc-1"].pokemonSlug).toBe(
+      "treecko",
+    );
+
+    // Deleting a run captures undo snapshot, restores on UNDO, and clears on CLEAR_UNDO
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: run2.id });
+    expect(store.undoSnapshot?.label).toContain("Run Two");
+    expect(store.persisted.runs).toHaveLength(1);
+    expect(store.persisted.activeRunId).toBe(run1.id);
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs).toHaveLength(2);
+    expect(store.persisted.activeRunId).toBe(run2.id);
+
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: run2.id });
+    expect(store.undoSnapshot).not.toBeNull();
+    store = runStoreReducer(store, { type: "CLEAR_UNDO" });
+    expect(store.undoSnapshot).toBeNull();
   });
 });
 
