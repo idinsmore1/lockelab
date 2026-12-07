@@ -14,7 +14,7 @@ export function Footer({ onOpenLegal }: FooterProps): ReactElement {
     <footer className="border-t border-slate-200/90 bg-white/70 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-slate-500 md:pb-0">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 px-4 py-4 text-[11px] leading-relaxed sm:px-6">
         <p>
-          Catch&apos;Em is an unofficial fan project, not affiliated with,
+          LockeLab is an unofficial fan project, not affiliated with,
           endorsed, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or
           The Pokémon Company. Pokémon and Pokémon character names are
           trademarks of Nintendo.
@@ -22,7 +22,7 @@ export function Footer({ onOpenLegal }: FooterProps): ReactElement {
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-slate-500">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>All site code &amp; design © 2026 Catch&apos;Em.</span>
+            <span>All site code &amp; design © 2026 LockeLab.</span>
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>

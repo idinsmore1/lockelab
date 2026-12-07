@@ -154,7 +154,7 @@ export function TopBar({
             title="Go to Run tab"
             className={`hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] ${FOCUS_RING} lg:inline-flex lg:items-center`}
           >
-            Catch&apos;Em
+            LockeLab
           </button>
           <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
 

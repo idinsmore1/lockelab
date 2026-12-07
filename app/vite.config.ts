@@ -13,7 +13,7 @@ function gameBundlesBridgePlugin(): Plugin {
   const sourceDir = path.resolve(__dirname, "../dist/games");
 
   return {
-    name: "catchem-game-bundles-bridge",
+    name: "lockelab-game-bundles-bridge",
     configureServer(server) {
       server.middlewares.use("/games", (req, res, next) => {
         const cleanUrl = (req.url ?? "").split("?")[0].replace(/^\/+/, "");
@@ -27,7 +27,7 @@ function gameBundlesBridgePlugin(): Plugin {
           res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
-              error: `Game bundle '${cleanUrl}' not found. Run 'uv run catchem build --all' first.`,
+              error: `Game bundle '${cleanUrl}' not found. Run 'uv run lockelab build --all' first.`,
             }),
           );
           return;

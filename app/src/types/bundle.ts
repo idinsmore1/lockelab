@@ -1,5 +1,5 @@
 /**
- * TypeScript interfaces mirroring `src/catchem/models/bundle.py` (schema_version 1.0.0).
+ * TypeScript interfaces mirroring `src/lockelab/models/bundle.py` (schema_version 1.0.0).
  */
 
 export type MoveCategory = "physical" | "special" | "status";

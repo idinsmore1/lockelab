@@ -979,7 +979,7 @@ function AppContent(): ReactElement {
             <p className="mt-2 text-sm text-slate-600">{catalogError}</p>
             <p className="mt-3 text-xs text-slate-500">
               Make sure you have compiled the bundles with{" "}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run catchem build --all</code>.
+              <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.
             </p>
           </div>
         </ShellFallback>

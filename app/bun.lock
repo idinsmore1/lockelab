@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "catchem-app",
+      "name": "lockelab-app",
       "dependencies": {
         "@smogon/calc": "^0.12.0",
         "lucide-react": "^0.511.0",

@@ -1,5 +1,5 @@
 {
-  "name": "catchem-app",
+  "name": "lockelab-app",
   "private": true,
   "version": "0.5.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:data": "cd .. && uv run catchem build --all",
+    "build:data": "cd .. && uv run lockelab build --all",
     "deploy": "bun run build:data && bun run build && wrangler deploy",
     "deploy:preview": "bun run build:data && bun run build && wrangler versions upload"
   },

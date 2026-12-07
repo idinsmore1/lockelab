@@ -109,7 +109,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
           </div>
           <div>
             <h2 className="text-lg font-semibold text-white">Keyboard Shortcuts</h2>
-            <p className="text-xs text-slate-400">Navigate and command Catch'Em instantly</p>
+            <p className="text-xs text-slate-400">Navigate and command LockeLab instantly</p>
           </div>
         </div>
       }
@@ -395,7 +395,7 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
               <div>
                 <h4 className="text-base font-semibold text-emerald-400">You're all set!</h4>
                 <p className="mt-1 text-xs text-slate-300 leading-relaxed">
-                  You've mastered Catch'Em keyboard navigation. Enjoy your run!
+                  You've mastered LockeLab keyboard navigation. Enjoy your run!
                 </p>
               </div>
             ) : (

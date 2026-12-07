@@ -75,7 +75,7 @@ export const THEMES: readonly ThemeDefinition[] = [
     name: "Classic Slate",
     mode: "light",
     tag: "Default",
-    description: "Crisp light canvas with Catch'Em's signature dark navy header.",
+    description: "Crisp light canvas with LockeLab's signature dark navy header.",
     swatches: ["#161e2e", "#f1f5f9", "#ffffff", "#4f46e5"],
   },
   {

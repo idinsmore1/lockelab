@@ -23,7 +23,7 @@ describe("buildFeedbackIssueUrl", () => {
       totalBadges: 8,
       partyCount: 4,
       caughtCount: 7,
-      url: "https://catchem.example.dev/#/platinum/pokemon/blissey",
+      url: "https://lockelab.example.dev/#/platinum/pokemon/blissey",
       viewport: "1440×900",
       userAgent: "TestBrowser/1.0",
     });
@@ -37,7 +37,7 @@ describe("buildFeedbackIssueUrl", () => {
     expect(body).toContain("Pokémon Platinum (`platinum`)");
     expect(body).toContain("Pokémon — Blissey (`pokemon/blissey`)");
     expect(body).toContain("2/8 badges · 4 in party · 7 caught");
-    expect(body).toContain("https://catchem.example.dev/#/platinum/pokemon/blissey");
+    expect(body).toContain("https://lockelab.example.dev/#/platinum/pokemon/blissey");
     expect(body).toContain("1440×900");
     expect(body).toContain("TestBrowser/1.0");
   });
@@ -69,7 +69,7 @@ describe("buildFeedbackIssueUrl", () => {
       totalBadges: 8,
       partyCount: 6,
       caughtCount: 12,
-      url: "https://catchem.example.dev/#/platinum/run",
+      url: "https://lockelab.example.dev/#/platinum/run",
       viewport: "1280×800",
     };
 
