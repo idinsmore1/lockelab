@@ -1,13 +1,14 @@
 import { memo, type ReactElement } from "react";
-import { Award, Backpack, Calculator, MapPin, Shield, Sparkles, Swords } from "lucide-react";
+import { Award, Backpack, Calculator, MapPin, Pencil, Shield, Sparkles, Star, Swords } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
-import { PokemonSprite } from "../components/PokemonSprite";
+import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import {
   formatStatName,
   formatTrainerDisplayName,
   getNextBoss,
+  isBossVictoryPromptEligible,
   type DerivedDexIndex,
 } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
@@ -24,6 +25,7 @@ export interface TrainerViewProps {
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onOpenCalcForTrainer?: (trainerId: string, partyIndex?: number) => void;
+  onEditBossTeam?: (trainerId: string) => void;
 }
 
 const STAT_ABBREVIATIONS = STAT_KEYS.map((key) => ({ key, label: STAT_SHORT_LABELS[key] }));
@@ -248,6 +250,7 @@ function TrainerViewImpl({
   onOpenTab,
   onToggleTrainerBeaten,
   onOpenCalcForTrainer,
+  onEditBossTeam,
 }: TrainerViewProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const trainer = bundle.trainers[trainerId];
@@ -396,6 +399,74 @@ function TrainerViewImpl({
             {trainer.notes.trim()}
           </p>
         )}
+
+        {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (() => {
+          const progress = run.beatenTrainers[trainerId];
+          const loggedMembers = (progress?.teamLocationIds ?? [])
+            .map((locId) => ({ locId, rec: run.encounters[locId] }))
+            .filter(
+              (item): item is { locId: string; rec: NonNullable<typeof item.rec> } =>
+                Boolean(item.rec?.pokemonSlug),
+            );
+          return (
+            <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                  Winning Team:
+                </span>
+                {loggedMembers.length > 0 ? (
+                  loggedMembers.map(({ locId, rec }) => {
+                    const mon = bundle.pokemon[rec.pokemonSlug!];
+                    const isMvp = progress?.mvpLocationId === locId;
+                    const label =
+                      rec.nickname.trim() ||
+                      mon?.display_name ||
+                      titleCaseSlug(rec.pokemonSlug!);
+                    return (
+                      <button
+                        key={locId}
+                        type="button"
+                        onClick={() =>
+                          onOpenTab(
+                            "pokemon",
+                            rec.pokemonSlug!,
+                            mon?.display_name ?? titleCaseSlug(rec.pokemonSlug!),
+                          )
+                        }
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition hover:border-indigo-300 ${
+                          isMvp
+                            ? "border-amber-300 bg-amber-50 text-amber-900"
+                            : "border-slate-200 bg-slate-50 text-slate-700"
+                        } ${FOCUS_RING}`}
+                      >
+                        {mon && <PokemonBoxIcon pokemon={mon} />}
+                        <span>{label}</span>
+                        {isMvp && (
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                        )}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <span className="text-xs text-slate-400">Not logged yet</span>
+                )}
+                {progress?.notes?.trim() && (
+                  <span className="text-xs text-slate-500 italic">
+                    — {progress.notes.trim()}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onEditBossTeam(trainerId)}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}
+              >
+                <Pencil className="h-3 w-3" aria-hidden="true" />
+                <span>{loggedMembers.length > 0 ? "Edit Team" : "Log Team"}</span>
+              </button>
+            </div>
+          );
+        })()}
       </header>
 
       <section className="space-y-3">

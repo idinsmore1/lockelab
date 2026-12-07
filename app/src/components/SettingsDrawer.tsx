@@ -118,16 +118,18 @@ export function SettingsDrawer({
     setFollowSystem,
     setShowLeagueBosses,
     setShowStoryBattles,
+    setPromptBossVictoryTeam,
     resetSettings,
   } = useSettingsStore();
 
   const [filter, setFilter] = useState<ThemeFilter>("all");
 
   const handleResetAppearance = (): void => {
-    const { showLeagueBosses, showStoryBattles } = settings;
+    const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam } = settings;
     resetSettings();
     if (showLeagueBosses) setShowLeagueBosses(true);
     if (showStoryBattles) setShowStoryBattles(true);
+    if (!promptBossVictoryTeam) setPromptBossVictoryTeam(false);
   };
 
   const lightThemes = THEMES.filter((t) => t.mode === "light");
@@ -257,6 +259,31 @@ export function SettingsDrawer({
               </button>
             );
           })}
+        </div>
+
+        {/* Boss Victory Team Popup Toggle */}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-slate-900">Boss Victory Team Popup</div>
+            <div className="text-[11px] text-slate-500">
+              Ask to log the Pokémon used whenever you defeat a boss battle
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.promptBossVictoryTeam}
+            onClick={() => setPromptBossVictoryTeam(!settings.promptBossVictoryTeam)}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition cursor-pointer ${FOCUS_RING} ${
+              settings.promptBossVictoryTeam ? "bg-[var(--ce-accent)]" : "bg-slate-300"
+            }`}
+          >
+            <span
+              className={`h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${
+                settings.promptBossVictoryTeam ? "translate-x-4" : "translate-x-0"
+              }`}
+            />
+          </button>
         </div>
       </section>
 
