@@ -529,13 +529,11 @@ export function getTrainerStarterVariant(
     }
   }
 
-  // Fallback: match slug segment in trainer ID (e.g. `rival-2-chimchar-r203`)
+  // Fallback: match slug segment in trainer ID (e.g. `rival-2-chimchar-r203`, `champion-blue-bulbasaur`)
   const idParts = trainerId.toLowerCase().split("-");
-  if (idParts.includes("rival")) {
-    for (const starter of starterSlugs) {
-      if (idParts.includes(starter)) {
-        return starter;
-      }
+  for (const starter of starterSlugs) {
+    if (idParts.includes(starter)) {
+      return starter;
     }
   }
 

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getBossVsSpriteUrls, getTrainerSpriteUrls } from "./sprites";
+import {
+  getBossVsSpriteUrls,
+  getPokemonBoxIconUrls,
+  getTrainerSpriteUrls,
+} from "./sprites";
 
 describe("multi-generation trainer sprite resolution", () => {
   it("resolves generation-suffixed Showdown boss sprites for Hoenn and Kanto", () => {
@@ -75,10 +79,33 @@ describe("multi-generation trainer sprite resolution", () => {
 
     expect(
       getTrainerSpriteUrls(
-        { generation: 4 },
+        { generation: 4, region: "sinnoh", id: "platinum" },
         { name: "Rival 2 (Chimchar, R203)", trainer_class: "Rival", is_boss: false, badge_number: null },
       )?.primary,
     ).toBe("https://play.pokemonshowdown.com/sprites/trainers/barry.png");
+
+    // Johto Gen 4 (HGSS) Rivals must resolve to Silver, never Barry
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 4, region: "johto", id: "heartgold" },
+        { name: "Rival 1 (Totodile)", trainer_class: "Rival", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/silver.png");
+
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 4, region: "johto", id: "soulsilver" },
+        { name: "Silver", trainer_class: "Rival", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/silver.png");
+
+    // Non-Sinnoh Gen 4 without Johto region should not misresolve Rival to Barry
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 4 },
+        { name: "Rival 2 (Chimchar, R203)", trainer_class: "Rival", is_boss: false, badge_number: null },
+      )?.primary,
+    ).not.toBe("https://play.pokemonshowdown.com/sprites/trainers/barry.png");
 
     expect(
       getTrainerSpriteUrls(
@@ -102,5 +129,54 @@ describe("multi-generation trainer sprite resolution", () => {
         { name: "Stony Cliff Titan", trainer_class: "Titan", is_boss: false, badge_number: null },
       )?.primary,
     ).toBe("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/950.png");
+  });
+
+  it("prefers form-specific PokéSprite URLs and provides PokeAPI fallbacks for alternate forms and Gen 9 Pokémon", () => {
+    expect(
+      getPokemonBoxIconUrls({
+        id: 10009,
+        slug: "rotom-wash",
+        species_slug: "rotom",
+      }),
+    ).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/rotom-wash.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10009.png",
+    });
+
+    expect(
+      getPokemonBoxIconUrls({
+        id: 10100,
+        slug: "raichu-alola",
+        species_slug: "raichu",
+      }),
+    ).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/raichu-alola.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10100.png",
+    });
+
+    // Gen 9 Pokémon falls back to standard PokeAPI sprite instead of 404ing Gen 7 icons
+    expect(
+      getPokemonBoxIconUrls({
+        id: 906,
+        species_slug: "sprigatito",
+      }),
+    ).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/sprigatito.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/906.png",
+    });
+
+    // Gen 9 Pokémon without a slug resolves directly to PokeAPI sprite
+    expect(getPokemonBoxIconUrls({ id: 1007 })).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1007.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1007.png",
+    });
   });
 });

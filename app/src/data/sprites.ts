@@ -428,7 +428,7 @@ function resolveClassSpriteUrls(
  * Elite Four, and Champions, falling back to Showdown trainer sprites.
  */
 export function getBossVsSpriteUrls(
-  meta: Pick<GameMeta, "generation">,
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
   trainer: Pick<
     TrainerEntry,
     "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
@@ -477,12 +477,23 @@ function resolveNamedTrainerSpriteUrls(
   return { primary, fallback };
 }
 
+function isGen4JohtoGame(
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
+): boolean {
+  return (
+    meta.generation === 4 &&
+    (meta.region === "johto" ||
+      meta.id === "heartgold" ||
+      meta.id === "soulsilver")
+  );
+}
+
 /**
  * Resolve Pokémon Showdown trainer portrait URLs for featured bosses as well
  * as generic/route trainers and companions.
  */
 export function getTrainerSpriteUrls(
-  meta: Pick<GameMeta, "generation">,
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
 ): PokemonSpriteUrls | null {
   if (isFeaturedTrainer(trainer)) {
@@ -508,9 +519,15 @@ export function getTrainerSpriteUrls(
     return null;
   }
 
+  if (trimmedClass === "Rival" && isGen4JohtoGame(meta)) {
+    const url = `${SHOWDOWN_TRAINER_BASE}/silver.png`;
+    return { primary: url, fallback: url };
+  }
+
   if (
     trimmedClass === "Rival" &&
     meta.generation === 4 &&
+    meta.region === "sinnoh" &&
     /^rival\b/i.test(trainer.name.trim())
   ) {
     const url = `${SHOWDOWN_TRAINER_BASE}/barry.png`;
@@ -561,7 +578,7 @@ const EMPTY_CLASS_OVERWORLD_PREFIXES: ReadonlyArray<{
  * trainer sprites if an overworld sprite is unavailable.
  */
 export function getTrainerOverworldSpriteUrls(
-  meta: Pick<GameMeta, "generation">,
+  meta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>,
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">,
 ): PokemonSpriteUrls | null {
   const fallback = getTrainerSpriteUrls(meta, trainer)?.primary ?? null;
@@ -583,7 +600,12 @@ export function getTrainerOverworldSpriteUrls(
   const firstWordSlug = toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "");
 
   if (trimmedClass === "Rival" && meta.generation === 4) {
-    return wrap(BULBAGARDEN_NAMED_OVERWORLD_SPRITES.barry);
+    if (isGen4JohtoGame(meta)) {
+      return fallback ? { primary: fallback, fallback } : null;
+    }
+    if (meta.region === "sinnoh") {
+      return wrap(BULBAGARDEN_NAMED_OVERWORLD_SPRITES.barry);
+    }
   }
 
   if (!trimmedClass) {
@@ -662,23 +684,27 @@ export function getPokemonSpriteUrls(
 }
 
 /**
- * Resolve small PC box / party menu icon URLs using PokéSprite (Gen 8 regular)
- * with PokeAPI Gen 7 box icons as fallback.
+ * Resolve small PC box / party menu icon URLs using PokéSprite (Gen 8 regular),
+ * preferring form-specific `slug` over `species_slug`, with PokeAPI sprites as fallback
+ * so Gen 8–9 Pokémon and alternate forms resolve cleanly.
  */
 export function getPokemonBoxIconUrls(
-  pokemon: Pick<PokemonEntry, "id"> & { species_slug?: string },
+  pokemon: Pick<PokemonEntry, "id"> & { slug?: string; species_slug?: string },
 ): PokemonSpriteUrls {
-  const pokeApiFallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/${pokemon.id}.png`;
-  const slug = pokemon.species_slug?.trim().toLowerCase();
+  const pokeApiSprite = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png`;
+  const gen7Icon = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-vii/icons/${pokemon.id}.png`;
+  const formSlug = pokemon.slug?.trim().toLowerCase();
+  const speciesSlug = pokemon.species_slug?.trim().toLowerCase();
+  const slug = formSlug || speciesSlug;
   if (slug) {
     return {
       primary: `https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/${slug}.png`,
-      fallback: pokeApiFallback,
+      fallback: pokeApiSprite,
     };
   }
   return {
-    primary: pokeApiFallback,
-    fallback: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-viii/icons/${pokemon.id}.png`,
+    primary: pokemon.id <= 807 ? gen7Icon : pokeApiSprite,
+    fallback: pokeApiSprite,
   };
 }
 

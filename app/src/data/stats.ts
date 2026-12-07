@@ -1,4 +1,4 @@
-import { resolveBundleSlug } from "./format";
+import { normalizeSlug, resolveBundleSlug } from "./format";
 import type {
   BaseStats,
   GameBundle,
@@ -320,6 +320,43 @@ function parseStatSpreadLine(
   return spread;
 }
 
+function isPokemonFormHeader(
+  fullHeader: string,
+  basePart: string,
+  parenPart: string,
+  pokemonRecord: Record<string, PokemonEntry>,
+): boolean {
+  const fullSlug = normalizeSlug(fullHeader);
+  const baseSlug = normalizeSlug(basePart);
+  const parenSlug = normalizeSlug(parenPart);
+
+  const matchesEntry = (entry: PokemonEntry, slug: string, target: string): boolean =>
+    normalizeSlug(slug) === target ||
+    normalizeSlug(entry.name) === target ||
+    normalizeSlug(entry.display_name) === target ||
+    normalizeSlug(entry.species_slug) === target ||
+    entry.aliases.some((alias) => normalizeSlug(alias) === target);
+
+  const hasDirectFormMatch = Object.entries(pokemonRecord).some(
+    ([slug, entry]) =>
+      matchesEntry(entry, slug, fullSlug) ||
+      (entry.form_name !== null &&
+        normalizeSlug(entry.species_slug) === baseSlug &&
+        normalizeSlug(entry.form_name) === parenSlug),
+  );
+  if (hasDirectFormMatch) {
+    return true;
+  }
+
+  const baseIsSpecies = Object.entries(pokemonRecord).some(([slug, entry]) =>
+    matchesEntry(entry, slug, baseSlug),
+  );
+  const parenIsSpecies = Object.entries(pokemonRecord).some(([slug, entry]) =>
+    matchesEntry(entry, slug, parenSlug),
+  );
+  return baseIsSpecies && !parenIsSpecies;
+}
+
 /**
  * Parses a Pokémon Showdown or PKHeX export block into bundle-resolved fields.
  */
@@ -342,9 +379,14 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
     leftSide = headerLine.slice(0, atIndex).trim();
     const itemRaw = headerLine.slice(atIndex + 1).trim();
     if (itemRaw.length > 0) {
-      parsed.heldItem = /^\(?(?:none|no item)\)?$/i.test(itemRaw)
-        ? null
-        : resolveBundleSlug(itemRaw, bundle.items);
+      if (/^\(?(?:none|no item)\)?$/i.test(itemRaw)) {
+        parsed.heldItem = null;
+      } else {
+        const resolvedItem = resolveBundleSlug(itemRaw, bundle.items);
+        if (resolvedItem) {
+          parsed.heldItem = resolvedItem;
+        }
+      }
     }
   }
 
@@ -352,7 +394,11 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
   const nickMatch = withoutGender.match(/^(.+?)\s*\(([^()]+)\)$/);
   if (nickMatch) {
     const nickname = nickMatch[1].trim();
-    if (nickname.length > 0) {
+    const parenPart = nickMatch[2].trim();
+    if (
+      nickname.length > 0 &&
+      !isPokemonFormHeader(withoutGender, nickname, parenPart, bundle.pokemon)
+    ) {
       parsed.nickname = nickname;
     }
   }
@@ -364,7 +410,10 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
 
     const abilityMatch = line.match(/^Ability:\s*(.+)$/i);
     if (abilityMatch) {
-      parsed.ability = resolveBundleSlug(abilityMatch[1], bundle.abilities);
+      const resolvedAbility = resolveBundleSlug(abilityMatch[1], bundle.abilities);
+      if (resolvedAbility) {
+        parsed.ability = resolvedAbility;
+      }
       continue;
     }
 
@@ -380,7 +429,10 @@ export function parseShowdownSet(raw: string, bundle: GameBundle): ParsedShowdow
     const natureMatch =
       line.match(/^([a-zA-Z]+)\s+Nature$/i) ?? line.match(/^Nature:\s*([a-zA-Z]+)$/i);
     if (natureMatch) {
-      parsed.nature = resolveBundleSlug(natureMatch[1], bundle.natures);
+      const resolvedNature = resolveBundleSlug(natureMatch[1], bundle.natures);
+      if (resolvedNature) {
+        parsed.nature = resolvedNature;
+      }
       continue;
     }
 

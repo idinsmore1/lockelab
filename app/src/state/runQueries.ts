@@ -18,6 +18,10 @@ import {
 export function getNextBoss(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
+  context?: {
+    bundle: GameBundle;
+    run: Pick<RunState, "encounters" | "beatenTrainers">;
+  },
 ): { id: string; trainer: TrainerEntry } | null {
   const nextGym = index.gymLeaders.find(
     (entry) => !beatenTrainers[entry.id]?.beaten,
@@ -25,9 +29,11 @@ export function getNextBoss(
   if (nextGym) {
     return nextGym;
   }
-  return (
-    index.bosses.find((entry) => !beatenTrainers[entry.id]?.beaten) ?? null
-  );
+  const bosses = context
+    ? filterBossesForStarter(context.bundle, index, context.run, index.bosses)
+    : index.bosses;
+  const next = bosses.find((entry) => !beatenTrainers[entry.id]?.beaten);
+  return next ? { id: next.id, trainer: next.trainer } : null;
 }
 
 export interface ActiveLevelCapInfo {
@@ -171,8 +177,13 @@ export function getActiveLevelCapInfo(
   }
 
   // All Gym Leaders defeated: check pre-League Rival cap first (e.g., Barry at Pokémon League)
-  const leagueBosses = index.bosses.filter(
-    ({ trainer }) => isEliteFourBoss(trainer) || isChampionBoss(trainer),
+  const leagueBosses = filterBossesForStarter(
+    bundle,
+    index,
+    run,
+    index.bosses.filter(
+      ({ trainer }) => isEliteFourBoss(trainer) || isChampionBoss(trainer),
+    ),
   );
   const firstLeagueOrder = leagueBosses.reduce(
     (min, entry) => Math.min(min, entry.trainer.story_order ?? 9999),
@@ -324,6 +335,62 @@ export interface BossDisplayEntry {
   isStarterPlaceholder: boolean;
 }
 
+function filterBossesForStarter(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  candidates: Array<{ id: string; trainer: TrainerEntry }>,
+): BossDisplayEntry[] {
+  const starterRoot = getRunStarterRootSlug(index, run);
+  const seenIds = new Set<string>();
+  const seenSlots = new Map<string, number>();
+  const entries: BossDisplayEntry[] = [];
+
+  for (const { id, trainer } of candidates) {
+    if (seenIds.has(id)) {
+      continue;
+    }
+
+    const variant = getTrainerStarterVariant(id, trainer, bundle);
+    if (variant !== null) {
+      if (starterRoot !== null) {
+        if (variant !== starterRoot) {
+          continue;
+        }
+        seenIds.add(id);
+        entries.push({ id, trainer, isStarterPlaceholder: false });
+      } else {
+        const slotKey =
+          trainer.story_order != null
+            ? `order:${trainer.story_order}`
+            : trainer.boss_order != null
+              ? `boss:${trainer.boss_order}`
+              : `loc:${trainer.location_id ?? id}`;
+        const existingIndex = seenSlots.get(slotKey);
+        const isBeaten = Boolean(run.beatenTrainers[id]?.beaten);
+        if (existingIndex === undefined) {
+          seenIds.add(id);
+          seenSlots.set(slotKey, entries.length);
+          entries.push({ id, trainer, isStarterPlaceholder: true });
+        } else if (
+          isBeaten &&
+          !run.beatenTrainers[entries[existingIndex].id]?.beaten
+        ) {
+          seenIds.delete(entries[existingIndex].id);
+          seenIds.add(id);
+          entries[existingIndex] = { id, trainer, isStarterPlaceholder: true };
+        }
+      }
+      continue;
+    }
+
+    seenIds.add(id);
+    entries.push({ id, trainer, isStarterPlaceholder: false });
+  }
+
+  return entries;
+}
+
 /**
  * Resolve the ordered list of boss cards for the Run overview based on the active toggles:
  * - Default: Gym Leaders only (or all bosses if the game defines no badge gym leaders).
@@ -343,49 +410,14 @@ export function getDisplayedBossEntries(
       ? index.bosses
       : index.gymLeaders;
 
-  const entries: BossDisplayEntry[] = baseBosses.map(({ id, trainer }) => ({
-    id,
-    trainer,
-    isStarterPlaceholder: false,
-  }));
-
   if (!options.showStoryBattles || index.storyBattles.length === 0) {
-    return entries;
+    return filterBossesForStarter(bundle, index, run, baseBosses);
   }
 
-  const starterRoot = getRunStarterRootSlug(index, run);
-  const seenRivalSlots = new Map<string, number>();
-
-  for (const { id, trainer } of index.storyBattles) {
-    const variant = getTrainerStarterVariant(id, trainer, bundle);
-    if (variant !== null) {
-      if (starterRoot !== null) {
-        if (variant !== starterRoot) {
-          continue;
-        }
-        entries.push({ id, trainer, isStarterPlaceholder: false });
-      } else {
-        const slotKey =
-          trainer.story_order != null
-            ? `order:${trainer.story_order}`
-            : `loc:${trainer.location_id ?? id}`;
-        const existingIndex = seenRivalSlots.get(slotKey);
-        const isBeaten = Boolean(run.beatenTrainers[id]?.beaten);
-        if (existingIndex === undefined) {
-          seenRivalSlots.set(slotKey, entries.length);
-          entries.push({ id, trainer, isStarterPlaceholder: true });
-        } else if (
-          isBeaten &&
-          !run.beatenTrainers[entries[existingIndex].id]?.beaten
-        ) {
-          entries[existingIndex] = { id, trainer, isStarterPlaceholder: true };
-        }
-      }
-      continue;
-    }
-
-    entries.push({ id, trainer, isStarterPlaceholder: false });
-  }
+  const entries = filterBossesForStarter(bundle, index, run, [
+    ...baseBosses,
+    ...index.storyBattles,
+  ]);
 
   entries.sort((a, b) => {
     const orderA =
@@ -485,7 +517,7 @@ export interface TrainerRouteQueue {
 export function getTrainerRouteQueue(
   bundle: GameBundle,
   dexIndex: DerivedDexIndex,
-  run: Pick<RunState, "encounters">,
+  run: Pick<RunState, "encounters"> & Partial<Pick<RunState, "beatenTrainers">>,
   trainerId: string,
 ): TrainerRouteQueue | null {
   const trainer = bundle.trainers[trainerId];
@@ -493,15 +525,45 @@ export function getTrainerRouteQueue(
     return null;
   }
 
-  const leagueBossIds = dexIndex.bosses
-    .filter(
-      ({ trainer: boss }) =>
-        boss.trainer_class === "Elite Four" ||
-        boss.trainer_class === "Champion",
-    )
-    .map(({ id }) => id);
-  if (leagueBossIds.length > 1 && leagueBossIds.includes(trainerId)) {
-    return { title: "Elite Four & Champion", trainerIds: leagueBossIds };
+  const rawLeagueBosses = dexIndex.bosses.filter(
+    ({ trainer: boss }) => isEliteFourBoss(boss) || isChampionBoss(boss),
+  );
+  const filteredLeagueBosses = filterBossesForStarter(
+    bundle,
+    dexIndex,
+    { encounters: run.encounters, beatenTrainers: run.beatenTrainers ?? {} },
+    rawLeagueBosses,
+  );
+  const leagueBossIds = filteredLeagueBosses.map(({ id }) => id);
+  if (
+    leagueBossIds.length > 1 &&
+    (leagueBossIds.includes(trainerId) ||
+      rawLeagueBosses.some(({ id }) => id === trainerId))
+  ) {
+    if (
+      !leagueBossIds.includes(trainerId) &&
+      getRunStarterRootSlug(dexIndex, run) === null
+    ) {
+      const targetVariant = getTrainerStarterVariant(trainerId, trainer, bundle);
+      const targetSlot =
+        trainer.story_order ?? trainer.boss_order ?? trainer.location_id;
+      const adjustedIds = filteredLeagueBosses.map(({ id, trainer: boss }) => {
+        if (
+          targetVariant !== null &&
+          getTrainerStarterVariant(id, boss, bundle) !== null &&
+          (boss.story_order ?? boss.boss_order ?? boss.location_id) === targetSlot
+        ) {
+          return trainerId;
+        }
+        return id;
+      });
+      if (adjustedIds.includes(trainerId)) {
+        return { title: "Elite Four & Champion", trainerIds: adjustedIds };
+      }
+    }
+    if (leagueBossIds.includes(trainerId)) {
+      return { title: "Elite Four & Champion", trainerIds: leagueBossIds };
+    }
   }
 
   const location =
