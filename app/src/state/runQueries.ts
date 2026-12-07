@@ -59,10 +59,56 @@ function isEliteFourBoss(trainer: TrainerEntry): boolean {
   );
 }
 
-function isChampionBoss(trainer: TrainerEntry): boolean {
+export function isChampionBoss(trainer: TrainerEntry): boolean {
   return (
     trainer.boss_category === "champion" ||
     trainer.trainer_class === "Champion"
+  );
+}
+
+/**
+ * Return true if defeating this trainer should optionally prompt to log the winning team
+ * (any Gym Leader, Elite Four, Champion, or major story battle).
+ */
+export function isBossVictoryPromptEligible(
+  trainer: Pick<TrainerEntry, "is_boss" | "boss_category">,
+): boolean {
+  return trainer.is_boss || isMajorStoryBattle(trainer);
+}
+
+/**
+ * Return true if marking `trainerId` as beaten completes the game's Champion / final gauntlet.
+ */
+export function isFinalChampionBoss(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  trainerId: string,
+): boolean {
+  const trainer = bundle.trainers[trainerId];
+  if (!trainer) {
+    return false;
+  }
+  if (isChampionBoss(trainer)) {
+    return true;
+  }
+  const nextBeaten: Record<string, TrainerProgress> = {
+    ...run.beatenTrainers,
+    [trainerId]: { ...(run.beatenTrainers[trainerId] ?? { beaten: false }), beaten: true },
+  };
+  const filteredBosses = filterBossesForStarter(
+    bundle,
+    index,
+    { encounters: run.encounters, beatenTrainers: nextBeaten },
+    index.bosses,
+  );
+  if (filteredBosses.length === 0) {
+    return false;
+  }
+  const lastBoss = filteredBosses[filteredBosses.length - 1];
+  return (
+    lastBoss.id === trainerId &&
+    filteredBosses.every(({ id }) => Boolean(nextBeaten[id]?.beaten))
   );
 }
 

@@ -11,6 +11,7 @@ import {
 import { useNewTabGesture } from "../hooks/useNewTabGesture";
 import { loadJson, saveJson } from "./storage";
 import {
+  HALL_OF_FAME_TAB,
   makeTabId,
   RUN_TAB,
   ROSTER_TAB,
@@ -31,6 +32,7 @@ export const INITIAL_TAB_STATE: TabWorkspaceState = {
 const VALID_TAB_KINDS: ReadonlySet<string> = new Set<TabKind>([
   "run",
   "roster",
+  "hallOfFame",
   "new",
   "pokemon",
   "location",
@@ -55,6 +57,9 @@ export function encodeTabHash(gameId: string, tab: TabDescriptor): string {
   }
   if (tab.kind === "roster") {
     return `#/${encodedGame}/roster`;
+  }
+  if (tab.kind === "hallOfFame") {
+    return `#/${encodedGame}/hall-of-fame`;
   }
   if (tab.kind === "new") {
     return `#/${encodedGame}/new`;
@@ -81,9 +86,14 @@ export function decodeTabHash(
   const parts = body.split("/");
   if (parts.length === 2) {
     const [rawGameId, rawKind] = parts;
+    const normalizedKind =
+      rawKind === "hall-of-fame" ? "hallOfFame" : rawKind;
     if (
       !rawGameId ||
-      (rawKind !== "run" && rawKind !== "roster" && rawKind !== "new")
+      (normalizedKind !== "run" &&
+        normalizedKind !== "roster" &&
+        normalizedKind !== "hallOfFame" &&
+        normalizedKind !== "new")
     ) {
       return null;
     }
@@ -92,7 +102,7 @@ export function decodeTabHash(
       if (!gameId) {
         return null;
       }
-      return { gameId, kind: rawKind, slug: "" };
+      return { gameId, kind: normalizedKind, slug: "" };
     } catch {
       return null;
     }
@@ -106,6 +116,7 @@ export function decodeTabHash(
     if (
       rawKind === "run" ||
       rawKind === "roster" ||
+      rawKind === "hallOfFame" ||
       rawKind === "new" ||
       !isValidTabKind(rawKind)
     ) {
@@ -176,7 +187,9 @@ export function tabReducer(
           ? { ...RUN_TAB, label: action.tab.label || RUN_TAB.label }
           : action.tab.kind === "roster" || action.tab.id === ROSTER_TAB.id
             ? { ...ROSTER_TAB, label: action.tab.label || ROSTER_TAB.label }
-            : action.tab;
+            : action.tab.kind === "hallOfFame" || action.tab.id === HALL_OF_FAME_TAB.id
+              ? { ...HALL_OF_FAME_TAB, label: action.tab.label || HALL_OF_FAME_TAB.label }
+              : action.tab;
 
       const existingIndex = state.tabs.findIndex((t) => t.id === incoming.id);
       if (existingIndex !== -1) {

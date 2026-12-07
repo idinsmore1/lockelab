@@ -64,6 +64,7 @@ export interface UserSettingsV1 {
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
+  promptBossVictoryTeam: boolean;
 }
 
 export const THEMES: readonly ThemeDefinition[] = [
@@ -196,6 +197,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
+  promptBossVictoryTeam: true,
 };
 
 const VALID_THEME_IDS: ReadonlySet<string> = new Set(THEMES.map((t) => t.id));
@@ -225,6 +227,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
     const followSystem = Boolean(parsed.followSystem);
     const showLeagueBosses = Boolean(parsed.showLeagueBosses);
     const showStoryBattles = Boolean(parsed.showStoryBattles);
+    const promptBossVictoryTeam =
+      typeof parsed.promptBossVictoryTeam === "boolean"
+        ? parsed.promptBossVictoryTeam
+        : DEFAULT_SETTINGS.promptBossVictoryTeam;
     return {
       version: 1,
       theme,
@@ -234,6 +240,7 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       followSystem,
       showLeagueBosses,
       showStoryBattles,
+      promptBossVictoryTeam,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -297,6 +304,7 @@ interface SettingsContextValue {
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
+  setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -356,6 +364,8 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
         setSettings((prev) => ({ ...prev, showLeagueBosses })),
       setShowStoryBattles: (showStoryBattles: boolean) =>
         setSettings((prev) => ({ ...prev, showStoryBattles })),
+      setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) =>
+        setSettings((prev) => ({ ...prev, promptBossVictoryTeam })),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     }),
     [],

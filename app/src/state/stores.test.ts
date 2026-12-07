@@ -746,6 +746,7 @@ describe("settingsStore helpers", () => {
           followSystem: true,
           showLeagueBosses: true,
           showStoryBattles: true,
+          promptBossVictoryTeam: false,
         }),
       ),
     ).toEqual({
@@ -757,6 +758,7 @@ describe("settingsStore helpers", () => {
       followSystem: true,
       showLeagueBosses: true,
       showStoryBattles: true,
+      promptBossVictoryTeam: false,
     });
 
     expect(

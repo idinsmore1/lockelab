@@ -10,6 +10,8 @@ import type {
   CustomLocation,
   EncounterOutcome,
   EncounterRecord,
+  HallOfFameMember,
+  HallOfFameRecord,
   PersistedRunsV1,
   PokemonStatus,
   RunState,
@@ -101,10 +103,95 @@ function cloneEncounterRecord(entry: EncounterRecord): EncounterRecord {
 
 function isTrainerProgress(value: unknown): value is TrainerProgress {
   if (!isPlainObject(value)) return false;
-  return (
-    typeof value.beaten === "boolean" &&
-    (value.notes === undefined || typeof value.notes === "string")
-  );
+  if (typeof value.beaten !== "boolean") return false;
+  if (value.notes !== undefined && typeof value.notes !== "string") return false;
+  if (
+    value.teamLocationIds !== undefined &&
+    (!Array.isArray(value.teamLocationIds) ||
+      !value.teamLocationIds.every((id) => typeof id === "string"))
+  ) {
+    return false;
+  }
+  if (
+    value.mvpLocationId !== undefined &&
+    value.mvpLocationId !== null &&
+    typeof value.mvpLocationId !== "string"
+  ) {
+    return false;
+  }
+  if (value.beatenAt !== undefined && typeof value.beatenAt !== "string") {
+    return false;
+  }
+  return true;
+}
+
+function cloneTrainerProgress(entry: TrainerProgress): TrainerProgress {
+  return {
+    beaten: entry.beaten,
+    ...(entry.notes !== undefined ? { notes: entry.notes } : {}),
+    ...(entry.teamLocationIds !== undefined
+      ? { teamLocationIds: [...entry.teamLocationIds] }
+      : {}),
+    ...(entry.mvpLocationId !== undefined
+      ? { mvpLocationId: entry.mvpLocationId }
+      : {}),
+    ...(entry.beatenAt !== undefined ? { beatenAt: entry.beatenAt } : {}),
+  };
+}
+
+function isHallOfFameMember(value: unknown): value is HallOfFameMember {
+  if (!isPlainObject(value)) return false;
+  if (
+    typeof value.locationId !== "string" ||
+    typeof value.pokemonSlug !== "string" ||
+    typeof value.nickname !== "string" ||
+    (value.level !== null &&
+      (typeof value.level !== "number" || !Number.isFinite(value.level))) ||
+    typeof value.survivedGauntlet !== "boolean"
+  ) {
+    return false;
+  }
+  if (
+    (["ability", "nature", "heldItem"] as const).some(
+      (k) => value[k] !== undefined && value[k] !== null && typeof value[k] !== "string",
+    )
+  ) {
+    return false;
+  }
+  if (
+    value.moves !== undefined &&
+    (!Array.isArray(value.moves) || !value.moves.every((m) => typeof m === "string"))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isHallOfFameRecord(value: unknown): value is HallOfFameRecord {
+  if (!isPlainObject(value)) return false;
+  if (typeof value.completedAt !== "string") return false;
+  if (value.championTrainerId !== null && typeof value.championTrainerId !== "string") {
+    return false;
+  }
+  if (value.notes !== undefined && typeof value.notes !== "string") {
+    return false;
+  }
+  if (!Array.isArray(value.team) || !value.team.every(isHallOfFameMember)) {
+    return false;
+  }
+  return true;
+}
+
+function cloneHallOfFameRecord(record: HallOfFameRecord): HallOfFameRecord {
+  return {
+    completedAt: record.completedAt,
+    championTrainerId: record.championTrainerId,
+    ...(record.notes !== undefined ? { notes: record.notes } : {}),
+    team: record.team.map((member) => ({
+      ...member,
+      ...(member.moves !== undefined ? { moves: [...member.moves] } : {}),
+    })),
+  };
 }
 
 function isCustomLocation(value: unknown): value is CustomLocation {
@@ -161,10 +248,7 @@ function validateAndCloneRunFields(
         error: `Invalid trainer progress for trainer '${trainerId}'.`,
       };
     }
-    beatenTrainers[trainerId] =
-      entry.notes !== undefined
-        ? { beaten: entry.beaten, notes: entry.notes }
-        : { beaten: entry.beaten };
+    beatenTrainers[trainerId] = cloneTrainerProgress(entry);
   }
 
   let customLocations: CustomLocation[] | undefined;
@@ -226,6 +310,17 @@ function validateAndCloneRunFields(
   }
   const normalizedPartyOrder = normalizePartyOrder(encounters, partyOrder);
 
+  let hallOfFame: HallOfFameRecord | undefined;
+  if (raw.hallOfFame !== undefined) {
+    if (!isHallOfFameRecord(raw.hallOfFame)) {
+      return {
+        ok: false,
+        error: "Invalid 'hallOfFame' record.",
+      };
+    }
+    hallOfFame = cloneHallOfFameRecord(raw.hallOfFame);
+  }
+
   return {
     ok: true,
     data: {
@@ -243,6 +338,7 @@ function validateAndCloneRunFields(
       ...(partyOrder !== undefined || normalizedPartyOrder.length > 0
         ? { partyOrder: normalizedPartyOrder }
         : {}),
+      ...(hallOfFame !== undefined ? { hallOfFame } : {}),
     },
   };
 }
@@ -411,6 +507,15 @@ export type RunAction =
       beaten: boolean;
       notes?: string;
     }
+  | {
+      type: "SET_TRAINER_VICTORY_DETAILS";
+      trainerId: string;
+      teamLocationIds?: string[];
+      mvpLocationId?: string | null;
+      notes?: string;
+    }
+  | { type: "SET_HALL_OF_FAME"; record: HallOfFameRecord }
+  | { type: "CLEAR_HALL_OF_FAME" }
   | { type: "ADD_CUSTOM_LOCATION"; location: CustomLocation }
   | { type: "REMOVE_CUSTOM_LOCATION"; locationId: string }
   | {
@@ -569,10 +674,20 @@ export function runReducer(
         const existing = run.beatenTrainers[action.trainerId];
         const nextNotes =
           action.notes !== undefined ? action.notes : existing?.notes;
-        const nextProgress: TrainerProgress =
-          nextNotes !== undefined
-            ? { beaten: action.beaten, notes: nextNotes }
-            : { beaten: action.beaten };
+        const nextBeatenAt = action.beaten
+          ? (existing?.beatenAt ?? new Date().toISOString())
+          : existing?.beatenAt;
+        const nextProgress: TrainerProgress = {
+          beaten: action.beaten,
+          ...(nextNotes !== undefined ? { notes: nextNotes } : {}),
+          ...(existing?.teamLocationIds !== undefined
+            ? { teamLocationIds: [...existing.teamLocationIds] }
+            : {}),
+          ...(existing?.mvpLocationId !== undefined
+            ? { mvpLocationId: existing.mvpLocationId }
+            : {}),
+          ...(nextBeatenAt !== undefined ? { beatenAt: nextBeatenAt } : {}),
+        };
         return {
           ...run,
           beatenTrainers: {
@@ -580,6 +695,52 @@ export function runReducer(
             [action.trainerId]: nextProgress,
           },
         };
+      });
+    }
+
+    case "SET_TRAINER_VICTORY_DETAILS": {
+      return updateActiveRun(state, (run) => {
+        const existing = run.beatenTrainers[action.trainerId];
+        const nextTeam =
+          action.teamLocationIds !== undefined
+            ? Array.from(new Set(action.teamLocationIds))
+            : existing?.teamLocationIds;
+        const nextMvp =
+          action.mvpLocationId !== undefined
+            ? action.mvpLocationId
+            : existing?.mvpLocationId;
+        const trimmedNotes =
+          action.notes !== undefined ? action.notes.trim() : existing?.notes;
+        const nextProgress: TrainerProgress = {
+          beaten: true,
+          beatenAt: existing?.beatenAt ?? new Date().toISOString(),
+          ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+          ...(nextTeam !== undefined ? { teamLocationIds: nextTeam } : {}),
+          ...(nextMvp !== undefined ? { mvpLocationId: nextMvp } : {}),
+        };
+        return {
+          ...run,
+          beatenTrainers: {
+            ...run.beatenTrainers,
+            [action.trainerId]: nextProgress,
+          },
+        };
+      });
+    }
+
+    case "SET_HALL_OF_FAME": {
+      return updateActiveRun(state, (run) => ({
+        ...run,
+        hallOfFame: cloneHallOfFameRecord(action.record),
+      }));
+    }
+
+    case "CLEAR_HALL_OF_FAME": {
+      return updateActiveRun(state, (run) => {
+        if (!run.hallOfFame) return run;
+        const next = { ...run };
+        delete next.hallOfFame;
+        return next;
       });
     }
 
@@ -964,6 +1125,16 @@ export interface RunStoreValue {
     beaten: boolean,
     notes?: string,
   ) => void;
+  setTrainerVictoryDetails: (
+    trainerId: string,
+    details: {
+      teamLocationIds?: string[];
+      mvpLocationId?: string | null;
+      notes?: string;
+    },
+  ) => void;
+  setHallOfFame: (record: HallOfFameRecord) => void;
+  clearHallOfFame: () => void;
   addCustomLocation: (location: CustomLocation) => void;
   removeCustomLocation: (locationId: string) => void;
   importRunJson: (
@@ -1076,6 +1247,24 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
         beaten: boolean,
         notes?: string,
       ) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
+      setTrainerVictoryDetails: (
+        trainerId: string,
+        details: {
+          teamLocationIds?: string[];
+          mvpLocationId?: string | null;
+          notes?: string;
+        },
+      ) =>
+        dispatch({
+          type: "SET_TRAINER_VICTORY_DETAILS",
+          trainerId,
+          teamLocationIds: details.teamLocationIds,
+          mvpLocationId: details.mvpLocationId,
+          notes: details.notes,
+        }),
+      setHallOfFame: (record: HallOfFameRecord) =>
+        dispatch({ type: "SET_HALL_OF_FAME", record }),
+      clearHallOfFame: () => dispatch({ type: "CLEAR_HALL_OF_FAME" }),
       addCustomLocation: (location: CustomLocation) =>
         dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
       removeCustomLocation: (locationId: string) =>

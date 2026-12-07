@@ -41,6 +41,31 @@ export interface EncounterRecord {
 export interface TrainerProgress {
   beaten: boolean;
   notes?: string;
+  /** Optional ordered list of encounter locationIds used to win this battle. */
+  teamLocationIds?: string[];
+  /** Optional encounter locationId flagged as MVP for this battle. */
+  mvpLocationId?: string | null;
+  /** ISO timestamp when the trainer victory was recorded. */
+  beatenAt?: string;
+}
+
+export interface HallOfFameMember {
+  locationId: string;
+  pokemonSlug: string;
+  nickname: string;
+  level: number | null;
+  survivedGauntlet: boolean;
+  ability?: string | null;
+  nature?: string | null;
+  heldItem?: string | null;
+  moves?: string[];
+}
+
+export interface HallOfFameRecord {
+  completedAt: string;
+  championTrainerId: string | null;
+  notes?: string;
+  team: HallOfFameMember[];
 }
 
 export interface CustomLocation {
@@ -60,6 +85,8 @@ export interface RunState {
   customLocations?: CustomLocation[];
   /** Ordered list of locationIds currently in the Active Party (slots 1–6). */
   partyOrder?: string[];
+  /** Saved Hall of Fame snapshot once the Champion / final gauntlet is cleared. */
+  hallOfFame?: HallOfFameRecord;
 }
 
 export interface PersistedRunsV1 {
@@ -71,6 +98,7 @@ export interface PersistedRunsV1 {
 export type TabKind =
   | "run"
   | "roster"
+  | "hallOfFame"
   | "new"
   | "pokemon"
   | "location"
@@ -103,9 +131,17 @@ export const ROSTER_TAB: TabDescriptor = {
   label: "Roster",
 };
 
+export const HALL_OF_FAME_TAB: TabDescriptor = {
+  id: "hallOfFame",
+  kind: "hallOfFame",
+  slug: "",
+  label: "Hall of Fame",
+};
+
 export function makeTabId(kind: TabKind, slug: string): string {
   if (kind === "run") return "run";
   if (kind === "roster") return "roster";
+  if (kind === "hallOfFame") return "hallOfFame";
   if (kind === "new") return "new";
   return `${kind}:${slug}`;
 }
