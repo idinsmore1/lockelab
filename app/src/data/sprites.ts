@@ -63,6 +63,14 @@ const SHOWDOWN_GEN_ONLY_SLUGS: Record<
     default: "tateandliza-gen3",
     byGen: { 3: "tateandliza-gen3", 6: "tateandliza-gen6" },
   },
+  triathlete: {
+    default: "triathleterunnerm-gen3",
+    byGen: { 3: "triathleterunnerm-gen3", 6: "triathleterunner-gen6" },
+  },
+  triathletef: {
+    default: "triathleterunnerf-gen3",
+    byGen: { 3: "triathleterunnerf-gen3", 6: "triathleterunner-gen6" },
+  },
 };
 
 /**
@@ -411,6 +419,15 @@ function resolveClassSpriteUrls(
   meta: Pick<GameMeta, "generation">,
   classSlug: string,
 ): PokemonSpriteUrls {
+  const genOnly = SHOWDOWN_GEN_ONLY_SLUGS[classSlug];
+  if (genOnly) {
+    const primarySlug = genOnly.byGen?.[meta.generation] ?? genOnly.default;
+    return {
+      primary: `${SHOWDOWN_TRAINER_BASE}/${primarySlug}.png`,
+      fallback: `${SHOWDOWN_TRAINER_BASE}/${genOnly.default}.png`,
+    };
+  }
+
   const fallback = `${SHOWDOWN_TRAINER_BASE}/${classSlug}.png`;
   let primary = fallback;
   if (meta.generation === 4) {
@@ -547,7 +564,14 @@ export function getTrainerSpriteUrls(
     return resolveNamedTrainerSpriteUrls(meta, nameSlug);
   }
 
-  const classSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
+  const baseClassSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
+  const firstWordSlug = toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "");
+  const femaleClassSlug = `${baseClassSlug}f`;
+  const classSlug =
+    FEMALE_DUAL_CLASS_TRAINER_NAMES.has(firstWordSlug) &&
+    SHOWDOWN_GEN_ONLY_SLUGS[femaleClassSlug]
+      ? femaleClassSlug
+      : baseClassSlug;
   return resolveClassSpriteUrls(meta, classSlug);
 }
 
