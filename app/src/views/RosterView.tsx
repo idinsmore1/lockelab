@@ -5,6 +5,7 @@ import { PokemonSprite } from "../components/PokemonSprite";
 import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon } from "../components/RosterInspectorCard";
 import { TypeBadge } from "../components/TypeBadge";
 import { sortPartyByOrder } from "../state/runStore";
+import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import type { PokemonStatus, RunState, TabKind } from "../types/run";
 
@@ -67,12 +68,12 @@ function QuickStatusButton({
         e.stopPropagation();
         if (!disabled) onClick();
       }}
-      className={`group/btn absolute top-1.5 right-1.5 z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1 rounded-md ${toneClass}`}
+      className={`group/btn absolute top-1.5 right-1.5 z-10 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1.5 md:p-1 rounded-md ${toneClass}`}
     >
       {icon}
       <span
         role="tooltip"
-        className="pointer-events-none absolute -top-7 right-0 z-20 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm group-hover/btn:block group-focus-visible/btn:block"
+        className="ce-force-dark-slate pointer-events-none absolute -top-7 right-0 z-20 hidden whitespace-nowrap rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white shadow-xs group-hover/btn:block group-focus-visible/btn:block"
       >
         {label}
       </span>
@@ -94,6 +95,7 @@ export function RosterView({
   onOpenEncounterModal,
   onOpenCalc,
 }: RosterViewProps): ReactElement {
+  const { isCompact } = useSettingsStore();
   const [filter, setFilter] = useState<RosterFilter>("all");
   const [search, setSearch] = useState("");
   const [draggedLocationId, setDraggedLocationId] = useState<string | null>(null);
@@ -193,7 +195,9 @@ export function RosterView({
       e.stopPropagation();
       handleDragOver(e, target);
     },
-    onDragLeave: () => setDropTarget(null),
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null);
+    },
     onDrop: (e: DragEvent) => {
       e.stopPropagation();
       handleDrop(e, target);
@@ -202,14 +206,24 @@ export function RosterView({
 
   if (caughtMons.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl py-16 px-4 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-sm">
-          <BoxIcon className="h-8 w-8" />
+      <div className={isCompact ? "space-y-3" : "space-y-6"}>
+        <header className={isCompact ? "space-y-0.5" : "space-y-1"}>
+          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
+            Roster
+          </h1>
+          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
+            0 in party, 0 in box, 0 dead
+          </p>
+        </header>
+        <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white py-14 px-4 text-center shadow-xs">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-xs">
+            <BoxIcon className="h-8 w-8" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900">No Caught Pokémon Yet</h2>
+          <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+            Your PC Box and Roster are empty. Catch wild Pokémon from the Run or Route tabs, and your team will appear here for management, party swapping, and inspector tools.
+          </p>
         </div>
-        <h2 className="text-xl font-bold text-slate-900">No Caught Pokémon Yet</h2>
-        <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-          Your PC Box and Roster are empty. Catch wild Pokémon from the Run or Route tabs, and your team will appear here for management, party swapping, and inspector tools.
-        </p>
       </div>
     );
   }
@@ -224,15 +238,26 @@ export function RosterView({
   const draggedMon = draggedLocationId ? caughtMons.find((m) => m.locationId === draggedLocationId) : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className={isCompact ? "space-y-3" : "space-y-6"}>
+      <header className={isCompact ? "space-y-0.5" : "space-y-1"}>
+        <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
+          Roster
+        </h1>
+        <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
+          {partyMons.length} in party, {boxMons.length} in box, {deadMons.length} dead
+        </p>
+      </header>
+
       {/* Top Active Party Dock (6 slots) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3" : "p-3.5 sm:p-4"}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 ${isCompact ? "mb-2" : "mb-3"}`}>
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-xs">
               <PartyGroupIcon className="h-4 w-4" />
             </span>
-            <h2 className="text-base font-bold text-slate-900">Active Party ({partyMons.length}/6)</h2>
+            <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
+              Active Party ({partyMons.length}/6)
+            </h2>
           </div>
           <span className="hidden lg:inline text-xs text-slate-500 font-medium">
             Drag to reorder · click to inspect · click inspected pokemon to edit set
@@ -240,7 +265,7 @@ export function RosterView({
           <span className="text-xs text-slate-500 font-medium lg:hidden">Tap any Pokémon to inspect or swap</span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 ${isCompact ? "gap-2" : "gap-2.5 sm:gap-3"}`}>
           {Array.from({ length: 6 }).map((_, index) => {
             const mon = partyMons[index];
             const slotKey: `slot:${string}` = `slot:${mon?.locationId || `empty-${index}`}`;
@@ -251,7 +276,9 @@ export function RosterView({
                 <div
                   key={`empty-slot-${index}`}
                   {...makeDropHandlers(slotKey)}
-                  className={`flex flex-col items-center justify-center h-36 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-3 transition-all ${
+                  className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-3 transition-all ${
+                    isCompact ? "h-32" : "h-36"
+                  } ${
                     isHovered ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500" : ""
                   }`}
                 >
@@ -270,14 +297,18 @@ export function RosterView({
                 onDragStart={(e) => handleDragStart(e, mon.locationId)}
                 onDragEnd={handleDragEnd}
                 onDragOver={(e) => handleDragOver(e, slotKey)}
-                onDragLeave={() => setDropTarget(null)}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null);
+                }}
                 onDrop={(e) => handleDrop(e, slotKey)}
                 onClick={() => handleSelectPokemon(mon.locationId)}
                 title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
-                className={`group relative flex flex-col justify-between h-36 rounded-xl border p-2.5 transition-all cursor-pointer select-none ${
+                className={`group relative flex flex-col justify-between rounded-xl border transition-all cursor-pointer select-none ${
+                  isCompact ? "h-32 p-2" : "h-36 p-2.5"
+                } ${
                   isSelected
-                    ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
-                    : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm"
+                    ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600"
+                    : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs"
                 } ${isHovered ? "ring-2 ring-indigo-500 bg-indigo-50/80" : ""}`}
               >
                 <QuickStatusButton
@@ -290,12 +321,12 @@ export function RosterView({
                   <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">
                     Lv. {mon.record.level ?? "?"}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-medium transition-opacity group-hover:opacity-0">
+                  <span className="hidden text-[10px] text-slate-400 font-medium transition-opacity md:inline md:group-hover:opacity-0">
                     #{index + 1}
                   </span>
                 </div>
                 <div className="flex items-center justify-center">
-                  <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={56} />
+                  <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={isCompact ? 48 : 56} />
                 </div>
                 <div className="text-center overflow-hidden">
                   <p className="text-xs font-bold text-slate-900 truncate">{mon.record.nickname || mon.pokemon.display_name}</p>
@@ -322,7 +353,9 @@ export function RosterView({
         onDrop={(e) => {
           if (draggedLocationId) handleDrop(e, filter === "dead" ? "dead" : "box");
         }}
-        className={`rounded-xl border bg-white p-4 shadow-sm space-y-4 transition-all ${
+        className={`rounded-xl border bg-white shadow-xs transition-all ${
+          isCompact ? "p-3 space-y-3" : "p-4 space-y-4"
+        } ${
           dropTarget === "dead"
             ? "border-rose-400 ring-2 ring-rose-500/40 bg-rose-50/20"
             : dropTarget === "box"
@@ -339,7 +372,7 @@ export function RosterView({
                 {...(tab.dropKey ? makeDropHandlers(tab.dropKey) : {})}
                 onClick={() => setFilter(tab.key)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  filter === tab.key ? "bg-indigo-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 } ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}
               >
                 {tab.label} ({tab.count})
@@ -373,7 +406,7 @@ export function RosterView({
         {displayedGridMons.length === 0 ? (
           <div className="py-12 text-center text-slate-500 text-xs">No Pokémon match your filter criteria.</div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
+          <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 ${isCompact ? "gap-2" : "gap-2.5"}`}>
             {displayedGridMons.map((mon) => {
               const isSelected = activeSelectedMon?.locationId === mon.locationId;
               const status = mon.record.status;
@@ -394,7 +427,19 @@ export function RosterView({
                   draggable
                   onDragStart={(e) => handleDragStart(e, mon.locationId)}
                   onDragEnd={handleDragEnd}
-                  onDragOver={canSwapWithTile ? (e) => { e.stopPropagation(); handleDragOver(e, swapKey); } : undefined}
+                  onDragOver={
+                    canSwapWithTile
+                      ? (e) => {
+                          e.stopPropagation();
+                          handleDragOver(e, swapKey);
+                        }
+                      : draggedLocationId
+                        ? (e) => {
+                            e.stopPropagation();
+                            if (dropTarget !== null) setDropTarget(null);
+                          }
+                        : undefined
+                  }
                   onDragLeave={
                     canSwapWithTile
                       ? (e) => {
@@ -402,17 +447,31 @@ export function RosterView({
                         }
                       : undefined
                   }
-                  onDrop={canSwapWithTile ? (e) => { e.stopPropagation(); handleDrop(e, swapKey); } : undefined}
+                  onDrop={
+                    canSwapWithTile
+                      ? (e) => {
+                          e.stopPropagation();
+                          handleDrop(e, swapKey);
+                        }
+                      : draggedLocationId
+                        ? (e) => {
+                            e.stopPropagation();
+                            handleDragEnd();
+                          }
+                        : undefined
+                  }
                   onClick={() => handleSelectPokemon(mon.locationId)}
                   title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
-                  className={`group relative flex flex-col justify-between h-40 rounded-xl border p-2.5 transition-all cursor-pointer select-none ${
+                  className={`group relative flex flex-col justify-between rounded-xl border transition-all cursor-pointer select-none ${
+                    isCompact ? "h-36 p-2" : "h-40 p-2.5"
+                  } ${
                     isSwapHovered
-                      ? "border-indigo-500 bg-indigo-50/80 shadow-sm ring-2 ring-indigo-500"
+                      ? "border-indigo-500 bg-indigo-50/80 shadow-xs ring-2 ring-indigo-500"
                       : isSelected
-                        ? "border-indigo-600 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-600"
+                        ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600"
                         : isDead
                           ? "border-rose-200 bg-rose-50/30 hover:border-rose-300 opacity-80"
-                          : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm"
+                          : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs"
                   }`}
                 >
                   {status === "box" && (
@@ -441,11 +500,16 @@ export function RosterView({
                     >
                       Lv. {mon.record.level ?? "?"}
                     </span>
-                    {isParty && <span title="In party" className="h-2 w-2 rounded-full bg-indigo-500 transition-opacity group-hover:opacity-0" />}
+                    {isParty && (
+                      <span
+                        title="In party"
+                        className="hidden h-2 w-2 rounded-full bg-indigo-500 transition-opacity md:inline-block md:group-hover:opacity-0"
+                      />
+                    )}
                   </div>
 
                   <div className="flex items-center justify-center">
-                    <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={60} />
+                    <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={isCompact ? 52 : 60} />
                   </div>
 
                   <div className="text-center overflow-hidden">
@@ -488,6 +552,7 @@ export function RosterView({
       <ModalShell
         isOpen={isMobileInspectorOpen && Boolean(activeSelectedMon)}
         onClose={() => setIsMobileInspectorOpen(false)}
+        escapeOptions={{ exclusive: true, preventDefault: true }}
         backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
         panelClassName="ce-sheet-enter flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl"
         headerClassName="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 pt-2.5 pb-2"
