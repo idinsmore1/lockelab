@@ -1,5 +1,5 @@
 /**
- * Stats-ready Hall of Fame / Winning Run export (`catchem-winning-run/v1`).
+ * Stats-ready Hall of Fame / Winning Run export (`lockelab-winning-run/v1`).
  *
  * Designed for ingestion by a future winning-runs statistics application:
  * uses canonical game, rule, Pokémon, ability, nature, item, move, and trainer slugs.
@@ -64,7 +64,7 @@ export interface WinningRunDeathExportEntry {
 }
 
 export interface WinningRunExportV1 {
-  schema: "catchem-winning-run/v1";
+  schema: "lockelab-winning-run/v1";
   exportedAt: string;
   run: {
     id: string;
@@ -118,7 +118,7 @@ export function buildDefaultHallOfFameTeam(run: RunState): HallOfFameMember[] {
 }
 
 /**
- * Build the structured `catchem-winning-run/v1` export payload for a completed run.
+ * Build the structured `lockelab-winning-run/v1` export payload for a completed run.
  */
 export function buildWinningRunExport(
   bundle: GameBundle,
@@ -184,7 +184,7 @@ export function buildWinningRunExport(
   });
 
   const payload: WinningRunExportV1 = {
-    schema: "catchem-winning-run/v1",
+    schema: "lockelab-winning-run/v1",
     exportedAt: new Date().toISOString(),
     run: {
       id: run.id,

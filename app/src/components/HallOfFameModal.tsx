@@ -428,7 +428,7 @@ export function HallOfFameModal({
 
           <div className="space-y-2">
             <div className="text-xs font-semibold text-slate-700">
-              Stats Export Options (<code className="font-mono text-[11px]">catchem-winning-run/v1</code>)
+              Stats Export Options (<code className="font-mono text-[11px]">lockelab-winning-run/v1</code>)
             </div>
             <div className="space-y-1.5 text-xs text-slate-600">
               <label className="flex cursor-pointer items-center gap-2">

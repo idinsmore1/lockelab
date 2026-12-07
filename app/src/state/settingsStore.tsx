@@ -10,7 +10,8 @@ import {
 import { isPlainObject } from "./guards";
 import { loadJson, saveJson } from "./storage";
 
-export const SETTINGS_STORAGE_KEY = "catchem:settings:v1";
+export const SETTINGS_STORAGE_KEY = "lockelab:settings:v1";
+export const LEGACY_SETTINGS_STORAGE_KEY = "catchem:settings:v1";
 
 export type ThemeMode = "light" | "dark";
 
@@ -310,10 +311,16 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
-  const [settings, setSettings] = useState<UserSettingsV1>(() =>
-    loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings),
+export function loadPersistedSettings(): UserSettingsV1 {
+  return loadJson(
+    SETTINGS_STORAGE_KEY,
+    parsePersistedSettings,
+    LEGACY_SETTINGS_STORAGE_KEY,
   );
+}
+
+export function SettingsProvider({ children }: { children: ReactNode }): ReactElement {
+  const [settings, setSettings] = useState<UserSettingsV1>(loadPersistedSettings);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
 
   useEffect(() => {

@@ -617,7 +617,7 @@ function HallOfFameViewImpl({
                 Export Winning Run for Statistics App
               </h2>
               <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
-                catchem-winning-run/v1
+                lockelab-winning-run/v1
               </span>
             </div>
             <p className="text-xs text-slate-500">

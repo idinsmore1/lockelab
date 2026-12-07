@@ -335,10 +335,15 @@ export function tabReducer(
   }
 }
 
-const TAB_STORAGE_PREFIX = "catchem:tabs:v1:";
+const TAB_STORAGE_PREFIX = "lockelab:tabs:v1:";
+const LEGACY_TAB_STORAGE_PREFIX = "catchem:tabs:v1:";
 
 function getTabStorageKey(runId: string): string {
   return `${TAB_STORAGE_PREFIX}${runId}`;
+}
+
+function getLegacyTabStorageKey(runId: string): string {
+  return `${LEGACY_TAB_STORAGE_PREFIX}${runId}`;
 }
 
 function isTabDescriptor(value: unknown): value is TabDescriptor {
@@ -355,30 +360,34 @@ function isTabDescriptor(value: unknown): value is TabDescriptor {
   );
 }
 
-function loadPersistedTabs(
+export function loadPersistedTabs(
   runId: string,
   pinHallOfFame = false,
 ): TabWorkspaceState | null {
-  return loadJson(getTabStorageKey(runId), (raw) => {
-    if (!raw) return null;
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (typeof parsed !== "object" || parsed === null) return null;
-      const record = parsed as Record<string, unknown>;
-      if (!Array.isArray(record.tabs) || typeof record.activeTabId !== "string") {
+  return loadJson(
+    getTabStorageKey(runId),
+    (raw) => {
+      if (!raw) return null;
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (typeof parsed !== "object" || parsed === null) return null;
+        const record = parsed as Record<string, unknown>;
+        if (!Array.isArray(record.tabs) || typeof record.activeTabId !== "string") {
+          return null;
+        }
+        return normalizeWorkspaceState(
+          {
+            tabs: record.tabs.filter(isTabDescriptor),
+            activeTabId: record.activeTabId,
+          },
+          pinHallOfFame,
+        );
+      } catch {
         return null;
       }
-      return normalizeWorkspaceState(
-        {
-          tabs: record.tabs.filter(isTabDescriptor),
-          activeTabId: record.activeTabId,
-        },
-        pinHallOfFame,
-      );
-    } catch {
-      return null;
-    }
-  });
+    },
+    getLegacyTabStorageKey(runId),
+  );
 }
 
 function savePersistedTabs(runId: string, state: TabWorkspaceState): void {

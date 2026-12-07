@@ -1,12 +1,19 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { X, Sparkles, Play, Check, ArrowRight } from "lucide-react";
 import { ModalShell } from "./ModalShell";
+import { readWithLegacyMigration } from "../state/storage";
 
-export const SHORTCUTS_TOUR_STORAGE_KEY = "catchem:shortcuts-tour-seen:v1";
+export const SHORTCUTS_TOUR_STORAGE_KEY = "lockelab:shortcuts-tour-seen:v1";
+export const LEGACY_SHORTCUTS_TOUR_STORAGE_KEY = "catchem:shortcuts-tour-seen:v1";
 
 export function hasSeenShortcutsTour(): boolean {
   try {
-    return localStorage.getItem(SHORTCUTS_TOUR_STORAGE_KEY) === "true";
+    return (
+      readWithLegacyMigration(
+        SHORTCUTS_TOUR_STORAGE_KEY,
+        LEGACY_SHORTCUTS_TOUR_STORAGE_KEY,
+      ) === "true"
+    );
   } catch {
     return false;
   }
@@ -14,7 +21,10 @@ export function hasSeenShortcutsTour(): boolean {
 
 export function markShortcutsTourSeen(): void {
   try {
-    localStorage.setItem(SHORTCUTS_TOUR_STORAGE_KEY, "true");
+    if (typeof globalThis !== "undefined" && globalThis.localStorage) {
+      globalThis.localStorage.setItem(SHORTCUTS_TOUR_STORAGE_KEY, "true");
+      globalThis.localStorage.removeItem(LEGACY_SHORTCUTS_TOUR_STORAGE_KEY);
+    }
   } catch {
     // Ignore storage errors (private mode / quotas)
   }

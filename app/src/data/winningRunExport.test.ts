@@ -197,7 +197,7 @@ describe("Boss victory eligibility & final Champion detection", () => {
 describe("buildWinningRunExport", () => {
   const dexIndex = buildDerivedDexIndex(MINI_BUNDLE);
 
-  it("produces a catchem-winning-run/v1 payload honoring all export options", () => {
+  it("produces a lockelab-winning-run/v1 payload honoring all export options", () => {
     const run = createNewRun(MINI_BUNDLE.meta.id, "Kanto Attempt #4", [
       "first-encounter",
       "set-mode",
@@ -236,7 +236,7 @@ describe("buildWinningRunExport", () => {
       stripNicknames: false,
     });
 
-    expect(full.schema).toBe("catchem-winning-run/v1");
+    expect(full.schema).toBe("lockelab-winning-run/v1");
     expect(full.run.gameId).toBe(MINI_BUNDLE.meta.id);
     expect(full.run.summary.gauntletSurvivors).toBe(1);
     expect(full.run.summary.totalDeaths).toBe(1);

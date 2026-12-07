@@ -929,7 +929,7 @@ function AppContent(): ReactElement {
     const json = exportAllRunsJson();
     if (!json) return;
     const date = new Date().toISOString().slice(0, 10);
-    downloadJsonFile(`catchem-all-runs-${date}.json`, json);
+    downloadJsonFile(`lockelab-all-runs-${date}.json`, json);
     showToast("info", `Exported ${runs.length} ${runs.length === 1 ? "run" : "runs"}.`);
   }, [exportAllRunsJson, runs.length, showToast]);
 

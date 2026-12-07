@@ -20,8 +20,10 @@ import type {
 import { isPlainObject } from "./guards";
 import { loadJson, saveJson } from "./storage";
 
-export const RUNS_STORAGE_KEY = "catchem:runs:v1";
-const TAB_STORAGE_KEY_PREFIX = "catchem:tabs:v1:";
+export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
+export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
+const TAB_STORAGE_KEY_PREFIX = "lockelab:tabs:v1:";
+const LEGACY_TAB_STORAGE_KEY_PREFIX = "catchem:tabs:v1:";
 
 const EMPTY_PERSISTED_RUNS: PersistedRunsV1 = {
   version: 1,
@@ -985,37 +987,41 @@ function emptyRuns(): PersistedRunsV1 {
  * Safely load persisted runs from `localStorage`, validating shape and falling back cleanly.
  */
 export function loadPersistedRuns(): PersistedRunsV1 {
-  return loadJson(RUNS_STORAGE_KEY, (raw) => {
-    if (!raw) return emptyRuns();
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        !isPlainObject(parsed) ||
-        parsed.version !== 1 ||
-        !Array.isArray(parsed.runs)
-      ) {
+  return loadJson(
+    RUNS_STORAGE_KEY,
+    (raw) => {
+      if (!raw) return emptyRuns();
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          !isPlainObject(parsed) ||
+          parsed.version !== 1 ||
+          !Array.isArray(parsed.runs)
+        ) {
+          return emptyRuns();
+        }
+
+        const runs: RunState[] = [];
+        for (const item of parsed.runs) {
+          const validated = validateAndCloneRunFields(item);
+          if (validated.ok && validated.data.id) {
+            runs.push(toRunState(validated.data, validated.data.id));
+          }
+        }
+
+        const activeRunId =
+          typeof parsed.activeRunId === "string" &&
+          runs.some((run) => run.id === parsed.activeRunId)
+            ? parsed.activeRunId
+            : (runs[0]?.id ?? null);
+
+        return { version: 1, activeRunId, runs };
+      } catch {
         return emptyRuns();
       }
-
-      const runs: RunState[] = [];
-      for (const item of parsed.runs) {
-        const validated = validateAndCloneRunFields(item);
-        if (validated.ok && validated.data.id) {
-          runs.push(toRunState(validated.data, validated.data.id));
-        }
-      }
-
-      const activeRunId =
-        typeof parsed.activeRunId === "string" &&
-        runs.some((run) => run.id === parsed.activeRunId)
-          ? parsed.activeRunId
-          : (runs[0]?.id ?? null);
-
-      return { version: 1, activeRunId, runs };
-    } catch {
-      return emptyRuns();
-    }
-  });
+    },
+    LEGACY_RUNS_STORAGE_KEY,
+  );
 }
 
 /**
@@ -1031,7 +1037,7 @@ export function savePersistedRuns(state: PersistedRunsV1): void {
 export function exportRunToJson(run: RunState): string {
   return JSON.stringify(
     {
-      format: "catchem-run-v1",
+      format: "lockelab-run-v1",
       run,
     },
     null,
@@ -1045,7 +1051,7 @@ export function exportRunToJson(run: RunState): string {
 export function exportAllRunsToJson(state: PersistedRunsV1): string {
   return JSON.stringify(
     {
-      format: "catchem-runs-v1",
+      format: "lockelab-runs-v1",
       exportedAt: new Date().toISOString(),
       activeRunId: state.activeRunId,
       runs: state.runs,
@@ -1054,6 +1060,11 @@ export function exportAllRunsToJson(state: PersistedRunsV1): string {
     2,
   );
 }
+
+const ACCEPTED_RUN_EXPORT_FORMATS: ReadonlySet<unknown> = new Set([
+  "lockelab-run-v1",
+  "catchem-run-v1",
+]);
 
 /**
  * Parse and validate an imported run JSON string, assigning a fresh run id on success.
@@ -1074,7 +1085,7 @@ export function parseImportedRunJson(
 
   let candidate: unknown = parsed;
   if ("format" in parsed) {
-    if (parsed.format !== "catchem-run-v1") {
+    if (!ACCEPTED_RUN_EXPORT_FORMATS.has(parsed.format)) {
       return {
         ok: false,
         error: `Unsupported export format: '${String(parsed.format)}'.`,
@@ -1204,6 +1215,9 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
         try {
           if (typeof globalThis !== "undefined" && globalThis.localStorage) {
             globalThis.localStorage.removeItem(`${TAB_STORAGE_KEY_PREFIX}${runId}`);
+            globalThis.localStorage.removeItem(
+              `${LEGACY_TAB_STORAGE_KEY_PREFIX}${runId}`,
+            );
           }
         } catch {
           // Ignore storage errors in restricted environments

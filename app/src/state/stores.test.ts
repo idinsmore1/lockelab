@@ -3,12 +3,16 @@ import {
   INITIAL_TAB_STATE,
   decodeTabHash,
   encodeTabHash,
+  loadPersistedTabs,
   tabReducer,
 } from "./tabStore.tsx";
 import {
+  LEGACY_RUNS_STORAGE_KEY,
+  RUNS_STORAGE_KEY,
   createNewRun,
   exportAllRunsToJson,
   exportRunToJson,
+  loadPersistedRuns,
   parseImportedRunJson,
   runReducer,
   runStoreReducer,
@@ -16,7 +20,10 @@ import {
 } from "./runStore.tsx";
 import {
   DEFAULT_SETTINGS,
+  LEGACY_SETTINGS_STORAGE_KEY,
+  SETTINGS_STORAGE_KEY,
   THEMES,
+  loadPersistedSettings,
   parsePersistedSettings,
   resolveEffectiveTheme,
 } from "./settingsStore.tsx";
@@ -391,6 +398,9 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     ];
 
     const json = exportRunToJson(baseRun);
+    expect((JSON.parse(json) as { format: string }).format).toBe(
+      "lockelab-run-v1",
+    );
     const parsed = parseImportedRunJson(json);
 
     expect(parsed.ok).toBe(true);
@@ -414,7 +424,7 @@ describe("exportRunToJson and parseImportedRunJson", () => {
 
     const missingFields = parseImportedRunJson(
       JSON.stringify({
-        format: "catchem-run-v1",
+        format: "lockelab-run-v1",
         run: {
           name: "Missing gameId",
           rules: [],
@@ -431,7 +441,7 @@ describe("exportRunToJson and parseImportedRunJson", () => {
 
   it("normalizes partyOrder and enforces MAX_PARTY_SIZE (6) on corrupted/hand-edited imports", () => {
     const rawRun = {
-      format: "catchem-run-v1",
+      format: "lockelab-run-v1",
       run: {
         name: "Hand Edited Run",
         gameId: "platinum",
@@ -485,9 +495,32 @@ describe("exportRunToJson and parseImportedRunJson", () => {
       activeRunId: string;
       runs: Array<{ id: string }>;
     };
-    expect(parsed.format).toBe("catchem-runs-v1");
+    expect(parsed.format).toBe("lockelab-runs-v1");
     expect(parsed.activeRunId).toBe(run2.id);
     expect(parsed.runs.map((r) => r.id)).toEqual([run1.id, run2.id]);
+  });
+
+  it("imports legacy catchem-run-v1 JSON backups cleanly", () => {
+    const baseRun = createNewRun("emerald", "Legacy Run", ["first-encounter"]);
+    baseRun.encounters["hoenn-route-101"] = makeEncounter(
+      "hoenn-route-101",
+      "poochyena",
+      "party",
+    );
+
+    const legacyJson = JSON.stringify({
+      format: "catchem-run-v1",
+      run: baseRun,
+    });
+    const parsed = parseImportedRunJson(legacyJson);
+
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(parsed.run.id).not.toBe(baseRun.id);
+    expect(parsed.run.name).toBe("Legacy Run");
+    expect(parsed.run.gameId).toBe("emerald");
+    expect(parsed.run.encounters).toEqual(baseRun.encounters);
   });
 });
 
@@ -907,5 +940,122 @@ describe("settingsStore helpers", () => {
         true,
       ),
     ).toBe("viridian");
+  });
+});
+
+function createMemoryStorage(): Storage {
+  const data = new Map<string, string>();
+  return {
+    get length() {
+      return data.size;
+    },
+    clear() {
+      data.clear();
+    },
+    getItem(key: string) {
+      return data.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(data.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      data.delete(key);
+    },
+    setItem(key: string, value: string) {
+      data.set(key, String(value));
+    },
+  };
+}
+
+function withMockLocalStorage(fn: (storage: Storage) => void): void {
+  const storage = createMemoryStorage();
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    fn(storage);
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, "localStorage", original);
+    } else {
+      delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
+  }
+}
+
+describe("legacy localStorage migration", () => {
+  it("migrates legacy catchem:runs:v1 and catchem:tabs:v1:* keys to lockelab:* on load", () => {
+    withMockLocalStorage((storage) => {
+      const legacyRun = createNewRun("platinum", "Migrated Run", [
+        "first-encounter",
+      ]);
+      const legacyRunsPayload: PersistedRunsV1 = {
+        version: 1,
+        activeRunId: legacyRun.id,
+        runs: [legacyRun],
+      };
+      storage.setItem(
+        LEGACY_RUNS_STORAGE_KEY,
+        JSON.stringify(legacyRunsPayload),
+      );
+
+      const loadedRuns = loadPersistedRuns();
+      expect(loadedRuns.activeRunId).toBe(legacyRun.id);
+      expect(loadedRuns.runs).toHaveLength(1);
+      expect(loadedRuns.runs[0].name).toBe("Migrated Run");
+      expect(storage.getItem(RUNS_STORAGE_KEY)).not.toBeNull();
+      expect(storage.getItem(LEGACY_RUNS_STORAGE_KEY)).toBeNull();
+
+      const legacyTab: TabDescriptor = {
+        id: makeTabId("pokemon", "starly"),
+        kind: "pokemon",
+        slug: "starly",
+        label: "Starly",
+      };
+      storage.setItem(
+        `catchem:tabs:v1:${legacyRun.id}`,
+        JSON.stringify({
+          tabs: [RUN_TAB, ROSTER_TAB, legacyTab],
+          activeTabId: legacyTab.id,
+        }),
+      );
+
+      const loadedTabs = loadPersistedTabs(legacyRun.id);
+      expect(loadedTabs?.activeTabId).toBe(legacyTab.id);
+      expect(storage.getItem(`lockelab:tabs:v1:${legacyRun.id}`)).not.toBeNull();
+      expect(storage.getItem(`catchem:tabs:v1:${legacyRun.id}`)).toBeNull();
+    });
+  });
+
+  it("migrates legacy catchem:settings:v1 to lockelab:settings:v1 on load", () => {
+    withMockLocalStorage((storage) => {
+      storage.setItem(
+        LEGACY_SETTINGS_STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          theme: "gengar",
+          accent: "violet",
+          density: "compact",
+          runLayout: "stacked",
+          followSystem: false,
+          showLeagueBosses: true,
+          showStoryBattles: true,
+          promptBossVictoryTeam: false,
+        }),
+      );
+
+      const loaded = loadPersistedSettings();
+      expect(loaded.theme).toBe("gengar");
+      expect(loaded.accent).toBe("violet");
+      expect(loaded.density).toBe("compact");
+      expect(loaded.runLayout).toBe("stacked");
+      expect(loaded.showLeagueBosses).toBe(true);
+      expect(loaded.promptBossVictoryTeam).toBe(false);
+      expect(storage.getItem(SETTINGS_STORAGE_KEY)).not.toBeNull();
+      expect(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)).toBeNull();
+    });
   });
 });

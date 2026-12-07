@@ -11,7 +11,10 @@
     <script>
       (function () {
         try {
-          var raw = localStorage.getItem("catchem:settings:v1");
+          var raw = localStorage.getItem("lockelab:settings:v1");
+          if (raw === null) {
+            raw = localStorage.getItem("catchem:settings:v1");
+          }
           if (!raw) return;
           var parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== "object") return;
