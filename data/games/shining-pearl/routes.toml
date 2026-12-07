@@ -39,7 +39,12 @@ name = "Lake Verity"
 story_order = 4
 is_encounter_area = true
 nearby = [{ location_id = "sinnoh-route-201", direction = "East" }]
-trainer_ids = ["mars-2-lake-verity"]
+trainer_ids = [
+  "grunt-1-double-lake-verity",
+  "grunt-3-lake-verity",
+  "grunt-4-lake-verity",
+  "mars-2-lake-verity",
+]
 
 [lake-verity.encounters]
 grass = [
@@ -60,6 +65,20 @@ nearby = [
   { location_id = "sinnoh-route-202", direction = "North" },
   { location_id = "sinnoh-route-219", direction = "South" },
 ]
+trainer_ids = [
+  "lucas-3-chimchar",
+  "lucas-3-piplup",
+  "lucas-3-turtwig",
+  "lucas-4-chimchar",
+  "lucas-4-piplup",
+  "lucas-4-turtwig",
+  "dawn-3-chimchar",
+  "dawn-3-piplup",
+  "dawn-3-turtwig",
+  "dawn-4-chimchar",
+  "dawn-4-piplup",
+  "dawn-4-turtwig",
+]
 
 [sinnoh-route-202]
 name = "Route 202"
@@ -68,6 +87,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "sandgem-town", direction = "South" },
   { location_id = "jubilife-city", direction = "North" },
+]
+trainer_ids = [
+  "youngster-tristan",
+  "lass-natalie",
+  "youngster-logan",
+  "lucas-1-chimchar",
+  "lucas-1-piplup",
+  "lucas-1-turtwig",
+  "dawn-1-chimchar",
+  "dawn-1-piplup",
+  "dawn-1-turtwig",
 ]
 
 [sinnoh-route-202.encounters]
@@ -87,6 +117,17 @@ nearby = [
   { location_id = "sinnoh-route-204", direction = "North" },
   { location_id = "sinnoh-route-218", direction = "West" },
 ]
+trainer_ids = [
+  "school-kid-harrison",
+  "school-kid-christine",
+  "grunt-jubilife-double",
+  "reporter-kinsey",
+  "cameraman-tevin",
+  "interviewers-roxy-oli",
+  "poke-kid-ariel",
+  "guitarist-arturo",
+  "idol-grace",
+]
 
 [sinnoh-route-203]
 name = "Route 203"
@@ -100,6 +141,11 @@ trainer_ids = [
   "rival-1-piplup-r203",
   "rival-1-turtwig-r203",
   "rival-1-chimchar-r203",
+  "youngster-michael",
+  "youngster-dallas",
+  "lass-kaitlin",
+  "youngster-sebastian",
+  "lass-madeline",
 ]
 
 [sinnoh-route-203.encounters]
@@ -119,6 +165,11 @@ nearby = [
   { location_id = "sinnoh-route-203", direction = "West" },
   { location_id = "oreburgh-city", direction = "East" },
 ]
+trainer_ids = [
+  "camper-curtis",
+  "picnicker-diana",
+  "veteran-grant",
+]
 
 [oreburgh-gate.encounters]
 grass = [
@@ -136,13 +187,21 @@ nearby = [
   { location_id = "oreburgh-mine", direction = "South" },
   { location_id = "sinnoh-route-207", direction = "North" },
 ]
-trainer_ids = ["leader-roark"]
+trainer_ids = [
+  "youngster-jonathon",
+  "youngster-darius",
+  "leader-roark",
+]
 
 [oreburgh-mine]
 name = "Oreburgh Mine"
 story_order = 11
 is_encounter_area = true
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
+trainer_ids = [
+  "worker-mason",
+  "worker-colin",
+]
 
 [oreburgh-mine.encounters]
 grass = [
@@ -159,6 +218,14 @@ nearby = [
   { location_id = "jubilife-city", direction = "South" },
   { location_id = "ravaged-path", direction = "North" },
   { location_id = "floaroma-town", direction = "North" },
+]
+trainer_ids = [
+  "lass-sarah",
+  "youngster-tyler",
+  "lass-samantha",
+  "aroma-lady-teighler",
+  "bug-catcher-brandon",
+  "twins-liz-liv",
 ]
 
 [sinnoh-route-204.encounters]
@@ -198,13 +265,22 @@ name = "Floaroma Meadow"
 story_order = 15
 is_encounter_area = false
 nearby = [{ location_id = "floaroma-town", direction = "South" }]
+trainer_ids = [
+  "grunt-1-floaroma-meadow",
+  "grunt-2-floaroma-meadow",
+]
 
 [valley-windworks]
 name = "Valley Windworks"
 story_order = 16
 is_encounter_area = true
 nearby = [{ location_id = "floaroma-town", direction = "West" }]
-trainer_ids = ["mars-1-valley-windworks"]
+trainer_ids = [
+  "grunt-valley-windworks-exterior",
+  "grunt-1-valley-windworks",
+  "grunt-2-valley-windworks",
+  "mars-1-valley-windworks",
+]
 
 [valley-windworks.encounters]
 grass = [
@@ -223,6 +299,19 @@ nearby = [
   { location_id = "eterna-forest", direction = "North" },
   { location_id = "eterna-city", direction = "East" },
 ]
+trainer_ids = [
+  "camper-jacob",
+  "hiker-daniel",
+  "aroma-lady-elizabeth",
+  "camper-zackary",
+  "picnicker-siena",
+  "hiker-nicholas",
+  "battle-girl-kelsey",
+  "picnicker-karina",
+  "fisher-joseph",
+  "fisher-andrew",
+  "fisher-zachary",
+]
 
 [sinnoh-route-205.encounters]
 grass = [
@@ -239,6 +328,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "sinnoh-route-205", direction = "South" },
   { location_id = "old-chateau", direction = "North" },
+]
+trainer_ids = [
+  "bug-catcher-jack",
+  "lass-briana",
+  "psychic-elijah",
+  "psychic-lindsey",
+  "bug-catcher-phillip",
+  "bug-catcher-donald",
+  "psychic-kody",
+  "psychic-rachael",
+  "pokemon-trainer-cheryl",
 ]
 
 [eterna-forest.encounters]
@@ -270,7 +370,17 @@ nearby = [
   { location_id = "sinnoh-route-206", direction = "South" },
 ]
 trainer_ids = [
+  "lass-caroline",
+  "aroma-lady-jenna",
+  "aroma-lady-angela",
+  "beauty-lindsay",
   "leader-gardenia",
+  "grunt-1-eterna-building-1f",
+  "grunt-2-eterna-building-1f",
+  "grunt-3-eterna-building-2f",
+  "grunt-4-eterna-building-2f",
+  "grunt-5-eterna-building-3f",
+  "scientist-travon",
   "jupiter-1-tgeb",
 ]
 
@@ -282,6 +392,15 @@ nearby = [
   { location_id = "eterna-city", direction = "West" },
   { location_id = "mt-coronet", direction = "East" },
   { location_id = "celestic-town", direction = "East" },
+]
+trainer_ids = [
+  "ninja-boy-zach",
+  "hiker-louis",
+  "bird-keeper-alexandra",
+  "black-belt-sean",
+  "bird-keeper-katherine",
+  "ruin-maniac-harry",
+  "ninja-boy-nick",
 ]
 
 [sinnoh-route-211.encounters]
@@ -301,6 +420,17 @@ nearby = [
   { location_id = "wayward-cave", direction = "North" },
   { location_id = "sinnoh-route-207", direction = "South" },
 ]
+trainer_ids = [
+  "cyclist-axel",
+  "cyclist-megan",
+  "cyclist-james",
+  "cyclist-nicole",
+  "cyclist-john",
+  "cyclist-ryan",
+  "cyclist-rachel",
+  "cyclist-kayla",
+  "hiker-theodore",
+]
 
 [sinnoh-route-206.encounters]
 grass = [
@@ -315,6 +445,19 @@ name = "Wayward Cave"
 story_order = 23
 is_encounter_area = true
 nearby = [{ location_id = "sinnoh-route-206", direction = "South" }]
+trainer_ids = [
+  "hiker-reginald",
+  "hiker-lorenzo",
+  "lass-cassidy",
+  "youngster-wayne",
+  "picnicker-tori",
+  "camper-diego",
+  "picnicker-ana",
+  "camper-parker",
+  "collector-terry",
+  "ruin-maniac-gerald",
+  "pokemon-trainer-mira",
+]
 
 [wayward-cave.encounters]
 grass = [
@@ -332,6 +475,14 @@ nearby = [
   { location_id = "oreburgh-city", direction = "South" },
   { location_id = "sinnoh-route-206", direction = "North" },
   { location_id = "mt-coronet", direction = "East" },
+]
+trainer_ids = [
+  "camper-anthony",
+  "picnicker-lauren",
+  "hiker-justin",
+  "youngster-austin",
+  "hiker-kevyn",
+  "battle-girl-helen",
 ]
 
 [sinnoh-route-207.encounters]
@@ -353,6 +504,18 @@ nearby = [
   { location_id = "sinnoh-route-216", direction = "North" },
   { location_id = "spear-pillar", direction = "North" },
 ]
+trainer_ids = [
+  "grunt-1-mt-cornet-3f",
+  "grunt-2-mt-cornet-3f",
+  "grunt-3-mt-cornet-4f",
+  "grunt-4-mt-cornet-4f",
+  "grunt-5-mt-cornet-4f",
+  "grunt-6-mt-cornet-4f",
+  "grunt-7-mt-cornet-4f",
+  "grunt-8-mt-cornet-5f",
+  "grunt-9-mt-cornet-5f",
+  "grunt-10-mt-cornet-6f",
+]
 
 [mt-coronet.encounters]
 grass = [
@@ -370,6 +533,16 @@ is_encounter_area = true
 nearby = [
   { location_id = "mt-coronet", direction = "West" },
   { location_id = "hearthome-city", direction = "East" },
+]
+trainer_ids = [
+  "hiker-robert",
+  "black-belt-kyle",
+  "hiker-jonathan",
+  "aroma-lady-hannah",
+  "artist-william",
+  "fisher-cody",
+  "artist-kevin",
+  "hiker-alexander",
 ]
 
 [sinnoh-route-208.encounters]
@@ -393,6 +566,14 @@ trainer_ids = [
   "rival-2-piplup-hearthome",
   "rival-2-turtwig-hearthome",
   "rival-2-chimchar-hearthome",
+  "youngster-donny",
+  "lass-molly",
+  "picnicker-cheyenne",
+  "camper-drew",
+  "school-kid-chance",
+  "school-kid-mackenzie",
+  "ace-trainer-allen",
+  "ace-trainer-catherine",
   "leader-fantina",
 ]
 
@@ -404,6 +585,16 @@ nearby = [
   { location_id = "hearthome-city", direction = "West" },
   { location_id = "lost-tower", direction = "East" },
   { location_id = "solaceon-town", direction = "North" },
+]
+trainer_ids = [
+  "pokemon-breeder-albert",
+  "jogger-richard",
+  "twins-emma-lil",
+  "poke-kid-danielle",
+  "jogger-raul",
+  "pokemon-breeder-jennifer",
+  "cowgirl-shelley",
+  "young-couple-ty-and-sue",
 ]
 
 [sinnoh-route-209.encounters]
@@ -420,6 +611,14 @@ name = "Lost Tower"
 story_order = 29
 is_encounter_area = true
 nearby = [{ location_id = "sinnoh-route-209", direction = "West" }]
+trainer_ids = [
+  "youngster-oliver",
+  "roughneck-kirby",
+  "poke-fan-leonard",
+  "poke-fan-rebekah",
+  "ranchers-beth-bob",
+  "young-couple-mike-nat",
+]
 
 [lost-tower.encounters]
 grass = [
@@ -443,6 +642,9 @@ name = "Solaceon Ruins"
 story_order = 31
 is_encounter_area = true
 nearby = [{ location_id = "solaceon-town", direction = "West" }]
+trainer_ids = [
+  "ruin-maniac-karl",
+]
 
 [solaceon-ruins.encounters]
 grass = [{ pokemon_id = "unown", min_level = 14, max_level = 26, rate = 100 }]
@@ -455,6 +657,29 @@ nearby = [
   { location_id = "solaceon-town", direction = "South" },
   { location_id = "sinnoh-route-215", direction = "East" },
   { location_id = "celestic-town", direction = "West" },
+]
+trainer_ids = [
+  "jogger-wyatt",
+  "rancher-marco",
+  "ranchers-ava-matt",
+  "twins-teri-tia",
+  "pokemon-breeder-kahlil",
+  "pokemon-breeder-amber",
+  "waitress-kati",
+  "collector-edwin",
+  "collector-fernando",
+  "ninja-boy-fabian",
+  "ninja-boy-brennan",
+  "ninja-boy-bruce",
+  "ninja-boy-joel",
+  "ace-trainer-alyssa",
+  "double-team-zac-and-jen",
+  "ace-trainer-ernest",
+  "black-belt-adam",
+  "ninja-boy-nathan",
+  "bird-keeper-brianna",
+  "veteran-brian",
+  "dragon-tamer-patrick",
 ]
 
 [sinnoh-route-210.encounters]
@@ -472,6 +697,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "sinnoh-route-210", direction = "West" },
   { location_id = "veilstone-city", direction = "East" },
+]
+trainer_ids = [
+  "ruin-maniac-calvin",
+  "jogger-craig",
+  "black-belt-derek",
+  "black-belt-gregory",
+  "black-belt-nathaniel",
+  "jogger-scott",
+  "ace-trainer-dennis",
+  "ace-trainer-maya",
+  "ninja-boy-davey",
 ]
 
 [sinnoh-route-215.encounters]
@@ -491,7 +727,32 @@ nearby = [
   { location_id = "sinnoh-route-214", direction = "South" },
   { location_id = "galactic-hq", direction = "North" },
 ]
-trainer_ids = ["leader-maylene"]
+trainer_ids = [
+  "black-belt-darren",
+  "black-belt-jeffery",
+  "black-belt-rafael",
+  "black-belt-colby",
+  "leader-maylene",
+  "grunt-double-veilstone",
+  "grunt-1-warehouse",
+  "grunt-2-warehouse",
+  "grunt-1-hq",
+  "grunt-2-hq",
+  "scientist-fredrick",
+  "grunt-3-hq",
+  "grunt-4-hq",
+  "grunt-5-hq",
+  "grunt-6-hq",
+  "scientist-darrius",
+  "grunt-7-hq",
+  "grunt-8-hq",
+  "lucas-2-turtwig",
+  "lucas-2-chimchar",
+  "lucas-2-piplup",
+  "dawn-2-turtwig",
+  "dawn-2-chimchar",
+  "dawn-2-piplup",
+]
 
 [sinnoh-route-214]
 name = "Route 214"
@@ -500,6 +761,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "veilstone-city", direction = "North" },
   { location_id = "valor-lakefront", direction = "South" },
+]
+trainer_ids = [
+  "psychic-abigail",
+  "pi-carlos",
+  "beauty-devon",
+  "collector-brady",
+  "psychic-mitchell",
+  "ruin-maniac-bryan",
+  "collector-jamal",
+  "ruin-maniac-hunter",
+  "collector-douglas",
 ]
 
 [sinnoh-route-214.encounters]
@@ -520,6 +792,27 @@ nearby = [
   { location_id = "sinnoh-route-213", direction = "South" },
   { location_id = "sinnoh-route-222", direction = "East" },
 ]
+trainer_ids = [
+  "artist-ismael",
+  "beauty-harley",
+  "rich-boy-roman",
+  "lady-kylie",
+  "gentleman-leonardo",
+  "madame-rebecca",
+  "collector-eugene",
+  "aroma-lady-alison",
+  "school-kid-esteban",
+  "poke-fan-meredith",
+  "veteran-emanuel",
+  "lass-blythe",
+  "cameraman-darryl",
+  "reporter-valerie",
+  "pi-kendrick",
+  "beauty-gabriella",
+  "scientist-emilio",
+  "pokemon-breeder-kaylee",
+  "grunt-v-lakefront",
+]
 
 [valor-lakefront.encounters]
 grass = [
@@ -536,6 +829,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "valor-lakefront", direction = "East" },
   { location_id = "pastoria-city", direction = "West" },
+]
+trainer_ids = [
+  "tuber-chelsea",
+  "tuber-jared",
+  "fisher-kenneth",
+  "beauty-cyndy",
+  "swimmer-haley",
+  "swimmer-sheltin",
+  "sailor-paul",
+  "swimmer-evan",
+  "swimmer-mary",
 ]
 
 [sinnoh-route-213.encounters]
@@ -555,10 +859,16 @@ nearby = [
   { location_id = "sinnoh-route-212", direction = "West" },
 ]
 trainer_ids = [
+  "tuber-jacky",
+  "fisher-walter",
+  "sailor-damian",
+  "tuber-caitlyn",
+  "fisher-erick",
+  "sailor-samson",
+  "leader-wake",
   "rival-3-piplup-pastoria-city",
   "rival-3-turtwig-pastoria-city",
   "rival-3-chimchar-pastoria-city",
-  "leader-wake",
 ]
 
 [great-marsh]
@@ -584,6 +894,27 @@ nearby = [
   { location_id = "pastoria-city", direction = "East" },
   { location_id = "hearthome-city", direction = "North" },
 ]
+trainer_ids = [
+  "pokemon-ranger-jeffrey-allison",
+  "scientist-stefano",
+  "police-officer-danny",
+  "collector-dominique",
+  "fisher-travis",
+  "fisher-cameron",
+  "fisher-juan",
+  "parasol-lady-alexa",
+  "pokemon-ranger-taylor",
+  "scientist-shaun",
+  "parasol-lady-sabrina",
+  "police-officer-bobby",
+  "police-officer-alex",
+  "police-officer-dylan",
+  "madame-reina",
+  "gentleman-jeremy",
+  "police-officer-caleb",
+  "rich-boy-jason",
+  "lady-melissa",
+]
 
 [sinnoh-route-212.encounters]
 grass = [
@@ -601,7 +932,11 @@ nearby = [
   { location_id = "sinnoh-route-210", direction = "East" },
   { location_id = "sinnoh-route-211", direction = "West" },
 ]
-trainer_ids = ["cyrus-1-celestic-ruins"]
+trainer_ids = [
+  "grunt-celestic-town",
+  "clown-lee",
+  "cyrus-1-celestic-ruins",
+]
 
 [sinnoh-route-218]
 name = "Route 218"
@@ -610,6 +945,12 @@ is_encounter_area = true
 nearby = [
   { location_id = "jubilife-city", direction = "East" },
   { location_id = "canalave-city", direction = "West" },
+]
+trainer_ids = [
+  "fisher-miguel",
+  "fisher-luc",
+  "sailor-skyler",
+  "guitarist-tony",
 ]
 
 [sinnoh-route-218.encounters]
@@ -635,6 +976,13 @@ trainer_ids = [
   "rival-4-piplup-canalave-city",
   "rival-4-turtwig-canalave-city",
   "rival-4-chimchar-canalave-city",
+  "black-belt-ricky",
+  "worker-gary",
+  "worker-jackson",
+  "ace-trainer-cesar",
+  "worker-gerardo",
+  "black-belt-david",
+  "ace-trainer-breanna",
   "leader-byron",
 ]
 
@@ -643,6 +991,22 @@ name = "Iron Island"
 story_order = 44
 is_encounter_area = true
 nearby = [{ location_id = "canalave-city", direction = "East" }]
+trainer_ids = [
+  "camper-lawrence",
+  "picnicker-summer",
+  "worker-willy",
+  "worker-braden",
+  "hiker-damon",
+  "hiker-maurice",
+  "black-belt-kendal",
+  "battle-girl-tylor",
+  "worker-brendon",
+  "worker-quentin",
+  "ace-trainer-jonah",
+  "ace-trainer-brenda",
+  "grunt-1-iron-islands-double",
+  "pokemon-trainer-riley",
+]
 
 [iron-island.encounters]
 grass = [
@@ -657,7 +1021,12 @@ name = "Lake Valor"
 story_order = 45
 is_encounter_area = true
 nearby = [{ location_id = "valor-lakefront", direction = "East" }]
-trainer_ids = ["saturn-1-lake-valor"]
+trainer_ids = [
+  "grunt-1-lake-valor",
+  "grunt-2-lake-valor",
+  "grunt-3-lake-valor",
+  "saturn-1-lake-valor",
+]
 
 [lake-valor.encounters]
 grass = [
@@ -673,6 +1042,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "mt-coronet", direction = "South" },
   { location_id = "sinnoh-route-217", direction = "North" },
+]
+trainer_ids = [
+  "ace-trainer-blake",
+  "ace-trainer-maria",
+  "ace-trainer-laura",
+  "skier-edward",
+  "ace-trainer-garrett",
+  "black-belt-philip",
+  "skier-bradley",
+  "skier-kaitlyn",
+  "skier-andrea",
 ]
 
 [sinnoh-route-216.encounters]
@@ -690,6 +1070,17 @@ is_encounter_area = true
 nearby = [
   { location_id = "sinnoh-route-216", direction = "South" },
   { location_id = "acuity-lakefront", direction = "North" },
+]
+trainer_ids = [
+  "ace-trainer-dalton",
+  "skier-shawn",
+  "ninja-boy-antonio",
+  "skier-madison",
+  "ninja-boy-ethan",
+  "skier-bjorn",
+  "skier-lexie",
+  "black-belt-luke",
+  "ace-trainer-olivia",
 ]
 
 [sinnoh-route-217.encounters]
@@ -722,7 +1113,15 @@ name = "Snowpoint City"
 story_order = 49
 is_encounter_area = false
 nearby = [{ location_id = "acuity-lakefront", direction = "West" }]
-trainer_ids = ["leader-candice"]
+trainer_ids = [
+  "ace-trainer-anton",
+  "ace-trainer-alicia",
+  "ace-trainer-savannah",
+  "ace-trainer-sergio",
+  "ace-trainer-brenna",
+  "ace-trainer-isaiah",
+  "leader-candice",
+]
 
 [lake-acuity]
 name = "Lake Acuity"
@@ -753,6 +1152,7 @@ story_order = 52
 is_encounter_area = true
 nearby = [{ location_id = "mt-coronet", direction = "South" }]
 trainer_ids = [
+  "grunt-double-spear-pillar",
   "mars-and-jupiter-spear-pillar",
   "cyrus-3-spear-pillar",
 ]
@@ -767,6 +1167,20 @@ is_encounter_area = true
 nearby = [
   { location_id = "valor-lakefront", direction = "West" },
   { location_id = "sunyshore-city", direction = "East" },
+]
+trainer_ids = [
+  "rich-boy-trey",
+  "beauty-nicola",
+  "police-officer-thomas",
+  "sailor-marc",
+  "tuber-conner",
+  "sailor-luther",
+  "fisher-alec",
+  "fisher-george",
+  "fisher-brett",
+  "fisher-cole",
+  "tuber-holly",
+  "poke-kid-janet",
 ]
 
 [sinnoh-route-222.encounters]
@@ -785,7 +1199,17 @@ nearby = [
   { location_id = "sinnoh-route-222", direction = "West" },
   { location_id = "sinnoh-sea-route-223", direction = "North" },
 ]
-trainer_ids = ["leader-volkner"]
+trainer_ids = [
+  "school-kid-tiera",
+  "school-kid-forrest",
+  "guitarist-jerry",
+  "poke-kid-meghan",
+  "guitarist-lonnie",
+  "ace-trainer-destiny",
+  "guitarist-preston",
+  "ace-trainer-zachery",
+  "leader-volkner",
+]
 
 [sinnoh-sea-route-223]
 name = "Route 223"
@@ -811,6 +1235,37 @@ nearby = [
   { location_id = "sinnoh-sea-route-223", direction = "South" },
   { location_id = "sinnoh-pokemon-league", direction = "North" },
 ]
+trainer_ids = [
+  "psychic-bryce",
+  "bird-keeper-hana",
+  "ace-trainer-mariah",
+  "ace-trainer-omar",
+  "ace-trainer-sydney",
+  "veteran-clayton",
+  "double-team-al-kay",
+  "black-belt-miles",
+  "psychic-valencia",
+  "double-team-jo-pat",
+  "ace-trainer-henry",
+  "dragon-tamer-andre",
+  "veteran-edgar",
+  "dragon-tamer-clinton",
+  "ace-trainer-micah",
+  "ace-trainer-brandi",
+  "psychic-desiree",
+  "psychic-landon",
+  "black-belt-eddie",
+  "veteran-terrell",
+  "dragon-tamer-joe",
+  "bird-keeper-autumn",
+  "psychic-deandre",
+  "psychic-kendra",
+  "black-belt-willie",
+  "veteran-brenden",
+  "ace-trainer-arthur",
+  "ace-trainer-clarice",
+  "pokemon-trainer-marley",
+]
 
 [sinnoh-victory-road.encounters]
 grass = [
@@ -826,6 +1281,8 @@ name = "Pokémon League"
 story_order = 57
 is_encounter_area = false
 nearby = [{ location_id = "sinnoh-victory-road", direction = "South" }]
+
+# --- Grand Underground & Additional Sinnoh Locations ---
 trainer_ids = [
   "rival-5-piplup-pokemon-league",
   "rival-5-turtwig-pokemon-league",
@@ -836,8 +1293,6 @@ trainer_ids = [
   "elite-four-lucian",
   "champion-cynthia",
 ]
-
-# --- Grand Underground & Additional Sinnoh Locations ---
 
 [grand-underground]
 name = "Grand Underground"
@@ -967,9 +1422,165 @@ grass = [
 name = "Route 219"
 is_encounter_area = true
 nearby = [{ location_id = "sandgem-town", direction = "North" }]
+trainer_ids = [
+  "tuber-mariel",
+  "tuber-trenton",
+]
 
 [sinnoh-route-219.encounters]
 surf = [
   { pokemon_id = "tentacool", min_level = 20, max_level = 30, rate = 60 },
   { pokemon_id = "wingull", min_level = 20, max_level = 30, rate = 40 },
+]
+[sinnoh-route-220]
+name = "Route 220"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-jessica",
+  "swimmer-erica",
+  "swimmer-adrian",
+  "swimmer-vincent",
+  "swimmer-claire",
+  "swimmer-erik",
+  "swimmer-katelyn",
+]
+
+[sinnoh-route-221]
+name = "Route 221"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-dillon",
+  "swimmer-vanessa",
+  "fisher-cory",
+  "ace-trainer-shannon",
+  "ace-trainer-jake",
+  "collector-ivan",
+]
+
+[sinnoh-route-223]
+name = "Route 223"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-miranda",
+  "swimmer-aubree",
+  "swimmer-oscar",
+  "swimmer-colton",
+  "swimmer-paige",
+  "swimmer-ricardo",
+  "swimmer-wesley",
+  "swimmer-crystal",
+  "sailor-zachariah",
+  "swimmer-gabrielle",
+  "swimmer-cassandra",
+  "swimmer-francisco",
+  "swimmer-troy",
+]
+
+[sinnoh-route-224]
+name = "Route 224"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-ruben",
+  "psychic-brittney",
+  "psychic-maxwell",
+  "veteran-armando",
+  "black-belt-carl",
+  "ruin-maniac-larry",
+  "ace-trainer-jamie",
+  "dragon-tamer-hayden",
+]
+
+[sinnoh-route-225]
+name = "Route 225"
+is_encounter_area = false
+trainer_ids = [
+  "bird-keeper-audrey",
+  "pokemon-ranger-ashlee",
+  "psychic-daisy",
+  "pokemon-ranger-dwayne",
+  "ace-trainer-rodolfo",
+  "ace-trainer-quinn",
+  "ace-trainer-deanna",
+  "dragon-tamer-geoffrey",
+  "pokemon-ranger-felicia",
+]
+
+[sinnoh-route-226]
+name = "Route 226"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-graham",
+  "bird-keeper-geneva",
+  "dragon-tamer-stanley",
+  "swimmer-lydia",
+  "swimmer-wade",
+]
+
+[sinnoh-route-227]
+name = "Route 227"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-saul",
+  "ace-trainer-mikayla",
+  "black-belt-griffin",
+]
+
+[stark-mountain]
+name = "Stark Mountain"
+is_encounter_area = false
+trainer_ids = [
+  "dragon-tamer-darien",
+  "ace-trainer-keenan",
+  "ace-trainer-kassandra",
+  "ace-trainer-stefan",
+  "ace-trainer-jasmin",
+  "bird-keeper-krystal",
+  "black-belt-ray",
+  "ace-trainer-abel",
+  "ace-trainer-monique",
+  "psychic-chelsey",
+  "psychic-sterling",
+  "veteran-harlan",
+  "dragon-tamer-kenny",
+  "ace-trainer-skyler",
+  "ace-trainer-natasha",
+  "dragon-tamer-drake",
+  "black-belt-jarrett",
+  "pokemon-trainer-buck",
+]
+
+[sinnoh-route-228]
+name = "Route 228"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-jose",
+  "black-belt-davon",
+  "ace-trainer-ariana",
+  "dragon-tamer-keegan",
+  "pokemon-ranger-krista",
+  "ace-trainer-meagan",
+  "psychic-corbin",
+]
+
+[sinnoh-route-229]
+name = "Route 229"
+is_encounter_area = false
+trainer_ids = [
+  "pokemon-ranger-kyler",
+  "ace-trainer-felix",
+  "ace-trainer-dana",
+  "ace-trainer-sandra",
+  "pokemon-ranger-deshawn",
+]
+
+[sinnoh-route-230]
+name = "Route 230"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-sophia",
+  "swimmer-sam",
+  "swimmer-glenn",
+  "swimmer-mallory",
+  "swimmer-joanna",
+  "swimmer-kurt",
 ]

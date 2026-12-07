@@ -21,6 +21,9 @@ nearby = [
   { location_id = "inlet-grotto", direction = "East" },
 ]
 trainer_ids = [
+  "nemona-1-fuecoco",
+  "nemona-1-sprigatito",
+  "nemona-1-quaxly",
   "rival-1-nemona-sprigatito",
   "rival-1-nemona-fuecoco",
   "rival-1-nemona-quaxly",
@@ -36,6 +39,7 @@ nearby = [
   { location_id = "los-platos", direction = "North" },
 ]
 trainer_ids = [
+  "arven-1",
   "arven-poco-path",
 ]
 
@@ -82,14 +86,21 @@ nearby = [
   { location_id = "area-zero", direction = "North" },
 ]
 trainer_ids = [
-  "rival-2-nemona-sprigatito",
   "rival-2-nemona-fuecoco",
+  "rival-2-nemona-sprigatito",
   "rival-2-nemona-quaxly",
+  "star-grunt-1-naranja-academy",
+  "star-grunt-2-naranja-academy",
+  "clavell-fuecoco",
+  "clavell-sprigatito",
+  "clavell-quaxly",
+  "star-penny",
+  "champion-nemona",
+  "nemona-champ-sprigatito",
+  "nemona-champ-quaxly",
   "clavell-mesagoza-sprigatito",
   "clavell-mesagoza-fuecoco",
   "clavell-mesagoza-quaxly",
-  "star-penny",
-  "champion-nemona",
   "rival-final-nemona-fuecoco",
   "rival-final-nemona-quaxly",
 ]
@@ -122,6 +133,8 @@ nearby = [
   { location_id = "paldea-west-province-area-one", direction = "North" },
 ]
 trainer_ids = [
+  "esmeralda",
+  "antonio",
   "leader-katy",
 ]
 
@@ -203,6 +216,7 @@ nearby = [
   { location_id = "paldea-west-province-area-one", direction = "South" },
 ]
 trainer_ids = [
+  "star-grunt-dark-crew-gate",
   "star-giacomo",
 ]
 
@@ -237,9 +251,11 @@ nearby = [
   { location_id = "east-paldean-sea", direction = "East" },
 ]
 trainer_ids = [
-  "rival-3-nemona-sprigatito",
   "rival-3-nemona-fuecoco",
+  "rival-3-nemona-sprigatito",
   "rival-3-nemona-quaxly",
+  "marti",
+  "michael",
   "leader-iono",
 ]
 
@@ -252,6 +268,7 @@ nearby = [
   { location_id = "paldea-east-province-area-three", direction = "North" },
 ]
 trainer_ids = [
+  "star-grunt-fire-crew-gate",
   "star-mela",
 ]
 
@@ -329,6 +346,7 @@ nearby = [
   { location_id = "asado-desert", direction = "North" },
 ]
 trainer_ids = [
+  "hugo",
   "leader-kofu",
 ]
 
@@ -350,6 +368,7 @@ nearby = [
   { location_id = "tagtree-thicket", direction = "South" },
 ]
 trainer_ids = [
+  "youssef",
   "star-atticus",
 ]
 
@@ -374,10 +393,13 @@ nearby = [
   { location_id = "dalizapa-passage", direction = "East" },
 ]
 trainer_ids = [
-  "rival-4-nemona-sprigatito",
-  "rival-4-nemona-fuecoco",
-  "rival-4-nemona-quaxly",
+  "adara",
+  "gisela",
+  "santiago",
   "leader-larry",
+  "rival-4-nemona-fuecoco",
+  "rival-4-nemona-sprigatito",
+  "rival-4-nemona-quaxly",
 ]
 
 [montenevera]
@@ -389,6 +411,9 @@ nearby = [
   { location_id = "dalizapa-passage", direction = "South" },
 ]
 trainer_ids = [
+  "tas",
+  "lani",
+  "mc-sledge",
   "leader-ryme",
 ]
 
@@ -433,10 +458,15 @@ nearby = [
   { location_id = "alfornada-cavern", direction = "North" },
 ]
 trainer_ids = [
+  "nemona-5-fuecoco",
+  "nemona-5-sprigatito",
+  "nemona-5-quaxly",
+  "emily",
+  "rafael",
+  "leader-tulip",
   "rival-5-nemona-sprigatito",
   "rival-5-nemona-fuecoco",
   "rival-5-nemona-quaxly",
-  "leader-tulip",
 ]
 
 [dalizapa-passage]
@@ -483,6 +513,7 @@ nearby = [
   { location_id = "paldea-north-province-area-three", direction = "South" },
 ]
 trainer_ids = [
+  "harrington",
   "star-ortega",
 ]
 
@@ -537,6 +568,7 @@ nearby = [
   { location_id = "paldea-north-province-area-two", direction = "South" },
 ]
 trainer_ids = [
+  "carmen",
   "star-eri",
 ]
 
@@ -583,12 +615,12 @@ is_encounter_area = false
 nearby = [
   { location_id = "area-zero", direction = "Up" },
 ]
+
+# Optional Ruinous Quartet Shrines
 trainer_ids = [
   "ai-sada",
   "paradise-protocol-koraidon",
 ]
-
-# Optional Ruinous Quartet Shrines
 
 [grasswither-shrine]
 name = "Grasswither Shrine"

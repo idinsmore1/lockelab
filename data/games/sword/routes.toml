@@ -31,6 +31,15 @@ name = "Slumbering Weald"
 story_order = 3
 is_encounter_area = true
 nearby = [{ location_id = "postwick", direction = "East" }]
+trainer_ids = [
+  "hop-9-grookey-slumbering-weald",
+  "hop-9-scorbunny-slumbering-weald",
+  "hop-9-sobble-slumbering-weald",
+  "sordward-1-slumbering-weald",
+  "hop-10-grookey-slumber-weald-2",
+  "hop-10-scorbunny-slumbering-weald-2",
+  "hop-10-sobble-slumbering-weald-2",
+]
 
 [slumbering-weald.encounters]
 grass = [
@@ -67,6 +76,9 @@ nearby = [
   { location_id = "galar-route-1", direction = "South" },
   { location_id = "galar-route-2", direction = "North" },
 ]
+trainer_ids = [
+  "sordward-and-shielber-double-wedgehurst",
+]
 
 [galar-route-2]
 name = "Route 2"
@@ -77,6 +89,9 @@ nearby = [
   { location_id = "rolling-fields", direction = "North" },
 ]
 trainer_ids = [
+  "youngster-jake",
+  "lass-lauren",
+  "youngster-benjamin",
   "hop-2-grookey-r2",
   "hop-2-scorbunny-r2",
   "hop-2-sobble-r2",
@@ -257,10 +272,19 @@ nearby = [
   { location_id = "motostoke-outskirts", direction = "East" },
 ]
 trainer_ids = [
+  "cafe-master-dwight",
+  "grunt-1-motostoke",
+  "grunt-2-motostoke",
+  "grunt-double-motostoke",
   "hop-3-grookey-motostoke",
   "hop-3-scorbunny-motostoke",
   "hop-3-sobble-motostoke",
+  "madame-caroline",
+  "police-officer-raymond",
   "marnie-1-motostoke",
+  "gym-trainer-darren",
+  "gym-trainer-chaka",
+  "gym-trainer-elle",
   "leader-kabu",
 ]
 
@@ -271,6 +295,14 @@ is_encounter_area = true
 nearby = [
   { location_id = "motostoke", direction = "East" },
   { location_id = "galar-mine", direction = "West" },
+]
+trainer_ids = [
+  "lass-rei",
+  "schoolgirl-hannah",
+  "schoolboy-marvin",
+  "schoolgirl-kayleigh",
+  "postman-tad",
+  "schoolboy-peter",
 ]
 
 [galar-route-3.encounters]
@@ -291,7 +323,14 @@ nearby = [
   { location_id = "galar-route-3", direction = "East" },
   { location_id = "galar-route-4", direction = "West" },
 ]
-trainer_ids = ["bede-1-galar-mine"]
+trainer_ids = [
+  "worker-keith",
+  "worker-georgia",
+  "worker-sandra",
+  "worker-russel",
+  "bede-1-galar-mine",
+  "grunt-double-galar-mine",
+]
 
 [galar-mine.encounters]
 grass = [
@@ -310,6 +349,14 @@ is_encounter_area = true
 nearby = [
   { location_id = "galar-mine", direction = "East" },
   { location_id = "turffield", direction = "West" },
+]
+trainer_ids = [
+  "pokemon-breeder-jaime",
+  "poke-kid-shane",
+  "pokemon-breeder-bradley",
+  "poke-kid-mia",
+  "poke-kid-rhys",
+  "poke-kid-sunny",
 ]
 
 [galar-route-4.encounters]
@@ -330,7 +377,12 @@ nearby = [
   { location_id = "galar-route-4", direction = "East" },
   { location_id = "galar-route-5", direction = "East" },
 ]
-trainer_ids = ["leader-milo"]
+trainer_ids = [
+  "gym-trainer-samuel",
+  "gym-trainer-mark",
+  "gym-trainer-leah",
+  "leader-milo",
+]
 
 [galar-route-5]
 name = "Route 5"
@@ -341,9 +393,17 @@ nearby = [
   { location_id = "hulbury", direction = "East" },
 ]
 trainer_ids = [
+  "reporter-gillian-cam",
+  "cook-stuart",
+  "pokemon-breeder-debra",
+  "pokemon-breeder-adrian",
+  "grunt-1-route-5",
+  "grunt-2-route-5",
   "hop-4-grookey-r5",
   "hop-4-scorbunny-r5",
   "hop-4-sobble-r5",
+  "pokemon-breeder-denise",
+  "office-worker-gabrielle",
 ]
 
 [galar-route-5.encounters]
@@ -364,7 +424,12 @@ nearby = [
   { location_id = "galar-route-5", direction = "West" },
   { location_id = "galar-mine-no-2", direction = "South" },
 ]
-trainer_ids = ["leader-nessa"]
+trainer_ids = [
+  "gym-trainer-julia",
+  "gym-trainer-heather",
+  "gym-trainer-lynn",
+  "leader-nessa",
+]
 
 [galar-mine-no-2]
 name = "Galar Mine No. 2"
@@ -374,7 +439,12 @@ nearby = [
   { location_id = "hulbury", direction = "North" },
   { location_id = "motostoke-outskirts", direction = "West" },
 ]
-trainer_ids = ["bede-2-galar-mine-2"]
+trainer_ids = [
+  "bede-2-galar-mine-2",
+  "worker-francis",
+  "worker-yvonne",
+  "rail-staff-vincent",
+]
 
 [galar-mine-no-2.encounters]
 grass = [
@@ -565,7 +635,14 @@ nearby = [
   { location_id = "galar-route-7", direction = "East" },
   { location_id = "energy-plant", direction = "North" },
 ]
-trainer_ids = ["leader-raihan"]
+trainer_ids = [
+  "black-belt-brian",
+  "cafe-master-bernard",
+  "gym-trainer-sebastian",
+  "gym-trainer-camilla",
+  "gym-trainer-aria",
+  "leader-raihan",
+]
 
 [galar-route-6]
 name = "Route 6"
@@ -574,6 +651,16 @@ is_encounter_area = true
 nearby = [
   { location_id = "hammerlocke", direction = "East" },
   { location_id = "stow-on-side", direction = "West" },
+]
+trainer_ids = [
+  "grunt-1-route-6",
+  "grunt-2-route-6",
+  "beauty-anita",
+  "doctor-iwan-evelyn",
+  "backpacker-diane",
+  "model-nicola",
+  "backpacker-ruth",
+  "artist-duncan",
 ]
 
 [galar-route-6.encounters]
@@ -598,8 +685,11 @@ trainer_ids = [
   "hop-5-grookey-stow-on-side",
   "hop-5-scorbunny-stow-on-side",
   "hop-5-sobble-stow-on-side",
-  "bede-3-stow-on-side",
+  "gym-trainer-ian",
+  "gym-trainer-claire",
+  "gym-trainer-simon",
   "leader-bea",
+  "bede-3-stow-on-side",
 ]
 
 [glimwood-tangle]
@@ -609,6 +699,12 @@ is_encounter_area = true
 nearby = [
   { location_id = "stow-on-side", direction = "South" },
   { location_id = "ballonlea", direction = "North" },
+]
+trainer_ids = [
+  "cook-derek",
+  "rail-staff-robert-jacqueline",
+  "madame-judy",
+  "pokemon-breeder-elena",
 ]
 
 [glimwood-tangle.encounters]
@@ -627,7 +723,12 @@ name = "Ballonlea"
 story_order = 37
 is_encounter_area = false
 nearby = [{ location_id = "glimwood-tangle", direction = "South" }]
-trainer_ids = ["leader-opal"]
+trainer_ids = [
+  "gym-trainer-annette",
+  "gym-trainer-teresa",
+  "gym-trainer-theodora",
+  "leader-opal",
+]
 
 [galar-route-7]
 name = "Route 7"
@@ -642,6 +743,8 @@ trainer_ids = [
   "hop-6-grookey-r7",
   "hop-6-scorbunny-r7",
   "hop-6-sobble-r7",
+  "model-mila",
+  "cabbie-bruce",
 ]
 
 [galar-route-7.encounters]
@@ -661,6 +764,13 @@ nearby = [
   { location_id = "galar-route-7", direction = "South" },
   { location_id = "circhester", direction = "North" },
 ]
+trainer_ids = [
+  "doctor-joanna",
+  "backpacker-barbara",
+  "musician-charles",
+  "office-worker-jordan-allison",
+  "police-officer-bobby",
+]
 
 [galar-route-8.encounters]
 grass = [
@@ -679,7 +789,14 @@ nearby = [
   { location_id = "galar-route-8", direction = "South" },
   { location_id = "galar-route-9", direction = "East" },
 ]
-trainer_ids = ["leader-gordie"]
+trainer_ids = [
+  "gym-trainer-abigail",
+  "gym-trainer-kiera",
+  "gym-trainer-oliver",
+  "gym-trainer-wendy",
+  "leader-gordie",
+  "game-freaks-morimoto",
+]
 
 [galar-route-9]
 name = "Route 9"
@@ -690,7 +807,21 @@ nearby = [
   { location_id = "galar-route-7", direction = "West" },
   { location_id = "spikemuth", direction = "East" },
 ]
-trainer_ids = ["marnie-2-r9"]
+trainer_ids = [
+  "fisher-harriet",
+  "dancer-zoe",
+  "grunt-circhester-bay",
+  "black-belt-carter",
+  "swimmer-jacob",
+  "fisher-marina",
+  "black-belt-reece",
+  "swimmer-logan",
+  "swimmer-scarlett",
+  "swimmer-layla",
+  "musician-owen-andrea",
+  "marnie-2-r9",
+  "gentleman-caden",
+]
 
 [galar-route-9.encounters]
 grass = [
@@ -711,7 +842,14 @@ name = "Spikemuth"
 story_order = 42
 is_encounter_area = false
 nearby = [{ location_id = "galar-route-9", direction = "West" }]
-trainer_ids = ["leader-piers"]
+trainer_ids = [
+  "grunt-1-spikemuth-gym",
+  "grunt-3-spikemuth-gym",
+  "grunt-2-spikemuth-gym",
+  "grunt-4-spikemuth-gym",
+  "grunt-5-double-spikemuth-gym",
+  "leader-piers",
+]
 
 [galar-route-10]
 name = "Route 10"
@@ -720,6 +858,15 @@ is_encounter_area = true
 nearby = [
   { location_id = "hammerlocke", direction = "South" },
   { location_id = "wyndon", direction = "North" },
+]
+trainer_ids = [
+  "doctor-graham",
+  "hiker-douglas",
+  "office-worker-ronald",
+  "cabbie-geoffrey",
+  "postman-harper",
+  "hiker-donald",
+  "gentleman-glenn",
 ]
 
 [galar-route-10.encounters]
@@ -741,13 +888,27 @@ nearby = [
   { location_id = "rose-tower", direction = "North" },
   { location_id = "wyndon-stadium", direction = "North" },
 ]
+trainer_ids = [
+  "league-staff-isaac",
+  "gym-leader-nessa-champion-cup",
+  "gym-leader-bea-champion-cup",
+  "gym-leader-raihan-champion-cup",
+  "champion-leon-scorbunny",
+]
 
 [rose-tower]
 name = "Rose Tower"
 story_order = 45
 is_encounter_area = false
 nearby = [{ location_id = "wyndon", direction = "South" }]
-trainer_ids = ["oleana-rose-tower"]
+trainer_ids = [
+  "macro-cosmoss-eric",
+  "macro-cosmoss-elijah",
+  "macro-cosmoss-jane-mateo",
+  "macro-cosmoss-kevin-carla",
+  "macro-cosmoss-adalyn-justin",
+  "oleana-rose-tower",
+]
 
 [wyndon-stadium]
 name = "Wyndon Stadium"
@@ -766,4 +927,7 @@ name = "Hammerlocke Energy Plant"
 story_order = 47
 is_encounter_area = false
 nearby = [{ location_id = "hammerlocke", direction = "South" }]
-trainer_ids = ["chairman-rose"]
+trainer_ids = [
+  "chairman-rose",
+  "sordward-3-energy-plant",
+]

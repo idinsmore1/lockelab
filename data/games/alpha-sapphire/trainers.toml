@@ -1,0 +1,766 @@
+[a-grunt-1-aqua-hideout]
+name = "A Grunt 1 (Aqua Hideout)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-aqua-hideout.party]]
+pokemon_id = "mightyena"
+level = 37
+ability = "quick-feet"
+nature = "mild"
+moves = ["assurance", "scary-face", "embargo", "taunt"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-1-mt-pyre]
+name = "A Grunt 1 (Mt Pyre)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-mt-pyre.party]]
+pokemon_id = "grimer"
+level = 36
+ability = "stench"
+nature = "calm"
+moves = ["sludge-bomb", "mud-bomb", "fling", "minimize"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-1-museum]
+name = "A Grunt 1 (Museum)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-museum.party]]
+pokemon_id = "carvanha"
+level = 16
+ability = "rough-skin"
+nature = "relaxed"
+moves = ["assurance", "aqua-jet", "rage", "focus-energy"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-1-seafloor-cavern]
+name = "A Grunt 1 (Seafloor Cavern)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-seafloor-cavern.party]]
+pokemon_id = "mightyena"
+level = 38
+ability = "intimidate"
+nature = "modest"
+moves = ["assurance", "scary-face", "embargo", "taunt"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-1-seafloor-cavern.party]]
+pokemon_id = "muk"
+level = 40
+ability = "stench"
+nature = "serious"
+moves = ["mud-bomb", "fling", "sludge-bomb", "minimize"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-1-slateport-harbor]
+name = "A Grunt 1 (Slateport Harbor)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-slateport-harbor.party]]
+pokemon_id = "mightyena"
+level = 36
+ability = "intimidate"
+nature = "quiet"
+moves = ["assurance", "scary-face", "embargo", "taunt"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-1-weather-institute]
+name = "A Grunt 1 (Weather Institute)"
+trainer_class = "A Grunt"
+
+[[a-grunt-1-weather-institute.party]]
+pokemon_id = "grimer"
+level = 30
+ability = "stench"
+nature = "adamant"
+moves = ["sludge-bomb", "mud-bomb", "fling", "minimize"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-2-aqua-hideout]
+name = "A Grunt 2 (Aqua Hideout)"
+trainer_class = "A Grunt"
+
+[[a-grunt-2-aqua-hideout.party]]
+pokemon_id = "carvanha"
+level = 37
+ability = "rough-skin"
+nature = "bashful"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-2-mt-pyre]
+name = "A Grunt 2 (Mt Pyre)"
+trainer_class = "A Grunt"
+
+[[a-grunt-2-mt-pyre.party]]
+pokemon_id = "carvanha"
+level = 33
+ability = "rough-skin"
+nature = "bold"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-2-mt-pyre.party]]
+pokemon_id = "mightyena"
+level = 35
+ability = "quick-feet"
+nature = "relaxed"
+moves = ["swagger", "assurance", "scary-face", "embargo"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-2-museum]
+name = "A Grunt 2 (Museum)"
+trainer_class = "A Grunt"
+
+[[a-grunt-2-museum.party]]
+pokemon_id = "zubat"
+level = 14
+ability = "inner-focus"
+nature = "impish"
+moves = ["supersonic", "astonish", "bite", "wing-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-2-museum.party]]
+pokemon_id = "carvanha"
+level = 14
+ability = "rough-skin"
+nature = "calm"
+moves = ["assurance", "aqua-jet", "rage", "focus-energy"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-2-slateport-harbor]
+name = "A Grunt 2 (Slateport Harbor)"
+trainer_class = "A Grunt"
+
+[[a-grunt-2-slateport-harbor.party]]
+pokemon_id = "carvanha"
+level = 34
+ability = "rough-skin"
+nature = "relaxed"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-2-slateport-harbor.party]]
+pokemon_id = "golbat"
+level = 34
+ability = "inner-focus"
+nature = "lonely"
+moves = ["air-cutter", "swift", "poison-fang", "mean-look"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-2-weather-institute]
+name = "A Grunt 2 (Weather Institute)"
+trainer_class = "A Grunt"
+
+[[a-grunt-2-weather-institute.party]]
+pokemon_id = "carvanha"
+level = 28
+ability = "rough-skin"
+nature = "jolly"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-2-weather-institute.party]]
+pokemon_id = "mightyena"
+level = 28
+ability = "quick-feet"
+nature = "careful"
+moves = ["snarl", "swagger", "assurance", "scary-face"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-3-aqua-hideout]
+name = "A Grunt 3 (Aqua Hideout)"
+trainer_class = "A Grunt"
+
+[[a-grunt-3-aqua-hideout.party]]
+pokemon_id = "poochyena"
+level = 18
+ability = "quick-feet"
+nature = "gentle"
+moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-3-mt-pyre]
+name = "A Grunt 3 (Mt Pyre)"
+trainer_class = "A Grunt"
+
+[[a-grunt-3-mt-pyre.party]]
+pokemon_id = "mightyena"
+level = 34
+ability = "quick-feet"
+nature = "relaxed"
+moves = ["swagger", "assurance", "scary-face", "embargo"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-3-mt-pyre.party]]
+pokemon_id = "golbat"
+level = 34
+ability = "inner-focus"
+nature = "jolly"
+moves = ["air-cutter", "swift", "poison-fang", "mean-look"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[a-grunt-mt-chimney]
+name = "(Mt Chimney)"
+trainer_class = "A Grunt"
+
+[[a-grunt-mt-chimney.party]]
+pokemon_id = "poochyena"
+level = 22
+ability = "quick-feet"
+nature = "mild"
+moves = ["odor-sleuth", "roar", "swagger", "assurance"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-mt-chimney.party]]
+pokemon_id = "grimer"
+level = 22
+ability = "stench"
+nature = "gentle"
+moves = ["disable", "mud-bomb", "sludge", "minimize"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[ace-trainer-burke]
+name = "Burke"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-burke.party]]
+pokemon_id = "zangoose"
+level = 28
+ability = "immunity"
+nature = "quiet"
+moves = ["hone-claws", "slash", "revenge", "crush-claw"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[ace-trainer-edgar]
+name = "Edgar"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-edgar.party]]
+pokemon_id = "mawile"
+level = 47
+ability = "hyper-cutter"
+nature = "serious"
+moves = ["stockpile", "swallow", "spit-up", "iron-head"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[ace-trainer-george]
+name = "George"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-george.party]]
+pokemon_id = "linoone"
+level = 28
+ability = "gluttony"
+nature = "sassy"
+moves = ["mud-sport", "fury-swipes", "covet", "bestow"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[ace-trainer-hope]
+name = "Hope"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-hope.party]]
+pokemon_id = "froslass"
+level = 47
+ability = "snow-cloak"
+nature = "serious"
+moves = ["confuse-ray", "wake-up-slap", "captivate", "shadow-ball"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[ace-trainer-mary]
+name = "Mary"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-mary.party]]
+pokemon_id = "delcatty"
+level = 28
+ability = "cute-charm"
+nature = "hardy"
+moves = ["fake-out", "sing", "attract", "double-slap"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[ace-trainer-wilton]
+name = "Wilton"
+trainer_class = "Ace Trainer"
+
+[[ace-trainer-wilton.party]]
+pokemon_id = "electrike"
+level = 20
+ability = "static"
+nature = "careful"
+moves = ["quick-attack", "spark", "odor-sleuth", "thunder-fang"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[ace-trainer-wilton.party]]
+pokemon_id = "bagon"
+level = 20
+ability = "rock-head"
+nature = "brave"
+moves = ["leer", "bite", "dragon-breath", "headbutt"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[ace-trainer-wilton.party]]
+pokemon_id = "makuhita"
+level = 20
+ability = "thick-fat"
+nature = "brave"
+moves = ["fake-out", "force-palm", "whirlwind", "knock-off"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[aqua-grunt-petalburg-woods]
+name = "(Petalburg Woods)"
+trainer_class = "Aqua Grunt"
+
+[[aqua-grunt-petalburg-woods.party]]
+pokemon_id = "poochyena"
+level = 9
+ability = "run-away"
+nature = "lonely"
+moves = ["tackle", "growl", "sand-attack"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[aqua-grunt-rusturf-tunnel]
+name = "(Rusturf Tunnel)"
+trainer_class = "Aqua Grunt"
+
+[[aqua-grunt-rusturf-tunnel.party]]
+pokemon_id = "poochyena"
+level = 13
+ability = "quick-feet"
+nature = "adamant"
+moves = ["howl", "sand-attack", "bite", "odor-sleuth"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[battle-girl-laura]
+name = "Laura"
+trainer_class = "Battle Girl"
+
+[[battle-girl-laura.party]]
+pokemon_id = "meditite"
+level = 13
+ability = "pure-power"
+nature = "lax"
+moves = ["meditate", "confusion", "detect", "endure"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[battle-girl-tessa]
+name = "Tessa"
+trainer_class = "Battle Girl"
+
+[[battle-girl-tessa.party]]
+pokemon_id = "meditite"
+level = 11
+ability = "pure-power"
+nature = "hasty"
+moves = ["bide", "meditate", "confusion", "detect"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[battle-girl-tessa.party]]
+pokemon_id = "machop"
+level = 11
+ability = "no-guard"
+nature = "jolly"
+moves = ["leer", "focus-energy", "karate-chop", "foresight"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[expert-bryn]
+name = "Bryn"
+trainer_class = "Expert"
+
+[[expert-bryn.party]]
+pokemon_id = "hitmontop"
+level = 45
+ability = "technician"
+nature = "hardy"
+moves = ["counter", "feint", "agility", "gyro-ball"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[expert-bryn.party]]
+pokemon_id = "throh"
+level = 45
+ability = "guts"
+nature = "naive"
+moves = ["bulk-up", "circle-throw", "endure", "wide-guard"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[expert-theodore]
+name = "Theodore"
+trainer_class = "Expert"
+
+[[expert-theodore.party]]
+pokemon_id = "sawk"
+level = 47
+ability = "inner-focus"
+nature = "bold"
+moves = ["bulk-up", "retaliate", "endure", "quick-guard"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[guitarist-kirk]
+name = "Kirk"
+trainer_class = "Guitarist"
+
+[[guitarist-kirk.party]]
+pokemon_id = "magnemite"
+level = 16
+ability = "magnet-pull"
+nature = "bold"
+moves = ["thunder-wave", "volt-switch", "tackle"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[[guitarist-kirk.party]]
+pokemon_id = "electrike"
+level = 16
+ability = "lightning-rod"
+nature = "sassy"
+moves = ["volt-switch", "quick-attack", "odor-sleuth"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[guitarist-shawn]
+name = "Shawn"
+trainer_class = "Guitarist"
+
+[[guitarist-shawn.party]]
+pokemon_id = "voltorb"
+level = 15
+ability = "static"
+nature = "serious"
+moves = ["eerie-impulse", "spark", "rollout", "screech"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[[guitarist-shawn.party]]
+pokemon_id = "voltorb"
+level = 17
+ability = "static"
+nature = "sassy"
+moves = ["spark", "rollout", "screech", "charge-beam"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[hideki]
+name = "HIDEKI"
+
+[[hideki.party]]
+pokemon_id = "machop"
+level = 13
+ability = "no-guard"
+nature = "bold"
+moves = ["focus-energy", "karate-chop", "foresight", "low-sweep"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[hiker-clark]
+name = "Clark"
+trainer_class = "Hiker"
+
+[[hiker-clark.party]]
+pokemon_id = "geodude"
+level = 8
+ability = "rock-head"
+nature = "adamant"
+moves = ["tackle", "defense-curl", "mud-sport", "rock-polish"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[hiker-clark.party]]
+pokemon_id = "geodude"
+level = 10
+ability = "sturdy"
+nature = "impish"
+moves = ["defense-curl", "mud-sport", "rock-polish", "rollout"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[kindler-andy]
+name = "Andy"
+trainer_class = "Kindler"
+
+[[kindler-andy.party]]
+pokemon_id = "numel"
+level = 25
+ability = "oblivious"
+nature = "hasty"
+moves = ["overheat", "earth-power"]
+ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
+
+[poke-fan-isabel]
+name = "Poke Fan Isabel"
+
+[[poke-fan-isabel.party]]
+pokemon_id = "plusle"
+level = 15
+ability = "plus"
+nature = "quiet"
+moves = ["helping-hand", "spark", "encore", "bestow"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[poke-fan-isabel.party]]
+pokemon_id = "minun"
+level = 15
+ability = "minus"
+nature = "naive"
+moves = ["helping-hand", "spark", "encore", "switcheroo"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[poke-maniac-steve]
+name = "Poke Maniac Steve"
+
+[[poke-maniac-steve.party]]
+pokemon_id = "aron"
+level = 23
+ability = "sturdy"
+nature = "naive"
+moves = ["rock-tomb", "protect", "roar", "iron-head"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-4-mudkip-lilycove-city]
+name = "Rival 4 (Mudkip, Lilycove City)"
+trainer_class = "Rival"
+
+[[rival-4-mudkip-lilycove-city.party]]
+pokemon_id = "swellow"
+level = 37
+ability = "guts"
+nature = "naughty"
+moves = ["double-team", "aerial-ace", "quick-guard", "agility"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-mudkip-lilycove-city.party]]
+pokemon_id = "sceptile"
+level = 39
+ability = "overgrow"
+nature = "brave"
+moves = ["agility", "slam", "dual-chop", "detect"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-mudkip-lilycove-city.party]]
+pokemon_id = "magcargo"
+level = 37
+ability = "magma-armor"
+nature = "hasty"
+moves = ["flame-burst", "rock-slide", "lava-plume", "amnesia"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-mudkip-lilycove-city.party]]
+pokemon_id = "wailord"
+level = 37
+ability = "water-veil"
+nature = "docile"
+moves = ["rest", "brine", "water-spout", "amnesia"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-4-torchic-lilycove-city]
+name = "Rival 4 (Torchic, Lilycove City)"
+trainer_class = "Rival"
+
+[[rival-4-torchic-lilycove-city.party]]
+pokemon_id = "swellow"
+level = 37
+ability = "guts"
+nature = "naughty"
+moves = ["double-team", "aerial-ace", "quick-guard", "agility"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-torchic-lilycove-city.party]]
+pokemon_id = "swampert"
+level = 39
+ability = "torrent"
+nature = "brave"
+moves = ["mud-bomb", "rock-slide", "protect", "muddy-water"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-torchic-lilycove-city.party]]
+pokemon_id = "magcargo"
+level = 37
+ability = "magma-armor"
+nature = "hasty"
+moves = ["flame-burst", "rock-slide", "lava-plume", "amnesia"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-torchic-lilycove-city.party]]
+pokemon_id = "breloom"
+level = 37
+ability = "effect-spore"
+nature = "docile"
+moves = ["counter", "mach-punch", "force-palm", "mind-reader"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[rival-4-treecko-lilycove-city]
+name = "Rival 4 (Treecko, Lilycove City)"
+trainer_class = "Rival"
+
+[[rival-4-treecko-lilycove-city.party]]
+pokemon_id = "swellow"
+level = 37
+ability = "guts"
+nature = "naughty"
+moves = ["double-team", "aerial-ace", "quick-guard", "agility"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-treecko-lilycove-city.party]]
+pokemon_id = "blaziken"
+level = 39
+ability = "blaze"
+nature = "brave"
+moves = ["quick-attack", "bulk-up", "blaze-kick", "focus-energy"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-treecko-lilycove-city.party]]
+pokemon_id = "breloom"
+level = 37
+ability = "effect-spore"
+nature = "hasty"
+moves = ["counter", "mach-punch", "force-palm", "mind-reader"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[rival-4-treecko-lilycove-city.party]]
+pokemon_id = "wailord"
+level = 37
+ability = "water-veil"
+nature = "docile"
+moves = ["rest", "brine", "water-spout", "amnesia"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[schoolkid-georgia]
+name = "Georgia"
+trainer_class = "Schoolkid"
+
+[[schoolkid-georgia.party]]
+pokemon_id = "geodude"
+level = 10
+ability = "rock-head"
+nature = "modest"
+moves = ["tackle", "rock-throw"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[shelly-1-meteor-falls-double]
+name = "Shelly 1 (Meteor Falls, Double)"
+
+[[shelly-1-meteor-falls-double.party]]
+pokemon_id = "grimer"
+level = 23
+ability = "stench"
+nature = "hardy"
+moves = ["disable", "mud-bomb", "sludge", "minimize"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[shelly-1-meteor-falls-double.party]]
+pokemon_id = "mightyena"
+level = 23
+ability = "intimidate"
+nature = "adamant"
+moves = ["odor-sleuth", "roar", "snarl", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shelly-1-meteor-falls-double.party]]
+pokemon_id = "carvanha"
+level = 23
+ability = "rough-skin"
+nature = "hardy"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[shelly-2-mt-chimney]
+name = "Shelly 2 (Mt Chimney)"
+
+[[shelly-2-mt-chimney.party]]
+pokemon_id = "grimer"
+level = 24
+ability = "stench"
+nature = "bashful"
+moves = ["disable", "mud-bomb", "sludge", "minimize"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shelly-2-mt-chimney.party]]
+pokemon_id = "carvanha"
+level = 24
+ability = "rough-skin"
+nature = "mild"
+moves = ["aqua-jet", "assurance", "screech", "swagger"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[wally-2-vr]
+name = "Wally 2 (VR)"
+
+[[wally-2-vr.party]]
+pokemon_id = "altaria"
+level = 46
+ability = "natural-cure"
+nature = "brave"
+moves = ["aerial-ace", "safeguard", "dragon-pulse", "cotton-guard"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[wally-2-vr.party]]
+pokemon_id = "roselia"
+level = 46
+ability = "poison-point"
+nature = "hasty"
+moves = ["synthesis", "leech-seed", "petal-blizzard", "toxic"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[wally-2-vr.party]]
+pokemon_id = "magneton"
+level = 46
+ability = "sturdy"
+nature = "naive"
+moves = ["screech", "discharge", "tri-attack", "flash-cannon"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[wally-2-vr.party]]
+pokemon_id = "delcatty"
+level = 46
+ability = "cute-charm"
+nature = "calm"
+moves = ["sing", "disarming-voice", "charm", "feint-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[wally-2-vr.party]]
+pokemon_id = "gallade"
+level = 48
+ability = "steadfast"
+held_item = "galladite"
+nature = "gentle"
+moves = ["psycho-cut", "close-combat", "slash", "swords-dance"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[youngster-ben]
+name = "Ben"
+trainer_class = "Youngster"
+
+[[youngster-ben.party]]
+pokemon_id = "electrike"
+level = 17
+ability = "lightning-rod"
+nature = "quiet"
+moves = ["odor-sleuth", "spark", "tackle"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[youngster-calvin]
+name = "Calvin"
+trainer_class = "Youngster"
+
+[[youngster-calvin.party]]
+pokemon_id = "zigzagoon"
+level = 4
+ability = "pickup"
+nature = "mild"
+moves = ["tackle", "growl"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[youngster-neal]
+name = "Neal"
+trainer_class = "Youngster"
+
+[[youngster-neal.party]]
+pokemon_id = "trapinch"
+level = 19
+ability = "arena-trap"
+nature = "serious"
+moves = ["bulldoze", "sand-tomb", "rock-slide", "dig"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[youngster-neal.party]]
+pokemon_id = "electrike"
+level = 19
+ability = "lightning-rod"
+nature = "gentle"
+moves = ["quick-attack", "spark", "odor-sleuth", "thunder-fang"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }

@@ -17,8 +17,10 @@ story_order = 2
 nearby = [{ location_id = "unova-route-19", direction = "North" }]
 trainer_ids = [
   "hugh-1-snivy-aspertia",
-  "hugh-1-tepig-aspertia",
   "hugh-1-oshawott-aspertia",
+  "hugh-1-tepig-aspertia",
+  "youngster-pedro",
+  "lass-serena",
   "leader-cheren",
 ]
 
@@ -35,6 +37,9 @@ nearby = [
   { location_id = "unova-route-19", direction = "South" },
   { location_id = "unova-route-20", direction = "East" },
 ]
+trainer_ids = [
+  "school-kid-seymore-cassie",
+]
 
 [unova-route-20]
 story_order = 5
@@ -43,14 +48,28 @@ nearby = [
   { location_id = "floccesy-ranch", direction = "North" },
   { location_id = "virbank-city", direction = "East" },
 ]
+trainer_ids = [
+  "youngster-terrell",
+  "lass-isabel",
+  "youngster-petey",
+  "hiker-jerome",
+  "preschooler-albert",
+  "preschooler-lin",
+  "twins-lia-lilly",
+  "nursery-aide-kimya",
+  "grunt-r20",
+]
 
 [floccesy-ranch]
 story_order = 6
 nearby = [{ location_id = "unova-route-20", direction = "South" }]
 trainer_ids = [
+  "lass-molly",
+  "janitor-orville",
+  "youngster-kenny",
   "hugh-2-snivy-floccesy",
-  "hugh-2-tepig-floccesy",
   "hugh-2-oshawott-floccesy",
+  "hugh-2-tepig-floccesy",
 ]
 
 [virbank-city]
@@ -61,12 +80,23 @@ nearby = [
   { location_id = "castelia-city", direction = "East" },
 ]
 trainer_ids = [
+  "roughneck-nicky",
+  "guitarist-billy-jo",
   "leader-roxie",
+  "grunt-virbank-city",
 ]
 
 [virbank-complex]
 story_order = 8
 nearby = [{ location_id = "virbank-city", direction = "North" }]
+trainer_ids = [
+  "youngster-masahiro",
+  "worker-mitchell",
+  "youngster-waylon",
+  "worker-nathan",
+  "worker-isaac",
+  "lass-daya",
+]
 
 [castelia-city]
 story_order = 9
@@ -77,7 +107,24 @@ nearby = [
   { location_id = "unova-route-4", direction = "North" },
 ]
 trainer_ids = [
+  "ace-trainer-mariana",
+  "ace-trainer-henry",
+  "lass-sibyl",
+  "rich-boy-brad",
+  "lady-elizandra",
+  "socialite-cassandra",
+  "gentleman-robert",
+  "maid-tanya",
+  "gf-morimoto",
+  "gf-nishino",
+  "harlequin-clarence",
+  "harlequin-jack",
+  "harlequin-gary",
+  "harlequin-anders",
   "leader-burgh",
+  "roughneck-ricky",
+  "dancer-jean-paul",
+  "guitarist-tina",
 ]
 
 [castelia-sewers]
@@ -86,6 +133,15 @@ nearby = [
   { location_id = "castelia-city", direction = "North" },
   { location_id = "relic-passage", direction = "East" },
 ]
+trainer_ids = [
+  "plasma-double-castelia-sewers",
+  "janitor-felix",
+  "worker-zack",
+  "doctor-heath",
+  "scientist-clarke",
+  "worker-scott",
+  "janitor-brady",
+]
 
 [relic-passage]
 story_order = 11
@@ -93,6 +149,19 @@ nearby = [
   { location_id = "castelia-sewers", direction = "West" },
   { location_id = "relic-castle", direction = "North" },
   { location_id = "driftveil-city", direction = "North" },
+]
+trainer_ids = [
+  "scientist-caroline",
+  "scientist-lumina",
+  "scientist-terrance",
+  "backpacker-kendall",
+  "backpacker-eileen",
+  "backpacker-randall",
+  "hiker-keith",
+  "hiker-tobias",
+  "psychic-tully",
+  "psychic-ena",
+  "backpacker-annie",
 ]
 
 [unova-route-4]
@@ -103,7 +172,18 @@ nearby = [
   { location_id = "nimbasa-city", direction = "North" },
 ]
 trainer_ids = [
+  "breeder-irene",
+  "fisherman-hubert",
+  "fisherman-andrew",
   "colress-1-route-4",
+  "backpacker-clifford",
+  "twins-tara-val-double",
+  "rich-boy-keenan",
+  "lady-lina",
+  "backpacker-rachel",
+  "pokefan-sachiko",
+  "pokefan-norbert",
+  "backpacker-roland",
 ]
 
 [desert-resort]
@@ -111,6 +191,20 @@ story_order = 13
 nearby = [
   { location_id = "unova-route-4", direction = "East" },
   { location_id = "relic-castle", direction = "North" },
+]
+trainer_ids = [
+  "nurse-mariah",
+  "ranger-jaden",
+  "backpacker-sam",
+  "backpacker-tami",
+  "backpacker-walt",
+  "psychic-future",
+  "psychic-tommy",
+  "ranger-anja",
+  "backpacker-clara",
+  "psychic-perry",
+  "psychic-dua",
+  "psychic-low",
 ]
 
 [relic-castle]
@@ -130,7 +224,23 @@ nearby = [
   { location_id = "unova-route-5", direction = "West" },
 ]
 trainer_ids = [
+  "ingo-and-emmet-double",
+  "rich-boy-rolan",
+  "lady-colette",
+  "lass-persephone",
+  "nursery-aide-june",
+  "clerk-trisha",
+  "beauty-december",
+  "dancer-dirk",
+  "clerk-augustin",
+  "hiker-andy",
+  "guitarist-january",
+  "beauty-nikola",
+  "beauty-fleming",
+  "beauty-ampere",
   "leader-elesa",
+  "grunt-1-nimbasa-city",
+  "grunt-2-nimbasa-city",
 ]
 
 [unova-route-16]
@@ -140,16 +250,38 @@ nearby = [
   { location_id = "lostlorn-forest", direction = "North" },
   { location_id = "marvelous-bridge", direction = "East" },
 ]
+trainer_ids = [
+  "depot-agent-hank",
+  "cyclist-hector",
+  "backpacker-ivan",
+  "stu-art",
+  "cyclist-krissa",
+  "backpacker-blossom",
+]
 
 [lostlorn-forest]
 story_order = 17
 nearby = [{ location_id = "unova-route-16", direction = "South" }]
+trainer_ids = [
+  "breeder-galen",
+  "ranger-serenity",
+  "ranger-forrest",
+]
 
 [unova-route-5]
 story_order = 18
 nearby = [
   { location_id = "nimbasa-city", direction = "East" },
   { location_id = "driftveil-drawbridge", direction = "West" },
+]
+trainer_ids = [
+  "baker-jenn",
+  "artist-horton",
+  "ranger-lois",
+  "dancer-brian",
+  "ava-aya",
+  "musician-preston",
+  "motorcyclist-charles",
 ]
 
 [driftveil-drawbridge]
@@ -168,6 +300,14 @@ nearby = [
   { location_id = "unova-route-6", direction = "North" },
 ]
 trainer_ids = [
+  "pkmn-trainer-rood",
+  "worker-noel",
+  "worker-tavarius",
+  "worker-niel",
+  "worker-friedrich",
+  "worker-pasqual",
+  "worker-tibor",
+  "worker-maynard",
   "leader-clay",
 ]
 
@@ -178,12 +318,37 @@ nearby = [
   { location_id = "mistralton-cave", direction = "North" },
   { location_id = "chargestone-cave", direction = "West" },
 ]
+trainer_ids = [
+  "breeder-april",
+  "parsol-lady-nicole",
+  "school-kid-mara",
+  "scientist-jacques",
+  "scientist-marissa",
+  "school-kid-alvin",
+  "parasol-lady-tihana",
+  "ranger-richard",
+]
 
 [chargestone-cave]
 story_order = 22
 nearby = [
   { location_id = "unova-route-6", direction = "East" },
   { location_id = "mistralton-city", direction = "West" },
+]
+trainer_ids = [
+  "guitarist-anna",
+  "scientist-ronald",
+  "ace-trainer-corky",
+  "ranger-louis",
+  "ace-trainer-mary",
+  "hiker-otto",
+  "ranger-briana",
+  "doctor-kit",
+  "scientist-lumi",
+  "guitarist-beverly",
+  "ace-trainer-shaye",
+  "hiker-jeremy",
+  "ace-trainer-vicki",
 ]
 
 [mistralton-city]
@@ -196,6 +361,11 @@ nearby = [
   { location_id = "lentimas-town", direction = "East" },
 ]
 trainer_ids = [
+  "pilot-flynn",
+  "pilot-winslow",
+  "pilot-elron",
+  "pilot-ewing",
+  "pilot-chase",
   "leader-skyla",
 ]
 
@@ -206,10 +376,33 @@ nearby = [
   { location_id = "celestial-tower", direction = "East" },
   { location_id = "twist-mountain", direction = "North" },
 ]
+trainer_ids = [
+  "breeder-marcus",
+  "youngster-cody",
+  "lass-flo",
+  "nursery-aide-hollie",
+  "preeschooler-greg",
+  "preeschooler-chrissy",
+  "sola-ana",
+  "harlequin-pat",
+  "harlequin-ian",
+]
 
 [celestial-tower]
 story_order = 25
 nearby = [{ location_id = "unova-route-7", direction = "West" }]
+trainer_ids = [
+  "psychic-joyce",
+  "school-kid-alberta",
+  "pokefan-jude",
+  "pokefan-georgia",
+  "psychic-micki",
+  "psychic-bryce",
+  "nurse-dixie",
+  "socialite-grace",
+  "gentleman-daniel",
+  "psychic-sarah",
+]
 
 [lentimas-town]
 name = "Lentimas Town"
@@ -227,10 +420,29 @@ nearby = [
   { location_id = "strange-house", direction = "North" },
   { location_id = "undella-town", direction = "East" },
 ]
+trainer_ids = [
+  "cyclist-jeremiah",
+  "cyclist-adelaide",
+  "black-belt-corey",
+  "hiker-markus",
+  "backpacker-kiyo",
+  "ranger-eliza",
+  "doctor-derek",
+  "battle-girl-chan",
+  "backpacker-kumiko-double",
+  "hiker-jared-double",
+  "ace-trainer-ray-double",
+  "ace-trainer-cora-double",
+  "ranger-lewis",
+]
 
 [strange-house]
 story_order = 28
 nearby = [{ location_id = "reversal-mountain", direction = "South" }]
+trainer_ids = [
+  "backpacker-boone",
+  "psychic-lynette",
+]
 
 [undella-town]
 story_order = 29
@@ -241,6 +453,9 @@ nearby = [
   { location_id = "unova-route-14", direction = "South" },
 ]
 trainer_ids = [
+  "rival-4-tepig-undella-town",
+  "rival-4-snivy-undella-town",
+  "rival-4-oshawott-undella-town",
   "hugh-3-snivy-undella",
   "hugh-3-tepig-undella",
   "hugh-3-oshawott-undella",
@@ -252,6 +467,14 @@ nearby = [
   { location_id = "undella-town", direction = "West" },
   { location_id = "seaside-cave", direction = "North" },
 ]
+trainer_ids = [
+  "swimmer-matt",
+  "swimmer-arissa",
+  "ace-trainer-summer",
+  "swimmer-bart",
+  "swimmer-mitzi",
+  "swimmer-tim",
+]
 
 [unova-route-14]
 story_order = 31
@@ -259,6 +482,10 @@ nearby = [
   { location_id = "undella-town", direction = "North" },
   { location_id = "abundant-shrine", direction = "West" },
   { location_id = "white-forest", direction = "South" },
+]
+trainer_ids = [
+  "ace-trainer-junko",
+  "backpacker-reece",
 ]
 
 [abundant-shrine]
@@ -271,6 +498,24 @@ nearby = [
   { location_id = "undella-town", direction = "South" },
   { location_id = "lacunosa-town", direction = "West" },
   { location_id = "giant-chasm", direction = "North" },
+]
+trainer_ids = [
+  "black-belt-wesley",
+  "battle-girl-alize",
+  "ace-trainer-miguel",
+  "fisherman-leroy",
+  "parasol-lady-laura",
+  "fisherman-damon",
+  "fisherman-jones",
+  "ace-trainer-angi",
+  "ranger-daryl",
+  "ranger-dianne",
+  "fisherman-vince",
+  "socialite-marian",
+  "gentleman-sheldon",
+  "battle-girl-glinda",
+  "fisherman-sid",
+  "ace-trainer-kipp",
 ]
 
 [lacunosa-town]
@@ -291,6 +536,11 @@ nearby = [
   { location_id = "lacunosa-town", direction = "East" },
   { location_id = "village-bridge", direction = "West" },
 ]
+trainer_ids = [
+  "battle-girl-arza",
+  "black-belt-jeriel",
+  "backers-cleo-rio",
+]
 
 [village-bridge]
 story_order = 36
@@ -298,12 +548,27 @@ nearby = [
   { location_id = "unova-route-12", direction = "East" },
   { location_id = "unova-route-11", direction = "West" },
 ]
+trainer_ids = [
+  "smasher-lizzy",
+  "smasher-amy",
+  "gentleman-stonewall",
+  "artist-gough",
+  "youngster-karl",
+  "baker-chris",
+  "fisherman-dean",
+  "hoopster-nicolas",
+  "hoopster-derrick",
+]
 
 [unova-route-11]
 story_order = 37
 nearby = [
   { location_id = "village-bridge", direction = "East" },
   { location_id = "opelucid-city", direction = "West" },
+]
+trainer_ids = [
+  "breeder-magnolia",
+  "ranger-crofton",
 ]
 
 [opelucid-city]
@@ -315,8 +580,17 @@ nearby = [
   { location_id = "unova-route-9", direction = "West" },
 ]
 trainer_ids = [
+  "veteran-lucius",
+  "veteran-rhona",
+  "veteran-jerry",
+  "veteran-denae",
+  "veteran-ron",
   "leader-drayden",
+  "grunt-1-opelucid-city",
+  "grunt-2-opelucid-city",
+  "grunt-3-opelucid-city",
   "zinzolin-2-opelucid",
+  "plasma-shadow-opelucid-city",
 ]
 
 [unova-route-9]
@@ -325,6 +599,15 @@ nearby = [
   { location_id = "opelucid-city", direction = "East" },
   { location_id = "tubeline-bridge", direction = "West" },
 ]
+trainer_ids = [
+  "roughneck-chance",
+  "biker-zeke",
+  "biker-phillip",
+  "hooligans-jim-cas",
+  "roughneck-reese",
+  "waitress-olwen",
+  "waiter-lou",
+]
 
 [seaside-cave]
 story_order = 40
@@ -332,12 +615,30 @@ nearby = [
   { location_id = "undella-bay", direction = "South" },
   { location_id = "unova-route-21", direction = "North" },
 ]
+trainer_ids = [
+  "pkmn-ranger-mikiko",
+  "ranger-johan",
+  "black-belt-rocky",
+  "battle-girl-tia",
+  "black-belt-drago",
+  "battle-girl-maki",
+  "black-belt-rich",
+]
 
 [unova-route-21]
 story_order = 41
 nearby = [
   { location_id = "seaside-cave", direction = "South" },
   { location_id = "humilau-city", direction = "North" },
+]
+trainer_ids = [
+  "swimmer-desiree",
+  "swimmer-kaoru",
+  "swimmer-harold",
+  "black-belt-kenneth",
+  "swimmer-kyle",
+  "doctor-braid",
+  "fisherman-kenzo",
 ]
 
 [humilau-city]
@@ -347,6 +648,12 @@ nearby = [
   { location_id = "unova-route-22", direction = "West" },
 ]
 trainer_ids = [
+  "ace-trainer-doyle",
+  "ace-trainer-melina",
+  "ace-trainer-santino",
+  "ace-trainer-jeanne",
+  "ace-trainer-sable",
+  "ace-trainer-enzio",
   "leader-marlon",
 ]
 
@@ -356,6 +663,14 @@ nearby = [
   { location_id = "humilau-city", direction = "East" },
   { location_id = "giant-chasm", direction = "West" },
 ]
+trainer_ids = [
+  "ace-trainer-shel",
+  "backpacker-myra",
+  "hiker-justin",
+  "breeder-addison",
+  "backpacker-lowell",
+  "ace-trainer-lucca",
+]
 
 [plasma-frigate]
 name = "Plasma Frigate"
@@ -363,8 +678,34 @@ story_order = 44
 is_encounter_area = false
 nearby = [{ location_id = "giant-chasm", direction = "East" }]
 trainer_ids = [
+  "grunt-1-plasma-frigate",
+  "grunt-2-plasma-frigate",
+  "plasma-double-1-plasma-frigate",
+  "plasma-double-2-plasma-frigate",
+  "grunt-1-plasma-frigate-2",
+  "plasma-double-1-plasma-frigate-2",
+  "grunt-2-plasma-frigate-2",
+  "grunt-3-plasma-frigate-2",
+  "grunt-4-plasma-frigate-2",
+  "grunt-5-plasma-frigate-2",
+  "grunt-6-plasma-frigate-2",
+  "grunt-7-plasma-frigate-2",
+  "grunt-8-plasma-frigate-2",
+  "plasma-double-1-plasma-frigate-3",
+  "grunt-2-plasma-frigate-3",
+  "grunt-3-plasma-frigate-3",
+  "doctor-julius",
+  "grunt-4-plasma-frigate-3",
+  "grunt-5-plasma-frigate-3",
+  "grunt-6-plasma-frigate-3",
+  "grunt-7-plasma-frigate-3",
+  "grunt-8-plasma-frigate-3",
+  "grunt-9-plasma-frigate-3",
   "zinzolin-3-plasma-frigate",
   "colress-2-plasma-frigate",
+  "plasma-shadow-1-plasma-frigate-3",
+  "plasma-shadow-2-plasma-frigate-3",
+  "plasma-shadow-3-plasma-frigate-3",
 ]
 
 [giant-chasm]
@@ -376,6 +717,7 @@ nearby = [
   { location_id = "unova-route-23", direction = "North" },
 ]
 trainer_ids = [
+  "grunt-giant-chasm",
   "ghetsis-giant-chasm",
 ]
 
@@ -384,6 +726,43 @@ story_order = 46
 nearby = [
   { location_id = "giant-chasm", direction = "South" },
   { location_id = "unova-victory-road-2", direction = "North" },
+]
+trainer_ids = [
+  "battle-girl-brenda",
+  "ace-trainer-grant",
+  "hiker-don",
+  "ace-trainer-juliet",
+  "black-belt-luke",
+  "ranger-steve",
+  "ranger-lena",
+  "hiker-doug",
+  "ace-trainer-miki",
+  "black-belt-benjamin",
+  "ace-trainer-tom",
+  "battle-girl-tiffany",
+  "veteran-murphy",
+  "black-belt-jay",
+  "ranger-thalia",
+  "ace-trainer-billy",
+  "ace-trainer-jamie",
+  "psychic-alia",
+  "psychic-al",
+  "claude-cecile",
+  "ace-trainer-chandra",
+  "ace-trainer-beckett",
+  "ace-trainer-shelly",
+  "doctor-logan",
+  "veteran-cathy",
+  "backpacker-mae",
+  "ace-trainer-pierce",
+  "veteran-abraham",
+  "ace-trainer-shanta",
+  "ace-trainer-webster",
+  "ranger-eddie",
+  "ranger-elle",
+  "veteran-hugo",
+  "black-belt-martell",
+  "battle-girl-chalina",
 ]
 
 [unova-victory-road-2]
@@ -394,8 +773,8 @@ nearby = [
   { location_id = "unova-pokemon-league", direction = "North" },
 ]
 trainer_ids = [
-  "hugh-4-snivy-victory-road",
   "hugh-4-tepig-victory-road",
+  "hugh-4-snivy-victory-road",
   "hugh-4-oshawott-victory-road",
 ]
 
@@ -404,23 +783,35 @@ name = "Pokémon League"
 story_order = 48
 is_encounter_area = false
 nearby = [{ location_id = "unova-victory-road-2", direction = "South" }]
+
+# Optional & post-game locations
 trainer_ids = [
-  "elite-four-shauntal",
   "elite-four-grimsley",
   "elite-four-caitlin",
+  "elite-four-shauntal",
   "elite-four-marshal",
   "champion-iris",
 ]
 
-# Optional & post-game locations
-
 [unova-victory-road]
 nearby = [{ location_id = "unova-victory-road-2", direction = "East" }]
+trainer_ids = [
+  "ace-trainer-elmer",
+  "ace-trainer-caroll",
+  "veteran-portia",
+  "veteran-sterling",
+]
 
 [mistralton-cave]
 nearby = [
   { location_id = "unova-route-6", direction = "South" },
   { location_id = "guidance-chamber", direction = "North" },
+]
+trainer_ids = [
+  "hiker-shelby",
+  "hiker-jebediah",
+  "ace-trainer-geoff",
+  "ace-trainer-belle",
 ]
 
 [guidance-chamber]
@@ -588,3 +979,10 @@ nearby = [{ location_id = "unova-route-18", direction = "South" }]
 
 [nature-sanctuary]
 nearby = [{ location_id = "mistralton-city", direction = "West" }]
+[royal-unova]
+name = "Royal Unova"
+is_encounter_area = false
+trainer_ids = [
+  "clerk-chaz",
+  "youngster-abe",
+]
