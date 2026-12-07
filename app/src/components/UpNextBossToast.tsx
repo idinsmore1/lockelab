@@ -32,7 +32,8 @@ function getNextTitle(bundle: GameBundle, trainer: TrainerEntry): string {
     return trainer.name;
   }
   if (trainer.boss_category === "rival" && bundle.meta.generation === 4) {
-    return "Barry";
+    if (bundle.meta.region === "sinnoh") return "Barry";
+    if (bundle.meta.region === "johto") return "Silver";
   }
   const stripped = trainer.name.replace(/^Commanders\s+/i, "").trim();
   if (stripped !== trainer.name) {
@@ -133,7 +134,7 @@ export function UpNextBossToast({
       aria-live="polite"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="ce-force-dark-slate fixed right-3 bottom-16 z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md sm:right-5 sm:bottom-5"
+      className="ce-force-dark-slate fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
     >
       <div className="h-1 w-full bg-slate-800">
         <div

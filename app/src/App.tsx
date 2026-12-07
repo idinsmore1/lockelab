@@ -4,10 +4,12 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { EncounterModal } from "./components/EncounterModal";
 import { Footer } from "./components/Footer";
@@ -108,6 +110,18 @@ function resolveEntityLabel(bundle: GameBundle, kind: TabKind, slug: string): st
   }
 }
 
+function downloadJsonFile(filename: string, json: string): void {
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 interface WorkspaceShellProps {
   bundle: GameBundle;
   activeRun: RunState;
@@ -116,6 +130,7 @@ interface WorkspaceShellProps {
   onOpenNewRun: () => void;
   onImportRunFile: (file: File) => void;
   onExportRun: () => void;
+  onExportAllRuns: () => void;
   onOpenLegal: (section: LegalSection) => void;
 }
 
@@ -127,11 +142,14 @@ function WorkspaceShell({
   onOpenNewRun,
   onImportRunFile,
   onExportRun,
+  onExportAllRuns,
   onOpenLegal,
 }: WorkspaceShellProps): ReactElement {
   const {
     runs,
     selectRun,
+    renameRun,
+    deleteRun,
     upsertEncounter,
     deleteEncounter,
     setPokemonStatus,
@@ -146,6 +164,7 @@ function WorkspaceShell({
   const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
+  const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{
@@ -177,9 +196,24 @@ function WorkspaceShell({
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
 
+  const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen;
+  const anyOverlayOpenRef = useRef(anyOverlayOpen);
+  anyOverlayOpenRef.current = anyOverlayOpen;
+
   useEffect(() => {
+    if (workspaceMode === "calc") {
+      setHasOpenedCalc(true);
+    }
+  }, [workspaceMode]);
+
+  useEffect(() => {
+    if (anyOverlayOpenRef.current) return;
     if (!hasSeenShortcutsTour() && !isTouchPrimaryViewport()) {
-      const timer = window.setTimeout(() => setIsWalkthroughOpen(true), 800);
+      const timer = window.setTimeout(() => {
+        if (!anyOverlayOpenRef.current) {
+          setIsWalkthroughOpen(true);
+        }
+      }, 800);
       return () => window.clearTimeout(timer);
     }
   }, []);
@@ -233,7 +267,8 @@ function WorkspaceShell({
     tabs,
     activeTabId,
     workspaceMode,
-    anyOverlayOpen: overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen,
+    anyOverlayOpen,
+    isSearchOpen: overlay.kind === "search" && !isLegalModalOpen && !isNewRunOpen,
     isWalkthroughOpen,
     walkthroughStepAction,
     onSetWorkspaceMode: setWorkspaceMode,
@@ -244,9 +279,9 @@ function WorkspaceShell({
       setOverlay((prev) => {
         if (prev.kind === "search") return { kind: "none" };
         notifyWalkthrough("search");
-        return { kind: "search" };
+        return { kind: "search", openNewTab: true };
       }),
-    onOpenSearch: () => setOverlay({ kind: "search" }),
+    onOpenSearch: () => setOverlay({ kind: "search", openNewTab: true }),
     onOpenSettings: () => setOverlay({ kind: "settings" }),
     onOpenShortcuts: () => setOverlay({ kind: "shortcuts" }),
     onNotifyWalkthrough: notifyWalkthrough,
@@ -314,7 +349,11 @@ function WorkspaceShell({
       }
       const defeatedLabel =
         defeated.boss_category === "rival" && bundle.meta.generation === 4
-          ? "Barry"
+          ? bundle.meta.region === "sinnoh"
+            ? "Barry"
+            : bundle.meta.region === "johto"
+              ? "Silver"
+              : formatTrainerDisplayName(defeated)
           : formatTrainerDisplayName(defeated);
       setUpNextNotice({
         id: Date.now(),
@@ -429,8 +468,12 @@ function WorkspaceShell({
     onOpenEncounterModal: openEncounterModal,
     onOpenCalc: openCalc,
     onExportRun,
+    onExportAllRuns,
+    runCount: runs.length,
     onImportRunFile,
   };
+
+  const hasMountedCalc = hasOpenedCalc || workspaceMode === "calc";
 
   const encounterLocationId = overlay.kind === "encounter" ? overlay.locationId : null;
   const setModalRecord =
@@ -449,9 +492,11 @@ function WorkspaceShell({
         workspaceMode={workspaceMode}
         feedbackUrl={feedbackUrl}
         onChangeWorkspaceMode={setWorkspaceMode}
-        onOpenSearch={() => setOverlay({ kind: "search" })}
+        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onOpenSettings={() => setOverlay({ kind: "settings" })}
         onSelectRun={selectRun}
+        onRenameRun={renameRun}
+        onDeleteRun={deleteRun}
         onOpenNewRun={onOpenNewRun}
         onGoToRunTab={() => {
           setWorkspaceMode("tracker");
@@ -468,38 +513,44 @@ function WorkspaceShell({
         onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
       />
 
-      {workspaceMode === "tracker" ? (
-        <>
-          <TabBar
-            tabs={tabs}
-            activeTabId={activeTabId}
-            onActivate={activateTab}
-            onClose={closeTab}
-            onOpenSearch={() => {
-              setWorkspaceMode("tracker");
-              openTab("new", "", "New tab", { newTab: true });
-            }}
-          />
+      <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
+        <TabBar
+          tabs={tabs}
+          activeTabId={activeTabId}
+          onActivate={activateTab}
+          onClose={closeTab}
+          onOpenSearch={() => {
+            setWorkspaceMode("tracker");
+            openTab("new", "", "New tab", { newTab: true });
+          }}
+        />
 
-          <main
-            className={`mx-auto w-full max-w-[1440px] flex-1 ${
-              isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
-            }`}
-          >
-            <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
-              <div className="min-w-0 flex-1">{renderActiveView()}</div>
-              <aside
-                className={`hidden w-full shrink-0 lg:block ${
-                  isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
-                }`}
-              >
-                <Sidebar {...sharedSidebarProps} onOpenTab={openTab} />
-              </aside>
-            </div>
-          </main>
-        </>
-      ) : (
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
+        <main
+          className={`mx-auto w-full max-w-[1440px] flex-1 ${
+            isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
+          }`}
+        >
+          <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
+            <div className="min-w-0 flex-1">{renderActiveView()}</div>
+            <aside
+              className={`hidden w-full shrink-0 lg:block ${
+                isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"
+              }`}
+            >
+              <Sidebar {...sharedSidebarProps} onOpenTab={openTab} />
+            </aside>
+          </div>
+        </main>
+      </div>
+
+      {hasMountedCalc && (
+        <main
+          className={`${
+            workspaceMode === "calc" ? "block" : "hidden"
+          } mx-auto w-full max-w-[1440px] flex-1 ${
+            isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"
+          }`}
+        >
           <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">Loading damage calculator…</p>}>
             <DamageCalcWorkspace
               bundle={bundle}
@@ -539,7 +590,7 @@ function WorkspaceShell({
           setWorkspaceMode("tracker");
           activateTab(ROSTER_TAB.id);
         }}
-        onOpenSearch={() => setOverlay({ kind: "search" })}
+        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onGoToCalc={() => {
           closeOverlay();
           setWorkspaceMode("calc");
@@ -571,9 +622,9 @@ function WorkspaceShell({
         omnisearchIndex={omnisearchIndex}
         nextBossId={nextBoss?.id ?? null}
         onSelect={handleOpenTabAndReturnToTracker}
-        onClose={() => {
+        onClose={(reason) => {
           closeOverlay();
-          if (isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
+          if (reason === "escape" && isWalkthroughOpen && walkthroughStepAction === "shortcuts") {
             setOverlay({ kind: "shortcuts" });
             notifyWalkthrough("shortcuts");
           }
@@ -672,10 +723,21 @@ function ShellFallback({
 }
 
 function AppContent(): ReactElement {
-  const { runs, activeRun, createRun, importRunJson, exportActiveRunJson } = useRunStore();
+  const {
+    runs,
+    activeRun,
+    createRun,
+    importRunJson,
+    exportActiveRunJson,
+    exportAllRunsJson,
+    undo,
+    undoLabel,
+    clearUndo,
+  } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle } = useGameBundle(activeRun?.gameId ?? null);
 
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
+  const [isCreatingRun, setIsCreatingRun] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -689,14 +751,21 @@ function AppContent(): ReactElement {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (!undoLabel) return;
+    const timer = window.setTimeout(() => clearUndo(), 6000);
+    return () => window.clearTimeout(timer);
+  }, [undoLabel, clearUndo]);
+
   const handleCreateRun = useCallback(
     (gameId: string, name: string, rules: string[]) => {
-      if (!catalog) return;
+      if (!catalog || isCreatingRun) return;
       const entry = catalog.games.find((g) => g.id === gameId);
       if (!entry) {
         showToast("error", `Game '${gameId}' not found.`);
         return;
       }
+      setIsCreatingRun(true);
       fetchGameBundle(entry.bundle_file)
         .then((loaded) => {
           createRun(gameId, name, rules);
@@ -704,29 +773,32 @@ function AppContent(): ReactElement {
           setIsNewRunOpen(false);
           showToast("info", `Started "${name}".`);
         })
-        .catch(() => {
-          createRun(gameId, name, rules);
-          setIsNewRunOpen(false);
+        .catch((err: unknown) => {
+          const detail = err instanceof Error ? err.message : "Failed to load game bundle.";
+          showToast("error", `Could not start "${name}": ${detail}`);
+        })
+        .finally(() => {
+          setIsCreatingRun(false);
         });
     },
-    [catalog, createRun, setBundle, showToast],
+    [catalog, createRun, isCreatingRun, setBundle, showToast],
   );
 
   const handleExportRun = useCallback(() => {
     const json = exportActiveRunJson();
     if (!json || !activeRun) return;
-    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
     const safeName = activeRun.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    link.href = url;
-    link.download = `${safeName || "nuzlocke-run"}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadJsonFile(`${safeName || "nuzlocke-run"}.json`, json);
     showToast("info", `Exported "${activeRun.name}".`);
   }, [activeRun, exportActiveRunJson, showToast]);
+
+  const handleExportAllRuns = useCallback(() => {
+    const json = exportAllRunsJson();
+    if (!json) return;
+    const date = new Date().toISOString().slice(0, 10);
+    downloadJsonFile(`catchem-all-runs-${date}.json`, json);
+    showToast("info", `Exported ${runs.length} ${runs.length === 1 ? "run" : "runs"}.`);
+  }, [exportAllRunsJson, runs.length, showToast]);
 
   const handleImportRunFile = useCallback(
     (file: File) => {
@@ -770,7 +842,7 @@ function AppContent(): ReactElement {
         <ShellFallback onOpenLegal={setLegalSection}>
           <div className="text-sm text-slate-500">Loading games…</div>
         </ShellFallback>
-      ) : activeRun && bundle ? (
+      ) : activeRun && bundle && bundle.meta.id === activeRun.gameId ? (
         <TabProvider
           runId={activeRun.id}
           gameId={bundle.meta.id}
@@ -778,6 +850,7 @@ function AppContent(): ReactElement {
           onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}
         >
           <WorkspaceShell
+            key={activeRun.id}
             bundle={bundle}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
@@ -785,6 +858,7 @@ function AppContent(): ReactElement {
             onOpenNewRun={() => setIsNewRunOpen(true)}
             onImportRunFile={handleImportRunFile}
             onExportRun={handleExportRun}
+            onExportAllRuns={handleExportAllRuns}
             onOpenLegal={setLegalSection}
           />
         </TabProvider>
@@ -816,6 +890,7 @@ function AppContent(): ReactElement {
           catalog={catalog.games}
           existingRuns={runs}
           canClose={!mustCreateRun}
+          isSubmitting={isCreatingRun}
           onCreateRun={handleCreateRun}
           onImportRunFile={handleImportRunFile}
           onClose={() => setIsNewRunOpen(false)}
@@ -827,6 +902,34 @@ function AppContent(): ReactElement {
         onChangeSection={setLegalSection}
         onClose={() => setLegalSection(null)}
       />
+
+      {undoLabel && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-[55] flex items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm"
+        >
+          <span className="min-w-0 truncate text-xs font-medium">{undoLabel}</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={undo}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={clearUndo}
+              aria-label="Dismiss undo notification"
+              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[var(--ce-header-muted)] transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

@@ -5,6 +5,7 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type KeyboardEvent,
   type ReactElement,
 } from "react";
 import { Check, Upload } from "lucide-react";
@@ -19,6 +20,7 @@ export interface NewRunModalProps {
   catalog: GameCatalogEntry[];
   existingRuns: RunState[];
   canClose: boolean;
+  isSubmitting?: boolean;
   onCreateRun: (gameId: string, name: string, rules: string[]) => void;
   onImportRunFile: (file: File) => void;
   onClose: () => void;
@@ -58,6 +60,7 @@ export function NewRunModal({
   catalog,
   existingRuns,
   canClose,
+  isSubmitting = false,
   onCreateRun,
   onImportRunFile,
   onClose,
@@ -82,6 +85,7 @@ export function NewRunModal({
   const [selectedRules, setSelectedRules] = useState<string[]>(() => DEFAULT_RUN_RULES);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const genTabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const catalogById = useMemo(
     () => new Map(catalog.map((entry) => [entry.id, entry])),
@@ -149,7 +153,7 @@ export function NewRunModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!selectedGame) return;
+    if (!selectedGame || isSubmitting) return;
     onCreateRun(selectedGame.id, runName.trim() || fallbackSuggestion, selectedRules);
   };
 
@@ -204,10 +208,10 @@ export function NewRunModal({
             )}
             <button
               type="submit"
-              disabled={!selectedGame}
-              className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              disabled={!selectedGame || isSubmitting}
+              className="min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              Start run
+              {isSubmitting ? "Loading…" : "Start run"}
             </button>
           </div>
         </>
@@ -235,18 +239,42 @@ export function NewRunModal({
               aria-label="Game generations"
               className="mt-2 flex flex-wrap gap-1.5"
             >
-              {generationGroups.map((group) => {
+              {generationGroups.map((group, idx) => {
                 const isActive = group.generation === activeGroup?.generation;
+                const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+                  let targetIndex: number | null = null;
+                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    targetIndex = (idx + 1) % generationGroups.length;
+                  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    targetIndex = (idx - 1 + generationGroups.length) % generationGroups.length;
+                  } else if (event.key === "Home") {
+                    targetIndex = 0;
+                  } else if (event.key === "End") {
+                    targetIndex = generationGroups.length - 1;
+                  }
+                  if (targetIndex === null) return;
+                  event.preventDefault();
+                  const nextGroup = generationGroups[targetIndex];
+                  if (!nextGroup) return;
+                  handleSelectGeneration(nextGroup.generation);
+                  genTabRefs.current[nextGroup.generation]?.focus();
+                };
+
                 return (
                   <button
                     key={group.generation}
+                    ref={(el) => {
+                      genTabRefs.current[group.generation] = el;
+                    }}
                     id={`new-run-gen-tab-${group.generation}`}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
                     aria-controls={`new-run-gen-panel-${group.generation}`}
                     onClick={() => handleSelectGeneration(group.generation)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                    onKeyDown={handleTabKeyDown}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
                       isActive
                         ? "bg-indigo-600 text-white shadow-xs"
                         : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
@@ -275,8 +303,9 @@ export function NewRunModal({
                     <button
                       key={entry.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => handleSelectGame(entry)}
-                      className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition cursor-pointer ${
+                      className={`relative flex flex-col items-start rounded-xl border p-3.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer ${
                         selected
                           ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15"
                           : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"

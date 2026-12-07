@@ -1,6 +1,7 @@
 import { memo, useMemo, useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { AlertTriangle, Download, SlidersHorizontal, Upload } from "lucide-react";
 import {
+  formatTrainerDisplayName,
   getActiveLevelCap,
   getLocationDisplayName,
   getNextBoss,
@@ -38,6 +39,8 @@ export interface SidebarProps {
   onOpenEncounterModal?: (locationId: string) => void;
   onOpenCalc?: () => void;
   onExportRun: () => void;
+  onExportAllRuns?: () => void;
+  runCount?: number;
   onImportRunFile: (file: File) => void;
 }
 
@@ -186,7 +189,7 @@ function RosterListItem({
             onClick={() => onEditPokemonSet(record.locationId)}
             title="Edit moves & stats"
             aria-label={`Edit moves and stats for ${nickname || displayName}`}
-            className="cursor-pointer rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700"
+            className="cursor-pointer rounded p-2 md:p-1 text-slate-400 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
           </button>
@@ -418,6 +421,8 @@ function SidebarImpl({
   onOpenEncounterModal,
   onOpenCalc,
   onExportRun,
+  onExportAllRuns,
+  runCount = 1,
   onImportRunFile,
 }: SidebarProps): ReactElement {
   const { isCompact } = useSettingsStore();
@@ -478,10 +483,26 @@ function SidebarImpl({
   };
 
   const actionBtnClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900";
+    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer";
+
+  const overCapBanner =
+    levelCap !== null && overCapMembers.length > 0 ? (
+      <div className="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-800">
+        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+        <span>
+          {overCapMembers.length === 1
+            ? `${
+                overCapMembers[0].nickname.trim() ||
+                bundle.pokemon[overCapMembers[0].pokemonSlug ?? ""]?.display_name ||
+                "1 Pokémon"
+              } is over the level cap of ${levelCap}.`
+            : `${overCapMembers.length} Pokémon are over the level cap of ${levelCap}.`}
+        </span>
+      </div>
+    ) : null;
 
   return (
-    <aside className={`flex flex-col ${isCompact ? "gap-2.5" : "gap-4"}`}>
+    <aside className={`ce-sidebar flex flex-col ${isCompact ? "gap-2.5" : "gap-4"}`}>
       {activeTab.kind === "pokemon" && viewedPokemon && (
         <InYourRunCard
           bundle={bundle}
@@ -496,6 +517,29 @@ function SidebarImpl({
       {activeTab.kind === "location" && viewedLocation && (
         <NearbyCard bundle={bundle} run={run} location={viewedLocation} onOpenTab={onOpenTab} />
       )}
+
+      {activeTab.kind === "roster" && overCapBanner}
+
+      {activeTab.kind === "roster" &&
+        onSetPokemonStatus &&
+        onSwapPartyMember &&
+        onEvolvePokemon &&
+        onEditPokemonSet &&
+        onOpenEncounterModal &&
+        onOpenCalc && (
+          <RosterInspectorCard
+            bundle={bundle}
+            run={run}
+            selectedLocationId={selectedRosterLocationId}
+            onOpenTab={onOpenTab}
+            onSetPokemonStatus={onSetPokemonStatus}
+            onSwapPartyMember={onSwapPartyMember}
+            onEvolvePokemon={onEvolvePokemon}
+            onEditPokemonSet={onEditPokemonSet}
+            onOpenEncounterModal={onOpenEncounterModal}
+            onOpenCalc={onOpenCalc}
+          />
+        )}
 
       {activeTab.kind !== "roster" && (
         <SidebarCard title={activeTab.kind === "run" ? `Party, ${party.length} of 6` : "Party"}>
@@ -515,38 +559,27 @@ function SidebarImpl({
             </ul>
           )}
 
-          {activeTab.kind === "run" && levelCap !== null && (
+          {levelCap !== null && (
             <div className="mt-3 border-t border-slate-100 pt-2.5">
-              {overCapMembers.length === 0 ? (
+              {overCapBanner ?? (
                 <p className="text-xs text-slate-500">Everyone is under the level cap of {levelCap}.</p>
-              ) : (
-                <div className="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-800">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  <span>
-                    {overCapMembers.length === 1
-                      ? `${
-                          overCapMembers[0].nickname.trim() ||
-                          bundle.pokemon[overCapMembers[0].pokemonSlug ?? ""]?.display_name ||
-                          "1 Pokémon"
-                        } is over the level cap of ${levelCap}.`
-                      : `${overCapMembers.length} Pokémon are over the level cap of ${levelCap}.`}
-                  </span>
-                </div>
               )}
             </div>
           )}
         </SidebarCard>
       )}
 
-      {activeTab.kind === "pokemon" && nextBoss && (
+      {activeTab.kind === "pokemon" && nextBoss && (() => {
+        const nextBossLabel = formatTrainerDisplayName(nextBoss.trainer);
+        return (
         <SidebarCard title="Next boss">
           <p className="mt-1 text-sm text-slate-700">
             <button
               type="button"
-              onClick={() => onOpenTab("trainer", nextBoss.id, nextBoss.trainer.name)}
+              onClick={() => onOpenTab("trainer", nextBoss.id, nextBossLabel)}
               className="font-medium text-indigo-700 hover:text-indigo-900 hover:underline"
             >
-              {nextBoss.trainer.name}
+              {nextBossLabel}
             </button>
             {bossLocationName && <span className="text-slate-500">, {bossLocationName}</span>}
           </p>
@@ -580,29 +613,28 @@ function SidebarImpl({
             </p>
           )}
         </SidebarCard>
-      )}
+        );
+      })()}
 
-      {activeTab.kind === "run" && (
-        <SidebarCard title={`Box${box.length > 0 ? `, ${box.length}` : ""}`}>
-          {box.length === 0 ? (
-            <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
-              Nothing boxed yet. Pokémon you catch after your party is full will show up here.
-            </p>
-          ) : (
-            <ul className="mt-2.5 divide-y divide-slate-100">
-              {box.map((record) => (
-                <RosterListItem
-                  key={record.locationId}
-                  record={record}
-                  bundle={bundle}
-                  onOpenTab={onOpenTab}
-                  onEditPokemonSet={onEditPokemonSet}
-                />
-              ))}
-            </ul>
-          )}
-        </SidebarCard>
-      )}
+      <SidebarCard title={`Box${box.length > 0 ? `, ${box.length}` : ""}`}>
+        {box.length === 0 ? (
+          <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+            Nothing boxed yet. Pokémon you catch after your party is full will show up here.
+          </p>
+        ) : (
+          <ul className="mt-2.5 divide-y divide-slate-100">
+            {box.map((record) => (
+              <RosterListItem
+                key={record.locationId}
+                record={record}
+                bundle={bundle}
+                onOpenTab={onOpenTab}
+                onEditPokemonSet={onEditPokemonSet}
+              />
+            ))}
+          </ul>
+        )}
+      </SidebarCard>
 
       {/* Graveyard card (always shown; accepts dragged Pokémon on Roster tab) */}
       <section
@@ -666,27 +698,6 @@ function SidebarImpl({
         )}
       </section>
 
-      {activeTab.kind === "roster" &&
-        onSetPokemonStatus &&
-        onSwapPartyMember &&
-        onEvolvePokemon &&
-        onEditPokemonSet &&
-        onOpenEncounterModal &&
-        onOpenCalc && (
-          <RosterInspectorCard
-            bundle={bundle}
-            run={run}
-            selectedLocationId={selectedRosterLocationId}
-            onOpenTab={onOpenTab}
-            onSetPokemonStatus={onSetPokemonStatus}
-            onSwapPartyMember={onSwapPartyMember}
-            onEvolvePokemon={onEvolvePokemon}
-            onEditPokemonSet={onEditPokemonSet}
-            onOpenEncounterModal={onOpenEncounterModal}
-            onOpenCalc={onOpenCalc}
-          />
-        )}
-
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" onClick={onExportRun} className={actionBtnClass}>
           <Download className="h-3.5 w-3.5 text-slate-500" />
@@ -696,6 +707,16 @@ function SidebarImpl({
           <Upload className="h-3.5 w-3.5 text-slate-500" />
           Import run
         </button>
+        {onExportAllRuns && (
+          <button
+            type="button"
+            onClick={onExportAllRuns}
+            className={`${actionBtnClass} col-span-2`}
+          >
+            <Download className="h-3.5 w-3.5 text-slate-500" />
+            Export all runs{runCount > 1 ? ` (${runCount})` : ""}
+          </button>
+        )}
         <input
           ref={fileInputRef}
           type="file"

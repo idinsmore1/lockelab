@@ -111,7 +111,7 @@ export function LegalModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-[40px] sm:min-h-0 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
+          className="min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
         >
           Close
         </button>
@@ -184,11 +184,12 @@ export function LegalModal({
           <section>
             <h3 className="text-sm font-semibold text-slate-900">Local Browser Storage</h3>
             <p className="mt-1">
-              Your Nuzlocke runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, and keyboard
-              tour dismissal state are saved strictly inside your browser&apos;s{" "}
+              Your Nuzlocke runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, appearance
+              settings, and keyboard tour dismissal state are saved strictly inside your browser&apos;s{" "}
               <code className={CODE_CHIP}>localStorage</code> (keys{" "}
               <code className={CODE_CHIP}>catchem:runs:v1</code>,{" "}
-              <code className={CODE_CHIP}>catchem:tabs:v1:*</code>, and{" "}
+              <code className={CODE_CHIP}>catchem:tabs:v1:*</code>,{" "}
+              <code className={CODE_CHIP}>catchem:settings:v1</code>, and{" "}
               <code className={CODE_CHIP}>catchem:shortcuts-tour-seen:v1</code>). None of your run data is sent to or
               stored on a Catch&apos;Em server. You can export your runs as JSON backups or clear your browser storage
               at any time.

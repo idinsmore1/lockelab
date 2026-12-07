@@ -116,10 +116,19 @@ export function SettingsDrawer({
     setDensity,
     setRunLayout,
     setFollowSystem,
+    setShowLeagueBosses,
+    setShowStoryBattles,
     resetSettings,
   } = useSettingsStore();
 
   const [filter, setFilter] = useState<ThemeFilter>("all");
+
+  const handleResetAppearance = (): void => {
+    const { showLeagueBosses, showStoryBattles } = settings;
+    resetSettings();
+    if (showLeagueBosses) setShowLeagueBosses(true);
+    if (showStoryBattles) setShowStoryBattles(true);
+  };
 
   const lightThemes = THEMES.filter((t) => t.mode === "light");
   const darkThemes = THEMES.filter((t) => t.mode === "dark");
@@ -154,8 +163,8 @@ export function SettingsDrawer({
         <>
           <button
             type="button"
-            onClick={resetSettings}
-            className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer ${FOCUS_RING}`}
+            onClick={handleResetAppearance}
+            className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset to Default</span>
@@ -163,7 +172,7 @@ export function SettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className={`min-h-[40px] sm:min-h-0 rounded-lg bg-[var(--ce-accent)] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] cursor-pointer ${FOCUS_RING}`}
+            className={`min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer ${FOCUS_RING}`}
           >
             Done
           </button>
@@ -264,8 +273,9 @@ export function SettingsDrawer({
               <button
                 key={id}
                 type="button"
+                aria-pressed={filter === id}
                 onClick={() => setFilter(id)}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition cursor-pointer ${FOCUS_RING} ${
                   filter === id ? "bg-[var(--ce-accent)] text-white" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -283,7 +293,7 @@ export function SettingsDrawer({
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900">Follow System Light/Dark</div>
               <div className="text-[11px] text-slate-500">
-                Auto-switches between Classic Slate and Midnight Navy
+                Follows your OS light/dark mode (defaults to Classic Slate / Midnight Navy)
               </div>
             </div>
           </div>
@@ -297,7 +307,7 @@ export function SettingsDrawer({
             }`}
           >
             <span
-              className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${
+              className={`h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${
                 settings.followSystem ? "translate-x-4" : "translate-x-0"
               }`}
             />
@@ -367,7 +377,7 @@ export function SettingsDrawer({
             href={feedbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
           >
             <span className="inline-flex items-center gap-2">
               <MessageSquarePlus className="h-4 w-4 text-slate-500" />

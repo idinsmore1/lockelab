@@ -8,6 +8,7 @@ export interface UseAppShortcutsOptions {
   activeTabId: string;
   workspaceMode: WorkspaceMode;
   anyOverlayOpen: boolean;
+  isSearchOpen: boolean;
   isWalkthroughOpen: boolean;
   walkthroughStepAction: WalkthroughShortcutAction | null;
   onSetWorkspaceMode: (mode: WorkspaceMode | ((prev: WorkspaceMode) => WorkspaceMode)) => void;
@@ -30,6 +31,7 @@ export function useAppShortcuts({
   activeTabId,
   workspaceMode,
   anyOverlayOpen,
+  isSearchOpen,
   isWalkthroughOpen,
   walkthroughStepAction,
   onSetWorkspaceMode,
@@ -56,18 +58,20 @@ export function useAppShortcuts({
     const onKeyDown = (event: KeyboardEvent): void => {
       const keyLower = event.key.toLowerCase();
 
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && keyLower === "c") {
-        event.preventDefault();
-        onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
-        return;
-      }
       if ((event.metaKey || event.ctrlKey) && keyLower === "k") {
+        if (event.defaultPrevented || (anyOverlayOpen && !isSearchOpen)) return;
         event.preventDefault();
         onToggleSearch();
         return;
       }
 
       if (event.defaultPrevented || anyOverlayOpen) return;
+
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && keyLower === "c") {
+        event.preventDefault();
+        onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
+        return;
+      }
 
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase() ?? "";
@@ -78,13 +82,13 @@ export function useAppShortcuts({
       const isUnmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
       const isPlain = isUnmodified && !event.shiftKey;
 
-      if (event.key === "/") {
+      if (isUnmodified && event.key === "/") {
         event.preventDefault();
         onOpenSearch();
         onNotifyWalkthrough("search");
         return;
       }
-      if (event.key === ",") {
+      if (isUnmodified && event.key === ",") {
         event.preventDefault();
         onOpenSettings();
         return;
@@ -185,6 +189,7 @@ export function useAppShortcuts({
     activeTabId,
     workspaceMode,
     anyOverlayOpen,
+    isSearchOpen,
     isWalkthroughOpen,
     walkthroughStepAction,
     onSetWorkspaceMode,

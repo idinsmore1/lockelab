@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
 import { Search, X } from "lucide-react";
 import {
@@ -10,6 +10,7 @@ import type {
   SearchCategory,
   SearchResultItem,
 } from "../data/search.ts";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { TabKind } from "../types/run.ts";
 import { OverlayBackdrop } from "./ModalShell";
 
@@ -21,7 +22,7 @@ export interface OmnisearchModalProps {
   omnisearchIndex: OmnisearchIndex;
   nextBossId: string | null;
   onSelect: (kind: TabKind, slug: string, label: string) => void;
-  onClose: () => void;
+  onClose: (reason?: "escape" | "dismiss") => void;
 }
 
 /**
@@ -42,6 +43,9 @@ export function OmnisearchModal({
     Set<SearchCategory>
   >(() => new Set());
 
+  const baseId = useId();
+  const listboxId = `${baseId}-listbox`;
+  const getOptionId = (index: number): string => `${baseId}-option-${index}`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shouldScrollRef = useRef(false);
@@ -85,8 +89,12 @@ export function OmnisearchModal({
 
   const selectItem = (item: SearchResultItem): void => {
     onSelect(item.kind, item.slug, item.title);
-    onClose();
   };
+
+  useEscapeKey(isOpen, () => onClose("escape"), {
+    exclusive: true,
+    preventDefault: true,
+  });
 
   const stepActive = (delta: number): void => {
     if (visibleItems.length === 0) return;
@@ -111,7 +119,7 @@ export function OmnisearchModal({
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      onClose();
+      onClose("escape");
     }
   };
 
@@ -123,8 +131,8 @@ export function OmnisearchModal({
   return (
     <OverlayBackdrop
       isOpen={isOpen}
-      onClose={onClose}
-      escapeOptions={{ preventDefault: true }}
+      onClose={() => onClose("dismiss")}
+      closeOnEscape={false}
       backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
       ariaLabel={`Search ${gameName}`}
     >
@@ -135,11 +143,17 @@ export function OmnisearchModal({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={visibleItems.length > 0}
+            aria-controls={listboxId}
+            aria-activedescendant={safeActiveIndex >= 0 ? getOptionId(safeActiveIndex) : undefined}
             enterKeyHint="search"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
               setActiveIndex(0);
+              setExpandedCategories(new Set());
               shouldScrollRef.current = true;
             }}
             onKeyDown={handleInputKeyDown}
@@ -155,10 +169,11 @@ export function OmnisearchModal({
               onClick={() => {
                 setQuery("");
                 setActiveIndex(0);
+                setExpandedCategories(new Set());
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -168,7 +183,7 @@ export function OmnisearchModal({
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => onClose("dismiss")}
             className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 sm:hidden cursor-pointer"
           >
             Cancel
@@ -179,71 +194,91 @@ export function OmnisearchModal({
         <div className="flex flex-1 min-h-0 flex-col bg-white overflow-hidden sm:flex-none sm:rounded-xl sm:border sm:border-slate-200/80 sm:shadow-2xl">
           <div className="flex-1 overflow-y-auto overscroll-contain py-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[65dvh] sm:pb-2">
             {visibleItems.length === 0 ? (
-              <div className="px-4 py-10 text-center text-sm text-slate-500">
+              <div
+                id={listboxId}
+                role="listbox"
+                aria-label={`Search results in ${gameName}`}
+                className="px-4 py-10 text-center text-sm text-slate-500"
+              >
                 {trimmedQuery
                   ? `No matches for "${trimmedQuery}" in ${gameName}.`
                   : `No entries indexed for ${gameName}.`}
               </div>
             ) : (
-              <div className="flex flex-col gap-2">
-                {visibleGroups.map((group) => (
-                  <section key={group.category} aria-label={group.label}>
-                    <div className="px-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      {group.label}
-                    </div>
-                    <div className="flex flex-col">
-                      {group.items.map((item, offset) => {
-                        const flatIndex = group.startIndex + offset;
-                        const isActive = flatIndex === safeActiveIndex;
-
-                        return (
-                          <button
-                            key={`${item.kind}:${item.slug}`}
-                            ref={(el) => {
-                              itemRefs.current[flatIndex] = el;
-                            }}
-                            type="button"
-                            onMouseEnter={() => {
-                              shouldScrollRef.current = false;
-                              setActiveIndex(flatIndex);
-                            }}
-                            onClick={() => selectItem(item)}
-                            className={`w-full min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 transition-colors cursor-pointer ${
-                              isActive ? "bg-indigo-50/90" : "hover:bg-slate-50"
-                            }`}
-                          >
-                            <span className="flex items-center gap-2 min-w-0">
-                              <span className="font-semibold text-sm text-slate-900 truncate">
-                                {item.title}
-                              </span>
-                              {item.badge ? (
-                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
-                                  {item.badge}
-                                </span>
-                              ) : null}
-                            </span>
-                            {item.subtitle && (
-                              <span className="text-xs text-slate-500 truncate sm:shrink-0 sm:max-w-[50%] sm:text-right">
-                                {item.subtitle}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {group.hiddenCount > 0 ? (
-                      <div className="px-4 pt-1 pb-1">
-                        <button
-                          type="button"
-                          onClick={() => handleExpandCategory(group.category)}
-                          className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
-                        >
-                          {formatShowMoreLabel(group.category, group.hiddenCount)}
-                        </button>
+              <div
+                id={listboxId}
+                role="listbox"
+                aria-label={`Search results in ${gameName}`}
+                className="flex flex-col gap-2"
+              >
+                {visibleGroups.map((group) => {
+                  const groupHeadingId = `${baseId}-group-${group.category}`;
+                  return (
+                    <div key={group.category} role="group" aria-labelledby={groupHeadingId}>
+                      <div
+                        id={groupHeadingId}
+                        role="presentation"
+                        className="px-4 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400"
+                      >
+                        {group.label}
                       </div>
-                    ) : null}
-                  </section>
-                ))}
+                      <div className="flex flex-col">
+                        {group.items.map((item, offset) => {
+                          const flatIndex = group.startIndex + offset;
+                          const isActive = flatIndex === safeActiveIndex;
+
+                          return (
+                            <button
+                              key={`${item.kind}:${item.slug}`}
+                              id={getOptionId(flatIndex)}
+                              ref={(el) => {
+                                itemRefs.current[flatIndex] = el;
+                              }}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onMouseEnter={() => {
+                                shouldScrollRef.current = false;
+                                setActiveIndex(flatIndex);
+                              }}
+                              onClick={() => selectItem(item)}
+                              className={`w-full min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 transition-colors cursor-pointer ${
+                                isActive ? "bg-indigo-50/90" : "hover:bg-slate-50"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <span className="font-semibold text-sm text-slate-900 truncate">
+                                  {item.title}
+                                </span>
+                                {item.badge ? (
+                                  <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                                    {item.badge}
+                                  </span>
+                                ) : null}
+                              </span>
+                              {item.subtitle && (
+                                <span className="text-xs text-slate-500 truncate sm:shrink-0 sm:max-w-[50%] sm:text-right">
+                                  {item.subtitle}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {group.hiddenCount > 0 ? (
+                        <div className="px-4 pt-1 pb-1">
+                          <button
+                            type="button"
+                            onClick={() => handleExpandCategory(group.category)}
+                            className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                          >
+                            {formatShowMoreLabel(group.category, group.hiddenCount)}
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

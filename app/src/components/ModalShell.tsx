@@ -1,7 +1,32 @@
-import type { FormEvent, ReactElement, ReactNode } from "react";
+import { useEffect, useRef, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useEscapeKey, type EscapeKeyOptions } from "../hooks/useEscapeKey";
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  return candidates.filter((el) => {
+    if (el.closest("[hidden], [inert], [aria-hidden='true']")) {
+      return false;
+    }
+    if (typeof window !== "undefined") {
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+    }
+    return true;
+  });
+}
 
 export interface OverlayBackdropProps {
   isOpen?: boolean;
@@ -30,8 +55,72 @@ export function OverlayBackdrop({
   ariaLabelledBy,
   children,
 }: OverlayBackdropProps): ReactElement | null {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
+
   useBodyScrollLock(isOpen);
   useEscapeKey(isOpen && canClose && closeOnEscape, onClose, escapeOptions);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const container = dialogRef.current;
+    if (!container) return;
+
+    previousActiveElementRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (!container.contains(document.activeElement)) {
+      container.focus({ preventScroll: true });
+    }
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "Tab") return;
+      const focusable = getFocusableElements(container);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        container.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (!active || !container.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+
+      if (event.shiftKey) {
+        if (active === first || active === container) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      const previous = previousActiveElementRef.current;
+      previousActiveElementRef.current = null;
+      if (previous) {
+        requestAnimationFrame(() => {
+          if (
+            previous.isConnected &&
+            (!document.activeElement ||
+              document.activeElement === document.body ||
+              container.contains(document.activeElement))
+          ) {
+            previous.focus({ preventScroll: true });
+          }
+        });
+      }
+    };
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;
@@ -39,7 +128,9 @@ export function OverlayBackdrop({
 
   return (
     <div
-      className={backdropClassName}
+      ref={dialogRef}
+      tabIndex={-1}
+      className={`${backdropClassName} outline-none`}
       onMouseDown={(event) => {
         if (canClose && event.target === event.currentTarget) {
           onClose();
@@ -158,8 +249,8 @@ export function ModalShell({
   const closeButtonClass = isDark
     ? "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     : isDrawer
-      ? "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      : "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+      ? "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      : "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
   const content = (
     <>
@@ -182,9 +273,12 @@ export function ModalShell({
       ariaLabelledBy={titleId}
     >
       <PanelTag className={panelClassName ?? defaultPanel}>
-        {!isDrawer && !isDark && (
+        {!isDrawer && (
           <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
-            <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+            <span
+              className={`h-1 w-10 rounded-full ${isDark ? "bg-slate-600" : "bg-slate-300"}`}
+              aria-hidden="true"
+            />
           </div>
         )}
 

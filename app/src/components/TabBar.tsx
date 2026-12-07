@@ -91,17 +91,24 @@ export function TabBar({
     });
   }, [activeTabId, tabs.length]);
 
-  const hasExtraTabs = tabs.some(
+  const closableTabs = tabs.filter(
     (tab) => tab.kind !== "run" && tab.kind !== "roster",
   );
+  const hasExtraTabs = closableTabs.length > 0;
+
+  const handleCloseOtherTabs = (): void => {
+    for (const tab of closableTabs) {
+      if (tab.id !== activeTabId) {
+        onClose(tab.id);
+      }
+    }
+  };
 
   return (
     <nav
       aria-label="Workspace tabs"
-      className={`${
-        hasExtraTabs ? "flex" : "hidden md:flex"
-      } items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-200 bg-[var(--ce-tabbar)] px-3 sm:px-4 ${
-        isCompact ? "pt-1" : "pt-1.5"
+      className={`flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-200 bg-[var(--ce-tabbar)] px-3 sm:px-4 ${
+        hasExtraTabs ? (isCompact ? "pt-1" : "pt-1.5") : isCompact ? "py-1 md:pt-1 md:pb-0" : "py-1 md:pt-1.5 md:pb-0"
       }`}
     >
       {tabs.map((tab) => {
@@ -114,7 +121,7 @@ export function TabBar({
             ref={(el) => {
               tabRefs.current[tab.id] = el;
             }}
-            className={`group flex shrink-0 items-center transition-colors ${
+            className={`group ${hasExtraTabs ? "flex" : "hidden md:flex"} shrink-0 items-center transition-colors ${
               isActive
                 ? "rounded-t-lg border border-b-0 border-slate-200 bg-white font-semibold text-slate-900 shadow-xs"
                 : "rounded-t-lg text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
@@ -176,10 +183,27 @@ export function TabBar({
         onClick={onOpenSearch}
         aria-label="Open a new tab"
         title="New tab (N)"
-        className="mb-0.5 ml-0.5 inline-flex h-8 w-8 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-300/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-300/70 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+          hasExtraTabs
+            ? "mb-0.5 ml-0.5 h-8 w-8 sm:h-7 sm:w-7"
+            : "h-7 gap-1 px-2 text-xs font-medium md:mb-0.5 md:ml-0.5 md:w-7 md:px-0"
+        }`}
       >
-        <Plus className="h-4 w-4" />
+        <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        {!hasExtraTabs && <span className="md:hidden">New tab</span>}
       </button>
+
+      {closableTabs.length > 1 && (
+        <button
+          type="button"
+          onClick={handleCloseOtherTabs}
+          title="Close all other tabs"
+          className="mb-0.5 ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <X className="h-3 w-3" />
+          <span>Close other tabs</span>
+        </button>
+      )}
     </nav>
   );
 }
