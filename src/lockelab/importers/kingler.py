@@ -336,7 +336,12 @@ def _clean_trainer_label(label: str) -> str:
     return cleaned
 
 
-def _parse_moves(raw_moves: Any, *, generation: int | None = None, pokemon_id: str | None = None) -> list[str]:
+def _parse_moves(
+    raw_moves: Any,
+    *,
+    generation: int | None = None,
+    pokemon_id: str | None = None,
+) -> list[str]:
     """Normalize a list of Showdown move names to PokeAPI move slugs."""
     if not isinstance(raw_moves, list):
         return []
@@ -367,7 +372,11 @@ def _parse_moves(raw_moves: Any, *, generation: int | None = None, pokemon_id: s
         if slug and slug != "no-move":
             slugs.append(slug)
 
-    if generation == 2 and pokemon_id == "seaking" and slugs == ["fury-attack", "aqua-ring", "flail", "water-pulse"]:
+    if (
+        generation == 2
+        and pokemon_id == "seaking"
+        and slugs == ["fury-attack", "aqua-ring", "flail", "water-pulse"]
+    ):
         slugs = ["supersonic", "horn-attack", "flail", "fury-attack"]
 
     return slugs
@@ -413,9 +422,13 @@ def _build_trainer_pokemon(
     nature_raw = _clean_optional_slug(set_copy.get("nature"))
 
     # Auto-repair swapped ability/nature fields (e.g. Kingler Plat.js Infernape rows)
-    if ability_raw and nature_raw:
-        if ability_raw in _KNOWN_NATURES and nature_raw not in _KNOWN_NATURES:
-            ability_raw, nature_raw = nature_raw, ability_raw
+    if (
+        ability_raw
+        and nature_raw
+        and ability_raw in _KNOWN_NATURES
+        and nature_raw not in _KNOWN_NATURES
+    ):
+        ability_raw, nature_raw = nature_raw, ability_raw
 
     ability = _ABILITY_ALIASES.get(ability_raw, ability_raw) if ability_raw else None
     if generation is not None and generation <= 2:
@@ -654,20 +667,23 @@ def parse_kingler_detailed(
     root = _extract_json_object(raw_text)
     if _is_trainer_keyed(root):
         trainers_map = _parse_trainer_keyed(root, generation=generation)
-        results: list[ParsedKinglerTrainer] = []
+        keyed_results: list[ParsedKinglerTrainer] = []
         for slug, patch in trainers_map.items():
             if _should_drop_label(slug, version):
                 continue
-            results.append(ParsedKinglerTrainer(
+            keyed_results.append(ParsedKinglerTrainer(
                 slug=slug,
                 raw_labels=[slug],
                 trainer=patch,
                 sort_index=None,
                 raw_location=patch.location_id,
             ))
-        return results
+        return keyed_results
 
-    grouped: dict[str, list[tuple[tuple[int, int], TrainerPokemon, bool, int | None, str | None, list[str]]]] = {}
+    grouped: dict[
+        str,
+        list[tuple[tuple[int, int], TrainerPokemon, bool, int | None, str | None, list[str]]],
+    ] = {}
     counter = 0
     for species_name, trainer_map in root.items():
         if not isinstance(trainer_map, dict):
@@ -740,7 +756,7 @@ def is_rematch_or_postgame(slug: str, raw_labels: list[str] | None = None) -> bo
 
 
 def is_partner_trainer(slug: str, raw_labels: list[str] | None = None) -> bool:
-    """Return True if a Kingler trainer entry is an AI multi-battle partner rather than an opponent."""
+    """Return True if a Kingler entry is an AI multi-battle partner rather than an opponent."""
     joined = (slug + " " + " ".join(raw_labels or ())).lower()
     return "partner" in joined
 
@@ -755,19 +771,6 @@ def reconcile_with_bosses(
     Kingler trainer slug to its canonical `bosses.toml` slug so route `trainer_ids`
     lists stay in exact progression order without duplicating bosses.
     """
-    starters = {
-        "bulbasaur", "charmander", "squirtle",
-        "chikorita", "cyndaquil", "totodile",
-        "treecko", "torchic", "mudkip",
-        "turtwig", "chimchar", "piplup",
-        "snivy", "tepig", "oshawott",
-        "chespin", "fennekin", "froakie",
-        "rowlet", "litten", "popplio",
-        "grookey", "scorbunny", "sobble",
-        "sprigatito", "fuecoco", "quaxly",
-        "jolteon", "flareon", "vaporeon",
-    }
-
     boss_records: list[tuple[str, Counter[tuple[str, int]], Counter[str], str, dict[str, Any]]] = []
     for bslug, bval in bosses.items():
         party = bval.get("party", [])
@@ -791,7 +794,6 @@ def reconcile_with_bosses(
             ksig_exact = Counter((p.pokemon_id, p.level) for p in item.trainer.party)
             ksig_species = Counter(p.pokemon_id for p in item.trainer.party)
             k_tokens = set(slug.replace("rowlett", "rowlet").split("-"))
-            k_starters = k_tokens & starters
 
             matched_bslug: str | None = None
 
@@ -809,7 +811,7 @@ def reconcile_with_bosses(
                 matched_bslug = bslug
                 break
 
-            # Pass 2: strong species overlap + name/role match (handles slight level/ally/starter diffs)
+            # Pass 2: strong species overlap + name/role match (handles slight level/ally diffs)
             if matched_bslug is None:
                 for bslug, bsig_ex, bsig_sp, bname, _ in boss_records:
                     b_tokens = set(bslug.replace("rowlett", "rowlet").split("-"))
@@ -830,8 +832,14 @@ def reconcile_with_bosses(
                         (bname and bname in slug)
                         or any(part in k_tokens for part in name_parts)
                         or ("rival" in b_tokens and "rival" in k_tokens)
-                        or ("champion" in b_tokens and ("champ" in k_tokens or "champion" in k_tokens))
-                        or (bslug == "leader-striaton" and slug.startswith(("leader-cilan", "leader-chili", "leader-cress")))
+                        or (
+                            "champion" in b_tokens
+                            and ("champ" in k_tokens or "champion" in k_tokens)
+                        )
+                        or (
+                            bslug == "leader-striaton"
+                            and slug.startswith(("leader-cilan", "leader-chili", "leader-cress"))
+                        )
                         or (bslug.startswith("totem-") and slug.startswith(("totem-", "trial-")))
                         or (bslug.startswith("titan-") and "titan" in slug)
                         or item.raw_labels[0].strip().startswith(("!", "???"))
@@ -935,7 +943,11 @@ def export_trainers_toml(trainers: dict[str, TrainerPatchToml]) -> str:
 
 
 def import_kingler_file(
-    input_path: Path, output_path: Path, *, generation: int | None = None, version: str | None = None
+    input_path: Path,
+    output_path: Path,
+    *,
+    generation: int | None = None,
+    version: str | None = None,
 ) -> dict[str, TrainerPatchToml]:
     """Read a Kingler Calc SETDEX JS/JSON file, parse trainers, and write trainers.toml."""
     trainers = parse_kingler_setdex(
