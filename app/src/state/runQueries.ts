@@ -437,16 +437,17 @@ export function getDisplayedBossEntries(
 }
 
 /**
- * Resolve the "Up Next" mainline boss or major story battle immediately after marking
- * `defeatedTrainerId` as defeated. Returns `null` if the defeated trainer is not a mainline
- * boss / major story battle, or if no unbeaten boss remains.
+ * Resolve the "Up Next" boss battle immediately after marking `defeatedTrainerId` as defeated.
+ * Always considers all boss categories (Gym Leaders, Rivals, Evil Team, Story, Elite Four,
+ * Champion) in chronological progression order, regardless of active level-cap rules or
+ * Run overview display toggles. Returns `null` if the defeated trainer is not a boss / major
+ * story battle, or if no unbeaten boss remains.
  */
 export function getUpNextBossAfterDefeat(
   bundle: GameBundle,
   index: DerivedDexIndex,
   run: Pick<RunState, "encounters" | "beatenTrainers">,
   defeatedTrainerId: string,
-  includeStoryBattles: boolean,
 ): { id: string; trainer: TrainerEntry } | null {
   const defeatedTrainer = bundle.trainers[defeatedTrainerId];
   if (
@@ -470,8 +471,7 @@ export function getUpNextBossAfterDefeat(
     { encounters: run.encounters, beatenTrainers: nextBeaten },
     {
       showLeague: true,
-      showStoryBattles:
-        includeStoryBattles || isMajorStoryBattle(defeatedTrainer),
+      showStoryBattles: true,
     },
   );
 

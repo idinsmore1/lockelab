@@ -397,7 +397,7 @@ describe("getActiveLevelCapInfo", () => {
 });
 
 describe("getUpNextBossAfterDefeat", () => {
-  it("resolves the next boss after defeating a mainline boss or major story battle", () => {
+  it("always resolves the next chronological boss across all categories", () => {
     const emptyRun = { encounters: {}, beatenTrainers: {} };
 
     // Beating Barry on Route 203 -> Up Next is Roark (even if Barry R201 wasn't checked off)
@@ -407,29 +407,26 @@ describe("getUpNextBossAfterDefeat", () => {
         dexIndex,
         emptyRun,
         "rival-2-chimchar-r203",
-        true,
       )?.id,
     ).toBe("leader-roark");
 
-    // Beating Roark with story battles enabled -> Mars (Valley Windworks)
+    // Beating Roark always advances to Mars (Valley Windworks), regardless of toggles or level cap rules
     expect(
       getUpNextBossAfterDefeat(
         platinumBundle,
         dexIndex,
         emptyRun,
         "leader-roark",
-        true,
       )?.id,
     ).toBe("mars-1-valley-windworks");
 
-    // Beating Roark with story battles disabled -> Gardenia
+    // Beating Mars (Valley Windworks) advances to Gardenia
     expect(
       getUpNextBossAfterDefeat(
         platinumBundle,
         dexIndex,
         emptyRun,
-        "leader-roark",
-        false,
+        "mars-1-valley-windworks",
       )?.id,
     ).toBe("leader-gardenia");
 
@@ -440,7 +437,6 @@ describe("getUpNextBossAfterDefeat", () => {
         dexIndex,
         emptyRun,
         "lass-natalie",
-        true,
       ),
     ).toBeNull();
   });

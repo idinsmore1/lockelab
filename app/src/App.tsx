@@ -161,7 +161,7 @@ function WorkspaceShell({
     removeCustomLocation,
   } = useRunStore();
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
-  const { isCompact, settings } = useSettingsStore();
+  const { isCompact } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
@@ -342,7 +342,6 @@ function WorkspaceShell({
         dexIndex,
         activeRun,
         trainerId,
-        settings.showStoryBattles,
       );
       if (!upNext) {
         return;
@@ -363,7 +362,7 @@ function WorkspaceShell({
         treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
       });
     },
-    [activeRun, bundle, dexIndex, setTrainerBeaten, settings.showStoryBattles],
+    [activeRun, bundle, dexIndex, setTrainerBeaten],
   );
 
   const renderActiveView = (): ReactElement => {
