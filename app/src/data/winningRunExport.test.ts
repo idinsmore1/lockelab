@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MINI_BUNDLE } from "./fixtures/miniBundle";
 import {
   buildDerivedDexIndex,
+  hasDefeatedChampion,
   isBossVictoryPromptEligible,
   isFinalChampionBoss,
 } from "./dex";
@@ -157,6 +158,39 @@ describe("Boss victory eligibility & final Champion detection", () => {
     expect(
       isBossVictoryPromptEligible(MINI_BUNDLE.trainers["elite-four-lorelei"]),
     ).toBe(true);
+  });
+
+  it("reports hasDefeatedChampion only after a Champion is beaten or Hall of Fame is recorded", () => {
+    const run = createNewRun(MINI_BUNDLE.meta.id, "Test", ["level-caps"]);
+    expect(hasDefeatedChampion(MINI_BUNDLE, dexIndex, run)).toBe(false);
+
+    const afterEliteFour = {
+      ...run,
+      beatenTrainers: {
+        "elite-four-lorelei": { beaten: true },
+      },
+    };
+    expect(hasDefeatedChampion(MINI_BUNDLE, dexIndex, afterEliteFour)).toBe(false);
+
+    const afterChampion = {
+      ...afterEliteFour,
+      beatenTrainers: {
+        ...afterEliteFour.beatenTrainers,
+        "champion-blue-charmander": { beaten: true },
+      },
+    };
+    expect(hasDefeatedChampion(MINI_BUNDLE, dexIndex, afterChampion)).toBe(true);
+
+    const afterUncheckingChampion = {
+      ...afterChampion,
+      beatenTrainers: {
+        ...afterChampion.beatenTrainers,
+        "champion-blue-charmander": { beaten: false },
+      },
+    };
+    expect(hasDefeatedChampion(MINI_BUNDLE, dexIndex, afterUncheckingChampion)).toBe(
+      false,
+    );
   });
 });
 

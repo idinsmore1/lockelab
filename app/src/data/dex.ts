@@ -476,6 +476,7 @@ export {
   getRunStarterRootSlug,
   getTrainerRouteQueue,
   getUpNextBossAfterDefeat,
+  hasDefeatedChampion,
   isBossVictoryPromptEligible,
   isChampionBoss,
   isFinalChampionBoss,

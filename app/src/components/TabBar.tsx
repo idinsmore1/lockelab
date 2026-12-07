@@ -94,10 +94,13 @@ export function TabBar({
     });
   }, [activeTabId, tabs.length]);
 
-  const closableTabs = tabs.filter(
+  const isPinnedTab = (kind: TabKind): boolean =>
+    kind === "run" || kind === "roster" || kind === "hallOfFame";
+
+  const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
+  const hasMobileVisibleTabs = tabs.some(
     (tab) => tab.kind !== "run" && tab.kind !== "roster",
   );
-  const hasExtraTabs = closableTabs.length > 0;
 
   const handleCloseOtherTabs = (): void => {
     for (const tab of closableTabs) {
@@ -111,12 +114,18 @@ export function TabBar({
     <nav
       aria-label="Workspace tabs"
       className={`flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-200 bg-[var(--ce-tabbar)] px-3 sm:px-4 ${
-        hasExtraTabs ? (isCompact ? "pt-1" : "pt-1.5") : isCompact ? "py-1 md:pt-1 md:pb-0" : "py-1 md:pt-1.5 md:pb-0"
+        hasMobileVisibleTabs
+          ? isCompact
+            ? "pt-1"
+            : "pt-1.5"
+          : isCompact
+            ? "py-1 md:pt-1 md:pb-0"
+            : "py-1 md:pt-1.5 md:pb-0"
       }`}
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTabId;
-        const canClose = tab.kind !== "run" && tab.kind !== "roster";
+        const canClose = !isPinnedTab(tab.kind);
 
         return (
           <div
@@ -124,7 +133,7 @@ export function TabBar({
             ref={(el) => {
               tabRefs.current[tab.id] = el;
             }}
-            className={`group ${hasExtraTabs ? "flex" : "hidden md:flex"} shrink-0 items-center transition-colors ${
+            className={`group ${hasMobileVisibleTabs ? "flex" : "hidden md:flex"} shrink-0 items-center transition-colors ${
               isActive
                 ? "rounded-t-lg border border-b-0 border-slate-200 bg-white font-semibold text-slate-900 shadow-xs"
                 : "rounded-t-lg text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
@@ -187,13 +196,13 @@ export function TabBar({
         aria-label="Open a new tab"
         title="New tab (N)"
         className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-300/70 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-          hasExtraTabs
+          hasMobileVisibleTabs
             ? "mb-0.5 ml-0.5 h-8 w-8 sm:h-7 sm:w-7"
             : "h-7 gap-1 px-2 text-xs font-medium md:mb-0.5 md:ml-0.5 md:w-7 md:px-0"
         }`}
       >
         <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-        {!hasExtraTabs && <span className="md:hidden">New tab</span>}
+        {!hasMobileVisibleTabs && <span className="md:hidden">New tab</span>}
       </button>
 
       {closableTabs.length > 1 && (

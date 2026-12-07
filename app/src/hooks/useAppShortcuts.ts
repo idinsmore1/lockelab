@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { WalkthroughShortcutAction } from "../components/KeyboardShortcutsModal";
 import type { WorkspaceMode } from "../components/TopBar";
-import { ROSTER_TAB, RUN_TAB, type TabDescriptor, type TabKind } from "../types/run";
+import { HALL_OF_FAME_TAB, ROSTER_TAB, RUN_TAB, type TabDescriptor, type TabKind } from "../types/run";
 
 export interface UseAppShortcutsOptions {
   tabs: TabDescriptor[];
@@ -170,7 +170,12 @@ export function useAppShortcuts({
           onNotifyWalkthrough("calc");
           break;
         case "x":
-          if (workspaceMode === "tracker" && activeTabId !== RUN_TAB.id && activeTabId !== ROSTER_TAB.id) {
+          if (
+            workspaceMode === "tracker" &&
+            activeTabId !== RUN_TAB.id &&
+            activeTabId !== ROSTER_TAB.id &&
+            activeTabId !== HALL_OF_FAME_TAB.id
+          ) {
             event.preventDefault();
             onCloseTab(activeTabId);
             onNotifyWalkthrough("close-tab");

@@ -112,6 +112,39 @@ export function isFinalChampionBoss(
   );
 }
 
+/**
+ * Return true if the run has defeated the Champion (or cleared the final boss gauntlet).
+ */
+export function hasDefeatedChampion(
+  bundle: GameBundle,
+  index: DerivedDexIndex,
+  run: Pick<RunState, "encounters" | "beatenTrainers" | "hallOfFame">,
+): boolean {
+  if (
+    index.bosses.some(
+      ({ id, trainer }) =>
+        isChampionBoss(trainer) && Boolean(run.beatenTrainers[id]?.beaten),
+    )
+  ) {
+    return true;
+  }
+
+  const filteredBosses = filterBossesForStarter(
+    bundle,
+    index,
+    run,
+    index.bosses,
+  );
+  if (
+    filteredBosses.length > 0 &&
+    filteredBosses.every(({ id }) => Boolean(run.beatenTrainers[id]?.beaten))
+  ) {
+    return true;
+  }
+
+  return Boolean(run.hallOfFame);
+}
+
 function getNextEligibleRivalBattle(
   bundle: GameBundle,
   index: DerivedDexIndex,

@@ -41,9 +41,11 @@ import {
   getNextBoss,
   getTrainerRouteQueue,
   getUpNextBossAfterDefeat,
+  hasDefeatedChampion,
   isBossVictoryPromptEligible,
   isChampionBoss,
   isFinalChampionBoss,
+  type DerivedDexIndex,
 } from "./data/dex";
 import {
   getWinningRunExportFilename,
@@ -144,6 +146,7 @@ function downloadJsonFile(filename: string, json: string): void {
 
 interface WorkspaceShellProps {
   bundle: GameBundle;
+  dexIndex: DerivedDexIndex;
   activeRun: RunState;
   isLegalModalOpen: boolean;
   isNewRunOpen: boolean;
@@ -156,6 +159,7 @@ interface WorkspaceShellProps {
 
 function WorkspaceShell({
   bundle,
+  dexIndex,
   activeRun,
   isLegalModalOpen,
   isNewRunOpen,
@@ -240,7 +244,6 @@ function WorkspaceShell({
     }
   }, []);
 
-  const dexIndex = useMemo(() => buildDerivedDexIndex(bundle), [bundle]);
   const omnisearchIndex = useMemo(() => buildOmnisearchIndex(bundle), [bundle]);
 
   const badgesEarned = useMemo(
@@ -953,6 +956,18 @@ function AppContent(): ReactElement {
     [bundle],
   );
 
+  const dexIndex = useMemo(
+    () => (bundle ? buildDerivedDexIndex(bundle) : null),
+    [bundle],
+  );
+  const championDefeated = useMemo(
+    () =>
+      activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId
+        ? hasDefeatedChampion(bundle, dexIndex, activeRun)
+        : false,
+    [activeRun, bundle, dexIndex],
+  );
+
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   return (
@@ -972,16 +987,18 @@ function AppContent(): ReactElement {
         <ShellFallback onOpenLegal={setLegalSection}>
           <div className="text-sm text-slate-500">Loading games…</div>
         </ShellFallback>
-      ) : activeRun && bundle && bundle.meta.id === activeRun.gameId ? (
+      ) : activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId ? (
         <TabProvider
           runId={activeRun.id}
           gameId={bundle.meta.id}
+          pinHallOfFame={championDefeated}
           resolveLabel={resolveLabel}
           onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}
         >
           <WorkspaceShell
             key={activeRun.id}
             bundle={bundle}
+            dexIndex={dexIndex}
             activeRun={activeRun}
             isLegalModalOpen={legalSection !== null}
             isNewRunOpen={isNewRunOpen}

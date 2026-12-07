@@ -10,7 +10,7 @@ import {
   getActiveLevelCapInfo,
   getDisplayedBossEntries,
   getNextBoss,
-  isChampionBoss,
+  hasDefeatedChampion,
   isMajorStoryBattle,
   type DerivedDexIndex,
 } from "../data/dex";
@@ -915,10 +915,7 @@ function RunViewImpl({
         </div>
       </header>
 
-      {(run.hallOfFame ||
-        dexIndex.bosses.some(
-          ({ id, trainer }) => isChampionBoss(trainer) && Boolean(run.beatenTrainers[id]?.beaten),
-        )) && (
+      {hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600">

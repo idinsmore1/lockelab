@@ -21,6 +21,7 @@ import {
   resolveEffectiveTheme,
 } from "./settingsStore.tsx";
 import {
+  HALL_OF_FAME_TAB,
   RUN_TAB,
   ROSTER_TAB,
   makeTabId,
@@ -721,6 +722,111 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       scizorTab.id,
     ]);
     expect(state.activeTabId).toBe(roarkTab.id);
+  });
+
+  it("pins the Hall of Fame tab next to Roster only when Champion is defeated", () => {
+    const starlyTab: TabDescriptor = {
+      id: makeTabId("pokemon", "starly"),
+      kind: "pokemon",
+      slug: "starly",
+      label: "Starly",
+    };
+    const roarkTab: TabDescriptor = {
+      id: makeTabId("trainer", "leader-roark"),
+      kind: "trainer",
+      slug: "leader-roark",
+      label: "Roark",
+    };
+
+    // Start with Run, Roster, and Starly open (Champion not yet defeated)
+    let state = tabReducer(INITIAL_TAB_STATE, {
+      type: "OPEN_TAB",
+      tab: starlyTab,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+    ]);
+
+    // Defeating Champion pins Hall of Fame immediately after Roster while keeping active tab
+    state = tabReducer(state, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: true,
+    });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(state.activeTabId).toBe(starlyTab.id);
+
+    // Hall of Fame cannot be closed while pinned
+    const afterCloseHof = tabReducer(
+      state,
+      { type: "CLOSE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    expect(afterCloseHof).toBe(state);
+
+    // Navigating from Hall of Fame with replaceActive preserves Hall of Fame and opens a new tab
+    state = tabReducer(
+      state,
+      { type: "ACTIVATE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    state = tabReducer(
+      state,
+      { type: "OPEN_TAB", tab: roarkTab, replaceActive: true },
+      { pinHallOfFame: true },
+    );
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+      roarkTab.id,
+    ]);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Restoring persisted tabs that lacked Hall of Fame re-inserts it right after Roster
+    const restored = tabReducer(
+      INITIAL_TAB_STATE,
+      {
+        type: "RESTORE_STATE",
+        state: {
+          tabs: [RUN_TAB, ROSTER_TAB, starlyTab],
+          activeTabId: starlyTab.id,
+        },
+      },
+      { pinHallOfFame: true },
+    );
+    expect(restored.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      HALL_OF_FAME_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(restored.activeTabId).toBe(starlyTab.id);
+
+    // Unpinning (e.g. Champion unchecked) removes Hall of Fame and falls back to Run if active
+    const activeHof = tabReducer(
+      state,
+      { type: "ACTIVATE_TAB", tabId: HALL_OF_FAME_TAB.id },
+      { pinHallOfFame: true },
+    );
+    const unpinned = tabReducer(activeHof, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: false,
+    });
+    expect(unpinned.tabs.map((t) => t.id)).toEqual([
+      RUN_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+      roarkTab.id,
+    ]);
+    expect(unpinned.activeTabId).toBe(RUN_TAB.id);
   });
 });
 
