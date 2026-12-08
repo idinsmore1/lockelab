@@ -10,12 +10,10 @@ MoveCategory = Literal["physical", "special", "status"]
 BattleFormat = Literal["singles", "doubles", "multi"]
 BossCategory = Literal["gym", "elite_four", "champion", "rival", "evil_team", "story"]
 
-
-class BaseStats(BaseModel):
-    """Base stats for a Pokémon form."""
-
+class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+class BaseStats(_Strict):
     hp: int = Field(ge=1)
     attack: int = Field(ge=1)
     defense: int = Field(ge=1)
@@ -26,15 +24,9 @@ class BaseStats(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def bst(self) -> int:
-        """Base Stat Total."""
         return self.hp + self.attack + self.defense + self.sp_atk + self.sp_def + self.speed
 
-
-class StatSpread(BaseModel):
-    """IV or EV spread for a trainer's Pokémon (Kingler Calc / Showdown compatible)."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class StatSpread(_Strict):
     hp: int = Field(default=0, ge=0, le=255)
     attack: int = Field(default=0, ge=0, le=255)
     defense: int = Field(default=0, ge=0, le=255)
@@ -42,12 +34,7 @@ class StatSpread(BaseModel):
     sp_def: int = Field(default=0, ge=0, le=255)
     speed: int = Field(default=0, ge=0, le=255)
 
-
-class GameMeta(BaseModel):
-    """Metadata describing the compiled game bundle."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class GameMeta(_Strict):
     id: str
     name: str
     extends: str | None = None
@@ -60,46 +47,26 @@ class GameMeta(BaseModel):
     sprite_fallback_url_template: str
     default_rules: list[str] = Field(default_factory=list)
 
-
-class EvolutionStep(BaseModel):
-    """Single evolution edge from a Pokémon species to an evolved species."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class EvolutionStep(_Strict):
     to_species: str
     trigger: str
     min_level: int | None = None
     item: str | None = None
     condition_text: str | None = None
 
-
-class LevelUpMove(BaseModel):
-    """A move learned by leveling up."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class LevelUpMove(_Strict):
     level: int = Field(ge=0)
     move: str
 
-
-class Learnset(BaseModel):
-    """Game-specific learnset for a Pokémon form."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class Learnset(_Strict):
     level_up: list[LevelUpMove] = Field(default_factory=list)
     machine: list[str] = Field(default_factory=list)
     tutor: list[str] = Field(default_factory=list)
     egg: list[str] = Field(default_factory=list)
 
-
-class PokemonEntry(BaseModel):
-    """Game-specific Pokémon form entry with first-class alternate form metadata."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    id: int = Field(ge=1, description="PokeAPI pokemon.id (unique per form, used for sprites)")
-    species_id: int = Field(ge=1, description="National Pokédex species ID")
+class PokemonEntry(_Strict):
+    id: int = Field(ge=1)
+    species_id: int = Field(ge=1)
     species_slug: str
     regional_dex: int | None = None
     name: str
@@ -119,12 +86,7 @@ class PokemonEntry(BaseModel):
     evolutions: list[EvolutionStep] = Field(default_factory=list)
     learnset: Learnset = Field(default_factory=Learnset)
 
-
-class MoveEntry(BaseModel):
-    """Game-specific move entry (rewound to target version group & ROM hack patches)."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class MoveEntry(_Strict):
     name: str
     type: str
     category: MoveCategory
@@ -134,91 +96,46 @@ class MoveEntry(BaseModel):
     priority: int = 0
     short_effect: str = ""
 
-
-class AbilityEntry(BaseModel):
-    """Ability definition."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class AbilityEntry(_Strict):
     name: str
     short_effect: str = ""
 
-
-class TypeDamageRelations(BaseModel):
-    """Offensive type effectiveness multipliers for the target generation."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class TypeDamageRelations(_Strict):
     double_damage_to: list[str] = Field(default_factory=list)
     half_damage_to: list[str] = Field(default_factory=list)
     no_damage_to: list[str] = Field(default_factory=list)
 
-
-class TypeEntry(BaseModel):
-    """Elemental type definition for the target generation."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class TypeEntry(_Strict):
     name: str
     damage_relations: TypeDamageRelations
 
-
-class ItemEntry(BaseModel):
-    """Selective item definition (held items, berries, TMs/HMs, evolution items)."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class ItemEntry(_Strict):
     name: str
     category: str
     short_effect: str = ""
 
-
-class NatureEntry(BaseModel):
-    """Pokémon nature definition."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class NatureEntry(_Strict):
     name: str
     increased_stat: str | None = None
     decreased_stat: str | None = None
 
-
-class NearbyLocation(BaseModel):
-    """Directional link to an adjacent route or city."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class NearbyLocation(_Strict):
     location_id: str
     direction: str | None = None
 
-
-class EncounterEntry(BaseModel):
-    """Wild encounter slot for a location and method."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class EncounterEntry(_Strict):
     pokemon_id: str
     min_level: int = Field(ge=1)
     max_level: int = Field(ge=1)
     rate: int = Field(ge=0, le=100)
     conditions: list[str] = Field(default_factory=list)
 
-
-class LocationAreaEntry(BaseModel):
-    """Named sub-area of a location (e.g. South/North, 1F/B1F) with its own encounter tables."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class LocationAreaEntry(_Strict):
     id: str
     name: str
     encounters: dict[str, list[EncounterEntry]] = Field(default_factory=dict)
 
-
-class LocationEntry(BaseModel):
-    """Route, city, or dungeon location with encounters, adjacency, and trainers."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class LocationEntry(_Strict):
     name: str
     story_order: int | None = None
     is_encounter_area: bool = True
@@ -227,12 +144,7 @@ class LocationEntry(BaseModel):
     areas: list[LocationAreaEntry] = Field(default_factory=list)
     trainer_ids: list[str] = Field(default_factory=list)
 
-
-class TrainerPokemon(BaseModel):
-    """Single Pokémon on a trainer's team (Kingler Calc / Showdown compatible)."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class TrainerPokemon(_Strict):
     pokemon_id: str
     level: int = Field(ge=1, le=100)
     ability: str | None = None
@@ -242,12 +154,7 @@ class TrainerPokemon(BaseModel):
     ivs: StatSpread | None = None
     evs: StatSpread | None = None
 
-
-class TrainerEntry(BaseModel):
-    """Trainer or boss battle definition."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class TrainerEntry(_Strict):
     name: str
     trainer_class: str = ""
     location_id: str | None = None
@@ -262,12 +169,7 @@ class TrainerEntry(BaseModel):
     notes: str | None = None
     party: list[TrainerPokemon] = Field(default_factory=list)
 
-
-class GameBundle(BaseModel):
-    """Complete, self-contained JSON bundle for a single Pokémon game or ROM hack."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class GameBundle(_Strict):
     schema_version: str = "1.0.0"
     meta: GameMeta
     pokemon: dict[str, PokemonEntry]
@@ -279,12 +181,7 @@ class GameBundle(BaseModel):
     locations: dict[str, LocationEntry]
     trainers: dict[str, TrainerEntry]
 
-
-class GameCatalogEntry(BaseModel):
-    """Summary entry for dist/games/index.json."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class GameCatalogEntry(_Strict):
     id: str
     name: str
     extends: str | None = None
@@ -292,11 +189,6 @@ class GameCatalogEntry(BaseModel):
     region: str
     bundle_file: str
 
-
-class GameCatalog(BaseModel):
-    """Index of all compiled game bundles."""
-
-    model_config = ConfigDict(extra="forbid")
-
+class GameCatalog(_Strict):
     schema_version: str = "1.0.0"
     games: list[GameCatalogEntry] = Field(default_factory=list)
