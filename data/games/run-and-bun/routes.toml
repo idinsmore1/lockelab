@@ -1,0 +1,2466 @@
+# Pokémon Run & Bun wild encounters (inherits story_order and nearby from Emerald).
+
+[abandoned-ship]
+trainer_ids = []
+is_encounter_area = true
+[[abandoned-ship.areas]]
+id = "abandoned-ship-rooms-b1f"
+name = "Rooms B1F"
+[abandoned-ship.areas.encounters]
+surf = [
+  { pokemon_id = "muk-alola", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "basculin-blue-striped", min_level = 5, max_level = 50, rate = 20 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "dhelmise", min_level = 50, max_level = 50, rate = 40 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 15 },
+  { pokemon_id = "basculin-red-striped", min_level = 5, max_level = 50, rate = 10 },
+  { pokemon_id = "eelektross", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 50, rate = 10 },
+  { pokemon_id = "muk-alola", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "basculegion-male", min_level = 50, max_level = 50, rate = 5 },
+]
+[[abandoned-ship.areas]]
+id = "abandoned-ship-hidden-floor-corridors"
+name = "Hidden Floor Corridors"
+[abandoned-ship.areas.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 5, max_level = 35, rate = 90 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 35, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "tentacool", min_level = 5, max_level = 35, rate = 60 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 30, rate = 30 },
+  { pokemon_id = "tentacruel", min_level = 20, max_level = 35, rate = 10 },
+]
+
+[altering-cave]
+name = "Altering Cave"
+is_encounter_area = true
+[altering-cave.encounters]
+walk = [
+  { pokemon_id = "riolu", min_level = 5, max_level = 26, rate = 20 },
+  { pokemon_id = "bergmite", min_level = 26, max_level = 26, rate = 10 },
+  { pokemon_id = "magnemite", min_level = 5, max_level = 26, rate = 10 },
+  { pokemon_id = "numel", min_level = 26, max_level = 26, rate = 10 },
+  { pokemon_id = "porygon", min_level = 26, max_level = 26, rate = 10 },
+  { pokemon_id = "sandshrew-alola", min_level = 5, max_level = 26, rate = 10 },
+  { pokemon_id = "timburr", min_level = 5, max_level = 26, rate = 10 },
+  { pokemon_id = "gurdurr", min_level = 26, max_level = 26, rate = 5 },
+  { pokemon_id = "magneton", min_level = 26, max_level = 26, rate = 5 },
+  { pokemon_id = "sandslash-alola", min_level = 26, max_level = 26, rate = 5 },
+  { pokemon_id = "torkoal", min_level = 26, max_level = 26, rate = 5 },
+]
+
+[aqua-hideout]
+trainer_ids = []
+
+[artisan-cave]
+is_encounter_area = true
+[[artisan-cave.areas]]
+id = "artisan-cave-b1f"
+name = "B1F"
+[artisan-cave.areas.encounters]
+walk = [
+  { pokemon_id = "smeargle", min_level = 40, max_level = 40, rate = 20 },
+]
+[[artisan-cave.areas]]
+id = "artisan-cave-1f"
+name = "1F"
+[artisan-cave.areas.encounters]
+walk = [
+  { pokemon_id = "smeargle", min_level = 40, max_level = 40, rate = 20 },
+]
+
+[cave-of-origin]
+is_encounter_area = true
+[[cave-of-origin.areas]]
+id = "cave-of-origin-entrance"
+name = "Entrance"
+[cave-of-origin.areas.encounters]
+walk = [
+  { pokemon_id = "grimmsnarl", min_level = 82, max_level = 82, rate = 20 },
+  { pokemon_id = "ursaluna", min_level = 82, max_level = 82, rate = 15 },
+  { pokemon_id = "wyrdeer", min_level = 82, max_level = 82, rate = 15 },
+  { pokemon_id = "audino", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "clefable", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "mawile", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "sableye", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "dragapult", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "obstagoon", min_level = 82, max_level = 82, rate = 5 },
+]
+[[cave-of-origin.areas]]
+id = "cave-of-origin-1f"
+name = "1F"
+[cave-of-origin.areas.encounters]
+walk = [
+  { pokemon_id = "grimmsnarl", min_level = 82, max_level = 82, rate = 20 },
+  { pokemon_id = "ursaluna", min_level = 82, max_level = 82, rate = 15 },
+  { pokemon_id = "wyrdeer", min_level = 82, max_level = 82, rate = 15 },
+  { pokemon_id = "audino", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "clefable", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "mawile", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "sableye", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "dragapult", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "obstagoon", min_level = 82, max_level = 82, rate = 5 },
+]
+
+[desert-underpass]
+is_encounter_area = true
+[desert-underpass.encounters]
+walk = [
+  { pokemon_id = "crustle", min_level = 40, max_level = 40, rate = 25 },
+  { pokemon_id = "scolipede", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "nidoking", min_level = 40, max_level = 40, rate = 15 },
+  { pokemon_id = "nidoqueen", min_level = 40, max_level = 40, rate = 15 },
+  { pokemon_id = "drapion", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "skuntank", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "druddigon", min_level = 40, max_level = 40, rate = 5 },
+]
+
+[dewford-town]
+trainer_ids = []
+is_encounter_area = true
+[dewford-town.encounters]
+walk = [
+  { pokemon_id = "timburr", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "tyrogue", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "makuhita", min_level = 8, max_level = 8, rate = 15 },
+  { pokemon_id = "farfetchd-galar", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "mienfoo", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "pancham", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "croagunk", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "meditite", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "stufful", min_level = 8, max_level = 8, rate = 5 },
+]
+surf = [
+  { pokemon_id = "cloyster", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "starmie", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "chewtle", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "horsea", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "remoraid", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "spheal", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "carvanha", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "shellder", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "staryu", min_level = 8, max_level = 8, rate = 5 },
+]
+
+[ever-grande-city]
+trainer_ids = []
+is_encounter_area = true
+[ever-grande-city.encounters]
+walk = [
+  { pokemon_id = "togekiss", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "ferrothorn", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "florges", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "mawile", min_level = 5, max_level = 5, rate = 5 },
+  { pokemon_id = "mudkip", min_level = 5, max_level = 85, rate = 5 },
+  { pokemon_id = "torchic", min_level = 5, max_level = 85, rate = 5 },
+  { pokemon_id = "treecko", min_level = 5, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "slowbro", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "slowking", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "seismitoad", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "cloyster", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "drednaw", min_level = 75, max_level = 75, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "cloyster", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "drednaw", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "slowking", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "ludicolo", min_level = 75, max_level = 75, rate = 15 },
+  { pokemon_id = "seismitoad", min_level = 75, max_level = 75, rate = 5 },
+]
+
+[fallarbor-town]
+is_encounter_area = true
+[fallarbor-town.encounters]
+walk = [
+  { pokemon_id = "copperajah", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "perrserker", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "karrablast", min_level = 40, max_level = 40, rate = 15 },
+  { pokemon_id = "clefairy", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "lairon", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "snubbull", min_level = 5, max_level = 40, rate = 10 },
+  { pokemon_id = "azumarill", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "granbull", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "scyther", min_level = 40, max_level = 40, rate = 5 },
+]
+
+[fiery-path]
+is_encounter_area = true
+[fiery-path.encounters]
+walk = [
+  { pokemon_id = "camerupt", min_level = 40, max_level = 40, rate = 30 },
+  { pokemon_id = "torkoal", min_level = 40, max_level = 40, rate = 30 },
+  { pokemon_id = "turtonator", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "weezing", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "magby", min_level = 5, max_level = 40, rate = 5 },
+  { pokemon_id = "magmar", min_level = 40, max_level = 40, rate = 4 },
+  { pokemon_id = "magmortar", min_level = 40, max_level = 40, rate = 1 },
+]
+
+[fortree-city]
+trainer_ids = []
+
+[granite-cave]
+is_encounter_area = true
+[[granite-cave.areas]]
+id = "granite-cave-1f"
+name = "1F"
+[granite-cave.areas.encounters]
+walk = [
+  { pokemon_id = "phanpy", min_level = 8, max_level = 8, rate = 30 },
+  { pokemon_id = "cufant", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "rhyhorn", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "aron", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "onix", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "sandile", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "togedemaru", min_level = 8, max_level = 8, rate = 5 },
+]
+[[granite-cave.areas]]
+id = "granite-cave-b1f"
+name = "B1F"
+[granite-cave.areas.encounters]
+walk = [
+  { pokemon_id = "cufant", min_level = 8, max_level = 8, rate = 30 },
+  { pokemon_id = "geodude-alola", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "dwebble", min_level = 8, max_level = 8, rate = 15 },
+  { pokemon_id = "amaura", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "nosepass", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "togedemaru", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "sandshrew-alola", min_level = 8, max_level = 8, rate = 5 },
+]
+[[granite-cave.areas]]
+id = "granite-cave-b2f"
+name = "B2F"
+[granite-cave.areas.encounters]
+walk = [
+  { pokemon_id = "amaura", min_level = 8, max_level = 8, rate = 30 },
+  { pokemon_id = "sandshrew-alola", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "sneasel", min_level = 8, max_level = 8, rate = 15 },
+  { pokemon_id = "snover", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "spheal", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "bergmite", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "snorunt", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "swinub", min_level = 8, max_level = 8, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "geodude-alola", min_level = 15, max_level = 15, rate = 90 },
+  { pokemon_id = "bergmite", min_level = 15, max_level = 15, rate = 10 },
+]
+[[granite-cave.areas]]
+id = "granite-cave-stevens-room"
+name = "Steven's Room"
+[granite-cave.areas.encounters]
+walk = [
+  { pokemon_id = "abra", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "hatenna", min_level = 8, max_level = 8, rate = 20 },
+  { pokemon_id = "gligar", min_level = 8, max_level = 8, rate = 15 },
+  { pokemon_id = "baltoy", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "magnemite", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "nosepass", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "dottler", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "drowzee", min_level = 8, max_level = 8, rate = 5 },
+  { pokemon_id = "meditite", min_level = 8, max_level = 8, rate = 5 },
+]
+
+[hoenn-route-101]
+is_encounter_area = true
+[hoenn-route-101.encounters]
+walk = [
+  { pokemon_id = "bunnelby", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "lillipup", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "buneary", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "skitty", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "zigzagoon-galar", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "litleo", min_level = 2, max_level = 3, rate = 5 },
+  { pokemon_id = "pidgey", min_level = 2, max_level = 3, rate = 5 },
+  { pokemon_id = "starly", min_level = 2, max_level = 3, rate = 5 },
+  { pokemon_id = "deerling", min_level = 2, max_level = 3, rate = 4 },
+]
+
+[hoenn-route-102]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-102.encounters]
+walk = [
+  { pokemon_id = "starly", min_level = 5, max_level = 5, rate = 30 },
+  { pokemon_id = "pidgey", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "rookidee", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "fletchling", min_level = 5, max_level = 5, rate = 15 },
+  { pokemon_id = "natu", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "abra", min_level = 5, max_level = 5, rate = 4 },
+  { pokemon_id = "ralts", min_level = 5, max_level = 5, rate = 1 },
+]
+surf = [
+  { pokemon_id = "golduck", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "floatzel", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "octillery", min_level = 50, max_level = 50, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "surskit", min_level = 5, max_level = 5, rate = 40 },
+  { pokemon_id = "carvanha", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "psyduck", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "remoraid", min_level = 5, max_level = 5, rate = 20 },
+]
+
+[hoenn-route-103]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-103.encounters]
+walk = [
+  { pokemon_id = "bounsweet", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "gossifleur", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "budew", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "exeggcute", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "seedot", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "lotad", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "deerling", min_level = 2, max_level = 3, rate = 4 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "dragalge", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "ludicolo", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "tentacool", min_level = 2, max_level = 3, rate = 40 },
+  { pokemon_id = "skrelp", min_level = 2, max_level = 3, rate = 30 },
+  { pokemon_id = "chinchou", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "lotad", min_level = 2, max_level = 3, rate = 10 },
+]
+
+[hoenn-route-104]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-104.encounters]
+walk = [
+  { pokemon_id = "paras", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "blipbug", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "ekans", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "salandit", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "scatterbug", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "sizzlipede", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "weedle", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "combee", min_level = 5, max_level = 5, rate = 5 },
+  { pokemon_id = "ledyba", min_level = 5, max_level = 5, rate = 5 },
+  { pokemon_id = "venipede", min_level = 5, max_level = 5, rate = 5 },
+  { pokemon_id = "yanma", min_level = 5, max_level = 5, rate = 5 },
+]
+surf = [
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "starmie", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "kingdra", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "horsea", min_level = 5, max_level = 5, rate = 30 },
+  { pokemon_id = "buizel", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "krabby", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "remoraid", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "clauncher", min_level = 5, max_level = 5, rate = 10 },
+]
+
+[hoenn-route-105]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-105.encounters]
+walk = [
+  { pokemon_id = "corviknight", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "ribombee", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "audino", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "breloom", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "hawlucha", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "stufful", min_level = 5, max_level = 50, rate = 10 },
+  { pokemon_id = "aipom", min_level = 5, max_level = 50, rate = 5 },
+  { pokemon_id = "ambipom", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "bewear", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "exeggutor-alola", min_level = 50, max_level = 50, rate = 5 },
+]
+surf = [
+  { pokemon_id = "arrokuda", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "lumineon", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "bruxish", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "dratini", min_level = 5, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 40 },
+  { pokemon_id = "lumineon", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "bruxish", min_level = 50, max_level = 50, rate = 15 },
+  { pokemon_id = "clawitzer", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "crawdaunt", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "wailmer", min_level = 5, max_level = 50, rate = 4 },
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 1 },
+]
+
+[hoenn-route-106]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-106.encounters]
+surf = [
+  { pokemon_id = "sealeo", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "walrein", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "starmie", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "chewtle", min_level = 8, max_level = 8, rate = 40 },
+  { pokemon_id = "spheal", min_level = 8, max_level = 8, rate = 40 },
+  { pokemon_id = "shellder", min_level = 8, max_level = 8, rate = 10 },
+  { pokemon_id = "staryu", min_level = 8, max_level = 8, rate = 10 },
+]
+
+[hoenn-route-107]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-107.encounters]
+surf = [
+  { pokemon_id = "kingdra", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "octillery", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "cloyster", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "horsea", min_level = 8, max_level = 8, rate = 40 },
+  { pokemon_id = "remoraid", min_level = 8, max_level = 8, rate = 40 },
+  { pokemon_id = "carvanha", min_level = 8, max_level = 8, rate = 20 },
+]
+
+[hoenn-route-108]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-108.encounters]
+surf = [
+  { pokemon_id = "arrokuda", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "basculin-red-striped", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "dhelmise", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "basculegion-male", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "dhelmise", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "basculin-red-striped", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "tentacruel", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "jellicent", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "dratini", min_level = 5, max_level = 50, rate = 4 },
+  { pokemon_id = "dragonair", min_level = 50, max_level = 50, rate = 1 },
+]
+
+[hoenn-route-109]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-109.encounters]
+surf = [
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 40 },
+  { pokemon_id = "carracosta", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 50, max_level = 50, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "chewtle", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "tirtouga", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "clauncher", min_level = 10, max_level = 10, rate = 10 },
+  { pokemon_id = "corphish", min_level = 10, max_level = 10, rate = 10 },
+  { pokemon_id = "krabby", min_level = 10, max_level = 10, rate = 10 },
+  { pokemon_id = "tentacool", min_level = 10, max_level = 10, rate = 5 },
+  { pokemon_id = "tynamo", min_level = 10, max_level = 10, rate = 5 },
+]
+
+[hoenn-route-110]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-110.encounters]
+walk = [
+  { pokemon_id = "mareep", min_level = 12, max_level = 12, rate = 30 },
+  { pokemon_id = "shinx", min_level = 12, max_level = 12, rate = 30 },
+  { pokemon_id = "tynamo", min_level = 12, max_level = 12, rate = 20 },
+  { pokemon_id = "electrike", min_level = 12, max_level = 12, rate = 10 },
+  { pokemon_id = "yamper", min_level = 12, max_level = 12, rate = 10 },
+]
+surf = [
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "eelektross", min_level = 50, max_level = 50, rate = 40 },
+]
+super-rod = [
+  { pokemon_id = "chinchou", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "eelektrik", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "tentacool", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "tynamo", min_level = 5, max_level = 20, rate = 20 },
+  { pokemon_id = "seadra", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "skrelp", min_level = 20, max_level = 20, rate = 5 },
+]
+
+[hoenn-route-111]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-111.encounters]
+walk = [
+  { pokemon_id = "vibrava", min_level = 32, max_level = 32, rate = 20 },
+  { pokemon_id = "boldore", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "donphan", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "drilbur", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "dwebble", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "krokorok", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "maractus", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "onix", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "trapinch", min_level = 5, max_level = 32, rate = 5 },
+  { pokemon_id = "excadrill", min_level = 32, max_level = 32, rate = 4 },
+  { pokemon_id = "krookodile", min_level = 32, max_level = 32, rate = 1 },
+]
+surf = [
+  { pokemon_id = "gastrodon", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "seismitoad", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "stunfisk", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "toxicroak", min_level = 50, max_level = 50, rate = 20 },
+]
+rock-smash = [
+  { pokemon_id = "roggenrola", min_level = 20, max_level = 20, rate = 60 },
+  { pokemon_id = "geodude-alola", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "dwebble", min_level = 20, max_level = 20, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "shellos", min_level = 20, max_level = 20, rate = 40 },
+  { pokemon_id = "tympole", min_level = 5, max_level = 20, rate = 20 },
+  { pokemon_id = "stunfisk", min_level = 20, max_level = 20, rate = 15 },
+  { pokemon_id = "croagunk", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "palpitoad", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "chinchou", min_level = 20, max_level = 20, rate = 5 },
+]
+
+[hoenn-route-112]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-112.encounters]
+walk = [
+  { pokemon_id = "arcanine", min_level = 40, max_level = 40, rate = 30 },
+  { pokemon_id = "pyroar", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "rapidash", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "centiskorch", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "camerupt", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "houndoom", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "salazzle", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "koffing", min_level = 5, max_level = 40, rate = 4 },
+  { pokemon_id = "weezing", min_level = 40, max_level = 40, rate = 1 },
+]
+
+[hoenn-route-113]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-113.encounters]
+walk = [
+  { pokemon_id = "murkrow", min_level = 32, max_level = 32, rate = 20 },
+  { pokemon_id = "houndoom", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "koffing", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "salazzle", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "skorupi", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "stunky", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "zoroark", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "drapion", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "skuntank", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "yanmega", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "toxel", min_level = 5, max_level = 32, rate = 4 },
+  { pokemon_id = "toxtricity-amped", min_level = 32, max_level = 32, rate = 1 },
+]
+
+[hoenn-route-114]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-114.encounters]
+walk = [
+  { pokemon_id = "cutiefly", min_level = 5, max_level = 40, rate = 20 },
+  { pokemon_id = "ledian", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "ribombee", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "staraptor", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "talonflame", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "vespiquen", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "yanmega", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "corviknight", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "mudsdale", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "roserade", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "sirfetchd", min_level = 40, max_level = 40, rate = 5 },
+]
+surf = [
+  { pokemon_id = "slowbro", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "slowking", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "clawitzer", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "kingler", min_level = 50, max_level = 50, rate = 10 },
+]
+rock-smash = [
+  { pokemon_id = "geodude-alola", min_level = 40, max_level = 40, rate = 60 },
+  { pokemon_id = "graveler-alola", min_level = 40, max_level = 40, rate = 40 },
+]
+super-rod = [
+  { pokemon_id = "azumarill", min_level = 40, max_level = 40, rate = 30 },
+  { pokemon_id = "araquanid", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "bruxish", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "gyarados", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 40, rate = 10 },
+  { pokemon_id = "slowpoke", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "marill", min_level = 40, max_level = 40, rate = 4 },
+  { pokemon_id = "azurill", min_level = 5, max_level = 40, rate = 1 },
+]
+
+[hoenn-route-115]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-115.encounters]
+walk = [
+  { pokemon_id = "gallade", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "gardevoir", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "lopunny", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "alakazam", min_level = 90, max_level = 90, rate = 5 },
+  { pokemon_id = "altaria", min_level = 90, max_level = 90, rate = 5 },
+  { pokemon_id = "gengar", min_level = 90, max_level = 90, rate = 5 },
+  { pokemon_id = "greninja", min_level = 90, max_level = 90, rate = 5 },
+]
+surf = [
+  { pokemon_id = "bruxish", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "frillish", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "jellicent", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "tentacruel", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "clamperl", min_level = 14, max_level = 14, rate = 40 },
+  { pokemon_id = "clauncher", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "corphish", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "krabby", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "remoraid", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "shellder", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "qwilfish", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "basculin-red-striped", min_level = 14, max_level = 14, rate = 4 },
+  { pokemon_id = "basculin-blue-striped", min_level = 14, max_level = 14, rate = 1 },
+]
+
+[hoenn-route-116]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-116.encounters]
+walk = [
+  { pokemon_id = "makuhita", min_level = 14, max_level = 14, rate = 20 },
+  { pokemon_id = "munna", min_level = 14, max_level = 14, rate = 20 },
+  { pokemon_id = "tyrogue", min_level = 14, max_level = 14, rate = 20 },
+  { pokemon_id = "hatenna", min_level = 14, max_level = 14, rate = 15 },
+  { pokemon_id = "zigzagoon-galar", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "nidoran-f", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "nidoran-m", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "yanma", min_level = 14, max_level = 14, rate = 5 },
+]
+
+[hoenn-route-117]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-117.encounters]
+walk = [
+  { pokemon_id = "electrike", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "pikachu", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "joltik", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "magnemite", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "togedemaru", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "toxel", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "flaaffy", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "luxio", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "meowth-galar", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "yamper", min_level = 20, max_level = 20, rate = 5 },
+]
+surf = [
+  { pokemon_id = "muk-alola", min_level = 50, max_level = 50, rate = 50 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "chinchou", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "eelektrik", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "tynamo", min_level = 5, max_level = 20, rate = 20 },
+  { pokemon_id = "stunfisk", min_level = 20, max_level = 20, rate = 15 },
+  { pokemon_id = "palpitoad", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "grimer-alola", min_level = 20, max_level = 20, rate = 5 },
+]
+
+[hoenn-route-118]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-118.encounters]
+walk = [
+  { pokemon_id = "beedrill", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "kangaskhan", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "swablu", min_level = 5, max_level = 50, rate = 20 },
+  { pokemon_id = "absol", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "altaria", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "araquanid", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "carnivine", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "galvantula", min_level = 50, max_level = 50, rate = 5 },
+]
+surf = [
+  { pokemon_id = "qwilfish", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "tentacruel", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "araquanid", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 20, rate = 40 },
+  { pokemon_id = "qwilfish", min_level = 20, max_level = 20, rate = 15 },
+  { pokemon_id = "basculin-red-striped", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "bruxish", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "dewpider", min_level = 5, max_level = 20, rate = 10 },
+  { pokemon_id = "skrelp", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "araquanid", min_level = 20, max_level = 20, rate = 5 },
+]
+
+[hoenn-route-119]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-119.encounters]
+walk = [
+  { pokemon_id = "escavalier", min_level = 52, max_level = 52, rate = 20 },
+  { pokemon_id = "accelgor", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "araquanid", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "galvantula", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "gastrodon", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "seismitoad", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "toxicroak", min_level = 52, max_level = 52, rate = 10 },
+  { pokemon_id = "heracross", min_level = 52, max_level = 52, rate = 5 },
+  { pokemon_id = "pinsir", min_level = 52, max_level = 52, rate = 5 },
+  { pokemon_id = "scyther", min_level = 52, max_level = 52, rate = 5 },
+  { pokemon_id = "goomy", min_level = 5, max_level = 52, rate = 4 },
+  { pokemon_id = "sliggoo", min_level = 52, max_level = 52, rate = 1 },
+]
+surf = [
+  { pokemon_id = "milotic", min_level = 52, max_level = 52, rate = 40 },
+  { pokemon_id = "jellicent", min_level = 52, max_level = 52, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 52, max_level = 52, rate = 20 },
+  { pokemon_id = "dragalge", min_level = 52, max_level = 52, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 52, rate = 50 },
+  { pokemon_id = "feebas", min_level = 5, max_level = 52, rate = 20 },
+  { pokemon_id = "skrelp", min_level = 5, max_level = 52, rate = 19 },
+  { pokemon_id = "frillish", min_level = 5, max_level = 52, rate = 10 },
+  { pokemon_id = "dragalge", min_level = 52, max_level = 52, rate = 1 },
+]
+
+[hoenn-route-120]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-120.encounters]
+walk = [
+  { pokemon_id = "hawlucha", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "bewear", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "gligar", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "gliscor", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "mienshao", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "sneasel-hisui", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "sneasler", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "altaria", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "noivern", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "tsareena", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "larvesta", min_level = 5, max_level = 55, rate = 4 },
+  { pokemon_id = "volcarona", min_level = 55, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "overqwil", min_level = 55, max_level = 55, rate = 30 },
+  { pokemon_id = "wimpod", min_level = 5, max_level = 55, rate = 30 },
+  { pokemon_id = "slowpoke", min_level = 5, max_level = 55, rate = 20 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "muk-alola", min_level = 55, max_level = 55, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "golisopod", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "gyarados", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "slowking", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "jellicent", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "qwilfish-hisui", min_level = 5, max_level = 55, rate = 5 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 55, rate = 4 },
+  { pokemon_id = "muk-alola", min_level = 55, max_level = 55, rate = 1 },
+]
+
+[hoenn-route-121]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-121.encounters]
+walk = [
+  { pokemon_id = "pidgeot", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "kadabra", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "kirlia", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "lopunny", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "medicham", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "mienshao", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "weavile", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "alakazam", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "gallade", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "gardevoir", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "scizor", min_level = 56, max_level = 56, rate = 4 },
+  { pokemon_id = "kleavor", min_level = 56, max_level = 56, rate = 1 },
+]
+
+[hoenn-route-122]
+is_encounter_area = true
+[hoenn-route-122.encounters]
+surf = [
+  { pokemon_id = "crobat", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "noivern", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "honchkrow", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "dreepy", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "gastly", min_level = 5, max_level = 58, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "basculegion-male", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "jellicent", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "slowking", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "bruxish", min_level = 58, max_level = 58, rate = 15 },
+  { pokemon_id = "sharpedo", min_level = 58, max_level = 58, rate = 5 },
+]
+
+[hoenn-route-123]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-123.encounters]
+walk = [
+  { pokemon_id = "weavile", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "blastoise", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "primarina", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "samurott-hisui", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "absol", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "goodra-hisui", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "lopunny", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "mawile", min_level = 90, max_level = 90, rate = 5 },
+]
+surf = [
+  { pokemon_id = "gyarados", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "milotic", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "greninja", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "slowking", min_level = 58, max_level = 58, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "azumarill", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "froakie", min_level = 5, max_level = 58, rate = 20 },
+  { pokemon_id = "feebas", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "frogadier", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "slowking", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "greninja", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "sharpedo", min_level = 58, max_level = 58, rate = 5 },
+]
+
+[hoenn-route-124]
+trainer_ids = []
+is_encounter_area = true
+[[hoenn-route-124.areas]]
+id = "hoenn-route-124-main"
+name = "Main"
+[hoenn-route-124.areas.encounters]
+surf = [
+  { pokemon_id = "barraskewda", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "basculegion-male", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "bruxish", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "overqwil", min_level = 72, max_level = 72, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "dragalge", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "overqwil", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "barraskewda", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "basculegion-male", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "bruxish", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "slowking", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "tentacruel", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "armaldo", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "slowbro", min_level = 72, max_level = 72, rate = 5 },
+]
+[[hoenn-route-124.areas]]
+id = "hoenn-route-124-underwater"
+name = "Underwater"
+[hoenn-route-124.areas.encounters]
+surf = [
+  { pokemon_id = "armaldo", min_level = 75, max_level = 75, rate = 60 },
+  { pokemon_id = "cradily", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "kabutops", min_level = 75, max_level = 75, rate = 10 },
+]
+
+[hoenn-route-125]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-125.encounters]
+surf = [
+  { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "slowbro", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "slowking", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "bergmite", min_level = 5, max_level = 72, rate = 20 },
+  { pokemon_id = "milotic", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "slowking", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 5 },
+]
+
+[hoenn-route-126]
+trainer_ids = []
+is_encounter_area = true
+[[hoenn-route-126.areas]]
+id = "hoenn-route-126-main"
+name = "Main"
+[hoenn-route-126.areas.encounters]
+surf = [
+  { pokemon_id = "aerodactyl", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "sharpedo", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "archeops", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "corviknight", min_level = 75, max_level = 75, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "sharpedo", min_level = 75, max_level = 75, rate = 40 },
+  { pokemon_id = "gyarados", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "kingdra", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "starmie", min_level = 75, max_level = 75, rate = 15 },
+  { pokemon_id = "cradily", min_level = 75, max_level = 75, rate = 5 },
+]
+[[hoenn-route-126.areas]]
+id = "hoenn-route-126-underwater"
+name = "Underwater"
+[hoenn-route-126.areas.encounters]
+surf = [
+  { pokemon_id = "cradily", min_level = 75, max_level = 75, rate = 60 },
+  { pokemon_id = "armaldo", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "omastar", min_level = 75, max_level = 75, rate = 10 },
+]
+
+[hoenn-route-127]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-127.encounters]
+walk = [
+  { pokemon_id = "ludicolo", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "heracross", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "pidgeot", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "pinsir", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "scyther", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "staraptor", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "talonflame", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "togepi", min_level = 5, max_level = 72, rate = 5 },
+  { pokemon_id = "togetic", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "volcarona", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "scorbunny", min_level = 5, max_level = 72, rate = 4 },
+  { pokemon_id = "raboot", min_level = 72, max_level = 72, rate = 1 },
+]
+surf = [
+  { pokemon_id = "ludicolo", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "sharpedo", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "milotic", min_level = 72, max_level = 72, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "barraskewda", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "sharpedo", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "bruxish", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "gyarados", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "milotic", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "kabutops", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "ludicolo", min_level = 72, max_level = 72, rate = 5 },
+]
+
+[hoenn-route-128]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-128.encounters]
+surf = [
+  { pokemon_id = "gorebyss", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "huntail", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "golduck", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "omastar", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "relicanth", min_level = 75, max_level = 75, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "barraskewda", min_level = 75, max_level = 75, rate = 30 },
+  { pokemon_id = "golduck", min_level = 75, max_level = 75, rate = 20 },
+  { pokemon_id = "kingdra", min_level = 75, max_level = 75, rate = 15 },
+  { pokemon_id = "gorebyss", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "huntail", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "relicanth", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "omastar", min_level = 75, max_level = 75, rate = 5 },
+]
+
+[hoenn-route-129]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-129.encounters]
+surf = [
+  { pokemon_id = "barraskewda", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "dhelmise", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "pidgeot", min_level = 80, max_level = 80, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "dhelmise", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "barraskewda", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "stunfisk", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "overqwil", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+
+[hoenn-route-130]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-130.encounters]
+walk = [
+  { pokemon_id = "zoroark", min_level = 100, max_level = 100, rate = 30 },
+  { pokemon_id = "zoroark-hisui", min_level = 100, max_level = 100, rate = 30 },
+  { pokemon_id = "zorua", min_level = 5, max_level = 99, rate = 20 },
+  { pokemon_id = "zorua-hisui", min_level = 5, max_level = 99, rate = 20 },
+]
+surf = [
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "pidgeot", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "dragalge", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "altaria", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "milotic", min_level = 80, max_level = 80, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "clawitzer", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "crawdaunt", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "dragalge", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "milotic", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "dratini", min_level = 5, max_level = 80, rate = 4 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 1 },
+]
+
+[hoenn-route-131]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-131.encounters]
+surf = [
+  { pokemon_id = "aerodactyl", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "bruxish", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "salamence", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "sharpedo", min_level = 80, max_level = 80, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "gyarados", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "overqwil", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "stunfisk", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "bruxish", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "eelektross", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "octillery", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "sharpedo", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "dratini", min_level = 5, max_level = 80, rate = 4 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 1 },
+]
+
+[hoenn-route-132]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-132.encounters]
+surf = [
+  { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 40 },
+  { pokemon_id = "basculegion-male", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "jellicent", min_level = 80, max_level = 80, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "basculegion-male", min_level = 80, max_level = 80, rate = 40 },
+  { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "reuniclus", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "banette", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "gengar", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "jellicent", min_level = 80, max_level = 80, rate = 5 },
+]
+
+[hoenn-route-133]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-133.encounters]
+surf = [
+  { pokemon_id = "lanturn", min_level = 80, max_level = 80, rate = 40 },
+  { pokemon_id = "dragalge", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "kingdra", min_level = 80, max_level = 80, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "basculegion-male", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "lanturn", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "sharpedo", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "overqwil", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "eelektross", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "kingdra", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "dragalge", min_level = 80, max_level = 80, rate = 5 },
+]
+
+[hoenn-route-134]
+trainer_ids = []
+is_encounter_area = true
+[hoenn-route-134.encounters]
+surf = [
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "kingdra", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "overqwil", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "lanturn", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "qwilfish-hisui", min_level = 50, max_level = 50, rate = 15 },
+  { pokemon_id = "kingdra", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "skrelp", min_level = 5, max_level = 50, rate = 4 },
+  { pokemon_id = "dragalge", min_level = 50, max_level = 50, rate = 1 },
+]
+
+[hoenn-safari-zone]
+is_encounter_area = true
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-south"
+name = "South"
+[hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "maractus", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "nuzleaf", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "sawsbuck", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "shiftry", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "bulbasaur", min_level = 5, max_level = 56, rate = 5 },
+  { pokemon_id = "ivysaur", min_level = 56, max_level = 56, rate = 4 },
+  { pokemon_id = "venusaur", min_level = 56, max_level = 56, rate = 1 },
+]
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-southwest"
+name = "Southwest"
+[hoenn-safari-zone.areas.encounters]
+super-rod = [
+  { pokemon_id = "golduck", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "octillery", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "floatzel", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "gorebyss", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "araquanid", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "huntail", min_level = 56, max_level = 56, rate = 5 },
+]
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-north"
+name = "North"
+[hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "donphan", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "mudsdale", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "flygon", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "larvitar", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "vibrava", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "diggersby", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "maractus", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "pupitar", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "herdier", min_level = 56, max_level = 56, rate = 4 },
+  { pokemon_id = "stoutland", min_level = 56, max_level = 56, rate = 1 },
+]
+rock-smash = [
+  { pokemon_id = "crustle", min_level = 56, max_level = 56, rate = 60 },
+  { pokemon_id = "golem-alola", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "glalie", min_level = 56, max_level = 56, rate = 10 },
+]
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-northwest"
+name = "Northwest"
+[hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "amoonguss", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "chespin", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "grookey", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "morelull", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "parasect", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "rowlet", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "shiinotic", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "snivy", min_level = 5, max_level = 56, rate = 10 },
+  { pokemon_id = "bayleef", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "chikorita", min_level = 5, max_level = 56, rate = 5 },
+]
+surf = [
+  { pokemon_id = "carracosta", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "blastoise", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "froakie", min_level = 5, max_level = 56, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "carracosta", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 56, max_level = 56, rate = 29 },
+  { pokemon_id = "blastoise", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "wartortle", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 56, rate = 1 },
+]
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-southeast"
+name = "Southeast"
+[hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "sunkern", min_level = 33, max_level = 33, rate = 20 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 25, max_level = 35, rate = 60 },
+  { pokemon_id = "wooper", min_level = 25, max_level = 30, rate = 30 },
+  { pokemon_id = "quagsire", min_level = 35, max_level = 40, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "goldeen", min_level = 25, max_level = 30, rate = 40 },
+  { pokemon_id = "magikarp", min_level = 25, max_level = 30, rate = 30 },
+  { pokemon_id = "remoraid", min_level = 25, max_level = 35, rate = 29 },
+  { pokemon_id = "octillery", min_level = 35, max_level = 40, rate = 1 },
+]
+[[hoenn-safari-zone.areas]]
+id = "hoenn-safari-zone-northeast"
+name = "Northeast"
+[hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "aipom", min_level = 33, max_level = 33, rate = 20 },
+]
+rock-smash = [
+  { pokemon_id = "shuckle", min_level = 20, max_level = 40, rate = 100 },
+]
+
+[hoenn-victory-road]
+trainer_ids = []
+is_encounter_area = true
+[[hoenn-victory-road.areas]]
+id = "hoenn-victory-road-1f"
+name = "1F"
+[hoenn-victory-road.areas.encounters]
+walk = [
+  { pokemon_id = "blastoise", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "charizard", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "venusaur", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "metagross", min_level = 85, max_level = 85, rate = 15 },
+  { pokemon_id = "tyranitar", min_level = 85, max_level = 85, rate = 15 },
+  { pokemon_id = "salamence", min_level = 85, max_level = 85, rate = 10 },
+]
+[[hoenn-victory-road.areas]]
+id = "hoenn-victory-road-b1f"
+name = "B1F"
+[hoenn-victory-road.areas.encounters]
+walk = [
+  { pokemon_id = "gengar", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "dragapult", min_level = 85, max_level = 85, rate = 15 },
+  { pokemon_id = "alakazam", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "chandelure", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "grimmsnarl", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "incineroar", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "kommo-o", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "garchomp", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "hydreigon", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "tyranitar", min_level = 85, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "greninja", min_level = 85, max_level = 85, rate = 30 },
+  { pokemon_id = "samurott-hisui", min_level = 85, max_level = 85, rate = 30 },
+  { pokemon_id = "primarina", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "starmie", min_level = 85, max_level = 85, rate = 20 },
+]
+rock-smash = [
+  { pokemon_id = "aggron", min_level = 85, max_level = 85, rate = 60 },
+  { pokemon_id = "steelix", min_level = 85, max_level = 85, rate = 30 },
+  { pokemon_id = "mawile", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "metagross", min_level = 85, max_level = 85, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "sharpedo", min_level = 85, max_level = 85, rate = 40 },
+  { pokemon_id = "gyarados", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 85, max_level = 85, rate = 15 },
+  { pokemon_id = "cloyster", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "walrein", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "slowking", min_level = 85, max_level = 85, rate = 5 },
+]
+[[hoenn-victory-road.areas]]
+id = "hoenn-victory-road-b2f"
+name = "B2F"
+[hoenn-victory-road.areas.encounters]
+walk = [
+  { pokemon_id = "glalie", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "weavile", min_level = 85, max_level = 85, rate = 20 },
+  { pokemon_id = "mamoswine", min_level = 85, max_level = 85, rate = 15 },
+  { pokemon_id = "alakazam", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "gengar", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "greninja", min_level = 85, max_level = 85, rate = 10 },
+  { pokemon_id = "froslass", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "mawile", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "metagross", min_level = 85, max_level = 85, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "avalugg-hisui", min_level = 85, max_level = 85, rate = 60 },
+  { pokemon_id = "glalie", min_level = 85, max_level = 85, rate = 30 },
+  { pokemon_id = "mawile", min_level = 85, max_level = 85, rate = 5 },
+  { pokemon_id = "metagross", min_level = 85, max_level = 85, rate = 5 },
+]
+
+[jagged-pass]
+trainer_ids = []
+is_encounter_area = true
+[jagged-pass.encounters]
+walk = [
+  { pokemon_id = "turtonator", min_level = 44, max_level = 44, rate = 30 },
+  { pokemon_id = "druddigon", min_level = 44, max_level = 44, rate = 20 },
+  { pokemon_id = "magmortar", min_level = 44, max_level = 44, rate = 10 },
+  { pokemon_id = "ursaring", min_level = 44, max_level = 44, rate = 10 },
+  { pokemon_id = "wyrdeer", min_level = 44, max_level = 44, rate = 10 },
+  { pokemon_id = "lycanroc-dusk", min_level = 44, max_level = 44, rate = 5 },
+  { pokemon_id = "lycanroc-midday", min_level = 44, max_level = 44, rate = 5 },
+  { pokemon_id = "lycanroc-midnight", min_level = 44, max_level = 44, rate = 5 },
+  { pokemon_id = "gible", min_level = 5, max_level = 44, rate = 4 },
+  { pokemon_id = "gabite", min_level = 44, max_level = 44, rate = 1 },
+]
+
+[lavaridge-town]
+trainer_ids = []
+
+[lilycove-city]
+trainer_ids = []
+is_encounter_area = true
+[lilycove-city.encounters]
+walk = [
+  { pokemon_id = "manectric", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "carracosta", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "drednaw", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "eelektross", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "toxtricity-amped", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "toxtricity-low-key", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "ampharos", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "luxio", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "luxray", min_level = 56, max_level = 56, rate = 5 },
+  { pokemon_id = "beldum", min_level = 5, max_level = 56, rate = 4 },
+  { pokemon_id = "metang", min_level = 56, max_level = 56, rate = 1 },
+]
+surf = [
+  { pokemon_id = "carracosta", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "muk-alola", min_level = 56, max_level = 56, rate = 30 },
+  { pokemon_id = "dragonite", min_level = 56, max_level = 56, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "muk-alola", min_level = 56, max_level = 56, rate = 40 },
+  { pokemon_id = "lanturn", min_level = 56, max_level = 56, rate = 20 },
+  { pokemon_id = "dragonair", min_level = 56, max_level = 56, rate = 15 },
+  { pokemon_id = "carracosta", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "drednaw", min_level = 56, max_level = 56, rate = 10 },
+  { pokemon_id = "eelektrik", min_level = 56, max_level = 56, rate = 4 },
+  { pokemon_id = "eelektross", min_level = 56, max_level = 56, rate = 1 },
+]
+
+[littleroot-town]
+is_encounter_area = true
+[littleroot-town.encounters]
+surf = [
+  { pokemon_id = "squirtle", min_level = 5, max_level = 5, rate = 30 },
+  { pokemon_id = "totodile", min_level = 5, max_level = 5, rate = 30 },
+  { pokemon_id = "oshawott", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "sobble", min_level = 5, max_level = 5, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "surskit", min_level = 2, max_level = 3, rate = 40 },
+  { pokemon_id = "finneon", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "lotad", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "tympole", min_level = 2, max_level = 3, rate = 20 },
+]
+
+[magma-hideout]
+trainer_ids = []
+is_encounter_area = true
+[[magma-hideout.areas]]
+id = "magma-hideout-1f"
+name = "1F"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "granbull", min_level = 65, max_level = 65, rate = 20 },
+  { pokemon_id = "weezing", min_level = 65, max_level = 65, rate = 20 },
+  { pokemon_id = "centiskorch", min_level = 65, max_level = 65, rate = 10 },
+  { pokemon_id = "salazzle", min_level = 65, max_level = 65, rate = 10 },
+  { pokemon_id = "ursaluna", min_level = 65, max_level = 65, rate = 10 },
+  { pokemon_id = "ursaring", min_level = 65, max_level = 65, rate = 10 },
+  { pokemon_id = "exeggutor", min_level = 65, max_level = 65, rate = 5 },
+  { pokemon_id = "shiftry", min_level = 65, max_level = 65, rate = 5 },
+  { pokemon_id = "victreebel", min_level = 65, max_level = 65, rate = 5 },
+  { pokemon_id = "torchic", min_level = 5, max_level = 65, rate = 4 },
+  { pokemon_id = "combusken", min_level = 65, max_level = 65, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-2f-1r"
+name = "2F 1R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "exeggutor", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "shiftry", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "victreebel", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "lilligant", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "lilligant-hisui", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "arcanine", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "houndoom", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "volcarona", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "charmander", min_level = 5, max_level = 67, rate = 4 },
+  { pokemon_id = "charmeleon", min_level = 67, max_level = 67, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-2f-2r"
+name = "2F 2R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "exeggutor", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "shiftry", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "victreebel", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "lilligant", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "lilligant-hisui", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "arcanine", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "houndoom", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "volcarona", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "charmander", min_level = 5, max_level = 67, rate = 4 },
+  { pokemon_id = "charmeleon", min_level = 67, max_level = 67, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-3f-1r"
+name = "3F 1R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "exeggutor", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "shiftry", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "victreebel", min_level = 67, max_level = 67, rate = 20 },
+  { pokemon_id = "lilligant", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "lilligant-hisui", min_level = 67, max_level = 67, rate = 10 },
+  { pokemon_id = "arcanine", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "houndoom", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "volcarona", min_level = 67, max_level = 67, rate = 5 },
+  { pokemon_id = "charmander", min_level = 5, max_level = 67, rate = 4 },
+  { pokemon_id = "charmeleon", min_level = 67, max_level = 67, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-3f-2r"
+name = "3F 2R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "geodude", min_level = 27, max_level = 27, rate = 20 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-4f"
+name = "4F"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "hydreigon", min_level = 69, max_level = 69, rate = 20 },
+  { pokemon_id = "excadrill", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "flygon", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "garchomp", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "tyranitar", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "ursaluna", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "volcarona", min_level = 69, max_level = 69, rate = 10 },
+  { pokemon_id = "camerupt", min_level = 69, max_level = 69, rate = 5 },
+  { pokemon_id = "charizard", min_level = 69, max_level = 69, rate = 5 },
+  { pokemon_id = "houndoom", min_level = 69, max_level = 69, rate = 5 },
+  { pokemon_id = "bagon", min_level = 5, max_level = 69, rate = 4 },
+  { pokemon_id = "shelgon", min_level = 69, max_level = 69, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-3f-3r"
+name = "3F 3R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "houndoom", min_level = 70, max_level = 70, rate = 30 },
+  { pokemon_id = "aggron", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "charizard", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "garchomp", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "steelix", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "tyranitar", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "torkoal", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "turtonator", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "ursaluna", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "cyndaquil", min_level = 5, max_level = 70, rate = 4 },
+  { pokemon_id = "quilava", min_level = 70, max_level = 70, rate = 1 },
+]
+[[magma-hideout.areas]]
+id = "magma-hideout-2f-3r"
+name = "2F 3R"
+[magma-hideout.areas.encounters]
+walk = [
+  { pokemon_id = "houndoom", min_level = 70, max_level = 70, rate = 30 },
+  { pokemon_id = "aggron", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "charizard", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "garchomp", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "steelix", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "tyranitar", min_level = 70, max_level = 70, rate = 10 },
+  { pokemon_id = "torkoal", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "turtonator", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "ursaluna", min_level = 70, max_level = 70, rate = 5 },
+  { pokemon_id = "cyndaquil", min_level = 5, max_level = 70, rate = 4 },
+  { pokemon_id = "quilava", min_level = 70, max_level = 70, rate = 1 },
+]
+
+[mauville-city]
+trainer_ids = []
+
+[meteor-falls]
+trainer_ids = []
+is_encounter_area = true
+[[meteor-falls.areas]]
+id = "meteor-falls-b1f-2r"
+name = "B1F 2R"
+[meteor-falls.areas.encounters]
+walk = [
+  { pokemon_id = "dragapult", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "dragonite", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "goodra", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "hydreigon", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "salamence", min_level = 90, max_level = 90, rate = 20 },
+]
+surf = [
+  { pokemon_id = "gyarados", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "milotic", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "dragapult", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "dragonite", min_level = 90, max_level = 90, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "feebas", min_level = 5, max_level = 90, rate = 50 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 90, rate = 50 },
+]
+[[meteor-falls.areas]]
+id = "meteor-falls-1f-1r"
+name = "1F 1R"
+[meteor-falls.areas.encounters]
+walk = [
+  { pokemon_id = "rhydon", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "aggron", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "donphan", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "excadrill", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "gigalith", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "mamoswine", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "steelix", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "aurorus", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "clefable", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "ursaring", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "larvitar", min_level = 5, max_level = 40, rate = 4 },
+  { pokemon_id = "pupitar", min_level = 40, max_level = 40, rate = 1 },
+]
+surf = [
+  { pokemon_id = "armaldo", min_level = 50, max_level = 50, rate = 50 },
+  { pokemon_id = "cradily", min_level = 50, max_level = 50, rate = 50 },
+]
+super-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 40, rate = 100 },
+]
+[[meteor-falls.areas]]
+id = "meteor-falls-1f-2r"
+name = "1F 2R"
+[meteor-falls.areas.encounters]
+walk = [
+  { pokemon_id = "mawile", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "ursaluna", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "aggron", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "steelix", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "swampert", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "rhyperior", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "metagross", min_level = 90, max_level = 90, rate = 5 },
+]
+surf = [
+  { pokemon_id = "gastrodon", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "seismitoad", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "swampert", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "armaldo", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "cradily", min_level = 90, max_level = 90, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "anorith", min_level = 5, max_level = 90, rate = 30 },
+  { pokemon_id = "lileep", min_level = 5, max_level = 90, rate = 30 },
+  { pokemon_id = "kabuto", min_level = 5, max_level = 90, rate = 10 },
+  { pokemon_id = "omanyte", min_level = 5, max_level = 90, rate = 10 },
+  { pokemon_id = "tirtouga", min_level = 5, max_level = 90, rate = 10 },
+  { pokemon_id = "feebas", min_level = 5, max_level = 90, rate = 5 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 90, rate = 5 },
+]
+[[meteor-falls.areas]]
+id = "meteor-falls-b1f-1r"
+name = "B1F 1R"
+[meteor-falls.areas.encounters]
+walk = [
+  { pokemon_id = "goodra-hisui", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "garchomp", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "altaria", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "ampharos", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "clefable", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "kommo-o", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "ursaluna", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "aggron", min_level = 90, max_level = 90, rate = 5 },
+  { pokemon_id = "steelix", min_level = 90, max_level = 90, rate = 5 },
+  { pokemon_id = "tyranitar", min_level = 90, max_level = 90, rate = 5 },
+]
+surf = [
+  { pokemon_id = "crobat", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "noivern", min_level = 90, max_level = 90, rate = 30 },
+  { pokemon_id = "dragonite", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "hydreigon", min_level = 90, max_level = 90, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "gyarados", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "milotic", min_level = 90, max_level = 90, rate = 20 },
+  { pokemon_id = "dragonair", min_level = 90, max_level = 90, rate = 15 },
+  { pokemon_id = "armaldo", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "cradily", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "kabutops", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "omastar", min_level = 90, max_level = 90, rate = 10 },
+  { pokemon_id = "relicanth", min_level = 90, max_level = 90, rate = 5 },
+]
+[[meteor-falls.areas]]
+id = "meteor-falls-stevens-cave"
+name = "Steven's Cave"
+[meteor-falls.areas.encounters]
+walk = [
+  { pokemon_id = "golbat", min_level = 33, max_level = 33, rate = 20 },
+]
+
+[mirage-tower]
+is_encounter_area = true
+[[mirage-tower.areas]]
+id = "mirage-tower-1f"
+name = "1F"
+[mirage-tower.areas.encounters]
+walk = [
+  { pokemon_id = "baltoy", min_level = 5, max_level = 32, rate = 20 },
+  { pokemon_id = "drilbur", min_level = 5, max_level = 32, rate = 20 },
+  { pokemon_id = "lairon", min_level = 32, max_level = 32, rate = 20 },
+  { pokemon_id = "krokorok", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "skorupi", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "claydol", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "excadrill", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "krookodile", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "solosis", min_level = 5, max_level = 32, rate = 4 },
+  { pokemon_id = "duosion", min_level = 32, max_level = 32, rate = 1 },
+]
+[[mirage-tower.areas]]
+id = "mirage-tower-2f"
+name = "2F"
+[mirage-tower.areas.encounters]
+walk = [
+  { pokemon_id = "baltoy", min_level = 32, max_level = 32, rate = 20 },
+  { pokemon_id = "claydol", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "duosion", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "mawile", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "munna", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "musharna", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "solosis", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "lairon", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "nosepass", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "sigilyph", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "hattrem", min_level = 32, max_level = 32, rate = 4 },
+  { pokemon_id = "hatterene", min_level = 32, max_level = 32, rate = 1 },
+]
+[[mirage-tower.areas]]
+id = "mirage-tower-3f"
+name = "3F"
+[mirage-tower.areas.encounters]
+walk = [
+  { pokemon_id = "sigilyph", min_level = 32, max_level = 32, rate = 20 },
+  { pokemon_id = "claydol", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "golbat", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "karrablast", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "orbeetle", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "shelmet", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "zubat", min_level = 5, max_level = 32, rate = 10 },
+  { pokemon_id = "galvantula", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "gliscor", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "skorupi", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "noibat", min_level = 5, max_level = 32, rate = 4 },
+  { pokemon_id = "noivern", min_level = 32, max_level = 32, rate = 1 },
+]
+[[mirage-tower.areas]]
+id = "mirage-tower-4f"
+name = "4F"
+[mirage-tower.areas.encounters]
+walk = [
+  { pokemon_id = "zorua", min_level = 5, max_level = 32, rate = 20 },
+  { pokemon_id = "absol", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "hattrem", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "hypno", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "sigilyph", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "xatu", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "zoroark", min_level = 32, max_level = 32, rate = 10 },
+  { pokemon_id = "claydol", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "drapion", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "hatterene", min_level = 32, max_level = 32, rate = 5 },
+  { pokemon_id = "kirlia", min_level = 32, max_level = 32, rate = 5 },
+]
+
+[mossdeep-city]
+trainer_ids = []
+is_encounter_area = true
+[mossdeep-city.encounters]
+surf = [
+  { pokemon_id = "carracosta", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "drednaw", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "jellicent", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "eelektross", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "lanturn", min_level = 72, max_level = 72, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "eelektross", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "jellicent", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "lanturn", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "drednaw", min_level = 72, max_level = 72, rate = 15 },
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "golduck", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "carracosta", min_level = 72, max_level = 72, rate = 5 },
+]
+
+[mt-chimney]
+trainer_ids = []
+is_encounter_area = true
+[mt-chimney.encounters]
+walk = [
+  { pokemon_id = "lucario", min_level = 40, max_level = 40, rate = 20 },
+  { pokemon_id = "ampharos", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "conkeldurr", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "hariyama", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "lycanroc-dusk", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "lycanroc-midday", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "lycanroc-midnight", min_level = 40, max_level = 40, rate = 10 },
+  { pokemon_id = "altaria", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "druddigon", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "turtonator", min_level = 40, max_level = 40, rate = 5 },
+  { pokemon_id = "jangmo-o", min_level = 5, max_level = 40, rate = 4 },
+  { pokemon_id = "hakamo-o", min_level = 40, max_level = 40, rate = 1 },
+]
+
+[mt-pyre]
+trainer_ids = []
+is_encounter_area = true
+[[mt-pyre.areas]]
+id = "mt-pyre-1f"
+name = "1F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "litwick", min_level = 5, max_level = 58, rate = 30 },
+  { pokemon_id = "gastly", min_level = 5, max_level = 58, rate = 20 },
+  { pokemon_id = "kadabra", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "kirlia", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "shuppet", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "banette", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "froslass", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "haunter", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "lampent", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-2f"
+name = "2F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "litwick", min_level = 5, max_level = 58, rate = 30 },
+  { pokemon_id = "gastly", min_level = 5, max_level = 58, rate = 20 },
+  { pokemon_id = "kadabra", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "kirlia", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "shuppet", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "banette", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "froslass", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "haunter", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "lampent", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-3f"
+name = "3F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "lampent", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "haunter", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "alakazam", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "chandelure", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "gengar", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "banette", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "froslass", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gallade", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gardevoir", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-4f"
+name = "4F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "lampent", min_level = 58, max_level = 58, rate = 30 },
+  { pokemon_id = "haunter", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "alakazam", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "chandelure", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "gengar", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "banette", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "froslass", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gallade", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gardevoir", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-5f"
+name = "5F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "kangaskhan", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "obstagoon", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "pangoro", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "weavile", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "alakazam", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gallade", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gardevoir", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gengar", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-6f"
+name = "6F"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "kangaskhan", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "obstagoon", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "pangoro", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "weavile", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "alakazam", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gallade", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gardevoir", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gengar", min_level = 58, max_level = 58, rate = 5 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-exterior"
+name = "Exterior"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "phantump", min_level = 5, max_level = 58, rate = 20 },
+  { pokemon_id = "deino", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "dreepy", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "drifblim", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "drifloon", min_level = 5, max_level = 58, rate = 10 },
+  { pokemon_id = "honchkrow", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "zweilous", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "drakloak", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "pumpkaboo-small", min_level = 5, max_level = 58, rate = 5 },
+  { pokemon_id = "pumpkaboo-super", min_level = 5, max_level = 58, rate = 5 },
+  { pokemon_id = "pumpkaboo-large", min_level = 5, max_level = 58, rate = 4 },
+  { pokemon_id = "pumpkaboo-average", min_level = 5, max_level = 58, rate = 1 },
+]
+[[mt-pyre.areas]]
+id = "mt-pyre-summit"
+name = "Summit"
+[mt-pyre.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "froslass", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "weavile", min_level = 58, max_level = 58, rate = 20 },
+  { pokemon_id = "sableye", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "spiritomb", min_level = 58, max_level = 58, rate = 10 },
+  { pokemon_id = "chandelure", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "gengar", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "zoroark", min_level = 58, max_level = 58, rate = 5 },
+  { pokemon_id = "dreepy", min_level = 5, max_level = 58, rate = 4 },
+  { pokemon_id = "drakloak", min_level = 58, max_level = 58, rate = 1 },
+]
+
+[new-mauville]
+is_encounter_area = true
+[[new-mauville.areas]]
+id = "new-mauville-inside"
+name = "Inside"
+[new-mauville.areas.encounters]
+walk = [
+  { pokemon_id = "ampharos", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "golem-alola", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "magneton", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "magnezone", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "probopass", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "elekid", min_level = 5, max_level = 50, rate = 5 },
+  { pokemon_id = "raichu", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "raichu-alola", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "electabuzz", min_level = 50, max_level = 50, rate = 4 },
+  { pokemon_id = "electivire", min_level = 50, max_level = 50, rate = 1 },
+]
+[[new-mauville.areas]]
+id = "new-mauville-entrance"
+name = "Entrance"
+[new-mauville.areas.encounters]
+walk = [
+  { pokemon_id = "galvantula", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "manectric", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "togedemaru", min_level = 50, max_level = 50, rate = 20 },
+  { pokemon_id = "boltund", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "probopass", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "porygon2", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "raichu", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "raichu-alola", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "beldum", min_level = 5, max_level = 50, rate = 4 },
+  { pokemon_id = "metang", min_level = 50, max_level = 50, rate = 1 },
+]
+
+[oldale-town]
+is_encounter_area = true
+[oldale-town.encounters]
+walk = [
+  { pokemon_id = "ponyta", min_level = 2, max_level = 3, rate = 30 },
+  { pokemon_id = "growlithe", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "houndour", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "sizzlipede", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "fletchling", min_level = 2, max_level = 3, rate = 10 },
+  { pokemon_id = "litleo", min_level = 2, max_level = 3, rate = 5 },
+  { pokemon_id = "salandit", min_level = 2, max_level = 3, rate = 5 },
+]
+
+[pacifidlog-town]
+is_encounter_area = true
+[pacifidlog-town.encounters]
+surf = [
+  { pokemon_id = "gastly", min_level = 5, max_level = 80, rate = 30 },
+  { pokemon_id = "shuppet", min_level = 5, max_level = 80, rate = 30 },
+  { pokemon_id = "dreepy", min_level = 5, max_level = 80, rate = 20 },
+  { pokemon_id = "sableye", min_level = 80, max_level = 80, rate = 20 },
+]
+super-rod = [
+  { pokemon_id = "reuniclus", min_level = 80, max_level = 80, rate = 25 },
+  { pokemon_id = "gastly", min_level = 5, max_level = 80, rate = 20 },
+  { pokemon_id = "shuppet", min_level = 5, max_level = 80, rate = 20 },
+  { pokemon_id = "banette", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "gengar", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "sableye", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 5 },
+]
+
+[petalburg-city]
+trainer_ids = []
+is_encounter_area = true
+[petalburg-city.encounters]
+surf = [
+  { pokemon_id = "froakie", min_level = 5, max_level = 5, rate = 50 },
+  { pokemon_id = "popplio", min_level = 5, max_level = 5, rate = 50 },
+]
+super-rod = [
+  { pokemon_id = "croagunk", min_level = 5, max_level = 5, rate = 30 },
+  { pokemon_id = "shellos", min_level = 5, max_level = 5, rate = 24 },
+  { pokemon_id = "surskit", min_level = 5, max_level = 5, rate = 20 },
+  { pokemon_id = "tympole", min_level = 5, max_level = 5, rate = 15 },
+  { pokemon_id = "lotad", min_level = 5, max_level = 5, rate = 10 },
+]
+
+[petalburg-woods]
+trainer_ids = []
+is_encounter_area = true
+[petalburg-woods.encounters]
+walk = [
+  { pokemon_id = "carnivine", min_level = 14, max_level = 14, rate = 30 },
+  { pokemon_id = "shroomish", min_level = 14, max_level = 14, rate = 20 },
+  { pokemon_id = "bellsprout", min_level = 5, max_level = 14, rate = 10 },
+  { pokemon_id = "chikorita", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "steenee", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "gossifleur", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "paras", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "weepinbell", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "deerling", min_level = 14, max_level = 14, rate = 4 },
+]
+
+[rustboro-city]
+trainer_ids = []
+is_encounter_area = true
+[rustboro-city.encounters]
+walk = [
+  { pokemon_id = "rockruff", min_level = 14, max_level = 14, rate = 20 },
+  { pokemon_id = "mudbray", min_level = 14, max_level = 14, rate = 15 },
+  { pokemon_id = "phanpy", min_level = 14, max_level = 14, rate = 15 },
+  { pokemon_id = "growlithe", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "houndour", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "meowth-galar", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "togedemaru", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "herdier", min_level = 14, max_level = 14, rate = 5 },
+  { pokemon_id = "stantler", min_level = 14, max_level = 14, rate = 5 },
+]
+
+[rusturf-tunnel]
+trainer_ids = []
+is_encounter_area = true
+[rusturf-tunnel.encounters]
+walk = [
+  { pokemon_id = "teddiursa", min_level = 16, max_level = 16, rate = 20 },
+  { pokemon_id = "trapinch", min_level = 16, max_level = 16, rate = 20 },
+  { pokemon_id = "gligar", min_level = 16, max_level = 16, rate = 15 },
+  { pokemon_id = "rockruff", min_level = 16, max_level = 16, rate = 10 },
+  { pokemon_id = "roggenrola", min_level = 16, max_level = 16, rate = 10 },
+  { pokemon_id = "sandile", min_level = 16, max_level = 16, rate = 10 },
+  { pokemon_id = "swinub", min_level = 16, max_level = 16, rate = 10 },
+  { pokemon_id = "geodude-alola", min_level = 16, max_level = 16, rate = 5 },
+]
+
+[scorched-slab]
+name = "Scorched Slab"
+is_encounter_area = true
+[scorched-slab.encounters]
+walk = [
+  { pokemon_id = "litwick", min_level = 5, max_level = 55, rate = 20 },
+  { pokemon_id = "crobat", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "fennekin", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "lampent", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "litten", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "noivern", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "tepig", min_level = 5, max_level = 55, rate = 10 },
+  { pokemon_id = "braixen", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "pignite", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "torracat", min_level = 55, max_level = 55, rate = 5 },
+  { pokemon_id = "larvesta", min_level = 5, max_level = 55, rate = 4 },
+  { pokemon_id = "volcarona", min_level = 55, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "azumarill", min_level = 55, max_level = 55, rate = 30 },
+  { pokemon_id = "wimpod", min_level = 5, max_level = 55, rate = 30 },
+  { pokemon_id = "brionne", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "crobat", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "noivern", min_level = 55, max_level = 55, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "golisopod", min_level = 55, max_level = 55, rate = 40 },
+  { pokemon_id = "gyarados", min_level = 55, max_level = 55, rate = 20 },
+  { pokemon_id = "octillery", min_level = 55, max_level = 55, rate = 15 },
+  { pokemon_id = "slowbro", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "slowking", min_level = 55, max_level = 55, rate = 10 },
+  { pokemon_id = "grimer-alola", min_level = 5, max_level = 55, rate = 4 },
+  { pokemon_id = "muk-alola", min_level = 55, max_level = 55, rate = 1 },
+]
+
+[seafloor-cavern]
+trainer_ids = []
+is_encounter_area = true
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-1"
+name = "Room 1"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "aggron", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "gigalith", min_level = 80, max_level = 80, rate = 60 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "glalie", min_level = 80, max_level = 80, rate = 10 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-2"
+name = "Room 2"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "aggron", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "gigalith", min_level = 80, max_level = 80, rate = 60 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "glalie", min_level = 80, max_level = 80, rate = 10 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-3"
+name = "Room 3"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "aggron", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-4"
+name = "Room 4"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "aggron", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-5"
+name = "Room 5"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "aggron", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "gigalith", min_level = 80, max_level = 80, rate = 60 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "glalie", min_level = 80, max_level = 80, rate = 10 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-6"
+name = "Room 6"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "audino", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "avalugg", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "weavile", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "glalie", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "goodra", min_level = 80, max_level = 80, rate = 5 },
+]
+surf = [
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dragonite", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "basculegion-male", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "jellicent", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "eelektross", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "milotic", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "bruxish", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 5 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-7"
+name = "Room 7"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "audino", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "avalugg", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "weavile", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "glalie", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "goodra", min_level = 80, max_level = 80, rate = 5 },
+]
+surf = [
+  { pokemon_id = "slowbro", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "slowking", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dragonite", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "basculegion-male", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dhelmise", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "jellicent", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "dragonair", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "eelektross", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "milotic", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "bruxish", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 5 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-room-8"
+name = "Room 8"
+[seafloor-cavern.areas.encounters]
+walk = [
+  { pokemon_id = "absol", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "weavile", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "avalugg-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "goodra-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "grimmsnarl", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "zoroark-hisui", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "sneasler", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+  { pokemon_id = "zoroark", min_level = 80, max_level = 80, rate = 5 },
+]
+[[seafloor-cavern.areas]]
+id = "seafloor-cavern-entrance"
+name = "Entrance"
+[seafloor-cavern.areas.encounters]
+surf = [
+  { pokemon_id = "muk-alola", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "overqwil", min_level = 80, max_level = 80, rate = 30 },
+  { pokemon_id = "tentacruel", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "primarina", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "samurott-hisui", min_level = 80, max_level = 80, rate = 20 },
+  { pokemon_id = "overqwil", min_level = 80, max_level = 80, rate = 15 },
+  { pokemon_id = "cloyster", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "jellicent", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "swampert", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "walrein", min_level = 80, max_level = 80, rate = 10 },
+  { pokemon_id = "starmie", min_level = 80, max_level = 80, rate = 5 },
+]
+
+[shoal-cave]
+is_encounter_area = true
+[[shoal-cave.areas]]
+id = "shoal-cave-low-tide-stairs-room"
+name = "Low Tide Stairs Room"
+[shoal-cave.areas.encounters]
+walk = [
+  { pokemon_id = "sneasler", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "audino", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "duraludon", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "mamoswine", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "sliggoo-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "goodra-hisui", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "impidimp", min_level = 5, max_level = 72, rate = 5 },
+  { pokemon_id = "sandslash-alola", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "morgrem", min_level = 72, max_level = 72, rate = 4 },
+  { pokemon_id = "grimmsnarl", min_level = 72, max_level = 72, rate = 1 },
+]
+[[shoal-cave.areas]]
+id = "shoal-cave-low-tide-lower-room"
+name = "Low Tide Lower Room"
+[shoal-cave.areas.encounters]
+walk = [
+  { pokemon_id = "sneasler", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "audino", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "duraludon", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "mamoswine", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "sliggoo-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "goodra-hisui", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "impidimp", min_level = 5, max_level = 72, rate = 5 },
+  { pokemon_id = "sandslash-alola", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "morgrem", min_level = 72, max_level = 72, rate = 4 },
+  { pokemon_id = "grimmsnarl", min_level = 72, max_level = 72, rate = 1 },
+]
+[[shoal-cave.areas]]
+id = "shoal-cave-low-tide-inner-room"
+name = "Low Tide Inner Room"
+[shoal-cave.areas.encounters]
+walk = [
+  { pokemon_id = "sneasler", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "audino", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "duraludon", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "goodra", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "hatterene", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "musharna", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "reuniclus", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "mudkip", min_level = 5, max_level = 72, rate = 4 },
+  { pokemon_id = "marshtomp", min_level = 72, max_level = 72, rate = 1 },
+]
+surf = [
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "golduck", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 40 },
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "golduck", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 20 },
+]
+[[shoal-cave.areas]]
+id = "shoal-cave-low-tide-entrance-room"
+name = "Low Tide Entrance Room"
+[shoal-cave.areas.encounters]
+walk = [
+  { pokemon_id = "sneasler", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "audino", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "avalugg-hisui", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "duraludon", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "goodra", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "hatterene", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "musharna", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "reuniclus", min_level = 72, max_level = 72, rate = 5 },
+  { pokemon_id = "mudkip", min_level = 5, max_level = 72, rate = 4 },
+  { pokemon_id = "marshtomp", min_level = 72, max_level = 72, rate = 1 },
+]
+surf = [
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "golduck", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 30 },
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "starmie", min_level = 72, max_level = 72, rate = 40 },
+  { pokemon_id = "cloyster", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "golduck", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "walrein", min_level = 72, max_level = 72, rate = 20 },
+]
+[[shoal-cave.areas]]
+id = "shoal-cave-low-tide-ice-room"
+name = "Low Tide Ice Room"
+[shoal-cave.areas.encounters]
+walk = [
+  { pokemon_id = "abomasnow", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "cryogonal", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "glalie", min_level = 72, max_level = 72, rate = 20 },
+  { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "mamoswine", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "weavile", min_level = 72, max_level = 72, rate = 10 },
+  { pokemon_id = "smoochum", min_level = 5, max_level = 72, rate = 9 },
+  { pokemon_id = "jynx", min_level = 72, max_level = 72, rate = 1 },
+]
+
+[sky-pillar]
+is_encounter_area = true
+[[sky-pillar.areas]]
+id = "sky-pillar-1f"
+name = "1F"
+[sky-pillar.areas.encounters]
+walk = [
+  { pokemon_id = "togekiss", min_level = 82, max_level = 82, rate = 30 },
+  { pokemon_id = "aerodactyl", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "banette", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "corviknight", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "dragapult", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "gengar", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "kleavor", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "sableye", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "scizor", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "zorua-hisui", min_level = 5, max_level = 82, rate = 4 },
+  { pokemon_id = "zoroark-hisui", min_level = 82, max_level = 82, rate = 1 },
+]
+[[sky-pillar.areas]]
+id = "sky-pillar-3f"
+name = "3F"
+[sky-pillar.areas.encounters]
+walk = [
+  { pokemon_id = "togekiss", min_level = 82, max_level = 82, rate = 30 },
+  { pokemon_id = "aerodactyl", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "banette", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "corviknight", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "dragapult", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "gengar", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "kleavor", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "sableye", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "scizor", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "zorua-hisui", min_level = 5, max_level = 82, rate = 4 },
+  { pokemon_id = "zoroark-hisui", min_level = 82, max_level = 82, rate = 1 },
+]
+[[sky-pillar.areas]]
+id = "sky-pillar-5f"
+name = "5F"
+[sky-pillar.areas.encounters]
+walk = [
+  { pokemon_id = "altaria", min_level = 82, max_level = 82, rate = 20 },
+  { pokemon_id = "dragonite", min_level = 82, max_level = 82, rate = 20 },
+  { pokemon_id = "salamence", min_level = 82, max_level = 82, rate = 20 },
+  { pokemon_id = "flygon", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "hydreigon", min_level = 82, max_level = 82, rate = 10 },
+  { pokemon_id = "aerodactyl", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "corviknight", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "togekiss", min_level = 82, max_level = 82, rate = 5 },
+  { pokemon_id = "archen", min_level = 5, max_level = 82, rate = 4 },
+  { pokemon_id = "archeops", min_level = 82, max_level = 82, rate = 1 },
+]
+
+[slateport-city]
+trainer_ids = []
+is_encounter_area = true
+[slateport-city.encounters]
+surf = [
+  { pokemon_id = "anorith", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "lileep", min_level = 5, max_level = 50, rate = 30 },
+  { pokemon_id = "slowpoke", min_level = 5, max_level = 50, rate = 20 },
+  { pokemon_id = "slowbro", min_level = 50, max_level = 50, rate = 10 },
+  { pokemon_id = "slowking", min_level = 50, max_level = 50, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "horsea", min_level = 10, max_level = 10, rate = 40 },
+  { pokemon_id = "remoraid", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "buizel", min_level = 10, max_level = 10, rate = 20 },
+  { pokemon_id = "qwilfish", min_level = 10, max_level = 10, rate = 10 },
+]
+
+[sootopolis-city]
+trainer_ids = []
+is_encounter_area = true
+[sootopolis-city.encounters]
+walk = [
+  { pokemon_id = "petilil", min_level = 5, max_level = 75, rate = 20 },
+  { pokemon_id = "beedrill", min_level = 75, max_level = 75, rate = 10 },
+  { pokemon_id = "flabebe", min_level = 5, max_level = 75, rate = 10 },
+  { pokemon_id = "durant", min_level = 75, max_level = 75, rate = 5 },
+  { pokemon_id = "ferroseed", min_level = 5, max_level = 75, rate = 5 },
+  { pokemon_id = "riolu", min_level = 5, max_level = 75, rate = 5 },
+  { pokemon_id = "treecko", min_level = 5, max_level = 75, rate = 4 },
+  { pokemon_id = "grovyle", min_level = 75, max_level = 75, rate = 1 },
+]
+surf = [
+  { pokemon_id = "feebas", min_level = 5, max_level = 75, rate = 50 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 75, rate = 50 },
+]
+super-rod = [
+  { pokemon_id = "feebas", min_level = 5, max_level = 75, rate = 50 },
+  { pokemon_id = "magikarp", min_level = 5, max_level = 75, rate = 50 },
+]
+
+[ss-tidal]
+trainer_ids = []
+
+[trick-house]
+trainer_ids = []
+
+[verdanturf-town]
+is_encounter_area = true
+[verdanturf-town.encounters]
+walk = [
+  { pokemon_id = "petilil", min_level = 20, max_level = 20, rate = 20 },
+  { pokemon_id = "foongus", min_level = 20, max_level = 20, rate = 15 },
+  { pokemon_id = "mudbray", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "nidorina", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "nidorino", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "phanpy", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "roselia", min_level = 20, max_level = 20, rate = 10 },
+  { pokemon_id = "flaaffy", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "weepinbell", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "shroomish", min_level = 5, max_level = 20, rate = 4 },
+  { pokemon_id = "breloom", min_level = 20, max_level = 20, rate = 1 },
+]
+
+[weather-institute]
+trainer_ids = []

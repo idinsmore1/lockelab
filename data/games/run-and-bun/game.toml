@@ -1,0 +1,17 @@
+[game]
+id = "run-and-bun"
+name = "Pokémon Run & Bun"
+extends = "emerald"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "emerald"
+version_group = "sword-shield"
+generation = 8
+region = "hoenn"
+include_mega_stones = true
+include_all_forms = true
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"
