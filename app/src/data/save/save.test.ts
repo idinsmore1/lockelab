@@ -1,9 +1,7 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createNewRun, runStoreReducer } from "../../state/runStore";
-import type { GameBundle } from "../../types/bundle";
 import { STARTER_LOCATION_ID } from "../../types/run";
+import { loadTestBundle } from "../testBundle";
 import {
   BLOCK_SHUFFLE_ORDERS,
   crc16Ccitt,
@@ -22,21 +20,11 @@ import {
 } from "./swishCrypto";
 import { SaveParseError } from "./types";
 
-const platinumBundle = JSON.parse(
-  readFileSync(path.resolve(__dirname, "../../../../dist/games/platinum.json"), "utf8"),
-) as GameBundle;
-const yellowBundle = JSON.parse(
-  readFileSync(path.resolve(__dirname, "../../../../dist/games/yellow.json"), "utf8"),
-) as GameBundle;
-const crystalBundle = JSON.parse(
-  readFileSync(path.resolve(__dirname, "../../../../dist/games/crystal.json"), "utf8"),
-) as GameBundle;
-const scarletBundle = JSON.parse(
-  readFileSync(path.resolve(__dirname, "../../../../dist/games/scarlet.json"), "utf8"),
-) as GameBundle;
-const swordBundle = JSON.parse(
-  readFileSync(path.resolve(__dirname, "../../../../dist/games/sword.json"), "utf8"),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
+const yellowBundle = loadTestBundle("yellow");
+const crystalBundle = loadTestBundle("crystal");
+const scarletBundle = loadTestBundle("scarlet");
+const swordBundle = loadTestBundle("sword");
 
 function encodeGen3Ascii(str: string, maxLen: number): Uint8Array {
   const out = new Uint8Array(maxLen).fill(0xff);
