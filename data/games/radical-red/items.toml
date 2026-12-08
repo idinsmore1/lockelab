@@ -1,0 +1,215 @@
+# Pokémon Radical Red v4.1 custom Mega Stones, Z-Crystals, and held/evolution items.
+
+[alcremite]
+name = "Alcremite"
+category = "mega-stones"
+short_effect = "Have Alcremy hold this, and this stone will enable it to Mega Evolve during battle."
+
+[applite]
+name = "Applite"
+category = "mega-stones"
+short_effect = "Have Flapple or Appletun hold it to enable them to Mega Evolve during battle."
+
+[blue-orb]
+name = "Blue Orb"
+category = "species-specific"
+short_effect = "An orb that glows blue. It is said to contain an incredible power from ancient times."
+
+[buginium-z]
+name = "Buginium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Bug-type moves to Z-Moves."
+
+[butterfrite]
+name = "Butterfrite"
+category = "mega-stones"
+short_effect = "Have Butterfree hold this, and this stone will enable it to Mega Evolve during battle."
+
+[centiskite]
+name = "Centiskite"
+category = "mega-stones"
+short_effect = "Have Centiskorch hold it, and this stone will enable it to Mega Evolve during battle."
+
+[coalossite]
+name = "Coalossite"
+category = "mega-stones"
+short_effect = "Have Coalossal hold this, and this stone will enable it to Mega Evolve during battle."
+
+[copperajite]
+name = "Copperajite"
+category = "mega-stones"
+short_effect = "Have Copperajah hold it, and this stone will enable it to Mega Evolve during battle."
+
+[darkinium-z]
+name = "Darkinium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Dark-type moves to Z-Moves."
+
+[dragonium-z]
+name = "Dragonium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Dragon-type moves to Z-Moves."
+
+[drednawite]
+name = "Drednawite"
+category = "mega-stones"
+short_effect = "Have Drednaw hold this, and this stone will enable it to Mega Evolve during battle."
+
+[eevium-z]
+name = "Eevium Z"
+category = "z-crystals"
+short_effect = "A special form of Z-Power that upgrades an Eeveelution's Last Resort to a Z-Move."
+
+[electrium-z]
+name = "Electrium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Electric-type moves to Z-Moves."
+
+[eternamax-orb]
+name = "Eternamax Orb"
+category = "species-specific"
+
+[fairium-z]
+name = "Fairium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Fairy-type moves to Z-Moves."
+
+[fightinium-z]
+name = "Fightinium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Fighting-type moves to Z-Moves."
+
+[firium-z]
+name = "Firium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Fire-type moves to Z-Moves."
+
+[flyinium-z]
+name = "Flyinium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Flying-type moves to Z-Moves."
+
+[garbodorite]
+name = "Garbodorite"
+category = "mega-stones"
+short_effect = "Have Garbodor hold this, and this stone will enable it to Mega Evolve during battle."
+
+[ghostium-z]
+name = "Ghostium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Ghost-type moves to Z-Moves."
+
+[grassium-z]
+name = "Grassium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Grass-type moves to Z-Moves."
+
+[groundium-z]
+name = "Groundium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Ground-type moves to Z-Moves."
+
+[icium-z]
+name = "Icium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Ice-type moves to Z-Moves."
+
+[kinglerite]
+name = "Kinglerite"
+category = "mega-stones"
+short_effect = "Have Kingler hold this, and this stone will enable it to Mega Evolve during battle."
+
+[kommonium-z]
+name = "Kommonium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Kommo-o's Clang Scales to a Z-Move."
+
+[laprasite]
+name = "Laprasite"
+category = "mega-stones"
+short_effect = "Have Lapras hold this, and this stone will enable it to Mega Evolve during battle."
+
+[leek]
+name = "Leek Stick"
+category = "held-items"
+short_effect = "A held item for Farfetch'd. It raises its critical-hit ratio and speed."
+
+[link-cable]
+name = "Link Cable"
+category = "evolution"
+short_effect = "An intriguing cable used for linking unknown devices. It helps certain kinds of Pokemon to evolve."
+
+[machampite]
+name = "Machampite"
+category = "mega-stones"
+short_effect = "Have Machamp hold this, and this stone will enable it to Mega Evolve during battle."
+
+[mewnium-z]
+name = "Mewnium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Mew's Psychic to a Z-Move."
+
+[necrozium-z]
+name = "Necrozium Z"
+category = "z-crystals"
+short_effect = "Have Necrozma hold this, and this stone will enable it to Ultra Burst during battle."
+
+[normalium-z]
+name = "Normalium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Normal-type moves to Z-Moves."
+
+[orbeetlite]
+name = "Orbeetlite"
+category = "mega-stones"
+short_effect = "Have Orbeetle hold this, and this stone will enable it to Mega Evolve during battle."
+
+[poisonium-z]
+name = "Poisonium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Poison-type moves to Z-Moves."
+
+[psychium-z]
+name = "Psychium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Psychic-type moves to Z-Moves."
+
+[red-orb]
+name = "Red Orb"
+category = "species-specific"
+short_effect = "An orb that glows red. It is said to contain an incredible power from ancient times."
+
+[rockium-z]
+name = "Rockium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Rock-type moves to Z-Moves."
+
+[sandacondite]
+name = "Sandacondite"
+category = "mega-stones"
+short_effect = "Have Sandaconda hold this, and this stone will enable it to Mega Evolve during battle."
+
+[snorlaxite]
+name = "Snorlaxite"
+category = "mega-stones"
+short_effect = "Have Snorlax hold this, and this stone will enable it to Mega Evolve during battle."
+
+[solganium-z]
+name = "Solganium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Solgaleo's Sunsteel Strike to a Z-Move."
+
+[steelium-z]
+name = "Steelium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Steel-type moves to Z-Moves."
+
+[toxtricitite]
+name = "Toxtricitite"
+category = "mega-stones"
+short_effect = "Have Toxtricity hold this, and this stone will enable it to Mega Evolve during battle."
+
+[waterium-z]
+name = "Waterium Z"
+category = "z-crystals"
+short_effect = "This is a crystallized form of Z-Power. It upgrades Water-type moves to Z-Moves."

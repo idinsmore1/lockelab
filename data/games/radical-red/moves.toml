@@ -1,0 +1,979 @@
+# Pokémon Radical Red v4.1 custom and modified moves (diff against Gen 9 PokeAPI baseline).
+
+[aqua-fang]
+name = "Aqua Fang"
+type = "water"
+category = "physical"
+power = 80
+accuracy = 100
+pp = 10
+short_effect = "The user bites the foe with aquatic force."
+
+[dark-hole]
+name = "Dark Hole"
+type = "dark"
+category = "special"
+power = 100
+accuracy = 100
+pp = 5
+short_effect = "The user sends the foe to the shadow realm. It may cause sleep."
+
+[draco-barrage]
+name = "Draco Barrage"
+type = "dragon"
+category = "special"
+power = 100
+accuracy = 100
+pp = 5
+short_effect = "This attack beats fairy immunities but hurts the user. Changes split based off which is stronger."
+
+[forbidden-spell]
+name = "Forbidden Spell"
+type = "dark"
+category = "status"
+pp = 1
+short_effect = "The user conjures an ancient, corrupt spell that brings unexpected power."
+
+[sonic-slash]
+name = "Sonic Slash"
+type = "flying"
+category = "physical"
+power = 1
+accuracy = 100
+pp = 10
+short_effect = "The user attacks with a swift slash that becomes strong- er the faster the user is."
+
+[soul-robbery]
+name = "Soul Robbery"
+type = "psychic"
+category = "special"
+power = 100
+accuracy = 100
+pp = 5
+short_effect = "The user consumes the target's soul, stealing the target's stat boosts, and then attacks."
+
+[absorb]
+power = 25
+short_effect = "An attack that absorbs half the damage it inflicted to restore HP."
+
+[aeroblast]
+accuracy = 100
+short_effect = "A vortex of air is shot at the foe. It has a high critical-hit ratio."
+
+[air-cutter]
+accuracy = 100
+short_effect = "The foe is hit with razor-like wind. It has a high critical-hit ratio."
+
+[air-slash]
+accuracy = 100
+short_effect = "The foe is sliced by a blade of air. It may also make the foe flinch."
+
+[aqua-cutter]
+pp = 10
+short_effect = "The foe is cut by sharp pressurized water. It has a high critical-hit ratio."
+
+[aqua-tail]
+accuracy = 100
+short_effect = "The foe is attacked with a swinging tail as vicious as a wave in a storm."
+
+[arm-thrust]
+power = 25
+short_effect = "A quick flurry of straight-arm punches that hit two to five times."
+
+[attack-order]
+power = 120
+short_effect = "The user calls out its underlings to pummel the foe. It has a high critical-hit ratio."
+
+[avalanche]
+priority = 252
+short_effect = "An attack move that gains in intensity if the target has hurt the user."
+
+[baby-doll-eyes]
+pp = 10
+short_effect = "A cute stare that lowers the foe's Attack stat. It is sure to go first."
+
+[baneful-bunker]
+pp = 5
+short_effect = "Protects the user from attacks and also poisons attackers who make contact."
+
+[barb-barrage]
+pp = 15
+short_effect = "This attack deals double damage to a target with a status problem, and can in- flict poison."
+
+[beak-blast]
+priority = 253
+short_effect = "The user heats up its beak, and attacks. Making contact while heating up causes a burn."
+
+[beat-up]
+power = 25
+short_effect = "The user attacks by bullying the target. It hits two to five times in a row."
+
+[belch]
+accuracy = 100
+short_effect = "The user lets out a damaging belch at the target. The user must eat a held Berry to use this."
+
+[bide]
+power = 1
+short_effect = "The user endures attacks for two turns, then strikes back double."
+
+[bitter-malice]
+power = 60
+pp = 15
+short_effect = "This attack deals double damage to a target with a status problem, and can frostbite the foe."
+
+[blast-burn]
+power = 160
+accuracy = 100
+pp = 4
+short_effect = "The foe is hit with an explosion that can burn. User recharges unless it KOs the foe."
+
+[blaze-kick]
+accuracy = 100
+short_effect = "A fiery kick with a high critical-hit ratio. It may also burn the foe."
+
+[bleakwind-storm]
+accuracy = 90
+short_effect = "The foe is caught in a fierce cold wind that can cause frostbite."
+
+[bone-rush]
+accuracy = 100
+short_effect = "The user strikes the foe with a bone in hand two to five times."
+
+[bonemerang]
+accuracy = 100
+short_effect = "The user throws a bone that hits the foe once, then once again on return."
+
+[bouncy-bubble]
+power = 90
+pp = 5
+short_effect = "The user attacks with water bubbles that drains half the damage it inflicted."
+
+[breaking-swipe]
+pp = 10
+short_effect = "The user attacks by swinging its tail, lowering both the targets' Attack."
+
+[burning-bulwark]
+accuracy = 100
+short_effect = "This protects the user from attacks and also burns attackers who make contact."
+
+[charge-beam]
+accuracy = 100
+short_effect = "The user fires a load of electricity that may raise the user's Sp. Atk."
+
+[charm]
+pp = 5
+short_effect = "The foe is charmed by the user's cute appeals, sharply cutting its Attack."
+
+[chatter]
+power = 80
+short_effect = "The user attacks the target with sound waves of deafening chatter. This confuses the target."
+
+[chloroblast]
+power = 120
+accuracy = 100
+pp = 15
+short_effect = "The user launches its amassed chloro- phyll to inflict damage. It also hurts the user a little."
+
+[circle-throw]
+accuracy = 100
+pp = 5
+priority = 250
+short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
+
+[counter]
+power = 1
+priority = 251
+short_effect = "A retaliation move that counters any physical hit with double the damage."
+
+[covet]
+type = "fairy"
+short_effect = "A cutely executed attack that also steals the foe's hold item."
+
+[crush-claw]
+accuracy = 100
+short_effect = "The foe is attacked with sharp claws. It may also lower the foe's Defense."
+
+[cut]
+type = "steel"
+power = 75
+accuracy = 100
+pp = 25
+short_effect = "A basic attack. It can be used to cut down thin trees and grass."
+
+[dark-void]
+accuracy = 80
+short_effect = "All foes are taken into a world of total darkness that makes them sleep."
+
+[diamond-storm]
+category = "special"
+accuracy = 100
+short_effect = "The user whips up a storm of diamonds to damage the foes. This may also raise the user's Defense."
+
+[double-hit]
+accuracy = 100
+short_effect = "The user slams the foe twice in a row with a long tail, vines, etc."
+
+[double-slap]
+accuracy = 100
+short_effect = "The foe is slapped repeatedly, back and forth, two to five times."
+
+[draco-meteor]
+accuracy = 100
+short_effect = "An intense attack that also sharply reduces the user's Sp. Atk stat."
+
+[dragon-hammer]
+power = 100
+short_effect = "The user uses its body like a hammer to attack the target and inflict damage."
+
+[dragon-rage]
+power = 1
+short_effect = "The foe is hit with a shock wave that always inflicts 40- HP damage."
+
+[dragon-tail]
+accuracy = 100
+priority = 250
+short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
+
+[drill-run]
+accuracy = 100
+short_effect = "The user rotates its body like a drill. It has a high critical-hit ratio."
+
+[dual-chop]
+accuracy = 100
+short_effect = "The user hits the foe with two brutal strikes in one turn."
+
+[dual-wingbeat]
+accuracy = 100
+short_effect = "The user slams the target with its wings. The target is hit twice in a row."
+
+[electro-ball]
+power = 1
+short_effect = "The user hurls an electric orb. The faster the user is than the foe, the greater the damage."
+
+[electroweb]
+accuracy = 100
+short_effect = "The user traps the foe in an electric net. It also lowers the foe's Speed."
+
+[endeavor]
+power = 1
+short_effect = "Gains power the fewer HP the user has compared with the foe."
+
+[expanding-force]
+pp = 20
+short_effect = "The move's power increases and damages all opposing targets in Psychic Terrain."
+
+[explosion]
+power = 150
+short_effect = "The user explodes to inflict terrible damage even while fainting itself."
+
+[fake-out]
+pp = 5
+short_effect = "An attack that hits first and causes flinching. Usable only on 1st turn."
+
+[feather-dance]
+pp = 5
+short_effect = "The foe is covered with a mass of down that sharply cuts the Attack stat."
+
+[fickle-beam]
+pp = 10
+short_effect = "This move has a chance to deal double damage."
+
+[fillet-away]
+accuracy = 100
+short_effect = "The user sharply boosts its Attack, Sp. Atk, and Speed by using its own HP."
+
+[final-gambit]
+power = 1
+short_effect = "The user risks all, dealing damage equal to its HP and then fainting from exhaustion."
+
+[fire-fang]
+accuracy = 100
+short_effect = "The user bites the foe. It may also make the foe flinch, or leave it burned."
+
+[fishious-rend]
+pp = 5
+short_effect = "If the user moves before the target, the power of this move is doubled."
+
+[flail]
+power = 1
+short_effect = "A desperate attack that becomes more powerful the less HP the user has."
+
+[flash]
+type = "electric"
+category = "special"
+power = 60
+pp = 10
+short_effect = "The user flashes a bright light, which lowers its Attack."
+
+[fleur-cannon]
+accuracy = 100
+short_effect = "The user unleashes a strong beam. The attack's recoil harshly lowers the user's Sp. Atk stat."
+
+[fling]
+power = 1
+short_effect = "The user flings its held item at the target to attack. Its power and effect depend on the item."
+
+[fly]
+accuracy = 100
+short_effect = "A 2-turn move that hits on the 2nd turn. Use it to fly to any known town."
+
+[flying-press]
+accuracy = 100
+short_effect = "The user dives down onto the target from the sky. This move is both Fighting and Flying type."
+
+[focus-punch]
+priority = 253
+short_effect = "An attack that is executed last. The user flinches if hit beforehand."
+
+[freeze-shock]
+accuracy = 100
+short_effect = "A two-turn attack that hits the foe with electrically charged ice. It may paralyze the foe."
+
+[freezy-frost]
+power = 95
+accuracy = 100
+pp = 5
+short_effect = "The user attacks with a large crystal that removes all stat changes on the field."
+
+[frenzy-plant]
+power = 160
+accuracy = 100
+pp = 4
+short_effect = "The foe is hit with a giant branch that can badly poison. User recharges unless it KOs."
+
+[frost-breath]
+accuracy = 100
+short_effect = "The user blows cold air that always lands a critical hit. It can cause frostbite."
+
+[frustration]
+power = 1
+short_effect = "This attack move grows more powerful the less the user likes its Trainer."
+
+[fury-attack]
+power = 20
+accuracy = 100
+short_effect = "The foe is jabbed repeatedly with a horn or beak two to five times."
+
+[fury-swipes]
+accuracy = 100
+short_effect = "The foe is raked with sharp claws or scythes two to five times."
+
+[gear-grind]
+accuracy = 100
+short_effect = "The user attacks by throwing two steel gears at it target. This attack hits twice in a row."
+
+[giga-impact]
+accuracy = 100
+short_effect = "A severely damaging attack that makes the user rest on the next turn."
+
+[glaciate]
+accuracy = 100
+short_effect = "The user attacks by blowing freezing cold air at opposing Pokemon. This lowers their Speed."
+
+[glaive-rush]
+pp = 10
+short_effect = "After this hits, the foe cannot miss the next turn, and deals double damage."
+
+[grass-knot]
+power = 1
+short_effect = "Grass snares and trips the foe. It does more damage to heavier foes."
+
+[growl]
+pp = 15
+short_effect = "The user growls in a cute way, making the foe lower its Attack stat."
+
+[gyro-ball]
+power = 1
+short_effect = "A high-speed spin. The slower the user is than the foe, the greater the damage."
+
+[hammer-arm]
+accuracy = 100
+short_effect = "The user swings its heavy fist. It also lowers the user's Speed."
+
+[haze]
+pp = 5
+short_effect = "Eliminates all stat changes among all Pokemon engaged in battle."
+
+[head-smash]
+accuracy = 85
+short_effect = "A reckless, life- risking tackle that also hurts the user terribly."
+
+[heal-order]
+pp = 5
+short_effect = "The user calls out its underlings to heal it. The user regains up to half of its max HP."
+
+[heat-crash]
+power = 1
+short_effect = "The user slams down with fire. The more the user outweighs the foe, the greater the damage."
+
+[heavy-slam]
+power = 1
+short_effect = "The user slams into the target. The greater the weight difference, the greater the damage."
+
+[high-horsepower]
+accuracy = 100
+short_effect = "The user fiercely attacks the target using its entire body."
+
+[hydro-cannon]
+power = 160
+accuracy = 100
+pp = 4
+short_effect = "The foe is hit with a watery cannon that can frostbite. User recharges unless it KOs the foe."
+
+[hyper-beam]
+accuracy = 100
+short_effect = "A severely damaging attack that makes the user rest on the next turn."
+
+[hyper-drill]
+pp = 10
+short_effect = "The user drills the target quickly, hit- ting through pro- tection."
+
+[hyper-fang]
+accuracy = 100
+short_effect = "The foe is attacked with sharp fangs. It may make the foe flinch."
+
+[ice-burn]
+accuracy = 100
+short_effect = "A two-turn attack that surrounds the foe with ultracold, freezing wind. It may burn the foe."
+
+[ice-fang]
+accuracy = 100
+short_effect = "The user bites the foe. It may also make the foe flinch, or leave it frozen."
+
+[ice-hammer]
+accuracy = 100
+short_effect = "The user swings with a heavy, icy fist to attack the target."
+
+[icicle-crash]
+accuracy = 100
+short_effect = "Icicles are dropped on the foe. It may also make the foe flinch."
+
+[icy-wind]
+accuracy = 100
+short_effect = "A chilling wind is used to attack. It also lowers the Speed stat."
+
+[inferno]
+power = 120
+short_effect = "The foe is engulfed by an intense fire that is sure to leave a burn."
+
+[jaw-lock]
+type = "fighting"
+power = 90
+short_effect = "The user bites down, preventing the tar- get from switching out."
+
+[judgment]
+pp = 5
+short_effect = "An attack which changes type, depending on which kind of Plate the user is holding."
+
+[jungle-healing]
+pp = 5
+short_effect = "The user restores HP and the status of itself and its ally in battle."
+
+[kings-shield]
+pp = 5
+short_effect = "The user protects itself from damage, and changes the user's form if applicable."
+
+[leaf-storm]
+accuracy = 100
+short_effect = "An intense attack that also sharply reduces the user's Sp. Atk stat."
+
+[leaf-tornado]
+accuracy = 100
+short_effect = "Sharp leaves circle the foe."
+
+[leech-life]
+pp = 15
+short_effect = "An attack that absorbs half the damage it inflicted to restore HP."
+
+[light-of-ruin]
+accuracy = 100
+short_effect = "The user fires a powerful beam of light. This also damages the user."
+
+[lovely-kiss]
+accuracy = 85
+short_effect = "The user forces a kiss on the foe with a scary face that induces sleep."
+
+[low-kick]
+power = 1
+short_effect = "A low, tripping kick that inflicts more damage on heavier foes."
+
+[low-sweep]
+power = 60
+short_effect = "The user attacks the foe's legs, lowering its Speed stat."
+
+[lunge]
+pp = 10
+short_effect = "The user makes a lunge at the foe, attacking with full force. This lowers the foe's Attack."
+
+[luster-purge]
+pp = 10
+short_effect = "A burst of light injures the foe. It may also lower the foe's Sp. Def."
+
+[magnitude]
+power = 1
+short_effect = "A ground-shaking attack against all standing Pokemon. Its power varies."
+
+[malignant-chain]
+pp = 15
+short_effect = "The foe is hit with a deadly chain that can badly poison."
+
+[matcha-gotcha]
+accuracy = 100
+pp = 5
+short_effect = "The user fires a blast of tea that absorbs half the damage dealt and can also burn."
+
+[mega-drain]
+power = 60
+short_effect = "A tough attack that drains half the damage it inflicted to restore HP."
+
+[metal-burst]
+power = 1
+short_effect = "The user retaliates with much greater force against the opponent that last did damage to it."
+
+[metal-claw]
+accuracy = 100
+short_effect = "The foe is attacked with steel claws. It may also raise the user's Attack."
+
+[meteor-assault]
+power = 160
+pp = 4
+short_effect = "The foe is hit with a thick leek that can paralyze. The user recharges unless it KOs the foe."
+
+[meteor-beam]
+accuracy = 100
+short_effect = "In this two-turn move, the user gathers space power and increases Sp. Atk."
+
+[metronome]
+pp = 30
+short_effect = "Waggles a finger and stimulates the brain into using any move at random."
+
+[mighty-cleave]
+pp = 10
+short_effect = "This move deals damage and bypasses protection."
+
+[mirror-coat]
+power = 1
+priority = 251
+short_effect = "A retaliation move that pays back the foe's special attack double."
+
+[mirror-shot]
+accuracy = 100
+short_effect = "The user looses a flash of energy to damage."
+
+[mist-ball]
+pp = 10
+short_effect = "A flurry of down hits the foe. It may also lower the foe's Sp. Atk."
+
+[mountain-gale]
+power = 120
+accuracy = 90
+pp = 5
+short_effect = "The user hurls giant chunks of ice at the foe that may cause it to flinch."
+
+[mud-bomb]
+accuracy = 100
+short_effect = "The foe is struck with a mud ball."
+
+[mud-shot]
+accuracy = 100
+short_effect = "The user attacks by hurling mud. It also reduces the foe's Speed."
+
+[mud-slap]
+power = 40
+short_effect = "The user hurls mud at the foe, dealing minimal damage."
+
+[muddy-water]
+power = 95
+short_effect = "Attacks with muddy water."
+
+[mystical-power]
+accuracy = 100
+short_effect = "After dealing damage, the user raises its Special Attack."
+
+[natural-gift]
+power = 1
+short_effect = "The type and base power of this move is determined by the user's Berry."
+
+[natures-madness]
+power = 1
+short_effect = "The user hits the target with the force of nature. It halves the target's HP."
+
+[needle-arm]
+power = 95
+short_effect = "An attack using thorny arms. It may make the foe flinch."
+
+[night-daze]
+power = 95
+accuracy = 100
+short_effect = "The user releases a pitch-black blast at its target."
+
+[night-shade]
+power = 1
+short_effect = "An attack with a mirage that inflicts damage matching the user's level."
+
+[obstruct]
+pp = 5
+short_effect = "The user protects itself, and harshly lowers the foe's Defense on contact."
+
+[octazooka]
+power = 80
+accuracy = 100
+short_effect = "Ink is blasted in the foe's face or eyes to deal damage."
+
+[overheat]
+accuracy = 100
+short_effect = "An intense attack that also sharply reduces the user's Sp. Atk stat."
+
+[pain-split]
+power = 1
+short_effect = "The user adds its HP to the foe's HP, then equally shares the total HP."
+
+[parabolic-charge]
+power = 75
+short_effect = "The user attacks everything around it. The user's HP is restored by half the damage."
+
+[pin-missile]
+accuracy = 100
+short_effect = "Sharp pins are shot at the foe and hit two to five times at once."
+
+[play-nice]
+pp = 10
+short_effect = "The target loses its will to fight. This lowers its Attack."
+
+[play-rough]
+accuracy = 100
+short_effect = "The foe is roughed up by the user. This may lower the foe's Attack."
+
+[poison-fang]
+power = 75
+short_effect = "The foe is bitten with toxic fangs. It may also badly poison the foe."
+
+[poison-tail]
+power = 60
+short_effect = "An attack with a high critical-hit ratio. It may also poison the foe."
+
+[pounce]
+power = 60
+pp = 10
+short_effect = "The user pounces on the target, lowering its Speed stat."
+
+[power-whip]
+accuracy = 90
+short_effect = "The user violently whirls its vines or tentacles to lash the foe."
+
+[present]
+power = 1
+short_effect = "The foe is given a booby-trapped gift. It restores HP sometimes, however."
+
+[prismatic-laser]
+pp = 4
+short_effect = "The user shoots powerful lasers using prism power. The user can't move on the next turn."
+
+[psycho-boost]
+accuracy = 100
+short_effect = "An intense attack that also sharply reduces the user's Sp. Atk stat."
+
+[psyshield-bash]
+accuracy = 100
+short_effect = "The user slams into the foe with psychic energy. It raises the user's Defense too."
+
+[psywave]
+power = 1
+short_effect = "The foe is attacked with an odd, hot energy wave that varies in intensity."
+
+[punishment]
+power = 1
+short_effect = "The more the foe has raised its stats, the greater the move's power."
+
+[razor-leaf]
+accuracy = 100
+short_effect = "The foe is hit with a cutting leaf. It has a high critical-hit ratio."
+
+[razor-shell]
+accuracy = 100
+short_effect = "The foe is cut by sharp shells. It has a high critical-hit ratio."
+
+[return]
+power = 1
+short_effect = "This attack move grows more powerful the more the user likes its Trainer."
+
+[revelation-dance]
+power = 100
+short_effect = "The user attacks the target by dancing very hard. The user's type determines this move's type."
+
+[revenge]
+priority = 252
+short_effect = "An attack move that gains in intensity if the target has hurt the user."
+
+[reversal]
+power = 1
+short_effect = "An all-out attack that becomes more powerful the less HP the user has."
+
+[roar]
+pp = 5
+priority = 250
+short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
+
+[roar-of-time]
+power = 80
+accuracy = 100
+pp = 10
+priority = 250
+short_effect = "An attack which distorts time. The foe is made to switch out with an ally."
+
+[rock-blast]
+accuracy = 100
+short_effect = "The user hurls two to five hard rocks at the foe to attack."
+
+[rock-slide]
+accuracy = 100
+short_effect = "Large boulders are hurled at the foe. It may make the foe flinch."
+
+[rock-smash]
+power = 60
+short_effect = "An attack that may also cut Defense. It can also smash cracked boulders."
+
+[rock-throw]
+accuracy = 100
+short_effect = "The foe is attacked with a shower of small, easily thrown rocks."
+
+[rock-tomb]
+accuracy = 100
+short_effect = "Boulders are hurled at the foe. It also lowers the foe's Speed if it hits."
+
+[rock-wrecker]
+accuracy = 100
+short_effect = "The foe is hit with a huge boulder. The user can't move on the next turn."
+
+[sandsear-storm]
+accuracy = 90
+short_effect = "The foe is caught in a wind filled with hot sand. Can inflict burn."
+
+[sappy-seed]
+power = 95
+accuracy = 100
+pp = 5
+short_effect = "The user scatters seeds to attack, draining the target's HP every turn."
+
+[scale-shot]
+accuracy = 100
+pp = 25
+short_effect = "It hits two to five times in a row. Raises Speed, but lowers Defense."
+
+[seismic-toss]
+power = 1
+short_effect = "A gravity-fed throw that causes damage matching the user's level."
+
+[self-destruct]
+power = 100
+short_effect = "The user blows up to inflict severe damage, even making itself faint."
+
+[shadow-claw]
+power = 80
+short_effect = "Claws made of shadows rake the foe. It has a high critical-hit ratio."
+
+[shadow-punch]
+power = 80
+short_effect = "The user throws a punch from the shadows. It cannot be evaded."
+
+[shell-side-arm]
+power = 100
+short_effect = "Bypasses opponent's ability. May cause poison."
+
+[shell-trap]
+priority = 253
+short_effect = "The user sets a shell trap. If the user is hit by a physical move, the trap will explode."
+
+[silk-trap]
+pp = 5
+short_effect = "The user protects itself, and lowers the foe's Speed stat on contact."
+
+[sky-uppercut]
+accuracy = 100
+short_effect = "The user attacks with an uppercut thrown skywards with force."
+
+[slam]
+accuracy = 100
+short_effect = "The foe is struck with a long tail, vines, etc."
+
+[smelling-salts]
+type = "fighting"
+short_effect = "Doubly effective on a paralyzed foe, but it also cures the foe's paralysis."
+
+[smokescreen]
+pp = 10
+short_effect = "The user throws smoke at the foe, lowering its Attack."
+
+[snap-trap]
+type = "steel"
+power = 100
+accuracy = 85
+pp = 5
+short_effect = "The user snares the target in a snap trap for four to five turns."
+
+[snarl]
+accuracy = 100
+short_effect = "The user barks menacingly. It also lowers the foe's Sp. Atk."
+
+[snipe-shot]
+power = 70
+short_effect = "The user ignores the effects of moves and Abilities that draw in moves."
+
+[sonic-boom]
+power = 1
+short_effect = "The foe is hit with a shock wave that always inflicts 20- HP damage."
+
+[spacial-rend]
+accuracy = 100
+short_effect = "An attack that tears the space around it. Critical hits land more easily."
+
+[sparkly-swirl]
+power = 95
+accuracy = 100
+short_effect = "The user attacks with a whirlwind that heals status problems on the user's party."
+
+[spiky-shield]
+pp = 5
+short_effect = "Aside from protecting the user from attacks, this also damages attackers who make contact."
+
+[spin-out]
+power = 110
+short_effect = "The user spins angrily, inflicting damage. This sharply lowers the user's Speed."
+
+[spit-up]
+power = 1
+short_effect = "The power built using Stockpile is released at once for attack."
+
+[springtide-storm]
+accuracy = 90
+pp = 10
+short_effect = "The foe is caught in a wind filled with love and hate. Can lower Atk."
+
+[steam-eruption]
+power = 120
+accuracy = 100
+short_effect = "The user immerses the target in superheated steam. This may also burn the target."
+
+[steel-beam]
+accuracy = 100
+short_effect = "It fires a beam of steel from its body, which also hurts the user."
+
+[steel-wing]
+accuracy = 100
+short_effect = "The foe is hit with wings of steel. It may also raise the user's Defense."
+
+[stone-edge]
+accuracy = 90
+short_effect = "The foe is stabbed by sharpened stones. It has a high critical-hit ratio."
+
+[strange-steam]
+accuracy = 100
+short_effect = "The user attacks by emitting steam. The steam may also confuse the target."
+
+[strength-sap]
+pp = 5
+short_effect = "The user drains HP equal to the foe's Attack and lowers it."
+
+[submission]
+accuracy = 100
+short_effect = "A reckless, full- body throw attack that also hurts the user a little."
+
+[super-fang]
+power = 1
+short_effect = "The user attacks with sharp fangs and halves the foe's HP."
+
+[supercell-slam]
+power = 120
+short_effect = "The user electrifies and slams the target. If it misses, the user takes damage instead."
+
+[swagger]
+accuracy = 90
+short_effect = "A move that makes the foe confused, but also sharply raises its Attack."
+
+[tail-slap]
+accuracy = 100
+short_effect = "The use attacks by hitting the target with its hard tail. It hits two to five times in a row."
+
+[take-down]
+accuracy = 100
+short_effect = "A reckless, full- body charge attack that also hurts the user a little."
+
+[teleport]
+priority = 250
+short_effect = "Use it to flee from any wild Pokemon. Also warps to the last Poke Center."
+
+[thunder-fang]
+accuracy = 100
+short_effect = "The user bites the foe. It may also make the foe flinch, or paralyze it."
+
+[tri-attack]
+power = 90
+short_effect = "A simultaneous 3-beam attack that may paralyze, burn, or freeze the foe."
+
+[trick-room]
+priority = 249
+short_effect = "The user creates a bizarre area in which slower Pokemon get to move first for five turns."
+
+[triple-arrows]
+pp = 15
+short_effect = "This attack has a high chance of a critical hit, can lower Defense, and flinch."
+
+[triple-dive]
+power = 40
+accuracy = 90
+short_effect = "The user hits the target with three splashes of water in a row."
+
+[triple-kick]
+power = 20
+short_effect = "A 3-kick attack that becomes more powerful with each successive hit."
+
+[trop-kick]
+pp = 10
+short_effect = "The user lands an intense kick of tropical origins on the target. It lowers Attack."
+
+[trump-card]
+power = 1
+short_effect = "The fewer PP this move has, the greater its power."
+
+[twin-beam]
+power = 50
+short_effect = "The user fires beams from its eyes at the target. This move hits twice."
+
+[upper-hand]
+pp = 10
+short_effect = "This move goes first and flinches, but fails if the target is not using a priority move."
+
+[victory-dance]
+pp = 20
+short_effect = "The user triumphantly dances, raising its Attack, Defense, and Speed."
+
+[vital-throw]
+priority = 255
+short_effect = "Makes the user attack after the foe. In return, it will not miss."
+
+[wave-crash]
+pp = 15
+short_effect = "The user is shrouded in water and slams the foe. It also hurts the user a little."
+
+[whirlwind]
+pp = 5
+priority = 250
+short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
+
+[wildbolt-storm]
+accuracy = 90
+short_effect = "The foe is caught in a wind filled with lightning. Can paralyze."
+
+[wring-out]
+power = 1
+short_effect = "The user powerfully wrings the target. The more HP the target has, the greater the power."
+
+[zen-headbutt]
+accuracy = 100
+short_effect = "The user focuses and rams the foe. It may also make the foe flinch."
+
+[zippy-zap]
+power = 50
+pp = 5
+priority = 1
+short_effect = "The user bursts with electricity, going first and always resulting in a critical hit."
