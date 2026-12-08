@@ -87,7 +87,7 @@ You can also convert existing Kingler Calc `SETDEX` trainer files straight into 
 
 ## Supported Games
 
-LockeLab ships with **34 mainline Pokémon games across Generations 1–9**—each with routes, bosses, and trainers—plus an example ROM hack overlay (`renegade-platinum-demo`):
+LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus **4 pre-compiled ROM hack editions**—each with routes, encounters, bosses, and trainers:
 
 | Gen | Games |
 | --- | --- |
@@ -100,6 +100,7 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9**—ea
 | **Gen 7** | Sun, Moon, Ultra Sun, Ultra Moon |
 | **Gen 8** | Sword, Shield, Brilliant Diamond, Shining Pearl |
 | **Gen 9** | Scarlet, Violet |
+| **ROM Hacks** | Renegade Platinum, Radical Red (v4.1), Radical Red (v4.1 Hardcore), Run & Bun |
 
 ---
 
