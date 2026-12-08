@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { GameBundle } from "../types/bundle.ts";
 import type { EncounterRecord } from "../types/run.ts";
 import {
   buildCalcStateFromEncounter,
@@ -15,20 +12,10 @@ import {
   type CalcPokemonState,
 } from "./calc.ts";
 import { MAX_IV_SPREAD, ZERO_SPREAD } from "./stats.ts";
+import { loadTestBundle } from "./testBundle.ts";
 
-const platinumBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/platinum.json"),
-    "utf8",
-  ),
-) as GameBundle;
-
-const renegadeDemoBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/renegade-platinum-demo.json"),
-    "utf8",
-  ),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
+const renegadeDemoBundle = loadTestBundle("renegade-platinum-demo");
 
 describe("calculateMatchup (vanilla Platinum)", () => {
   it("calculates Starly Lv. 12 vs Roark's Cranidos Lv. 14 accurately", () => {

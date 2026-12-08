@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { GameBundle } from "../types/bundle.ts";
 import {
   calculateActualStats,
   getNatureMultiplier,
@@ -13,13 +10,9 @@ import {
   solveIvRangesFromStats,
   ZERO_SPREAD,
 } from "./stats.ts";
+import { loadTestBundle } from "./testBundle.ts";
 
-const platinumBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/platinum.json"),
-    "utf8",
-  ),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
 
 describe("normalizeNatureStatKey & getNatureMultiplier", () => {
   it("normalizes PokeAPI, bundle, and Showdown stat keys", () => {

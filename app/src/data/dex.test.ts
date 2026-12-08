@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { GameBundle } from "../types/bundle.ts";
+import type { GameBundleV2 } from "../types/bundle.ts";
 import type { EncounterRecord, TrainerProgress } from "../types/run.ts";
 import {
   buildDerivedDexIndex,
@@ -19,19 +17,16 @@ import {
   getTypeEffectiveness,
   getUpNextBossAfterDefeat,
 } from "./dex.ts";
+import { decodeGameBundle } from "./loader.ts";
 import {
   getBossVsSpriteUrls,
   getPokemonSpriteUrls,
   getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "./sprites.ts";
+import { loadTestBundle } from "./testBundle.ts";
 
-const platinumBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/platinum.json"),
-    "utf8",
-  ),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
 
 const dexIndex = buildDerivedDexIndex(platinumBundle);
 
@@ -653,5 +648,127 @@ describe("getTrainerOverworldSpriteUrls", () => {
         expect(urls?.primary, `missing overworld sprite for ${tid}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("decodeGameBundle v2 & lazy DerivedDexIndex", () => {
+  it("hydrates GameBundleV2 defaults, bst getter, lazy learnset, and lazy index getters", () => {
+    const v2: GameBundleV2 = {
+      v: 2,
+      meta: { ...platinumBundle.meta, id: "test-v2" },
+      mIds: ["tackle", "flamethrower", "protect"],
+      pokemon: {
+        starly: {
+          i: 396,
+          sp: 396,
+          n: "Starly",
+          t: ["normal", "flying"],
+          ab: ["keen-eye"],
+          bs: [40, 55, 30, 30, 30, 60],
+          cr: 255,
+          gr: "medium-slow",
+          lu: [1, 0, 5, 2],
+          tm: [1],
+        },
+        "giratina-origin": {
+          i: 10007,
+          sp: 487,
+          ss: "giratina",
+          n: "Giratina",
+          dn: "Giratina (Origin)",
+          fn: "origin",
+          al: ["giratina origin"],
+          df: 0,
+          bo: 1,
+          of: ["giratina-altered"],
+          t: ["ghost", "dragon"],
+          bs: [150, 120, 100, 120, 100, 90],
+          ev: { hp: 3 },
+          cr: 3,
+          gr: "slow",
+        },
+      },
+      moves: {
+        tackle: ["Tackle", "normal", 0, 35, 40, 100],
+        flamethrower: ["Flamethrower", "fire", 1, 15, 90, 100, 0, "May burn."],
+        protect: ["Protect", "normal", 2, 10, null, null, 4],
+      },
+      abilities: {
+        "keen-eye": "Keen Eye",
+        levitate: ["Levitate", "Immune to Ground."],
+      },
+      types: {
+        normal: ["Normal", [], ["rock", "steel"], ["ghost"]],
+        fire: ["Fire", ["grass", "ice"], ["fire", "water"], []],
+      },
+      items: {
+        "poke-ball": ["Poké Ball", "standard-balls"],
+        "leftovers": ["Leftovers", "held-items", "Restores HP."],
+      },
+      natures: {
+        hardy: ["Hardy"],
+        jolly: ["Jolly", "speed", "sp_atk"],
+      },
+      locations: {
+        "route-201": {
+          n: "Route 201",
+          so: 1,
+          nb: ["twinleaf-town", ["sandgem-town", "east"]],
+          enc: { walk: [["starly", 2, 4, 50, "time-day"]] },
+          tr: ["rival-1"],
+        },
+        "twinleaf-town": {
+          n: "Twinleaf Town",
+          ea: 0,
+        },
+      },
+      trainers: {
+        "rival-1": {
+          n: "Barry",
+          tc: "Rival",
+          loc: "route-201",
+          b: 1,
+          bc: "rival",
+          bo: 1,
+          so: 1,
+          lc: 5,
+          p: [{ p: "starly", l: 5, ab: "keen-eye", it: "leftovers", mv: [0, 2], na: "jolly", iv: [31, 31, 31, 0, 31, 31] }],
+        },
+      },
+    };
+
+    const decoded = decodeGameBundle(v2);
+    expect(decoded.schema_version).toBe("2.0.0");
+    expect(decoded.pokemon.starly.species_slug).toBe("starly");
+    expect(decoded.pokemon.starly.is_default_form).toBe(true);
+    expect(decoded.pokemon.starly.base_stats.bst).toBe(245);
+    expect(decoded.pokemon["giratina-origin"].is_default_form).toBe(false);
+    expect(decoded.pokemon["giratina-origin"].is_battle_only).toBe(true);
+
+    // Lazy learnset descriptor before access
+    const desc = Object.getOwnPropertyDescriptor(decoded.pokemon.starly, "learnset");
+    expect(desc?.enumerable).toBe(true);
+    expect(typeof desc?.get).toBe("function");
+    expect(decoded.pokemon.starly.learnset).toEqual({
+      level_up: [{ level: 1, move: "tackle" }, { level: 5, move: "protect" }],
+      machine: ["flamethrower"],
+      tutor: [],
+      egg: [],
+    });
+    expect(decoded.pokemon["giratina-origin"].learnset.level_up).toEqual([]);
+
+    expect(decoded.moves.protect).toMatchObject({ category: "status", power: null, priority: 4, short_effect: "" });
+    expect(decoded.abilities["keen-eye"]).toEqual({ name: "Keen Eye", short_effect: "" });
+    expect(decoded.abilities.levitate).toEqual({ name: "Levitate", short_effect: "Immune to Ground." });
+    expect(decoded.trainers["rival-1"].party[0].moves).toEqual(["tackle", "protect"]);
+
+    const idx = buildDerivedDexIndex(decoded);
+    const lazyProp = Object.getOwnPropertyDescriptor(idx, "pokemonByMove");
+    expect(lazyProp?.enumerable).toBe(true);
+    expect(typeof lazyProp?.get).toBe("function");
+    expect(idx.pokemonByMove.protect).toEqual([{ pokemonSlug: "starly", methods: ["level-up"], level: 5 }]);
+    expect(idx.pokemonByMove.flamethrower).toEqual([{ pokemonSlug: "starly", methods: ["machine"] }]);
+    expect(idx.trainersByHeldItem.leftovers).toEqual(["rival-1"]);
+    expect(idx.pokemonLocations.starly[0].locationId).toBe("route-201");
   });
 });
