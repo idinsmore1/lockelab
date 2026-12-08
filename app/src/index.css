@@ -843,6 +843,7 @@
   --color-amber-700: #fcd34d;
   --color-amber-800: #fde68a;
   --color-amber-900: #fef3c7;
+  --color-amber-950: #fffbeb;
 
   --color-red-50: rgba(239, 68, 68, 0.14);
   --color-red-100: rgba(239, 68, 68, 0.22);
@@ -1022,6 +1023,33 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Always-visible subtle vertical scrollbar for desktop scrollable chip docks */
+@media (min-width: 640px) {
+  .sm-visible-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
+  }
+
+  .sm-visible-scrollbar::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+
+  .sm-visible-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sm-visible-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--color-slate-300);
+    border-radius: 9999px;
+  }
+
+  .sm-visible-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-slate-400);
+  }
 }
 
 /* Safe-area inset helpers for notched / home-indicator mobile devices */

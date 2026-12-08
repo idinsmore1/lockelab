@@ -293,6 +293,76 @@ function PickStrip({ label, children }: { label: string; children: ReactNode }):
   return <div><span className="mb-1 block text-[11px] font-medium text-slate-500">{label}</span><div className={STRIP_CLS}>{children}</div></div>;
 }
 
+/** Scrollable chip dock with visible desktop scrollbar and dynamic top/bottom scroll fades. */
+function ScrollableChipStrip({
+  itemCount,
+  maxHeightClass = "sm:max-h-32",
+  children,
+}: {
+  itemCount: number;
+  maxHeightClass?: string;
+  children: ReactNode;
+}): ReactElement {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollState, setScrollState] = useState({ canScrollUp: false, canScrollDown: false });
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const hasVerticalOverflow = el.scrollHeight - el.clientHeight > 2;
+      const canScrollUp = hasVerticalOverflow && el.scrollTop > 2;
+      const canScrollDown = hasVerticalOverflow && el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+      setScrollState((prev) =>
+        prev.canScrollUp === canScrollUp && prev.canScrollDown === canScrollDown
+          ? prev
+          : { canScrollUp, canScrollDown },
+      );
+    };
+
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(update);
+      observer.observe(el);
+    }
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [itemCount]);
+
+  return (
+    <div className="relative">
+      <div
+        ref={scrollRef}
+        className={`flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm:pb-1 sm-visible-scrollbar ${maxHeightClass}`}
+      >
+        {children}
+      </div>
+      {scrollState.canScrollUp && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-2 left-0 hidden h-4 bg-gradient-to-b from-[var(--ce-surface)] to-transparent sm:block"
+        />
+      )}
+      {scrollState.canScrollDown && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 bottom-0 left-0 hidden h-7 items-end justify-center bg-gradient-to-t from-[var(--ce-surface)] via-[var(--ce-surface)]/85 to-transparent pb-0.5 sm:flex"
+        >
+          <span className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-[var(--ce-surface)]/95 px-2 py-0.5 text-[10px] font-medium text-slate-500 shadow-2xs">
+            <ChevronDown className="h-3 w-3" />
+            Scroll
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Segmented pill group (game type, weather, terrain). */
 function Segmented<T extends string>({
   options,
@@ -2006,7 +2076,7 @@ export function DamageCalcWorkspace({
               )}
             </div>
           </div>
-          <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:max-h-20 sm:flex-wrap sm:overflow-y-auto sm:pb-0">
+          <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:max-h-20 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm:pb-0 sm-visible-scrollbar">
             {validQueueIds.map((id) => {
               const trainer = bundle.trainers[id];
               const label = formatTrainerDisplayName(trainer);
@@ -2080,7 +2150,7 @@ export function DamageCalcWorkspace({
         </div>
       </div>
       {aliveCaught.length > 0 ? (
-        <div className={`${STRIP_CLS} sm:max-h-28 sm:overflow-y-auto`}>
+        <ScrollableChipStrip itemCount={aliveCaught.length} maxHeightClass="sm:max-h-32">
           {aliveCaught.map((record) => {
             const species = record.pokemonSlug ? bundle.pokemon[record.pokemonSlug] : undefined;
             if (!species) return null;
@@ -2097,7 +2167,7 @@ export function DamageCalcWorkspace({
               </PickChip>
             );
           })}
-        </div>
+        </ScrollableChipStrip>
       ) : (
         <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
           No caught Pokémon in this run yet — pick any species from Custom above.
