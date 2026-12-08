@@ -107,7 +107,7 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9**—ea
 
 Planned features and upcoming milestones for LockeLab:
 
-- **Native `.sav` file import** — directly parse Pokémon save files to sync your party, box, badges, and encounter state without manual entry.
+- ~~**Native `.sav` file import** — directly parse Pokémon save files to sync your party, box, badges, and encounter state without manual entry.~~
 - **Popular ROM hacks built in** — pre-compiled, ready-to-play overlays for community-favorite ROM hacks alongside the mainline catalog.
 - **LockeLab Stats workspace** — a dedicated view alongside **Tracker** and **Calc** where all of your runs are archived for cross-run history, trends, and analysis.
 
