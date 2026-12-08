@@ -36,6 +36,8 @@ export interface EncounterRecord {
   moves?: string[];
   ivs?: StatSpread;
   evs?: StatSpread;
+  /** Stable save-file identity (e.g. "g4:pid:otid") for accurate repeat .sav syncing. */
+  saveIdentity?: string;
 }
 
 export interface TrainerProgress {

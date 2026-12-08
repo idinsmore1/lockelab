@@ -91,6 +91,9 @@ function isEncounterRecord(value: unknown): value is EncounterRecord {
   if (value.evs !== undefined && !isStatSpread(value.evs)) {
     return false;
   }
+  if (value.saveIdentity !== undefined && typeof value.saveIdentity !== "string") {
+    return false;
+  }
   return true;
 }
 
@@ -530,7 +533,8 @@ export type RunAction =
       locationId: string;
       toIndex: number;
     }
-  | { type: "IMPORT_RUN"; run: RunState };
+  | { type: "IMPORT_RUN"; run: RunState }
+  | { type: "SYNC_FROM_SAVE"; updatedRun: RunState; summaryLabel: string };
 
 /**
  * Pure reducer managing all Nuzlocke runs and the active run's encounters/trainers.
@@ -863,6 +867,22 @@ export function runReducer(
       };
     }
 
+    case "SYNC_FROM_SAVE": {
+      const targetId = action.updatedRun.id;
+      if (!state.runs.some((run) => run.id === targetId)) {
+        return state;
+      }
+      const normalizedRun = withEncounters(
+        action.updatedRun,
+        action.updatedRun.encounters,
+        action.updatedRun.partyOrder,
+      );
+      return {
+        ...state,
+        runs: state.runs.map((run) => (run.id === targetId ? normalizedRun : run)),
+      };
+    }
+
     default: {
       return state;
     }
@@ -971,6 +991,16 @@ export function runStoreReducer(
         },
       };
     }
+  }
+
+  if (action.type === "SYNC_FROM_SAVE") {
+    return {
+      persisted: nextPersisted,
+      undoSnapshot: {
+        label: action.summaryLabel,
+        state: state.persisted,
+      },
+    };
   }
 
   return {
@@ -1151,6 +1181,8 @@ export interface RunStoreValue {
   importRunJson: (
     raw: string,
   ) => { ok: true; run: RunState } | { ok: false; error: string };
+  importRunState: (run: RunState) => RunState;
+  syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => void;
   exportActiveRunJson: () => string | null;
   exportAllRunsJson: () => string;
   undo: () => void;
@@ -1292,6 +1324,13 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
         }
         return result;
       },
+      importRunState: (run: RunState): RunState => {
+        const withId: RunState = { ...run, id: run.id || generateRunId() };
+        dispatch({ type: "IMPORT_RUN", run: withId });
+        return withId;
+      },
+      syncRunFromSave: (updatedRun: RunState, summaryLabel: string) =>
+        dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
       undo: () => dispatch({ type: "UNDO" }),
       clearUndo: () => dispatch({ type: "CLEAR_UNDO" }),
     }),
