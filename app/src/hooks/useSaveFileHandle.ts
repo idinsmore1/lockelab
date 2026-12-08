@@ -60,9 +60,9 @@ export function useSaveFileHandle(runId: string | null): UseSaveFileHandleResult
         multiple: false,
         types: [
           {
-            description: "Pokémon Save Files (.sav, .dsv, .srm)",
+            description: "Pokémon Save Files (.sav, .dsv, .srm, .bin, .dat, main)",
             accept: {
-              "application/octet-stream": [".sav", ".dsv", ".srm", ".bin"],
+              "application/octet-stream": [".sav", ".dsv", ".srm", ".bin", ".dat"],
             },
           },
         ],

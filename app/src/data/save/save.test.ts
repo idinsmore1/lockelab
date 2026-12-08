@@ -6,15 +6,35 @@ import type { GameBundle } from "../../types/bundle";
 import {
   BLOCK_SHUFFLE_ORDERS,
   crc16Ccitt,
+  crc16Invert,
   cryptGen45Words,
   sumUint16Words,
 } from "./crypto";
 import { parseSaveBuffer } from "./detect";
+import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
 import { applySaveSyncPlan, buildSaveSyncPlan } from "./reconcile";
+import {
+  cryptSwishStaticXorpad,
+  SCTypeCode,
+  SCXorShift32,
+  SWISH_HASH_SIZE,
+} from "./swishCrypto";
 import { SaveParseError } from "./types";
 
 const platinumBundle = JSON.parse(
   readFileSync(path.resolve(__dirname, "../../../../dist/games/platinum.json"), "utf8"),
+) as GameBundle;
+const yellowBundle = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../../../dist/games/yellow.json"), "utf8"),
+) as GameBundle;
+const crystalBundle = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../../../dist/games/crystal.json"), "utf8"),
+) as GameBundle;
+const scarletBundle = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../../../dist/games/scarlet.json"), "utf8"),
+) as GameBundle;
+const swordBundle = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../../../dist/games/sword.json"), "utf8"),
 ) as GameBundle;
 
 function encodeGen3Ascii(str: string, maxLen: number): Uint8Array {
@@ -418,5 +438,578 @@ describe("Nuzlocke-safe reconciler & undoable SYNC_FROM_SAVE", () => {
     expect(afterUndo.persisted.runs[0].encounters[chimcharRec!.locationId].pokemonSlug).toBe(
       "chimchar",
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Helpers & tests for Gen 1, Gen 2, Gen 6, Gen 7, Gen 8 (SwSh & BDSP), Gen 9
+// ---------------------------------------------------------------------------
+
+function encodeGen12Ascii(str: string, maxLen: number): Uint8Array {
+  const out = new Uint8Array(maxLen).fill(0x50);
+  for (let i = 0; i < Math.min(str.length, maxLen); i += 1) {
+    const ch = str.charCodeAt(i);
+    if (ch >= 65 && ch <= 90) out[i] = 0x80 + (ch - 65);
+    else if (ch >= 97 && ch <= 122) out[i] = 0xa0 + (ch - 97);
+    else if (ch >= 48 && ch <= 57) out[i] = 0xf6 + (ch - 48);
+    else if (ch === 32) out[i] = 0x7f;
+  }
+  return out;
+}
+
+function encodeUtf16Zero(view: DataView, offset: number, str: string, maxChars: number): void {
+  for (let i = 0; i < maxChars; i += 1) {
+    view.setUint16(offset + i * 2, i < str.length ? str.charCodeAt(i) : 0x0000, true);
+  }
+}
+
+function buildSyntheticGen1YellowSave(): ArrayBuffer {
+  // 32 KB + 44-byte BGB/Gambatte RTC footer
+  const bytes = new Uint8Array(0x802c);
+  const view = new DataView(bytes.buffer);
+
+  bytes.set(encodeGen12Ascii("ASH", 11), 0x2598);
+  bytes[0x2602] = 0b00000111; // 3 Kanto badges
+  view.setUint16(0x2605, 13579, false); // BE TID
+  bytes[0x284c] = 0x80; // current box = 0, BoxesInitialized = true
+  bytes[0x29c3] = 0x54; // Starter = Pikachu (Yellow)
+
+  // Party at 0x2F2C: 1 Pikachu (internal 0x54 -> National #25), Lv. 18
+  const pOff = 0x2f2c;
+  bytes[pOff] = 1;
+  bytes[pOff + 1] = 0x54;
+  bytes[pOff + 2] = 0xff;
+  const entryOff = pOff + 8;
+  bytes[entryOff + 0x00] = 0x54; // Pikachu
+  bytes[entryOff + 0x03] = 18;
+  bytes[entryOff + 0x08] = 84; // Thunder Shock
+  bytes[entryOff + 0x09] = 98; // Quick Attack
+  view.setUint16(entryOff + 0x0c, 13579, false); // OTID
+  // EXP = 5832 (0x0016C8)
+  bytes[entryOff + 0x0e] = 0x00;
+  bytes[entryOff + 0x0f] = 0x16;
+  bytes[entryOff + 0x10] = 0xc8;
+  view.setUint16(entryOff + 0x11, 2500, false); // HP Stat EXP -> sqrt(2499)+1 ~ 51 -> EV 48
+  view.setUint16(entryOff + 0x1b, 0xfabc, false); // ATK=15, DEF=10, SPE=11, SPC=12 -> HP=10
+  bytes[entryOff + 0x21] = 18; // Party level
+  // OT name & Nickname
+  const otStart = entryOff + 6 * 44;
+  const nickStart = otStart + 6 * 11;
+  bytes.set(encodeGen12Ascii("ASH", 11), otStart);
+  bytes.set(encodeGen12Ascii("Sparky", 11), nickStart);
+
+  // Box 1 (currentBox at 0x30C0): 1 Pidgey (internal 0x24 -> National #16)
+  const bOff = 0x30c0;
+  bytes[bOff] = 1;
+  bytes[bOff + 1] = 0x24;
+  bytes[bOff + 2] = 0xff;
+  const bEntry = bOff + 22;
+  bytes[bEntry + 0x00] = 0x24;
+  bytes[bEntry + 0x03] = 5;
+  bytes[bEntry + 0x08] = 16; // Gust
+  view.setUint16(bEntry + 0x0c, 13579, false);
+  view.setUint16(bEntry + 0x1b, 0x7777, false);
+  const bOtStart = bEntry + 20 * 33;
+  const bNickStart = bOtStart + 20 * 11;
+  bytes.set(encodeGen12Ascii("ASH", 11), bOtStart);
+  bytes.set(encodeGen12Ascii("PIDGEY", 11), bNickStart);
+
+  // Gen 1 main checksum at 0x3523
+  let sum = 0;
+  for (let i = 0x2598; i < 0x3523; i += 1) {
+    sum = (sum + bytes[i]) & 0xff;
+  }
+  bytes[0x3523] = (~sum) & 0xff;
+  return bytes.buffer;
+}
+
+function buildSyntheticGen2CrystalSave(): ArrayBuffer {
+  // 32 KB + 48-byte RTC footer
+  const bytes = new Uint8Array(0x8030);
+  const view = new DataView(bytes.buffer);
+
+  view.setUint16(0x2009, 44444, false); // BE TID
+  bytes.set(encodeGen12Ascii("KRIS", 11), 0x200b);
+  view.setUint16(0x23e5, 0b00000011_11111111, true); // 8 Johto + 2 Kanto = 10 badges
+  bytes[0x2700] = 0; // current box = 0
+  bytes.set(encodeGen12Ascii("Grave", 9), 0x2703); // Box 1 named "Grave"
+
+  // Party at 0x2865: 1 Cyndaquil (#155) + 1 Egg (0xFD, skipped)
+  const pOff = 0x2865;
+  bytes[pOff] = 2;
+  bytes[pOff + 1] = 155;
+  bytes[pOff + 2] = 0xfd; // Egg
+  bytes[pOff + 3] = 0xff;
+  const entryOff = pOff + 8;
+  bytes[entryOff + 0x00] = 155; // Cyndaquil
+  bytes[entryOff + 0x01] = 138; // Charcoal in Gen 2
+  bytes[entryOff + 0x02] = 52; // Ember
+  bytes[entryOff + 0x03] = 33; // Tackle
+  view.setUint16(entryOff + 0x06, 44444, false);
+  view.setUint16(entryOff + 0x15, 0xdddd, false); // DVs = 13 -> IVs = 26
+  view.setUint16(entryOff + 0x1d, (1 << 14) | (5 << 8) | 2, false); // Crystal CaughtData: loc 2 (Route 29)
+  bytes[entryOff + 0x1f] = 14; // Level
+
+  // Slot 2 is an Egg (Togepi #175)
+  bytes[entryOff + 48 + 0x00] = 175;
+  bytes[entryOff + 48 + 0x1f] = 5;
+
+  const otStart = entryOff + 6 * 48;
+  const nickStart = otStart + 6 * 11;
+  bytes.set(encodeGen12Ascii("KRIS", 11), otStart);
+  bytes.set(encodeGen12Ascii("Cinder", 11), nickStart);
+
+  // Crystal checksum over 0x2009..0x2B82 stored at 0x2D0D
+  let sum = 0;
+  for (let i = 0x2009; i <= 0x2b82; i += 1) {
+    sum = (sum + bytes[i]) & 0xffff;
+  }
+  view.setUint16(0x2d0d, sum, true);
+  return bytes.buffer;
+}
+
+function buildEncryptedPk67(params: {
+  gen: 6 | 7;
+  isParty: boolean;
+  ec: number;
+  otid: number;
+  species: number;
+  level: number;
+  exp: number;
+  abilityId: number;
+  natureIndex: number;
+  heldItemId: number;
+  moves: number[];
+  nickname: string;
+  metLocationId: number;
+  hyperTrainFlags?: number;
+}): Uint8Array {
+  const storedSize = 0xe8;
+  const size = params.isParty ? 0x104 : storedSize;
+  const buf = new Uint8Array(size);
+  const view = new DataView(buf.buffer);
+  view.setUint32(0x00, params.ec, true);
+  view.setUint16(0x04, 0, true); // sanity = 0
+
+  const shift = ((params.ec >>> 13) & 0x1f) % 24;
+  const order = BLOCK_SHUFFLE_ORDERS[shift];
+  const physFor = (logical: number) => 0x08 + order.indexOf(logical) * 56;
+
+  const aOff = physFor(0);
+  const bOff = physFor(1);
+  const dOff = physFor(3);
+
+  view.setUint16(aOff + 0x00, params.species, true);
+  view.setUint16(aOff + 0x02, params.heldItemId, true);
+  view.setUint32(aOff + 0x04, params.otid, true);
+  view.setUint32(aOff + 0x08, params.exp, true);
+  view.setUint8(aOff + 0x0c, params.abilityId);
+  view.setUint32(aOff + 0x10, params.ec, true);
+  view.setUint8(aOff + 0x14, params.natureIndex);
+
+  encodeUtf16Zero(view, bOff + 0x00, params.nickname, 12);
+  params.moves.forEach((m, idx) => {
+    if (idx < 4) view.setUint16(bOff + 0x1a + idx * 2, m, true);
+  });
+  view.setUint32(bOff + 0x34, packIvWord([10, 12, 14, 16, 18, 20]), true);
+
+  view.setUint16(dOff + 0x2a, params.metLocationId, true);
+  if (params.gen === 7 && params.hyperTrainFlags) {
+    view.setUint8(dOff + 0x2e, params.hyperTrainFlags);
+  }
+
+  const checksum = sumUint16Words(view, 0x08, storedSize - 0x08);
+  view.setUint16(0x06, checksum, true);
+  cryptGen45Words(view, 0x08, storedSize - 0x08, params.ec);
+
+  if (params.isParty) {
+    view.setUint8(0xec, params.level);
+    cryptGen45Words(view, storedSize, size - storedSize, params.ec);
+  }
+  return buf;
+}
+
+function buildEncryptedPk89(params: {
+  ec: number;
+  otid: number;
+  speciesRaw: number;
+  level: number;
+  exp: number;
+  abilityId: number;
+  natureIndex: number;
+  mintedNatureIndex?: number;
+  heldItemId: number;
+  moves: number[];
+  nickname: string;
+  metLocationId: number;
+  hyperTrainFlags?: number;
+}): Uint8Array {
+  const storedSize = 0x148;
+  const size = 0x158;
+  const buf = new Uint8Array(size);
+  const view = new DataView(buf.buffer);
+  view.setUint32(0x00, params.ec, true);
+  view.setUint16(0x04, 0, true);
+
+  const shift = ((params.ec >>> 13) & 0x1f) % 24;
+  const order = BLOCK_SHUFFLE_ORDERS[shift];
+  const physFor = (logical: number) => 0x08 + order.indexOf(logical) * 80;
+
+  const aOff = physFor(0);
+  const bOff = physFor(1);
+  const dOff = physFor(3);
+
+  view.setUint16(aOff + 0x00, params.speciesRaw, true);
+  view.setUint16(aOff + 0x02, params.heldItemId, true);
+  view.setUint32(aOff + 0x04, params.otid, true);
+  view.setUint32(aOff + 0x08, params.exp, true);
+  view.setUint16(aOff + 0x0c, params.abilityId, true);
+  view.setUint32(aOff + 0x14, params.ec, true);
+  view.setUint8(aOff + 0x18, params.natureIndex);
+  view.setUint8(aOff + 0x19, params.mintedNatureIndex ?? params.natureIndex);
+
+  encodeUtf16Zero(view, bOff + 0x00, params.nickname, 12);
+  params.moves.forEach((m, idx) => {
+    if (idx < 4) view.setUint16(bOff + 0x1a + idx * 2, m, true);
+  });
+  view.setUint32(bOff + 0x34, packIvWord([15, 20, 25, 30, 10, 12]), true);
+
+  view.setUint16(dOff + 0x2a, params.metLocationId, true);
+  if (params.hyperTrainFlags) {
+    view.setUint8(dOff + 0x2e, params.hyperTrainFlags);
+  }
+
+  const checksum = sumUint16Words(view, 0x08, storedSize - 0x08);
+  view.setUint16(0x06, checksum, true);
+  cryptGen45Words(view, 0x08, storedSize - 0x08, params.ec);
+
+  view.setUint8(0x148, params.level);
+  cryptGen45Words(view, storedSize, size - storedSize, params.ec);
+  return buf;
+}
+
+function encodeSwishCryptoSave(
+  blocks: Array<
+    | { key: number; type: "bool"; value: boolean }
+    | { key: number; type: "object"; data: Uint8Array }
+  >,
+): ArrayBuffer {
+  let payloadSize = 0;
+  for (const b of blocks) {
+    payloadSize += b.type === "bool" ? 5 : 9 + b.data.length;
+  }
+  const out = new Uint8Array(payloadSize + SWISH_HASH_SIZE);
+  const view = new DataView(out.buffer);
+  let pos = 0;
+
+  for (const b of blocks) {
+    view.setUint32(pos, b.key, true);
+    pos += 4;
+    const xk = new SCXorShift32(b.key);
+    if (b.type === "bool") {
+      const code = b.value ? SCTypeCode.Bool2 : SCTypeCode.Bool1;
+      out[pos++] = code ^ xk.next();
+    } else {
+      out[pos++] = SCTypeCode.Object ^ xk.next();
+      view.setInt32(pos, (b.data.length ^ xk.next32()) | 0, true);
+      pos += 4;
+      for (let i = 0; i < b.data.length; i += 1) {
+        out[pos++] = b.data[i] ^ xk.next();
+      }
+    }
+  }
+
+  cryptSwishStaticXorpad(out.subarray(0, payloadSize));
+  return out.buffer;
+}
+
+describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
+  it("parses Gen 1 Yellow .sav (with 44-byte RTC footer) and reconciles cleanly", () => {
+    const parsed = parseSaveBuffer(buildSyntheticGen1YellowSave(), "yellow.sav");
+    expect(parsed.generation).toBe(1);
+    expect(parsed.gameHint).toBe("yellow");
+    expect(parsed.trainerName).toBe("ASH");
+    expect(parsed.trainerId).toBe(13579);
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.party).toHaveLength(1);
+    expect(parsed.party[0].speciesNationalId).toBe(25); // Pikachu
+    expect(parsed.party[0].nickname).toBe("Sparky");
+    expect(parsed.party[0].level).toBe(18);
+    expect(parsed.party[0].ivs.attack).toBe(30); // DV 15 -> IV 30
+    expect(parsed.party[0].evs.hp).toBe(48);
+    expect(parsed.party[0].natureIndex).toBeNull();
+    expect(parsed.boxes).toHaveLength(1);
+    expect(parsed.boxes[0].speciesNationalId).toBe(16); // Pidgey
+
+    const run = createNewRun("yellow", "Yellow Nuzlocke", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, yellowBundle, run);
+    expect(plan.addedCount).toBe(2);
+    expect(plan.badgesToMark).toHaveLength(3);
+    const pikachu = plan.items.find((i) => i.record.pokemonSlug === "pikachu")!.record;
+    expect(pikachu.ability).toBeNull();
+    expect(pikachu.nature).toBeNull();
+    expect(pikachu.heldItem).toBeNull();
+  });
+
+  it("parses Gen 2 Crystal .sav (with 48-byte RTC footer), skips eggs, and resolves held items & met locations", () => {
+    const parsed = parseSaveBuffer(buildSyntheticGen2CrystalSave(), "crystal.sav");
+    expect(parsed.generation).toBe(2);
+    expect(parsed.gameHint).toBe("crystal");
+    expect(parsed.trainerName).toBe("KRIS");
+    expect(parsed.badgeCount).toBe(10); // 8 Johto + 2 Kanto
+    expect(parsed.party).toHaveLength(1); // Egg skipped
+    expect(parsed.party[0].speciesNationalId).toBe(155); // Cyndaquil
+    expect(parsed.party[0].heldItemId).toBe(138); // Charcoal
+    expect(parsed.party[0].metLocationId).toBe(2); // Route 29
+    expect(parsed.boxMeta[0].name).toBe("Grave");
+
+    const run = createNewRun("crystal", "Crystal Run", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, crystalBundle, run);
+    expect(plan.addedCount).toBe(1);
+    expect(plan.items[0].record.heldItem).toBe("charcoal");
+    expect(plan.items[0].record.locationId).toBe("johto-route-29");
+    expect(plan.items[0].record.ability).toBeNull();
+    expect(plan.items[0].record.nature).toBeNull();
+  });
+
+  it("parses Gen 6 X decrypted 3DS main save", () => {
+    const bytes = new Uint8Array(GEN6_XY_SIZE);
+    const view = new DataView(bytes.buffer);
+    const bo = GEN6_XY_SIZE - 0x200;
+
+    // MyStatus (block 17 @ 0x14000, len 0x170)
+    view.setUint16(0x14000, 11111, true);
+    bytes[0x14004] = 24; // X
+    encodeUtf16Zero(view, 0x14048, "Calem", 12);
+
+    // Misc (block 11 @ 0x04200, len 0x140)
+    bytes[0x0420c] = 0b00011111; // 5 Kalos badges
+
+    // BoxLayout (block 12 @ 0x04400)
+    encodeUtf16Zero(view, 0x04400, "RIP", 16);
+
+    // Party (block 18 @ 0x14200, len 0x61C)
+    bytes[0x14200 + 6 * 0x104] = 1;
+    bytes.set(
+      buildEncryptedPk67({
+        gen: 6,
+        isParty: true,
+        ec: 0x12345678,
+        otid: 11111,
+        species: 656, // Froakie
+        level: 15,
+        exp: 2500,
+        abilityId: 67, // torrent
+        natureIndex: 10, // timid
+        heldItemId: 234, // leftovers
+        moves: [145, 98],
+        nickname: "Kero",
+        metLocationId: 10, // Aquacorde Town
+      }),
+      0x14200,
+    );
+
+    // Write BEEF CRC-16-CCITT for blocks 17 (MyStatus) and 18 (Party)
+    view.setUint16(bo + 0x14 + 17 * 8 + 6, crc16Ccitt(bytes, 0x14000, 0x170), true);
+    view.setUint16(bo + 0x14 + 18 * 8 + 6, crc16Ccitt(bytes, 0x14200, 0x61c), true);
+
+    const parsed = parseSaveBuffer(bytes.buffer, "main");
+    expect(parsed.generation).toBe(6);
+    expect(parsed.gameHint).toBe("x");
+    expect(parsed.trainerName).toBe("Calem");
+    expect(parsed.badgeCount).toBe(5);
+    expect(parsed.party).toHaveLength(1);
+    expect(parsed.party[0].speciesNationalId).toBe(656);
+    expect(parsed.party[0].nickname).toBe("Kero");
+    expect(parsed.boxMeta[0].name).toBe("RIP");
+  });
+
+  it("parses Gen 7 Ultra Sun decrypted 3DS main save with Hyper Training & Grand Trials", () => {
+    const bytes = new Uint8Array(GEN7_USUM_SIZE);
+    const view = new DataView(bytes.buffer);
+    const bo = GEN7_USUM_SIZE - 0x200;
+
+    // MyStatus (block 3 @ 0x01400, len 0xC0)
+    view.setUint16(0x01400, 33333, true);
+    bytes[0x01404] = 32; // Ultra Sun
+    encodeUtf16Zero(view, 0x01438, "Elio", 12);
+
+    // Misc (block 9 @ 0x04400): Stamps bits 1 & 2 (Melemele + Akala Grand Trials)
+    view.setUint32(0x04408, (0b00110) << 4, true);
+
+    // Party (block 4 @ 0x01600, len 0x61C)
+    bytes[0x01600 + 6 * 0x104] = 1;
+    bytes.set(
+      buildEncryptedPk67({
+        gen: 7,
+        isParty: true,
+        ec: 0x00024680,
+        otid: 33333,
+        species: 722, // Rowlet
+        level: 17,
+        exp: 3800,
+        abilityId: 65, // overgrow
+        natureIndex: 3, // adamant
+        heldItemId: 0,
+        moves: [33, 64],
+        nickname: "Hoot",
+        metLocationId: 6, // Route 1
+        hyperTrainFlags: 0b00100010, // ATK (bit 1) + SPE (bit 5) Hyper Trained
+      }),
+      0x01600,
+    );
+
+    // Write BEEF CRC16Invert for blocks 3 (MyStatus) and 4 (Party)
+    view.setUint16(bo + 0x14 + 3 * 8 + 6, crc16Invert(bytes, 0x01400, 0xc0), true);
+    view.setUint16(bo + 0x14 + 4 * 8 + 6, crc16Invert(bytes, 0x01600, 0x61c), true);
+
+    const parsed = parseSaveBuffer(bytes.buffer, "main");
+    expect(parsed.generation).toBe(7);
+    expect(parsed.gameHint).toBe("ultra-sun");
+    expect(parsed.trainerName).toBe("Elio");
+    expect(parsed.badgeCount).toBe(2);
+    expect(parsed.badgeNumbers).toEqual([1, 2]);
+    expect(parsed.party[0].speciesNationalId).toBe(722);
+    expect(parsed.party[0].ivs.attack).toBe(31); // Hyper Trained
+    expect(parsed.party[0].ivs.speed).toBe(31); // Hyper Trained
+    expect(parsed.party[0].ivs.hp).toBe(10); // Unchanged
+  });
+
+  it("parses Gen 8 Sword SwishCrypto main save with minted nature & Gen 8 held item", () => {
+    const statusBuf = new Uint8Array(0xd4);
+    const statusView = new DataView(statusBuf.buffer);
+    statusView.setUint16(0xa0, 55555, true);
+    statusBuf[0xa4] = 44; // Sword
+    encodeUtf16Zero(statusView, 0xb0, "Victor", 12);
+
+    const miscBuf = new Uint8Array(0x120);
+    miscBuf[0x00] = 0b00111111; // 6 Galar badges
+
+    const partyBuf = new Uint8Array(6 * 0x158 + 1);
+    partyBuf[6 * 0x158] = 1;
+    partyBuf.set(
+      buildEncryptedPk89({
+        ec: 0x11223344,
+        otid: 55555,
+        speciesRaw: 813, // Scorbunny
+        level: 20,
+        exp: 6000,
+        abilityId: 66, // blaze
+        natureIndex: 15, // modest original
+        mintedNatureIndex: 13, // jolly mint
+        heldItemId: 1120, // heavy-duty-boots
+        moves: [52, 98],
+        nickname: "Hop",
+        metLocationId: 12, // Galar Route 1
+      }),
+      0,
+    );
+
+    const buf = encodeSwishCryptoSave([
+      { key: 0xf25c070e, type: "object", data: statusBuf },
+      { key: 0x1b882b09, type: "object", data: miscBuf },
+      { key: 0x2985fe5d, type: "object", data: partyBuf },
+    ]);
+
+    const parsed = parseSaveBuffer(buf, "main");
+    expect(parsed.generation).toBe(8);
+    expect(parsed.gameHint).toBe("sword");
+    expect(parsed.trainerName).toBe("Victor");
+    expect(parsed.badgeCount).toBe(6);
+    expect(parsed.party[0].speciesNationalId).toBe(813);
+    expect(parsed.party[0].natureIndex).toBe(13); // Jolly mint wins
+
+    const run = createNewRun("sword", "Sword Run", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, swordBundle, run);
+    expect(plan.items[0].record.heldItem).toBe("heavy-duty-boots");
+    expect(plan.items[0].record.locationId).toBe("galar-route-1");
+    expect(plan.items[0].record.nature).toBe("jolly");
+  });
+
+  it("parses Gen 8 Brilliant Diamond SaveData.bin", () => {
+    const bytes = new Uint8Array(0xe9828);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(0x00, 0x25, true); // BDSP v1.0 revision
+    encodeUtf16Zero(view, 0x79bb4, "Lucas", 12);
+    view.setUint16(0x79bb4 + 0x1c, 61234, true);
+    bytes[0x79bb4 + 0x29] = 4; // 4 Sinnoh badges
+    bytes[0x79bb4 + 0x2b] = 0; // Brilliant Diamond
+
+    bytes[0x14098 + 6 * 0x158] = 1;
+    bytes.set(
+      buildEncryptedPk89({
+        ec: 0x22334455,
+        otid: 61234,
+        speciesRaw: 387, // Turtwig
+        level: 16,
+        exp: 3100,
+        abilityId: 65, // overgrow
+        natureIndex: 3, // adamant
+        heldItemId: 0,
+        moves: [33, 75],
+        nickname: "Twiggy",
+        metLocationId: 0,
+      }),
+      0x14098,
+    );
+
+    const parsed = parseSaveBuffer(bytes.buffer, "SaveData.bin");
+    expect(parsed.generation).toBe(8);
+    expect(parsed.gameHint).toBe("brilliant-diamond");
+    expect(parsed.trainerName).toBe("Lucas");
+    expect(parsed.badgeCount).toBe(4);
+    expect(parsed.party[0].speciesNationalId).toBe(387);
+    expect(parsed.party[0].nickname).toBe("Twiggy");
+  });
+
+  it("parses Gen 9 Scarlet SwishCrypto main save with internal species mapping & non-linear gyms", () => {
+    const statusBuf = new Uint8Array(0x60);
+    const statusView = new DataView(statusBuf.buffer);
+    statusView.setUint16(0x00, 12121, true);
+    statusBuf[0x04] = 50; // Scarlet
+    encodeUtf16Zero(statusView, 0x10, "Juliana", 12);
+
+    const partyBuf = new Uint8Array(6 * 0x158 + 1);
+    partyBuf[6 * 0x158] = 1;
+    partyBuf.set(
+      buildEncryptedPk89({
+        ec: 0x55667788,
+        otid: 12121,
+        speciesRaw: 917, // Internal 917 -> National 982 (Dudunsparce)
+        level: 40,
+        exp: 64000,
+        abilityId: 32, // serene-grace
+        natureIndex: 5, // bold
+        heldItemId: 1880, // booster-energy
+        moves: [89, 58],
+        nickname: "Noodle",
+        metLocationId: 6, // South Province (Area One)
+      }),
+      0,
+    );
+
+    // Beat Gyms #2 (Grass), #3 (Electric), and #8 (Ice) out of order (skipping #1 Bug!)
+    const buf = encodeSwishCryptoSave([
+      { key: 0xe3e89bd1, type: "object", data: statusBuf },
+      { key: 0x3aa1a9ad, type: "object", data: partyBuf },
+      { key: 0x8485ac3a, type: "bool", value: false }, // #1 Bug
+      { key: 0x26216312, type: "bool", value: true }, // #2 Grass
+      { key: 0x815f4601, type: "bool", value: true }, // #3 Electric
+      { key: 0x0a9299bc, type: "bool", value: true }, // #8 Ice
+    ]);
+
+    const parsed = parseSaveBuffer(buf, "main");
+    expect(parsed.generation).toBe(9);
+    expect(parsed.gameHint).toBe("scarlet");
+    expect(parsed.trainerName).toBe("Juliana");
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.badgeNumbers).toEqual([2, 3, 8]);
+    expect(parsed.party[0].speciesNationalId).toBe(982); // Dudunsparce
+
+    const run = createNewRun("scarlet", "Scarlet Run", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, scarletBundle, run);
+    expect(plan.items[0].record.pokemonSlug).toBe("dudunsparce-two-segment");
+    expect(plan.items[0].record.heldItem).toBe("booster-energy");
+    expect(plan.badgesToMark.map((b) => b.badgeNumber)).toEqual([2, 3, 8]);
   });
 });

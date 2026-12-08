@@ -44,8 +44,9 @@ export interface SaveImportModalProps {
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 /**
- * Modal dialog for importing and syncing native Gen 3–5 Pokémon save files
- * (.sav, .dsv, .srm) directly in the browser with a Nuzlocke-safe diff preview.
+ * Modal dialog for importing and syncing native Gen 1–9 Pokémon save files
+ * (.sav, .dsv, .srm, 3DS/Switch main, SaveData.bin) directly in the browser
+ * with a Nuzlocke-safe diff preview.
  */
 export function SaveImportModal({
   isOpen,
@@ -96,7 +97,7 @@ export function SaveImportModal({
         setError(
           err instanceof Error
             ? err.message
-            : "Failed to parse save file. Make sure this is a valid Gen 3–5 .sav or .dsv file.",
+            : "Failed to parse save file. Make sure this is a valid Gen 1–9 battery or decrypted save file.",
         );
       } finally {
         setIsParsing(false);
@@ -203,7 +204,7 @@ export function SaveImportModal({
       onClose={onClose}
       titleId="save-import-modal-title"
       title="Sync Native Save File"
-      subtitle="Import Gen 3–5 .sav, .dsv, or .srm files directly into your run & damage calculator."
+      subtitle="Import Gen 1–9 battery or decrypted save files directly into your run & damage calculator."
       maxWidthClass="max-w-2xl"
       escapeOptions={{ exclusive: true }}
       footer={
@@ -238,7 +239,6 @@ export function SaveImportModal({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".sav,.dsv,.srm,.bin,application/octet-stream"
         onChange={handleFileInputChange}
         className="hidden"
       />
@@ -266,11 +266,12 @@ export function SaveImportModal({
               )}
             </div>
             <p className="text-sm font-semibold text-slate-900">
-              {isParsing ? "Reading save file…" : "Drop your .sav or .dsv file here"}
+              {isParsing ? "Reading save file…" : "Drop your save file here"}
             </p>
             <p className="mt-1 max-w-md text-xs text-slate-500">
-              Supports Gen 3 (RSE, FRLG), Gen 4 (DPPt, HGSS &amp; Drayano hacks), and Gen 5 (BW,
-              B2W2) battery saves from emulators or hardware dumps.
+              Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks),
+              Gen 6–7 (3DS decrypted <code>main</code>), and Gen 8–9 (Switch SwSh, BDSP{" "}
+              <code>SaveData.bin</code>, SV <code>main</code>).
             </p>
             <button
               type="button"

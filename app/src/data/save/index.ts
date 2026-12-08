@@ -12,5 +12,6 @@ export {
   type ParsedSaveBox,
   type ParsedSaveFile,
   type ParsedSavePokemon,
+  type SaveLocationTable,
   type SupportedSaveGeneration,
 } from "./types";

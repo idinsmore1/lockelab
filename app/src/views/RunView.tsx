@@ -923,7 +923,7 @@ function RunViewImpl({
               <button
                 type="button"
                 onClick={onOpenSaveImport}
-                title="Import or sync a Gen 3–5 .sav / .dsv file"
+                title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)"
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 font-semibold text-indigo-700 transition hover:bg-indigo-100 ${
                   isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
                 } ${FOCUS_RING}`}
