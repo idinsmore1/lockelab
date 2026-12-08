@@ -623,6 +623,7 @@ function RunViewImpl({
   const showStoryBattles = settings.showStoryBattles;
   const isParallel = settings.runLayout === "parallel";
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
+  const [showUpcomingBosses, setShowUpcomingBosses] = useState(true);
   const [showDefeatedBosses, setShowDefeatedBosses] = useState(true);
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
@@ -1045,26 +1046,44 @@ function RunViewImpl({
             </div>
 
             {upcomingBosses.length > 0 ? (
-              <div
-                className={`grid ${
-                  isParallel ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
-                } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
-              >
-                {upcomingBosses.map((boss) => (
-                  <BossCard
-                    key={boss.id}
-                    bundle={bundle}
-                    bossId={boss.id}
-                    trainer={boss.trainer}
-                    isBeaten={false}
-                    isNext={highlightedBossId === boss.id}
-                    isCompact={isCompact}
-                    isParallel={isParallel}
-                    treatRivalAsCap={hasRivalLevelCaps}
-                    onOpenTab={onOpenTab}
-                    onToggleTrainerBeaten={onToggleTrainerBeaten}
-                  />
-                ))}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowUpcomingBosses((prev) => !prev)}
+                  aria-expanded={showUpcomingBosses}
+                  className={`${showUpcomingBosses ? "mb-2" : ""} inline-flex cursor-pointer items-center gap-1.5 rounded text-xs font-semibold tracking-wider text-slate-500 uppercase transition hover:text-slate-800 ${FOCUS_RING}`}
+                >
+                  {showUpcomingBosses ? (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>Remaining ({upcomingBosses.length})</span>
+                </button>
+
+                {showUpcomingBosses && (
+                  <div
+                    className={`grid ${
+                      isParallel ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-1" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-4"
+                    } ${isCompact ? "gap-1.5" : isParallel ? "gap-2" : "gap-2.5"}`}
+                  >
+                    {upcomingBosses.map((boss) => (
+                      <BossCard
+                        key={boss.id}
+                        bundle={bundle}
+                        bossId={boss.id}
+                        trainer={boss.trainer}
+                        isBeaten={false}
+                        isNext={highlightedBossId === boss.id}
+                        isCompact={isCompact}
+                        isParallel={isParallel}
+                        treatRivalAsCap={hasRivalLevelCaps}
+                        onOpenTab={onOpenTab}
+                        onToggleTrainerBeaten={onToggleTrainerBeaten}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <p className="rounded-lg border border-emerald-200/80 bg-emerald-50/50 px-3 py-2.5 text-center text-xs font-medium text-emerald-800">
@@ -1078,7 +1097,7 @@ function RunViewImpl({
                   type="button"
                   onClick={() => setShowDefeatedBosses((prev) => !prev)}
                   aria-expanded={showDefeatedBosses}
-                  className={`mb-2 inline-flex cursor-pointer items-center gap-1.5 rounded text-xs font-semibold tracking-wider text-slate-500 uppercase transition hover:text-slate-800 ${FOCUS_RING}`}
+                  className={`${showDefeatedBosses ? "mb-2" : ""} inline-flex cursor-pointer items-center gap-1.5 rounded text-xs font-semibold tracking-wider text-slate-500 uppercase transition hover:text-slate-800 ${FOCUS_RING}`}
                 >
                   {showDefeatedBosses ? (
                     <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
