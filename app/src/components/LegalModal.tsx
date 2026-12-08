@@ -38,11 +38,6 @@ const ATTRIBUTIONS = [
     role: "Core series game logos and Gen 4 trainer overworld sprites.",
   },
   {
-    name: "Wikimedia Commons",
-    url: "https://commons.wikimedia.org/wiki/File:Pok%C3%A9_Ball_icon.svg",
-    role: "Poké Ball SVG vector icon used for the site favicon.",
-  },
-  {
     name: "ROM Hack Creators",
     url: GITHUB_REPO_URL,
     role: "Community ROM hack developers whose work is supported by game patches (such as Drayano for Pokémon Renegade Platinum).",
