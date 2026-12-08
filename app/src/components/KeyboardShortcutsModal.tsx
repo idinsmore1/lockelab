@@ -341,7 +341,7 @@ export const ShortcutsWalkthrough: React.FC<ShortcutsWalkthroughProps> = ({
   };
 
   return (
-    <div className="shortcut-tour-enter fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-[60] w-[min(92vw,460px)] -translate-x-1/2 md:bottom-5">
+    <div className="shortcut-tour-enter fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-[460px] md:bottom-5">
       <div className="ce-force-dark-slate relative rounded-2xl border border-slate-700/90 bg-[#161e2e]/95 text-white shadow-2xl backdrop-blur-md overflow-hidden">
         <div className="h-1 w-full bg-slate-800">
           <div
