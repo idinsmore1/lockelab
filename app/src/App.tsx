@@ -28,6 +28,7 @@ import { MobileSidebarSheet } from "./components/MobileSidebarSheet";
 import { NewRunModal } from "./components/NewRunModal";
 import { OmnisearchModal } from "./components/OmnisearchModal";
 import { PokemonSetModal } from "./components/PokemonSetModal";
+import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
@@ -1090,6 +1091,8 @@ function AppContent(): ReactElement {
           {toast.text}
         </div>
       )}
+
+      <PwaUpdateToast />
     </>
   );
 }

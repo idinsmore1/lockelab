@@ -3,6 +3,7 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 
 /**
  * Zero-duplication bridge between Python's compiled `../dist/games/` output and Vite:
@@ -54,7 +55,81 @@ function gameBundlesBridgePlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), gameBundlesBridgePlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    gameBundlesBridgePlugin(),
+    VitePWA({
+      registerType: "prompt",
+      includeAssets: ["icons/apple-touch-icon-180x180.png"],
+      manifest: {
+        name: "LockeLab",
+        short_name: "LockeLab",
+        description: "Pokémon Nuzlocke run tracker, game Pokédex, and damage calculator",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        theme_color: "#161e2e",
+        background_color: "#161e2e",
+        icons: [
+          {
+            src: "/icons/pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/icons/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/icons/pwa-maskable-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        cleanupOutdatedCaches: true,
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/games\//],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/games/"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "lockelab-game-bundles",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern:
+              /^https:\/\/(raw\.githubusercontent\.com|play\.pokemonshowdown\.com|archives\.bulbagarden\.net)\//i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "lockelab-external-sprites",
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+                purgeOnQuotaError: true,
+              },
+            },
+          },
+        ],
+      },
+    }),
+  ],
   server: {
     port: 5173,
   },

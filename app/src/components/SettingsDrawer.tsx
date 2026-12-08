@@ -1,5 +1,17 @@
 import { useState, type ReactElement } from "react";
-import { Check, MessageSquarePlus, Monitor, Moon, RotateCcw, Sun, type LucideIcon } from "lucide-react";
+import {
+  Check,
+  Download,
+  MessageSquarePlus,
+  Monitor,
+  Moon,
+  RotateCcw,
+  Share,
+  Smartphone,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
+import { usePwaInstall } from "../hooks/usePwaInstall";
 import {
   ACCENTS,
   THEMES,
@@ -123,6 +135,7 @@ export function SettingsDrawer({
   } = useSettingsStore();
 
   const [filter, setFilter] = useState<ThemeFilter>("all");
+  const { canInstall, isInstalled, isIosSafari, isInstalling, promptInstall } = usePwaInstall();
 
   const handleResetAppearance = (): void => {
     const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam } = settings;
@@ -396,6 +409,47 @@ export function SettingsDrawer({
           })}
         </div>
       </section>
+
+      {/* Install App (PWA) */}
+      {(isInstalled || canInstall || isIosSafari) && (
+        <section className="space-y-2.5 border-t border-slate-200 pt-5">
+          <div>
+            <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">App</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Install LockeLab on your device for a standalone window and offline access.
+            </p>
+          </div>
+          {isInstalled ? (
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                <Check className="h-3 w-3" aria-hidden="true" />
+              </span>
+              <span className="font-medium">Installed as App · Offline ready</span>
+            </div>
+          ) : canInstall ? (
+            <button
+              type="button"
+              disabled={isInstalling}
+              onClick={() => void promptInstall()}
+              className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-[var(--ce-accent)] bg-[var(--ce-accent)] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>{isInstalling ? "Opening install prompt…" : "Install LockeLab"}</span>
+              </span>
+              <Smartphone className="h-4 w-4 opacity-80" aria-hidden="true" />
+            </button>
+          ) : (
+            <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+              <Share className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              <p className="leading-relaxed">
+                To install on iOS, tap <strong className="font-semibold text-slate-900">Share</strong> in Safari and choose{" "}
+                <strong className="font-semibold text-slate-900">Add to Home Screen</strong>.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Mobile Feedback Link (shown in TopBar on sm+) */}
       {feedbackUrl && (
