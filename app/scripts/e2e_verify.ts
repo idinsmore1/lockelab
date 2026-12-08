@@ -1,0 +1,598 @@
+#!/usr/bin/env bun
+/**
+ * End-to-end headless Chrome CDP verification against production `app/dist/`.
+ * Verifies all core LockeLab user workflows with zero console errors and zero uncaught page errors.
+ */
+
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const SCRIPT_DIR = import.meta.dir;
+const APP_DIR = path.resolve(SCRIPT_DIR, "..");
+const APP_DIST_DIR = path.join(APP_DIR, "dist");
+const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+const MIME_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+};
+
+function startStaticServer(rootDir: string) {
+  return Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch(req) {
+      const url = new URL(req.url);
+      let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      if (!rel || rel.endsWith("/")) rel += "index.html";
+      const target = path.resolve(rootDir, rel);
+      if (!target.startsWith(rootDir)) {
+        return new Response("Forbidden", { status: 403 });
+      }
+      if (!existsSync(target) || statSync(target).isDirectory()) {
+        const fallback = path.join(rootDir, "index.html");
+        if (!url.pathname.startsWith("/games/") && existsSync(fallback)) {
+          return new Response(Bun.file(fallback), {
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response("Not Found", { status: 404 });
+      }
+      const ext = path.extname(target).toLowerCase();
+      return new Response(Bun.file(target), {
+        headers: {
+          "Content-Type": MIME_TYPES[ext] ?? "application/octet-stream",
+          "Cache-Control": "no-store",
+        },
+      });
+    },
+  });
+}
+
+class CdpClient {
+  private ws: WebSocket;
+  private nextId = 1;
+  private pending = new Map<
+    number,
+    { resolve: (val: any) => void; reject: (err: Error) => void }
+  >();
+  private eventListeners = new Map<string, Array<(params: any) => void>>();
+
+  private constructor(ws: WebSocket) {
+    this.ws = ws;
+    ws.onmessage = (evt) => {
+      const msg = JSON.parse(String(evt.data));
+      if (typeof msg.id === "number") {
+        const entry = this.pending.get(msg.id);
+        if (!entry) return;
+        this.pending.delete(msg.id);
+        if (msg.error) {
+          entry.reject(new Error(`CDP error ${msg.error.code}: ${msg.error.message}`));
+        } else {
+          entry.resolve(msg.result ?? {});
+        }
+      } else if (msg.method) {
+        const listeners = this.eventListeners.get(msg.method);
+        if (listeners) {
+          for (const fn of listeners) fn(msg.params ?? {});
+        }
+      }
+    };
+  }
+
+  static async connect(wsUrl: string): Promise<CdpClient> {
+    const ws = new WebSocket(wsUrl);
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("CDP connect timeout")), 10_000);
+      ws.onopen = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      ws.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("CDP WebSocket error"));
+      };
+    });
+    return new CdpClient(ws);
+  }
+
+  on(method: string, fn: (params: any) => void) {
+    const arr = this.eventListeners.get(method) ?? [];
+    arr.push(fn);
+    this.eventListeners.set(method, arr);
+  }
+
+  send(method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<any> {
+    const id = this.nextId++;
+    const payload: Record<string, unknown> = { id, method, params };
+    if (sessionId) payload.sessionId = sessionId;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`CDP timeout waiting for ${method}`));
+      }, 20_000);
+      this.pending.set(id, {
+        resolve: (v) => {
+          clearTimeout(timer);
+          resolve(v);
+        },
+        reject: (e) => {
+          clearTimeout(timer);
+          reject(e);
+        },
+      });
+      this.ws.send(JSON.stringify(payload));
+    });
+  }
+
+  close() {
+    try {
+      this.ws.close();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+async function launchChrome(): Promise<{
+  proc: ReturnType<typeof Bun.spawn>;
+  wsUrl: string;
+  userDataDir: string;
+}> {
+  const userDataDir = mkdtempSync(path.join(tmpdir(), "lockelab-e2e-"));
+  const proc = Bun.spawn(
+    [
+      CHROME_BIN,
+      "--headless=new",
+      "--remote-debugging-port=0",
+      `--user-data-dir=${userDataDir}`,
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-sync",
+      "--disable-default-apps",
+      "--mute-audio",
+      "--window-size=1440,960",
+      "about:blank",
+    ],
+    { stdout: "ignore", stderr: "pipe" },
+  );
+
+  const portFile = path.join(userDataDir, "DevToolsActivePort");
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (existsSync(portFile)) {
+      const lines = readFileSync(portFile, "utf8").trim().split(/\r?\n/);
+      if (lines.length >= 2 && lines[0] && lines[1]) {
+        return {
+          proc,
+          wsUrl: `ws://127.0.0.1:${lines[0]}${lines[1]}`,
+          userDataDir,
+        };
+      }
+    }
+    await Bun.sleep(25);
+  }
+  proc.kill();
+  rmSync(userDataDir, { recursive: true, force: true });
+  throw new Error("Timed out waiting for Chrome DevToolsActivePort");
+}
+
+function assert(cond: unknown, message: string): asserts cond {
+  if (!cond) {
+    throw new Error(`Assertion failed: ${message}`);
+  }
+}
+
+async function main() {
+  if (!existsSync(APP_DIST_DIR)) {
+    throw new Error(`Missing production build: ${APP_DIST_DIR}. Run 'cd app && bun run build' first.`);
+  }
+  if (!existsSync(CHROME_BIN)) {
+    throw new Error(`Chrome binary not found at ${CHROME_BIN}`);
+  }
+
+  const server = startStaticServer(APP_DIST_DIR);
+  const baseUrl = `http://127.0.0.1:${server.port}`;
+  const { proc, wsUrl, userDataDir } = await launchChrome();
+  const cdp = await CdpClient.connect(wsUrl);
+
+  const consoleErrors: string[] = [];
+  const pageExceptions: string[] = [];
+  const localHttpErrors: string[] = [];
+
+  try {
+    const { targetInfos } = await cdp.send("Target.getTargets");
+    let pageTarget = targetInfos.find((t: any) => t.type === "page");
+    if (!pageTarget) {
+      const created = await cdp.send("Target.createTarget", { url: "about:blank" });
+      pageTarget = { targetId: created.targetId };
+    }
+    const { sessionId } = await cdp.send("Target.attachToTarget", {
+      targetId: pageTarget.targetId,
+      flatten: true,
+    });
+
+    await cdp.send("Page.enable", {}, sessionId);
+    await cdp.send("Runtime.enable", {}, sessionId);
+    await cdp.send("Network.enable", {}, sessionId);
+
+    cdp.on("Runtime.consoleAPICalled", (params) => {
+      if (params.type === "error" || params.type === "assert") {
+        const text = (params.args ?? [])
+          .map((a: any) => a.value ?? a.description ?? JSON.stringify(a))
+          .join(" ");
+        consoleErrors.push(text);
+      }
+    });
+
+    cdp.on("Runtime.exceptionThrown", (params) => {
+      const det = params.exceptionDetails ?? {};
+      const msg =
+        det.exception?.description ??
+        det.text ??
+        JSON.stringify(det);
+      pageExceptions.push(msg);
+    });
+
+    cdp.on("Network.responseReceived", (params) => {
+      const url: string = params.response?.url ?? "";
+      const status: number = params.response?.status ?? 0;
+      if (url.startsWith(baseUrl) && status >= 400) {
+        localHttpErrors.push(`${status} ${url}`);
+      }
+    });
+
+    const evalPage = async <T = any>(expression: string): Promise<T> => {
+      const res = await cdp.send(
+        "Runtime.evaluate",
+        { expression, awaitPromise: true, returnByValue: true },
+        sessionId,
+      );
+      if (res.exceptionDetails) {
+        throw new Error(
+          `Eval exception: ${res.exceptionDetails.exception?.description ?? res.exceptionDetails.text}`,
+        );
+      }
+      return res.result?.value as T;
+    };
+
+    const waitFor = async (predicateJs: string, label: string, timeoutMs = 15_000) => {
+      const ok = await evalPage<boolean>(`new Promise((resolve, reject) => {
+        const deadline = Date.now() + ${timeoutMs};
+        const tick = () => {
+          try {
+            if (${predicateJs}) {
+              resolve(true);
+              return;
+            }
+          } catch (err) {
+            reject(err);
+            return;
+          }
+          if (Date.now() > deadline) {
+            reject(new Error("Timed out waiting for: " + ${JSON.stringify(label)} + " | body: " + (document.body?.innerText ?? "").slice(0, 300)));
+            return;
+          }
+          setTimeout(tick, 30);
+        };
+        tick();
+      })`);
+      assert(ok, label);
+    };
+
+    const step = async (name: string, fn: () => Promise<void>) => {
+      await fn();
+      console.log(`PASS: ${name}`);
+    };
+
+    // Helper functions injected once per page load if needed, or self-contained expressions
+    const clickButtonByText = async (exactOrPrefix: string, withinSelector = "body") => {
+      const clicked = await evalPage<boolean>(`(() => {
+        const root = document.querySelector(${JSON.stringify(withinSelector)}) || document.body;
+        const els = Array.from(root.querySelectorAll("button, [role='tab'], [role='menuitem'], [role='option']"));
+        const target = els.find((el) => {
+          if (el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") return false;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) return false;
+          const txt = (el.textContent || "").replace(/\\s+/g, " ").trim();
+          return txt === ${JSON.stringify(exactOrPrefix)} || txt.startsWith(${JSON.stringify(exactOrPrefix)});
+        });
+        if (!target) return false;
+        target.click();
+        return true;
+      })()`);
+      assert(clicked, `Expected clickable element matching "${exactOrPrefix}" in ${withinSelector}`);
+    };
+
+    const clickByAriaLabel = async (label: string) => {
+      const clicked = await evalPage<boolean>(`(() => {
+        const el = document.querySelector('[aria-label=' + JSON.stringify(${JSON.stringify(label)}) + ']');
+        if (!el) return false;
+        el.click();
+        return true;
+      })()`);
+      assert(clicked, `Expected element with aria-label="${label}"`);
+    };
+
+    // 1. Catalog load & New Run creation (Platinum)
+    await step("1. Catalog load & New Run creation (Platinum)", async () => {
+      await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
+      await waitFor(
+        `(document.body?.innerText || "").includes("Start a Nuzlocke run")`,
+        "New Run modal visible",
+      );
+      await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
+      await clickButtonByText("Pokémon Platinum", "[role='tabpanel']");
+      await clickButtonByText("Start run");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Boss Fights") && (document.body?.innerText || "").includes("Roark")`,
+        "RunView rendered for Platinum with Roark",
+      );
+      // Dismiss first-run ShortcutsWalkthrough if visible so it doesn't cover UI
+      await evalPage(`(() => {
+        const skip = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Skip tour");
+        if (skip) skip.click();
+      })()`);
+    });
+
+    // 2. RunView boss list + marking a boss defeated + BossVictoryModal
+    await step("2. RunView boss defeat + BossVictoryModal", async () => {
+      const clickedDefeat = await evalPage<boolean>(`(() => {
+        const openBtn = document.querySelector('button[aria-label="Open Roark"]');
+        if (!openBtn || !openBtn.parentElement) return false;
+        const card = openBtn.parentElement;
+        const defeatBtn = card.querySelector('button[title="Mark as defeated"]');
+        if (!defeatBtn) return false;
+        defeatBtn.click();
+        return true;
+      })()`);
+      assert(clickedDefeat, "Could not click Defeat button on Roark card");
+
+      await waitFor(
+        `(document.body?.textContent || "").includes("Boss Defeated") && (document.body?.textContent || "").includes("Save Winning Team")`,
+        "BossVictoryModal opened for Roark",
+      );
+      await clickButtonByText("Save Winning Team");
+      await waitFor(
+        `(document.body?.textContent || "").includes("Defeated (1)")`,
+        "Roark moved to Defeated (1)",
+      );
+    });
+
+    // 3. Navigating to LocationView (wild encounters table)
+    await step("3. Navigating to LocationView (wild encounters table)", async () => {
+      const clickedRoute = await evalPage<boolean>(`(() => {
+        const rows = Array.from(document.querySelectorAll("table tbody tr"));
+        for (const row of rows) {
+          const btn = row.querySelector("td button");
+          if (btn && (btn.textContent || "").includes("Route 201")) {
+            btn.click();
+            return true;
+          }
+        }
+        return false;
+      })()`);
+      assert(clickedRoute, "Could not find Route 201 button in Encounters table");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Your encounter here") && (document.body?.innerText || "").includes("Starly")`,
+        "LocationView rendered Route 201 wild encounters with Starly",
+      );
+    });
+
+    // 4. Navigating to PokemonView (learnset tabs + evolution tree)
+    await step("4. Navigating to PokemonView (learnset tabs + evolution tree)", async () => {
+      await clickButtonByText("Starly", "main");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Base stats") && (document.body?.innerText || "").includes("Level up") && (document.body?.innerText || "").includes("TM and HM")`,
+        "PokemonView rendered Starly base stats and learnset tabs",
+      );
+      const hasEvo = await evalPage<boolean>(`(() => {
+        const txt = document.body?.innerText || "";
+        return txt.includes("Staravia") && txt.includes("Staraptor");
+      })()`);
+      assert(hasEvo, "Expected Starly evolution tree to include Staravia and Staraptor");
+
+      await clickButtonByText("TM and HM", "main");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Protect") || (document.body?.innerText || "").includes("Return")`,
+        "TM and HM learnset tab rendered moves",
+      );
+    });
+
+    // 5. Navigating to TrainerView + "Open in Calc" -> DamageCalcWorkspace
+    await step("5. TrainerView + Open in Calc -> DamageCalcWorkspace damage rolls", async () => {
+      await clickButtonByText("Run", "nav[aria-label='Workspace tabs']");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Boss Fights")`,
+        "Returned to Run tab",
+      );
+      await clickByAriaLabel("Open Gardenia");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Gardenia") && (document.body?.innerText || "").includes("Roserade")`,
+        "TrainerView rendered Gardenia",
+      );
+
+      const clickedCalc = await evalPage<boolean>(`(() => {
+        const btn = document.querySelector('button[title^="Open Damage Calc vs"]');
+        if (!btn) return false;
+        btn.click();
+        return true;
+      })()`);
+      assert(clickedCalc, "Could not click Calc button in TrainerView");
+
+      await waitFor(
+        `Boolean(document.querySelector('[aria-label="Field conditions"]')) && (document.body?.textContent || "").includes("Speed Check")`,
+        "DamageCalcWorkspace rendered Field conditions and Speed Check",
+      );
+
+      await waitFor(
+        `/\\d+(?:\\.\\d+)?%\\s*[–-]\\s*\\d+(?:\\.\\d+)?%/.test(document.body?.textContent || "")`,
+        "DamageCalcWorkspace computed damage roll percentages",
+      );
+
+      await clickButtonByText("Tracker", "[role='group'][aria-label='Workspace mode']");
+      await waitFor(
+        `Boolean(document.querySelector('nav[aria-label="Workspace tabs"]'))`,
+        "Switched back to Tracker workspace",
+      );
+    });
+
+    // 6. OmnisearchModal query & result click
+    await step("6. OmnisearchModal query & result click", async () => {
+      await clickButtonByText("Search Pokémon, trainers, routes, moves, items");
+      await waitFor(
+        `Boolean(document.querySelector('[role="dialog"] input[role="combobox"]'))`,
+        "OmnisearchModal combobox visible",
+      );
+      await evalPage(`(() => {
+        const input = document.querySelector('[role="dialog"] input[role="combobox"]');
+        input.focus();
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+        setter.call(input, "Garchomp");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      })()`);
+      await waitFor(
+        `Array.from(document.querySelectorAll('[role="dialog"] [role="option"]')).some(el => (el.textContent || "").includes("Garchomp"))`,
+        "Omnisearch results show Garchomp",
+      );
+      const clickedOption = await evalPage<string | null>(`(() => {
+        const opts = Array.from(document.querySelectorAll('[role="dialog"] [role="option"]'));
+        const opt = opts.find(el => (el.textContent || "").includes("Garchomp"));
+        if (!opt) return null;
+        const txt = (opt.textContent || "").trim();
+        opt.click();
+        return txt;
+      })()`);
+      assert(clickedOption, "Could not click Garchomp in OmnisearchModal");
+      await waitFor(
+        `(document.body?.textContent || "").includes("Garchomp") && (document.body?.textContent || "").includes("Base stats")`,
+        "PokemonView opened for Garchomp (clicked: " + clickedOption + ")",
+      );
+    });
+
+    // 7. SaveImportModal opening
+    await step("7. SaveImportModal opening", async () => {
+      await clickButtonByText("Run", "nav[aria-label='Workspace tabs']");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Sync Save")`,
+        "RunView Sync Save button visible",
+      );
+      await clickButtonByText("Sync Save");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Sync Native Save File") && (document.body?.innerText || "").includes("Choose Save File")`,
+        "SaveImportModal opened",
+      );
+      await clickButtonByText("Cancel", "[role='dialog']");
+      await waitFor(
+        `!(document.body?.innerText || "").includes("Sync Native Save File")`,
+        "SaveImportModal closed",
+      );
+    });
+
+    // 8. SettingsDrawer theme switch
+    await step("8. SettingsDrawer theme switch", async () => {
+      const beforeTheme = await evalPage<string>(
+        `document.documentElement.dataset.theme || ""`,
+      );
+      await clickByAriaLabel("Open Appearance and Settings");
+      await waitFor(
+        `(document.body?.innerText || "").includes("Appearance & Settings")`,
+        "SettingsDrawer opened",
+      );
+      await clickButtonByText("Hoenn Emerald", "[role='dialog']");
+      await waitFor(
+        `document.documentElement.dataset.theme === "emerald"`,
+        "Theme switched to emerald",
+      );
+      assert(beforeTheme !== "emerald", "Theme should change from initial theme");
+      await clickButtonByText("Done", "[role='dialog']");
+      await waitFor(
+        `!(document.body?.innerText || "").includes("Appearance & Settings")`,
+        "SettingsDrawer closed",
+      );
+    });
+
+    // 9. HallOfFame / winning run export check
+    await step("9. HallOfFame / winning run export check", async () => {
+      // Enable Elite Four & Champion bosses checkbox on RunView
+      const toggledE4 = await evalPage<boolean>(`(() => {
+        const labels = Array.from(document.querySelectorAll("label"));
+        const lbl = labels.find(l => (l.textContent || "").includes("Show Elite Four & Champion"));
+        const input = lbl?.querySelector("input[type='checkbox']");
+        if (!input) return false;
+        if (!input.checked) input.click();
+        return true;
+      })()`);
+      assert(toggledE4, "Could not toggle Show Elite Four & Champion");
+
+      await waitFor(
+        `Boolean(document.querySelector('button[aria-label="Open Cynthia"]'))`,
+        "Champion Cynthia card visible",
+      );
+
+      const defeatedCynthia = await evalPage<boolean>(`(() => {
+        const openBtn = document.querySelector('button[aria-label="Open Cynthia"]');
+        const defeatBtn = openBtn?.parentElement?.querySelector('button[title="Mark as defeated"]');
+        if (!defeatBtn) return false;
+        defeatBtn.click();
+        return true;
+      })()`);
+      assert(defeatedCynthia, "Could not mark Cynthia as defeated");
+
+      // Champion defeat opens HallOfFameModal directly
+      await waitFor(
+        `(document.body?.textContent || "").includes("Hall of Fame · Run Cleared") && (document.body?.textContent || "").includes("Save & Open Hall of Fame")`,
+        "HallOfFameModal opened",
+      );
+      await clickButtonByText("Save & Open Hall of Fame");
+
+      await waitFor(
+        `(document.body?.textContent || "").includes("Champion Squad") && (document.body?.textContent || "").includes("Inspect JSON")`,
+        "HallOfFameView rendered",
+      );
+
+      await clickButtonByText("Inspect JSON", "main");
+      await waitFor(
+        `Boolean(document.querySelector("main pre")) && (document.querySelector("main pre")?.textContent || "").includes("lockelab-winning-run/v1")`,
+        "Winning run export JSON preview valid",
+      );
+
+      const exportedRaw = await evalPage<string>(
+        `document.querySelector("main pre")?.textContent || ""`,
+      );
+      const parsedExport = JSON.parse(exportedRaw);
+      assert(parsedExport.schema === "lockelab-winning-run/v1", "Export schema mismatch");
+      assert(parsedExport.run?.gameId === "platinum", "Export run.gameId mismatch");
+    });
+
+    assert(consoleErrors.length === 0, `Console errors detected:\n${consoleErrors.join("\n")}`);
+    assert(pageExceptions.length === 0, `Uncaught page exceptions:\n${pageExceptions.join("\n")}`);
+    assert(localHttpErrors.length === 0, `Local HTTP >=400 errors:\n${localHttpErrors.join("\n")}`);
+
+    console.log("\nALL E2E CHECKS PASSED (0 console errors, 0 page errors)");
+  } finally {
+    cdp.close();
+    proc.kill();
+    rmSync(userDataDir, { recursive: true, force: true });
+    server.stop(true);
+  }
+}
+
+await main();
