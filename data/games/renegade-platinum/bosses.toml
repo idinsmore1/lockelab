@@ -1,0 +1,642 @@
+# Boss metadata, level caps, and major story battles for Pokémon Renegade Platinum.
+
+[rival-1-turtwig-r201]
+location_id = "sinnoh-route-201"
+is_boss = true
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Barry #1"
+
+[rival-1-chimchar-r201]
+location_id = "sinnoh-route-201"
+is_boss = true
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Barry #1"
+
+[rival-1-piplup-r201]
+location_id = "sinnoh-route-201"
+is_boss = true
+boss_category = "rival"
+story_order = 1
+notes = "Route 201 — Rival Barry #1"
+
+[pkmn-trainer-dawn7]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Dawn #1 (Piplup)"
+
+[pkmn-trainer-dawn8]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Dawn #1 (Turtwig)"
+
+[pkmn-trainer-dawn9]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Dawn #1 (Chimchar)"
+
+[pkmn-trainer-lucas7]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Lucas #1 (Piplup)"
+
+[pkmn-trainer-lucas8]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Lucas #1 (Turtwig)"
+
+[pkmn-trainer-lucas9]
+location_id = "sinnoh-route-202"
+is_boss = true
+boss_category = "rival"
+story_order = 2
+notes = "Route 202 — Lucas #1 (Chimchar)"
+
+[rival-2-turtwig-r203]
+location_id = "sinnoh-route-203"
+is_boss = true
+boss_category = "rival"
+story_order = 4
+notes = "Route 203 — Rival Barry #2"
+
+[rival-2-chimchar-r203]
+location_id = "sinnoh-route-203"
+is_boss = true
+boss_category = "rival"
+story_order = 4
+notes = "Route 203 — Rival Barry #2"
+
+[rival-2-piplup-r203]
+location_id = "sinnoh-route-203"
+is_boss = true
+boss_category = "rival"
+story_order = 4
+notes = "Route 203 — Rival Barry #2"
+
+[leader-roark]
+location_id = "oreburgh-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 1
+story_order = 5
+badge_number = 1
+level_cap = 16
+specialty_type = "rock"
+notes = "Oreburgh Gym Leader — Coal Badge"
+
+[commander-mars-1-valley-windworks]
+location_id = "valley-windworks"
+is_boss = true
+boss_category = "evil_team"
+story_order = 6
+notes = "Valley Windworks — Team Galactic Commander"
+
+[leader-gardenia]
+location_id = "eterna-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 8
+badge_number = 2
+level_cap = 26
+specialty_type = "grass"
+notes = "Eterna Gym Leader — Forest Badge"
+
+[commander-jupiter-1-eterna]
+location_id = "eterna-city"
+is_boss = true
+boss_category = "evil_team"
+story_order = 9
+notes = "Eterna Galactic Building — Team Galactic Commander"
+
+[story-mira-wayward-cave]
+location_id = "wayward-cave"
+is_boss = true
+boss_category = "story"
+story_order = 10
+notes = "Wayward Cave — Optional Stat Trainer Battle"
+
+[pkmn-trainer-dawn10]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Dawn #2 (Grotle)"
+
+[pkmn-trainer-dawn11]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Dawn #2 (Monferno)"
+
+[pkmn-trainer-dawn12]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Dawn #2 (Prinplup)"
+
+[pkmn-trainer-lucas10]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Lucas #2 (Grotle)"
+
+[pkmn-trainer-lucas11]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Lucas #2 (Monferno)"
+
+[pkmn-trainer-lucas12]
+location_id = "sinnoh-route-207"
+is_boss = true
+boss_category = "rival"
+story_order = 11
+notes = "Route 207 — Lucas #2 (Prinplup)"
+
+[story-aaron-route-208]
+location_id = "sinnoh-route-208"
+is_boss = true
+boss_category = "story"
+story_order = 12
+specialty_type = "bug"
+notes = "Route 208 (Pre-Hearthome) — Elite Four Aaron Story Battle"
+
+[leader-fantina]
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 13
+badge_number = 3
+level_cap = 33
+specialty_type = "ghost"
+notes = "Hearthome Gym Leader — Relic Badge"
+
+[rival-3-turtwig-hearthome]
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "rival"
+story_order = 14
+notes = "Hearthome City — Rival Barry #3"
+
+[rival-3-chimchar-hearthome]
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "rival"
+story_order = 14
+notes = "Hearthome City — Rival Barry #3"
+
+[rival-3-piplup-hearthome]
+location_id = "hearthome-city"
+is_boss = true
+boss_category = "rival"
+story_order = 14
+notes = "Hearthome City — Rival Barry #3"
+
+[commander-saturn-1-backlot]
+location_id = "sinnoh-route-212"
+is_boss = true
+boss_category = "evil_team"
+story_order = 15
+notes = "Pokémon Mansion (Route 212) — Team Galactic Commander"
+
+[leader-maylene]
+location_id = "veilstone-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 4
+story_order = 16
+badge_number = 4
+level_cap = 39
+specialty_type = "fighting"
+notes = "Veilstone Gym Leader — Cobble Badge"
+
+[rival-4-turtwig-pastoria]
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "rival"
+story_order = 17
+notes = "Pastoria City — Rival Barry #4"
+
+[rival-4-chimchar-pastoria]
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "rival"
+story_order = 17
+notes = "Pastoria City — Rival Barry #4"
+
+[rival-4-piplup-pastoria]
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "rival"
+story_order = 17
+notes = "Pastoria City — Rival Barry #4"
+
+[story-darach-pal-park]
+location_id = "sinnoh-route-221"
+is_boss = true
+boss_category = "story"
+story_order = 21
+notes = "Pal Park (Route 221) — Castle Valet Darach"
+
+[rival-5-turtwig-canalave]
+location_id = "canalave-city"
+is_boss = true
+boss_category = "rival"
+story_order = 22
+notes = "Canalave City — Rival Barry #5"
+
+[rival-5-piplup-canalave]
+location_id = "canalave-city"
+is_boss = true
+boss_category = "rival"
+story_order = 22
+notes = "Canalave City — Rival Barry #5"
+
+[rival-6-turtwig-league]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "rival"
+story_order = 33
+notes = "Pokémon League — Rival Barry #6"
+
+[rival-6-chimchar-league]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "rival"
+story_order = 33
+notes = "Pokémon League — Rival Barry #6"
+
+[rival-6-piplup-league]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "rival"
+story_order = 33
+notes = "Pokémon League — Rival Barry #6"
+
+[elite-four-aaron]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 9
+story_order = 34
+level_cap = 72
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1 (Team 1 of 4)"
+
+[elite-four-aaron4]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 34
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1 (Team 2 of 4)"
+
+[elite-four-aaron5]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 34
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1 (Team 3 of 4)"
+
+[elite-four-aaron6]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 34
+specialty_type = "bug"
+notes = "Sinnoh Elite Four #1 (Team 4 of 4)"
+
+[elite-four-bertha]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 10
+story_order = 35
+level_cap = 73
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2 (Team 1 of 4)"
+
+[elite-four-bertha3]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 35
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2 (Team 2 of 4)"
+
+[elite-four-bertha4]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 35
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2 (Team 3 of 4)"
+
+[elite-four-bertha5]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 35
+specialty_type = "ground"
+notes = "Sinnoh Elite Four #2 (Team 4 of 4)"
+
+[elite-four-flint]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 11
+story_order = 36
+level_cap = 74
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3 (Team 1 of 4)"
+
+[elite-four-flint4]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 36
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3 (Team 2 of 4)"
+
+[elite-four-flint5]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 36
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3 (Team 3 of 4)"
+
+[elite-four-flint6]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 36
+specialty_type = "fire"
+notes = "Sinnoh Elite Four #3 (Team 4 of 4)"
+
+[elite-four-lucian]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 12
+story_order = 37
+level_cap = 75
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4 (Team 1 of 4)"
+
+[elite-four-lucian3]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 37
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4 (Team 2 of 4)"
+
+[elite-four-lucian4]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 37
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4 (Team 3 of 4)"
+
+[elite-four-lucian5]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "elite_four"
+story_order = 37
+specialty_type = "psychic"
+notes = "Sinnoh Elite Four #4 (Team 4 of 4)"
+
+[champion-cynthia]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+boss_order = 13
+story_order = 38
+level_cap = 78
+notes = "Sinnoh League Champion (Team 1 of 4)"
+
+[champion-cynthia3]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+story_order = 38
+notes = "Sinnoh League Champion (Team 2 of 4)"
+
+[champion-cynthia4]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+story_order = 38
+notes = "Sinnoh League Champion (Team 3 of 4)"
+
+[champion-cynthia5]
+location_id = "sinnoh-pokemon-league"
+is_boss = true
+boss_category = "champion"
+story_order = 38
+notes = "Sinnoh League Champion (Team 4 of 4)"
+
+[story-steven-oreburgh]
+location_id = "oreburgh-city"
+is_boss = true
+boss_category = "story"
+story_order = 41
+specialty_type = "steel"
+notes = "Oreburgh City — Post-Game Champion Steven"
+
+[leader-byron]
+location_id = "canalave-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 6
+story_order = 24
+badge_number = 6
+level_cap = 53
+specialty_type = "steel"
+notes = "Canalave Gym Leader — Mine Badge"
+
+[leader-wake]
+location_id = "pastoria-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 5
+story_order = 18
+badge_number = 5
+level_cap = 44
+specialty_type = "water"
+notes = "Pastoria Gym Leader — Fen Badge"
+
+[leader-candice]
+location_id = "snowpoint-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 7
+story_order = 27
+badge_number = 7
+level_cap = 56
+specialty_type = "ice"
+notes = "Snowpoint Gym Leader — Icicle Badge"
+
+[leader-volkner]
+location_id = "sunyshore-city"
+is_boss = true
+boss_category = "gym"
+boss_order = 8
+story_order = 32
+badge_number = 8
+level_cap = 62
+specialty_type = "electric"
+notes = "Sunyshore Gym Leader — Beacon Badge"
+
+[galactic-boss-cyrus-2-hq]
+location_id = "veilstone-city"
+is_boss = true
+boss_category = "evil_team"
+story_order = 28
+notes = "Galactic HQ — Team Galactic Boss"
+
+[galactic-boss-cyrus-3-distortion]
+location_id = "spear-pillar"
+is_boss = true
+boss_category = "evil_team"
+story_order = 31
+notes = "Distortion World — Team Galactic Boss"
+
+[commander-mars-2-lake-verity]
+location_id = "lake-verity"
+is_boss = true
+boss_category = "evil_team"
+story_order = 26
+notes = "Lake Verity — Team Galactic Commander"
+
+[commander-jupiter-2-spear-pillar]
+location_id = "spear-pillar"
+is_boss = true
+boss_category = "evil_team"
+story_order = 30
+notes = "Spear Pillar — Team Galactic Commander (Multi Battle)"
+
+[commander-saturn-2-lake-valor]
+location_id = "lake-valor"
+is_boss = true
+boss_category = "evil_team"
+story_order = 25
+notes = "Valor Cavern — Team Galactic Commander"
+
+[commander-saturn-3-hq]
+location_id = "veilstone-city"
+is_boss = true
+boss_category = "evil_team"
+story_order = 29
+notes = "Galactic HQ — Team Galactic Commander"
+
+[rival-5-chimchar-canalave]
+location_id = "canalave-city"
+is_boss = true
+boss_category = "rival"
+story_order = 22
+notes = "Canalave City — Rival Barry #5"
+
+[commander-mars-3-spear-pillar]
+location_id = "spear-pillar"
+is_boss = true
+boss_category = "evil_team"
+story_order = 30
+notes = "Spear Pillar — Team Galactic Commander (Multi Battle)"
+
+[galactic-boss-cyrus-1-celestic]
+location_id = "celestic-town"
+is_boss = true
+boss_category = "evil_team"
+story_order = 20
+notes = "Celestic Ruins — Team Galactic Boss"
+
+[pkmn-trainer-dawn13]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Dawn #3 (Torterra)"
+
+[pkmn-trainer-dawn14]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Dawn #3 (Infernape)"
+
+[pkmn-trainer-dawn15]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Dawn #3 (Empoleon)"
+
+[pkmn-trainer-lucas13]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Lucas #3 (Torterra)"
+
+[pkmn-trainer-lucas14]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Lucas #3 (Infernape)"
+
+[pkmn-trainer-lucas15]
+location_id = "sinnoh-route-210"
+is_boss = true
+boss_category = "rival"
+story_order = 19
+notes = "Route 210 North — Lucas #3 (Empoleon)"
+
+[story-riley-iron-island]
+location_id = "iron-island"
+is_boss = true
+boss_category = "story"
+story_order = 23
+notes = "Iron Island — Stat Trainer Riley"
+
+[story-marley-victory-road]
+location_id = "sinnoh-victory-road"
+is_boss = true
+boss_category = "story"
+story_order = 39
+notes = "Victory Road East — Stat Trainer Marley"
+
+[story-buck-route-227]
+location_id = "sinnoh-route-227"
+is_boss = true
+boss_category = "story"
+story_order = 40
+notes = "Route 227 — Stat Trainer Buck"
+
+[story-cheryl-eterna-forest]
+location_id = "eterna-forest"
+is_boss = true
+boss_category = "story"
+story_order = 7
+notes = "Eterna Forest — Optional Stat Trainer Battle"
