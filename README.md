@@ -94,7 +94,7 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9**—ea
 | **Gen 1** | Red, Blue, Yellow |
 | **Gen 2** | Gold, Silver, Crystal |
 | **Gen 3** | Ruby, Sapphire, Emerald, FireRed, LeafGreen |
-| **Gen 4** | Diamond, Pearl, Platinum, HeartGold, SoulSilver *(+ `renegade-platinum-demo` overlay)* |
+| **Gen 4** | Diamond, Pearl, Platinum, HeartGold, SoulSilver |
 | **Gen 5** | Black, White, Black 2, White 2 |
 | **Gen 6** | X, Y, Omega Ruby, Alpha Sapphire |
 | **Gen 7** | Sun, Moon, Ultra Sun, Ultra Moon |
