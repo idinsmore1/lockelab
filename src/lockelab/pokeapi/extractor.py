@@ -94,17 +94,19 @@ def extract_game_data(csv_dir: Path, binding: PokeApiBindingToml) -> ExtractedPo
     stat_key = {s: _STAT_KEYS[k] for s, k in rows("stats.csv", "id,identifier") if k in _STAT_KEYS}
     loc_slug, loc_name = imap("locations.csv"), en("location_names.csv", "location_id")
 
+    type_gen = binding.type_chart_generation or gen
     t_names = en("type_names.csv", "type_id")
     vt = [(t, s, dc) for t, s, g, dc in rows(
         "types.csv", "id,identifier,generation_id,damage_class_id"
-    ) if s not in {"unknown", "shadow"} and int(g) <= gen]
+    ) if s not in {"unknown", "shadow"} and int(g) <= type_gen]
     type_slug = {t: s for t, s, _ in vt}
     eff = {(dt, tt): int(df) for dt, tt, df in rows(
         "type_efficacy.csv", "damage_type_id,target_type_id,damage_factor"
     ) if dt in type_slug and tt in type_slug}
     eff.update({k: int(v[0][2]) for k, v in _past(
         ld, "type_efficacy_past.csv", "damage_type_id,target_type_id,damage_factor,generation_id",
-        gen, lambda r: (r[0], r[1]), lambda r: r[0] in type_slug and r[1] in type_slug).items()})
+        type_gen, lambda r: (r[0], r[1]),
+        lambda r: r[0] in type_slug and r[1] in type_slug).items()})
     types_out = {s: b.TypeEntry(name=t_names.get(tid, humanize_slug(s)),
         damage_relations=b.TypeDamageRelations(
             double_damage_to=[s2 for t2, s2, _ in vt if eff.get((tid, t2), 100) == 200],
@@ -176,9 +178,11 @@ def extract_game_data(csv_dir: Path, binding: PokeApiBindingToml) -> ExtractedPo
     for iid, slug, cid in rows("items.csv", "id,identifier,category_id"):
         it_slug[iid], it_name[iid] = slug, (name := it_names.get(iid, humanize_slug(slug)))
         if (icat := it_cats.get(cid, "")) in _ITEM_CATS and (
-            icat not in {"mega-stones", "z-crystals"} if gen >= 9
-            else (iid in valid_ids and icat not in _GEN2_SKIP) if gen == 2
-            else (iid in valid_ids or (is_oras and icat == "mega-stones" and iid in gen7_ids))):
+            (binding.include_mega_stones and icat == "mega-stones")
+            or (icat not in {"mega-stones", "z-crystals"} if gen >= 9
+                else (iid in valid_ids and icat not in _GEN2_SKIP) if gen == 2
+                else (iid in valid_ids
+                      or (is_oras and icat == "mega-stones" and iid in gen7_ids)))):
             items_out[slug] = b.ItemEntry(name=name, category=icat,
                                           short_effect=clean_prose(it_prose.get(iid, "")))
     sp_rows = list(rows("pokemon_species.csv", "id,identifier,generation_id,"
@@ -198,7 +202,8 @@ def extract_game_data(csv_dir: Path, binding: PokeApiBindingToml) -> ExtractedPo
         if (sp := sp_by_id.get(sp_id)) is not None and (slug in extra or (int(sp[2]) <= gen and (
             is_def == "1" or ((f := forms.get(pid)) is not None
             and (vg_g_v := vg_g.get(f[2])) is not None and vg_g_v <= gen
-            and (vg_o_v := vg_o.get(f[2])) is not None and vg_o_v <= vg_ord)))):
+            and (binding.include_all_forms
+                 or ((vg_o_v := vg_o.get(f[2])) is not None and vg_o_v <= vg_ord)))))):
             included.append((pid, slug, sp_id, is_def))
             forms_by_sp[sp_id].append(slug)
     pids = {r[0] for r in included}

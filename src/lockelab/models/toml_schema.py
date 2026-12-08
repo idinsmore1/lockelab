@@ -16,6 +16,9 @@ class PokeApiBindingToml(b._Strict):
     region: str
     pokedex: str | None = None
     include_extra_forms: list[str] = Field(default_factory=list)
+    type_chart_generation: int | None = Field(default=None, ge=1, le=9)
+    include_mega_stones: bool = False
+    include_all_forms: bool = False
 
 class SpriteConfigToml(b._Strict):
     url_template: str
@@ -52,13 +55,22 @@ class LearnsetPatch(b._Strict):
     egg_remove: list[str] = Field(default_factory=list)
 
 class PokemonPatchToml(b._Strict):
+    id: int | None = Field(default=None, ge=1)
+    species_id: int | None = Field(default=None, ge=1)
+    species_slug: str | None = None
+    regional_dex: int | None = None
     name: str | None = None
     display_name: str | None = None
     form_name: str | None = None
     aliases: list[str] | None = None
+    is_default_form: bool | None = None
+    is_mega: bool | None = None
+    is_battle_only: bool | None = None
+    other_forms: list[str] | None = None
     types: list[str] | None = None
     abilities: list[str] | None = None
     base_stats: BaseStatsPatch | None = None
+    ev_yield: dict[str, int] | None = None
     capture_rate: int | None = Field(default=None, ge=0, le=255)
     growth_rate: str | None = None
     evolutions: list[b.EvolutionStep] | None = None
@@ -73,6 +85,19 @@ class MovePatchToml(b._Strict):
     pp: int | None = Field(default=None, ge=1)
     priority: int | None = None
     short_effect: str | None = None
+
+class AbilityPatchToml(b._Strict):
+    name: str | None = None
+    short_effect: str | None = None
+
+class ItemPatchToml(b._Strict):
+    name: str | None = None
+    category: str | None = None
+    short_effect: str | None = None
+
+class TypePatchToml(b._Strict):
+    name: str | None = None
+    damage_relations: b.TypeDamageRelations | None = None
 
 class LocationPatchToml(b._Strict):
     name: str | None = None
@@ -90,5 +115,8 @@ class GameTomlConfig(b._Strict):
     game: GameManifestToml
     pokemon: dict[str, PokemonPatchToml] = Field(default_factory=dict)
     moves: dict[str, MovePatchToml] = Field(default_factory=dict)
+    abilities: dict[str, AbilityPatchToml] = Field(default_factory=dict)
+    items: dict[str, ItemPatchToml] = Field(default_factory=dict)
+    types: dict[str, TypePatchToml] = Field(default_factory=dict)
     locations: dict[str, LocationPatchToml] = Field(default_factory=dict)
     trainers: dict[str, TrainerPatchToml] = Field(default_factory=dict)

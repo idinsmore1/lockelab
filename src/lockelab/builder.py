@@ -111,19 +111,75 @@ def validate_bundle_integrity(bundle: b.GameBundle) -> None:
     if errors:
         raise BundleValidationError(errors)
 
+def _create_pokemon(slug: str, patch: ts.PokemonPatchToml) -> b.PokemonEntry:
+    over = patch.model_dump(exclude_none=True, exclude={"base_stats", "learnset"})
+    if patch.base_stats is not None:
+        over["base_stats"] = patch.base_stats.model_dump(exclude_none=True)
+    if (lp := patch.learnset) is not None:
+        over["learnset"] = b.Learnset(
+            level_up=lp.level_up if lp.level_up is not None else list(lp.level_up_add),
+            machine=sorted(set(lp.machine if lp.machine is not None else lp.machine_add)),
+            tutor=sorted(set(lp.tutor if lp.tutor is not None else lp.tutor_add)),
+            egg=sorted(set(lp.egg if lp.egg is not None else lp.egg_add)),
+        )
+    over.setdefault("species_slug", slug)
+    over.setdefault("species_id", over.get("id"))
+    if "name" in over:
+        over.setdefault("display_name", over["name"])
+    over.setdefault("capture_rate", 45)
+    over.setdefault("growth_rate", "medium")
+    return b.PokemonEntry.model_validate(over)
+
+
 def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.GameBundle:
     """Compile a game's TOML definition + PokeAPI baseline into a validated GameBundle."""
     cfg = load_game_toml(games_dir, game_id)
     base = extract_game_data(csv_dir, cfg.game.pokeapi)
     moves, pokemon, locations = dict(base.moves), dict(base.pokemon), dict(base.locations)
+    abilities, items, types = dict(base.abilities), dict(base.items), dict(base.types)
+    for slug, tp in cfg.types.items():
+        ov = tp.model_dump(exclude_none=True)
+        if slug in types:
+            types[slug] = _apply_patch(types[slug], "type", slug, ov)
+        else:
+            try:
+                types[slug] = b.TypeEntry.model_validate({"name": humanize_slug(slug), **ov})
+            except Exception as exc:
+                msg = f"Cannot create type '{slug}' in '{game_id}': {exc}"
+                raise BundleValidationError([msg]) from exc
+    for slug, ap in cfg.abilities.items():
+        ov = ap.model_dump(exclude_none=True)
+        if slug in abilities:
+            abilities[slug] = _apply_patch(abilities[slug], "ability", slug, ov)
+        else:
+            abilities[slug] = b.AbilityEntry.model_validate({"name": humanize_slug(slug), **ov})
+    for slug, ip in cfg.items.items():
+        ov = ip.model_dump(exclude_none=True)
+        if slug in items:
+            items[slug] = _apply_patch(items[slug], "item", slug, ov)
+        else:
+            items[slug] = b.ItemEntry.model_validate(
+                {"name": humanize_slug(slug), "category": "other", **ov}
+            )
     for slug, mp in cfg.moves.items():
-        if slug not in moves:
-            raise BundleValidationError([f"Cannot patch unknown move '{slug}' in '{game_id}'"])
-        moves[slug] = _apply_patch(moves[slug], "move", slug, mp.model_dump(exclude_none=True))
+        ov = mp.model_dump(exclude_none=True)
+        if slug in moves:
+            moves[slug] = _apply_patch(moves[slug], "move", slug, ov)
+        else:
+            try:
+                moves[slug] = b.MoveEntry.model_validate(ov)
+            except Exception as exc:
+                msg = f"Cannot patch unknown move '{slug}' in '{game_id}': {exc}"
+                raise BundleValidationError([msg]) from exc
     for slug, pp in cfg.pokemon.items():
-        if slug not in pokemon:
-            raise BundleValidationError([f"Cannot patch unknown pokemon '{slug}' in '{game_id}'"])
-        pokemon[slug] = _apply_pokemon(slug, pokemon[slug], pp)
+        if slug in pokemon:
+            pokemon[slug] = _apply_pokemon(slug, pokemon[slug], pp)
+        else:
+            try:
+                pokemon[slug] = _create_pokemon(slug, pp)
+            except Exception as exc:
+                msg = f"Cannot patch unknown pokemon '{slug}' in '{game_id}': {exc}"
+                raise BundleValidationError([msg]) from exc
     for slug, lp in cfg.locations.items():
         ov, lb = lp.model_dump(exclude_none=True), locations.get(slug)
         if lb is not None and lp.encounters is not None:
@@ -148,8 +204,8 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
         version_group=pk.version_group, region=pk.region, pokedex=pk.pokedex,
         sprite_url_template=g.sprites.url_template, default_rules=list(g.default_rules),
         sprite_fallback_url_template=g.sprites.fallback_url_template),
-        pokemon=pokemon, moves=moves, abilities=base.abilities, types=base.types,
-        items=base.items, natures=base.natures, locations=locations, trainers=trainers)
+        pokemon=pokemon, moves=moves, abilities=abilities, types=types,
+        items=items, natures=base.natures, locations=locations, trainers=trainers)
     validate_bundle_integrity(bundle)
     return bundle
 

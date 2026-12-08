@@ -14,7 +14,8 @@ ADDITIVE_LEARNSET_FIELDS = frozenset(
 )
 _MANIFEST = frozenset({"id", "name", "extends", "pokeapi", "sprites", "default_rules"})
 _MODULES = (
-    ("pokemon.toml", "pokemon"), ("moves.toml", "moves"), ("routes.toml", "locations"),
+    ("pokemon.toml", "pokemon"), ("moves.toml", "moves"), ("abilities.toml", "abilities"),
+    ("items.toml", "items"), ("types.toml", "types"), ("routes.toml", "locations"),
     ("locations.toml", "locations"), ("trainers.toml", "trainers"), ("bosses.toml", "trainers"),
 )
 
@@ -58,7 +59,10 @@ def _resolve(games_dir: Path, gid: str, visited: list[str]) -> dict[str, Any]:
     merged = deep_merge(_resolve(games_dir, ext, [*visited, gid]) if ext else {}, norm)
     for fn, sec in _MODULES:
         if (p := gdir / fn).is_file():
-            merged = deep_merge(merged, {sec: tomllib.loads(p.read_text(encoding="utf-8"))})
+            data = tomllib.loads(p.read_text(encoding="utf-8"))
+            if data.pop("_replace", False) is True:
+                merged[sec] = {}
+            merged = deep_merge(merged, {sec: data})
     if isinstance(merged.get("game"), dict):
         merged["game"]["extends"] = ext
     return merged

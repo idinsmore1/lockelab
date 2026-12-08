@@ -318,7 +318,8 @@ function computeEffectiveSpeed(
 export function calculateMatchup(
   bundle: GameBundle, player: CalcPokemonState, opponent: CalcPokemonState, field: CalcFieldState = DEFAULT_FIELD_STATE,
 ): MatchupCalcResult {
-  const genNum = clampInt(bundle.meta.generation, 1, 9) as GenerationNum;
+  const rawGen = clampInt(bundle.meta.generation, 1, 9);
+  const genNum = (rawGen < 6 && "fairy" in bundle.types ? 6 : rawGen) as GenerationNum;
   const gen = Generations.get(genNum);
   const playerMon = buildSmogonPokemon(gen, bundle, player);
   const opponentMon = buildSmogonPokemon(gen, bundle, opponent);
