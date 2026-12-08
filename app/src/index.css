@@ -1169,6 +1169,26 @@
   will-change: transform;
 }
 
+@keyframes cePwaUpdateEnter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.ce-pwa-update-enter {
+  animation: cePwaUpdateEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  box-shadow:
+    0 20px 40px -12px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--ce-accent) 40%, transparent),
+    0 0 28px -4px color-mix(in srgb, var(--ce-accent) 45%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beaten-star-particle {
     animation: none;
@@ -1180,7 +1200,8 @@
   .shortcut-key-pulse,
   .shortcut-success-pop,
   .ce-sheet-enter,
-  .ce-toast-countdown {
+  .ce-toast-countdown,
+  .ce-pwa-update-enter {
     animation: none;
   }
 }
