@@ -258,18 +258,22 @@ export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: Tra
   return wrap(pickGenderedClass(rawClassSlug, toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "")));
 }
 
-const applyTemplate = (template: string, pokemon: Pick<PokemonEntry, "id" | "species_slug">): string =>
-  template.replaceAll("{id}", String(pokemon.id)).replaceAll("{slug}", pokemon.species_slug);
+const spriteNumericId = (pokemon: { id: number; species_id?: number }): number =>
+  pokemon.id >= 20000 && pokemon.species_id ? pokemon.species_id : pokemon.id;
 
-export function getPokemonSpriteUrls(meta: GameMeta, pokemon: Pick<PokemonEntry, "id" | "species_slug">): PokemonSpriteUrls {
+const applyTemplate = (template: string, pokemon: Pick<PokemonEntry, "id" | "species_slug"> & { species_id?: number }): string =>
+  template.replaceAll("{id}", String(spriteNumericId(pokemon))).replaceAll("{slug}", pokemon.species_slug);
+
+export function getPokemonSpriteUrls(meta: GameMeta, pokemon: Pick<PokemonEntry, "id" | "species_slug"> & { species_id?: number }): PokemonSpriteUrls {
   return { primary: applyTemplate(meta.sprite_url_template, pokemon), fallback: applyTemplate(meta.sprite_fallback_url_template, pokemon) };
 }
 
-export function getPokemonBoxIconUrls(pokemon: Pick<PokemonEntry, "id"> & { slug?: string; species_slug?: string }): PokemonSpriteUrls {
-  const pokeApi = `${POKEAPI_SPRITE_BASE}/pokemon/${pokemon.id}.png`;
+export function getPokemonBoxIconUrls(pokemon: Pick<PokemonEntry, "id"> & { slug?: string; species_slug?: string; species_id?: number }): PokemonSpriteUrls {
+  const numericId = spriteNumericId(pokemon);
+  const pokeApi = `${POKEAPI_SPRITE_BASE}/pokemon/${numericId}.png`;
   const slug = pokemon.slug?.trim().toLowerCase() || pokemon.species_slug?.trim().toLowerCase();
   if (slug) return { primary: `https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/${slug}.png`, fallback: pokeApi };
-  return { primary: pokemon.id <= 807 ? `${POKEAPI_SPRITE_BASE}/pokemon/versions/generation-vii/icons/${pokemon.id}.png` : pokeApi, fallback: pokeApi };
+  return { primary: numericId <= 807 ? `${POKEAPI_SPRITE_BASE}/pokemon/versions/generation-vii/icons/${numericId}.png` : pokeApi, fallback: pokeApi };
 }
 
 export function getItemSpriteUrls(itemSlug: string): PokemonSpriteUrls {
@@ -278,5 +282,9 @@ export function getItemSpriteUrls(itemSlug: string): PokemonSpriteUrls {
 }
 
 export function getGameLogoUrl(gameId: string, extendsId?: string | null): string | null {
-  return bgUrl(BULBAGARDEN_GAME_LOGO_PATHS[gameId] ?? (extendsId ? BULBAGARDEN_GAME_LOGO_PATHS[extendsId] : undefined));
+  const path =
+    BULBAGARDEN_GAME_LOGO_PATHS[gameId] ??
+    (extendsId ? BULBAGARDEN_GAME_LOGO_PATHS[extendsId] : undefined) ??
+    (gameId.startsWith("radical-red") ? BULBAGARDEN_GAME_LOGO_PATHS.firered : undefined);
+  return bgUrl(path);
 }
