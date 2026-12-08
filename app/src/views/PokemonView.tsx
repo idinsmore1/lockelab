@@ -3,32 +3,24 @@ import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
+import { Card, NotFoundCard, StatBar } from "../components/ui";
 import { formatGrowthRate, formatMethodName, formatStatName, type DerivedDexIndex } from "../data/dex";
 import { buildEvolutionTree } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_LABELS } from "../data/stats";
 import { useSettingsStore } from "../state/settingsStore";
-import type { GameBundle, MoveCategory, PokemonEntry } from "../types/bundle";
+import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 
 export interface PokemonViewProps {
-  bundle: GameBundle;
-  dexIndex: DerivedDexIndex;
-  run: RunState;
-  pokemonSlug: string;
+  bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; pokemonSlug: string;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onEditPokemonSet?: (locationId: string) => void;
 }
 
 type MoveTabKey = "level_up" | "machine" | "tutor" | "egg";
-interface DisplayMoveRow {
-  key: string;
-  moveSlug: string;
-  level: number | null;
-}
+interface DisplayMoveRow { key: string; moveSlug: string; level: number | null; move?: MoveEntry; moveName: string; }
 
-const STAT_ROWS = STAT_KEYS.map((key) => ({ key, label: STAT_LABELS[key] }));
-const STAT_BAR_MAX = 180;
 const CATEGORY_LABELS: Record<MoveCategory, string> = { physical: "Physical", special: "Special", status: "Status" };
 const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string }> = [
   { key: "level_up", label: "Level up", methodLabel: "Level-up" },
@@ -36,80 +28,38 @@ const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string
   { key: "tutor", label: "Tutor", methodLabel: "Move Tutor" },
   { key: "egg", label: "Egg", methodLabel: "Egg Move" },
 ];
-
-const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
-const formatDexNumber = (num: number): string => String(num).padStart(3, "0");
-
 const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2 };
+const toTitle = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
+const pad3 = (n: number): string => String(n).padStart(3, "0");
 
-function findRunEncounterForFamily(
-  dexIndex: DerivedDexIndex,
-  run: RunState,
-  pokemonSlug: string,
-): EncounterRecord | null {
-  const caught = Object.values(run.encounters).filter(
-    (rec): rec is EncounterRecord & { pokemonSlug: string } =>
-      rec.outcome === "caught" && Boolean(rec.pokemonSlug),
-  );
-  const byPriority = (a: EncounterRecord, b: EncounterRecord) =>
-    STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
-
-  const exact = caught.filter((rec) => rec.pokemonSlug === pokemonSlug).sort(byPriority);
-  if (exact.length > 0) return exact[0];
-
-  const targetRoot = dexIndex.familyRootByPokemon[pokemonSlug] ?? pokemonSlug;
-  const family = caught
-    .filter((rec) => (dexIndex.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug) === targetRoot)
-    .sort(byPriority);
-  return family[0] ?? null;
+function findRunEncounterForFamily(dexIndex: DerivedDexIndex, run: RunState, slug: string): EncounterRecord | null {
+  const caught = Object.values(run.encounters).filter((r): r is EncounterRecord & { pokemonSlug: string } => r.outcome === "caught" && Boolean(r.pokemonSlug));
+  const byPri = (a: EncounterRecord, b: EncounterRecord) => STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
+  const root = dexIndex.familyRootByPokemon[slug] ?? slug;
+  return caught.filter((r) => r.pokemonSlug === slug).sort(byPri)[0]
+    ?? caught.filter((r) => (dexIndex.familyRootByPokemon[r.pokemonSlug] ?? r.pokemonSlug) === root).sort(byPri)[0] ?? null;
 }
 
-function getStatBarColor(value: number): string {
-  if (value < 30) return "bg-red-500";
-  if (value < 60) return "bg-orange-500";
-  if (value < 90) return "bg-amber-400";
-  if (value < 120) return "bg-lime-500";
-  if (value < 150) return "bg-emerald-500";
-  return "bg-cyan-500";
-}
-
-function getDefaultMoveTab(pokemon: PokemonEntry): MoveTabKey {
-  return MOVE_TAB_DEFS.find((t) => pokemon.learnset[t.key].length > 0)?.key ?? "level_up";
-}
-
-function buildMoveRows(pokemon: PokemonEntry, tab: MoveTabKey): DisplayMoveRow[] {
-  if (tab === "level_up") {
-    return [...pokemon.learnset.level_up]
-      .sort((a, b) => a.level - b.level || a.move.localeCompare(b.move))
-      .map((entry, idx) => ({ key: `lvl-${entry.level}-${entry.move}-${idx}`, moveSlug: entry.move, level: entry.level }));
-  }
+function buildMoveRows(pokemon: PokemonEntry, tab: MoveTabKey, moves: Record<string, MoveEntry>): DisplayMoveRow[] {
+  const make = (key: string, moveSlug: string, level: number | null): DisplayMoveRow => ({ key, moveSlug, level, move: moves[moveSlug], moveName: moves[moveSlug]?.name ?? toTitle(moveSlug) });
+  if (tab === "level_up") return [...pokemon.learnset.level_up].sort((a, b) => a.level - b.level || a.move.localeCompare(b.move)).map((e, i) => make(`lvl-${e.level}-${e.move}-${i}`, e.move, e.level));
   const seen = new Set<string>();
-  return pokemon.learnset[tab].reduce<DisplayMoveRow[]>((rows, moveSlug) => {
-    if (!seen.has(moveSlug)) {
-      seen.add(moveSlug);
-      rows.push({ key: `${tab}-${moveSlug}`, moveSlug, level: null });
-    }
-    return rows;
-  }, []);
+  return pokemon.learnset[tab].reduce<DisplayMoveRow[]>((acc, s) => (!seen.has(s) && seen.add(s) ? [...acc, make(`${tab}-${s}`, s, null)] : acc), []);
 }
 
-function renderLocationStatus(record: EncounterRecord | undefined, bundle: GameBundle): ReactNode {
-  if (!record) return <span className="font-semibold text-slate-900">Encounter still open</span>;
-  if (record.outcome === "caught" && record.pokemonSlug) {
-    const caughtName = bundle.pokemon[record.pokemonSlug]?.display_name ?? toTitleCase(record.pokemonSlug);
-    const nickPart = record.nickname ? ` (${record.nickname})` : "";
-    return (
-      <span className={record.status === "dead" ? "font-medium text-red-600" : "text-slate-700"}>
-        Caught {caughtName}{nickPart}{record.status === "dead" ? ", dead" : ""}
-      </span>
-    );
+function renderLocationStatus(rec: EncounterRecord | undefined, bundle: GameBundle): ReactNode {
+  if (!rec) return <span className="font-semibold text-slate-900">Encounter still open</span>;
+  if (rec.outcome === "caught" && rec.pokemonSlug) {
+    const name = bundle.pokemon[rec.pokemonSlug]?.display_name ?? toTitle(rec.pokemonSlug);
+    return <span className={rec.status === "dead" ? "font-medium text-red-600" : "text-slate-700"}>Caught {name}{rec.nickname ? ` (${rec.nickname})` : ""}{rec.status === "dead" ? ", dead" : ""}</span>;
   }
-  return <span className="text-slate-500">{record.outcome === "missed" ? "Missed encounter" : "Skipped"}</span>;
+  return <span className="text-slate-500">{rec.outcome === "missed" ? "Missed encounter" : "Skipped"}</span>;
 }
 
-/**
- * Detailed Pokédex + live Nuzlocke run context view for a single Pokémon or form.
- */
+function MetaGrid({ items, colsClass, valueClass }: { items: Array<{ label: string; value: string | number; tabular?: boolean }>; colsClass: string; valueClass: string }): ReactElement {
+  return <div className={`grid ${colsClass}`}>{items.map((d) => <div key={d.label}><div className="text-xs text-slate-500">{d.label}</div><div className={`mt-0.5 font-semibold text-slate-900 ${valueClass} ${d.tabular ? "tabular-nums" : ""}`}>{d.value}</div></div>)}</div>;
+}
+
 function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEditPokemonSet }: PokemonViewProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const pokemon = bundle.pokemon[pokemonSlug];
@@ -117,267 +67,118 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
   const [selectedMoveKey, setSelectedMoveKey] = useState<string | null>(null);
   const [expandedMobileMoveKey, setExpandedMobileMoveKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    setExpandedMobileMoveKey(null);
-    if (!pokemon) return;
-    setActiveMoveTab(getDefaultMoveTab(pokemon));
-    setSelectedMoveKey(null);
-  }, [pokemonSlug, pokemon]);
+  useEffect(() => { setExpandedMobileMoveKey(null); if (!pokemon) return; setActiveMoveTab(MOVE_TAB_DEFS.find((t) => pokemon.learnset[t.key].length > 0)?.key ?? "level_up"); setSelectedMoveKey(null); }, [pokemonSlug, pokemon]);
 
-  const activeMoveRows = useMemo(() => (pokemon ? buildMoveRows(pokemon, activeMoveTab) : []), [pokemon, activeMoveTab]);
+  const activeMoveRows = useMemo(() => (pokemon ? buildMoveRows(pokemon, activeMoveTab, bundle.moves) : []), [pokemon, activeMoveTab, bundle.moves]);
+  useEffect(() => { setSelectedMoveKey((prev) => (activeMoveRows.length === 0 ? null : prev && activeMoveRows.some((r) => r.key === prev) ? prev : activeMoveRows[0].key)); }, [activeMoveRows]);
 
-  useEffect(() => {
-    setSelectedMoveKey((prev) =>
-      activeMoveRows.length === 0 ? null : prev && activeMoveRows.some((r) => r.key === prev) ? prev : activeMoveRows[0].key,
-    );
-  }, [activeMoveRows]);
+  const formSlugs = useMemo(() => !pokemon || pokemon.other_forms.length === 0 ? [] : Array.from(new Set([pokemonSlug, ...pokemon.other_forms])).filter((s) => s in bundle.pokemon).sort((a, b) => {
+    const ea = bundle.pokemon[a], eb = bundle.pokemon[b];
+    return ea.is_default_form !== eb.is_default_form ? (ea.is_default_form ? -1 : 1) : ea.id - eb.id || ea.display_name.localeCompare(eb.display_name);
+  }), [bundle.pokemon, pokemon, pokemonSlug]);
 
-  const formSlugs = useMemo(() => {
-    if (!pokemon || pokemon.other_forms.length === 0) return [];
-    return Array.from(new Set([pokemonSlug, ...pokemon.other_forms]))
-      .filter((slug) => slug in bundle.pokemon)
-      .sort((a, b) => {
-        const ea = bundle.pokemon[a];
-        const eb = bundle.pokemon[b];
-        if (ea.is_default_form !== eb.is_default_form) return ea.is_default_form ? -1 : 1;
-        return ea.id - eb.id || ea.display_name.localeCompare(eb.display_name);
-      });
-  }, [bundle.pokemon, pokemon, pokemonSlug]);
-
-  const evolutionTree = useMemo(
-    () => (pokemon ? buildEvolutionTree(bundle, dexIndex, pokemonSlug) : null),
-    [bundle, dexIndex, pokemon, pokemonSlug],
-  );
+  const evolutionTree = useMemo(() => (pokemon ? buildEvolutionTree(bundle, dexIndex, pokemonSlug) : null), [bundle, dexIndex, pokemon, pokemonSlug]);
   const locations = dexIndex.pokemonLocations[pokemonSlug] ?? [];
-  const runEncounter = useMemo(
-    () => findRunEncounterForFamily(dexIndex, run, pokemonSlug),
-    [dexIndex, run, pokemonSlug],
-  );
+  const runEncounter = useMemo(() => findRunEncounterForFamily(dexIndex, run, pokemonSlug), [dexIndex, run, pokemonSlug]);
 
-  if (!pokemon) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-xs">
-        Pokémon <span className="font-semibold text-slate-900">{pokemonSlug}</span> was not found in {bundle.meta.name}.
-      </div>
-    );
-  }
+  if (!pokemon) return <NotFoundCard entityLabel="Pokémon" slug={pokemonSlug} gameName={bundle.meta.name} />;
 
-  const dexNumberLine =
-    pokemon.regional_dex !== null
-      ? `${toTitleCase(bundle.meta.region)} #${formatDexNumber(pokemon.regional_dex)}, National #${formatDexNumber(pokemon.species_id)}`
-      : `National #${formatDexNumber(pokemon.species_id)}`;
-
-  const evEntries = Object.entries(pokemon.ev_yield).filter(([, value]) => value > 0);
-  const evYieldText = evEntries.length > 0 ? evEntries.map(([s, v]) => `${v} ${formatStatName(s)}`).join(", ") : "None";
-  const selectedRow = activeMoveRows.find((row) => row.key === selectedMoveKey) ?? activeMoveRows[0] ?? null;
-  const selectedMove = selectedRow ? bundle.moves[selectedRow.moveSlug] : undefined;
-
+  const dexLine = pokemon.regional_dex !== null
+    ? `${toTitle(bundle.meta.region)} #${pad3(pokemon.regional_dex)}, National #${pad3(pokemon.species_id)}`
+    : `National #${pad3(pokemon.species_id)}`;
+  const evEntries = Object.entries(pokemon.ev_yield).filter(([, v]) => v > 0);
+  const selectedRow = activeMoveRows.find((r) => r.key === selectedMoveKey) ?? activeMoveRows[0] ?? null;
+  const selectedMove = selectedRow?.move;
   const learnMethodText = (row: DisplayMoveRow): string =>
-    activeMoveTab === "level_up" && row.level !== null
-      ? `Lv. ${row.level}`
-      : MOVE_TAB_DEFS.find((t) => t.key === activeMoveTab)?.methodLabel ?? "Egg Move";
-
-  const baseMetaItems = [
-    { label: "EV yield", value: evYieldText, tabular: false },
+    activeMoveTab === "level_up" && row.level !== null ? `Lv. ${row.level}` : MOVE_TAB_DEFS.find((t) => t.key === activeMoveTab)?.methodLabel ?? "Egg Move";
+  const baseMeta = [
+    { label: "EV yield", value: evEntries.length > 0 ? evEntries.map(([s, v]) => `${v} ${formatStatName(s)}`).join(", ") : "None" },
     { label: "Catch rate", value: pokemon.capture_rate, tabular: true },
-    { label: "Growth", value: formatGrowthRate(pokemon.growth_rate), tabular: false },
+    { label: "Growth", value: formatGrowthRate(pokemon.growth_rate) },
   ];
-
-  const selectedMoveDetails = selectedRow && selectedMove
-    ? [
-        { label: "Category", value: CATEGORY_LABELS[selectedMove.category], tabular: false },
-        { label: "Power", value: selectedMove.power ?? "—", tabular: true },
-        { label: "Accuracy", value: selectedMove.accuracy ?? "—", tabular: true },
-        { label: "PP", value: selectedMove.pp, tabular: true },
-        { label: "Priority", value: selectedMove.priority > 0 ? `+${selectedMove.priority}` : selectedMove.priority, tabular: true },
-        { label: `${pokemon.display_name} learns it`, value: learnMethodText(selectedRow), tabular: false },
-      ]
-    : [];
+  const moveMeta = selectedRow && selectedMove ? [
+    { label: "Category", value: CATEGORY_LABELS[selectedMove.category] }, { label: "Power", value: selectedMove.power ?? "—", tabular: true },
+    { label: "Accuracy", value: selectedMove.accuracy ?? "—", tabular: true }, { label: "PP", value: selectedMove.pp, tabular: true },
+    { label: "Priority", value: selectedMove.priority > 0 ? `+${selectedMove.priority}` : selectedMove.priority, tabular: true },
+    { label: `${pokemon.display_name} learns it`, value: learnMethodText(selectedRow) },
+  ] : [];
+  const cell = isCompact ? "px-3 py-2" : "px-3 py-2.5";
 
   return (
     <div className={`flex flex-col ${isCompact ? "gap-3" : "gap-4"}`}>
-      {/* 1. Top Hero Header */}
-      <section className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
+      <Card compact={isCompact}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-row items-start gap-3 sm:gap-4">
-            <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50/70">
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={72} />
-            </div>
-
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50/70 sm:h-24 sm:w-24"><PokemonSprite meta={bundle.meta} pokemon={pokemon} size={72} /></div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>
-                  {pokemon.display_name}
-                </h1>
-                <span className="text-xs sm:text-sm text-slate-500">{dexNumberLine}</span>
+                <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>{pokemon.display_name}</h1>
+                <span className="text-xs text-slate-500 sm:text-sm">{dexLine}</span>
               </div>
-
-              {/* Types & Abilities */}
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5">
-                  {pokemon.types.map((typeSlug) => (
-                    <TypeBadge
-                      key={typeSlug}
-                      type={typeSlug}
-                      onClick={() => onOpenTab("type", typeSlug, bundle.types[typeSlug]?.name ?? toTitleCase(typeSlug))}
-                    />
-                  ))}
-                </div>
-
+                <div className="flex items-center gap-1.5">{pokemon.types.map((t) => <TypeBadge key={t} type={t} onClick={() => onOpenTab("type", t, bundle.types[t]?.name ?? toTitle(t))} />)}</div>
                 {pokemon.abilities.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-slate-600 sm:ml-1">
                     <span className="text-slate-500">{pokemon.abilities.length > 1 ? "Abilities:" : "Ability:"}</span>
-                    {pokemon.abilities.map((abilitySlug, idx) => {
-                      const abilityName = bundle.abilities[abilitySlug]?.name ?? toTitleCase(abilitySlug);
-                      return (
-                        <span key={abilitySlug} className="inline-flex items-center">
-                          {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
-                          <button
-                            type="button"
-                            onClick={() => onOpenTab("ability", abilitySlug, abilityName)}
-                            className="font-medium text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer"
-                          >
-                            {abilityName}
-                          </button>
-                        </span>
-                      );
-                    })}
+                    {pokemon.abilities.map((abSlug, idx) => (
+                      <span key={abSlug} className="inline-flex items-center">
+                        {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
+                        <button type="button" onClick={() => onOpenTab("ability", abSlug, bundle.abilities[abSlug]?.name ?? toTitle(abSlug))} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{bundle.abilities[abSlug]?.name ?? toTitle(abSlug)}</button>
+                      </span>
+                    ))}
                   </div>
                 )}
               </div>
-
-              {/* Alternate Forms */}
               {formSlugs.length > 1 && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-500 mr-1">Forms:</span>
-                  {formSlugs.map((formSlug) => {
-                    const formEntry = bundle.pokemon[formSlug];
-                    const isCurrent = formSlug === pokemonSlug;
-                    return (
-                      <button
-                        key={formSlug}
-                        type="button"
-                        onClick={() => onOpenTab("pokemon", formSlug, formEntry.display_name)}
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition cursor-pointer ${
-                          isCurrent
-                            ? "border-indigo-600 bg-indigo-600 text-white"
-                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"
-                        }`}
-                      >
-                        {formEntry.form_name ?? formEntry.display_name}
-                      </button>
-                    );
-                  })}
+                  <span className="mr-1 text-xs font-medium text-slate-500">Forms:</span>
+                  {formSlugs.map((formSlug) => (
+                    <button key={formSlug} type="button" onClick={() => onOpenTab("pokemon", formSlug, bundle.pokemon[formSlug].display_name)}
+                      className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium transition ${formSlug === pokemonSlug ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"}`}>
+                      {bundle.pokemon[formSlug].form_name ?? bundle.pokemon[formSlug].display_name}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
           </div>
-
-          {/* Visual Evolution Tree (to the right of Pokémon info when space permits, otherwise full-width without clipping) */}
-          {evolutionTree && (
-            <div className="w-full sm:w-fit max-w-full">
-              <EvolutionTree meta={bundle.meta} root={evolutionTree} onOpenTab={onOpenTab} />
-            </div>
-          )}
+          {evolutionTree && <div className="w-full max-w-full sm:w-fit"><EvolutionTree meta={bundle.meta} root={evolutionTree} onOpenTab={onOpenTab} /></div>}
         </div>
-
-        {/* Mobile/Tablet Inline Run Status Strip (< lg; desktop shows full card in right Sidebar) */}
         {runEncounter && runEncounter.pokemonSlug && (
           <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2 lg:hidden">
             <div className="min-w-0 text-xs">
-              <span className="font-semibold text-slate-900">
-                In your run: {runEncounter.nickname.trim() || bundle.pokemon[runEncounter.pokemonSlug]?.display_name || runEncounter.pokemonSlug}
-              </span>
-              <span className="text-slate-600">
-                {runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""}
-                {" · "}
-                {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : "Dead"}
-              </span>
+              <span className="font-semibold text-slate-900">In your run: {runEncounter.nickname.trim() || bundle.pokemon[runEncounter.pokemonSlug]?.display_name || runEncounter.pokemonSlug}</span>
+              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : "Dead"}</span>
             </div>
-            {onEditPokemonSet && (
-              <button
-                type="button"
-                onClick={() => onEditPokemonSet(runEncounter.locationId)}
-                className="shrink-0 rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50 cursor-pointer"
-              >
-                Edit set
-              </button>
-            )}
+            {onEditPokemonSet && <button type="button" onClick={() => onEditPokemonSet(runEncounter.locationId)} className="shrink-0 cursor-pointer rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50">Edit set</button>}
           </div>
         )}
-      </section>
+      </Card>
 
-      {/* 2. Middle Two-Column Grid */}
       <div className={`grid grid-cols-1 lg:grid-cols-2 ${isCompact ? "gap-3" : "gap-4"}`}>
-        {/* Base stats card */}
-        <section className={`flex flex-col justify-between rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
+        <Card compact={isCompact} className="flex flex-col justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">Base stats</h2>
             <div className={isCompact ? "mt-2.5 space-y-2" : "mt-3.5 space-y-2.5"}>
-              {STAT_ROWS.map(({ key, label }) => {
-                const value = pokemon.base_stats[key];
-                const pct = Math.min(100, Math.max(2, (value / STAT_BAR_MAX) * 100));
-                return (
-                  <div key={key} className="flex items-center gap-3">
-                    <span className="w-16 shrink-0 text-sm text-slate-600">{label}</span>
-                    <span className="w-9 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-900">{value}</span>
-                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                      <div className={`h-full rounded-full transition-all ${getStatBarColor(value)}`} style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-
-              <div className="flex items-center gap-3 pt-1">
-                <span className="w-16 shrink-0 text-sm text-slate-500">Total</span>
-                <span className="w-9 shrink-0 text-right text-sm font-semibold tabular-nums text-slate-900">
-                  {pokemon.base_stats.bst}
-                </span>
-              </div>
+              {STAT_KEYS.map((key) => <StatBar key={key} label={STAT_LABELS[key]} value={pokemon.base_stats[key]} />)}
+              <div className="flex items-center gap-2 pt-1 text-xs"><span className="w-20 shrink-0 font-medium text-slate-500">Total</span><span className="w-8 shrink-0 text-right font-mono font-semibold text-slate-900 tabular-nums">{pokemon.base_stats.bst}</span></div>
             </div>
           </div>
+          <div className="mt-4 border-t border-slate-100 pt-3.5"><MetaGrid items={baseMeta} colsClass="grid-cols-3 gap-2 sm:gap-4" valueClass="text-xs sm:text-sm" /></div>
+        </Card>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4 border-t border-slate-100 pt-3.5">
-            {baseMetaItems.map((item) => (
-              <div key={item.label}>
-                <div className="text-xs text-slate-500">{item.label}</div>
-                <div className={`mt-0.5 text-xs sm:text-sm font-semibold text-slate-900 ${item.tabular ? "tabular-nums" : ""}`}>
-                  {item.value}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Where to find it card */}
-        <section className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
+        <Card compact={isCompact}>
           <h2 className="text-base font-semibold text-slate-900">Where to find it</h2>
           {locations.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">
-              Not found in the wild (evolution, starter, gift, or special encounter).
-            </p>
+            <p className="mt-3 text-sm text-slate-500">Not found in the wild (evolution, starter, gift, or special encounter).</p>
           ) : (
-            <div className="mt-3 max-h-72 overflow-y-auto overflow-x-auto">
+            <div className="mt-3 max-h-72 overflow-x-auto overflow-y-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                    <th className="pb-2 pr-3 font-medium">Location</th>
-                    <th className="pb-2 pr-3 font-medium">Method</th>
-                    <th className="pb-2 font-medium">Your run</th>
-                  </tr>
-                </thead>
+                <thead><tr className="border-b border-slate-200 text-xs font-medium text-slate-500"><th className="pr-3 pb-2 font-medium">Location</th><th className="pr-3 pb-2 font-medium">Method</th><th className="pb-2 font-medium">Your run</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {locations.map((loc) => (
                     <tr key={loc.locationId}>
-                      <td className="py-2.5 pr-3">
-                        <button
-                          type="button"
-                          onClick={() => onOpenTab("location", loc.locationId, loc.locationName)}
-                          className="text-left font-medium text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer"
-                        >
-                          {loc.locationName}
-                        </button>
-                      </td>
+                      <td className="py-2.5 pr-3"><button type="button" onClick={() => onOpenTab("location", loc.locationId, loc.locationName)} className="cursor-pointer text-left font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{loc.locationName}</button></td>
                       <td className="py-2.5 pr-3 text-slate-600">{loc.methods.map(formatMethodName).join(", ")}</td>
                       <td className="py-2.5">{renderLocationStatus(run.encounters[loc.locationId], bundle)}</td>
                     </tr>
@@ -386,36 +187,18 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
               </table>
             </div>
           )}
-        </section>
+        </Card>
       </div>
 
-      {/* 3. Moves card (full width) */}
-      <section className={`rounded-xl border border-slate-200 bg-white shadow-xs ${isCompact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
+      <Card compact={isCompact}>
         <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-3" : "mb-4"}`}>
           <h2 className="text-base font-semibold text-slate-900">Moves</h2>
-
-          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
+          <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {MOVE_TAB_DEFS.map((tab) => {
-              const count = pokemon.learnset[tab.key].length;
-              const isActive = activeMoveTab === tab.key;
-              const isEmpty = count === 0;
+              const count = pokemon.learnset[tab.key].length, isActive = activeMoveTab === tab.key, isEmpty = count === 0;
               return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  disabled={isEmpty}
-                  onClick={() => {
-                    setActiveMoveTab(tab.key);
-                    setExpandedMobileMoveKey(null);
-                  }}
-                  className={`shrink-0 min-h-[34px] sm:min-h-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "border-transparent bg-indigo-600 text-white shadow-xs"
-                      : isEmpty
-                        ? "border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  }`}
-                >
+                <button key={tab.key} type="button" disabled={isEmpty} onClick={() => { setActiveMoveTab(tab.key); setExpandedMobileMoveKey(null); }}
+                  className={`min-h-[34px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:min-h-0 ${isActive ? "border-transparent bg-indigo-600 text-white shadow-xs" : isEmpty ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400" : "cursor-pointer border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
                   {tab.label} <span className={isActive ? "text-indigo-100" : "text-slate-400"}>({count})</span>
                 </button>
               );
@@ -424,66 +207,37 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
         </div>
 
         {activeMoveRows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500">
-            No moves in this learnset category for {bundle.meta.name}.
-          </p>
+          <p className="py-6 text-center text-sm text-slate-500">No moves in this learnset category for {bundle.meta.name}.</p>
         ) : (
           <>
-            {/* Mobile Expandable Move Accordion (< sm) — zero 7-column overflow */}
             <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 sm:hidden">
               {activeMoveRows.map((row) => {
-                const move = bundle.moves[row.moveSlug];
-                const moveName = move?.name ?? toTitleCase(row.moveSlug);
-                const isExpanded = expandedMobileMoveKey === row.key;
+                const { move, moveName } = row, isExpanded = expandedMobileMoveKey === row.key;
                 return (
                   <div key={`mobile-${row.key}`} className={isExpanded ? "bg-indigo-50/40" : ""}>
-                    <button
-                      type="button"
-                      onClick={() => setExpandedMobileMoveKey((prev) => (prev === row.key ? null : row.key))}
-                      aria-expanded={isExpanded}
-                      className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50 cursor-pointer"
-                    >
+                    <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedMobileMoveKey((p) => (p === row.key ? null : row.key))} className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50">
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {activeMoveTab === "level_up" && row.level !== null && (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
-                              Lv.{row.level}
-                            </span>
-                          )}
+                          {activeMoveTab === "level_up" && row.level !== null && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">Lv.{row.level}</span>}
                           <span className="truncate text-sm font-semibold text-slate-900">{moveName}</span>
                           {move && <TypeBadge type={move.type} size="xs" />}
                           {move && <CategoryBadge category={move.category} />}
                         </div>
-                        <div className="text-[11px] text-slate-500 tabular-nums">
-                          Pow {move?.power ?? "—"} · Acc {move?.accuracy != null ? `${move.accuracy}%` : "—"} · PP {move?.pp ?? "—"}
-                        </div>
+                        <div className="text-[11px] text-slate-500 tabular-nums">Pow {move?.power ?? "—"} · Acc {move?.accuracy != null ? `${move.accuracy}%` : "—"} · PP {move?.pp ?? "—"}</div>
                       </div>
                       <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isExpanded ? "rotate-180 text-indigo-600" : ""}`} />
                     </button>
-
                     {isExpanded && (
                       <div className="space-y-2.5 border-t border-slate-200/70 bg-white/80 px-3 py-3 text-xs">
                         {move ? (
                           <>
                             <p className="leading-relaxed text-slate-600">{move.short_effect || "No description available."}</p>
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <span className="text-[11px] text-slate-500">
-                                Priority: <strong className="text-slate-700">{move.priority > 0 ? `+${move.priority}` : move.priority}</strong> · {learnMethodText(row)}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => onOpenTab("move", row.moveSlug, move.name)}
-                                className="font-semibold text-indigo-700 hover:underline cursor-pointer"
-                              >
-                                View all learners →
-                              </button>
+                              <span className="text-[11px] text-slate-500">Priority: <strong className="text-slate-700">{move.priority > 0 ? `+${move.priority}` : move.priority}</strong> · {learnMethodText(row)}</span>
+                              <button type="button" onClick={() => onOpenTab("move", row.moveSlug, move.name)} className="cursor-pointer font-semibold text-indigo-700 hover:underline">View all learners →</button>
                             </div>
                           </>
-                        ) : (
-                          <p className="text-slate-500">
-                            Move details are unavailable in {bundle.meta.name}. ({learnMethodText(row)})
-                          </p>
-                        )}
+                        ) : <p className="text-slate-500">Move details are unavailable in {bundle.meta.name}. ({learnMethodText(row)})</p>}
                       </div>
                     )}
                   </div>
@@ -491,111 +245,43 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
               })}
             </div>
 
-            {/* Tablet & Desktop Table + Detail Grid (sm+) */}
             <div className="hidden grid-cols-1 items-start gap-5 sm:grid lg:grid-cols-3">
-              <div className="lg:col-span-2 max-h-[460px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200">
+              <div className="max-h-[460px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 lg:col-span-2">
                 <table className="w-full border-collapse text-left text-sm">
-                  <thead className="sticky top-0 z-10 bg-white border-b border-slate-200 text-xs font-medium text-slate-500">
-                    <tr>
-                      {activeMoveTab === "level_up" && <th className="px-3 py-2.5 font-medium w-12">Lv.</th>}
-                      <th className="px-3 py-2.5 font-medium">Move</th>
-                      <th className="px-3 py-2.5 font-medium">Type</th>
-                      <th className="px-3 py-2.5 font-medium">Category</th>
-                      <th className="px-3 py-2.5 text-left font-medium">Power</th>
-                      <th className="px-3 py-2.5 text-left font-medium">Acc.</th>
-                      <th className="px-3 py-2.5 text-right font-medium">PP</th>
-                    </tr>
+                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-white text-xs font-medium text-slate-500">
+                    <tr>{activeMoveTab === "level_up" && <th className="w-12 px-3 py-2.5 font-medium">Lv.</th>}<th className="px-3 py-2.5 font-medium">Move</th><th className="px-3 py-2.5 font-medium">Type</th><th className="px-3 py-2.5 font-medium">Category</th><th className="px-3 py-2.5 text-left font-medium">Power</th><th className="px-3 py-2.5 text-left font-medium">Acc.</th><th className="px-3 py-2.5 text-right font-medium">PP</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {activeMoveRows.map((row) => {
-                      const move = bundle.moves[row.moveSlug];
-                      const moveName = move?.name ?? toTitleCase(row.moveSlug);
-                      const isSelected = selectedRow?.key === row.key;
-                      return (
-                        <tr
-                          key={row.key}
-                          onClick={() => setSelectedMoveKey(row.key)}
-                          className={`cursor-pointer transition-colors ${isSelected ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}
-                        >
-                          {activeMoveTab === "level_up" && <td className="px-3 py-2.5 tabular-nums text-slate-600">{row.level}</td>}
-                          <td className="px-3 py-2.5">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedMoveKey(row.key);
-                                onOpenTab("move", row.moveSlug, moveName);
-                              }}
-                              className="text-left font-semibold text-slate-900 hover:text-indigo-700 hover:underline cursor-pointer"
-                            >
-                              {moveName}
-                            </button>
-                          </td>
-                          <td className={`${isCompact ? "px-3 py-2" : "px-3 py-2.5"}`}>
-                            {move ? <TypeBadge type={move.type} size="xs" /> : <span className="text-xs text-slate-400">—</span>}
-                          </td>
-                          <td className={`${isCompact ? "px-3 py-2" : "px-3 py-2.5"}`}>
-                            {move ? <CategoryBadge category={move.category} /> : <span className="text-xs text-slate-400">—</span>}
-                          </td>
-                          <td className={`${isCompact ? "px-3 py-2" : "px-3 py-2.5"} text-left tabular-nums text-slate-800`}>{move?.power ?? "—"}</td>
-                          <td className={`${isCompact ? "px-3 py-2" : "px-3 py-2.5"} text-left tabular-nums text-slate-800`}>{move?.accuracy ?? "—"}</td>
-                          <td className={`${isCompact ? "px-3 py-2" : "px-3 py-2.5"} text-right tabular-nums text-slate-800`}>{move?.pp ?? "—"}</td>
-                        </tr>
-                      );
-                    })}
+                    {activeMoveRows.map((row) => (
+                      <tr key={row.key} onClick={() => setSelectedMoveKey(row.key)} className={`cursor-pointer transition-colors ${selectedRow?.key === row.key ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}>
+                        {activeMoveTab === "level_up" && <td className="px-3 py-2.5 text-slate-600 tabular-nums">{row.level}</td>}
+                        <td className="px-3 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); setSelectedMoveKey(row.key); onOpenTab("move", row.moveSlug, row.moveName); }} className="cursor-pointer text-left font-semibold text-slate-900 hover:text-indigo-700 hover:underline">{row.moveName}</button></td>
+                        <td className={cell}>{row.move ? <TypeBadge type={row.move.type} size="xs" /> : <span className="text-xs text-slate-400">—</span>}</td>
+                        <td className={cell}>{row.move ? <CategoryBadge category={row.move.category} /> : <span className="text-xs text-slate-400">—</span>}</td>
+                        <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.power ?? "—"}</td>
+                        <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.accuracy ?? "—"}</td>
+                        <td className={`${cell} text-right text-slate-800 tabular-nums`}>{row.move?.pp ?? "—"}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-
-              {/* Right (1 col): Sticky Move Detail card (shown above table on sm–lg tablet) */}
-              <div className="order-first lg:order-last lg:col-span-1 lg:sticky lg:top-4">
+              <div className="order-first lg:sticky lg:top-4 lg:order-last lg:col-span-1">
                 {selectedRow && selectedMove ? (
                   <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3>
-                      <TypeBadge
-                        type={selectedMove.type}
-                        onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitleCase(selectedMove.type))}
-                      />
-                      <CategoryBadge category={selectedMove.category} />
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {selectedMove.short_effect || "No description available."}
-                    </p>
-                    <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-200/80 pt-3.5">
-                      {selectedMoveDetails.map((detail) => (
-                        <div key={detail.label}>
-                          <div className="text-xs text-slate-500">{detail.label}</div>
-                          <div className={`mt-0.5 text-sm font-semibold text-slate-900 ${detail.tabular ? "tabular-nums" : ""}`}>
-                            {detail.value}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-4 border-t border-slate-200/80 pt-3">
-                      <p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p>
-                      <button
-                        type="button"
-                        onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)}
-                        className="mt-2 inline-flex items-center text-sm font-medium text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer"
-                      >
-                        View all learners →
-                      </button>
-                    </div>
+                    <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{selectedMove.short_effect || "No description available."}</p>
+                    <div className="mt-4 border-t border-slate-200/80 pt-3.5"><MetaGrid items={moveMeta} colsClass="grid-cols-2 gap-x-4 gap-y-3" valueClass="text-sm" /></div>
+                    <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900 hover:underline">View all learners →</button></div>
                   </div>
-                ) : (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">
-                    Select a move from the table to inspect its details.
-                  </div>
-                )}
+                ) : <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Select a move from the table to inspect its details.</div>}
               </div>
             </div>
           </>
         )}
-      </section>
+      </Card>
     </div>
   );
 }
 
-/** Memoised: re-renders only when its props change, not on every shell update. */
 export const PokemonView = memo(PokemonViewImpl);
