@@ -1,5 +1,5 @@
 import { useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Search, Skull, X } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, FileUp, RefreshCw, Search, Skull, X } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon } from "../components/RosterInspectorCard";
@@ -22,6 +22,9 @@ export interface RosterViewProps {
   onEditPokemonSet: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onOpenCalc: () => void;
+  onOpenSaveImport?: () => void;
+  onQuickResyncSave?: () => void;
+  linkedSaveFileName?: string | null;
 }
 
 type RosterFilter = "all" | "party" | "box" | "dead";
@@ -94,6 +97,9 @@ export function RosterView({
   onEditPokemonSet,
   onOpenEncounterModal,
   onOpenCalc,
+  onOpenSaveImport,
+  onQuickResyncSave,
+  linkedSaveFileName,
 }: RosterViewProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [filter, setFilter] = useState<RosterFilter>("all");
@@ -239,13 +245,40 @@ export function RosterView({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      <header className={isCompact ? "space-y-0.5" : "space-y-1"}>
-        <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
-          Roster
-        </h1>
-        <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
-          {partyMons.length} in party, {boxMons.length} in box, {deadMons.length} dead
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
+          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
+            Roster
+          </h1>
+          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
+            {partyMons.length} in party, {boxMons.length} in box, {deadMons.length} dead
+          </p>
+        </div>
+        {(onOpenSaveImport || (linkedSaveFileName && onQuickResyncSave)) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {linkedSaveFileName && onQuickResyncSave && (
+              <button
+                type="button"
+                onClick={onQuickResyncSave}
+                title={`Re-read ${linkedSaveFileName} and review changes`}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Re-sync {linkedSaveFileName}</span>
+              </button>
+            )}
+            {onOpenSaveImport && (
+              <button
+                type="button"
+                onClick={onOpenSaveImport}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sync Save</span>
+              </button>
+            )}
+          </div>
+        )}
       </header>
 
       {/* Top Active Party Dock (6 slots) */}

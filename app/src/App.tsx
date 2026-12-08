@@ -29,6 +29,7 @@ import { NewRunModal } from "./components/NewRunModal";
 import { OmnisearchModal } from "./components/OmnisearchModal";
 import { PokemonSetModal } from "./components/PokemonSetModal";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
+import { SaveImportModal } from "./components/SaveImportModal";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
@@ -59,6 +60,7 @@ import { buildOmnisearchIndex } from "./data/search";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { useGameBundle } from "./hooks/useGameBundle";
 import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
+import { useSaveFileHandle } from "./hooks/useSaveFileHandle";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { TabProvider, useTabStore } from "./state/tabStore";
@@ -91,6 +93,7 @@ type WorkspaceOverlay =
   | { kind: "shortcuts" }
   | { kind: "encounter"; locationId: string }
   | { kind: "pokemonSet"; locationId: string }
+  | { kind: "saveImport"; initialFile?: File | null }
   | {
       kind: "bossVictory";
       trainerId: string;
@@ -186,7 +189,14 @@ function WorkspaceShell({
     setHallOfFame,
     addCustomLocation,
     removeCustomLocation,
+    syncRunFromSave,
   } = useRunStore();
+  const {
+    canUseNativePicker,
+    linkedFileName,
+    pickAndLinkSaveFile,
+    readLinkedSaveFile,
+  } = useSaveFileHandle(activeRun.id);
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
 
@@ -218,6 +228,23 @@ function WorkspaceShell({
     [],
   );
   const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
+  const openSaveImportModal = useCallback(
+    () => setOverlay({ kind: "saveImport", initialFile: null }),
+    [],
+  );
+  const handleQuickResyncSave = useCallback(() => {
+    void readLinkedSaveFile()
+      .then((file) => {
+        if (file) {
+          setOverlay({ kind: "saveImport", initialFile: file });
+        } else {
+          setOverlay({ kind: "saveImport", initialFile: null });
+        }
+      })
+      .catch(() => {
+        setOverlay({ kind: "saveImport", initialFile: null });
+      });
+  }, [readLinkedSaveFile]);
 
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => {
     setWalkthroughTrigger((prev) => ({ action, seq: (prev?.seq ?? 0) + 1 }));
@@ -454,6 +481,9 @@ function WorkspaceShell({
             onRemoveCustomLocation={removeCustomLocation}
             onOpenHallOfFame={handleOpenHallOfFameTab}
             onOpenHallOfFameModal={handleOpenHallOfFameModal}
+            onOpenSaveImport={openSaveImportModal}
+            onQuickResyncSave={handleQuickResyncSave}
+            linkedSaveFileName={linkedFileName}
           />
         );
       case "hallOfFame":
@@ -483,6 +513,9 @@ function WorkspaceShell({
             onEditPokemonSet={openPokemonSetModal}
             onOpenEncounterModal={openEncounterModal}
             onOpenCalc={openCalc}
+            onOpenSaveImport={openSaveImportModal}
+            onQuickResyncSave={handleQuickResyncSave}
+            linkedSaveFileName={linkedFileName}
           />
         );
       case "new":
@@ -816,6 +849,19 @@ function WorkspaceShell({
           }}
         />
       )}
+
+      <SaveImportModal
+        isOpen={overlay.kind === "saveImport"}
+        bundle={bundle}
+        run={activeRun}
+        initialFile={overlay.kind === "saveImport" ? (overlay.initialFile ?? null) : null}
+        canUseNativePicker={canUseNativePicker}
+        onPickNativeFile={pickAndLinkSaveFile}
+        onApplySync={(updatedRun, summaryLabel) => {
+          syncRunFromSave(updatedRun, summaryLabel);
+        }}
+        onClose={closeOverlay}
+      />
 
       {overlay.kind === "hallOfFame" && (
         <HallOfFameModal

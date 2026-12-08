@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Check, ChevronDown, ChevronRight, Dna, Pencil, Plus, Search, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Dna, FileUp, Pencil, Plus, RefreshCw, Search, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { PokemonSetModal } from "../components/PokemonSetModal";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { EvolutionModal } from "../components/RosterInspectorCard";
@@ -43,6 +43,9 @@ export interface RunViewProps {
   onRemoveCustomLocation: (locationId: string) => void;
   onOpenHallOfFame?: () => void;
   onOpenHallOfFameModal?: () => void;
+  onOpenSaveImport?: () => void;
+  onQuickResyncSave?: () => void;
+  linkedSaveFileName?: string | null;
 }
 
 interface EncounterRowItem {
@@ -605,6 +608,9 @@ function RunViewImpl({
   onRemoveCustomLocation,
   onOpenHallOfFame,
   onOpenHallOfFameModal,
+  onOpenSaveImport,
+  onQuickResyncSave,
+  linkedSaveFileName,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
   const {
@@ -900,6 +906,32 @@ function RunViewImpl({
           </div>
 
           <div className="flex flex-wrap items-center justify-start gap-1.5 sm:justify-end">
+            {linkedSaveFileName && onQuickResyncSave && (
+              <button
+                type="button"
+                onClick={onQuickResyncSave}
+                title={`Re-read ${linkedSaveFileName} and review changes`}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ce-accent)] bg-[var(--ce-accent)] font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${
+                  isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
+                } ${FOCUS_RING}`}
+              >
+                <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                <span>Re-sync</span>
+              </button>
+            )}
+            {onOpenSaveImport && (
+              <button
+                type="button"
+                onClick={onOpenSaveImport}
+                title="Import or sync a Gen 3–5 .sav / .dsv file"
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 font-semibold text-indigo-700 transition hover:bg-indigo-100 ${
+                  isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
+                } ${FOCUS_RING}`}
+              >
+                <FileUp className="h-3 w-3" aria-hidden="true" />
+                <span>Sync Save</span>
+              </button>
+            )}
             {run.rules.map((ruleId) => (
               <span
                 key={ruleId}
