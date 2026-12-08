@@ -152,13 +152,22 @@ export function TopBar({
             type="button"
             onClick={onGoToRunTab}
             title="Go to Run tab"
-            className={`hidden cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] ${FOCUS_RING} lg:inline-flex lg:items-center`}
+            aria-label="LockeLab — Go to Run tab"
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}
           >
-            LockeLab
+            <img
+              src="/icons/pwa-192x192.png"
+              alt=""
+              aria-hidden="true"
+              className={`shrink-0 rounded-md ring-1 ring-white/15 ${
+                isCompact ? "h-6 w-6" : "h-7 w-7"
+              }`}
+            />
+            <span className="hidden lg:inline">LockeLab</span>
           </button>
-          <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+          <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
 
-          <div ref={dropdownRef} className="relative min-w-0 max-w-[168px] sm:max-w-[210px] md:max-w-[132px] lg:max-w-[200px]">
+          <div ref={dropdownRef} className="relative min-w-0 max-w-[148px] sm:max-w-[210px] md:max-w-[132px] lg:max-w-[200px]">
             <button
               ref={triggerRef}
               type="button"
