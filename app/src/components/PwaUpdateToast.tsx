@@ -4,10 +4,6 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
-/**
- * Registers the static Workbox Service Worker and displays a prominent
- * top-center update banner whenever a newly deployed version of LockeLab is ready.
- */
 export function PwaUpdateToast(): ReactElement | null {
   const [isUpdating, setIsUpdating] = useState(false);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
@@ -17,9 +13,7 @@ export function PwaUpdateToast(): ReactElement | null {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_swUrl, registration) {
-      if (registration) {
-        registrationRef.current = registration;
-      }
+      if (registration) registrationRef.current = registration;
     },
     onRegisterError(error) {
       console.error("PWA service worker registration failed:", error);
@@ -29,37 +23,23 @@ export function PwaUpdateToast(): ReactElement | null {
   useEffect(() => {
     const checkForUpdate = () => {
       const reg = registrationRef.current;
-      if (!reg || !navigator.onLine) return;
-      void reg.update().catch(() => {
-        // Ignore transient offline/network errors while polling for SW updates.
-      });
+      if (reg && navigator.onLine) void reg.update().catch(() => {});
     };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        checkForUpdate();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const onVisibility = () => document.visibilityState === "visible" && checkForUpdate();
+    document.addEventListener("visibilitychange", onVisibility);
     const intervalId = window.setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL_MS);
-
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(intervalId);
     };
   }, []);
 
-  if (!needRefresh) {
-    return null;
-  }
+  if (!needRefresh) return null;
 
   const handleApplyUpdate = () => {
     if (isUpdating) return;
     setIsUpdating(true);
-    void updateServiceWorker(true).catch(() => {
-      setIsUpdating(false);
-    });
+    void updateServiceWorker(true).catch(() => setIsUpdating(false));
   };
 
   return (
@@ -73,29 +53,19 @@ export function PwaUpdateToast(): ReactElement | null {
         <div className="flex min-w-0 items-start gap-3">
           <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--ce-accent)] text-white shadow-md">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
-            <span
-              className="absolute -top-1 -right-1 flex h-3 w-3"
-              aria-hidden="true"
-            >
+            <span className="absolute -top-1 -right-1 flex h-3 w-3" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
               <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-[var(--ce-header-bg)] bg-emerald-400" />
             </span>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-bold tracking-tight text-[var(--ce-header-text)]">
-                LockeLab Update Ready
-              </p>
-              <span className="rounded-full bg-[var(--ce-accent)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
-                New
-              </span>
+              <p className="text-sm font-bold tracking-tight text-[var(--ce-header-text)]">LockeLab Update Ready</p>
+              <span className="rounded-full bg-[var(--ce-accent)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">New</span>
             </div>
-            <p className="mt-0.5 text-xs text-[var(--ce-header-muted)]">
-              Reload now to apply the latest features and fixes.
-            </p>
+            <p className="mt-0.5 text-xs text-[var(--ce-header-muted)]">Reload now to apply the latest features and fixes.</p>
           </div>
         </div>
-
         <div className="flex shrink-0 items-center justify-end gap-2">
           <button
             type="button"
@@ -103,10 +73,7 @@ export function PwaUpdateToast(): ReactElement | null {
             onClick={handleApplyUpdate}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-wait disabled:opacity-80"
           >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isUpdating ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
+            <RefreshCw className={`h-3.5 w-3.5 ${isUpdating ? "animate-spin" : ""}`} aria-hidden="true" />
             <span>{isUpdating ? "Updating..." : "Update Now"}</span>
           </button>
           <button

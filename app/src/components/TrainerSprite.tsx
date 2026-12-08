@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 import {
   getBossVsSpriteUrls,
   getDualTrainerSpriteUrls,
@@ -8,69 +8,7 @@ import {
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
 
-type SpriteGameMeta = Pick<GameMeta, "generation"> &
-  Partial<Pick<GameMeta, "region" | "id">>;
-
-function FallbackSpriteImg({
-  urls,
-  alt = "",
-  ariaHidden,
-  width,
-  height,
-  className,
-  style,
-}: {
-  urls: PokemonSpriteUrls;
-  alt?: string;
-  ariaHidden?: boolean;
-  width?: number;
-  height?: number;
-  className: string;
-  style?: React.CSSProperties;
-}): ReactElement | null {
-  const [src, setSrc] = useState<string>(urls.primary);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setSrc(urls.primary);
-    setFailed(false);
-  }, [urls.primary]);
-
-  if (failed) {
-    return null;
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      aria-hidden={ariaHidden}
-      width={width}
-      height={height}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (src !== urls.fallback) {
-          setSrc(urls.fallback);
-        } else {
-          setFailed(true);
-        }
-      }}
-      className={className}
-      style={style}
-    />
-  );
-}
-
-export interface TrainerSpriteProps {
-  meta: SpriteGameMeta;
-  trainer: Pick<
-    TrainerEntry,
-    "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type"
-  >;
-  size?: number | null;
-  className?: string;
-}
+type SpriteGameMeta = Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>;
 
 const SPECIALTY_FRAME_CLASSES: Record<string, string> = {
   normal: "border-stone-200 bg-gradient-to-b from-stone-50 to-stone-100/80",
@@ -93,31 +31,67 @@ const SPECIALTY_FRAME_CLASSES: Record<string, string> = {
   fairy: "border-pink-200 bg-gradient-to-b from-pink-50 to-fuchsia-100/70",
 };
 
-/**
- * Framed pixel-art portrait for Gym Leaders, Elite Four, and Champions.
- * Falls back cleanly and hides itself if the sprite asset is unavailable.
- */
-export function TrainerSprite({
-  meta,
-  trainer,
-  size = 88,
-  className = "",
-}: TrainerSpriteProps): ReactElement | null {
-  const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
-  const urls = getTrainerSpriteUrls(meta, trainer);
-  const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
+function SpriteImg({
+  urls,
+  alt = "",
+  ariaHidden,
+  width,
+  height,
+  className,
+  style,
+}: {
+  urls: PokemonSpriteUrls;
+  alt?: string;
+  ariaHidden?: boolean;
+  width?: number;
+  height?: number;
+  className: string;
+  style?: CSSProperties;
+}): ReactElement | null {
+  const [src, setSrc] = useState(urls.primary);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setSrc(urls?.primary ?? null);
+    setSrc(urls.primary);
     setFailed(false);
-  }, [urls?.primary]);
+  }, [urls.primary]);
 
+  if (failed) return null;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      aria-hidden={ariaHidden}
+      width={width}
+      height={height}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => (src !== urls.fallback ? setSrc(urls.fallback) : setFailed(true))}
+      className={className}
+      style={{ imageRendering: "pixelated", ...style }}
+    />
+  );
+}
+
+const maskStyle = (pct: string): CSSProperties => ({
+  maskImage: `linear-gradient(to right, transparent 0%, black ${pct})`,
+  WebkitMaskImage: `linear-gradient(to right, transparent 0%, black ${pct})`,
+});
+
+export interface TrainerSpriteProps {
+  meta: SpriteGameMeta;
+  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type">;
+  size?: number | null;
+  className?: string;
+}
+
+export function TrainerSprite({ meta, trainer, size = 88, className = "" }: TrainerSpriteProps): ReactElement | null {
+  const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
+  const urls = getTrainerSpriteUrls(meta, trainer);
   const frameClass =
-    (trainer.specialty_type
-      ? SPECIALTY_FRAME_CLASSES[trainer.specialty_type]
-      : undefined) ??
+    (trainer.specialty_type ? SPECIALTY_FRAME_CLASSES[trainer.specialty_type] : undefined) ??
     "border-indigo-200/80 bg-gradient-to-b from-slate-50 to-indigo-50/60";
+  const alt = `${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`;
 
   if (dualUrls) {
     return (
@@ -125,131 +99,47 @@ export function TrainerSprite({
         style={size ? { width: size, height: size } : undefined}
         className={`relative flex shrink-0 items-end justify-center overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
       >
-        <FallbackSpriteImg
-          urls={dualUrls[0]}
-          alt={`${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`}
-          className="h-[88%] w-[64%] -mr-4 object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
-        <FallbackSpriteImg
-          urls={dualUrls[1]}
-          ariaHidden
-          className="h-[88%] w-[64%] -ml-4 object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
+        <SpriteImg urls={dualUrls[0]} alt={alt} className="h-[88%] w-[64%] -mr-4 object-contain object-bottom" />
+        <SpriteImg urls={dualUrls[1]} ariaHidden className="h-[88%] w-[64%] -ml-4 object-contain object-bottom" />
       </div>
     );
   }
-
-  if (!urls || !src || failed) {
-    return null;
-  }
-
+  if (!urls) return null;
   return (
     <div
       style={size ? { width: size, height: size } : undefined}
       className={`relative shrink-0 overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
     >
-      <img
-        src={src}
-        alt={`${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`}
-        width={size ?? 116}
-        height={size ?? 116}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => {
-          if (src !== urls.fallback) {
-            setSrc(urls.fallback);
-          } else {
-            setFailed(true);
-          }
-        }}
-        className="h-full w-full object-contain object-bottom p-1"
-        style={{ imageRendering: "pixelated" }}
-      />
+      <SpriteImg urls={urls} alt={alt} width={size ?? 116} height={size ?? 116} className="h-full w-full object-contain object-bottom p-1" />
     </div>
   );
 }
 
 export interface BossVsSpriteProps {
   meta: SpriteGameMeta;
-  trainer: Pick<
-    TrainerEntry,
-    "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category"
-  >;
+  trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number" | "boss_category">;
   className?: string;
 }
 
-/**
- * Right-anchored Showdown trainer sprite for boss cards on the Run overview.
- * Fades smoothly on the left edge so card text remains crisp and readable.
- */
-export function BossVsSprite({
-  meta,
-  trainer,
-  className = "",
-}: BossVsSpriteProps): ReactElement | null {
+export function BossVsSprite({ meta, trainer, className = "" }: BossVsSpriteProps): ReactElement | null {
   const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getBossVsSpriteUrls(meta, trainer);
-  const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setSrc(urls?.primary ?? null);
-    setFailed(false);
-  }, [urls?.primary]);
 
   if (dualUrls) {
     return (
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none flex items-end justify-end overflow-hidden select-none ${className}`.trim()}
-        style={{
-          maskImage: "linear-gradient(to right, transparent 0%, black 18%)",
-          WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 18%)",
-        }}
-      >
-        <FallbackSpriteImg
-          urls={dualUrls[0]}
-          ariaHidden
-          className="h-full w-[62%] -mr-5 object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
-        <FallbackSpriteImg
-          urls={dualUrls[1]}
-          ariaHidden
-          className="h-full w-[62%] object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
+      <div aria-hidden="true" className={`pointer-events-none flex items-end justify-end overflow-hidden select-none ${className}`.trim()} style={maskStyle("18%")}>
+        <SpriteImg urls={dualUrls[0]} ariaHidden className="h-full w-[62%] -mr-5 object-contain object-bottom" />
+        <SpriteImg urls={dualUrls[1]} ariaHidden className="h-full w-[62%] object-contain object-bottom" />
       </div>
     );
   }
-
-  if (!urls || !src || failed) {
-    return null;
-  }
-
+  if (!urls) return null;
   return (
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (src !== urls.fallback) {
-          setSrc(urls.fallback);
-        } else {
-          setFailed(true);
-        }
-      }}
+    <SpriteImg
+      urls={urls}
+      ariaHidden
       className={`pointer-events-none select-none object-contain ${className}`.trim()}
-      style={{
-        imageRendering: "pixelated",
-        objectPosition: "right bottom",
-        maskImage: "linear-gradient(to right, transparent 0%, black 16%)",
-        WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 16%)",
-      }}
+      style={{ objectPosition: "right bottom", ...maskStyle("16%") }}
     />
   );
 }
@@ -260,70 +150,18 @@ export interface TrainerOverworldIconProps {
   className?: string;
 }
 
-/**
- * Compact inline Gen 4 overworld sprite displayed next to trainer names in
- * route/location tables so trainers are recognizable at a glance.
- */
-export function TrainerOverworldIcon({
-  meta,
-  trainer,
-  className = "",
-}: TrainerOverworldIconProps): ReactElement | null {
+export function TrainerOverworldIcon({ meta, trainer, className = "" }: TrainerOverworldIconProps): ReactElement | null {
   const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getTrainerOverworldSpriteUrls(meta, trainer);
-  const [src, setSrc] = useState<string | null>(urls?.primary ?? null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setSrc(urls?.primary ?? null);
-    setFailed(false);
-  }, [urls?.primary]);
 
   if (dualUrls) {
     return (
       <span className={`inline-flex shrink-0 items-center ${className}`.trim()} aria-hidden="true">
-        <FallbackSpriteImg
-          urls={dualUrls[0]}
-          ariaHidden
-          width={24}
-          height={24}
-          className="inline-block h-6 w-6 shrink-0 object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
-        <FallbackSpriteImg
-          urls={dualUrls[1]}
-          ariaHidden
-          width={24}
-          height={24}
-          className="-ml-2 inline-block h-6 w-6 shrink-0 object-contain object-bottom"
-          style={{ imageRendering: "pixelated" }}
-        />
+        <SpriteImg urls={dualUrls[0]} ariaHidden width={24} height={24} className="inline-block h-6 w-6 shrink-0 object-contain object-bottom" />
+        <SpriteImg urls={dualUrls[1]} ariaHidden width={24} height={24} className="-ml-2 inline-block h-6 w-6 shrink-0 object-contain object-bottom" />
       </span>
     );
   }
-
-  if (!urls || !src || failed) {
-    return null;
-  }
-
-  return (
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      width={24}
-      height={24}
-      loading="lazy"
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (src !== urls.fallback) {
-          setSrc(urls.fallback);
-        } else {
-          setFailed(true);
-        }
-      }}
-      className={`inline-block h-6 w-6 shrink-0 object-contain object-bottom ${className}`.trim()}
-      style={{ imageRendering: "pixelated" }}
-    />
-  );
+  if (!urls) return null;
+  return <SpriteImg urls={urls} ariaHidden width={24} height={24} className={`inline-block h-6 w-6 shrink-0 object-contain object-bottom ${className}`.trim()} />;
 }

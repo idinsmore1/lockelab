@@ -8,11 +8,6 @@ export interface MobileSidebarSheetProps extends SidebarProps {
   onClose: () => void;
 }
 
-/**
- * Mobile bottom-sheet (< md) and tablet slide-over drawer (md–lg) hosting the
- * contextual Sidebar so Party, Box, Graveyard, Next Boss, Nearby, and Export/Import
- * are always one tap away instead of buried at the bottom of the page.
- */
 export function MobileSidebarSheet({
   isOpen,
   onClose,
@@ -23,12 +18,7 @@ export function MobileSidebarSheet({
   ...sidebarProps
 }: MobileSidebarSheetProps): ReactElement | null {
   const closeAfter = <T extends unknown[]>(fn?: (...args: T) => void) =>
-    fn
-      ? (...args: T) => {
-          onClose();
-          fn(...args);
-        }
-      : undefined;
+    fn ? (...args: T) => { onClose(); fn(...args); } : undefined;
 
   return (
     <OverlayBackdrop
@@ -42,12 +32,9 @@ export function MobileSidebarSheet({
         <div className="flex justify-center bg-white pt-2 pb-1 md:hidden">
           <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
         </div>
-
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <div>
-            <h2 id="mobile-sidebar-sheet-title" className="text-sm font-bold text-slate-900">
-              Team &amp; Run Info
-            </h2>
+            <h2 id="mobile-sidebar-sheet-title" className="text-sm font-bold text-slate-900">Team &amp; Run Info</h2>
             <p className="text-[11px] text-slate-500">Party, box, graveyard &amp; run backups</p>
           </div>
           <button
@@ -59,14 +46,10 @@ export function MobileSidebarSheet({
             <X className="h-4 w-4" />
           </button>
         </div>
-
         <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
           <Sidebar
             {...sidebarProps}
-            onOpenTab={(kind, slug, label) => {
-              onOpenTab(kind, slug, label);
-              onClose();
-            }}
+            onOpenTab={(kind, slug, label) => { onOpenTab(kind, slug, label); onClose(); }}
             onEditPokemonSet={closeAfter(onEditPokemonSet)}
             onOpenEncounterModal={closeAfter(onOpenEncounterModal)}
             onOpenCalc={closeAfter(onOpenCalc)}
