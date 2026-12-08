@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createNewRun, runStoreReducer } from "../../state/runStore";
 import type { GameBundle } from "../../types/bundle";
+import { STARTER_LOCATION_ID } from "../../types/run";
 import {
   BLOCK_SHUFFLE_ORDERS,
   crc16Ccitt,
@@ -392,11 +393,13 @@ describe("Nuzlocke-safe reconciler & undoable SYNC_FROM_SAVE", () => {
     const starlyRec = Object.values(syncedRun1.encounters).find(
       (r) => r.pokemonSlug === "starly",
     );
+    expect(chimcharRec?.locationId).toBe(STARTER_LOCATION_ID);
     expect(chimcharRec?.status).toBe("party");
     expect(chimcharRec?.level).toBe(14);
     expect(chimcharRec?.ability).toBe("blaze");
     expect(chimcharRec?.nature).toBe("jolly");
     expect(chimcharRec?.saveIdentity).toBeDefined();
+    expect(starlyRec?.locationId).toBe("sinnoh-route-202");
     expect(starlyRec?.status).toBe("dead"); // Auto-marked dead from Grave Box!
 
     // 2. Repeat sync after Chimchar evolves into Monferno (Lv. 18) with graveBoxIndex=null
@@ -767,7 +770,7 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     const plan = buildSaveSyncPlan(parsed, crystalBundle, run);
     expect(plan.addedCount).toBe(1);
     expect(plan.items[0].record.heldItem).toBe("charcoal");
-    expect(plan.items[0].record.locationId).toBe("johto-route-29");
+    expect(plan.items[0].record.locationId).toBe(STARTER_LOCATION_ID);
     expect(plan.items[0].record.ability).toBeNull();
     expect(plan.items[0].record.nature).toBeNull();
   });
@@ -922,7 +925,7 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     const run = createNewRun("sword", "Sword Run", ["first-encounter"]);
     const plan = buildSaveSyncPlan(parsed, swordBundle, run);
     expect(plan.items[0].record.heldItem).toBe("heavy-duty-boots");
-    expect(plan.items[0].record.locationId).toBe("galar-route-1");
+    expect(plan.items[0].record.locationId).toBe(STARTER_LOCATION_ID);
     expect(plan.items[0].record.nature).toBe("jolly");
   });
 
@@ -1011,5 +1014,34 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     expect(plan.items[0].record.pokemonSlug).toBe("dudunsparce-two-segment");
     expect(plan.items[0].record.heldItem).toBe("booster-energy");
     expect(plan.badgesToMark.map((b) => b.badgeNumber)).toEqual([2, 3, 8]);
+  });
+
+  it("auto-logs evolved starters to STARTER_LOCATION_ID and matches manual starter encounters", () => {
+    // 1. Fresh run + save with evolved Monferno met on Route 201 -> should log at __starter__, not Route 201
+    const evolvedSave = parseSaveBuffer(
+      buildSyntheticPlatinumDsv({ chimcharSpecies: 391, chimcharLevel: 20 }),
+      "platinum.dsv",
+    );
+    const freshRun = createNewRun("platinum", "Platinum Fresh", ["first-encounter"]);
+    const freshPlan = buildSaveSyncPlan(evolvedSave, platinumBundle, freshRun);
+    const monfernoFresh = freshPlan.items.find((i) => i.record.pokemonSlug === "monferno");
+    expect(monfernoFresh?.record.locationId).toBe(STARTER_LOCATION_ID);
+
+    // 2. Manual run where user already logged Chimchar at __starter__ -> syncing evolved Monferno updates __starter__
+    const manualRun = createNewRun("platinum", "Platinum Manual", ["first-encounter"]);
+    manualRun.encounters[STARTER_LOCATION_ID] = {
+      locationId: STARTER_LOCATION_ID,
+      outcome: "caught",
+      pokemonSlug: "chimchar",
+      nickname: "",
+      level: 5,
+      status: "party",
+      deathNote: "",
+      caughtAt: "2026-01-01T00:00:00.000Z",
+    };
+    const manualPlan = buildSaveSyncPlan(evolvedSave, platinumBundle, manualRun);
+    const monfernoMatched = manualPlan.items.find((i) => i.record.pokemonSlug === "monferno");
+    expect(monfernoMatched?.kind).toBe("updated");
+    expect(monfernoMatched?.record.locationId).toBe(STARTER_LOCATION_ID);
   });
 });

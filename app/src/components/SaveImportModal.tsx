@@ -26,7 +26,7 @@ import type {
 } from "../data/save";
 import { titleCaseSlug } from "../data/format";
 import type { GameBundle } from "../types/bundle";
-import { STARTER_LOCATION_ID, type RunState } from "../types/run";
+import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonSprite } from "./PokemonSprite";
 
@@ -132,6 +132,7 @@ export function SaveImportModal({
 
   const availableLocations = useMemo(() => {
     return Object.entries(bundle.locations)
+      .filter(([id]) => id !== BUNDLE_STARTER_LOCATION_ID)
       .sort(([, a], [, b]) => {
         const orderA = a.story_order ?? 9999;
         const orderB = b.story_order ?? 9999;

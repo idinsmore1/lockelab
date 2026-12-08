@@ -1,6 +1,7 @@
 import { titleCaseSlug } from "../format";
 import type { GameBundle, PokemonEntry } from "../../types/bundle";
 import {
+  BUNDLE_STARTER_LOCATION_ID,
   STARTER_LOCATION_ID,
   type CustomLocation,
   type EncounterRecord,
@@ -72,6 +73,57 @@ export interface SaveSyncPlan {
   addedCount: number;
   updatedCount: number;
   unchangedCount: number;
+}
+
+const GEN_FALLBACK_STARTERS: Readonly<Record<number, readonly string[]>> = {
+  1: ["bulbasaur", "charmander", "squirtle", "pikachu"],
+  2: ["chikorita", "cyndaquil", "totodile"],
+  3: ["treecko", "torchic", "mudkip", "bulbasaur", "charmander", "squirtle"],
+  4: ["turtwig", "chimchar", "piplup", "chikorita", "cyndaquil", "totodile"],
+  5: ["snivy", "tepig", "oshawott"],
+  6: ["chespin", "fennekin", "froakie", "treecko", "torchic", "mudkip"],
+  7: ["rowlet", "litten", "popplio"],
+  8: ["grookey", "scorbunny", "sobble", "turtwig", "chimchar", "piplup"],
+  9: ["sprigatito", "fuecoco", "quaxly"],
+};
+
+/**
+ * Build a map from every starter Pokémon slug (including all evolved stages)
+ * to its base starter slug for the active game bundle.
+ */
+function buildStarterLineMap(bundle: GameBundle): Map<string, string> {
+  const baseStarters = new Set<string>();
+  const starterLoc = bundle.locations[BUNDLE_STARTER_LOCATION_ID];
+  if (starterLoc) {
+    for (const entries of Object.values(starterLoc.encounters)) {
+      for (const enc of entries) {
+        if (enc.pokemon_id) baseStarters.add(enc.pokemon_id);
+      }
+    }
+  }
+  if (baseStarters.size === 0) {
+    for (const slug of GEN_FALLBACK_STARTERS[bundle.meta.generation] ?? []) {
+      if (bundle.pokemon[slug]) baseStarters.add(slug);
+    }
+  }
+
+  const lineMap = new Map<string, string>();
+  for (const baseSlug of baseStarters) {
+    const queue = [baseSlug];
+    while (queue.length > 0) {
+      const slug = queue.shift()!;
+      if (lineMap.has(slug)) continue;
+      lineMap.set(slug, baseSlug);
+      const entry = bundle.pokemon[slug];
+      if (!entry) continue;
+      for (const evo of entry.evolutions) {
+        if (evo.to_species && !lineMap.has(evo.to_species)) {
+          queue.push(evo.to_species);
+        }
+      }
+    }
+  }
+  return lineMap;
 }
 
 function buildSpeciesLookup(bundle: GameBundle): Map<number, { slug: string; entry: PokemonEntry }> {
@@ -253,6 +305,7 @@ export function buildSaveSyncPlan(
 ): SaveSyncPlan {
   const speciesLookup = buildSpeciesLookup(bundle);
   const locationLookup = buildLocationLookup(bundle);
+  const starterLineMap = buildStarterLineMap(bundle);
 
   const allMons: ParsedSavePokemon[] = options.includeBoxes
     ? [...parsed.party, ...parsed.boxes]
@@ -297,14 +350,34 @@ export function buildSaveSyncPlan(
       ? (locationLookup.get(rawMetSlug) ?? locationLookup.get(stripRegion(rawMetSlug)) ?? null)
       : null;
 
-    // Match existing EncounterRecord (1: saveIdentity, 2: locationId, 3: nickname/species)
+    // Match existing EncounterRecord (1: saveIdentity, 2: existing manual starter in same evo line, 3: locationId, 4: nickname/species)
+    const starterBase = starterLineMap.get(pokemonSlug) ?? null;
+    const isStarterSlotClaimed =
+      claimedLocationIds.has(STARTER_LOCATION_ID) ||
+      claimedLocationIds.has(BUNDLE_STARTER_LOCATION_ID);
+    const existingStarterRecord =
+      run.encounters[STARTER_LOCATION_ID] ?? run.encounters[BUNDLE_STARTER_LOCATION_ID] ?? null;
+
     let matched: EncounterRecord | null = null;
     const byId = matchedExistingByIdentity.get(mon.saveIdentity);
     if (byId && !claimedLocationIds.has(byId.locationId)) {
       matched = byId;
     }
 
-    if (!matched && resolvedBundleLocationId) {
+    if (
+      !matched &&
+      starterBase !== null &&
+      existingStarterRecord &&
+      existingStarterRecord.outcome === "caught" &&
+      !existingStarterRecord.saveIdentity &&
+      !claimedLocationIds.has(existingStarterRecord.locationId) &&
+      existingStarterRecord.pokemonSlug !== null &&
+      starterLineMap.get(existingStarterRecord.pokemonSlug) === starterBase
+    ) {
+      matched = existingStarterRecord;
+    }
+
+    if (!matched && resolvedBundleLocationId && starterBase === null) {
       const atLoc = run.encounters[resolvedBundleLocationId];
       if (atLoc && atLoc.outcome === "caught" && !claimedLocationIds.has(atLoc.locationId)) {
         matched = atLoc;
@@ -332,6 +405,12 @@ export function buildSaveSyncPlan(
     if (matched) {
       targetLocationId = matched.locationId;
     } else if (
+      starterBase !== null &&
+      !isStarterSlotClaimed &&
+      !existingStarterRecord
+    ) {
+      targetLocationId = STARTER_LOCATION_ID;
+    } else if (
       resolvedBundleLocationId &&
       !claimedLocationIds.has(resolvedBundleLocationId) &&
       !run.encounters[resolvedBundleLocationId]
@@ -340,8 +419,8 @@ export function buildSaveSyncPlan(
     } else if (
       mon.isParty &&
       mon.partySlot === 0 &&
-      !claimedLocationIds.has(STARTER_LOCATION_ID) &&
-      !run.encounters[STARTER_LOCATION_ID]
+      !isStarterSlotClaimed &&
+      !existingStarterRecord
     ) {
       targetLocationId = STARTER_LOCATION_ID;
     } else {
