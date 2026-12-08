@@ -61,7 +61,7 @@ const SCREENS_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
 ];
 const MORE_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [{ key: "isProtected", label: "Protect" }, { key: "isSeeded", label: "Leech Seed" }, { key: "isForesight", label: "Foresight" }];
 const FIELD_TABS: ReadonlyArray<{ id: FieldTab; label: string }> = [{ id: "screens", label: "Screens" }, { id: "hazards", label: "Hazards" }, { id: "more", label: "More" }];
-const STATUS_OPTIONS: ReadonlyArray<[CalcStatus, string]> = [["", "Healthy"], ["brn", "Burned"], ["par", "Paralyzed"], ["psn", "Poisoned"], ["tox", "Toxic"], ["slp", "Asleep"]];
+const STATUS_OPTIONS: ReadonlyArray<[CalcStatus, string]> = [["", "Healthy"], ["brn", "Burned"], ["par", "Paralyzed"], ["psn", "Poisoned"], ["tox", "Toxic"], ["slp", "Asleep"], ["fbt", "Frostbite"]];
 const WEATHER_OPTIONS = (["", "Sun", "Rain", "Sand", "Hail", "Snow"] as const).map((v) => ({ value: v as CalcWeather, label: v || "None" }));
 const TERRAIN_OPTIONS = (["None", "Electric", "Grassy", "Misty", "Psychic"] as const).map((v) => ({ value: v as CalcTerrain, label: v }));
 const GAME_TYPE_OPTIONS = (["Singles", "Doubles"] as const).map((m) => ({ value: m, label: m }));
