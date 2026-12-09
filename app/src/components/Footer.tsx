@@ -19,7 +19,7 @@ function GitHubIcon(): ReactElement {
 
 export function Footer({ onOpenLegal }: FooterProps): ReactElement {
   return (
-    <footer className="border-t border-slate-200/90 bg-white/70 pb-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] text-slate-500 md:pb-0">
+    <footer className="border-t border-slate-200/90 bg-white/95 pb-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] text-slate-500 backdrop-blur-md md:sticky md:bottom-0 md:z-20 md:pb-0">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-3 py-2 text-[10px] leading-snug sm:gap-1 sm:px-6 sm:py-2.5 sm:text-[11px]">
         <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1 text-slate-500">
           <div className="flex items-center justify-between gap-2 sm:justify-start">

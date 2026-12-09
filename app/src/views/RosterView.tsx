@@ -1,4 +1,4 @@
-import { useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -15,6 +15,8 @@ export interface RosterViewProps {
   run: RunState;
   selectedLocationId: string | null;
   onSelectLocationId: (locationId: string) => void;
+  inspectorOpenRequest?: { locationId: string; nonce: number } | null;
+  onConsumeInspectorRequest?: () => void;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
   onSwapPartyMember: (incomingLocationId: string, outgoingLocationId: string) => void;
@@ -47,7 +49,8 @@ function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
 }
 
 export function RosterView({
-  bundle, run, selectedLocationId, onSelectLocationId, onOpenTab, onSetPokemonStatus,
+  bundle, run, selectedLocationId, onSelectLocationId, inspectorOpenRequest = null, onConsumeInspectorRequest,
+  onOpenTab, onSetPokemonStatus,
   onSwapPartyMember, onReorderParty, onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal,
   onOpenCalc,
 }: RosterViewProps): ReactElement {
@@ -57,6 +60,13 @@ export function RosterView({
   const [draggedLocationId, setDraggedLocationId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget>(null);
   const [isMobileInspectorOpen, setIsMobileInspectorOpen] = useState(false);
+
+  useEffect(() => {
+    if (!inspectorOpenRequest) return;
+    onSelectLocationId(inspectorOpenRequest.locationId);
+    setIsMobileInspectorOpen(true);
+    onConsumeInspectorRequest?.();
+  }, [inspectorOpenRequest, onSelectLocationId, onConsumeInspectorRequest]);
 
   const caughtMons = useMemo(() => collectCaughtPokemon(bundle, run), [bundle, run]);
   const partyMons = useMemo(() => sortPartyByOrder(caughtMons.filter((m) => m.record.status === "party"), run.partyOrder), [caughtMons, run.partyOrder]);

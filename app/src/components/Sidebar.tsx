@@ -1,5 +1,5 @@
-import { lazy, memo, Suspense, useMemo, useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
-import { AlertTriangle, Download, SlidersHorizontal, Upload } from "lucide-react";
+import { lazy, memo, Suspense, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { AlertTriangle, SlidersHorizontal } from "lucide-react";
 import { formatTrainerDisplayName, getActiveLevelCap, getLocationDisplayName, getNextBoss, getTypeEffectiveness, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { calculateActualStats } from "../data/stats";
@@ -25,10 +25,6 @@ export interface SidebarProps {
   onEvolvePokemon?: (locationId: string, newPokemonSlug: string) => void;
   onOpenEncounterModal?: (locationId: string) => void;
   onOpenCalc?: () => void;
-  onExportRun: () => void;
-  onExportAllRuns?: () => void;
-  runCount?: number;
-  onImportRunFile: (file: File) => void;
 }
 
 const toTitleCase = (slug: string) => titleCaseSlug(slug, /[-_\s]+/);
@@ -193,10 +189,8 @@ function NearbyCard({ bundle, run, location, onOpenTab }: { bundle: GameBundle; 
 function SidebarImpl({
   bundle, dexIndex, run, activeTab, selectedRosterLocationId = null, onOpenTab, onEditPokemonSet,
   onSetPokemonStatus, onSwapPartyMember, onEvolvePokemon, onOpenEncounterModal, onOpenCalc,
-  onExportRun, onExportAllRuns, runCount = 1, onImportRunFile,
 }: SidebarProps): ReactElement {
   const { isCompact } = useSettingsStore();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isGraveyardDropActive, setIsGraveyardDropActive] = useState(false);
 
   const { party, box, graveyard } = useMemo(() => {
@@ -221,7 +215,6 @@ function SidebarImpl({
   const bossLocName = nextBoss?.trainer.location_id ? (bundle.locations[nextBoss.trainer.location_id]?.name ?? null) : null;
   const matchupNote = viewedPokemon && nextBoss ? buildTypeMatchupNote(bundle, viewedPokemon, nextBoss.trainer.specialty_type) : null;
 
-  const actionBtnCls = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer";
   const overCapBanner = levelCap !== null && overCapMembers.length > 0 ? (
     <div className="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-800">
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
@@ -331,17 +324,6 @@ function SidebarImpl({
           </section>
         </>
       )}
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={onExportRun} className={actionBtnCls}><Download className="h-3.5 w-3.5 text-slate-500" />Export run</button>
-        <button type="button" onClick={() => fileInputRef.current?.click()} className={actionBtnCls}><Upload className="h-3.5 w-3.5 text-slate-500" />Import run</button>
-        {onExportAllRuns && (
-          <button type="button" onClick={onExportAllRuns} className={`${actionBtnCls} col-span-2`}>
-            <Download className="h-3.5 w-3.5 text-slate-500" />Export all runs{runCount > 1 ? ` (${runCount})` : ""}
-          </button>
-        )}
-        <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) onImportRunFile(f); e.target.value = ""; }} className="hidden" aria-label="Import run JSON file" />
-      </div>
     </aside>
   );
 }

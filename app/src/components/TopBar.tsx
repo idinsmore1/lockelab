@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
+import { Award, Calculator, Check, ChevronDown, Download, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, Upload, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
@@ -13,6 +13,7 @@ export interface TopBarProps {
   onSelectRun: (runId: string) => void; onRenameRun?: (runId: string, name: string) => void;
   onDeleteRun?: (runId: string) => void; onOpenNewRun: () => void; onGoToRunTab?: () => void;
   onGoToLevelCapTrainer?: () => void; onOpenMobileSidebar?: () => void;
+  onExportRun?: () => void; onExportAllRuns?: () => void; onImportRunFile?: (file: File) => void;
 }
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]";
@@ -21,6 +22,7 @@ export function TopBar({
   activeRun, runs, gameName, badgesEarned, totalBadges, levelCap, levelCapTrainerName,
   workspaceMode, feedbackUrl, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
   onSelectRun, onRenameRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToLevelCapTrainer, onOpenMobileSidebar,
+  onExportRun, onExportAllRuns, onImportRunFile,
 }: TopBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -30,6 +32,7 @@ export function TopBar({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   useEscapeKey(dropdownOpen, () => {
     if (editingRunId) setEditingRunId(null);
@@ -85,6 +88,20 @@ export function TopBar({
 
             {dropdownOpen && (
               <div role="menu" className="absolute left-0 z-50 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
+                {(onExportRun || onImportRunFile) && (
+                  <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 px-2 py-1.5">
+                    {onExportRun && (
+                      <button type="button" role="menuitem" onClick={() => { onExportRun(); setDropdownOpen(false); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+                        <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" /><span>Export run</span>
+                      </button>
+                    )}
+                    {onImportRunFile && (
+                      <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); importInputRef.current?.click(); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+                        <Upload className="h-3.5 w-3.5 shrink-0 text-slate-500" /><span>Import run</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Saved Runs</div>
                 {runs.length === 0 ? <div className="px-3 py-2 text-xs text-slate-500">No saved runs yet</div> : (
                   <div className="max-h-64 overflow-y-auto overscroll-contain">
@@ -126,7 +143,22 @@ export function TopBar({
                 <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); onOpenNewRun(); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 cursor-pointer">
                   <Plus className="h-3.5 w-3.5 shrink-0" /><span>New run</span>
                 </button>
+                {onExportAllRuns && (
+                  <button type="button" role="menuitem" onClick={() => { onExportAllRuns(); setDropdownOpen(false); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <Download className="h-3.5 w-3.5 shrink-0 text-slate-400" /><span>Export all runs{runs.length > 1 ? ` (${runs.length})` : ""}</span>
+                  </button>
+                )}
               </div>
+            )}
+            {onImportRunFile && (
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) onImportRunFile(f); e.target.value = ""; }}
+                className="hidden"
+                aria-label="Import run JSON file"
+              />
             )}
           </div>
 

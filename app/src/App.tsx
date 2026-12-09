@@ -124,6 +124,7 @@ function WorkspaceShell({
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
   const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
+  const [rosterInspectorRequest, setRosterInspectorRequest] = useState<{ locationId: string; nonce: number } | null>(null);
   const [focusedBossRequest, setFocusedBossRequest] = useState<{ trainerId: string; seq: number } | null>(null);
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
   const [walkthroughTrigger, setWalkthroughTrigger] = useState<{ action: WalkthroughShortcutAction; seq: number } | null>(null);
@@ -372,10 +373,12 @@ function WorkspaceShell({
     (locationId: string) => {
       setWorkspaceMode("tracker");
       setSelectedRosterLocationId(locationId);
+      setRosterInspectorRequest({ locationId, nonce: Date.now() });
       activateTab(ROSTER_TAB.id);
     },
     [activateTab],
   );
+  const handleConsumeRosterInspectorRequest = useCallback(() => setRosterInspectorRequest(null), []);
 
   const handleOpenCalcForTrainer = useCallback((trainerId: string, partyIndex?: number) => {
     setCalcTarget({ trainerId, partyIndex, trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId) });
@@ -437,7 +440,7 @@ function WorkspaceShell({
       case "hallOfFame":
         return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
       case "roster":
-        return <RosterView bundle={bundle} run={activeRun} selectedLocationId={selectedRosterLocationId} onSelectLocationId={setSelectedRosterLocationId} onOpenTab={openTab} onSetPokemonStatus={setPokemonStatus} onSwapPartyMember={swapPartyMember} onReorderParty={reorderParty} onEvolvePokemon={handleEvolve} onEditPokemonSet={openPokemonSetModal} onOpenEncounterModal={openEncounterModal} onOpenCalc={openCalc} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
+        return <RosterView bundle={bundle} run={activeRun} selectedLocationId={selectedRosterLocationId} onSelectLocationId={setSelectedRosterLocationId} inspectorOpenRequest={rosterInspectorRequest} onConsumeInspectorRequest={handleConsumeRosterInspectorRequest} onOpenTab={openTab} onSetPokemonStatus={setPokemonStatus} onSwapPartyMember={swapPartyMember} onReorderParty={reorderParty} onEvolvePokemon={handleEvolve} onEditPokemonSet={openPokemonSetModal} onOpenEncounterModal={openEncounterModal} onOpenCalc={openCalc} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "new":
         return omnisearchIndex ? <NewTabView gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={(k, s, l) => openTab(k, s, l)} /> : <ViewLoadingFallback />;
       case "pokemon":
@@ -457,7 +460,6 @@ function WorkspaceShell({
     bundle, dexIndex, run: activeRun, activeTab, selectedRosterLocationId,
     onEditPokemonSet: openPokemonSetModal, onSetPokemonStatus: setPokemonStatus, onSwapPartyMember: swapPartyMember,
     onEvolvePokemon: handleEvolve, onOpenEncounterModal: openEncounterModal, onOpenCalc: openCalc,
-    onExportRun, onExportAllRuns, runCount: runs.length, onImportRunFile,
   };
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
@@ -476,6 +478,9 @@ function WorkspaceShell({
           onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
           onOpenMobileSidebar={!hasRunWorkspaceHeader ? () => setOverlay({ kind: "mobileSidebar" }) : undefined}
+          onExportRun={onExportRun}
+          onExportAllRuns={onExportAllRuns}
+          onImportRunFile={onImportRunFile}
         />
 
         {workspaceMode === "tracker" && (
@@ -550,10 +555,10 @@ function WorkspaceShell({
               </Suspense>
             </main>
           )}
-
-          <Footer onOpenLegal={onOpenLegal} />
         </div>
       </div>
+
+      <Footer onOpenLegal={onOpenLegal} />
 
       {swipePreview && (
         <div
