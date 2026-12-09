@@ -56,11 +56,11 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
                 aria-current={isActive ? "page" : undefined}
                 title={
                   tab.kind === "run"
-                    ? `Jump to ${tab.label} tab (R)`
+                    ? `Jump to ${tab.label} tab (E)`
                     : tab.kind === "bosses"
-                      ? "Jump to Bosses tab (G)"
+                      ? "Jump to Bosses tab (B)"
                       : tab.kind === "roster"
-                        ? "Jump to Roster tab (B)"
+                        ? "Jump to Roster tab (R)"
                         : undefined
                 }
                 className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
