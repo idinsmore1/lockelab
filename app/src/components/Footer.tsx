@@ -11,7 +11,7 @@ const LINK_CLS =
 
 export function Footer({ onOpenLegal }: FooterProps): ReactElement {
   return (
-    <footer className="border-t border-slate-200/90 bg-white/70 pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-slate-500 md:pb-0">
+    <footer className="border-t border-slate-200/90 bg-white/70 pb-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] text-slate-500 md:pb-0">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 px-4 py-4 text-[11px] leading-relaxed sm:px-6">
         <p>
           LockeLab is an unofficial fan project, not affiliated with, endorsed, or sponsored by Nintendo, Creatures Inc.,

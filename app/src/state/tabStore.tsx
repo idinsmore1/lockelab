@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useNewTabGesture } from "../hooks/useNewTabGesture";
+import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "../hooks/useOverlayHistory";
 import { isPlainObject } from "./guards";
 import { loadJson, saveJson } from "./storage";
 import {
@@ -206,7 +207,9 @@ function syncTabHistory(
   gameId: string | null,
 ): void {
   if (typeof window === "undefined" || !gameId) return;
-  window.history[mode === "push" ? "pushState" : "replaceState"](
+  const effectiveMode =
+    mode === "push" && isOverlayHistoryState(window.history.state) ? "replace" : mode;
+  window.history[effectiveMode === "push" ? "pushState" : "replaceState"](
     { tab, runId, gameId } satisfies HistoryTabState,
     "",
     encodeTabHash(gameId, tab),
@@ -358,6 +361,7 @@ export function TabProvider({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handlePopState = (event: PopStateEvent): void => {
+      if (consumeSuppressedOverlayPop() || isOverlayHistoryState(event.state)) return;
       const es = event.state;
       if (isHistoryTabState(es)) {
         if ((gameId && es.gameId !== gameId) || (runId && es.runId && es.runId !== runId)) return;

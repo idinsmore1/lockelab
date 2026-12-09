@@ -1,13 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
 import type { LegalSection } from "./components/LegalModal";
 import { MobileBottomNav } from "./components/MobileBottomNav";
+import { MobileTabPill } from "./components/MobileTabPill";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
+import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import type { UpNextBossNotice } from "./components/UpNextBossToast";
 import { ViewLoadingFallback } from "./components/ui";
@@ -23,7 +25,11 @@ import type { WinningRunExportOptions } from "./data/winningRunExport";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { useGameBundle } from "./hooks/useGameBundle";
 import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
+import { useOverlayHistory } from "./hooks/useOverlayHistory";
 import { useSaveFileHandle } from "./hooks/useSaveFileHandle";
+import { useTabScrollRestoration } from "./hooks/useTabScrollRestoration";
+import { useTabSwipeNavigation } from "./hooks/useTabSwipeNavigation";
+import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { readWithLegacyMigration } from "./state/storage";
@@ -49,6 +55,7 @@ const ShortcutsWalkthrough = lazyNamed(D, "ShortcutsWalkthrough");
 const LegalModal = lazyNamed(() => import("./components/LegalModal"), "LegalModal");
 const OmnisearchModal = lazyNamed(() => import("./components/OmnisearchModal"), "OmnisearchModal");
 const MobileSidebarSheet = lazyNamed(() => import("./components/MobileSidebarSheet"), "MobileSidebarSheet");
+const MobileTabSwitcherSheet = lazyNamed(() => import("./components/MobileTabSwitcherSheet"), "MobileTabSwitcherSheet");
 const UpNextBossToast = lazyNamed(() => import("./components/UpNextBossToast"), "UpNextBossToast");
 const RosterView = lazyNamed(() => import("./views/RosterView"), "RosterView");
 const PokemonView = lazyNamed(() => import("./views/PokemonView"), "PokemonView");
@@ -60,7 +67,7 @@ const REFERENCE_VIEWS = { move: lazyNamed(R, "MoveView"), type: lazyNamed(R, "Ty
 
 interface ToastMessage { kind: "info" | "error"; text: string }
 type WorkspaceOverlay =
-  | { kind: "none" } | { kind: "settings" } | { kind: "mobileSidebar" } | { kind: "shortcuts" }
+  | { kind: "none" } | { kind: "settings" } | { kind: "mobileSidebar" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
   | { kind: "saveImport"; initialFile?: File | null }
   | { kind: "bossVictory"; trainerId: string; isEditing: boolean; pendingUpNext?: UpNextBossNotice | null }
@@ -117,8 +124,23 @@ function WorkspaceShell({
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
   const [walkthroughTrigger, setWalkthroughTrigger] = useState<{ action: WalkthroughShortcutAction; seq: number } | null>(null);
   const [walkthroughStepAction, setWalkthroughStepAction] = useState<WalkthroughShortcutAction | null>(null);
+  const [tabTransition, setTabTransition] = useState<{ dir: "prev" | "next"; seq: number } | null>(null);
+  const trackerSwipeContainerRef = useRef<HTMLDivElement | null>(null);
+  const trackerSwipeContentRef = useRef<HTMLDivElement | null>(null);
 
   const closeOverlay = useCallback(() => setOverlay({ kind: "none" }), []);
+  const handleSwipeActivateTab = useCallback(
+    (tabId: string, dir?: "prev" | "next") => {
+      if (dir) setTabTransition((prev) => ({ dir, seq: (prev?.seq ?? 0) + 1 }));
+      activateTab(tabId);
+    },
+    [activateTab],
+  );
+  const handleCloseAllResearchTabs = useCallback(() => {
+    for (const tab of tabs) {
+      if (!isPinnedTab(tab.kind)) closeTab(tab.id);
+    }
+  }, [tabs, closeTab]);
   const openEncounterModal = useCallback((locationId: string) => setOverlay({ kind: "encounter", locationId }), []);
   const openPokemonSetModal = useCallback((locationId: string) => setOverlay({ kind: "pokemonSet", locationId }), []);
   const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
@@ -132,6 +154,57 @@ function WorkspaceShell({
   const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen;
   const anyOverlayOpenRef = useRef(anyOverlayOpen);
   anyOverlayOpenRef.current = anyOverlayOpen;
+
+  const showMobileTabPill = workspaceMode === "tracker" && tabs.length > 2;
+
+  useOverlayHistory(overlay.kind !== "none", closeOverlay);
+
+  const swipePreview = useTabSwipeNavigation({
+    containerRef: trackerSwipeContainerRef,
+    contentRef: trackerSwipeContentRef,
+    tabs,
+    activeTabId,
+    enabled: workspaceMode === "tracker" && !anyOverlayOpen && settings.mobileSwipeTabs,
+    onSwitchTab: handleSwipeActivateTab,
+  });
+
+  const scrollViewKey = workspaceMode === "tracker" ? `tracker:${activeTabId}` : workspaceMode;
+  const validScrollKeys = useMemo(
+    () => new Set<string>(["calc", "editor", ...tabs.map((t) => `tracker:${t.id}`)]),
+    [tabs],
+  );
+  useTabScrollRestoration(scrollViewKey, validScrollKeys);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.style.setProperty(
+      "--ce-mobile-bottom-offset",
+      showMobileTabPill ? "7.75rem" : "4.75rem",
+    );
+    return () => {
+      document.documentElement.style.removeProperty("--ce-mobile-bottom-offset");
+    };
+  }, [showMobileTabPill]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const launchMode = params.get("mode");
+    if (!launchMode) return;
+    if (launchMode === "calc") setWorkspaceMode("calc");
+    else if (launchMode === "editor") setWorkspaceMode("editor");
+    else if (launchMode === "roster") {
+      setWorkspaceMode("tracker");
+      activateTab(ROSTER_TAB.id);
+    } else if (launchMode === "tracker") {
+      setWorkspaceMode("tracker");
+      activateTab(RUN_TAB.id);
+    }
+    params.delete("mode");
+    const nextSearch = params.toString();
+    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(window.history.state, "", cleanUrl);
+  }, [activateTab]);
 
   useEffect(() => {
     if (workspaceMode === "calc") setHasOpenedCalc(true);
@@ -281,15 +354,45 @@ function WorkspaceShell({
         onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
       />
 
-      <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
+      <div ref={trackerSwipeContainerRef} className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
         <TabBar tabs={tabs} activeTabId={activeTabId} onActivate={activateTab} onClose={closeTab} onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }} />
         <main className={mainPad}>
           <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
-            <div className="min-w-0 flex-1"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
+            <div
+              ref={trackerSwipeContentRef}
+              onAnimationEnd={() => setTabTransition(null)}
+              className={`min-w-0 flex-1 ${
+                tabTransition ? (tabTransition.dir === "next" ? "ce-tab-enter-from-right" : "ce-tab-enter-from-left") : ""
+              }`}
+            >
+              <Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense>
+            </div>
             <aside className={`hidden w-full shrink-0 lg:block ${isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"}`}><Sidebar {...sharedSidebarProps} onOpenTab={openTab} /></aside>
           </div>
         </main>
       </div>
+
+      {swipePreview && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed top-1/2 z-40 -translate-y-1/2 md:hidden ${
+            swipePreview.direction === "prev" ? "left-2.5" : "right-2.5"
+          }`}
+        >
+          <div
+            className={`flex max-w-[180px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-md transition-colors ${
+              swipePreview.ready
+                ? "border-[var(--ce-accent)] bg-[var(--ce-accent)] text-white"
+                : "border-slate-200/90 bg-white/95 text-slate-800"
+            }`}
+          >
+            {swipePreview.direction === "prev" && <ChevronLeft className="h-3.5 w-3.5 shrink-0" />}
+            {renderTabIcon(swipePreview.targetTab.kind, "h-3.5 w-3.5 shrink-0")}
+            <span className="truncate">{swipePreview.targetTab.label}</span>
+            {swipePreview.direction === "next" && <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+          </div>
+        </div>
+      )}
 
       {(hasOpenedCalc || workspaceMode === "calc") && (
         <main className={`${workspaceMode === "calc" ? "block" : "hidden"} ${mainPad}`}>
@@ -329,18 +432,48 @@ function WorkspaceShell({
 
       <Footer onOpenLegal={onOpenLegal} />
 
+      {showMobileTabPill && (
+        <MobileTabPill
+          tabs={tabs}
+          activeTab={activeTab}
+          onActivateTab={handleSwipeActivateTab}
+          onCloseTab={closeTab}
+          onOpenSwitcher={() => setOverlay({ kind: "tabSwitcher" })}
+        />
+      )}
+
       <MobileBottomNav
         workspaceMode={workspaceMode} activeTabKind={activeTab.kind} partyCount={partyCount} isSidebarOpen={overlay.kind === "mobileSidebar"}
         onGoToRun={() => { closeOverlay(); setWorkspaceMode("tracker"); activateTab(RUN_TAB.id); }}
         onGoToRoster={() => { closeOverlay(); setWorkspaceMode("tracker"); activateTab(ROSTER_TAB.id); }}
         onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onGoToCalc={() => { closeOverlay(); setWorkspaceMode("calc"); }}
-        onGoToEditor={() => { closeOverlay(); setWorkspaceMode("editor"); }}
         onToggleSidebar={() => setOverlay((p) => (p.kind === "mobileSidebar" ? { kind: "none" } : { kind: "mobileSidebar" }))}
       />
 
       <Suspense fallback={null}>
-        {overlay.kind === "mobileSidebar" && <MobileSidebarSheet isOpen onClose={closeOverlay} {...sharedSidebarProps} onOpenTab={(k, s, l) => { openTab(k, s, l); setWorkspaceMode("tracker"); }} />}
+        {overlay.kind === "mobileSidebar" && (
+          <MobileSidebarSheet
+            isOpen
+            workspaceMode={workspaceMode}
+            onGoToEditor={() => setWorkspaceMode("editor")}
+            onClose={closeOverlay}
+            {...sharedSidebarProps}
+            onOpenTab={(k, s, l) => { openTab(k, s, l); setWorkspaceMode("tracker"); }}
+          />
+        )}
+        {overlay.kind === "tabSwitcher" && (
+          <MobileTabSwitcherSheet
+            isOpen
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onActivateTab={(id) => { setWorkspaceMode("tracker"); activateTab(id); }}
+            onCloseTab={closeTab}
+            onCloseAllResearchTabs={handleCloseAllResearchTabs}
+            onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
+            onClose={closeOverlay}
+          />
+        )}
         {overlay.kind === "settings" && <SettingsDrawer isOpen feedbackUrl={feedbackUrl} onClose={closeOverlay} />}
         {overlay.kind === "search" && (
           <OmnisearchModal
@@ -418,8 +551,13 @@ function AppContent(): ReactElement {
   const [isCreatingRun, setIsCreatingRun] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const undoToastRef = useRef<HTMLDivElement | null>(null);
+  const statusToastRef = useRef<HTMLDivElement | null>(null);
 
   const showToast = useCallback((kind: ToastMessage["kind"], text: string) => setToast({ kind, text }), []);
+  const dismissToast = useCallback(() => setToast(null), []);
+  useToastSwipeDismiss({ toastRef: undoToastRef, axis: "down-or-x", enabled: Boolean(undoLabel), onDismiss: clearUndo });
+  useToastSwipeDismiss({ toastRef: statusToastRef, axis: "down-or-x", enabled: Boolean(toast), onDismiss: dismissToast });
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 4000); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => { if (!undoLabel) return; const t = window.setTimeout(() => clearUndo(), 6000); return () => window.clearTimeout(t); }, [undoLabel, clearUndo]);
 
@@ -462,6 +600,14 @@ function AppContent(): ReactElement {
   const championDefeated = useMemo(() => Boolean(activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && hasDefeatedChampion(bundle, dexIndex, activeRun)), [activeRun, bundle, dexIndex]);
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
+  useOverlayHistory(
+    legalSection !== null || (isNewRunOpen && !mustCreateRun),
+    useCallback(() => {
+      setLegalSection(null);
+      setIsNewRunOpen(false);
+    }, []),
+  );
+
   const fallbackBody = catalogError ? (
     <ShellErrorCard title="Failed to load game catalog" message={catalogError} footer={<p className="mt-3 text-xs text-slate-500">Make sure you have compiled the bundles with <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.</p>} />
   ) : !catalog ? (
@@ -491,7 +637,7 @@ function AppContent(): ReactElement {
       </Suspense>
 
       {undoLabel && (
-        <div role="status" aria-live="polite" className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-[55] flex items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm">
+        <div ref={undoToastRef} role="status" aria-live="polite" className="fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-[55] flex items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm">
           <span className="min-w-0 truncate text-xs font-medium">{undoLabel}</span>
           <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" onClick={undo} className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"><RotateCcw className="h-3 w-3" aria-hidden="true" /><span>Undo</span></button>
@@ -501,7 +647,7 @@ function AppContent(): ReactElement {
       )}
 
       {toast && (
-        <div role="status" className={`fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
+        <div ref={statusToastRef} role="status" className={`fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
       )}
       <PwaUpdateToast />
     </>

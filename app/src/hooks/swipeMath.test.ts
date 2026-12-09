@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "./useOverlayHistory";
 import {
   applyRubberBand,
   classifySwipeAxis,
@@ -81,5 +82,13 @@ describe("swipeMath", () => {
     expect(resolveAdjacentTab(tabs, "roster", "next")?.id).toBe("trainer:roark");
     expect(resolveAdjacentTab(tabs, "trainer:roark", "next")).toBeNull();
     expect(resolveAdjacentTab(tabs, "missing", "next")).toBeNull();
+  });
+
+  it("identifies overlay history sentinel states safely", () => {
+    expect(isOverlayHistoryState({ __lockelabOverlay: true, token: 1 })).toBe(true);
+    expect(isOverlayHistoryState({ __lockelabOverlay: true, token: "bad" })).toBe(false);
+    expect(isOverlayHistoryState({ tab: { id: "run" } })).toBe(false);
+    expect(isOverlayHistoryState(null)).toBe(false);
+    expect(consumeSuppressedOverlayPop()).toBe(false);
   });
 });
