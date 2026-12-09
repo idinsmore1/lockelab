@@ -1,10 +1,10 @@
 import { useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, FileUp, RefreshCw, Skull, Users } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon } from "../components/RosterInspectorCard";
 import { TypeBadge } from "../components/TypeBadge";
-import { Card, FOCUS_RING, SearchFilterBar } from "../components/ui";
+import { Card, SearchFilterBar } from "../components/ui";
 import { sortPartyByOrder } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
@@ -49,7 +49,7 @@ function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
 export function RosterView({
   bundle, run, selectedLocationId, onSelectLocationId, onOpenTab, onSetPokemonStatus,
   onSwapPartyMember, onReorderParty, onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal,
-  onOpenCalc, onOpenSaveImport, onQuickResyncSave, linkedSaveFileName,
+  onOpenCalc,
 }: RosterViewProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [filter, setFilter] = useState<RosterFilter>("all");
@@ -124,28 +124,6 @@ export function RosterView({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>Roster</h1>
-          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{partyMons.length} in party, {boxMons.length} in box, {deadMons.length} dead</p>
-        </div>
-        {caughtMons.length > 0 && (onOpenSaveImport || (linkedSaveFileName && onQuickResyncSave)) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {linkedSaveFileName && onQuickResyncSave && (
-              <button type="button" onClick={onQuickResyncSave} title={`Re-read ${linkedSaveFileName} and review changes`}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}>
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /><span>Re-sync {linkedSaveFileName}</span>
-              </button>
-            )}
-            {onOpenSaveImport && (
-              <button type="button" onClick={onOpenSaveImport} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 ${FOCUS_RING}`}>
-                <FileUp className="h-3.5 w-3.5" aria-hidden="true" /><span>Sync Save</span>
-              </button>
-            )}
-          </div>
-        )}
-      </header>
-
       {caughtMons.length === 0 ? (
         <Card as="div" className="mx-auto max-w-4xl px-4 py-14 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-xs"><BoxIcon className="h-8 w-8" /></div>

@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Dna, FileUp, Pencil, Plus, RefreshCw, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { Dna, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { BossesSection } from "../components/BossesSection";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
@@ -12,7 +12,7 @@ import { useRunStore } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
-  BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, KNOWN_RULES, STARTER_LOCATION_ID,
+  BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
   type CustomLocation, type EncounterRecord, type PokemonStatus, type RunState, type TabKind,
 } from "../types/run";
 
@@ -274,7 +274,6 @@ function AddLocationPanel({
 function RunViewImpl({
   bundle, dexIndex, run, onOpenTab, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
-  onOpenSaveImport, onQuickResyncSave, linkedSaveFileName,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
   const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
@@ -335,12 +334,6 @@ function RunViewImpl({
     return rows;
   }, [bundle.locations, customLocations, dexIndex.storyLocations, run.encounters]);
 
-  const { aliveCount, deadCount, openCount } = useMemo(() => {
-    let alive = 0; let dead = 0;
-    for (const r of Object.values(run.encounters)) { if (r.outcome === "caught") { if (r.status === "dead") dead += 1; else alive += 1; } }
-    return { aliveCount: alive, deadCount: dead, openCount: encounterRows.reduce((n, row) => n + (row.record ? 0 : 1), 0) };
-  }, [encounterRows, run.encounters]);
-
   const displayedRowViews = useMemo<EncounterRowView[]>(() => {
     const query = locationSearch.trim().toLowerCase();
     return encounterRows
@@ -382,30 +375,6 @@ function RunViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>{run.name}</h1>
-          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{aliveCount} alive, {deadCount} dead, {openCount} encounters open</p>
-        </div>
-        <div className="flex flex-wrap items-center justify-start gap-1.5 sm:justify-end">
-          {linkedSaveFileName && onQuickResyncSave && (
-            <button type="button" onClick={onQuickResyncSave} title={`Re-read ${linkedSaveFileName} and review changes`} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ce-accent)] bg-[var(--ce-accent)] font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"} ${FOCUS_RING}`}>
-              <RefreshCw className="h-3 w-3" aria-hidden="true" /><span>Re-sync</span>
-            </button>
-          )}
-          {onOpenSaveImport && (
-            <button type="button" onClick={onOpenSaveImport} title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)" className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 font-semibold text-indigo-700 transition hover:bg-indigo-100 ${isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"} ${FOCUS_RING}`}>
-              <FileUp className="h-3 w-3" aria-hidden="true" /><span>Sync Save</span>
-            </button>
-          )}
-          {run.rules.map((ruleId) => (
-            <StatusPill key={ruleId} tone="slate" size={isCompact ? "xs" : "sm"} title={KNOWN_RULES[ruleId]?.description} className={`bg-white font-medium ${isCompact ? "px-2 text-[11px]" : "py-1"}`}>
-              {KNOWN_RULES[ruleId]?.label ?? ruleId}
-            </StatusPill>
-          ))}
-        </div>
-      </header>
-
       {hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">

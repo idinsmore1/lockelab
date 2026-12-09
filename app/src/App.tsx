@@ -8,6 +8,7 @@ import type { LegalSection } from "./components/LegalModal";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { MobileTabPill } from "./components/MobileTabPill";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
+import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
 import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
@@ -125,6 +126,7 @@ function WorkspaceShell({
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
   const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
+  const [focusedBossRequest, setFocusedBossRequest] = useState<{ trainerId: string; seq: number } | null>(null);
   const [isWalkthroughOpen, setIsWalkthroughOpen] = useState(false);
   const [walkthroughTrigger, setWalkthroughTrigger] = useState<{ action: WalkthroughShortcutAction; seq: number } | null>(null);
   const [walkthroughStepAction, setWalkthroughStepAction] = useState<WalkthroughShortcutAction | null>(null);
@@ -352,6 +354,19 @@ function WorkspaceShell({
     onNotifyWalkthrough: notifyWalkthrough,
   });
 
+  const handleOpenBossInBossesTab = useCallback(
+    (trainerId: string, trainerName: string) => {
+      setWorkspaceMode("tracker");
+      if (settings.unifiedRunTab) {
+        openTab("trainer", trainerId, trainerName);
+        return;
+      }
+      setFocusedBossRequest({ trainerId, seq: Date.now() });
+      activateTab(BOSSES_TAB.id);
+    },
+    [activateTab, openTab, settings.unifiedRunTab],
+  );
+
   const handleOpenCalcForTrainer = useCallback((trainerId: string, partyIndex?: number) => {
     setCalcTarget({ trainerId, partyIndex, trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId) });
     setWorkspaceMode("calc");
@@ -408,7 +423,7 @@ function WorkspaceShell({
       case "run":
         return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onToggleTrainerBeaten={handleToggleTrainerBeaten} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
-        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(RUN_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} />;
+        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(RUN_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
         return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
       case "roster":
@@ -465,6 +480,22 @@ function WorkspaceShell({
         >
           <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
             <main className={mainPad}>
+              {(activeTab.kind === "run" || activeTab.kind === "bosses" || activeTab.kind === "roster") && (
+                <RunWorkspaceHeader
+                  tabKind={activeTab.kind}
+                  dexIndex={dexIndex}
+                  run={activeRun}
+                  badgesEarned={badgesEarned}
+                  totalBadges={totalBadges}
+                  nextBoss={nextBoss}
+                  levelCapInfo={levelCapInfo}
+                  isCompact={isCompact}
+                  onOpenNextBoss={handleOpenBossInBossesTab}
+                  onOpenSaveImport={openSaveImportModal}
+                  onQuickResyncSave={handleQuickResyncSave}
+                  linkedSaveFileName={linkedFileName}
+                />
+              )}
               <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
                 <div className="min-w-0 flex-1"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
                 <aside className={`hidden w-full shrink-0 lg:block ${isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"}`}><Sidebar {...sharedSidebarProps} onOpenTab={openTab} /></aside>
