@@ -1032,4 +1032,26 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     expect(monfernoMatched?.kind).toBe("updated");
     expect(monfernoMatched?.record.locationId).toBe(STARTER_LOCATION_ID);
   });
+
+  it("marks all prior story bosses up to the furthest defeated gym leader when syncing badges", () => {
+    const parsed = parseSaveBuffer(buildSyntheticPlatinumDsv(), "platinum.dsv");
+    const bundleWithStory = {
+      ...platinumBundle,
+      trainers: {
+        ...platinumBundle.trainers,
+        "gym-1": { ...platinumBundle.trainers[Object.keys(platinumBundle.trainers)[0]], name: "Roark", trainer_class: "Leader", is_boss: true, badge_number: 1, boss_order: 1, story_order: 10, boss_category: "gym" as const },
+        "story-before-2": { ...platinumBundle.trainers[Object.keys(platinumBundle.trainers)[0]], name: "Mars", trainer_class: "Commander", is_boss: false, badge_number: null, boss_order: null, story_order: 15, boss_category: "evil_team" as const },
+        "gym-2": { ...platinumBundle.trainers[Object.keys(platinumBundle.trainers)[0]], name: "Gardenia", trainer_class: "Leader", is_boss: true, badge_number: 2, boss_order: 2, story_order: 20, boss_category: "gym" as const },
+        "story-after-4": { ...platinumBundle.trainers[Object.keys(platinumBundle.trainers)[0]], name: "Cyrus Final", trainer_class: "Galactic Boss", is_boss: false, badge_number: null, boss_order: null, story_order: 999, boss_category: "evil_team" as const },
+      },
+    };
+    const run = createNewRun("platinum", "Platinum Story Sync", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, bundleWithStory, run);
+    expect(plan.storyBossesToMark.some((b) => b.trainerId === "story-before-2")).toBe(true);
+    expect(plan.storyBossesToMark.some((b) => b.trainerId === "story-after-4")).toBe(false);
+
+    const updated = applySaveSyncPlan(run, plan);
+    expect(updated.beatenTrainers["story-before-2"]?.beaten).toBe(true);
+    expect(updated.beatenTrainers["story-after-4"]?.beaten).toBeUndefined();
+  });
 });

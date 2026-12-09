@@ -760,7 +760,10 @@ export function SaveEditorWorkspace({
           graveBoxIndex,
         });
         const changedMons = plan.addedCount + plan.updatedCount;
-        const badgePart = plan.badgesToMark.length > 0 ? ` + ${plan.badgesToMark.length} badge(s)` : "";
+        const progressParts: string[] = [];
+        if (plan.badgesToMark.length > 0) progressParts.push(`${plan.badgesToMark.length} badge(s)`);
+        if (plan.storyBossesToMark.length > 0) progressParts.push(`${plan.storyBossesToMark.length} prior boss(es)`);
+        const badgePart = progressParts.length > 0 ? ` + ${progressParts.join(", ")}` : "";
         onApplySync(
           updatedRun,
           changedMons > 0
