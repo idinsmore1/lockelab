@@ -641,7 +641,22 @@ export function DamageCalcWorkspace({
                             </div>
                             <button type="button" onClick={() => setSelectedMoveKey({ side, index: idx })} className="ml-auto flex cursor-pointer items-center gap-2 text-right focus:outline-none sm:ml-0">
                               <span className="w-[98px] shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">{move.minPercent}% – {move.maxPercent}%</span>
-                              <span className="flex w-[112px] shrink-0 justify-end"><span className={`min-w-[44px] max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeCls(ko, side)}`}>{ko}</span></span>
+                              <span
+                                title={ko !== "—" ? ko : undefined}
+                                className={`flex h-8 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border px-2 text-center font-semibold ${getKoBadgeCls(ko, side)}`}
+                              >
+                                <span
+                                  className={`line-clamp-3 break-words ${
+                                    ko.length <= 18
+                                      ? "text-[10px] leading-tight"
+                                      : ko.length <= 32
+                                        ? "text-[9px] leading-[1.1]"
+                                        : "text-[8px] leading-[1.05]"
+                                  }`}
+                                >
+                                  {ko}
+                                </span>
+                              </span>
                             </button>
                           </div>
                         </div>
