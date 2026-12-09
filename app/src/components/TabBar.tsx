@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import { Plus, X } from "lucide-react";
 import { useSettingsStore } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
@@ -14,18 +14,76 @@ export interface TabBarProps {
 
 export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }: TabBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [activeSpan, setActiveSpan] = useState<{ left: number; right: number } | null>(null);
 
   useEffect(() => {
     tabRefs.current[activeTabId]?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: "smooth" });
   }, [activeTabId, tabs.length]);
 
+  useLayoutEffect(() => {
+    const measure = () => {
+      const container = containerRef.current;
+      const activeEl = tabRefs.current[activeTabId];
+      if (!container || !activeEl) {
+        setActiveSpan(null);
+        return;
+      }
+      const cRect = container.getBoundingClientRect();
+      const tRect = activeEl.getBoundingClientRect();
+      if (cRect.width === 0 || tRect.width === 0) {
+        setActiveSpan(null);
+        return;
+      }
+      const left = Math.max(0, Math.min(cRect.width, tRect.left - cRect.left));
+      const right = Math.max(left, Math.min(cRect.width, tRect.right - cRect.left));
+      setActiveSpan((prev) => (prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.right - right) < 0.5 ? prev : { left, right }));
+    };
+
+    measure();
+    const nav = navRef.current;
+    const container = containerRef.current;
+    nav?.addEventListener("scroll", measure, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && container) {
+      ro = new ResizeObserver(measure);
+      ro.observe(container);
+    } else if (typeof window !== "undefined") {
+      window.addEventListener("resize", measure);
+    }
+    return () => {
+      nav?.removeEventListener("scroll", measure);
+      ro?.disconnect();
+      if (!ro && typeof window !== "undefined") {
+        window.removeEventListener("resize", measure);
+      }
+    };
+  }, [activeTabId, tabs, isCompact]);
+
   const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
 
   return (
-    <div className="ce-chrome-no-select ce-tabbar-elevated relative z-0 hidden bg-[var(--ce-tabbar)] md:block">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-slate-300" />
+    <div ref={containerRef} className="ce-chrome-no-select relative z-0 hidden bg-[var(--ce-tabbar)] md:block">
+      {activeSpan ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="ce-tabbar-elevated pointer-events-none absolute top-0 bottom-0 left-0 border-b border-slate-300"
+            style={{ width: `${Math.max(0, activeSpan.left + 1)}px`, clipPath: "inset(0 0 -24px 0)" }}
+          />
+          <div
+            aria-hidden="true"
+            className="ce-tabbar-elevated pointer-events-none absolute top-0 right-0 bottom-0 border-b border-slate-300"
+            style={{ left: `${Math.max(0, activeSpan.right - 1)}px`, clipPath: "inset(0 0 -24px 0)" }}
+          />
+        </>
+      ) : (
+        <div aria-hidden="true" className="ce-tabbar-elevated pointer-events-none absolute inset-0 border-b border-slate-300" />
+      )}
       <nav
+        ref={navRef}
         aria-label="Workspace tabs"
         className={`relative z-10 flex items-end gap-1 overflow-x-auto overscroll-x-contain no-scrollbar px-4 ${
           isCompact ? "pt-1" : "pt-1.5"
