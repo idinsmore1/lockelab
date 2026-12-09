@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
 import { Dna, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { BossesSection } from "../components/BossesSection";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
@@ -58,6 +58,34 @@ const ENCOUNTER_FILTER_OPTIONS = [
   { value: "open", label: "Open only", activeClass: "bg-indigo-600 text-white shadow-xs" },
 ] as const;
 
+interface EncounterColWidths {
+  location: number;
+  encounter: number;
+}
+const COL_WIDTHS_STORAGE_KEY = "lockelab:encounters-col-widths:v1";
+const DEFAULT_COL_WIDTHS: EncounterColWidths = { location: 24, encounter: 26 };
+const MIN_LOCATION_PCT = 14;
+const MIN_ENCOUNTER_PCT = 16;
+const MIN_STATUS_PCT = 28;
+
+function clampColWidths(raw: Partial<EncounterColWidths> | null | undefined): EncounterColWidths {
+  const loc = typeof raw?.location === "number" && Number.isFinite(raw.location) ? raw.location : DEFAULT_COL_WIDTHS.location;
+  const enc = typeof raw?.encounter === "number" && Number.isFinite(raw.encounter) ? raw.encounter : DEFAULT_COL_WIDTHS.encounter;
+  const location = Math.max(MIN_LOCATION_PCT, Math.min(100 - MIN_ENCOUNTER_PCT - MIN_STATUS_PCT, loc));
+  const encounter = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - location - MIN_STATUS_PCT, enc));
+  return { location: Math.round(location * 10) / 10, encounter: Math.round(encounter * 10) / 10 };
+}
+
+function loadColWidths(): EncounterColWidths {
+  try {
+    const stored = window.localStorage.getItem(COL_WIDTHS_STORAGE_KEY);
+    if (!stored) return DEFAULT_COL_WIDTHS;
+    return clampColWidths(JSON.parse(stored) as Partial<EncounterColWidths>);
+  } catch {
+    return DEFAULT_COL_WIDTHS;
+  }
+}
+
 function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): string {
   const base = normalizeSlug(name) || "location";
   let candidate = `custom:${base}`;
@@ -68,11 +96,11 @@ function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): s
 function LocationTitle({ row, onOpenTab, isMobile }: { row: EncounterRowItem; onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean }): ReactElement {
   const badge = row.isCustomAdded && <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{row.isStarter || !row.hasBundleLocation ? "Custom" : "Added"}</span>;
   if (row.isStarter || !row.hasBundleLocation) {
-    return <span className={`inline-flex min-w-0 items-center gap-1.5 text-slate-900 ${isMobile ? "text-sm font-semibold" : "font-medium"}`}><span className={isMobile ? "truncate" : undefined}>{row.locationName}</span>{badge}</span>;
+    return <span className={`flex max-w-full min-w-0 items-center gap-1.5 text-slate-900 ${isMobile ? "text-sm font-semibold" : "font-medium"}`}><span className="truncate" title={row.locationName}>{row.locationName}</span>{badge}</span>;
   }
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} className={isMobile ? "truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
+    <span className="flex max-w-full min-w-0 items-center gap-1.5">
+      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} title={row.locationName} className={isMobile ? "truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `truncate text-left font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
       {badge}
     </span>
   );
@@ -84,14 +112,15 @@ function EncounterSpeciesDisplay({ record, pokemon, speciesDisplay, trimmedNickn
 }): ReactElement {
   if (record.outcome !== "caught" || !record.pokemonSlug) {
     const label = record.outcome === "missed" ? "Missed" : "Skipped";
-    return <span className={isMobile ? "text-xs text-slate-400" : "text-slate-400"}>{isMobile ? `${label} encounter` : label}{speciesDisplay ? ` (${speciesDisplay})` : ""}</span>;
+    const fullText = `${isMobile ? `${label} encounter` : label}${speciesDisplay ? ` (${speciesDisplay})` : ""}`;
+    return <span title={fullText} className={isMobile ? "text-xs text-slate-400" : "block truncate text-slate-400"}>{fullText}</span>;
   }
   return (
-    <span className={isMobile ? "flex min-w-0 items-center gap-1.5 text-sm" : "inline-flex flex-wrap items-center gap-1.5"}>
-      {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-      <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1.5" : "contents"}>
-        {trimmedNickname && <span className={`${isMobile ? "truncate " : ""}font-semibold text-slate-900`}>{trimmedNickname}</span>}
-        <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} className={isMobile ? `truncate text-indigo-700 underline decoration-indigo-300 underline-offset-2 ${trimmedNickname ? "text-xs font-normal" : "font-semibold"}` : `text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING} ${trimmedNickname ? "font-normal" : "font-semibold"}`}>{speciesDisplay}</button>
+    <span className={isMobile ? "flex min-w-0 items-center gap-1.5 text-sm" : "flex max-w-full min-w-0 items-center gap-1.5"}>
+      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
+      <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1.5" : "flex min-w-0 items-baseline gap-x-1.5 overflow-hidden"}>
+        {trimmedNickname && <span title={trimmedNickname} className="truncate font-semibold text-slate-900">{trimmedNickname}</span>}
+        <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? `truncate text-indigo-700 underline decoration-indigo-300 underline-offset-2 ${trimmedNickname ? "text-xs font-normal" : "font-semibold"}` : `min-w-0 truncate text-left text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING} ${trimmedNickname ? "font-normal" : "font-semibold"}`}>{speciesDisplay}</button>
       </span>
     </span>
   );
@@ -169,9 +198,9 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
   const py = isCompact ? "py-2" : "py-3";
   return (
     <tr className="align-middle">
-      <td className={`${py} pr-4 whitespace-nowrap`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
-      <td className={`${py} pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile={false} />}</td>
-      <td className={py}>
+      <td className={`${py} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
+      <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile={false} />}</td>
+      <td className={`${py} overflow-hidden`}>
         {!record ? (
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => callbacks.onOpenEncounterModal(row.locationId)} className={`inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}>Log encounter</button>
@@ -179,9 +208,12 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {record.outcome !== "caught" ? <span className="text-slate-400">{record.outcome === "missed" ? "Missed encounter" : "Skipped encounter"}</span>
-              : record.status === "dead" ? <span className="font-medium text-red-700">Dead{record.level !== null ? ` at Lv. ${record.level}` : ""}{record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}</span>
-                : <span className="text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
+            {record.outcome !== "caught" ? <span className="min-w-0 truncate text-slate-400">{record.outcome === "missed" ? "Missed encounter" : "Skipped encounter"}</span>
+              : record.status === "dead" ? (() => {
+                const deadText = `Dead${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
+                return <span title={deadText} className="min-w-0 truncate font-medium text-red-700">{deadText}</span>;
+              })()
+                : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
             {actions}
           </div>
         )}
@@ -287,6 +319,71 @@ function RunViewImpl({
   const [isAddingLocation, setIsAddingLocation] = useState(false);
   const [evolveLocationId, setEvolveLocationId] = useState<string | null>(null);
   const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
+  const [colWidths, setColWidths] = useState<EncounterColWidths>(loadColWidths);
+  const [resizingCol, setResizingCol] = useState<"location" | "encounter" | null>(null);
+  const tableRef = useRef<HTMLTableElement | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COL_WIDTHS_STORAGE_KEY, JSON.stringify(colWidths));
+    } catch {
+      // ignore storage write errors
+    }
+  }, [colWidths]);
+
+  useEffect(() => () => { dragCleanupRef.current?.(); }, []);
+
+  const handleStartColResize = useCallback((col: "location" | "encounter", e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const tableWidth = tableRef.current?.getBoundingClientRect().width ?? 0;
+    if (tableWidth <= 0) return;
+
+    const startX = e.clientX;
+    const startWidths = colWidths;
+    setResizingCol(col);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const onMove = (ev: PointerEvent) => {
+      const deltaPct = ((ev.clientX - startX) / tableWidth) * 100;
+      if (col === "location") {
+        const nextLoc = Math.max(MIN_LOCATION_PCT, Math.min(100 - startWidths.encounter - MIN_STATUS_PCT, startWidths.location + deltaPct));
+        setColWidths({ location: Math.round(nextLoc * 10) / 10, encounter: startWidths.encounter });
+      } else {
+        const nextEnc = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - startWidths.location - MIN_STATUS_PCT, startWidths.encounter + deltaPct));
+        setColWidths({ location: startWidths.location, encounter: Math.round(nextEnc * 10) / 10 });
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      setResizingCol(null);
+      dragCleanupRef.current = null;
+    };
+
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  }, [colWidths]);
+
+  const handleColResizeKeyDown = useCallback((col: "location" | "encounter", e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Home") {
+      e.preventDefault();
+      setColWidths(DEFAULT_COL_WIDTHS);
+      return;
+    }
+    const step = e.key === "ArrowLeft" ? -2 : e.key === "ArrowRight" ? 2 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setColWidths((prev) => clampColWidths({ ...prev, [col]: prev[col] + step }));
+  }, []);
 
   useEffect(() => {
     setIsAddingLocation(false);
@@ -439,12 +536,49 @@ function RunViewImpl({
           </div>
 
           <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full border-collapse text-left text-sm">
+            <table ref={tableRef} className="w-full table-fixed border-collapse text-left text-sm">
+              <colgroup>
+                <col style={{ width: `${colWidths.location}%` }} />
+                <col style={{ width: `${colWidths.encounter}%` }} />
+                <col />
+              </colgroup>
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="py-2.5 pr-4 font-medium">Location</th>
-                  <th className="py-2.5 pr-4 font-medium">Encounter</th>
-                  <th className="py-2.5 font-medium">Status</th>
+                  <th className="relative py-2.5 pr-4 font-medium select-none">
+                    <span className="block truncate">Location</span>
+                    <div
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label="Resize Location column"
+                      aria-valuenow={Math.round(colWidths.location)}
+                      tabIndex={0}
+                      title="Drag to resize · Double-click to reset"
+                      onPointerDown={(e) => handleStartColResize("location", e)}
+                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
+                      onKeyDown={(e) => handleColResizeKeyDown("location", e)}
+                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                    </div>
+                  </th>
+                  <th className="relative py-2.5 pr-4 font-medium select-none">
+                    <span className="block truncate">Encounter</span>
+                    <div
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label="Resize Encounter column"
+                      aria-valuenow={Math.round(colWidths.encounter)}
+                      tabIndex={0}
+                      title="Drag to resize · Double-click to reset"
+                      onPointerDown={(e) => handleStartColResize("encounter", e)}
+                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
+                      onKeyDown={(e) => handleColResizeKeyDown("encounter", e)}
+                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                    </div>
+                  </th>
+                  <th className="py-2.5 font-medium select-none"><span className="block truncate">Status</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
