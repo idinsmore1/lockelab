@@ -8,6 +8,7 @@ import {
 import type { TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { RunRulesBadge } from "./RunRulesBadge";
+import { useSettingsStore } from "../state/settingsStore";
 import { FOCUS_RING } from "./ui";
 
 export type RunWorkspaceHeaderTab = "run" | "bosses" | "roster";
@@ -101,7 +102,15 @@ export function RunWorkspaceHeader({
     return { defeated, total };
   }, [dexIndex.bosses, run.beatenTrainers]);
 
-  const title = tabKind === "roster" ? "Roster" : run.name;
+  const { settings } = useSettingsStore();
+  const title =
+    tabKind === "roster"
+      ? "Roster"
+      : tabKind === "bosses"
+        ? "Bosses"
+        : settings.unifiedRunTab
+          ? "Run"
+          : "Encounters";
   const subtitle =
     tabKind === "roster"
       ? `${counts.party} in party, ${counts.box} in box, ${counts.dead} dead`
