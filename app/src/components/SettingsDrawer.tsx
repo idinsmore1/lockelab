@@ -62,16 +62,17 @@ function SettingToggleRow({ title, description, checked, onChange, icon }: { tit
 }
 
 export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerProps): ReactElement | null {
-  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setRunLayout, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, resetSettings } = useSettingsStore();
+  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setRunLayout, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
   const [filter, setFilter] = useState<ThemeFilter>("all");
   const { canInstall, isInstalled, isIosSafari, isInstalling, promptInstall } = usePwaInstall();
 
   const handleResetAppearance = (): void => {
-    const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam } = settings;
+    const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam, mobileSwipeTabs } = settings;
     resetSettings();
     if (showLeagueBosses) setShowLeagueBosses(true);
     if (showStoryBattles) setShowStoryBattles(true);
     if (!promptBossVictoryTeam) setPromptBossVictoryTeam(false);
+    if (!mobileSwipeTabs) setMobileSwipeTabs(false);
   };
 
   const lightThemes = THEMES.filter((t) => t.mode === "light");
@@ -122,6 +123,7 @@ export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerP
           ))}
         </div>
         <SettingToggleRow title="Boss Victory Team Popup" description="Ask to log the Pokémon used whenever you defeat a boss battle" checked={settings.promptBossVictoryTeam} onChange={setPromptBossVictoryTeam} />
+        <SettingToggleRow title="Swipe Between Tabs (Mobile)" description="Swipe left or right on the page to move across open tracker tabs" checked={settings.mobileSwipeTabs} onChange={setMobileSwipeTabs} />
       </section>
 
       <section className="space-y-3 border-t border-slate-200 pt-5">

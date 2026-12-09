@@ -55,6 +55,7 @@ export interface UserSettingsV1 {
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
   promptBossVictoryTeam: boolean;
+  mobileSwipeTabs: boolean;
 }
 
 const t = (
@@ -105,6 +106,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   showLeagueBosses: false,
   showStoryBattles: false,
   promptBossVictoryTeam: true,
+  mobileSwipeTabs: true,
 };
 
 const VALID_THEMES = new Set<string>(THEMES.map((x) => x.id));
@@ -128,6 +130,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         typeof p.promptBossVictoryTeam === "boolean"
           ? p.promptBossVictoryTeam
           : DEFAULT_SETTINGS.promptBossVictoryTeam,
+      mobileSwipeTabs:
+        typeof p.mobileSwipeTabs === "boolean"
+          ? p.mobileSwipeTabs
+          : DEFAULT_SETTINGS.mobileSwipeTabs,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -176,6 +182,7 @@ interface SettingsContextValue {
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
   setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) => void;
+  setMobileSwipeTabs: (mobileSwipeTabs: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -223,6 +230,7 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),
       setPromptBossVictoryTeam: setField("promptBossVictoryTeam"),
+      setMobileSwipeTabs: setField("mobileSwipeTabs"),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     };
   }, []);

@@ -886,6 +886,7 @@ describe("settingsStore helpers", () => {
           showLeagueBosses: true,
           showStoryBattles: true,
           promptBossVictoryTeam: false,
+          mobileSwipeTabs: false,
         }),
       ),
     ).toEqual({
@@ -898,6 +899,7 @@ describe("settingsStore helpers", () => {
       showLeagueBosses: true,
       showStoryBattles: true,
       promptBossVictoryTeam: false,
+      mobileSwipeTabs: false,
     });
 
     expect(
