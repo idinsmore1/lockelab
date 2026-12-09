@@ -114,11 +114,11 @@ export function RosterView({
     onDrop: (e: DragEvent) => { e.stopPropagation(); handleDrop(e, target); },
   });
 
-  const filterTabs: Array<{ key: RosterFilter; label: string; count: number; dropKey?: "box" | "dead"; dropRing?: string }> = [
+  const filterTabs: Array<{ key: RosterFilter; label: string; count: number; icon?: ReactNode; dropKey?: "box" | "dead"; dropRing?: string }> = [
     { key: "all", label: "All", count: caughtMons.length },
-    { key: "party", label: "Party", count: partyMons.length },
-    { key: "box", label: "Box", count: boxMons.length, dropKey: "box", dropRing: "ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700" },
-    { key: "dead", label: "Graveyard", count: deadMons.length, dropKey: "dead", dropRing: "ring-2 ring-rose-500 bg-rose-50 text-rose-700" },
+    { key: "party", label: "Party", count: partyMons.length, icon: <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> },
+    { key: "box", label: "Box", count: boxMons.length, icon: <BoxIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "box", dropRing: "ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700" },
+    { key: "dead", label: "Graveyard", count: deadMons.length, icon: <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "dead", dropRing: "ring-2 ring-rose-500 bg-rose-50 text-rose-700" },
   ];
   const draggedMon = draggedLocationId ? caughtMons.find((m) => m.locationId === draggedLocationId) : undefined;
 
@@ -188,8 +188,9 @@ export function RosterView({
               <div className="flex flex-wrap items-center gap-1.5">
                 {filterTabs.map((tab) => (
                   <button key={tab.key} type="button" {...(tab.dropKey ? makeDropHandlers(tab.dropKey) : {})} onClick={() => setFilter(tab.key)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
-                    {tab.label} ({tab.count})
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
+                    {tab.icon}
+                    <span>{tab.label} ({tab.count})</span>
                   </button>
                 ))}
               </div>

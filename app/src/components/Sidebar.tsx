@@ -285,48 +285,52 @@ function SidebarImpl({
         );
       })()}
 
-      <SidebarCard title={`Box${box.length > 0 ? `, ${box.length}` : ""}`}>
-        {box.length === 0 ? (
-          <p className="mt-2.5 text-xs leading-relaxed text-slate-500">Nothing boxed yet. Pokémon you catch after your party is full will show up here.</p>
-        ) : (
-          <ul className="mt-2.5 divide-y divide-slate-100">
-            {box.map((r) => <RosterListItem key={r.locationId} record={r} bundle={bundle} onOpenTab={onOpenTab} onEditPokemonSet={onEditPokemonSet} />)}
-          </ul>
-        )}
-      </SidebarCard>
+      {activeTab.kind !== "roster" && (
+        <>
+          <SidebarCard title={`Box${box.length > 0 ? `, ${box.length}` : ""}`}>
+            {box.length === 0 ? (
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-500">Nothing boxed yet. Pokémon you catch after your party is full will show up here.</p>
+            ) : (
+              <ul className="mt-2.5 divide-y divide-slate-100">
+                {box.map((r) => <RosterListItem key={r.locationId} record={r} bundle={bundle} onOpenTab={onOpenTab} onEditPokemonSet={onEditPokemonSet} />)}
+              </ul>
+            )}
+          </SidebarCard>
 
-      <section
-        onDragOver={(e) => { if (!onSetPokemonStatus) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (!isGraveyardDropActive) setIsGraveyardDropActive(true); }}
-        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsGraveyardDropActive(false); }}
-        onDrop={(e) => {
-          setIsGraveyardDropActive(false);
-          if (!onSetPokemonStatus) return;
-          const locId = e.dataTransfer.getData("text/plain");
-          if (locId && locId in run.encounters) { e.preventDefault(); onSetPokemonStatus(locId, "dead"); }
-        }}
-        className={`rounded-xl border bg-white p-4 shadow-xs transition-all ${isGraveyardDropActive ? "border-rose-400 bg-rose-50/60 ring-2 ring-rose-500/40" : "border-slate-200"}`}
-      >
-        <h2 className="text-sm font-semibold text-slate-900">Graveyard</h2>
-        {graveyard.length === 0 ? <p className="mt-2.5 text-xs text-slate-500">No losses yet.</p> : (
-          <ul className="mt-2.5 divide-y divide-slate-100">
-            {graveyard.map((r) => {
-              const slug = r.pokemonSlug ?? "";
-              const displayName = bundle.pokemon[slug]?.display_name ?? slug;
-              const nick = r.nickname.trim();
-              return (
-                <li key={r.locationId} className="py-2 first:pt-0 last:pb-0">
-                  <div className="text-sm text-slate-800">
-                    {nick && <span className="font-semibold text-slate-900">{nick} </span>}
-                    <button type="button" onClick={() => onOpenTab("pokemon", slug, displayName)} className={nick ? "text-slate-600 hover:text-indigo-700 hover:underline" : "font-semibold text-slate-900 hover:text-indigo-700 hover:underline"}>{displayName}</button>
-                    {r.level !== null && <span className="text-slate-600">, Lv. {r.level}</span>}
-                  </div>
-                  {r.deathNote.trim() && <p className="mt-0.5 text-xs text-slate-500">{r.deathNote.trim()}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+          <section
+            onDragOver={(e) => { if (!onSetPokemonStatus) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (!isGraveyardDropActive) setIsGraveyardDropActive(true); }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsGraveyardDropActive(false); }}
+            onDrop={(e) => {
+              setIsGraveyardDropActive(false);
+              if (!onSetPokemonStatus) return;
+              const locId = e.dataTransfer.getData("text/plain");
+              if (locId && locId in run.encounters) { e.preventDefault(); onSetPokemonStatus(locId, "dead"); }
+            }}
+            className={`rounded-xl border bg-white p-4 shadow-xs transition-all ${isGraveyardDropActive ? "border-rose-400 bg-rose-50/60 ring-2 ring-rose-500/40" : "border-slate-200"}`}
+          >
+            <h2 className="text-sm font-semibold text-slate-900">Graveyard</h2>
+            {graveyard.length === 0 ? <p className="mt-2.5 text-xs text-slate-500">No losses yet.</p> : (
+              <ul className="mt-2.5 divide-y divide-slate-100">
+                {graveyard.map((r) => {
+                  const slug = r.pokemonSlug ?? "";
+                  const displayName = bundle.pokemon[slug]?.display_name ?? slug;
+                  const nick = r.nickname.trim();
+                  return (
+                    <li key={r.locationId} className="py-2 first:pt-0 last:pb-0">
+                      <div className="text-sm text-slate-800">
+                        {nick && <span className="font-semibold text-slate-900">{nick} </span>}
+                        <button type="button" onClick={() => onOpenTab("pokemon", slug, displayName)} className={nick ? "text-slate-600 hover:text-indigo-700 hover:underline" : "font-semibold text-slate-900 hover:text-indigo-700 hover:underline"}>{displayName}</button>
+                        {r.level !== null && <span className="text-slate-600">, Lv. {r.level}</span>}
+                      </div>
+                      {r.deathNote.trim() && <p className="mt-0.5 text-xs text-slate-500">{r.deathNote.trim()}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
 
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" onClick={onExportRun} className={actionBtnCls}><Download className="h-3.5 w-3.5 text-slate-500" />Export run</button>
