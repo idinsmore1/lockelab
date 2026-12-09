@@ -28,6 +28,8 @@ import {
   resolveEffectiveTheme,
 } from "./settingsStore.tsx";
 import {
+  BOSSES_TAB,
+  ENCOUNTERS_TAB,
   HALL_OF_FAME_TAB,
   RUN_TAB,
   ROSTER_TAB,
@@ -605,6 +607,14 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       slug: "",
     });
 
+    const bossesHash = encodeTabHash("platinum", BOSSES_TAB);
+    expect(bossesHash).toBe("#/platinum/bosses");
+    expect(decodeTabHash(bossesHash)).toEqual({
+      gameId: "platinum",
+      kind: "bosses",
+      slug: "",
+    });
+
     const rosterHash = encodeTabHash("platinum", ROSTER_TAB);
     expect(rosterHash).toBe("#/platinum/roster");
     expect(decodeTabHash(rosterHash)).toEqual({
@@ -647,21 +657,28 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       tab: starlyTab,
     });
     state = tabReducer(state, { type: "OPEN_TAB", tab: roarkTab });
-    expect(state.tabs).toHaveLength(4); // [RUN_TAB, ROSTER_TAB, starlyTab, roarkTab]
+    expect(state.tabs).toHaveLength(5); // [ENCOUNTERS_TAB, BOSSES_TAB, ROSTER_TAB, starlyTab, roarkTab]
     expect(state.activeTabId).toBe(roarkTab.id);
 
     // OPEN_TAB on an already-open tab activates it without duplicating
     state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab });
-    expect(state.tabs).toHaveLength(4);
+    expect(state.tabs).toHaveLength(5);
     expect(state.activeTabId).toBe(starlyTab.id);
 
-    // CLOSE_TAB never closes "run" or "roster"
+    // CLOSE_TAB never closes "run", "bosses", or "roster"
     const afterCloseRun = tabReducer(state, {
       type: "CLOSE_TAB",
       tabId: RUN_TAB.id,
     });
     expect(afterCloseRun).toBe(state);
     expect(afterCloseRun.tabs.some((t) => t.id === RUN_TAB.id)).toBe(true);
+
+    const afterCloseBosses = tabReducer(state, {
+      type: "CLOSE_TAB",
+      tabId: BOSSES_TAB.id,
+    });
+    expect(afterCloseBosses).toBe(state);
+    expect(afterCloseBosses.tabs.some((t) => t.id === BOSSES_TAB.id)).toBe(true);
 
     const afterCloseRoster = tabReducer(state, {
       type: "CLOSE_TAB",
@@ -673,7 +690,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     // Activate roarkTab, then close it -> activates adjacent starlyTab
     state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: roarkTab.id });
     state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
-    expect(state.tabs).toHaveLength(3);
+    expect(state.tabs).toHaveLength(4);
     expect(state.activeTabId).toBe(starlyTab.id);
   });
 
@@ -709,10 +726,10 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
     ]);
-    expect(state.activeTabId).toBe(starlyTab.id);
     expect(state.activeTabId).toBe(starlyTab.id);
 
     // From non-Run tab (Starly), replaceActive switches that tab in place to Roark
@@ -723,6 +740,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
     ]);
@@ -736,6 +754,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
       scizorTab.id,
@@ -750,6 +769,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
       scizorTab.id,
@@ -771,13 +791,14 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       label: "Roark",
     };
 
-    // Start with Run, Roster, and Starly open (Champion not yet defeated)
+    // Start with Encounters, Bosses, Roster, and Starly open (Champion not yet defeated)
     let state = tabReducer(INITIAL_TAB_STATE, {
       type: "OPEN_TAB",
       tab: starlyTab,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
     ]);
@@ -789,6 +810,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
       starlyTab.id,
@@ -816,6 +838,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     );
     expect(state.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
       starlyTab.id,
@@ -837,6 +860,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     );
     expect(restored.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
       starlyTab.id,
@@ -855,11 +879,59 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     });
     expect(unpinned.tabs.map((t) => t.id)).toEqual([
       RUN_TAB.id,
+      BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
       roarkTab.id,
     ]);
     expect(unpinned.activeTabId).toBe(RUN_TAB.id);
+  });
+
+  it("switches cleanly between split Encounters/Bosses tabs and unified Run tab", () => {
+    const starlyTab: TabDescriptor = {
+      id: makeTabId("pokemon", "starly"),
+      kind: "pokemon",
+      slug: "starly",
+      label: "Starly",
+    };
+
+    // Start in default split mode on Bosses tab with an extra tab open
+    let state = tabReducer(INITIAL_TAB_STATE, { type: "OPEN_TAB", tab: starlyTab });
+    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: BOSSES_TAB.id });
+    expect(state.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
+      `${ENCOUNTERS_TAB.id}:Encounters`,
+      `${BOSSES_TAB.id}:Bosses`,
+      `${ROSTER_TAB.id}:Roster`,
+      `${starlyTab.id}:Starly`,
+    ]);
+    expect(state.activeTabId).toBe(BOSSES_TAB.id);
+
+    // Enabling unifiedRunTab removes Bosses, renames Encounters -> Run, and falls back activeTabId to Run
+    const unified = tabReducer(state, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: false,
+      unifiedRunTab: true,
+    });
+    expect(unified.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
+      `${RUN_TAB.id}:Run`,
+      `${ROSTER_TAB.id}:Roster`,
+      `${starlyTab.id}:Starly`,
+    ]);
+    expect(unified.activeTabId).toBe(RUN_TAB.id);
+
+    // Disabling unifiedRunTab restores Bosses between Encounters and Roster while preserving extra tabs
+    const splitAgain = tabReducer(unified, {
+      type: "SYNC_PINNED_TABS",
+      pinHallOfFame: false,
+      unifiedRunTab: false,
+    });
+    expect(splitAgain.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
+      `${ENCOUNTERS_TAB.id}:Encounters`,
+      `${BOSSES_TAB.id}:Bosses`,
+      `${ROSTER_TAB.id}:Roster`,
+      `${starlyTab.id}:Starly`,
+    ]);
+    expect(splitAgain.activeTabId).toBe(RUN_TAB.id);
   });
 });
 
@@ -882,6 +954,7 @@ describe("settingsStore helpers", () => {
           accent: "emerald",
           density: "compact",
           runLayout: "stacked",
+          unifiedRunTab: true,
           followSystem: true,
           showLeagueBosses: true,
           showStoryBattles: true,
@@ -895,6 +968,7 @@ describe("settingsStore helpers", () => {
       accent: "emerald",
       density: "compact",
       runLayout: "stacked",
+      unifiedRunTab: true,
       followSystem: true,
       showLeagueBosses: true,
       showStoryBattles: true,

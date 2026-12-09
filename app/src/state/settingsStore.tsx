@@ -51,6 +51,7 @@ export interface UserSettingsV1 {
   accent: AccentId;
   density: UiDensity;
   runLayout: RunLayoutMode;
+  unifiedRunTab: boolean;
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
@@ -102,6 +103,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   accent: "default",
   density: "comfortable",
   runLayout: "parallel",
+  unifiedRunTab: false,
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
@@ -123,6 +125,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       accent: typeof p.accent === "string" && VALID_ACCENTS.has(p.accent) ? (p.accent as AccentId) : DEFAULT_SETTINGS.accent,
       density: p.density === "compact" ? "compact" : "comfortable",
       runLayout: p.runLayout === "stacked" ? "stacked" : "parallel",
+      unifiedRunTab:
+        typeof p.unifiedRunTab === "boolean"
+          ? p.unifiedRunTab
+          : DEFAULT_SETTINGS.unifiedRunTab,
       followSystem: Boolean(p.followSystem),
       showLeagueBosses: Boolean(p.showLeagueBosses),
       showStoryBattles: Boolean(p.showStoryBattles),
@@ -178,6 +184,7 @@ interface SettingsContextValue {
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
   setRunLayout: (runLayout: RunLayoutMode) => void;
+  setUnifiedRunTab: (unifiedRunTab: boolean) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
@@ -226,6 +233,7 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setAccent: setField("accent"),
       setDensity: setField("density"),
       setRunLayout: setField("runLayout"),
+      setUnifiedRunTab: setField("unifiedRunTab"),
       setFollowSystem: setField("followSystem"),
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),

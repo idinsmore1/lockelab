@@ -50,12 +50,20 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
               type="button"
               onClick={() => onActivate(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              title={tab.kind === "run" ? "Jump to Run tab (R)" : tab.kind === "roster" ? "Jump to Roster tab (B)" : undefined}
+              title={
+                tab.kind === "run"
+                  ? `Jump to ${tab.label} tab (R)`
+                  : tab.kind === "bosses"
+                    ? "Jump to Bosses tab (G)"
+                    : tab.kind === "roster"
+                      ? "Jump to Roster tab (B)"
+                      : undefined
+              }
               className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 isCompact ? "py-1" : "py-1.5"
               } ${canClose ? (isCompact ? "pl-2.5 pr-1" : "pl-3 pr-1.5") : isCompact ? "px-2.5" : "px-3.5"}`}
             >
-              {renderTabIcon(tab.kind)}
+              {renderTabIcon(tab.kind, undefined, tab.label)}
               <span>{tab.label}</span>
             </button>
             {canClose && (

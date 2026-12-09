@@ -1,11 +1,22 @@
-import { useState, type ReactElement, type ReactNode } from "react";
-import { Check, Download, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sun, type LucideIcon } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
+import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sun, Upload, type LucideIcon } from "lucide-react";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { ACCENTS, THEMES, useSettingsStore, type RunLayoutMode, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
 import { ModalShell } from "./ModalShell";
+import type { WorkspaceMode } from "./TopBar";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
 
-export interface SettingsDrawerProps { isOpen: boolean; feedbackUrl?: string; onClose: () => void; }
+export interface SettingsDrawerProps {
+  isOpen: boolean;
+  feedbackUrl?: string;
+  workspaceMode?: WorkspaceMode;
+  onGoToEditor?: () => void;
+  onExportRun?: () => void;
+  onExportAllRuns?: () => void;
+  onImportRunFile?: (file: File) => void;
+  runCount?: number;
+  onClose: () => void;
+}
 type ThemeFilter = "all" | ThemeMode;
 
 const DENSITY_OPTIONS: Array<{ id: UiDensity; label: string; description: string }> = [
@@ -61,14 +72,26 @@ function SettingToggleRow({ title, description, checked, onChange, icon }: { tit
   );
 }
 
-export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerProps): ReactElement | null {
-  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setRunLayout, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
+export function SettingsDrawer({
+  isOpen,
+  feedbackUrl,
+  workspaceMode,
+  onGoToEditor,
+  onExportRun,
+  onExportAllRuns,
+  onImportRunFile,
+  runCount = 1,
+  onClose,
+}: SettingsDrawerProps): ReactElement | null {
+  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setRunLayout, setUnifiedRunTab, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
   const [filter, setFilter] = useState<ThemeFilter>("all");
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const { canInstall, isInstalled, isIosSafari, isInstalling, promptInstall } = usePwaInstall();
 
   const handleResetAppearance = (): void => {
-    const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam, mobileSwipeTabs } = settings;
+    const { unifiedRunTab, showLeagueBosses, showStoryBattles, promptBossVictoryTeam, mobileSwipeTabs } = settings;
     resetSettings();
+    if (unifiedRunTab) setUnifiedRunTab(true);
     if (showLeagueBosses) setShowLeagueBosses(true);
     if (showStoryBattles) setShowStoryBattles(true);
     if (!promptBossVictoryTeam) setPromptBossVictoryTeam(false);
@@ -95,7 +118,80 @@ export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerP
         </>
       }
     >
-      <section className="space-y-2.5">
+      {(feedbackUrl || onGoToEditor || onExportRun || onImportRunFile) && (
+        <section className="space-y-2.5 md:hidden">
+          {feedbackUrl && (
+            <a
+              href={feedbackUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+            >
+              <span className="inline-flex items-center gap-2">
+                <MessageSquarePlus className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+                <span>Send Beta Feedback</span>
+              </span>
+              <span className="text-[11px] font-normal text-slate-400">↗</span>
+            </a>
+          )}
+          {onGoToEditor && (
+            <button
+              type="button"
+              onClick={() => { onClose(); onGoToEditor(); }}
+              className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${FOCUS_RING} ${
+                workspaceMode === "editor" ? ACTIVE_CARD : IDLE_CARD
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <FilePenLine className="h-4 w-4 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-slate-900">Save Editor</span>
+                  <span className="block truncate text-[11px] text-slate-500">Inspect, edit &amp; sync Pokémon .sav files</span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            </button>
+          )}
+          {(onExportRun || onImportRunFile) && (
+            <div className="grid grid-cols-2 gap-2">
+              {onExportRun && (
+                <button type="button" onClick={() => { onExportRun(); onClose(); }} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                  <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>Export run</span>
+                </button>
+              )}
+              {onImportRunFile && (
+                <button type="button" onClick={() => importInputRef.current?.click()} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                  <Upload className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>Import run</span>
+                </button>
+              )}
+              {onExportAllRuns && runCount > 1 && (
+                <button type="button" onClick={() => { onExportAllRuns(); onClose(); }} className={`col-span-2 inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                  <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <span>Export all runs ({runCount})</span>
+                </button>
+              )}
+              {onImportRunFile && (
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    const f = e.target.files?.[0];
+                    if (f) { onImportRunFile(f); onClose(); }
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                  aria-label="Import run JSON file"
+                />
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="space-y-2.5 border-t border-slate-200 pt-5 md:border-t-0 md:pt-0">
         <SectionHead title="UI Density" subtitle="Compact mode slims the header, Next Boss strip, encounter rows, and sidebar cards to fit more run data on screen." />
         <div role="group" aria-label="UI Density" className="grid grid-cols-2 gap-2">
           {DENSITY_OPTIONS.map((opt) => (
@@ -107,21 +203,24 @@ export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerP
       </section>
 
       <section className="space-y-2.5 border-t border-slate-200 pt-5">
-        <SectionHead title="Run Overview Layout" subtitle="Choose whether Boss Fights and Encounters stack vertically or sit side-by-side on desktop." />
-        <div role="group" aria-label="Run Overview Layout" className="grid grid-cols-2 gap-2">
-          {RUN_LAYOUT_OPTIONS.map((opt) => (
-            <button key={opt.id} type="button" onClick={() => setRunLayout(opt.id)} aria-pressed={settings.runLayout === opt.id} className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${settings.runLayout === opt.id ? ACTIVE_CARD : IDLE_CARD}`}>
-              <div className="mb-2 flex h-9 flex-col gap-1 rounded-md border border-slate-200/80 bg-slate-50 p-1">
-                {opt.id === "stacked" ? (
-                  <><div className="grid h-2.5 grid-cols-4 gap-0.5">{[0, 1, 2, 3].map((i) => <span key={i} className="rounded-[2px] bg-[var(--ce-accent)]/35" />)}</div><div className="flex-1 rounded-[2px] bg-slate-300/70" /></>
-                ) : (
-                  <div className="grid h-full grid-cols-[1.45fr_1fr] gap-1"><div className="rounded-[2px] bg-slate-300/70" /><div className="flex flex-col gap-0.5">{PARALLEL_BAR_CLASSES.map((cls) => <span key={cls} className={`flex-1 rounded-[2px] ${cls}`} />)}</div></div>
-                )}
-              </div>
-              <div className="text-xs font-semibold text-slate-900">{opt.label}</div><div className="mt-0.5 text-[11px] text-slate-500">{opt.description}</div>
-            </button>
-          ))}
-        </div>
+        <SectionHead title="Run Tabs & Layout" subtitle="Split Boss Fights into their own pinned tab, or combine them with Encounters in a single Run tab." />
+        <SettingToggleRow title="Unified Run Tab" description="Combine Encounters and Boss Fights into a single Run tab" checked={settings.unifiedRunTab} onChange={setUnifiedRunTab} />
+        {settings.unifiedRunTab && (
+          <div role="group" aria-label="Run Overview Layout" className="grid grid-cols-2 gap-2">
+            {RUN_LAYOUT_OPTIONS.map((opt) => (
+              <button key={opt.id} type="button" onClick={() => setRunLayout(opt.id)} aria-pressed={settings.runLayout === opt.id} className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${settings.runLayout === opt.id ? ACTIVE_CARD : IDLE_CARD}`}>
+                <div className="mb-2 flex h-9 flex-col gap-1 rounded-md border border-slate-200/80 bg-slate-50 p-1">
+                  {opt.id === "stacked" ? (
+                    <><div className="grid h-2.5 grid-cols-4 gap-0.5">{[0, 1, 2, 3].map((i) => <span key={i} className="rounded-[2px] bg-[var(--ce-accent)]/35" />)}</div><div className="flex-1 rounded-[2px] bg-slate-300/70" /></>
+                  ) : (
+                    <div className="grid h-full grid-cols-[1.45fr_1fr] gap-1"><div className="rounded-[2px] bg-slate-300/70" /><div className="flex flex-col gap-0.5">{PARALLEL_BAR_CLASSES.map((cls) => <span key={cls} className={`flex-1 rounded-[2px] ${cls}`} />)}</div></div>
+                  )}
+                </div>
+                <div className="text-xs font-semibold text-slate-900">{opt.label}</div><div className="mt-0.5 text-[11px] text-slate-500">{opt.description}</div>
+              </button>
+            ))}
+          </div>
+        )}
         <SettingToggleRow title="Boss Victory Team Popup" description="Ask to log the Pokémon used whenever you defeat a boss battle" checked={settings.promptBossVictoryTeam} onChange={setPromptBossVictoryTeam} />
         <SettingToggleRow title="Swipe Between Tabs (Mobile)" description="Swipe left or right on the page to move across open tracker tabs" checked={settings.mobileSwipeTabs} onChange={setMobileSwipeTabs} />
       </section>
@@ -177,14 +276,6 @@ export function SettingsDrawer({ isOpen, feedbackUrl, onClose }: SettingsDrawerP
               <p className="leading-relaxed">To install on iOS, tap <strong className="font-semibold text-slate-900">Share</strong> in Safari and choose <strong className="font-semibold text-slate-900">Add to Home Screen</strong>.</p>
             </div>
           )}
-        </section>
-      )}
-
-      {feedbackUrl && (
-        <section className="border-t border-slate-200 pt-5 sm:hidden">
-          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50">
-            <span className="inline-flex items-center gap-2"><MessageSquarePlus className="h-4 w-4 text-slate-500" /><span>Send Beta Feedback</span></span><span className="text-[11px] font-normal text-slate-400">↗</span>
-          </a>
         </section>
       )}
     </ModalShell>
