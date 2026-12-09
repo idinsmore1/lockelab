@@ -24,6 +24,7 @@ export interface RunViewProps {
   dexIndex: DerivedDexIndex;
   run: RunState;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
@@ -46,6 +47,7 @@ interface EncounterRowView {
 }
 interface EncounterRowCallbacks {
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onRemoveCustomLocation: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
@@ -106,38 +108,73 @@ function LocationTitle({ row, onOpenTab, isMobile }: { row: EncounterRowItem; on
   );
 }
 
-function EncounterSpeciesDisplay({ record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, isMobile }: {
-  record: EncounterRecord; pokemon: PokemonEntry | undefined; speciesDisplay: string; trimmedNickname: string;
-  onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean;
+function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, onOpenInRoster, onOpenEncounterModal, isMobile }: {
+  locationId: string; record: EncounterRecord; pokemon: PokemonEntry | undefined; speciesDisplay: string; trimmedNickname: string;
+  onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenInRoster?: (locationId: string) => void;
+  onOpenEncounterModal: (locationId: string) => void; isMobile: boolean;
 }): ReactElement {
+  const editBtn = (
+    <button
+      type="button"
+      onClick={() => onOpenEncounterModal(locationId)}
+      title="Edit encounter"
+      className={isMobile
+        ? "inline-flex min-h-[30px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition active:bg-slate-100"
+        : "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"}
+    >
+      <Pencil className="h-3 w-3" aria-hidden="true" />Edit
+    </button>
+  );
+
   if (record.outcome !== "caught" || !record.pokemonSlug) {
     const label = record.outcome === "missed" ? "Missed" : "Skipped";
     const fullText = `${isMobile ? `${label} encounter` : label}${speciesDisplay ? ` (${speciesDisplay})` : ""}`;
-    return <span title={fullText} className={isMobile ? "text-xs text-slate-400" : "block truncate text-slate-400"}>{fullText}</span>;
+    return (
+      <span className={isMobile ? "flex min-w-0 items-center justify-between gap-2" : "flex max-w-full min-w-0 items-center gap-2"}>
+        <span title={fullText} className={isMobile ? "truncate text-xs text-slate-400" : "min-w-0 truncate text-slate-400"}>{fullText}</span>
+        {editBtn}
+      </span>
+    );
   }
   return (
-    <span className={isMobile ? "flex min-w-0 items-center gap-1.5 text-sm" : "flex max-w-full min-w-0 items-center gap-1.5"}>
-      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
-      <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1.5" : "flex min-w-0 items-baseline gap-x-1.5 overflow-hidden"}>
-        {trimmedNickname && <span title={trimmedNickname} className="truncate font-semibold text-slate-900">{trimmedNickname}</span>}
-        <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? `truncate text-indigo-700 underline decoration-indigo-300 underline-offset-2 ${trimmedNickname ? "text-xs font-normal" : "font-semibold"}` : `min-w-0 truncate text-left text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING} ${trimmedNickname ? "font-normal" : "font-semibold"}`}>{speciesDisplay}</button>
+    <span className={isMobile ? "flex min-w-0 items-center justify-between gap-2 text-sm" : "flex max-w-full min-w-0 items-center gap-2"}>
+      <span className="flex min-w-0 items-center gap-1.5">
+        {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
+        <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1" : "flex min-w-0 items-baseline gap-x-1 overflow-hidden"}>
+          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? "truncate font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `min-w-0 truncate text-left font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{speciesDisplay}</button>
+          {trimmedNickname && (
+            onOpenInRoster ? (
+              <button
+                type="button"
+                onClick={() => onOpenInRoster(locationId)}
+                title={`Inspect ${trimmedNickname} in Roster`}
+                className={`min-w-0 cursor-pointer truncate text-left text-slate-600 underline decoration-slate-300 underline-offset-2 transition hover:text-indigo-700 hover:decoration-indigo-300 ${FOCUS_RING} ${isMobile ? "text-xs" : ""}`}
+              >
+                ({trimmedNickname})
+              </button>
+            ) : (
+              <span title={trimmedNickname} className={`min-w-0 truncate text-slate-600 ${isMobile ? "text-xs" : ""}`}>({trimmedNickname})</span>
+            )
+          )}
+        </span>
       </span>
+      {editBtn}
     </span>
   );
 }
 
 function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobile }: {
   locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean;
-}): ReactElement {
+}): ReactElement | null {
   const isCaught = record.outcome === "caught" && Boolean(record.pokemonSlug);
   const isAlive = isCaught && record.status !== "dead";
+  if (!isCaught) return null;
   const base = isMobile ? "inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition" : "inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition";
   const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-      {isAlive && <button type="button" onClick={() => callbacks.onSetPokemonStatus(locationId, record.status === "party" ? "box" : "party")} className={neutral}>{record.status === "party" ? "Box" : "Party"}</button>}
       {isAlive && canEvolve && <button type="button" onClick={() => callbacks.onOpenEvolveModal(locationId)} title="Evolve Pokémon" className={`${base} border-indigo-200 bg-indigo-50 text-indigo-700 ${isMobile ? "active:bg-indigo-100" : "hover:bg-indigo-100"}`}><Dna className="h-3 w-3" aria-hidden="true" />Evolve</button>}
-      {isCaught && <button type="button" onClick={() => callbacks.onOpenSetModal(locationId)} title="Edit moves, ability, nature, IVs & EVs" className={neutral}><SlidersHorizontal className="h-3 w-3" aria-hidden="true" />Edit Set</button>}
+      <button type="button" onClick={() => callbacks.onOpenSetModal(locationId)} title="Edit moves, ability, nature, IVs & EVs" className={neutral}><SlidersHorizontal className="h-3 w-3" aria-hidden="true" />Edit Set</button>
       {isAlive && (
         <button
           type="button"
@@ -146,13 +183,12 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
           aria-label="Mark as dead"
           className={isMobile
             ? "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-rose-50/70 text-rose-700 transition active:bg-rose-100"
-            : `${base} border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700`}
+            : `${base} border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800`}
         >
           <Skull className={isMobile ? "h-3.5 w-3.5" : "h-3 w-3"} aria-hidden="true" />
           {!isMobile && "Mark Dead"}
         </button>
       )}
-      <button type="button" onClick={() => callbacks.onOpenEncounterModal(locationId)} className={neutral}><Pencil className="h-3 w-3" aria-hidden="true" />Edit</button>
     </div>
   );
 }
@@ -187,7 +223,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
           <StatusPill tone={tone} size="xs" className={`shrink-0 ${cls}`}>{text}</StatusPill>
         </div>
         <div className="flex flex-col gap-2">
-          <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile />
+          <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile />
           {actions}
         </div>
         {record.outcome === "caught" && record.status === "dead" && record.deathNote.trim() && <p className="text-xs text-rose-700/90">{record.deathNote.trim()}</p>}
@@ -199,7 +235,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
   return (
     <tr className="align-middle">
       <td className={`${py} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
-      <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile={false} />}</td>
+      <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile={false} />}</td>
       <td className={`${py} overflow-hidden`}>
         {!record ? (
           <div className="flex items-center justify-between gap-2">
@@ -304,7 +340,7 @@ function AddLocationPanel({
 
 /** Primary run overview tab: summary header, rules badges, boss progression grid, and encounter log. */
 function RunViewImpl({
-  bundle, dexIndex, run, onOpenTab, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
+  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
@@ -462,7 +498,7 @@ function RunViewImpl({
   }, [bundle, evolveLocationId, run.encounters]);
 
   const rowCallbacks: EncounterRowCallbacks = {
-    onOpenTab, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
+    onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
     onOpenEvolveModal: setEvolveLocationId, onOpenSetModal: setSetModalLocationId,
   };
   const emptyMessage = locationSearch.trim() ? `No encounters matching "${locationSearch.trim()}".` : "All story encounters have been logged.";

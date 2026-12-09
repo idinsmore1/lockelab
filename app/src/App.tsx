@@ -369,6 +369,15 @@ function WorkspaceShell({
     [activateTab, openTab, settings.unifiedRunTab],
   );
 
+  const handleOpenInRoster = useCallback(
+    (locationId: string) => {
+      setWorkspaceMode("tracker");
+      setSelectedRosterLocationId(locationId);
+      activateTab(ROSTER_TAB.id);
+    },
+    [activateTab],
+  );
+
   const handleOpenCalcForTrainer = useCallback((trainerId: string, partyIndex?: number) => {
     setCalcTarget({ trainerId, partyIndex, trainerQueue: getTrainerRouteQueue(bundle, dexIndex, activeRun, trainerId) });
     setWorkspaceMode("calc");
@@ -423,7 +432,7 @@ function WorkspaceShell({
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
-        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onToggleTrainerBeaten={handleToggleTrainerBeaten} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
+        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onToggleTrainerBeaten={handleToggleTrainerBeaten} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
         return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(RUN_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
