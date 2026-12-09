@@ -79,7 +79,7 @@ export function decodeGen5String(view: DataView, byteOffset: number, maxChars: n
   return out.trim();
 }
 
-function expForLevel(level: number, growthRate: string): number {
+export function expForLevel(level: number, growthRate: string): number {
   const n = Math.max(1, Math.min(100, Math.floor(level)));
   if (n <= 1) return 0;
   const n3 = n * n * n;
