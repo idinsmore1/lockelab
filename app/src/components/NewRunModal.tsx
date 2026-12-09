@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { Check, Upload } from "lucide-react";
-import { groupCatalogByGeneration } from "../data/catalog";
+import { formatGameDisplayName, groupCatalogByGeneration } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { getGameLogoUrl } from "../data/sprites";
 import type { GameCatalogEntry } from "../types/bundle";
@@ -24,7 +24,7 @@ const DEFAULT_RUN_RULES = ["first-encounter", "dupes-clause", "level-caps", "nic
 
 function suggestRunName(game: GameCatalogEntry | undefined, existingRuns: RunState[]): string {
   if (!game) return "New run";
-  const shortName = game.name.replace(/^Pok[eé]mon\s+/i, "").trim() || game.name;
+  const shortName = formatGameDisplayName(game.name);
   const existingNames = new Set(existingRuns.map((run) => run.name.trim().toLowerCase()));
   let num = existingRuns.filter((run) => run.gameId === game.id).length + 1;
   while (existingNames.has(`${shortName}, run ${num}`.toLowerCase())) num += 1;
@@ -236,7 +236,14 @@ export function NewRunModal({
               <div id={`new-run-gen-panel-${activeGroup.generation}`} role="tabpanel" aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`} className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {activeGroup.games.map((entry) => {
                   const selected = entry.id === selectedGame?.id;
-                  const baseGame = entry.extends ? (catalogById.get(entry.extends)?.name ?? entry.extends) : null;
+                  const displayName = formatGameDisplayName(entry.name);
+                  const baseGame = entry.extends
+                    ? formatGameDisplayName(catalogById.get(entry.extends)?.name ?? entry.extends)
+                    : null;
+                  const mechanicsLabel =
+                    entry.mechanics_generation && entry.mechanics_generation !== entry.generation
+                      ? `Gen ${entry.mechanics_generation} mechanics`
+                      : `Generation ${entry.generation}`;
                   const logoUrl = getGameLogoUrl(entry.id, entry.extends);
                   return (
                     <button
@@ -255,14 +262,14 @@ export function NewRunModal({
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex w-full items-start justify-between gap-2">
-                          <span className="truncate text-sm font-semibold text-slate-900">{entry.name}</span>
+                          <span className="truncate text-sm font-semibold text-slate-900">{displayName}</span>
                           {selected && (
                             <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
                               <Check className="h-2.5 w-2.5" />
                             </span>
                           )}
                         </div>
-                        <span className="mt-0.5 block text-xs text-slate-500">Generation {entry.generation} · {titleCaseSlug(entry.region)}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{mechanicsLabel} · {titleCaseSlug(entry.region)}</span>
                         {baseGame && (
                           <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
                             ROM Hack (extends {baseGame})

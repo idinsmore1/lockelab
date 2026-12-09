@@ -672,4 +672,33 @@ describe("ROM hack calc accuracy patches", () => {
     expect(withRecoil.recoilText).toBeTruthy();
     expect(noRecoil.recoilText).toBeUndefined();
   });
+
+  it("uses mechanics_generation over base generation for battle mechanics (e.g. Gen 3 ROM hacks with Gen 8/9 mechanics)", () => {
+    const gen3BaseWithGen8Mech = {
+      ...platinumBundle,
+      meta: { ...platinumBundle.meta, generation: 3, mechanics_generation: 8 },
+    };
+    const gen3Pure = {
+      ...platinumBundle,
+      meta: { ...platinumBundle.meta, generation: 3, mechanics_generation: null },
+    };
+
+    const paralyzedMon: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "pikachu", 50),
+      status: "par",
+      moves: ["thunderbolt"],
+    };
+    const healthyMon: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(platinumBundle, "pikachu", 50),
+      moves: ["thunderbolt"],
+    };
+
+    const healthyRes = calculateMatchup(gen3BaseWithGen8Mech, healthyMon, healthyMon);
+    const gen8ParRes = calculateMatchup(gen3BaseWithGen8Mech, paralyzedMon, healthyMon);
+    const gen3ParRes = calculateMatchup(gen3Pure, paralyzedMon, healthyMon);
+
+    // Gen 7+ paralysis halves speed (0.5x); Gen <= 6 paralysis quarters speed (0.25x).
+    expect(gen8ParRes.playerSpeed).toBe(Math.floor(healthyRes.playerSpeed * 0.5));
+    expect(gen3ParRes.playerSpeed).toBe(Math.floor(healthyRes.playerSpeed * 0.25));
+  });
 });

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { GameCatalogEntry } from "../types/bundle";
 import {
+  formatGameDisplayName,
   formatGenerationTabLabel,
+  getMechanicsGeneration,
   groupCatalogByGeneration,
 } from "./catalog";
 
@@ -56,5 +58,26 @@ describe("catalog generation grouping", () => {
 
   it("returns an empty array for an empty catalog", () => {
     expect(groupCatalogByGeneration([])).toEqual([]);
+  });
+
+  it("strips the leading Pokémon prefix from game display names", () => {
+    expect(formatGameDisplayName("Pokémon Gold")).toBe("Gold");
+    expect(formatGameDisplayName("Pokemon Emerald")).toBe("Emerald");
+    expect(formatGameDisplayName("Pokémon Radical Red (v4.1)")).toBe("Radical Red (v4.1)");
+    expect(formatGameDisplayName("Run & Bun")).toBe("Run & Bun");
+  });
+
+  it("groups ROM hacks under their base generation while preserving mechanics_generation", () => {
+    const emerald = makeEntry("emerald", "Pokémon Emerald", 3, "hoenn");
+    const runAndBun: GameCatalogEntry = {
+      ...makeEntry("run-and-bun", "Pokémon Run & Bun", 3, "hoenn", "emerald"),
+      mechanics_generation: 8,
+    };
+    const groups = groupCatalogByGeneration([runAndBun, emerald]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].generation).toBe(3);
+    expect(groups[0].games.map((g) => g.id)).toEqual(["emerald", "run-and-bun"]);
+    expect(getMechanicsGeneration(emerald)).toBe(3);
+    expect(getMechanicsGeneration(runAndBun)).toBe(8);
   });
 });
