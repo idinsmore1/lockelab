@@ -68,7 +68,7 @@ export function TopBar({
   const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
 
   return (
-    <header className="ce-chrome-top ce-chrome-no-select relative z-10 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+    <header className="ce-chrome-top ce-chrome-no-select relative z-20 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 lg:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="Go to Run tab" aria-label="LockeLab — Go to Run tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}>
@@ -171,7 +171,7 @@ export function TopBar({
           </div>
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
-          {onOpenMobileSidebar && <button type="button" onClick={onOpenMobileSidebar} title="Open Team & Run Info" aria-label="Open Team and Run Info" className={`hidden md:inline-flex lg:hidden ${chipCls}`}><PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" /><span>Team</span></button>}
+          {onOpenMobileSidebar && <button type="button" onClick={onOpenMobileSidebar} title="Open Team & Run Info" aria-label="Open Team and Run Info" className={`hidden md:inline-flex ${chipCls}`}><PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" /><span>Team</span></button>}
           <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
           <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share beta feedback" aria-label="Send beta feedback" className={`hidden sm:inline-flex lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
         </div>

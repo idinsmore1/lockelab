@@ -48,7 +48,7 @@ export function MobileSidebarSheet({
       onClose={onClose}
       escapeOptions={{ exclusive: true }}
       backdropRef={backdropRef}
-      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[1px] md:items-stretch md:justify-end lg:hidden"
+      backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[1px] md:items-stretch md:justify-end"
       ariaLabelledBy="mobile-sidebar-sheet-title"
     >
       <div

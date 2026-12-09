@@ -9,7 +9,6 @@ import { MobileBottomNav } from "./components/MobileBottomNav";
 import { MobileTabPill } from "./components/MobileTabPill";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
-import { Sidebar } from "./components/Sidebar";
 import { TabBar } from "./components/TabBar";
 import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
@@ -107,7 +106,7 @@ function WorkspaceShell({
   onOpenNewRun, onImportRunFile, onExportRun, onExportAllRuns, onOpenLegal,
 }: WorkspaceShellProps): ReactElement {
   const {
-    runs, selectRun, renameRun, deleteRun, upsertEncounter, deleteEncounter,
+    runs, selectRun, renameRun, deleteRun, setRules, upsertEncounter, deleteEncounter,
     setPokemonStatus, swapPartyMember, reorderParty, evolveEncounter,
     setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame,
     addCustomLocation, removeCustomLocation, syncRunFromSave,
@@ -462,6 +461,7 @@ function WorkspaceShell({
   };
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
+  const hasRunWorkspaceHeader = workspaceMode === "tracker" && (activeTab.kind === "run" || activeTab.kind === "bosses" || activeTab.kind === "roster");
   const mainPad = `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
 
   return (
@@ -475,7 +475,7 @@ function WorkspaceShell({
           onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={deleteRun} onOpenNewRun={onOpenNewRun}
           onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
-          onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
+          onOpenMobileSidebar={!hasRunWorkspaceHeader ? () => setOverlay({ kind: "mobileSidebar" }) : undefined}
         />
 
         {workspaceMode === "tracker" && (
@@ -507,12 +507,11 @@ function WorkspaceShell({
                   onOpenSaveImport={openSaveImportModal}
                   onQuickResyncSave={handleQuickResyncSave}
                   linkedSaveFileName={linkedFileName}
+                  onOpenTeamDrawer={() => setOverlay({ kind: "mobileSidebar" })}
+                  onUpdateRules={setRules}
                 />
               )}
-              <div className={`flex flex-col lg:flex-row lg:items-start ${isCompact ? "gap-4" : "gap-6"}`}>
-                <div className="min-w-0 flex-1"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
-                <aside className={`hidden w-full shrink-0 lg:block ${isCompact ? "lg:w-64 2xl:w-72" : "lg:w-72 2xl:w-80"}`}><Sidebar {...sharedSidebarProps} onOpenTab={openTab} /></aside>
-              </div>
+              <div className="min-w-0"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
             </main>
           </div>
 

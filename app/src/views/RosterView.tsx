@@ -72,10 +72,8 @@ export function RosterView({
   }, [caughtMons, filter, partyMons, boxMons, deadMons, search]);
 
   const handleSelectPokemon = (locationId: string): void => {
-    const isDesktop = typeof window === "undefined" || window.innerWidth >= 1024;
-    if (isDesktop && activeSelectedMon?.locationId === locationId) { onEditPokemonSet(locationId); return; }
     onSelectLocationId(locationId);
-    if (!isDesktop) setIsMobileInspectorOpen(true);
+    setIsMobileInspectorOpen(true);
   };
 
   const handleDragStart = (e: DragEvent, id: string): void => { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "move"; setDraggedLocationId(id); };
@@ -138,7 +136,7 @@ export function RosterView({
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-xs"><Users className="h-4 w-4" aria-hidden="true" /></span>
                 <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Active Party ({partyMons.length}/6)</h2>
               </div>
-              <span className="hidden text-xs font-medium text-slate-500 lg:inline">Drag to reorder · click to inspect · click inspected pokemon to edit set</span>
+              <span className="hidden text-xs font-medium text-slate-500 lg:inline">Drag to reorder · click any Pokémon to inspect or edit</span>
               <span className="text-xs font-medium text-slate-500 lg:hidden">Tap any Pokémon to inspect or swap</span>
             </div>
             <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 ${isCompact ? "gap-2" : "gap-2.5 sm:gap-3"}`}>
@@ -251,10 +249,10 @@ export function RosterView({
 
       <ModalShell isOpen={isMobileInspectorOpen && Boolean(activeSelectedMon)} onClose={() => setIsMobileInspectorOpen(false)}
         escapeOptions={{ exclusive: true, preventDefault: true }}
-        backdropClassName="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
-        panelClassName="ce-sheet-enter flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl"
-        headerClassName="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 pt-2.5 pb-2"
-        bodyClassName="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+        maxWidthClass="max-w-md"
+        panelClassName="ce-sheet-enter flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl"
+        headerClassName="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5"
+        bodyClassName="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-5"
         eyebrow="Pokémon Inspector" ariaLabel="Pokémon inspector" closeLabel="Close inspector">
         {activeSelectedMon && (
           <RosterInspectorCard bundle={bundle} run={run} selectedLocationId={activeSelectedMon.locationId} onOpenTab={onOpenTab}
