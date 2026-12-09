@@ -121,6 +121,10 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
           return fire("tracker", () => o.onSetWorkspaceMode("tracker"));
         case "c":
           return fire("calc", () => o.onSetWorkspaceMode("calc"));
+        case "e":
+          e.preventDefault();
+          o.onSetWorkspaceMode("editor");
+          return;
         case "x":
           if (workspaceMode === "tracker" && !PINNED_TAB_IDS.has(activeTabId)) {
             fire("close-tab", () => o.onCloseTab(activeTabId));

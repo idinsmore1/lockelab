@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Boxes, Calculator, LayoutDashboard, PanelRight, Search } from "lucide-react";
+import { Boxes, Calculator, FilePenLine, LayoutDashboard, PanelRight, Search } from "lucide-react";
 import type { TabKind } from "../types/run";
 import type { WorkspaceMode } from "./TopBar";
 
@@ -12,6 +12,7 @@ export interface MobileBottomNavProps {
   onGoToRoster: () => void;
   onOpenSearch: () => void;
   onGoToCalc: () => void;
+  onGoToEditor: () => void;
   onToggleSidebar: () => void;
 }
 
@@ -27,12 +28,14 @@ export function MobileBottomNav({
   onGoToRoster,
   onOpenSearch,
   onGoToCalc,
+  onGoToEditor,
   onToggleSidebar,
 }: MobileBottomNavProps): ReactElement {
   const trackerMode = !isSidebarOpen && workspaceMode === "tracker";
   const isRun = trackerMode && activeTabKind === "run";
   const isRoster = trackerMode && activeTabKind === "roster";
   const isCalc = !isSidebarOpen && workspaceMode === "calc";
+  const isEditor = !isSidebarOpen && workspaceMode === "editor";
   const tone = (active: boolean) => (active ? "font-semibold text-[var(--ce-accent)]" : "text-slate-500 hover:text-slate-800");
 
   return (
@@ -68,6 +71,11 @@ export function MobileBottomNav({
         <button type="button" onClick={onGoToCalc} aria-current={isCalc ? "page" : undefined} className={`${ITEM_BASE} ${tone(isCalc)}`}>
           <Calculator className="h-5 w-5" aria-hidden="true" />
           <span>Calc</span>
+        </button>
+
+        <button type="button" onClick={onGoToEditor} aria-current={isEditor ? "page" : undefined} className={`${ITEM_BASE} ${tone(isEditor)}`}>
+          <FilePenLine className="h-5 w-5" aria-hidden="true" />
+          <span>Editor</span>
         </button>
 
         <button type="button" onClick={onToggleSidebar} aria-expanded={isSidebarOpen} className={`${ITEM_BASE} ${tone(isSidebarOpen)}`}>

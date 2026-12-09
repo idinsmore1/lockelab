@@ -36,6 +36,7 @@ const lazyNamed = <K extends string, T extends Record<K, ComponentType<any>>>(lo
 const D = () => import("./components/KeyboardShortcutsModal");
 const R = () => import("./views/ReferenceViews");
 const DamageCalcWorkspace = lazyNamed(() => import("./components/DamageCalcWorkspace"), "DamageCalcWorkspace");
+const SaveEditorWorkspace = lazyNamed(() => import("./components/SaveEditorWorkspace"), "SaveEditorWorkspace");
 const SaveImportModal = lazyNamed(() => import("./components/SaveImportModal"), "SaveImportModal");
 const NewRunModal = lazyNamed(() => import("./components/NewRunModal"), "NewRunModal");
 const EncounterModal = lazyNamed(() => import("./components/EncounterModal"), "EncounterModal");
@@ -100,12 +101,13 @@ function WorkspaceShell({
     setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame,
     addCustomLocation, removeCustomLocation, syncRunFromSave,
   } = useRunStore();
-  const { canUseNativePicker, linkedFileName, pickAndLinkSaveFile, readLinkedSaveFile } = useSaveFileHandle(activeRun.id);
+  const { canUseNativePicker, canWriteLinkedFile, linkedFileName, pickAndLinkSaveFile, readLinkedSaveFile, writeLinkedSaveFile } = useSaveFileHandle(activeRun.id);
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
+  const [hasOpenedEditor, setHasOpenedEditor] = useState(false);
   const [hasOpenedSearch, setHasOpenedSearch] = useState(false);
   const [searchBuilder, setSearchBuilder] = useState<((b: GameBundle) => OmnisearchIndex) | null>(null);
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
@@ -131,7 +133,10 @@ function WorkspaceShell({
   const anyOverlayOpenRef = useRef(anyOverlayOpen);
   anyOverlayOpenRef.current = anyOverlayOpen;
 
-  useEffect(() => { if (workspaceMode === "calc") setHasOpenedCalc(true); }, [workspaceMode]);
+  useEffect(() => {
+    if (workspaceMode === "calc") setHasOpenedCalc(true);
+    if (workspaceMode === "editor") setHasOpenedEditor(true);
+  }, [workspaceMode]);
   const shouldBuildSearch = hasOpenedSearch || overlay.kind === "search" || activeTab.kind === "new";
   useEffect(() => {
     if (!shouldBuildSearch) return;
@@ -300,6 +305,28 @@ function WorkspaceShell({
         </main>
       )}
 
+      {(hasOpenedEditor || workspaceMode === "editor") && (
+        <main className={`${workspaceMode === "editor" ? "block" : "hidden"} ${mainPad}`}>
+          <Suspense fallback={<ViewLoadingFallback label="Loading save editor…" />}>
+            <SaveEditorWorkspace
+              bundle={bundle}
+              dexIndex={dexIndex}
+              run={activeRun}
+              levelCap={levelCapInfo?.cap ?? null}
+              levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
+              canUseNativePicker={canUseNativePicker}
+              canWriteLinkedFile={canWriteLinkedFile}
+              linkedFileName={linkedFileName}
+              onPickNativeFile={pickAndLinkSaveFile}
+              onReadLinkedFile={readLinkedSaveFile}
+              onWriteLinkedFile={writeLinkedSaveFile}
+              onApplySync={syncRunFromSave}
+              onOpenTab={handleOpenTabAndReturnToTracker}
+            />
+          </Suspense>
+        </main>
+      )}
+
       <Footer onOpenLegal={onOpenLegal} />
 
       <MobileBottomNav
@@ -308,6 +335,7 @@ function WorkspaceShell({
         onGoToRoster={() => { closeOverlay(); setWorkspaceMode("tracker"); activateTab(ROSTER_TAB.id); }}
         onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
         onGoToCalc={() => { closeOverlay(); setWorkspaceMode("calc"); }}
+        onGoToEditor={() => { closeOverlay(); setWorkspaceMode("editor"); }}
         onToggleSidebar={() => setOverlay((p) => (p.kind === "mobileSidebar" ? { kind: "none" } : { kind: "mobileSidebar" }))}
       />
 

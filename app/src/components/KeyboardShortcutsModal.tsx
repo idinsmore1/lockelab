@@ -35,6 +35,7 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<{ keys: string[]; alt
     items: [
       { keys: ["T"], label: "Switch to Tracker" },
       { keys: ["C"], label: "Switch to Damage Calc" },
+      { keys: ["E"], label: "Switch to Save Editor" },
       { keys: ["⌘", "⇧", "C"], altKeys: ["Ctrl", "Shift", "C"], label: "Toggle between Tracker & Calc" },
       { keys: [","], label: "Open Appearance & Settings" },
     ],

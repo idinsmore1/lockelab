@@ -20,7 +20,7 @@ export const DEFAULT_FEEDBACK_FORM_CONFIG: FeedbackFormConfig = {
 export interface FeedbackContext {
   gameId: string;
   gameName: string;
-  workspaceMode: "tracker" | "calc";
+  workspaceMode: "tracker" | "calc" | "editor";
   activeTab: TabDescriptor;
   badgesEarned: number;
   totalBadges: number;
@@ -38,11 +38,22 @@ const TAB_KIND_LABELS: Record<TabKind, string> = {
 };
 
 function buildFeedbackParts(ctx: FeedbackContext) {
-  const modeLabel = ctx.workspaceMode === "calc" ? "Damage Calculator" : "Run Tracker";
+  const modeLabel =
+    ctx.workspaceMode === "calc"
+      ? "Damage Calculator"
+      : ctx.workspaceMode === "editor"
+        ? "Save Editor"
+        : "Run Tracker";
   const tabKindLabel = TAB_KIND_LABELS[ctx.activeTab.kind];
   const isRun = ctx.activeTab.kind === "run";
   const titleContext =
-    ctx.workspaceMode === "calc" ? "Damage Calc" : isRun ? ctx.gameName : ctx.activeTab.label;
+    ctx.workspaceMode === "calc"
+      ? "Damage Calc"
+      : ctx.workspaceMode === "editor"
+        ? "Save Editor"
+        : isRun
+          ? ctx.gameName
+          : ctx.activeTab.label;
   const title = `[Beta] ${titleContext}: `;
 
   const resolvedUrl = ctx.url ?? (typeof window !== "undefined" ? window.location.href : undefined);
