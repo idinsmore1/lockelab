@@ -150,7 +150,7 @@ export function NewRunModal({
       isOpen={isOpen}
       onClose={onClose}
       canClose={canClose}
-      maxWidthClass="max-w-xl"
+      maxWidthClass="max-w-3xl"
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
       subtitle="Choose a game to load its Pokédex, routes, and trainers into your workspace."
@@ -298,7 +298,7 @@ export function NewRunModal({
       </div>
 
       {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
-      {renderRuleSection("Run rules", "Locked once the run starts.", "sm:grid-cols-2", (id) => !LEVEL_CAP_RULE_IDS.has(id))}
+      {renderRuleSection("Run rules", "Locked once the run starts.", "sm:grid-cols-2 lg:grid-cols-3", (id) => !LEVEL_CAP_RULE_IDS.has(id))}
     </ModalShell>
   );
 }
