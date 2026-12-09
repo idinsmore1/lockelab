@@ -10,53 +10,58 @@ Most Nuzlocke trackers only give you a checklist of routes and deaths, forcing y
 
 Typical Nuzlocke runs mean constantly bouncing between a tracker, Bulbapedia/Serebii (and accidentally reading Gen 9 learnsets while playing Gen 4), boss spreadsheets, and a separate damage calculator where you have to re-enter your party by hand. LockeLab fixes that workflow from the ground up:
 
-| Capability | Typical Nuzlocke Trackers | LockeLab |
-| --- | --- | --- |
-| **Workspace** | Single-view encounter list | **Browser-style multi-tab workspace** — keep your Run, Roster, bosses, routes, Pokémon, moves, and items open side-by-side |
-| **Game Reference & Search** | External wikis (easy to hit wrong-gen data) | **Instant game-scoped Omnisearch** (`/` or `⌘K`) across every Pokémon, trainer, route, move, ability, and item in your chosen game |
-| **Damage Calculator** | Separate tab + manual stat/move re-entry | **Built-in `@smogon/calc` workspace** synced directly with your caught Pokémon (levels, moves, abilities, natures, items, IVs/EVs) and trainer gauntlets |
-| **ROM Hack Support** | Hardcoded lists or duplicated databases | **Inheritable TOML overlays** (`extends = "platinum"`) that patch only what changed, plus a Kingler Calc `SETDEX` importer |
-| **Speed & Privacy** | Account walls or slow per-page server lookups | **100% static, zero login, local-first** — once you pick a game, its compiled JSON bundle loads into memory for instant lookups; runs live in `localStorage` |
-| **Sprites & Polish** | Generic modern icons everywhere | **Generation-accurate sprites** (including Gen-specific bosses, Totems, and Titans), 12 themes (4 light / 8 dark), and full keyboard navigation |
+| Capability                  | Typical Nuzlocke Trackers                     | LockeLab                                                                                                                                                     |
+| --------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Workspace**               | Single-view encounter list                    | **Browser-style multi-tab workspace** — keep your Run, Roster, bosses, routes, Pokémon, moves, and items open side-by-side                                   |
+| **Game Reference & Search** | External wikis (easy to hit wrong-gen data)   | **Instant game-scoped Omnisearch** (`/` or `⌘K`) across every Pokémon, trainer, route, move, ability, and item in your chosen game                           |
+| **Damage Calculator**       | Separate tab + manual stat/move re-entry      | **Built-in `@smogon/calc` workspace** synced directly with your caught Pokémon (levels, moves, abilities, natures, items, IVs/EVs) and trainer gauntlets     |
+| **ROM Hack Support**        | Hardcoded lists or duplicated databases       | **Inheritable TOML overlays** (`extends = "platinum"`) that patch only what changed, plus a Kingler Calc `SETDEX` importer                                   |
+| **Speed & Privacy**         | Account walls or slow per-page server lookups | **100% static, zero login, local-first** — once you pick a game, its compiled JSON bundle loads into memory for instant lookups; runs live in `localStorage` |
+| **Sprites & Polish**        | Generic modern icons everywhere               | **Generation-accurate sprites** (including Gen-specific bosses, Totems, and Titans), 12 themes (4 light / 8 dark), and full keyboard navigation              |
 
 ---
 
 ## Key Features
 
 ### Run & Roster Management
+
 - **Multi-run support** with customizable rule sets, starter tracking, and per-route encounter logging (`caught`, `missed`, `skipped`).
 - **Custom encounter locations** for gift Pokémon, egg hatches, or special areas.
 - **Active Party & Box Roster** with drag/slot ordering, full Pokémon builds (level, ability, nature, held item, moves, IVs, EVs), and Showdown/PKHeX set import compatibility.
 - **Boss & Story Battle Tracking** with recorded winning teams, MVP tagging, notes, and a **Hall of Fame** snapshot + winning-run export when you clear the League.
 
 ### Multi-Tab Workspace & Instant Omnisearch
+
 - Open as many entity tabs (Pokémon, trainers, locations, moves, abilities, items) alongside your **Run** and **Roster** tabs as you need.
 - Fuzzy **Omnisearch** queries the active game's entire in-memory JSON bundle—so learnsets, base stats, type charts, encounter tables, and boss teams always match the exact version you are playing.
 - Switch between **stacked** and **parallel** run layouts, **comfortable** or **compact** density, and **12 built-in themes** (4 light, 8 dark) with customizable accents.
 
 ### Integrated Damage Calculator
+
 - Powered by [`@smogon/calc`](https://github.com/smogon/damage-calc) and inspired by [Kingler Calc](https://www.kinglercalc.com/).
 - **Live sync with your run**: pick any Pokémon from your party or box with its saved level, moveset, nature, ability, item, IVs, and EVs already loaded—and save build tweaks right back to your encounter.
 - **Route & League Trainer Queues**: launch a route's trainer list or the Elite Four & Champion gauntlet straight into the calc, step through opponents one by one, and mark trainers beaten without leaving the calculator.
 - Full field controls for weather, terrain, screens, hazards, stat boosts, status conditions, and crits.
 
 ### Keyboard-First Navigation
+
 Every core action is one keystroke away (single-key shortcuts pause automatically while typing in inputs):
 
-| Shortcut | Action |
-| --- | --- |
-| `/` or `⌘K` | Open Omnisearch (Pokémon, trainers, routes, moves, abilities, items) |
-| `T` / `C` | Switch to **Tracker** or **Damage Calc** |
-| `⌘⇧C` / `Ctrl+Shift+C` | Toggle between Tracker & Damage Calc |
-| `R` / `B` | Jump to **Run** or **Roster** tab |
-| `N` / `X` | Open a new tab / Close active tab |
-| `[` / `]` | Switch to previous / next tab |
-| `1–9` | Jump to tab 1–8 (`9` = last tab) |
-| `` ` `` | Flip between your last two active tabs |
-| `,` | Open Appearance & Settings |
-| `Esc` | Open Keyboard Shortcuts help (or close active modal) |
+| Shortcut               | Action                                                               |
+| ---------------------- | -------------------------------------------------------------------- |
+| `/` or `⌘K`            | Open Omnisearch (Pokémon, trainers, routes, moves, abilities, items) |
+| `T` / `C`              | Switch to **Tracker** or **Damage Calc**                             |
+| `⌘⇧C` / `Ctrl+Shift+C` | Toggle between Tracker & Damage Calc                                 |
+| `R` / `B`              | Jump to **Run** or **Roster** tab                                    |
+| `N` / `X`              | Open a new tab / Close active tab                                    |
+| `[` / `]`              | Switch to previous / next tab                                        |
+| `1–9`                  | Jump to tab 1–8 (`9` = last tab)                                     |
+| `` ` ``                | Flip between your last two active tabs                               |
+| `,`                    | Open Appearance & Settings                                           |
+| `Esc`                  | Open Keyboard Shortcuts help (or close active modal)                 |
 
 ### Inheritable TOML Format for ROM Hacks
+
 Instead of copying thousands of lines of data for every ROM hack, LockeLab compiles PokeAPI v2 CSVs together with **inheritable TOML overlays** validated by Pydantic. A ROM hack only needs to declare its base game and patch what changed:
 
 ```toml
@@ -89,17 +94,17 @@ You can also convert existing Kingler Calc `SETDEX` trainer files straight into 
 
 LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus **4 pre-compiled ROM hack editions**—each with routes, encounters, bosses, and trainers:
 
-| Gen | Games |
-| --- | --- |
-| **Gen 1** | Red, Blue, Yellow |
-| **Gen 2** | Gold, Silver, Crystal |
-| **Gen 3** | Ruby, Sapphire, Emerald, FireRed, LeafGreen |
-| **Gen 4** | Diamond, Pearl, Platinum, HeartGold, SoulSilver |
-| **Gen 5** | Black, White, Black 2, White 2 |
-| **Gen 6** | X, Y, Omega Ruby, Alpha Sapphire |
-| **Gen 7** | Sun, Moon, Ultra Sun, Ultra Moon |
-| **Gen 8** | Sword, Shield, Brilliant Diamond, Shining Pearl |
-| **Gen 9** | Scarlet, Violet |
+| Gen           | Games                                                                         |
+| ------------- | ----------------------------------------------------------------------------- |
+| **Gen 1**     | Red, Blue, Yellow                                                             |
+| **Gen 2**     | Gold, Silver, Crystal                                                         |
+| **Gen 3**     | Ruby, Sapphire, Emerald, FireRed, LeafGreen                                   |
+| **Gen 4**     | Diamond, Pearl, Platinum, HeartGold, SoulSilver                               |
+| **Gen 5**     | Black, White, Black 2, White 2                                                |
+| **Gen 6**     | X, Y, Omega Ruby, Alpha Sapphire                                              |
+| **Gen 7**     | Sun, Moon, Ultra Sun, Ultra Moon                                              |
+| **Gen 8**     | Sword, Shield, Brilliant Diamond, Shining Pearl                               |
+| **Gen 9**     | Scarlet, Violet                                                               |
 | **ROM Hacks** | Renegade Platinum, Radical Red (v4.1), Radical Red (v4.1 Hardcore), Run & Bun |
 
 ---
@@ -108,9 +113,17 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus
 
 Planned features and upcoming milestones for LockeLab:
 
+- ~~**Progressive Web App (PWA) Setup**~~ - have LockeLab be natively installed through PWA
+
 - ~~**Native `.sav` file import** — directly parse Pokémon save files to sync your party, box, badges, and encounter state without manual entry.~~
-- **Popular ROM hacks built in** — pre-compiled, ready-to-play overlays for community-favorite ROM hacks alongside the mainline catalog.
+
+- **LockeLab Nuzlocke Save Editor** — A native save editor for basic replacements and bag items 
+
 - **LockeLab Stats workspace** — a dedicated view alongside **Tracker** and **Calc** where all of your runs are archived for cross-run history, trends, and analysis.
+
+- **Popular ROM hacks built in** — pre-compiled, ready-to-play overlays for community-favorite ROM hacks alongside the mainline catalog.
+
+- **Swipe-Forward Mobile Experience** - currently, the app feels much better on desktop. A swipe to navigate experience would be far better.
 
 ---
 
@@ -146,11 +159,13 @@ lockelab/
 ## Getting Started (Local Development)
 
 ### Prerequisites
+
 - **Python 3.13+** with [`uv`](https://docs.astral.sh/uv/)
 - **[Bun](https://bun.sh/)** (runtime and package manager for `app/`)
 - **PokeAPI v2 CSVs** in `resources/data/pokeapi_v2_csv/` (required to rebuild game bundles from source; see below)
 
 ### 1. Fetch PokeAPI v2 CSVs (fresh clone)
+
 If `resources/data/pokeapi_v2_csv/` is not present locally, download the pinned PokeAPI dataset used by CI (`.github/workflows/deploy.yml`):
 
 ```bash
@@ -168,6 +183,7 @@ cp /tmp/pokeapi/data/v2/csv/*.csv resources/data/pokeapi_v2_csv/
 ```
 
 ### 2. Python Data Pipeline
+
 ```bash
 # Install dependencies
 uv sync
@@ -189,6 +205,7 @@ uv run pytest -q
 ```
 
 ### 3. Frontend App
+
 ```bash
 cd app
 bun install
@@ -205,6 +222,7 @@ bun run build
 ```
 
 ### Deployment
+
 The app deploys as a pure static site to **Cloudflare Workers Static Assets** via Wrangler (`app/wrangler.jsonc`) and automatically on pushes to `main` via `.github/workflows/deploy.yml`:
 
 ```bash
