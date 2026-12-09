@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { RefreshCw, Sparkles, X } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
+import { useToastSwipeDismiss } from "../hooks/useToastSwipeDismiss";
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 export function PwaUpdateToast(): ReactElement | null {
   const [isUpdating, setIsUpdating] = useState(false);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
+  const toastCardRef = useRef<HTMLDivElement | null>(null);
 
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -34,6 +36,13 @@ export function PwaUpdateToast(): ReactElement | null {
     };
   }, []);
 
+  useToastSwipeDismiss({
+    toastRef: toastCardRef,
+    axis: "up",
+    enabled: needRefresh && !isUpdating,
+    onDismiss: () => setNeedRefresh(false),
+  });
+
   if (!needRefresh) return null;
 
   const handleApplyUpdate = () => {
@@ -46,9 +55,13 @@ export function PwaUpdateToast(): ReactElement | null {
     <div
       role="alert"
       aria-live="assertive"
-      className="ce-pwa-update-enter fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 z-[70] w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-2xl border-2 border-[var(--ce-accent)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"
+      className="ce-pwa-update-enter fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 z-[70] w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2"
     >
-      <div className="h-1 w-full bg-[var(--ce-accent)]" aria-hidden="true" />
+      <div
+        ref={toastCardRef}
+        className="overflow-hidden rounded-2xl border-2 border-[var(--ce-accent)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"
+      >
+        <div className="h-1 w-full bg-[var(--ce-accent)]" aria-hidden="true" />
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--ce-accent)] text-white shadow-md">
@@ -86,6 +99,7 @@ export function PwaUpdateToast(): ReactElement | null {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -56,8 +56,8 @@ export function EvolutionModal({ bundle, sourcePokemon, sourceName, options, onS
   return createPortal(
     <ModalShell
       isOpen onClose={onClose} escapeOptions={{ exclusive: true }} maxWidthClass="max-w-md"
-      backdropClassName="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
-      panelClassName="ce-sheet-enter flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      backdropClassName="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      panelClassName="ce-sheet-enter flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
       titleId="evolution-picker-title" closeLabel="Close evolution dialog"
       headerContent={
         <div className="min-w-0">

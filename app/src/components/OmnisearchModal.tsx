@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { formatShowMoreLabel, useOmnisearchResults } from "../hooks/useOmnisearchResults";
 import type { OmnisearchIndex, SearchCategory, SearchResultItem } from "../data/search.ts";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useSheetSwipeDismiss } from "../hooks/useSheetSwipeDismiss";
 import type { TabKind } from "../types/run.ts";
 import { OverlayBackdrop } from "./ModalShell";
 
@@ -35,6 +36,19 @@ export function OmnisearchModal({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shouldScrollRef = useRef(false);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const resultsScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useSheetSwipeDismiss({
+    panelRef,
+    backdropRef,
+    scrollRef: resultsScrollRef,
+    enabled: isOpen,
+    canClose: true,
+    maxViewportWidth: 640,
+    onClose: () => onClose("dismiss"),
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -91,11 +105,24 @@ export function OmnisearchModal({
       isOpen={isOpen}
       onClose={() => onClose("dismiss")}
       closeOnEscape={false}
-      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
+      backdropRef={backdropRef}
+      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
       ariaLabel={`Search ${gameName}`}
     >
-      <div className="flex h-[100dvh] w-full flex-col bg-slate-100 sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:bg-transparent">
-        <div className="bg-white px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 border-b border-slate-200/80 flex items-center gap-2.5 sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl">
+      <div
+        ref={panelRef}
+        className="ce-sheet-enter flex h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top)))] w-full flex-col overflow-hidden rounded-t-2xl bg-slate-100 shadow-2xl sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:overflow-visible sm:rounded-none sm:bg-transparent sm:shadow-none"
+      >
+        <div
+          data-sheet-drag-handle
+          className="ce-chrome-no-select flex shrink-0 touch-none justify-center bg-white pt-2.5 pb-1 sm:hidden"
+        >
+          <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+        </div>
+        <div
+          data-sheet-drag-handle
+          className="bg-white px-3 pt-1.5 pb-3 border-b border-slate-200/80 flex items-center gap-2.5 touch-none sm:touch-auto sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl"
+        >
           <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -141,7 +168,7 @@ export function OmnisearchModal({
         </div>
 
         <div className="flex flex-1 min-h-0 flex-col bg-white overflow-hidden sm:flex-none sm:rounded-xl sm:border sm:border-slate-200/80 sm:shadow-2xl">
-          <div className="flex-1 overflow-y-auto overscroll-contain py-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[65dvh] sm:pb-2">
+          <div ref={resultsScrollRef} className="flex-1 overflow-y-auto overscroll-contain py-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[65dvh] sm:pb-2">
             {visibleItems.length === 0 ? (
               <div id={listboxId} role="listbox" aria-label={`Search results in ${gameName}`} className="px-4 py-10 text-center text-sm text-slate-500">
                 {!omnisearchIndex

@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { ArrowRight, Calculator, CheckCircle2, X } from "lucide-react";
 import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { TrainerSprite } from "./TrainerSprite";
 import { formatTrainerDisplayName, isMajorStoryBattle } from "../data/dex";
+import { useToastSwipeDismiss } from "../hooks/useToastSwipeDismiss";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 
 export interface UpNextBossNotice {
@@ -62,6 +63,9 @@ function getBadgeMeta(trainer: TrainerEntry): { label: string; color: string } {
 
 export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onDismiss }: UpNextBossToastProps): ReactElement | null {
   const [isPaused, setIsPaused] = useState(false);
+  const toastRef = useRef<HTMLElement | null>(null);
+
+  useToastSwipeDismiss({ toastRef, axis: "down-or-x", enabled: Boolean(notice), onDismiss });
 
   useEffect(() => { setIsPaused(false); }, [notice?.id]);
   useEffect(() => {
@@ -89,11 +93,12 @@ export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onD
 
   return (
     <aside
+      ref={toastRef}
       role="status"
       aria-live="polite"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="ce-force-dark-slate fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
+      className="ce-force-dark-slate fixed right-3 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
     >
       <div className="h-1 w-full bg-slate-800">
         <div
