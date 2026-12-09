@@ -25,7 +25,7 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
   return (
     <nav
       aria-label="Workspace tabs"
-      className={`ce-chrome-no-select hidden md:flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-200 bg-[var(--ce-tabbar)] px-4 ${
+      className={`ce-chrome-no-select ce-tabbar-elevated hidden md:flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-300 bg-[var(--ce-tabbar)] px-4 ${
         isCompact ? "pt-1" : "pt-1.5"
       }`}
     >
@@ -37,7 +37,7 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
             key={tab.id}
             ref={(el) => { tabRefs.current[tab.id] = el; }}
             className={`group flex shrink-0 items-center rounded-t-lg transition-colors ${
-              isActive ? "border border-b-0 border-slate-200 bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+              isActive ? "border border-b-0 border-slate-300 bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
             }`}
             onMouseDown={(e) => {
               if (canClose && e.button === 1) {
