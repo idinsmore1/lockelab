@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Boxes, Calculator, FilePenLine, LayoutDashboard, PanelRight, Search } from "lucide-react";
+import { Boxes, Calculator, LayoutDashboard, PanelRight, Search } from "lucide-react";
 import type { TabKind } from "../types/run";
 import type { WorkspaceMode } from "./TopBar";
 
@@ -12,7 +12,7 @@ export interface MobileBottomNavProps {
   onGoToRoster: () => void;
   onOpenSearch: () => void;
   onGoToCalc: () => void;
-  onGoToEditor: () => void;
+  onGoToEditor?: () => void;
   onToggleSidebar: () => void;
 }
 
@@ -28,7 +28,6 @@ export function MobileBottomNav({
   onGoToRoster,
   onOpenSearch,
   onGoToCalc,
-  onGoToEditor,
   onToggleSidebar,
 }: MobileBottomNavProps): ReactElement {
   const trackerMode = !isSidebarOpen && workspaceMode === "tracker";
@@ -36,12 +35,13 @@ export function MobileBottomNav({
   const isRoster = trackerMode && activeTabKind === "roster";
   const isCalc = !isSidebarOpen && workspaceMode === "calc";
   const isEditor = !isSidebarOpen && workspaceMode === "editor";
+  const isTeamOrEditor = isSidebarOpen || isEditor;
   const tone = (active: boolean) => (active ? "font-semibold text-[var(--ce-accent)]" : "text-slate-500 hover:text-slate-800");
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden"
+      className="ce-chrome-no-select fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur-md md:hidden"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
         <button type="button" onClick={onGoToRun} aria-current={isRun ? "page" : undefined} className={`${ITEM_BASE} ${tone(isRun)}`}>
@@ -62,7 +62,7 @@ export function MobileBottomNav({
         </button>
 
         <button type="button" onClick={onOpenSearch} aria-label="Open Omnisearch" className={`${ITEM_BASE} text-slate-600 hover:text-slate-900`}>
-          <span className="inline-flex h-8 w-11 items-center justify-center rounded-full bg-[var(--ce-accent)] text-white shadow-xs">
+          <span className="inline-flex h-9 w-12 items-center justify-center rounded-full bg-[var(--ce-accent)] text-white shadow-xs">
             <Search className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="sr-only">Search</span>
@@ -73,14 +73,17 @@ export function MobileBottomNav({
           <span>Calc</span>
         </button>
 
-        <button type="button" onClick={onGoToEditor} aria-current={isEditor ? "page" : undefined} className={`${ITEM_BASE} ${tone(isEditor)}`}>
-          <FilePenLine className="h-5 w-5" aria-hidden="true" />
-          <span>Editor</span>
-        </button>
-
-        <button type="button" onClick={onToggleSidebar} aria-expanded={isSidebarOpen} className={`${ITEM_BASE} ${tone(isSidebarOpen)}`}>
-          <PanelRight className="h-5 w-5" aria-hidden="true" />
-          <span>Team</span>
+        <button type="button" onClick={onToggleSidebar} aria-expanded={isSidebarOpen} className={`${ITEM_BASE} ${tone(isTeamOrEditor)}`}>
+          <span className="relative">
+            <PanelRight className="h-5 w-5" aria-hidden="true" />
+            {isEditor && (
+              <span
+                className="absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-[var(--ce-accent)] ring-2 ring-white"
+                aria-hidden="true"
+              />
+            )}
+          </span>
+          <span>{isEditor ? "Editor" : "Team"}</span>
         </button>
       </div>
     </nav>
