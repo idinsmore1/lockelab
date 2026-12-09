@@ -1,23 +1,13 @@
-/**
- * Run state, encounter tracking, and multi-tab workspace types.
- */
-
 import type { StatSpread } from "./bundle";
 
 export type EncounterOutcome = "caught" | "missed" | "skipped";
 export type PokemonStatus = "party" | "box" | "dead";
 
-/** Key the run store files the starter encounter under. */
 export const STARTER_LOCATION_ID = "__starter__";
-/** Id of the starter pseudo-location in the game bundle. */
 export const BUNDLE_STARTER_LOCATION_ID = "starter";
 
-/** True for either id that refers to the starter slot. */
 export function isStarterLocationId(locationId: string): boolean {
-  return (
-    locationId === STARTER_LOCATION_ID ||
-    locationId === BUNDLE_STARTER_LOCATION_ID
-  );
+  return locationId === STARTER_LOCATION_ID || locationId === BUNDLE_STARTER_LOCATION_ID;
 }
 
 export interface EncounterRecord {
@@ -29,23 +19,20 @@ export interface EncounterRecord {
   status: PokemonStatus;
   deathNote: string;
   caughtAt: string;
-  /** Optional caught Pokémon build fields (Phase 2.5 / Phase 3 Damage Calc ready) */
   ability?: string | null;
   nature?: string | null;
   heldItem?: string | null;
   moves?: string[];
   ivs?: StatSpread;
   evs?: StatSpread;
+  saveIdentity?: string;
 }
 
 export interface TrainerProgress {
   beaten: boolean;
   notes?: string;
-  /** Optional ordered list of encounter locationIds used to win this battle. */
   teamLocationIds?: string[];
-  /** Optional encounter locationId flagged as MVP for this battle. */
   mvpLocationId?: string | null;
-  /** ISO timestamp when the trainer victory was recorded. */
   beatenAt?: string;
 }
 
@@ -81,11 +68,8 @@ export interface RunState {
   rules: string[];
   encounters: Record<string, EncounterRecord>;
   beatenTrainers: Record<string, TrainerProgress>;
-  /** Extra user-added encounter locations (e.g. towns for egg hatches or custom areas). */
   customLocations?: CustomLocation[];
-  /** Ordered list of locationIds currently in the Active Party (slots 1–6). */
   partyOrder?: string[];
-  /** Saved Hall of Fame snapshot once the Champion / final gauntlet is cleared. */
   hallOfFame?: HallOfFameRecord;
 }
 
@@ -109,28 +93,14 @@ export type TabKind =
   | "ability";
 
 export interface TabDescriptor {
-  /** Stable unique tab id, e.g. "run" or "pokemon:starly" */
   id: string;
   kind: TabKind;
-  /** Entity slug (empty string for the pinned "run" tab) */
   slug: string;
   label: string;
 }
 
-export const RUN_TAB: TabDescriptor = {
-  id: "run",
-  kind: "run",
-  slug: "",
-  label: "Run",
-};
-
-export const ROSTER_TAB: TabDescriptor = {
-  id: "roster",
-  kind: "roster",
-  slug: "",
-  label: "Roster",
-};
-
+export const RUN_TAB: TabDescriptor = { id: "run", kind: "run", slug: "", label: "Run" };
+export const ROSTER_TAB: TabDescriptor = { id: "roster", kind: "roster", slug: "", label: "Roster" };
 export const HALL_OF_FAME_TAB: TabDescriptor = {
   id: "hallOfFame",
   kind: "hallOfFame",
@@ -139,11 +109,9 @@ export const HALL_OF_FAME_TAB: TabDescriptor = {
 };
 
 export function makeTabId(kind: TabKind, slug: string): string {
-  if (kind === "run") return "run";
-  if (kind === "roster") return "roster";
-  if (kind === "hallOfFame") return "hallOfFame";
-  if (kind === "new") return "new";
-  return `${kind}:${slug}`;
+  return kind === "run" || kind === "roster" || kind === "hallOfFame" || kind === "new"
+    ? kind
+    : `${kind}:${slug}`;
 }
 
 export const KNOWN_RULES: Record<string, { label: string; description: string }> = {
@@ -165,7 +133,8 @@ export const KNOWN_RULES: Record<string, { label: string; description: string }>
   },
   "final-e4-level-cap": {
     label: "Final E4 level cap",
-    description: "Once you reach the Elite Four, cap Pokémon at the final Elite Four trainer's ace level before the Champion.",
+    description:
+      "Once you reach the Elite Four, cap Pokémon at the final Elite Four trainer's ace level before the Champion.",
   },
   nicknames: {
     label: "Nicknames",

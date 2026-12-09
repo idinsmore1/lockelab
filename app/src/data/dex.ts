@@ -1,36 +1,19 @@
 import { formatGrowthRate, titleCaseSlug } from "./format";
 import { STAT_LABELS, type StatKey } from "./stats";
 import type {
-  EvolutionStep,
-  GameBundle,
-  LocationAreaEntry,
-  LocationEntry,
-  TrainerEntry,
+  EvolutionStep, GameBundle, LocationAreaEntry, LocationEntry, PokemonEntry, TrainerEntry,
 } from "../types/bundle";
 
 export interface PokemonLocationAppearance {
-  locationId: string;
-  locationName: string;
-  storyOrder: number | null;
-  methods: string[];
-  minLevel: number;
-  maxLevel: number;
+  locationId: string; locationName: string; storyOrder: number | null;
+  methods: string[]; minLevel: number; maxLevel: number;
 }
-
-export interface PokemonMoveLearn {
-  pokemonSlug: string;
-  methods: string[];
-  level?: number;
-}
-
+export interface PokemonMoveLearn { pokemonSlug: string; methods: string[]; level?: number; }
 export interface DerivedDexIndex {
   pokemonLocations: Record<string, PokemonLocationAppearance[]>;
   familyRootByPokemon: Record<string, string>;
   familyMembersByRoot: Record<string, string[]>;
-  preEvolutionByPokemon: Record<
-    string,
-    { fromSlug: string; step: EvolutionStep } | null
-  >;
+  preEvolutionByPokemon: Record<string, { fromSlug: string; step: EvolutionStep } | null>;
   bosses: Array<{ id: string; trainer: TrainerEntry }>;
   gymLeaders: Array<{ id: string; trainer: TrainerEntry }>;
   storyBattles: Array<{ id: string; trainer: TrainerEntry }>;
@@ -42,78 +25,48 @@ export interface DerivedDexIndex {
 }
 
 const METHOD_DISPLAY_NAMES: Record<string, string> = {
-  walk: "Grass",
-  surf: "Surf",
-  "old-rod": "Old Rod",
-  "good-rod": "Good Rod",
-  "super-rod": "Super Rod",
-  "rock-smash": "Rock Smash",
+  walk: "Grass", surf: "Surf", "old-rod": "Old Rod",
+  "good-rod": "Good Rod", "super-rod": "Super Rod", "rock-smash": "Rock Smash",
 };
 
-/**
- * Return the encounter sub-areas for a location. Multi-area locations (e.g.
- * Route 204 North/South, Mt. Coronet floors) expose distinct `areas`; single-area
- * locations fall back to a single implicit area backed by `location.encounters`.
- */
-export function getLocationEncounterAreas(
-  location: LocationEntry,
-): LocationAreaEntry[] {
-  if (location.areas && location.areas.length > 0) {
-    return location.areas;
-  }
-  if (Object.keys(location.encounters).length > 0) {
-    return [
-      {
-        id: "default",
-        name: location.name,
-        encounters: location.encounters,
-      },
-    ];
-  }
-  return [];
+function defineLazy<T extends object, K extends keyof T>(obj: T, key: K, compute: () => T[K]): void {
+  Object.defineProperty(obj, key, {
+    enumerable: true, configurable: true,
+    get() {
+      const value = compute();
+      Object.defineProperty(this, key, { value, enumerable: true, configurable: true, writable: true });
+      return value;
+    },
+  });
 }
 
-function buildPokemonLocations(
-  bundle: GameBundle,
-): Record<string, PokemonLocationAppearance[]> {
-  interface MutableAppearance {
-    locationId: string;
-    locationName: string;
-    storyOrder: number | null;
-    methods: Set<string>;
-    minLevel: number;
-    maxLevel: number;
-  }
+export function getLocationEncounterAreas(location: LocationEntry): LocationAreaEntry[] {
+  if (location.areas?.length) return location.areas;
+  return Object.keys(location.encounters).length > 0
+    ? [{ id: "default", name: location.name, encounters: location.encounters }]
+    : [];
+}
 
-  const byPokemonAndLocation = new Map<string, Map<string, MutableAppearance>>();
+function buildPokemonLocations(bundle: GameBundle): Record<string, PokemonLocationAppearance[]> {
+  type MutApp = Omit<PokemonLocationAppearance, "methods"> & { methods: Set<string> };
+  const byMon = new Map<string, Map<string, MutApp>>();
+  for (const slug of Object.keys(bundle.pokemon)) byMon.set(slug, new Map());
 
-  for (const pokemonSlug of Object.keys(bundle.pokemon)) {
-    byPokemonAndLocation.set(pokemonSlug, new Map());
-  }
-
-  for (const [locationId, location] of Object.entries(bundle.locations)) {
-    for (const area of getLocationEncounterAreas(location)) {
+  for (const [locationId, loc] of Object.entries(bundle.locations)) {
+    for (const area of getLocationEncounterAreas(loc)) {
       for (const [method, entries] of Object.entries(area.encounters)) {
-        for (const entry of entries) {
-          let locMap = byPokemonAndLocation.get(entry.pokemon_id);
-          if (!locMap) {
-            locMap = new Map();
-            byPokemonAndLocation.set(entry.pokemon_id, locMap);
-          }
-
-          const existing = locMap.get(locationId);
-          if (existing) {
-            existing.methods.add(method);
-            existing.minLevel = Math.min(existing.minLevel, entry.min_level);
-            existing.maxLevel = Math.max(existing.maxLevel, entry.max_level);
+        for (const e of entries) {
+          let locMap = byMon.get(e.pokemon_id);
+          if (!locMap) byMon.set(e.pokemon_id, (locMap = new Map()));
+          const cur = locMap.get(locationId);
+          if (cur) {
+            cur.methods.add(method);
+            cur.minLevel = Math.min(cur.minLevel, e.min_level);
+            cur.maxLevel = Math.max(cur.maxLevel, e.max_level);
           } else {
             locMap.set(locationId, {
-              locationId,
-              locationName: location.name,
-              storyOrder: location.story_order,
-              methods: new Set([method]),
-              minLevel: entry.min_level,
-              maxLevel: entry.max_level,
+              locationId, locationName: loc.name, storyOrder: loc.story_order,
+              methods: new Set([method]), minLevel: e.min_level, maxLevel: e.max_level,
             });
           }
         }
@@ -122,480 +75,196 @@ function buildPokemonLocations(
   }
 
   const result: Record<string, PokemonLocationAppearance[]> = {};
-  for (const [pokemonSlug, locMap] of byPokemonAndLocation.entries()) {
-    const appearances: PokemonLocationAppearance[] = Array.from(
-      locMap.values(),
-    ).map((item) => ({
-      locationId: item.locationId,
-      locationName: item.locationName,
-      storyOrder: item.storyOrder,
-      methods: Array.from(item.methods),
-      minLevel: item.minLevel,
-      maxLevel: item.maxLevel,
-    }));
-
-    appearances.sort(
-      (a, b) =>
-        (a.storyOrder ?? 9999) - (b.storyOrder ?? 9999) ||
-        a.locationName.localeCompare(b.locationName),
-    );
-    result[pokemonSlug] = appearances;
+  for (const [slug, locMap] of byMon.entries()) {
+    result[slug] = Array.from(locMap.values())
+      .map((item) => ({ ...item, methods: Array.from(item.methods) }))
+      .sort((a, b) => (a.storyOrder ?? 9999) - (b.storyOrder ?? 9999) || a.locationName.localeCompare(b.locationName));
   }
-
   return result;
 }
 
-function buildEvolutionIndices(bundle: GameBundle): {
-  familyRootByPokemon: Record<string, string>;
-  familyMembersByRoot: Record<string, string[]>;
-  preEvolutionByPokemon: Record<
-    string,
-    { fromSlug: string; step: EvolutionStep } | null
-  >;
-} {
-  const defaultFormBySpecies: Record<string, string> = {};
-  for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
-    const existing = defaultFormBySpecies[pokemon.species_slug];
-    if (!existing || pokemon.is_default_form) {
-      defaultFormBySpecies[pokemon.species_slug] = slug;
-    }
-  }
+function buildEvolutionIndices(bundle: GameBundle) {
+  const defaultBySpecies: Record<string, string> = {};
+  const preEvolutionByPokemon: Record<string, { fromSlug: string; step: EvolutionStep } | null> = {};
 
-  const preEvolutionByPokemon: Record<
-    string,
-    { fromSlug: string; step: EvolutionStep } | null
-  > = {};
-  for (const slug of Object.keys(bundle.pokemon)) {
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    if (!defaultBySpecies[p.species_slug] || p.is_default_form) defaultBySpecies[p.species_slug] = slug;
     preEvolutionByPokemon[slug] = null;
   }
-
-  for (const [fromSlug, pokemon] of Object.entries(bundle.pokemon)) {
-    for (const step of pokemon.evolutions) {
-      const targetSlug =
-        step.to_species in bundle.pokemon
-          ? step.to_species
-          : defaultFormBySpecies[step.to_species];
-      if (!targetSlug || !(targetSlug in bundle.pokemon)) {
-        continue;
-      }
-
-      const current = preEvolutionByPokemon[targetSlug];
-      if (
-        !current ||
-        (pokemon.is_default_form && !bundle.pokemon[current.fromSlug]?.is_default_form)
-      ) {
-        preEvolutionByPokemon[targetSlug] = { fromSlug, step };
+  for (const [fromSlug, p] of Object.entries(bundle.pokemon)) {
+    for (const step of p.evolutions) {
+      const target = step.to_species in bundle.pokemon ? step.to_species : defaultBySpecies[step.to_species];
+      if (!target || !(target in bundle.pokemon)) continue;
+      const cur = preEvolutionByPokemon[target];
+      if (!cur || (p.is_default_form && !bundle.pokemon[cur.fromSlug]?.is_default_form)) {
+        preEvolutionByPokemon[target] = { fromSlug, step };
       }
     }
   }
-
-  // Alternate forms (e.g. wormadam-sandy) share their species_slug's pre-evolution.
-  for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
-    if (preEvolutionByPokemon[slug]) {
-      continue;
-    }
-    const defaultSlug = defaultFormBySpecies[pokemon.species_slug];
-    if (defaultSlug && preEvolutionByPokemon[defaultSlug]) {
-      preEvolutionByPokemon[slug] = preEvolutionByPokemon[defaultSlug];
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    if (!preEvolutionByPokemon[slug]) {
+      const def = defaultBySpecies[p.species_slug];
+      if (def && preEvolutionByPokemon[def]) preEvolutionByPokemon[slug] = preEvolutionByPokemon[def];
     }
   }
 
   const familyRootByPokemon: Record<string, string> = {};
   const familyMembersByRoot: Record<string, string[]> = {};
-
-  for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
-    let current = defaultFormBySpecies[pokemon.species_slug] ?? slug;
-    const visited = new Set<string>();
-
-    while (preEvolutionByPokemon[current] && !visited.has(current)) {
-      visited.add(current);
-      const parentSlug = preEvolutionByPokemon[current]!.fromSlug;
-      const parentEntry = bundle.pokemon[parentSlug];
-      current = parentEntry
-        ? (defaultFormBySpecies[parentEntry.species_slug] ?? parentSlug)
-        : parentSlug;
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    let cur = defaultBySpecies[p.species_slug] ?? slug;
+    const seen = new Set<string>();
+    while (preEvolutionByPokemon[cur] && !seen.has(cur)) {
+      seen.add(cur);
+      const parentSlug = preEvolutionByPokemon[cur]!.fromSlug;
+      const parent = bundle.pokemon[parentSlug];
+      cur = parent ? (defaultBySpecies[parent.species_slug] ?? parentSlug) : parentSlug;
     }
-
-    familyRootByPokemon[slug] = current;
-    if (!familyMembersByRoot[current]) {
-      familyMembersByRoot[current] = [];
-    }
-    familyMembersByRoot[current].push(slug);
+    familyRootByPokemon[slug] = cur;
+    (familyMembersByRoot[cur] ??= []).push(slug);
   }
-
-  return {
-    familyRootByPokemon,
-    familyMembersByRoot,
-    preEvolutionByPokemon,
-  };
+  return { familyRootByPokemon, familyMembersByRoot, preEvolutionByPokemon };
 }
 
-function buildReverseIndices(bundle: GameBundle): {
-  pokemonByType: Record<string, string[]>;
-  pokemonByAbility: Record<string, string[]>;
-  pokemonByMove: Record<string, PokemonMoveLearn[]>;
-  trainersByHeldItem: Record<string, string[]>;
-} {
-  const pokemonByType: Record<string, string[]> = {};
-  const pokemonByAbility: Record<string, string[]> = {};
-  const pokemonByMove: Record<string, PokemonMoveLearn[]> = {};
-  const trainersByHeldItem: Record<string, string[]> = {};
+function groupPokemonByField(bundle: GameBundle, pick: (p: PokemonEntry) => string[]): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    for (const key of new Set(pick(p))) (out[key] ??= []).push(slug);
+  }
+  return out;
+}
 
-  for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
-    for (const typeSlug of new Set(pokemon.types)) {
-      if (!pokemonByType[typeSlug]) {
-        pokemonByType[typeSlug] = [];
-      }
-      pokemonByType[typeSlug].push(slug);
-    }
-
-    for (const abilitySlug of new Set(pokemon.abilities)) {
-      if (!pokemonByAbility[abilitySlug]) {
-        pokemonByAbility[abilitySlug] = [];
-      }
-      pokemonByAbility[abilitySlug].push(slug);
-    }
-
-    const moveLearning = new Map<
-      string,
-      { methods: Set<string>; level?: number }
-    >();
-
-    const recordMove = (
-      moveSlug: string,
-      method: string,
-      level?: number,
-    ): void => {
-      let info = moveLearning.get(moveSlug);
-      if (!info) {
-        info = { methods: new Set<string>() };
-        moveLearning.set(moveSlug, info);
-      }
+function buildPokemonByMove(bundle: GameBundle): Record<string, PokemonMoveLearn[]> {
+  const out: Record<string, PokemonMoveLearn[]> = {};
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    const byMove = new Map<string, { methods: Set<string>; level?: number }>();
+    const add = (move: string, method: string, level?: number) => {
+      let info = byMove.get(move);
+      if (!info) byMove.set(move, (info = { methods: new Set() }));
       info.methods.add(method);
-      if (level !== undefined) {
-        info.level =
-          info.level === undefined ? level : Math.min(info.level, level);
-      }
+      if (level !== undefined) info.level = info.level === undefined ? level : Math.min(info.level, level);
     };
-
-    for (const lvlMove of pokemon.learnset.level_up) {
-      recordMove(lvlMove.move, "level-up", lvlMove.level);
-    }
-    for (const moveSlug of pokemon.learnset.machine) {
-      recordMove(moveSlug, "machine");
-    }
-    for (const moveSlug of pokemon.learnset.tutor) {
-      recordMove(moveSlug, "tutor");
-    }
-    for (const moveSlug of pokemon.learnset.egg) {
-      recordMove(moveSlug, "egg");
-    }
-
-    for (const [moveSlug, info] of moveLearning.entries()) {
-      if (!pokemonByMove[moveSlug]) {
-        pokemonByMove[moveSlug] = [];
-      }
-      const entry: PokemonMoveLearn = {
-        pokemonSlug: slug,
-        methods: Array.from(info.methods),
-      };
-      if (info.level !== undefined) {
-        entry.level = info.level;
-      }
-      pokemonByMove[moveSlug].push(entry);
+    for (const m of p.learnset.level_up) add(m.move, "level-up", m.level);
+    for (const m of p.learnset.machine) add(m, "machine");
+    for (const m of p.learnset.tutor) add(m, "tutor");
+    for (const m of p.learnset.egg) add(m, "egg");
+    for (const [move, info] of byMove.entries()) {
+      (out[move] ??= []).push({
+        pokemonSlug: slug, methods: Array.from(info.methods),
+        ...(info.level !== undefined ? { level: info.level } : {}),
+      });
     }
   }
+  return out;
+}
 
-  for (const [trainerId, trainer] of Object.entries(bundle.trainers)) {
-    const heldItems = new Set<string>();
-    for (const mon of trainer.party) {
-      if (mon.held_item) {
-        heldItems.add(mon.held_item);
-      }
-    }
-    for (const itemSlug of heldItems) {
-      if (!trainersByHeldItem[itemSlug]) {
-        trainersByHeldItem[itemSlug] = [];
-      }
-      trainersByHeldItem[itemSlug].push(trainerId);
+function buildTrainersByHeldItem(bundle: GameBundle): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [id, trainer] of Object.entries(bundle.trainers)) {
+    for (const item of new Set(trainer.party.map((m) => m.held_item).filter((x): x is string => Boolean(x)))) {
+      (out[item] ??= []).push(id);
     }
   }
-
-  return {
-    pokemonByType,
-    pokemonByAbility,
-    pokemonByMove,
-    trainersByHeldItem,
-  };
+  return out;
 }
 
-/**
- * Return true if a trainer is tagged as a major story battle (Rival, Evil Team, or Story wall).
- */
-export function isMajorStoryBattle(
-  trainer: Pick<TrainerEntry, "boss_category">,
-): boolean {
-  return (
-    trainer.boss_category === "rival" ||
-    trainer.boss_category === "evil_team" ||
-    trainer.boss_category === "story"
-  );
+export function isMajorStoryBattle(trainer: Pick<TrainerEntry, "boss_category">): boolean {
+  return trainer.boss_category === "rival" || trainer.boss_category === "evil_team" || trainer.boss_category === "story";
 }
 
-/**
- * Build derived lookup indices and sorted progression lists from a loaded `GameBundle`.
- */
 export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
-  const pokemonLocations = buildPokemonLocations(bundle);
-  const {
-    familyRootByPokemon,
-    familyMembersByRoot,
-    preEvolutionByPokemon,
-  } = buildEvolutionIndices(bundle);
-  const {
-    pokemonByType,
-    pokemonByAbility,
-    pokemonByMove,
-    trainersByHeldItem,
-  } = buildReverseIndices(bundle);
-
-  const bosses = Object.entries(bundle.trainers)
-    .filter(([, trainer]) => trainer.is_boss)
-    .map(([id, trainer]) => ({ id, trainer }))
-    .sort(
-      (a, b) =>
-        (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999) ||
-        a.trainer.name.localeCompare(b.trainer.name),
-    );
-
+  const evo = buildEvolutionIndices(bundle);
+  const trainers = Object.entries(bundle.trainers).map(([id, trainer]) => ({ id, trainer }));
+  const bosses = trainers
+    .filter(({ trainer }) => trainer.is_boss)
+    .sort((a, b) => (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999) || a.trainer.name.localeCompare(b.trainer.name));
   const gymLeaders = bosses
     .filter(({ trainer }) => trainer.badge_number !== null)
-    .sort(
-      (a, b) =>
-        (a.trainer.badge_number ?? 999) - (b.trainer.badge_number ?? 999) ||
-        (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999),
-    );
-
-  const storyBattles = Object.entries(bundle.trainers)
-    .filter(([, trainer]) => isMajorStoryBattle(trainer))
-    .map(([id, trainer]) => ({ id, trainer }))
-    .sort(
-      (a, b) =>
-        (a.trainer.story_order ?? 999) - (b.trainer.story_order ?? 999) ||
-        a.trainer.name.localeCompare(b.trainer.name),
-    );
-
+    .sort((a, b) => (a.trainer.badge_number ?? 999) - (b.trainer.badge_number ?? 999) || (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999));
+  const storyBattles = trainers
+    .filter(({ trainer }) => isMajorStoryBattle(trainer))
+    .sort((a, b) => (a.trainer.story_order ?? 999) - (b.trainer.story_order ?? 999) || a.trainer.name.localeCompare(b.trainer.name));
   const storyLocations = Object.entries(bundle.locations)
-    .filter(
-      ([, location]) =>
-        location.is_encounter_area || location.story_order !== null,
-    )
+    .filter(([, loc]) => loc.is_encounter_area || loc.story_order !== null)
     .map(([id, location]) => ({ id, location }))
-    .sort(
-      (a, b) =>
-        (a.location.story_order ?? 9999) - (b.location.story_order ?? 9999) ||
-        a.location.name.localeCompare(b.location.name),
-    );
+    .sort((a, b) => (a.location.story_order ?? 9999) - (b.location.story_order ?? 9999) || a.location.name.localeCompare(b.location.name));
 
-  return {
-    pokemonLocations,
-    familyRootByPokemon,
-    familyMembersByRoot,
-    preEvolutionByPokemon,
-    bosses,
-    gymLeaders,
-    storyBattles,
-    storyLocations,
-    pokemonByType,
-    pokemonByAbility,
-    pokemonByMove,
-    trainersByHeldItem,
-  };
+  const index = { ...evo, bosses, gymLeaders, storyBattles, storyLocations } as DerivedDexIndex;
+  defineLazy(index, "pokemonLocations", () => buildPokemonLocations(bundle));
+  defineLazy(index, "pokemonByType", () => groupPokemonByField(bundle, (p) => p.types));
+  defineLazy(index, "pokemonByAbility", () => groupPokemonByField(bundle, (p) => p.abilities));
+  defineLazy(index, "pokemonByMove", () => buildPokemonByMove(bundle));
+  defineLazy(index, "trainersByHeldItem", () => buildTrainersByHeldItem(bundle));
+  return index;
 }
 
-/**
- * Compute the type effectiveness multiplier of `attackType` against `defenderTypes`.
- * Returns `1` for `"unknown"` or missing types.
- */
-export function getTypeEffectiveness(
-  bundle: GameBundle,
-  attackType: string,
-  defenderTypes: string[],
-): number {
-  if (attackType === "unknown") {
-    return 1;
+export function getTypeEffectiveness(bundle: GameBundle, attackType: string, defenderTypes: string[]): number {
+  const entry = attackType === "unknown" ? undefined : bundle.types[attackType];
+  if (!entry || defenderTypes.length === 0) return 1;
+  const { double_damage_to, half_damage_to, no_damage_to } = entry.damage_relations;
+  let mult = 1;
+  for (const def of defenderTypes) {
+    if (no_damage_to.includes(def)) mult *= 0;
+    else if (double_damage_to.includes(def)) mult *= 2;
+    else if (half_damage_to.includes(def)) mult *= 0.5;
   }
-  const typeEntry = bundle.types[attackType];
-  if (!typeEntry || defenderTypes.length === 0) {
-    return 1;
-  }
-
-  const { double_damage_to, half_damage_to, no_damage_to } =
-    typeEntry.damage_relations;
-
-  let multiplier = 1;
-  for (const defType of defenderTypes) {
-    if (no_damage_to.includes(defType)) {
-      multiplier *= 0;
-    } else if (double_damage_to.includes(defType)) {
-      multiplier *= 2;
-    } else if (half_damage_to.includes(defType)) {
-      multiplier *= 0.5;
-    }
-  }
-  return multiplier;
+  return mult;
 }
 
-/**
- * Compute defensive damage multipliers for every type in `bundle.types` against `defenderTypes`.
- */
-export function getDefensiveMatchups(
-  bundle: GameBundle,
-  defenderTypes: string[],
-): Record<string, number> {
+export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]): Record<string, number> {
   const matchups: Record<string, number> = {};
-  for (const attackType of Object.keys(bundle.types)) {
-    matchups[attackType] = getTypeEffectiveness(
-      bundle,
-      attackType,
-      defenderTypes,
-    );
-  }
+  for (const attackType of Object.keys(bundle.types)) matchups[attackType] = getTypeEffectiveness(bundle, attackType, defenderTypes);
   return matchups;
 }
 
 export {
-  filterTrainersForStarter,
-  findDupeEncounter,
-  getActiveLevelCap,
-  getActiveLevelCapInfo,
-  getBadgesEarned,
-  getDisplayedBossEntries,
-  getLocationDisplayName,
-  getNextBoss,
-  getRunStarterRootSlug,
-  getTrainerRouteQueue,
-  getUpNextBossAfterDefeat,
-  hasDefeatedChampion,
-  isBossVictoryPromptEligible,
-  isChampionBoss,
-  isFinalChampionBoss,
-  type ActiveLevelCapInfo,
-  type BossDisplayEntry,
-  type TrainerRouteQueue,
+  filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
+  getBadgesEarned, getDisplayedBossEntries, getLocationDisplayName, getNextBoss,
+  getRunStarterRootSlug, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
+  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss,
+  type ActiveLevelCapInfo, type BossDisplayEntry, type TrainerRouteQueue,
 } from "../state/runQueries";
 
-/**
- * Return the base starter Pokémon slugs defined for this game (from `bundle.locations.starter.encounters`).
- */
 export function getGameStarterSlugs(bundle: GameBundle): string[] {
   const starterLoc = bundle.locations.starter;
-  if (!starterLoc) {
-    return [];
-  }
+  if (!starterLoc) return [];
   const slugs = new Set<string>();
-  for (const entries of Object.values(starterLoc.encounters)) {
-    for (const entry of entries) {
-      slugs.add(entry.pokemon_id);
-    }
-  }
+  for (const entries of Object.values(starterLoc.encounters)) for (const e of entries) slugs.add(e.pokemon_id);
   return Array.from(slugs);
 }
 
-/**
- * Detect whether a trainer entry is a starter-dependent rival variant (e.g. `2 (Chimchar, R203)`).
- * Returns the player-starter root slug this trainer corresponds to, or `null` if starter-independent.
- */
-export function getTrainerStarterVariant(
-  trainerId: string,
-  trainer: TrainerEntry,
-  bundle: GameBundle,
-): string | null {
-  const starterSlugs = getGameStarterSlugs(bundle);
-  if (starterSlugs.length === 0) {
-    return null;
+export function getTrainerStarterVariant(trainerId: string, trainer: TrainerEntry, bundle: GameBundle): string | null {
+  const starters = getGameStarterSlugs(bundle);
+  if (starters.length === 0) return null;
+  for (const rawParen of trainer.name.match(/\(([^)]+)\)/g) ?? []) {
+    const tokens = rawParen.slice(1, -1).toLowerCase().split(/[\s,/]+/).filter(Boolean);
+    const hit = starters.find((s) => tokens.includes(s));
+    if (hit) return hit;
   }
-
-  // Match parenthetical starter label in trainer name, e.g. "(Chimchar, R203)" or "(Piplup)"
-  const parenMatches = trainer.name.match(/\(([^)]+)\)/g);
-  if (parenMatches) {
-    for (const rawParen of parenMatches) {
-      const tokens = rawParen
-        .slice(1, -1)
-        .toLowerCase()
-        .split(/[\s,/]+/)
-        .filter(Boolean);
-      for (const starter of starterSlugs) {
-        if (tokens.includes(starter)) {
-          return starter;
-        }
-      }
-    }
-  }
-
-  // Fallback: match slug segment in trainer ID (e.g. `rival-2-chimchar-r203`, `champion-blue-bulbasaur`)
   const idParts = trainerId.toLowerCase().split("-");
-  for (const starter of starterSlugs) {
-    if (idParts.includes(starter)) {
-      return starter;
-    }
-  }
-
-  return null;
+  return starters.find((s) => idParts.includes(s)) ?? null;
 }
 
-/**
- * Format a trainer's clean player-facing display name:
- * - Strips parenthetical starter/location qualifiers like "(Chimchar, R203)"
- * - Simplifies numbered rival labels like "Rival 2" to "Rival"
- * - Prepends `trainer_class` when not already present (e.g. "Youngster Michael", "Lass Kaitlin")
- */
-export function formatTrainerDisplayName(
-  trainer: Pick<TrainerEntry, "name" | "trainer_class">,
-): string {
+export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "trainer_class">): string {
   let cleaned = trainer.name.replace(/\s*\([^)]*\)/g, "").trim();
-  if (/^rival\s+\d+$/i.test(cleaned)) {
-    cleaned = "Rival";
-  }
-  const galacticCommanderMatch = cleaned.match(/^(jupiter|mars|saturn)(?:\s+\d+)?$/i);
-  const galacticBossMatch = cleaned.match(/^cyrus(?:\s+\d+)?$/i);
+  if (/^rival\s+\d+$/i.test(cleaned)) cleaned = "Rival";
   let cls = trainer.trainer_class.trim();
-  if (galacticCommanderMatch) {
-    cleaned =
-      galacticCommanderMatch[1].charAt(0).toUpperCase() +
-      galacticCommanderMatch[1].slice(1).toLowerCase();
-    if (!cls) {
-      cls = "Commander";
-    }
-  } else if (galacticBossMatch) {
+  const cmd = cleaned.match(/^(jupiter|mars|saturn)(?:\s+\d+)?$/i);
+  if (cmd) {
+    cleaned = cmd[1][0].toUpperCase() + cmd[1].slice(1).toLowerCase();
+    if (!cls) cls = "Commander";
+  } else if (/^cyrus(?:\s+\d+)?$/i.test(cleaned)) {
     cleaned = "Cyrus";
-    if (!cls) {
-      cls = "Galactic Boss";
-    }
+    if (!cls) cls = "Galactic Boss";
   }
-  if (!cls) {
-    return cleaned || trainer.name;
-  }
-  if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) {
-    return cleaned;
-  }
+  if (!cls) return cleaned || trainer.name;
+  if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) return cleaned;
   return cleaned ? `${cls} ${cleaned}` : cls;
 }
 
-/**
- * Format an encounter method slug into a human-readable label.
- */
-export function formatMethodName(method: string): string {
-  return METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);
-}
-
-/**
- * Format a stat key or slug into a human-readable label.
- */
+export const formatMethodName = (method: string): string => METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);
 export function formatStatName(stat: string): string {
   if (stat === "special-attack") return STAT_LABELS.sp_atk;
   if (stat === "special-defense") return STAT_LABELS.sp_def;
   return STAT_LABELS[stat as StatKey] ?? titleCaseSlug(stat);
 }
-
 export { formatGrowthRate };

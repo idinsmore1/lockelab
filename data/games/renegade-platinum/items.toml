@@ -1,0 +1,11 @@
+# Items added in Pokémon Renegade Platinum (used as evolution items).
+
+[prism-scale]
+name = "Prism Scale"
+category = "evolution"
+short_effect = "Evolves Feebas into Milotic when used like an evolution stone."
+
+[ice-stone]
+name = "Ice Stone"
+category = "evolution"
+short_effect = "Evolves Eevee into Glaceon when used like an evolution stone."

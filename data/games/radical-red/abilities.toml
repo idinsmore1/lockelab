@@ -1,0 +1,77 @@
+# Pokémon Radical Red v4.1 custom abilities.
+
+[alchemic-power]
+name = "Alchemic Power"
+short_effect = "Takes over a KOed ally's Ability."
+
+[bad-company]
+name = "Bad Company"
+short_effect = "Stops self-lowering stats and prevents recoil."
+
+[blazing-soul]
+name = "Blazing Soul"
+short_effect = "Gives +1 priority to Fire moves at full HP."
+
+[blubber-defense]
+name = "Blubber Defense"
+short_effect = "Reduces damage at full HP."
+
+[bone-zone]
+name = "Bone Zone"
+short_effect = "Bone moves ignore immunity and resistances."
+
+[bull-rush]
+name = "Bull Rush"
+short_effect = "Boosts power by 20% & Speed by 50% in first turn."
+
+[cash-splash]
+name = "Cash Splash"
+short_effect = "Doubles Water moves. Takes half from Fire moves."
+
+[fatal-precision]
+name = "Fatal Precision"
+short_effect = "Super effective moves can't miss & boosted by 20%"
+
+[feline-prowess]
+name = "Feline Prowess"
+short_effect = "Doubles Special Attack stat."
+
+[frozen-mist]
+name = "Frozen Mist"
+short_effect = "Stops added effects and entry hazard damage."
+
+[mountaineer]
+name = "Mountaineer"
+short_effect = "Immune to Rock attacks and Stealth Rocks."
+
+[oraoraoraora]
+name = "ORAORAORAORA!"
+short_effect = "Punch moves hit a second time for 50% dmg."
+
+[parasitic-waste]
+name = "Parasitic Waste"
+short_effect = "Attacks that poison also drain."
+
+[phoenix-down]
+name = "Phoenix Down"
+short_effect = "Revives to half health on first faint."
+
+[primal-armor]
+name = "Primal Armor"
+short_effect = "Decreases super effective moves by 50%."
+
+[quill-rush]
+name = "Quill Rush"
+short_effect = "Boosts power by 20% & Speed by 50% in first turn."
+
+[sage-power]
+name = "Sage Power"
+short_effect = "Ups SpAtk by 50% but only uses 1st picked move."
+
+[self-sufficient]
+name = "Self Sufficient"
+short_effect = "Recover 1/16 HP at end of turn."
+
+[striker]
+name = "Striker"
+short_effect = "Boosts kicking moves by 30%."

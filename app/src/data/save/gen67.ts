@@ -1,0 +1,101 @@
+import { countSetBits, crc16Ccitt, crc16Invert, readBoxMeta, readPartyAndBoxes, readPk6789Mon } from "./crypto";
+import { decodeGen5String } from "./tables/text";
+import { SaveParseError, type ParsedSaveFile } from "./types";
+
+const PK67_STORED_SIZE = 0xe8;
+const PK67_PARTY_SIZE = 0x104;
+const BOX_NAME_STRIDE = 0x22;
+
+export const GEN6_XY_SIZE = 0x65600;
+export const GEN6_ORAS_SIZE = 0x76000;
+export const GEN7_SM_SIZE = 0x6be00;
+export const GEN7_USUM_SIZE = 0x6cc00;
+
+interface BlockSpec { id: number; offset: number; length: number }
+
+interface Gen67Layout {
+  generation: 6 | 7;
+  variant: "xy" | "oras" | "sm" | "usum";
+  fileSize: number;
+  maxSpeciesId: number;
+  boxCount: number;
+  statusOtOffset: number;
+  myStatus: BlockSpec;
+  party: BlockSpec;
+  misc: BlockSpec;
+  boxLayout: BlockSpec;
+  boxData: BlockSpec;
+}
+
+const GEN67_LAYOUTS: readonly Gen67Layout[] = [
+  { generation: 6, variant: "xy", fileSize: GEN6_XY_SIZE, maxSpeciesId: 721, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00140 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 53, offset: 0x22600, length: 0x34ad0 } },
+  { generation: 6, variant: "oras", fileSize: GEN6_ORAS_SIZE, maxSpeciesId: 721, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00130 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 56, offset: 0x33000, length: 0x34ad0 } },
+  { generation: 7, variant: "sm", fileSize: GEN7_SM_SIZE, maxSpeciesId: 802, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01200, length: 0x000c0 }, party: { id: 4, offset: 0x01400, length: 0x0061c }, misc: { id: 9, offset: 0x04000, length: 0x00200 }, boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 }, boxData: { id: 14, offset: 0x04e00, length: 0x36600 } },
+  { generation: 7, variant: "usum", fileSize: GEN7_USUM_SIZE, maxSpeciesId: 807, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01400, length: 0x000c0 }, party: { id: 4, offset: 0x01600, length: 0x0061c }, misc: { id: 9, offset: 0x04400, length: 0x001fc }, boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 }, boxData: { id: 14, offset: 0x05200, length: 0x36600 } },
+];
+
+const GAME_HINTS: Record<Gen67Layout["variant"], { fallback: [string, string]; byByte: Record<number, [string, string]> }> = {
+  xy: { fallback: ["x", "Gen 6 · X / Y"], byByte: { 24: ["x", "Gen 6 · X"], 25: ["y", "Gen 6 · Y"] } },
+  oras: { fallback: ["omega-ruby", "Gen 6 · Omega Ruby / Alpha Sapphire"], byByte: { 27: ["omega-ruby", "Gen 6 · Omega Ruby"], 26: ["alpha-sapphire", "Gen 6 · Alpha Sapphire"] } },
+  sm: { fallback: ["sun", "Gen 7 · Sun / Moon"], byByte: { 30: ["sun", "Gen 7 · Sun"], 31: ["moon", "Gen 7 · Moon"] } },
+  usum: { fallback: ["ultra-sun", "Gen 7 · Ultra Sun / Ultra Moon"], byByte: { 32: ["ultra-sun", "Gen 7 · Ultra Sun"], 33: ["ultra-moon", "Gen 7 · Ultra Moon"] } },
+};
+
+function validateBlockChecksum(bytes: Uint8Array, view: DataView, layout: Gen67Layout, block: BlockSpec): boolean {
+  const crcOff = layout.fileSize - 0x200 + 0x14 + block.id * 8 + 6;
+  if (crcOff + 2 > bytes.length || block.offset + block.length > bytes.length) return false;
+  const crc = layout.generation === 6 ? crc16Ccitt(bytes, block.offset, block.length) : crc16Invert(bytes, block.offset, block.length);
+  return view.getUint16(crcOff, true) === crc;
+}
+
+export function detectGen67Layout(bytes: Uint8Array): Gen67Layout | null {
+  const layout = GEN67_LAYOUTS.find((l) => l.fileSize === bytes.length);
+  if (!layout) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return validateBlockChecksum(bytes, view, layout, layout.party) && validateBlockChecksum(bytes, view, layout, layout.myStatus) ? layout : null;
+}
+
+export function parseGen67Save(bytes: Uint8Array, fileName: string): ParsedSaveFile {
+  const layout = detectGen67Layout(bytes);
+  if (!layout) {
+    throw new SaveParseError("Could not validate Gen 6/7 save block checksums. Make sure this is a decrypted 3DS 'main' save file from Citra, Azahar, or Checkpoint.");
+  }
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const statusOff = layout.myStatus.offset;
+  const [gameHint, gameHintLabel] = GAME_HINTS[layout.variant].byByte[view.getUint8(statusOff + 0x04)] ?? GAME_HINTS[layout.variant].fallback;
+
+  let badgeCount = 0;
+  let badgeNumbers: number[] | undefined;
+  if (layout.generation === 6) {
+    badgeCount = countSetBits(view.getUint8(layout.misc.offset + 0x0c));
+  } else {
+    const stamps = (view.getUint32(layout.misc.offset + 0x08, true) >>> 4) & 0x7fff;
+    badgeNumbers = [1, 2, 3, 4].filter((n) => ((stamps >>> n) & 1) === 1);
+    badgeCount = badgeNumbers.length;
+  }
+
+  const partyOff = layout.party.offset;
+  const partyCount = Math.min(6, view.getUint8(partyOff + 6 * PK67_PARTY_SIZE));
+  const { party, boxes } = readPartyAndBoxes(
+    partyCount,
+    (i) => readPk6789Mon(bytes, partyOff + i * PK67_PARTY_SIZE, layout.generation, layout.maxSpeciesId, true, { partySlot: i }),
+    layout.boxCount,
+    (b, s) => readPk6789Mon(bytes, layout.boxData.offset + (b * 30 + s) * PK67_STORED_SIZE, layout.generation, layout.maxSpeciesId, false, { boxIndex: b, boxSlot: s }),
+  );
+
+  return {
+    generation: layout.generation,
+    gameHint,
+    gameHintLabel,
+    locationTable: layout.generation === 6 ? "gen6" : "gen7",
+    trainerName: decodeGen5String(view, statusOff + layout.statusOtOffset, 12),
+    trainerId: view.getUint16(statusOff, true),
+    badgeCount,
+    badgeNumbers,
+    party,
+    boxes,
+    boxMeta: readBoxMeta(layout.boxCount, (i) => decodeGen5String(view, layout.boxLayout.offset + i * BOX_NAME_STRIDE, 16)),
+    fileName,
+  };
+}

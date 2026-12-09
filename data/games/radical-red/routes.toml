@@ -1,0 +1,2474 @@
+# Pokémon Radical Red v4.1 wild encounters and location overrides.
+# Clears inherited FireRed trainer_ids so builder.py populates Radical Red trainers cleanly.
+
+[berry-forest]
+is_encounter_area = true
+[berry-forest.encounters]
+good-rod = [
+  { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
+  { pokemon_id = "feebas-sevii", min_level = 83, max_level = 85, rate = 40 },
+]
+grass = [
+  { pokemon_id = "carnivine-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "carnivine-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "decidueye-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "decidueye-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "nymble-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "nymble-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pinsir", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "pinsir", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "indeedee-female", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "indeedee-male", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "roserade", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "tsareena", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "durant", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "durant", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "staryu", min_level = 83, max_level = 85, rate = 70 },
+  { pokemon_id = "clauncher-sevii", min_level = 83, max_level = 85, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "sharpedo", min_level = 83, max_level = 85, rate = 80 },
+  { pokemon_id = "luvdisc", min_level = 83, max_level = 85, rate = 15 },
+  { pokemon_id = "crawdaunt", min_level = 83, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "araquanid", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "golisopod", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "masquerain", min_level = 56, max_level = 58, rate = 9 },
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 1 },
+]
+
+[bond-bridge]
+trainer_ids = []
+is_encounter_area = true
+[bond-bridge.encounters]
+good-rod = [
+  { pokemon_id = "clawitzer", min_level = 83, max_level = 85, rate = 60 },
+  { pokemon_id = "sharpedo", min_level = 83, max_level = 85, rate = 40 },
+]
+grass = [
+  { pokemon_id = "crustle", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "crustle", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "decidueye-hisui", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "decidueye-hisui", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "hatterene", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "hatterene", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sneasel-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sneasel-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "braviary-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "braviary-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "gliscor", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "gliscor", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "hawlucha", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "hawlucha", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "feebas", min_level = 83, max_level = 85, rate = 70 },
+  { pokemon_id = "remoraid", min_level = 83, max_level = 85, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "alomomola", min_level = 83, max_level = 85, rate = 80 },
+  { pokemon_id = "dhelmise-sevii", min_level = 83, max_level = 85, rate = 20 },
+]
+surf = [
+  { pokemon_id = "palafin-zero", min_level = 60, max_level = 65, rate = 60 },
+  { pokemon_id = "slowking", min_level = 83, max_level = 85, rate = 30 },
+  { pokemon_id = "mantine-sevii", min_level = 83, max_level = 85, rate = 5 },
+  { pokemon_id = "milotic-sevii", min_level = 83, max_level = 85, rate = 5 },
+]
+
+[canyon-entrance]
+trainer_ids = []
+
+[cape-brink]
+is_encounter_area = true
+[cape-brink.encounters]
+good-rod = [
+  { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
+  { pokemon_id = "barraskewda", min_level = 83, max_level = 85, rate = 40 },
+]
+grass = [
+  { pokemon_id = "blitzle-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "blitzle-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "electrode-hisui", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "electrode-hisui", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "lilligant-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "shiftry", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "slowbro", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "slowbro-galar", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "morpeko-full-belly", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "morpeko-full-belly", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "grapploct", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "grapploct", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "scyther", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "scyther", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "feebas", min_level = 83, max_level = 85, rate = 70 },
+  { pokemon_id = "remoraid", min_level = 83, max_level = 85, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 83, max_level = 85, rate = 80 },
+  { pokemon_id = "wishiwashi-solo", min_level = 83, max_level = 85, rate = 15 },
+  { pokemon_id = "kingler", min_level = 83, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "araquanid", min_level = 60, max_level = 65, rate = 60 },
+  { pokemon_id = "slowbro", min_level = 83, max_level = 85, rate = 30 },
+  { pokemon_id = "barbaracle", min_level = 83, max_level = 85, rate = 5 },
+  { pokemon_id = "cramorant", min_level = 83, max_level = 85, rate = 5 },
+]
+
+[celadon-city]
+trainer_ids = []
+is_encounter_area = true
+[celadon-city.encounters]
+good-rod = [
+  { pokemon_id = "poliwag", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "slowpoke", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "slowpoke-galar", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "arrokuda", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "mareanie", min_level = 53, max_level = 55, rate = 55 },
+  { pokemon_id = "psyduck", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "muk", min_level = 53, max_level = 55, rate = 4 },
+  { pokemon_id = "muk-alola", min_level = 53, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "poliwhirl", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[cerulean-cave]
+is_encounter_area = true
+[[cerulean-cave.areas]]
+id = "1f"
+name = "1F"
+[cerulean-cave.areas.encounters]
+good-rod = [
+  { pokemon_id = "carvanha", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "pyukumuku", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "conkeldurr", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "golbat", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "machamp", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "magneton", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "magneton", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "parasect", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "parasect", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "seismitoad", min_level = 68, max_level = 70, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "seismitoad", min_level = 68, max_level = 70, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "duraludon", min_level = 68, max_level = 70, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "duraludon", min_level = 68, max_level = 70, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "staryu", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "poliwhirl", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "seismitoad", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "crawdaunt", min_level = 53, max_level = 55, rate = 20 },
+]
+surf = [
+  { pokemon_id = "seismitoad", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "crawdaunt", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "kingler", min_level = 56, max_level = 58, rate = 5 },
+]
+[[cerulean-cave.areas]]
+id = "2f"
+name = "2F"
+[cerulean-cave.areas.encounters]
+grass = [
+  { pokemon_id = "great-tusk", min_level = 68, max_level = 70, rate = 30, conditions = ["time-day"] },
+  { pokemon_id = "iron-treads", min_level = 68, max_level = 70, rate = 30, conditions = ["time-night"] },
+  { pokemon_id = "brute-bonnet", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "brute-bonnet", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pangoro", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "primeape", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "alakazam", min_level = 68, max_level = 70, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 68, max_level = 70, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 68, max_level = 70, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "reuniclus", min_level = 68, max_level = 70, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "duraludon", min_level = 68, max_level = 70, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "duraludon", min_level = 68, max_level = 70, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-night"] },
+]
+[[cerulean-cave.areas]]
+id = "b1f"
+name = "B1F"
+[cerulean-cave.areas.encounters]
+good-rod = [
+  { pokemon_id = "corphish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "mareanie", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "iron-treads", min_level = 68, max_level = 70, rate = 30, conditions = ["time-day"] },
+  { pokemon_id = "iron-treads", min_level = 68, max_level = 70, rate = 30, conditions = ["time-night"] },
+  { pokemon_id = "medicham", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "noivern", min_level = 68, max_level = 70, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "noivern", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "toxicroak", min_level = 68, max_level = 70, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "lopunny", min_level = 68, max_level = 70, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "lopunny", min_level = 68, max_level = 70, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "excadrill", min_level = 68, max_level = 70, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "excadrill", min_level = 68, max_level = 70, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "gardevoir", min_level = 68, max_level = 70, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "gardevoir", min_level = 68, max_level = 70, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "feebas", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "mareanie", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "crawdaunt", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "poliwrath", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "sharpedo", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "slowbro", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "toxapex", min_level = 56, max_level = 58, rate = 9 },
+  { pokemon_id = "milotic", min_level = 56, max_level = 58, rate = 1 },
+]
+
+[cerulean-city]
+trainer_ids = []
+is_encounter_area = true
+[cerulean-city.encounters]
+good-rod = [
+  { pokemon_id = "wishiwashi-solo", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "remoraid", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "tatsugiri-curly", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "chewtle", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "clauncher", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "octillery", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 95 },
+  { pokemon_id = "dondozo", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[cinnabar-island]
+trainer_ids = []
+is_encounter_area = true
+[cinnabar-island.encounters]
+good-rod = [
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "feebas", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "corsola", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "lumineon", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "octillery", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "dhelmise", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "mantine", min_level = 56, max_level = 58, rate = 35 },
+  { pokemon_id = "cramorant", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[digletts-cave]
+is_encounter_area = true
+[[digletts-cave.areas]]
+id = "1f"
+name = "1F"
+[digletts-cave.areas.encounters]
+grass = [
+  { pokemon_id = "diglett", min_level = 7, max_level = 9, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "diglett-alola", min_level = 7, max_level = 9, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "nacli", min_level = 7, max_level = 9, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "nacli", min_level = 7, max_level = 9, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "geodude", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "geodude-alola", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "numel", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "numel", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sandshrew", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sandshrew", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "yamask", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "yamask-galar", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sandile", min_level = 7, max_level = 9, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "silicobra", min_level = 7, max_level = 9, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "trapinch", min_level = 7, max_level = 9, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "trapinch", min_level = 7, max_level = 9, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "bronzor", min_level = 7, max_level = 9, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "bronzor", min_level = 7, max_level = 9, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "machop", min_level = 7, max_level = 9, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "pancham", min_level = 7, max_level = 9, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "noibat", min_level = 7, max_level = 9, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "noibat", min_level = 7, max_level = 9, rate = 2, conditions = ["time-night"] },
+]
+[[digletts-cave.areas]]
+id = "b1f"
+name = "B1F"
+[digletts-cave.areas.encounters]
+grass = [
+  { pokemon_id = "diglett", min_level = 23, max_level = 25, rate = 40, conditions = ["time-day"] },
+  { pokemon_id = "diglett-alola", min_level = 23, max_level = 25, rate = 40, conditions = ["time-night"] },
+  { pokemon_id = "golett", min_level = 23, max_level = 25, rate = 14, conditions = ["time-day"] },
+  { pokemon_id = "sandile", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sandile", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shellos", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "silicobra", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "silicobra", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "stunfisk", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "stunfisk-galar", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "drilbur", min_level = 23, max_level = 25, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "drilbur", min_level = 23, max_level = 25, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "gligar", min_level = 23, max_level = 25, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "gligar", min_level = 23, max_level = 25, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "dugtrio", min_level = 23, max_level = 25, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "dugtrio-alola", min_level = 23, max_level = 25, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "sandygast", min_level = 23, max_level = 25, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "hippopotas", min_level = 23, max_level = 25, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "hippopotas", min_level = 23, max_level = 25, rate = 2, conditions = ["time-night"] },
+]
+
+[five-isle-meadow]
+trainer_ids = []
+
+[fuchsia-city]
+trainer_ids = []
+
+[green-path]
+trainer_ids = []
+
+[icefall-cave]
+trainer_ids = []
+
+[indigo-plateau]
+trainer_ids = []
+
+[kanto-route-1]
+is_encounter_area = true
+[kanto-route-1.encounters]
+grass = [
+  { pokemon_id = "bidoof", min_level = 2, max_level = 4, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 4, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 4, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "zigzagoon-galar", min_level = 2, max_level = 4, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "hoothoot", min_level = 2, max_level = 4, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "meowth", min_level = 2, max_level = 4, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "meowth-galar", min_level = 2, max_level = 4, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "mienfoo", min_level = 2, max_level = 4, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pidgey", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pidgey", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rattata", min_level = 2, max_level = 4, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rattata-alola", min_level = 2, max_level = 4, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "scraggy", min_level = 2, max_level = 4, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "yungoos", min_level = 2, max_level = 4, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "seedot", min_level = 2, max_level = 4, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "smoliv", min_level = 2, max_level = 4, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "pansear", min_level = 2, max_level = 4, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "pansear", min_level = 2, max_level = 4, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-10]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-10.encounters]
+good-rod = [
+  { pokemon_id = "barboach", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "corsola-galar", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "shellos", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "electrike", min_level = 27, max_level = 29, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "helioptile", min_level = 27, max_level = 29, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "voltorb", min_level = 27, max_level = 29, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "voltorb-hisui", min_level = 27, max_level = 29, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "blitzle", min_level = 27, max_level = 29, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "blitzle", min_level = 27, max_level = 29, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "emolga", min_level = 27, max_level = 29, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "minun", min_level = 27, max_level = 29, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pincurchin", min_level = 27, max_level = 29, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pincurchin", min_level = 27, max_level = 29, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "plusle", min_level = 27, max_level = 29, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "skitty", min_level = 27, max_level = 29, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "skitty", min_level = 27, max_level = 29, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tadbulb", min_level = 27, max_level = 29, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "magnemite", min_level = 27, max_level = 29, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "magnemite", min_level = 27, max_level = 29, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "croagunk", min_level = 27, max_level = 29, rate = 2, conditions = ["time-night"] },
+  { pokemon_id = "sneasel-hisui", min_level = 27, max_level = 29, rate = 2, conditions = ["time-day"] },
+]
+old-rod = [
+  { pokemon_id = "wooper", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "tynamo", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "whiscash", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "basculin-blue-striped", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 95 },
+  { pokemon_id = "wingull", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-route-11]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-11.encounters]
+good-rod = [
+  { pokemon_id = "bruxish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "frillish", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "relicanth", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "ducklett", min_level = 23, max_level = 25, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ducklett", min_level = 23, max_level = 25, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pancham", min_level = 23, max_level = 25, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "stufful", min_level = 23, max_level = 25, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "baltoy", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "baltoy", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "bunnelby", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "bunnelby", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cacnea", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "crabrawler", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "drowzee", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "drowzee", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "maractus", min_level = 23, max_level = 25, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "scraggy", min_level = 23, max_level = 25, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "bombirdier", min_level = 23, max_level = 25, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "flamigo", min_level = 23, max_level = 25, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "sigilyph", min_level = 23, max_level = 25, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "sigilyph", min_level = 23, max_level = 25, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "krabby", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "horsea", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "alomomola", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 4 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 1 },
+]
+
+[kanto-route-12]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-12.encounters]
+good-rod = [
+  { pokemon_id = "shellder", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "sealeo", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "veluza", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "dewgong", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "dewgong", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sneasel", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sneasel", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "avalugg", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "avalugg-hisui", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cetitan", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cetitan", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "froslass", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "glalie", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sawk", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "throh", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "walrein", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "walrein", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "mr-mime-galar", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "mr-mime-galar", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "arctovish", min_level = 50, max_level = 52, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "arctovish", min_level = 50, max_level = 52, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "arctozolt", min_level = 50, max_level = 52, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "arctozolt", min_level = 50, max_level = 52, rate = 1, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "spheal", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "seel", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "dondozo", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "dewgong", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "bruxish", min_level = 53, max_level = 55, rate = 4 },
+  { pokemon_id = "drednaw", min_level = 53, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 90 },
+  { pokemon_id = "finneon", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-route-13]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-13.encounters]
+good-rod = [
+  { pokemon_id = "qwilfish-hisui", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "dewpider", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "skrelp", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "exeggutor", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "pyroar", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "talonflame", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "tangrowth", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "arcanine", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "bulbasaur", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "charmander", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "jumpluff", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "lurantis", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "magmar", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "oricorio-baile", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "roselia", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "simisage", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "simisear", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "duraludon", min_level = 48, max_level = 50, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "duraludon", min_level = 48, max_level = 50, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "exeggutor-alola", min_level = 48, max_level = 50, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "turtonator", min_level = 48, max_level = 50, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "centiskorch", min_level = 48, max_level = 50, rate = 2, conditions = ["time-night"] },
+  { pokemon_id = "charmander", min_level = 48, max_level = 50, rate = 2, conditions = ["time-day"] },
+]
+old-rod = [
+  { pokemon_id = "skrelp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "tatsugiri-curly", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "dragalge", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "veluza", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "toxapex", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "mantine", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 90 },
+  { pokemon_id = "buizel", min_level = 56, max_level = 58, rate = 10 },
+]
+
+[kanto-route-14]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-14.encounters]
+grass = [
+  { pokemon_id = "palossand", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pelipper", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "pelipper", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "swadloon", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "swadloon", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "torkoal", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "torkoal", min_level = 48, max_level = 50, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "whirlipede", min_level = 48, max_level = 50, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "charjabug", min_level = 48, max_level = 50, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "charjabug", min_level = 48, max_level = 50, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "durant", min_level = 48, max_level = 50, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "durant", min_level = 48, max_level = 50, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "golisopod", min_level = 48, max_level = 50, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "golisopod", min_level = 48, max_level = 50, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-15]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-15.encounters]
+grass = [
+  { pokemon_id = "ambipom", min_level = 49, max_level = 51, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ambipom", min_level = 49, max_level = 51, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "amoonguss", min_level = 49, max_level = 51, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "amoonguss", min_level = 49, max_level = 51, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "galvantula", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "galvantula", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "oricorio-baile", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "oricorio-baile", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sigilyph", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sigilyph", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "simipour", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "simipour", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tsareena", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tsareena", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "ferrothorn", min_level = 49, max_level = 51, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "ferrothorn", min_level = 49, max_level = 51, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "ditto", min_level = 49, max_level = 51, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "ditto", min_level = 49, max_level = 51, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-16]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-16.encounters]
+grass = [
+  { pokemon_id = "forretress", min_level = 36, max_level = 38, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "heracross", min_level = 36, max_level = 38, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "scyther", min_level = 36, max_level = 38, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "yanma", min_level = 36, max_level = 38, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "cufant", min_level = 36, max_level = 38, rate = 11, conditions = ["time-day"] },
+  { pokemon_id = "cufant", min_level = 36, max_level = 38, rate = 11, conditions = ["time-night"] },
+  { pokemon_id = "durant", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "durant", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "falinks", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rhyhorn", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rhyhorn", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skorupi", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "orthworm", min_level = 36, max_level = 38, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "orthworm", min_level = 36, max_level = 38, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "skarmory", min_level = 36, max_level = 38, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "skarmory", min_level = 36, max_level = 38, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "togedemaru", min_level = 36, max_level = 38, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "togedemaru", min_level = 36, max_level = 38, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "escavalier", min_level = 36, max_level = 38, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "escavalier", min_level = 36, max_level = 38, rate = 1, conditions = ["time-night"] },
+]
+
+[kanto-route-17]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-17.encounters]
+grass = [
+  { pokemon_id = "cyclizar", min_level = 46, max_level = 48, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "cyclizar", min_level = 46, max_level = 48, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "weezing", min_level = 46, max_level = 48, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "weezing-galar", min_level = 46, max_level = 48, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "grumpig", min_level = 46, max_level = 48, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "grumpig", min_level = 46, max_level = 48, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "muk", min_level = 46, max_level = 48, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "muk-alola", min_level = 46, max_level = 48, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skarmory", min_level = 46, max_level = 48, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "skarmory", min_level = 46, max_level = 48, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "torkoal", min_level = 46, max_level = 48, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "torkoal", min_level = 46, max_level = 48, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "zebstrika", min_level = 46, max_level = 48, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "zebstrika", min_level = 46, max_level = 48, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "drampa", min_level = 46, max_level = 48, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "turtonator", min_level = 46, max_level = 48, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "dracozolt", min_level = 46, max_level = 48, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "dracozolt", min_level = 46, max_level = 48, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-18]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-18.encounters]
+grass = [
+  { pokemon_id = "vikavolt", min_level = 49, max_level = 51, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "vikavolt", min_level = 49, max_level = 51, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "xatu", min_level = 49, max_level = 51, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "xatu", min_level = 49, max_level = 51, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "abomasnow", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "abomasnow", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "altaria", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "altaria", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "heliolisk", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "jynx", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "parasect", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "politoed", min_level = 49, max_level = 51, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "poliwrath", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "toxicroak", min_level = 49, max_level = 51, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "kabutops", min_level = 49, max_level = 51, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "omastar", min_level = 49, max_level = 51, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "arctovish", min_level = 49, max_level = 51, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "arctovish", min_level = 49, max_level = 51, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "dracovish", min_level = 49, max_level = 51, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "dracovish", min_level = 49, max_level = 51, rate = 1, conditions = ["time-night"] },
+]
+
+[kanto-route-2]
+is_encounter_area = true
+[kanto-route-2.encounters]
+grass = [
+  { pokemon_id = "bidoof", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "poochyena", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sentret", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sentret", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "meditite", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "meditite", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "phanpy", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "phanpy", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "ponyta", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "ponyta-galar", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shinx", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "shinx", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "houndour", min_level = 4, max_level = 6, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "litleo", min_level = 4, max_level = 6, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "mareep", min_level = 3, max_level = 5, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "mareep", min_level = 3, max_level = 5, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "abra", min_level = 3, max_level = 5, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "abra", min_level = 3, max_level = 5, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "zigzagoon", min_level = 3, max_level = 5, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "zigzagoon-galar", min_level = 3, max_level = 5, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "pansage", min_level = 3, max_level = 5, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "pansage", min_level = 3, max_level = 5, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-22]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-22.encounters]
+good-rod = [
+  { pokemon_id = "clobbopus", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "mantyke", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "mareanie", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "budew", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sandshrew-alola", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "starly", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "starly", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "flabebe", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "lillipup", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mankey", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mankey", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "morelull", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "morelull", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skwovet", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "snubbull", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "applin", min_level = 3, max_level = 5, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "oddish", min_level = 3, max_level = 5, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sandygast", min_level = 3, max_level = 5, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sandygast", min_level = 3, max_level = 5, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "bellsprout", min_level = 3, max_level = 5, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "paras", min_level = 3, max_level = 5, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "rockruff", min_level = 3, max_level = 5, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "rockruff", min_level = 3, max_level = 5, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "panpour", min_level = 3, max_level = 5, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "panpour", min_level = 3, max_level = 5, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "psyduck", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "corphish", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "basculin-blue-striped", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "wailord", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 56, max_level = 58, rate = 90 },
+  { pokemon_id = "poliwhirl", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "slowpoke", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-route-23]
+is_encounter_area = true
+[kanto-route-23.encounters]
+good-rod = [
+  { pokemon_id = "poliwag", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "magikarp", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "fearow", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "fearow", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "primeape", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "primeape", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "simipour", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "simipour", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "seviper", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "seviper", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "simisage", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "simisage", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "simisear", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "simisear", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "golbat", min_level = 33, max_level = 35, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 33, max_level = 35, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "staraptor", min_level = 33, max_level = 35, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "staraptor", min_level = 33, max_level = 35, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 100 },
+]
+super-rod = [
+  { pokemon_id = "poliwag", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "psyduck", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "poliwhirl", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[kanto-route-24]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-24.encounters]
+good-rod = [
+  { pokemon_id = "wailmer", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "clobbopus", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "wishiwashi-solo", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "cottonee", min_level = 14, max_level = 16, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "petilil", min_level = 14, max_level = 16, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "snubbull", min_level = 14, max_level = 16, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "snubbull", min_level = 14, max_level = 16, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "charcadet", min_level = 14, max_level = 16, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "charcadet", min_level = 14, max_level = 16, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "elekid", min_level = 14, max_level = 16, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "illumise", min_level = 14, max_level = 16, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "magby", min_level = 14, max_level = 16, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "volbeat", min_level = 14, max_level = 16, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "yamper", min_level = 14, max_level = 16, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "yamper", min_level = 14, max_level = 16, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "buizel", min_level = 14, max_level = 16, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "farfetchd", min_level = 14, max_level = 16, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "marill", min_level = 14, max_level = 16, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "murkrow", min_level = 14, max_level = 16, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "abra", min_level = 14, max_level = 16, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "abra", min_level = 14, max_level = 16, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "ralts", min_level = 14, max_level = 16, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "ralts", min_level = 14, max_level = 16, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "klawf", min_level = 14, max_level = 16, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "klawf", min_level = 14, max_level = 16, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "carvanha", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "lotad", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "octillery", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[kanto-route-25]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-25.encounters]
+good-rod = [
+  { pokemon_id = "dewpider", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "mantyke", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "swablu", min_level = 16, max_level = 18, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "swablu", min_level = 16, max_level = 18, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "taillow", min_level = 16, max_level = 18, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "taillow", min_level = 16, max_level = 18, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "doduo", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "doduo", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "karrablast", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "karrablast", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pineco", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tadbulb", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tadbulb", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "venonat", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "aipom", min_level = 16, max_level = 18, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "aipom", min_level = 16, max_level = 18, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "purrloin", min_level = 16, max_level = 18, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "whismur", min_level = 16, max_level = 18, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 16, max_level = 18, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 16, max_level = 18, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "squawkabilly-green-plumage", min_level = 16, max_level = 18, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "squawkabilly-white-plumage", min_level = 16, max_level = 18, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "seviper", min_level = 16, max_level = 18, rate = 2, conditions = ["time-night"] },
+  { pokemon_id = "zangoose", min_level = 16, max_level = 18, rate = 2, conditions = ["time-day"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "chinchou", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "poliwag", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "poliwhirl", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "psyduck", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[kanto-route-3]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-3.encounters]
+grass = [
+  { pokemon_id = "ekans", min_level = 10, max_level = 12, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ekans", min_level = 10, max_level = 12, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "fletchling", min_level = 10, max_level = 12, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "fletchling", min_level = 10, max_level = 12, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "buneary", min_level = 10, max_level = 12, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "nickit", min_level = 10, max_level = 12, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "nickit", min_level = 10, max_level = 12, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "nidoran-f", min_level = 10, max_level = 12, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "nidoran-m", min_level = 10, max_level = 12, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "shroodle", min_level = 10, max_level = 12, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shroomish", min_level = 10, max_level = 12, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "skiddo", min_level = 10, max_level = 12, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "spearow", min_level = 10, max_level = 12, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "spearow", min_level = 10, max_level = 12, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "glameow", min_level = 10, max_level = 12, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "litleo", min_level = 10, max_level = 12, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "litleo", min_level = 10, max_level = 12, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "stunky", min_level = 10, max_level = 12, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "jigglypuff", min_level = 10, max_level = 12, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "jigglypuff", min_level = 10, max_level = 12, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "meowth-alola", min_level = 10, max_level = 12, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "meowth-alola", min_level = 10, max_level = 12, rate = 1, conditions = ["time-night"] },
+]
+
+[kanto-route-4]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-4.encounters]
+grass = [
+  { pokemon_id = "bellsprout", min_level = 13, max_level = 15, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "oddish", min_level = 13, max_level = 15, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pidove", min_level = 13, max_level = 15, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "pidove", min_level = 13, max_level = 15, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pumpkaboo-average", min_level = 13, max_level = 15, rate = 13, conditions = ["time-day"] },
+  { pokemon_id = "glameow", min_level = 13, max_level = 15, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mareep", min_level = 13, max_level = 15, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pachirisu", min_level = 13, max_level = 15, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pachirisu", min_level = 13, max_level = 15, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shinx", min_level = 13, max_level = 15, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "stunky", min_level = 13, max_level = 15, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tandemaus", min_level = 13, max_level = 15, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tandemaus", min_level = 13, max_level = 15, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pumpkaboo-average", min_level = 13, max_level = 15, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "flabebe", min_level = 13, max_level = 15, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "flabebe", min_level = 13, max_level = 15, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "phantump", min_level = 13, max_level = 15, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "rookidee", min_level = 13, max_level = 15, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "rookidee", min_level = 13, max_level = 15, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "yanma", min_level = 13, max_level = 15, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "yanma", min_level = 13, max_level = 15, rate = 1, conditions = ["time-night"] },
+]
+
+[kanto-route-5]
+is_encounter_area = true
+[kanto-route-5.encounters]
+grass = [
+  { pokemon_id = "hatenna", min_level = 18, max_level = 20, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "hatenna", min_level = 18, max_level = 20, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "meowth", min_level = 18, max_level = 20, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "meowth-galar", min_level = 18, max_level = 20, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "gothita", min_level = 18, max_level = 20, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "solosis", min_level = 18, max_level = 20, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "growlithe", min_level = 18, max_level = 20, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "morelull", min_level = 18, max_level = 20, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "morelull", min_level = 18, max_level = 20, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "spritzee", min_level = 18, max_level = 20, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "swirlix", min_level = 18, max_level = 20, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "vulpix-alola", min_level = 18, max_level = 20, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "grimer", min_level = 18, max_level = 20, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "grimer-alola", min_level = 18, max_level = 20, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "growlithe-hisui", min_level = 18, max_level = 20, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "vulpix", min_level = 18, max_level = 20, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "drifloon", min_level = 18, max_level = 20, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "drifloon", min_level = 18, max_level = 20, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-6]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-6.encounters]
+good-rod = [
+  { pokemon_id = "slowpoke-galar", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "basculin-red-striped", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "skrelp", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "bounsweet", min_level = 16, max_level = 18, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cherubi", min_level = 16, max_level = 18, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "gossifleur", min_level = 16, max_level = 18, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sunkern", min_level = 16, max_level = 18, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "dedenne", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dedenne", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "furfrou", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "furfrou", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "gulpin", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "komala", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "lickitung", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sizzlipede", min_level = 16, max_level = 18, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sizzlipede", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "trubbish", min_level = 16, max_level = 18, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "flittle", min_level = 16, max_level = 18, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "meditite", min_level = 16, max_level = 18, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "togepi", min_level = 16, max_level = 18, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "togepi", min_level = 16, max_level = 18, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "chinchou", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "shellder", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "lanturn", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "slowbro-galar", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "psyduck", min_level = 53, max_level = 55, rate = 4 },
+  { pokemon_id = "golduck", min_level = 53, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[kanto-route-7]
+is_encounter_area = true
+[kanto-route-7.encounters]
+grass = [
+  { pokemon_id = "deerling", min_level = 36, max_level = 38, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "deerling", min_level = 36, max_level = 38, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "inkay", min_level = 36, max_level = 38, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "inkay", min_level = 36, max_level = 38, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "rufflet", min_level = 36, max_level = 38, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "vullaby", min_level = 36, max_level = 38, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "applin", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "applin", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cutiefly", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cutiefly", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "oranguru", min_level = 36, max_level = 38, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "passimian", min_level = 36, max_level = 38, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mienfoo", min_level = 36, max_level = 38, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "mienfoo", min_level = 36, max_level = 38, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "porygon", min_level = 36, max_level = 38, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "porygon", min_level = 36, max_level = 38, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-route-8]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-8.encounters]
+grass = [
+  { pokemon_id = "absol", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "bouffalant", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "fomantis", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "foongus", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "minccino", min_level = 33, max_level = 35, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "minccino", min_level = 33, max_level = 35, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "comfey", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "morgrem", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "vanillite", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "vanillite", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "venipede", min_level = 33, max_level = 35, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "venipede", min_level = 33, max_level = 35, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "girafarig", min_level = 33, max_level = 35, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "stantler", min_level = 33, max_level = 35, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "drampa", min_level = 33, max_level = 35, rate = 2, conditions = ["time-night"] },
+  { pokemon_id = "miltank", min_level = 33, max_level = 35, rate = 2, conditions = ["time-day"] },
+]
+
+[kanto-route-9]
+trainer_ids = []
+is_encounter_area = true
+[kanto-route-9.encounters]
+grass = [
+  { pokemon_id = "exeggcute", min_level = 25, max_level = 27, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "exeggcute", min_level = 25, max_level = 27, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "shelmet", min_level = 25, max_level = 27, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "shelmet", min_level = 25, max_level = 27, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "darumaka", min_level = 25, max_level = 27, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dewpider", min_level = 25, max_level = 27, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dewpider", min_level = 25, max_level = 27, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "espurr", min_level = 25, max_level = 27, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "indeedee-female", min_level = 25, max_level = 27, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "indeedee-male", min_level = 25, max_level = 27, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mime-jr", min_level = 25, max_level = 27, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rufflet", min_level = 25, max_level = 27, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rufflet", min_level = 25, max_level = 27, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "salandit", min_level = 25, max_level = 27, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tropius", min_level = 25, max_level = 27, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "tropius", min_level = 25, max_level = 27, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "skorupi", min_level = 25, max_level = 27, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "skorupi", min_level = 25, max_level = 27, rate = 2, conditions = ["time-night"] },
+]
+
+[kanto-safari-zone]
+is_encounter_area = true
+[[kanto-safari-zone.areas]]
+id = "area-1"
+name = "Area 1"
+[kanto-safari-zone.areas.encounters]
+good-rod = [
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "mantyke", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "mareanie", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "iron-hands", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "iron-moth", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "kecleon", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "kecleon", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "meltan", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "meltan", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "spinda", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "spinda", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "porygon", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "porygon", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "heracross", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "scyther", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "chansey", min_level = 50, max_level = 52, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "chansey", min_level = 50, max_level = 52, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "krabby", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "alomomola", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "basculin-red-striped", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "feebas", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "frillish", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 35 },
+  { pokemon_id = "jellicent", min_level = 56, max_level = 58, rate = 5 },
+]
+[[kanto-safari-zone.areas]]
+id = "area-2"
+name = "Area 2"
+[kanto-safari-zone.areas.encounters]
+good-rod = [
+  { pokemon_id = "corsola", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "remoraid", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "seadra", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "castform", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "castform", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "hawlucha", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "hawlucha", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "wobbuffet", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wobbuffet", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "tauros", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tauros-paldea-aqua-breed", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tauros-paldea-blaze-breed", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "tauros-paldea-combat-breed", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "zorua", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "zorua-hisui", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pinsir", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "pinsir", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "kangaskhan", min_level = 50, max_level = 52, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "kangaskhan", min_level = 50, max_level = 52, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "arrokuda", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "gorebyss", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "huntail", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "starmie", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "dhelmise", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "wimpod", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "lanturn", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "araquanid", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "seismitoad", min_level = 56, max_level = 58, rate = 5 },
+]
+[[kanto-safari-zone.areas]]
+id = "area-3"
+name = "Area 3"
+[kanto-safari-zone.areas.encounters]
+good-rod = [
+  { pokemon_id = "pyukumuku", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "wailmer", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "bisharp", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "bisharp", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "brute-bonnet", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "klefki", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "klefki", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sandy-shocks", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sandy-shocks", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "scream-tail", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "corviknight", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skarmory", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "gimmighoul", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "gimmighoul", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "axew", min_level = 50, max_level = 52, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "axew", min_level = 50, max_level = 52, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "poliwag", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "bruxish", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "kingler", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "tatsugiri-curly", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "skrelp", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "dewpider", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "toxapex", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "golisopod", min_level = 56, max_level = 58, rate = 10 },
+]
+[[kanto-safari-zone.areas]]
+id = "area-4"
+name = "Area 4"
+[kanto-safari-zone.areas.encounters]
+good-rod = [
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "seadra", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "wailmer", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "druddigon", min_level = 50, max_level = 52, rate = 40, conditions = ["time-day"] },
+  { pokemon_id = "druddigon", min_level = 50, max_level = 52, rate = 40, conditions = ["time-night"] },
+  { pokemon_id = "hippowdon", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "hippowdon", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "iron-jugulis", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "iron-thorns", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "slither-wing", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "slither-wing", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "crabominable", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "crabominable", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "smeargle", min_level = 50, max_level = 52, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "smeargle", min_level = 50, max_level = 52, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "horsea", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "crawdaunt", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "seaking", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "basculin-red-striped", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "lumineon", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "floatzel", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "relicanth", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 4 },
+  { pokemon_id = "milotic", min_level = 56, max_level = 58, rate = 1 },
+]
+[[kanto-safari-zone.areas]]
+id = "moltres-den"
+name = "Moltres' Den"
+[kanto-safari-zone.areas.encounters]
+good-rod = [
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "seadra", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "wailmer", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "carnivine", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "carnivine", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "eiscue-ice", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "eiscue-ice", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "hydrapple", min_level = 50, max_level = 52, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "hydrapple", min_level = 50, max_level = 52, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "chatot", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "chatot", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "munchlax", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "munchlax", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sirfetchd", min_level = 50, max_level = 52, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sirfetchd", min_level = 50, max_level = 52, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "eevee", min_level = 50, max_level = 52, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "eevee", min_level = 50, max_level = 52, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "floette-eternal", min_level = 50, max_level = 52, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "floette-eternal", min_level = 50, max_level = 52, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "horsea", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "crawdaunt", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "seaking", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "basculin-red-striped", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "lapras", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "floatzel", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "relicanth", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 4 },
+  { pokemon_id = "milotic", min_level = 56, max_level = 58, rate = 1 },
+]
+
+[kanto-sea-route-19]
+trainer_ids = []
+is_encounter_area = true
+[kanto-sea-route-19.encounters]
+good-rod = [
+  { pokemon_id = "shellder", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "slowpoke", min_level = 27, max_level = 29, rate = 40 },
+]
+old-rod = [
+  { pokemon_id = "clamperl", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "horsea", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "huntail", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "gorebyss", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "mantine", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "lumineon", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "jellicent", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "basculin-blue-striped", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "clawitzer", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-sea-route-20]
+trainer_ids = []
+is_encounter_area = true
+[kanto-sea-route-20.encounters]
+good-rod = [
+  { pokemon_id = "wailmer", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "clauncher", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "corsola-galar", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "chinchou", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "basculin-blue-striped", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "clawitzer", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "bruxish", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "sharpedo", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "wailord", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-sea-route-21]
+trainer_ids = []
+is_encounter_area = true
+[[kanto-sea-route-21.areas]]
+id = "north"
+name = "North"
+[kanto-sea-route-21.areas.encounters]
+good-rod = [
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "corsola-galar", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "lechonk", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "lechonk", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "wiglett", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wiglett", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "wooper", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wooper-paldea", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dwebble", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dwebble", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "snubbull", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "snubbull", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "wingull", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "wingull", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "fidough", min_level = 4, max_level = 6, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "maschiff", min_level = 4, max_level = 6, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "capsakid", min_level = 4, max_level = 6, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "lotad", min_level = 4, max_level = 6, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "shellder", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "lumineon", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "octillery", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "kingler", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "barraskewda", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "cramorant", min_level = 56, max_level = 58, rate = 5 },
+  { pokemon_id = "lumineon", min_level = 56, max_level = 58, rate = 5 },
+]
+[[kanto-sea-route-21.areas]]
+id = "south"
+name = "South"
+[kanto-sea-route-21.areas.encounters]
+good-rod = [
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "corsola", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "shellder", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "lumineon", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "octillery", min_level = 53, max_level = 55, rate = 40 },
+  { pokemon_id = "sharpedo", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "mantine", min_level = 56, max_level = 58, rate = 35 },
+  { pokemon_id = "jellicent", min_level = 56, max_level = 58, rate = 5 },
+]
+
+[kanto-victory-road-2]
+trainer_ids = []
+is_encounter_area = true
+[[kanto-victory-road-2.areas]]
+id = "1f"
+name = "1F"
+[kanto-victory-road-2.areas.encounters]
+grass = [
+  { pokemon_id = "metagross", min_level = 80, max_level = 82, rate = 21, conditions = ["time-day"] },
+  { pokemon_id = "metagross", min_level = 80, max_level = 82, rate = 21, conditions = ["time-night"] },
+  { pokemon_id = "flutter-mane", min_level = 80, max_level = 82, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "iron-valiant", min_level = 80, max_level = 82, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "salamence", min_level = 80, max_level = 82, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "salamence", min_level = 80, max_level = 82, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "audino", min_level = 80, max_level = 82, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 80, max_level = 82, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "goodra", min_level = 80, max_level = 82, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "goodra-hisui", min_level = 80, max_level = 82, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "steelix", min_level = 80, max_level = 82, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "steelix", min_level = 80, max_level = 82, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "aegislash-shield", min_level = 80, max_level = 82, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "aegislash-shield", min_level = 80, max_level = 82, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "volcarona", min_level = 80, max_level = 82, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "volcarona", min_level = 80, max_level = 82, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "marowak", min_level = 80, max_level = 82, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "marowak-alola", min_level = 80, max_level = 82, rate = 4, conditions = ["time-night"] },
+]
+[[kanto-victory-road-2.areas]]
+id = "2f"
+name = "2F"
+[kanto-victory-road-2.areas.encounters]
+grass = [
+  { pokemon_id = "baxcalibur", min_level = 80, max_level = 82, rate = 21, conditions = ["time-day"] },
+  { pokemon_id = "baxcalibur", min_level = 80, max_level = 82, rate = 21, conditions = ["time-night"] },
+  { pokemon_id = "garchomp", min_level = 80, max_level = 82, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "garchomp", min_level = 80, max_level = 82, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "lucario", min_level = 80, max_level = 82, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "lucario", min_level = 80, max_level = 82, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "medicham", min_level = 80, max_level = 82, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "medicham", min_level = 80, max_level = 82, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "tyranitar", min_level = 80, max_level = 82, rate = 11, conditions = ["time-day"] },
+  { pokemon_id = "tyranitar", min_level = 80, max_level = 82, rate = 11, conditions = ["time-night"] },
+  { pokemon_id = "machamp", min_level = 80, max_level = 82, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "machamp", min_level = 80, max_level = 82, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "kommo-o", min_level = 80, max_level = 82, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "kommo-o", min_level = 80, max_level = 82, rate = 8, conditions = ["time-night"] },
+]
+[[kanto-victory-road-2.areas]]
+id = "3f"
+name = "3F"
+[kanto-victory-road-2.areas.encounters]
+grass = [
+  { pokemon_id = "dragonite", min_level = 80, max_level = 82, rate = 21, conditions = ["time-day"] },
+  { pokemon_id = "dragonite", min_level = 80, max_level = 82, rate = 21, conditions = ["time-night"] },
+  { pokemon_id = "iron-bundle", min_level = 80, max_level = 82, rate = 21, conditions = ["time-day"] },
+  { pokemon_id = "roaring-moon", min_level = 80, max_level = 82, rate = 21, conditions = ["time-night"] },
+  { pokemon_id = "mawile", min_level = 80, max_level = 82, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "mawile", min_level = 80, max_level = 82, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dragapult", min_level = 80, max_level = 82, rate = 14, conditions = ["time-day"] },
+  { pokemon_id = "dragapult", min_level = 80, max_level = 82, rate = 14, conditions = ["time-night"] },
+  { pokemon_id = "toxtricity-amped", min_level = 80, max_level = 82, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "toxtricity-amped", min_level = 80, max_level = 82, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "aerodactyl", min_level = 80, max_level = 82, rate = 9, conditions = ["time-day"] },
+  { pokemon_id = "aerodactyl", min_level = 80, max_level = 82, rate = 9, conditions = ["time-night"] },
+  { pokemon_id = "scizor", min_level = 80, max_level = 82, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "scizor", min_level = 80, max_level = 82, rate = 5, conditions = ["time-night"] },
+]
+
+[kindle-road]
+trainer_ids = []
+is_encounter_area = true
+[kindle-road.encounters]
+good-rod = [
+  { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
+  { pokemon_id = "qwilfish", min_level = 83, max_level = 85, rate = 40 },
+]
+grass = [
+  { pokemon_id = "absol", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "absol", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "alcremie", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "alcremie", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "centiskorch", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "centiskorch-sevii", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "smeargle", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "smeargle", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "eelektross", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "gardevoir", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "grimmsnarl", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "seviper", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+]
+old-rod = [
+  { pokemon_id = "feebas", min_level = 83, max_level = 85, rate = 70 },
+  { pokemon_id = "remoraid", min_level = 83, max_level = 85, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 83, max_level = 85, rate = 80 },
+  { pokemon_id = "gorebyss", min_level = 83, max_level = 85, rate = 15 },
+  { pokemon_id = "huntail", min_level = 83, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "mantyke-sevii", min_level = 60, max_level = 65, rate = 60 },
+  { pokemon_id = "pyukumuku", min_level = 83, max_level = 85, rate = 30 },
+  { pokemon_id = "cramorant", min_level = 83, max_level = 85, rate = 5 },
+  { pokemon_id = "mantine-sevii", min_level = 83, max_level = 85, rate = 5 },
+]
+
+[lost-cave]
+trainer_ids = []
+
+[memorial-pillar]
+trainer_ids = []
+
+[mt-ember]
+trainer_ids = []
+is_encounter_area = true
+[[mt-ember.areas]]
+id = "exterior"
+name = "Exterior"
+[mt-ember.areas.encounters]
+grass = [
+  { pokemon_id = "coalossal", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "coalossal", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "darmanitan-standard", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "darmanitan-standard", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "doduo-sevii", min_level = 60, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "doduo-sevii", min_level = 60, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arcanine", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "arcanine-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dodrio-sevii", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dodrio-sevii", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "houndoom", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pyroar", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "volcarona", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "volcarona", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+]
+[[mt-ember.areas]]
+id = "interior"
+name = "Interior"
+[mt-ember.areas.encounters]
+grass = [
+  { pokemon_id = "magcargo", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "magcargo", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "ninetales", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ninetales", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pyroar", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "pyroar", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "torkoal", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "torkoal", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arcanine-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "arcanine-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "darmanitan-standard", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "darmanitan-standard", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+]
+
+[mt-moon]
+trainer_ids = []
+is_encounter_area = true
+[[mt-moon.areas]]
+id = "1f"
+name = "1F"
+[mt-moon.areas.encounters]
+grass = [
+  { pokemon_id = "geodude", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "geodude-alola", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "zubat", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "zubat", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "chewtle", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dunsparce", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "machop", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "makuhita", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "noibat", min_level = 10, max_level = 11, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rockruff", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rockruff", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "timburr", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "tympole", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "woobat", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "clefairy", min_level = 12, max_level = 14, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "clefairy", min_level = 12, max_level = 14, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "tyrogue", min_level = 12, max_level = 14, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "tyrogue", min_level = 12, max_level = 14, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "elgyem", min_level = 12, max_level = 14, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "elgyem", min_level = 12, max_level = 14, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "sawk", min_level = 12, max_level = 14, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "throh", min_level = 12, max_level = 14, rate = 1, conditions = ["time-day"] },
+]
+[[mt-moon.areas]]
+id = "b1f"
+name = "B1F"
+[mt-moon.areas.encounters]
+grass = [
+  { pokemon_id = "nacli", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "nacli", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "paras", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "paras", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "roggenrola", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rolycoly", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "slugma", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "slugma", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "teddiursa", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "teddiursa", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "torkoal", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "torkoal", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "misdreavus", min_level = 12, max_level = 14, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "shuppet", min_level = 12, max_level = 14, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "tinkatink", min_level = 12, max_level = 14, rate = 6, conditions = ["time-day"] },
+  { pokemon_id = "tinkatink", min_level = 12, max_level = 14, rate = 6, conditions = ["time-night"] },
+  { pokemon_id = "baltoy", min_level = 12, max_level = 14, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sandile", min_level = 12, max_level = 14, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "riolu", min_level = 12, max_level = 14, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "riolu", min_level = 12, max_level = 14, rate = 1, conditions = ["time-night"] },
+]
+[[mt-moon.areas]]
+id = "b2f"
+name = "B2F"
+[mt-moon.areas.encounters]
+grass = [
+  { pokemon_id = "mawile", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "varoom", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "zubat", min_level = 12, max_level = 14, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "zubat", min_level = 12, max_level = 14, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cranidos", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "drilbur", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "drilbur", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "numel", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pawniard", min_level = 12, max_level = 14, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pawniard", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rolycoly", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shieldon", min_level = 12, max_level = 14, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "munna", min_level = 12, max_level = 14, rate = 9, conditions = ["time-night"] },
+  { pokemon_id = "smoochum", min_level = 12, max_level = 14, rate = 9, conditions = ["time-day"] },
+  { pokemon_id = "mudbray", min_level = 12, max_level = 14, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "mudbray", min_level = 12, max_level = 14, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "lunatone", min_level = 12, max_level = 14, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "solrock", min_level = 12, max_level = 14, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "onix", min_level = 12, max_level = 14, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "onix", min_level = 12, max_level = 14, rate = 2, conditions = ["time-night"] },
+]
+
+[outcast-island]
+trainer_ids = []
+
+[pallet-town]
+is_encounter_area = true
+[pallet-town.encounters]
+good-rod = [
+  { pokemon_id = "barboach", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "carvanha", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "qwilfish", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "tentacool", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "binacle", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "clamperl", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "whiscash", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 90 },
+  { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 10 },
+]
+
+[pattern-bush]
+trainer_ids = []
+
+[pewter-city]
+trainer_ids = []
+is_encounter_area = true
+[pewter-city.encounters]
+grass = [
+  { pokemon_id = "grimer", min_level = 7, max_level = 9, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "grimer-alola", min_level = 7, max_level = 9, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "starly", min_level = 7, max_level = 9, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "starly", min_level = 7, max_level = 9, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "espurr", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "exeggcute", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "exeggcute", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "hoppip", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "numel", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "numel", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skiddo", min_level = 7, max_level = 9, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "spoink", min_level = 7, max_level = 9, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cutiefly", min_level = 7, max_level = 9, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "gastly", min_level = 7, max_level = 9, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "poltchageist", min_level = 7, max_level = 9, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "sinistea", min_level = 7, max_level = 9, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "ekans", min_level = 7, max_level = 9, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "ekans", min_level = 7, max_level = 9, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "phanpy", min_level = 7, max_level = 9, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "phanpy", min_level = 7, max_level = 9, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "axew", min_level = 7, max_level = 9, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "axew", min_level = 7, max_level = 9, rate = 1, conditions = ["time-night"] },
+  { pokemon_id = "bonsly", min_level = 7, max_level = 9, rate = 1, conditions = ["time-day"] },
+  { pokemon_id = "bonsly", min_level = 7, max_level = 9, rate = 1, conditions = ["time-night"] },
+]
+
+[pokemon-mansion]
+trainer_ids = []
+is_encounter_area = true
+[[pokemon-mansion.areas]]
+id = "1f"
+name = "1F"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "audino", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "audino", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "muk", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "muk-alola", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "raticate", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "raticate-alola", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arcanine", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "liepard", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "liepard", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "ninetales", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "weezing", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "weezing-galar", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 63, max_level = 65, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 63, max_level = 65, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-mansion.areas]]
+id = "2f"
+name = "2F"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "garbodor", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "garbodor", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "gumshoos", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "obstagoon", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "heatmor", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "heatmor", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "houndoom", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "ninetales", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "salazzle", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "salazzle", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "swalot", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "swalot", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "weezing", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "weezing-galar", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "banette", min_level = 63, max_level = 65, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "banette", min_level = 63, max_level = 65, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-mansion.areas]]
+id = "3f"
+name = "3F"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "ariados", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ariados", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "bewear", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "komala", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "seviper", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "seviper", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "armarouge", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "ceruledge", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "rapidash", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "rapidash-galar", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "skuntank", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "skuntank", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "krookodile", min_level = 63, max_level = 65, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "krookodile", min_level = 63, max_level = 65, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-mansion.areas]]
+id = "b1f"
+name = "B1F"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "ariados", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ariados", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "garbodor", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "garbodor", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "raticate", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "raticate-alola", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arcanine", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "magmar", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "magmar", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "mightyena", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "mightyena", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "ninetales", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "banette", min_level = 63, max_level = 65, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "banette", min_level = 63, max_level = 65, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "chimecho", min_level = 63, max_level = 65, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-mansion.areas]]
+id = "4f"
+name = "4F"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "unown", min_level = 75, max_level = 77, rate = 42, conditions = ["time-day"] },
+  { pokemon_id = "unown", min_level = 75, max_level = 77, rate = 42, conditions = ["time-night"] },
+  { pokemon_id = "meganium", min_level = 75, max_level = 77, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "meowscarada", min_level = 75, max_level = 77, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "quaquaval", min_level = 75, max_level = 77, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "quaquaval", min_level = 75, max_level = 77, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "empoleon", min_level = 75, max_level = 77, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "empoleon", min_level = 75, max_level = 77, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "froslass", min_level = 75, max_level = 77, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "mismagius", min_level = 75, max_level = 77, rate = 8, conditions = ["time-day"] },
+]
+[[pokemon-mansion.areas]]
+id = "gouging-fires-room"
+name = "Gouging Fire's Room"
+[pokemon-mansion.areas.encounters]
+grass = [
+  { pokemon_id = "unown", min_level = 75, max_level = 77, rate = 42, conditions = ["time-day"] },
+  { pokemon_id = "unown", min_level = 75, max_level = 77, rate = 42, conditions = ["time-night"] },
+  { pokemon_id = "cinderace", min_level = 75, max_level = 77, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "infernape", min_level = 75, max_level = 77, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "typhlosion", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "typhlosion", min_level = 75, max_level = 77, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "blaziken", min_level = 75, max_level = 77, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "blaziken", min_level = 75, max_level = 77, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "morpeko-full-belly", min_level = 75, max_level = 77, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "morpeko-full-belly", min_level = 75, max_level = 77, rate = 8, conditions = ["time-night"] },
+]
+
+[pokemon-tower]
+trainer_ids = []
+is_encounter_area = true
+[[pokemon-tower.areas]]
+id = "3f"
+name = "3F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "cofagrigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "runerigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "4f"
+name = "4F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "cofagrigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "runerigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "houndstone", min_level = 45, max_level = 47, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "houndstone", min_level = 45, max_level = 47, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "5f"
+name = "5F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "cofagrigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "runerigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "6f"
+name = "6F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "annihilape", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "annihilape", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cofagrigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "runerigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "lampent", min_level = 45, max_level = 47, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "7f"
+name = "7F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "cofagrigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "haunter", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "mismagius", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "runerigus", min_level = 45, max_level = 47, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubone", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dusclops", min_level = 45, max_level = 47, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "polteageist", min_level = 45, max_level = 47, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "sableye", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 45, max_level = 47, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "rotom", min_level = 45, max_level = 47, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "rotom", min_level = 45, max_level = 47, rate = 2, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "8f"
+name = "8F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "mimikyu-disguised", min_level = 83, max_level = 85, rate = 22, conditions = ["time-day"] },
+  { pokemon_id = "mimikyu-disguised", min_level = 83, max_level = 85, rate = 22, conditions = ["time-night"] },
+  { pokemon_id = "teddiursa-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "teddiursa-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "ursaluna-bloodmoon", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ursaluna-bloodmoon", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "zoroark-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "zoroark-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "flutter-mane", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "flutter-mane", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "polteageist", min_level = 83, max_level = 85, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "polteageist", min_level = 83, max_level = 85, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "sinistcha", min_level = 83, max_level = 85, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "sinistcha", min_level = 83, max_level = 85, rate = 4, conditions = ["time-night"] },
+]
+[[pokemon-tower.areas]]
+id = "9f"
+name = "9F"
+[pokemon-tower.areas.encounters]
+grass = [
+  { pokemon_id = "spiritomb", min_level = 83, max_level = 85, rate = 22, conditions = ["time-day"] },
+  { pokemon_id = "spiritomb", min_level = 83, max_level = 85, rate = 22, conditions = ["time-night"] },
+  { pokemon_id = "flutter-mane", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "flutter-mane", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "typhlosion-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "typhlosion-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "wishiwashi-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wishiwashi-sevii", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dragapult", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dragapult", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cursola", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "cursola", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+]
+
+[power-plant]
+is_encounter_area = true
+[power-plant.encounters]
+grass = [
+  { pokemon_id = "ampharos", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ampharos", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "electrode", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "electrode", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "magneton", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "magneton", min_level = 63, max_level = 65, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dedenne", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "eelektross", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "electabuzz", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "electabuzz", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "manectric", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "togedemaru", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "vikavolt", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "zebstrika", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
+]
+
+[resort-gorgeous]
+trainer_ids = []
+
+[rock-tunnel]
+trainer_ids = []
+is_encounter_area = true
+[[rock-tunnel.areas]]
+id = "1f"
+name = "1F"
+[rock-tunnel.areas.encounters]
+grass = [
+  { pokemon_id = "aron", min_level = 29, max_level = 31, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "aron", min_level = 29, max_level = 31, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "graveler", min_level = 29, max_level = 31, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "graveler-alola", min_level = 29, max_level = 31, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "carbink", min_level = 29, max_level = 31, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "carbink", min_level = 29, max_level = 31, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "carkol", min_level = 29, max_level = 31, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dwebble", min_level = 29, max_level = 31, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "lunatone", min_level = 29, max_level = 31, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "onix", min_level = 29, max_level = 31, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "shuckle", min_level = 29, max_level = 31, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "solrock", min_level = 29, max_level = 31, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "ferroseed", min_level = 29, max_level = 31, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "ferroseed", min_level = 29, max_level = 31, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "minior-red-meteor", min_level = 29, max_level = 31, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "minior-red-meteor", min_level = 29, max_level = 31, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "heatmor", min_level = 29, max_level = 31, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "heatmor", min_level = 29, max_level = 31, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "stonjourner", min_level = 29, max_level = 31, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "stonjourner", min_level = 29, max_level = 31, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "durant", min_level = 29, max_level = 31, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "durant", min_level = 29, max_level = 31, rate = 2, conditions = ["time-night"] },
+]
+[[rock-tunnel.areas]]
+id = "b1f"
+name = "B1F"
+[rock-tunnel.areas.encounters]
+grass = [
+  { pokemon_id = "bergmite", min_level = 30, max_level = 32, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "boldore", min_level = 30, max_level = 32, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "rhyhorn", min_level = 30, max_level = 32, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sandslash", min_level = 30, max_level = 32, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "bonsly", min_level = 30, max_level = 32, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "bronzor", min_level = 30, max_level = 32, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cetoddle", min_level = 30, max_level = 32, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cetoddle", min_level = 30, max_level = 32, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cryogonal", min_level = 30, max_level = 32, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cubone", min_level = 30, max_level = 32, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "nosepass", min_level = 30, max_level = 32, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "snorunt", min_level = 30, max_level = 32, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "swinub", min_level = 30, max_level = 32, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "swinub", min_level = 30, max_level = 32, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cubchoo", min_level = 30, max_level = 32, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "sneasel", min_level = 30, max_level = 32, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "glimmet", min_level = 30, max_level = 32, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "glimmet", min_level = 30, max_level = 32, rate = 2, conditions = ["time-night"] },
+]
+[[rock-tunnel.areas]]
+id = "magearnas-chamber"
+name = "Magearna's Chamber"
+[rock-tunnel.areas.encounters]
+grass = [
+  { pokemon_id = "aggron", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "copperajah", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "noibat-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "noibat-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "stunfisk", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "stunfisk-galar", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ursaluna", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ursaluna", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arcanine-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "arcanine-hisui", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "great-tusk", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "iron-treads", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "meltan", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "meltan", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+rock-smash = [
+  { pokemon_id = "golem", min_level = 85, max_level = 85, rate = 60 },
+  { pokemon_id = "golem-alola", min_level = 84, max_level = 85, rate = 30 },
+  { pokemon_id = "probopass", min_level = 84, max_level = 85, rate = 9 },
+  { pokemon_id = "carbink", min_level = 84, max_level = 85, rate = 1 },
+]
+
+[rocket-hideout]
+trainer_ids = []
+
+[ruin-valley]
+trainer_ids = []
+
+[saffron-city]
+trainer_ids = []
+
+[seafoam-islands]
+is_encounter_area = true
+[[seafoam-islands.areas]]
+id = "b1f"
+name = "B1F"
+[seafoam-islands.areas.encounters]
+grass = [
+  { pokemon_id = "beartic", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "beartic", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "piloswine", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sandslash-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "slowbro", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "snorunt", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "snorunt", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "walrein", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "avalugg", min_level = 62, max_level = 64, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "avalugg", min_level = 62, max_level = 64, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-night"] },
+]
+[[seafoam-islands.areas]]
+id = "b2f"
+name = "B2F"
+[seafoam-islands.areas.encounters]
+grass = [
+  { pokemon_id = "darmanitan-galar-standard", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "darmanitan-galar-standard", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "golduck", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "piloswine", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sandslash-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "slowking", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "vanilluxe", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "vanilluxe", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "cryogonal", min_level = 62, max_level = 64, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "cryogonal", min_level = 62, max_level = 64, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "delibird", min_level = 62, max_level = 64, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "delibird", min_level = 62, max_level = 64, rate = 2, conditions = ["time-night"] },
+]
+[[seafoam-islands.areas]]
+id = "b3f"
+name = "B3F"
+[seafoam-islands.areas.encounters]
+good-rod = [
+  { pokemon_id = "spheal", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "mareanie", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "abomasnow", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "abomasnow", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "crawdaunt", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "kingler", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "ninetales-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ninetales-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "snorunt", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "snover", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "sneasel", min_level = 62, max_level = 64, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "sneasel", min_level = 62, max_level = 64, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "delibird", min_level = 62, max_level = 64, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "delibird", min_level = 62, max_level = 64, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "goldeen", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "crawdaunt", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "dewgong", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "walrein", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "crawdaunt", min_level = 56, max_level = 58, rate = 10 },
+]
+[[seafoam-islands.areas]]
+id = "b4f"
+name = "B4F"
+[seafoam-islands.areas.encounters]
+good-rod = [
+  { pokemon_id = "spheal", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "carvanha", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "shellder", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "darmanitan-galar-standard", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "darmanitan-galar-standard", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dewgong", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "golduck", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "ninetales-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "ninetales-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "piloswine", min_level = 62, max_level = 64, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "sandslash-alola", min_level = 62, max_level = 64, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "golbat", min_level = 62, max_level = 64, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "frosmoth", min_level = 62, max_level = 64, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "frosmoth", min_level = 62, max_level = 64, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "remoraid", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "grapploct", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "slowbro", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "sharpedo", min_level = 56, max_level = 58, rate = 10 },
+]
+
+[sevault-canyon]
+trainer_ids = []
+
+[silph-co]
+trainer_ids = []
+
+[ss-anne]
+trainer_ids = []
+is_encounter_area = true
+[ss-anne.encounters]
+good-rod = [
+  { pokemon_id = "veluza", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "krabby", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "staryu", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "wimpod", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "finneon", min_level = 2, max_level = 4, rate = 30 },
+]
+
+[tanoby-ruins]
+trainer_ids = []
+
+[three-island]
+name = "Three Island"
+is_encounter_area = false
+
+[three-isle-port]
+trainer_ids = []
+is_encounter_area = true
+[three-isle-port.encounters]
+grass = [
+  { pokemon_id = "clauncher-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "clauncher-sevii", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "dunsparce", min_level = 85, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "dunsparce", min_level = 85, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "goodra-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "goodra-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "samurott-hisui", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "samurott-hisui", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sandaconda", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sandaconda", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "smeargle", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "smeargle", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "corviknight", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "corviknight", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+
+[trainer-tower]
+trainer_ids = []
+
+[treasure-beach]
+trainer_ids = []
+is_encounter_area = true
+[treasure-beach.encounters]
+good-rod = [
+  { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
+  { pokemon_id = "mantyke-sevii", min_level = 60, max_level = 65, rate = 40 },
+]
+grass = [
+  { pokemon_id = "sirfetchd", min_level = 84, max_level = 85, rate = 40, conditions = ["time-day"] },
+  { pokemon_id = "sirfetchd", min_level = 84, max_level = 85, rate = 40, conditions = ["time-night"] },
+  { pokemon_id = "flygon", min_level = 83, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "lilligant", min_level = 84, max_level = 85, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "lilligant-hisui", min_level = 84, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "sandaconda", min_level = 83, max_level = 85, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "klefki", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "klefki", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "crawdaunt", min_level = 83, max_level = 85, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "kingler", min_level = 83, max_level = 85, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "meltan", min_level = 83, max_level = 85, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "meltan", min_level = 83, max_level = 85, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "feebas", min_level = 60, max_level = 65, rate = 70 },
+  { pokemon_id = "remoraid", min_level = 60, max_level = 65, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "basculin-red-striped", min_level = 83, max_level = 85, rate = 80 },
+  { pokemon_id = "golisopod", min_level = 83, max_level = 85, rate = 15 },
+  { pokemon_id = "araquanid", min_level = 83, max_level = 85, rate = 5 },
+]
+surf = [
+  { pokemon_id = "mantyke-sevii", min_level = 60, max_level = 65, rate = 60 },
+  { pokemon_id = "basculegion-male", min_level = 83, max_level = 85, rate = 30 },
+  { pokemon_id = "basculegion-female", min_level = 83, max_level = 85, rate = 5 },
+  { pokemon_id = "mantine-sevii", min_level = 83, max_level = 85, rate = 5 },
+]
+
+[two-island]
+name = "Two Island"
+is_encounter_area = false
+
+[vermilion-city]
+trainer_ids = []
+is_encounter_area = true
+[vermilion-city.encounters]
+good-rod = [
+  { pokemon_id = "frillish", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "staryu", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "wimpod", min_level = 27, max_level = 29, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "arrokuda", min_level = 2, max_level = 4, rate = 70 },
+  { pokemon_id = "finneon", min_level = 2, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "alomomola", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "seadra", min_level = 53, max_level = 55, rate = 4 },
+  { pokemon_id = "gyarados", min_level = 53, max_level = 55, rate = 1 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 56, max_level = 58, rate = 30 },
+  { pokemon_id = "cramorant", min_level = 56, max_level = 58, rate = 10 },
+]
+
+[viridian-city]
+trainer_ids = []
+is_encounter_area = true
+[viridian-city.encounters]
+good-rod = [
+  { pokemon_id = "clauncher", min_level = 27, max_level = 29, rate = 60 },
+  { pokemon_id = "corsola", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "remoraid", min_level = 27, max_level = 29, rate = 20 },
+]
+grass = [
+  { pokemon_id = "mareep", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "pawmi", min_level = 3, max_level = 5, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "shinx", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wooloo", min_level = 3, max_level = 5, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "cubchoo", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "cubchoo", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "patrat", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "patrat", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "poochyena", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "poochyena", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "spearow", min_level = 3, max_level = 5, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "spearow", min_level = 3, max_level = 5, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pikipek", min_level = 3, max_level = 5, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "wattrel", min_level = 3, max_level = 5, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "deerling", min_level = 3, max_level = 5, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "deerling", min_level = 3, max_level = 5, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "greavard", min_level = 3, max_level = 5, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "shuppet", min_level = 3, max_level = 5, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "snover", min_level = 3, max_level = 5, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "swinub", min_level = 3, max_level = 5, rate = 2, conditions = ["time-night"] },
+]
+old-rod = [
+  { pokemon_id = "marill", min_level = 3, max_level = 4, rate = 70 },
+  { pokemon_id = "clamperl", min_level = 3, max_level = 4, rate = 30 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 53, max_level = 55, rate = 80 },
+  { pokemon_id = "bruxish", min_level = 53, max_level = 55, rate = 15 },
+  { pokemon_id = "clawitzer", min_level = 53, max_level = 55, rate = 5 },
+]
+surf = [
+  { pokemon_id = "lanturn", min_level = 56, max_level = 58, rate = 100 },
+]
+
+[viridian-forest]
+trainer_ids = []
+is_encounter_area = true
+[[viridian-forest.areas]]
+id = "main"
+name = "Main"
+[viridian-forest.areas.encounters]
+grass = [
+  { pokemon_id = "caterpie", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "spinarak", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "weedle", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "wurmple", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "burmy", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "burmy", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "kricketot", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "nincada", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "pikachu", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "pikachu", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "scatterbug", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "sewaddle", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "shroomish", min_level = 4, max_level = 6, rate = 8, conditions = ["time-day"] },
+  { pokemon_id = "toedscool", min_level = 4, max_level = 6, rate = 8, conditions = ["time-night"] },
+  { pokemon_id = "ledyba", min_level = 4, max_level = 6, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "ledyba", min_level = 4, max_level = 6, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "rellor", min_level = 4, max_level = 6, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "surskit", min_level = 4, max_level = 6, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "joltik", min_level = 4, max_level = 7, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "snom", min_level = 4, max_level = 6, rate = 2, conditions = ["time-night"] },
+]
+[[viridian-forest.areas]]
+id = "heart"
+name = "Heart"
+[viridian-forest.areas.encounters]
+grass = [
+  { pokemon_id = "blipbug", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "caterpie", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "tarountula", min_level = 4, max_level = 6, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "weedle", min_level = 4, max_level = 6, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "burmy", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "burmy", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "chingling", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "combee", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "kricketot", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "kricketot", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "natu", min_level = 4, max_level = 6, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "nincada", min_level = 4, max_level = 6, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "grubbin", min_level = 4, max_level = 6, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "rellor", min_level = 4, max_level = 6, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "slakoth", min_level = 4, max_level = 6, rate = 5, conditions = ["time-day"] },
+  { pokemon_id = "slakoth", min_level = 4, max_level = 6, rate = 5, conditions = ["time-night"] },
+  { pokemon_id = "bramblin", min_level = 4, max_level = 6, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "bramblin", min_level = 4, max_level = 6, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "phantump", min_level = 4, max_level = 6, rate = 4, conditions = ["time-night"] },
+  { pokemon_id = "pumpkaboo-average", min_level = 4, max_level = 6, rate = 4, conditions = ["time-day"] },
+  { pokemon_id = "nymble", min_level = 4, max_level = 7, rate = 2, conditions = ["time-day"] },
+  { pokemon_id = "nymble", min_level = 4, max_level = 6, rate = 2, conditions = ["time-night"] },
+]
+
+[water-labyrinth]
+trainer_ids = []
+
+[water-path]
+trainer_ids = []

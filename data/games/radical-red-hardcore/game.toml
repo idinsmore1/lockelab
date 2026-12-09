@@ -1,0 +1,4 @@
+[game]
+id = "radical-red-hardcore"
+name = "Pokémon Radical Red (v4.1 Hardcore)"
+extends = "radical-red"

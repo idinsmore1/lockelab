@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildDerivedDexIndex } from "./dex";
 import {
@@ -9,11 +7,9 @@ import {
   resolveEvolutionItem,
 } from "./evolutions";
 import { getItemSpriteUrls } from "./sprites";
-import type { GameBundle } from "../types/bundle";
+import { loadTestBundle } from "./testBundle";
 
-const platinumBundle = JSON.parse(
-  readFileSync(resolve(process.cwd(), "../dist/games/platinum.json"), "utf-8"),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
 
 const dexIndex = buildDerivedDexIndex(platinumBundle);
 

@@ -6,139 +6,80 @@ import argparse
 import sys
 from pathlib import Path
 
-from lockelab.builder import (
-    BundleValidationError,
-    build_game_bundle,
-    write_catalog,
-    write_game_bundle,
-    write_json_schema,
-)
+from lockelab import builder as bld
 from lockelab.importers.kingler import import_kingler_file
-from lockelab.models.bundle import GameBundle
+from lockelab.models.bundle import GameCatalogEntry
+from lockelab.pokeapi.extractor import _BATCH_LOADER
+from lockelab.pokeapi.loader import PokeApiCsvLoader
 from lockelab.toml_loader.merger import TomlInheritanceError, discover_game_ids
 
-DEFAULT_GAMES_DIR = Path("data/games")
-DEFAULT_CSV_DIR = Path("resources/data/pokeapi_v2_csv")
-DEFAULT_OUT_DIR = Path("dist/games")
-DEFAULT_SCHEMA_PATH = Path("dist/schema/game_bundle.schema.json")
 
-
-def _build_target_bundles(args: argparse.Namespace) -> list[tuple[str, GameBundle]]:
-    """Resolve target game IDs from CLI args and compile each bundle."""
-    games_dir = Path(args.games_dir)
-    csv_dir = Path(args.csv_dir)
-    if args.all:
-        target_ids = discover_game_ids(games_dir)
-        if not target_ids:
-            raise SystemExit(f"No games found under '{games_dir}'")
-    elif args.game_id:
-        target_ids = [args.game_id]
-    else:
-        raise SystemExit("Specify a <game_id> or pass --all")
-
-    return [
-        (gid, build_game_bundle(gid, games_dir=games_dir, csv_dir=csv_dir)) for gid in target_ids
-    ]
-
-
-def _cmd_build(args: argparse.Namespace) -> int:
-    out_dir = Path(args.out_dir)
-    compiled = _build_target_bundles(args)
-    for gid, bundle in compiled:
-        out_path = write_game_bundle(bundle, out_dir, pretty=args.pretty)
-        size_kb = out_path.stat().st_size / 1024
-        print(
-            f"Built {gid}: {len(bundle.pokemon)} pokemon, {len(bundle.moves)} moves, "
-            f"{len(bundle.locations)} locations, {len(bundle.trainers)} trainers "
-            f"-> {out_path} ({size_kb:.1f} KB)"
-        )
-
-    if args.all:
-        catalog_path = write_catalog(
-            [bundle for _, bundle in compiled], out_dir, pretty=args.pretty
-        )
-        print(f"Wrote catalog -> {catalog_path}")
-
+def _run_games(a: argparse.Namespace) -> int:
+    ids = (discover_game_ids(Path(a.games_dir)) if a.all
+           else ([str(a.game_id)] if a.game_id else []))
+    if not ids:
+        raise SystemExit(
+            f"No games found in '{a.games_dir}'" if a.all else "Specify a <game_id> or pass --all")
+    gd, cd, is_b = Path(a.games_dir), Path(a.csv_dir), a.command == "build"
+    od, entries = Path(getattr(a, "out_dir", "")), []
+    tok = _BATCH_LOADER.set(PokeApiCsvLoader(cd)) if is_b and a.all else None
+    try:
+        for gid in ids:
+            b = bld.build_game_bundle(gid, games_dir=gd, csv_dir=cd)
+            if not is_b:
+                print(f"Validated {gid}: OK ({len(b.pokemon)} pokemon, "
+                      f"{len(b.moves)} moves, {len(b.trainers)} trainers)")
+                continue
+            p = bld.write_game_bundle(b, od, pretty=a.pretty)
+            print(f"Built {gid}: {len(b.pokemon)} pokemon, {len(b.moves)} moves, "
+                  f"{len(b.locations)} locations, {len(b.trainers)} trainers "
+                  f"-> {p} ({p.stat().st_size / 1024:.1f} KB)")
+            if a.all:
+                entries.append(GameCatalogEntry(
+                    id=b.meta.id, name=b.meta.name, extends=b.meta.extends,
+                    generation=b.meta.generation, region=b.meta.region,
+                    bundle_file=f"{b.meta.id}.json"))
+        if is_b and a.all:
+            print(f"Wrote catalog -> {bld.write_catalog(entries, od, pretty=a.pretty)}")
+    finally:
+        if tok is not None:
+            _BATCH_LOADER.reset(tok)
     return 0
-
-
-def _cmd_validate(args: argparse.Namespace) -> int:
-    for gid, bundle in _build_target_bundles(args):
-        print(
-            f"Validated {gid}: OK ({len(bundle.pokemon)} pokemon, {len(bundle.moves)} moves, "
-            f"{len(bundle.trainers)} trainers)"
-        )
-    return 0
-
-
-def _cmd_import_kingler(args: argparse.Namespace) -> int:
-    input_path = Path(args.input)
-    output_path = Path(args.output)
-    trainers = import_kingler_file(input_path, output_path, generation=args.generation)
-    print(f"Imported {len(trainers)} trainers from {input_path} -> {output_path}")
-    return 0
-
-
-def _cmd_schema(args: argparse.Namespace) -> int:
-    out_path = write_json_schema(Path(args.output))
-    print(f"Wrote GameBundle JSON Schema -> {out_path}")
-    return 0
-
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create the argument parser for the lockelab CLI."""
-    parser = argparse.ArgumentParser(
-        prog="lockelab",
-        description="Build and validate game data bundles for the LockeLab Nuzlocke tracker.",
-    )
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    common_game = argparse.ArgumentParser(add_help=False)
-    common_game.add_argument("game_id", nargs="?", help="Game ID (e.g. platinum)")
-    common_game.add_argument(
-        "--all", action="store_true", help="Process all games under --games-dir"
-    )
-    common_game.add_argument("--games-dir", default=str(DEFAULT_GAMES_DIR))
-    common_game.add_argument("--csv-dir", default=str(DEFAULT_CSV_DIR))
-
-    p_build = sub.add_parser(
-        "build", parents=[common_game], help="Compile TOML + PokeAPI data into JSON bundles"
-    )
-    p_build.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
-    p_build.add_argument(
-        "--pretty", action="store_true", help="Write indented JSON instead of minified"
-    )
-    p_build.set_defaults(func=_cmd_build)
-
-    p_val = sub.add_parser(
-        "validate", parents=[common_game], help="Validate TOML inheritance and cross-references"
-    )
-    p_val.set_defaults(func=_cmd_validate)
-
-    p_imp = sub.add_parser(
-        "import-kingler", help="Convert Kingler Calc SETDEX trainer sets into trainers.toml"
-    )
-    p_imp.add_argument("input", help="Path to Kingler Calc JS/JSON set file")
-    p_imp.add_argument("--output", "-o", required=True, help="Output trainers.toml path")
-    p_imp.add_argument(
-        "--generation", "-g", type=int, default=None, help="Target generation (e.g. 4)"
-    )
-    p_imp.set_defaults(func=_cmd_import_kingler)
-
-    p_schema = sub.add_parser("schema", help="Export GameBundle JSON Schema")
-    p_schema.add_argument("--output", "-o", default=str(DEFAULT_SCHEMA_PATH))
-    p_schema.set_defaults(func=_cmd_schema)
-
-    return parser
-
+    p = argparse.ArgumentParser(prog="lockelab", description="LockeLab data pipeline.")
+    sub = p.add_subparsers(dest="command", required=True)
+    cmn = argparse.ArgumentParser(add_help=False)
+    for arg, kw in (("game_id", {"nargs": "?"}), ("--all", {"action": "store_true"}),
+                    ("--games-dir", {"default": "data/games"}),
+                    ("--csv-dir", {"default": "resources/data/pokeapi_v2_csv"})):
+        cmn.add_argument(arg, **kw)  # type: ignore[arg-type]
+    pb = sub.add_parser("build", parents=[cmn])
+    pb.add_argument("--out-dir", default="dist/games")
+    pb.add_argument("--pretty", action="store_true")
+    pb.set_defaults(func=_run_games)
+    sub.add_parser("validate", parents=[cmn]).set_defaults(func=_run_games)
+    pi = sub.add_parser("import-kingler")
+    pi.add_argument("input")
+    pi.add_argument("--output", "-o", required=True)
+    pi.add_argument("--generation", "-g", type=int, default=None)
+    pi.set_defaults(func=lambda a: print("Imported", len(import_kingler_file(
+        Path(a.input), Path(a.output), generation=a.generation
+    )), f"trainers from {a.input} -> {a.output}") or 0)
+    ps = sub.add_parser("schema")
+    ps.add_argument("--output", "-o", default="dist/schema/game_bundle.schema.json")
+    ps.set_defaults(func=lambda a: print(
+        f"Wrote GameBundle JSON Schema -> {bld.write_json_schema(Path(a.output))}") or 0)
+    return p
 
 def main(argv: list[str] | None = None) -> None:
-    """CLI entry point."""
-    parser = build_parser()
-    args = parser.parse_args(argv)
     try:
-        exit_code: int = args.func(args)
-    except (BundleValidationError, TomlInheritanceError, ValueError) as exc:
+        args = build_parser().parse_args(argv)
+        raise SystemExit(args.func(args))
+    except (bld.BundleValidationError, TomlInheritanceError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
-    raise SystemExit(exit_code)
+
+
+if __name__ == "__main__":
+    main()

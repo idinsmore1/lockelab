@@ -9,103 +9,77 @@ export interface NewTabGestureRefs {
 }
 
 /**
- * Tracks modifier keys (Cmd / Ctrl / Alt) on desktop and touch long-press (>= 450ms)
- * on mobile so either opens any clicked entity link in a new tab.
+ * Tracks Cmd/Ctrl/Alt modifiers on desktop and touch long-press (>= 450ms)
+ * on mobile so either opens clicked entity links in a new tab.
  */
 export function useNewTabGesture(): NewTabGestureRefs {
   const newTabModifierHeldRef = useRef(false);
   const longPressNewTabRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
+    if (typeof window === "undefined") return;
+    let startTime = 0;
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    let clearTimer: number | null = null;
 
-    let touchStartTime = 0;
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchMoved = false;
-    let clearLongPressTimer: number | null = null;
-
-    const syncModifier = (event: KeyboardEvent | MouseEvent): void => {
-      newTabModifierHeldRef.current =
-        event.metaKey || event.ctrlKey || event.altKey;
+    const syncModifier = (e: KeyboardEvent | MouseEvent): void => {
+      newTabModifierHeldRef.current = e.metaKey || e.ctrlKey || e.altKey;
     };
-    const resetModifier = (): void => {
+    const resetAll = (): void => {
       newTabModifierHeldRef.current = false;
       longPressNewTabRef.current = false;
     };
-
-    const handlePointerDown = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch") return;
-      touchStartTime = Date.now();
-      touchStartX = event.clientX;
-      touchStartY = event.clientY;
-      touchMoved = false;
+    const resetTouch = (): void => {
+      startTime = 0;
+      moved = false;
     };
-
-    const handlePointerMove = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch" || touchStartTime === 0 || touchMoved) {
-        return;
-      }
-      if (
-        Math.abs(event.clientX - touchStartX) > MOVE_TOLERANCE_PX ||
-        Math.abs(event.clientY - touchStartY) > MOVE_TOLERANCE_PX
-      ) {
-        touchMoved = true;
+    const onPointerDown = (e: PointerEvent): void => {
+      if (e.pointerType !== "touch") return;
+      startTime = Date.now();
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+    };
+    const onPointerMove = (e: PointerEvent): void => {
+      if (e.pointerType !== "touch" || !startTime || moved) return;
+      if (Math.abs(e.clientX - startX) > MOVE_TOLERANCE_PX || Math.abs(e.clientY - startY) > MOVE_TOLERANCE_PX) {
+        moved = true;
       }
     };
-
-    const handlePointerUp = (event: PointerEvent): void => {
-      if (event.pointerType !== "touch" || touchStartTime === 0) return;
-      const wasLongPress =
-        !touchMoved && Date.now() - touchStartTime >= LONG_PRESS_MS;
-      touchStartTime = 0;
-      touchMoved = false;
-
-      if (!wasLongPress) return;
+    const onPointerUp = (e: PointerEvent): void => {
+      if (e.pointerType !== "touch" || !startTime) return;
+      const isLongPress = !moved && Date.now() - startTime >= LONG_PRESS_MS;
+      resetTouch();
+      if (!isLongPress) return;
       longPressNewTabRef.current = true;
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        try {
-          navigator.vibrate(15);
-        } catch {
-          // Ignore unsupported vibration
-        }
+      try {
+        navigator?.vibrate?.(15);
+      } catch {
+        // Ignore unsupported vibration
       }
-      if (clearLongPressTimer !== null) {
-        window.clearTimeout(clearLongPressTimer);
-      }
-      clearLongPressTimer = window.setTimeout(() => {
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => {
         longPressNewTabRef.current = false;
-        clearLongPressTimer = null;
+        clearTimer = null;
       }, 250);
     };
 
-    const handlePointerCancel = (): void => {
-      touchStartTime = 0;
-      touchMoved = false;
-    };
-
-    window.addEventListener("mousedown", syncModifier, true);
-    window.addEventListener("keydown", syncModifier, true);
-    window.addEventListener("keyup", syncModifier, true);
-    window.addEventListener("pointerdown", handlePointerDown, true);
-    window.addEventListener("pointermove", handlePointerMove, true);
-    window.addEventListener("pointerup", handlePointerUp, true);
-    window.addEventListener("pointercancel", handlePointerCancel, true);
-    window.addEventListener("blur", resetModifier);
+    const listeners: Array<[string, EventListener, boolean]> = [
+      ["mousedown", syncModifier as EventListener, true],
+      ["keydown", syncModifier as EventListener, true],
+      ["keyup", syncModifier as EventListener, true],
+      ["pointerdown", onPointerDown as EventListener, true],
+      ["pointermove", onPointerMove as EventListener, true],
+      ["pointerup", onPointerUp as EventListener, true],
+      ["pointercancel", resetTouch, true],
+      ["blur", resetAll, false],
+    ];
+    for (const [ev, fn, cap] of listeners) window.addEventListener(ev, fn, cap);
     return () => {
-      if (clearLongPressTimer !== null) {
-        window.clearTimeout(clearLongPressTimer);
-      }
-      window.removeEventListener("mousedown", syncModifier, true);
-      window.removeEventListener("keydown", syncModifier, true);
-      window.removeEventListener("keyup", syncModifier, true);
-      window.removeEventListener("pointerdown", handlePointerDown, true);
-      window.removeEventListener("pointermove", handlePointerMove, true);
-      window.removeEventListener("pointerup", handlePointerUp, true);
-      window.removeEventListener("pointercancel", handlePointerCancel, true);
-      window.removeEventListener("blur", resetModifier);
+      if (clearTimer !== null) window.clearTimeout(clearTimer);
+      for (const [ev, fn, cap] of listeners) window.removeEventListener(ev, fn, cap);
     };
   }, []);
 

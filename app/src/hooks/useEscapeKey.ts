@@ -1,12 +1,7 @@
 import { useEffect } from "react";
 
 export interface EscapeKeyOptions {
-  /** Call `preventDefault()` on the Escape keydown. */
   preventDefault?: boolean;
-  /**
-   * Listen in the capture phase and stop propagation, so this overlay closes
-   * before (and instead of) anything underneath it.
-   */
   exclusive?: boolean;
 }
 
@@ -17,19 +12,11 @@ export function useEscapeKey(
   { preventDefault = false, exclusive = false }: EscapeKeyOptions = {},
 ): void {
   useEffect(() => {
-    if (!active) {
-      return;
-    }
+    if (!active) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") {
-        return;
-      }
-      if (preventDefault || exclusive) {
-        event.preventDefault();
-      }
-      if (exclusive) {
-        event.stopPropagation();
-      }
+      if (event.key !== "Escape") return;
+      if (preventDefault || exclusive) event.preventDefault();
+      if (exclusive) event.stopPropagation();
       onEscape();
     };
     window.addEventListener("keydown", handleKeyDown, exclusive);

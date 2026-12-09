@@ -1,0 +1,6 @@
+# Pokémon Run & Bun custom/missing items.
+
+[blue-orb]
+name = "Blue Orb"
+category = "held-items"
+short_effect = "Triggers Primal Reversion for Kyogre when held."

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import tomllib
 
 from lockelab.importers.kingler import (
     export_trainers_toml,
+    parse_kingler_detailed,
     parse_kingler_setdex,
     slugify_pokemon,
 )
@@ -197,3 +199,30 @@ def test_parse_kingler_null_level_defaults_to_one() -> None:
     assert len(joey.party) == 1
     assert joey.party[0].pokemon_id == "pikachu"
     assert joey.party[0].level == 1
+
+
+def test_parse_kingler_detailed_preserves_zero_index() -> None:
+    for zero_index in (0, "0"):
+        payload = json.dumps(
+            {
+                "Pikachu": {
+                    "Youngster Joey": {
+                        "index": zero_index,
+                        "split": 5,
+                        "level": 5,
+                        "moves": ["Quick Attack"],
+                    }
+                },
+                "Rattata": {
+                    "Youngster Joey": {
+                        "index": 1,
+                        "level": 4,
+                        "moves": ["Tackle"],
+                    }
+                },
+            }
+        )
+        detailed = parse_kingler_detailed(payload)
+        assert len(detailed) == 1
+        assert detailed[0].sort_index == 0
+        assert [m.pokemon_id for m in detailed[0].trainer.party] == ["pikachu", "rattata"]

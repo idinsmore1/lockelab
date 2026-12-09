@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="flask-interior">
+      <path d="M214 190 L214 236 C214 244 211 251 207 258 L138 370 C128 386 140 406 159 406 L353 406 C372 406 384 386 374 370 L305 258 C301 251 298 244 298 236 L298 190 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed LockeLab dark navy canvas -->
+  <rect width="512" height="512" fill="#161e2e" />
+
+  <!-- Padlock Shackle -->
+  <path
+    d="M202 164 L202 140 C202 108 226 86 256 86 C286 86 310 108 310 140 L310 164"
+    fill="none"
+    stroke="#f8fafc"
+    stroke-width="26"
+    stroke-linecap="butt"
+  />
+  <path
+    d="M202 164 L202 140 C202 108 226 86 256 86 C286 86 310 108 310 140 L310 164"
+    fill="none"
+    stroke="#cbd5e1"
+    stroke-width="10"
+    stroke-linecap="butt"
+  />
+
+  <!-- Liquid layers & bubbles clipped inside flask -->
+  <g clip-path="url(#flask-interior)">
+    <!-- Upper crimson-coral wave -->
+    <path
+      d="M110 296 C158 274 202 314 256 294 C310 274 352 296 402 316 L402 420 L110 420 Z"
+      fill="#fb4b5e"
+    />
+    <!-- Mid crimson wave -->
+    <path
+      d="M110 326 C164 304 204 344 256 322 C308 300 352 320 402 342 L402 420 L110 420 Z"
+      fill="#e11d48"
+    />
+    <!-- Lower indigo wave -->
+    <path
+      d="M110 350 C166 374 216 350 264 334 C314 318 358 338 402 362 L402 420 L110 420 Z"
+      fill="#4f46e5"
+    />
+
+    <!-- Rising potion bubbles -->
+    <circle cx="242" cy="266" r="11" fill="#fb4b5e" />
+    <circle cx="270" cy="248" r="7.5" fill="#fb4b5e" />
+    <circle cx="250" cy="228" r="5" fill="#fb4b5e" />
+  </g>
+
+  <!-- Centered dark keyhole cutout -->
+  <circle cx="256" cy="332" r="18" fill="#161e2e" />
+  <path d="M247 344 L265 344 L271 384 L241 384 Z" fill="#161e2e" />
+
+  <!-- Flask outer outline -->
+  <path
+    d="M204 184 L204 236 C204 242 202 248 198 254 L128 368 C114 391 130 420 157 420 L355 420 C382 420 398 391 384 368 L314 254 C310 248 308 242 308 236 L308 184"
+    fill="none"
+    stroke="#f8fafc"
+    stroke-width="22"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+
+  <!-- Flask lip / collar -->
+  <rect x="176" y="168" width="160" height="22" rx="11" fill="#f8fafc" />
+</svg>

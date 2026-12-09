@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getLocationEncounterAreas } from "./dex";
 import {
@@ -10,11 +8,10 @@ import {
   getLocationMethodInfo,
   matchesLocationFilter,
 } from "./encounters";
+import { loadTestBundle } from "./testBundle";
 import type { GameBundle, LocationEntry } from "../types/bundle";
 
-const platinumBundle: GameBundle = JSON.parse(
-  readFileSync(resolve(process.cwd(), "../dist/games/platinum.json"), "utf8"),
-) as GameBundle;
+const platinumBundle: GameBundle = loadTestBundle("platinum");
 
 const mockPokemonMap = {
   bidoof: { display_name: "Bidoof" },

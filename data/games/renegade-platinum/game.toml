@@ -1,0 +1,17 @@
+[game]
+id = "renegade-platinum"
+name = "Pokémon Renegade Platinum"
+extends = "platinum"
+default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
+
+[game.pokeapi]
+version = "platinum"
+version_group = "platinum"
+generation = 4
+region = "sinnoh"
+pokedex = "extended-sinnoh"
+type_chart_generation = 6
+
+[game.sprites]
+url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/platinum/{id}.png"
+fallback_url_template = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png"

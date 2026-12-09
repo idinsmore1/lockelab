@@ -1,84 +1,54 @@
 import { useMemo, useState, type ReactElement } from "react";
 import { ArrowRight, Download, Plus, Skull, Trophy, X } from "lucide-react";
+import { getBadgesEarned, type DerivedDexIndex } from "../data/dex";
+import { titleCaseSlug } from "../data/format";
+import { buildDefaultHallOfFameTeam, DEFAULT_WINNING_RUN_EXPORT_OPTIONS, type WinningRunExportOptions } from "../data/winningRunExport";
+import type { GameBundle } from "../types/bundle";
+import { KNOWN_RULES, type HallOfFameMember, type HallOfFameRecord, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
-import { getBadgesEarned, type DerivedDexIndex } from "../data/dex";
-import { titleCaseSlug } from "../data/format";
-import {
-  buildDefaultHallOfFameTeam,
-  DEFAULT_WINNING_RUN_EXPORT_OPTIONS,
-  type WinningRunExportOptions,
-} from "../data/winningRunExport";
-import type { GameBundle } from "../types/bundle";
-import { KNOWN_RULES, type HallOfFameMember, type HallOfFameRecord, type RunState } from "../types/run";
+import { FOCUS_RING } from "./ui";
 
 export interface HallOfFameModalProps {
   bundle: GameBundle;
   dexIndex: DerivedDexIndex;
   run: RunState;
   championTrainerId: string | null;
-  onSaveAndView: (
-    record: HallOfFameRecord,
-    exportOptions: WinningRunExportOptions | null,
-  ) => void;
+  onSaveAndView: (record: HallOfFameRecord, exportOptions: WinningRunExportOptions | null) => void;
   onClose: () => void;
 }
 
-const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 const MAX_TEAM_SIZE = 6;
+const EXPORT_TOGGLES: Array<{ key: keyof WinningRunExportOptions; label: string }> = [
+  { key: "includeBuilds", label: "Include movesets, abilities, natures & held items" },
+  { key: "includeBosses", label: "Include boss-by-boss winning teams & MVPs" },
+  { key: "includeDeaths", label: "Include graveyard / death log" },
+];
 
-/**
- * Celebratory Hall of Fame modal shown when the Champion / final gauntlet is defeated.
- * Lets the player confirm their winning team & survival states, optionally export stats JSON,
- * and proceed directly to the persistent Hall of Fame tab.
- */
-export function HallOfFameModal({
-  bundle,
-  dexIndex,
-  run,
-  championTrainerId,
-  onSaveAndView,
-  onClose,
-}: HallOfFameModalProps): ReactElement {
+export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSaveAndView, onClose }: HallOfFameModalProps): ReactElement {
   const existingHof = run.hallOfFame;
-
-  const [team, setTeam] = useState<HallOfFameMember[]>(() =>
-    existingHof?.team.length ? existingHof.team : buildDefaultHallOfFameTeam(run),
-  );
+  const [team, setTeam] = useState<HallOfFameMember[]>(() => existingHof?.team.length ? existingHof.team : buildDefaultHallOfFameTeam(run));
   const [notes, setNotes] = useState<string>(existingHof?.notes ?? "");
   const [showRosterPicker, setShowRosterPicker] = useState(false);
-  const [exportOptions, setExportOptions] = useState<WinningRunExportOptions>(
-    DEFAULT_WINNING_RUN_EXPORT_OPTIONS,
-  );
+  const [exportOptions, setExportOptions] = useState<WinningRunExportOptions>(DEFAULT_WINNING_RUN_EXPORT_OPTIONS);
 
   const teamLocationSet = useMemo(() => new Set(team.map((m) => m.locationId)), [team]);
 
   const availableRoster = useMemo(() => {
-    const items: Array<{
-      locationId: string;
-      pokemonSlug: string;
-      nickname: string;
-      speciesName: string;
-      level: number | null;
-      status: string;
-      member: HallOfFameMember;
-    }> = [];
-
-    for (const [locationId, rec] of Object.entries(run.encounters)) {
-      if (rec.outcome !== "caught" || !rec.pokemonSlug) continue;
-      if (teamLocationSet.has(locationId)) continue;
-      const speciesName = bundle.pokemon[rec.pokemonSlug]?.display_name ?? titleCaseSlug(rec.pokemonSlug);
-      items.push({
+    const rank = (s: string) => (s === "party" ? 0 : s === "box" ? 1 : 2);
+    return Object.entries(run.encounters)
+      .filter(([locId, rec]) => rec.outcome === "caught" && Boolean(rec.pokemonSlug) && !teamLocationSet.has(locId))
+      .map(([locationId, rec]) => ({
         locationId,
-        pokemonSlug: rec.pokemonSlug,
+        pokemonSlug: rec.pokemonSlug!,
         nickname: rec.nickname.trim(),
-        speciesName,
+        speciesName: bundle.pokemon[rec.pokemonSlug!]?.display_name ?? titleCaseSlug(rec.pokemonSlug!),
         level: rec.level,
         status: rec.status,
         member: {
           locationId,
-          pokemonSlug: rec.pokemonSlug,
+          pokemonSlug: rec.pokemonSlug!,
           nickname: rec.nickname,
           level: rec.level,
           survivedGauntlet: rec.status !== "dead",
@@ -86,15 +56,9 @@ export function HallOfFameModal({
           nature: rec.nature ?? null,
           heldItem: rec.heldItem ?? null,
           moves: rec.moves ? [...rec.moves] : [],
-        },
-      });
-    }
-
-    items.sort((a, b) => {
-      const rank = (s: string) => (s === "party" ? 0 : s === "box" ? 1 : 2);
-      return rank(a.status) - rank(b.status) || (b.level ?? 0) - (a.level ?? 0);
-    });
-    return items;
+        } satisfies HallOfFameMember,
+      }))
+      .sort((a, b) => rank(a.status) - rank(b.status) || (b.level ?? 0) - (a.level ?? 0));
   }, [bundle.pokemon, run.encounters, teamLocationSet]);
 
   const { badgesEarned, totalBadges, caughtCount, totalDeaths } = useMemo(() => {
@@ -106,41 +70,14 @@ export function HallOfFameModal({
         if (rec.status === "dead") dead += 1;
       }
     }
-    const extraGauntletDeaths = team.filter((m) => {
-      if (m.survivedGauntlet) return false;
-      const rec = run.encounters[m.locationId];
-      return !rec || rec.status !== "dead";
-    }).length;
+    const extraDeaths = team.filter((m) => !m.survivedGauntlet && run.encounters[m.locationId]?.status !== "dead").length;
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
       totalBadges: dexIndex.gymLeaders.length || 8,
       caughtCount: caught,
-      totalDeaths: dead + extraGauntletDeaths,
+      totalDeaths: dead + extraDeaths,
     };
   }, [dexIndex, run.beatenTrainers, run.encounters, team]);
-
-  const toggleSurvival = (locationId: string): void => {
-    setTeam((prev) =>
-      prev.map((m) =>
-        m.locationId === locationId
-          ? { ...m, survivedGauntlet: !m.survivedGauntlet }
-          : m,
-      ),
-    );
-  };
-
-  const removeMember = (locationId: string): void => {
-    setTeam((prev) => prev.filter((m) => m.locationId !== locationId));
-  };
-
-  const addMember = (member: HallOfFameMember): void => {
-    setTeam((prev) => {
-      if (prev.length >= MAX_TEAM_SIZE) {
-        return [...prev.slice(0, MAX_TEAM_SIZE - 1), member];
-      }
-      return [...prev, member];
-    });
-  };
 
   const buildRecord = (): HallOfFameRecord => ({
     completedAt: existingHof?.completedAt ?? new Date().toISOString(),
@@ -148,6 +85,12 @@ export function HallOfFameModal({
     ...(notes.trim() ? { notes: notes.trim() } : {}),
     team,
   });
+
+  const statSummary = [
+    { label: "Badges", value: `${badgesEarned}/${totalBadges}`, cls: "text-slate-900" },
+    { label: "Deaths", value: totalDeaths, cls: "text-rose-600" },
+    { label: "Caught", value: caughtCount, cls: "text-slate-900" },
+  ];
 
   return (
     <ModalShell
@@ -169,59 +112,31 @@ export function HallOfFameModal({
                   <span className="text-slate-400">·</span>
                   <span className="font-semibold text-slate-600">{bundle.meta.name}</span>
                 </div>
-                <h2
-                  id="hall-of-fame-modal-title"
-                  className="mt-0.5 truncate text-lg font-extrabold text-slate-900"
-                >
-                  {run.name} — Champion!
-                </h2>
+                <h2 id="hall-of-fame-modal-title" className="mt-0.5 truncate text-lg font-extrabold text-slate-900">{run.name} — Champion!</h2>
                 {run.rules.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {run.rules.slice(0, 5).map((ruleSlug) => (
-                      <span
-                        key={ruleSlug}
-                        className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
-                      >
+                      <span key={ruleSlug} className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
                         {KNOWN_RULES[ruleSlug]?.label ?? titleCaseSlug(ruleSlug)}
                       </span>
                     ))}
                     {run.rules.length > 5 && (
-                      <span className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
-                        +{run.rules.length - 5} more
-                      </span>
+                      <span className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">+{run.rules.length - 5} more</span>
                     )}
                   </div>
                 )}
               </div>
             </div>
-
             <div className="flex items-start gap-2 self-end sm:self-start">
               <div className="grid grid-cols-3 gap-1.5 text-center">
-                <div className="rounded-lg border border-slate-200/80 bg-white/90 px-2.5 py-1.5">
-                  <div className="text-sm font-extrabold text-slate-900 tabular-nums">
-                    {badgesEarned}/{totalBadges}
+                {statSummary.map((s) => (
+                  <div key={s.label} className="rounded-lg border border-slate-200/80 bg-white/90 px-2.5 py-1.5">
+                    <div className={`text-sm font-extrabold tabular-nums ${s.cls}`}>{s.value}</div>
+                    <div className="text-[10px] font-medium text-slate-500">{s.label}</div>
                   </div>
-                  <div className="text-[10px] font-medium text-slate-500">Badges</div>
-                </div>
-                <div className="rounded-lg border border-slate-200/80 bg-white/90 px-2.5 py-1.5">
-                  <div className="text-sm font-extrabold text-rose-600 tabular-nums">
-                    {totalDeaths}
-                  </div>
-                  <div className="text-[10px] font-medium text-slate-500">Deaths</div>
-                </div>
-                <div className="rounded-lg border border-slate-200/80 bg-white/90 px-2.5 py-1.5">
-                  <div className="text-sm font-extrabold text-slate-900 tabular-nums">
-                    {caughtCount}
-                  </div>
-                  <div className="text-[10px] font-medium text-slate-500">Caught</div>
-                </div>
+                ))}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close Hall of Fame modal"
-                className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/80 hover:text-slate-700 ${FOCUS_RING}`}
-              >
+              <button type="button" onClick={onClose} aria-label="Close Hall of Fame modal" className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/80 hover:text-slate-700 ${FOCUS_RING}`}>
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -230,27 +145,15 @@ export function HallOfFameModal({
       }
       footer={
         <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            className={`cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-500 transition hover:text-slate-900 ${FOCUS_RING}`}
-          >
+          <button type="button" onClick={onClose} className={`cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium text-slate-500 transition hover:text-slate-900 ${FOCUS_RING}`}>
             Close &amp; keep browsing
           </button>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => onSaveAndView(buildRecord(), null)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 ${FOCUS_RING}`}
-            >
+            <button type="button" onClick={() => onSaveAndView(buildRecord(), null)} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 ${FOCUS_RING}`}>
               <span>Save &amp; Open Hall of Fame</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => onSaveAndView(buildRecord(), exportOptions)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}
-            >
+            <button type="button" onClick={() => onSaveAndView(buildRecord(), exportOptions)} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Save, Export JSON &amp; View</span>
             </button>
@@ -261,19 +164,11 @@ export function HallOfFameModal({
       <div className="space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Final Gauntlet Team ({team.length}/{MAX_TEAM_SIZE})
-            </h3>
-            <p className="text-xs text-slate-500">
-              Pre-filled from your active party. Click a status pill if a Pokémon fell during the Elite Four or Champion battle.
-            </p>
+            <h3 className="text-sm font-bold text-slate-900">Final Gauntlet Team ({team.length}/{MAX_TEAM_SIZE})</h3>
+            <p className="text-xs text-slate-500">Pre-filled from your active party. Click a status pill if a Pokémon fell during the Elite Four or Champion battle.</p>
           </div>
           {availableRoster.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowRosterPicker((prev) => !prev)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
-            >
+            <button type="button" onClick={() => setShowRosterPicker((p) => !p)} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{showRosterPicker ? "Hide Roster Picker" : "Add / Swap from Roster"}</span>
             </button>
@@ -290,75 +185,36 @@ export function HallOfFameModal({
               const pokemon = bundle.pokemon[member.pokemonSlug];
               const speciesName = pokemon?.display_name ?? titleCaseSlug(member.pokemonSlug);
               const displayLabel = member.nickname.trim() || speciesName;
-              const heldItemLabel = member.heldItem
-                ? (bundle.items[member.heldItem]?.name ?? titleCaseSlug(member.heldItem))
-                : null;
+              const heldItemLabel = member.heldItem ? (bundle.items[member.heldItem]?.name ?? titleCaseSlug(member.heldItem)) : null;
 
               return (
-                <div
-                  key={member.locationId}
-                  className={`relative flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition ${
-                    member.survivedGauntlet
-                      ? "border-slate-200 bg-slate-50/60"
-                      : "border-rose-200 bg-rose-50/50"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => removeMember(member.locationId)}
-                    title={`Remove ${displayLabel} from Hall of Fame team`}
-                    aria-label={`Remove ${displayLabel}`}
-                    className={`absolute top-2 right-2 cursor-pointer rounded p-0.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 ${FOCUS_RING}`}
-                  >
+                <div key={member.locationId} className={`relative flex flex-col justify-between gap-2.5 rounded-xl border p-3 transition ${member.survivedGauntlet ? "border-slate-200 bg-slate-50/60" : "border-rose-200 bg-rose-50/50"}`}>
+                  <button type="button" onClick={() => setTeam((p) => p.filter((m) => m.locationId !== member.locationId))} title={`Remove ${displayLabel} from Hall of Fame team`} aria-label={`Remove ${displayLabel}`} className={`absolute top-2 right-2 cursor-pointer rounded p-0.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 ${FOCUS_RING}`}>
                     <X className="h-3 w-3" />
                   </button>
-
                   <div className="flex items-start gap-2.5 pr-4">
                     <div className="shrink-0">
-                      {pokemon ? (
-                        <PokemonBoxIcon pokemon={pokemon} />
-                      ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-200 text-[10px] font-bold text-slate-600">
-                          {speciesName.slice(0, 2).toUpperCase()}
-                        </div>
+                      {pokemon ? <PokemonBoxIcon pokemon={pokemon} /> : (
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-200 text-[10px] font-bold text-slate-600">{speciesName.slice(0, 2).toUpperCase()}</div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-1">
-                        <span className="truncate text-xs font-bold text-slate-900">
-                          {displayLabel}
-                        </span>
-                        {member.level !== null && (
-                          <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-500 tabular-nums">
-                            Lv.{member.level}
-                          </span>
-                        )}
+                        <span className="truncate text-xs font-bold text-slate-900">{displayLabel}</span>
+                        {member.level !== null && <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-500 tabular-nums">Lv.{member.level}</span>}
                       </div>
-                      {member.nickname.trim() && (
-                        <div className="truncate text-[11px] text-slate-500">{speciesName}</div>
-                      )}
+                      {member.nickname.trim() && <div className="truncate text-[11px] text-slate-500">{speciesName}</div>}
                       {pokemon && pokemon.types.length > 0 && (
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {pokemon.types.map((t) => (
-                            <TypeBadge key={t} type={t} size="xs" />
-                          ))}
-                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
                       )}
                     </div>
                   </div>
-
                   <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 text-[11px]">
-                    <span className="truncate text-slate-500">
-                      {heldItemLabel ?? "No held item"}
-                    </span>
+                    <span className="truncate text-slate-500">{heldItemLabel ?? "No held item"}</span>
                     <button
                       type="button"
-                      onClick={() => toggleSurvival(member.locationId)}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${FOCUS_RING} ${
-                        member.survivedGauntlet
-                          ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                          : "bg-rose-100 text-rose-700 hover:bg-rose-200"
-                      }`}
+                      onClick={() => setTeam((prev) => prev.map((m) => (m.locationId === member.locationId ? { ...m, survivedGauntlet: !m.survivedGauntlet } : m)))}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${FOCUS_RING} ${member.survivedGauntlet ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"}`}
                     >
                       {!member.survivedGauntlet && <Skull className="h-3 w-3" aria-hidden="true" />}
                       <span>{member.survivedGauntlet ? "Survived" : "Fell in E4"}</span>
@@ -373,49 +229,30 @@ export function HallOfFameModal({
         {showRosterPicker && availableRoster.length > 0 && (
           <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">
-                {team.length >= MAX_TEAM_SIZE
-                  ? "Click a Pokémon to swap into Slot 6"
-                  : "Click a Pokémon to add to the Hall of Fame team"}
-              </span>
-              <span className="text-[11px] text-slate-500">
-                {availableRoster.length} available
-              </span>
+              <span className="font-semibold text-slate-800">{team.length >= MAX_TEAM_SIZE ? "Click a Pokémon to swap into Slot 6" : "Click a Pokémon to add to the Hall of Fame team"}</span>
+              <span className="text-[11px] text-slate-500">{availableRoster.length} available</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {availableRoster.map((item) => {
-                const pokemon = bundle.pokemon[item.pokemonSlug];
-                return (
-                  <button
-                    key={item.locationId}
-                    type="button"
-                    onClick={() => addMember(item.member)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/60 ${FOCUS_RING}`}
-                  >
-                    {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-                    <span>
-                      {item.nickname ? `${item.nickname} (${item.speciesName})` : item.speciesName}
-                    </span>
-                    {item.level !== null && (
-                      <span className="text-[11px] text-slate-400 tabular-nums">
-                        Lv.{item.level}
-                      </span>
-                    )}
-                    {item.status === "dead" && (
-                      <span className="text-[10px] font-semibold text-rose-600">RIP</span>
-                    )}
-                  </button>
-                );
-              })}
+              {availableRoster.map((item) => (
+                <button
+                  key={item.locationId}
+                  type="button"
+                  onClick={() => setTeam((prev) => (prev.length >= MAX_TEAM_SIZE ? [...prev.slice(0, MAX_TEAM_SIZE - 1), item.member] : [...prev, item.member]))}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/60 ${FOCUS_RING}`}
+                >
+                  {bundle.pokemon[item.pokemonSlug] && <PokemonBoxIcon pokemon={bundle.pokemon[item.pokemonSlug]} />}
+                  <span>{item.nickname ? `${item.nickname} (${item.speciesName})` : item.speciesName}</span>
+                  {item.level !== null && <span className="text-[11px] text-slate-400 tabular-nums">Lv.{item.level}</span>}
+                  {item.status === "dead" && <span className="text-[10px] font-semibold text-rose-600">RIP</span>}
+                </button>
+              ))}
             </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="hof-modal-notes" className="block text-xs font-semibold text-slate-700">
-              Champion Run Notes (optional)
-            </label>
+            <label htmlFor="hof-modal-notes" className="block text-xs font-semibold text-slate-700">Champion Run Notes (optional)</label>
             <textarea
               id="hof-modal-notes"
               rows={2}
@@ -425,45 +262,20 @@ export function HallOfFameModal({
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
-
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">
-              Stats Export Options (<code className="font-mono text-[11px]">lockelab-winning-run/v1</code>)
-            </div>
+            <div className="text-xs font-semibold text-slate-700">Stats Export Options (<code className="font-mono text-[11px]">lockelab-winning-run/v1</code>)</div>
             <div className="space-y-1.5 text-xs text-slate-600">
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={exportOptions.includeBuilds}
-                  onChange={(e) =>
-                    setExportOptions((prev) => ({ ...prev, includeBuilds: e.target.checked }))
-                  }
-                  className="h-3.5 w-3.5 rounded accent-indigo-600"
-                />
-                <span>Include movesets, abilities, natures &amp; held items</span>
-              </label>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={exportOptions.includeBosses}
-                  onChange={(e) =>
-                    setExportOptions((prev) => ({ ...prev, includeBosses: e.target.checked }))
-                  }
-                  className="h-3.5 w-3.5 rounded accent-indigo-600"
-                />
-                <span>Include boss-by-boss winning teams &amp; MVPs</span>
-              </label>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={exportOptions.includeDeaths}
-                  onChange={(e) =>
-                    setExportOptions((prev) => ({ ...prev, includeDeaths: e.target.checked }))
-                  }
-                  className="h-3.5 w-3.5 rounded accent-indigo-600"
-                />
-                <span>Include graveyard / death log</span>
-              </label>
+              {EXPORT_TOGGLES.map(({ key, label }) => (
+                <label key={key} className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={exportOptions[key]}
+                    onChange={(e) => setExportOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
+                    className="h-3.5 w-3.5 rounded accent-indigo-600"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
             </div>
           </div>
         </div>

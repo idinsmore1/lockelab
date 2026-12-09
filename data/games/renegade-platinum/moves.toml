@@ -1,0 +1,558 @@
+# Move changes and additions in Pokémon Renegade Platinum.
+# Gen 1-4 moves are updated to USUM values plus Renegade Platinum balance buffs,
+# and 11 later-gen moves replace unused moves.
+
+[acid-armor]
+pp = 20
+
+[air-cutter]
+power = 60
+
+[air-slash]
+pp = 15
+
+[assurance]
+power = 60
+
+[aura-sphere]
+power = 80
+
+[aurora-beam]
+power = 75
+pp = 15
+
+[barrier]
+pp = 20
+
+[bide]
+power = 1
+
+[bind]
+accuracy = 85
+
+[blaze-kick]
+power = 90
+accuracy = 100
+
+[blizzard]
+power = 110
+
+[bone-rush]
+accuracy = 90
+
+[bubble]
+power = 40
+
+[bubble-beam]
+power = 75
+pp = 15
+
+[bullet-seed]
+power = 25
+
+[charm]
+type = "fairy"
+
+[chatter]
+power = 90
+pp = 15
+
+[clamp]
+accuracy = 85
+pp = 15
+
+[cotton-spore]
+accuracy = 100
+
+[counter]
+power = 1
+
+[covet]
+power = 60
+pp = 25
+
+[crabhammer]
+power = 100
+accuracy = 90
+
+[cross-poison]
+power = 90
+pp = 15
+
+[crush-grip]
+power = 1
+
+[curse]
+type = "ghost"
+
+[cut]
+type = "grass"
+power = 60
+accuracy = 100
+pp = 25
+short_effect = "Has an increased chance for a critical hit."
+
+[dark-void]
+accuracy = 50
+
+[disable]
+accuracy = 100
+
+[doom-desire]
+power = 140
+accuracy = 100
+
+[draco-meteor]
+power = 130
+
+[dragon-pulse]
+power = 85
+
+[dragon-rage]
+power = 1
+
+[drain-punch]
+power = 75
+pp = 10
+
+[endeavor]
+power = 1
+
+[energy-ball]
+power = 90
+
+[extrasensory]
+pp = 20
+
+[fire-blast]
+power = 110
+
+[fire-spin]
+power = 35
+accuracy = 85
+
+[fissure]
+power = 1
+
+[flail]
+power = 1
+
+[flame-wheel]
+power = 75
+pp = 15
+
+[flamethrower]
+power = 90
+
+[fling]
+power = 1
+
+[fly]
+power = 100
+accuracy = 100
+
+[follow-me]
+priority = 2
+
+[frustration]
+power = 1
+
+[fury-cutter]
+power = 40
+
+[future-sight]
+power = 120
+accuracy = 100
+pp = 10
+
+[giga-drain]
+power = 75
+
+[glare]
+accuracy = 100
+
+[grass-knot]
+power = 1
+
+[growth]
+pp = 20
+
+[guillotine]
+power = 1
+
+[gunk-shot]
+accuracy = 80
+
+[gyro-ball]
+power = 1
+
+[heat-wave]
+power = 95
+
+[high-jump-kick]
+power = 130
+pp = 10
+
+[hydro-pump]
+power = 110
+
+[ice-beam]
+power = 90
+
+[icicle-spear]
+power = 25
+
+[jump-kick]
+power = 100
+pp = 10
+
+[knock-off]
+power = 65
+
+[last-resort]
+power = 140
+
+[leaf-storm]
+power = 130
+
+[leech-life]
+power = 80
+pp = 10
+
+[lick]
+power = 30
+
+[low-kick]
+power = 1
+
+[magma-storm]
+power = 100
+accuracy = 75
+
+[magnitude]
+power = 1
+
+[metal-burst]
+power = 1
+
+[meteor-mash]
+power = 90
+accuracy = 90
+
+[mind-reader]
+pp = 5
+
+[minimize]
+pp = 10
+
+[mirror-coat]
+power = 1
+
+[moonlight]
+type = "fairy"
+
+[muddy-water]
+power = 90
+
+[natural-gift]
+power = 1
+
+[needle-arm]
+power = 90
+
+[night-shade]
+power = 1
+
+[outrage]
+pp = 10
+
+[overheat]
+power = 130
+
+[petal-dance]
+power = 120
+pp = 10
+
+[pin-missile]
+power = 25
+accuracy = 95
+
+[poison-fang]
+power = 65
+accuracy = 95
+
+[poison-gas]
+accuracy = 90
+
+[poison-tail]
+power = 90
+pp = 15
+
+[power-gem]
+power = 80
+
+[present]
+power = 1
+
+[psycho-shift]
+accuracy = 100
+
+[psywave]
+power = 1
+accuracy = 100
+
+[punishment]
+power = 1
+
+[return]
+power = 1
+
+[reversal]
+power = 1
+
+[rock-blast]
+accuracy = 90
+
+[rock-climb]
+type = "rock"
+power = 80
+accuracy = 95
+pp = 10
+
+[rock-smash]
+power = 60
+
+[rock-tomb]
+power = 60
+accuracy = 95
+pp = 15
+
+[sand-tomb]
+power = 35
+accuracy = 85
+
+[scary-face]
+accuracy = 100
+
+[seismic-toss]
+power = 1
+
+[shadow-claw]
+power = 80
+
+[shadow-punch]
+power = 80
+pp = 15
+
+[sheer-cold]
+power = 1
+
+[skull-bash]
+power = 130
+pp = 10
+
+[sludge]
+power = 75
+pp = 15
+
+[smelling-salts]
+power = 70
+
+[smog]
+power = 30
+
+[snore]
+power = 50
+
+[sonic-boom]
+power = 1
+
+[spit-up]
+power = 1
+
+[strength]
+power = 100
+short_effect = "Has a 10% chance to raise the user's Attack by one stage."
+
+[submission]
+pp = 20
+
+[sucker-punch]
+power = 70
+
+[super-fang]
+power = 1
+
+[surf]
+power = 90
+
+[swagger]
+accuracy = 85
+
+[sweet-kiss]
+type = "fairy"
+
+[swords-dance]
+pp = 20
+
+[tackle]
+power = 40
+accuracy = 100
+
+[tailwind]
+pp = 15
+
+[thief]
+power = 60
+pp = 25
+
+[thrash]
+power = 120
+pp = 10
+
+[thunder]
+power = 110
+
+[thunder-wave]
+accuracy = 90
+
+[thunderbolt]
+power = 90
+
+[toxic]
+accuracy = 90
+
+[trump-card]
+power = 1
+
+[uproar]
+power = 90
+
+[vine-whip]
+power = 45
+pp = 25
+
+[wake-up-slap]
+power = 70
+
+[whirlpool]
+power = 35
+accuracy = 85
+
+[will-o-wisp]
+accuracy = 85
+
+[wrap]
+accuracy = 90
+
+[wring-out]
+power = 1
+
+[bulldoze]
+name = "Bulldoze"
+type = "ground"
+category = "physical"
+power = 60
+accuracy = 100
+pp = 20
+priority = 0
+short_effect = "Has a 100% chance to lower the target's Speed by one stage."
+
+[dazzling-gleam]
+name = "Dazzling Gleam"
+type = "fairy"
+category = "special"
+power = 80
+accuracy = 100
+pp = 10
+priority = 0
+short_effect = "Inflicts regular damage with no additional effect."
+
+[disarming-voice]
+name = "Disarming Voice"
+type = "fairy"
+category = "special"
+power = 50
+pp = 15
+priority = 0
+short_effect = "Never misses."
+
+[draining-kiss]
+name = "Draining Kiss"
+type = "fairy"
+category = "special"
+power = 75
+accuracy = 100
+pp = 10
+priority = 0
+short_effect = "Drains 50% of the damage inflicted to heal the user."
+
+[drill-run]
+name = "Drill Run"
+type = "ground"
+category = "physical"
+power = 80
+accuracy = 95
+pp = 10
+priority = 0
+short_effect = "Has an increased chance for a critical hit."
+
+[hurricane]
+name = "Hurricane"
+type = "flying"
+category = "special"
+power = 110
+accuracy = 70
+pp = 10
+priority = 0
+short_effect = "Inflicts regular damage with no additional effect. Never misses in rain."
+
+[icicle-crash]
+name = "Icicle Crash"
+type = "ice"
+category = "physical"
+power = 85
+accuracy = 90
+pp = 10
+priority = 0
+short_effect = "Has a 30% chance to make the target flinch."
+
+[moonblast]
+name = "Moonblast"
+type = "fairy"
+category = "special"
+power = 95
+accuracy = 100
+pp = 15
+priority = 0
+short_effect = "Has a 30% chance to lower the target's Special Attack by one stage."
+
+[play-rough]
+name = "Play Rough"
+type = "fairy"
+category = "physical"
+power = 90
+accuracy = 90
+pp = 10
+priority = 0
+short_effect = "Has a 10% chance to lower the target's Attack by one stage."
+
+[scald]
+name = "Scald"
+type = "water"
+category = "special"
+power = 80
+accuracy = 100
+pp = 15
+priority = 0
+short_effect = "Has a 30% chance to burn the target. Thaws the user if frozen."
+
+[wild-charge]
+name = "Wild Charge"
+type = "electric"
+category = "physical"
+power = 100
+accuracy = 100
+pp = 15
+priority = 0
+short_effect = "User receives 1/4 the damage it inflicts in recoil."

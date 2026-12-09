@@ -10,10 +10,6 @@ export interface UseGameBundleResult {
   setBundle: (bundle: GameBundle | null) => void;
 }
 
-/**
- * Loads the game catalog on mount and fetches the active run's GameBundle
- * whenever `activeGameId` changes.
- */
 export function useGameBundle(activeGameId: string | null): UseGameBundleResult {
   const [catalog, setCatalog] = useState<GameCatalog | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -47,7 +43,6 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
       setBundle(null);
       return;
     }
-
     let cancelled = false;
     setBundleError(null);
     setBundle((prev) => (prev?.meta.id === activeGameId ? prev : null));
@@ -66,7 +61,7 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
     };
   }, [catalog, activeGameId]);
 
-  const matchingBundle = bundle && activeGameId && bundle.meta.id === activeGameId ? bundle : null;
-
+  const matchingBundle =
+    bundle && activeGameId && bundle.meta.id === activeGameId ? bundle : null;
   return { catalog, catalogError, bundle: matchingBundle, bundleError, setBundle };
 }

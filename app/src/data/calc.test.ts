@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { GameBundle } from "../types/bundle.ts";
 import type { EncounterRecord } from "../types/run.ts";
 import {
   buildCalcStateFromEncounter,
@@ -15,20 +12,10 @@ import {
   type CalcPokemonState,
 } from "./calc.ts";
 import { MAX_IV_SPREAD, ZERO_SPREAD } from "./stats.ts";
+import { loadTestBundle } from "./testBundle.ts";
 
-const platinumBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/platinum.json"),
-    "utf8",
-  ),
-) as GameBundle;
-
-const renegadeDemoBundle = JSON.parse(
-  readFileSync(
-    path.resolve(__dirname, "../../../dist/games/renegade-platinum-demo.json"),
-    "utf8",
-  ),
-) as GameBundle;
+const platinumBundle = loadTestBundle("platinum");
+const renegadeDemoBundle = loadTestBundle("renegade-platinum-demo");
 
 describe("calculateMatchup (vanilla Platinum)", () => {
   it("calculates Starly Lv. 12 vs Roark's Cranidos Lv. 14 accurately", () => {
@@ -457,5 +444,232 @@ describe("state builders and edge cases", () => {
       const formMatchup = calculateMatchup(platinumBundle, formMon, starly);
       expect(formMatchup.playerMaxHp).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("ROM hack calc accuracy patches", () => {
+  const renPlatBundle = loadTestBundle("renegade-platinum");
+  const radRedBundle = loadTestBundle("radical-red");
+  const runAndBunBundle = loadTestBundle("run-and-bun");
+
+  it("applies Gen 4 2.0x crits on Gen 4 + Fairy hacks (Renegade Platinum)", () => {
+    const togekiss: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "togekiss", 50),
+      ability: "serene-grace",
+      moves: ["moonblast"],
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50),
+      ability: "immunity",
+      moves: ["body-slam"],
+    };
+
+    const normal = calculateMatchup(renPlatBundle, togekiss, snorlax).playerMoves[0];
+    const crit = calculateMatchup(renPlatBundle, togekiss, snorlax, {
+      ...DEFAULT_FIELD_STATE,
+      isCrit: true,
+    }).playerMoves[0];
+
+    // Gen 4 crit should be ~2.0x non-crit (not Gen 6's 1.5x).
+    const ratio = crit.maxDamage / normal.maxDamage;
+    expect(ratio).toBeGreaterThan(1.9);
+    expect(ratio).toBeLessThan(2.1);
+    expect(crit.fullDesc).toContain("Gen 4 2x crit");
+  });
+
+  it("applies Frostbite (fbt) 0.5x Special damage without affecting Physical moves (Run & Bun)", () => {
+    const blaziken: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "blaziken", 50),
+      ability: "blaze",
+      moves: ["flamethrower", "blaze-kick"],
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "snorlax", 50),
+      ability: "immunity",
+      moves: ["body-slam"],
+    };
+
+    const healthy = calculateMatchup(runAndBunBundle, blaziken, snorlax);
+    const frostbitten = calculateMatchup(
+      runAndBunBundle,
+      { ...blaziken, status: "fbt" },
+      snorlax,
+    );
+
+    // Special move halved by Frostbite
+    expect(frostbitten.playerMoves[0].maxDamage).toBeCloseTo(healthy.playerMoves[0].maxDamage * 0.5, -1);
+    expect(frostbitten.playerMoves[0].maxDamage).toBeLessThan(healthy.playerMoves[0].maxDamage * 0.6);
+    // Physical move unaffected
+    expect(frostbitten.playerMoves[1].maxDamage).toBe(healthy.playerMoves[1].maxDamage);
+  });
+
+  it("applies Radical Red custom ability multipliers, immunities, and speed boosts", () => {
+    const baseDefender: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 50),
+      ability: "immunity",
+      moves: ["flamethrower"],
+    };
+
+    // Feline Prowess (2x SpA) & Sage Power (1.5x SpA)
+    const mewBase: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "mew", 50),
+      ability: "synchronize",
+      moves: ["psychic"],
+    };
+    const basePsychic = calculateMatchup(radRedBundle, mewBase, baseDefender).playerMoves[0].maxDamage;
+    const felinePsychic = calculateMatchup(
+      radRedBundle,
+      { ...mewBase, ability: "feline-prowess" },
+      baseDefender,
+    ).playerMoves[0].maxDamage;
+    const sagePsychic = calculateMatchup(
+      radRedBundle,
+      { ...mewBase, ability: "sage-power" },
+      baseDefender,
+    ).playerMoves[0].maxDamage;
+
+    expect(felinePsychic).toBe(basePsychic * 2);
+    expect(sagePsychic).toBe(Math.round(basePsychic * 1.5));
+
+    // Striker (1.3x kicking moves)
+    const kickBase: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "hitmonlee", 50),
+      ability: "limber",
+      moves: ["blaze-kick"],
+    };
+    const kickNormal = calculateMatchup(radRedBundle, kickBase, baseDefender).playerMoves[0].maxDamage;
+    const kickStriker = calculateMatchup(
+      radRedBundle,
+      { ...kickBase, ability: "striker" },
+      baseDefender,
+    ).playerMoves[0].maxDamage;
+    expect(kickStriker).toBe(Math.round(kickNormal * 1.3));
+
+    // Bull Rush (1.2x power & 1.5x Speed)
+    const bullNormal = calculateMatchup(radRedBundle, kickBase, baseDefender);
+    const bullBoosted = calculateMatchup(
+      radRedBundle,
+      { ...kickBase, ability: "bull-rush" },
+      baseDefender,
+    );
+    expect(bullBoosted.playerSpeed).toBe(Math.floor(bullNormal.playerSpeed * 1.5));
+    expect(bullBoosted.playerMoves[0].maxDamage).toBe(Math.round(bullNormal.playerMoves[0].maxDamage * 1.2));
+
+    // Blubber Defense (Multiscale clone: 0.5x at full HP, normal at 90% HP)
+    const blubberFull = calculateMatchup(
+      radRedBundle,
+      mewBase,
+      { ...baseDefender, ability: "blubber-defense", curHpPercent: 100 },
+    ).playerMoves[0].maxDamage;
+    const blubberChipped = calculateMatchup(
+      radRedBundle,
+      mewBase,
+      { ...baseDefender, ability: "blubber-defense", curHpPercent: 90 },
+    ).playerMoves[0].maxDamage;
+    expect(blubberFull).toBeLessThan(blubberChipped * 0.6);
+
+    // Cash Splash (Water Bubble clone: 2x Water, 0.5x incoming Fire)
+    const waterAttacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "mew", 50),
+      ability: "synchronize",
+      moves: ["surf"],
+    };
+    const surfBase = calculateMatchup(radRedBundle, waterAttacker, baseDefender);
+    const surfCash = calculateMatchup(
+      radRedBundle,
+      { ...waterAttacker, ability: "cash-splash" },
+      baseDefender,
+    );
+    expect(surfCash.playerMoves[0].maxDamage).toBeGreaterThan(surfBase.playerMoves[0].maxDamage * 1.8);
+    expect(surfCash.opponentMoves[0].maxDamage).toBeLessThan(surfBase.opponentMoves[0].maxDamage * 0.6);
+
+    // Mountaineer (Rock immunity, bypassed by Mold Breaker)
+    const rockAttacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "tyranitar", 50),
+      ability: "unnerve",
+      moves: ["stone-edge"],
+    };
+    const rockImmune = calculateMatchup(
+      radRedBundle,
+      rockAttacker,
+      { ...baseDefender, ability: "mountaineer" },
+    ).playerMoves[0];
+    const rockMoldBreaker = calculateMatchup(
+      radRedBundle,
+      { ...rockAttacker, ability: "mold-breaker" },
+      { ...baseDefender, ability: "mountaineer" },
+    ).playerMoves[0];
+    expect(rockImmune.maxDamage).toBe(0);
+    expect(rockMoldBreaker.maxDamage).toBeGreaterThan(0);
+
+    // Primal Armor (0.5x incoming SE) & Fatal Precision (1.2x outgoing SE)
+    const fightAttacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "mew", 50),
+      ability: "synchronize",
+      moves: ["aura-sphere"],
+    };
+    const seBase = calculateMatchup(radRedBundle, fightAttacker, baseDefender).playerMoves[0].maxDamage;
+    const sePrimal = calculateMatchup(
+      radRedBundle,
+      fightAttacker,
+      { ...baseDefender, ability: "primal-armor" },
+    ).playerMoves[0].maxDamage;
+    const seFatal = calculateMatchup(
+      radRedBundle,
+      { ...fightAttacker, ability: "fatal-precision" },
+      baseDefender,
+    ).playerMoves[0].maxDamage;
+    expect(sePrimal).toBe(Math.round(seBase * 0.5));
+    expect(seFatal).toBe(Math.round(seBase * 1.2));
+
+    // ORAORAORAORA! (1.5x punching moves, 2 hits)
+    const punchAttacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "machamp", 50),
+      ability: "no-guard",
+      moves: ["ice-punch"],
+    };
+    const punchBase = calculateMatchup(radRedBundle, punchAttacker, baseDefender).playerMoves[0].maxDamage;
+    const punchOra = calculateMatchup(
+      radRedBundle,
+      { ...punchAttacker, ability: "oraoraoraora" },
+      baseDefender,
+    ).playerMoves[0];
+    expect(punchOra.maxDamage).toBe(Math.round(punchBase * 1.5));
+    expect(punchOra.hits).toBe(2);
+
+    // Bone Zone (ignores Flying immunity on Bonemerang)
+    const marowak: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "marowak", 50),
+      ability: "rock-head",
+      moves: ["bonemerang"],
+    };
+    const pidgeot: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "pidgeot", 50),
+      ability: "keen-eye",
+      moves: ["air-slash"],
+    };
+    const boneBlocked = calculateMatchup(radRedBundle, marowak, pidgeot).playerMoves[0].maxDamage;
+    const boneZoneHit = calculateMatchup(
+      radRedBundle,
+      { ...marowak, ability: "bone-zone" },
+      pidgeot,
+    ).playerMoves[0].maxDamage;
+    expect(boneBlocked).toBe(0);
+    expect(boneZoneHit).toBeGreaterThan(0);
+
+    // Bad Company (prevents recoil)
+    const recoilAttacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "staraptor", 50),
+      ability: "intimidate",
+      moves: ["brave-bird"],
+    };
+    const withRecoil = calculateMatchup(radRedBundle, recoilAttacker, baseDefender).playerMoves[0];
+    const noRecoil = calculateMatchup(
+      radRedBundle,
+      { ...recoilAttacker, ability: "bad-company" },
+      baseDefender,
+    ).playerMoves[0];
+    expect(withRecoil.recoilText).toBeTruthy();
+    expect(noRecoil.recoilText).toBeUndefined();
   });
 });
