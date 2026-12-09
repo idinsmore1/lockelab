@@ -26,6 +26,7 @@ interface SwipeableTabRowProps {
 
 function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRowProps): ReactElement {
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const underlayRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef<{
     startX: number;
     startY: number;
@@ -40,6 +41,7 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
     const t = e.touches[0];
     stateRef.current = { startX: t.clientX, startY: t.clientY, dx: 0, locked: null, crossed: false, didDrag: false };
     if (cardRef.current) cardRef.current.style.transition = "none";
+    if (underlayRef.current) underlayRef.current.style.transition = "none";
   };
 
   const handleTouchMove = (e: ReactTouchEvent<HTMLDivElement>): void => {
@@ -65,6 +67,9 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
     if (cardRef.current) {
       cardRef.current.style.transform = `translate3d(${s.dx}px, 0, 0)`;
     }
+    if (underlayRef.current) {
+      underlayRef.current.style.opacity = String(Math.min(1, Math.abs(s.dx) / 28));
+    }
     const crossed = s.dx <= -84;
     if (crossed && !s.crossed) {
       s.crossed = true;
@@ -78,25 +83,33 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
     const s = stateRef.current;
     stateRef.current = null;
     const card = cardRef.current;
+    const underlay = underlayRef.current;
     if (!s || !card) return;
 
     if (s.locked === "horizontal" && s.dx <= -84) {
       card.style.transition = "transform 160ms ease-out, opacity 160ms ease-out";
       card.style.transform = "translate3d(-105%, 0, 0)";
       card.style.opacity = "0";
+      if (underlay) underlay.style.opacity = "1";
       window.setTimeout(onCloseTab, 155);
       return;
     }
 
     card.style.transition = "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)";
     card.style.transform = "translate3d(0, 0, 0)";
+    if (underlay) {
+      underlay.style.transition = "opacity 180ms ease-out";
+      underlay.style.opacity = "0";
+    }
   };
 
   return (
     <div className="relative overflow-hidden rounded-xl">
       <div
+        ref={underlayRef}
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-end gap-1.5 rounded-xl bg-rose-600 pr-4 text-xs font-semibold text-white"
+        style={{ opacity: 0 }}
+        className="pointer-events-none absolute inset-px flex items-center justify-end gap-1.5 rounded-[11px] bg-rose-600 pr-4 text-xs font-semibold text-white"
       >
         <Trash2 className="h-4 w-4" />
         <span>Close</span>
@@ -107,9 +120,14 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
+        style={
+          isActive
+            ? { background: "linear-gradient(var(--ce-accent-soft), var(--ce-accent-soft)), var(--ce-surface)" }
+            : undefined
+        }
         className={`relative flex min-h-[52px] items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
           isActive
-            ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] ring-1 ring-[var(--ce-accent)]"
+            ? "border-[var(--ce-accent)] ring-1 ring-inset ring-[var(--ce-accent)]"
             : "border-slate-200 bg-white hover:bg-slate-50"
         }`}
       >
