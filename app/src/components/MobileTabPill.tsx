@@ -87,14 +87,14 @@ export function MobileTabPill({
     if (!g || !g.locked) return;
 
     if (g.locked === "x") {
-      if (g.dx >= 36 && prevTab) {
+      if (g.dx >= 24 && prevTab) {
         triggerLightHaptic(8);
         onActivateTab(prevTab.id, "prev");
-      } else if (g.dx <= -36 && nextTab) {
+      } else if (g.dx <= -24 && nextTab) {
         triggerLightHaptic(8);
         onActivateTab(nextTab.id, "next");
       }
-    } else if (g.locked === "y" && g.dy <= -28) {
+    } else if (g.locked === "y" && g.dy <= -20) {
       triggerLightHaptic(8);
       onOpenSwitcher();
     }
@@ -103,7 +103,7 @@ export function MobileTabPill({
   return (
     <div
       aria-label="Open tabs bar"
-      className="ce-chrome-no-select fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-30 border-t border-slate-200/80 bg-white/95 px-2.5 py-1.5 backdrop-blur-md md:hidden"
+      className="ce-chrome-pill ce-chrome-no-select fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-30 border-t border-slate-200/80 bg-white/95 px-2.5 py-1.5 backdrop-blur-md md:hidden"
     >
       <div
         ref={pillCardRef}
@@ -129,7 +129,7 @@ export function MobileTabPill({
           aria-label={`Active tab ${activeTab.label}, ${activeIndex + 1} of ${tabs.length}. Open tab switcher`}
           className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-1.5 py-1 text-xs font-semibold text-slate-900 transition active:bg-white/70"
         >
-          {renderTabIcon(activeTab.kind, "h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]")}
+          {renderTabIcon(activeTab.kind, "h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]", activeTab.label)}
           <span className="truncate">{activeTab.label}</span>
           <span className="shrink-0 rounded-full bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 tabular-nums">
             {activeIndex + 1}/{tabs.length}

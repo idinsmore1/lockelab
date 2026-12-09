@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import type { TabDescriptor } from "../types/run";
 import { triggerLightHaptic } from "../utils/haptics";
 import {
   applyRubberBand,
@@ -7,22 +6,23 @@ import {
   isInEdgeDeadZone,
   resolveAdjacentTab,
   shouldCommitTabSwipe,
+  type MobileSwipeDestination,
 } from "./swipeMath";
 
 export interface TabSwipePreview {
   direction: "prev" | "next";
-  targetTab: TabDescriptor;
+  target: MobileSwipeDestination;
   ready: boolean;
 }
 
 export interface UseTabSwipeNavigationOptions {
   containerRef: RefObject<HTMLElement | null>;
   contentRef?: RefObject<HTMLElement | null>;
-  tabs: TabDescriptor[];
-  activeTabId: string;
+  destinations: readonly MobileSwipeDestination[];
+  activeId: string;
   enabled: boolean;
   maxViewportWidth?: number;
-  onSwitchTab: (tabId: string, direction: "prev" | "next") => void;
+  onSwitch: (target: MobileSwipeDestination, direction: "prev" | "next", releaseDx: number) => void;
 }
 
 function isInteractiveSwipeTarget(target: EventTarget | null): boolean {
@@ -60,26 +60,26 @@ function hasHorizontalScrollAncestor(
 }
 
 /**
- * Enables horizontal swipe navigation across open tracker tabs on mobile viewports.
- * Protects OS edge-swipe back zones (28px) and yields to horizontally scrollable
- * inner tables, chip strips, and evolution trees.
+ * Enables 1:1 horizontal swipe navigation across the unified mobile destination
+ * chain (open tracker tabs -> Calc -> Team). Protects OS edge-swipe back zones
+ * (20px) and yields to horizontally scrollable inner tables and chip strips.
  */
 export function useTabSwipeNavigation({
   containerRef,
   contentRef,
-  tabs,
-  activeTabId,
+  destinations,
+  activeId,
   enabled,
   maxViewportWidth = 768,
-  onSwitchTab,
+  onSwitch,
 }: UseTabSwipeNavigationOptions): TabSwipePreview | null {
   const [preview, setPreview] = useState<TabSwipePreview | null>(null);
-  const tabsRef = useRef(tabs);
-  tabsRef.current = tabs;
-  const activeTabIdRef = useRef(activeTabId);
-  activeTabIdRef.current = activeTabId;
-  const onSwitchTabRef = useRef(onSwitchTab);
-  onSwitchTabRef.current = onSwitchTab;
+  const destinationsRef = useRef(destinations);
+  destinationsRef.current = destinations;
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
+  const onSwitchRef = useRef(onSwitch);
+  onSwitchRef.current = onSwitch;
 
   useEffect(() => {
     if (!enabled) {
@@ -98,6 +98,7 @@ export function useTabSwipeNavigation({
     let lastTime = 0;
     let velocityX = 0;
     let currentDx = 0;
+    let currentVisualDx = 0;
     let startTarget: EventTarget | null = null;
     let lastPreviewKey = "";
     let didHapticReady = false;
@@ -115,13 +116,13 @@ export function useTabSwipeNavigation({
         content.style.transform = "";
         return;
       }
-      content.style.transition = "transform 190ms cubic-bezier(0.22, 1, 0.36, 1)";
+      content.style.transition = "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)";
       content.style.transform = "translate3d(0, 0, 0)";
       cleanupTimer = window.setTimeout(() => {
         cleanupTimer = null;
         content.style.transition = "";
         content.style.transform = "";
-      }, 200);
+      }, 210);
     };
 
     const clearPreview = (): void => {
@@ -134,9 +135,9 @@ export function useTabSwipeNavigation({
     const onTouchStart = (e: TouchEvent): void => {
       if (e.touches.length !== 1) return;
       if (window.innerWidth >= maxViewportWidth) return;
-      if (tabsRef.current.length <= 1) return;
+      if (destinationsRef.current.length <= 1) return;
       const touch = e.touches[0];
-      if (isInEdgeDeadZone(touch.clientX, window.innerWidth, 28)) return;
+      if (isInEdgeDeadZone(touch.clientX, window.innerWidth, 20)) return;
       if (isInteractiveSwipeTarget(e.target)) return;
 
       startX = touch.clientX;
@@ -145,6 +146,7 @@ export function useTabSwipeNavigation({
       lastTime = performance.now();
       velocityX = 0;
       currentDx = 0;
+      currentVisualDx = 0;
       startTarget = e.target;
       didHapticReady = false;
       phase = "tracking";
@@ -164,7 +166,7 @@ export function useTabSwipeNavigation({
       const dy = touch.clientY - startY;
 
       if (phase === "tracking") {
-        const axis = classifySwipeAxis(dx, dy, 14, 1.35);
+        const axis = classifySwipeAxis(dx, dy, 10, 1.2);
         if (axis === "pending") return;
         if (axis === "vertical" || hasHorizontalScrollAncestor(startTarget, container, dx)) {
           phase = "vertical";
@@ -185,43 +187,45 @@ export function useTabSwipeNavigation({
 
       const now = performance.now();
       const dt = Math.max(1, now - lastTime);
-      velocityX = ((touch.clientX - lastX) / dt) * 0.65 + velocityX * 0.35;
+      velocityX = ((touch.clientX - lastX) / dt) * 0.7 + velocityX * 0.3;
       lastX = touch.clientX;
       lastTime = now;
       currentDx = dx;
 
       const direction: "prev" | "next" = dx > 0 ? "prev" : "next";
-      const targetTab = resolveAdjacentTab(tabsRef.current, activeTabIdRef.current, direction);
+      const target = resolveAdjacentTab(destinationsRef.current, activeIdRef.current, direction);
 
-      if (targetTab && e.cancelable) {
-        e.preventDefault();
-      }
+      if (e.cancelable) e.preventDefault();
 
+      const width = container.offsetWidth || window.innerWidth || 390;
       const content = contentRef?.current;
       if (content) {
-        const dampedX = applyRubberBand(dx, targetTab ? 28 : 10);
-        content.style.transform = `translate3d(${dampedX}px, 0, 0)`;
+        // True 1:1 follow when a neighbor exists (clamped cleanly to viewport width);
+        // elastic rubber-band resistance only at first/last boundary.
+        currentVisualDx = target
+          ? Math.max(-width * 0.85, Math.min(width * 0.85, dx))
+          : applyRubberBand(dx, 36);
+        content.style.transform = `translate3d(${currentVisualDx}px, 0, 0)`;
       }
 
-      if (!targetTab) {
+      if (!target) {
         clearPreview();
         didHapticReady = false;
         return;
       }
 
-      const width = container.offsetWidth || window.innerWidth || 390;
       const ready = shouldCommitTabSwipe(dx, velocityX, width);
       if (ready && !didHapticReady) {
         didHapticReady = true;
         triggerLightHaptic(8);
-      } else if (!ready && Math.abs(dx) < 28) {
+      } else if (!ready && Math.abs(dx) < 18) {
         didHapticReady = false;
       }
 
-      const nextKey = `${targetTab.id}:${direction}:${ready ? 1 : 0}`;
+      const nextKey = `${target.id}:${direction}:${ready ? 1 : 0}`;
       if (nextKey !== lastPreviewKey) {
         lastPreviewKey = nextKey;
-        setPreview({ direction, targetTab, ready });
+        setPreview({ direction, target, ready });
       }
     };
 
@@ -236,14 +240,15 @@ export function useTabSwipeNavigation({
       clearPreview();
 
       const direction: "prev" | "next" = currentDx > 0 ? "prev" : "next";
-      const targetTab = resolveAdjacentTab(tabsRef.current, activeTabIdRef.current, direction);
+      const target = resolveAdjacentTab(destinationsRef.current, activeIdRef.current, direction);
       const width = container.offsetWidth || window.innerWidth || 390;
       const shouldCommit =
-        !cancelled && Boolean(targetTab) && shouldCommitTabSwipe(currentDx, velocityX, width);
+        !cancelled && Boolean(target) && shouldCommitTabSwipe(currentDx, velocityX, width);
 
-      if (shouldCommit && targetTab) {
-        clearContentTransform(false);
-        onSwitchTabRef.current(targetTab.id, direction);
+      if (shouldCommit && target) {
+        // Hand off directly to onSwitch while the page is still at currentVisualDx
+        // so View Transitions can continue sliding seamlessly from the release point.
+        onSwitchRef.current(target, direction, currentVisualDx);
       } else {
         clearContentTransform(true);
       }

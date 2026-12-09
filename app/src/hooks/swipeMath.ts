@@ -1,15 +1,22 @@
+import type { TabDescriptor } from "../types/run";
+
 export type SwipeAxis = "horizontal" | "vertical" | "pending";
+
+export type MobileSwipeDestination =
+  | { id: string; kind: "tab"; tab: TabDescriptor; label: string }
+  | { id: "mode:calc"; kind: "calc"; label: "Calc" }
+  | { id: "mode:editor"; kind: "editor"; label: "Save Editor" };
 
 /**
  * Classifies an in-progress touch drag into horizontal, vertical, or pending.
- * Uses a directional ratio bias so slightly diagonal vertical scrolling never
- * accidentally triggers a horizontal tab switch.
+ * Uses a gentle directional ratio so horizontal swipes engage smoothly while
+ * vertical scrolling still wins on vertical or diagonal gestures.
  */
 export function classifySwipeAxis(
   dx: number,
   dy: number,
-  lockThreshold = 14,
-  ratio = 1.35,
+  lockThreshold = 10,
+  ratio = 1.2,
 ): SwipeAxis {
   const absX = Math.abs(dx);
   const absY = Math.abs(dy);
@@ -24,7 +31,7 @@ export function classifySwipeAxis(
 
 /**
  * Applies smooth asymptotic rubber-band resistance for over-scrolling or
- * dragging a non-dismissible sheet.
+ * dragging a non-dismissible sheet / pager boundary.
  */
 export function applyRubberBand(delta: number, maxPull = 48): number {
   if (delta === 0 || maxPull <= 0) return 0;
@@ -44,8 +51,8 @@ export function shouldDismissSheet(
 ): boolean {
   if (offsetY <= 0) return false;
   const safeHeight = sheetHeight > 0 ? sheetHeight : 400;
-  const distanceThreshold = Math.min(120, Math.max(64, safeHeight * 0.28));
-  return offsetY >= distanceThreshold || (offsetY >= 36 && velocityY >= 0.55);
+  const distanceThreshold = Math.min(72, Math.max(44, safeHeight * 0.16));
+  return offsetY >= distanceThreshold || (offsetY >= 20 && velocityY >= 0.28);
 }
 
 /**
@@ -59,13 +66,13 @@ export function shouldDismissToast(
   axis: "down-or-x" | "up",
 ): boolean {
   if (axis === "up") {
-    return dy <= -44 || (dy <= -20 && velocityY <= -0.45);
+    return dy <= -36 || (dy <= -16 && velocityY <= -0.32);
   }
   return (
-    dy >= 44 ||
-    (dy >= 20 && velocityY >= 0.45) ||
-    Math.abs(dx) >= 64 ||
-    (Math.abs(dx) >= 28 && Math.abs(velocityX) >= 0.45)
+    dy >= 36 ||
+    (dy >= 16 && velocityY >= 0.32) ||
+    Math.abs(dx) >= 52 ||
+    (Math.abs(dx) >= 22 && Math.abs(velocityX) >= 0.32)
   );
 }
 
@@ -76,14 +83,14 @@ export function shouldDismissToast(
 export function isInEdgeDeadZone(
   clientX: number,
   viewportWidth: number,
-  edgePx = 28,
+  edgePx = 20,
 ): boolean {
   if (viewportWidth <= 0) return false;
   return clientX <= edgePx || clientX >= viewportWidth - edgePx;
 }
 
 /**
- * Determines whether a horizontal drag on the workspace should switch tabs.
+ * Determines whether a horizontal drag on the workspace should switch views.
  */
 export function shouldCommitTabSwipe(
   dx: number,
@@ -93,20 +100,41 @@ export function shouldCommitTabSwipe(
   const absDx = Math.abs(dx);
   const absV = Math.abs(velocityX);
   const safeWidth = containerWidth > 0 ? containerWidth : 390;
-  const distanceThreshold = Math.min(84, Math.max(48, safeWidth * 0.24));
-  return absDx >= distanceThreshold || (absDx >= 28 && absV >= 0.45);
+  const distanceThreshold = Math.min(56, Math.max(40, safeWidth * 0.15));
+  return absDx >= distanceThreshold || (absDx >= 18 && absV >= 0.26);
 }
 
 /**
- * Resolves the neighboring tab to the left ("prev") or right ("next") of activeTabId.
+ * Resolves the neighboring item to the left ("prev") or right ("next") of activeId.
  */
 export function resolveAdjacentTab<T extends { id: string }>(
-  tabs: readonly T[],
-  activeTabId: string,
+  items: readonly T[],
+  activeId: string,
   direction: "prev" | "next",
 ): T | null {
-  const index = tabs.findIndex((tab) => tab.id === activeTabId);
+  const index = items.findIndex((item) => item.id === activeId);
   if (index === -1) return null;
   const targetIndex = direction === "prev" ? index - 1 : index + 1;
-  return tabs[targetIndex] ?? null;
+  return items[targetIndex] ?? null;
+}
+
+/**
+ * Builds the continuous left-to-right mobile swipe sequence matching the bottom
+ * navigation bar: open tracker tabs -> Calc (and Save Editor when active/shown).
+ */
+export function buildMobileSwipeDestinations(
+  tabs: readonly TabDescriptor[],
+  includeEditor = false,
+): MobileSwipeDestination[] {
+  const destinations: MobileSwipeDestination[] = tabs.map((tab) => ({
+    id: `tab:${tab.id}`,
+    kind: "tab",
+    tab,
+    label: tab.label,
+  }));
+  destinations.push({ id: "mode:calc", kind: "calc", label: "Calc" });
+  if (includeEditor) {
+    destinations.push({ id: "mode:editor", kind: "editor", label: "Save Editor" });
+  }
+  return destinations;
 }

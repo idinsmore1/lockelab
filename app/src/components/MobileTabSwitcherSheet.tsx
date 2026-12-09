@@ -70,11 +70,11 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
     if (underlayRef.current) {
       underlayRef.current.style.opacity = String(Math.min(1, Math.abs(s.dx) / 28));
     }
-    const crossed = s.dx <= -84;
+    const crossed = s.dx <= -64;
     if (crossed && !s.crossed) {
       s.crossed = true;
       triggerLightHaptic(8);
-    } else if (!crossed && s.dx > -64) {
+    } else if (!crossed && s.dx > -48) {
       s.crossed = false;
     }
   };
@@ -86,7 +86,7 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
     const underlay = underlayRef.current;
     if (!s || !card) return;
 
-    if (s.locked === "horizontal" && s.dx <= -84) {
+    if (s.locked === "horizontal" && s.dx <= -64) {
       card.style.transition = "transform 160ms ease-out, opacity 160ms ease-out";
       card.style.transform = "translate3d(-105%, 0, 0)";
       card.style.opacity = "0";
@@ -141,7 +141,7 @@ function SwipeableTabRow({ tab, isActive, onSelect, onCloseTab }: SwipeableTabRo
               isActive ? "bg-[var(--ce-accent)] text-white" : "bg-slate-100 text-slate-600"
             }`}
           >
-            {renderTabIcon(tab.kind, "h-4 w-4 shrink-0")}
+            {renderTabIcon(tab.kind, "h-4 w-4 shrink-0", tab.label)}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-slate-900">{tab.label}</span>
@@ -240,7 +240,7 @@ export function MobileTabSwitcherSheet({
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0")}
+                {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0", tab.label)}
                 <span className="truncate">{tab.label}</span>
               </button>
             );

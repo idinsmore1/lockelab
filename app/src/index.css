@@ -426,21 +426,82 @@
 .sprite-pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 @keyframes sheetSlideUp {
-  0% { opacity: 0; transform: translateY(20px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translate3d(0, 48px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.ce-sheet-enter { animation: sheetSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: transform, opacity; }
+.ce-sheet-enter { animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1); will-change: transform, opacity; }
 
 @keyframes ceTabEnterFromRight {
-  0% { opacity: 0.72; transform: translate3d(20px, 0, 0); }
+  0% { opacity: 0.55; transform: translate3d(42%, 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes ceTabEnterFromLeft {
-  0% { opacity: 0.72; transform: translate3d(-20px, 0, 0); }
+  0% { opacity: 0.55; transform: translate3d(-42%, 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.ce-tab-enter-from-right { animation: ceTabEnterFromRight 170ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
-.ce-tab-enter-from-left { animation: ceTabEnterFromLeft 170ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
+.ce-tab-enter-from-right { animation: ceTabEnterFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
+.ce-tab-enter-from-left { animation: ceTabEnterFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, opacity; }
+
+/* Simultaneous cross-slide View Transitions for mobile swipe & bottom-nav paging */
+:root[data-swipe-transition] .ce-swipe-viewport {
+  view-transition-name: ce-page;
+}
+:root[data-swipe-transition] .ce-chrome-top {
+  view-transition-name: ce-chrome-top;
+}
+:root[data-swipe-transition] .ce-chrome-bottom {
+  view-transition-name: ce-chrome-bottom;
+}
+:root[data-swipe-transition] .ce-chrome-pill {
+  view-transition-name: ce-chrome-pill;
+}
+::view-transition-old(ce-chrome-top),
+::view-transition-new(ce-chrome-top),
+::view-transition-old(ce-chrome-bottom),
+::view-transition-new(ce-chrome-bottom),
+::view-transition-old(ce-chrome-pill),
+::view-transition-new(ce-chrome-pill) {
+  animation: none;
+}
+::view-transition-group(ce-chrome-top),
+::view-transition-group(ce-chrome-bottom),
+::view-transition-group(ce-chrome-pill) {
+  animation: none;
+  z-index: 30;
+}
+::view-transition-group(ce-page) {
+  overflow: clip;
+  animation-duration: 230ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ceVtExitLeft {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to { transform: translate3d(calc(-100% - var(--ce-swipe-offset-x, 0px)), 0, 0); opacity: 0.85; }
+}
+@keyframes ceVtEnterFromRight {
+  from { transform: translate3d(calc(100% + var(--ce-swipe-offset-x, 0px)), 0, 0); opacity: 1; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes ceVtExitRight {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to { transform: translate3d(calc(100% - var(--ce-swipe-offset-x, 0px)), 0, 0); opacity: 0.85; }
+}
+@keyframes ceVtEnterFromLeft {
+  from { transform: translate3d(calc(-100% + var(--ce-swipe-offset-x, 0px)), 0, 0); opacity: 1; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+:root[data-swipe-transition="next"]::view-transition-old(ce-page) {
+  animation: ceVtExitLeft 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root[data-swipe-transition="next"]::view-transition-new(ce-page) {
+  animation: ceVtEnterFromRight 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root[data-swipe-transition="prev"]::view-transition-old(ce-page) {
+  animation: ceVtExitRight 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+:root[data-swipe-transition="prev"]::view-transition-new(ce-page) {
+  animation: ceVtEnterFromLeft 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @keyframes beaten-star-burst {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }

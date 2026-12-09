@@ -103,15 +103,16 @@ export function useSheetSwipeDismiss({
       }
     };
 
-    const beginDragging = (touchY: number): void => {
+    const beginDragging = (originY: number, currentY: number): void => {
       phase = "dragging";
-      dragOriginY = touchY;
-      lastY = touchY;
+      dragOriginY = originY;
+      lastY = currentY;
       lastTime = performance.now();
       velocityY = 0;
-      currentVisualY = 0;
+      currentVisualY = Math.max(0, currentY - originY);
       didCrossThreshold = false;
       clearTimers();
+      panel.style.animation = "none";
       panel.style.transition = "none";
       const backdrop = backdropRef?.current;
       if (backdrop) backdrop.style.transition = "none";
@@ -161,15 +162,15 @@ export function useSheetSwipeDismiss({
 
       if (phase === "tracking") {
         if (startedOnHandle) {
-          if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-          if (Math.abs(dy) >= Math.abs(dx) * 0.75) {
-            beginDragging(startY);
+          if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+          if (Math.abs(dy) >= Math.abs(dx) * 0.7) {
+            beginDragging(startY, touch.clientY);
           } else {
             phase = "scrolling";
             return;
           }
         } else {
-          const axis = classifySwipeAxis(dx, dy, 8, 1.2);
+          const axis = classifySwipeAxis(dx, dy, 6, 1.15);
           if (axis === "pending") return;
           if (
             axis === "horizontal" ||
@@ -179,7 +180,7 @@ export function useSheetSwipeDismiss({
             phase = "scrolling";
             return;
           }
-          beginDragging(touch.clientY);
+          beginDragging(startY, touch.clientY);
         }
       }
 
@@ -189,16 +190,16 @@ export function useSheetSwipeDismiss({
       const now = performance.now();
       const dt = Math.max(1, now - lastTime);
       const instantVelocity = (touch.clientY - lastY) / dt;
-      velocityY = instantVelocity * 0.65 + velocityY * 0.35;
+      velocityY = instantVelocity * 0.7 + velocityY * 0.3;
       lastY = touch.clientY;
       lastTime = now;
 
       const rawY = touch.clientY - dragOriginY;
       const allowClose = canCloseRef.current;
       if (!allowClose) {
-        currentVisualY = applyRubberBand(Math.max(0, rawY), 44);
+        currentVisualY = applyRubberBand(Math.max(0, rawY), 40);
       } else if (rawY < 0) {
-        currentVisualY = applyRubberBand(rawY, 24);
+        currentVisualY = applyRubberBand(rawY, 20);
       } else {
         currentVisualY = rawY;
       }
@@ -216,7 +217,7 @@ export function useSheetSwipeDismiss({
       if (crossed && !didCrossThreshold) {
         didCrossThreshold = true;
         triggerLightHaptic(8);
-      } else if (!crossed && currentVisualY < 24) {
+      } else if (!crossed && currentVisualY < 18) {
         didCrossThreshold = false;
       }
     };
@@ -247,16 +248,16 @@ export function useSheetSwipeDismiss({
           onCloseRef.current();
           return;
         }
-        panel.style.transition = "transform 180ms cubic-bezier(0.32, 0.72, 0, 1)";
-        panel.style.transform = "translate3d(0, 100%, 0)";
+        panel.style.transition = "transform 190ms cubic-bezier(0.32, 0.72, 0, 1)";
+        panel.style.transform = "translate3d(0, 105%, 0)";
         if (backdrop) {
-          backdrop.style.transition = "opacity 180ms ease-out";
+          backdrop.style.transition = "opacity 190ms ease-out";
           backdrop.style.opacity = "0";
         }
         dismissTimer = window.setTimeout(() => {
           dismissTimer = null;
           onCloseRef.current();
-        }, 180);
+        }, 195);
         return;
       }
 
@@ -264,16 +265,16 @@ export function useSheetSwipeDismiss({
         resetStyles();
         return;
       }
-      panel.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+      panel.style.transition = "transform 190ms cubic-bezier(0.22, 1, 0.36, 1)";
       panel.style.transform = "translate3d(0, 0, 0)";
       if (backdrop) {
-        backdrop.style.transition = "opacity 220ms ease-out";
+        backdrop.style.transition = "opacity 190ms ease-out";
         backdrop.style.opacity = "";
       }
       cleanupTimer = window.setTimeout(() => {
         cleanupTimer = null;
         resetStyles();
-      }, 230);
+      }, 200);
     };
 
     const onTouchEnd = (): void => finishGesture(false);
