@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
@@ -30,7 +30,6 @@ import { useGameBundle } from "./hooks/useGameBundle";
 import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
 import { useOverlayHistory } from "./hooks/useOverlayHistory";
 import { useSaveFileHandle } from "./hooks/useSaveFileHandle";
-import { useTabScrollRestoration } from "./hooks/useTabScrollRestoration";
 import { useTabSwipeNavigation } from "./hooks/useTabSwipeNavigation";
 import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { RunProvider, useRunStore } from "./state/runStore";
@@ -266,11 +265,14 @@ function WorkspaceShell({
   });
 
   const scrollViewKey = workspaceMode === "tracker" ? `tracker:${activeTabId}` : workspaceMode;
-  const validScrollKeys = useMemo(
-    () => new Set<string>(["calc", "editor", ...tabs.map((t) => `tracker:${t.id}`)]),
-    [tabs],
-  );
-  useTabScrollRestoration(scrollViewKey, validScrollKeys);
+  const prevScrollViewKeyRef = useRef(scrollViewKey);
+  useLayoutEffect(() => {
+    if (prevScrollViewKeyRef.current === scrollViewKey) return;
+    prevScrollViewKeyRef.current = scrollViewKey;
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [scrollViewKey]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -455,20 +457,22 @@ function WorkspaceShell({
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col">
-      <TopBar
-        activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
-        levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
-        workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
-        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
-        onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={deleteRun} onOpenNewRun={onOpenNewRun}
-        onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
-        onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
-        onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
-      />
+      <div className="sticky top-0 z-30">
+        <TopBar
+          activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
+          levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
+          workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
+          onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
+          onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={deleteRun} onOpenNewRun={onOpenNewRun}
+          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
+          onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
+          onOpenMobileSidebar={() => setOverlay({ kind: "mobileSidebar" })}
+        />
 
-      {workspaceMode === "tracker" && (
-        <TabBar tabs={tabs} activeTabId={activeTabId} onActivate={activateTab} onClose={closeTab} onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }} />
-      )}
+        {workspaceMode === "tracker" && (
+          <TabBar tabs={tabs} activeTabId={activeTabId} onActivate={activateTab} onClose={closeTab} onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }} />
+        )}
+      </div>
 
       <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip">
         <div

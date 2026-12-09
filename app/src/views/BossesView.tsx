@@ -67,7 +67,19 @@ function BossesViewImpl({
   const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const railRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const railListRef = useRef<HTMLDivElement | null>(null);
   const didInitialScrollRef = useRef<string | null>(null);
+
+  const scrollRailToBoss = (trainerId: string): void => {
+    const container = railListRef.current;
+    const el = railRowRefs.current[trainerId];
+    if (!container || !el || container.scrollHeight <= container.clientHeight) return;
+    const containerRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const relativeTop = elRect.top - containerRect.top + container.scrollTop;
+    const targetTop = relativeTop - (container.clientHeight - elRect.height) / 2;
+    container.scrollTop = Math.max(0, targetTop);
+  };
 
   const displayedBosses = useMemo(
     () => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }),
@@ -107,8 +119,7 @@ function BossesViewImpl({
     if (!focusedBossRequest) return;
     setSelectedBossId(focusedBossRequest.trainerId);
     setMobileDetailOpen(true);
-    const el = railRowRefs.current[focusedBossRequest.trainerId];
-    el?.scrollIntoView?.({ block: "nearest" });
+    scrollRailToBoss(focusedBossRequest.trainerId);
   }, [focusedBossRequest]);
 
   const activeBoss = useMemo<BossDisplayEntry | null>(() => {
@@ -126,10 +137,9 @@ function BossesViewImpl({
 
   useEffect(() => {
     if (!activeBoss || didInitialScrollRef.current === run.id) return;
-    const el = railRowRefs.current[activeBoss.id];
-    if (el) {
+    if (railRowRefs.current[activeBoss.id]) {
       didInitialScrollRef.current = run.id;
-      el.scrollIntoView?.({ block: "nearest" });
+      scrollRailToBoss(activeBoss.id);
     }
   }, [activeBoss, run.id]);
 
@@ -243,7 +253,7 @@ function BossesViewImpl({
                   </button>
                 </div>
               ) : (
-                <div role="listbox" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
+                <div ref={railListRef} role="listbox" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
                   {visibleRailBosses.map((boss, idx) => {
                     const isSelected = activeBoss?.id === boss.id;
                     const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
@@ -358,7 +368,7 @@ function BossesViewImpl({
 
             {/* Right Pane: Sticky Live Boss Prep Inspector */}
             {activeBoss && (
-              <div className={`${mobileDetailOpen ? "block" : "hidden md:block"} min-w-0 space-y-3 md:sticky md:top-4`}>
+              <div className={`${mobileDetailOpen ? "block" : "hidden md:block"} min-w-0 space-y-3 md:sticky ${isCompact ? "md:top-[5.5rem]" : "md:top-[6.75rem]"}`}>
                 {/* Mobile Back / Prev / Next Bar */}
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs md:hidden">
                   <button
