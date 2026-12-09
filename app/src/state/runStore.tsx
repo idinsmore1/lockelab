@@ -23,6 +23,7 @@ const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as co
 const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
 const VALID_STATUSES = new Set<string>(["party", "box", "dead"]);
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
+const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
 
 const emptyRuns = (): PersistedRunsV1 => ({ version: 1, activeRunId: null, runs: [] });
 const generateRunId = (): string => `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -252,6 +253,7 @@ export type RunAction =
   | { type: "SWAP_PARTY_MEMBER"; incomingLocationId: string; outgoingLocationId: string }
   | { type: "REORDER_PARTY"; locationId: string; toIndex: number }
   | { type: "IMPORT_RUN"; run: RunState }
+  | { type: "IMPORT_RUNS"; runs: RunState[]; activeRunIndex?: number }
   | { type: "SYNC_FROM_SAVE"; updatedRun: RunState; summaryLabel: string };
 
 /** Pure reducer managing all Nuzlocke runs and the active run's encounters/trainers. */
@@ -386,6 +388,18 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
         runs: exists ? state.runs.map((r) => (r.id === action.run.id ? action.run : r)) : [...state.runs, action.run],
       };
     }
+    case "IMPORT_RUNS": {
+      if (action.runs.length === 0) return state;
+      const nextRuns = [...state.runs];
+      for (const incoming of action.runs) {
+        const idx = nextRuns.findIndex((r) => r.id === incoming.id);
+        if (idx >= 0) nextRuns[idx] = incoming;
+        else nextRuns.push(incoming);
+      }
+      const activeIdx = action.activeRunIndex ?? 0;
+      const activeTarget = action.runs[activeIdx] ?? action.runs[0];
+      return { ...state, activeRunId: activeTarget.id, runs: nextRuns };
+    }
     case "SYNC_FROM_SAVE": {
       const targetId = action.updatedRun.id;
       if (!state.runs.some((r) => r.id === targetId)) return state;
@@ -481,6 +495,36 @@ export function parseImportedRunJson(raw: string): { ok: true; run: RunState } |
   return validated.ok ? { ok: true, run: toRunState(validated.data, generateRunId()) } : validated;
 }
 
+export function parseImportedRunsJson(
+  raw: string,
+): { ok: true; runs: RunState[]; activeRunIndex: number } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: "Invalid JSON syntax." };
+  }
+  if (!isPlainObject(parsed)) return { ok: false, error: "Imported JSON must be an object." };
+  if ("format" in parsed && ACCEPTED_BULK_EXPORT_FORMATS.has(parsed.format)) {
+    if (!Array.isArray(parsed.runs) || parsed.runs.length === 0) {
+      return { ok: false, error: "Exported runs bundle contains no runs." };
+    }
+    const runs: RunState[] = [];
+    let activeRunIndex = 0;
+    const rawActiveId = typeof parsed.activeRunId === "string" ? parsed.activeRunId : null;
+    for (let i = 0; i < parsed.runs.length; i += 1) {
+      const item = parsed.runs[i];
+      const validated = validateAndCloneRunFields(item);
+      if (!validated.ok) return { ok: false, error: `Run #${i + 1}: ${validated.error}` };
+      if (rawActiveId && isPlainObject(item) && item.id === rawActiveId) activeRunIndex = i;
+      runs.push(toRunState(validated.data, generateRunId()));
+    }
+    return { ok: true, runs, activeRunIndex };
+  }
+  const single = parseImportedRunJson(raw);
+  return single.ok ? { ok: true, runs: [single.run], activeRunIndex: 0 } : single;
+}
+
 export interface RunStoreValue {
   state: PersistedRunsV1;
   runs: RunState[];
@@ -502,7 +546,7 @@ export interface RunStoreValue {
   clearHallOfFame: () => void;
   addCustomLocation: (location: CustomLocation) => void;
   removeCustomLocation: (locationId: string) => void;
-  importRunJson: (raw: string) => { ok: true; run: RunState } | { ok: false; error: string };
+  importRunJson: (raw: string) => { ok: true; run: RunState; runs: RunState[] } | { ok: false; error: string };
   importRunState: (run: RunState) => RunState;
   syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => void;
   exportActiveRunJson: () => string | null;
@@ -542,7 +586,13 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     clearHallOfFame: () => dispatch({ type: "CLEAR_HALL_OF_FAME" }),
     addCustomLocation: (location: CustomLocation) => dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
     removeCustomLocation: (locationId: string) => dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId }),
-    importRunJson: (raw: string) => { const res = parseImportedRunJson(raw); if (res.ok) dispatch({ type: "IMPORT_RUN", run: res.run }); return res; },
+    importRunJson: (raw: string) => {
+      const res = parseImportedRunsJson(raw);
+      if (!res.ok) return res;
+      dispatch({ type: "IMPORT_RUNS", runs: res.runs, activeRunIndex: res.activeRunIndex });
+      const active = res.runs[res.activeRunIndex] ?? res.runs[0];
+      return { ok: true as const, run: active, runs: res.runs };
+    },
     importRunState: (run: RunState): RunState => { const withId: RunState = { ...run, id: run.id || generateRunId() }; dispatch({ type: "IMPORT_RUN", run: withId }); return withId; },
     syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
     undo: () => dispatch({ type: "UNDO" }),
