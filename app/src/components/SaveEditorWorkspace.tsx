@@ -1748,11 +1748,11 @@ export function SaveEditorWorkspace({
             {exportPreview.result.checksums.length > 0 && (
               <div className="space-y-1.5">
                 <div className="font-semibold text-slate-700">Recalculated Checksums</div>
-                <div className="rounded-xl border border-slate-200 bg-slate-900 p-2.5 font-mono text-[11px] text-slate-200 space-y-1">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] text-slate-800 space-y-1">
                   {exportPreview.result.checksums.map((c: SaveChecksumChange, i: number) => (
                     <div key={i} className="flex items-center justify-between gap-2">
-                      <span className="text-slate-400 truncate">{c.block}</span>
-                      <span className="text-emerald-400 shrink-0">
+                      <span className="text-slate-500 truncate">{c.block}</span>
+                      <span className="font-semibold text-emerald-700 shrink-0">
                         {c.before} → {c.after}
                       </span>
                     </div>
