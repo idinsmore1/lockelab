@@ -2,6 +2,7 @@ import type { TabDescriptor, TabKind } from "../types/run";
 
 export const GITHUB_REPO_URL = "https://github.com/idinsmore1/lockelab";
 export const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;
+export const KOFI_URL = "https://ko-fi.com/idinsmore1";
 export const DEFAULT_FEEDBACK_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSeOatZuqyW8CJlADQTaQZpUB4S23A50nWXtJhtB1I_VWd9zOQ/viewform";
 

@@ -27,6 +27,7 @@ import {
   User,
 } from "lucide-react";
 import type { DerivedDexIndex } from "../data/dex";
+import { getNextEvolutions } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import type {
   BagItemSaveEdit,
@@ -53,6 +54,7 @@ import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
+import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
@@ -92,6 +94,25 @@ const EV_BERRIES = [
   "grepa-berry",
   "tamato-berry",
 ] as const;
+
+const SLUG_TO_ABILITY_ID: Readonly<Record<string, number>> = (() => {
+  const out: Record<string, number> = {};
+  for (const [idStr, slug] of Object.entries(ABILITY_ID_TO_SLUG)) {
+    if (out[slug] === undefined) out[slug] = Number(idStr);
+  }
+  return out;
+})();
+
+function maxSpeciesForGen(gen: SupportedSaveGeneration): number {
+  if (gen === 1) return 151;
+  if (gen === 2) return 251;
+  if (gen === 3) return 386;
+  if (gen === 4) return 493;
+  if (gen === 5) return 649;
+  if (gen === 6) return 721;
+  if (gen === 7) return 807;
+  return 1025;
+}
 
 function getNatureStatSummary(natureIdx: number): {
   label: string;
@@ -303,7 +324,8 @@ export function SaveEditorWorkspace({
   const getEffectiveMon = useCallback(
     (mon: EditableSavePokemon) => {
       const edit = pokemonEdits[mon.slotKey];
-      const sp = speciesMap.get(mon.speciesNationalId);
+      const effectiveSpeciesId = edit?.speciesId ?? mon.speciesNationalId;
+      const sp = speciesMap.get(effectiveSpeciesId);
       const growthRate = sp?.entry.growth_rate ?? "medium";
       const baseLevel = mon.level ?? levelFromExp(mon.exp, growthRate);
       const targetContainer = edit?.moveTo
@@ -315,14 +337,15 @@ export function SaveEditorWorkspace({
       return {
         mon,
         edit,
+        speciesNationalId: effectiveSpeciesId,
         speciesSlug: sp?.slug ?? null,
         speciesEntry: sp?.entry ?? null,
         spriteTarget: sp?.entry ?? {
-          id: mon.speciesNationalId,
-          species_slug: `pokemon-${mon.speciesNationalId}`,
-          display_name: `#${mon.speciesNationalId}`,
+          id: effectiveSpeciesId,
+          species_slug: `pokemon-${effectiveSpeciesId}`,
+          display_name: `#${effectiveSpeciesId}`,
         },
-        displaySpeciesName: sp?.entry.display_name ?? `Pokémon #${mon.speciesNationalId}`,
+        displaySpeciesName: sp?.entry.display_name ?? `Pokémon #${effectiveSpeciesId}`,
         nickname: edit?.nickname ?? mon.nickname,
         level: edit?.level ?? baseLevel,
         natureIndex: edit?.natureIndex ?? mon.natureIndex,
@@ -438,6 +461,10 @@ export function SaveEditorWorkspace({
       if (!edit || Object.keys(edit).length === 0) continue;
       cleanedMonEdits[mon.slotKey] = edit;
       const label = `${mon.nickname || eff.displaySpeciesName} (${eff.displaySpeciesName})`;
+      if (edit.speciesId !== undefined && edit.speciesId !== mon.speciesNationalId) {
+        const fromSp = speciesMap.get(mon.speciesNationalId)?.entry.display_name ?? `#${mon.speciesNationalId}`;
+        diffs.push(`${mon.nickname || fromSp}: Evolve ${fromSp} → ${eff.displaySpeciesName}`);
+      }
       if (edit.nickname !== undefined && edit.nickname !== mon.nickname) {
         diffs.push(`${label}: Nickname "${mon.nickname}" → "${edit.nickname}"`);
       }
@@ -759,7 +786,10 @@ export function SaveEditorWorkspace({
           graveBoxIndex,
         });
         const changedMons = plan.addedCount + plan.updatedCount;
-        const badgePart = plan.badgesToMark.length > 0 ? ` + ${plan.badgesToMark.length} badge(s)` : "";
+        const progressParts: string[] = [];
+        if (plan.badgesToMark.length > 0) progressParts.push(`${plan.badgesToMark.length} badge(s)`);
+        if (plan.storyBossesToMark.length > 0) progressParts.push(`${plan.storyBossesToMark.length} prior boss(es)`);
+        const badgePart = progressParts.length > 0 ? ` + ${progressParts.join(", ")}` : "";
         onApplySync(
           updatedRun,
           changedMons > 0
@@ -1295,11 +1325,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported}
                 onClick={() => injectBagSlug("rare-candy", 99, ["medicine", "items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+99 Rare Candies</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {levelCap ? `Skip wild grinding to Lv ${levelCap} cap` : "Skip wild level grinding"}
+                <ItemSprite itemSlug="rare-candy" itemName="Rare Candy" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+99 Rare Candies</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {levelCap ? `Skip wild grinding to Lv ${levelCap} cap` : "Skip wild level grinding"}
+                  </div>
                 </div>
               </button>
 
@@ -1307,11 +1340,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported}
                 onClick={() => injectBagSlug("max-repel", 99, ["items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+99 Max Repels</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  Clean repel manipulation &amp; routing
+                <ItemSprite itemSlug="max-repel" itemName="Max Repel" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+99 Max Repels</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    Clean repel manipulation &amp; routing
+                  </div>
                 </div>
               </button>
 
@@ -1319,11 +1355,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || gen <= 2}
                 onClick={() => injectBagSlug("heart-scale", 50, ["items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+50 Heart Scales</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {gen <= 2 ? "Introduced in Gen 3" : "Unlimited Move Reminder access"}
+                <ItemSprite itemSlug="heart-scale" itemName="Heart Scale" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+50 Heart Scales</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {gen <= 2 ? "Introduced in Gen 3" : "Unlimited Move Reminder access"}
+                  </div>
                 </div>
               </button>
 
@@ -1335,11 +1374,14 @@ export function SaveEditorWorkspace({
                     injectBagSlug(berry, 50, ["berries", "bag"]);
                   }
                 }}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+50 EV-Reducing Berries</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {gen <= 2 ? "Introduced in Gen 3" : "Pomeg through Tamato EV reset set"}
+                <ItemSprite itemSlug="pomeg-berry" itemName="EV-Reducing Berries" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+50 EV-Reducing Berries</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {gen <= 2 ? "Introduced in Gen 3" : "Pomeg through Tamato EV reset set"}
+                  </div>
                 </div>
               </button>
             </div>
@@ -1425,14 +1467,25 @@ export function SaveEditorWorkspace({
                         ({ itemId, qty }) =>
                           qty > 0 || activePocket.items.some((i) => i.itemId === itemId),
                       )
-                      .map(({ itemId, qty }) => (
+                      .map(({ itemId, qty }) => {
+                        const itemName = getItemDisplayName(itemId);
+                        const itemSlug = itemMaps.idToSlug[itemId];
+                        return (
                         <div
                           key={itemId}
                           className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
                         >
-                          <span className="truncate font-medium text-slate-800">
-                            {getItemDisplayName(itemId)}
-                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <ItemSprite
+                              itemSlug={itemSlug}
+                              itemName={itemName}
+                              size={24}
+                              reserveSpace
+                            />
+                            <span className="truncate font-medium text-slate-800">
+                              {itemName}
+                            </span>
+                          </div>
                           <div className="flex shrink-0 items-center gap-1">
                             <span className="text-slate-400">×</span>
                             <input
@@ -1459,7 +1512,8 @@ export function SaveEditorWorkspace({
                             />
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 )}
               </>
@@ -1774,6 +1828,7 @@ interface PokemonEditorPanelProps {
   eff: {
     mon: EditableSavePokemon;
     edit: PokemonSaveEdit | undefined;
+    speciesNationalId: number;
     speciesSlug: string | null;
     speciesEntry: PokemonEntry | null;
     spriteTarget: Pick<PokemonEntry, "id" | "species_slug" | "display_name">;
@@ -1905,6 +1960,67 @@ function PokemonEditorPanel({
     onUpdateEdit((prev) => ({ ...prev, moveIds: compacted }));
   };
 
+  const [evolveMenuOpen, setEvolveMenuOpen] = useState(false);
+  const evolveMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setEvolveMenuOpen(false);
+  }, [eff.mon.slotKey, eff.speciesNationalId]);
+
+  useEffect(() => {
+    if (!evolveMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (evolveMenuRef.current && !evolveMenuRef.current.contains(e.target as Node)) {
+        setEvolveMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [evolveMenuOpen]);
+
+  const nextEvolutions = useMemo(() => {
+    if (!eff.speciesSlug) return [];
+    const maxSp = maxSpeciesForGen(gen);
+    return getNextEvolutions(bundle, eff.speciesSlug).filter(
+      (opt) => opt.pokemon.species_id >= 1 && opt.pokemon.species_id <= maxSp,
+    );
+  }, [bundle, eff.speciesSlug, gen]);
+
+  const handleEvolveTo = (target: PokemonEntry): void => {
+    setEvolveMenuOpen(false);
+    const prevSpecies = eff.speciesEntry;
+    const prevName = prevSpecies?.display_name ?? "";
+    const curNick = eff.nickname.trim();
+    const matchesPreEvoName =
+      curNick.length > 0 &&
+      prevName.length > 0 &&
+      curNick.toLowerCase() === prevName.toLowerCase();
+    const isAllCaps = matchesPreEvoName && curNick === curNick.toUpperCase();
+    const nextNick = matchesPreEvoName
+      ? (isAllCaps ? target.display_name.toUpperCase() : target.display_name).slice(0, maxNickLen)
+      : undefined;
+
+    let nextAbilityId: number | undefined;
+    if (gen >= 4 && target.abilities.length > 0) {
+      let slotIdx = eff.abilitySlot ?? 0;
+      if (prevSpecies && eff.abilityId != null) {
+        const curAbSlug = ABILITY_ID_TO_SLUG[eff.abilityId];
+        const foundIdx = curAbSlug ? prevSpecies.abilities.indexOf(curAbSlug) : -1;
+        if (foundIdx >= 0) slotIdx = foundIdx as 0 | 1;
+      }
+      const targetAbSlug = target.abilities[slotIdx] ?? target.abilities[0];
+      const mappedId = targetAbSlug ? SLUG_TO_ABILITY_ID[targetAbSlug] : undefined;
+      if (mappedId !== undefined) nextAbilityId = mappedId;
+    }
+
+    onUpdateEdit((prev) => ({
+      ...prev,
+      speciesId: target.species_id,
+      ...(nextNick !== undefined ? { nickname: nextNick } : {}),
+      ...(nextAbilityId !== undefined ? { abilityId: nextAbilityId } : {}),
+    }));
+  };
+
   return (
     <Card compact={isCompact} className="space-y-5">
       {/* Header with prominent Pokémon Sprite */}
@@ -1939,7 +2055,7 @@ function PokemonEditorPanel({
                 {eff.nickname || eff.displaySpeciesName}
               </h2>
               <span className="text-xs font-medium text-slate-500">
-                {eff.displaySpeciesName} · #{eff.mon.speciesNationalId}
+                {eff.displaySpeciesName} · #{eff.speciesNationalId}
               </span>
               {eff.speciesEntry?.types.map((t) => (
                 <TypeBadge key={t} type={t} />
@@ -1958,6 +2074,66 @@ function PokemonEditorPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {nextEvolutions.length === 1 && (
+            <button
+              type="button"
+              disabled={!writable}
+              onClick={() => handleEvolveTo(nextEvolutions[0].pokemon)}
+              title={
+                nextEvolutions[0].conditions.length > 0
+                  ? `Evolve into ${nextEvolutions[0].pokemon.display_name} (${nextEvolutions[0].conditions.join(" / ")})`
+                  : `Evolve into ${nextEvolutions[0].pokemon.display_name}`
+              }
+              className={`inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Evolve → {nextEvolutions[0].pokemon.display_name}</span>
+            </button>
+          )}
+          {nextEvolutions.length > 1 && (
+            <div ref={evolveMenuRef} className="relative">
+              <button
+                type="button"
+                disabled={!writable}
+                aria-expanded={evolveMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setEvolveMenuOpen((o) => !o)}
+                className={`inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Evolve</span>
+              </button>
+              {evolveMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-30 mt-1.5 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl"
+                >
+                  <div className="px-3 py-1.5 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                    Choose Evolution
+                  </div>
+                  {nextEvolutions.map((opt) => (
+                    <button
+                      key={opt.slug}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleEvolveTo(opt.pokemon)}
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-slate-700 transition hover:bg-amber-50 hover:text-slate-900"
+                    >
+                      <PokemonSprite meta={bundle.meta} pokemon={opt.pokemon} size={24} />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-semibold">{opt.pokemon.display_name}</div>
+                        {opt.conditions.length > 0 && (
+                          <div className="truncate text-[10px] text-slate-500">
+                            {opt.conditions.join(" / ")}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           {levelCap !== null && (
             <button
               type="button"

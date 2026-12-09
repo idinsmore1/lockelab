@@ -1,5 +1,5 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import { Dna, FileUp, Pencil, Plus, RefreshCw, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
+import { Dna, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { BossesSection } from "../components/BossesSection";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
@@ -12,7 +12,7 @@ import { useRunStore } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
-  BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, KNOWN_RULES, STARTER_LOCATION_ID,
+  BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
   type CustomLocation, type EncounterRecord, type PokemonStatus, type RunState, type TabKind,
 } from "../types/run";
 
@@ -24,6 +24,7 @@ export interface RunViewProps {
   dexIndex: DerivedDexIndex;
   run: RunState;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
@@ -46,6 +47,7 @@ interface EncounterRowView {
 }
 interface EncounterRowCallbacks {
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onRemoveCustomLocation: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
@@ -58,6 +60,34 @@ const ENCOUNTER_FILTER_OPTIONS = [
   { value: "open", label: "Open only", activeClass: "bg-indigo-600 text-white shadow-xs" },
 ] as const;
 
+interface EncounterColWidths {
+  location: number;
+  encounter: number;
+}
+const COL_WIDTHS_STORAGE_KEY = "lockelab:encounters-col-widths:v1";
+const DEFAULT_COL_WIDTHS: EncounterColWidths = { location: 24, encounter: 26 };
+const MIN_LOCATION_PCT = 14;
+const MIN_ENCOUNTER_PCT = 16;
+const MIN_STATUS_PCT = 28;
+
+function clampColWidths(raw: Partial<EncounterColWidths> | null | undefined): EncounterColWidths {
+  const loc = typeof raw?.location === "number" && Number.isFinite(raw.location) ? raw.location : DEFAULT_COL_WIDTHS.location;
+  const enc = typeof raw?.encounter === "number" && Number.isFinite(raw.encounter) ? raw.encounter : DEFAULT_COL_WIDTHS.encounter;
+  const location = Math.max(MIN_LOCATION_PCT, Math.min(100 - MIN_ENCOUNTER_PCT - MIN_STATUS_PCT, loc));
+  const encounter = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - location - MIN_STATUS_PCT, enc));
+  return { location: Math.round(location * 10) / 10, encounter: Math.round(encounter * 10) / 10 };
+}
+
+function loadColWidths(): EncounterColWidths {
+  try {
+    const stored = window.localStorage.getItem(COL_WIDTHS_STORAGE_KEY);
+    if (!stored) return DEFAULT_COL_WIDTHS;
+    return clampColWidths(JSON.parse(stored) as Partial<EncounterColWidths>);
+  } catch {
+    return DEFAULT_COL_WIDTHS;
+  }
+}
+
 function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): string {
   const base = normalizeSlug(name) || "location";
   let candidate = `custom:${base}`;
@@ -68,47 +98,83 @@ function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): s
 function LocationTitle({ row, onOpenTab, isMobile }: { row: EncounterRowItem; onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean }): ReactElement {
   const badge = row.isCustomAdded && <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{row.isStarter || !row.hasBundleLocation ? "Custom" : "Added"}</span>;
   if (row.isStarter || !row.hasBundleLocation) {
-    return <span className={`inline-flex min-w-0 items-center gap-1.5 text-slate-900 ${isMobile ? "text-sm font-semibold" : "font-medium"}`}><span className={isMobile ? "truncate" : undefined}>{row.locationName}</span>{badge}</span>;
+    return <span className={`flex max-w-full min-w-0 items-center gap-1.5 text-slate-900 ${isMobile ? "text-sm font-semibold" : "font-medium"}`}><span className="truncate" title={row.locationName}>{row.locationName}</span>{badge}</span>;
   }
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} className={isMobile ? "truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
+    <span className="flex max-w-full min-w-0 items-center gap-1.5">
+      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} title={row.locationName} className={isMobile ? "truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `truncate text-left font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
       {badge}
     </span>
   );
 }
 
-function EncounterSpeciesDisplay({ record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, isMobile }: {
-  record: EncounterRecord; pokemon: PokemonEntry | undefined; speciesDisplay: string; trimmedNickname: string;
-  onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean;
+function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, onOpenInRoster, onOpenEncounterModal, isMobile }: {
+  locationId: string; record: EncounterRecord; pokemon: PokemonEntry | undefined; speciesDisplay: string; trimmedNickname: string;
+  onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenInRoster?: (locationId: string) => void;
+  onOpenEncounterModal: (locationId: string) => void; isMobile: boolean;
 }): ReactElement {
+  const editBtn = (
+    <button
+      type="button"
+      onClick={() => onOpenEncounterModal(locationId)}
+      title="Edit encounter"
+      className={isMobile
+        ? "inline-flex min-h-[30px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition active:bg-slate-100"
+        : "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"}
+    >
+      <Pencil className="h-3 w-3" aria-hidden="true" />Edit
+    </button>
+  );
+
   if (record.outcome !== "caught" || !record.pokemonSlug) {
     const label = record.outcome === "missed" ? "Missed" : "Skipped";
-    return <span className={isMobile ? "text-xs text-slate-400" : "text-slate-400"}>{isMobile ? `${label} encounter` : label}{speciesDisplay ? ` (${speciesDisplay})` : ""}</span>;
+    const fullText = `${isMobile ? `${label} encounter` : label}${speciesDisplay ? ` (${speciesDisplay})` : ""}`;
+    return (
+      <span className={isMobile ? "flex min-w-0 items-center justify-between gap-2" : "flex max-w-full min-w-0 items-center gap-2"}>
+        <span title={fullText} className={isMobile ? "truncate text-xs text-slate-400" : "min-w-0 truncate text-slate-400"}>{fullText}</span>
+        {editBtn}
+      </span>
+    );
   }
   return (
-    <span className={isMobile ? "flex min-w-0 items-center gap-1.5 text-sm" : "inline-flex flex-wrap items-center gap-1.5"}>
-      {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-      <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1.5" : "contents"}>
-        {trimmedNickname && <span className={`${isMobile ? "truncate " : ""}font-semibold text-slate-900`}>{trimmedNickname}</span>}
-        <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} className={isMobile ? `truncate text-indigo-700 underline decoration-indigo-300 underline-offset-2 ${trimmedNickname ? "text-xs font-normal" : "font-semibold"}` : `text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING} ${trimmedNickname ? "font-normal" : "font-semibold"}`}>{speciesDisplay}</button>
+    <span className={isMobile ? "flex min-w-0 items-center justify-between gap-2 text-sm" : "flex max-w-full min-w-0 items-center gap-2"}>
+      <span className="flex min-w-0 items-center gap-1.5">
+        {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
+        <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1" : "flex min-w-0 items-baseline gap-x-1 overflow-hidden"}>
+          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? "truncate font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `min-w-0 truncate text-left font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{speciesDisplay}</button>
+          {trimmedNickname && (
+            onOpenInRoster ? (
+              <button
+                type="button"
+                onClick={() => onOpenInRoster(locationId)}
+                title={`Inspect ${trimmedNickname} in Roster`}
+                className={`min-w-0 cursor-pointer truncate text-left text-slate-600 underline decoration-slate-300 underline-offset-2 transition hover:text-indigo-700 hover:decoration-indigo-300 ${FOCUS_RING} ${isMobile ? "text-xs" : ""}`}
+              >
+                ({trimmedNickname})
+              </button>
+            ) : (
+              <span title={trimmedNickname} className={`min-w-0 truncate text-slate-600 ${isMobile ? "text-xs" : ""}`}>({trimmedNickname})</span>
+            )
+          )}
+        </span>
       </span>
+      {editBtn}
     </span>
   );
 }
 
 function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobile }: {
   locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean;
-}): ReactElement {
+}): ReactElement | null {
   const isCaught = record.outcome === "caught" && Boolean(record.pokemonSlug);
   const isAlive = isCaught && record.status !== "dead";
+  if (!isCaught) return null;
   const base = isMobile ? "inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition" : "inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition";
   const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-      {isAlive && <button type="button" onClick={() => callbacks.onSetPokemonStatus(locationId, record.status === "party" ? "box" : "party")} className={neutral}>{record.status === "party" ? "Box" : "Party"}</button>}
       {isAlive && canEvolve && <button type="button" onClick={() => callbacks.onOpenEvolveModal(locationId)} title="Evolve Pokémon" className={`${base} border-indigo-200 bg-indigo-50 text-indigo-700 ${isMobile ? "active:bg-indigo-100" : "hover:bg-indigo-100"}`}><Dna className="h-3 w-3" aria-hidden="true" />Evolve</button>}
-      {isCaught && <button type="button" onClick={() => callbacks.onOpenSetModal(locationId)} title="Edit moves, ability, nature, IVs & EVs" className={neutral}><SlidersHorizontal className="h-3 w-3" aria-hidden="true" />Edit Set</button>}
+      <button type="button" onClick={() => callbacks.onOpenSetModal(locationId)} title="Edit moves, ability, nature, IVs & EVs" className={neutral}><SlidersHorizontal className="h-3 w-3" aria-hidden="true" />Edit Set</button>
       {isAlive && (
         <button
           type="button"
@@ -117,13 +183,12 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
           aria-label="Mark as dead"
           className={isMobile
             ? "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-rose-50/70 text-rose-700 transition active:bg-rose-100"
-            : `${base} border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700`}
+            : `${base} border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800`}
         >
           <Skull className={isMobile ? "h-3.5 w-3.5" : "h-3 w-3"} aria-hidden="true" />
           {!isMobile && "Mark Dead"}
         </button>
       )}
-      <button type="button" onClick={() => callbacks.onOpenEncounterModal(locationId)} className={neutral}><Pencil className="h-3 w-3" aria-hidden="true" />Edit</button>
     </div>
   );
 }
@@ -158,7 +223,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
           <StatusPill tone={tone} size="xs" className={`shrink-0 ${cls}`}>{text}</StatusPill>
         </div>
         <div className="flex flex-col gap-2">
-          <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile />
+          <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile />
           {actions}
         </div>
         {record.outcome === "caught" && record.status === "dead" && record.deathNote.trim() && <p className="text-xs text-rose-700/90">{record.deathNote.trim()}</p>}
@@ -169,9 +234,9 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
   const py = isCompact ? "py-2" : "py-3";
   return (
     <tr className="align-middle">
-      <td className={`${py} pr-4 whitespace-nowrap`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
-      <td className={`${py} pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} isMobile={false} />}</td>
-      <td className={py}>
+      <td className={`${py} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
+      <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile={false} />}</td>
+      <td className={`${py} overflow-hidden`}>
         {!record ? (
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => callbacks.onOpenEncounterModal(row.locationId)} className={`inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}>Log encounter</button>
@@ -179,9 +244,12 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {record.outcome !== "caught" ? <span className="text-slate-400">{record.outcome === "missed" ? "Missed encounter" : "Skipped encounter"}</span>
-              : record.status === "dead" ? <span className="font-medium text-red-700">Dead{record.level !== null ? ` at Lv. ${record.level}` : ""}{record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}</span>
-                : <span className="text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
+            {record.outcome !== "caught" ? <span className="min-w-0 truncate text-slate-400">{record.outcome === "missed" ? "Missed encounter" : "Skipped encounter"}</span>
+              : record.status === "dead" ? (() => {
+                const deadText = `Dead${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
+                return <span title={deadText} className="min-w-0 truncate font-medium text-red-700">{deadText}</span>;
+              })()
+                : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
             {actions}
           </div>
         )}
@@ -272,9 +340,8 @@ function AddLocationPanel({
 
 /** Primary run overview tab: summary header, rules badges, boss progression grid, and encounter log. */
 function RunViewImpl({
-  bundle, dexIndex, run, onOpenTab, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
+  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
-  onOpenSaveImport, onQuickResyncSave, linkedSaveFileName,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
   const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
@@ -288,6 +355,71 @@ function RunViewImpl({
   const [isAddingLocation, setIsAddingLocation] = useState(false);
   const [evolveLocationId, setEvolveLocationId] = useState<string | null>(null);
   const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
+  const [colWidths, setColWidths] = useState<EncounterColWidths>(loadColWidths);
+  const [resizingCol, setResizingCol] = useState<"location" | "encounter" | null>(null);
+  const tableRef = useRef<HTMLTableElement | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COL_WIDTHS_STORAGE_KEY, JSON.stringify(colWidths));
+    } catch {
+      // ignore storage write errors
+    }
+  }, [colWidths]);
+
+  useEffect(() => () => { dragCleanupRef.current?.(); }, []);
+
+  const handleStartColResize = useCallback((col: "location" | "encounter", e: ReactPointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const tableWidth = tableRef.current?.getBoundingClientRect().width ?? 0;
+    if (tableWidth <= 0) return;
+
+    const startX = e.clientX;
+    const startWidths = colWidths;
+    setResizingCol(col);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const onMove = (ev: PointerEvent) => {
+      const deltaPct = ((ev.clientX - startX) / tableWidth) * 100;
+      if (col === "location") {
+        const nextLoc = Math.max(MIN_LOCATION_PCT, Math.min(100 - startWidths.encounter - MIN_STATUS_PCT, startWidths.location + deltaPct));
+        setColWidths({ location: Math.round(nextLoc * 10) / 10, encounter: startWidths.encounter });
+      } else {
+        const nextEnc = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - startWidths.location - MIN_STATUS_PCT, startWidths.encounter + deltaPct));
+        setColWidths({ location: startWidths.location, encounter: Math.round(nextEnc * 10) / 10 });
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      setResizingCol(null);
+      dragCleanupRef.current = null;
+    };
+
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+  }, [colWidths]);
+
+  const handleColResizeKeyDown = useCallback((col: "location" | "encounter", e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Home") {
+      e.preventDefault();
+      setColWidths(DEFAULT_COL_WIDTHS);
+      return;
+    }
+    const step = e.key === "ArrowLeft" ? -2 : e.key === "ArrowRight" ? 2 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setColWidths((prev) => clampColWidths({ ...prev, [col]: prev[col] + step }));
+  }, []);
 
   useEffect(() => {
     setIsAddingLocation(false);
@@ -335,12 +467,6 @@ function RunViewImpl({
     return rows;
   }, [bundle.locations, customLocations, dexIndex.storyLocations, run.encounters]);
 
-  const { aliveCount, deadCount, openCount } = useMemo(() => {
-    let alive = 0; let dead = 0;
-    for (const r of Object.values(run.encounters)) { if (r.outcome === "caught") { if (r.status === "dead") dead += 1; else alive += 1; } }
-    return { aliveCount: alive, deadCount: dead, openCount: encounterRows.reduce((n, row) => n + (row.record ? 0 : 1), 0) };
-  }, [encounterRows, run.encounters]);
-
   const displayedRowViews = useMemo<EncounterRowView[]>(() => {
     const query = locationSearch.trim().toLowerCase();
     return encounterRows
@@ -372,7 +498,7 @@ function RunViewImpl({
   }, [bundle, evolveLocationId, run.encounters]);
 
   const rowCallbacks: EncounterRowCallbacks = {
-    onOpenTab, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
+    onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
     onOpenEvolveModal: setEvolveLocationId, onOpenSetModal: setSetModalLocationId,
   };
   const emptyMessage = locationSearch.trim() ? `No encounters matching "${locationSearch.trim()}".` : "All story encounters have been logged.";
@@ -382,30 +508,6 @@ function RunViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>{run.name}</h1>
-          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{aliveCount} alive, {deadCount} dead, {openCount} encounters open</p>
-        </div>
-        <div className="flex flex-wrap items-center justify-start gap-1.5 sm:justify-end">
-          {linkedSaveFileName && onQuickResyncSave && (
-            <button type="button" onClick={onQuickResyncSave} title={`Re-read ${linkedSaveFileName} and review changes`} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ce-accent)] bg-[var(--ce-accent)] font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"} ${FOCUS_RING}`}>
-              <RefreshCw className="h-3 w-3" aria-hidden="true" /><span>Re-sync</span>
-            </button>
-          )}
-          {onOpenSaveImport && (
-            <button type="button" onClick={onOpenSaveImport} title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)" className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/80 font-semibold text-indigo-700 transition hover:bg-indigo-100 ${isCompact ? "px-2.5 py-0.5 text-[11px]" : "px-3 py-1 text-xs"} ${FOCUS_RING}`}>
-              <FileUp className="h-3 w-3" aria-hidden="true" /><span>Sync Save</span>
-            </button>
-          )}
-          {run.rules.map((ruleId) => (
-            <StatusPill key={ruleId} tone="slate" size={isCompact ? "xs" : "sm"} title={KNOWN_RULES[ruleId]?.description} className={`bg-white font-medium ${isCompact ? "px-2 text-[11px]" : "py-1"}`}>
-              {KNOWN_RULES[ruleId]?.label ?? ruleId}
-            </StatusPill>
-          ))}
-        </div>
-      </header>
-
       {hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
@@ -470,12 +572,49 @@ function RunViewImpl({
           </div>
 
           <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full border-collapse text-left text-sm">
+            <table ref={tableRef} className="w-full table-fixed border-collapse text-left text-sm">
+              <colgroup>
+                <col style={{ width: `${colWidths.location}%` }} />
+                <col style={{ width: `${colWidths.encounter}%` }} />
+                <col />
+              </colgroup>
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="py-2.5 pr-4 font-medium">Location</th>
-                  <th className="py-2.5 pr-4 font-medium">Encounter</th>
-                  <th className="py-2.5 font-medium">Status</th>
+                  <th className="relative py-2.5 pr-4 font-medium select-none">
+                    <span className="block truncate">Location</span>
+                    <div
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label="Resize Location column"
+                      aria-valuenow={Math.round(colWidths.location)}
+                      tabIndex={0}
+                      title="Drag to resize · Double-click to reset"
+                      onPointerDown={(e) => handleStartColResize("location", e)}
+                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
+                      onKeyDown={(e) => handleColResizeKeyDown("location", e)}
+                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                    </div>
+                  </th>
+                  <th className="relative py-2.5 pr-4 font-medium select-none">
+                    <span className="block truncate">Encounter</span>
+                    <div
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label="Resize Encounter column"
+                      aria-valuenow={Math.round(colWidths.encounter)}
+                      tabIndex={0}
+                      title="Drag to resize · Double-click to reset"
+                      onPointerDown={(e) => handleStartColResize("encounter", e)}
+                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
+                      onKeyDown={(e) => handleColResizeKeyDown("encounter", e)}
+                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                    </div>
+                  </th>
+                  <th className="py-2.5 font-medium select-none"><span className="block truncate">Status</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

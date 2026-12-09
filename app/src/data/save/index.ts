@@ -35,6 +35,7 @@ export {
   applySaveSyncPlan,
   buildSaveSyncPlan,
   type SaveSyncBadgeItem,
+  type SaveSyncBossItem,
   type SaveSyncDiffItem,
   type SaveSyncOptions,
   type SaveSyncPlan,

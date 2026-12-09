@@ -462,12 +462,21 @@ function applyEditsAndSerializePk45(
   const viewB = new DataView(blockB.buffer, blockB.byteOffset, blockB.byteLength);
   const viewC = new DataView(blockC.buffer, blockC.byteOffset, blockC.byteLength);
 
-  const speciesId = viewA.getUint16(0x00, true);
+  let speciesId = viewA.getUint16(0x00, true);
   const otid = viewA.getUint32(0x04, true);
   const oldPid = dec.pid;
   let newPid = oldPid;
 
   if (edit) {
+    // Species (e.g. trade/item evolution)
+    if (edit.speciesId !== undefined) {
+      const maxSpecies = gen === 4 ? 493 : 649;
+      const nextSpecies = Math.max(1, Math.min(maxSpecies, Math.round(edit.speciesId)));
+      if (nextSpecies !== speciesId) {
+        speciesId = nextSpecies;
+        viewA.setUint16(0x00, speciesId, true);
+      }
+    }
     // Nature & Shiny
     if (gen === 4) {
       if (edit.natureIndex !== undefined || edit.shiny !== undefined) {

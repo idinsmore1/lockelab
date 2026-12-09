@@ -14,6 +14,7 @@ import {
   exportRunToJson,
   loadPersistedRuns,
   parseImportedRunJson,
+  parseImportedRunsJson,
   runReducer,
   runStoreReducer,
   type RunStoreInternalState,
@@ -500,6 +501,20 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     expect(parsed.format).toBe("lockelab-runs-v1");
     expect(parsed.activeRunId).toBe(run2.id);
     expect(parsed.runs.map((r) => r.id)).toEqual([run1.id, run2.id]);
+
+    const imported = parseImportedRunsJson(json);
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.runs).toHaveLength(2);
+    expect(imported.runs.map((r) => r.name)).toEqual(["Run 1", "Run 2"]);
+    expect(imported.activeRunIndex).toBe(1);
+
+    const nextState = runReducer(
+      { version: 1, activeRunId: null, runs: [] },
+      { type: "IMPORT_RUNS", runs: imported.runs, activeRunIndex: imported.activeRunIndex },
+    );
+    expect(nextState.runs).toHaveLength(2);
+    expect(nextState.activeRunId).toBe(imported.runs[1].id);
   });
 
   it("imports legacy catchem-run-v1 JSON backups cleanly", () => {

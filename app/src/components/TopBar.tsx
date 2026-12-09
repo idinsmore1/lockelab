@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
+import { Award, Calculator, Check, ChevronDown, Download, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, Upload, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
@@ -13,6 +13,7 @@ export interface TopBarProps {
   onSelectRun: (runId: string) => void; onRenameRun?: (runId: string, name: string) => void;
   onDeleteRun?: (runId: string) => void; onOpenNewRun: () => void; onGoToRunTab?: () => void;
   onGoToLevelCapTrainer?: () => void; onOpenMobileSidebar?: () => void;
+  onExportRun?: () => void; onExportAllRuns?: () => void; onImportRunFile?: (file: File) => void;
 }
 
 const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]";
@@ -21,6 +22,7 @@ export function TopBar({
   activeRun, runs, gameName, badgesEarned, totalBadges, levelCap, levelCapTrainerName,
   workspaceMode, feedbackUrl, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
   onSelectRun, onRenameRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToLevelCapTrainer, onOpenMobileSidebar,
+  onExportRun, onExportAllRuns, onImportRunFile,
 }: TopBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -30,6 +32,7 @@ export function TopBar({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   useEscapeKey(dropdownOpen, () => {
     if (editingRunId) setEditingRunId(null);
@@ -68,7 +71,7 @@ export function TopBar({
   const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
 
   return (
-    <header className="ce-chrome-top ce-chrome-no-select sticky top-0 z-30 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+    <header className="ce-chrome-top ce-chrome-no-select relative z-20 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 lg:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="Go to Run tab" aria-label="LockeLab — Go to Run tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}>
@@ -85,6 +88,20 @@ export function TopBar({
 
             {dropdownOpen && (
               <div role="menu" className="absolute left-0 z-50 mt-1.5 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
+                {(onExportRun || onImportRunFile) && (
+                  <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 px-2 py-1.5">
+                    {onExportRun && (
+                      <button type="button" role="menuitem" onClick={() => { onExportRun(); setDropdownOpen(false); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+                        <Download className="h-3.5 w-3.5 shrink-0 text-slate-500" /><span>Export run</span>
+                      </button>
+                    )}
+                    {onImportRunFile && (
+                      <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); importInputRef.current?.click(); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">
+                        <Upload className="h-3.5 w-3.5 shrink-0 text-slate-500" /><span>Import run</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Saved Runs</div>
                 {runs.length === 0 ? <div className="px-3 py-2 text-xs text-slate-500">No saved runs yet</div> : (
                   <div className="max-h-64 overflow-y-auto overscroll-contain">
@@ -126,14 +143,29 @@ export function TopBar({
                 <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); onOpenNewRun(); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-indigo-600 transition hover:bg-indigo-50 cursor-pointer">
                   <Plus className="h-3.5 w-3.5 shrink-0" /><span>New run</span>
                 </button>
+                {onExportAllRuns && (
+                  <button type="button" role="menuitem" onClick={() => { onExportAllRuns(); setDropdownOpen(false); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <Download className="h-3.5 w-3.5 shrink-0 text-slate-400" /><span>Export all runs{runs.length > 1 ? ` (${runs.length})` : ""}</span>
+                  </button>
+                )}
               </div>
+            )}
+            {onImportRunFile && (
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) onImportRunFile(f); e.target.value = ""; }}
+                className="hidden"
+                aria-label="Import run JSON file"
+              />
             )}
           </div>
 
           <div role="group" aria-label="Workspace mode" className="hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)]">
             <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><Notebook className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={modeBtnCls("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
-            <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (E)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
+            <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (S)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
           </div>
         </div>
 
@@ -171,7 +203,7 @@ export function TopBar({
           </div>
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
-          {onOpenMobileSidebar && <button type="button" onClick={onOpenMobileSidebar} title="Open Team & Run Info" aria-label="Open Team and Run Info" className={`hidden md:inline-flex lg:hidden ${chipCls}`}><PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" /><span>Team</span></button>}
+          {onOpenMobileSidebar && <button type="button" onClick={onOpenMobileSidebar} title="Open Team & Run Info" aria-label="Open Team and Run Info" className={`hidden md:inline-flex ${chipCls}`}><PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" /><span>Team</span></button>}
           <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
           <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share beta feedback" aria-label="Send beta feedback" className={`hidden sm:inline-flex lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
         </div>

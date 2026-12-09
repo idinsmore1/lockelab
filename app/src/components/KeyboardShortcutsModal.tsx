@@ -35,7 +35,7 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<{ keys: string[]; alt
     items: [
       { keys: ["T"], label: "Switch to Tracker" },
       { keys: ["C"], label: "Switch to Damage Calc" },
-      { keys: ["E"], label: "Switch to Save Editor" },
+      { keys: ["S"], label: "Switch to Save Editor" },
       { keys: ["⌘", "⇧", "C"], altKeys: ["Ctrl", "Shift", "C"], label: "Toggle between Tracker & Calc" },
       { keys: [","], label: "Open Appearance & Settings" },
     ],
@@ -43,9 +43,9 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<{ keys: string[]; alt
   {
     title: "Navigation & Tabs",
     items: [
-      { keys: ["R"], label: "Jump to Encounters / Run Tab" },
-      { keys: ["G"], label: "Jump to Bosses Tab" },
-      { keys: ["B"], label: "Jump to Roster Tab" },
+      { keys: ["E"], label: "Jump to Encounters / Run Tab" },
+      { keys: ["B"], label: "Jump to Bosses Tab" },
+      { keys: ["R"], label: "Jump to Roster Tab" },
       { keys: ["N"], label: "Open a new tab" },
       { keys: ["X"], label: "Close active tab" },
       { keys: ["["], altKeys: ["]"], label: "Switch to previous / next tab" },
@@ -131,7 +131,7 @@ export const KeyboardShortcutsModal: FC<KeyboardShortcutsModalProps> = ({ isOpen
 );
 
 export type WalkthroughShortcutAction =
-  | "calc" | "tracker" | "roster" | "run" | "new-tab" | "cycle-tab"
+  | "calc" | "editor" | "tracker" | "bosses" | "roster" | "run" | "new-tab" | "cycle-tab"
   | "flip-tab" | "jump-tab" | "close-tab" | "search" | "shortcuts";
 
 export interface ShortcutsWalkthroughProps {
@@ -145,14 +145,16 @@ export interface ShortcutsWalkthroughProps {
 
 const TOUR_STEPS: Array<{ action: WalkthroughShortcutAction; display: string; altDisplay?: string; title: string; desc: string }> = [
   { action: "calc", display: "C", title: "Switch to Damage Calc", desc: "Press C anytime to jump into the Damage Calculator." },
+  { action: "editor", display: "S", title: "Open the Save Editor", desc: "Press S anytime to open the Save Editor." },
   { action: "tracker", display: "T", title: "Back to Run Tracker", desc: "Press T to return to your Tracker workspace." },
-  { action: "roster", display: "B", title: "Open your Roster", desc: "Press B to manage your Party, Box, and Graveyard." },
-  { action: "run", display: "R", title: "Jump to Run Overview", desc: "Press R to jump straight back to your Run tab." },
+  { action: "bosses", display: "B", title: "View the Boss Gauntlet", desc: "Press B to jump to the Bosses tab and scout upcoming fights." },
+  { action: "roster", display: "R", title: "Open your Roster", desc: "Press R to manage your Party, Box, and Graveyard." },
+  { action: "run", display: "E", title: "Jump to Encounters", desc: "Press E to jump straight back to your Encounters tab." },
   { action: "new-tab", display: "N", title: "Open a New Tab", desc: "Press N to open a new empty tab with a centered search bar." },
   { action: "cycle-tab", display: "[", altDisplay: "]", title: "Cycle Previous / Next Tab", desc: "Press [ or ] to step smoothly through your open tabs." },
   { action: "flip-tab", display: "`", title: "Flip Last Two Tabs", desc: "Press ` (backtick) to bounce between your two most recent tabs." },
   { action: "jump-tab", display: "1–9", title: "Jump Directly to Any Tab", desc: "Press 1–8 to jump straight to a tab position, or 9 for the last tab." },
-  { action: "close-tab", display: "X", title: "Close Active Tab", desc: "Press X to close the active tab (Run and Roster always stay pinned)." },
+  { action: "close-tab", display: "X", title: "Close Active Tab", desc: "Press X to close the active tab (Encounters, Bosses, and Roster always stay pinned)." },
   { action: "search", display: "/", altDisplay: "⌘K", title: "Instant Omnisearch", desc: "Press / (or ⌘K) to search any Pokémon, route, trainer, or move." },
   { action: "shortcuts", display: "Esc", title: "Shortcuts Cheatsheet", desc: "Press Esc anytime (with no modal open) to view all shortcuts." },
 ];

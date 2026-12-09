@@ -92,15 +92,18 @@ export function SaveImportModal({
     if (!syncPlan || !mod || !parsed) return;
     const updatedRun = mod.applySaveSyncPlan(run, syncPlan, locationOverrides);
     const totalSynced = syncPlan.addedCount + syncPlan.updatedCount;
-    const badgePart = syncPlan.badgesToMark.length > 0 ? ` + ${syncPlan.badgesToMark.length} badge(s)` : "";
+    const progressParts: string[] = [];
+    if (syncPlan.badgesToMark.length > 0) progressParts.push(`${syncPlan.badgesToMark.length} badge(s)`);
+    if (syncPlan.storyBossesToMark.length > 0) progressParts.push(`${syncPlan.storyBossesToMark.length} prior boss(es)`);
+    const progressSuffix = progressParts.length > 0 ? ` + ${progressParts.join(", ")}` : "";
     const summaryLabel = totalSynced > 0
-      ? `Synced ${totalSynced} Pokémon${badgePart} from ${parsed.fileName}`
-      : syncPlan.badgesToMark.length > 0 ? `Synced ${syncPlan.badgesToMark.length} badge(s) from ${parsed.fileName}` : `Synced ${parsed.fileName}`;
+      ? `Synced ${totalSynced} Pokémon${progressSuffix} from ${parsed.fileName}`
+      : progressParts.length > 0 ? `Synced ${progressParts.join(" & ")} from ${parsed.fileName}` : `Synced ${parsed.fileName}`;
     onApplySync(updatedRun, summaryLabel);
     onClose();
   };
 
-  const hasChanges = Boolean(syncPlan && (syncPlan.addedCount > 0 || syncPlan.updatedCount > 0 || syncPlan.badgesToMark.length > 0));
+  const hasChanges = Boolean(syncPlan && (syncPlan.addedCount > 0 || syncPlan.updatedCount > 0 || syncPlan.badgesToMark.length > 0 || syncPlan.storyBossesToMark.length > 0));
 
   return (
     <ModalShell
@@ -177,7 +180,7 @@ export function SaveImportModal({
 
           <div className="grid gap-2.5 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-3">
             {[
-              { checked: syncBadges, set: setSyncBadges, label: `Sync Gym Badges (${parsed.badgeCount})` },
+              { checked: syncBadges, set: setSyncBadges, label: `Sync Badges & Prior Bosses (${parsed.badgeCount})` },
               { checked: includeBoxes, set: setIncludeBoxes, label: `Include PC Boxes (${parsed.boxes.length})` },
             ].map((opt) => (
               <label key={opt.label} className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
@@ -203,6 +206,11 @@ export function SaveImportModal({
                 {syncPlan.badgesToMark.length > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">
                     <Award className="h-3 w-3" aria-hidden="true" /><span>+{plural(syncPlan.badgesToMark.length, "badge")}</span>
+                  </span>
+                )}
+                {syncPlan.storyBossesToMark.length > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-amber-900">
+                    <span>+{syncPlan.storyBossesToMark.length} prior {syncPlan.storyBossesToMark.length === 1 ? "boss" : "bosses"}</span>
                   </span>
                 )}
               </div>

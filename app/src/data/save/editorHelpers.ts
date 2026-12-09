@@ -499,10 +499,12 @@ export function isRomHackWriteGuarded(
 export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
   const baseStatsByNationalId: Record<number, BaseStats> = {};
   const growthRateByNationalId: Record<number, string> = {};
+  const typesByNationalId: Record<number, readonly string[]> = {};
   for (const entry of Object.values(bundle.pokemon)) {
     if (entry.is_default_form || !baseStatsByNationalId[entry.species_id]) {
       baseStatsByNationalId[entry.species_id] = entry.base_stats;
       growthRateByNationalId[entry.species_id] = entry.growth_rate;
+      typesByNationalId[entry.species_id] = entry.types;
     }
   }
   const movePpById: Record<number, number> = {};
@@ -516,6 +518,7 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     mechanicsGeneration: bundle.meta.mechanics_generation ?? null,
     baseStatsByNationalId,
     growthRateByNationalId,
+    typesByNationalId,
     movePpById,
   };
 }

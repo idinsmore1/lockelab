@@ -118,8 +118,8 @@ function ScrollableChipStrip({ itemCount, children }: { itemCount: number; child
     return () => { el.removeEventListener("scroll", upd); ro?.disconnect(); };
   }, [itemCount]);
   return (
-    <div className="relative">
-      <div ref={scrollRef} className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:max-h-32 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm-visible-scrollbar">{children}</div>
+    <div className="relative lg:min-h-[7rem] lg:flex-1">
+      <div ref={scrollRef} className="flex flex-nowrap content-start gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:max-h-32 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm-visible-scrollbar lg:absolute lg:inset-0 lg:max-h-none">{children}</div>
       {st.up && <div aria-hidden="true" className="pointer-events-none absolute top-0 right-2 left-0 hidden h-4 bg-gradient-to-b from-[var(--ce-surface)] to-transparent sm:block" />}
       {st.down && (
         <div aria-hidden="true" className="pointer-events-none absolute right-2 bottom-0 left-0 hidden h-7 items-end justify-center bg-gradient-to-t from-[var(--ce-surface)] via-[var(--ce-surface)]/85 to-transparent pb-0.5 sm:flex">
@@ -641,7 +641,22 @@ export function DamageCalcWorkspace({
                             </div>
                             <button type="button" onClick={() => setSelectedMoveKey({ side, index: idx })} className="ml-auto flex cursor-pointer items-center gap-2 text-right focus:outline-none sm:ml-0">
                               <span className="w-[98px] shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">{move.minPercent}% – {move.maxPercent}%</span>
-                              <span className="flex w-[112px] shrink-0 justify-end"><span className={`min-w-[44px] max-w-full rounded-full border px-2 py-0.5 text-center text-[10px] leading-tight font-semibold whitespace-normal break-words ${getKoBadgeCls(ko, side)}`}>{ko}</span></span>
+                              <span
+                                title={ko !== "—" ? ko : undefined}
+                                className={`flex h-8 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border px-2 text-center font-semibold ${getKoBadgeCls(ko, side)}`}
+                              >
+                                <span
+                                  className={`line-clamp-3 break-words ${
+                                    ko.length <= 18
+                                      ? "text-[10px] leading-tight"
+                                      : ko.length <= 32
+                                        ? "text-[9px] leading-[1.1]"
+                                        : "text-[8px] leading-[1.05]"
+                                  }`}
+                                >
+                                  {ko}
+                                </span>
+                              </span>
                             </button>
                           </div>
                         </div>
@@ -696,7 +711,7 @@ export function DamageCalcWorkspace({
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
-        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} space-y-2.5 ${mobileSide === "player" ? "block" : "hidden lg:block"}`}>
+        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}</span>
             <div className="flex min-w-[200px] items-center gap-1.5 text-xs">
