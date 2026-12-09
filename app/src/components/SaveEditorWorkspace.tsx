@@ -53,6 +53,7 @@ import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
+import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
@@ -1295,11 +1296,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported}
                 onClick={() => injectBagSlug("rare-candy", 99, ["medicine", "items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+99 Rare Candies</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {levelCap ? `Skip wild grinding to Lv ${levelCap} cap` : "Skip wild level grinding"}
+                <ItemSprite itemSlug="rare-candy" itemName="Rare Candy" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+99 Rare Candies</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {levelCap ? `Skip wild grinding to Lv ${levelCap} cap` : "Skip wild level grinding"}
+                  </div>
                 </div>
               </button>
 
@@ -1307,11 +1311,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported}
                 onClick={() => injectBagSlug("max-repel", 99, ["items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+99 Max Repels</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  Clean repel manipulation &amp; routing
+                <ItemSprite itemSlug="max-repel" itemName="Max Repel" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+99 Max Repels</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    Clean repel manipulation &amp; routing
+                  </div>
                 </div>
               </button>
 
@@ -1319,11 +1326,14 @@ export function SaveEditorWorkspace({
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || gen <= 2}
                 onClick={() => injectBagSlug("heart-scale", 50, ["items", "bag"])}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+50 Heart Scales</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {gen <= 2 ? "Introduced in Gen 3" : "Unlimited Move Reminder access"}
+                <ItemSprite itemSlug="heart-scale" itemName="Heart Scale" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+50 Heart Scales</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {gen <= 2 ? "Introduced in Gen 3" : "Unlimited Move Reminder access"}
+                  </div>
                 </div>
               </button>
 
@@ -1335,11 +1345,14 @@ export function SaveEditorWorkspace({
                     injectBagSlug(berry, 50, ["berries", "bag"]);
                   }
                 }}
-                className={`rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                <div className="text-xs font-bold text-slate-900">+50 EV-Reducing Berries</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  {gen <= 2 ? "Introduced in Gen 3" : "Pomeg through Tamato EV reset set"}
+                <ItemSprite itemSlug="pomeg-berry" itemName="EV-Reducing Berries" size={24} className="mt-0.5" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900">+50 EV-Reducing Berries</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">
+                    {gen <= 2 ? "Introduced in Gen 3" : "Pomeg through Tamato EV reset set"}
+                  </div>
                 </div>
               </button>
             </div>
@@ -1425,14 +1438,25 @@ export function SaveEditorWorkspace({
                         ({ itemId, qty }) =>
                           qty > 0 || activePocket.items.some((i) => i.itemId === itemId),
                       )
-                      .map(({ itemId, qty }) => (
+                      .map(({ itemId, qty }) => {
+                        const itemName = getItemDisplayName(itemId);
+                        const itemSlug = itemMaps.idToSlug[itemId];
+                        return (
                         <div
                           key={itemId}
                           className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
                         >
-                          <span className="truncate font-medium text-slate-800">
-                            {getItemDisplayName(itemId)}
-                          </span>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <ItemSprite
+                              itemSlug={itemSlug}
+                              itemName={itemName}
+                              size={24}
+                              reserveSpace
+                            />
+                            <span className="truncate font-medium text-slate-800">
+                              {itemName}
+                            </span>
+                          </div>
                           <div className="flex shrink-0 items-center gap-1">
                             <span className="text-slate-400">×</span>
                             <input
@@ -1459,7 +1483,8 @@ export function SaveEditorWorkspace({
                             />
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                   </div>
                 )}
               </>

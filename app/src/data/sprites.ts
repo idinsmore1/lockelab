@@ -278,6 +278,18 @@ export function getPokemonBoxIconUrls(pokemon: Pick<PokemonEntry, "id"> & { slug
 
 export function getItemSpriteUrls(itemSlug: string): PokemonSpriteUrls {
   const slug = itemSlug.trim().toLowerCase();
+  if (/^hm\d+$/i.test(slug)) {
+    return {
+      primary: `${POKEAPI_SPRITE_BASE}/items/hm-normal.png`,
+      fallback: `${POKEAPI_SPRITE_BASE}/items/tm-normal.png`,
+    };
+  }
+  if (/^(tm|tr)\d+$/i.test(slug)) {
+    return {
+      primary: `${POKEAPI_SPRITE_BASE}/items/tm-normal.png`,
+      fallback: `${POKEAPI_SPRITE_BASE}/items/dream-world/tm-normal.png`,
+    };
+  }
   return { primary: `${POKEAPI_SPRITE_BASE}/items/${slug}.png`, fallback: `${POKEAPI_SPRITE_BASE}/items/dream-world/${slug}.png` };
 }
 
