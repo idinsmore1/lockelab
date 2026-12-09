@@ -28,6 +28,7 @@ class GameManifestToml(b._Strict):
     id: str
     name: str
     extends: str | None = None
+    mechanics_generation: int | None = Field(default=None, ge=1, le=9)
     pokeapi: PokeApiBindingToml
     sprites: SpriteConfigToml
     default_rules: list[str] = Field(default_factory=lambda: list(_DEF_RULES))

@@ -118,3 +118,17 @@ def test_discover_game_ids_excludes_demos_by_default(tmp_path: Path) -> None:
     ]
     assert "renegade-platinum-demo" not in discover_game_ids(GAMES_DIR)
     assert "renegade-platinum-demo" in discover_game_ids(GAMES_DIR, include_demos=True)
+
+
+def test_rom_hacks_inherit_base_generation_and_override_mechanics() -> None:
+    run_and_bun = load_game_toml(GAMES_DIR, "run-and-bun")
+    assert run_and_bun.game.pokeapi.generation == 3
+    assert run_and_bun.game.mechanics_generation == 8
+
+    radical_red = load_game_toml(GAMES_DIR, "radical-red")
+    assert radical_red.game.pokeapi.generation == 3
+    assert radical_red.game.mechanics_generation == 9
+
+    radical_red_hc = load_game_toml(GAMES_DIR, "radical-red-hardcore")
+    assert radical_red_hc.game.pokeapi.generation == 3
+    assert radical_red_hc.game.mechanics_generation == 9

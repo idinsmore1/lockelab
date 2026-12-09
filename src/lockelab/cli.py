@@ -37,8 +37,8 @@ def _run_games(a: argparse.Namespace) -> int:
             if a.all:
                 entries.append(GameCatalogEntry(
                     id=b.meta.id, name=b.meta.name, extends=b.meta.extends,
-                    generation=b.meta.generation, region=b.meta.region,
-                    bundle_file=f"{b.meta.id}.json"))
+                    generation=b.meta.generation, mechanics_generation=b.meta.mechanics_generation,
+                    region=b.meta.region, bundle_file=f"{b.meta.id}.json"))
         if is_b and a.all:
             print(f"Wrote catalog -> {bld.write_catalog(entries, od, pretty=a.pretty)}")
     finally:

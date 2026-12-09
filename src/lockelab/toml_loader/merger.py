@@ -12,7 +12,9 @@ from lockelab.models.toml_schema import GameTomlConfig
 ADDITIVE_LEARNSET_FIELDS = frozenset(
     {f"{m}_{op}" for m in ("level_up", "machine", "tutor", "egg") for op in ("add", "remove")}
 )
-_MANIFEST = frozenset({"id", "name", "extends", "pokeapi", "sprites", "default_rules"})
+_MANIFEST = frozenset(
+    {"id", "name", "extends", "mechanics_generation", "pokeapi", "sprites", "default_rules"}
+)
 _MODULES = (
     ("pokemon.toml", "pokemon"), ("moves.toml", "moves"), ("abilities.toml", "abilities"),
     ("items.toml", "items"), ("types.toml", "types"), ("routes.toml", "locations"),

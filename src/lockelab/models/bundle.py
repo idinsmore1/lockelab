@@ -39,6 +39,7 @@ class GameMeta(_Strict):
     name: str
     extends: str | None = None
     generation: int = Field(ge=1, le=9)
+    mechanics_generation: int | None = Field(default=None, ge=1, le=9)
     version: str
     version_group: str
     region: str
@@ -186,6 +187,7 @@ class GameCatalogEntry(_Strict):
     name: str
     extends: str | None = None
     generation: int
+    mechanics_generation: int | None = None
     region: str
     bundle_file: str
 
