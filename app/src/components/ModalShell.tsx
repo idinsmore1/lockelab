@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type FormEvent, type ReactElement, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useEscapeKey, type EscapeKeyOptions } from "../hooks/useEscapeKey";
@@ -104,7 +105,7 @@ export function OverlayBackdrop({
   }, [isOpen]);
 
   if (!isOpen) return null;
-  return (
+  const dialog = (
     <div
       ref={assignDialogRef}
       tabIndex={-1}
@@ -125,6 +126,7 @@ export function OverlayBackdrop({
       {children}
     </div>
   );
+  return typeof document !== "undefined" ? createPortal(dialog, document.body) : dialog;
 }
 
 export interface ModalShellProps {
