@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, FilePenLine, MessageSquarePlus, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
+import { Award, Calculator, Check, ChevronDown, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
@@ -131,7 +131,7 @@ export function TopBar({
           </div>
 
           <div role="group" aria-label="Workspace mode" className="hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)]">
-            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}>Tracker</button>
+            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><Notebook className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={modeBtnCls("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (E)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
           </div>
