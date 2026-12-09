@@ -117,7 +117,7 @@ Planned features and upcoming milestones for LockeLab:
 
 - ~~**Native `.sav` file import** — directly parse Pokémon save files to sync your party, box, badges, and encounter state without manual entry.~~
 
-- **LockeLab Nuzlocke Save Editor** — A native save editor for basic replacements and bag items 
+- ~~**LockeLab Nuzlocke Save Editor** — A native save editor for basic replacements and bag items~~ 
 
 - **LockeLab Stats workspace** — a dedicated view alongside **Tracker** and **Calc** where all of your runs are archived for cross-run history, trends, and analysis.
 
