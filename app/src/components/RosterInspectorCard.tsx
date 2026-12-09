@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Pencil, Skull, X } 
 import { getLocationDisplayName } from "../data/dex";
 import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
+import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import type { EncounterRecord, PokemonStatus, RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -175,23 +176,49 @@ export function RosterInspectorCard({
   };
 
   const runAct = (fn: () => void) => { onAfterAction?.(); fn(); };
+  const statBarColor = (v: number) =>
+    v < 30 ? "bg-red-500" : v < 60 ? "bg-orange-500" : v < 90 ? "bg-amber-400" : v < 120 ? "bg-lime-500" : v < 150 ? "bg-emerald-500" : "bg-cyan-500";
 
   const content = (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 shadow-2xs"><PokemonSprite meta={bundle.meta} pokemon={activePokemon} size={60} /></div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">Lv. {activeRecord.level ?? "?"}</span>
-            <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${STATUS_BADGE[activeRecord.status]}`}>{activeRecord.status}</span>
+      <div className={embedded ? "grid grid-cols-1 items-center gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]" : "space-y-3"}>
+        <div className="flex items-center gap-3">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 shadow-2xs"><PokemonSprite meta={bundle.meta} pokemon={activePokemon} size={60} /></div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-600">Lv. {activeRecord.level ?? "?"}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${STATUS_BADGE[activeRecord.status]}`}>{activeRecord.status}</span>
+            </div>
+            <h3 className="truncate text-sm font-bold text-slate-900">{displayName}</h3>
+            <p className="truncate text-xs text-slate-500">{activePokemon.display_name}</p>
+            <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+              <div className="flex items-center gap-1">{activePokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
+              {nextEvos.length > 0 && (
+                <button type="button" onClick={() => setIsEvoOpen(true)} title={evolveTitle} className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 cursor-pointer"><Dna className="h-3 w-3" />Evolve</button>
+              )}
+            </div>
           </div>
-          <h3 className="truncate text-sm font-bold text-slate-900">{displayName}</h3>
-          <p className="truncate text-xs text-slate-500">{activePokemon.display_name}</p>
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-            <div className="flex items-center gap-1">{activePokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
-            {nextEvos.length > 0 && (
-              <button type="button" onClick={() => setIsEvoOpen(true)} title={evolveTitle} className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 cursor-pointer"><Dna className="h-3 w-3" />Evolve</button>
-            )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 py-2">
+          <div className="mb-1.5 flex items-center justify-between text-[10px]">
+            <span className="font-semibold tracking-wide text-slate-500 uppercase">Base stats</span>
+            <span className="font-mono font-semibold text-slate-700 tabular-nums">BST {activePokemon.base_stats.bst}</span>
+          </div>
+          <div className="space-y-1">
+            {STAT_KEYS.map((key) => {
+              const val = activePokemon.base_stats[key];
+              const pct = Math.min(100, Math.max(3, Math.round((val / 180) * 100)));
+              return (
+                <div key={key} className="flex items-center gap-1.5 text-[11px] leading-none">
+                  <span className="w-7 shrink-0 font-medium text-slate-500">{STAT_SHORT_LABELS[key]}</span>
+                  <span className="w-6 shrink-0 text-right font-mono font-semibold text-slate-900 tabular-nums">{val}</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/70">
+                    <div className={`h-full rounded-full ${statBarColor(val)}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

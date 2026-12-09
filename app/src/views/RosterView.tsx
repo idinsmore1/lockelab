@@ -249,8 +249,8 @@ export function RosterView({
 
       <ModalShell isOpen={isMobileInspectorOpen && Boolean(activeSelectedMon)} onClose={() => setIsMobileInspectorOpen(false)}
         escapeOptions={{ exclusive: true, preventDefault: true }}
-        maxWidthClass="max-w-md"
-        panelClassName="ce-sheet-enter flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl"
+        maxWidthClass="max-w-xl"
+        panelClassName="ce-sheet-enter flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl"
         headerClassName="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 py-3 sm:px-5"
         bodyClassName="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-5"
         eyebrow="Pokémon Inspector" ariaLabel="Pokémon inspector" closeLabel="Close inspector">
