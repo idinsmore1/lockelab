@@ -59,6 +59,29 @@ export default defineConfig({
           { src: "/icons/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
           { src: "/icons/pwa-maskable-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
+        shortcuts: [
+          {
+            name: "Run Tracker",
+            short_name: "Run",
+            description: "Jump straight to your active Nuzlocke run",
+            url: "/?mode=tracker",
+            icons: [{ src: "/icons/pwa-192x192.png", sizes: "192x192", type: "image/png" }],
+          },
+          {
+            name: "Roster",
+            short_name: "Roster",
+            description: "Manage your party, box, and graveyard",
+            url: "/?mode=roster",
+            icons: [{ src: "/icons/pwa-192x192.png", sizes: "192x192", type: "image/png" }],
+          },
+          {
+            name: "Damage Calculator",
+            short_name: "Calc",
+            description: "Open the Nuzlocke damage calculator",
+            url: "/?mode=calc",
+            icons: [{ src: "/icons/pwa-192x192.png", sizes: "192x192", type: "image/png" }],
+          },
+        ],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
@@ -96,6 +119,7 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173 },
+  server: { port: 5173, allowedHosts: [".ts.net"] },
+  preview: { port: 4173, allowedHosts: [".ts.net"] },
   test: { environment: "node", include: ["src/**/*.test.ts", "src/**/*.test.tsx"] },
 });

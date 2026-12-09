@@ -1,7 +1,8 @@
-import { useEffect, useRef, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type FormEvent, type ReactElement, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useEscapeKey, type EscapeKeyOptions } from "../hooks/useEscapeKey";
+import { useSheetSwipeDismiss } from "../hooks/useSheetSwipeDismiss";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]", "button:not([disabled])", 'input:not([disabled]):not([type="hidden"])',
@@ -24,6 +25,7 @@ export interface OverlayBackdropProps {
   closeOnEscape?: boolean;
   escapeOptions?: EscapeKeyOptions;
   backdropClassName?: string;
+  backdropRef?: RefObject<HTMLDivElement | null>;
   ariaLabel?: string;
   ariaLabelledBy?: string;
   children: ReactNode;
@@ -36,12 +38,22 @@ export function OverlayBackdrop({
   closeOnEscape = true,
   escapeOptions,
   backdropClassName = "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4",
+  backdropRef,
   ariaLabel,
   ariaLabelledBy,
   children,
 }: OverlayBackdropProps): ReactElement | null {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const prevActiveRef = useRef<HTMLElement | null>(null);
+  const pointerDownOnBackdropRef = useRef(false);
+
+  const assignDialogRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      dialogRef.current = node;
+      if (backdropRef) backdropRef.current = node;
+    },
+    [backdropRef],
+  );
 
   useBodyScrollLock(isOpen);
   useEscapeKey(isOpen && canClose && closeOnEscape, onClose, escapeOptions);
@@ -94,10 +106,17 @@ export function OverlayBackdrop({
   if (!isOpen) return null;
   return (
     <div
-      ref={dialogRef}
+      ref={assignDialogRef}
       tabIndex={-1}
       className={`${backdropClassName} outline-none`}
-      onMouseDown={(e) => canClose && e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => {
+        pointerDownOnBackdropRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        const startedOnBackdrop = pointerDownOnBackdropRef.current;
+        pointerDownOnBackdropRef.current = false;
+        if (canClose && startedOnBackdrop && e.target === e.currentTarget) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
@@ -112,6 +131,7 @@ export interface ModalShellProps {
   isOpen?: boolean;
   onClose: () => void;
   canClose?: boolean;
+  swipeToDismiss?: boolean;
   closeOnEscape?: boolean;
   escapeOptions?: EscapeKeyOptions;
   variant?: "modal" | "drawer";
@@ -141,6 +161,7 @@ export function ModalShell({
   isOpen = true,
   onClose,
   canClose = true,
+  swipeToDismiss = true,
   closeOnEscape = true,
   escapeOptions,
   variant = "modal",
@@ -168,15 +189,28 @@ export function ModalShell({
   const isDrawer = variant === "drawer";
   const isDark = tone === "dark";
   const width = maxWidthClass ?? (isDrawer ? "max-w-md" : "max-w-lg");
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useSheetSwipeDismiss({
+    panelRef,
+    backdropRef,
+    scrollRef,
+    enabled: isOpen && swipeToDismiss,
+    canClose,
+    maxViewportWidth: 640,
+    onClose,
+  });
 
   const defaultPanel = isDrawer
-    ? `flex h-[100dvh] w-full ${width} flex-col border-l border-slate-200 bg-white text-slate-900 shadow-2xl`
+    ? `ce-sheet-enter flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-slate-900 shadow-2xl sm:h-[100dvh] sm:max-h-none sm:rounded-none sm:border-t-0 sm:border-l`
     : isDark
       ? `ce-force-dark-slate ce-sheet-enter relative flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md sm:rounded-2xl`
       : `ce-sheet-enter flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl`;
 
   const resolvedHeaderClass = headerClassName ?? (isDrawer
-    ? "flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3.5 sm:px-5"
+    ? "flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5 sm:pt-[calc(0.875rem+env(safe-area-inset-top))] sm:pb-3.5"
     : isDark
       ? "flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-5 py-4 sm:px-6"
       : "flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4");
@@ -199,12 +233,58 @@ export function ModalShell({
 
   const content = (
     <>
-      <div className={resolvedBodyClass}>{children}</div>
+      <div ref={scrollRef} className={resolvedBodyClass}>{children}</div>
       {footer && <div className={resolvedFooterClass}>{footer}</div>}
     </>
   );
 
-  const PanelTag = isDrawer ? "aside" : "div";
+  const panelBody = (
+    <>
+      {swipeToDismiss && (
+        <div
+          data-sheet-drag-handle
+          className="ce-chrome-no-select flex shrink-0 touch-none justify-center pt-2.5 pb-1 sm:hidden"
+        >
+          <span className={`h-1 w-10 rounded-full ${isDark ? "bg-slate-600" : "bg-slate-300"}`} aria-hidden="true" />
+        </div>
+      )}
+      {header ? (
+        <div data-sheet-drag-handle className="shrink-0 touch-none sm:touch-auto">
+          {header}
+        </div>
+      ) : (
+        <div data-sheet-drag-handle className={`${resolvedHeaderClass} ce-chrome-no-select touch-none sm:touch-auto`}>
+          {headerContent ?? (
+            <div className="min-w-0">
+              {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{eyebrow}</p>}
+              {title && (
+                <h2
+                  id={titleId}
+                  className={
+                    isDrawer ? "text-sm font-bold text-slate-900" : isDark ? "text-lg font-semibold text-white" : `${eyebrow ? "mt-0.5 truncate " : ""}text-lg font-semibold text-slate-900`
+                  }
+                >
+                  {title}
+                </h2>
+              )}
+              {subtitle && (
+                <p className={isDrawer ? "text-xs text-slate-500" : isDark ? "text-xs text-slate-400" : "mt-0.5 text-xs text-slate-500"}>
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          )}
+          {canClose && (
+            <button type="button" onClick={onClose} className={closeBtnClass} aria-label={closeLabel}>
+              <X className={isDark ? "h-5 w-5" : "h-4 w-4"} />
+            </button>
+          )}
+        </div>
+      )}
+      {subHeader}
+      {onSubmit ? <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">{content}</form> : content}
+    </>
+  );
 
   return (
     <OverlayBackdrop
@@ -213,53 +293,25 @@ export function ModalShell({
       canClose={canClose}
       closeOnEscape={closeOnEscape}
       escapeOptions={escapeOptions}
+      backdropRef={backdropRef}
       backdropClassName={
         backdropClassName ??
         (isDrawer
-          ? "fixed inset-0 z-50 flex justify-end bg-black/25 backdrop-blur-[1px]"
+          ? "fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[1px] sm:items-stretch sm:justify-end"
           : "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4")
       }
       ariaLabel={ariaLabel}
       ariaLabelledBy={titleId}
     >
-      <PanelTag className={panelClassName ?? defaultPanel}>
-        {!isDrawer && (
-          <div className="flex justify-center pt-2 pb-0.5 sm:hidden">
-            <span className={`h-1 w-10 rounded-full ${isDark ? "bg-slate-600" : "bg-slate-300"}`} aria-hidden="true" />
-          </div>
-        )}
-        {header ?? (
-          <div className={resolvedHeaderClass}>
-            {headerContent ?? (
-              <div className="min-w-0">
-                {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{eyebrow}</p>}
-                {title && (
-                  <h2
-                    id={titleId}
-                    className={
-                      isDrawer ? "text-sm font-bold text-slate-900" : isDark ? "text-lg font-semibold text-white" : `${eyebrow ? "mt-0.5 truncate " : ""}text-lg font-semibold text-slate-900`
-                    }
-                  >
-                    {title}
-                  </h2>
-                )}
-                {subtitle && (
-                  <p className={isDrawer ? "text-xs text-slate-500" : isDark ? "text-xs text-slate-400" : "mt-0.5 text-xs text-slate-500"}>
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-            )}
-            {canClose && (
-              <button type="button" onClick={onClose} className={closeBtnClass} aria-label={closeLabel}>
-                <X className={isDark ? "h-5 w-5" : "h-4 w-4"} />
-              </button>
-            )}
-          </div>
-        )}
-        {subHeader}
-        {onSubmit ? <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">{content}</form> : content}
-      </PanelTag>
+      {isDrawer ? (
+        <aside ref={(el) => { panelRef.current = el; }} className={panelClassName ?? defaultPanel}>
+          {panelBody}
+        </aside>
+      ) : (
+        <div ref={(el) => { panelRef.current = el; }} className={panelClassName ?? defaultPanel}>
+          {panelBody}
+        </div>
+      )}
       {afterPanel}
     </OverlayBackdrop>
   );

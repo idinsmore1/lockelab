@@ -81,6 +81,7 @@ export interface PersistedRunsV1 {
 
 export type TabKind =
   | "run"
+  | "bosses"
   | "roster"
   | "hallOfFame"
   | "new"
@@ -100,6 +101,8 @@ export interface TabDescriptor {
 }
 
 export const RUN_TAB: TabDescriptor = { id: "run", kind: "run", slug: "", label: "Run" };
+export const ENCOUNTERS_TAB: TabDescriptor = { id: "run", kind: "run", slug: "", label: "Encounters" };
+export const BOSSES_TAB: TabDescriptor = { id: "bosses", kind: "bosses", slug: "", label: "Bosses" };
 export const ROSTER_TAB: TabDescriptor = { id: "roster", kind: "roster", slug: "", label: "Roster" };
 export const HALL_OF_FAME_TAB: TabDescriptor = {
   id: "hallOfFame",
@@ -109,7 +112,7 @@ export const HALL_OF_FAME_TAB: TabDescriptor = {
 };
 
 export function makeTabId(kind: TabKind, slug: string): string {
-  return kind === "run" || kind === "roster" || kind === "hallOfFame" || kind === "new"
+  return kind === "run" || kind === "bosses" || kind === "roster" || kind === "hallOfFame" || kind === "new"
     ? kind
     : `${kind}:${slug}`;
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, MessageSquarePlus, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
+import { Award, Calculator, Check, ChevronDown, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
 
-export type WorkspaceMode = "tracker" | "calc";
+export type WorkspaceMode = "tracker" | "calc" | "editor";
 
 export interface TopBarProps {
   activeRun: RunState | null; runs: RunState[]; gameName: string; badgesEarned: number; totalBadges: number;
@@ -68,7 +68,7 @@ export function TopBar({
   const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
 
   return (
-    <header className="sticky top-0 z-30 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+    <header className="ce-chrome-top ce-chrome-no-select sticky top-0 z-30 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 lg:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="Go to Run tab" aria-label="LockeLab — Go to Run tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}>
@@ -131,8 +131,9 @@ export function TopBar({
           </div>
 
           <div role="group" aria-label="Workspace mode" className="hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)]">
-            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}>Tracker</button>
+            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><Notebook className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={modeBtnCls("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
+            <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (E)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
           </div>
         </div>
 
@@ -145,7 +146,7 @@ export function TopBar({
 
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--ce-header-muted)] sm:gap-2">
           <div className="flex items-center gap-1.5 lg:hidden">
-            <button type="button" onClick={onGoToRunTab} title="Badges earned — go to Run tab" aria-label={`Badges: ${badgesEarned} of ${totalBadges}`} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-header-chip)] px-2 py-1 text-[11px] font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition active:scale-95">
+            <button type="button" onClick={onGoToRunTab} title="Badges earned — view Bosses" aria-label={`Badges: ${badgesEarned} of ${totalBadges}`} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-header-chip)] px-2 py-1 text-[11px] font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition active:scale-95">
               <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" /><span>{badgesEarned}/{totalBadges}</span>
             </button>
             {levelCap !== null && (
@@ -156,7 +157,7 @@ export function TopBar({
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <button type="button" onClick={onGoToRunTab} title="Go to Run tab" className={statBtnCls}>
+            <button type="button" onClick={onGoToRunTab} title="View Bosses" className={statBtnCls}>
               <span>Badges</span><span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{badgesEarned}</span><span>of</span><span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{totalBadges}</span>
             </button>
             {levelCap !== null && (

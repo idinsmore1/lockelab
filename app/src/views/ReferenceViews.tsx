@@ -287,7 +287,7 @@ export function TypeView({ bundle, dexIndex, slug, onOpenTab }: TypeViewProps): 
   return (
     <ReferenceLayout
       icon={<Tag className="h-3.5 w-3.5 text-indigo-500" />} label="Type" title={typeEntry.name} isCompact={isCompact} badges={<TypeBadge type={slug} />}
-      headerContent={<p className="mt-2 text-xs text-slate-500">Matchups shown are for Generation {bundle.meta.generation} ({bundle.meta.name})</p>}
+      headerContent={<p className="mt-2 text-xs text-slate-500">Matchups shown are for Generation {bundle.meta.mechanics_generation ?? bundle.meta.generation} ({bundle.meta.name})</p>}
     >
       <div className={`grid grid-cols-1 md:grid-cols-2 ${isCompact ? "gap-3" : "gap-4"}`}>
         {sections.map(([secTitle, secIcon, rows]) => (

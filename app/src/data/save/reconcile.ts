@@ -203,7 +203,7 @@ export function buildSaveSyncPlan(
       options.graveBoxIndex !== null && !mon.isParty && mon.boxIndex === options.graveBoxIndex ? "dead"
         : matched?.status === "dead" ? "dead" : mon.isParty ? "party" : "box";
 
-    const ability = parsed.generation <= 2 || bundle.meta.generation <= 2 ? null
+    const ability = parsed.generation <= 2 || (bundle.meta.mechanics_generation ?? bundle.meta.generation) <= 2 ? null
       : (mon.abilityId !== null ? idTables.ABILITY_ID_TO_SLUG[mon.abilityId] : undefined)
         ?? (mon.abilitySlot !== null ? pokemonEntry.abilities[mon.abilitySlot] : undefined)
         ?? pokemonEntry.abilities[0] ?? null;

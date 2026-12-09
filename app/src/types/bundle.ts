@@ -8,6 +8,7 @@ export interface StatSpread {
 export interface BaseStats extends StatSpread { bst: number; }
 export interface GameMeta {
   id: string; name: string; extends: string | null; generation: number;
+  mechanics_generation?: number | null;
   version: string; version_group: string; region: string; pokedex: string | null;
   sprite_url_template: string; sprite_fallback_url_template: string; default_rules: string[];
 }
@@ -62,7 +63,8 @@ export interface GameBundle {
   locations: Record<string, LocationEntry>; trainers: Record<string, TrainerEntry>;
 }
 export interface GameCatalogEntry {
-  id: string; name: string; extends: string | null; generation: number; region: string; bundle_file: string;
+  id: string; name: string; extends: string | null; generation: number;
+  mechanics_generation?: number | null; region: string; bundle_file: string;
 }
 export interface GameCatalog { schema_version: string; games: GameCatalogEntry[]; }
 

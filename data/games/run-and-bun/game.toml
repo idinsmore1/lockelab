@@ -2,12 +2,13 @@
 id = "run-and-bun"
 name = "Pokémon Run & Bun"
 extends = "emerald"
+mechanics_generation = 8
 default_rules = ["first-encounter", "dupes-clause", "level-caps", "nicknames"]
 
 [game.pokeapi]
 version = "emerald"
 version_group = "sword-shield"
-generation = 8
+generation = 3
 region = "hoenn"
 include_mega_stones = true
 include_all_forms = true

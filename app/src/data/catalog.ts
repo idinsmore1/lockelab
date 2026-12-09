@@ -25,6 +25,17 @@ export function formatGenerationTabLabel(generation: number): string {
   return `Gen ${ROMAN_NUMERALS[generation] || String(generation)}`;
 }
 
+export function formatGameDisplayName(name: string): string {
+  return name.replace(/^Pok[eé]mon\s+/i, "").trim() || name;
+}
+
+export function getMechanicsGeneration(meta: {
+  generation: number;
+  mechanics_generation?: number | null;
+}): number {
+  return meta.mechanics_generation ?? meta.generation;
+}
+
 export function compareCatalogGames(a: GameCatalogEntry, b: GameCatalogEntry): number {
   if ((a.extends !== null) !== (b.extends !== null)) return a.extends !== null ? 1 : -1;
   const orderA = MAINLINE_GAME_ORDER[a.id];

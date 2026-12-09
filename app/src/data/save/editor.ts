@@ -1,0 +1,199 @@
+import type { GameBundle } from "../../types/bundle";
+import type { RunState } from "../../types/run";
+import { parseSaveBuffer } from "./detect";
+import {
+  isRomHackWriteGuarded,
+  makeSlotKey,
+  reattachFooter,
+  splitEmulatorFooter,
+} from "./editorHelpers";
+import type {
+  EditableSavePokemon,
+  SaveEditorSnapshot,
+  SaveEditPatch,
+  SaveWriteContext,
+  SaveWriteResult,
+} from "./editorTypes";
+import {
+  applySaveSyncPlan,
+  buildSaveSyncPlan,
+  type SaveSyncOptions,
+  type SaveSyncPlan,
+} from "./reconcile";
+import { SaveParseError } from "./types";
+import { inspectGen12Save, patchGen12Save } from "./writerGen12";
+import { inspectGen3Save, patchGen3Save } from "./writerGen3";
+import { inspectGen45Save, patchGen45Save } from "./writerGen45";
+import { inspectGen67Save, patchGen67Save } from "./writerGen67";
+
+function toExactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const ab = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(ab).set(bytes);
+  return ab;
+}
+
+export function inspectSaveBufferForEditor(
+  input: ArrayBuffer | Uint8Array,
+  fileName: string,
+  ctx?: SaveWriteContext,
+): SaveEditorSnapshot {
+  const rawBytes = input instanceof Uint8Array ? input.slice() : new Uint8Array(input.slice(0));
+  const parsed = parseSaveBuffer(toExactArrayBuffer(rawBytes), fileName);
+  const { payload, footer } = splitEmulatorFooter(rawBytes);
+  const readOnlyReason = isRomHackWriteGuarded(parsed.generation, ctx);
+  const writable = readOnlyReason === null;
+
+  let details: Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer">;
+  if (parsed.generation === 1 || parsed.generation === 2) {
+    details = inspectGen12Save(payload, parsed);
+  } else if (parsed.generation === 3) {
+    details = inspectGen3Save(payload, parsed);
+  } else if (parsed.generation === 4 || parsed.generation === 5) {
+    details = inspectGen45Save(payload, parsed);
+  } else if (parsed.generation === 6 || parsed.generation === 7) {
+    details = inspectGen67Save(payload, parsed);
+  } else {
+    const pokemon: EditableSavePokemon[] = [...parsed.party, ...parsed.boxes].map((mon) => ({
+      ...mon,
+      slotKey: makeSlotKey(mon),
+      pid: 0,
+      otid: parsed.trainerId,
+      shiny: false,
+      friendship: null,
+      currentHp: null,
+    }));
+    details = {
+      pokemon,
+      bag: {
+        supported: false,
+        reason: readOnlyReason ?? "Bag editing is not available for Gen 8–9 saves.",
+        pockets: [],
+      },
+      trainer: {
+        name: parsed.trainerName,
+        maxNameLength: 12,
+        trainerId: parsed.trainerId,
+        secretId: null,
+        money: null,
+        maxMoney: 9999999,
+        coins: null,
+        maxCoins: 0,
+        badges: Array.from({ length: 8 }, (_, idx) => idx < parsed.badgeCount),
+      },
+    };
+  }
+
+  return {
+    rawBytes,
+    payloadLength: payload.length,
+    footerBytes: footer,
+    parsed,
+    writable,
+    readOnlyReason,
+    ...details,
+  };
+}
+
+export function applySaveEdits(
+  snapshot: SaveEditorSnapshot,
+  patch: SaveEditPatch,
+  ctx?: SaveWriteContext,
+): SaveWriteResult {
+  const guardReason = !snapshot.writable
+    ? (snapshot.readOnlyReason ?? "This save file is locked to read-only mode.")
+    : isRomHackWriteGuarded(snapshot.parsed.generation, ctx);
+  if (guardReason) {
+    throw new SaveParseError(guardReason);
+  }
+
+  const basePayload = snapshot.rawBytes.slice(0, snapshot.payloadLength);
+  const gen = snapshot.parsed.generation;
+
+  const patched =
+    gen === 1 || gen === 2
+      ? patchGen12Save(basePayload, snapshot.parsed, patch, ctx)
+      : gen === 3
+        ? patchGen3Save(basePayload, snapshot.parsed, patch, ctx)
+        : gen === 4 || gen === 5
+          ? patchGen45Save(basePayload, snapshot.parsed, patch, ctx)
+          : gen === 6 || gen === 7
+            ? patchGen67Save(basePayload, snapshot.parsed, patch, ctx)
+            : (() => {
+                throw new SaveParseError(`Write support is not implemented for Generation ${gen}.`);
+              })();
+
+  const fullBytes = reattachFooter(patched.payload, snapshot.footerBytes);
+
+  // Post-write self-verification gate: never return corrupted or truncated bytes.
+  if (fullBytes.length !== snapshot.rawBytes.length) {
+    throw new SaveParseError(
+      `Save integrity check failed: output size (${fullBytes.length}) did not match original size (${snapshot.rawBytes.length}). Write aborted.`,
+    );
+  }
+  for (let i = 0; i < snapshot.footerBytes.length; i += 1) {
+    if (fullBytes[snapshot.payloadLength + i] !== snapshot.footerBytes[i]) {
+      throw new SaveParseError(
+        "Save integrity check failed: emulator footer bytes were altered. Write aborted.",
+      );
+    }
+  }
+
+  const reparsed = parseSaveBuffer(toExactArrayBuffer(fullBytes), snapshot.parsed.fileName);
+
+  const originalTotalMons = snapshot.parsed.party.length + snapshot.parsed.boxes.length;
+  const reparsedTotalMons = reparsed.party.length + reparsed.boxes.length;
+  if (reparsedTotalMons !== originalTotalMons) {
+    throw new SaveParseError(
+      `Save integrity check failed: expected ${originalTotalMons} Pokémon after patching, but re-parse found ${reparsedTotalMons}. Write aborted to protect your save.`,
+    );
+  }
+  if (snapshot.parsed.party.length > 0 && reparsed.party.length === 0) {
+    throw new SaveParseError(
+      "Save integrity check failed: party cannot be empty after patching. Write aborted.",
+    );
+  }
+
+  return {
+    bytes: fullBytes,
+    reparsed,
+    checksums: patched.checksums,
+    identityRemap: patched.identityRemap,
+  };
+}
+
+export function syncEditedSaveToRun(
+  run: RunState,
+  writeResult: SaveWriteResult,
+  bundle: GameBundle,
+  options?: Partial<SaveSyncOptions>,
+): { updatedRun: RunState; plan: SaveSyncPlan } {
+  const remapEntries = Object.entries(writeResult.identityRemap);
+  let baseRun = run;
+  if (remapEntries.length > 0) {
+    const remap = new Map(remapEntries);
+    const nextEncounters = { ...run.encounters };
+    let changed = false;
+    for (const [locId, rec] of Object.entries(nextEncounters)) {
+      if (rec.saveIdentity && remap.has(rec.saveIdentity)) {
+        nextEncounters[locId] = { ...rec, saveIdentity: remap.get(rec.saveIdentity) };
+        changed = true;
+      }
+    }
+    if (changed) baseRun = { ...run, encounters: nextEncounters };
+  }
+
+  const graveBox =
+    options?.graveBoxIndex !== undefined
+      ? options.graveBoxIndex
+      : (writeResult.reparsed.boxMeta.find((b) =>
+          /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
+        )?.index ?? null);
+
+  const plan = buildSaveSyncPlan(writeResult.reparsed, bundle, baseRun, {
+    syncBadges: options?.syncBadges ?? true,
+    includeBoxes: options?.includeBoxes ?? true,
+    graveBoxIndex: graveBox,
+  });
+  const updatedRun = applySaveSyncPlan(baseRun, plan);
+  return { updatedRun, plan };
+}

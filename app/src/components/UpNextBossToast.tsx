@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { ArrowRight, Calculator, CheckCircle2, X } from "lucide-react";
 import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { TrainerSprite } from "./TrainerSprite";
-import { formatTrainerDisplayName, isMajorStoryBattle } from "../data/dex";
+import { formatTrainerDisplayName, getBossLevelBadge, isMajorStoryBattle, type DerivedDexIndex } from "../data/dex";
+import { useToastSwipeDismiss } from "../hooks/useToastSwipeDismiss";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 
 export interface UpNextBossNotice {
@@ -15,6 +16,8 @@ export interface UpNextBossNotice {
 
 export interface UpNextBossToastProps {
   bundle: GameBundle;
+  dexIndex?: DerivedDexIndex;
+  rules?: readonly string[];
   notice: UpNextBossNotice | null;
   onViewTrainer: (trainerId: string, label: string) => void;
   onOpenCalc: (trainerId: string) => void;
@@ -60,8 +63,11 @@ function getBadgeMeta(trainer: TrainerEntry): { label: string; color: string } {
   return { label: trainer.trainer_class || "Boss", color: "#4f46e5" };
 }
 
-export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onDismiss }: UpNextBossToastProps): ReactElement | null {
+export function UpNextBossToast({ bundle, dexIndex, rules, notice, onViewTrainer, onOpenCalc, onDismiss }: UpNextBossToastProps): ReactElement | null {
   const [isPaused, setIsPaused] = useState(false);
+  const toastRef = useRef<HTMLElement | null>(null);
+
+  useToastSwipeDismiss({ toastRef, axis: "down-or-x", enabled: Boolean(notice), onDismiss });
 
   useEffect(() => { setIsPaused(false); }, [notice?.id]);
   useEffect(() => {
@@ -77,23 +83,20 @@ export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onD
   const location = getNextLocation(bundle, nextTrainer);
   const tabLabel = isMajorStoryBattle(nextTrainer) && location ? `${title} (${location})` : title;
   const badge = getBadgeMeta(nextTrainer);
-  const aceLevel = nextTrainer.party.length > 0 ? Math.max(...nextTrainer.party.map((m) => m.level)) : null;
-  const levelText =
-    nextTrainer.level_cap !== null
-      ? `Cap Lv. ${nextTrainer.level_cap}`
-      : treatRivalAsCap && nextTrainer.boss_category === "rival" && aceLevel !== null
-        ? `Cap Lv. ${aceLevel}`
-        : aceLevel !== null
-          ? `Ace Lv. ${aceLevel}`
-          : null;
+  const effectiveRules = rules ?? ["level-caps", ...(treatRivalAsCap ? ["rival-level-caps"] : [])];
+  const levelBadge = getBossLevelBadge(nextTrainer, effectiveRules, dexIndex);
+  const levelText = levelBadge
+    ? `${levelBadge.kind === "cap" ? "Cap" : "Ace"} Lv. ${levelBadge.level}`
+    : null;
 
   return (
     <aside
+      ref={toastRef}
       role="status"
       aria-live="polite"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="ce-force-dark-slate fixed right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
+      className="ce-force-dark-slate fixed right-3 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
     >
       <div className="h-1 w-full bg-slate-800">
         <div

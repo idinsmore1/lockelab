@@ -73,7 +73,12 @@ def _area_name(ident: str, prose: str | None, loc_name: str) -> str:
 def _sort_enc(m: dict[str, list[b.EncounterEntry]]) -> dict[str, list[b.EncounterEntry]]:
     return {k: sorted(v, key=lambda e: (-e.rate, e.pokemon_id, e.min_level)) for k, v in m.items()}
 
-def extract_game_data(csv_dir: Path, binding: PokeApiBindingToml) -> ExtractedPokeApiData:
+def extract_game_data(
+    csv_dir: Path,
+    binding: PokeApiBindingToml,
+    *,
+    mechanics_generation: int | None = None,
+) -> ExtractedPokeApiData:
     """Extract game-specific Pokémon, moves, abilities, types, items, natures, locations."""
     ld = _BATCH_LOADER.get() or PokeApiCsvLoader(csv_dir)
     rows, en, imap = ld.iter_rows, ld.english_names, ld.id_map
@@ -89,7 +94,8 @@ def extract_game_data(csv_dir: Path, binding: PokeApiBindingToml) -> ExtractedPo
              if binding.pokedex is not None else None)
     if binding.pokedex is not None and pd_id is None:
         raise ValueError(f"Unknown PokeAPI pokedex: {binding.pokedex!r}")
-    gen, vg_ord, vg_slug = binding.generation, vg_o[vg_id], binding.version_group
+    gen = mechanics_generation or binding.generation
+    vg_ord, vg_slug = vg_o[vg_id], binding.version_group
     dcs = imap("move_damage_classes.csv")
     stat_key = {s: _STAT_KEYS[k] for s, k in rows("stats.csv", "id,identifier") if k in _STAT_KEYS}
     loc_slug, loc_name = imap("locations.csv"), en("location_names.csv", "location_id")

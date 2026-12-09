@@ -3,17 +3,20 @@ import { useEffect } from "react";
 let lockCount = 0;
 let previousOverflow = "";
 let previousPaddingRight = "";
+let previousHtmlOverscroll = "";
 
-/** Reference-counted body scroll lock compensating for scrollbar width. */
+/** Reference-counted body scroll lock compensating for scrollbar width and iOS overscroll. */
 export function useBodyScrollLock(locked: boolean): void {
   useEffect(() => {
     if (!locked || typeof document === "undefined" || typeof window === "undefined") return;
     if (lockCount === 0) {
-      const { body } = document;
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      const { body, documentElement } = document;
+      const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
       previousOverflow = body.style.overflow;
       previousPaddingRight = body.style.paddingRight;
+      previousHtmlOverscroll = documentElement.style.overscrollBehavior;
       body.style.overflow = "hidden";
+      documentElement.style.overscrollBehavior = "none";
       if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
     }
     lockCount += 1;
@@ -22,6 +25,7 @@ export function useBodyScrollLock(locked: boolean): void {
       if (lockCount === 0) {
         document.body.style.overflow = previousOverflow;
         document.body.style.paddingRight = previousPaddingRight;
+        document.documentElement.style.overscrollBehavior = previousHtmlOverscroll;
       }
     };
   }, [locked]);

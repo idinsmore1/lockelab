@@ -364,8 +364,9 @@ function calculateSingleMove(
       : computeTypeEffectiveness(bundle, effectiveMoveType, defenderTypes);
 
     // Gen 4 + Fairy (e.g. Renegade Platinum): Gen 6 engine runs 1.5x crits, Gen 4 crits are 2.0x (and Sniper 3.0x).
+    const mechanicsGen = bundle.meta.mechanics_generation ?? bundle.meta.generation;
     const isGen4FairyCrit =
-      bundle.meta.generation === 4 && "fairy" in bundle.types && isCrit &&
+      mechanicsGen === 4 && "fairy" in bundle.types && isCrit &&
       (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility));
     if (isGen4FairyCrit) {
       customMult *= 4 / 3;
@@ -481,7 +482,7 @@ function computeEffectiveSpeed(
 export function calculateMatchup(
   bundle: GameBundle, player: CalcPokemonState, opponent: CalcPokemonState, field: CalcFieldState = DEFAULT_FIELD_STATE,
 ): MatchupCalcResult {
-  const rawGen = clampInt(bundle.meta.generation, 1, 9);
+  const rawGen = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9);
   const genNum = (rawGen < 6 && "fairy" in bundle.types ? 6 : rawGen) as GenerationNum;
   const gen = Generations.get(genNum);
   const playerMon = buildSmogonPokemon(gen, bundle, player);

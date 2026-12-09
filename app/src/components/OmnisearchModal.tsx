@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { formatShowMoreLabel, useOmnisearchResults } from "../hooks/useOmnisearchResults";
 import type { OmnisearchIndex, SearchCategory, SearchResultItem } from "../data/search.ts";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useSheetSwipeDismiss } from "../hooks/useSheetSwipeDismiss";
 import type { TabKind } from "../types/run.ts";
 import { OverlayBackdrop } from "./ModalShell";
 
@@ -28,6 +29,7 @@ export function OmnisearchModal({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedCategories, setExpandedCategories] = useState<Set<SearchCategory>>(() => new Set());
+  const [mobileViewportHeight, setMobileViewportHeight] = useState<number | null>(null);
 
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
@@ -35,6 +37,44 @@ export function OmnisearchModal({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const shouldScrollRef = useRef(false);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const resultsScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useSheetSwipeDismiss({
+    panelRef,
+    backdropRef,
+    scrollRef: resultsScrollRef,
+    enabled: isOpen,
+    canClose: true,
+    maxViewportWidth: 640,
+    onClose: () => onClose("dismiss"),
+  });
+
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") {
+      setMobileViewportHeight(null);
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const syncViewport = (): void => {
+      if (window.innerWidth >= 640) {
+        setMobileViewportHeight(null);
+        return;
+      }
+      setMobileViewportHeight(Math.round(vv.height));
+    };
+    syncViewport();
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
+    return () => {
+      vv.removeEventListener("resize", syncViewport);
+      vv.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -91,11 +131,45 @@ export function OmnisearchModal({
       isOpen={isOpen}
       onClose={() => onClose("dismiss")}
       closeOnEscape={false}
-      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-stretch justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
+      backdropRef={backdropRef}
+      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
       ariaLabel={`Search ${gameName}`}
     >
-      <div className="flex h-[100dvh] w-full flex-col bg-slate-100 sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:bg-transparent">
-        <div className="bg-white px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 border-b border-slate-200/80 flex items-center gap-2.5 sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl">
+      <div
+        ref={panelRef}
+        style={
+          mobileViewportHeight !== null
+            ? { height: `calc(${mobileViewportHeight}px - max(0.5rem, env(safe-area-inset-top)))` }
+            : undefined
+        }
+        className="ce-sheet-enter flex h-[calc(100dvh-max(0.5rem,env(safe-area-inset-top)))] w-full flex-col overflow-hidden rounded-t-2xl bg-slate-100 shadow-2xl sm:h-auto sm:max-w-2xl sm:gap-2.5 sm:overflow-visible sm:rounded-none sm:bg-transparent sm:shadow-none"
+      >
+        <div
+          data-sheet-drag-handle
+          className="ce-chrome-no-select order-1 flex shrink-0 touch-none flex-col border-b border-slate-200/80 bg-white sm:hidden"
+        >
+          <div className="flex justify-center pt-2.5 pb-1">
+            <span className="h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+          </div>
+          <div className="flex items-center justify-between gap-2 px-4 pt-0.5 pb-2.5">
+            <span className="truncate text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              Search {gameName}
+            </span>
+            <button
+              type="button"
+              onClick={() => onClose("dismiss")}
+              aria-label="Close search"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          data-sheet-drag-handle
+          className="order-3 flex shrink-0 touch-none items-center gap-2.5 border-t border-slate-200/90 bg-white px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] sm:order-1 sm:touch-auto sm:rounded-xl sm:border sm:px-4 sm:py-3 sm:shadow-2xl"
+        >
           <Search className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -140,8 +214,8 @@ export function OmnisearchModal({
           </button>
         </div>
 
-        <div className="flex flex-1 min-h-0 flex-col bg-white overflow-hidden sm:flex-none sm:rounded-xl sm:border sm:border-slate-200/80 sm:shadow-2xl">
-          <div className="flex-1 overflow-y-auto overscroll-contain py-2 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[65dvh] sm:pb-2">
+        <div className="order-2 flex flex-1 min-h-0 flex-col bg-white overflow-hidden sm:flex-none sm:rounded-xl sm:border sm:border-slate-200/80 sm:shadow-2xl">
+          <div ref={resultsScrollRef} className="flex-1 overflow-y-auto overscroll-contain py-2 sm:max-h-[65dvh]">
             {visibleItems.length === 0 ? (
               <div id={listboxId} role="listbox" aria-label={`Search results in ${gameName}`} className="px-4 py-10 text-center text-sm text-slate-500">
                 {!omnisearchIndex

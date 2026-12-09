@@ -51,10 +51,12 @@ export interface UserSettingsV1 {
   accent: AccentId;
   density: UiDensity;
   runLayout: RunLayoutMode;
+  unifiedRunTab: boolean;
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
   promptBossVictoryTeam: boolean;
+  mobileSwipeTabs: boolean;
 }
 
 const t = (
@@ -101,10 +103,12 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   accent: "default",
   density: "comfortable",
   runLayout: "parallel",
+  unifiedRunTab: false,
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
   promptBossVictoryTeam: true,
+  mobileSwipeTabs: true,
 };
 
 const VALID_THEMES = new Set<string>(THEMES.map((x) => x.id));
@@ -121,6 +125,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       accent: typeof p.accent === "string" && VALID_ACCENTS.has(p.accent) ? (p.accent as AccentId) : DEFAULT_SETTINGS.accent,
       density: p.density === "compact" ? "compact" : "comfortable",
       runLayout: p.runLayout === "stacked" ? "stacked" : "parallel",
+      unifiedRunTab:
+        typeof p.unifiedRunTab === "boolean"
+          ? p.unifiedRunTab
+          : DEFAULT_SETTINGS.unifiedRunTab,
       followSystem: Boolean(p.followSystem),
       showLeagueBosses: Boolean(p.showLeagueBosses),
       showStoryBattles: Boolean(p.showStoryBattles),
@@ -128,6 +136,10 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         typeof p.promptBossVictoryTeam === "boolean"
           ? p.promptBossVictoryTeam
           : DEFAULT_SETTINGS.promptBossVictoryTeam,
+      mobileSwipeTabs:
+        typeof p.mobileSwipeTabs === "boolean"
+          ? p.mobileSwipeTabs
+          : DEFAULT_SETTINGS.mobileSwipeTabs,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -172,10 +184,12 @@ interface SettingsContextValue {
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
   setRunLayout: (runLayout: RunLayoutMode) => void;
+  setUnifiedRunTab: (unifiedRunTab: boolean) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
   setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) => void;
+  setMobileSwipeTabs: (mobileSwipeTabs: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -219,10 +233,12 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setAccent: setField("accent"),
       setDensity: setField("density"),
       setRunLayout: setField("runLayout"),
+      setUnifiedRunTab: setField("unifiedRunTab"),
       setFollowSystem: setField("followSystem"),
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),
       setPromptBossVictoryTeam: setField("promptBossVictoryTeam"),
+      setMobileSwipeTabs: setField("mobileSwipeTabs"),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     };
   }, []);

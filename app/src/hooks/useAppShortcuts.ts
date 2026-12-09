@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { WalkthroughShortcutAction } from "../components/KeyboardShortcutsModal";
 import type { WorkspaceMode } from "../components/TopBar";
 import {
+  BOSSES_TAB,
   HALL_OF_FAME_TAB,
   ROSTER_TAB,
   RUN_TAB,
@@ -28,7 +29,7 @@ export interface UseAppShortcutsOptions {
   onNotifyWalkthrough: (action: WalkthroughShortcutAction) => void;
 }
 
-const PINNED_TAB_IDS = new Set([RUN_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
+const PINNED_TAB_IDS = new Set([RUN_TAB.id, BOSSES_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
 const INPUT_TAGS = new Set(["input", "textarea", "select"]);
 
 export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
@@ -115,12 +116,22 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
           return fire("shortcuts", o.onOpenShortcuts);
         case "r":
           return switchTab(RUN_TAB.id, "run");
+        case "g": {
+          e.preventDefault();
+          o.onSetWorkspaceMode("tracker");
+          o.onActivateTab(tabs.some((t) => t.id === BOSSES_TAB.id) ? BOSSES_TAB.id : RUN_TAB.id);
+          return;
+        }
         case "b":
           return switchTab(ROSTER_TAB.id, "roster");
         case "t":
           return fire("tracker", () => o.onSetWorkspaceMode("tracker"));
         case "c":
           return fire("calc", () => o.onSetWorkspaceMode("calc"));
+        case "e":
+          e.preventDefault();
+          o.onSetWorkspaceMode("editor");
+          return;
         case "x":
           if (workspaceMode === "tracker" && !PINNED_TAB_IDS.has(activeTabId)) {
             fire("close-tab", () => o.onCloseTab(activeTabId));

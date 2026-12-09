@@ -134,7 +134,13 @@ def _create_pokemon(slug: str, patch: ts.PokemonPatchToml) -> b.PokemonEntry:
 def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.GameBundle:
     """Compile a game's TOML definition + PokeAPI baseline into a validated GameBundle."""
     cfg = load_game_toml(games_dir, game_id)
-    base = extract_game_data(csv_dir, cfg.game.pokeapi)
+    base = (
+        extract_game_data(
+            csv_dir, cfg.game.pokeapi, mechanics_generation=cfg.game.mechanics_generation
+        )
+        if cfg.game.mechanics_generation is not None
+        else extract_game_data(csv_dir, cfg.game.pokeapi)
+    )
     moves, pokemon, locations = dict(base.moves), dict(base.pokemon), dict(base.locations)
     abilities, items, types = dict(base.abilities), dict(base.items), dict(base.types)
     for slug, tp in cfg.types.items():
@@ -200,7 +206,8 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
                 tr2.location_id = ls
     g, pk = cfg.game, cfg.game.pokeapi
     bundle = b.GameBundle(meta=b.GameMeta(
-        id=g.id, name=g.name, extends=g.extends, generation=pk.generation, version=pk.version,
+        id=g.id, name=g.name, extends=g.extends, generation=pk.generation,
+        mechanics_generation=g.mechanics_generation, version=pk.version,
         version_group=pk.version_group, region=pk.region, pokedex=pk.pokedex,
         sprite_url_template=g.sprites.url_template, default_rules=list(g.default_rules),
         sprite_fallback_url_template=g.sprites.fallback_url_template),
@@ -290,7 +297,8 @@ def write_catalog(
 ) -> Path:
     entries = [x if isinstance(x, b.GameCatalogEntry) else b.GameCatalogEntry(
         id=x.meta.id, name=x.meta.name, extends=x.meta.extends,
-        generation=x.meta.generation, region=x.meta.region, bundle_file=f"{x.meta.id}.json")
+        generation=x.meta.generation, mechanics_generation=x.meta.mechanics_generation,
+        region=x.meta.region, bundle_file=f"{x.meta.id}.json")
         for x in bundles]
     return _write(output_dir / "index.json", b.GameCatalog(
         games=sorted(entries, key=lambda x: x.id)).model_dump_json(indent=2 if pretty else None))
