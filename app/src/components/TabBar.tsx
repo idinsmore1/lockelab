@@ -23,85 +23,90 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
   const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
 
   return (
-    <nav
-      aria-label="Workspace tabs"
-      className={`ce-chrome-no-select ce-tabbar-elevated hidden md:flex items-center gap-1 overflow-x-auto overscroll-x-contain no-scrollbar border-b border-slate-300 bg-[var(--ce-tabbar)] px-4 ${
-        isCompact ? "pt-1" : "pt-1.5"
-      }`}
-    >
-      {tabs.map((tab) => {
-        const isActive = tab.id === activeTabId;
-        const canClose = !isPinnedTab(tab.kind);
-        return (
-          <div
-            key={tab.id}
-            ref={(el) => { tabRefs.current[tab.id] = el; }}
-            className={`group flex shrink-0 items-center rounded-t-lg transition-colors ${
-              isActive ? "border border-b-0 border-slate-300 bg-white font-semibold text-slate-900 shadow-xs" : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
-            }`}
-            onMouseDown={(e) => {
-              if (canClose && e.button === 1) {
-                e.preventDefault();
-                onClose(tab.id);
-              }
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => onActivate(tab.id)}
-              aria-current={isActive ? "page" : undefined}
-              title={
-                tab.kind === "run"
-                  ? `Jump to ${tab.label} tab (R)`
-                  : tab.kind === "bosses"
-                    ? "Jump to Bosses tab (G)"
-                    : tab.kind === "roster"
-                      ? "Jump to Roster tab (B)"
-                      : undefined
-              }
-              className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                isCompact ? "py-1" : "py-1.5"
-              } ${canClose ? (isCompact ? "pl-2.5 pr-1" : "pl-3 pr-1.5") : isCompact ? "px-2.5" : "px-3.5"}`}
+    <div className="ce-chrome-no-select ce-tabbar-elevated relative z-0 hidden bg-[var(--ce-tabbar)] md:block">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-slate-300" />
+      <nav
+        aria-label="Workspace tabs"
+        className={`relative z-10 flex items-end gap-1 overflow-x-auto overscroll-x-contain no-scrollbar px-4 ${
+          isCompact ? "pt-1" : "pt-1.5"
+        }`}
+      >
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeTabId;
+          const canClose = !isPinnedTab(tab.kind);
+          return (
+            <div
+              key={tab.id}
+              ref={(el) => { tabRefs.current[tab.id] = el; }}
+              className={`group flex shrink-0 items-center rounded-t-lg transition-colors ${
+                isActive
+                  ? "relative border border-b-0 border-slate-300 bg-[var(--ce-bg)] pb-px font-semibold text-slate-900"
+                  : "mb-px text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+              }`}
+              onMouseDown={(e) => {
+                if (canClose && e.button === 1) {
+                  e.preventDefault();
+                  onClose(tab.id);
+                }
+              }}
             >
-              {renderTabIcon(tab.kind, undefined, tab.label)}
-              <span>{tab.label}</span>
-            </button>
-            {canClose && (
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); onClose(tab.id); }}
-                aria-label={`Close ${tab.label} tab`}
-                title="Close tab (X)"
-                className="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded text-slate-400 transition hover:bg-slate-200/80 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                onClick={() => onActivate(tab.id)}
+                aria-current={isActive ? "page" : undefined}
+                title={
+                  tab.kind === "run"
+                    ? `Jump to ${tab.label} tab (R)`
+                    : tab.kind === "bosses"
+                      ? "Jump to Bosses tab (G)"
+                      : tab.kind === "roster"
+                        ? "Jump to Roster tab (B)"
+                        : undefined
+                }
+                className={`flex items-center gap-1.5 text-xs whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  isCompact ? "py-1" : "py-1.5"
+                } ${canClose ? (isCompact ? "pl-2.5 pr-1" : "pl-3 pr-1.5") : isCompact ? "px-2.5" : "px-3.5"}`}
               >
-                <X className="h-3 w-3" />
+                {renderTabIcon(tab.kind, undefined, tab.label)}
+                <span>{tab.label}</span>
               </button>
-            )}
-          </div>
-        );
-      })}
+              {canClose && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onClose(tab.id); }}
+                  aria-label={`Close ${tab.label} tab`}
+                  title="Close tab (X)"
+                  className="mr-1.5 inline-flex h-4 w-4 items-center justify-center rounded text-slate-400 transition hover:bg-slate-200/80 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          );
+        })}
 
-      <button
-        type="button"
-        onClick={onOpenSearch}
-        aria-label="Open a new tab"
-        title="New tab (N)"
-        className="mb-0.5 ml-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-300/70 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      >
-        <Plus className="h-4 w-4" />
-      </button>
-
-      {closableTabs.length > 1 && (
         <button
           type="button"
-          onClick={() => closableTabs.forEach((t) => t.id !== activeTabId && onClose(t.id))}
-          title="Close all other tabs"
-          className="mb-0.5 ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          onClick={onOpenSearch}
+          aria-label="Open a new tab"
+          title="New tab (N)"
+          className="mb-1 ml-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-300/70 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
-          <X className="h-3 w-3" />
-          <span>Close other tabs</span>
+          <Plus className="h-4 w-4" />
         </button>
-      )}
-    </nav>
+
+        {closableTabs.length > 1 && (
+          <button
+            type="button"
+            onClick={() => closableTabs.forEach((t) => t.id !== activeTabId && onClose(t.id))}
+            title="Close all other tabs"
+            className="mb-1 ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            <X className="h-3 w-3" />
+            <span>Close other tabs</span>
+          </button>
+        )}
+      </nav>
+    </div>
   );
 }
