@@ -5,7 +5,7 @@ import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import { Card, FOCUS_RING, NotFoundCard, StatusPill } from "../components/ui";
-import { formatStatName, formatTrainerDisplayName, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
+import { formatStatName, formatTrainerDisplayName, getBossLevelBadge, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import { useSettingsStore } from "../state/settingsStore";
@@ -49,8 +49,8 @@ function StatSpreadRow({ label, spread }: { label: string; spread: StatSpread })
   );
 }
 
-function PartyPokemonCard({ mon, bundle, isCompact, onOpenTab, onOpenCalc }: {
-  mon: TrainerPokemon; bundle: GameBundle; isCompact: boolean;
+export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpenTab, onOpenCalc }: {
+  mon: TrainerPokemon; bundle: GameBundle; isCompact: boolean; isAce?: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenCalc?: () => void;
 }): ReactElement {
   const pokemon = bundle.pokemon[mon.pokemon_id];
@@ -63,7 +63,7 @@ function PartyPokemonCard({ mon, bundle, isCompact, onOpenTab, onOpenCalc }: {
   const showEvs = hasNonZero(mon.evs);
 
   return (
-    <Card as="article" compact={isCompact} className={`flex flex-col justify-between ${isCompact ? "" : "!p-4"}`}>
+    <Card as="article" compact={isCompact} className={`flex flex-col justify-between ${isAce ? "border-amber-200/90 ring-1 ring-amber-300/70" : ""} ${isCompact ? "" : "!p-4"}`}>
       <div className={isCompact ? "space-y-2.5" : "space-y-3"}>
         <div className="flex items-start gap-3">
           {pokemon ? (
@@ -79,10 +79,18 @@ function PartyPokemonCard({ mon, bundle, isCompact, onOpenTab, onOpenCalc }: {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
-                className={`truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
-                {displayName}
-              </button>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
+                  className={`truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
+                  {displayName}
+                </button>
+                {isAce && (
+                  <span title="Boss Ace" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
+                    <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" aria-hidden="true" />
+                    Ace
+                  </span>
+                )}
+              </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 {onOpenCalc && (
                   <button type="button" onClick={onOpenCalc} title={`Open Damage Calc vs ${displayName}`}
@@ -172,6 +180,7 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
   const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
   const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
+  const levelBadge = (trainer.is_boss || trainer.boss_category !== null) ? getBossLevelBadge(trainer, run.rules, dexIndex) : null;
   const displayName = formatTrainerDisplayName(trainer);
   const trainerLocation = trainer.location_id
     ? { id: trainer.location_id, name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id), isNavigable: Boolean(bundle.locations[trainer.location_id]) }
@@ -207,14 +216,14 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
                 )}
               </div>
 
-              {((trainer.specialty_type && specialtyLabel) || (trainer.is_boss && trainer.level_cap !== null)) && (
+              {((trainer.specialty_type && specialtyLabel) || levelBadge !== null) && (
                 <div className="flex flex-wrap items-center gap-2.5">
                   {trainer.specialty_type && specialtyLabel && (
                     <TypeBadge type={trainer.specialty_type} onClick={() => onOpenTab("type", trainer.specialty_type!, specialtyLabel)} />
                   )}
-                  {trainer.is_boss && trainer.level_cap !== null && (
-                    <span className="inline-flex items-baseline gap-1 text-sm font-extrabold text-slate-800 tabular-nums">
-                      <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Cap</span>Lv. {trainer.level_cap}
+                  {levelBadge !== null && (
+                    <span className={`inline-flex items-baseline gap-1 text-sm tabular-nums ${levelBadge.kind === "cap" ? "font-extrabold text-slate-800" : "font-bold text-slate-700"}`}>
+                      <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{levelBadge.kind === "cap" ? "Cap" : "Ace"}</span>Lv. {levelBadge.level}
                     </span>
                   )}
                 </div>

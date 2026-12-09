@@ -218,10 +218,10 @@ export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]
 
 export {
   filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
-  getBadgesEarned, getDisplayedBossEntries, getLocationDisplayName, getNextBoss,
+  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getLocationDisplayName, getNextBoss,
   getRunStarterRootSlug, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss,
-  type ActiveLevelCapInfo, type BossDisplayEntry, type TrainerRouteQueue,
+  type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type TrainerRouteQueue,
 } from "../state/runQueries";
 
 export function getGameStarterSlugs(bundle: GameBundle): string[] {

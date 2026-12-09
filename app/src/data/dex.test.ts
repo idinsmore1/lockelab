@@ -8,6 +8,7 @@ import {
   formatTrainerDisplayName,
   getActiveLevelCapInfo,
   getBadgesEarned,
+  getBossLevelBadge,
   getDisplayedBossEntries,
   getGameStarterSlugs,
   getLocationDisplayName,
@@ -300,7 +301,7 @@ describe("getActiveLevelCapInfo", () => {
       }),
     ).toBeNull();
 
-    // 2. Gym Leader caps only -> Roark (14), then per-E4 stepping (Aaron 53 -> Cynthia 62)
+    // 2. Gym Leader caps only (without Final E4 cap) -> Roark (14), then Champion Cynthia (62) once all Gyms are beaten
     expect(
       getActiveLevelCapInfo(platinumBundle, dexIndex, {
         encounters: {},
@@ -315,7 +316,7 @@ describe("getActiveLevelCapInfo", () => {
         beatenTrainers: allGymsBeaten,
         rules: ["level-caps"],
       }),
-    ).toMatchObject({ cap: 53, trainerId: "elite-four-aaron" });
+    ).toMatchObject({ cap: 62, trainerId: "champion-cynthia" });
 
     // 3. Final E4 level cap -> once all Gyms are beaten, cap locks to Lucian (59) until Cynthia is defeated
     expect(
@@ -388,6 +389,46 @@ describe("getActiveLevelCapInfo", () => {
         rules: ["level-caps", "rival-level-caps", "final-e4-level-cap"],
       }),
     ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
+  });
+
+  it("never enforces Evil Team or Story bosses as level caps and never regresses Rival caps below prior Gyms", () => {
+    const capRules = ["level-caps", "rival-level-caps"];
+
+    // Evil Team & Story bosses (even when level_cap is populated) always display as "ace", never an enforced "cap"
+    const jupiter = platinumBundle.trainers["jupiter-1-tgeb"];
+    expect(getBossLevelBadge(jupiter, capRules, dexIndex)).toEqual({ kind: "ace", level: 23 });
+    expect(
+      getBossLevelBadge(
+        { ...jupiter, is_boss: true, level_cap: 23 },
+        capRules,
+        dexIndex,
+      ),
+    ).toEqual({ kind: "ace", level: 23 });
+    expect(
+      getBossLevelBadge(
+        { ...jupiter, boss_category: "story", is_boss: true, level_cap: 18 },
+        capRules,
+        dexIndex,
+      ),
+    ).toEqual({ kind: "ace", level: 23 });
+
+    // Gym Leaders report "cap" when level-caps is enabled, and "ace" when disabled
+    const gardenia = platinumBundle.trainers["leader-gardenia"];
+    expect(getBossLevelBadge(gardenia, ["level-caps"], dexIndex)).toEqual({ kind: "cap", level: 22 });
+    expect(getBossLevelBadge(gardenia, ["first-encounter"], dexIndex)).toEqual({ kind: "ace", level: 22 });
+
+    // Rival whose level dips below an already-beaten Gym Leader (e.g. Black 2 Hugh Lv. 8 after Cheren Lv. 13)
+    const b2Bundle = loadTestBundle("black-2");
+    const b2Index = buildDerivedDexIndex(b2Bundle);
+    const hughFloccesy = b2Bundle.trainers["hugh-2-snivy-floccesy"];
+    expect(getBossLevelBadge(hughFloccesy, capRules, b2Index)).toEqual({ kind: "ace", level: 8 });
+    expect(
+      getActiveLevelCapInfo(b2Bundle, b2Index, {
+        encounters: {},
+        beatenTrainers: { "leader-cheren": { beaten: true } },
+        rules: capRules,
+      }),
+    ).toMatchObject({ cap: 18, trainerId: "leader-roxie" });
   });
 });
 

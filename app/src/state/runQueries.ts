@@ -14,6 +14,11 @@ export interface ActiveLevelCapInfo {
   trainer: TrainerEntry;
 }
 
+export interface BossLevelBadge {
+  kind: "cap" | "ace";
+  level: number;
+}
+
 export interface BossDisplayEntry {
   id: string;
   trainer: TrainerEntry;
@@ -25,12 +30,18 @@ export interface TrainerRouteQueue {
   trainerIds: string[];
 }
 
+const getTrainerAceLevel = (trainer: TrainerEntry): number | null =>
+  trainer.party.length > 0
+    ? Math.max(...trainer.party.map((m) => m.level))
+    : trainer.level_cap;
+
 const getTrainerCapLevel = (trainer: TrainerEntry): number | null =>
-  trainer.level_cap !== null
-    ? trainer.level_cap
-    : trainer.party.length === 0
-      ? null
-      : Math.max(...trainer.party.map((m) => m.level));
+  trainer.level_cap !== null ? trainer.level_cap : getTrainerAceLevel(trainer);
+
+const isNonCapStoryBoss = (
+  trainer: Pick<TrainerEntry, "boss_category">,
+): boolean =>
+  trainer.boss_category === "evil_team" || trainer.boss_category === "story";
 
 const capInfoFor = (
   entry: { id: string; trainer: TrainerEntry } | null | undefined,
@@ -65,7 +76,7 @@ export function isBossVictoryPromptEligible(
   return trainer.is_boss || isMajorStoryBattle(trainer);
 }
 
-/** Return the next unbeaten Gym Leader, or if all Gym Leaders are beaten, the next unbeaten boss. */
+/** Return the next unbeaten Gym Leader, or if all Gym Leaders are beaten, the next unbeaten League/progression boss. */
 export function getNextBoss(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
@@ -76,6 +87,10 @@ export function getNextBoss(
   const bosses = context
     ? filterBossesForStarter(context.bundle, index, context.run, index.bosses)
     : index.bosses;
+  const nextLeague = bosses.find((e) => isLeagueBoss(e.trainer) && !beatenTrainers[e.id]?.beaten);
+  if (nextLeague) return { id: nextLeague.id, trainer: nextLeague.trainer };
+  const nextProgression = bosses.find((e) => !isNonCapStoryBoss(e.trainer) && !beatenTrainers[e.id]?.beaten);
+  if (nextProgression) return { id: nextProgression.id, trainer: nextProgression.trainer };
   const next = bosses.find((e) => !beatenTrainers[e.id]?.beaten);
   return next ? { id: next.id, trainer: next.trainer } : null;
 }
@@ -121,17 +136,78 @@ export function hasDefeatedChampion(
   );
 }
 
+function getPriorGymMaxCap(index: DerivedDexIndex, storyOrder: number | null | undefined): number {
+  if (storyOrder == null) return 0;
+  let maxCap = 0;
+  for (const gym of index.gymLeaders) {
+    if (gym.trainer.story_order != null && gym.trainer.story_order < storyOrder) {
+      const cap = getTrainerCapLevel(gym.trainer);
+      if (cap !== null && cap > maxCap) maxCap = cap;
+    }
+  }
+  return maxCap;
+}
+
+/**
+ * Resolve whether a trainer displays an enforced Level Cap ("cap") or their Ace level ("ace").
+ * Evil Team and Story bosses are never enforced as level caps (players may self-impose them,
+ * and their levels often dip below the preceding Gym Leader). Rival caps only apply when the
+ * run enables `rival-level-caps` and the rival's level does not dip below a prior Gym cap.
+ */
+export function getBossLevelBadge(
+  trainer: TrainerEntry,
+  rules: readonly string[],
+  index?: Pick<DerivedDexIndex, "gymLeaders">,
+): BossLevelBadge | null {
+  const aceLevel = getTrainerAceLevel(trainer);
+  const capLevel = getTrainerCapLevel(trainer);
+  if (isNonCapStoryBoss(trainer)) {
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
+  const hasGymCap = rules.includes("level-caps");
+  const hasRivalCap = rules.includes("rival-level-caps");
+  const hasFinalE4Cap = rules.includes("final-e4-level-cap");
+
+  if (trainer.boss_category === "rival") {
+    const priorCap = index ? getPriorGymMaxCap(index as DerivedDexIndex, trainer.story_order) : 0;
+    if (hasRivalCap && capLevel !== null && capLevel >= priorCap) {
+      return { kind: "cap", level: capLevel };
+    }
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
+  const isGym = trainer.badge_number !== null || trainer.boss_category === "gym";
+  if (isGym) {
+    if (hasGymCap && capLevel !== null) return { kind: "cap", level: capLevel };
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
+  if (isLeagueBoss(trainer)) {
+    if ((hasGymCap || hasFinalE4Cap) && capLevel !== null) return { kind: "cap", level: capLevel };
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
+  return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+}
+
 function getNextEligibleRivalBattle(
   bundle: GameBundle,
   index: DerivedDexIndex,
   run: Pick<RunState, "encounters" | "beatenTrainers">,
   minStoryOrderExclusive: number,
+  minCapLevel: number,
 ): { id: string; trainer: TrainerEntry } | null {
   const rivals = index.storyBattles.filter(
     (e) => e.trainer.boss_category === "rival" && (e.trainer.story_order ?? 9999) > minStoryOrderExclusive,
   );
   const filtered = filterBossesForStarter(bundle, index, run, rivals, false);
-  const next = filtered.find((e) => !run.beatenTrainers[e.id]?.beaten);
+  const next = filtered.find((e) => {
+    if (run.beatenTrainers[e.id]?.beaten) return false;
+    const cap = getTrainerCapLevel(e.trainer);
+    const priorGymCap = getPriorGymMaxCap(index, e.trainer.story_order);
+    return cap !== null && cap >= Math.max(minCapLevel, priorGymCap);
+  });
   return next ? { id: next.id, trainer: next.trainer } : null;
 }
 
@@ -146,15 +222,30 @@ export function getActiveLevelCapInfo(
   if (!hasGymCap && !hasRivalCap && !hasFinalE4Cap) return null;
 
   let lastBeatenGymOrder = -1;
+  let highestBeatenCap = 0;
   for (const gym of index.gymLeaders) {
-    if (run.beatenTrainers[gym.id]?.beaten && gym.trainer.story_order != null) {
-      lastBeatenGymOrder = Math.max(lastBeatenGymOrder, gym.trainer.story_order);
+    if (run.beatenTrainers[gym.id]?.beaten) {
+      if (gym.trainer.story_order != null) {
+        lastBeatenGymOrder = Math.max(lastBeatenGymOrder, gym.trainer.story_order);
+      }
+      if (hasGymCap) {
+        const cap = getTrainerCapLevel(gym.trainer);
+        if (cap !== null) highestBeatenCap = Math.max(highestBeatenCap, cap);
+      }
+    }
+  }
+  if (hasRivalCap) {
+    for (const rival of index.storyBattles) {
+      if (rival.trainer.boss_category === "rival" && run.beatenTrainers[rival.id]?.beaten) {
+        const cap = getTrainerCapLevel(rival.trainer);
+        if (cap !== null) highestBeatenCap = Math.max(highestBeatenCap, cap);
+      }
     }
   }
 
   const nextGym = index.gymLeaders.find((e) => !run.beatenTrainers[e.id]?.beaten) ?? null;
   const nextRival = hasRivalCap
-    ? getNextEligibleRivalBattle(bundle, index, run, lastBeatenGymOrder)
+    ? getNextEligibleRivalBattle(bundle, index, run, lastBeatenGymOrder, highestBeatenCap)
     : null;
 
   if (nextGym) {
@@ -188,7 +279,12 @@ export function getActiveLevelCapInfo(
     const e4 = leagueBosses.filter(({ trainer }) => isEliteFourBoss(trainer));
     return capInfoFor(e4[e4.length - 1] ?? nextLeagueBoss);
   }
-  return hasGymCap ? capInfoFor(nextLeagueBoss) : null;
+  if (!hasGymCap) return null;
+  const champion =
+    leagueBosses.find(({ trainer }) => isChampionBoss(trainer)) ??
+    leagueBosses[leagueBosses.length - 1] ??
+    nextLeagueBoss;
+  return capInfoFor(champion);
 }
 
 export function getActiveLevelCap(

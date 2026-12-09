@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { ArrowRight, Calculator, CheckCircle2, X } from "lucide-react";
 import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { TrainerSprite } from "./TrainerSprite";
-import { formatTrainerDisplayName, isMajorStoryBattle } from "../data/dex";
+import { formatTrainerDisplayName, getBossLevelBadge, isMajorStoryBattle, type DerivedDexIndex } from "../data/dex";
 import { useToastSwipeDismiss } from "../hooks/useToastSwipeDismiss";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 
@@ -16,6 +16,8 @@ export interface UpNextBossNotice {
 
 export interface UpNextBossToastProps {
   bundle: GameBundle;
+  dexIndex?: DerivedDexIndex;
+  rules?: readonly string[];
   notice: UpNextBossNotice | null;
   onViewTrainer: (trainerId: string, label: string) => void;
   onOpenCalc: (trainerId: string) => void;
@@ -61,7 +63,7 @@ function getBadgeMeta(trainer: TrainerEntry): { label: string; color: string } {
   return { label: trainer.trainer_class || "Boss", color: "#4f46e5" };
 }
 
-export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onDismiss }: UpNextBossToastProps): ReactElement | null {
+export function UpNextBossToast({ bundle, dexIndex, rules, notice, onViewTrainer, onOpenCalc, onDismiss }: UpNextBossToastProps): ReactElement | null {
   const [isPaused, setIsPaused] = useState(false);
   const toastRef = useRef<HTMLElement | null>(null);
 
@@ -81,15 +83,11 @@ export function UpNextBossToast({ bundle, notice, onViewTrainer, onOpenCalc, onD
   const location = getNextLocation(bundle, nextTrainer);
   const tabLabel = isMajorStoryBattle(nextTrainer) && location ? `${title} (${location})` : title;
   const badge = getBadgeMeta(nextTrainer);
-  const aceLevel = nextTrainer.party.length > 0 ? Math.max(...nextTrainer.party.map((m) => m.level)) : null;
-  const levelText =
-    nextTrainer.level_cap !== null
-      ? `Cap Lv. ${nextTrainer.level_cap}`
-      : treatRivalAsCap && nextTrainer.boss_category === "rival" && aceLevel !== null
-        ? `Cap Lv. ${aceLevel}`
-        : aceLevel !== null
-          ? `Ace Lv. ${aceLevel}`
-          : null;
+  const effectiveRules = rules ?? ["level-caps", ...(treatRivalAsCap ? ["rival-level-caps"] : [])];
+  const levelBadge = getBossLevelBadge(nextTrainer, effectiveRules, dexIndex);
+  const levelText = levelBadge
+    ? `${levelBadge.kind === "cap" ? "Cap" : "Ace"} Lv. ${levelBadge.level}`
+    : null;
 
   return (
     <aside
