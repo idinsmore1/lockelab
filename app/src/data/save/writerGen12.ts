@@ -757,6 +757,12 @@ function appendEntryToPackedList(
   out[geom.listOffset] = count + 1;
 }
 
+const GEN1_TYPE_NAME_TO_BYTE: Readonly<Record<string, number>> = {
+  normal: 0x00, fighting: 0x01, flying: 0x02, poison: 0x03, ground: 0x04,
+  rock: 0x05, bug: 0x07, ghost: 0x08, fire: 0x14, water: 0x15,
+  grass: 0x16, electric: 0x17, psychic: 0x18, ice: 0x19, dragon: 0x1a,
+};
+
 function applyPokemonFieldEditsAtSlot(
   out: Uint8Array,
   view: DataView,
@@ -784,6 +790,29 @@ function applyPokemonFieldEditsAtSlot(
   }
 
   let statsDirty = false;
+  let effectiveSpeciesId = mon.speciesNationalId;
+
+  if (edit.speciesId !== undefined) {
+    const maxSpecies = isGen1 ? 151 : 251;
+    const clampedNat = Math.max(1, Math.min(maxSpecies, Math.round(edit.speciesId)));
+    const nextSpeciesByte = isGen1 ? NATIONAL_ID_TO_GEN1_SPECIES[clampedNat] : clampedNat;
+    if (nextSpeciesByte !== undefined && clampedNat !== mon.speciesNationalId) {
+      out[geom.speciesListStart + slotIdx] = nextSpeciesByte;
+      out[entryOff + 0x00] = nextSpeciesByte;
+      effectiveSpeciesId = clampedNat;
+      statsDirty = true;
+
+      if (isGen1) {
+        const nextTypes = ctx?.typesByNationalId?.[clampedNat];
+        if (nextTypes && nextTypes.length > 0) {
+          const t1 = GEN1_TYPE_NAME_TO_BYTE[nextTypes[0].toLowerCase()];
+          const t2 = GEN1_TYPE_NAME_TO_BYTE[(nextTypes[1] ?? nextTypes[0]).toLowerCase()];
+          if (t1 !== undefined) out[entryOff + 0x05] = t1;
+          if (t2 !== undefined) out[entryOff + 0x06] = t2;
+        }
+      }
+    }
+  }
 
   if (edit.level !== undefined) {
     const lv = Math.max(1, Math.min(100, Math.round(edit.level)));
@@ -796,7 +825,7 @@ function applyPokemonFieldEditsAtSlot(
     statsDirty = true;
 
     if (edit.exp === undefined) {
-      const growthRate = ctx?.growthRateByNationalId?.[mon.speciesNationalId] ?? "medium";
+      const growthRate = ctx?.growthRateByNationalId?.[effectiveSpeciesId] ?? "medium";
       const nextExp = Math.max(0, Math.min(0xffffff, expForLevel(lv, growthRate)));
       const expOff = entryOff + (isGen1 ? 0x0e : 0x08);
       out[expOff] = (nextExp >>> 16) & 0xff;
@@ -873,7 +902,7 @@ function applyPokemonFieldEditsAtSlot(
     writePartyStatsToStruct(
       structView,
       gen,
-      mon.speciesNationalId,
+      effectiveSpeciesId,
       ctx,
       prevCurHp,
       prevMaxHp,
@@ -1084,12 +1113,13 @@ export function patchGen12Save(
       if (move.sourceSlot < 0 || move.sourceSlot >= out[srcOffsets[0]]) {
         throw new SaveParseError(`Invalid source slot ${move.sourceSlot} for Pokémon transfer.`);
       }
+      const effectiveSpeciesId = pokemonEdits[makeSlotKey(move.mon)]?.speciesId ?? move.mon.speciesNationalId;
       const entry = extractEntryFromList(
         out,
         primaryGeom,
         move.sourceSlot,
         gen,
-        move.mon.speciesNationalId,
+        effectiveSpeciesId,
       );
       return { ...move, entry };
     });

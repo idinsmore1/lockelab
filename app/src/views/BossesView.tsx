@@ -19,7 +19,7 @@ import {
 import { titleCaseSlug } from "../data/format";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
-import { KNOWN_RULES, type RunState, type TabKind } from "../types/run";
+import type { RunState, TabKind } from "../types/run";
 import { PartyPokemonCard } from "./TrainerView";
 
 export interface BossesViewProps {
@@ -33,6 +33,7 @@ export interface BossesViewProps {
   onGoToEncounters?: () => void;
   onOpenHallOfFame?: () => void;
   onOpenHallOfFameModal?: () => void;
+  focusedBossRequest?: { trainerId: string; seq: number } | null;
 }
 
 const LIST_FILTER_OPTIONS = [
@@ -56,7 +57,7 @@ function resolveTrainerLocation(bundle: GameBundle, trainerId: string, trainer: 
 function BossesViewImpl({
   bundle, dexIndex, run, onOpenTab, onToggleTrainerBeaten,
   onOpenCalcForTrainer, onEditBossTeam, onGoToEncounters,
-  onOpenHallOfFame, onOpenHallOfFameModal,
+  onOpenHallOfFame, onOpenHallOfFameModal, focusedBossRequest,
 }: BossesViewProps): ReactElement {
   const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
   const showAllBosses = settings.showLeagueBosses;
@@ -66,18 +67,25 @@ function BossesViewImpl({
   const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const railRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const railListRef = useRef<HTMLDivElement | null>(null);
   const didInitialScrollRef = useRef<string | null>(null);
+
+  const scrollRailToBoss = (trainerId: string): void => {
+    const container = railListRef.current;
+    const el = railRowRefs.current[trainerId];
+    if (!container || !el || container.scrollHeight <= container.clientHeight) return;
+    const containerRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const relativeTop = elRect.top - containerRect.top + container.scrollTop;
+    const targetTop = relativeTop - (container.clientHeight - elRect.height) / 2;
+    container.scrollTop = Math.max(0, targetTop);
+  };
 
   const displayedBosses = useMemo(
     () => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }),
     [bundle, dexIndex, run, showAllBosses, showStoryBattles],
   );
 
-  const badgesEarned = useMemo(
-    () => dexIndex.gymLeaders.filter(({ id }) => run.beatenTrainers[id]?.beaten).length,
-    [dexIndex.gymLeaders, run.beatenTrainers],
-  );
-  const totalBadges = dexIndex.gymLeaders.length;
   const levelCapInfo = useMemo(() => getActiveLevelCapInfo(bundle, dexIndex, run), [bundle, dexIndex, run]);
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
 
@@ -107,6 +115,13 @@ function BossesViewImpl({
     didInitialScrollRef.current = null;
   }, [run.id]);
 
+  useEffect(() => {
+    if (!focusedBossRequest) return;
+    setSelectedBossId(focusedBossRequest.trainerId);
+    setMobileDetailOpen(true);
+    scrollRailToBoss(focusedBossRequest.trainerId);
+  }, [focusedBossRequest]);
+
   const activeBoss = useMemo<BossDisplayEntry | null>(() => {
     if (visibleRailBosses.length === 0) return displayedBosses[0] ?? null;
     if (selectedBossId) {
@@ -122,10 +137,9 @@ function BossesViewImpl({
 
   useEffect(() => {
     if (!activeBoss || didInitialScrollRef.current === run.id) return;
-    const el = railRowRefs.current[activeBoss.id];
-    if (el) {
+    if (railRowRefs.current[activeBoss.id]) {
       didInitialScrollRef.current = run.id;
-      el.scrollIntoView?.({ block: "nearest" });
+      scrollRailToBoss(activeBoss.id);
     }
   }, [activeBoss, run.id]);
 
@@ -160,27 +174,6 @@ function BossesViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-5"}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
-            {run.name}
-          </h1>
-          <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>
-            {totalBadges > 0
-              ? `${badgesEarned} of ${totalBadges} badges`
-              : `${defeatedShownCount} of ${displayedBosses.length} bosses defeated`}
-            {levelCapInfo ? ` · Active cap: Lv. ${levelCapInfo.cap} (${formatTrainerDisplayName(levelCapInfo.trainer)})` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-start gap-1.5 sm:justify-end">
-          {run.rules.map((ruleId) => (
-            <StatusPill key={ruleId} tone="slate" size={isCompact ? "xs" : "sm"} title={KNOWN_RULES[ruleId]?.description} className={`bg-white font-medium ${isCompact ? "px-2 text-[11px]" : "py-1"}`}>
-              {KNOWN_RULES[ruleId]?.label ?? ruleId}
-            </StatusPill>
-          ))}
-        </div>
-      </header>
-
       {hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
@@ -260,7 +253,7 @@ function BossesViewImpl({
                   </button>
                 </div>
               ) : (
-                <div role="listbox" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
+                <div ref={railListRef} role="listbox" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
                   {visibleRailBosses.map((boss, idx) => {
                     const isSelected = activeBoss?.id === boss.id;
                     const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
@@ -375,7 +368,7 @@ function BossesViewImpl({
 
             {/* Right Pane: Sticky Live Boss Prep Inspector */}
             {activeBoss && (
-              <div className={`${mobileDetailOpen ? "block" : "hidden md:block"} min-w-0 space-y-3 md:sticky md:top-4`}>
+              <div className={`${mobileDetailOpen ? "block" : "hidden md:block"} min-w-0 space-y-3 md:sticky ${isCompact ? "md:top-[5.5rem]" : "md:top-[6.75rem]"}`}>
                 {/* Mobile Back / Prev / Next Bar */}
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs md:hidden">
                   <button
@@ -479,7 +472,7 @@ function BossInspectorPane({
             <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-20 w-20 sm:h-24 sm:w-24" />
             <div className="min-w-0 space-y-1.5">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <h2 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"}`}>
                     {displayName}
                   </h2>
@@ -487,10 +480,10 @@ function BossInspectorPane({
                     type="button"
                     onClick={() => onOpenTab("trainer", trainerId, tabLabel)}
                     title={`Open ${displayName} in a dedicated tab`}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}
+                    aria-label={`Open ${displayName} in a dedicated tab`}
+                    className={`inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 ${FOCUS_RING}`}
                   >
-                    <span>Tab</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -567,12 +560,6 @@ function BossInspectorPane({
             <BeatenToggleButton resetKey={trainerId} isBeaten={isBeaten} onToggle={(next) => onToggleTrainerBeaten(trainerId, next)} variant="primary" />
           </div>
         </div>
-
-        {trainer.notes?.trim() && (
-          <p className="mt-3 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-xs leading-relaxed text-slate-600">
-            <span className="font-semibold text-slate-800">Scouting Note:</span> {trainer.notes.trim()}
-          </p>
-        )}
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
           <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">

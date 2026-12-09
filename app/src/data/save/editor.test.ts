@@ -882,4 +882,50 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(after.trainer.money).toBe(1234567);
     expect(after.parsed.badgeCount).toBe(3);
   });
+
+  it("evolves Pokémon species across Gen 1, Gen 2, Gen 3, and Gen 4 saves with valid checksums and recalculated party stats", () => {
+    const writeCtx = {
+      baseStatsByNationalId: {
+        25: { hp: 35, attack: 55, defense: 40, sp_atk: 50, sp_def: 50, speed: 90, bst: 320 },
+        26: { hp: 60, attack: 90, defense: 55, sp_atk: 90, sp_def: 80, speed: 110, bst: 485 }, // Raichu
+        155: { hp: 39, attack: 52, defense: 43, sp_atk: 60, sp_def: 50, speed: 65, bst: 309 },
+        156: { hp: 58, attack: 64, defense: 58, sp_atk: 80, sp_def: 65, speed: 80, bst: 405 }, // Quilava
+        258: { hp: 50, attack: 70, defense: 50, sp_atk: 50, sp_def: 50, speed: 40, bst: 310 },
+        259: { hp: 70, attack: 85, defense: 70, sp_atk: 60, sp_def: 70, speed: 50, bst: 405 }, // Marshtomp (Gen 3 internal ID != national ID)
+        390: { hp: 44, attack: 58, defense: 44, sp_atk: 58, sp_def: 44, speed: 61, bst: 309 },
+        391: { hp: 64, attack: 78, defense: 52, sp_atk: 78, sp_def: 52, speed: 81, bst: 405 }, // Monferno
+      },
+      typesByNationalId: {
+        26: ["electric"],
+      },
+    };
+
+    // Gen 1: Pikachu (#25) -> Raichu (#26)
+    const g1Snap = inspectSaveBufferForEditor(buildGen1YellowSaveWithFooter(), "yellow.sav", writeCtx);
+    const g1Res = applySaveEdits(g1Snap, { pokemonEdits: { "party:0": { speciesId: 26 } } }, writeCtx);
+    const g1After = inspectSaveBufferForEditor(g1Res.bytes, "yellow.sav", writeCtx);
+    expect(g1After.pokemon[0].speciesNationalId).toBe(26);
+    expect(g1After.pokemon[0].currentHp).toBeGreaterThan(g1Snap.pokemon[0].currentHp ?? 0);
+
+    // Gen 2: Cyndaquil (#155) -> Quilava (#156)
+    const g2Snap = inspectSaveBufferForEditor(buildGen2CrystalSaveWithEgg(), "crystal.sav", writeCtx);
+    const g2Res = applySaveEdits(g2Snap, { pokemonEdits: { "party:0": { speciesId: 156 } } }, writeCtx);
+    const g2After = inspectSaveBufferForEditor(g2Res.bytes, "crystal.sav", writeCtx);
+    expect(g2After.pokemon[0].speciesNationalId).toBe(156);
+
+    // Gen 3: Mudkip (#258) -> Marshtomp (#259, tests internal Gen 3 species lookup)
+    const g3Snap = inspectSaveBufferForEditor(buildGen3EmeraldDualSlotSave(), "emerald.sav", writeCtx);
+    const g3Res = applySaveEdits(g3Snap, { pokemonEdits: { "party:0": { speciesId: 259 } } }, writeCtx);
+    const g3After = inspectSaveBufferForEditor(g3Res.bytes, "emerald.sav", writeCtx);
+    expect(g3After.pokemon[0].speciesNationalId).toBe(259);
+    expect(g3After.pokemon[0].currentHp).toBeGreaterThan(g3Snap.pokemon[0].currentHp ?? 0);
+
+    // Gen 4 Platinum: Chimchar (#390) -> Monferno (#391) + ability update
+    const g4Snap = inspectSaveBufferForEditor(buildGen4PlatinumDsv(), "platinum.dsv", writeCtx);
+    const g4Res = applySaveEdits(g4Snap, { pokemonEdits: { "party:0": { speciesId: 391, abilityId: 66 } } }, writeCtx);
+    const g4After = inspectSaveBufferForEditor(g4Res.bytes, "platinum.dsv", writeCtx);
+    expect(g4After.pokemon[0].speciesNationalId).toBe(391);
+    expect(g4After.pokemon[0].abilityId).toBe(66);
+    expect(g4After.pokemon[0].currentHp).toBeGreaterThan(g4Snap.pokemon[0].currentHp ?? 0);
+  });
 });

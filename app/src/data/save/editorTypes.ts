@@ -62,6 +62,7 @@ export type PokemonSlotTarget =
   | { isParty: false; boxIndex: number; boxSlot: number };
 
 export interface PokemonSaveEdit {
+  speciesId?: number;
   nickname?: string;
   level?: number;
   exp?: number;
@@ -103,6 +104,7 @@ export interface SaveWriteContext {
   mechanicsGeneration?: number | null;
   baseStatsByNationalId?: Readonly<Record<number, BaseStats>>;
   growthRateByNationalId?: Readonly<Record<number, string>>;
+  typesByNationalId?: Readonly<Record<number, readonly string[]>>;
   movePpById?: Readonly<Record<number, number>>;
 }
 

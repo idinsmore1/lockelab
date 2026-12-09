@@ -114,24 +114,18 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
           });
         case "escape":
           return fire("shortcuts", o.onOpenShortcuts);
-        case "r":
+        case "e":
           return switchTab(RUN_TAB.id, "run");
-        case "g": {
-          e.preventDefault();
-          o.onSetWorkspaceMode("tracker");
-          o.onActivateTab(tabs.some((t) => t.id === BOSSES_TAB.id) ? BOSSES_TAB.id : RUN_TAB.id);
-          return;
-        }
         case "b":
+          return switchTab(tabs.some((t) => t.id === BOSSES_TAB.id) ? BOSSES_TAB.id : RUN_TAB.id, "bosses");
+        case "r":
           return switchTab(ROSTER_TAB.id, "roster");
         case "t":
           return fire("tracker", () => o.onSetWorkspaceMode("tracker"));
         case "c":
           return fire("calc", () => o.onSetWorkspaceMode("calc"));
-        case "e":
-          e.preventDefault();
-          o.onSetWorkspaceMode("editor");
-          return;
+        case "s":
+          return fire("editor", () => o.onSetWorkspaceMode("editor"));
         case "x":
           if (workspaceMode === "tracker" && !PINNED_TAB_IDS.has(activeTabId)) {
             fire("close-tab", () => o.onCloseTab(activeTabId));

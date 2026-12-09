@@ -266,7 +266,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                   </tbody>
                 </table>
               </div>
-              <div className="order-first lg:sticky lg:top-4 lg:order-last lg:col-span-1">
+              <div className="order-first lg:sticky lg:top-[6.75rem] lg:order-last lg:col-span-1">
                 {selectedRow && selectedMove ? (
                   <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                     <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>

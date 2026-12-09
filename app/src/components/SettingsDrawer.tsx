@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sun, Upload, type LucideIcon } from "lucide-react";
+import { KOFI_URL } from "../data/feedback";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { ACCENTS, THEMES, useSettingsStore, type RunLayoutMode, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
 import { ModalShell } from "./ModalShell";
@@ -114,6 +115,15 @@ export function SettingsDrawer({
       footer={
         <>
           <button type="button" onClick={handleResetAppearance} className={`inline-flex min-h-[40px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}><RotateCcw className="h-3.5 w-3.5" /><span>Reset to Default</span></button>
+          <a
+            href={KOFI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center rounded transition opacity-90 hover:opacity-100 ${FOCUS_RING}`}
+            aria-label="Support me on Ko-fi"
+          >
+            <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
+          </a>
           <button type="button" onClick={onClose} className={`min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer ${FOCUS_RING}`}>Done</button>
         </>
       }

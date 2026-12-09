@@ -465,9 +465,16 @@ function patchPk67Struct(
     PK67_BLOCK_SIZE,
   );
 
-  const speciesId = monView.getUint16(aOff + 0x00, true);
+  let speciesId = monView.getUint16(aOff + 0x00, true);
   if (speciesId < 1 || speciesId > layout.maxSpeciesId) {
     throw new SaveParseError(`Invalid PK6/PK7 species ID (${speciesId}).`);
+  }
+  if (edit.speciesId !== undefined) {
+    const nextSpecies = Math.max(1, Math.min(layout.maxSpeciesId, Math.round(edit.speciesId)));
+    if (nextSpecies !== speciesId) {
+      speciesId = nextSpecies;
+      monView.setUint16(aOff + 0x00, speciesId, true);
+    }
   }
   const otid = monView.getUint32(aOff + 0x04, true);
   const growthRate = ctx?.growthRateByNationalId?.[speciesId] ?? "medium";

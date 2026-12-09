@@ -11,6 +11,7 @@ import type { ParsedSaveFile, ParsedSavePokemon, SaveLocationTable, SupportedSav
 
 export interface SaveSyncOptions { syncBadges: boolean; graveBoxIndex: number | null; includeBoxes: boolean }
 export interface SaveSyncBadgeItem { trainerId: string; name: string; badgeNumber: number }
+export interface SaveSyncBossItem { trainerId: string; name: string }
 export interface SaveSyncDiffItem {
   id: string;
   kind: "added" | "updated" | "unchanged";
@@ -25,6 +26,7 @@ export interface SaveSyncPlan {
   parsed: ParsedSaveFile;
   items: SaveSyncDiffItem[];
   badgesToMark: SaveSyncBadgeItem[];
+  storyBossesToMark: SaveSyncBossItem[];
   partyOrder: string[];
   addedCount: number;
   updatedCount: number;
@@ -229,18 +231,50 @@ export function buildSaveSyncPlan(
   }
 
   const badgesToMark: SaveSyncBadgeItem[] = [];
+  const storyBossesToMark: SaveSyncBossItem[] = [];
   const explicit = parsed.badgeNumbers ? new Set(parsed.badgeNumbers) : null;
   if (options.syncBadges && (parsed.badgeCount > 0 || (explicit && explicit.size > 0))) {
-    Object.entries(bundle.trainers)
+    const defeatedGyms = Object.entries(bundle.trainers)
       .filter(([, t]) => t.badge_number !== null && t.badge_number >= 1 && (explicit ? explicit.has(t.badge_number) : t.badge_number <= parsed.badgeCount))
-      .sort(([, a], [, b]) => (a.badge_number ?? 99) - (b.badge_number ?? 99))
-      .forEach(([trainerId, t]) => {
-        if (!run.beatenTrainers[trainerId]?.beaten) badgesToMark.push({ trainerId, name: t.name, badgeNumber: t.badge_number! });
-      });
+      .sort(([, a], [, b]) => (a.badge_number ?? 99) - (b.badge_number ?? 99));
+
+    for (const [trainerId, t] of defeatedGyms) {
+      if (!run.beatenTrainers[trainerId]?.beaten) badgesToMark.push({ trainerId, name: t.name, badgeNumber: t.badge_number! });
+    }
+
+    const getBossProgressOrder = (t: { story_order?: number | null; boss_order?: number | null }): number | null =>
+      t.story_order ?? (t.boss_order != null ? t.boss_order * 10 : null);
+
+    let furthestGymOrder: number | null = null;
+    for (const [, t] of defeatedGyms) {
+      const order = getBossProgressOrder(t);
+      if (order !== null && (furthestGymOrder === null || order > furthestGymOrder)) {
+        furthestGymOrder = order;
+      }
+    }
+
+    if (furthestGymOrder !== null) {
+      Object.entries(bundle.trainers)
+        .filter(([trainerId, t]) => {
+          if (t.badge_number !== null || run.beatenTrainers[trainerId]?.beaten) return false;
+          const isStoryOrBoss =
+            t.is_boss || t.boss_category === "rival" || t.boss_category === "evil_team" || t.boss_category === "story";
+          if (!isStoryOrBoss) return false;
+          if (t.boss_category === "elite_four" || t.boss_category === "champion" || /elite four|champion/i.test(t.trainer_class)) {
+            return false;
+          }
+          const order = getBossProgressOrder(t);
+          return order !== null && order <= furthestGymOrder!;
+        })
+        .sort(([, a], [, b]) => (getBossProgressOrder(a) ?? 9999) - (getBossProgressOrder(b) ?? 9999) || a.name.localeCompare(b.name))
+        .forEach(([trainerId, t]) => {
+          storyBossesToMark.push({ trainerId, name: t.name });
+        });
+    }
   }
 
   return {
-    parsed, items, badgesToMark, partyOrder,
+    parsed, items, badgesToMark, storyBossesToMark, partyOrder,
     addedCount: items.filter((i) => i.kind === "added").length,
     updatedCount: items.filter((i) => i.kind === "updated").length,
     unchangedCount: items.filter((i) => i.kind === "unchanged").length,
@@ -280,6 +314,10 @@ export function applySaveSyncPlan(run: RunState, plan: SaveSyncPlan, locationOve
   for (const badge of plan.badgesToMark) {
     const prev = nextBeatenTrainers[badge.trainerId];
     nextBeatenTrainers[badge.trainerId] = { ...prev, beaten: true, beatenAt: prev?.beatenAt ?? nowIso };
+  }
+  for (const boss of plan.storyBossesToMark) {
+    const prev = nextBeatenTrainers[boss.trainerId];
+    nextBeatenTrainers[boss.trainerId] = { ...prev, beaten: true, beatenAt: prev?.beatenAt ?? nowIso };
   }
 
   return {

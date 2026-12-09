@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { type ReactElement } from "react";
+import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
 import { countEvolutionNodes, type EvolutionConditionBadge, type EvolutionTreeEdge, type EvolutionTreeNode } from "../data/evolutions";
-import { getItemSpriteUrls } from "../data/sprites";
 import type { GameMeta } from "../types/bundle";
 import type { TabKind } from "../types/run";
 
@@ -9,28 +9,6 @@ export interface EvolutionTreeProps {
   meta: GameMeta;
   root: EvolutionTreeNode | null;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
-}
-
-function ItemSprite({ itemSlug, itemName }: { itemSlug: string; itemName: string }): ReactElement | null {
-  const { primary, fallback } = getItemSpriteUrls(itemSlug);
-  const [src, setSrc] = useState(primary);
-  const [hidden, setHidden] = useState(false);
-  useEffect(() => { setSrc(primary); setHidden(false); }, [primary]);
-  if (hidden) return null;
-
-  return (
-    <img
-      src={src}
-      alt={itemName}
-      title={itemName}
-      width={22}
-      height={22}
-      loading="lazy"
-      onError={() => (src !== fallback ? setSrc(fallback) : setHidden(true))}
-      style={{ imageRendering: "pixelated" }}
-      className="h-[22px] w-[22px] shrink-0 object-contain"
-    />
-  );
 }
 
 function EvolutionConditionLabel({ condition, onOpenTab }: { condition: EvolutionConditionBadge; onOpenTab: EvolutionTreeProps["onOpenTab"] }): ReactElement {

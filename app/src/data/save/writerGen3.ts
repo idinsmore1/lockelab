@@ -34,6 +34,14 @@ import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
+const NATIONAL_ID_TO_GEN3_SPECIES: Readonly<Record<number, number>> = (() => {
+  const out: Record<number, number> = {};
+  for (const [internalStr, natId] of Object.entries(GEN3_SPECIES_TO_NATIONAL_ID)) {
+    if (out[natId] === undefined) out[natId] = Number(internalStr);
+  }
+  return out;
+})();
+
 const SECTION_SIZE = 0x1000;
 const SECTIONS_PER_SLOT = 14;
 const SLOT_SIZE = SECTION_SIZE * SECTIONS_PER_SLOT;
@@ -451,7 +459,17 @@ function patchGen3PokemonStruct(
   const mView = new DataView(blockM.buffer);
 
   const internalSpecies = gView.getUint16(0, true);
-  const speciesNationalId = GEN3_SPECIES_TO_NATIONAL_ID[internalSpecies] ?? internalSpecies;
+  let speciesNationalId = GEN3_SPECIES_TO_NATIONAL_ID[internalSpecies] ?? internalSpecies;
+  let speciesChanged = false;
+  if (edit.speciesId !== undefined) {
+    const clampedNat = Math.max(1, Math.min(386, Math.round(edit.speciesId)));
+    const nextInternal = NATIONAL_ID_TO_GEN3_SPECIES[clampedNat];
+    if (nextInternal !== undefined && clampedNat !== speciesNationalId) {
+      gView.setUint16(0, nextInternal, true);
+      speciesNationalId = clampedNat;
+      speciesChanged = true;
+    }
+  }
   const growthRate = ctx?.growthRateByNationalId?.[speciesNationalId] ?? "medium";
 
   const unpacked = unpackIvWord(mView.getUint32(4, true));
@@ -593,7 +611,7 @@ function patchGen3PokemonStruct(
       : existingPartyLevel);
 
   const natureChanged = (newPid % 25) !== (oldPid % 25);
-  const statsChanged = expChanged || ivsChanged || evsChanged || natureChanged;
+  const statsChanged = speciesChanged || expChanged || ivsChanged || evsChanged || natureChanged;
 
   return {
     structBytes: monBuf,

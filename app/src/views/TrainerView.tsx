@@ -78,19 +78,11 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
           )}
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
-                  className={`truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
-                  {displayName}
-                </button>
-                {isAce && (
-                  <span title="Boss Ace" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
-                    <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" aria-hidden="true" />
-                    Ace
-                  </span>
-                )}
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
+                className={`min-w-0 truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
+                {displayName}
+              </button>
               <div className="flex shrink-0 items-center gap-1.5">
                 {onOpenCalc && (
                   <button type="button" onClick={onOpenCalc} title={`Open Damage Calc vs ${displayName}`}
@@ -102,11 +94,17 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
                 <StatusPill tone="slate" className="tabular-nums">Lv. {mon.level}</StatusPill>
               </div>
             </div>
-            {pokemon && pokemon.types.length > 0 && (
+            {((pokemon && pokemon.types.length > 0) || isAce) && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                {pokemon.types.map((t) => (
+                {pokemon?.types.map((t) => (
                   <TypeBadge key={t} type={t} onClick={() => onOpenTab("type", t, resolveName(bundle.types, t) ?? t)} />
                 ))}
+                {isAce && (
+                  <span title="Boss Ace" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
+                    <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" aria-hidden="true" />
+                    Ace
+                  </span>
+                )}
               </div>
             )}
           </div>

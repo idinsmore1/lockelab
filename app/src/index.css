@@ -551,6 +551,17 @@
     0 0 28px -4px color-mix(in srgb, var(--ce-accent) 45%, transparent);
 }
 
+.ce-tabbar-elevated {
+  box-shadow:
+    0 4px 12px -4px rgba(15, 23, 42, 0.14),
+    0 1px 2px 0 rgba(15, 23, 42, 0.06);
+}
+[data-theme-mode="dark"] .ce-tabbar-elevated {
+  box-shadow:
+    0 6px 16px -4px rgba(0, 0, 0, 0.48),
+    0 1px 3px 0 rgba(0, 0, 0, 0.32);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beaten-star-particle { animation: none; opacity: 0; }
   .beaten-btn-pop, .shortcut-tour-enter, .shortcut-key-pulse,
