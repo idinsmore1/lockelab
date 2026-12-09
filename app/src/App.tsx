@@ -760,8 +760,15 @@ function AppContent(): ReactElement {
   const handleImportRunFile = useCallback((file: File) => {
     file.text().then((raw) => {
       const res = importRunJson(raw);
-      if (res.ok) { setIsNewRunOpen(false); showToast("info", `Imported "${res.run.name}".`); }
-      else showToast("error", res.error);
+      if (res.ok) {
+        setIsNewRunOpen(false);
+        showToast(
+          "info",
+          res.runs.length > 1 ? `Imported ${res.runs.length} runs.` : `Imported "${res.run.name}".`,
+        );
+      } else {
+        showToast("error", res.error);
+      }
     }).catch(() => showToast("error", "Could not read the selected file."));
   }, [importRunJson, showToast]);
 
