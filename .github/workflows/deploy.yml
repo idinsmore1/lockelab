@@ -13,6 +13,10 @@ on:
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
 # Never run two deploys for the same branch at once; a newer push cancels an in-progress one.
+# The job only needs to read the repository; deploy credentials come from Cloudflare secrets.
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-${{ github.ref_name }}
   cancel-in-progress: true
@@ -90,16 +94,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Passed through the environment so a branch name is never interpolated into the script.
+          REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          preview_name="$(printf '%s' "${{ github.ref_name }}" | tr '[:upper:]/_' '[:lower:]--' | sed 's/[^a-z0-9-]/-/g; s/^-*//; s/-*$//')"
+          preview_name="$(printf '%s' "$REF_NAME" | tr '[:upper:]/_' '[:lower:]--' | sed 's/[^a-z0-9-]/-/g; s/^-*//; s/-*$//')"
           output="$(bunx wrangler preview --name "$preview_name" --json)"
           printf '%s\n' "$output"
           preview_url="$(printf '%s' "$output" | jq -er '.preview.urls[0]' || true)"
           if [ -n "$preview_url" ]; then
             {
               echo "### Cloudflare Workers Preview"
-              echo "- **Branch:** \`${{ github.ref_name }}\`"
+              echo "- **Branch:** \`$REF_NAME\`"
               echo "- **Preview name:** \`$preview_name\`"
               echo "- **URL:** $preview_url"
             } >> "$GITHUB_STEP_SUMMARY"
