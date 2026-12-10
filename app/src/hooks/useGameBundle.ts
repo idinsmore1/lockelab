@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchGameBundle, fetchGameCatalog } from "../data/loader";
 import type { GameBundle, GameCatalog } from "../types/bundle";
 
@@ -8,6 +8,8 @@ export interface UseGameBundleResult {
   bundle: GameBundle | null;
   bundleError: string | null;
   setBundle: (bundle: GameBundle | null) => void;
+  /** Re-attempts whichever of the catalog / bundle fetches failed (e.g. after going back online). */
+  retry: () => void;
 }
 
 export function useGameBundle(activeGameId: string | null): UseGameBundleResult {
@@ -15,9 +17,12 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [bundle, setBundle] = useState<GameBundle | null>(null);
   const [bundleError, setBundleError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     let cancelled = false;
+    setCatalogError(null);
     fetchGameCatalog()
       .then((data) => {
         if (!cancelled) setCatalog(data);
@@ -30,7 +35,7 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     if (!catalog || !activeGameId) {
@@ -48,7 +53,14 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
     setBundle((prev) => (prev?.meta.id === activeGameId ? prev : null));
     fetchGameBundle(entry.bundle_file)
       .then((loaded) => {
-        if (!cancelled) setBundle(loaded);
+        if (cancelled) return;
+        // A bundle that is malformed or belongs to another game would otherwise leave "Loading…" up forever.
+        if (loaded?.meta?.id !== activeGameId) {
+          setBundleError(`The data file for '${activeGameId}' is invalid or belongs to a different game.`);
+          setBundle(null);
+          return;
+        }
+        setBundle(loaded);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -59,9 +71,9 @@ export function useGameBundle(activeGameId: string | null): UseGameBundleResult 
     return () => {
       cancelled = true;
     };
-  }, [catalog, activeGameId]);
+  }, [catalog, activeGameId, attempt]);
 
   const matchingBundle =
     bundle && activeGameId && bundle.meta.id === activeGameId ? bundle : null;
-  return { catalog, catalogError, bundle: matchingBundle, bundleError, setBundle };
+  return { catalog, catalogError, bundle: matchingBundle, bundleError, setBundle, retry };
 }

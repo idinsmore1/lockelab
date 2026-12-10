@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { flushSync } from "react-dom";
 import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
+import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
 import type { LegalSection } from "./components/LegalModal";
@@ -275,14 +276,20 @@ function WorkspaceShell({
     const params = new URLSearchParams(window.location.search);
     const launchMode = params.get("mode");
     if (!launchMode) return;
+    // This child effect runs before TabProvider's mount effect, which then
+    // hydrates the persisted tab workspace (HYDRATE_RUN) and would overwrite an
+    // activation made here. Defer tab activation to a macrotask so it lands
+    // after hydration; no cleanup so StrictMode's simulated unmount (which runs
+    // after the URL param is already stripped) cannot cancel it.
+    const activateAfterHydration = (tabId: string): void => { window.setTimeout(() => activateTab(tabId), 0); };
     if (launchMode === "calc") setWorkspaceMode("calc");
     else if (launchMode === "editor") setWorkspaceMode("editor");
     else if (launchMode === "roster") {
       setWorkspaceMode("tracker");
-      activateTab(ROSTER_TAB.id);
+      activateAfterHydration(ROSTER_TAB.id);
     } else if (launchMode === "tracker") {
       setWorkspaceMode("tracker");
-      activateTab(RUN_TAB.id);
+      activateAfterHydration(RUN_TAB.id);
     }
     params.delete("mode");
     const nextSearch = params.toString();
@@ -476,6 +483,18 @@ function WorkspaceShell({
         >
           <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
             <main className={mainPad}>
+              <ErrorBoundary
+                name={`tab "${activeTab.label}"`}
+                resetKey={activeTabId}
+                fallback={({ error, reset }) => (
+                  <ViewErrorFallback
+                    error={error}
+                    reset={reset}
+                    scopeLabel={`The "${activeTab.label}" tab`}
+                    onCloseTab={isPinnedTab(activeTab.kind) ? undefined : () => closeTab(activeTab.id)}
+                  />
+                )}
+              >
               {(activeTab.kind === "run" || activeTab.kind === "bosses" || activeTab.kind === "roster") && (
                 <RunWorkspaceHeader
                   tabKind={activeTab.kind}
@@ -494,11 +513,13 @@ function WorkspaceShell({
                 />
               )}
               <div className="min-w-0"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
+              </ErrorBoundary>
             </main>
           </div>
 
           {(hasOpenedCalc || workspaceMode === "calc") && (
             <main className={`${workspaceMode === "calc" ? "block" : "hidden"} ${mainPad}`}>
+              <ErrorBoundary name="damage calculator" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The damage calculator" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading damage calculator…" />}>
                 <DamageCalcWorkspace
                   bundle={bundle} dexIndex={dexIndex} run={activeRun} initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
@@ -508,11 +529,13 @@ function WorkspaceShell({
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
+              </ErrorBoundary>
             </main>
           )}
 
           {(hasOpenedEditor || workspaceMode === "editor") && (
             <main className={`${workspaceMode === "editor" ? "block" : "hidden"} ${mainPad}`}>
+              <ErrorBoundary name="save editor" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The save editor" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading save editor…" />}>
                 <SaveEditorWorkspace
                   bundle={bundle}
@@ -530,6 +553,7 @@ function WorkspaceShell({
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
+              </ErrorBoundary>
             </main>
           )}
         </div>
@@ -574,6 +598,21 @@ function WorkspaceShell({
         onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
       />
 
+      <ErrorBoundary
+        name={`popup "${overlay.kind}"`}
+        resetKey={overlay.kind}
+        fallback={({ error, reset }) => (
+          <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-slate-900/50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:items-center sm:p-4">
+            <ViewErrorFallback
+              error={error}
+              reset={reset}
+              scopeLabel="This window"
+              closeLabel="Close"
+              onCloseTab={() => { closeOverlay(); setUpNextNotice(null); setIsWalkthroughOpen(false); reset(); }}
+            />
+          </div>
+        )}
+      >
       <Suspense fallback={null}>
         {overlay.kind === "tabSwitcher" && (
           <MobileTabSwitcherSheet
@@ -660,6 +699,7 @@ function WorkspaceShell({
           />
         )}
       </Suspense>
+      </ErrorBoundary>
     </div>
   );
 }
@@ -676,8 +716,8 @@ function ShellErrorCard({ title, message, footer }: { title: string; message: st
 
 function AppContent(): ReactElement {
   const { settings } = useSettingsStore();
-  const { runs, activeRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
-  const { catalog, catalogError, bundle, bundleError, setBundle } = useGameBundle(activeRun?.gameId ?? null);
+  const { runs, activeRun, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
+  const { catalog, catalogError, bundle, bundleError, setBundle, retry: retryGameData } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
   const [isCreatingRun, setIsCreatingRun] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
@@ -747,11 +787,22 @@ function AppContent(): ReactElement {
   );
 
   const fallbackBody = catalogError ? (
-    <ShellErrorCard title="Failed to load game catalog" message={catalogError} footer={<p className="mt-3 text-xs text-slate-500">Make sure you have compiled the bundles with <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.</p>} />
+    <ShellErrorCard title="Failed to load game catalog" message={catalogError} footer={<><p className="mt-3 text-xs text-slate-500">Check your connection and try again. (Developers: make sure you have compiled the bundles with <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.)</p><button type="button" onClick={retryGameData} className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Try again</button></>} />
   ) : !catalog ? (
     <div className="text-sm text-slate-500">Loading games…</div>
   ) : activeRun && bundleError ? (
-    <ShellErrorCard title="Could not load game bundle" message={bundleError} footer={<button type="button" onClick={() => setIsNewRunOpen(true)} className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Start a new run</button>} />
+    <ShellErrorCard title="Could not load game bundle" message={bundleError} footer={<><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={retryGameData} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Try again</button><button type="button" onClick={() => setIsNewRunOpen(true)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Start a new run</button><button type="button" onClick={handleExportAllRuns} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Back up all runs</button></div>
+      {runs.length > 1 && (
+        <div className="mt-4 border-t border-slate-200 pt-3">
+          <p className="text-xs font-medium text-slate-500">Or switch to another run</p>
+          <ul className="mt-2 space-y-1">
+            {runs.filter((r) => r.id !== activeRun.id).map((r) => (
+              <li key={r.id}><button type="button" onClick={() => selectRun(r.id)} className="w-full truncate rounded-md px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-slate-100">{r.name}</button></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>} />
   ) : activeRun ? (
     <div className="text-sm text-slate-500">Loading game data into memory…</div>
   ) : null;

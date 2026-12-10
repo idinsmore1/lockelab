@@ -27,14 +27,23 @@ export function PwaUpdateToast(): ReactElement | null {
       const reg = registrationRef.current;
       if (reg && navigator.onLine) void reg.update().catch(() => {});
     };
-    const onVisibility = () => document.visibilityState === "visible" && checkForUpdate();
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      // A dismissed prompt leaves the new worker waiting; it only activates once
+      // every LockeLab window is closed, which rarely happens for a backgrounded
+      // mobile PWA, and reg.update() fires no new "waiting" event for it. Re-offer
+      // it each time the app returns to the foreground.
+      const reg = registrationRef.current;
+      if (reg?.waiting && navigator.serviceWorker?.controller) setNeedRefresh(true);
+      checkForUpdate();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     const intervalId = window.setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL_MS);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [setNeedRefresh]);
 
   useToastSwipeDismiss({
     toastRef: toastCardRef,
