@@ -32,5 +32,8 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^4.1.12",
     "wrangler": "^4.173.0"
+  },
+  "overrides": {
+    "glob": "^15.0.3"
   }
 }
