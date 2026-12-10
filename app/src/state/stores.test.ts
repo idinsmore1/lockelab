@@ -8,6 +8,7 @@ import {
 } from "./tabStore.tsx";
 import {
   LEGACY_RUNS_STORAGE_KEY,
+  RUNS_RECOVERY_KEY_PREFIX,
   RUNS_STORAGE_KEY,
   createNewRun,
   exportAllRunsToJson,
@@ -1147,6 +1148,107 @@ describe("legacy localStorage migration", () => {
       expect(loaded.promptBossVictoryTeam).toBe(false);
       expect(storage.getItem(SETTINGS_STORAGE_KEY)).not.toBeNull();
       expect(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)).toBeNull();
+    });
+  });
+});
+
+describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () => {
+  const importWith = (mutate: (run: Record<string, unknown>) => void) => {
+    const run = createNewRun("platinum", "Crafted", ["first-encounter"]) as unknown as Record<string, unknown>;
+    run.encounters = { "sinnoh-route-201": makeEncounter("sinnoh-route-201", "starly", "party") };
+    mutate(run);
+    return parseImportedRunJson(JSON.stringify({ format: "lockelab-run-v1", run }));
+  };
+
+  it("rejects imported runs whose ids/slugs resolve to Object.prototype members (crash RunView/lookups)", () => {
+    expect(importWith(() => {}).ok).toBe(true);
+    expect(importWith((r) => { r.customLocations = [{ id: "constructor", name: "Boom" }]; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": makeEncounter("route-1", "constructor", "box") }; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": { ...makeEncounter("route-1", "starly"), moves: ["tackle", "toString"] } }; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": { ...makeEncounter("route-1", "starly"), ability: "hasOwnProperty" } }; }).ok).toBe(false);
+    expect(importWith((r) => {
+      r.hallOfFame = { completedAt: "2026-01-01", championTrainerId: null, team: [{ locationId: "route-1", pokemonSlug: "valueOf", nickname: "", level: 5, survivedGauntlet: true }] };
+    }).ok).toBe(false);
+  });
+
+  it("rejects a '__proto__' encounter key instead of silently swapping the encounters map prototype", () => {
+    const raw = `{"format":"lockelab-run-v1","run":{"name":"X","gameId":"platinum","rules":[],"beatenTrainers":{},"encounters":{"__proto__":${JSON.stringify(makeEncounter("__proto__", "starly"))}}}}`;
+    const parsed = parseImportedRunJson(raw);
+    expect(parsed.ok).toBe(false);
+    expect(Object.getPrototypeOf({})).toBe(Object.prototype);
+  });
+
+  it("backs up the raw runs payload when loadPersistedRuns discards an invalid or unknown-version run", () => {
+    withMockLocalStorage((storage) => {
+      const good = createNewRun("platinum", "Good", []);
+      const bad = { ...createNewRun("platinum", "Bad", []), encounters: { "route-1": { ...makeEncounter("route-1", "starly"), level: "5" } } };
+      const raw = JSON.stringify({ version: 1, activeRunId: bad.id, runs: [good, bad] });
+      storage.setItem(RUNS_STORAGE_KEY, raw);
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs.map((r) => r.id)).toEqual([good.id]);
+      const backupKeys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) ?? false);
+      expect(backupKeys).toHaveLength(1);
+      expect(storage.getItem(backupKeys[0])).toBe(raw);
+    });
+    withMockLocalStorage((storage) => {
+      const raw = JSON.stringify({ version: 2, runs: [] });
+      storage.setItem(RUNS_STORAGE_KEY, raw);
+      expect(loadPersistedRuns().runs).toHaveLength(0);
+      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+      expect(keys.some((k) => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) && storage.getItem(k) === raw)).toBe(true);
+    });
+    withMockLocalStorage((storage) => {
+      const good = createNewRun("platinum", "Good", []);
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: good.id, runs: [good] }));
+      loadPersistedRuns();
+      expect(storage.length).toBe(1);
+    });
+  });
+
+  it("drops duplicate run ids on load so one run's edits/deletes cannot hit its twin", () => {
+    withMockLocalStorage((storage) => {
+      const run = createNewRun("platinum", "Twin", []);
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: run.id, runs: [run, { ...run, name: "Twin copy" }] }));
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toHaveLength(1);
+      expect(loaded.runs[0].name).toBe("Twin");
+    });
+  });
+
+  it("EXTERNAL_SYNC adopts another tab's runs, keeps the local active run, clears undo, and is flagged to skip write-back", () => {
+    const runA = createNewRun("platinum", "A", []);
+    const runB = createNewRun("emerald", "B", []);
+    let store: RunStoreInternalState = { persisted: { version: 1, activeRunId: runA.id, runs: [runA, runB] }, undoSnapshot: null };
+    store = runStoreReducer(store, { type: "DELETE_ENCOUNTER", locationId: "nope" });
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: runB.id });
+    expect(store.undoSnapshot).not.toBeNull();
+
+    const runC = createNewRun("platinum", "C (other tab)", []);
+    const otherTab: PersistedRunsV1 = { version: 1, activeRunId: runC.id, runs: [runA, runB, runC] };
+    store = runStoreReducer(store, { type: "EXTERNAL_SYNC", persisted: otherTab });
+    expect(store.persisted.runs.map((r) => r.name)).toEqual(["A", "B", "C (other tab)"]);
+    expect(store.persisted.activeRunId).toBe(runA.id);
+    expect(store.undoSnapshot).toBeNull();
+    expect(store.fromExternalSync).toBe(true);
+
+    store = runStoreReducer(store, { type: "RENAME_RUN", runId: runA.id, name: "A2" });
+    expect(store.fromExternalSync).toBeFalsy();
+
+    store = runStoreReducer(store, { type: "EXTERNAL_SYNC", persisted: { version: 1, activeRunId: runC.id, runs: [runC] } });
+    expect(store.persisted.activeRunId).toBe(runC.id);
+  });
+
+  it("decodeTabHash and persisted tabs reject slugs that are Object.prototype members", () => {
+    expect(decodeTabHash("#/platinum/move/constructor")).toBeNull();
+    expect(decodeTabHash("#/platinum/trainer/toString")).toBeNull();
+    expect(decodeTabHash("#/platinum/pokemon/%5F%5Fproto%5F%5F")).toBeNull();
+    expect(decodeTabHash("#/platinum/move/tackle")).toEqual({ gameId: "platinum", kind: "move", slug: "tackle" });
+    withMockLocalStorage((storage) => {
+      const evil: TabDescriptor = { id: "move:constructor", kind: "move", slug: "constructor", label: "x" };
+      storage.setItem("lockelab:tabs:v1:run-x", JSON.stringify({ tabs: [ENCOUNTERS_TAB, evil], activeTabId: evil.id }));
+      const loaded = loadPersistedTabs("run-x");
+      expect(loaded?.tabs.some((t) => t.id === evil.id)).toBe(false);
+      expect(loaded?.activeTabId).toBe(ENCOUNTERS_TAB.id);
     });
   });
 });

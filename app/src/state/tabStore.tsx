@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useNewTabGesture } from "../hooks/useNewTabGesture";
 import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "../hooks/useOverlayHistory";
-import { isPlainObject } from "./guards";
+import { isPlainObject, isSafeKey } from "./guards";
 import { loadJson, saveJson } from "./storage";
 import {
   BOSSES_TAB,
@@ -71,7 +71,8 @@ export function decodeTabHash(hash: string): { gameId: string; kind: TabKind; sl
     }
     if (!rawSlug || SINGLETON_HASH_KINDS.has(rawKind) || !isValidTabKind(rawKind)) return null;
     const slug = decodeURIComponent(rawSlug);
-    return slug ? { gameId, kind: rawKind, slug } : null;
+    // Slugs index plain-object bundle maps; "constructor"/"__proto__"/... would resolve to Object.prototype members.
+    return slug && isSafeKey(slug) ? { gameId, kind: rawKind, slug } : null;
   } catch {
     return null;
   }
@@ -190,7 +191,7 @@ const isTabDescriptor = (v: unknown): v is TabDescriptor =>
   typeof v.id === "string" &&
   typeof v.kind === "string" &&
   isValidTabKind(v.kind) &&
-  typeof v.slug === "string" &&
+  isSafeKey(v.slug) &&
   typeof v.label === "string";
 
 export function loadPersistedTabs(

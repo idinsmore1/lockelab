@@ -11,11 +11,14 @@ import type {
   RunState,
   TrainerProgress,
 } from "../types/run";
-import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isStrArr } from "./guards";
-import { loadJson, removeStorageKeys, saveJson } from "./storage";
+import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
+import { listStorageKeys, loadJson, removeStorageKeys, saveJson, saveRaw } from "./storage";
 
 export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
 export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
+/** Raw `lockelab:runs:v1` payloads that failed (fully or partly) to load are copied here before being overwritten. */
+export const RUNS_RECOVERY_KEY_PREFIX = "lockelab:runs:v1:recovery:";
+const MAX_RECOVERY_COPIES = 3;
 const TAB_PREFIX = "lockelab:tabs:v1:";
 const LEGACY_TAB_PREFIX = "catchem:tabs:v1:";
 
@@ -30,14 +33,18 @@ const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catc
 const emptyRuns = (): PersistedRunsV1 => ({ version: 1, activeRunId: null, runs: [] });
 const generateRunId = (): string => `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const isStatSpread = (v: unknown): boolean => isPlainObject(v) && STAT_KEYS.every((k) => isFiniteNum(v[k]));
+// Slugs/ids from untrusted run data are used to index plain-object maps (bundle.pokemon, run.encounters, ...);
+// values like "constructor" resolve to inherited Object.prototype members there and crash views.
+const isOptNullSafeKey = (v: unknown): boolean => v === undefined || v === null || isSafeKey(v);
 const hasBuildFields = (v: Record<string, unknown>): boolean =>
-  isOptNullStr(v.ability) && isOptNullStr(v.nature) && isOptNullStr(v.heldItem) && (v.moves === undefined || isStrArr(v.moves));
+  isOptNullSafeKey(v.ability) && isOptNullSafeKey(v.nature) && isOptNullSafeKey(v.heldItem) &&
+  (v.moves === undefined || (Array.isArray(v.moves) && v.moves.every(isSafeKey)));
 
 const isEncounterRecord = (v: unknown): v is EncounterRecord =>
   isPlainObject(v) &&
-  typeof v.locationId === "string" &&
+  isSafeKey(v.locationId) &&
   typeof v.outcome === "string" && VALID_OUTCOMES.has(v.outcome) &&
-  (v.pokemonSlug === null || typeof v.pokemonSlug === "string") &&
+  (v.pokemonSlug === null || isSafeKey(v.pokemonSlug)) &&
   typeof v.nickname === "string" &&
   (v.level === null || isFiniteNum(v.level)) &&
   typeof v.status === "string" && VALID_STATUSES.has(v.status) &&
@@ -58,8 +65,8 @@ const isTrainerProgress = (v: unknown): v is TrainerProgress =>
 
 const isHallOfFameMember = (v: unknown): v is HallOfFameMember =>
   isPlainObject(v) &&
-  typeof v.locationId === "string" &&
-  typeof v.pokemonSlug === "string" &&
+  isSafeKey(v.locationId) &&
+  isSafeKey(v.pokemonSlug) &&
   typeof v.nickname === "string" &&
   (v.level === null || isFiniteNum(v.level)) &&
   typeof v.survivedGauntlet === "boolean" &&
@@ -73,7 +80,7 @@ const isHallOfFameRecord = (v: unknown): v is HallOfFameRecord =>
   Array.isArray(v.team) && v.team.every(isHallOfFameMember);
 
 const isCustomLocation = (v: unknown): v is CustomLocation =>
-  isPlainObject(v) && typeof v.id === "string" && v.id.trim().length > 0 && typeof v.name === "string" && v.name.trim().length > 0;
+  isPlainObject(v) && isSafeKey(v.id) && v.id.trim().length > 0 && typeof v.name === "string" && v.name.trim().length > 0;
 
 const cloneEncounter = (e: EncounterRecord): EncounterRecord => ({
   ...e,
@@ -100,7 +107,8 @@ function validateRecordMap<T>(
   if (!isPlainObject(raw)) return { ok: false, error: `Missing or invalid '${label}' object.` };
   const map: Record<string, T> = {};
   for (const [key, entry] of Object.entries(raw)) {
-    if (!guard(entry)) return { ok: false, error: `Invalid ${entryNoun} '${key}'.` };
+    // `map["__proto__"] = x` would replace the map's prototype instead of adding an entry.
+    if (!isSafeKey(key) || !guard(entry)) return { ok: false, error: `Invalid ${entryNoun} '${key}'.` };
     map[key] = clone(entry);
   }
   return { ok: true, map };
@@ -421,8 +429,17 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
 }
 
 export interface UndoSnapshot { label: string; state: PersistedRunsV1 }
-export interface RunStoreInternalState { persisted: PersistedRunsV1; undoSnapshot: UndoSnapshot | null }
-export type RunStoreAction = RunAction | { type: "UNDO" } | { type: "CLEAR_UNDO" };
+export interface RunStoreInternalState {
+  persisted: PersistedRunsV1;
+  undoSnapshot: UndoSnapshot | null;
+  /** True when `persisted` was just adopted from another browser tab's write and must not be written back. */
+  fromExternalSync?: boolean;
+}
+export type RunStoreAction =
+  | RunAction
+  | { type: "UNDO" }
+  | { type: "CLEAR_UNDO" }
+  | { type: "EXTERNAL_SYNC"; persisted: PersistedRunsV1 };
 
 const encLabel = (r: EncounterRecord): string => r.nickname.trim() || r.pokemonSlug || "encounter";
 
@@ -450,6 +467,17 @@ function getUndoLabel(prev: PersistedRunsV1, action: RunAction): string | null {
 export function runStoreReducer(state: RunStoreInternalState, action: RunStoreAction): RunStoreInternalState {
   if (action.type === "UNDO") return state.undoSnapshot ? { persisted: state.undoSnapshot.state, undoSnapshot: null } : state;
   if (action.type === "CLEAR_UNDO") return state.undoSnapshot ? { ...state, undoSnapshot: null } : state;
+  if (action.type === "EXTERNAL_SYNC") {
+    // Another tab wrote runs: adopt them (keeping this tab's selected run when it still exists) and drop
+    // the undo snapshot, which would otherwise restore a pre-sync copy over the other tab's changes.
+    const localActive = state.persisted.activeRunId;
+    const keepActive = localActive !== null && action.persisted.runs.some((r) => r.id === localActive);
+    return {
+      persisted: { ...action.persisted, activeRunId: keepActive ? localActive : action.persisted.activeRunId },
+      undoSnapshot: null,
+      fromExternalSync: true,
+    };
+  }
   const nextPersisted = runReducer(state.persisted, action);
   if (nextPersisted === state.persisted) return state;
   const undoLabel = getUndoLabel(state.persisted, action);
@@ -464,17 +492,28 @@ export function loadPersistedRuns(): PersistedRunsV1 {
     RUNS_STORAGE_KEY,
     (raw) => {
       if (!raw) return emptyRuns();
+      // Anything discarded here is overwritten by the next save, so keep the raw payload recoverable.
+      // Only the newest few copies are kept so recovery data can never crowd out the live save.
+      const backupRaw = (): void => {
+        saveRaw(`${RUNS_RECOVERY_KEY_PREFIX}${Date.now()}`, raw);
+        const stamp = (key: string): number => Number(key.slice(RUNS_RECOVERY_KEY_PREFIX.length)) || 0;
+        const copies = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
+        removeStorageKeys(...copies.slice(0, Math.max(0, copies.length - MAX_RECOVERY_COPIES)));
+      };
       try {
         const parsed: unknown = JSON.parse(raw);
-        if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) return emptyRuns();
+        if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) { backupRaw(); return emptyRuns(); }
         const runs: RunState[] = [];
+        const seenIds = new Set<string>();
         for (const item of parsed.runs) {
           const v = validateAndCloneRunFields(item);
-          if (v.ok && v.data.id) runs.push(toRunState(v.data, v.data.id));
+          if (v.ok && v.data.id && !seenIds.has(v.data.id)) { seenIds.add(v.data.id); runs.push(toRunState(v.data, v.data.id)); }
         }
+        if (runs.length !== parsed.runs.length) backupRaw();
         const activeRunId = typeof parsed.activeRunId === "string" && runs.some((r) => r.id === parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
         return { version: 1, activeRunId, runs };
       } catch {
+        backupRaw();
         return emptyRuns();
       }
     },
@@ -572,7 +611,17 @@ export interface RunProviderProps { children: ReactNode }
 export function RunProvider({ children }: RunProviderProps): ReactNode {
   const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => ({ persisted: loadPersistedRuns(), undoSnapshot: null }));
   const state = storeState.persisted;
-  useEffect(() => { savePersistedRuns(state); }, [state]);
+  const skipSave = storeState.fromExternalSync === true;
+  // Writing back a state adopted from another tab would ping-pong between tabs with different active runs.
+  useEffect(() => { if (!skipSave) savePersistedRuns(state); }, [state, skipSave]);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStorage = (e: StorageEvent): void => {
+      if (e.key === RUNS_STORAGE_KEY && e.newValue !== null) dispatch({ type: "EXTERNAL_SYNC", persisted: loadPersistedRuns() });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const activeRun = useMemo(() => state.runs.find((r) => r.id === state.activeRunId) ?? null, [state.runs, state.activeRunId]);
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);

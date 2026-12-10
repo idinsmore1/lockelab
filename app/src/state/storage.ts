@@ -39,16 +39,27 @@ export function loadJson<T>(
   return parse(readWithLegacyMigration(key, legacyKey));
 }
 
-/** Safely serialize and write a value to `localStorage`, ignoring quota/security errors. */
-export function saveJson(key: string, value: unknown): boolean {
+/** Safely write a raw string to `localStorage`, ignoring quota/security errors. */
+export function saveRaw(key: string, raw: string): boolean {
   const storage = getStorage();
   if (!storage) return false;
   try {
-    storage.setItem(key, JSON.stringify(value));
+    storage.setItem(key, raw);
     return true;
   } catch {
     return false;
   }
+}
+
+/** Safely serialize and write a value to `localStorage`, ignoring quota/security errors. */
+export function saveJson(key: string, value: unknown): boolean {
+  let raw: string;
+  try {
+    raw = JSON.stringify(value);
+  } catch {
+    return false;
+  }
+  return saveRaw(key, raw);
 }
 
 /** Safely remove keys from `localStorage`, ignoring restricted-environment errors. */
@@ -61,5 +72,21 @@ export function removeStorageKeys(...keys: string[]): void {
     } catch {
       // Ignore storage errors in restricted environments
     }
+  }
+}
+
+/** Safely list the `localStorage` keys that start with `prefix`. */
+export function listStorageKeys(prefix: string): string[] {
+  const storage = getStorage();
+  if (!storage) return [];
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key !== null && key.startsWith(prefix)) keys.push(key);
+    }
+    return keys;
+  } catch {
+    return [];
   }
 }
