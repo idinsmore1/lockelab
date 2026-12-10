@@ -5,6 +5,7 @@
 
 [acuity-lakefront]
 is_encounter_area = true
+story_order = 53
 
 [acuity-lakefront.encounters]
 walk = [
@@ -37,6 +38,7 @@ poke-radar = [
 [canalave-city]
 trainer_ids = []
 is_encounter_area = true
+story_order = 48
 
 [canalave-city.encounters]
 surf = [
@@ -64,6 +66,7 @@ super-rod = [
 [celestic-town]
 trainer_ids = []
 is_encounter_area = true
+story_order = 42
 
 [celestic-town.encounters]
 surf = [
@@ -86,6 +89,7 @@ super-rod = [
 [eterna-city]
 trainer_ids = []
 is_encounter_area = true
+story_order = 21
 
 [eterna-city.encounters]
 surf = [
@@ -107,10 +111,18 @@ super-rod = [
   { pokemon_id = "poliwhirl", min_level = 50, max_level = 50, rate = 30 },
   { pokemon_id = "dragonair", min_level = 50, max_level = 50, rate = 10 },
 ]
+gift-egg = [
+  { pokemon_id = "togepi", min_level = 1, max_level = 1, rate = 100 },
+]
+
+gift = [
+  { pokemon_id = "porygon", min_level = 22, max_level = 22, rate = 100 },
+]
 
 [eterna-forest]
 trainer_ids = []
 is_encounter_area = true
+story_order = 19
 
 [[eterna-forest.areas]]
 id = "eterna-forest-interior"
@@ -150,13 +162,13 @@ honey-tree = [
   { pokemon_id = "beedrill", min_level = 15, max_level = 15, rate = 100 },
 ]
 
-
 [fight-area]
 trainer_ids = []
 
 [floaroma-meadow]
 trainer_ids = []
 is_encounter_area = true
+story_order = 16
 
 [floaroma-meadow.encounters]
 honey-tree = [
@@ -167,9 +179,27 @@ honey-tree = [
   { pokemon_id = "tangela", min_level = 12, max_level = 12, rate = 10 },
 ]
 
+[floaroma-town]
+name = "Floaroma Town"
+is_encounter_area = true
+trainer_ids = []
+
+story_order = 15
+
+[floaroma-town.encounters]
+gift = [
+  { pokemon_id = "chikorita", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "cyndaquil", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "totodile", min_level = 10, max_level = 10, rate = 100 },
+]
+
+[flower-paradise]
+_delete = true
+
 [fuego-ironworks]
 trainer_ids = []
 is_encounter_area = true
+story_order = 43
 
 [fuego-ironworks.encounters]
 walk = [
@@ -223,6 +253,7 @@ honey-tree = [
 
 [great-marsh]
 is_encounter_area = true
+story_order = 39
 
 [[great-marsh.areas]]
 id = "great-marsh-area-1-2"
@@ -353,13 +384,18 @@ super-rod = [
   { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 10 },
 ]
 
-
 [hearthome-city]
+is_encounter_area = false
+encounters = {}
+areas = []
 trainer_ids = []
+
+story_order = 27
 
 [iron-island]
 trainer_ids = []
 is_encounter_area = true
+story_order = 49
 
 [[iron-island.areas]]
 id = "iron-island-inside-1f-b1f"
@@ -448,13 +484,46 @@ super-rod = [
   { pokemon_id = "lumineon", min_level = 50, max_level = 50, rate = 30 },
   { pokemon_id = "qwilfish", min_level = 50, max_level = 50, rate = 10 },
 ]
-
+gift-egg = [
+  { pokemon_id = "riolu", min_level = 1, max_level = 1, rate = 100 },
+]
 
 [jubilife-city]
 trainer_ids = []
+is_encounter_area = true
+
+story_order = 7
+
+[jubilife-city.encounters]
+gift = [
+  { pokemon_id = "bulbasaur", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "charmander", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "squirtle", min_level = 5, max_level = 5, rate = 100 },
+]
+gift-egg = [
+  { pokemon_id = "pichu", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "cleffa", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "igglybuff", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "togepi", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "tyrogue", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "smoochum", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "elekid", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "magby", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "azurill", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "wynaut", min_level = 1, max_level = 1, rate = 6 },
+  { pokemon_id = "budew", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "chingling", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "bonsly", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "mime-jr", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "happiny", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "munchlax", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "riolu", min_level = 1, max_level = 1, rate = 5 },
+  { pokemon_id = "mantyke", min_level = 1, max_level = 1, rate = 5 },
+]
 
 [lake-acuity]
 is_encounter_area = true
+story_order = 55
 
 [lake-acuity.encounters]
 walk = [
@@ -495,6 +564,7 @@ super-rod = [
 [lake-valor]
 trainer_ids = []
 is_encounter_area = true
+story_order = 50
 
 [lake-valor.encounters]
 walk = [
@@ -534,6 +604,7 @@ super-rod = [
 [lake-verity]
 trainer_ids = []
 is_encounter_area = true
+story_order = 4
 
 [lake-verity.encounters]
 walk = [
@@ -576,6 +647,7 @@ super-rod = [
 [lost-tower]
 trainer_ids = []
 is_encounter_area = true
+story_order = 29
 
 [lost-tower.encounters]
 walk = [
@@ -607,6 +679,7 @@ walk = [
 
 [maniac-tunnel]
 is_encounter_area = true
+story_order = 35
 
 [maniac-tunnel.encounters]
 walk = [
@@ -636,6 +709,7 @@ walk = [
 [mt-coronet]
 trainer_ids = []
 is_encounter_area = true
+story_order = 25
 
 [[mt-coronet.areas]]
 id = "mt-coronet-2f"
@@ -1116,9 +1190,12 @@ walk = [
   { pokemon_id = "lunatone", min_level = 18, max_level = 19, rate = 5, conditions = ["time-night"] },
 ]
 
+[newmoon-island]
+_delete = true
 
 [old-chateau]
 is_encounter_area = true
+story_order = 20
 
 [old-chateau.encounters]
 walk = [
@@ -1141,13 +1218,35 @@ walk = [
   { pokemon_id = "raticate", min_level = 15, max_level = 18, rate = 5, conditions = ["time-night"] },
   { pokemon_id = "haunter", min_level = 15, max_level = 18, rate = 5, conditions = ["time-night"] },
 ]
+only-one = [
+  { pokemon_id = "rotom", min_level = 15, max_level = 15, rate = 100 },
+]
 
 [oreburgh-city]
 trainer_ids = []
+is_encounter_area = true
+
+story_order = 10
+
+[oreburgh-city.encounters]
+gift = [
+  { pokemon_id = "treecko", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "torchic", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "mudkip", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "beldum", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 20, max_level = 20, rate = 100 },
+]
 
 [oreburgh-gate]
 trainer_ids = []
 is_encounter_area = true
+story_order = 9
 
 [[oreburgh-gate.areas]]
 id = "oreburgh-gate-1f"
@@ -1203,10 +1302,10 @@ super-rod = [
   { pokemon_id = "whiscash", min_level = 50, max_level = 50, rate = 35 },
 ]
 
-
 [oreburgh-mine]
 trainer_ids = []
 is_encounter_area = true
+story_order = 11
 
 [[oreburgh-mine.areas]]
 id = "oreburgh-mine-1f"
@@ -1258,10 +1357,10 @@ walk = [
   { pokemon_id = "trapinch", min_level = 10, max_level = 11, rate = 10, conditions = ["time-night"] },
 ]
 
-
 [pastoria-city]
 trainer_ids = []
 is_encounter_area = true
+story_order = 38
 
 [pastoria-city.encounters]
 surf = [
@@ -1285,9 +1384,13 @@ super-rod = [
   { pokemon_id = "poliwhirl", min_level = 50, max_level = 50, rate = 30 },
   { pokemon_id = "sharpedo", min_level = 50, max_level = 50, rate = 10 },
 ]
+gift = [
+  { pokemon_id = "lapras", min_level = 35, max_level = 35, rate = 100 },
+]
 
 [ravaged-path]
 is_encounter_area = true
+story_order = 13
 
 [ravaged-path.encounters]
 walk = [
@@ -1344,6 +1447,26 @@ super-rod = [
   { pokemon_id = "magikarp", min_level = 1, max_level = 100, rate = 100 },
 ]
 
+[roaming-sinnoh]
+_delete = true
+
+[ruin-maniac-cave]
+_delete = true
+
+[sandgem-town]
+name = "Sandgem Town"
+is_encounter_area = true
+trainer_ids = []
+
+story_order = 5
+
+[sandgem-town.encounters]
+gift = [
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+]
+
 [sendoff-spring]
 is_encounter_area = true
 
@@ -1384,9 +1507,16 @@ super-rod = [
   { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 100 },
 ]
 
+[sinjoh-ruins]
+_delete = true
+
+[sinnoh-hall-of-origin-1]
+_delete = true
+
 [sinnoh-pokemon-league]
 trainer_ids = []
 is_encounter_area = true
+story_order = 61
 
 [sinnoh-pokemon-league.encounters]
 surf = [
@@ -1413,6 +1543,7 @@ super-rod = [
 [sinnoh-route-201]
 trainer_ids = []
 is_encounter_area = true
+story_order = 3
 
 [sinnoh-route-201.encounters]
 walk = [
@@ -1441,6 +1572,7 @@ poke-radar = [
 [sinnoh-route-202]
 trainer_ids = []
 is_encounter_area = true
+story_order = 6
 
 [sinnoh-route-202.encounters]
 walk = [
@@ -1473,6 +1605,7 @@ poke-radar = [
 [sinnoh-route-203]
 trainer_ids = []
 is_encounter_area = true
+story_order = 8
 
 [sinnoh-route-203.encounters]
 walk = [
@@ -1510,17 +1643,18 @@ old-rod = [
   { pokemon_id = "corphish", min_level = 10, max_level = 10, rate = 35 },
 ]
 good-rod = [
-  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 65 },
   { pokemon_id = "corphish", min_level = 25, max_level = 25, rate = 35 },
 ]
 super-rod = [
-  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 65 },
   { pokemon_id = "crawdaunt", min_level = 50, max_level = 50, rate = 35 },
 ]
 
 [sinnoh-route-204]
 trainer_ids = []
 is_encounter_area = true
+story_order = 12
 
 [[sinnoh-route-204.areas]]
 id = "sinnoh-route-204-north"
@@ -1609,10 +1743,10 @@ super-rod = [
   { pokemon_id = "crawdaunt", min_level = 50, max_level = 50, rate = 10 },
 ]
 
-
 [sinnoh-route-205]
 trainer_ids = []
 is_encounter_area = true
+story_order = 18
 
 [[sinnoh-route-205.areas]]
 id = "sinnoh-route-205-north"
@@ -1722,10 +1856,10 @@ honey-tree = [
   { pokemon_id = "heracross", min_level = 12, max_level = 12, rate = 10 },
 ]
 
-
 [sinnoh-route-206]
 trainer_ids = []
 is_encounter_area = true
+story_order = 23
 
 [sinnoh-route-206.encounters]
 walk = [
@@ -1766,6 +1900,7 @@ honey-tree = [
 [sinnoh-route-207]
 trainer_ids = []
 is_encounter_area = true
+story_order = 14
 
 [sinnoh-route-207.encounters]
 walk = [
@@ -1799,6 +1934,7 @@ honey-tree = [
 [sinnoh-route-208]
 trainer_ids = []
 is_encounter_area = true
+story_order = 26
 
 [sinnoh-route-208.encounters]
 walk = [
@@ -1860,6 +1996,7 @@ honey-tree = [
 [sinnoh-route-209]
 trainer_ids = []
 is_encounter_area = true
+story_order = 28
 
 [sinnoh-route-209.encounters]
 walk = [
@@ -1914,10 +2051,14 @@ honey-tree = [
   { pokemon_id = "swellow", min_level = 27, max_level = 27, rate = 20 },
   { pokemon_id = "farfetchd", min_level = 27, max_level = 27, rate = 10 },
 ]
+only-one = [
+  { pokemon_id = "spiritomb", min_level = 25, max_level = 25, rate = 100 },
+]
 
 [sinnoh-route-210]
 trainer_ids = []
 is_encounter_area = true
+story_order = 31
 
 [[sinnoh-route-210.areas]]
 id = "sinnoh-route-210-north"
@@ -2022,10 +2163,10 @@ honey-tree = [
   { pokemon_id = "heracross", min_level = 29, max_level = 29, rate = 10 },
 ]
 
-
 [sinnoh-route-211]
 trainer_ids = []
 is_encounter_area = true
+story_order = 22
 
 [[sinnoh-route-211.areas]]
 id = "sinnoh-route-211-east"
@@ -2090,10 +2231,10 @@ poke-radar = [
   { pokemon_id = "tyrogue", min_level = 16, max_level = 18, rate = 22 },
 ]
 
-
 [sinnoh-route-212]
 trainer_ids = []
 is_encounter_area = true
+story_order = 40
 
 [[sinnoh-route-212.areas]]
 id = "sinnoh-route-212-north"
@@ -2212,10 +2353,10 @@ honey-tree = [
   { pokemon_id = "tangela", min_level = 34, max_level = 34, rate = 10 },
 ]
 
-
 [sinnoh-route-213]
 trainer_ids = []
 is_encounter_area = true
+story_order = 37
 
 [sinnoh-route-213.encounters]
 walk = [
@@ -2272,6 +2413,7 @@ honey-tree = [
 [sinnoh-route-214]
 trainer_ids = []
 is_encounter_area = true
+story_order = 34
 
 [sinnoh-route-214.encounters]
 walk = [
@@ -2324,6 +2466,7 @@ honey-tree = [
 [sinnoh-route-215]
 trainer_ids = []
 is_encounter_area = true
+story_order = 32
 
 [sinnoh-route-215.encounters]
 walk = [
@@ -2363,6 +2506,7 @@ honey-tree = [
 [sinnoh-route-216]
 trainer_ids = []
 is_encounter_area = true
+story_order = 51
 
 [sinnoh-route-216.encounters]
 walk = [
@@ -2389,6 +2533,7 @@ poke-radar = [
 [sinnoh-route-217]
 trainer_ids = []
 is_encounter_area = true
+story_order = 52
 
 [sinnoh-route-217.encounters]
 walk = [
@@ -2421,6 +2566,7 @@ poke-radar = [
 [sinnoh-route-218]
 trainer_ids = []
 is_encounter_area = true
+story_order = 47
 
 [sinnoh-route-218.encounters]
 walk = [
@@ -2483,6 +2629,7 @@ honey-tree = [
 [sinnoh-route-219]
 trainer_ids = []
 is_encounter_area = true
+story_order = 44
 
 [sinnoh-route-219.encounters]
 surf = [
@@ -2508,35 +2655,10 @@ super-rod = [
   { pokemon_id = "gorebyss", min_level = 50, max_level = 50, rate = 5 },
 ]
 
-[sinnoh-route-220]
-is_encounter_area = true
-
-[sinnoh-route-220.encounters]
-surf = [
-  { pokemon_id = "wingull", min_level = 30, max_level = 45, rate = 60 },
-  { pokemon_id = "mantyke", min_level = 30, max_level = 45, rate = 30 },
-  { pokemon_id = "pelipper", min_level = 30, max_level = 45, rate = 5 },
-  { pokemon_id = "mantine", min_level = 30, max_level = 45, rate = 5 },
-]
-old-rod = [
-  { pokemon_id = "luvdisc", min_level = 10, max_level = 10, rate = 60 },
-  { pokemon_id = "horsea", min_level = 10, max_level = 10, rate = 30 },
-  { pokemon_id = "corsola", min_level = 10, max_level = 10, rate = 10 },
-]
-good-rod = [
-  { pokemon_id = "luvdisc", min_level = 25, max_level = 25, rate = 60 },
-  { pokemon_id = "horsea", min_level = 25, max_level = 25, rate = 30 },
-  { pokemon_id = "corsola", min_level = 25, max_level = 25, rate = 10 },
-]
-super-rod = [
-  { pokemon_id = "luvdisc", min_level = 50, max_level = 50, rate = 60 },
-  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 30 },
-  { pokemon_id = "corsola", min_level = 50, max_level = 50, rate = 10 },
-]
-
 [sinnoh-route-221]
 trainer_ids = []
 is_encounter_area = true
+story_order = 46
 
 [sinnoh-route-221.encounters]
 walk = [
@@ -2595,6 +2717,7 @@ honey-tree = [
 [sinnoh-route-222]
 trainer_ids = []
 is_encounter_area = true
+story_order = 57
 
 [sinnoh-route-222.encounters]
 walk = [
@@ -2652,32 +2775,6 @@ honey-tree = [
   { pokemon_id = "heracross", min_level = 54, max_level = 54, rate = 30 },
   { pokemon_id = "farfetchd", min_level = 54, max_level = 54, rate = 30 },
   { pokemon_id = "snorlax", min_level = 54, max_level = 54, rate = 10 },
-]
-
-[sinnoh-route-223]
-is_encounter_area = true
-
-[sinnoh-route-223.encounters]
-surf = [
-  { pokemon_id = "tentacruel", min_level = 50, max_level = 60, rate = 60 },
-  { pokemon_id = "pelipper", min_level = 50, max_level = 60, rate = 30 },
-  { pokemon_id = "mantine", min_level = 50, max_level = 60, rate = 10 },
-]
-old-rod = [
-  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 60 },
-  { pokemon_id = "remoraid", min_level = 10, max_level = 10, rate = 30 },
-  { pokemon_id = "wailmer", min_level = 10, max_level = 10, rate = 10 },
-]
-good-rod = [
-  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
-  { pokemon_id = "remoraid", min_level = 25, max_level = 25, rate = 30 },
-  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 10 },
-]
-super-rod = [
-  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
-  { pokemon_id = "wailmer", min_level = 50, max_level = 50, rate = 30 },
-  { pokemon_id = "octillery", min_level = 50, max_level = 50, rate = 5 },
-  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 5 },
 ]
 
 [sinnoh-route-224]
@@ -2775,53 +2872,6 @@ good-rod = [
 super-rod = [
   { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 65 },
   { pokemon_id = "whiscash", min_level = 50, max_level = 50, rate = 35 },
-]
-
-[sinnoh-route-226]
-is_encounter_area = true
-
-[sinnoh-route-226.encounters]
-walk = [
-  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
-  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
-  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-morning"] },
-  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-morning"] },
-  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
-  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
-  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
-  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-day"] },
-  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-day"] },
-  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-day"] },
-  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-day"] },
-  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
-  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
-  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
-  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-night"] },
-  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-night"] },
-  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-night"] },
-  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-night"] },
-  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
-  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
-  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
-]
-surf = [
-  { pokemon_id = "pelipper", min_level = 65, max_level = 67, rate = 60 },
-  { pokemon_id = "tentacruel", min_level = 65, max_level = 67, rate = 40 },
-]
-old-rod = [
-  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 60 },
-  { pokemon_id = "horsea", min_level = 10, max_level = 10, rate = 30 },
-  { pokemon_id = "relicanth", min_level = 10, max_level = 10, rate = 10 },
-]
-good-rod = [
-  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
-  { pokemon_id = "horsea", min_level = 25, max_level = 25, rate = 30 },
-  { pokemon_id = "relicanth", min_level = 25, max_level = 25, rate = 10 },
-]
-super-rod = [
-  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
-  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 30 },
-  { pokemon_id = "relicanth", min_level = 50, max_level = 50, rate = 10 },
 ]
 
 [sinnoh-route-227]
@@ -2962,10 +3012,123 @@ super-rod = [
   { pokemon_id = "seaking", min_level = 50, max_level = 50, rate = 35 },
 ]
 
-[sinnoh-route-230]
+[sinnoh-sea-route-220]
 is_encounter_area = true
+name = "Sea Route 220"
+areas = []
+trainer_ids = []
+story_order = 45
 
-[sinnoh-route-230.encounters]
+[sinnoh-sea-route-220.encounters]
+surf = [
+  { pokemon_id = "wingull", min_level = 30, max_level = 45, rate = 60 },
+  { pokemon_id = "mantyke", min_level = 30, max_level = 45, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 30, max_level = 45, rate = 5 },
+  { pokemon_id = "mantine", min_level = 30, max_level = 45, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "luvdisc", min_level = 10, max_level = 10, rate = 60 },
+  { pokemon_id = "horsea", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "corsola", min_level = 10, max_level = 10, rate = 10 },
+]
+good-rod = [
+  { pokemon_id = "luvdisc", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "horsea", min_level = 25, max_level = 25, rate = 30 },
+  { pokemon_id = "corsola", min_level = 25, max_level = 25, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "corsola", min_level = 50, max_level = 50, rate = 10 },
+]
+
+[sinnoh-sea-route-223]
+is_encounter_area = true
+name = "Sea Route 223"
+areas = []
+trainer_ids = []
+story_order = 59
+
+[sinnoh-sea-route-223.encounters]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 50, max_level = 60, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 50, max_level = 60, rate = 30 },
+  { pokemon_id = "mantine", min_level = 50, max_level = 60, rate = 10 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 60 },
+  { pokemon_id = "remoraid", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "wailmer", min_level = 10, max_level = 10, rate = 10 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "remoraid", min_level = 25, max_level = 25, rate = 30 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "wailmer", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "octillery", min_level = 50, max_level = 50, rate = 5 },
+  { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 5 },
+]
+
+[sinnoh-sea-route-226]
+is_encounter_area = true
+name = "Sea Route 226"
+areas = []
+trainer_ids = []
+
+[sinnoh-sea-route-226.encounters]
+walk = [
+  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
+  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
+  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-morning"] },
+  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-morning"] },
+  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
+  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
+  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-morning"] },
+  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-day"] },
+  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-day"] },
+  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "raticate", min_level = 65, max_level = 67, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "fearow", min_level = 65, max_level = 67, rate = 20, conditions = ["time-night"] },
+  { pokemon_id = "arbok", min_level = 65, max_level = 67, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "sandslash", min_level = 65, max_level = 67, rate = 15, conditions = ["time-night"] },
+  { pokemon_id = "rapidash", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "dodrio", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
+  { pokemon_id = "kingler", min_level = 65, max_level = 67, rate = 10, conditions = ["time-night"] },
+]
+surf = [
+  { pokemon_id = "pelipper", min_level = 65, max_level = 67, rate = 60 },
+  { pokemon_id = "tentacruel", min_level = 65, max_level = 67, rate = 40 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 60 },
+  { pokemon_id = "horsea", min_level = 10, max_level = 10, rate = 30 },
+  { pokemon_id = "relicanth", min_level = 10, max_level = 10, rate = 10 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "horsea", min_level = 25, max_level = 25, rate = 30 },
+  { pokemon_id = "relicanth", min_level = 25, max_level = 25, rate = 10 },
+]
+super-rod = [
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
+  { pokemon_id = "seadra", min_level = 50, max_level = 50, rate = 30 },
+  { pokemon_id = "relicanth", min_level = 50, max_level = 50, rate = 10 },
+]
+
+[sinnoh-sea-route-230]
+is_encounter_area = true
+name = "Sea Route 230"
+areas = []
+trainer_ids = []
+
+[sinnoh-sea-route-230.encounters]
 walk = [
   { pokemon_id = "pelipper", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
   { pokemon_id = "floatzel", min_level = 65, max_level = 67, rate = 20, conditions = ["time-morning"] },
@@ -3002,31 +3165,20 @@ old-rod = [
   { pokemon_id = "wailmer", min_level = 10, max_level = 10, rate = 10 },
 ]
 good-rod = [
-  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 65 },
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
   { pokemon_id = "corsola", min_level = 25, max_level = 25, rate = 30 },
   { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 10 },
 ]
 super-rod = [
-  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 65 },
+  { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 60 },
   { pokemon_id = "corsola", min_level = 50, max_level = 50, rate = 30 },
   { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 10 },
 ]
 
-[sinnoh-sea-route-220]
-trainer_ids = []
-
-[sinnoh-sea-route-223]
-trainer_ids = []
-
-[sinnoh-sea-route-226]
-trainer_ids = []
-
-[sinnoh-sea-route-230]
-trainer_ids = []
-
 [sinnoh-victory-road]
 trainer_ids = []
 is_encounter_area = true
+story_order = 60
 
 [[sinnoh-victory-road.areas]]
 id = "sinnoh-victory-road-1f"
@@ -3241,9 +3393,9 @@ super-rod = [
   { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 100 },
 ]
 
-
 [snowpoint-city]
 trainer_ids = []
+story_order = 54
 
 [snowpoint-temple]
 is_encounter_area = true
@@ -3278,6 +3430,7 @@ walk = [
 
 [solaceon-ruins]
 is_encounter_area = true
+story_order = 30
 
 [solaceon-ruins.encounters]
 walk = [
@@ -3288,6 +3441,17 @@ walk = [
 
 [spear-pillar]
 trainer_ids = []
+is_encounter_area = true
+areas = []
+
+story_order = 56
+
+[spear-pillar.encounters]
+only-one = [
+  { pokemon_id = "dialga", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "palkia", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "giratina-origin", min_level = 70, max_level = 70, rate = 100 },
+]
 
 [stark-mountain]
 trainer_ids = []
@@ -3386,10 +3550,23 @@ walk = [
   { pokemon_id = "torkoal", min_level = 66, max_level = 68, rate = 10, conditions = ["time-night"] },
 ]
 
+[starter]
+name = "Starter"
+is_encounter_area = true
+
+story_order = 1
+
+[starter.encounters]
+gift = [
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+]
 
 [sunyshore-city]
 trainer_ids = []
 is_encounter_area = true
+story_order = 58
 
 [sunyshore-city.encounters]
 surf = [
@@ -3413,9 +3590,13 @@ super-rod = [
   { pokemon_id = "starmie", min_level = 50, max_level = 50, rate = 10 },
 ]
 
+[team-rocket-hq]
+_delete = true
+
 [trophy-garden]
 trainer_ids = []
 is_encounter_area = true
+story_order = 41
 
 [trophy-garden.encounters]
 walk = [
@@ -3481,6 +3662,7 @@ walk = [
 
 [twinleaf-town]
 is_encounter_area = true
+story_order = 2
 
 [twinleaf-town.encounters]
 surf = [
@@ -3499,10 +3681,17 @@ super-rod = [
   { pokemon_id = "gyarados", min_level = 50, max_level = 50, rate = 65 },
   { pokemon_id = "poliwhirl", min_level = 50, max_level = 50, rate = 35 },
 ]
+gift = [
+  { pokemon_id = "eevee", min_level = 5, max_level = 5, rate = 100 },
+]
+
+[union-cave]
+_delete = true
 
 [valley-windworks]
 trainer_ids = []
 is_encounter_area = true
+story_order = 17
 
 [valley-windworks.encounters]
 walk = [
@@ -3557,10 +3746,14 @@ honey-tree = [
   { pokemon_id = "weedle", min_level = 12, max_level = 12, rate = 20 },
   { pokemon_id = "munchlax", min_level = 12, max_level = 12, rate = 10 },
 ]
+only-one = [
+  { pokemon_id = "drifloon", min_level = 15, max_level = 15, rate = 100 },
+]
 
 [valor-lakefront]
 trainer_ids = []
 is_encounter_area = true
+story_order = 36
 
 [valor-lakefront.encounters]
 walk = [
@@ -3585,11 +3778,17 @@ poke-radar = [
 ]
 
 [veilstone-city]
+is_encounter_area = false
+encounters = {}
+areas = []
 trainer_ids = []
+
+story_order = 33
 
 [wayward-cave]
 trainer_ids = []
 is_encounter_area = true
+story_order = 24
 
 [wayward-cave.encounters]
 walk = [
@@ -3618,3 +3817,13 @@ walk = [
   { pokemon_id = "sableye", min_level = 20, max_level = 22, rate = 5, conditions = ["time-night"] },
   { pokemon_id = "mawile", min_level = 20, max_level = 22, rate = 5, conditions = ["time-night"] },
 ]
+
+[solaceon-town]
+name = "Solaceon Town"
+is_encounter_area = false
+trainer_ids = []
+
+[survival-area]
+name = "Survival Area"
+is_encounter_area = false
+trainer_ids = []
