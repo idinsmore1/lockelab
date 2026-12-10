@@ -38,6 +38,9 @@ export function SaveImportModal({
     setError(null);
     try {
       const mod = await ensureSaveModule();
+      // Reject oversized/empty files before reading them fully into memory.
+      const sizeError = mod.getSaveFileSizeError(file.size, file.name);
+      if (sizeError) throw new Error(sizeError);
       const result = mod.parseSaveBuffer(await file.arrayBuffer(), file.name);
       setParsed(result);
       setLocationOverrides({});

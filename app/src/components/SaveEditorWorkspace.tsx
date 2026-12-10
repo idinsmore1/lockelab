@@ -266,6 +266,8 @@ export function SaveEditorWorkspace({
       setStatusNotice(null);
       try {
         const mod = await ensureSaveMod();
+        const sizeError = mod.getSaveFileSizeError(file.size, file.name);
+        if (sizeError) throw new Error(sizeError);
         const ctx = mod.buildSaveWriteContext(bundle);
         const snap = mod.inspectSaveBufferForEditor(await file.arrayBuffer(), file.name, ctx);
         setSnapshot(snap);
@@ -287,9 +289,12 @@ export function SaveEditorWorkspace({
   useEffect(() => {
     if (!linkedFileName || snapshot || autoLoadedRunRef.current === run.id) return;
     autoLoadedRunRef.current = run.id;
-    void onReadLinkedFile().then((file) => {
-      if (file) void loadSaveFile(file);
-    });
+    void onReadLinkedFile().then(
+      (file) => {
+        if (file) void loadSaveFile(file);
+      },
+      (err: unknown) => setError(`Could not read the linked save file${err instanceof Error ? `: ${err.message}` : "."}`),
+    );
   }, [linkedFileName, loadSaveFile, onReadLinkedFile, run.id, snapshot]);
 
   useEffect(() => {
@@ -299,13 +304,18 @@ export function SaveEditorWorkspace({
   }, [statusNotice]);
 
   const handleChooseFile = async (): Promise<void> => {
+    if (
+      diffLines.length > 0 &&
+      !window.confirm("Discard your pending save edits and open a different file?")
+    ) {
+      return;
+    }
     if (canUseNativePicker) {
       try {
         const file = await onPickNativeFile();
-        if (file) {
-          await loadSaveFile(file);
-          return;
-        }
+        if (file) await loadSaveFile(file);
+        // null = user cancelled the native picker; don't pop a second file dialog.
+        return;
       } catch {
         // fall through to standard file input
       }
@@ -459,7 +469,25 @@ export function SaveEditorWorkspace({
     for (const eff of effectivePokemon) {
       const { mon, edit } = eff;
       if (!edit || Object.keys(edit).length === 0) continue;
-      cleanedMonEdits[mon.slotKey] = edit;
+      const origLv = mon.level ?? levelFromExp(mon.exp, eff.speciesEntry?.growth_rate ?? "medium");
+      // Only send fields that actually differ from the save: e.g. dragging the level slider
+      // away and back must not rewrite EXP to the level floor or recompute stats.
+      const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+      const changedEdit: PokemonSaveEdit = { ...edit };
+      if (changedEdit.speciesId === mon.speciesNationalId) delete changedEdit.speciesId;
+      if (changedEdit.nickname === mon.nickname) delete changedEdit.nickname;
+      if (changedEdit.level === origLv) delete changedEdit.level;
+      if (changedEdit.natureIndex === mon.natureIndex) delete changedEdit.natureIndex;
+      if (changedEdit.abilityId === mon.abilityId) delete changedEdit.abilityId;
+      if (changedEdit.abilitySlot === mon.abilitySlot) delete changedEdit.abilitySlot;
+      if (changedEdit.heldItemId === mon.heldItemId) delete changedEdit.heldItemId;
+      if (changedEdit.shiny === mon.shiny) delete changedEdit.shiny;
+      if (changedEdit.friendship === mon.friendship) delete changedEdit.friendship;
+      if (changedEdit.moveIds !== undefined && sameJson(changedEdit.moveIds, mon.moveIds)) delete changedEdit.moveIds;
+      if (changedEdit.ivs !== undefined && sameJson(changedEdit.ivs, mon.ivs)) delete changedEdit.ivs;
+      if (changedEdit.evs !== undefined && sameJson(changedEdit.evs, mon.evs)) delete changedEdit.evs;
+      if (Object.keys(changedEdit).length === 0) continue;
+      cleanedMonEdits[mon.slotKey] = changedEdit;
       const label = `${mon.nickname || eff.displaySpeciesName} (${eff.displaySpeciesName})`;
       if (edit.speciesId !== undefined && edit.speciesId !== mon.speciesNationalId) {
         const fromSp = speciesMap.get(mon.speciesNationalId)?.entry.display_name ?? `#${mon.speciesNationalId}`;
@@ -468,7 +496,6 @@ export function SaveEditorWorkspace({
       if (edit.nickname !== undefined && edit.nickname !== mon.nickname) {
         diffs.push(`${label}: Nickname "${mon.nickname}" → "${edit.nickname}"`);
       }
-      const origLv = mon.level ?? levelFromExp(mon.exp, eff.speciesEntry?.growth_rate ?? "medium");
       if (edit.level !== undefined && edit.level !== origLv) {
         diffs.push(`${label}: Lv ${origLv} → Lv ${edit.level}`);
       }
@@ -837,6 +864,21 @@ export function SaveEditorWorkspace({
     setIsWritingDisk(true);
     setError(null);
     try {
+      // Refuse to overwrite the linked file unless it still holds exactly the bytes this
+      // patch was built from. Otherwise we would clobber a different save (the user loaded
+      // file A via drag-drop / file input / Import modal re-link while the handle points at
+      // file B) or newer in-game progress written by the emulator since loading.
+      const linkedFile = await onReadLinkedFile();
+      const linkedBytes = linkedFile ? new Uint8Array(await linkedFile.arrayBuffer()) : null;
+      const sameAsLoaded =
+        linkedBytes !== null &&
+        linkedBytes.length === snapshot.rawBytes.length &&
+        linkedBytes.every((b, i) => b === snapshot.rawBytes[i]);
+      if (!sameAsLoaded) {
+        throw new Error(
+          `The linked file "${linkedFileName ?? "save"}" no longer matches the save loaded in the editor (a different file is linked, or it changed on disk). Nothing was written — reload the linked file or use Download .sav instead.`,
+        );
+      }
       if (autoBackup) {
         downloadBinarySaveFile(
           makeBackupSaveFileName(snapshot.parsed.fileName),
@@ -920,9 +962,12 @@ export function SaveEditorWorkspace({
                   type="button"
                   disabled={isLoading}
                   onClick={() =>
-                    void onReadLinkedFile().then((f) => {
-                      if (f) void loadSaveFile(f);
-                    })
+                    void onReadLinkedFile().then(
+                      (f) => {
+                        if (f) void loadSaveFile(f);
+                      },
+                      (err: unknown) => setError(`Could not read the linked save file${err instanceof Error ? `: ${err.message}` : "."}`),
+                    )
                   }
                   className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
                 >
@@ -1765,6 +1810,12 @@ export function SaveEditorWorkspace({
       >
         {exportPreview && (
           <div className="space-y-4 text-xs">
+            {error && (
+              <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-800">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
               <span>
