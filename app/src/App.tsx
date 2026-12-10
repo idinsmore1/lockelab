@@ -454,7 +454,7 @@ function WorkspaceShell({
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col">
-      <div className="sticky top-0 z-30">
+      <div className="fixed inset-x-0 top-0 z-30 bg-[var(--ce-header-bg)] md:sticky md:inset-x-auto">
         <TopBar
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
@@ -471,6 +471,9 @@ function WorkspaceShell({
         {workspaceMode === "tracker" && (
           <TabBar tabs={tabs} activeTabId={activeTabId} onActivate={activateTab} onClose={closeTab} onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }} />
         )}
+      </div>
+      <div aria-hidden="true" className="pt-safe shrink-0 border-b border-transparent md:hidden">
+        <div className={isCompact ? "h-12" : "h-14"} />
       </div>
 
       <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip">

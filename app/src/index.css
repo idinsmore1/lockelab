@@ -394,7 +394,11 @@
 @layer base {
   html, body, #root { min-height: 100vh; min-height: 100dvh; }
   html, body { overscroll-behavior-x: none; overscroll-behavior-y: none; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html {
+    background-color: var(--ce-bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     background-color: var(--ce-bg);
     color: var(--ce-text);
