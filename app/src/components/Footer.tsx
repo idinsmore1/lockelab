@@ -35,7 +35,7 @@ export function Footer({ onOpenLegal }: FooterProps): ReactElement {
               aria-label="Support me on Ko-fi"
             >
               <img
-                src="https://ko-fi.com/img/githubbutton_sm.svg"
+                src="/kofi-button.svg"
                 alt="Support me on Ko-fi"
                 className="h-5 w-auto"
               />

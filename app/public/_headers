@@ -1,9 +1,9 @@
 # Security headers for every response.
 # The CSP allows only same-origin code. Images may also come from the sprite/logo hosts
-# used in src/data/sprites.ts and the Ko-fi button; update img-src/connect-src if a new host is added.
+# used in src/data/sprites.ts; update img-src/connect-src if a new host is added.
 # 'unsafe-inline' is limited to styles (React style attributes); inline scripts stay blocked.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net https://ko-fi.com; connect-src 'self' https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net; connect-src 'self' https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

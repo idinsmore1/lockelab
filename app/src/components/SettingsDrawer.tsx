@@ -122,7 +122,7 @@ export function SettingsDrawer({
             className={`inline-flex items-center rounded transition opacity-90 hover:opacity-100 ${FOCUS_RING}`}
             aria-label="Support me on Ko-fi"
           >
-            <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
+            <img src="/kofi-button.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
           </a>
           <button type="button" onClick={onClose} className={`min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer ${FOCUS_RING}`}>Done</button>
         </>
