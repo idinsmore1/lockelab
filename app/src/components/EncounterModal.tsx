@@ -117,7 +117,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
     event.preventDefault();
     if (outcome === "caught" && !pokemonSlug) { setErr("Select a Pokémon before saving this catch."); return; }
     const parsedLv = outcome === "caught" && levelInput.trim() ? Number.parseInt(levelInput.trim(), 10) : null;
-    const validLv = parsedLv !== null && Number.isFinite(parsedLv) && parsedLv > 0 ? parsedLv : null;
+    const validLv = parsedLv !== null && Number.isFinite(parsedLv) && parsedLv > 0 ? Math.min(parsedLv, 100) : null;
     onSave({
       ...(outcome === "caught" && existing ? { ...(pokemonSlug === existing.pokemonSlug ? { ability: existing.ability, moves: existing.moves } : {}), nature: existing.nature, heldItem: existing.heldItem, ivs: existing.ivs, evs: existing.evs } : {}),
       locationId, outcome, pokemonSlug: pokemonSlug ?? null,

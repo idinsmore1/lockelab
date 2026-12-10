@@ -47,7 +47,7 @@ const StatLabel = ({ stat, fallbackClass }: { stat: StatRowModel; fallbackClass:
 export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: PokemonSetModalProps): ReactElement {
   const [nickname, setNickname] = useState(record.nickname);
   const [level, setLevel] = useState(() => clampInt(record.level ?? 5, 1, 100));
-  const [levelInput, setLevelInput] = useState(() => String(clampInt(record.level ?? 5, 1, 100)));
+  const [levelInput, setLevelInput] = useState(() => (record.level != null ? String(clampInt(record.level, 1, 100)) : ""));
   const [ability, setAbility] = useState(record.ability ?? "");
   const [nature, setNature] = useState(record.nature ?? "");
   const [heldItem, setHeldItem] = useState(record.heldItem ?? "");
@@ -146,7 +146,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
       if (ivDrafts[k] !== undefined) resolvedIvs[k] = parseClampedInt(ivDrafts[k], 0, 31, 0);
       if (evDrafts[k] !== undefined) resolvedEvs[k] = parseClampedInt(evDrafts[k], 0, 252, 0);
     }
-    onSave({ ...record, nickname, level: parseClampedInt(levelInput, 1, 100, 1), ability: ability || null, nature: nature || null, heldItem: heldItem || null, moves: moves.filter(Boolean), ivs: resolvedIvs, evs: resolvedEvs });
+    onSave({ ...record, nickname, level: levelInput.trim() ? parseClampedInt(levelInput, 1, 100, 1) : null, ability: ability || null, nature: nature || null, heldItem: heldItem || null, moves: moves.filter(Boolean), ivs: resolvedIvs, evs: resolvedEvs });
     onClose();
   };
 
@@ -222,9 +222,9 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
                   <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                     <span>Lv.</span>
                     <input
-                      type="number" inputMode="numeric" min={1} max={100} value={levelInput}
+                      type="number" inputMode="numeric" min={1} max={100} placeholder="?" value={levelInput}
                       onChange={(e) => { setLevelInput(e.target.value); const v = Number.parseInt(e.target.value, 10); if (e.target.value.trim() && Number.isFinite(v)) setLevel(clampInt(v, 1, 100)); }}
-                      onBlur={() => { const c = parseClampedInt(levelInput, 1, 100, 1); setLevel(c); setLevelInput(String(c)); }}
+                      onBlur={() => { if (!levelInput.trim()) return; const c = parseClampedInt(levelInput, 1, 100, 1); setLevel(c); setLevelInput(String(c)); }}
                       className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-base sm:text-xs font-semibold text-slate-900 ${FOCUS_INPUT}`}
                     />
                   </label>
