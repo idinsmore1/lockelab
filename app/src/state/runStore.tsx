@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode, useState } from "react";
 import type {
   CustomLocation,
   EncounterOutcome,
@@ -521,7 +521,8 @@ export function loadPersistedRuns(): PersistedRunsV1 {
   );
 }
 
-export const savePersistedRuns = (state: PersistedRunsV1): void => { saveJson(RUNS_STORAGE_KEY, state); };
+/** Returns false when the browser refused the write (storage full, blocked, or private mode). */
+export const savePersistedRuns = (state: PersistedRunsV1): boolean => saveJson(RUNS_STORAGE_KEY, state);
 export const exportRunToJson = (run: RunState): string => JSON.stringify({ format: "lockelab-run-v1", run }, null, 2);
 export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
   JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
@@ -575,6 +576,8 @@ export function parseImportedRunsJson(
 
 export interface RunStoreValue {
   state: PersistedRunsV1;
+  /** True when the latest change could not be written to browser storage and would be lost on reload. */
+  saveFailed: boolean;
   runs: RunState[];
   activeRun: RunState | null;
   createRun: (gameId: string, name: string, defaultRules: string[]) => RunState;
@@ -613,7 +616,8 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const state = storeState.persisted;
   const skipSave = storeState.fromExternalSync === true;
   // Writing back a state adopted from another tab would ping-pong between tabs with different active runs.
-  useEffect(() => { if (!skipSave) savePersistedRuns(state); }, [state, skipSave]);
+  const [saveFailed, setSaveFailed] = useState(false);
+  useEffect(() => { if (!skipSave) setSaveFailed(!savePersistedRuns(state)); }, [state, skipSave]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent): void => {
@@ -667,8 +671,9 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       exportAllRunsJson: () => exportAllRunsToJson(state),
       undoLabel: storeState.undoSnapshot?.label ?? null,
       partyCount,
+      saveFailed,
     }),
-    [state, activeRun, actions, storeState.undoSnapshot, partyCount],
+    [state, activeRun, actions, storeState.undoSnapshot, partyCount, saveFailed],
   );
 
   return <RunStoreContext.Provider value={value}>{children}</RunStoreContext.Provider>;

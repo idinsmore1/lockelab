@@ -716,7 +716,7 @@ function ShellErrorCard({ title, message, footer }: { title: string; message: st
 
 function AppContent(): ReactElement {
   const { settings } = useSettingsStore();
-  const { runs, activeRun, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
+  const { runs, activeRun, saveFailed, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle, retry: retryGameData } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
   const [isCreatingRun, setIsCreatingRun] = useState(false);
@@ -809,6 +809,12 @@ function AppContent(): ReactElement {
 
   return (
     <>
+      {saveFailed && (
+        <div role="alert" className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-600 px-4 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-xs font-medium text-white">
+          <span>Your changes are not being saved: this browser's storage is full or blocked. Back up now or progress will be lost when the app closes.</span>
+          <button type="button" onClick={handleExportAllRuns} className="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Back up all runs</button>
+        </div>
+      )}
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} unifiedRunTab={settings.unifiedRunTab} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
