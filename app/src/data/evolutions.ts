@@ -183,9 +183,22 @@ export function buildEvolutionTree(
     visited.add(slug);
 
     const edges: EvolutionTreeEdge[] = [];
-    for (const [targetSlug, rawConds] of groupEvolutionEdges(bundle, slug, entry).entries()) {
-      const target = buildNode(targetSlug);
-      if (target) edges.push({ conditions: deduplicateEdgeConditions(bundle, rawConds), target });
+    const edgeTargets = new Set<string>();
+    const addEdges = (from: string, fromEntry: PokemonEntry) => {
+      for (const [targetSlug, rawConds] of groupEvolutionEdges(bundle, from, fromEntry).entries()) {
+        if (edgeTargets.has(targetSlug)) continue;
+        const target = buildNode(targetSlug);
+        if (target) {
+          edgeTargets.add(targetSlug);
+          edges.push({ conditions: deduplicateEdgeConditions(bundle, rawConds), target });
+        }
+      }
+    };
+    addEdges(slug, entry);
+    // Regional/alternate forms may carry evolutions the default form lacks (e.g. Galarian Meowth -> Perrserker).
+    for (const formSlug of dexIndex.familyMembersByRoot[rootSlug] ?? []) {
+      const form = bundle.pokemon[formSlug];
+      if (formSlug !== slug && form && form.species_slug === entry.species_slug) addEdges(formSlug, form);
     }
     return {
       slug,
