@@ -1,11 +1,11 @@
 import { titleCaseSlug } from "./format";
 import {
-  calculate, Field, Generations, Move, Pokemon, Side, toID,
+  calculate, Field, Generations, Move, Pokemon, Side, Stats, toID,
   type GenerationNum, type State, type StatsTable,
 } from "@smogon/calc";
 import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry, StatSpread, TrainerPokemon } from "../types/bundle";
 import type { EncounterRecord } from "../types/run";
-import { clampInt, ZERO_SPREAD } from "./stats";
+import { clampInt, MAX_IV_SPREAD, ZERO_SPREAD } from "./stats";
 
 export type CalcStatus = "" | "brn" | "par" | "psn" | "tox" | "slp" | "fbt";
 export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail" | "Snow";
@@ -16,7 +16,7 @@ export const ZERO_BOOSTS: CalcBoosts = { attack: 0, defense: 0, sp_atk: 0, sp_de
 export interface CalcPokemonState {
   pokemonSlug: string; label: string; level: number; ability: string | null; nature: string | null;
   heldItem: string | null; moves: string[]; ivs: StatSpread; evs: StatSpread; boosts: CalcBoosts;
-  status: CalcStatus; curHpPercent: number;
+  status: CalcStatus; curHpPercent: number; abilityOn?: boolean; useZ?: boolean;
 }
 export interface CalcSideField {
   isReflect: boolean; isLightScreen: boolean; isAuroraVeil: boolean; isHelpingHand: boolean;
@@ -55,6 +55,7 @@ type SmogonGeneration = ReturnType<typeof Generations.get>;
 type SmogonTypeName = NonNullable<State.Pokemon["teraType"]>;
 type SmogonMoveOverrides = NonNullable<State.Move["overrides"]>;
 type SmogonMoveCategory = NonNullable<SmogonMoveOverrides["category"]>;
+type SmogonStatName = "atk" | "def" | "spa" | "spd" | "spe";
 
 const VALID_SMOGON_TYPES = new Set([
   "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison",
@@ -104,6 +105,51 @@ function buildBaseCalcState(
   };
 }
 
+const EXPLICIT_ITEM_TRANSFORMATIONS: Record<string, Record<string, string>> = {
+  "blue-orb": { kyogre: "kyogre-primal" },
+  "red-orb": { groudon: "groudon-primal" },
+  "adamant-orb": { dialga: "dialga-primal" },
+  "eternamax-orb": { eternatus: "eternatus-eternamax" },
+  "necrozium-z": {
+    "necrozma-dusk": "necrozma-ultra",
+    "necrozma-dawn": "necrozma-ultra",
+    "necrozma-dusk-mane": "necrozma-ultra",
+    "necrozma-dawn-wings": "necrozma-ultra",
+  },
+  "rusted-sword": { zacian: "zacian-crowned" },
+  "rusted-shield": { zamazenta: "zamazenta-crowned" },
+  "charizardite-x": { charizard: "charizard-mega-x" },
+  "charizardite-y": { charizard: "charizard-mega-y" },
+  "mewtwonite-x": { mewtwo: "mewtwo-mega-x" },
+  "mewtwonite-y": { mewtwo: "mewtwo-mega-y" },
+  applite: { flapple: "flapple-mega", appletun: "appletun-mega" },
+  centiskite: { centiskorch: "centiskorch-mega", "centiskorch-sevii": "centiskorch-sevii-mega" },
+  toxtricitite: {
+    "toxtricity-amped": "toxtricity-mega",
+    "toxtricity-low-key": "toxtricity-mega",
+    toxtricity: "toxtricity-mega",
+  },
+};
+
+export function resolveHeldItemTransformation(
+  bundle: GameBundle,
+  pokemonSlug: string,
+  heldItem: string | null,
+): string | null {
+  if (!pokemonSlug || !heldItem) return null;
+  if (heldItem in EXPLICIT_ITEM_TRANSFORMATIONS) {
+    const target = EXPLICIT_ITEM_TRANSFORMATIONS[heldItem][pokemonSlug];
+    return target && target in bundle.pokemon && target !== pokemonSlug ? target : null;
+  }
+  if (bundle.items[heldItem]?.category === "mega-stones") {
+    const candidates = [`${pokemonSlug}-mega`, `${bundle.pokemon[pokemonSlug]?.species_slug ?? ""}-mega`];
+    for (const candidate of candidates) {
+      if (candidate !== "-mega" && candidate in bundle.pokemon && candidate !== pokemonSlug) return candidate;
+    }
+  }
+  return null;
+}
+
 export const buildCalcStateFromPokemon = (bundle: GameBundle, pokemonSlug: string, level = 50): CalcPokemonState =>
   buildBaseCalcState(bundle, { pokemonSlug, level, moveMode: "first" });
 
@@ -114,15 +160,46 @@ export const buildCalcStateFromEncounter = (bundle: GameBundle, record: Encounte
     moves: record.moves, ivs: record.ivs, evs: record.evs, moveMode: "latest",
   });
 
-export const buildCalcStateFromTrainerPokemon = (bundle: GameBundle, mon: TrainerPokemon): CalcPokemonState =>
-  buildBaseCalcState(bundle, {
-    pokemonSlug: mon.pokemon_id, level: mon.level, ability: mon.ability, nature: mon.nature,
-    heldItem: mon.held_item, moves: mon.moves, ivs: mon.ivs, evs: mon.evs, moveMode: "latest",
+export const buildCalcStateFromTrainerPokemon = (bundle: GameBundle, mon: TrainerPokemon): CalcPokemonState => {
+  const transformedSlug = resolveHeldItemTransformation(bundle, mon.pokemon_id, mon.held_item);
+  const pokemonSlug = transformedSlug ?? mon.pokemon_id;
+  const ability = transformedSlug ? (bundle.pokemon[transformedSlug]?.abilities[0] ?? mon.ability) : mon.ability;
+  const ivs = mon.ivs ?? (bundle.meta.id === "run-and-bun" ? MAX_IV_SPREAD : null);
+  return buildBaseCalcState(bundle, {
+    pokemonSlug, level: mon.level, ability, nature: mon.nature,
+    heldItem: mon.held_item, moves: mon.moves, ivs, evs: mon.evs, moveMode: "latest",
   });
+};
+
+const SMOGON_SPECIES_ALIASES: Record<string, string> = {
+  "ogerpon-hearthflame-mask": "Ogerpon-Hearthflame",
+  "ogerpon-wellspring-mask": "Ogerpon-Wellspring",
+  "ogerpon-cornerstone-mask": "Ogerpon-Cornerstone",
+  "tauros-paldea-combat-breed": "Tauros-Paldea-Combat",
+  "tauros-paldea-blaze-breed": "Tauros-Paldea-Blaze",
+  "tauros-paldea-aqua-breed": "Tauros-Paldea-Aqua",
+  "necrozma-dusk": "Necrozma-Dusk-Mane",
+  "necrozma-dawn": "Necrozma-Dawn-Wings",
+  "greninja-battle-bond": "Greninja-Ash",
+  "pikachu-belle": "Pikachu",
+  "pikachu-flying": "Pikachu",
+  "pikachu-libre": "Pikachu",
+  "pikachu-phd": "Pikachu",
+  "pikachu-pop-star": "Pikachu",
+  "pikachu-rock-star": "Pikachu",
+  "pikachu-surfing": "Pikachu",
+};
+
+const CUSTOM_WEIGHTS_KG: Record<string, number> = {
+  "wishiwashi-sevii-school": 78.6,
+  "centiskorch-sevii-mega": 120.0,
+  "centiskorch-mega": 120.0,
+};
 
 function resolveSmogonSpecies(gen: SmogonGeneration, slug: string, pokemon: PokemonEntry | undefined) {
   const candidates: string[] = [];
   if (slug) {
+    if (slug in SMOGON_SPECIES_ALIASES) candidates.push(SMOGON_SPECIES_ALIASES[slug]);
     candidates.push(slug);
     const stripped = slug.replace(/-(normal|plant|altered|land)$/i, "");
     if (stripped !== slug) candidates.push(stripped);
@@ -135,15 +212,16 @@ function resolveSmogonSpecies(gen: SmogonGeneration, slug: string, pokemon: Poke
   return { speciesName: gen.species.get(toID("bulbasaur"))?.name ?? "Bulbasaur", matchedInGen: false };
 }
 
-const ABILITY_SMOGON_EQUIVALENTS: Record<string, string> = {
+const SMOGON_NAME_EQUIVALENTS: Record<string, string> = {
   "blubber-defense": "Multiscale",
   "cash-splash": "Water Bubble",
+  "necrozium-z": "Ultranecrozium Z",
 };
 const MOLD_BREAKER_ABILITIES = new Set(["mold-breaker", "teravolt", "turboblaze"]);
 const CRIT_IMMUNE_ABILITIES = new Set(["battle-armor", "shell-armor"]);
 const KICKING_MOVES = new Set([
   "axe-kick", "blaze-kick", "double-kick", "high-jump-kick", "jump-kick", "low-kick", "low-sweep",
-  "mega-kick", "pyro-ball", "rolling-kick", "stomp", "thunderous-kick", "triple-axel", "triple-kick", "trop-kick",
+  "mega-kick", "pyro-ball", "rolling-kick", "stomp", "thunderous-kick", "triple-arrows", "triple-axel", "triple-kick", "trop-kick",
 ]);
 const PUNCHING_MOVES = new Set([
   "bullet-punch", "comet-punch", "dizzy-punch", "double-iron-bash", "drain-punch", "dynamic-punch",
@@ -152,6 +230,41 @@ const PUNCHING_MOVES = new Set([
   "shadow-punch", "sky-uppercut", "surging-strikes", "thunder-punch", "wicked-blow",
 ]);
 const BONE_MOVES = new Set(["bone-club", "bone-rush", "bonemerang", "shadow-bone"]);
+const PARASITIC_WASTE_MOVES = new Set([
+  "sludge-bomb", "gunk-shot", "poison-jab", "sludge-wave", "cross-poison", "poison-fang",
+  "poison-tail", "poison-sting", "smog", "sludge", "barb-barrage", "dire-claw",
+  "malignant-chain", "mortal-spin", "shell-side-arm", "twineedle",
+]);
+const VARIABLE_BP_MOVES = new Set([
+  "return", "frustration", "electro-ball", "gyro-ball", "grass-knot", "low-kick", "heavy-slam", "heat-crash",
+  "flail", "reversal", "eruption", "water-spout", "dragon-energy", "crush-grip", "wring-out", "hard-press",
+  "punishment", "stored-power", "power-trip", "trump-card", "fling", "natural-gift", "spit-up", "magnitude", "present",
+]);
+const UNKNOCKABLE_SPECIAL_ITEMS = new Set(["eternamax-orb", "blue-orb", "red-orb", "rusted-sword", "rusted-shield"]);
+
+function isCustomUnknockableItem(bundle: GameBundle, defenderState: CalcPokemonState): boolean {
+  const itemSlug = defenderState.heldItem;
+  if (!itemSlug) return false;
+  if (UNKNOCKABLE_SPECIAL_ITEMS.has(itemSlug)) return true;
+  if (defenderState.pokemonSlug === "dialga-primal" && itemSlug === "adamant-orb") return true;
+  const cat = bundle.items[itemSlug]?.category;
+  return cat === "mega-stones" || cat === "z-crystals";
+}
+
+function getModifiedStat(stat: number, mod: number): number {
+  const clamped = clampInt(mod, -6, 6);
+  return clamped >= 0 ? Math.floor((stat * (2 + clamped)) / 2) : Math.floor((stat * 2) / (2 - clamped));
+}
+
+function getBestQPStat(mon: Pokemon): SmogonStatName {
+  let best: SmogonStatName = "atk";
+  for (const stat of ["def", "spa", "spd", "spe"] as const) {
+    if (getModifiedStat(mon.rawStats[stat], mon.boosts[stat]) > getModifiedStat(mon.rawStats[best], mon.boosts[best])) {
+      best = stat;
+    }
+  }
+  return best;
+}
 
 function computeTypeEffectiveness(bundle: GameBundle, moveType: string, defenderTypes: string[]): number {
   const rel = bundle.types[moveType]?.damage_relations;
@@ -193,8 +306,8 @@ function resolveSmogonName(
   slug: string | null,
 ): string | undefined {
   if (!slug) return undefined;
-  if (slug in ABILITY_SMOGON_EQUIVALENTS) {
-    const mapped = lookup.get(toID(ABILITY_SMOGON_EQUIVALENTS[slug]));
+  if (slug in SMOGON_NAME_EQUIVALENTS) {
+    const mapped = lookup.get(toID(SMOGON_NAME_EQUIVALENTS[slug]));
     if (mapped) return mapped.name;
   }
   const bySlug = lookup.get(toID(slug));
@@ -215,7 +328,48 @@ function mapSmogonTable(
   } as StatsTable;
 }
 
-function buildSmogonPokemon(gen: SmogonGeneration, bundle: GameBundle, state: CalcPokemonState): Pokemon {
+function resolveEmbodyAspectName(slug: string): string {
+  if (slug.includes("hearthflame")) return "Embody Aspect (Hearthflame)";
+  if (slug.includes("wellspring")) return "Embody Aspect (Wellspring)";
+  if (slug.includes("cornerstone")) return "Embody Aspect (Cornerstone)";
+  return "Embody Aspect (Teal)";
+}
+
+function wrapPokemonClone(
+  mon: Pokemon,
+  patch: {
+    types?: [SmogonTypeName] | [SmogonTypeName, SmogonTypeName];
+    clearAbility?: boolean;
+    status?: "" | "psn" | "brn" | "par" | "tox" | "slp";
+    item?: Pokemon["item"];
+    halveDef?: boolean;
+  },
+): Pokemon {
+  const next = mon.clone();
+  if (patch.types) next.types = patch.types;
+  if (patch.clearAbility) next.ability = undefined;
+  if (patch.status !== undefined) next.status = patch.status;
+  if (patch.item !== undefined) next.item = patch.item;
+  const origClone = next.clone.bind(next);
+  next.clone = () => {
+    const c = origClone();
+    if (patch.types) c.types = patch.types;
+    if (patch.clearAbility) c.ability = undefined;
+    if (patch.status !== undefined) c.status = patch.status;
+    if (patch.item !== undefined) c.item = patch.item;
+    if (patch.halveDef) {
+      c.rawStats.def = Math.max(1, Math.floor(c.rawStats.def * 0.5));
+      c.stats.def = Math.max(1, Math.floor(c.stats.def * 0.5));
+    }
+    return c;
+  };
+  return next;
+}
+
+function buildSmogonPokemon(
+  gen: SmogonGeneration, bundle: GameBundle, state: CalcPokemonState,
+  activeWeather: CalcWeather, terrain: CalcTerrain,
+): Pokemon {
   const entry = bundle.pokemon[state.pokemonSlug];
   const resolved = resolveSmogonSpecies(gen, state.pokemonSlug, entry);
   const overrideTypes = entry ? toSmogonTypes(entry.types) : undefined;
@@ -223,17 +377,42 @@ function buildSmogonPokemon(gen: SmogonGeneration, bundle: GameBundle, state: Ca
   const nature =
     (state.nature && gen.natures.get(toID(state.nature))?.name) ||
     (natureEntry && gen.natures.get(toID(natureEntry.name))?.name) || "Hardy";
+  const isRR = bundle.meta.id.startsWith("radical-red");
 
-  const mon = new Pokemon(gen, resolved.speciesName, {
+  const abilityName = state.ability === "embody-aspect"
+    ? resolveEmbodyAspectName(state.pokemonSlug)
+    : resolveSmogonName(gen.abilities, bundle.abilities, state.ability);
+
+  const itemName = state.pokemonSlug === "dialga-primal" && state.heldItem === "adamant-orb"
+    ? undefined
+    : resolveSmogonName(gen.items, bundle.items, state.heldItem);
+
+  const smogonStatus = state.status === "fbt"
+    ? (!["poison-heal", "toxic-boost"].includes(state.ability ?? "") ? "psn" : "")
+    : state.status;
+
+  const qpEnvActive =
+    (state.ability === "protosynthesis" && (activeWeather === "Sun" || state.heldItem === "booster-energy")) ||
+    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy"));
+  const abilityOn =
+    state.ability === "intrepid-sword" || state.ability === "dauntless-shield"
+      ? (state.abilityOn ?? isRR)
+      : state.ability === "embody-aspect"
+        ? (state.abilityOn ?? true)
+        : state.abilityOn;
+
+  let mon = new Pokemon(gen, resolved.speciesName, {
     ...(resolved.matchedInGen ? {} : { name: (entry?.display_name ?? state.label) as State.Pokemon["name"] }),
     level: clampInt(state.level, 1, 100),
-    ability: resolveSmogonName(gen.abilities, bundle.abilities, state.ability),
+    ability: abilityName,
+    abilityOn,
+    ...(qpEnvActive ? { boostedStat: "auto" as const } : {}),
     nature,
-    item: resolveSmogonName(gen.items, bundle.items, state.heldItem),
+    item: itemName,
     ivs: mapSmogonTable(state.ivs, gen.num, 0, 31, true),
     evs: mapSmogonTable(state.evs, gen.num, 0, 252, true),
     boosts: mapSmogonTable(state.boosts, gen.num, -6, 6, false),
-    status: state.status === "fbt" ? "" : state.status,
+    status: smogonStatus,
     ...(entry && overrideTypes
       ? {
           overrides: {
@@ -248,27 +427,137 @@ function buildSmogonPokemon(gen: SmogonGeneration, bundle: GameBundle, state: Ca
   });
 
   if (!state.ability) mon.ability = undefined;
-  if (overrideTypes) mon.types = overrideTypes;
+  if (!qpEnvActive && state.abilityOn && (state.ability === "protosynthesis" || state.ability === "quark-drive")) {
+    mon.boostedStat = getBestQPStat(mon);
+  }
+
+  let targetWeight: number | undefined;
+  if (state.pokemonSlug in CUSTOM_WEIGHTS_KG) {
+    targetWeight = CUSTOM_WEIGHTS_KG[state.pokemonSlug];
+  } else if (!resolved.matchedInGen || toID(state.pokemonSlug) !== toID(resolved.speciesName)) {
+    const g9 = Generations.get(9);
+    const g9Sp = g9.species.get(toID(state.pokemonSlug)) ?? (entry ? g9.species.get(toID(entry.species_slug)) : undefined);
+    if (g9Sp) targetWeight = g9Sp.weightkg;
+  }
+
+  const nextSpecies = {
+    ...mon.species,
+    ...(targetWeight !== undefined ? { weightkg: targetWeight } : {}),
+    ...(entry ? { nfe: entry.evolutions.length > 0 } : {}),
+  };
+  mon.species = nextSpecies;
+  if (targetWeight !== undefined) mon.weightkg = targetWeight;
+
+  if (overrideTypes) {
+    mon.types = overrideTypes;
+    if (mon.types.length !== mon.species.types.length || mon.types.some((t, i) => t !== mon.species.types[i])) {
+      mon = wrapPokemonClone(mon, { types: overrideTypes });
+    }
+  }
   const hpPercent = clampInt(state.curHpPercent, 1, 100);
   if (hpPercent < 100) mon.originalCurHP = Math.max(1, Math.round((mon.maxHP() * hpPercent) / 100));
   return mon;
 }
 
+function buildMoveGenWithG9Fallback(gen: SmogonGeneration): SmogonGeneration {
+  const g9 = Generations.get(9);
+  const wrappedMoves = Object.create(gen.moves) as SmogonGeneration["moves"];
+  wrappedMoves.get = (id) => gen.moves.get(id) ?? g9.moves.get(id);
+  return Object.create(gen, { moves: { value: wrappedMoves } }) as SmogonGeneration;
+}
+
 function resolveSmogonMove(
-  gen: SmogonGeneration, moveSlug: string, moveEntry: MoveEntry | undefined, attacker: Pokemon, isCrit: boolean,
-): Move {
-  const matched = gen.moves.get(toID(moveSlug)) ?? (moveEntry ? gen.moves.get(toID(moveEntry.name)) : undefined);
-  const smogonMoveName = matched?.name ?? "Tackle";
-  const smogonCategory = MOVE_CATEGORY_MAP[moveEntry?.category ?? "status"];
-  const overrides: SmogonMoveOverrides =
-    toID(smogonMoveName) === "hiddenpower"
-      ? { category: smogonCategory }
-      : {
-          ...(matched ? {} : { name: (moveEntry?.name ?? slugTitle(moveSlug)) as State.Move["name"] }),
-          ...(moveEntry && moveEntry.power !== null ? { basePower: moveEntry.power } : {}),
-          type: toSmogonType(moveEntry?.type ?? "normal"), category: smogonCategory,
-        };
-  return new Move(gen, smogonMoveName, { ability: attacker.ability, item: attacker.item, isCrit, overrides });
+  gen: SmogonGeneration, bundle: GameBundle, moveSlug: string, moveEntry: MoveEntry | undefined,
+  attacker: Pokemon, attackerState: CalcPokemonState, defenderState: CalcPokemonState,
+  isCrit: boolean, effectiveCategory: MoveCategory, mechanicsGen: number, isRR: boolean,
+  attackerSpeed: number, defenderSpeed: number,
+  hiddenPower: { type: string; power: number } | null,
+): { move: Move; usedThiefSwap: boolean } {
+  const canUseZ = Boolean(
+    attackerState.useZ && attackerState.heldItem &&
+    (bundle.items[attackerState.heldItem]?.category === "z-crystals" || attackerState.heldItem.endsWith("ium-z")),
+  );
+  const smogonCategory = MOVE_CATEGORY_MAP[effectiveCategory];
+
+  if (hiddenPower) {
+    const bp = mechanicsGen <= 5 ? hiddenPower.power : 60;
+    const mv = new Move(gen, `Hidden Power ${hiddenPower.type}`, {
+      ability: attacker.ability,
+      item: attacker.item,
+      isCrit,
+      useZ: canUseZ,
+      overrides: { basePower: bp, type: hiddenPower.type as SmogonTypeName, category: smogonCategory },
+    });
+    return { move: mv, usedThiefSwap: false };
+  }
+
+  const isKnockOffFixed = moveSlug === "knock-off" && !canUseZ && (mechanicsGen <= 4 || isCustomUnknockableItem(bundle, defenderState));
+  const matched = isKnockOffFixed
+    ? gen.moves.get(toID("thief"))
+    : (gen.moves.get(toID(moveSlug)) ?? (moveEntry ? gen.moves.get(toID(moveEntry.name)) : undefined));
+  const g9Move = !matched && !isKnockOffFixed
+    ? (Generations.get(9).moves.get(toID(moveSlug)) ?? (moveEntry ? Generations.get(9).moves.get(toID(moveEntry.name)) : undefined))
+    : undefined;
+
+  const moveGen = g9Move ? buildMoveGenWithG9Fallback(gen) : gen;
+  const smogonMoveName = matched?.name ?? g9Move?.name ?? "Tackle";
+
+  let basePower: number | undefined;
+  if (moveSlug === "sonic-slash") {
+    const ratio = attackerSpeed / Math.max(1, defenderSpeed);
+    basePower = ratio >= 3 ? 140 : ratio >= 2 ? 120 : 80;
+  } else if (moveSlug === "bitter-malice" && defenderState.status !== "") {
+    basePower = (moveEntry?.power ?? 60) * 2;
+  } else if (moveSlug === "barb-barrage") {
+    if (isRR && defenderState.status !== "" && !(matched && (defenderState.status === "psn" || defenderState.status === "tox"))) {
+      basePower = (moveEntry?.power ?? 60) * 2;
+    } else if (!isRR && !matched && (defenderState.status === "psn" || defenderState.status === "tox")) {
+      basePower = (moveEntry?.power ?? 60) * 2;
+    } else if (moveEntry && moveEntry.power !== null) {
+      basePower = moveEntry.power;
+    }
+  } else if (moveSlug === "facade" && attackerState.status === "fbt" && !attacker.status) {
+    basePower = (moveEntry?.power ?? 70) * 2;
+  } else if (VARIABLE_BP_MOVES.has(moveSlug) && (moveEntry?.power === 1 || moveEntry?.power === null)) {
+    basePower = undefined;
+  } else if (moveEntry && moveEntry.power !== null) {
+    basePower = moveEntry.power;
+  }
+
+  const baseFlags = matched?.flags ?? g9Move?.flags;
+  let flagsOverride: Record<string, number> | undefined;
+  if (moveSlug === "aqua-fang") {
+    flagsOverride = { ...(baseFlags ?? {}), contact: 1, protect: 1, mirror: 1, bite: 1 };
+  } else if (isRR && (moveSlug === "shadow-claw" || moveSlug === "cut" || moveSlug === "sonic-slash")) {
+    flagsOverride = { ...(baseFlags ?? {}), contact: 1, protect: 1, mirror: 1, slicing: 1 };
+  } else if (!matched && !g9Move && effectiveCategory === "special") {
+    flagsOverride = { protect: 1, mirror: 1 };
+  }
+
+  const atkAbility = attackerState.ability ?? "";
+  const moveType = moveEntry?.type ?? "normal";
+  const blazingSoulPriority =
+    atkAbility === "blazing-soul" && moveType === "fire" && clampInt(attackerState.curHpPercent, 1, 100) === 100
+      ? Math.max(1, (moveEntry?.priority ?? 0) + 1)
+      : undefined;
+
+  const overrides: Record<string, unknown> = {
+    ...(matched || g9Move ? {} : { name: (moveEntry?.name ?? slugTitle(moveSlug)) as State.Move["name"] }),
+    ...(basePower !== undefined ? { basePower } : {}),
+    type: toSmogonType(moveType),
+    category: smogonCategory,
+    ...(flagsOverride ? { flags: flagsOverride } : {}),
+    ...(blazingSoulPriority !== undefined ? { priority: blazingSoulPriority } : {}),
+  };
+
+  const mv = new Move(moveGen, smogonMoveName, {
+    ability: attacker.ability,
+    item: attacker.item,
+    isCrit,
+    useZ: canUseZ,
+    overrides: overrides as SmogonMoveOverrides,
+  });
+  return { move: mv, usedThiefSwap: isKnockOffFixed };
 }
 
 function normalizeRolls(damage: number | number[] | number[][]): number[] {
@@ -295,20 +584,55 @@ const zeroMoveResult = (
   rolls: fillRolls(0), koText: "—", fullDesc,
 });
 
+function buildEvioliteAwareGen(gen: SmogonGeneration, defenderName: string, isNfe: boolean): SmogonGeneration {
+  const current = gen.species.get(toID(defenderName));
+  if (Boolean(current?.nfe) === isNfe && current !== undefined) return gen;
+  const targetId = toID(defenderName);
+  const wrappedSpecies = Object.create(gen.species) as SmogonGeneration["species"];
+  wrappedSpecies.get = (id) => {
+    const sp = gen.species.get(id);
+    if (id === targetId) {
+      if (sp) return { ...sp, nfe: isNfe };
+      if (isNfe) {
+        const fallback = gen.species.get(toID("bulbasaur"));
+        if (fallback) return { ...fallback, nfe: true };
+      }
+    }
+    return sp;
+  };
+  return Object.create(gen, { species: { value: wrappedSpecies } }) as SmogonGeneration;
+}
+
 function calculateSingleMove(
   gen: SmogonGeneration, bundle: GameBundle, attacker: Pokemon, defender: Pokemon,
   attackerState: CalcPokemonState, defenderState: CalcPokemonState,
   moveSlug: string, slotIndex: number, smogonField: Field, isCrit: boolean,
+  attackerSpeed: number, defenderSpeed: number,
 ): MoveCalcResult {
   const moveEntry = bundle.moves[moveSlug];
   const moveName = moveEntry?.name ?? (slugTitle(moveSlug) || moveSlug);
-  const moveType = moveEntry?.type ?? "normal";
-  const category: MoveCategory = moveEntry?.category ?? "status";
+  const rawMoveType = moveEntry?.type ?? "normal";
+  const rawCategory: MoveCategory = moveEntry?.category ?? "status";
   const defenderMaxHp = Math.max(1, defender.maxHP());
 
-  if (!moveEntry || category === "status") {
-    return zeroMoveResult(slotIndex, moveSlug, moveName, moveType, category, false, defenderMaxHp,
+  if (!moveEntry || rawCategory === "status") {
+    return zeroMoveResult(slotIndex, moveSlug, moveName, rawMoveType, rawCategory, false, defenderMaxHp,
       `${attackerState.label} ${moveName} vs. ${defenderState.label}: Status move`);
+  }
+
+  const mechanicsGen = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9);
+  const isRR = bundle.meta.id.startsWith("radical-red");
+  const isHiddenPower = moveSlug === "hidden-power" || toID(moveSlug) === "hiddenpower";
+  const hiddenPower = isHiddenPower
+    ? Stats.getHiddenPower(Generations.get((mechanicsGen <= 5 ? 4 : 6) as GenerationNum), attacker.ivs)
+    : null;
+  const preMoveType = hiddenPower ? hiddenPower.type.toLowerCase() : rawMoveType;
+
+  let effectiveCategory: MoveCategory = rawCategory;
+  if (moveSlug === "draco-barrage") {
+    const effAtk = getModifiedStat(attacker.rawStats.atk, attacker.boosts.atk);
+    const effSpa = getModifiedStat(attacker.rawStats.spa, attacker.boosts.spa);
+    effectiveCategory = effAtk > effSpa ? "physical" : "special";
   }
 
   try {
@@ -316,55 +640,140 @@ function calculateSingleMove(
     const defAbility = defenderState.ability ?? "";
     const ignoresAbility = MOLD_BREAKER_ABILITIES.has(atkAbility);
     const isBoneZone = atkAbility === "bone-zone" && BONE_MOVES.has(moveSlug);
+    const defenderEntry = bundle.pokemon[defenderState.pokemonSlug];
+    const defenderTypes = defenderEntry?.types ?? defender.types.map((t) => t.toLowerCase());
 
-    if (defAbility === "mountaineer" && !ignoresAbility && !isBoneZone && moveType === "rock") {
-      return zeroMoveResult(slotIndex, moveSlug, moveName, moveType, category, isCrit, defenderMaxHp,
+    if (moveSlug === "super-fang" || moveSlug === "ruination") {
+      if (smogonField.defenderSide.isProtected) {
+        return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
+          `${attacker.name} ${moveName} vs. ${defender.name}: 0-0 (0 - 0%) -- protected`);
+      }
+      const bypassesGhost =
+        preMoveType === "normal" &&
+        (atkAbility === "scrappy" || atkAbility === "minds-eye" || smogonField.defenderSide.isForesight);
+      const checkedTypes = bypassesGhost ? defenderTypes.filter((t) => t !== "ghost") : defenderTypes;
+      const eff = computeTypeEffectiveness(bundle, preMoveType, checkedTypes);
+      if (eff === 0) {
+        return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
+          `${attacker.name} ${moveName} vs. ${defender.name}: 0-0 (0 - 0%) -- no effect`);
+      }
+      const dmg = Math.max(1, Math.floor(defender.originalCurHP / 2));
+      const rolls = fillRolls(dmg);
+      const minPercent = round1((dmg / defenderMaxHp) * 100);
+      const koText = computeScaledKoText(rolls, defender.originalCurHP);
+      return {
+        slotIndex, moveSlug, moveName, moveType: preMoveType, category: effectiveCategory, isCrit: false,
+        minDamage: dmg, maxDamage: dmg, minPercent, maxPercent: minPercent, defenderMaxHp,
+        rolls, koText,
+        fullDesc: `${attacker.name} ${moveName} vs. ${defender.name}: ${dmg}-${dmg} (${minPercent} - ${minPercent}%) -- ${koText}`,
+      };
+    }
+
+    if (defAbility === "mountaineer" && !ignoresAbility && !isBoneZone && preMoveType === "rock") {
+      return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
         `${attacker.name} ${moveName} vs. ${defender.name}: 0-0 (0 - 0%) -- immune (Mountaineer)`);
     }
 
-    const defenderEntry = bundle.pokemon[defenderState.pokemonSlug];
-    const defenderTypes = defenderEntry?.types ?? defender.types.map((t) => t.toLowerCase());
-    const typeEff = computeTypeEffectiveness(bundle, moveType, defenderTypes);
-
-    // Bone Zone: bone moves ignore type immunities, resistances, and Levitate.
+    const typeEff = computeTypeEffectiveness(bundle, preMoveType, defenderTypes);
+    let calcAttacker = attacker;
     let calcDefender = defender;
+    let keptBoneTypes: string[] | null = null;
+    let dracoNoFairyTypes: string[] | null = null;
+
+    const defenderPatch: Parameters<typeof wrapPokemonClone>[1] = {};
+    let needsDefenderWrap = false;
+
+    // Bone Zone: bone moves ignore type immunities, resistances, and Levitate while keeping weaknesses.
     if (isBoneZone && (typeEff < 1 || defAbility === "levitate")) {
-      const neutralSpecies = moveType === "ghost" ? "Vaporeon" : "Snorlax";
-      calcDefender = new Pokemon(gen, neutralSpecies, {
-        level: defender.level,
-        ability: defAbility === "levitate" ? undefined : defender.ability,
-        nature: defender.nature,
-        item: defender.item,
-        ivs: defender.ivs,
-        evs: defender.evs,
-        boosts: defender.boosts,
-        status: defender.status,
-        curHP: defender.originalCurHP,
-        overrides: {
-          baseStats: defender.species.baseStats,
-        },
-      });
+      const kept = defenderTypes.filter((dt) => computeTypeEffectiveness(bundle, preMoveType, [dt]) >= 1);
+      keptBoneTypes = kept;
+      defenderPatch.types = kept.length > 0
+        ? toSmogonTypes(kept)
+        : ([preMoveType === "ghost" ? "Water" : "Normal"] as [SmogonTypeName]);
+      if (defAbility === "levitate") defenderPatch.clearAbility = true;
+      needsDefenderWrap = true;
+    } else if (moveSlug === "draco-barrage" && defenderTypes.includes("fairy")) {
+      dracoNoFairyTypes = defenderTypes.map((t) => (t === "fairy" ? "normal" : t));
+      defenderPatch.types = toSmogonTypes(dracoNoFairyTypes);
+      needsDefenderWrap = true;
     }
 
-    const smogonMove = resolveSmogonMove(gen, moveSlug, moveEntry, attacker, isCrit);
-    const result = calculate(gen, attacker, calcDefender, smogonMove, smogonField);
-    const effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : moveType;
+    if (
+      defenderState.status === "fbt" &&
+      calcDefender.status === "psn" &&
+      (moveSlug === "venoshock" || (moveSlug === "barb-barrage" && !isRR) || atkAbility === "merciless")
+    ) {
+      defenderPatch.status = "";
+      needsDefenderWrap = true;
+    }
+
+    if (mechanicsGen <= 4 && (moveSlug === "explosion" || moveSlug === "self-destruct")) {
+      defenderPatch.halveDef = true;
+      needsDefenderWrap = true;
+    }
+
+    if (defAbility === "self-sufficient" && !calcDefender.item && moveSlug !== "knock-off" && moveSlug !== "poltergeist") {
+      defenderPatch.item = "Leftovers" as Pokemon["item"];
+      needsDefenderWrap = true;
+    }
+
+    if (needsDefenderWrap) {
+      calcDefender = wrapPokemonClone(calcDefender, defenderPatch);
+    }
+
+    if (moveSlug === "soul-robbery") {
+      const statKeys = ["atk", "def", "spa", "spd", "spe"] as const;
+      if (statKeys.some((s) => calcDefender.boosts[s] > 0)) {
+        calcAttacker = calcAttacker.clone();
+        if (calcDefender === defender) calcDefender = wrapPokemonClone(calcDefender, {});
+        for (const s of statKeys) {
+          if (calcDefender.boosts[s] > 0) {
+            calcAttacker.boosts[s] = Math.min(6, calcAttacker.boosts[s] + calcDefender.boosts[s]);
+            calcDefender.boosts[s] = 0;
+          }
+        }
+      }
+    }
+
+    let calcField = smogonField;
+    if (!ignoresAbility && (defAbility === "mountaineer" || defAbility === "frozen-mist")) {
+      const clearSR = calcField.defenderSide.isSR;
+      const clearSpikes = defAbility === "frozen-mist" && calcField.defenderSide.spikes > 0;
+      if (clearSR || clearSpikes) {
+        calcField = calcField.clone();
+        if (clearSR) calcField.defenderSide.isSR = false;
+        if (clearSpikes) calcField.defenderSide.spikes = 0;
+      }
+    }
+
+    const { move: smogonMove, usedThiefSwap } = resolveSmogonMove(
+      gen, bundle, moveSlug, moveEntry, calcAttacker, attackerState, defenderState,
+      isCrit, effectiveCategory, mechanicsGen, isRR, attackerSpeed, defenderSpeed, hiddenPower,
+    );
+    const calcGen = defenderEntry && calcDefender.hasItem("Eviolite")
+      ? buildEvioliteAwareGen(gen, calcDefender.name, defenderEntry.evolutions.length > 0)
+      : gen;
+
+    const result = calculate(calcGen, calcAttacker, calcDefender, smogonMove, calcField);
+    const effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
     const rawRolls = normalizeRolls(result.damage);
     const [rawMin, rawMax] = result.range();
     if (Math.max(0, rawMax) === 0) {
-      return zeroMoveResult(slotIndex, moveSlug, moveName, effectiveMoveType, category, isCrit, defenderMaxHp,
-        `${attacker.name} ${smogonMove.name} vs. ${defender.name}: 0-0 (0 - 0%) -- no effect`);
+      return zeroMoveResult(slotIndex, moveSlug, moveName, effectiveMoveType, effectiveCategory, isCrit, defenderMaxHp,
+        `${attacker.name} ${usedThiefSwap ? moveName : smogonMove.name} vs. ${defender.name}: 0-0 (0 - 0%) -- no effect`);
     }
 
     // Custom ROM hack damage modifiers that vanilla @smogon/calc does not model natively:
     let customMult = 1;
+    let floorHalfCount = 0;
     const notes: string[] = [];
-    const effectiveTypeEff = isBoneZone && typeEff < 1
-      ? 1
-      : computeTypeEffectiveness(bundle, effectiveMoveType, defenderTypes);
+    const effectiveTypeEff = keptBoneTypes
+      ? (keptBoneTypes.length > 0 ? computeTypeEffectiveness(bundle, effectiveMoveType, keptBoneTypes) : 1)
+      : dracoNoFairyTypes
+        ? computeTypeEffectiveness(bundle, effectiveMoveType, dracoNoFairyTypes)
+        : computeTypeEffectiveness(bundle, effectiveMoveType, defenderTypes);
 
     // Gen 4 + Fairy (e.g. Renegade Platinum): Gen 6 engine runs 1.5x crits, Gen 4 crits are 2.0x (and Sniper 3.0x).
-    const mechanicsGen = bundle.meta.mechanics_generation ?? bundle.meta.generation;
     const isGen4FairyCrit =
       mechanicsGen === 4 && "fairy" in bundle.types && isCrit &&
       (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility));
@@ -373,17 +782,22 @@ function calculateSingleMove(
       notes.push("Gen 4 2x crit");
     }
 
-    // Run & Bun / PLA Frostbite: halves Special attack damage (like Burn for Physical).
-    if (attackerState.status === "fbt" && category === "special") {
-      customMult *= 0.5;
+    // Run & Bun / PLA Frostbite: halves Special attack damage (floored like Burn).
+    if (attackerState.status === "fbt" && effectiveCategory === "special") {
+      floorHalfCount += 1;
       notes.push("Frostbite");
+    }
+    // Gen <= 5 Burned Facade: Gen 6 engine skipped Burn's 0.5x reduction.
+    if (mechanicsGen <= 5 && moveSlug === "facade" && attackerState.status === "brn" && atkAbility !== "guts") {
+      floorHalfCount += 1;
+      notes.push("Burned Facade");
     }
 
     // Radical Red custom abilities
-    if (atkAbility === "feline-prowess" && category === "special") {
+    if (atkAbility === "feline-prowess" && effectiveCategory === "special") {
       customMult *= 2;
       notes.push("Feline Prowess");
-    } else if (atkAbility === "sage-power" && category === "special") {
+    } else if (atkAbility === "sage-power" && effectiveCategory === "special") {
       customMult *= 1.5;
       notes.push("Sage Power");
     }
@@ -400,12 +814,37 @@ function calculateSingleMove(
       notes.push("Fatal Precision");
     }
     if (atkAbility === "oraoraoraora" && PUNCHING_MOVES.has(moveSlug)) {
-      customMult *= 1.5;
+      const hasFullHpShield =
+        clampInt(defenderState.curHpPercent, 1, 100) === 100 &&
+        ["blubber-defense", "multiscale", "shadow-shield"].includes(defAbility) &&
+        !ignoresAbility;
+      customMult *= hasFullHpShield ? 2 : 1.5;
       notes.push("ORAORAORAORA!");
     }
-    if (defAbility === "primal-armor" && !ignoresAbility && effectiveTypeEff > 1) {
+    if (defAbility === "primal-armor" && effectiveTypeEff > 1) {
       customMult *= 0.5;
       notes.push("Primal Armor");
+    }
+
+    if (isRR && moveSlug === "triple-kick" && moveEntry.power === 20 && !smogonMove.isZ) {
+      customMult *= 2;
+      notes.push("RR Triple Kick");
+    }
+    if (isRR && atkAbility === "iron-fist" && smogonMove.flags.punch) {
+      customMult *= 1.3 / 1.2;
+      notes.push("RR Iron Fist");
+    }
+    if (isRR && atkAbility === "transistor" && effectiveMoveType === "electric") {
+      customMult *= 1.5 / 1.3;
+      notes.push("RR Transistor");
+    }
+    if (isRR && calcAttacker.item && attackerState.heldItem?.endsWith("-gem") && attackerState.heldItem.slice(0, -4) === effectiveMoveType) {
+      customMult *= 1.5 / 1.3;
+      notes.push("RR Gem 1.5x");
+    }
+    if (isRR && attackerState.heldItem === "electirizer" && attackerState.pokemonSlug === "electivire" && effectiveMoveType === "fighting") {
+      customMult *= 1.5;
+      notes.push("Electirizer");
     }
 
     let recoilText: string | undefined, recoveryText: string | undefined;
@@ -418,16 +857,30 @@ function calculateSingleMove(
       : result.move.hits > 1 ? result.move.hits
       : Array.isArray(result.damage) && Array.isArray(result.damage[0]) ? result.damage.length : undefined;
 
-    if (customMult !== 1) {
-      const scaledRolls = rawRolls.map((r) => Math.max(1, Math.round(r * customMult)));
+    const displayedMoveName = usedThiefSwap ? moveName : smogonMove.name;
+
+    if (customMult !== 1 || floorHalfCount > 0) {
+      const scaledRolls = rawRolls.map((r) => {
+        let v = customMult !== 1 ? Math.max(1, Math.round(r * customMult)) : r;
+        for (let h = 0; h < floorHalfCount; h += 1) {
+          v = Math.max(1, Math.floor(v * 0.5));
+        }
+        return v;
+      });
       const minDamage = scaledRolls[0];
       const maxDamage = scaledRolls[scaledRolls.length - 1];
       const minPercent = round1((minDamage / defenderMaxHp) * 100);
       const maxPercent = round1((maxDamage / defenderMaxHp) * 100);
       const koText = computeScaledKoText(scaledRolls, defender.originalCurHP);
-      const fullDesc = `${attacker.name} ${smogonMove.name} vs. ${defender.name} [${notes.join(", ")}]: ${minDamage}-${maxDamage} (${minPercent} - ${maxPercent}%) -- ${koText}`;
+      const fullDesc = `${attacker.name} ${displayedMoveName} vs. ${defender.name} [${notes.join(", ")}]: ${minDamage}-${maxDamage} (${minPercent} - ${maxPercent}%) -- ${koText}`;
+      if (!recoveryText && atkAbility === "parasitic-waste" && PARASITIC_WASTE_MOVES.has(moveSlug) && maxDamage > 0) {
+        const atkMaxHp = Math.max(1, attacker.maxHP());
+        const minRec = round1((Math.max(1, Math.floor(minDamage * 0.5)) / atkMaxHp) * 100);
+        const maxRec = round1((Math.max(1, Math.floor(maxDamage * 0.5)) / atkMaxHp) * 100);
+        recoveryText = `${minRec} - ${maxRec}% recovered`;
+      }
       return {
-        slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category, isCrit,
+        slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category: effectiveCategory, isCrit,
         minDamage, maxDamage, minPercent, maxPercent, defenderMaxHp,
         rolls: scaledRolls, koText, fullDesc,
         ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...(hits && hits > 1 ? { hits } : {}),
@@ -436,15 +889,31 @@ function calculateSingleMove(
 
     const minDamage = Math.max(0, rawMin);
     const maxDamage = Math.max(0, rawMax);
+    if (!recoveryText && atkAbility === "parasitic-waste" && PARASITIC_WASTE_MOVES.has(moveSlug) && maxDamage > 0) {
+      const atkMaxHp = Math.max(1, attacker.maxHP());
+      const minRec = round1((Math.max(1, Math.floor(minDamage * 0.5)) / atkMaxHp) * 100);
+      const maxRec = round1((Math.max(1, Math.floor(maxDamage * 0.5)) / atkMaxHp) * 100);
+      recoveryText = `${minRec} - ${maxRec}% recovered`;
+    }
+    let koText = result.kochance(false).text || "—";
+    let fullDesc = result.fullDesc("%", false);
+    if (usedThiefSwap) fullDesc = fullDesc.replace("Thief", moveName);
+    if (defenderState.status === "fbt") {
+      koText = computeScaledKoText(rawRolls, defender.originalCurHP);
+      fullDesc = fullDesc.replace(/\s+after poison damage/g, "");
+    }
+    if (defAbility === "self-sufficient" && fullDesc.includes("Leftovers recovery")) {
+      koText = koText.replace("Leftovers recovery", "Self Sufficient recovery");
+      fullDesc = fullDesc.replace("Leftovers recovery", "Self Sufficient recovery");
+    }
     return {
-      slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category, isCrit,
+      slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category: effectiveCategory, isCrit,
       minDamage, maxDamage, minPercent: round1((minDamage / defenderMaxHp) * 100), maxPercent: round1((maxDamage / defenderMaxHp) * 100),
-      defenderMaxHp, rolls: rawRolls, koText: result.kochance(false).text || "—",
-      fullDesc: result.fullDesc("%", false),
+      defenderMaxHp, rolls: rawRolls, koText, fullDesc,
       ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...(hits && hits > 1 ? { hits } : {}),
     };
   } catch {
-    return zeroMoveResult(slotIndex, moveSlug, moveName, moveType, category, isCrit, defenderMaxHp,
+    return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
       `${attackerState.label} ${moveName} vs. ${defenderState.label}: unable to calculate`);
   }
 }
@@ -455,11 +924,11 @@ const WEATHER_SPEED_ABILITIES: ReadonlyArray<[CalcWeather, string, string]> = [
   ["Rain", "Swift Swim", "swift-swim"], ["Sun", "Chlorophyll", "chlorophyll"],
   ["Sand", "Sand Rush", "sand-rush"], ["Hail", "Slush Rush", "slush-rush"], ["Snow", "Slush Rush", "slush-rush"],
 ];
-const hasWeatherSuppress = (mon: Pokemon, state: CalcPokemonState): boolean =>
-  mon.hasAbility("Cloud Nine", "Air Lock") || state.ability === "cloud-nine" || state.ability === "air-lock";
+const hasWeatherSuppressState = (state: CalcPokemonState): boolean =>
+  state.ability === "cloud-nine" || state.ability === "air-lock";
 
 function computeEffectiveSpeed(
-  mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number,
+  mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number, isRR: boolean,
 ): number {
   let speed = mon.stats.spe;
   const boost = clampInt(state.boosts.speed, -6, 6);
@@ -471,6 +940,17 @@ function computeEffectiveSpeed(
   const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
   if (hasQuickFeet && state.status !== "") speed = Math.floor(speed * 1.5);
   if (state.ability === "bull-rush" || state.ability === "quill-rush") speed = Math.floor(speed * 1.5);
+  if (state.ability === "unburden" && state.abilityOn) speed *= 2;
+  if (state.ability === "slow-start" && state.abilityOn) speed = Math.floor(speed * 0.5);
+  if (
+    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
+    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn))
+  ) {
+    const { atk, def, spa, spd, spe } = mon.rawStats;
+    if (spe > atk && spe > def && spe > spa && spe > spd) speed = Math.floor(speed * 1.5);
+  }
+  if (isRR && state.heldItem === "leek" && (state.pokemonSlug === "farfetchd" || state.pokemonSlug === "farfetchd-galar")) speed = Math.floor(speed * 1.5);
+  if (isRR && state.heldItem === "up-grade" && state.pokemonSlug === "porygon-z") speed = Math.floor(speed * 1.5);
   if (mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf") speed = Math.floor(speed * 1.5);
   if ((mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") && (mon.named("Ditto") || state.pokemonSlug === "ditto")) speed *= 2;
   if (mon.hasItem(...HALVING_SPEED_ITEM_NAMES) || (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem))) speed = Math.floor(speed * 0.5);
@@ -485,12 +965,18 @@ export function calculateMatchup(
   const rawGen = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9);
   const genNum = (rawGen < 6 && "fairy" in bundle.types ? 6 : rawGen) as GenerationNum;
   const gen = Generations.get(genNum);
-  const playerMon = buildSmogonPokemon(gen, bundle, player);
-  const opponentMon = buildSmogonPokemon(gen, bundle, opponent);
+  const isRR = bundle.meta.id.startsWith("radical-red");
+  const activeWeather: CalcWeather = hasWeatherSuppressState(player) || hasWeatherSuppressState(opponent) ? "" : field.weather;
+  const playerMon = buildSmogonPokemon(gen, bundle, player, activeWeather, field.terrain);
+  const opponentMon = buildSmogonPokemon(gen, bundle, opponent, activeWeather, field.terrain);
+
+  const playerSpeed = computeEffectiveSpeed(playerMon, player, activeWeather, field.terrain, field.playerSide.isTailwind, genNum, isRR);
+  const opponentSpeed = computeEffectiveSpeed(opponentMon, opponent, activeWeather, field.terrain, field.opponentSide.isTailwind, genNum, isRR);
 
   const calcSideMoves = (
     atk: Pokemon, def: Pokemon, atkState: CalcPokemonState, defState: CalcPokemonState,
     atkSide: CalcSideField, defSide: CalcSideField, crits: MoveCritTuple,
+    atkSpeed: number, defSpeed: number,
   ): MoveCalcResult[] => {
     const smogonField = new Field({
       gameType: field.gameType, weather: field.weather || undefined, terrain: field.terrain === "None" ? undefined : field.terrain,
@@ -500,19 +986,18 @@ export function calculateMatchup(
     for (let i = 0; i < Math.min(4, atkState.moves.length); i += 1) {
       const slug = atkState.moves[i];
       if (slug?.trim()) {
-        results.push(calculateSingleMove(gen, bundle, atk, def, atkState, defState, slug, i, smogonField, Boolean(field.isCrit || crits?.[i])));
+        results.push(calculateSingleMove(
+          gen, bundle, atk, def, atkState, defState, slug, i, smogonField,
+          Boolean(field.isCrit || crits?.[i]), atkSpeed, defSpeed,
+        ));
       }
     }
     return results;
   };
 
-  const activeWeather: CalcWeather = hasWeatherSuppress(playerMon, player) || hasWeatherSuppress(opponentMon, opponent) ? "" : field.weather;
-  const playerSpeed = computeEffectiveSpeed(playerMon, player, activeWeather, field.terrain, field.playerSide.isTailwind, genNum);
-  const opponentSpeed = computeEffectiveSpeed(opponentMon, opponent, activeWeather, field.terrain, field.opponentSide.isTailwind, genNum);
-
   return {
-    playerMoves: calcSideMoves(playerMon, opponentMon, player, opponent, field.playerSide, field.opponentSide, field.playerCrits),
-    opponentMoves: calcSideMoves(opponentMon, playerMon, opponent, player, field.opponentSide, field.playerSide, field.opponentCrits),
+    playerMoves: calcSideMoves(playerMon, opponentMon, player, opponent, field.playerSide, field.opponentSide, field.playerCrits, playerSpeed, opponentSpeed),
+    opponentMoves: calcSideMoves(opponentMon, playerMon, opponent, player, field.opponentSide, field.playerSide, field.opponentCrits, opponentSpeed, playerSpeed),
     playerSpeed, opponentSpeed,
     fasterSide: playerSpeed > opponentSpeed ? "player" : opponentSpeed > playerSpeed ? "opponent" : "tie",
     playerMaxHp: playerMon.maxHP(), opponentMaxHp: opponentMon.maxHP(),

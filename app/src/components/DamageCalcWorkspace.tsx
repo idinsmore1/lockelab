@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type Re
 import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RotateCcw, Save, Search, Shield, Swords, X, Zap } from "lucide-react";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup,
-  DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, ZERO_BOOSTS,
+  DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
   type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MoveCalcResult,
 } from "../data/calc";
 import { formatTrainerDisplayName, getNextBoss, getTrainerRouteQueue, type DerivedDexIndex } from "../data/dex";
@@ -62,6 +62,10 @@ const SCREENS_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
 const MORE_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [{ key: "isProtected", label: "Protect" }, { key: "isSeeded", label: "Leech Seed" }, { key: "isForesight", label: "Foresight" }];
 const FIELD_TABS: ReadonlyArray<{ id: FieldTab; label: string }> = [{ id: "screens", label: "Screens" }, { id: "hazards", label: "Hazards" }, { id: "more", label: "More" }];
 const STATUS_OPTIONS: ReadonlyArray<[CalcStatus, string]> = [["", "Healthy"], ["brn", "Burned"], ["par", "Paralyzed"], ["psn", "Poisoned"], ["tox", "Toxic"], ["slp", "Asleep"], ["fbt", "Frostbite"]];
+const CONDITIONAL_ABILITIES = new Set([
+  "flash-fire", "intimidate", "unburden", "stakeout", "slow-start",
+  "electromorphosis", "protosynthesis", "quark-drive", "intrepid-sword", "dauntless-shield",
+]);
 const WEATHER_OPTIONS = (["", "Sun", "Rain", "Sand", "Hail", "Snow"] as const).map((v) => ({ value: v as CalcWeather, label: v || "None" }));
 const TERRAIN_OPTIONS = (["None", "Electric", "Grassy", "Misty", "Psychic"] as const).map((v) => ({ value: v as CalcTerrain, label: v }));
 const GAME_TYPE_OPTIONS = (["Singles", "Doubles"] as const).map((m) => ({ value: m, label: m }));
@@ -330,6 +334,22 @@ function CalcSidePanel({
   const actualStats = useMemo(() => (pokemon ? calculateActualStats(pokemon.base_stats, state.level, natureEntry, state.ivs, state.evs) : null), [pokemon, state.level, natureEntry, state.ivs, state.evs]);
   const totalEvs = getTotalEvs(state.evs);
   const evOverflow = totalEvs > 510;
+  const transformTarget = resolveHeldItemTransformation(bundle, state.pokemonSlug, state.heldItem);
+  const canRevertBase = Boolean(
+    !transformTarget &&
+    pokemon &&
+    (pokemon.is_mega || pokemon.is_battle_only) &&
+    pokemon.species_slug in bundle.pokemon &&
+    pokemon.species_slug !== state.pokemonSlug
+  );
+  const showAbilityOn = Boolean(state.ability && CONDITIONAL_ABILITIES.has(state.ability));
+  const isAbilityActive =
+    state.abilityOn ??
+    (bundle.meta.id.startsWith("radical-red") && (state.ability === "intrepid-sword" || state.ability === "dauntless-shield"));
+  const showUseZ = Boolean(
+    state.heldItem &&
+    (bundle.items[state.heldItem]?.category === "z-crystals" || state.heldItem.endsWith("ium-z"))
+  );
 
   return (
     <section className={`h-full rounded-xl border bg-white shadow-xs ${THEME[side].border} p-4 space-y-3`}>
@@ -361,6 +381,24 @@ function CalcSidePanel({
               <button type="button" onClick={() => onOpenTab("pokemon", state.pokemonSlug, pokemon.display_name)} className="inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-slate-900 transition hover:text-indigo-600"><span>{pokemon.display_name}</span><ExternalLink className="h-3 w-3 text-slate-400" /></button>
             ) : <span className="text-sm font-semibold text-slate-900">{pokemon?.display_name ?? (fmtFallback(state.pokemonSlug) || "Unknown")}</span>}
             <div className="flex items-center gap-1">{(pokemon?.types ?? []).map((t) => <TypeBadge key={t} type={t} size="xs" onClick={onOpenTab ? () => onOpenTab("type", t, bundle.types[t]?.name ?? fmtFallback(t)) : undefined} />)}</div>
+            {transformTarget && (
+              <button
+                type="button"
+                onClick={() => set({ pokemonSlug: transformTarget, ability: bundle.pokemon[transformTarget]?.abilities[0] ?? state.ability })}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              >
+                Mega / Form
+              </button>
+            )}
+            {canRevertBase && pokemon && (
+              <button
+                type="button"
+                onClick={() => set({ pokemonSlug: pokemon.species_slug, ability: bundle.pokemon[pokemon.species_slug]?.abilities[0] ?? state.ability })}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Base Form
+              </button>
+            )}
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1 text-xs text-slate-600"><span className="font-medium">Lv.</span><BufferedNumberInput value={state.level} min={1} max={100} fallback={1} onCommit={(level) => set({ level })} ariaLabel={aria("level")} className={NUM_CLS} /></label>
@@ -385,10 +423,36 @@ function CalcSidePanel({
       )}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Ability</span><FilterableCombobox ariaLabel={aria("ability")} value={state.ability ?? ""} options={abilityComboOptions} onChange={(v) => set({ ability: v || null })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
+        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Ability</span><FilterableCombobox ariaLabel={aria("ability")} value={state.ability ?? ""} options={abilityComboOptions} onChange={(v) => set({ ability: v || null, abilityOn: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
         <label className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Nature</span><select aria-label={aria("nature")} value={state.nature ?? "hardy"} onChange={(e) => set({ nature: e.target.value || null })} className={`w-full ${SELECT_CLS}`}>{natureOptions}</select></label>
-        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Held Item</span><FilterableCombobox ariaLabel={aria("held item")} value={state.heldItem ?? ""} options={itemComboOptions} onChange={(v) => set({ heldItem: v || null })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
+        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Held Item</span><FilterableCombobox ariaLabel={aria("held item")} value={state.heldItem ?? ""} options={itemComboOptions} onChange={(v) => set({ heldItem: v || null, useZ: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
       </div>
+      {(showAbilityOn || showUseZ) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {showAbilityOn && (
+            <button
+              type="button"
+              aria-pressed={isAbilityActive}
+              onClick={() => set({ abilityOn: !isAbilityActive })}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition ${isAbilityActive ? THEME[side].chipActive : THEME[side].chipIdle}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${isAbilityActive ? "bg-current" : "bg-slate-400"}`} aria-hidden="true" />
+              Ability Active
+            </button>
+          )}
+          {showUseZ && (
+            <button
+              type="button"
+              aria-pressed={Boolean(state.useZ)}
+              onClick={() => set({ useZ: !state.useZ })}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition ${state.useZ ? THEME[side].chipActive : THEME[side].chipIdle}`}
+            >
+              <Zap className="h-3 w-3" aria-hidden="true" />
+              Z-Move
+            </button>
+          )}
+        </div>
+      )}
 
       <div>
         <div className="mb-1 flex items-center justify-between">
