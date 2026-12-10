@@ -217,6 +217,7 @@ const SMOGON_NAME_EQUIVALENTS: Record<string, string> = {
   "cash-splash": "Water Bubble",
   "necrozium-z": "Ultranecrozium Z",
 };
+const GEN3_SPECIAL_TYPES = new Set(["fire", "water", "grass", "electric", "ice", "psychic", "dragon", "dark"]);
 const MOLD_BREAKER_ABILITIES = new Set(["mold-breaker", "teravolt", "turboblaze"]);
 const CRIT_IMMUNE_ABILITIES = new Set(["battle-armor", "shell-armor"]);
 const KICKING_MOVES = new Set([
@@ -418,7 +419,9 @@ function buildSmogonPokemon(
           overrides: {
             baseStats: {
               hp: entry.base_stats.hp, atk: entry.base_stats.attack, def: entry.base_stats.defense,
-              spa: entry.base_stats.sp_atk, spd: entry.base_stats.sp_def, spe: entry.base_stats.speed,
+              // Gen 1 has a single Special stat used for both attacking and defending.
+              spa: entry.base_stats.sp_atk, spd: gen.num === 1 ? entry.base_stats.sp_atk : entry.base_stats.sp_def,
+              spe: entry.base_stats.speed,
             },
             types: overrideTypes,
           },
@@ -457,6 +460,32 @@ function buildSmogonPokemon(
   const hpPercent = clampInt(state.curHpPercent, 1, 100);
   if (hpPercent < 100) mon.originalCurHP = Math.max(1, Math.round((mon.maxHP() * hpPercent) / 100));
   return mon;
+}
+
+function buildBundleTypeChartGen(gen: SmogonGeneration, bundle: GameBundle): SmogonGeneration {
+  const g6 = Generations.get(6);
+  const typeNames = [...VALID_SMOGON_TYPES].filter((t) => t !== "Stellar");
+  const cache = new Map<string, ReturnType<SmogonGeneration["types"]["get"]>>();
+  const wrappedTypes = Object.create(gen.types) as SmogonGeneration["types"];
+  wrappedTypes.get = (id) => {
+    if (cache.has(id)) return cache.get(id);
+    const base = gen.types.get(id) ?? g6.types.get(id);
+    const rel = bundle.types[id]?.damage_relations;
+    let out = base;
+    if (base && rel) {
+      const effectiveness: Record<string, number> = { ...base.effectiveness };
+      for (const name of typeNames) {
+        const slug = toID(name);
+        effectiveness[name] = rel.no_damage_to.includes(slug) ? 0
+          : rel.double_damage_to.includes(slug) ? 2
+          : rel.half_damage_to.includes(slug) ? 0.5 : 1;
+      }
+      out = { ...base, effectiveness } as typeof base;
+    }
+    cache.set(id, out);
+    return out;
+  };
+  return Object.create(gen, { types: { value: wrappedTypes } }) as SmogonGeneration;
 }
 
 function buildMoveGenWithG9Fallback(gen: SmogonGeneration): SmogonGeneration {
@@ -567,7 +596,8 @@ function normalizeRolls(damage: number | number[] | number[][]): number[] {
     const flat = damage as number[];
     if (flat.length === ROLL_COUNT) return [...flat];
     if (flat.length === 1) return fillRolls(flat[0]);
-    return Array.from({ length: ROLL_COUNT }, (_, i) => flat[Math.min(Math.floor((i * flat.length) / ROLL_COUNT), flat.length - 1)] ?? 0);
+    // Gen 1-2 have 39 rolls: sample evenly while keeping both the true min and true max.
+    return Array.from({ length: ROLL_COUNT }, (_, i) => flat[Math.round((i * (flat.length - 1)) / (ROLL_COUNT - 1))] ?? 0);
   }
   const hits = damage as number[][];
   return Array.from({ length: ROLL_COUNT }, (_, r) =>
@@ -624,11 +654,15 @@ function calculateSingleMove(
   const isRR = bundle.meta.id.startsWith("radical-red");
   const isHiddenPower = moveSlug === "hidden-power" || toID(moveSlug) === "hiddenpower";
   const hiddenPower = isHiddenPower
-    ? Stats.getHiddenPower(Generations.get((mechanicsGen <= 5 ? 4 : 6) as GenerationNum), attacker.ivs)
+    ? Stats.getHiddenPower(Generations.get((mechanicsGen <= 2 ? 2 : mechanicsGen <= 5 ? 4 : 6) as GenerationNum), attacker.ivs)
     : null;
   const preMoveType = hiddenPower ? hiddenPower.type.toLowerCase() : rawMoveType;
 
   let effectiveCategory: MoveCategory = rawCategory;
+  // Gen 1-3: physical/special is decided by the move's type, and Hidden Power's type comes from IVs/DVs.
+  if (hiddenPower && mechanicsGen <= 3) {
+    effectiveCategory = GEN3_SPECIAL_TYPES.has(preMoveType) ? "special" : "physical";
+  }
   if (moveSlug === "draco-barrage") {
     const effAtk = getModifiedStat(attacker.rawStats.atk, attacker.boosts.atk);
     const effSpa = getModifiedStat(attacker.rawStats.spa, attacker.boosts.spa);
@@ -707,11 +741,6 @@ function calculateSingleMove(
       needsDefenderWrap = true;
     }
 
-    if (mechanicsGen <= 4 && (moveSlug === "explosion" || moveSlug === "self-destruct")) {
-      defenderPatch.halveDef = true;
-      needsDefenderWrap = true;
-    }
-
     if (defAbility === "self-sufficient" && !calcDefender.item && moveSlug !== "knock-off" && moveSlug !== "poltergeist") {
       defenderPatch.item = "Leftovers" as Pokemon["item"];
       needsDefenderWrap = true;
@@ -773,12 +802,8 @@ function calculateSingleMove(
         ? computeTypeEffectiveness(bundle, effectiveMoveType, dracoNoFairyTypes)
         : computeTypeEffectiveness(bundle, effectiveMoveType, defenderTypes);
 
-    // Gen 4 + Fairy (e.g. Renegade Platinum): Gen 6 engine runs 1.5x crits, Gen 4 crits are 2.0x (and Sniper 3.0x).
-    const isGen4FairyCrit =
-      mechanicsGen === 4 && "fairy" in bundle.types && isCrit &&
-      (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility));
-    if (isGen4FairyCrit) {
-      customMult *= 4 / 3;
+    // Gen 4 + Fairy (e.g. Renegade Platinum): the Gen 4 engine applies 2x crits (3x Sniper) natively; just label it.
+    if (mechanicsGen === 4 && "fairy" in bundle.types && isCrit && (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility))) {
       notes.push("Gen 4 2x crit");
     }
 
@@ -786,11 +811,6 @@ function calculateSingleMove(
     if (attackerState.status === "fbt" && effectiveCategory === "special") {
       floorHalfCount += 1;
       notes.push("Frostbite");
-    }
-    // Gen <= 5 Burned Facade: Gen 6 engine skipped Burn's 0.5x reduction.
-    if (mechanicsGen <= 5 && moveSlug === "facade" && attackerState.status === "brn" && atkAbility !== "guts") {
-      floorHalfCount += 1;
-      notes.push("Burned Facade");
     }
 
     // Radical Red custom abilities
@@ -898,6 +918,8 @@ function calculateSingleMove(
     let koText = result.kochance(false).text || "—";
     let fullDesc = result.fullDesc("%", false);
     if (usedThiefSwap) fullDesc = fullDesc.replace("Thief", moveName);
+    // Notes that only label engine-native behaviour (no custom multiplier) still belong in the description.
+    if (notes.length > 0) fullDesc = fullDesc.replace(/: (?=\d)/, ` [${notes.join(", ")}]: `);
     if (defenderState.status === "fbt") {
       koText = computeScaledKoText(rawRolls, defender.originalCurHP);
       fullDesc = fullDesc.replace(/\s+after poison damage/g, "");
@@ -924,6 +946,8 @@ const WEATHER_SPEED_ABILITIES: ReadonlyArray<[CalcWeather, string, string]> = [
   ["Rain", "Swift Swim", "swift-swim"], ["Sun", "Chlorophyll", "chlorophyll"],
   ["Sand", "Sand Rush", "sand-rush"], ["Hail", "Slush Rush", "slush-rush"], ["Snow", "Slush Rush", "slush-rush"],
 ];
+// Gen 1-2 stat stage drops use fixed percentages (66/50/40/33/28/25%), not 2/(2+n).
+const GEN12_DROP_NUMERATORS = [100, 66, 50, 40, 33, 28, 25];
 const hasWeatherSuppressState = (state: CalcPokemonState): boolean =>
   state.ability === "cloud-nine" || state.ability === "air-lock";
 
@@ -932,7 +956,8 @@ function computeEffectiveSpeed(
 ): number {
   let speed = mon.stats.spe;
   const boost = clampInt(state.boosts.speed, -6, 6);
-  if (boost > 0) speed = Math.floor((speed * (2 + boost)) / 2);
+  if (genNum <= 2 && boost < 0) speed = Math.max(1, Math.floor((speed * GEN12_DROP_NUMERATORS[-boost]) / 100));
+  else if (boost > 0) speed = Math.floor((speed * (2 + boost)) / 2);
   else if (boost < 0) speed = Math.floor((speed * 2) / (2 - boost));
 
   if (WEATHER_SPEED_ABILITIES.some(([w, n, s]) => weather === w && (mon.hasAbility(n) || state.ability === s))) speed *= 2;
@@ -962,9 +987,12 @@ function computeEffectiveSpeed(
 export function calculateMatchup(
   bundle: GameBundle, player: CalcPokemonState, opponent: CalcPokemonState, field: CalcFieldState = DEFAULT_FIELD_STATE,
 ): MatchupCalcResult {
-  const rawGen = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9);
-  const genNum = (rawGen < 6 && "fairy" in bundle.types ? 6 : rawGen) as GenerationNum;
-  const gen = Generations.get(genNum);
+  const genNum = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9) as GenerationNum;
+  // Pre-Gen 6 games with an added Fairy type (e.g. Renegade Platinum) keep their own generation's damage
+  // formula; only the type chart is taken from the bundle so Fairy matchups resolve.
+  const gen = genNum < 6 && "fairy" in bundle.types
+    ? buildBundleTypeChartGen(Generations.get(genNum), bundle)
+    : Generations.get(genNum);
   const isRR = bundle.meta.id.startsWith("radical-red");
   const activeWeather: CalcWeather = hasWeatherSuppressState(player) || hasWeatherSuppressState(opponent) ? "" : field.weather;
   const playerMon = buildSmogonPokemon(gen, bundle, player, activeWeather, field.terrain);

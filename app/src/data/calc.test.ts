@@ -1546,3 +1546,122 @@ describe("Radical Red & Radical Red Hardcore calc accuracy", () => {
     expect(pzUpgradeSpeed).toBe(Math.floor(pzBaseSpeed * 1.5));
   });
 });
+
+describe("generation-accurate engine handling (bughunt)", () => {
+  const redBundle = loadTestBundle("red");
+  const crystalBundle = loadTestBundle("crystal");
+  const emeraldBundle = loadTestBundle("emerald");
+  const blackBundle = loadTestBundle("black");
+  const renPlatBundle = loadTestBundle("renegade-platinum");
+  const ZERO_BOOSTS_SPEED = (speed: number) => ({ ...ZERO_BOOSTS, speed });
+  // Lv. 50, 0 IV / 0 EV / neutral nature stats (Gen 3+), and 0 DV / 0 Stat Exp stats (Gen 1-2).
+  const stat50 = (base: number, iv = 0) => Math.floor(((2 * base + iv) * 50) / 100) + 5;
+  // Gen 4 damage formula (DPP): base damage -> pre-random mods (floored) -> +2 -> crit -> random -> STAB -> type.
+  const gen4Rolls = (bp: number, atk: number, def: number, o: { pre?: number[]; crit?: number; stab?: number; eff?: number } = {}) => {
+    let base = Math.floor(Math.floor((22 * bp * atk) / 50) / def);
+    for (const m of o.pre ?? []) base = Math.floor(base * m);
+    base = (base + 2) * (o.crit ?? 1);
+    return Array.from({ length: 16 }, (_, i) => {
+      let d = Math.floor((base * (85 + i)) / 100);
+      d = Math.floor(d * (o.stab ?? 1));
+      return Math.max(1, Math.floor(d * (o.eff ?? 1)));
+    });
+  };
+
+  it("halves Defense exactly once for Explosion in vanilla Gen 1 and Gen 4 engines", () => {
+    const golemPt = { ...buildCalcStateFromPokemon(platinumBundle, "golem", 50), ability: "rock-head", moves: ["explosion"] };
+    const snorlaxPt = { ...buildCalcStateFromPokemon(platinumBundle, "snorlax", 50), ability: "immunity" };
+    const pt = calculateMatchup(platinumBundle, golemPt, snorlaxPt).playerMoves[0];
+    const ptAtk = stat50(platinumBundle.pokemon.golem.base_stats.attack);
+    const ptDef = Math.floor(stat50(platinumBundle.pokemon.snorlax.base_stats.defense) / 2);
+    // Golem 115 Atk vs Snorlax 70 Def -> 35: floor(floor(22*250*115/50)/35) + 2 = 363
+    expect(pt.rolls).toEqual(gen4Rolls(250, ptAtk, ptDef));
+    expect([pt.minDamage, pt.maxDamage]).toEqual([308, 363]);
+
+    const golemRed = { ...buildCalcStateFromPokemon(redBundle, "golem", 50), moves: ["explosion"] };
+    const red = calculateMatchup(redBundle, golemRed, buildCalcStateFromPokemon(redBundle, "snorlax", 50)).playerMoves[0];
+    // Gen 1: floor(floor(22 * 170 * A / floor(D / 2)) / 50) + 2, random 217-255 / 255.
+    const redAtk = stat50(redBundle.pokemon.golem.base_stats.attack);
+    const redDef = Math.floor(stat50(redBundle.pokemon.snorlax.base_stats.defense) / 2);
+    const redMax = Math.floor(Math.floor((22 * 170 * redAtk) / redDef) / 50) + 2;
+    expect(red.maxDamage).toBe(redMax);
+    expect(red.minDamage).toBe(Math.floor((redMax * 217) / 255));
+    // 16 displayed rolls are sampled from Gen 1-2's 39 rolls but keep the true endpoints.
+    expect(red.rolls[0]).toBe(red.minDamage);
+    expect(red.rolls[15]).toBe(red.maxDamage);
+  });
+
+  it("applies Burn to Facade exactly once in Gen 3 and Gen 5 engines", () => {
+    // Snorlax (115 Atk) burned Facade (140 BP) vs Golem (135 Def), STAB, Normal vs Rock/Ground = 0.5x.
+    for (const [bundle, expected] of [[emeraldBundle, [17, 21]], [blackBundle, [16, 20]]] as const) {
+      const snorlax = { ...buildCalcStateFromPokemon(bundle, "snorlax", 50), ability: "thick-fat", moves: ["facade"], status: "brn" as const };
+      const golem = { ...buildCalcStateFromPokemon(bundle, "golem", 50), ability: "rock-head" };
+      expect(bundle.pokemon.golem.base_stats.defense).toBe(130);
+      const res = calculateMatchup(bundle, snorlax, golem).playerMoves[0];
+      expect([res.minDamage, res.maxDamage]).toEqual(expected);
+    }
+  });
+
+  it("uses the Gen 4 damage formula (not Gen 6) for Renegade Platinum, including 2x crits", () => {
+    const togekiss = { ...buildCalcStateFromPokemon(renPlatBundle, "togekiss", 50), ability: "serene-grace", moves: ["moonblast"] };
+    const snorlax = { ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50), ability: "immunity" };
+    const crit = calculateMatchup(renPlatBundle, togekiss, snorlax, { ...DEFAULT_FIELD_STATE, isCrit: true }).playerMoves[0];
+    // 125 SpA vs 115 SpD, 95 BP: floor(floor(22*95*125/50)/115) + 2 = 47, x2 crit = 94, STAB 1.5 -> 118-141
+    expect(crit.rolls).toEqual(gen4Rolls(95, 125, 115, { crit: 2, stab: 1.5 }));
+    expect([crit.minDamage, crit.maxDamage]).toEqual([118, 141]);
+
+    // Rain applies before the +2 and is floored in Gen 4 (Gen 6 engine gave 84-100).
+    const kyogre = { ...buildCalcStateFromPokemon(renPlatBundle, "kyogre", 50), ability: "drizzle", moves: ["surf"] };
+    const blissey = { ...buildCalcStateFromPokemon(renPlatBundle, "blissey", 50), ability: "natural-cure" };
+    const rain = calculateMatchup(renPlatBundle, kyogre, blissey, { ...DEFAULT_FIELD_STATE, weather: "Rain" }).playerMoves[0];
+    const surfBp = renPlatBundle.moves.surf.power ?? 0;
+    expect(rain.rolls).toEqual(gen4Rolls(surfBp, stat50(150), stat50(135), { pre: [1.5], stab: 1.5 }));
+    expect([rain.minDamage, rain.maxDamage]).toEqual([84, 99]);
+
+    // Fairy type chart still applies on the Gen 4 engine.
+    const dragonite = { ...buildCalcStateFromPokemon(renPlatBundle, "dragonite", 50), ability: "inner-focus", moves: ["dragon-claw"] };
+    expect(calculateMatchup(renPlatBundle, dragonite, togekiss).playerMoves[0].maxDamage).toBe(0);
+  });
+
+  it("derives Gen 2-3 Hidden Power type, power, and physical/special category correctly", () => {
+    const snorlaxEm = { ...buildCalcStateFromPokemon(emeraldBundle, "snorlax", 50), ability: "immunity" };
+    const alakazamEm = { ...buildCalcStateFromPokemon(emeraldBundle, "alakazam", 50), moves: ["hidden-power"], ivs: { ...MAX_IV_SPREAD } };
+    const em = calculateMatchup(emeraldBundle, alakazamEm, snorlaxEm).playerMoves[0];
+    // Dark is a special type in Gen 3: 155 SpA vs 115 SpD, 70 BP -> floor(floor(22*70*155/115)/50) + 2 = 43
+    expect([em.moveType, em.category]).toEqual(["dark", "special"]);
+    expect([em.minDamage, em.maxDamage]).toEqual([36, 43]);
+
+    const snorlaxCr = buildCalcStateFromPokemon(crystalBundle, "snorlax", 50);
+    const alakazamCr = { ...buildCalcStateFromPokemon(crystalBundle, "alakazam", 50), moves: ["hidden-power"], ivs: { ...MAX_IV_SPREAD } };
+    const cr = calculateMatchup(crystalBundle, alakazamCr, snorlaxCr).playerMoves[0];
+    // All DVs 15 -> Hidden Power Dark 70 (Gen 2 DV formula), special: 155 SpA vs 115 SpD -> max 43, min floor(43*217/255)
+    expect([cr.moveType, cr.category]).toEqual(["dark", "special"]);
+    expect([cr.minDamage, cr.maxDamage]).toEqual([36, 43]);
+
+    // Atk DV 13 / Def DV 8 / Spe DV 12 / Spc DV 8 -> type 4*(13%4)+(8%4) = Rock, power floor((5*15+0)/2)+31 = 68, physical.
+    const dvSpread = { hp: 16, attack: 26, defense: 16, sp_atk: 16, sp_def: 16, speed: 24 };
+    const rock = calculateMatchup(crystalBundle, { ...alakazamCr, ivs: dvSpread }, snorlaxCr).playerMoves[0];
+    expect([rock.moveType, rock.category]).toEqual(["rock", "physical"]);
+    expect(rock.fullDesc).toContain("Hidden Power Rock");
+  });
+
+  it("uses the single Gen 1 Special stat for special defense", () => {
+    const jolteon = { ...buildCalcStateFromPokemon(redBundle, "jolteon", 50), moves: ["thunderbolt"] };
+    const snorlax = buildCalcStateFromPokemon(redBundle, "snorlax", 50);
+    const res = calculateMatchup(redBundle, jolteon, snorlax).playerMoves[0];
+    const spc = (slug: string) => stat50(redBundle.pokemon[slug].base_stats.sp_atk);
+    // floor(floor(22*95*SpcA/SpcD)/50) + 2, STAB 1.5, then random 217-255/255.
+    const max = Math.floor((Math.floor(Math.floor((22 * 95 * spc("jolteon")) / spc("snorlax")) / 50) + 2) * 1.5);
+    expect(res.maxDamage).toBe(max);
+    expect(res.minDamage).toBe(Math.floor((max * 217) / 255));
+  });
+
+  it("uses Gen 1-2 percentage stat-drop multipliers for Speed", () => {
+    const jolteon = { ...buildCalcStateFromPokemon(redBundle, "jolteon", 50), ivs: { ...MAX_IV_SPREAD } };
+    const snorlax = buildCalcStateFromPokemon(redBundle, "snorlax", 50);
+    // DV 15 Jolteon: floor((130+15)*2*50/100) + 5 = 150; -1 = floor(150*66/100) = 99 (not floor(150*2/3) = 100)
+    expect(calculateMatchup(redBundle, jolteon, snorlax).playerSpeed).toBe(150);
+    expect(calculateMatchup(redBundle, { ...jolteon, boosts: ZERO_BOOSTS_SPEED(-1) }, snorlax).playerSpeed).toBe(99);
+    expect(calculateMatchup(redBundle, { ...jolteon, boosts: ZERO_BOOSTS_SPEED(-5) }, snorlax).playerSpeed).toBe(42);
+  });
+});
