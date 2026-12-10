@@ -531,8 +531,11 @@ describe("ROM hack calc accuracy patches", () => {
       baseDefender,
     ).playerMoves[0].maxDamage;
 
-    expect(felinePsychic).toBe(basePsychic * 2);
-    expect(sagePsychic).toBe(Math.round(basePsychic * 1.5));
+    // Both are Sp. Atk stat modifiers applied inside the damage formula (not multipliers on the finished
+    // roll), so the result is slightly below 2x / 1.5x of the base roll because of the formula's "+2" and floors.
+    expect(basePsychic).toBe(57);
+    expect(felinePsychic).toBe(111);
+    expect(sagePsychic).toBe(84);
 
     // Striker (1.3x kicking moves)
     const kickBase: CalcPokemonState = {
@@ -546,7 +549,8 @@ describe("ROM hack calc accuracy patches", () => {
       { ...kickBase, ability: "striker" },
       baseDefender,
     ).playerMoves[0].maxDamage;
-    expect(kickStriker).toBe(Math.round(kickNormal * 1.3));
+    // Striker is a 1.3x base-power modifier (5325/4096) inside the formula, not a multiplier on the roll.
+    expect(kickStriker).toBe(89);
 
     // Bull Rush (1.2x power & 1.5x Speed)
     const bullNormal = calculateMatchup(radRedBundle, kickBase, baseDefender);

@@ -345,6 +345,7 @@ function wrapPokemonClone(
     item?: Pokemon["item"];
     halveDef?: boolean;
     abilityStandIns?: string[][];
+    abilityOn?: boolean;
   },
 ): Pokemon {
   const applyStandIns = (c: Pokemon) => {
@@ -360,6 +361,7 @@ function wrapPokemonClone(
   if (patch.clearAbility) next.ability = undefined;
   if (patch.status !== undefined) next.status = patch.status;
   if (patch.item !== undefined) next.item = patch.item;
+  if (patch.abilityOn !== undefined) next.abilityOn = patch.abilityOn;
   applyStandIns(next);
   const origClone = next.clone.bind(next);
   next.clone = () => {
@@ -372,6 +374,7 @@ function wrapPokemonClone(
       c.rawStats.def = Math.max(1, Math.floor(c.rawStats.def * 0.5));
       c.stats.def = Math.max(1, Math.floor(c.stats.def * 0.5));
     }
+    if (patch.abilityOn !== undefined) c.abilityOn = patch.abilityOn;
     applyStandIns(c);
     return c;
   };
@@ -389,16 +392,32 @@ function wrapPokemonClone(
  * - Primal Armor: 0.5x final modifier on super-effective hits. Native slot: the defender-ability final modifier
  *   (Multiscale / Fluffy / Punk Rock / Ice Scales / Filter, finalMod 2048 for the half-damage ones), so it is
  *   reproduced with Ice Scales (special hits), Aura Guard (contact hits) or Punk Rock (sound hits).
+ * - Feline Prowess: doubles Sp. Atk -> the 8192 attack modifier of an active Stakeout (special moves only).
+ * - Sage Power: 1.5x Sp. Atk -> the 6144 attack modifier of an active Plus / Minus (special moves only).
+ * - Striker: 1.3x base power of kicking moves -> the 5325 base-power modifier of an active Analytic.
  */
 interface RRStandInPlan {
   defenderStandIns: string[][];
+  attackerStandIns: string[][];
   forceSoundFlag: boolean;
   handled: Set<string>;
 }
 
-function planRRAbilityStandIns(defAbility: string, engineMove: Move, attacker: Pokemon, typeEff: number): RRStandInPlan {
-  const plan: RRStandInPlan = { defenderStandIns: [], forceSoundFlag: false, handled: new Set() };
+function planRRAbilityStandIns(
+  atkAbility: string, defAbility: string, moveSlug: string, engineMove: Move, attacker: Pokemon, typeEff: number,
+): RRStandInPlan {
+  const plan: RRStandInPlan = { defenderStandIns: [], attackerStandIns: [], forceSoundFlag: false, handled: new Set() };
   const isSpecial = engineMove.category === "Special";
+  if (atkAbility === "feline-prowess" && isSpecial) {
+    plan.attackerStandIns.push(["Stakeout"]);
+    plan.handled.add(atkAbility);
+  } else if (atkAbility === "sage-power" && isSpecial) {
+    plan.attackerStandIns.push(["Plus", "Minus"]);
+    plan.handled.add(atkAbility);
+  } else if (atkAbility === "striker" && KICKING_MOVES.has(moveSlug)) {
+    plan.attackerStandIns.push(["Analytic"]);
+    plan.handled.add(atkAbility);
+  }
   if (defAbility === "primal-armor" && typeEff > 1) {
     if (isSpecial) {
       plan.defenderStandIns.push(["Ice Scales"]);
@@ -859,10 +878,16 @@ function calculateSingleMove(
     // Radical Red custom abilities that map exactly onto a native engine modifier are re-run through the
     // engine so the modifier is chained at its real stage instead of scaling the final rolls.
     const standIns = mechanicsGen >= 7 && isRR
-      ? planRRAbilityStandIns(defAbility, result.move, calcAttacker, effectiveTypeEff)
+      ? planRRAbilityStandIns(atkAbility, defAbility, moveSlug, result.move, calcAttacker, effectiveTypeEff)
       : null;
     if (standIns && standIns.handled.size > 0) {
-      const standInDefender = wrapPokemonClone(calcDefender, { abilityStandIns: standIns.defenderStandIns });
+      const standInDefender = standIns.defenderStandIns.length > 0
+        ? wrapPokemonClone(calcDefender, { abilityStandIns: standIns.defenderStandIns })
+        : calcDefender;
+      // The attacker stand-ins are all "ability is active" modifiers, so the engine also needs abilityOn.
+      const standInAttacker = standIns.attackerStandIns.length > 0
+        ? wrapPokemonClone(calcAttacker, { abilityStandIns: standIns.attackerStandIns, abilityOn: true })
+        : calcAttacker;
       let standInMove = smogonMove;
       if (standIns.forceSoundFlag) {
         standInMove = smogonMove.clone();
@@ -870,7 +895,7 @@ function calculateSingleMove(
         standInMove.flags = flags;
         standInMove.overrides = { ...(standInMove.overrides ?? {}), flags };
       }
-      result = calculate(calcGen, calcAttacker, standInDefender, standInMove, calcField);
+      result = calculate(calcGen, standInAttacker, standInDefender, standInMove, calcField);
       effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
       effectiveTypeEff = typeEffAgainstDefender(effectiveMoveType);
     }
@@ -900,14 +925,13 @@ function calculateSingleMove(
       notes.push("Frostbite");
     }
 
-    // Radical Red custom abilities still modelled as final-roll multipliers. Feline Prowess / Sage Power are
-    // described as Sp. Atk stat modifiers and Striker as a base-power modifier, but the existing calc.test.ts
-    // expectations pin the final-roll behaviour, so they are intentionally left unchanged for now.
+    // Radical Red custom abilities. Feline Prowess / Sage Power (Sp. Atk modifiers) and Striker (base-power
+    // modifier) are normally applied inside the engine via stand-ins; the multiplier is only a fallback.
     if (atkAbility === "feline-prowess" && effectiveCategory === "special") {
-      customMult *= 2;
+      if (!standInHandled(atkAbility)) customMult *= 2;
       notes.push("Feline Prowess");
     } else if (atkAbility === "sage-power" && effectiveCategory === "special") {
-      customMult *= 1.5;
+      if (!standInHandled(atkAbility)) customMult *= 1.5;
       notes.push("Sage Power");
     }
     if (atkAbility === "bull-rush" || atkAbility === "quill-rush") {
@@ -915,7 +939,7 @@ function calculateSingleMove(
       notes.push(atkAbility === "bull-rush" ? "Bull Rush" : "Quill Rush");
     }
     if (atkAbility === "striker" && KICKING_MOVES.has(moveSlug)) {
-      customMult *= 1.3;
+      if (!standInHandled(atkAbility)) customMult *= 1.3;
       notes.push("Striker");
     }
     if (atkAbility === "fatal-precision" && effectiveTypeEff > 1) {
