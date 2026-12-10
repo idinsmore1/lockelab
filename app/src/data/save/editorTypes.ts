@@ -100,6 +100,8 @@ export interface SaveEditPatch {
 
 export interface SaveWriteContext {
   activeGameId?: string;
+  /** Bundle `meta.version`: the base game (also set on ROM hacks), e.g. "firered" or "leafgreen". */
+  baseVersion?: string;
   baseGeneration?: number;
   mechanicsGeneration?: number | null;
   /** Default-form base stats per National Dex species. */

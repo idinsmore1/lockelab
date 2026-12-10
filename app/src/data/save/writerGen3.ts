@@ -627,9 +627,30 @@ function patchGen3PokemonStruct(
   };
 }
 
+/**
+ * Gen 3 has no form field: Deoxys's forme (and so its stats) is fixed by the cartridge —
+ * Normal in Ruby/Sapphire, Attack in FireRed, Defense in LeafGreen, Speed in Emerald.
+ * FireRed and LeafGreen saves are indistinguishable, so that case relies on the run's base game.
+ */
+const GEN3_DEOXYS_BASE_STATS = {
+  normal: { hp: 50, attack: 150, defense: 50, sp_atk: 150, sp_def: 50, speed: 150, bst: 600 },
+  attack: { hp: 50, attack: 180, defense: 20, sp_atk: 180, sp_def: 20, speed: 150, bst: 600 },
+  defense: { hp: 50, attack: 70, defense: 160, sp_atk: 70, sp_def: 160, speed: 90, bst: 600 },
+  speed: { hp: 50, attack: 95, defense: 90, sp_atk: 95, sp_def: 90, speed: 180, bst: 600 },
+} as const;
+
+function gen3DeoxysBaseStats(variant: Gen3Variant, ctx: SaveWriteContext | undefined) {
+  if (variant === "rs") return GEN3_DEOXYS_BASE_STATS.normal;
+  if (variant === "emerald") return GEN3_DEOXYS_BASE_STATS.speed;
+  if (ctx?.baseVersion === "firered") return GEN3_DEOXYS_BASE_STATS.attack;
+  if (ctx?.baseVersion === "leafgreen") return GEN3_DEOXYS_BASE_STATS.defense;
+  return null;
+}
+
 function finalizePartyMonBytes(
   outcome: PatchedMonOutcome,
   ctx: SaveWriteContext | undefined,
+  variant: Gen3Variant,
 ): Uint8Array {
   const partyBuf = new Uint8Array(100);
   partyBuf.set(outcome.structBytes.subarray(0, outcome.wasParty ? 100 : 80), 0);
@@ -646,7 +667,18 @@ function finalizePartyMonBytes(
   if (!outcome.wasParty || outcome.statsChanged) {
     const oldCurHp = outcome.wasParty ? pView.getUint16(0x56, true) : 0;
     const oldMaxHp = outcome.wasParty ? pView.getUint16(0x58, true) : 0;
-    const baseStats = ctx?.baseStatsByNationalId?.[outcome.speciesNationalId];
+    const isDeoxys = outcome.speciesNationalId === 386;
+    const deoxysStats = isDeoxys ? gen3DeoxysBaseStats(variant, ctx) : null;
+    if (isDeoxys && !deoxysStats) {
+      // FireRed vs LeafGreen unknown: never write stats for the wrong forme.
+      if (!outcome.wasParty) {
+        throw new SaveParseError(
+          "Cannot move Deoxys into the party: its forme depends on whether this is FireRed or LeafGreen, which could not be determined. Move it in-game instead.",
+        );
+      }
+      return partyBuf;
+    }
+    const baseStats = deoxysStats ?? ctx?.baseStatsByNationalId?.[outcome.speciesNationalId];
     const computed = computeGen3PlusPartyStats(
       baseStats,
       outcome.ivs,
@@ -765,10 +797,10 @@ function applyPokemonEdits(
 
       const moveTo = edit.moveTo;
       if (!moveTo || (moveTo.isParty && moveTo.partySlot === currentPartyIdx)) {
-        partySlots[currentPartyIdx] = finalizePartyMonBytes(outcome, ctx);
+        partySlots[currentPartyIdx] = finalizePartyMonBytes(outcome, ctx, layout.variant);
       } else if (moveTo.isParty) {
         const clampedTarget = Math.max(0, Math.min(partySlots.length - 1, moveTo.partySlot));
-        const updatedPartyMon = finalizePartyMonBytes(outcome, ctx);
+        const updatedPartyMon = finalizePartyMonBytes(outcome, ctx, layout.variant);
         partySlots.splice(currentPartyIdx, 1);
         partySlots.splice(clampedTarget, 0, updatedPartyMon);
         // Remap remaining party indices
@@ -839,7 +871,7 @@ function applyPokemonEdits(
         if (partySlots.length >= 6) {
           throw new SaveParseError("Party is full (maximum 6 Pokémon).");
         }
-        const newPartyMon = finalizePartyMonBytes(outcome, ctx);
+        const newPartyMon = finalizePartyMonBytes(outcome, ctx, layout.variant);
         const insertIdx = Math.max(0, Math.min(partySlots.length, moveTo.partySlot));
         partySlots.splice(insertIdx, 0, newPartyMon);
         for (const [origIdx, curIdx] of partyIndexMap.entries()) {

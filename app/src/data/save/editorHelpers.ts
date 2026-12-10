@@ -593,6 +593,7 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
   }
   return {
     activeGameId: bundle.meta.id,
+    baseVersion: bundle.meta.version,
     baseGeneration: bundle.meta.generation,
     mechanicsGeneration: bundle.meta.mechanics_generation ?? null,
     baseStatsByNationalId,

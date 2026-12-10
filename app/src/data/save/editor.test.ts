@@ -1322,6 +1322,32 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     const res2 = applySaveEdits(snap2, { pokemonEdits: { "party:0": { abilitySlot: 1 } } });
     expect(parseSaveBuffer(toAb(res2.bytes), "emerald.sav").party[0].abilitySlot).toBe(1);
   });
+  it("Gen 3: Deoxys party stats follow the cartridge's forme (Speed in Emerald), not the default forme", () => {
+    const ctx = buildSaveWriteContext(loadTestBundle("emerald"));
+    const snap = inspectSaveBufferForEditor(buildGen3EmeraldDualSlotSave(), "emerald.sav", ctx);
+    const res = applySaveEdits(snap, { pokemonEdits: { "party:0": { speciesId: 386, level: 50 } } }, ctx);
+    const mon = inspectSaveBufferForEditor(res.bytes, "emerald.sav", ctx).pokemon[0];
+    expect(mon.speciesNationalId).toBe(386);
+    const expected = computeGen3PlusPartyStats(
+      { hp: 50, attack: 95, defense: 90, sp_atk: 95, sp_def: 90, speed: 180, bst: 600 },
+      mon.ivs, mon.evs, 50, mon.natureIndex, 386,
+    )!;
+    // Party block of the active slot: section 1 + 0x238, stats at +0x58.
+    const parsed = parseSaveBuffer(toAb(res.bytes), "emerald.sav").party[0];
+    expect(parsed.level).toBe(50);
+    const view = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
+    const partyOffsets: number[] = [];
+    for (let off = 0; off + 0x1000 <= 0x1c000; off += 0x1000) {
+      if (view.getUint16(off + 0xff4, true) === 1) partyOffsets.push(off + 0x238);
+    }
+    const stats = partyOffsets.map((o) => ({
+      maxHp: view.getUint16(o + 0x58, true), attack: view.getUint16(o + 0x5a, true), defense: view.getUint16(o + 0x5c, true),
+      speed: view.getUint16(o + 0x5e, true), spAtk: view.getUint16(o + 0x60, true), spDef: view.getUint16(o + 0x62, true),
+    }));
+    expect(stats).toContainEqual(expected);
+    // Speed forme has far more Speed than Attack; the default (Normal) forme has them equal.
+    expect(expected.speed).toBeGreaterThan(expected.attack);
+  });
 });
 
 function toAb(bytes: Uint8Array): ArrayBuffer {
