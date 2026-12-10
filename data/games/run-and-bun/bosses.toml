@@ -31,28 +31,37 @@ location_id = "mauville-city"
 notes = "Mauville Gym Leader — Dynamo Badge"
 
 [trainer-rival-cycling-road-sceptile]
+name = "May / Brendan (Piplup, Cycling Road)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 4
+story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
-notes = "Rival battle on Route 110 (Cycling Road) — Sceptile team"
+notes = "Rival battle on Route 110 (Cycling Road) — Piplup starter (Sceptile team)"
 
 [trainer-rival-cycling-road-blaziken]
+name = "May / Brendan (Turtwig, Cycling Road)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 5
+story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
-notes = "Rival battle on Route 110 (Cycling Road) — Blaziken team"
+notes = "Rival battle on Route 110 (Cycling Road) — Turtwig starter (Blaziken team)"
 
 [trainer-rival-cycling-road-swampert]
+name = "May / Brendan (Chimchar, Cycling Road)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 6
+story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
-notes = "Rival battle on Route 110 (Cycling Road) — Swampert team"
+notes = "Rival battle on Route 110 (Cycling Road) — Chimchar starter (Swampert team)"
 
 [leader-norman]
 is_boss = true
@@ -78,7 +87,7 @@ boss_category = "evil_team"
 boss_order = 9
 level_cap = 54
 location_id = "mt-chimney"
-notes = "Team Magma Admin Tabitha on Mt. Chimney"
+notes = "Mt. Chimney — Team Magma Admin"
 
 [magma-leader-maxie-mt-chimney]
 is_boss = true
@@ -86,7 +95,7 @@ boss_category = "evil_team"
 boss_order = 10
 level_cap = 54
 location_id = "mt-chimney"
-notes = "Team Magma Leader Maxie on Mt. Chimney"
+notes = "Mt. Chimney — Team Magma Leader"
 
 [leader-flannery]
 is_boss = true
@@ -104,31 +113,40 @@ boss_category = "evil_team"
 boss_order = 12
 level_cap = 65
 location_id = "weather-institute"
-notes = "Team Aqua Admin Shelly at the Weather Institute"
+notes = "Weather Institute — Team Aqua Admin"
 
 [trainer-rival-bridge-sceptile]
+name = "May / Brendan (Piplup, Weather Bridge)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 13
+story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 — Sceptile team"
+notes = "Rival battle on Route 119 (Weather Bridge) — Piplup starter (Sceptile team)"
 
 [trainer-rival-bridge-blaziken]
+name = "May / Brendan (Turtwig, Weather Bridge)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 14
+story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 — Blaziken team"
+notes = "Rival battle on Route 119 (Weather Bridge) — Turtwig starter (Blaziken team)"
 
 [trainer-rival-bridge-swampert]
+name = "May / Brendan (Chimchar, Weather Bridge)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 15
+story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 — Swampert team"
+notes = "Rival battle on Route 119 (Weather Bridge) — Chimchar starter (Swampert team)"
 
 [leader-winona]
 is_boss = true
@@ -141,28 +159,37 @@ location_id = "fortree-city"
 notes = "Fortree Gym Leader — Feather Badge"
 
 [trainer-rival-lilycove-sceptile]
+name = "May / Brendan (Piplup, Lilycove)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 17
+story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
-notes = "Rival battle in Lilycove City — Sceptile team"
+notes = "Rival battle in Lilycove City — Piplup starter (Sceptile team)"
 
 [trainer-rival-lilycove-blaziken]
+name = "May / Brendan (Turtwig, Lilycove)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 18
+story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
-notes = "Rival battle in Lilycove City — Blaziken team"
+notes = "Rival battle in Lilycove City — Turtwig starter (Blaziken team)"
 
 [trainer-rival-lilycove-swampert]
+name = "May / Brendan (Chimchar, Lilycove)"
+trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
 boss_order = 19
+story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
-notes = "Rival battle in Lilycove City — Swampert team"
+notes = "Rival battle in Lilycove City — Chimchar starter (Swampert team)"
 
 [aqua-leader-archie-mt-pyre]
 is_boss = true
@@ -170,7 +197,7 @@ boss_category = "evil_team"
 boss_order = 20
 level_cap = 77
 location_id = "mt-pyre"
-notes = "Team Aqua Leader Archie at Mt. Pyre Summit"
+notes = "Mt. Pyre Summit — Team Aqua Leader"
 
 [magma-admin-tabitha-magma-hideout]
 is_boss = true
@@ -178,7 +205,7 @@ boss_category = "evil_team"
 boss_order = 21
 level_cap = 79
 location_id = "magma-hideout"
-notes = "Team Magma Admin Tabitha in Magma Hideout"
+notes = "Magma Hideout — Team Magma Admin"
 
 [magma-leader-maxie-magma-hideout]
 is_boss = true
@@ -186,7 +213,7 @@ boss_category = "evil_team"
 boss_order = 22
 level_cap = 80
 location_id = "magma-hideout"
-notes = "Team Magma Leader Maxie in Magma Hideout"
+notes = "Magma Hideout — Team Magma Leader"
 
 [aqua-admin-matt-aqua-hideout]
 is_boss = true
@@ -194,7 +221,7 @@ boss_category = "evil_team"
 boss_order = 23
 level_cap = 82
 location_id = "aqua-hideout"
-notes = "Team Aqua Admin Matt in Aqua Hideout"
+notes = "Aqua Hideout — Team Aqua Admin"
 
 [leader-tate]
 is_boss = true
@@ -211,6 +238,7 @@ notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge"
 is_boss = true
 boss_category = "gym"
 boss_order = 25
+badge_number = 7
 level_cap = 86
 specialty_type = "psychic"
 location_id = "mossdeep-city"
@@ -223,7 +251,7 @@ boss_category = "evil_team"
 boss_order = 26
 level_cap = 87
 location_id = "mossdeep-city"
-notes = "Team Magma Admin Courtney at Mossdeep Space Center"
+notes = "Mossdeep Space Center — Team Magma Admin"
 
 [magma-leader-maxie-space-center]
 is_boss = true
@@ -232,7 +260,7 @@ boss_order = 27
 level_cap = 89
 location_id = "mossdeep-city"
 battle_format = "multi"
-notes = "Team Magma Leader Maxie at Mossdeep Space Center (tag battle with Steven)"
+notes = "Mossdeep Space Center — Team Magma Leader (tag battle with Steven)"
 
 [magma-admin-tabitha-space-center]
 is_boss = true
@@ -241,7 +269,7 @@ boss_order = 28
 level_cap = 89
 location_id = "mossdeep-city"
 battle_format = "multi"
-notes = "Team Magma Admin Tabitha at Mossdeep Space Center (tag battle with Steven)"
+notes = "Mossdeep Space Center — Team Magma Admin (tag battle with Steven)"
 
 [aqua-admin-shellyseafloorcavern]
 is_boss = true
@@ -249,7 +277,7 @@ boss_category = "evil_team"
 boss_order = 29
 level_cap = 90
 location_id = "seafloor-cavern"
-notes = "Team Aqua Admin Shelly in Seafloor Cavern"
+notes = "Seafloor Cavern — Team Aqua Admin"
 
 [aqua-leader-archie-seafloor-cavern]
 is_boss = true
@@ -257,7 +285,7 @@ boss_category = "evil_team"
 boss_order = 30
 level_cap = 90
 location_id = "seafloor-cavern"
-notes = "Team Aqua Leader Archie in Seafloor Cavern"
+notes = "Seafloor Cavern — Team Aqua Leader"
 
 [leader-juan]
 is_boss = true

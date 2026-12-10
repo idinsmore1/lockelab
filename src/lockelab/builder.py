@@ -99,7 +99,11 @@ def validate_bundle_integrity(bundle: b.GameBundle) -> None:
         chk("type", tr.specialty_type, ow, "specialty_type")
         for attr, smap in seen.items():
             if (num := getattr(tr, attr)) is not None:
-                if num in smap:
+                if num in smap and not (
+                    attr == "badge_number"
+                    and tr.location_id is not None
+                    and tr.location_id == bundle.trainers[smap[num]].location_id
+                ):
                     errors.append(f"Duplicate {attr} {num} on trainers '{smap[num]}' and '{tid}'")
                 smap[num] = tid
         for idx, tp in enumerate(tr.party):
