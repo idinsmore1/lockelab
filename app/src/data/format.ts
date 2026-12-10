@@ -24,6 +24,24 @@ export function normalizeAlnum(raw: string): string {
   return normalizeSlug(raw).replace(/-/g, "");
 }
 
+export function stripLeadingTrainerClass(text: string, trainerClass: string): string {
+  const trimmedText = text.trim();
+  const cls = trainerClass.trim();
+  if (!cls || !trimmedText) return trimmedText;
+  const escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const exact = trimmedText.replace(new RegExp(`^${escaped}(?:\\s+|$)`, "i"), "").trim();
+  if (exact !== trimmedText) return exact;
+  // Handle diacritic differences such as "Pokémon Trainer Red" vs "Pokemon Trainer".
+  const normClass = normalizeSlug(cls);
+  if (!normClass) return trimmedText;
+  const classParts = normClass.split("-").length;
+  const words = trimmedText.split(/\s+/);
+  if (words.length > classParts && normalizeSlug(words.slice(0, classParts).join(" ")) === normClass) {
+    return words.slice(classParts).join(" ").trim();
+  }
+  return trimmedText;
+}
+
 export function resolveBundleSlug<T extends { name: string }>(
   raw: string,
   record: Record<string, T>,

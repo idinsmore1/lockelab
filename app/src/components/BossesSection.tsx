@@ -5,8 +5,9 @@ import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
 import {
   formatTrainerDisplayName, getActiveLevelCapInfo, getBossLevelBadge, getNextBoss,
-  isMajorStoryBattle, type BossDisplayEntry, type BossLevelBadge, type DerivedDexIndex,
+  isGenericRivalName, isMajorStoryBattle, type BossDisplayEntry, type BossLevelBadge, type DerivedDexIndex,
 } from "../data/dex";
+import { stripLeadingTrainerClass } from "../data/format";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 
@@ -61,13 +62,24 @@ export function formatBossSpecialty(trainer: Pick<TrainerEntry, "specialty_type"
 }
 
 export function formatBossCardTitle(bundle: GameBundle, trainer: TrainerEntry): string {
-  if (!isMajorStoryBattle(trainer)) return trainer.name;
-  if (trainer.boss_category === "rival") {
+  if (!isMajorStoryBattle(trainer)) {
+    const display = formatTrainerDisplayName({ name: trainer.name, trainer_class: "" });
+    const stripped = stripLeadingTrainerClass(display, trainer.trainer_class)
+      .replace(/^(?:Champion|Leader|Elite Four)\s+/i, "")
+      .trim();
+    return stripped || display;
+  }
+  if (trainer.boss_category === "rival" && isGenericRivalName(trainer)) {
     if (bundle.meta.region === "sinnoh") return "Barry";
     if (bundle.meta.region === "johto") return "Silver";
   }
   const stripped = trainer.name.replace(/^Commanders\s+/i, "").trim();
-  return stripped !== trainer.name ? stripped : formatTrainerDisplayName(trainer).replace(/^(?:Commander|Galactic Boss)\s+/i, "");
+  if (stripped !== trainer.name) return stripped;
+  const display = formatTrainerDisplayName(trainer);
+  const clean = stripLeadingTrainerClass(display, trainer.trainer_class)
+    .replace(/^(?:Commander|Galactic Boss|Pok[eé]mon Trainer|PkMn Trainer|Rival)\s+/i, "")
+    .trim();
+  return clean || display;
 }
 
 export function getBossLocationSubtitle(bundle: GameBundle, trainer: TrainerEntry): string | null {

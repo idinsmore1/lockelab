@@ -1,4 +1,4 @@
-import { normalizeAlnum } from "./format";
+import { normalizeAlnum, stripLeadingTrainerClass } from "./format";
 import type { GameMeta, PokemonEntry, TrainerEntry } from "../types/bundle";
 
 export interface PokemonSpriteUrls { primary: string; fallback: string; }
@@ -25,6 +25,7 @@ const SHOWDOWN_GEN_ONLY_SLUGS: Record<string, { default: string; byGen?: Partial
   drake: { default: "drake-gen3" },
   phoebe: { default: "phoebe-gen3", byGen: { 3: "phoebe-gen3", 6: "phoebe-gen6" } },
   tateandliza: { default: "tateandliza-gen3", byGen: { 3: "tateandliza-gen3", 6: "tateandliza-gen6" } },
+  swimmerf: { default: "swimmerf", byGen: { 4: "swimmerf-gen4" } },
   triathlete: { default: "triathleterunnerm-gen3", byGen: { 3: "triathleterunnerm-gen3", 6: "triathleterunner-gen6" } },
   triathletef: { default: "triathleterunnerf-gen3", byGen: { 3: "triathleterunnerf-gen3", 6: "triathleterunner-gen6" } },
 };
@@ -38,13 +39,14 @@ const POKEMON_BOSS_SPRITE_IDS: Record<string, number> = {
 };
 
 const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
-  fisherman: "fisher", pi: "policeman", teamgalacticgrunt: "galacticgrunt",
+  fisherman: "fisher", pi: "policeman", swimmerm: "swimmer", teamgalacticgrunt: "galacticgrunt",
 };
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set(
   ("aetherpresident,aquaadmin,aqualeader,commander,director,galacticboss,galacticcommander," +
-    "galacticcommanders,macrocosmosvicepresident,magmaadmin,magmaleader,mysticalman,pokemonprofessor," +
-    "pokemontrainer,professorai,rival,rocketboss,successor,teamflareboss,teamplasma,teamplasmaboss," +
+    "galacticcommanders,macrocosmosvicepresident,magmaadmin,magmaleader,mysticalman,pkmntrainer," +
+    "pokemonprofessor,pokemontrainer,professorai,rival,rocketboss,successor,teamflareboss,teamplasma," +
+    "teamplasmaboss," +
     "teamrocketboss,teamrocketexecutive,teamskullboss,teamskullenforcer,teamstarbigboss,teamstarboss," +
     "titan,totempokemon,ultrabeast").split(","),
 );
@@ -141,6 +143,7 @@ type TrainerMetaCtx = Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "reg
 type TrainerSpriteInput = Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
 
 const toAlnumSlug = (raw: string): string => normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " "));
+const toClassSlug = (trimmedClass: string): string => toAlnumSlug(trimmedClass.replace(/♂/g, "m").replace(/♀/g, "f"));
 const normalizeTrainerSpriteSlug = (rawName: string): string => TRAINER_SPRITE_ALIASES[toAlnumSlug(rawName)] ?? toAlnumSlug(rawName);
 const isFeaturedTrainer = (t: Pick<TrainerEntry, "trainer_class" | "is_boss" | "badge_number">): boolean =>
   t.is_boss || t.badge_number !== null || TRAINER_SPRITE_CLASSES.has(t.trainer_class);
@@ -195,7 +198,7 @@ export function getDualTrainerSpriteUrls(
 
 export function getTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
   if (isFeaturedTrainer(trainer)) {
-    const slug = normalizeTrainerSpriteSlug(trainer.name);
+    const slug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
     return slug ? resolveNamedTrainerSpriteUrls(meta, slug) : null;
   }
   const trimmedClass = trainer.trainer_class.trim();
@@ -212,18 +215,20 @@ export function getTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSprit
     const url = `${SHOWDOWN_TRAINER_BASE}/barry.png`;
     return { primary: url, fallback: url };
   }
-  const rawClassSlug = toAlnumSlug(trimmedClass);
+  const rawClassSlug = toClassSlug(trimmedClass);
   if (!rawClassSlug) return null;
   if (NAME_RESOLVED_TRAINER_CLASSES.has(rawClassSlug)) {
-    const nameSlug = normalizeTrainerSpriteSlug(trainer.name);
+    const nameSlug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
     return nameSlug ? resolveNamedTrainerSpriteUrls(meta, nameSlug) : null;
   }
   const baseClassSlug = TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug;
-  const firstWord = toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "");
+  const firstWord = toAlnumSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class).split(/\s+/)[0] ?? "");
   const femaleSlug = `${baseClassSlug}f`;
   return resolveClassSpriteUrls(
     meta,
-    FEMALE_DUAL_CLASS_TRAINER_NAMES.has(firstWord) && SHOWDOWN_GEN_ONLY_SLUGS[femaleSlug] ? femaleSlug : baseClassSlug,
+    !trimmedClass.includes("♂") && FEMALE_DUAL_CLASS_TRAINER_NAMES.has(firstWord) && SHOWDOWN_GEN_ONLY_SLUGS[femaleSlug]
+      ? femaleSlug
+      : baseClassSlug,
   );
 }
 
@@ -232,7 +237,10 @@ export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: Tra
   const wrap = (primary: string | null): PokemonSpriteUrls | null =>
     primary ? { primary, fallback: fallback ?? primary } : fallback ? { primary: fallback, fallback } : null;
 
-  if (isFeaturedTrainer(trainer)) return wrap(bgUrl(BULBAGARDEN_NAMED_OVERWORLD_PATHS[normalizeTrainerSpriteSlug(trainer.name)]));
+  if (isFeaturedTrainer(trainer)) {
+    const slug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
+    return wrap(bgUrl(BULBAGARDEN_NAMED_OVERWORLD_PATHS[slug]));
+  }
   const trimmedClass = trainer.trainer_class.trim();
   if (trimmedClass === "Rival" && meta.generation === 4) {
     if (isGen4JohtoGame(meta)) return wrap(null);
@@ -250,12 +258,19 @@ export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: Tra
     }
     return wrap(null);
   }
-  const rawClassSlug = toAlnumSlug(trimmedClass);
+  const rawClassSlug = toClassSlug(trimmedClass);
   if (NAME_RESOLVED_TRAINER_CLASSES.has(rawClassSlug)) {
-    const url = bgUrl(BULBAGARDEN_NAMED_OVERWORLD_PATHS[normalizeTrainerSpriteSlug(trainer.name)]);
+    const slug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
+    const url = bgUrl(BULBAGARDEN_NAMED_OVERWORLD_PATHS[slug]);
     if (url) return wrap(url);
   }
-  return wrap(pickGenderedClass(rawClassSlug, toAlnumSlug(trainer.name.split(/\s+/)[0] ?? "")));
+  const overworldKey = BULBAGARDEN_CLASS_OVERWORLD_PATHS[rawClassSlug]
+    ? rawClassSlug
+    : (TRAINER_CLASS_SPRITE_ALIASES[rawClassSlug] ?? rawClassSlug);
+  const firstToken = trimmedClass.includes("♂")
+    ? ""
+    : toAlnumSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class).split(/\s+/)[0] ?? "");
+  return wrap(pickGenderedClass(overworldKey, firstToken));
 }
 
 const spriteNumericId = (pokemon: { id: number; species_id?: number }): number =>

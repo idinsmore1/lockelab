@@ -17,7 +17,8 @@ import { ViewLoadingFallback } from "./components/ui";
 import {
   buildDerivedDexIndex, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned,
   getNextBoss, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
-  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, type DerivedDexIndex,
+  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
+  type DerivedDexIndex,
 } from "./data/dex";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
@@ -422,7 +423,7 @@ function WorkspaceShell({
     const upNext = getUpNextBossAfterDefeat(bundle, dexIndex, activeRun, trainerId);
     const nextNotice: UpNextBossNotice | null = upNext ? {
       id: Date.now(),
-      defeatedLabel: defeated.boss_category === "rival" && bundle.meta.generation === 4
+      defeatedLabel: defeated.boss_category === "rival" && isGenericRivalName(defeated) && bundle.meta.generation === 4
         ? (bundle.meta.region === "sinnoh" ? "Barry" : bundle.meta.region === "johto" ? "Silver" : formatTrainerDisplayName(defeated))
         : formatTrainerDisplayName(defeated),
       nextBossId: upNext.id, nextTrainer: upNext.trainer, treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),

@@ -1,5 +1,5 @@
 import type { DerivedDexIndex } from "../data/dex";
-import { getTrainerStarterVariant, isMajorStoryBattle } from "../data/dex";
+import { getGameStarterSlugs, getTrainerStarterVariant, isMajorStoryBattle } from "../data/dex";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TrainerProgress } from "../types/run";
 import {
@@ -300,7 +300,18 @@ export function getBadgesEarned(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
 ): number {
-  return index.gymLeaders.reduce((n, g) => n + (beatenTrainers[g.id]?.beaten ? 1 : 0), 0);
+  const badgeGroups = new Map<number, boolean>();
+  for (const g of index.gymLeaders) {
+    const num = g.trainer.badge_number;
+    if (num === null) continue;
+    const isBeaten = Boolean(beatenTrainers[g.id]?.beaten);
+    badgeGroups.set(num, (badgeGroups.get(num) ?? true) && isBeaten);
+  }
+  let earned = 0;
+  for (const allBeaten of badgeGroups.values()) {
+    if (allBeaten) earned += 1;
+  }
+  return earned;
 }
 
 export function findDupeEncounter(
@@ -329,6 +340,25 @@ export function getRunStarterRootSlug(
   return index.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug;
 }
 
+const STARTER_ELEMENTAL_TYPES = new Set(["grass", "fire", "water"]);
+
+function doesVariantMatchStarter(
+  bundle: GameBundle,
+  variantSlug: string,
+  starterRootSlug: string,
+): boolean {
+  if (variantSlug === starterRootSlug) return true;
+  if (getGameStarterSlugs(bundle).length <= 3) return false;
+  const variantType = bundle.pokemon[variantSlug]?.types[0]?.toLowerCase();
+  const starterType = bundle.pokemon[starterRootSlug]?.types[0]?.toLowerCase();
+  return Boolean(
+    variantType &&
+      starterType &&
+      variantType === starterType &&
+      STARTER_ELEMENTAL_TYPES.has(variantType),
+  );
+}
+
 export function filterTrainersForStarter(
   bundle: GameBundle,
   index: DerivedDexIndex,
@@ -341,7 +371,7 @@ export function filterTrainersForStarter(
     const trainer = bundle.trainers[tid];
     if (!trainer) return false;
     const variant = getTrainerStarterVariant(tid, trainer, bundle);
-    return variant === null || variant === starterRoot;
+    return variant === null || doesVariantMatchStarter(bundle, variant, starterRoot);
   });
 }
 
@@ -366,7 +396,7 @@ function filterBossesForStarter(
       continue;
     }
     if (starterRoot !== null) {
-      if (variant === starterRoot) {
+      if (doesVariantMatchStarter(bundle, variant, starterRoot)) {
         seenIds.add(id);
         entries.push({ id, trainer, isStarterPlaceholder: false });
       }

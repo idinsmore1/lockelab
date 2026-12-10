@@ -95,7 +95,7 @@ function buildCatalog(b: GameBundle) {
     sortedAbilities: named(b.abilities),
     sortedNatures: Object.entries(b.natures).map(([slug, e]) => ({ slug, label: formatNatureLabel(e, STAT_SHORT_LABELS) })).sort(byLabel((x) => x.label)),
     sortedItems: named(b.items),
-    sortedAllTrainers: Object.entries(b.trainers).map(([id, trainer]) => ({ id, trainer })).sort(byLabel((x) => x.trainer.name)),
+    sortedAllTrainers: Object.entries(b.trainers).map(([id, trainer]) => ({ id, trainer })).sort(byLabel((x) => formatTrainerDisplayName(x.trainer))),
   };
 }
 
@@ -739,7 +739,7 @@ export function DamageCalcWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>Opponent Trainer</span>
             <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              {!isQueueActive && activeTrainer && <span className="hidden max-w-[200px] truncate sm:inline">{activeTrainer.trainer_class} {activeTrainer.name}{locationName(activeTrainer) ? ` · ${locationName(activeTrainer)}` : ""}</span>}
+              {!isQueueActive && activeTrainer && <span className="hidden max-w-[200px] truncate sm:inline">{formatTrainerDisplayName(activeTrainer)}{locationName(activeTrainer) ? ` · ${locationName(activeTrainer)}` : ""}</span>}
               {onOpenTab && selectedTrainerId && activeTrainer && <button type="button" onClick={() => onOpenTab("trainer", selectedTrainerId, activeTrainer.name)} className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"><span>Trainer card</span><ArrowRight className="h-3 w-3" /></button>}
             </div>
           </div>
