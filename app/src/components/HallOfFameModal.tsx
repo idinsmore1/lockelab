@@ -86,6 +86,12 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
     team,
   });
 
+  const noTeam = team.length === 0;
+  const handleSave = (opts: WinningRunExportOptions | null) => {
+    if (team.length === 0) return;
+    onSaveAndView(buildRecord(), opts);
+  };
+
   const statSummary = [
     { label: "Badges", value: `${badgesEarned}/${totalBadges}`, cls: "text-slate-900" },
     { label: "Deaths", value: totalDeaths, cls: "text-rose-600" },
@@ -149,11 +155,12 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
             Close &amp; keep browsing
           </button>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <button type="button" onClick={() => onSaveAndView(buildRecord(), null)} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 ${FOCUS_RING}`}>
+            {noTeam && <p id="hof-empty-team-note" role="status" className="text-xs font-medium text-rose-600">Add at least one Pokémon to save.</p>}
+            <button type="button" onClick={() => handleSave(null)} disabled={noTeam} aria-describedby={noTeam ? "hof-empty-team-note" : undefined} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white ${FOCUS_RING}`}>
               <span>Save &amp; Open Hall of Fame</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => onSaveAndView(buildRecord(), exportOptions)} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
+            <button type="button" onClick={() => handleSave(exportOptions)} disabled={noTeam} aria-describedby={noTeam ? "hof-empty-team-note" : undefined} className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-indigo-600 ${FOCUS_RING}`}>
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Save, Export JSON &amp; View</span>
             </button>

@@ -127,6 +127,17 @@ describe("Hall of Fame & Boss Victory store actions", () => {
     expect(state.runs[0].hallOfFame).toBeUndefined();
   });
 
+  it("ignores SET_HALL_OF_FAME with an empty team", () => {
+    const run = createNewRun("platinum", "Empty HoF", []);
+    const state: PersistedRunsV1 = { version: 1, activeRunId: run.id, runs: [run] };
+    const next = runReducer(state, {
+      type: "SET_HALL_OF_FAME",
+      record: { completedAt: "2026-01-01T00:00:00.000Z", championTrainerId: null, team: [] },
+    });
+    expect(next).toBe(state);
+    expect(next.runs[0].hallOfFame).toBeUndefined();
+  });
+
   it("encodes and decodes the Hall of Fame tab hash", () => {
     const hash = encodeTabHash("platinum", HALL_OF_FAME_TAB);
     expect(hash).toBe("#/platinum/hall-of-fame");

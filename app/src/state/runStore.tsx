@@ -348,6 +348,8 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
         };
       });
     case "SET_HALL_OF_FAME":
+      // A Hall of Fame entry needs at least one team member; ignore empty-team saves.
+      if (action.record.team.length === 0) return state;
       return updateActiveRun(state, (run) => ({ ...run, hallOfFame: cloneHallOfFame(action.record) }));
     case "CLEAR_HALL_OF_FAME":
       return updateActiveRun(state, (run) => {
