@@ -1,6 +1,6 @@
 import { countSetBits, crc16Ccitt, crc16Invert, readBoxMeta, readPartyAndBoxes, readPk6789Mon } from "./crypto";
 import { decodeGen5String } from "./tables/text";
-import { SaveParseError, type ParsedSaveFile } from "./types";
+import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
 const PK67_STORED_SIZE = 0xe8;
 const PK67_PARTY_SIZE = 0x104;
@@ -91,6 +91,7 @@ export function parseGen67Save(bytes: Uint8Array, fileName: string): ParsedSaveF
     locationTable: layout.generation === 6 ? "gen6" : "gen7",
     trainerName: decodeGen5String(view, statusOff + layout.statusOtOffset, 12),
     trainerId: view.getUint16(statusOff, true),
+    trainerGender: parseGenderByte(view.getUint8(statusOff + 0x05)),
     badgeCount,
     badgeNumbers,
     party,

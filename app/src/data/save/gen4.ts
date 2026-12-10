@@ -1,6 +1,6 @@
 import { countSetBits, crc16Ccitt, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
 import { decodeGen4String } from "./tables/text";
-import { SaveParseError, type ParsedSaveFile } from "./types";
+import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
 interface Gen4Layout {
   variant: "dp" | "platinum" | "hgss";
@@ -83,6 +83,7 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     gameHintLabel: layout.gameHintLabel,
     trainerName: decodeGen4String(view, generalOffset + layout.trainerNameOffset, 8),
     trainerId: view.getUint16(generalOffset + layout.trainerIdOffset, true),
+    trainerGender: parseGenderByte(view.getUint8(generalOffset + layout.trainerIdOffset + 8)),
     badgeCount: primaryBadges + kantoBadges,
     party,
     boxes,

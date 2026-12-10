@@ -1065,3 +1065,158 @@ describe("ROM hack trainer display names, boss card titles, multi-gen starters, 
     });
   });
 });
+
+describe("mutually-exclusive opposite-gender rival counterpart auto-lock", () => {
+  const renPlatBundle = loadTestBundle("renegade-platinum");
+  const renPlatIndex = buildDerivedDexIndex(renPlatBundle);
+
+  const makeStarterEncounters = (slug: string) => ({
+    starter: {
+      locationId: "starter",
+      outcome: "caught" as const,
+      pokemonSlug: slug,
+      nickname: "",
+      level: 5,
+      status: "party" as const,
+      deathNote: "",
+      caughtAt: "2026-01-01T00:00:00.000Z",
+    },
+  });
+
+  it("shows both Dawn and Lucas before either is beaten or gender is synced, then locks after first win", () => {
+    const encounters = makeStarterEncounters("piplup");
+    const initialBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {} },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const initialIds = initialBosses.map((e) => e.id);
+    expect(initialIds).toContain("dawn-route-202-piplup");
+    expect(initialIds).toContain("lucas-route-202-piplup");
+    expect(initialIds).toContain("dawn-route-207-piplup");
+    expect(initialIds).toContain("lucas-route-207-piplup");
+
+    // Defeating Dawn on Route 202 hides ALL Lucas fights across Bosses, Up Next, and Location trainer lists
+    const afterDawnBeaten = { "dawn-route-202-piplup": { beaten: true } };
+    const dawnLockedBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterDawnBeaten },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const dawnLockedIds = dawnLockedBosses.map((e) => e.id);
+    expect(dawnLockedIds).toContain("dawn-route-202-piplup");
+    expect(dawnLockedIds).toContain("dawn-route-207-piplup");
+    expect(dawnLockedIds).toContain("dawn-route-210-piplup");
+    expect(dawnLockedIds.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Up-next after beating Dawn on Route 202 skips Lucas (Route 202) and points directly to Barry (Route 203)
+    const upNext = getUpNextBossAfterDefeat(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {} },
+      "dawn-route-202-piplup",
+    );
+    expect(upNext?.id).toBe("rival-2-piplup-r203");
+
+    // Non-boss locations (e.g. Route 224 & Jubilife City) also filter out Lucas once Dawn is locked
+    const r224Filtered = filterTrainersForStarter(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterDawnBeaten },
+      renPlatBundle.locations["sinnoh-route-224"].trainer_ids,
+    );
+    expect(r224Filtered).toContain("dawn-route-224-piplup");
+    expect(r224Filtered.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Conversely, defeating Lucas on Route 202 hides ALL Dawn fights
+    const afterLucasBeaten = { "lucas-route-202-piplup": { beaten: true } };
+    const lucasLockedBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterLucasBeaten },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const lucasLockedIds = lucasLockedBosses.map((e) => e.id);
+    expect(lucasLockedIds).toContain("lucas-route-202-piplup");
+    expect(lucasLockedIds).toContain("lucas-route-207-piplup");
+    expect(lucasLockedIds).toContain("lucas-route-210-piplup");
+    expect(lucasLockedIds.some((id) => id.startsWith("dawn-"))).toBe(false);
+  });
+
+  it("locks immediately from playerGender even at 0 beaten trainers", () => {
+    const encounters = makeStarterEncounters("turtwig");
+    const maleBossIds = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {}, playerGender: "male" },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(maleBossIds).toContain("dawn-route-202-turtwig");
+    expect(maleBossIds.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    const femaleBossIds = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {}, playerGender: "female" },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(femaleBossIds).toContain("lucas-route-202-turtwig");
+    expect(femaleBossIds.some((id) => id.startsWith("dawn-"))).toBe(false);
+  });
+
+  it("applies counterpart filtering to Brilliant Diamond, Emerald Rustboro, and X Victory Road, while preserving both Brendan & May in Radical Red", () => {
+    // Brilliant Diamond: Dawn vs Lucas on Route 202 / Veilstone / Sandgem
+    const bdBundle = loadTestBundle("brilliant-diamond");
+    const bdIndex = buildDerivedDexIndex(bdBundle);
+    const bdRoute202 = filterTrainersForStarter(
+      bdBundle,
+      bdIndex,
+      { encounters: makeStarterEncounters("chimchar"), playerGender: "male" },
+      bdBundle.locations["sinnoh-route-202"].trainer_ids,
+    );
+    expect(bdRoute202).toContain("dawn-1-chimchar");
+    expect(bdRoute202.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Emerald: Rustboro Brendan vs Rustboro May on Route 104
+    const emeraldBundle = loadTestBundle("emerald");
+    const emeraldIndex = buildDerivedDexIndex(emeraldBundle);
+    const r104Female = filterTrainersForStarter(
+      emeraldBundle,
+      emeraldIndex,
+      { encounters: makeStarterEncounters("mudkip"), playerGender: "female" },
+      emeraldBundle.locations["hoenn-route-104"].trainer_ids,
+    );
+    expect(r104Female).toContain("rustboro-brendan-mudkip");
+    expect(r104Female).not.toContain("rustboro-may-mudkip");
+
+    // X: Calem vs Serena in Kalos Victory Road
+    const xBundle = loadTestBundle("x");
+    const xIndex = buildDerivedDexIndex(xBundle);
+    const vrMale = filterTrainersForStarter(
+      xBundle,
+      xIndex,
+      { encounters: makeStarterEncounters("froakie"), playerGender: "male" },
+      xBundle.locations["kalos-victory-road"].trainer_ids,
+    );
+    expect(vrMale).toContain("serena-5-froakie-vr");
+    expect(vrMale).not.toContain("calem-5-froakie-vr");
+
+    // Radical Red: you fight BOTH Brendan AND May in the same run — beating Brendan or setting playerGender MUST NOT hide May!
+    const rrBundle = loadTestBundle("radical-red");
+    const rrIndex = buildDerivedDexIndex(rrBundle);
+    const rrBossIds = getDisplayedBossEntries(
+      rrBundle,
+      rrIndex,
+      {
+        encounters: makeStarterEncounters("charmander"),
+        beatenTrainers: { "pkmn-trainer-brendan-viridian-forest": { beaten: true } },
+        playerGender: "female",
+      },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(rrBossIds).toContain("pkmn-trainer-brendan-viridian-forest");
+    expect(rrBossIds).toContain("pkmn-trainer-may-cinnabar");
+  });
+});

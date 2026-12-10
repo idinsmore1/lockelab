@@ -5,7 +5,14 @@ import {
   DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
   type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MoveCalcResult,
 } from "../data/calc";
-import { formatTrainerDisplayName, getNextBoss, getTrainerRouteQueue, type DerivedDexIndex } from "../data/dex";
+import {
+  formatTrainerDisplayName,
+  getExcludedRivalCounterparts,
+  getNextBoss,
+  getTrainerRouteQueue,
+  isTrainerExcludedByRivalCounterpart,
+  type DerivedDexIndex,
+} from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { fuzzyScore } from "../data/search";
 import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
@@ -611,16 +618,22 @@ export function DamageCalcWorkspace({
   const locationName = (t: TrainerEntry) => (t.location_id ? bundle.locations[t.location_id]?.name : undefined);
 
   const { filteredBosses, filteredAllTrainers, trainerSearchResults } = useMemo(() => {
+    const excludedRivals = getExcludedRivalCounterparts(bundle, run);
+    const keepCounterpart = (item: { id: string; trainer: TrainerEntry }) =>
+      item.id === selectedTrainerId ||
+      !isTrainerExcludedByRivalCounterpart(bundle, item.id, run, excludedRivals);
+    const baseBosses = excludedRivals.size > 0 ? dexIndex.bosses.filter(keepCounterpart) : dexIndex.bosses;
+    const baseAll = excludedRivals.size > 0 ? catalog.sortedAllTrainers.filter(keepCounterpart) : catalog.sortedAllTrainers;
     const q = trainerSearch.trim();
-    if (!q) return { filteredBosses: dexIndex.bosses, filteredAllTrainers: catalog.sortedAllTrainers, trainerSearchResults: [] as Array<{ id: string; trainer: TrainerEntry }> };
+    if (!q) return { filteredBosses: baseBosses, filteredAllTrainers: baseAll, trainerSearchResults: [] as Array<{ id: string; trainer: TrainerEntry }> };
     const rank = (items: Array<{ id: string; trainer: TrainerEntry }>) =>
       items.map((item) => ({ item, score: Math.max(0, ...[formatTrainerDisplayName(item.trainer), item.trainer.name, item.trainer.trainer_class, locationName(item.trainer) ?? "", item.id].filter(Boolean).map((f) => fuzzyScore(q, f))) }))
         .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).map((x) => x.item);
-    const bosses = rank(dexIndex.bosses); const all = rank(catalog.sortedAllTrainers);
+    const bosses = rank(baseBosses); const all = rank(baseAll);
     const seen = new Set<string>();
     return { filteredBosses: bosses, filteredAllTrainers: all, trainerSearchResults: [...bosses, ...all].filter((i) => !seen.has(i.id) && seen.add(i.id)).slice(0, 12) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dexIndex.bosses, catalog.sortedAllTrainers, trainerSearch, bundle.locations]);
+  }, [bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId, trainerSearch]);
 
   const isActiveTrainerInFiltered = !selectedTrainerId || !trainerSearch.trim() || [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
 

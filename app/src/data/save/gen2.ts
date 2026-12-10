@@ -1,7 +1,7 @@
 import { countSetBits, isNonBlankRange, readBoxMeta } from "./crypto";
 import { parseGen12List } from "./gen1";
 import { decodeGen12String } from "./tables/text";
-import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
+import { parseGenderByte, SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 interface Gen2Layout {
   variant: "gs" | "crystal";
@@ -69,6 +69,9 @@ export function parseGen2Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     locationTable: "gen2",
     trainerName: decodeGen12String(bytes.subarray(layout.trainerOffset + 2, layout.trainerOffset + 2 + layout.stringLen)),
     trainerId: view.getUint16(layout.trainerOffset, false),
+    ...(isCrystal && layout.region === "int" && 0x3e3d < bytes.length
+      ? { trainerGender: parseGenderByte(bytes[0x3e3d]) }
+      : {}),
     badgeCount: countSetBits(view.getUint16(layout.johtoBadgesOffset, true)),
     party,
     boxes,

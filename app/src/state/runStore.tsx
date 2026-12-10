@@ -6,6 +6,7 @@ import type {
   HallOfFameMember,
   HallOfFameRecord,
   PersistedRunsV1,
+  PlayerGender,
   PokemonStatus,
   RunState,
   TrainerProgress,
@@ -22,6 +23,7 @@ const MAX_PARTY_SIZE = 6;
 const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as const;
 const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
 const VALID_STATUSES = new Set<string>(["party", "box", "dead"]);
+const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === "female";
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
 const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
 
@@ -140,6 +142,12 @@ function validateAndCloneRunFields(
   }
   const normalizedPartyOrder = normalizePartyOrder(encounters, partyOrder);
 
+  let playerGender: PlayerGender | undefined;
+  if (raw.playerGender !== undefined) {
+    if (!isPlayerGender(raw.playerGender)) return { ok: false, error: "Invalid 'playerGender' field." };
+    playerGender = raw.playerGender;
+  }
+
   let hallOfFame: HallOfFameRecord | undefined;
   if (raw.hallOfFame !== undefined) {
     if (!isHallOfFameRecord(raw.hallOfFame)) return { ok: false, error: "Invalid 'hallOfFame' record." };
@@ -156,6 +164,7 @@ function validateAndCloneRunFields(
       rules: [...raw.rules],
       encounters,
       beatenTrainers: trRes.map,
+      ...(playerGender !== undefined ? { playerGender } : {}),
       ...(customLocations !== undefined ? { customLocations } : {}),
       ...(partyOrder !== undefined || normalizedPartyOrder.length > 0 ? { partyOrder: normalizedPartyOrder } : {}),
       ...(hallOfFame !== undefined ? { hallOfFame } : {}),

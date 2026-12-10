@@ -1,7 +1,12 @@
+import { getGameStarterSlugs, getTrainerStarterVariant } from "../dex";
 import { titleCaseSlug } from "../format";
+import {
+  getExcludedRivalCounterparts,
+  isTrainerExcludedByRivalCounterpart,
+} from "../../state/runQueries";
 import type { GameBundle, PokemonEntry, StatSpread } from "../../types/bundle";
 import {
-  BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID,
+  BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
   type CustomLocation, type EncounterRecord, type PokemonStatus, type RunState,
 } from "../../types/run";
 import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
@@ -254,6 +259,30 @@ export function buildSaveSyncPlan(
     }
 
     if (furthestGymOrder !== null) {
+      const effectiveGender = parsed.trainerGender ?? run.playerGender;
+      const rivalContext = { beatenTrainers: run.beatenTrainers, playerGender: effectiveGender };
+      const excludedRivals = getExcludedRivalCounterparts(bundle, rivalContext);
+
+      let syncedStarterSlug: string | null = null;
+      for (const item of items) {
+        if (isStarterLocationId(item.record.locationId) && item.record.pokemonSlug) {
+          syncedStarterSlug = starterLineMap.get(item.record.pokemonSlug) ?? item.record.pokemonSlug;
+          break;
+        }
+      }
+      if (!syncedStarterSlug) {
+        const existingStarter =
+          run.encounters[BUNDLE_STARTER_LOCATION_ID] ?? run.encounters[STARTER_LOCATION_ID];
+        if (existingStarter?.outcome === "caught" && existingStarter.pokemonSlug) {
+          syncedStarterSlug =
+            starterLineMap.get(existingStarter.pokemonSlug) ?? existingStarter.pokemonSlug;
+        }
+      }
+      const multiGenStarterMatch = getGameStarterSlugs(bundle).length > 3;
+      const starterPrimaryType = syncedStarterSlug
+        ? bundle.pokemon[syncedStarterSlug]?.types[0]?.toLowerCase()
+        : undefined;
+
       Object.entries(bundle.trainers)
         .filter(([trainerId, t]) => {
           if (t.badge_number !== null || run.beatenTrainers[trainerId]?.beaten) return false;
@@ -262,6 +291,19 @@ export function buildSaveSyncPlan(
           if (!isStoryOrBoss) return false;
           if (t.boss_category === "elite_four" || t.boss_category === "champion" || /elite four|champion/i.test(t.trainer_class)) {
             return false;
+          }
+          if (isTrainerExcludedByRivalCounterpart(bundle, trainerId, rivalContext, excludedRivals)) {
+            return false;
+          }
+          if (syncedStarterSlug) {
+            const variant = getTrainerStarterVariant(trainerId, t, bundle);
+            if (variant !== null && variant !== syncedStarterSlug) {
+              const variantType = bundle.pokemon[variant]?.types[0]?.toLowerCase();
+              const matchesByType =
+                multiGenStarterMatch &&
+                Boolean(variantType && starterPrimaryType && variantType === starterPrimaryType);
+              if (!matchesByType) return false;
+            }
           }
           const order = getBossProgressOrder(t);
           return order !== null && order <= furthestGymOrder!;
@@ -320,10 +362,12 @@ export function applySaveSyncPlan(run: RunState, plan: SaveSyncPlan, locationOve
     nextBeatenTrainers[boss.trainerId] = { ...prev, beaten: true, beatenAt: prev?.beatenAt ?? nowIso };
   }
 
+  const nextPlayerGender = plan.parsed.trainerGender ?? run.playerGender;
   return {
     ...run,
     encounters: nextEncounters,
     beatenTrainers: nextBeatenTrainers,
+    ...(nextPlayerGender !== undefined ? { playerGender: nextPlayerGender } : {}),
     customLocations: nextCustomLocations.length > 0 ? nextCustomLocations : run.customLocations,
     partyOrder: nextPartyOrder.length > 0 ? nextPartyOrder : run.partyOrder,
   };

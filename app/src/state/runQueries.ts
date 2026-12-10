@@ -1,7 +1,8 @@
 import type { DerivedDexIndex } from "../data/dex";
 import { getGameStarterSlugs, getTrainerStarterVariant, isMajorStoryBattle } from "../data/dex";
+import { stripLeadingTrainerClass } from "../data/format";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
-import type { EncounterRecord, RunState, TrainerProgress } from "../types/run";
+import type { EncounterRecord, PlayerGender, RunState, TrainerProgress } from "../types/run";
 import {
   BUNDLE_STARTER_LOCATION_ID,
   isStarterLocationId,
@@ -77,10 +78,16 @@ export function isBossVictoryPromptEligible(
 }
 
 /** Return the next unbeaten Gym Leader, or if all Gym Leaders are beaten, the next unbeaten League/progression boss. */
+export type RivalFilterRunContext = Pick<RunState, "encounters"> &
+  Partial<Pick<RunState, "beatenTrainers" | "playerGender">>;
+
+export type BossFilterRunContext = Pick<RunState, "encounters" | "beatenTrainers"> &
+  Partial<Pick<RunState, "playerGender">>;
+
 export function getNextBoss(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
-  context?: { bundle: GameBundle; run: Pick<RunState, "encounters" | "beatenTrainers"> },
+  context?: { bundle: GameBundle; run: BossFilterRunContext },
 ): { id: string; trainer: TrainerEntry } | null {
   const nextGym = index.gymLeaders.find((e) => !beatenTrainers[e.id]?.beaten);
   if (nextGym) return nextGym;
@@ -98,7 +105,7 @@ export function getNextBoss(
 export function isFinalChampionBoss(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  run: BossFilterRunContext,
   trainerId: string,
 ): boolean {
   const trainer = bundle.trainers[trainerId];
@@ -111,7 +118,7 @@ export function isFinalChampionBoss(
   const bosses = filterBossesForStarter(
     bundle,
     index,
-    { encounters: run.encounters, beatenTrainers: nextBeaten },
+    { encounters: run.encounters, beatenTrainers: nextBeaten, playerGender: run.playerGender },
     index.bosses,
   );
   return (
@@ -124,7 +131,7 @@ export function isFinalChampionBoss(
 export function hasDefeatedChampion(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers" | "hallOfFame">,
+  run: BossFilterRunContext & Pick<RunState, "hallOfFame">,
 ): boolean {
   if (index.bosses.some(({ id, trainer }) => isChampionBoss(trainer) && run.beatenTrainers[id]?.beaten)) {
     return true;
@@ -194,7 +201,7 @@ export function getBossLevelBadge(
 function getNextEligibleRivalBattle(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  run: BossFilterRunContext,
   minStoryOrderExclusive: number,
   minCapLevel: number,
 ): { id: string; trainer: TrainerEntry } | null {
@@ -214,7 +221,7 @@ function getNextEligibleRivalBattle(
 export function getActiveLevelCapInfo(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers" | "rules">,
+  run: BossFilterRunContext & Pick<RunState, "rules">,
 ): ActiveLevelCapInfo | null {
   const hasGymCap = run.rules.includes("level-caps");
   const hasRivalCap = run.rules.includes("rival-level-caps");
@@ -290,7 +297,7 @@ export function getActiveLevelCapInfo(
 export function getActiveLevelCap(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
-  context?: { bundle: GameBundle; run: Pick<RunState, "encounters" | "beatenTrainers" | "rules"> },
+  context?: { bundle: GameBundle; run: BossFilterRunContext & Pick<RunState, "rules"> },
 ): number | null {
   if (context) return getActiveLevelCapInfo(context.bundle, index, context.run)?.cap ?? null;
   return getNextBoss(index, beatenTrainers)?.trainer.level_cap ?? null;
@@ -359,17 +366,207 @@ function doesVariantMatchStarter(
   );
 }
 
+interface OppositeGenderRivalPair {
+  /** Rival fought when the player protagonist is male. */
+  malePlayerRival: string;
+  /** Rival fought when the player protagonist is female. */
+  femalePlayerRival: string;
+}
+
+const OPPOSITE_GENDER_RIVAL_PAIRS: readonly OppositeGenderRivalPair[] = [
+  { malePlayerRival: "dawn", femalePlayerRival: "lucas" },
+  { malePlayerRival: "may", femalePlayerRival: "brendan" },
+  { malePlayerRival: "serena", femalePlayerRival: "calem" },
+];
+
+const RIVAL_COUNTERPART_CLASS_RE = /^(?:rival|pok[eé]mon trainer|pkmn trainer)$/i;
+
+interface BundleRivalCounterpartMeta {
+  activePairs: OppositeGenderRivalPair[];
+  sideByTrainerId: Map<string, { pair: OppositeGenderRivalPair; side: string }>;
+}
+
+const rivalCounterpartCache = new WeakMap<GameBundle, BundleRivalCounterpartMeta>();
+
+function classifyRivalCounterpartCandidate(
+  trainerId: string,
+  trainer: TrainerEntry,
+  bundle: GameBundle,
+): { pair: OppositeGenderRivalPair; side: string } | null {
+  const cls = trainer.trainer_class.trim();
+  if (trainer.boss_category !== "rival" && cls !== "" && !RIVAL_COUNTERPART_CLASS_RE.test(cls)) {
+    return null;
+  }
+  const withoutParens = trainer.name.replace(/\s*\([^)]*\)/g, "").trim();
+  if (withoutParens.includes("/")) return null;
+  const base = stripLeadingTrainerClass(withoutParens, cls)
+    .toLowerCase()
+    .replace(/\s+\d+$/, "")
+    .trim();
+
+  const hasStarterVariant = lazyHasStarterSuffix(trainerId, trainer, bundle);
+  for (const pair of OPPOSITE_GENDER_RIVAL_PAIRS) {
+    for (const side of [pair.malePlayerRival, pair.femalePlayerRival]) {
+      if (base === side) return { pair, side };
+      if (cls === "" && hasStarterVariant && base.endsWith(` ${side}`)) {
+        const prefix = base.slice(0, -(side.length + 1)).trim();
+        if (/^[a-z0-9-]+$/.test(prefix)) return { pair, side };
+      }
+    }
+  }
+  return null;
+}
+
+function lazyHasStarterSuffix(trainerId: string, trainer: TrainerEntry, bundle: GameBundle): boolean {
+  return getTrainerStarterVariant(trainerId, trainer, bundle) !== null;
+}
+
+function getBundleRivalCounterpartMeta(bundle: GameBundle): BundleRivalCounterpartMeta {
+  const cached = rivalCounterpartCache.get(bundle);
+  if (cached) return cached;
+
+  const candidatesByPair = new Map<
+    OppositeGenderRivalPair,
+    {
+      locsMalePlayerRival: Set<string>;
+      locsFemalePlayerRival: Set<string>;
+      entries: Array<{ trainerId: string; side: string }>;
+    }
+  >();
+
+  for (const [trainerId, trainer] of Object.entries(bundle.trainers)) {
+    const match = classifyRivalCounterpartCandidate(trainerId, trainer, bundle);
+    if (!match) continue;
+    let bucket = candidatesByPair.get(match.pair);
+    if (!bucket) {
+      bucket = {
+        locsMalePlayerRival: new Set<string>(),
+        locsFemalePlayerRival: new Set<string>(),
+        entries: [],
+      };
+      candidatesByPair.set(match.pair, bucket);
+    }
+    bucket.entries.push({ trainerId, side: match.side });
+    if (trainer.location_id) {
+      if (match.side === match.pair.malePlayerRival) {
+        bucket.locsMalePlayerRival.add(trainer.location_id);
+      } else {
+        bucket.locsFemalePlayerRival.add(trainer.location_id);
+      }
+    }
+  }
+
+  const activePairs: OppositeGenderRivalPair[] = [];
+  const sideByTrainerId = new Map<string, { pair: OppositeGenderRivalPair; side: string }>();
+
+  for (const [pair, bucket] of candidatesByPair.entries()) {
+    let sharesCheckpointLocation = false;
+    for (const loc of bucket.locsMalePlayerRival) {
+      if (bucket.locsFemalePlayerRival.has(loc)) {
+        sharesCheckpointLocation = true;
+        break;
+      }
+    }
+    if (!sharesCheckpointLocation) continue;
+    activePairs.push(pair);
+    for (const entry of bucket.entries) {
+      sideByTrainerId.set(entry.trainerId, { pair, side: entry.side });
+    }
+  }
+
+  const meta: BundleRivalCounterpartMeta = { activePairs, sideByTrainerId };
+  rivalCounterpartCache.set(bundle, meta);
+  return meta;
+}
+
+/**
+ * Determine which opposite-gender rival counterpart is excluded for the current run, if any.
+ * - First checks `beatenTrainers`: if the player has defeated one counterpart (and not the other),
+ *   auto-locks to that rival and excludes the unchosen counterpart across the rest of the run.
+ * - Otherwise falls back to `playerGender` (e.g. detected from a synced `.sav` file):
+ *   a male protagonist fights the female rival (`dawn` / `may` / `serena`), and vice versa.
+ */
+export function getExcludedRivalCounterparts(
+  bundle: GameBundle,
+  context: {
+    beatenTrainers?: Record<string, TrainerProgress>;
+    playerGender?: PlayerGender;
+  },
+): ReadonlySet<string> {
+  const meta = getBundleRivalCounterpartMeta(bundle);
+  if (meta.activePairs.length === 0) return new Set<string>();
+
+  const beatenSidesByPair = new Map<OppositeGenderRivalPair, Set<string>>();
+  if (context.beatenTrainers) {
+    for (const [trainerId, progress] of Object.entries(context.beatenTrainers)) {
+      if (!progress?.beaten) continue;
+      const match = meta.sideByTrainerId.get(trainerId);
+      if (!match) continue;
+      let set = beatenSidesByPair.get(match.pair);
+      if (!set) {
+        set = new Set<string>();
+        beatenSidesByPair.set(match.pair, set);
+      }
+      set.add(match.side);
+    }
+  }
+
+  const excluded = new Set<string>();
+  for (const pair of meta.activePairs) {
+    const beatenSides = beatenSidesByPair.get(pair);
+    if (beatenSides && beatenSides.size === 1) {
+      const activeSide = beatenSides.has(pair.malePlayerRival)
+        ? pair.malePlayerRival
+        : pair.femalePlayerRival;
+      excluded.add(
+        activeSide === pair.malePlayerRival ? pair.femalePlayerRival : pair.malePlayerRival,
+      );
+      continue;
+    }
+    if (beatenSides && beatenSides.size > 1) {
+      // Both sides manually marked beaten — do not hide either side.
+      continue;
+    }
+    if (context.playerGender === "male") {
+      excluded.add(pair.femalePlayerRival);
+    } else if (context.playerGender === "female") {
+      excluded.add(pair.malePlayerRival);
+    }
+  }
+  return excluded;
+}
+
+export function isTrainerExcludedByRivalCounterpart(
+  bundle: GameBundle,
+  trainerId: string,
+  context: {
+    beatenTrainers?: Record<string, TrainerProgress>;
+    playerGender?: PlayerGender;
+  },
+  excludedSides?: ReadonlySet<string>,
+): boolean {
+  if (context.beatenTrainers?.[trainerId]?.beaten) return false;
+  const meta = getBundleRivalCounterpartMeta(bundle);
+  const match = meta.sideByTrainerId.get(trainerId);
+  if (!match) return false;
+  const set = excludedSides ?? getExcludedRivalCounterparts(bundle, context);
+  return set.has(match.side);
+}
+
 export function filterTrainersForStarter(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters">,
+  run: RivalFilterRunContext,
   trainerIds: string[],
 ): string[] {
   const starterRoot = getRunStarterRootSlug(index, run);
-  if (!starterRoot) return trainerIds;
+  const excludedRivals = getExcludedRivalCounterparts(bundle, run);
+  if (!starterRoot && excludedRivals.size === 0) return trainerIds;
   return trainerIds.filter((tid) => {
     const trainer = bundle.trainers[tid];
     if (!trainer) return false;
+    if (isTrainerExcludedByRivalCounterpart(bundle, tid, run, excludedRivals)) return false;
+    if (!starterRoot) return true;
     const variant = getTrainerStarterVariant(tid, trainer, bundle);
     return variant === null || doesVariantMatchStarter(bundle, variant, starterRoot);
   });
@@ -378,17 +575,19 @@ export function filterTrainersForStarter(
 function filterBossesForStarter(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  run: BossFilterRunContext,
   candidates: Array<{ id: string; trainer: TrainerEntry }>,
   includeBossOrderInSlotKey = true,
 ): BossDisplayEntry[] {
   const starterRoot = getRunStarterRootSlug(index, run);
+  const excludedRivals = getExcludedRivalCounterparts(bundle, run);
   const seenIds = new Set<string>();
   const seenSlots = new Map<string, number>();
   const entries: BossDisplayEntry[] = [];
 
   for (const { id, trainer } of candidates) {
     if (seenIds.has(id)) continue;
+    if (isTrainerExcludedByRivalCounterpart(bundle, id, run, excludedRivals)) continue;
     const variant = getTrainerStarterVariant(id, trainer, bundle);
     if (variant === null) {
       seenIds.add(id);
@@ -423,7 +622,7 @@ function filterBossesForStarter(
 export function getDisplayedBossEntries(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  run: BossFilterRunContext,
   options: { showLeague: boolean; showStoryBattles: boolean },
 ): BossDisplayEntry[] {
   const baseBosses =
@@ -442,7 +641,7 @@ export function getDisplayedBossEntries(
 export function getUpNextBossAfterDefeat(
   bundle: GameBundle,
   index: DerivedDexIndex,
-  run: Pick<RunState, "encounters" | "beatenTrainers">,
+  run: BossFilterRunContext,
   defeatedTrainerId: string,
 ): { id: string; trainer: TrainerEntry } | null {
   const defeated = bundle.trainers[defeatedTrainerId];
@@ -455,7 +654,7 @@ export function getUpNextBossAfterDefeat(
   const candidates = getDisplayedBossEntries(
     bundle,
     index,
-    { encounters: run.encounters, beatenTrainers: nextBeaten },
+    { encounters: run.encounters, beatenTrainers: nextBeaten, playerGender: run.playerGender },
     { showLeague: true, showStoryBattles: true },
   );
   const defeatedOrder = bossSortOrder(defeated, -1);
@@ -469,7 +668,7 @@ export function getUpNextBossAfterDefeat(
 export function getTrainerRouteQueue(
   bundle: GameBundle,
   dexIndex: DerivedDexIndex,
-  run: Pick<RunState, "encounters"> & Partial<Pick<RunState, "beatenTrainers">>,
+  run: RivalFilterRunContext,
   trainerId: string,
 ): TrainerRouteQueue | null {
   const trainer = bundle.trainers[trainerId];
@@ -479,7 +678,7 @@ export function getTrainerRouteQueue(
   const filteredLeague = filterBossesForStarter(
     bundle,
     dexIndex,
-    { encounters: run.encounters, beatenTrainers: run.beatenTrainers ?? {} },
+    { encounters: run.encounters, beatenTrainers: run.beatenTrainers ?? {}, playerGender: run.playerGender },
     rawLeague,
   );
   const leagueIds = filteredLeague.map(({ id }) => id);

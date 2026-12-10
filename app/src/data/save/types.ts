@@ -1,4 +1,11 @@
 import type { StatSpread } from "../../types/bundle";
+import type { PlayerGender } from "../../types/run";
+
+export function parseGenderByte(byte: number | undefined): PlayerGender | undefined {
+  if (byte === 0) return "male";
+  if (byte === 1) return "female";
+  return undefined;
+}
 
 export type SupportedSaveGeneration = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -39,6 +46,7 @@ export interface ParsedSaveFile {
   locationTable?: SaveLocationTable;
   trainerName: string;
   trainerId: number;
+  trainerGender?: PlayerGender;
   badgeCount: number;
   badgeNumbers?: number[];
   party: ParsedSavePokemon[];

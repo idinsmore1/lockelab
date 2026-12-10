@@ -84,8 +84,9 @@ function buildSyntheticGen3EmeraldSave(withRtcFooter = true): ArrayBuffer {
     3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000,
   ];
 
-  // Section 0: Emerald gameCode (non-0, non-1), Trainer "May", TID 12345
+  // Section 0: Emerald gameCode (non-0, non-1), Trainer "May" (female = 1), TID 12345
   bytes.set(encodeGen3Ascii("May", 8), 0x0000);
+  view.setUint8(0x0008, 1);
   view.setUint16(0x000a, 12345, true);
   view.setUint32(0x00ac, 0x12345678, true); // Emerald
 
@@ -215,6 +216,8 @@ function buildGen45EncryptedMon(params: {
 function buildSyntheticPlatinumDsv(options?: {
   chimcharSpecies?: number;
   chimcharLevel?: number;
+  genderByte?: number;
+  badgeMask?: number;
 }): ArrayBuffer {
   const rawLen = 0x80000;
   const bytes = new Uint8Array(rawLen + 122);
@@ -223,7 +226,8 @@ function buildSyntheticPlatinumDsv(options?: {
   // Platinum General block (size 0xCF2C, footer 20 bytes)
   encodeGen4Ascii(view, 0x0068, "Dawn", 8);
   view.setUint16(0x0078, 54321, true);
-  view.setUint8(0x0082, 0b00001111); // 4 badges
+  view.setUint8(0x0080, options?.genderByte ?? 1); // 0 = male, 1 = female
+  view.setUint8(0x0082, options?.badgeMask ?? 0b00001111); // default 4 badges
   view.setUint32(0x009c, 1, true); // 1 party mon
 
   const partyMon = buildGen45EncryptedMon({
@@ -316,6 +320,7 @@ describe("Gen 3–5 binary save parsers", () => {
     expect(parsed.generation).toBe(3);
     expect(parsed.gameHint).toBe("emerald");
     expect(parsed.trainerName).toBe("May");
+    expect(parsed.trainerGender).toBe("female");
     expect(parsed.badgeCount).toBe(3);
     expect(parsed.party).toHaveLength(1);
     expect(parsed.party[0].speciesNationalId).toBe(252); // Treecko
@@ -331,6 +336,7 @@ describe("Gen 3–5 binary save parsers", () => {
     expect(parsed.generation).toBe(4);
     expect(parsed.gameHint).toBe("platinum");
     expect(parsed.trainerName).toBe("Dawn");
+    expect(parsed.trainerGender).toBe("female");
     expect(parsed.badgeCount).toBe(4);
     expect(parsed.party).toHaveLength(1);
     expect(parsed.party[0].speciesNationalId).toBe(390);
@@ -1053,5 +1059,50 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     const updated = applySaveSyncPlan(run, plan);
     expect(updated.beatenTrainers["story-before-2"]?.beaten).toBe(true);
     expect(updated.beatenTrainers["story-after-4"]?.beaten).toBeUndefined();
+  });
+
+  it("extracts trainerGender on Renegade Platinum save sync and marks only the active opposite-gender rival beaten", () => {
+    const renPlatBundle = loadTestBundle("renegade-platinum");
+
+    // 1. Male player (genderByte = 0) with 1 badge (Roark) and Chimchar starter -> fights Dawn (Chimchar), NOT Lucas!
+    const maleSave = parseSaveBuffer(
+      buildSyntheticPlatinumDsv({ genderByte: 0, badgeMask: 0b00000001 }),
+      "renplat-male.dsv",
+    );
+    expect(maleSave.trainerGender).toBe("male");
+    const maleRun = createNewRun("renegade-platinum", "RenPlat Male", ["first-encounter"]);
+    const malePlan = buildSaveSyncPlan(maleSave, renPlatBundle, maleRun, {
+      syncBadges: true,
+      includeBoxes: false,
+      graveBoxIndex: null,
+    });
+    const maleMarkedIds = malePlan.storyBossesToMark.map((b) => b.trainerId);
+    expect(maleMarkedIds).toContain("dawn-route-202-chimchar");
+    expect(maleMarkedIds.some((id) => id.startsWith("lucas-"))).toBe(false);
+    expect(maleMarkedIds).not.toContain("dawn-route-202-piplup");
+    const syncedMaleRun = applySaveSyncPlan(maleRun, malePlan);
+    expect(syncedMaleRun.playerGender).toBe("male");
+    expect(syncedMaleRun.beatenTrainers["dawn-route-202-chimchar"]?.beaten).toBe(true);
+    expect(syncedMaleRun.beatenTrainers["lucas-route-202-chimchar"]).toBeUndefined();
+
+    // 2. Female player (genderByte = 1) with 1 badge (Roark) and Chimchar starter -> fights Lucas (Chimchar), NOT Dawn!
+    const femaleSave = parseSaveBuffer(
+      buildSyntheticPlatinumDsv({ genderByte: 1, badgeMask: 0b00000001 }),
+      "renplat-female.dsv",
+    );
+    expect(femaleSave.trainerGender).toBe("female");
+    const femaleRun = createNewRun("renegade-platinum", "RenPlat Female", ["first-encounter"]);
+    const femalePlan = buildSaveSyncPlan(femaleSave, renPlatBundle, femaleRun, {
+      syncBadges: true,
+      includeBoxes: false,
+      graveBoxIndex: null,
+    });
+    const femaleMarkedIds = femalePlan.storyBossesToMark.map((b) => b.trainerId);
+    expect(femaleMarkedIds).toContain("lucas-route-202-chimchar");
+    expect(femaleMarkedIds.some((id) => id.startsWith("dawn-"))).toBe(false);
+    const syncedFemaleRun = applySaveSyncPlan(femaleRun, femalePlan);
+    expect(syncedFemaleRun.playerGender).toBe("female");
+    expect(syncedFemaleRun.beatenTrainers["lucas-route-202-chimchar"]?.beaten).toBe(true);
+    expect(syncedFemaleRun.beatenTrainers["dawn-route-202-chimchar"]).toBeUndefined();
   });
 });

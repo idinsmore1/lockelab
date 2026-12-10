@@ -11,7 +11,7 @@ import {
 } from "./crypto";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { decodeGen3String } from "./tables/text";
-import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
+import { parseGenderByte, SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 const SECTION_SIZE = 0x1000;
 const SECTIONS_PER_SLOT = 14;
@@ -131,7 +131,9 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   return {
     generation: 3, gameHint: cfg.gameHint, gameHintLabel: cfg.label,
     trainerName: decodeGen3String(bytes.subarray(sec0, sec0 + 8)),
-    trainerId: view.getUint16(sec0 + 0x000a, true), badgeCount, party, boxes,
+    trainerId: view.getUint16(sec0 + 0x000a, true),
+    trainerGender: parseGenderByte(view.getUint8(sec0 + 0x0008)),
+    badgeCount, party, boxes,
     boxMeta: readBoxMeta(14, (i) => decodeGen3String(pcBuffer.subarray(0x8344 + i * 9, 0x8344 + i * 9 + 9))),
     fileName,
   };

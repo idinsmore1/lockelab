@@ -218,9 +218,10 @@ export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]
 
 export {
   filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
-  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getLocationDisplayName, getNextBoss,
-  getRunStarterRootSlug, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
-  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss,
+  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getExcludedRivalCounterparts,
+  getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTrainerRouteQueue,
+  getUpNextBossAfterDefeat, hasDefeatedChampion, isBossVictoryPromptEligible, isChampionBoss,
+  isFinalChampionBoss, isTrainerExcludedByRivalCounterpart,
   type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type TrainerRouteQueue,
 } from "../state/runQueries";
 

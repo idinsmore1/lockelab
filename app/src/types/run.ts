@@ -2,6 +2,7 @@ import type { StatSpread } from "./bundle";
 
 export type EncounterOutcome = "caught" | "missed" | "skipped";
 export type PokemonStatus = "party" | "box" | "dead";
+export type PlayerGender = "male" | "female";
 
 export const STARTER_LOCATION_ID = "__starter__";
 export const BUNDLE_STARTER_LOCATION_ID = "starter";
@@ -68,6 +69,7 @@ export interface RunState {
   rules: string[];
   encounters: Record<string, EncounterRecord>;
   beatenTrainers: Record<string, TrainerProgress>;
+  playerGender?: PlayerGender;
   customLocations?: CustomLocation[];
   partyOrder?: string[];
   hallOfFame?: HallOfFameRecord;
