@@ -313,7 +313,7 @@ async function main() {
             return;
           }
           if (Date.now() > deadline) {
-            reject(new Error("Timed out waiting for: " + ${JSON.stringify(label)} + " | body: " + (document.body?.innerText ?? "").slice(0, 300)));
+            reject(new Error("Timed out waiting for: " + ${JSON.stringify(label)} + " | body: " + (document.body?.innerText ?? "").slice(0, 900)));
             return;
           }
           setTimeout(tick, 30);
@@ -359,19 +359,19 @@ async function main() {
       assert(clicked, `Expected element with aria-label="${label}"`);
     };
 
+    const bodyHas = (text: string) => `(document.body?.innerText || "").includes(${JSON.stringify(text)})`;
+    const openTabBar = (label: string) => clickButtonByText(label, "nav[aria-label='Workspace tabs']");
+
     // 1. Catalog load & New Run creation (Platinum)
     await step("1. Catalog load & New Run creation (Platinum)", async () => {
       await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
-      await waitFor(
-        `(document.body?.innerText || "").includes("Start a Nuzlocke run")`,
-        "New Run modal visible",
-      );
+      await waitFor(bodyHas("Start a Nuzlocke run"), "New Run modal visible");
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
       await clickButtonByText("Platinum", "[role='tabpanel']");
       await clickButtonByText("Start run");
       await waitFor(
-        `(document.body?.innerText || "").includes("Boss Fights") && (document.body?.innerText || "").includes("Roark")`,
-        "RunView rendered for Platinum with Roark",
+        `${bodyHas("Encounters")} && ${bodyHas("Route 201")} && Boolean(document.querySelector('nav[aria-label="Workspace tabs"]'))`,
+        "Run tab rendered for Platinum with encounters table (Route 201)",
       );
       // Dismiss first-run ShortcutsWalkthrough if visible so it doesn't cover UI
       await evalPage(`(() => {
@@ -380,46 +380,41 @@ async function main() {
       })()`);
     });
 
-    // 2. RunView boss list + marking a boss defeated + BossVictoryModal
-    await step("2. RunView boss defeat + BossVictoryModal", async () => {
-      const clickedDefeat = await evalPage<boolean>(`(() => {
-        const openBtn = document.querySelector('button[aria-label="Open Roark"]');
-        if (!openBtn || !openBtn.parentElement) return false;
-        const card = openBtn.parentElement;
-        const defeatBtn = card.querySelector('button[title="Mark as defeated"]');
-        if (!defeatBtn) return false;
-        defeatBtn.click();
-        return true;
+    // 2. Log an encounter on Route 201 via EncounterModal
+    await step("2. Log encounter (Route 201 -> Starly) via EncounterModal", async () => {
+      const clicked = await evalPage<boolean>(`(() => {
+        for (const row of Array.from(document.querySelectorAll("table tbody tr"))) {
+          if (!(row.querySelector("td")?.textContent || "").includes("Route 201")) continue;
+          const btn = Array.from(row.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Log encounter");
+          if (btn) { btn.click(); return true; }
+        }
+        return false;
       })()`);
-      assert(clickedDefeat, "Could not click Defeat button on Roark card");
-
+      assert(clicked, "Could not click 'Log encounter' on the Route 201 row");
       await waitFor(
-        `(document.body?.textContent || "").includes("Boss Defeated") && (document.body?.textContent || "").includes("Save Winning Team")`,
-        "BossVictoryModal opened for Roark",
+        `Boolean(document.querySelector('[role="dialog"]')) && ${bodyHas("Save encounter")}`,
+        "EncounterModal opened",
       );
-      await clickButtonByText("Save Winning Team");
+      await clickButtonByText("Starly", "[role='dialog']");
+      await clickButtonByText("Save encounter", "[role='dialog']");
       await waitFor(
-        `(document.body?.textContent || "").includes("Defeated (1)")`,
-        "Roark moved to Defeated (1)",
+        `!${bodyHas("Save encounter")} && Array.from(document.querySelectorAll("table tbody tr")).some(r => (r.textContent || "").includes("Route 201") && (r.textContent || "").includes("Starly") && /In party|In box/.test(r.textContent || ""))`,
+        "Route 201 row shows caught Starly",
       );
     });
 
     // 3. Navigating to LocationView (wild encounters table)
     await step("3. Navigating to LocationView (wild encounters table)", async () => {
       const clickedRoute = await evalPage<boolean>(`(() => {
-        const rows = Array.from(document.querySelectorAll("table tbody tr"));
-        for (const row of rows) {
+        for (const row of Array.from(document.querySelectorAll("table tbody tr"))) {
           const btn = row.querySelector("td button");
-          if (btn && (btn.textContent || "").includes("Route 201")) {
-            btn.click();
-            return true;
-          }
+          if (btn && (btn.textContent || "").includes("Route 201")) { btn.click(); return true; }
         }
         return false;
       })()`);
       assert(clickedRoute, "Could not find Route 201 button in Encounters table");
       await waitFor(
-        `(document.body?.innerText || "").includes("Your encounter here") && (document.body?.innerText || "").includes("Starly")`,
+        `${bodyHas("Your encounter here")} && ${bodyHas("Starly")}`,
         "LocationView rendered Route 201 wild encounters with Starly",
       );
     });
@@ -428,7 +423,7 @@ async function main() {
     await step("4. Navigating to PokemonView (learnset tabs + evolution tree)", async () => {
       await clickButtonByText("Starly", "main");
       await waitFor(
-        `(document.body?.innerText || "").includes("Base stats") && (document.body?.innerText || "").includes("Level up") && (document.body?.innerText || "").includes("TM and HM")`,
+        `${bodyHas("Base stats")} && ${bodyHas("Level up")} && ${bodyHas("TM and HM")}`,
         "PokemonView rendered Starly base stats and learnset tabs",
       );
       const hasEvo = await evalPage<boolean>(`(() => {
@@ -438,38 +433,37 @@ async function main() {
       assert(hasEvo, "Expected Starly evolution tree to include Staravia and Staraptor");
 
       await clickButtonByText("TM and HM", "main");
+      await waitFor(`${bodyHas("Protect")} || ${bodyHas("Return")}`, "TM and HM learnset tab rendered moves");
+    });
+
+    // 5. Bosses tab: defeat a boss, BossVictoryModal, then open the trainer in the damage calc
+    await step("5. Bosses tab: defeat Roark + BossVictoryModal", async () => {
+      await openTabBar("Bosses");
       await waitFor(
-        `(document.body?.innerText || "").includes("Protect") || (document.body?.innerText || "").includes("Return")`,
-        "TM and HM learnset tab rendered moves",
+        `${bodyHas("Boss Gauntlet")} && ${bodyHas("Roark")}`,
+        "Bosses tab rendered Boss Gauntlet with Roark",
+      );
+      await clickByAriaLabel("Mark Roark as defeated");
+      await waitFor(
+        `(document.body?.textContent || "").includes("Boss Defeated") && (document.body?.textContent || "").includes("Save Winning Team")`,
+        "BossVictoryModal opened for Roark",
+      );
+      await clickButtonByText("Save Winning Team");
+      await waitFor(
+        `/1\\s*\\/\\s*\\d+ defeated/.test(document.body?.innerText || "") && Boolean(document.querySelector('[aria-label="Mark Roark as undefeated"]'))`,
+        "Roark shown as defeated (1 / N defeated)",
       );
     });
 
-    // 5. Navigating to TrainerView + "Open in Calc" -> DamageCalcWorkspace
-    await step("5. TrainerView + Open in Calc -> DamageCalcWorkspace damage rolls", async () => {
-      await clickButtonByText("Run", "nav[aria-label='Workspace tabs']");
-      await waitFor(
-        `(document.body?.innerText || "").includes("Boss Fights")`,
-        "Returned to Run tab",
-      );
-      await clickByAriaLabel("Open Gardenia");
-      await waitFor(
-        `(document.body?.innerText || "").includes("Gardenia") && (document.body?.innerText || "").includes("Roserade")`,
-        "TrainerView rendered Gardenia",
-      );
-
-      const clickedCalc = await evalPage<boolean>(`(() => {
-        const btn = document.querySelector('button[title^="Open Damage Calc vs"]');
-        if (!btn) return false;
-        btn.click();
-        return true;
-      })()`);
-      assert(clickedCalc, "Could not click Calc button in TrainerView");
+    await step("5b. Boss inspector -> Calc vs Boss -> DamageCalcWorkspace damage rolls", async () => {
+      await clickByAriaLabel("Inspect Gardenia");
+      await waitFor(`${bodyHas("Calc vs Boss")}`, "Boss inspector shows Calc vs Boss");
+      await clickButtonByText("Calc vs Boss");
 
       await waitFor(
         `Boolean(document.querySelector('[aria-label="Field conditions"]')) && (document.body?.textContent || "").includes("Speed Check")`,
         "DamageCalcWorkspace rendered Field conditions and Speed Check",
       );
-
       await waitFor(
         `/\\d+(?:\\.\\d+)?%\\s*[–-]\\s*\\d+(?:\\.\\d+)?%/.test(document.body?.textContent || "")`,
         "DamageCalcWorkspace computed damage roll percentages",
@@ -517,7 +511,7 @@ async function main() {
 
     // 7. SaveImportModal opening
     await step("7. SaveImportModal opening", async () => {
-      await clickButtonByText("Run", "nav[aria-label='Workspace tabs']");
+      await openTabBar("Encounters");
       await waitFor(
         `(document.body?.innerText || "").includes("Sync Save")`,
         "RunView Sync Save button visible",
@@ -559,30 +553,24 @@ async function main() {
 
     // 9. HallOfFame / winning run export check
     await step("9. HallOfFame / winning run export check", async () => {
-      // Enable Elite Four & Champion bosses checkbox on RunView
+      // Bosses tab -> enable Elite Four & Champion rows
+      await openTabBar("Bosses");
+      await waitFor(bodyHas("Boss Gauntlet"), "Bosses tab visible");
       const toggledE4 = await evalPage<boolean>(`(() => {
         const labels = Array.from(document.querySelectorAll("label"));
-        const lbl = labels.find(l => (l.textContent || "").includes("Show Elite Four & Champion"));
+        const lbl = labels.find(l => (l.textContent || "").includes("Elite Four & Champion"));
         const input = lbl?.querySelector("input[type='checkbox']");
         if (!input) return false;
         if (!input.checked) input.click();
         return true;
       })()`);
-      assert(toggledE4, "Could not toggle Show Elite Four & Champion");
+      assert(toggledE4, "Could not toggle Elite Four & Champion");
 
       await waitFor(
-        `Boolean(document.querySelector('button[aria-label="Open Cynthia"]'))`,
-        "Champion Cynthia card visible",
+        `Boolean(document.querySelector('button[aria-label="Mark Cynthia as defeated"]'))`,
+        "Champion Cynthia row visible",
       );
-
-      const defeatedCynthia = await evalPage<boolean>(`(() => {
-        const openBtn = document.querySelector('button[aria-label="Open Cynthia"]');
-        const defeatBtn = openBtn?.parentElement?.querySelector('button[title="Mark as defeated"]');
-        if (!defeatBtn) return false;
-        defeatBtn.click();
-        return true;
-      })()`);
-      assert(defeatedCynthia, "Could not mark Cynthia as defeated");
+      await clickByAriaLabel("Mark Cynthia as defeated");
 
       // Champion defeat opens HallOfFameModal directly
       await waitFor(
