@@ -550,6 +550,7 @@ describe("ROM hack calc accuracy patches", () => {
       baseDefender,
     ).playerMoves[0].maxDamage;
     // Striker is a 1.3x base-power modifier (5325/4096) inside the formula, not a multiplier on the roll.
+    expect(kickNormal).toBe(68);
     expect(kickStriker).toBe(89);
 
     // Bull Rush (1.2x power & 1.5x Speed)
