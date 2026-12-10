@@ -6739,3 +6739,135 @@ machine = ["dark-pulse", "draining-kiss", "facade", "heal-pulse", "hidden-power"
 [enamorus-therian.learnset]
 level_up = [{ level = 1, move = "disarming-voice" }, { level = 1, move = "attract" }, { level = 7, move = "scary-face" }, { level = 13, move = "healing-wish" }, { level = 19, move = "draining-kiss" }, { level = 25, move = "air-slash" }, { level = 31, move = "flatter" }, { level = 37, move = "dazzling-gleam" }, { level = 43, move = "superpower" }, { level = 49, move = "fly" }, { level = 55, move = "tailwind" }, { level = 60, move = "play-rough" }, { level = 67, move = "mystical-fire" }, { level = 74, move = "hurricane" }, { level = 81, move = "moonblast" }]
 machine = ["brick-break", "defog", "earth-power", "earthquake", "explosion", "facade", "fly", "hidden-power", "misty-explosion", "psychic", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "strength", "swagger", "weather-ball"]
+
+# Modern (Gen 8) base stats for species whose stats were buffed after Gen 3.
+# This hack's baseline is the modern stat set, so these override the Gen 3 corrections inherited from Emerald.
+
+[butterfree.base_stats]
+sp_atk = 90
+
+[beedrill.base_stats]
+attack = 90
+
+[pidgeot.base_stats]
+speed = 101
+
+[arbok.base_stats]
+attack = 95
+
+[pikachu.base_stats]
+defense = 40
+sp_def = 50
+
+[raichu.base_stats]
+speed = 110
+
+[nidoqueen.base_stats]
+attack = 92
+
+[nidoking.base_stats]
+attack = 102
+
+[clefable.base_stats]
+sp_atk = 95
+
+[wigglytuff.base_stats]
+sp_atk = 85
+
+[vileplume.base_stats]
+sp_atk = 110
+
+[dugtrio.base_stats]
+attack = 100
+
+[poliwrath.base_stats]
+attack = 95
+
+[alakazam.base_stats]
+sp_def = 95
+
+[victreebel.base_stats]
+sp_def = 70
+
+[golem.base_stats]
+attack = 120
+
+[farfetchd.base_stats]
+attack = 90
+
+[dodrio.base_stats]
+speed = 110
+
+[electrode.base_stats]
+speed = 150
+
+[exeggutor.base_stats]
+sp_def = 75
+
+[noctowl.base_stats]
+sp_atk = 86
+
+[ariados.base_stats]
+sp_def = 70
+
+[ampharos.base_stats]
+defense = 85
+
+[bellossom.base_stats]
+defense = 95
+
+[jumpluff.base_stats]
+sp_def = 95
+
+[qwilfish.base_stats]
+defense = 85
+
+[magcargo.base_stats]
+hp = 60
+sp_atk = 90
+
+[corsola.base_stats]
+hp = 65
+defense = 95
+sp_def = 95
+
+[mantine.base_stats]
+hp = 85
+
+[beautifly.base_stats]
+sp_atk = 100
+
+[swellow.base_stats]
+sp_atk = 75
+
+[pelipper.base_stats]
+sp_atk = 95
+
+[masquerain.base_stats]
+sp_atk = 100
+speed = 80
+
+[exploud.base_stats]
+sp_def = 73
+
+[delcatty.base_stats]
+speed = 90
+
+[volbeat.base_stats]
+defense = 75
+sp_def = 85
+
+[illumise.base_stats]
+defense = 75
+sp_def = 85
+
+[lunatone.base_stats]
+hp = 90
+
+[solrock.base_stats]
+hp = 90
+
+[chimecho.base_stats]
+hp = 75
+defense = 80
+sp_def = 90
