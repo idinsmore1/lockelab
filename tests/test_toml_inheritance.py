@@ -132,3 +132,66 @@ def test_rom_hacks_inherit_base_generation_and_override_mechanics() -> None:
     radical_red_hc = load_game_toml(GAMES_DIR, "radical-red-hardcore")
     assert radical_red_hc.game.pokeapi.generation == 3
     assert radical_red_hc.game.mechanics_generation == 9
+
+
+def test_location_delete_and_grandchild_restore_inheritance(tmp_path: Path) -> None:
+    base_toml = """
+[game]
+id = "plat-base"
+name = "Plat Base"
+
+[game.pokeapi]
+version = "platinum"
+version_group = "platinum"
+generation = 4
+region = "sinnoh"
+pokedex = "extended-sinnoh"
+
+[game.sprites]
+url_template = "https://example.com/{id}.png"
+"""
+    (tmp_path / "plat-base").mkdir()
+    (tmp_path / "plat-base" / "game.toml").write_text(base_toml, encoding="utf-8")
+    (tmp_path / "plat-base" / "routes.toml").write_text(
+        '[ruin-maniac-cave]\nname = "Ruin Maniac Cave"\n[sinnoh-route-214]\nname = "Route 214"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "plat-base" / "trainers.toml").write_text(
+        '[youngster-joey]\nname = "Joey"\n',
+        encoding="utf-8",
+    )
+
+    (tmp_path / "child-hack").mkdir()
+    (tmp_path / "child-hack" / "game.toml").write_text(
+        '[game]\nid = "child-hack"\nname = "Child Hack"\nextends = "plat-base"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "child-hack" / "routes.toml").write_text(
+        "[ruin-maniac-cave]\n_delete = true\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "child-hack" / "trainers.toml").write_text(
+        "[youngster-joey]\n_delete = true\n",
+        encoding="utf-8",
+    )
+
+    child_cfg = load_game_toml(tmp_path, "child-hack")
+    assert child_cfg.deleted_locations == ["ruin-maniac-cave"]
+    assert "ruin-maniac-cave" not in child_cfg.locations
+    assert "sinnoh-route-214" in child_cfg.locations
+    assert "youngster-joey" not in child_cfg.trainers
+
+    (tmp_path / "grandchild-hack").mkdir()
+    (tmp_path / "grandchild-hack" / "game.toml").write_text(
+        '[game]\nid = "grandchild-hack"\nname = "Grandchild Hack"\nextends = "child-hack"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "grandchild-hack" / "routes.toml").write_text(
+        '[ruin-maniac-cave]\nname = "Restored Cave"\n',
+        encoding="utf-8",
+    )
+
+    grandchild_cfg = load_game_toml(tmp_path, "grandchild-hack")
+    assert grandchild_cfg.deleted_locations == []
+    assert "ruin-maniac-cave" in grandchild_cfg.locations
+    assert grandchild_cfg.locations["ruin-maniac-cave"].name == "Restored Cave"

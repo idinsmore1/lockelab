@@ -40,6 +40,15 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
             res[k] = copy.deepcopy(ov)
     return res
 
+def _update_deleted_locations(deleted: set[str], locs: Any) -> None:
+    if not isinstance(locs, dict):
+        return
+    for slug, val in locs.items():
+        if isinstance(val, dict) and val.get("_delete") is True:
+            deleted.add(slug)
+        else:
+            deleted.discard(slug)
+
 def _resolve(games_dir: Path, gid: str, visited: list[str]) -> dict[str, Any]:
     if gid in visited:
         raise TomlInheritanceError(f"Inheritance cycle detected: {' -> '.join([*visited, gid])}")
@@ -58,13 +67,22 @@ def _resolve(games_dir: Path, gid: str, visited: list[str]) -> dict[str, Any]:
         if not isinstance(rext, str) or not rext.strip():
             raise TomlInheritanceError(f"Invalid 'extends' value in game '{gid}': {rext!r}")
         ext = rext
-    merged = deep_merge(_resolve(games_dir, ext, [*visited, gid]) if ext else {}, norm)
+    parent = _resolve(games_dir, ext, [*visited, gid]) if ext else {}
+    deleted: set[str] = set(parent.get("deleted_locations", []))
+    _update_deleted_locations(deleted, norm.get("locations"))
+    merged = deep_merge(parent, norm)
     for fn, sec in _MODULES:
         if (p := gdir / fn).is_file():
             data = tomllib.loads(p.read_text(encoding="utf-8"))
             if data.pop("_replace", False) is True:
                 merged[sec] = {}
+            if sec == "locations":
+                _update_deleted_locations(deleted, data)
             merged = deep_merge(merged, {sec: data})
+    if deleted:
+        merged["deleted_locations"] = sorted(deleted)
+    else:
+        merged.pop("deleted_locations", None)
     if isinstance(merged.get("game"), dict):
         merged["game"]["extends"] = ext
     return merged

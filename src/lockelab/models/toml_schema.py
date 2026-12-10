@@ -120,4 +120,5 @@ class GameTomlConfig(b._Strict):
     items: dict[str, ItemPatchToml] = Field(default_factory=dict)
     types: dict[str, TypePatchToml] = Field(default_factory=dict)
     locations: dict[str, LocationPatchToml] = Field(default_factory=dict)
+    deleted_locations: list[str] = Field(default_factory=list)
     trainers: dict[str, TrainerPatchToml] = Field(default_factory=dict)

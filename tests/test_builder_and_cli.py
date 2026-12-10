@@ -200,3 +200,60 @@ location_id = "route-b"
     assert "rival-1" not in bundle.locations["route-a"].trainer_ids
     assert bundle.locations["route-a"].trainer_ids == ["youngster-joey"]
     assert bundle.locations["route-b"].trainer_ids == ["rival-1"]
+
+
+def test_deleted_pokeapi_location_removed_and_nearby_pruned(tmp_path: Path) -> None:
+    games_dir = tmp_path / "games"
+    parent_dir = games_dir / "plat-parent"
+    child_dir = games_dir / "plat-child"
+    grandchild_dir = games_dir / "plat-grandchild"
+    parent_dir.mkdir(parents=True)
+    child_dir.mkdir(parents=True)
+    grandchild_dir.mkdir(parents=True)
+
+    (parent_dir / "game.toml").write_text(
+        (GAMES_DIR / "platinum" / "game.toml")
+        .read_text(encoding="utf-8")
+        .replace('id = "platinum"', 'id = "plat-parent"')
+        .replace('name = "Pokémon Platinum"', 'name = "Plat Parent"'),
+        encoding="utf-8",
+    )
+    (parent_dir / "routes.toml").write_text(
+        """
+[sinnoh-route-214]
+name = "Route 214"
+nearby = [
+    { location_id = "ruin-maniac-cave", direction = "west" },
+    { location_id = "veilstone-city", direction = "north" },
+]
+""",
+        encoding="utf-8",
+    )
+
+    (child_dir / "game.toml").write_text(
+        '[game]\nid = "plat-child"\nname = "Plat Child"\nextends = "plat-parent"\n',
+        encoding="utf-8",
+    )
+    (child_dir / "routes.toml").write_text(
+        "[ruin-maniac-cave]\n_delete = true\n",
+        encoding="utf-8",
+    )
+
+    (grandchild_dir / "game.toml").write_text(
+        '[game]\nid = "plat-grandchild"\nname = "Plat Grandchild"\nextends = "plat-child"\n',
+        encoding="utf-8",
+    )
+    (grandchild_dir / "routes.toml").write_text(
+        '[ruin-maniac-cave]\nname = "Ruin Maniac Cave"\n',
+        encoding="utf-8",
+    )
+
+    child_bundle = build_game_bundle("plat-child", games_dir=games_dir, csv_dir=CSV_DIR)
+    assert "ruin-maniac-cave" not in child_bundle.locations
+    route_214_nearby = [nb.location_id for nb in child_bundle.locations["sinnoh-route-214"].nearby]
+    assert "ruin-maniac-cave" not in route_214_nearby
+    assert "veilstone-city" in route_214_nearby
+
+    grandchild_bundle = build_game_bundle("plat-grandchild", games_dir=games_dir, csv_dir=CSV_DIR)
+    assert "ruin-maniac-cave" in grandchild_bundle.locations
+    assert grandchild_bundle.locations["ruin-maniac-cave"].name == "Ruin Maniac Cave"
