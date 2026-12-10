@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "build:data": "cd .. && uv run lockelab build --all",
     "deploy": "bun run build:data && bun run build && wrangler deploy",
-    "deploy:preview": "bun run build:data && bun run build && wrangler versions upload"
+    "deploy:preview": "bun run build:data && bun run build && wrangler preview"
   },
   "dependencies": {
     "@smogon/calc": "^0.12.0",

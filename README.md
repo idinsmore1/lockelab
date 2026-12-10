@@ -223,11 +223,15 @@ bun run build
 
 ### Deployment
 
-The app deploys as a pure static site to **Cloudflare Workers Static Assets** via Wrangler (`app/wrangler.jsonc`) and automatically on pushes to `main` via `.github/workflows/deploy.yml`:
+The app deploys as a pure static site to **Cloudflare Workers Static Assets** via Wrangler (`app/wrangler.jsonc`) and GitHub Actions (`.github/workflows/deploy.yml`):
+
+- Pushes to `main` deploy to production (`wrangler deploy`).
+- Pushes to `dev` deploy a persistent **Cloudflare Workers Preview** (`wrangler preview --name dev`) at `https://dev-lockelab.<your-subdomain>.workers.dev`.
 
 ```bash
 cd app
-bun run deploy
+bun run deploy          # Production deploy
+bun run deploy:preview  # Branch preview deploy (defaults to current Git branch)
 ```
 
 ---

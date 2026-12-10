@@ -4,9 +4,12 @@
   "name": "lockelab",
   "compatibility_date": "2026-11-30",
   // Static assets only: no Worker script is needed.
+  // Assets stay at the top level and are uploaded with both production and preview deploys.
   "assets": {
     "directory": "./dist",
     // Unknown paths fall back to index.html so client-side routes work.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Branch previews (e.g., dev -> https://dev-lockelab.<your-subdomain>.workers.dev)
+  "previews": {}
 }
