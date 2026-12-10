@@ -344,13 +344,23 @@ function wrapPokemonClone(
     status?: "" | "psn" | "brn" | "par" | "tox" | "slp";
     item?: Pokemon["item"];
     halveDef?: boolean;
+    abilityStandIns?: string[][];
   },
 ): Pokemon {
+  const applyStandIns = (c: Pokemon) => {
+    const standIns = patch.abilityStandIns;
+    if (standIns && standIns.length > 0) {
+      const origHasAbility = c.hasAbility.bind(c);
+      c.hasAbility = (...names: string[]) =>
+        standIns.some((s) => s.length === names.length && s.every((n, i) => n === names[i])) || origHasAbility(...names);
+    }
+  };
   const next = mon.clone();
   if (patch.types) next.types = patch.types;
   if (patch.clearAbility) next.ability = undefined;
   if (patch.status !== undefined) next.status = patch.status;
   if (patch.item !== undefined) next.item = patch.item;
+  applyStandIns(next);
   const origClone = next.clone.bind(next);
   next.clone = () => {
     const c = origClone();
@@ -362,9 +372,63 @@ function wrapPokemonClone(
       c.rawStats.def = Math.max(1, Math.floor(c.rawStats.def * 0.5));
       c.stats.def = Math.max(1, Math.floor(c.stats.def * 0.5));
     }
+    applyStandIns(c);
     return c;
   };
   return next;
+}
+
+/**
+ * Radical Red custom abilities that are exactly a modifier @smogon/calc already applies for some native ability.
+ *
+ * The custom ability is reported to the engine as that native ability for the single exact `hasAbility(...)`
+ * call that gates the modifier (matched on the full argument list), so the modifier lands in the engine's own
+ * 4096-based chain in the same slot instead of scaling the final rolls. Broader checks (e.g. the Mold Breaker
+ * ignorable-ability list, which passes many names) never match a stand-in, so Primal Armor stays unbreakable.
+ *
+ * - Primal Armor: 0.5x final modifier on super-effective hits. Native slot: the defender-ability final modifier
+ *   (Multiscale / Fluffy / Punk Rock / Ice Scales / Filter, finalMod 2048 for the half-damage ones), so it is
+ *   reproduced with Ice Scales (special hits), Aura Guard (contact hits) or Punk Rock (sound hits).
+ */
+interface RRStandInPlan {
+  defenderStandIns: string[][];
+  forceSoundFlag: boolean;
+  handled: Set<string>;
+}
+
+function planRRAbilityStandIns(defAbility: string, engineMove: Move, attacker: Pokemon, typeEff: number): RRStandInPlan {
+  const plan: RRStandInPlan = { defenderStandIns: [], forceSoundFlag: false, handled: new Set() };
+  const isSpecial = engineMove.category === "Special";
+  if (defAbility === "primal-armor" && typeEff > 1) {
+    if (isSpecial) {
+      plan.defenderStandIns.push(["Ice Scales"]);
+      plan.handled.add(defAbility);
+    } else if (engineMove.category === "Physical") {
+      if (engineMove.flags.contact && !attacker.hasAbility("Long Reach")) {
+        plan.defenderStandIns.push(["Aura Guard"]);
+        plan.handled.add(defAbility);
+      } else if (engineMove.flags.sound) {
+        plan.defenderStandIns.push(["Punk Rock"]);
+        plan.handled.add(defAbility);
+      } else if (!attacker.hasAbility("Punk Rock", "Liquid Voice") && !engineMove.isZ && !engineMove.isMax) {
+        // The sound flag's only other damage interactions are the attacker's Punk Rock / Liquid Voice
+        // (excluded above) and the defender's Soundproof (the defender's real ability is Primal Armor).
+        plan.defenderStandIns.push(["Punk Rock"]);
+        plan.forceSoundFlag = true;
+        plan.handled.add(defAbility);
+      }
+    }
+  }
+  return plan;
+}
+
+/** Apply a per-hit transform to engine damage, then flatten to the 16 summed rolls like normalizeRolls. */
+function mapPerHitRolls(damage: number | number[] | number[][], fn: (roll: number) => number): number[] {
+  if (typeof damage === "number") return normalizeRolls(fn(damage));
+  if (Array.isArray(damage) && damage.length > 0 && Array.isArray(damage[0])) {
+    return normalizeRolls((damage as number[][]).map((hit) => hit.map(fn)));
+  }
+  return normalizeRolls((damage as number[]).map(fn));
 }
 
 function buildSmogonPokemon(
@@ -783,8 +847,35 @@ function calculateSingleMove(
       ? buildEvioliteAwareGen(gen, calcDefender.name, defenderEntry.evolutions.length > 0)
       : gen;
 
-    const result = calculate(calcGen, calcAttacker, calcDefender, smogonMove, calcField);
-    const effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
+    let result = calculate(calcGen, calcAttacker, calcDefender, smogonMove, calcField);
+    let effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
+    const typeEffAgainstDefender = (moveType: string): number => keptBoneTypes
+      ? (keptBoneTypes.length > 0 ? computeTypeEffectiveness(bundle, moveType, keptBoneTypes) : 1)
+      : dracoNoFairyTypes
+        ? computeTypeEffectiveness(bundle, moveType, dracoNoFairyTypes)
+        : computeTypeEffectiveness(bundle, moveType, defenderTypes);
+    let effectiveTypeEff = typeEffAgainstDefender(effectiveMoveType);
+
+    // Radical Red custom abilities that map exactly onto a native engine modifier are re-run through the
+    // engine so the modifier is chained at its real stage instead of scaling the final rolls.
+    const standIns = mechanicsGen >= 7 && isRR
+      ? planRRAbilityStandIns(defAbility, result.move, calcAttacker, effectiveTypeEff)
+      : null;
+    if (standIns && standIns.handled.size > 0) {
+      const standInDefender = wrapPokemonClone(calcDefender, { abilityStandIns: standIns.defenderStandIns });
+      let standInMove = smogonMove;
+      if (standIns.forceSoundFlag) {
+        standInMove = smogonMove.clone();
+        const flags = { ...standInMove.flags, sound: 1 as const };
+        standInMove.flags = flags;
+        standInMove.overrides = { ...(standInMove.overrides ?? {}), flags };
+      }
+      result = calculate(calcGen, calcAttacker, standInDefender, standInMove, calcField);
+      effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
+      effectiveTypeEff = typeEffAgainstDefender(effectiveMoveType);
+    }
+    const standInHandled = (ability: string): boolean => Boolean(standIns?.handled.has(ability));
+
     const rawRolls = normalizeRolls(result.damage);
     const [rawMin, rawMax] = result.range();
     if (Math.max(0, rawMax) === 0) {
@@ -794,26 +885,24 @@ function calculateSingleMove(
 
     // Custom ROM hack damage modifiers that vanilla @smogon/calc does not model natively:
     let customMult = 1;
-    let floorHalfCount = 0;
+    let applyFrostbite = false;
     const notes: string[] = [];
-    const effectiveTypeEff = keptBoneTypes
-      ? (keptBoneTypes.length > 0 ? computeTypeEffectiveness(bundle, effectiveMoveType, keptBoneTypes) : 1)
-      : dracoNoFairyTypes
-        ? computeTypeEffectiveness(bundle, effectiveMoveType, dracoNoFairyTypes)
-        : computeTypeEffectiveness(bundle, effectiveMoveType, defenderTypes);
 
     // Gen 4 + Fairy (e.g. Renegade Platinum): the Gen 4 engine applies 2x crits (3x Sniper) natively; just label it.
     if (mechanicsGen === 4 && "fairy" in bundle.types && isCrit && (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility))) {
       notes.push("Gen 4 2x crit");
     }
 
-    // Run & Bun / PLA Frostbite: halves Special attack damage (floored like Burn).
+    // Run & Bun / PLA Frostbite: halves Special attack damage exactly like Burn halves Physical damage
+    // (floor(x / 2) on each hit, after the type-effectiveness step and before any later multiplier).
     if (attackerState.status === "fbt" && effectiveCategory === "special") {
-      floorHalfCount += 1;
+      applyFrostbite = true;
       notes.push("Frostbite");
     }
 
-    // Radical Red custom abilities
+    // Radical Red custom abilities still modelled as final-roll multipliers. Feline Prowess / Sage Power are
+    // described as Sp. Atk stat modifiers and Striker as a base-power modifier, but the existing calc.test.ts
+    // expectations pin the final-roll behaviour, so they are intentionally left unchanged for now.
     if (atkAbility === "feline-prowess" && effectiveCategory === "special") {
       customMult *= 2;
       notes.push("Feline Prowess");
@@ -841,7 +930,7 @@ function calculateSingleMove(
       customMult *= hasFullHpShield ? 2 : 1.5;
       notes.push("ORAORAORAORA!");
     }
-    if (defAbility === "primal-armor" && effectiveTypeEff > 1) {
+    if (defAbility === "primal-armor" && effectiveTypeEff > 1 && !standInHandled(defAbility)) {
       customMult *= 0.5;
       notes.push("Primal Armor");
     }
@@ -879,14 +968,12 @@ function calculateSingleMove(
 
     const displayedMoveName = usedThiefSwap ? moveName : smogonMove.name;
 
-    if (customMult !== 1 || floorHalfCount > 0) {
-      const scaledRolls = rawRolls.map((r) => {
-        let v = customMult !== 1 ? Math.max(1, Math.round(r * customMult)) : r;
-        for (let h = 0; h < floorHalfCount; h += 1) {
-          v = Math.max(1, Math.floor(v * 0.5));
-        }
-        return v;
-      });
+    if (customMult !== 1 || applyFrostbite) {
+      // Frostbite is applied per hit (like Burn), before the legacy custom multipliers.
+      const baseRolls = applyFrostbite
+        ? mapPerHitRolls(result.damage, (r) => (r > 0 ? Math.max(1, Math.floor(r / 2)) : r))
+        : rawRolls;
+      const scaledRolls = customMult !== 1 ? baseRolls.map((r) => Math.max(1, Math.round(r * customMult))) : baseRolls;
       const minDamage = scaledRolls[0];
       const maxDamage = scaledRolls[scaledRolls.length - 1];
       const minPercent = round1((minDamage / defenderMaxHp) * 100);
@@ -951,9 +1038,77 @@ const GEN12_DROP_NUMERATORS = [100, 66, 50, 40, 33, 28, 25];
 const hasWeatherSuppressState = (state: CalcPokemonState): boolean =>
   state.ability === "cloud-nine" || state.ability === "air-lock";
 
+// Game Freak's 4096-based modifier arithmetic (mirrors @smogon/calc's mechanics/util pokeRound/chainMods).
+const pokeRound = (num: number): number => (num % 1 > 0.5 ? Math.ceil(num) : Math.floor(num));
+function chainMods(mods: number[], lowerBound: number, upperBound: number): number {
+  let m = 4096;
+  for (const mod of mods) {
+    if (mod !== 4096) m = (m * mod + 2048) >> 12;
+  }
+  return Math.max(Math.min(m, upperBound), lowerBound);
+}
+
+/**
+ * Gen 5+ speed: the stat-stage result is multiplied once by the chained (4096ths) speed modifiers
+ * (Tailwind, then the ability modifier, then the item modifier) and rounded with pokeRound; paralysis is
+ * applied afterwards. Mirrors @smogon/calc's getFinalSpeed, plus the ROM-hack modifiers it does not know.
+ */
+function computeChainedSpeed(
+  mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number, isRR: boolean,
+): number {
+  const speed = getModifiedStat(mon.stats.spe, state.boosts.speed);
+  const mods: number[] = [];
+  if (isTailwind) mods.push(8192);
+
+  const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
+  const unburdenActive = state.ability === "unburden" && Boolean(state.abilityOn);
+  const qpSpeedActive =
+    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
+    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn));
+  const qpBoostsSpeed = (() => {
+    const { atk, def, spa, spd, spe } = mon.rawStats;
+    return spe > atk && spe > def && spe > spa && spe > spd;
+  })();
+  if (
+    unburdenActive ||
+    WEATHER_SPEED_ABILITIES.some(([w, n, s]) => weather === w && (mon.hasAbility(n) || state.ability === s)) ||
+    (terrain === "Electric" && (mon.hasAbility("Surge Surfer") || state.ability === "surge-surfer"))
+  ) {
+    mods.push(8192);
+  } else if (hasQuickFeet && state.status !== "") {
+    mods.push(6144);
+  } else if (state.ability === "slow-start" && state.abilityOn) {
+    mods.push(2048);
+  } else if (qpSpeedActive && qpBoostsSpeed) {
+    mods.push(6144);
+  } else if (state.ability === "bull-rush" || state.ability === "quill-rush") {
+    mods.push(6144);
+  }
+
+  // An active Unburden means the item has been consumed, so no item speed modifier applies.
+  if (!unburdenActive) {
+    if (mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf") {
+      mods.push(6144);
+    } else if (mon.hasItem(...HALVING_SPEED_ITEM_NAMES) || (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem))) {
+      mods.push(2048);
+    } else if ((mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") && (mon.named("Ditto") || state.pokemonSlug === "ditto")) {
+      mods.push(8192);
+    } else if (isRR && state.heldItem === "leek" && (state.pokemonSlug === "farfetchd" || state.pokemonSlug === "farfetchd-galar")) {
+      mods.push(6144);
+    } else if (isRR && state.heldItem === "up-grade" && state.pokemonSlug === "porygon-z") {
+      mods.push(6144);
+    }
+  }
+
+  let out = pokeRound((speed * chainMods(mods, 410, 131172)) / 4096);
+  if (state.status === "par" && !hasQuickFeet) out = Math.floor((out * (genNum >= 7 ? 50 : 25)) / 100);
+  return Math.max(0, Math.min(10000, out));
+}
+
 function computeEffectiveSpeed(
   mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number, isRR: boolean,
 ): number {
+  if (genNum >= 5) return computeChainedSpeed(mon, state, weather, terrain, isTailwind, genNum, isRR);
   let speed = mon.stats.spe;
   const boost = clampInt(state.boosts.speed, -6, 6);
   if (genNum <= 2 && boost < 0) speed = Math.max(1, Math.floor((speed * GEN12_DROP_NUMERATORS[-boost]) / 100));
@@ -982,6 +1137,19 @@ function computeEffectiveSpeed(
   if (isTailwind) speed *= 2;
   if (state.status === "par" && !hasQuickFeet) speed = Math.floor(speed * (genNum <= 6 ? 0.25 : 0.5));
   return Math.max(0, speed);
+}
+
+/**
+ * Unboosted stats exactly as the damage engine computes them for this state. Gen 1-2 use DVs
+ * (floor(IV / 2), HP DV derived from the other DVs), stat experience and no natures, and Gen 1 has a single
+ * Special stat (reported for both Sp. Atk and Sp. Def). Returns null when the Pokemon is not in the bundle.
+ */
+export function computeCalcStats(bundle: GameBundle, state: CalcPokemonState): StatSpread | null {
+  if (!bundle.pokemon[state.pokemonSlug]) return null;
+  const genNum = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9) as GenerationNum;
+  const mon = buildSmogonPokemon(Generations.get(genNum), bundle, state, "", "None");
+  const s = mon.rawStats;
+  return { hp: s.hp, attack: s.atk, defense: s.def, sp_atk: s.spa, sp_def: s.spd, speed: s.spe };
 }
 
 export function calculateMatchup(

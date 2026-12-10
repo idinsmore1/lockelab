@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RotateCcw, Save, Search, Shield, Swords, X, Zap } from "lucide-react";
 import {
-  buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup,
+  buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, computeCalcStats,
   DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
   type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MoveCalcResult,
 } from "../data/calc";
@@ -338,7 +338,13 @@ function CalcSidePanel({
   }, [pokemon, bundle.moves, bundle.abilities, catalog]);
 
   const natureEntry = state.nature ? bundle.natures[state.nature] : undefined;
-  const actualStats = useMemo(() => (pokemon ? calculateActualStats(pokemon.base_stats, state.level, natureEntry, state.ivs, state.evs) : null), [pokemon, state.level, natureEntry, state.ivs, state.evs]);
+  // Gen 1-2 have DVs, stat experience and no natures: use the damage engine's own stat computation there.
+  const isGen12Stats = (bundle.meta.mechanics_generation ?? bundle.meta.generation) <= 2;
+  const actualStats = useMemo(() => {
+    if (!pokemon) return null;
+    if (isGen12Stats) return computeCalcStats(bundle, state);
+    return calculateActualStats(pokemon.base_stats, state.level, natureEntry, state.ivs, state.evs);
+  }, [pokemon, isGen12Stats, bundle, state, natureEntry]);
   const totalEvs = getTotalEvs(state.evs);
   const evOverflow = totalEvs > 510;
   const transformTarget = resolveHeldItemTransformation(bundle, state.pokemonSlug, state.heldItem);
@@ -423,7 +429,7 @@ function CalcSidePanel({
       {actualStats && (
         <div aria-label={aria("calculated stats")} className="grid grid-cols-6 gap-1 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2 py-1.5 text-center">
           {STAT_KEYS.map((stat) => {
-            const mult = getNatureMultiplier(natureEntry, stat);
+            const mult = isGen12Stats ? 1 : getNatureMultiplier(natureEntry, stat);
             return <div key={stat} className="min-w-0"><span className="block text-[10px] font-medium text-slate-500">{STAT_SHORT_LABELS[stat]}</span><span className={`block font-mono text-xs tabular-nums ${mult > 1 ? "text-emerald-700 font-bold" : mult < 1 ? "text-sky-700 font-bold" : "text-slate-800 font-semibold"}`}>{actualStats[stat]}</span></div>;
           })}
         </div>

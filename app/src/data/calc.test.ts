@@ -6,6 +6,7 @@ import {
   buildCalcStateFromPokemon,
   buildCalcStateFromTrainerPokemon,
   calculateMatchup,
+  computeCalcStats,
   DEFAULT_FIELD_STATE,
   DEFAULT_SIDE_FIELD,
   resolveHeldItemTransformation,
@@ -1663,5 +1664,120 @@ describe("generation-accurate engine handling (bughunt)", () => {
     expect(calculateMatchup(redBundle, jolteon, snorlax).playerSpeed).toBe(150);
     expect(calculateMatchup(redBundle, { ...jolteon, boosts: ZERO_BOOSTS_SPEED(-1) }, snorlax).playerSpeed).toBe(99);
     expect(calculateMatchup(redBundle, { ...jolteon, boosts: ZERO_BOOSTS_SPEED(-5) }, snorlax).playerSpeed).toBe(42);
+  });
+});
+
+describe("modifier stage accuracy (bughunt: Primal Armor, Frostbite, Gen 5+ speed, Gen 1-2 stats)", () => {
+  const radRed = loadTestBundle("radical-red");
+  const runAndBun = loadTestBundle("run-and-bun");
+  const blackBundle = loadTestBundle("black");
+  const redBundle = loadTestBundle("red");
+  const goldBundle = loadTestBundle("gold");
+  // @smogon/calc mechanics/util pokeRound: .5 rounds down.
+  const pokeRound = (n: number) => (n % 1 > 0.5 ? Math.ceil(n) : Math.floor(n));
+
+  it("chains Primal Armor as a 0.5x final modifier (2048/4096) with other final modifiers", () => {
+    const mew: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "mew", 50), ability: "synchronize", moves: ["aura-sphere", "close-combat"],
+    };
+    const snorlax: CalcPokemonState = { ...buildCalcStateFromPokemon(radRed, "snorlax", 50), ability: "immunity" };
+    const primal: CalcPokemonState = { ...snorlax, ability: "primal-armor" };
+    const lifeOrbMew: CalcPokemonState = { ...mew, heldItem: "life-orb" };
+
+    // Pre-final-modifier rolls (no final modifiers at all): T.
+    const [auraT, ccT] = calculateMatchup(radRed, mew, snorlax).playerMoves;
+    expect(auraT.rolls).toEqual([56, 58, 58, 58, 60, 60, 60, 62, 62, 62, 64, 64, 64, 66, 66, 68]);
+    expect(ccT.rolls).toEqual([136, 138, 140, 142, 144, 144, 146, 148, 150, 152, 152, 154, 156, 158, 160, 162]);
+
+    // Primal Armor + Life Orb: one chained final modifier ((2048 * 5324 + 2048) >> 12 = 2662), not
+    // round(lifeOrbDamage * 0.5). Special hit (Ice Scales slot) and contact hit (Fluffy/Aura Guard slot).
+    const [auraPA, ccPA] = calculateMatchup(radRed, lifeOrbMew, primal).playerMoves;
+    expect(auraPA.rolls).toEqual(auraT.rolls.map((t) => pokeRound((t * 2662) / 4096)));
+    expect(auraPA.rolls).toEqual([36, 38, 38, 38, 39, 39, 39, 40, 40, 40, 42, 42, 42, 43, 43, 44]);
+    expect(ccPA.rolls).toEqual(ccT.rolls.map((t) => pokeRound((t * 2662) / 4096)));
+    expect(ccPA.rolls).toEqual([88, 90, 91, 92, 94, 94, 95, 96, 97, 99, 99, 100, 101, 103, 104, 105]);
+    expect(auraPA.fullDesc).toContain("Primal Armor Snorlax");
+
+    // The old final-roll approach (round(Life Orb rolls * 0.5)) is off by one on these rolls.
+    const auraLO = calculateMatchup(radRed, lifeOrbMew, snorlax).playerMoves[0];
+    expect(auraLO.minDamage).toBe(73);
+    expect(Math.round(auraLO.minDamage * 0.5)).toBe(37);
+    expect(auraPA.minDamage).toBe(36);
+  });
+
+  it("chains Primal Armor for non-contact physical hits and keeps it unbreakable by Mold Breaker", () => {
+    const excadrill: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "excadrill", 83), ability: "mold-breaker", heldItem: "life-orb", moves: ["earthquake"],
+    };
+    const noLifeOrb: CalcPokemonState = { ...excadrill, heldItem: null };
+    const dialga: CalcPokemonState = { ...buildCalcStateFromPokemon(radRed, "dialga-primal", 83), ability: "primal-armor" };
+    const pressure: CalcPokemonState = { ...dialga, ability: "pressure" };
+
+    const t = calculateMatchup(radRed, noLifeOrb, pressure).playerMoves[0].rolls;
+    const pa = calculateMatchup(radRed, excadrill, dialga).playerMoves[0];
+    expect(pa.rolls).toEqual(t.map((x) => pokeRound((x * 2662) / 4096)));
+    // round(Life Orb roll * 0.5) would give 111 / 115 / 119 for the 4th, 7th and 10th rolls.
+    expect(pa.rolls).toEqual([107, 107, 109, 110, 110, 113, 114, 114, 117, 118, 118, 121, 122, 122, 125, 126]);
+    expect(pa.fullDesc).toContain("Primal Armor Dialga");
+  });
+
+  it("applies Frostbite per hit at the Burn step (floor(x / 2) before final modifiers)", () => {
+    const greninja: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBun, "greninja", 50), ability: "torrent", moves: ["water-shuriken", "surf"],
+    };
+    const snorlax: CalcPokemonState = { ...buildCalcStateFromPokemon(runAndBun, "snorlax", 50), ability: "immunity" };
+    const [shurikenHealthy, surfHealthy] = calculateMatchup(runAndBun, greninja, snorlax).playerMoves;
+    const [shuriken, surf] = calculateMatchup(runAndBun, { ...greninja, status: "fbt" }, snorlax).playerMoves;
+
+    // Single hit, no final modifiers: identical to the Burn step, max(1, floor(x / 2)).
+    expect(surfHealthy.rolls).toEqual([49, 49, 49, 51, 51, 52, 52, 52, 54, 54, 55, 55, 55, 57, 57, 58]);
+    expect(surf.rolls).toEqual(surfHealthy.rolls.map((r) => Math.max(1, Math.floor(r / 2))));
+
+    // Water Shuriken (3 hits of 9/10/12): each hit is halved, 3 * floor(9 / 2) = 12, not floor(27 / 2) = 13.
+    expect(shurikenHealthy.hits).toBe(3);
+    expect(shurikenHealthy.rolls).toEqual([27, 27, 27, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 36]);
+    expect(shuriken.rolls).toEqual([12, 12, 12, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 18]);
+    expect(shuriken.fullDesc).toContain("Frostbite");
+  });
+
+  it("chains Gen 5+ speed modifiers in 4096ths and rounds once", () => {
+    const snorlax = { ...buildCalcStateFromPokemon(runAndBun, "snorlax", 50), ability: "immunity" };
+    const ursaring: CalcPokemonState = { ...buildCalcStateFromPokemon(runAndBun, "ursaring", 44), ability: "quick-feet" };
+    expect(calculateMatchup(runAndBun, ursaring, snorlax).playerSpeed).toBe(53);
+    // Quick Feet (6144) + Iron Ball (2048): chain 3072 -> pokeRound(53 * 0.75) = 40 (floored stepwise it would be 39).
+    expect(calculateMatchup(runAndBun, { ...ursaring, status: "psn", heldItem: "iron-ball" }, snorlax).playerSpeed).toBe(40);
+    // Quick Feet + Choice Scarf: chain 9216 -> pokeRound(53 * 2.25) = 119 (stepwise: floor(79 * 1.5) = 118).
+    expect(calculateMatchup(runAndBun, { ...ursaring, status: "psn", heldItem: "choice-scarf" }, snorlax).playerSpeed).toBe(119);
+
+    // Gen 5 engine (Black) uses the same chaining.
+    const bwSnorlax = { ...buildCalcStateFromPokemon(blackBundle, "snorlax", 50), ability: "immunity" };
+    const bwUrsaring: CalcPokemonState = { ...buildCalcStateFromPokemon(blackBundle, "ursaring", 44), ability: "quick-feet" };
+    expect(calculateMatchup(blackBundle, bwUrsaring, bwSnorlax).playerSpeed).toBe(53);
+    expect(calculateMatchup(blackBundle, { ...bwUrsaring, status: "psn", heldItem: "iron-ball" }, bwSnorlax).playerSpeed).toBe(40);
+
+    // Active Unburden means the item is gone: 2x only, Choice Scarf no longer applies.
+    const sceptile: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBun, "sceptile", 50), ability: "unburden", heldItem: "choice-scarf",
+    };
+    expect(calculateMatchup(runAndBun, { ...sceptile, abilityOn: false }, snorlax).playerSpeed).toBe(187);
+    expect(calculateMatchup(runAndBun, { ...sceptile, abilityOn: true }, snorlax).playerSpeed).toBe(250);
+  });
+
+  it("computes Gen 1-2 calc stat readouts from DVs and stat experience, matching the damage engine", () => {
+    const ivs = { hp: 31, attack: 20, defense: 9, sp_atk: 31, sp_def: 31, speed: 31 };
+    // DVs: Atk 10, Def 4, Spe 15, Spc 15 -> HP DV = 8*(10%2) + 4*(4%2) + 2*(15%2) + (15%2) = 3.
+    const jolteon: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(redBundle, "jolteon", 50), ivs, evs: { ...ZERO_SPREAD, speed: 252 },
+    };
+    // HP floor((65+3)*2*50/100)+60 = 128; Atk (65+10)+5 = 80; Def (60+4)+5 = 69; Special (110+15)+5 = 130;
+    // Spe floor(((130+15)*2 + 63)*50/100)+5 = 181. (Modern formula would give HP 140.)
+    expect(computeCalcStats(redBundle, jolteon)).toEqual({ hp: 128, attack: 80, defense: 69, sp_atk: 130, sp_def: 130, speed: 181 });
+    expect(calculateMatchup(redBundle, jolteon, jolteon).playerMaxHp).toBe(128);
+
+    // Gen 2: separate Sp. Atk / Sp. Def, natures ignored.
+    const espeon: CalcPokemonState = { ...buildCalcStateFromPokemon(goldBundle, "espeon", 50), ivs, nature: "modest" };
+    expect(computeCalcStats(goldBundle, espeon)).toEqual({ hp: 128, attack: 80, defense: 69, sp_atk: 150, sp_def: 115, speed: 130 });
+    expect(calculateMatchup(goldBundle, espeon, espeon).playerMaxHp).toBe(128);
+    expect(computeCalcStats(goldBundle, { ...espeon, pokemonSlug: "not-a-pokemon" })).toBeNull();
   });
 });
