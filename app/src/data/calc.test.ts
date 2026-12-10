@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TrainerPokemon } from "../types/bundle.ts";
 import type { EncounterRecord } from "../types/run.ts";
 import {
   buildCalcStateFromEncounter,
@@ -7,6 +8,7 @@ import {
   calculateMatchup,
   DEFAULT_FIELD_STATE,
   DEFAULT_SIDE_FIELD,
+  resolveHeldItemTransformation,
   ZERO_BOOSTS,
   type CalcFieldState,
   type CalcPokemonState,
@@ -700,5 +702,847 @@ describe("ROM hack calc accuracy patches", () => {
     // Gen 7+ paralysis halves speed (0.5x); Gen <= 6 paralysis quarters speed (0.25x).
     expect(gen8ParRes.playerSpeed).toBe(Math.floor(healthyRes.playerSpeed * 0.5));
     expect(gen3ParRes.playerSpeed).toBe(Math.floor(healthyRes.playerSpeed * 0.25));
+  });
+});
+
+describe("Run & Bun calc accuracy", () => {
+  const runAndBunBundle = loadTestBundle("run-and-bun");
+
+  it("defaults Run & Bun trainer IVs to 31 (MAX_IV_SPREAD) even when ivs is null", () => {
+    const brawlyScraggy = buildCalcStateFromTrainerPokemon(
+      runAndBunBundle,
+      runAndBunBundle.trainers["leader-brawly"].party[5],
+    );
+    expect(brawlyScraggy.ivs).toEqual(MAX_IV_SPREAD);
+
+    for (const mon of runAndBunBundle.trainers["leader-roxanne"].party) {
+      const state = buildCalcStateFromTrainerPokemon(runAndBunBundle, mon);
+      expect(state.ivs).toEqual(MAX_IV_SPREAD);
+    }
+
+    const syntheticTrainerMon: TrainerPokemon = {
+      pokemon_id: "pikachu",
+      level: 20,
+      ability: "static",
+      nature: "timid",
+      held_item: null,
+      moves: ["thunderbolt"],
+      ivs: null,
+      evs: null,
+    };
+    const syntheticRunAndBun = buildCalcStateFromTrainerPokemon(
+      runAndBunBundle,
+      syntheticTrainerMon,
+    );
+    const syntheticPlatinum = buildCalcStateFromTrainerPokemon(
+      platinumBundle,
+      syntheticTrainerMon,
+    );
+    expect(syntheticRunAndBun.ivs).toEqual(MAX_IV_SPREAD);
+    expect(syntheticPlatinum.ivs).toEqual(ZERO_SPREAD);
+  });
+
+  it("resolves dynamic 60 BP Hidden Power type (Grass) for Brawly's Poliwhirl vs Marshtomp", () => {
+    const poliwhirl = buildCalcStateFromTrainerPokemon(
+      runAndBunBundle,
+      runAndBunBundle.trainers["leader-brawly"].party[4],
+    );
+    expect(poliwhirl.ivs).toEqual({
+      hp: 30,
+      attack: 31,
+      defense: 31,
+      sp_atk: 30,
+      sp_def: 31,
+      speed: 31,
+    });
+
+    const marshtomp = buildCalcStateFromPokemon(runAndBunBundle, "marshtomp", 20);
+    const matchup = calculateMatchup(runAndBunBundle, poliwhirl, marshtomp);
+    const hpMove = matchup.playerMoves.find((m) => m.moveSlug === "hidden-power");
+    expect(hpMove).toBeDefined();
+    expect(hpMove?.moveType).toBe("grass");
+
+    // 4x super-effective 60 BP Grass Hidden Power matches 60 BP Magical Leaf identically
+    const magicalLeafRes = calculateMatchup(
+      runAndBunBundle,
+      { ...poliwhirl, moves: ["magical-leaf"] },
+      marshtomp,
+    ).playerMoves[0];
+    expect(hpMove?.minDamage).toBe(magicalLeafRes.minDamage);
+    expect(hpMove?.maxDamage).toBe(magicalLeafRes.maxDamage);
+    expect(hpMove?.maxDamage).toBeGreaterThan(matchup.playerMoves[0].maxDamage * 2.5);
+  });
+
+  it("applies Gen 8/PLA species weights for Low Kick, Reckless Wave Crash recoil, and Frostbite triggers", () => {
+    const machamp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "machamp", 50),
+      ability: "no-guard",
+      moves: ["low-kick", "rock-smash"],
+    };
+    const ursaluna: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "ursaluna", 50),
+      ability: "bulletproof",
+    };
+    const bulbasaur = buildCalcStateFromPokemon(runAndBunBundle, "bulbasaur", 50);
+
+    // Ursaluna (290 kg -> 120 BP) vs 40 BP Rock Smash = 3x; Bulbasaur (6.9 kg -> 20 BP) vs 40 BP = 0.5x (6x BP ratio)
+    const vsUrsaluna = calculateMatchup(runAndBunBundle, machamp, ursaluna).playerMoves;
+    const vsBulbasaur = calculateMatchup(runAndBunBundle, machamp, bulbasaur).playerMoves;
+    expect(vsUrsaluna[0].maxDamage / vsUrsaluna[1].maxDamage).toBeGreaterThan(2.8);
+    expect(vsUrsaluna[0].maxDamage / vsUrsaluna[1].maxDamage).toBeLessThan(3.1);
+    expect(vsBulbasaur[0].maxDamage / vsBulbasaur[1].maxDamage).toBeCloseTo(0.5, 1);
+    expect(vsUrsaluna[0].maxDamage).toBeGreaterThan(vsBulbasaur[0].maxDamage * 6);
+
+    // Wave Crash boosted 1.2x by Reckless with recoilText
+    const basculinBase: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "basculin", 50),
+      ability: "mold-breaker",
+      moves: ["wave-crash"],
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+    const waveBase = calculateMatchup(runAndBunBundle, basculinBase, snorlax).playerMoves[0];
+    const waveReckless = calculateMatchup(
+      runAndBunBundle,
+      { ...basculinBase, ability: "reckless" },
+      snorlax,
+    ).playerMoves[0];
+    expect(waveReckless.maxDamage).toBe(Math.round(waveBase.maxDamage * 1.2));
+    expect(waveReckless.recoilText).toBeTruthy();
+    expect(waveReckless.recoilText).toContain("recoil");
+
+    // Bitter Malice, Hex, Infernal Parade double BP on fbt without fake poison KO text
+    const zoroark: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "zoroark-hisui", 50),
+      moves: ["bitter-malice", "hex", "infernal-parade"],
+    };
+    const mew: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "mew", 50),
+      ability: "synchronize",
+    };
+    const healthyFoes = calculateMatchup(runAndBunBundle, zoroark, mew).playerMoves;
+    const fbtFoes = calculateMatchup(
+      runAndBunBundle,
+      zoroark,
+      { ...mew, status: "fbt" },
+    ).playerMoves;
+    for (let i = 0; i < 3; i += 1) {
+      expect(fbtFoes[i].maxDamage / healthyFoes[i].maxDamage).toBeGreaterThan(1.9);
+      expect(fbtFoes[i].koText.toLowerCase()).not.toContain("poison");
+      expect(fbtFoes[i].fullDesc.toLowerCase()).not.toContain("poison");
+    }
+
+    // Guts & Marvel Scale trigger on Frostbite (fbt)
+    const ursaring: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "ursaring", 50),
+      ability: "guts",
+      moves: ["body-slam"],
+    };
+    const bodyHealthy = calculateMatchup(runAndBunBundle, ursaring, mew).playerMoves[0].maxDamage;
+    const bodyFbt = calculateMatchup(
+      runAndBunBundle,
+      { ...ursaring, status: "fbt" },
+      mew,
+    ).playerMoves[0].maxDamage;
+    expect(bodyFbt / bodyHealthy).toBeGreaterThan(1.4);
+
+    const milotic: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "milotic", 50),
+      ability: "marvel-scale",
+    };
+    const phyAtk: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "machamp", 50),
+      ability: "no-guard",
+      moves: ["strength"],
+    };
+    const marvelHealthy = calculateMatchup(runAndBunBundle, phyAtk, milotic).playerMoves[0].maxDamage;
+    const marvelFbt = calculateMatchup(
+      runAndBunBundle,
+      phyAtk,
+      { ...milotic, status: "fbt" },
+    ).playerMoves[0].maxDamage;
+    expect(marvelFbt / marvelHealthy).toBeGreaterThan(0.62);
+    expect(marvelFbt / marvelHealthy).toBeLessThan(0.7);
+  });
+
+  it("applies Eviolite 1.5x defenses (~2/3 damage taken) on PLA pre-evolutions Ursaring and Qwilfish-Hisui", () => {
+    const mew: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "mew", 50),
+      ability: "synchronize",
+      moves: ["strength", "aura-sphere"],
+    };
+
+    for (const slug of ["ursaring", "qwilfish-hisui"] as const) {
+      const noItem = { ...buildCalcStateFromPokemon(runAndBunBundle, slug, 50), heldItem: null };
+      const eviolite = { ...noItem, heldItem: "eviolite" };
+      const baseRes = calculateMatchup(runAndBunBundle, mew, noItem).playerMoves;
+      const evRes = calculateMatchup(runAndBunBundle, mew, eviolite).playerMoves;
+
+      for (let i = 0; i < baseRes.length; i += 1) {
+        const ratio = evRes[i].maxDamage / baseRes[i].maxDamage;
+        expect(ratio).toBeGreaterThan(0.62);
+        expect(ratio).toBeLessThan(0.71);
+      }
+    }
+  });
+});
+
+describe("Renegade Platinum calc accuracy", () => {
+  const renPlatBundle = loadTestBundle("renegade-platinum");
+  const runAndBunBundle = loadTestBundle("run-and-bun");
+
+  it("halves target Defense for Gen 4 Explosion and Self-Destruct", () => {
+    const metagross: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "metagross", 50),
+      ability: "clear-body",
+      moves: ["explosion", "self-destruct", "double-edge"],
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+
+    const gen4Res = calculateMatchup(renPlatBundle, metagross, snorlax).playerMoves;
+    const gen6Bundle = {
+      ...renPlatBundle,
+      meta: { ...renPlatBundle.meta, mechanics_generation: 6 },
+    };
+    const gen6Res = calculateMatchup(gen6Bundle, metagross, snorlax).playerMoves;
+
+    // Gen 4 Explosion & Self-Destruct deal ~2x Gen 6 non-halved damage (and >4x 120 BP Double-Edge)
+    expect(gen4Res[0].maxDamage / gen6Res[0].maxDamage).toBeGreaterThan(1.95);
+    expect(gen4Res[0].maxDamage / gen6Res[0].maxDamage).toBeLessThan(2.05);
+    expect(gen4Res[1].maxDamage / gen6Res[1].maxDamage).toBeGreaterThan(1.95);
+    expect(gen4Res[1].maxDamage / gen6Res[1].maxDamage).toBeLessThan(2.05);
+    expect(gen4Res[0].maxDamage).toBeGreaterThan(gen4Res[2].maxDamage * 4);
+  });
+
+  it("keeps Knock Off at flat 65 BP without Gen 6's 1.5x held-item boost", () => {
+    const weavile: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "weavile", 50),
+      ability: "pressure",
+      moves: ["knock-off"],
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50),
+      ability: "immunity",
+      heldItem: null,
+    };
+
+    const vsNoItem = calculateMatchup(renPlatBundle, weavile, snorlax).playerMoves[0];
+    const vsLeftovers = calculateMatchup(
+      renPlatBundle,
+      weavile,
+      { ...snorlax, heldItem: "leftovers" },
+    ).playerMoves[0];
+
+    expect(vsLeftovers.minDamage).toBe(vsNoItem.minDamage);
+    expect(vsLeftovers.maxDamage).toBe(vsNoItem.maxDamage);
+    expect(vsLeftovers.rolls).toEqual(vsNoItem.rolls);
+  });
+
+  it("applies Gen 4 Burn 0.5x reduction to non-Guts Facade while Guts + Burn deals 3x", () => {
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+
+    const staraptor: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "staraptor", 50),
+      ability: "intimidate",
+      moves: ["facade"],
+    };
+    const starHealthy = calculateMatchup(renPlatBundle, staraptor, snorlax).playerMoves[0].maxDamage;
+    const starBurned = calculateMatchup(
+      renPlatBundle,
+      { ...staraptor, status: "brn" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    // 140 BP * 0.5 Burn = 70 effective BP (~1.0x healthy Facade)
+    expect(starBurned / starHealthy).toBeGreaterThan(0.95);
+    expect(starBurned / starHealthy).toBeLessThan(1.05);
+
+    const swellow: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "swellow", 50),
+      ability: "guts",
+      moves: ["facade"],
+    };
+    const swellowHealthy = calculateMatchup(renPlatBundle, swellow, snorlax).playerMoves[0].maxDamage;
+    const swellowBurned = calculateMatchup(
+      renPlatBundle,
+      { ...swellow, status: "brn" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    // 140 BP * 1.5 Guts = 210 effective BP (~3.0x healthy Facade)
+    expect(swellowBurned / swellowHealthy).toBeGreaterThan(2.9);
+    expect(swellowBurned / swellowHealthy).toBeLessThan(3.05);
+  });
+
+  it("computes Return (102 BP), Super Fang (50% current HP / Ghost rules), and Gen 4 30-70 BP Hidden Power", () => {
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+    const staraptor: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "staraptor", 50),
+      ability: "intimidate",
+      moves: ["return"],
+    };
+    const returnRes = calculateMatchup(renPlatBundle, staraptor, snorlax).playerMoves[0];
+    expect(returnRes.maxDamage).toBeGreaterThan(100);
+
+    // Super Fang: 50% current HP, 0 vs Ghost in Gen 4 unless Scrappy, hits Ghost in Run & Bun (Dark-type)
+    const raticateRp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "raticate", 50),
+      ability: "run-away",
+      moves: ["super-fang"],
+    };
+    const gengarRp = buildCalcStateFromPokemon(renPlatBundle, "gengar", 50);
+    const sfSnorlax = calculateMatchup(renPlatBundle, raticateRp, snorlax);
+    expect(sfSnorlax.playerMoves[0].maxDamage).toBe(Math.floor(sfSnorlax.opponentMaxHp / 2));
+
+    const sfGengarNormal = calculateMatchup(renPlatBundle, raticateRp, gengarRp);
+    expect(sfGengarNormal.playerMoves[0].maxDamage).toBe(0);
+
+    const sfGengarScrappy = calculateMatchup(
+      renPlatBundle,
+      { ...raticateRp, ability: "scrappy" },
+      gengarRp,
+    );
+    expect(sfGengarScrappy.playerMoves[0].maxDamage).toBe(
+      Math.floor(sfGengarScrappy.opponentMaxHp / 2),
+    );
+
+    const raticateRb: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(runAndBunBundle, "raticate", 50),
+      ability: "run-away",
+      moves: ["super-fang"],
+    };
+    const gengarRb = buildCalcStateFromPokemon(runAndBunBundle, "gengar", 50);
+    const sfDarkGengar = calculateMatchup(runAndBunBundle, raticateRb, gengarRb);
+    expect(sfDarkGengar.playerMoves[0].moveType).toBe("dark");
+    expect(sfDarkGengar.playerMoves[0].maxDamage).toBe(
+      Math.floor(sfDarkGengar.opponentMaxHp / 2),
+    );
+
+    // Gen 4 Hidden Power scales between 70 BP (all 31 IVs) and 30 BP (all 29 IVs) Dark
+    const alakazamBase: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renPlatBundle, "alakazam", 50),
+      moves: ["hidden-power"],
+    };
+    const hp70 = calculateMatchup(
+      renPlatBundle,
+      { ...alakazamBase, ivs: MAX_IV_SPREAD },
+      snorlax,
+    ).playerMoves[0];
+    const hp30 = calculateMatchup(
+      renPlatBundle,
+      {
+        ...alakazamBase,
+        ivs: { hp: 29, attack: 29, defense: 29, sp_atk: 29, sp_def: 29, speed: 29 },
+      },
+      snorlax,
+    ).playerMoves[0];
+    expect(hp70.moveType).toBe("dark");
+    expect(hp30.moveType).toBe("dark");
+    expect(hp70.maxDamage / hp30.maxDamage).toBeGreaterThan(2.15);
+    expect(hp70.maxDamage / hp30.maxDamage).toBeLessThan(2.4);
+  });
+});
+
+describe("Radical Red & Radical Red Hardcore calc accuracy", () => {
+  const radRedBundle = loadTestBundle("radical-red");
+  const radRedHcBundle = loadTestBundle("radical-red-hardcore");
+
+  it("auto-transforms Mega, Primal, Crowned, Eternamax, and Ultra Necrozma trainer sets", () => {
+    // Erika's Venusaur -> venusaur-mega with Thick Fat (halves Fire/Ice damage)
+    const erikaVenusaur = buildCalcStateFromTrainerPokemon(
+      radRedBundle,
+      radRedBundle.trainers["leader-erika"].party[2],
+    );
+    expect(erikaVenusaur.pokemonSlug).toBe("venusaur-mega");
+    expect(erikaVenusaur.ability).toBe("thick-fat");
+
+    const charizard: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "charizard", 50),
+      ability: "blaze",
+      moves: ["flamethrower"],
+    };
+    const nonThickFatVenu: CalcPokemonState = {
+      ...erikaVenusaur,
+      ability: "overgrow",
+    };
+    const vsThickFat = calculateMatchup(radRedBundle, charizard, erikaVenusaur).playerMoves[0].maxDamage;
+    const vsOvergrow = calculateMatchup(radRedBundle, charizard, nonThickFatVenu).playerMoves[0].maxDamage;
+    expect(vsThickFat).toBeLessThan(vsOvergrow * 0.55);
+
+    // Sabrina's Gardevoir -> gardevoir-mega with Pixilate
+    const sabrinaGardevoir = buildCalcStateFromTrainerPokemon(
+      radRedBundle,
+      radRedBundle.trainers["leader-sabrina"].party[5],
+    );
+    expect(sabrinaGardevoir.pokemonSlug).toBe("gardevoir-mega");
+    expect(sabrinaGardevoir.ability).toBe("pixilate");
+
+    // Lance's Dialga -> dialga-primal with Primal Armor and NO extra 1.2x Adamant Orb Dragon boost
+    const lanceDialga = buildCalcStateFromTrainerPokemon(
+      radRedBundle,
+      radRedBundle.trainers["elite-four-lance-1"].party[4],
+    );
+    expect(lanceDialga.pokemonSlug).toBe("dialga-primal");
+    expect(lanceDialga.ability).toBe("primal-armor");
+
+    const dragonite: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "dragonite", 83),
+      ability: "inner-focus",
+    };
+    const withOrb = calculateMatchup(radRedBundle, lanceDialga, dragonite).playerMoves[0].maxDamage;
+    const withoutOrb = calculateMatchup(
+      radRedBundle,
+      { ...lanceDialga, heldItem: null },
+      dragonite,
+    ).playerMoves[0].maxDamage;
+    expect(withOrb).toBe(withoutOrb);
+
+    // Bruno's Zacian -> zacian-crowned (Fairy/Steel) with active Intrepid Sword (+1 Atk)
+    const brunoZacian = buildCalcStateFromTrainerPokemon(
+      radRedBundle,
+      radRedBundle.trainers["elite-four-bruno-1"].party[4],
+    );
+    expect(brunoZacian.pokemonSlug).toBe("zacian-crowned");
+    expect(brunoZacian.ability).toBe("intrepid-sword");
+    expect(radRedBundle.pokemon[brunoZacian.pokemonSlug].types).toEqual(["fairy", "steel"]);
+
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 83),
+      ability: "immunity",
+    };
+    const zacianBoosted = calculateMatchup(radRedBundle, brunoZacian, snorlax).playerMoves[1].maxDamage;
+    const zacianUnboosted = calculateMatchup(
+      radRedBundle,
+      { ...brunoZacian, abilityOn: false },
+      snorlax,
+    ).playerMoves[1].maxDamage;
+    expect(zacianBoosted / zacianUnboosted).toBeGreaterThan(1.48);
+    expect(zacianBoosted / zacianUnboosted).toBeLessThan(1.52);
+
+    // Hardcore Champion Blue: Kyogre-Primal, Eternatus-Eternamax, Necrozma-Ultra (both dawn & dusk)
+    const hcParty = radRedHcBundle.trainers["champion-blue-1"].party;
+    expect(buildCalcStateFromTrainerPokemon(radRedHcBundle, hcParty[0]).pokemonSlug).toBe("kyogre-primal");
+    expect(buildCalcStateFromTrainerPokemon(radRedHcBundle, hcParty[2]).pokemonSlug).toBe(
+      "eternatus-eternamax",
+    );
+    expect(buildCalcStateFromTrainerPokemon(radRedHcBundle, hcParty[3]).pokemonSlug).toBe(
+      "necrozma-ultra",
+    );
+    expect(resolveHeldItemTransformation(radRedHcBundle, "necrozma-dusk", "necrozium-z")).toBe(
+      "necrozma-ultra",
+    );
+  });
+
+  it("resolves Ogerpon Mask and Paldean Tauros species aliases for Ivy Cudgel and Raging Bull", () => {
+    const scizor: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "scizor", 50),
+      ability: "swarm",
+    };
+    const ogerponNoMask: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "ogerpon-hearthflame-mask", 50),
+      heldItem: null,
+      moves: ["ivy-cudgel"],
+    };
+    const ogerponWithMask: CalcPokemonState = {
+      ...ogerponNoMask,
+      heldItem: "hearthflame-mask",
+    };
+
+    const cudgelNoMask = calculateMatchup(radRedBundle, ogerponNoMask, scizor).playerMoves[0];
+    const cudgelMask = calculateMatchup(radRedBundle, ogerponWithMask, scizor).playerMoves[0];
+    expect(cudgelNoMask.moveType).toBe("fire");
+    expect(cudgelMask.moveType).toBe("fire");
+    expect(cudgelMask.maxDamage / cudgelNoMask.maxDamage).toBeGreaterThan(1.15);
+    expect(cudgelMask.maxDamage / cudgelNoMask.maxDamage).toBeLessThan(1.25);
+
+    const taurosAqua: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "tauros-paldea-aqua-breed", 50),
+      moves: ["raging-bull"],
+    };
+    const charizard: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "charizard", 50),
+      ability: "blaze",
+    };
+    const ragingBull = calculateMatchup(radRedBundle, taurosAqua, charizard).playerMoves[0];
+    expect(ragingBull.moveType).toBe("water");
+    expect(ragingBull.maxDamage).toBeGreaterThan(140);
+  });
+
+  it("activates Protosynthesis in Sun / Booster Energy and Quark Drive in Electric Terrain", () => {
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+
+    const greatTusk: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "great-tusk", 50),
+      moves: ["headlong-rush"],
+    };
+    const tuskClear = calculateMatchup(radRedBundle, greatTusk, snorlax).playerMoves[0].maxDamage;
+    const tuskSun = calculateMatchup(radRedBundle, greatTusk, snorlax, {
+      ...DEFAULT_FIELD_STATE,
+      weather: "Sun",
+    }).playerMoves[0].maxDamage;
+    const tuskBooster = calculateMatchup(
+      radRedBundle,
+      { ...greatTusk, heldItem: "booster-energy" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    expect(tuskSun / tuskClear).toBeGreaterThan(1.25);
+    expect(tuskBooster).toBe(tuskSun);
+
+    const flutterMane: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "flutter-mane", 50),
+      nature: "timid",
+      ivs: { hp: 31, attack: 0, defense: 31, sp_atk: 31, sp_def: 31, speed: 31 },
+      moves: ["moonblast"],
+    };
+    const flutterClear = calculateMatchup(radRedBundle, flutterMane, snorlax).playerSpeed;
+    const flutterSun = calculateMatchup(radRedBundle, flutterMane, snorlax, {
+      ...DEFAULT_FIELD_STATE,
+      weather: "Sun",
+    }).playerSpeed;
+    expect(flutterSun).toBe(Math.floor(flutterClear * 1.5));
+
+    const ironHands: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "iron-hands", 50),
+      moves: ["close-combat"],
+    };
+    const handsClear = calculateMatchup(radRedBundle, ironHands, snorlax).playerMoves[0].maxDamage;
+    const handsElec = calculateMatchup(radRedBundle, ironHands, snorlax, {
+      ...DEFAULT_FIELD_STATE,
+      terrain: "Electric",
+    }).playerMoves[0].maxDamage;
+    expect(handsElec / handsClear).toBeGreaterThan(1.25);
+
+    const ironValiant: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "iron-valiant", 50),
+      nature: "timid",
+      ivs: { hp: 31, attack: 0, defense: 31, sp_atk: 31, sp_def: 31, speed: 31 },
+      moves: ["moonblast"],
+    };
+    const valiantClear = calculateMatchup(radRedBundle, ironValiant, snorlax).playerSpeed;
+    const valiantElec = calculateMatchup(radRedBundle, ironValiant, snorlax, {
+      ...DEFAULT_FIELD_STATE,
+      terrain: "Electric",
+    }).playerSpeed;
+    expect(valiantElec).toBe(Math.floor(valiantClear * 1.5));
+  });
+
+  it("handles dual-type Bone Zone, unignorable Primal Armor, ORAORAORAORA vs Blubber Defense, Blazing Soul, and hazard immunities", () => {
+    // Dual-type Bone Zone: Marowak Bonemerang vs Charizard (Fire/Flying, 85 Def) deals 2x of Normal (85 Def)
+    const marowak: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "marowak", 50),
+      ability: "bone-zone",
+      moves: ["bonemerang"],
+    };
+    const charizard85Def: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "charizard", 50),
+      ability: "blaze",
+      ivs: { hp: 0, attack: 0, defense: 4, sp_atk: 0, sp_def: 0, speed: 0 },
+    };
+    const kangaskhan85Def: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "kangaskhan", 50),
+      ability: "scrappy",
+    };
+    const vsCharizard = calculateMatchup(radRedBundle, marowak, charizard85Def).playerMoves[0].maxDamage;
+    const vsKangaskhan = calculateMatchup(radRedBundle, marowak, kangaskhan85Def).playerMoves[0].maxDamage;
+    expect(vsCharizard).toBe(vsKangaskhan * 2);
+
+    // Primal Armor still halves SE damage even against Mold Breaker
+    const excadrill: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "excadrill", 83),
+      ability: "mold-breaker",
+      moves: ["earthquake"],
+    };
+    const dialgaPrimal: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "dialga-primal", 83),
+      ability: "primal-armor",
+    };
+    const sePrimal = calculateMatchup(radRedBundle, excadrill, dialgaPrimal).playerMoves[0].maxDamage;
+    const seNoPrimal = calculateMatchup(
+      radRedBundle,
+      excadrill,
+      { ...dialgaPrimal, ability: "pressure" },
+    ).playerMoves[0].maxDamage;
+    expect(sePrimal).toBe(Math.round(seNoPrimal * 0.5));
+
+    // ORAORAORAORA! into full-HP Blubber Defense deals 2.0x shielded single hit (~1.0x unshielded)
+    const machamp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "machamp", 50),
+      ability: "oraoraoraora",
+      moves: ["ice-punch"],
+    };
+    const snorlaxBlubber: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 50),
+      ability: "blubber-defense",
+      curHpPercent: 100,
+    };
+    const shieldedSingle = calculateMatchup(
+      radRedBundle,
+      { ...machamp, ability: "no-guard" },
+      snorlaxBlubber,
+    ).playerMoves[0].maxDamage;
+    const unshieldedSingle = calculateMatchup(
+      radRedBundle,
+      { ...machamp, ability: "no-guard" },
+      { ...snorlaxBlubber, ability: "immunity" },
+    ).playerMoves[0].maxDamage;
+    const oraVsBlubber = calculateMatchup(radRedBundle, machamp, snorlaxBlubber).playerMoves[0].maxDamage;
+    expect(oraVsBlubber).toBe(shieldedSingle * 2);
+    expect(Math.abs(oraVsBlubber - unshieldedSingle)).toBeLessThanOrEqual(1);
+
+    // Blazing Soul at 100% HP gives Fire moves +1 priority -> blocked (0 dmg) in Psychic Terrain; 80% HP hits
+    const typhlosion: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "typhlosion", 50),
+      ability: "blazing-soul",
+      moves: ["flamethrower"],
+    };
+    const snorlaxGrounded: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+    const psychicTerrain: CalcFieldState = { ...DEFAULT_FIELD_STATE, terrain: "Psychic" };
+    const blazingFull = calculateMatchup(
+      radRedBundle,
+      { ...typhlosion, curHpPercent: 100 },
+      snorlaxGrounded,
+      psychicTerrain,
+    ).playerMoves[0].maxDamage;
+    const blazingChipped = calculateMatchup(
+      radRedBundle,
+      { ...typhlosion, curHpPercent: 80 },
+      snorlaxGrounded,
+      psychicTerrain,
+    ).playerMoves[0].maxDamage;
+    expect(blazingFull).toBe(0);
+    expect(blazingChipped).toBeGreaterThan(50);
+
+    // Mountaineer ignores Stealth Rock; Frozen Mist ignores both Stealth Rock and 3 layers of Spikes
+    const hazardField: CalcFieldState = {
+      ...DEFAULT_FIELD_STATE,
+      opponentSide: { ...DEFAULT_SIDE_FIELD, isSR: true, spikes: 3 },
+    };
+    const blastoise: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "blastoise", 50),
+      ability: "torrent",
+      moves: ["surf"],
+    };
+    const crustleMountaineer: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "crustle", 50),
+      ability: "mountaineer",
+    };
+    const surfMountaineer = calculateMatchup(radRedBundle, blastoise, crustleMountaineer, hazardField).playerMoves[0];
+    const surfShell = calculateMatchup(
+      radRedBundle,
+      blastoise,
+      { ...crustleMountaineer, ability: "shell-armor" },
+      hazardField,
+    ).playerMoves[0];
+    expect(surfMountaineer.fullDesc).not.toContain("Stealth Rock");
+    expect(surfShell.fullDesc).toContain("Stealth Rock");
+
+    const charizardFire: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "charizard", 50),
+      ability: "blaze",
+      moves: ["flamethrower"],
+    };
+    const regiceFrozenMist: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "regice", 50),
+      ability: "frozen-mist",
+    };
+    const fireFrozen = calculateMatchup(radRedBundle, charizardFire, regiceFrozenMist, hazardField).playerMoves[0];
+    const fireClearBody = calculateMatchup(
+      radRedBundle,
+      charizardFire,
+      { ...regiceFrozenMist, ability: "clear-body" },
+      hazardField,
+    ).playerMoves[0];
+    expect(fireFrozen.fullDesc).not.toContain("Stealth Rock");
+    expect(fireFrozen.fullDesc).not.toContain("Spikes");
+    expect(fireClearBody.fullDesc).toContain("Stealth Rock");
+    expect(fireClearBody.fullDesc).toContain("Spikes");
+  });
+
+  it("handles Radical Red custom moves, ability/item multipliers, and Farfetch'd / Porygon-Z speed items", () => {
+    const granbull: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "granbull", 50),
+      ability: "quick-feet",
+    };
+    const farfetchd: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "farfetchd", 50),
+      ability: "inner-focus",
+      moves: ["sonic-slash", "shadow-claw", "cut"],
+    };
+
+    // Sonic Slash: 80 BP (<2x speed), 120 BP (>=2x speed), 140 BP (>=3x speed)
+    const ssBase = calculateMatchup(radRedBundle, farfetchd, granbull).playerMoves[0].maxDamage;
+    const ss2x = calculateMatchup(
+      radRedBundle,
+      { ...farfetchd, boosts: { ...farfetchd.boosts, speed: 2 } },
+      granbull,
+    ).playerMoves[0].maxDamage;
+    const ss3x = calculateMatchup(
+      radRedBundle,
+      { ...farfetchd, boosts: { ...farfetchd.boosts, speed: 4 } },
+      granbull,
+    ).playerMoves[0].maxDamage;
+    expect(ss2x / ssBase).toBeCloseTo(120 / 80, 1);
+    expect(ss3x / ssBase).toBeCloseTo(140 / 80, 1);
+
+    // Sharpness 1.5x on Sonic Slash, Shadow Claw, and Cut
+    const innerMoves = calculateMatchup(radRedBundle, farfetchd, granbull).playerMoves;
+    const sharpMoves = calculateMatchup(
+      radRedBundle,
+      { ...farfetchd, ability: "sharpness" },
+      granbull,
+    ).playerMoves;
+    for (let i = 0; i < 3; i += 1) {
+      expect(sharpMoves[i].maxDamage / innerMoves[i].maxDamage).toBeGreaterThan(1.45);
+      expect(sharpMoves[i].maxDamage / innerMoves[i].maxDamage).toBeLessThan(1.55);
+    }
+
+    // Draco Barrage hits Fairy (Clefable) and switches physical/special by Atk vs SpA
+    const clefable: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "clefable", 50),
+      ability: "unaware",
+    };
+    const eternatus: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "eternatus", 50),
+      moves: ["draco-barrage"],
+    };
+    const haxorus: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "haxorus", 50),
+      ability: "mold-breaker",
+      moves: ["draco-barrage"],
+    };
+    const dracoSpecial = calculateMatchup(radRedBundle, eternatus, clefable).playerMoves[0];
+    const dracoPhysical = calculateMatchup(radRedBundle, haxorus, clefable).playerMoves[0];
+    expect(dracoSpecial.category).toBe("special");
+    expect(dracoSpecial.maxDamage).toBeGreaterThan(0);
+    expect(dracoPhysical.category).toBe("physical");
+    expect(dracoPhysical.maxDamage).toBeGreaterThan(0);
+
+    // Soul Robbery steals +2 SpA / +2 SpD boosts from defender
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "snorlax", 50),
+      ability: "immunity",
+    };
+    const mewSoul: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "mew", 50),
+      ability: "synchronize",
+      moves: ["soul-robbery", "psychic"],
+    };
+    const vsUnboosted = calculateMatchup(radRedBundle, mewSoul, snorlax).playerMoves;
+    const vsBoosted = calculateMatchup(
+      radRedBundle,
+      mewSoul,
+      { ...snorlax, boosts: { ...snorlax.boosts, sp_atk: 2, sp_def: 2 } },
+    ).playerMoves;
+    // Soul Robbery gains +2 SpA and strips defender's +2 SpD (~2x vs unboosted), while Psychic hits +2 SpD (~0.5x)
+    expect(vsBoosted[0].maxDamage).toBeGreaterThan(vsUnboosted[0].maxDamage * 1.8);
+    expect(vsBoosted[1].maxDamage).toBeLessThan(vsUnboosted[1].maxDamage * 0.6);
+
+    // Aqua Fang 1.5x with Strong Jaw
+    const sharpedo: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "sharpedo", 50),
+      ability: "rough-skin",
+      moves: ["aqua-fang"],
+    };
+    const aquaBase = calculateMatchup(radRedBundle, sharpedo, snorlax).playerMoves[0].maxDamage;
+    const aquaJaw = calculateMatchup(
+      radRedBundle,
+      { ...sharpedo, ability: "strong-jaw" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    expect(aquaJaw).toBe(Math.round(aquaBase * 1.5));
+
+    // Triple Kick 2x vanilla Gen 9 damage (20+40+60 = 120 BP vs 60 BP)
+    const hitmontop: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "hitmontop", 50),
+      ability: "intimidate",
+      moves: ["triple-kick"],
+    };
+    const rrTriple = calculateMatchup(radRedBundle, hitmontop, snorlax).playerMoves[0].maxDamage;
+    const nonRrBundle = { ...radRedBundle, meta: { ...radRedBundle.meta, id: "scarlet" } };
+    const vanillaTriple = calculateMatchup(nonRrBundle, hitmontop, snorlax).playerMoves[0].maxDamage;
+    expect(rrTriple).toBe(vanillaTriple * 2);
+
+    // RR Iron Fist (1.3x) & Fighting Gem (1.5x)
+    const machamp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "machamp", 50),
+      ability: "no-guard",
+      moves: ["ice-punch", "close-combat"],
+    };
+    const machampBase = calculateMatchup(radRedBundle, machamp, snorlax).playerMoves;
+    const machampIronFist = calculateMatchup(
+      radRedBundle,
+      { ...machamp, ability: "iron-fist" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    const machampGem = calculateMatchup(
+      radRedBundle,
+      { ...machamp, heldItem: "fighting-gem" },
+      snorlax,
+    ).playerMoves[1].maxDamage;
+    expect(machampIronFist).toBe(Math.round(machampBase[0].maxDamage * 1.3));
+    expect(machampGem / machampBase[1].maxDamage).toBeGreaterThan(1.48);
+    expect(machampGem / machampBase[1].maxDamage).toBeLessThan(1.52);
+
+    // RR Transistor (1.5x Electric)
+    const regieleki: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "regieleki", 50),
+      ability: "clear-body",
+      moves: ["thunderbolt"],
+    };
+    const tboltBase = calculateMatchup(radRedBundle, regieleki, snorlax).playerMoves[0].maxDamage;
+    const tboltTransistor = calculateMatchup(
+      radRedBundle,
+      { ...regieleki, ability: "transistor" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    expect(tboltTransistor / tboltBase).toBeGreaterThan(1.45);
+    expect(tboltTransistor / tboltBase).toBeLessThan(1.55);
+
+    // RR Electirizer on Electivire (1.5x Fighting)
+    const electivire: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRedBundle, "electivire", 50),
+      ability: "motor-drive",
+      moves: ["close-combat"],
+    };
+    const ccBase = calculateMatchup(radRedBundle, electivire, snorlax).playerMoves[0].maxDamage;
+    const ccElectirizer = calculateMatchup(
+      radRedBundle,
+      { ...electivire, heldItem: "electirizer" },
+      snorlax,
+    ).playerMoves[0].maxDamage;
+    expect(ccElectirizer).toBe(Math.round(ccBase * 1.5));
+
+    // RR Leek on Farfetch'd (1.5x Speed) & Up-Grade on Porygon-Z (1.5x Speed)
+    const farfBaseSpeed = calculateMatchup(radRedBundle, farfetchd, snorlax).playerSpeed;
+    const farfLeekSpeed = calculateMatchup(
+      radRedBundle,
+      { ...farfetchd, heldItem: "leek" },
+      snorlax,
+    ).playerSpeed;
+    expect(farfLeekSpeed).toBe(Math.floor(farfBaseSpeed * 1.5));
+
+    const porygonZ = buildCalcStateFromPokemon(radRedBundle, "porygon-z", 50);
+    const pzBaseSpeed = calculateMatchup(radRedBundle, porygonZ, snorlax).playerSpeed;
+    const pzUpgradeSpeed = calculateMatchup(
+      radRedBundle,
+      { ...porygonZ, heldItem: "up-grade" },
+      snorlax,
+    ).playerSpeed;
+    expect(pzUpgradeSpeed).toBe(Math.floor(pzBaseSpeed * 1.5));
   });
 });
