@@ -31,7 +31,27 @@ const MIME_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+/** Reads the `/*` block of the deployed `_headers` file so the CSP is exercised exactly as shipped. */
+function readGlobalHeaders(rootDir: string): Record<string, string> {
+  const file = path.join(rootDir, "_headers");
+  const headers: Record<string, string> = {};
+  if (!existsSync(file)) return headers;
+  let inGlobalBlock = false;
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      inGlobalBlock = line.trim() === "/*";
+      continue;
+    }
+    if (!inGlobalBlock) continue;
+    const idx = line.indexOf(":");
+    if (idx > 0) headers[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+  }
+  return headers;
+}
+
 function startStaticServer(rootDir: string) {
+  const globalHeaders = readGlobalHeaders(rootDir);
   return Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
@@ -47,7 +67,7 @@ function startStaticServer(rootDir: string) {
         const fallback = path.join(rootDir, "index.html");
         if (!url.pathname.startsWith("/games/") && existsSync(fallback)) {
           return new Response(Bun.file(fallback), {
-            headers: { "Content-Type": "text/html; charset=utf-8" },
+            headers: { ...globalHeaders, "Content-Type": "text/html; charset=utf-8" },
           });
         }
         return new Response("Not Found", { status: 404 });
@@ -55,6 +75,7 @@ function startStaticServer(rootDir: string) {
       const ext = path.extname(target).toLowerCase();
       return new Response(Bun.file(target), {
         headers: {
+          ...globalHeaders,
           "Content-Type": MIME_TYPES[ext] ?? "application/octet-stream",
           "Cache-Control": "no-store",
         },
@@ -240,6 +261,13 @@ async function main() {
       }
     });
 
+    // Content-Security-Policy violations are reported through the Log domain, not console.error.
+    await cdp.send("Log.enable", {}, sessionId);
+    cdp.on("Log.entryAdded", (params) => {
+      const text: string = params.entry?.text ?? "";
+      if (/Content Security Policy/i.test(text)) consoleErrors.push(`CSP: ${text}`);
+    });
+
     cdp.on("Runtime.exceptionThrown", (params) => {
       const det = params.exceptionDetails ?? {};
       const msg =
@@ -339,7 +367,7 @@ async function main() {
         "New Run modal visible",
       );
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
-      await clickButtonByText("Pokémon Platinum", "[role='tabpanel']");
+      await clickButtonByText("Platinum", "[role='tabpanel']");
       await clickButtonByText("Start run");
       await waitFor(
         `(document.body?.innerText || "").includes("Boss Fights") && (document.body?.innerText || "").includes("Roark")`,
