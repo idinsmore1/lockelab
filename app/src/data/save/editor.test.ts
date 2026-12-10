@@ -177,6 +177,8 @@ function buildGen3EmeraldDualSlotSave(): ArrayBuffer {
     view.setUint16(slotOff + 0x000a, 12345, true);
     view.setUint16(slotOff + 0x000c, 54321, true);
     view.setUint32(slotOff + 0x00ac, secKey, true);
+    // Real Emerald saves hold data past 0x890 in section 0; see detectGen3Variant.
+    view.setUint8(slotOff + 0x0891, 0xff);
 
     const sec1 = slotOff + 0x1000;
     view.setUint32(sec1 + 0x0234, 1, true);

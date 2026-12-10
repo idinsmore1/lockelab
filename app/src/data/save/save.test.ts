@@ -10,6 +10,7 @@ import {
   sumUint16Words,
 } from "./crypto";
 import { parseSaveBuffer } from "./detect";
+import { detectGen3Variant } from "./gen3";
 import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
 import { applySaveSyncPlan, buildSaveSyncPlan, getSaveGameMismatchWarning } from "./reconcile";
 import {
@@ -89,6 +90,9 @@ function buildSyntheticGen3EmeraldSave(withRtcFooter = true): ArrayBuffer {
   view.setUint8(0x0008, 1);
   view.setUint16(0x000a, 12345, true);
   view.setUint32(0x00ac, 0x12345678, true); // Emerald
+  // Real Emerald saves hold data past 0x890 in section 0 (Ruby/Sapphire's block ends there); that is
+  // how Emerald is told apart from a Ruby/Sapphire save with Battle Tower data at 0xAC.
+  view.setUint8(0x0891, 0xff);
 
   // Section 1: 1 Party Pokémon (Treecko internal ID 277 -> National Dex 252, Lv. 12)
   const sec1 = 0x1000;
@@ -1213,5 +1217,28 @@ describe("bughunt regressions: syncing a save from a different game of the same 
     expect(plan.warnings).toHaveLength(1);
     expect(plan.warnings[0]).toMatch(/Platinum.*Diamond/);
     expect(buildSaveSyncPlan(parsed, platinumBundle, createNewRun("platinum", "Pt", [])).warnings).toEqual([]);
+  });
+});
+
+describe("Gen 3 game detection (PKHeX GetVersionG3SAV rule)", () => {
+  const section0 = (code: number, emeraldOnlyData: boolean): Uint8Array => {
+    const bytes = new Uint8Array(0x1000);
+    new DataView(bytes.buffer).setUint32(0xac, code, true);
+    if (emeraldOnlyData) bytes[0x0f2b] = 1;
+    return bytes;
+  };
+
+  it("treats a Ruby/Sapphire save with Battle Tower data at 0xAC as Ruby/Sapphire, not Emerald", () => {
+    expect(detectGen3Variant(section0(0x12345678, false), 0)).toBe("rs");
+    expect(detectGen3Variant(section0(0x12345678, true), 0)).toBe("emerald");
+    expect(detectGen3Variant(section0(0, false), 0)).toBe("rs");
+    expect(detectGen3Variant(section0(1, true), 0)).toBe("frlg");
+  });
+
+  it("ignores data outside 0x890..0xF2C when deciding", () => {
+    const bytes = section0(0x12345678, false);
+    bytes[0x088f] = 1;
+    bytes[0x0f2c] = 1;
+    expect(detectGen3Variant(bytes, 0)).toBe("rs");
   });
 });

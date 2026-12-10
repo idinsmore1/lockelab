@@ -102,6 +102,25 @@ function parseGen3Pokemon(
   };
 }
 
+export type Gen3Variant = "rs" | "frlg" | "emerald";
+
+/**
+ * Which Gen 3 game wrote this save, from section 0 (same rule as PKHeX `SaveUtil.GetVersionG3SAV`).
+ * Offset 0xAC is the fixed value 1 in FireRed/LeafGreen, the encryption key in Emerald, and Battle
+ * Tower data in Ruby/Sapphire (0 until the player uses the Battle Tower). A non-zero value is
+ * therefore only Emerald if the section holds data past 0x890, where the Ruby/Sapphire block ends.
+ */
+export function detectGen3Variant(bytes: Uint8Array, sec0: number): Gen3Variant {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const gameCode = view.getUint32(sec0 + 0x00ac, true);
+  if (gameCode === 1) return "frlg";
+  if (gameCode === 0) return "rs";
+  for (let i = sec0 + 0x890; i < sec0 + 0xf2c; i += 1) {
+    if (bytes[i] !== 0) return "emerald";
+  }
+  return "rs";
+}
+
 export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFile {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const slotA = readGen3Slot(view, 0);
@@ -113,8 +132,7 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
 
   const sec0 = activeSlot.sections.get(0)!;
   const sec1 = activeSlot.sections.get(1)!;
-  const gameCode = view.getUint32(sec0 + 0x00ac, true);
-  const cfg = VARIANT_CONFIG[gameCode === 0 ? "rs" : gameCode === 1 ? "frlg" : "emerald"];
+  const cfg = VARIANT_CONFIG[detectGen3Variant(bytes, sec0)];
 
   const pcBuffer = new Uint8Array(8 * 3968 + 2000);
   for (let s = 5, writePos = 0; s <= 13; s += 1) {

@@ -30,7 +30,7 @@ import type {
   SaveTrainerSnapshot,
   SaveWriteContext,
 } from "./editorTypes";
-import { gen3LargeBlockByteOffset } from "./gen3";
+import { detectGen3Variant, gen3LargeBlockByteOffset } from "./gen3";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -185,8 +185,7 @@ function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
   const sec0 = activeSlot.sections.get(0)!;
   const sec1 = activeSlot.sections.get(1)!;
   const sec2 = activeSlot.sections.get(2)!;
-  const gameCode = view.getUint32(sec0 + 0x00ac, true);
-  const variant: Gen3Variant = gameCode === 0 ? "rs" : gameCode === 1 ? "frlg" : "emerald";
+  const variant: Gen3Variant = detectGen3Variant(new Uint8Array(view.buffer, view.byteOffset, view.byteLength), sec0);
   const cfg = VARIANT_CONFIG[variant];
 
   const secKey32 =
