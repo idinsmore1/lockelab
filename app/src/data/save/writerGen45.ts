@@ -11,6 +11,7 @@ import {
 import {
   adjustPidForShinyOnly,
   computeGen3PlusPartyStats,
+  resolvePartyBaseStats,
   encodeGen4String,
   encodeGen5String,
   expForLevel,
@@ -616,8 +617,17 @@ function applyEditsAndSerializePk45(
     const rawNat = gen === 5 ? viewB.getUint8(0x19) : 255;
     const finalNature = rawNat < 25 ? rawNat : newPid % 25;
 
+    // PK4/PK5 form index: byte 0x40 bits 3-7 (block B +0x18). Alternate forms (Rotom-Wash,
+    // Giratina-Origin, Therian, ...) must use their own base stats, never the default form's.
+    const formIndex = (viewB.getUint8(0x18) >>> 3) & 0x1f;
+    const resolvedBase = resolvePartyBaseStats(ctx, speciesId, formIndex);
+    if (resolvedBase.formUnresolved && !dec.partyTail) {
+      throw new SaveParseError(
+        `Cannot move this Pokémon (species #${speciesId}, form ${formIndex}) into the party: its form's base stats are unknown, so its party stats cannot be computed safely. Move it in-game instead.`,
+      );
+    }
     const computed = computeGen3PlusPartyStats(
-      ctx?.baseStatsByNationalId?.[speciesId],
+      resolvedBase.stats,
       finalIvs,
       finalEvs,
       finalLevel,

@@ -181,6 +181,13 @@ export function SaveImportModal({
             </div>
           )}
 
+          {syncPlan?.warnings.map((warning) => (
+            <div key={warning} role="alert" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+              <span>{warning}</span>
+            </div>
+          ))}
+
           <div className="grid gap-2.5 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-3">
             {[
               { checked: syncBadges, set: setSyncBadges, label: `Sync Badges & Prior Bosses (${parsed.badgeCount})` },

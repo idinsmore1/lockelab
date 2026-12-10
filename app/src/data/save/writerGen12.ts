@@ -75,6 +75,31 @@ function getGen2IntBagOffsets(layout: Gen2Layout): Gen2IntBagOffsets | null {
   };
 }
 
+/**
+ * Where the game keeps the backup copy of the checksummed Gen 2 region (trainerOffset..checksumEnd).
+ * Mirrors PKHeX `SAV2.GetFinalData`: Crystal (INT/JPN) and JPN Gold/Silver store one contiguous
+ * copy, while INT Gold/Silver splits the copy over five non-contiguous regions.
+ * Each entry is [sourceStart, sourceEndExclusive, destination].
+ */
+function getGen2BackupCopies(layout: Gen2Layout): ReadonlyArray<readonly [number, number, number]> {
+  if (layout.region === "jpn") {
+    // PKHeX: Data.Slice(Trainer1, C ? 0xADA : 0xC83).CopyTo(Data[0x7209..])
+    const len = layout.variant === "crystal" ? 0xada : 0xc83;
+    return [[layout.trainerOffset, layout.trainerOffset + len, 0x7209]];
+  }
+  if (layout.variant === "crystal") {
+    // PKHeX: Data.Slice(0x2009, 0xB7A).CopyTo(Data[0x1209..])
+    return [[0x2009, 0x2009 + 0xb7a, 0x1209]];
+  }
+  return [
+    [0x2009, 0x222f, 0x15c7],
+    [0x222f, 0x23d9, 0x3d69],
+    [0x23d9, 0x2856, 0x0c6b],
+    [0x2856, 0x288a, 0x7e39],
+    [0x288a, 0x2d69, 0x10e8],
+  ];
+}
+
 function getGen1BoxListSize(layout: Gen1Layout): number {
   return (layout.stringLen * 2 + 34) * layout.boxSlotCount + 2;
 }
@@ -1272,7 +1297,16 @@ export function patchGen12Save(
       after: toHex16(sum),
     });
 
-    if (layout.checksumPos2 + 2 <= out.length) {
+    // Keep the backup copy consistent with its checksum: mirror the edited primary region into the
+    // backup region(s) exactly as the game / PKHeX `SAV2.GetFinalData` do, then store the same checksum.
+    const backupCopies = getGen2BackupCopies(layout);
+    const backupFits =
+      layout.checksumPos2 + 2 <= out.length &&
+      backupCopies.every(([start, end, dest]) => dest + (end - start) <= out.length);
+    if (backupFits) {
+      for (const [start, end, dest] of backupCopies) {
+        out.copyWithin(dest, start, end);
+      }
       const beforeSum2 = beforeView.getUint16(layout.checksumPos2, true);
       view.setUint16(layout.checksumPos2, sum, true);
       checksums.push({

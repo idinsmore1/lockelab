@@ -496,16 +496,95 @@ export function isRomHackWriteGuarded(
   return null;
 }
 
+/**
+ * In-save form index → bundle Pokémon slug, for Gen 4–7 species whose out-of-battle forms can have
+ * different base stats. Index order verified against PKHeX `FormConverter` (GetFormsGen3/4/5/7,
+ * GetFormsAlolan, GetFormsFloette, GetFormsZygarde, GetFormsGreninja). Battle-only forms (Megas,
+ * Primal, Castform weathers, Cherrim, Darmanitan Zen, Meloetta Pirouette, Aegislash Blade,
+ * Wishiwashi School, Minior Core, Zygarde Complete, Ash-Greninja, Ultra Necrozma) and Totem forms
+ * are intentionally omitted, so they fall back to "preserve stored stats".
+ * Floette colours 1–4 and Greninja Battle Bond share their species' default stats.
+ */
+const ALOLAN_FORM_SPECIES = [19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105] as const;
+const ALOLAN_SLUG_BY_SPECIES: Readonly<Record<number, string>> = {
+  19: "rattata", 20: "raticate", 26: "raichu", 27: "sandshrew", 28: "sandslash", 37: "vulpix",
+  38: "ninetales", 50: "diglett", 51: "dugtrio", 52: "meowth", 53: "persian", 74: "geodude",
+  75: "graveler", 76: "golem", 88: "grimer", 89: "muk", 103: "exeggutor", 105: "marowak",
+};
+const FORM_INDEX_SLUGS: Readonly<Record<number, readonly (string | null)[]>> = {
+  386: ["deoxys-normal", "deoxys-attack", "deoxys-defense", "deoxys-speed"],
+  413: ["wormadam-plant", "wormadam-sandy", "wormadam-trash"],
+  479: ["rotom", "rotom-heat", "rotom-wash", "rotom-frost", "rotom-fan", "rotom-mow"],
+  487: ["giratina-altered", "giratina-origin"],
+  492: ["shaymin-land", "shaymin-sky"],
+  641: ["tornadus-incarnate", "tornadus-therian"],
+  642: ["thundurus-incarnate", "thundurus-therian"],
+  645: ["landorus-incarnate", "landorus-therian"],
+  646: ["kyurem", "kyurem-white", "kyurem-black"],
+  658: ["greninja", "greninja-battle-bond"],
+  670: ["floette", "floette", "floette", "floette", "floette", "floette-eternal"],
+  710: ["pumpkaboo-average", "pumpkaboo-small", "pumpkaboo-large", "pumpkaboo-super"],
+  711: ["gourgeist-average", "gourgeist-small", "gourgeist-large", "gourgeist-super"],
+  718: ["zygarde-50", "zygarde-10", "zygarde-10-power-construct", "zygarde-50-power-construct"],
+  720: ["hoopa", "hoopa-unbound"],
+  745: ["lycanroc-midday", "lycanroc-midnight", "lycanroc-dusk"],
+  774: [
+    "minior-red-meteor", "minior-orange-meteor", "minior-yellow-meteor", "minior-green-meteor",
+    "minior-blue-meteor", "minior-indigo-meteor", "minior-violet-meteor",
+  ],
+  800: ["necrozma", "necrozma-dusk", "necrozma-dawn"],
+  ...Object.fromEntries(
+    ALOLAN_FORM_SPECIES.map((sp) => [sp, [ALOLAN_SLUG_BY_SPECIES[sp], `${ALOLAN_SLUG_BY_SPECIES[sp]}-alola`]]),
+  ),
+};
+
+const sameBaseStats = (a: BaseStats, b: BaseStats): boolean =>
+  a.hp === b.hp && a.attack === b.attack && a.defense === b.defense &&
+  a.sp_atk === b.sp_atk && a.sp_def === b.sp_def && a.speed === b.speed;
+
+/**
+ * Base stats to use when recalculating a party Pokémon's stored stats.
+ * - `stats`: the base stats for this species + form (undefined when no data is available at all).
+ * - `formUnresolved`: true when the form's base stats are unknown and differ from the default form,
+ *   so callers must preserve the existing stored stats instead of writing default-form stats.
+ */
+export function resolvePartyBaseStats(
+  ctx: SaveWriteContext | undefined,
+  speciesNationalId: number,
+  formIndex: number,
+): { stats: BaseStats | undefined; formUnresolved: boolean } {
+  if (formIndex > 0) {
+    const formStats = ctx?.formBaseStatsByNationalId?.[speciesNationalId]?.[formIndex];
+    if (formStats) return { stats: formStats, formUnresolved: false };
+    if (ctx?.statVaryingFormSpecies?.[speciesNationalId]) return { stats: undefined, formUnresolved: true };
+  }
+  return { stats: ctx?.baseStatsByNationalId?.[speciesNationalId], formUnresolved: false };
+}
+
 export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
   const baseStatsByNationalId: Record<number, BaseStats> = {};
   const growthRateByNationalId: Record<number, string> = {};
   const typesByNationalId: Record<number, readonly string[]> = {};
+  const firstStatsBySpecies: Record<number, BaseStats> = {};
+  const statVaryingFormSpecies: Record<number, true> = {};
   for (const entry of Object.values(bundle.pokemon)) {
     if (entry.is_default_form || !baseStatsByNationalId[entry.species_id]) {
       baseStatsByNationalId[entry.species_id] = entry.base_stats;
       growthRateByNationalId[entry.species_id] = entry.growth_rate;
       typesByNationalId[entry.species_id] = entry.types;
     }
+    const first = firstStatsBySpecies[entry.species_id];
+    if (!first) firstStatsBySpecies[entry.species_id] = entry.base_stats;
+    else if (!sameBaseStats(first, entry.base_stats)) statVaryingFormSpecies[entry.species_id] = true;
+  }
+  const formBaseStatsByNationalId: Record<number, Record<number, BaseStats>> = {};
+  for (const [speciesKey, slugs] of Object.entries(FORM_INDEX_SLUGS)) {
+    const speciesId = Number(speciesKey);
+    slugs.forEach((slug, formIndex) => {
+      const entry = slug ? bundle.pokemon[slug] : undefined;
+      if (!entry || entry.species_id !== speciesId) return;
+      (formBaseStatsByNationalId[speciesId] ??= {})[formIndex] = entry.base_stats;
+    });
   }
   const movePpById: Record<number, number> = {};
   for (const [slug, move] of Object.entries(bundle.moves)) {
@@ -517,6 +596,8 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     baseGeneration: bundle.meta.generation,
     mechanicsGeneration: bundle.meta.mechanics_generation ?? null,
     baseStatsByNationalId,
+    formBaseStatsByNationalId,
+    statVaryingFormSpecies,
     growthRateByNationalId,
     typesByNationalId,
     movePpById,

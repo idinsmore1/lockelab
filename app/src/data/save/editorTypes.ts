@@ -102,7 +102,18 @@ export interface SaveWriteContext {
   activeGameId?: string;
   baseGeneration?: number;
   mechanicsGeneration?: number | null;
+  /** Default-form base stats per National Dex species. */
   baseStatsByNationalId?: Readonly<Record<number, BaseStats>>;
+  /**
+   * Base stats per (species, in-save form index) for forms whose index → bundle entry mapping is
+   * known (Gen 4–7 form numbering, see FORM_INDEX_SLUGS in editorHelpers).
+   */
+  formBaseStatsByNationalId?: Readonly<Record<number, Readonly<Record<number, BaseStats>>>>;
+  /**
+   * Species whose bundle forms do not all share the same base stats. For these, a non-zero form
+   * index without a known mapping means party stats must NOT be recalculated from default stats.
+   */
+  statVaryingFormSpecies?: Readonly<Record<number, true>>;
   growthRateByNationalId?: Readonly<Record<number, string>>;
   typesByNationalId?: Readonly<Record<number, readonly string[]>>;
   movePpById?: Readonly<Record<number, number>>;

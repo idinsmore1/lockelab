@@ -258,11 +258,12 @@ function inspectSingleGen3Pokemon(
   for (let i = 0; i < 48; i += 4) {
     decView.setUint32(i, (view.getUint32(0x20 + i, true) ^ key) >>> 0, true);
   }
-  const [gOff] = unshuffleBlocks(pid % 24, 0, 12);
+  const [gOff, , , mOff] = unshuffleBlocks(pid % 24, 0, 12);
 
   return {
     ...mon,
-    abilitySlot: (pid & 1) as 0 | 1,
+    // Ability slot is IV32 bit 31 (PKHeX PK3.AbilityBit), independent of the PID.
+    abilitySlot: unpackIvWord(decView.getUint32(mOff + 4, true)).abilityBit,
     slotKey: makeSlotKey(mon),
     pid,
     otid,
@@ -578,9 +579,10 @@ function patchGen3PokemonStruct(
     ivsChanged = true;
   }
 
-  const isObedienceBitSpecies = speciesNationalId === 151 || speciesNationalId === 386;
-  const shouldPreserveObedienceBit = edit.abilitySlot === undefined && isObedienceBitSpecies;
-  const nextBit31: 0 | 1 = shouldPreserveObedienceBit ? existingBit31 : ((newPid & 1) as 0 | 1);
+  // Gen 3 stores the ability slot as an independent bit (IV32 bit 31, PKHeX PK3.AbilityBit); it is
+  // NOT derived from the PID. Only change it when the user explicitly picks an ability slot.
+  const nextBit31: 0 | 1 =
+    edit.abilitySlot === 0 || edit.abilitySlot === 1 ? edit.abilitySlot : existingBit31;
   if (ivsChanged || pidNeedsSolve || nextBit31 !== existingBit31) {
     mView.setUint32(4, packIvWord(currentIvs, isEgg, nextBit31), true);
   }

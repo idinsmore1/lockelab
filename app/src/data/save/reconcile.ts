@@ -9,6 +9,7 @@ import {
   BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
   type CustomLocation, type EncounterRecord, type PokemonStatus, type RunState,
 } from "../../types/run";
+import { isRomHackWriteGuarded } from "./editorHelpers";
 import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
 import * as idTables from "./tables/idTables";
 import { levelFromExp, NATURE_INDEX_TO_SLUG } from "./tables/text";
@@ -33,6 +34,8 @@ export interface SaveSyncPlan {
   badgesToMark: SaveSyncBadgeItem[];
   storyBossesToMark: SaveSyncBossItem[];
   partyOrder: string[];
+  /** Non-blocking warnings to show before syncing (e.g. save from a different game of the same generation). */
+  warnings: string[];
   addedCount: number;
   updatedCount: number;
   unchangedCount: number;
@@ -122,6 +125,59 @@ function describeChanges(prev: EncounterRecord, next: EncounterRecord, bundle: G
     changes.push("Stats/build updated");
   }
   return changes;
+}
+
+/** Bundle `meta.version` (base game, also set on ROM hacks) → save-layout family. */
+const VERSION_TO_SAVE_FAMILY: Readonly<Record<string, string>> = {
+  gold: "gs", silver: "gs", crystal: "crystal",
+  ruby: "rs", sapphire: "rs", emerald: "emerald", firered: "frlg", leafgreen: "frlg",
+  diamond: "dp", pearl: "dp", platinum: "pt", heartgold: "hgss", soulsilver: "hgss",
+  black: "bw", white: "bw", "black-2": "b2w2", "white-2": "b2w2",
+  x: "xy", y: "xy", "omega-ruby": "oras", "alpha-sapphire": "oras",
+  sun: "sm", moon: "sm", "ultra-sun": "usum", "ultra-moon": "usum",
+  sword: "swsh", shield: "swsh", "brilliant-diamond": "bdsp", "shining-pearl": "bdsp",
+  scarlet: "sv", violet: "sv",
+};
+
+const SAVE_FAMILY_LABEL: Readonly<Record<string, string>> = {
+  gs: "Gold / Silver", crystal: "Crystal", rs: "Ruby / Sapphire", emerald: "Emerald", frlg: "FireRed / LeafGreen",
+  dp: "Diamond / Pearl", pt: "Platinum", hgss: "HeartGold / SoulSilver", bw: "Black / White", b2w2: "Black 2 / White 2",
+  xy: "X / Y", oras: "Omega Ruby / Alpha Sapphire", sm: "Sun / Moon", usum: "Ultra Sun / Ultra Moon",
+  swsh: "Sword / Shield", bdsp: "Brilliant Diamond / Shining Pearl", sv: "Scarlet / Violet",
+};
+
+/**
+ * Save families a parsed save may belong to, from the parser's layout-verified game hint.
+ * Gen 1 Red/Blue vs Yellow is a heuristic (starter byte), so Gen 1 is never compared. For Gen 3, the
+ * parser treats any section-0 0xAC code other than 0 (RS) / 1 (FRLG) as Emerald, but PKHeX notes RS
+ * saves with Battle Tower data also have a non-zero code there, so an "Emerald" result may be RS.
+ */
+function getPossibleSaveFamilies(parsed: ParsedSaveFile): readonly string[] | null {
+  if (parsed.generation === 1) return null;
+  if (parsed.generation === 3 && parsed.gameHint === "emerald") return ["emerald", "rs"];
+  const family = VERSION_TO_SAVE_FAMILY[parsed.gameHint];
+  return family ? [family] : null;
+}
+
+/**
+ * Warn when a save comes from a different game of the same generation than the run (e.g. a Diamond
+ * save in a Platinum run, FireRed in an Emerald run). ROM hacks compare against their base game
+ * (`meta.version`); hacks with custom save layouts (or Gen 3 cross-gen hacks) are skipped, because
+ * their saves cannot be identified reliably. Cross-generation mismatches are reported separately.
+ */
+export function getSaveGameMismatchWarning(parsed: ParsedSaveFile, bundle: GameBundle): string | null {
+  const meta = bundle.meta;
+  if (parsed.generation !== meta.generation) return null;
+  // Reuse the editor's ROM-hack save guard (custom CFRU / expansion layouts, Gen 3 cross-gen hacks).
+  // It also flags Gen 8+ as read-only, which is unrelated to identification, so only consult it below Gen 8.
+  if (parsed.generation < 8 && isRomHackWriteGuarded(parsed.generation, {
+    activeGameId: meta.id, baseGeneration: meta.generation, mechanicsGeneration: meta.mechanics_generation ?? null,
+  })) return null;
+  const runFamily = VERSION_TO_SAVE_FAMILY[meta.version];
+  const saveFamilies = getPossibleSaveFamilies(parsed);
+  if (!runFamily || !saveFamilies || saveFamilies.includes(runFamily)) return null;
+  const hackNote = meta.extends ? ` (a ${SAVE_FAMILY_LABEL[runFamily]} ROM hack)` : "";
+  return `This save looks like ${parsed.gameHintLabel.replace(/^Gen \d+ · /, "")}, but your active run is ${meta.name}${hackNote}, which uses ${SAVE_FAMILY_LABEL[runFamily]} saves. Locations, trainers and badges may not line up — make sure you picked the right save file before syncing.`;
 }
 
 export function buildSaveSyncPlan(
@@ -316,8 +372,10 @@ export function buildSaveSyncPlan(
     }
   }
 
+  const gameMismatch = getSaveGameMismatchWarning(parsed, bundle);
   return {
     parsed, items, badgesToMark, storyBossesToMark, partyOrder,
+    warnings: gameMismatch ? [gameMismatch] : [],
     addedCount: items.filter((i) => i.kind === "added").length,
     updatedCount: items.filter((i) => i.kind === "updated").length,
     unchangedCount: items.filter((i) => i.kind === "unchanged").length,

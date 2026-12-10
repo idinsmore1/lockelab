@@ -13,6 +13,7 @@ import {
 import {
   adjustPidForShinyOnly,
   computeGen3PlusPartyStats,
+  resolvePartyBaseStats,
   encodeGen67String,
   expForLevel,
   getItemIdToSlugMap,
@@ -80,6 +81,18 @@ interface Gen67Layout {
   misc: BlockSpec;
   boxLayout: BlockSpec;
   boxData: BlockSpec;
+  /**
+   * MyItem (bag) block. Gen 6: block 1 @ 0x400 (XY len 0xB88, ORAS len 0xB90) — block 0 is Puff.
+   * Gen 7: block 0 @ 0x0 (length taken from the verified BEEF descriptor).
+   * Source: PKHeX SaveBlockAccessor6XY / 6AO / 7SM / 7USUM.
+   */
+  items: BlockSpec;
+  /**
+   * Byte ranges (relative to the items block) whose stacks may be edited. Gen 6 limits this to the
+   * Items / Medicine / Berries pouches (PKHeX PlayerBag6XY / PlayerBag6AO, max 999); Key Items and
+   * TMs/HMs (max 1) are not offered. null = scan the whole block (Gen 7 legacy behaviour).
+   */
+  editableItemRanges: ReadonlyArray<readonly [number, number]> | null;
 }
 
 const GEN67_LAYOUTS: readonly Gen67Layout[] = [
@@ -95,6 +108,8 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 53, offset: 0x22600, length: 0x34ad0 },
+    items: { id: 1, offset: 0x00400, length: 0x00b88 },
+    editableItemRanges: [[0x000, 0x640], [0x968, 0xa68], [0xa68, 0xb88]],
   },
   {
     generation: 6,
@@ -108,6 +123,8 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 56, offset: 0x33000, length: 0x34ad0 },
+    items: { id: 1, offset: 0x00400, length: 0x00b90 },
+    editableItemRanges: [[0x000, 0x640], [0x970, 0xa70], [0xa70, 0xb90]],
   },
   {
     generation: 7,
@@ -121,6 +138,8 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     misc: { id: 9, offset: 0x04000, length: 0x00200 },
     boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 },
     boxData: { id: 14, offset: 0x04e00, length: 0x36600 },
+    items: { id: 0, offset: 0x00000, length: 0x00de0 },
+    editableItemRanges: null,
   },
   {
     generation: 7,
@@ -134,6 +153,8 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     misc: { id: 9, offset: 0x04400, length: 0x001fc },
     boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 },
     boxData: { id: 14, offset: 0x05200, length: 0x36600 },
+    items: { id: 0, offset: 0x00000, length: 0x00e28 },
+    editableItemRanges: null,
   },
 ];
 
@@ -208,36 +229,44 @@ function requireGen67Layout(bytes: Uint8Array): Gen67Layout {
   return layout;
 }
 
-function resolveBlock0ItemsSpec(
+function resolveItemsBlockSpec(
   bytes: Uint8Array,
   view: DataView,
   layout: Gen67Layout,
 ): BlockSpec | null {
-  const descOff = blockDescriptorOffset(layout, 0);
+  const expected = layout.items;
+  const descOff = blockDescriptorOffset(layout, expected.id);
   if (descOff + 8 > bytes.length) return null;
-  const block0Len = view.getUint32(descOff, true);
-  const block0Id = view.getUint16(descOff + 4, true);
-  if (block0Id !== 0 || block0Len < 0x400 || block0Len > layout.misc.offset) {
-    return null;
+  const descLen = view.getUint32(descOff, true);
+  const descId = view.getUint16(descOff + 4, true);
+  if (descId !== expected.id) return null;
+  let spec: BlockSpec;
+  if (layout.generation === 6) {
+    // Gen 6 MyItem location/size is fixed per game (PKHeX SaveBlockAccessor6XY / 6AO). Refuse if the
+    // save's own BEEF descriptor disagrees, rather than guessing.
+    if (descLen !== expected.length) return null;
+    spec = expected;
+  } else {
+    // Gen 7 MyItem is block 0 @ 0x0 (PKHeX SaveBlockAccessor7SM / 7USUM); keep the verified descriptor length.
+    if (descLen < 0x400 || descLen > expected.length) return null;
+    spec = { id: expected.id, offset: expected.offset, length: descLen };
   }
-  const spec: BlockSpec = { id: 0, offset: 0, length: block0Len };
   if (!validateExactBlockCrc(bytes, view, layout, spec)) return null;
   return spec;
 }
 
-function inspectBagBlock0(
+function inspectBagItemsBlock(
   bytes: Uint8Array,
   view: DataView,
   layout: Gen67Layout,
 ): { spec: BlockSpec | null; snapshot: SaveBagSnapshot } {
-  const spec = resolveBlock0ItemsSpec(bytes, view, layout);
+  const spec = resolveItemsBlockSpec(bytes, view, layout);
   if (!spec) {
     return {
       spec: null,
       snapshot: {
         supported: false,
-        reason:
-          "Bag block (Block 0) descriptor or checksum was not verified in this save buffer.",
+        reason: `Bag block (Block ${layout.items.id}) descriptor or checksum was not verified in this save buffer.`,
         pockets: [],
       },
     };
@@ -246,26 +275,31 @@ function inspectBagBlock0(
   const itemSlugs = getItemIdToSlugMap(layout.generation);
   const maxItemId = layout.generation === 6 ? 800 : 960;
   const existingItems: SaveBagItemEntry[] = [];
+  const ranges = layout.editableItemRanges ?? [[0, spec.length] as const];
 
-  for (let pos = 0; pos <= spec.length - 4; pos += 4) {
-    let itemId = 0;
-    let count = 0;
-    if (layout.generation === 6) {
-      itemId = view.getUint16(pos, true);
-      count = view.getUint16(pos + 2, true);
-    } else {
-      const word = view.getUint32(pos, true);
-      itemId = word & 0x3ff;
-      count = (word >>> 10) & 0x3ff;
-    }
+  for (const [rangeStart, rangeEnd] of ranges) {
+    for (let rel = rangeStart; rel <= Math.min(rangeEnd, spec.length) - 4; rel += 4) {
+      const pos = spec.offset + rel;
+      let itemId = 0;
+      let count = 0;
+      if (layout.generation === 6) {
+        itemId = view.getUint16(pos, true);
+        count = view.getUint16(pos + 2, true);
+      } else {
+        const word = view.getUint32(pos, true);
+        itemId = word & 0x3ff;
+        count = (word >>> 10) & 0x3ff;
+      }
 
-    if (itemId > 0 && itemId <= maxItemId && count > 0 && count <= 999) {
-      existingItems.push({
-        itemId,
-        slug: itemSlugs[itemId] ?? null,
-        count,
-        slotIndex: pos >>> 2,
-      });
+      if (itemId > 0 && itemId <= maxItemId && count > 0 && count <= 999) {
+        existingItems.push({
+          itemId,
+          slug: itemSlugs[itemId] ?? null,
+          count,
+          // Slot index is relative to the start of the items block.
+          slotIndex: rel >>> 2,
+        });
+      }
     }
   }
 
@@ -377,7 +411,7 @@ export function inspectGen67Save(
     ...parsed.boxes.map((mon) => inspectMonDetails(payload, layout, mon)),
   ];
 
-  const { snapshot: bag } = inspectBagBlock0(payload, view, layout);
+  const { snapshot: bag } = inspectBagItemsBlock(payload, view, layout);
   const trainer = inspectTrainerBlock(payload, view, layout);
 
   return { pokemon, bag, trainer };
@@ -594,9 +628,18 @@ function patchPk67Struct(
     const rawNature = monView.getUint8(aOff + 0x14);
     const effectiveNature = rawNature < 25 ? rawNature : pid % 25;
 
+    // PK6/PK7 form index: byte 0x1D bits 3-7 (block A +0x15). Alternate forms must use their own
+    // base stats; if those are unknown, keep the stored party stats instead of writing wrong ones.
+    const formIndex = (monView.getUint8(aOff + 0x15) >>> 3) & 0x1f;
+    const resolvedBase = resolvePartyBaseStats(ctx, speciesId, formIndex);
+    if (resolvedBase.formUnresolved && !wasParty) {
+      throw new SaveParseError(
+        `Cannot move this Pokémon (species #${speciesId}, form ${formIndex}) into the party: its form's base stats are unknown, so its party stats cannot be computed safely. Move it in-game instead.`,
+      );
+    }
     const baseStats =
-      ctx?.baseStatsByNationalId?.[speciesId] ??
-      (!wasParty ? FALLBACK_BASE_STATS : undefined);
+      resolvedBase.stats ??
+      (!wasParty && !resolvedBase.formUnresolved ? FALLBACK_BASE_STATS : undefined);
     const stats = computeGen3PlusPartyStats(
       baseStats,
       effectiveIvs,
@@ -897,12 +940,12 @@ export function patchGen67Save(
     }
   }
 
-  // 2. Bag Edits (Block 0 in-place stack count updates)
+  // 2. Bag Edits (MyItem block in-place stack count updates)
   if (patch.bagEdits && patch.bagEdits.length > 0) {
-    const { spec: block0Spec, snapshot: bagSnapshot } = inspectBagBlock0(out, view, layout);
-    if (!block0Spec || !bagSnapshot.supported) {
+    const { spec: itemsSpec, snapshot: bagSnapshot } = inspectBagItemsBlock(out, view, layout);
+    if (!itemsSpec || !bagSnapshot.supported) {
       throw new SaveParseError(
-        "Cannot edit Gen 6/7 bag inventory: Block 0 checksum or descriptor could not be verified.",
+        `Cannot edit Gen 6/7 bag inventory: Block ${layout.items.id} (MyItem) checksum or descriptor could not be verified.`,
       );
     }
     const existingItems = bagSnapshot.pockets[0]?.items ?? [];
@@ -911,7 +954,7 @@ export function patchGen67Save(
       const newCount = Math.max(1, Math.min(999, Math.round(edit.count)));
       const matchingSlots = existingItems.filter((entry) => entry.itemId === edit.itemId);
       for (const slot of matchingSlots) {
-        const pos = slot.slotIndex * 4;
+        const pos = itemsSpec.offset + slot.slotIndex * 4;
         if (layout.generation === 6) {
           view.setUint16(pos + 2, newCount, true);
         } else {
@@ -924,7 +967,7 @@ export function patchGen67Save(
       }
     }
     if (itemsTouched) {
-      updateBlockCrc(out, view, layout, block0Spec, "Block 0 (Items)", checksums);
+      updateBlockCrc(out, view, layout, itemsSpec, `Block ${itemsSpec.id} (MyItem)`, checksums);
     }
   }
 

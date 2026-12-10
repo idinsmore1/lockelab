@@ -34,6 +34,7 @@ export type {
 export {
   applySaveSyncPlan,
   buildSaveSyncPlan,
+  getSaveGameMismatchWarning,
   type SaveSyncBadgeItem,
   type SaveSyncBossItem,
   type SaveSyncDiffItem,

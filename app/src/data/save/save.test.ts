@@ -11,7 +11,7 @@ import {
 } from "./crypto";
 import { parseSaveBuffer } from "./detect";
 import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
-import { applySaveSyncPlan, buildSaveSyncPlan } from "./reconcile";
+import { applySaveSyncPlan, buildSaveSyncPlan, getSaveGameMismatchWarning } from "./reconcile";
 import {
   cryptSwishStaticXorpad,
   SCTypeCode,
@@ -1154,5 +1154,64 @@ describe("bughunt regressions: reconciler never re-binds records that belong to 
     const next = applySaveSyncPlan(run, plan, { [added.saveIdentity]: deadBob.locationId });
     expect(next.encounters[deadBob.locationId]).toEqual(deadBob);
     expect(Object.values(next.encounters).some((r) => r.saveIdentity === added.saveIdentity)).toBe(true);
+  });
+});
+
+describe("bughunt regressions: syncing a save from a different game of the same generation is flagged", () => {
+  const parsedAs = (generation: ParsedSaveFile["generation"], gameHint: string, gameHintLabel: string): ParsedSaveFile => ({
+    generation, gameHint, gameHintLabel, trainerName: "T", trainerId: 1, badgeCount: 0, party: [], boxes: [], boxMeta: [], fileName: "x.sav",
+  });
+  const diamond = parsedAs(4, "diamond", "Gen 4 · Diamond / Pearl");
+  const hgss = parsedAs(4, "heartgold", "Gen 4 · HeartGold / SoulSilver");
+  const pt = parsedAs(4, "platinum", "Gen 4 · Platinum");
+  const frlg = parsedAs(3, "firered", "Gen 3 · FireRed / LeafGreen");
+  const rs = parsedAs(3, "ruby", "Gen 3 · Ruby / Sapphire");
+  const emerald = parsedAs(3, "emerald", "Gen 3 · Emerald");
+
+  it("warns for Diamond/Pearl or HGSS saves in a Platinum run, but not for a Platinum save", () => {
+    expect(getSaveGameMismatchWarning(diamond, platinumBundle)).toMatch(/Diamond \/ Pearl.*Platinum/);
+    expect(getSaveGameMismatchWarning(hgss, platinumBundle)).toMatch(/HeartGold \/ SoulSilver/);
+    expect(getSaveGameMismatchWarning(pt, platinumBundle)).toBeNull();
+  });
+
+  it("compares ROM hacks against their base game (Renegade Platinum accepts Platinum saves, flags Diamond saves)", () => {
+    const rp = loadTestBundle("renegade-platinum");
+    expect(getSaveGameMismatchWarning(pt, rp)).toBeNull();
+    expect(getSaveGameMismatchWarning(diamond, rp)).toMatch(/ROM hack/);
+  });
+
+  it("Gen 3: flags FRLG vs Hoenn and RS in an Emerald run, but not an 'Emerald' result in an RS run (may be RS with Battle Tower data)", () => {
+    const emeraldBundle = loadTestBundle("emerald");
+    const rubyBundle = loadTestBundle("ruby");
+    const fireredBundle = loadTestBundle("firered");
+    expect(getSaveGameMismatchWarning(frlg, emeraldBundle)).toMatch(/FireRed \/ LeafGreen/);
+    expect(getSaveGameMismatchWarning(emerald, fireredBundle)).not.toBeNull();
+    expect(getSaveGameMismatchWarning(rs, emeraldBundle)).not.toBeNull();
+    expect(getSaveGameMismatchWarning(emerald, emeraldBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(emerald, rubyBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(frlg, fireredBundle)).toBeNull();
+  });
+
+  it("never flags custom-save-layout ROM hacks (Radical Red, Run & Bun) and leaves cross-generation saves to the generation warning", () => {
+    expect(getSaveGameMismatchWarning(rs, loadTestBundle("run-and-bun"))).toBeNull();
+    expect(getSaveGameMismatchWarning(emerald, loadTestBundle("radical-red"))).toBeNull();
+    expect(getSaveGameMismatchWarning(parsedAs(5, "black", "Gen 5 · Black / White"), platinumBundle)).toBeNull();
+  });
+
+  it("flags BW vs B2W2, XY vs ORAS, SM vs USUM and SwSh vs BDSP", () => {
+    expect(getSaveGameMismatchWarning(parsedAs(5, "black", "Gen 5 · Black / White"), loadTestBundle("black-2"))).not.toBeNull();
+    expect(getSaveGameMismatchWarning(parsedAs(6, "x", "Gen 6 · X"), loadTestBundle("omega-ruby"))).not.toBeNull();
+    expect(getSaveGameMismatchWarning(parsedAs(7, "sun", "Gen 7 · Sun"), loadTestBundle("ultra-moon"))).not.toBeNull();
+    expect(getSaveGameMismatchWarning(parsedAs(8, "brilliant-diamond", "Gen 8 · Brilliant Diamond"), swordBundle)).not.toBeNull();
+    expect(getSaveGameMismatchWarning(parsedAs(6, "y", "Gen 6 · Y"), loadTestBundle("x"))).toBeNull();
+  });
+
+  it("surfaces the warning on the sync plan for a real parsed Platinum save imported into a Diamond run", () => {
+    const parsed = parseSaveBuffer(buildSyntheticPlatinumDsv(), "pt.dsv");
+    const diamondBundle = loadTestBundle("diamond");
+    const plan = buildSaveSyncPlan(parsed, diamondBundle, createNewRun("diamond", "D", []));
+    expect(plan.warnings).toHaveLength(1);
+    expect(plan.warnings[0]).toMatch(/Platinum.*Diamond/);
+    expect(buildSaveSyncPlan(parsed, platinumBundle, createNewRun("platinum", "Pt", [])).warnings).toEqual([]);
   });
 });

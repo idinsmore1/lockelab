@@ -16,6 +16,7 @@ import {
 } from "./editor";
 import {
   buildSaveWriteContext,
+  computeGen3PlusPartyStats,
   encodeGen12String,
   encodeGen3String,
   encodeGen4String,
@@ -26,7 +27,7 @@ import {
   SLUG_TO_MOVE_ID,
 } from "./editorHelpers";
 import { MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
-import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
+import { GEN6_ORAS_SIZE, GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
 import { applySaveSyncPlan, buildSaveSyncPlan } from "./reconcile";
 import { SaveParseError } from "./types";
 
@@ -244,6 +245,7 @@ function buildPk45Mon(params: {
   moves: number[];
   nickname: string;
   metLocationId: number;
+  formIndex?: number;
 }): Uint8Array {
   const size = params.isParty ? (params.gen === 4 ? 236 : 220) : 136;
   const buf = new Uint8Array(size);
@@ -265,6 +267,7 @@ function buildPk45Mon(params: {
   });
   view.setUint32(bOff + 0x10, packIvWord({ hp: 15, attack: 20, defense: 15, speed: 22, sp_atk: 14, sp_def: 16 }, false, 0), true);
   if (params.gen === 5 && params.natureIndex !== undefined) view.setUint8(bOff + 0x19, params.natureIndex);
+  if (params.formIndex) view.setUint8(bOff + 0x18, params.formIndex << 3); // PK4/PK5 0x40 bits 3-7
   if (params.gen === 4) {
     view.setUint16(bOff + 0x1e, params.metLocationId, true);
     encodeGen4String(view, cOff, params.nickname, 11);
@@ -382,6 +385,7 @@ function buildPk67Mon(params: {
   moves: number[];
   nickname: string;
   hyperTrainFlags?: number;
+  formIndex?: number;
 }): Uint8Array {
   const storedSize = 0xe8;
   const size = params.isParty ? 0x104 : storedSize;
@@ -401,6 +405,7 @@ function buildPk67Mon(params: {
   view.setUint8(aOff + 0x0c, params.abilityId);
   view.setUint32(aOff + 0x10, params.pid, true);
   view.setUint8(aOff + 0x14, params.natureIndex);
+  if (params.formIndex) view.setUint8(aOff + 0x15, params.formIndex << 3); // PK6/PK7 0x1D bits 3-7
   encodeGen67String(view, bOff + 0x00, params.nickname, 12);
   params.moves.forEach((m, idx) => {
     if (idx < 4) view.setUint16(bOff + 0x1a + idx * 2, m, true);
@@ -739,17 +744,18 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(res.reparsed.badgeCount).toBe(4);
   });
 
-  it("edits Gen 6 X decrypted 3DS main save (Party, Block 0 Bag stack, Money, Badges) with valid BEEF crc16Ccitt", () => {
+  it("edits Gen 6 X decrypted 3DS main save (Party, MyItem Block 1 Bag stack, Money, Badges) with valid BEEF crc16Ccitt", () => {
     const bytes = new Uint8Array(GEN6_XY_SIZE);
     const view = new DataView(bytes.buffer);
     const bo = GEN6_XY_SIZE - 0x200;
 
-    // Block 0 (Items @ 0x00000, len 0x71C): Rare Candy (ID 50) x 3 at offset 0x0000
-    view.setUint16(0x0000, 50, true);
-    view.setUint16(0x0002, 3, true);
-    view.setUint32(bo + 0x14 + 0 * 8 + 0, 0x71c, true);
-    view.setUint16(bo + 0x14 + 0 * 8 + 4, 0, true);
-    view.setUint16(bo + 0x14 + 0 * 8 + 6, crc16Ccitt(bytes, 0x00000, 0x71c), true);
+    // Block 1 (MyItem @ 0x00400, len 0xB88 per PKHeX SaveBlockAccessor6XY; Block 0 is Puff):
+    // Rare Candy (ID 50) x 3 in the first Items-pouch slot
+    view.setUint16(0x0400, 50, true);
+    view.setUint16(0x0402, 3, true);
+    view.setUint32(bo + 0x14 + 1 * 8 + 0, 0xb88, true);
+    view.setUint16(bo + 0x14 + 1 * 8 + 4, 1, true);
+    view.setUint16(bo + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x00400, 0xb88), true);
 
     // MyStatus (block 17 @ 0x14000, len 0x170)
     view.setUint16(0x14000, 11111, true);
@@ -1071,3 +1077,251 @@ describe("bughunt regressions: save block offsets match real game layouts", () =
     expect(() => parseSaveBuffer(new ArrayBuffer(MAX_SAVE_FILE_BYTES + 1), "huge.bin")).toThrow(/too large/);
   });
 });
+
+describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alternate-form stats, Gen 3 ability bit)", () => {
+  const sumRange = (bytes: Uint8Array, start: number, endExclusive: number): number => {
+    let sum = 0;
+    for (let i = start; i < endExclusive; i += 1) sum = (sum + bytes[i]) & 0xffff;
+    return sum;
+  };
+
+  it("Gen 2 Crystal (INT): edits mirror 0x2009..0x2B82 into the 0x1209 backup so the 0x1F0D backup checksum matches its data", () => {
+    const raw = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const snap = inspectSaveBufferForEditor(raw.buffer.slice(0), "crystal.sav");
+    const res = applySaveEdits(snap, { trainerEdit: { name: "LYRA", money: 4321 } });
+    const out = res.bytes;
+    const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
+    // PKHeX SAV2.GetFinalData: Data.Slice(0x2009, 0xB7A).CopyTo(Data[0x1209..])
+    expect(Array.from(out.subarray(0x1209, 0x1209 + 0xb7a))).toEqual(Array.from(out.subarray(0x2009, 0x2009 + 0xb7a)));
+    const primarySum = sumRange(out, 0x2009, 0x2b83);
+    expect(view.getUint16(0x2d0d, true)).toBe(primarySum);
+    expect(view.getUint16(0x1f0d, true)).toBe(sumRange(out, 0x1209, 0x1209 + 0xb7a));
+    expect(view.getUint16(0x1f0d, true)).toBe(primarySum);
+    // Nothing outside the primary region, its backup copy and the two checksums changed.
+    const allowed: Array<[number, number]> = [[0x2009, 0x2b83], [0x1209, 0x1209 + 0xb7a], [0x2d0d, 0x2d0f], [0x1f0d, 0x1f0f]];
+    for (let i = 0; i < raw.length; i += 1) {
+      if (raw[i] !== out[i]) expect(allowed.some(([a, b]) => i >= a && i < b)).toBe(true);
+    }
+    expect(parseSaveBuffer(toAb(out), "crystal.sav").trainerName).toBe("LYRA");
+  });
+
+  it("Gen 2 Gold/Silver (INT): edits mirror the primary region into the five split backup regions (PKHeX SAV2) with a matching 0x7E6D checksum", () => {
+    const bytes = new Uint8Array(0x8000);
+    const view = new DataView(bytes.buffer);
+    view.setUint16(0x2009, 31337, false);
+    bytes.set(encodeGen12String("GOLD", 11), 0x200b);
+    for (let i = 0x2020; i < 0x2120; i += 1) bytes[i] = (i * 7) & 0xff; // non-blank trainer region
+    bytes[0x23db] = 0x00; bytes[0x23dc] = 0x30; bytes[0x23dd] = 0x00; // ¥3000
+    bytes[0x241f] = 0; bytes[0x2420] = 0xff; bytes[0x2464] = 0; bytes[0x2465] = 0xff;
+    bytes[0x288a] = 0; bytes[0x288b] = 0xff; // empty party list
+    // Distinct stale backup content, so a missing mirror is detectable.
+    for (const [dest, len] of [[0x15c7, 0x226], [0x3d69, 0x1aa], [0x0c6b, 0x47d], [0x7e39, 0x34], [0x10e8, 0x4df]] as const) {
+      bytes.fill(0xaa, dest, dest + len);
+    }
+    const sum = sumRange(bytes, 0x2009, 0x2d69);
+    view.setUint16(0x2d69, sum, true);
+    view.setUint16(0x7e6d, sum, true);
+    expect(parseSaveBuffer(bytes.buffer.slice(0), "gold.sav").gameHint).toBe("gold");
+
+    const snap = inspectSaveBufferForEditor(bytes.buffer.slice(0), "gold.sav");
+    const res = applySaveEdits(snap, { trainerEdit: { name: "ETHAN", money: 999999 } });
+    const out = res.bytes;
+    const outView = new DataView(out.buffer, out.byteOffset, out.byteLength);
+    const copies: Array<[number, number, number]> = [
+      [0x2009, 0x222f, 0x15c7], [0x222f, 0x23d9, 0x3d69], [0x23d9, 0x2856, 0x0c6b], [0x2856, 0x288a, 0x7e39], [0x288a, 0x2d69, 0x10e8],
+    ];
+    let backupSum = 0;
+    for (const [start, end, dest] of copies) {
+      expect(Array.from(out.subarray(dest, dest + (end - start)))).toEqual(Array.from(out.subarray(start, end)));
+      backupSum = (backupSum + sumRange(out, dest, dest + (end - start))) & 0xffff;
+    }
+    const primarySum = sumRange(out, 0x2009, 0x2d69);
+    expect(outView.getUint16(0x2d69, true)).toBe(primarySum);
+    expect(outView.getUint16(0x7e6d, true)).toBe(backupSum);
+    expect(backupSum).toBe(primarySum);
+    expect(parseSaveBuffer(toAb(out), "gold.sav").trainerName).toBe("ETHAN");
+  });
+
+  function buildGen6Save(size: number, opts: {
+    myItemLength: number;
+    items: Array<[relOffset: number, itemId: number, count: number]>;
+    partyMon?: Uint8Array;
+    puff?: Array<[relOffset: number, value: number]>;
+  }): Uint8Array {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    const bo = size - 0x200;
+    const setCrc = (id: number, offset: number, length: number) => {
+      view.setUint32(bo + 0x14 + id * 8, length, true);
+      view.setUint16(bo + 0x14 + id * 8 + 4, id, true);
+      view.setUint16(bo + 0x14 + id * 8 + 6, crc16Ccitt(bytes, offset, length), true);
+    };
+    for (const [rel, value] of opts.puff ?? []) view.setUint16(0x0000 + rel, value, true);
+    for (const [rel, itemId, count] of opts.items) {
+      view.setUint16(0x0400 + rel, itemId, true);
+      view.setUint16(0x0400 + rel + 2, count, true);
+    }
+    view.setUint16(0x14000, 11111, true);
+    view.setUint16(0x14002, 22222, true);
+    bytes[0x14004] = size === GEN6_ORAS_SIZE ? 26 : 24;
+    encodeGen67String(view, 0x14048, "Brendan", 12);
+    view.setUint32(0x04208, 1000, true);
+    bytes[0x14200 + 6 * 0x104] = opts.partyMon ? 1 : 0;
+    if (opts.partyMon) bytes.set(opts.partyMon, 0x14200);
+    setCrc(0, 0x0000, 0x2c8); // Puff
+    setCrc(1, 0x0400, opts.myItemLength); // MyItem
+    setCrc(11, 0x04200, size === GEN6_ORAS_SIZE ? 0x130 : 0x140);
+    setCrc(17, 0x14000, 0x170);
+    setCrc(18, 0x14200, 0x61c);
+    return bytes;
+  }
+
+  it("Gen 6 ORAS: bag lives in MyItem block 1 @ 0x400 (len 0xB90), Medicine pouch @ +0x970; Puff block 0 and Key Items are never touched", () => {
+    const bytes = buildGen6Save(GEN6_ORAS_SIZE, {
+      myItemLength: 0xb90,
+      items: [[0x000, 50, 3], [0x640, 445, 1], [0x970, 17, 7], [0xa70, 149, 12]], // Rare Candy, Key Item, Potion, Cheri Berry
+      puff: [[0x00, 0x0032], [0x02, 0x0005]], // Puff data that looks like "item 50 x5" if misread as a bag
+    });
+    const snap = inspectSaveBufferForEditor(toAb(bytes), "main");
+    expect(snap.bag.supported).toBe(true);
+    const items = snap.bag.pockets[0].items;
+    expect(items.map((i) => [i.itemId, i.count])).toEqual([[50, 3], [17, 7], [149, 12]]); // Key Item (max 1) not offered
+    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 42 }] });
+    const outView = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
+    expect(outView.getUint16(0x400 + 0x970, true)).toBe(17);
+    expect(outView.getUint16(0x400 + 0x970 + 2, true)).toBe(42);
+    expect(outView.getUint16(0x400 + 0x640 + 2, true)).toBe(1);
+    expect(Array.from(res.bytes.subarray(0, 0x400))).toEqual(Array.from(bytes.subarray(0, 0x400))); // Puff untouched
+    const bo = GEN6_ORAS_SIZE - 0x200;
+    expect(outView.getUint16(bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(res.bytes, 0x400, 0xb90));
+    expect(outView.getUint16(bo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Ccitt(res.bytes, 0x0, 0x2c8));
+    const after = inspectSaveBufferForEditor(res.bytes, "main");
+    expect(after.bag.pockets[0].items.find((i) => i.itemId === 17)?.count).toBe(42);
+  });
+
+  it("Gen 6 XY: Medicine pouch is at MyItem +0x968 (not ORAS' +0x970) and a wrong MyItem descriptor length disables bag editing", () => {
+    const xy = buildGen6Save(GEN6_XY_SIZE, { myItemLength: 0xb88, items: [[0x968, 17, 4]] });
+    const snap = inspectSaveBufferForEditor(toAb(xy), "main");
+    expect(snap.bag.pockets[0].items.map((i) => [i.itemId, i.count])).toEqual([[17, 4]]);
+    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 9 }] });
+    expect(new DataView(res.bytes.buffer, res.bytes.byteOffset).getUint16(0x400 + 0x968 + 2, true)).toBe(9);
+
+    const bad = buildGen6Save(GEN6_XY_SIZE, { myItemLength: 0xb90, items: [[0x968, 17, 4]] }); // ORAS length in an XY file
+    const badSnap = inspectSaveBufferForEditor(toAb(bad), "main");
+    expect(badSnap.bag.supported).toBe(false);
+    expect(() => applySaveEdits(badSnap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 9 }] })).toThrow(SaveParseError);
+  });
+
+  function readGen4PartyStats(bytes: Uint8Array, offset: number, pid: number) {
+    const mon = bytes.slice(offset, offset + 236);
+    const view = new DataView(mon.buffer);
+    cryptGen45Words(view, 0x88, 236 - 0x88, pid);
+    return {
+      level: view.getUint8(0x8c), maxHp: view.getUint16(0x90, true), attack: view.getUint16(0x92, true),
+      defense: view.getUint16(0x94, true), speed: view.getUint16(0x96, true), spAtk: view.getUint16(0x98, true), spDef: view.getUint16(0x9a, true),
+    };
+  }
+
+  function buildPlatinumWithPartyMon(mon: Uint8Array): ArrayBuffer {
+    const bytes = new Uint8Array(buildGen4PlatinumDsv());
+    const view = new DataView(bytes.buffer);
+    bytes.set(mon, 0x00a0);
+    view.setUint16(0xcf2c - 2, crc16Ccitt(bytes, 0, 0xcf2c - 20), true);
+    return bytes.buffer;
+  }
+
+  const gen4Ivs = { hp: 15, attack: 20, defense: 15, speed: 22, sp_atk: 14, sp_def: 16 };
+  const zeroEvs = { hp: 0, attack: 0, defense: 0, speed: 0, sp_atk: 0, sp_def: 0 };
+
+  it("Gen 4: recalculated party stats for Rotom-Wash (form 2) use Rotom-Wash base stats, not default Rotom's", () => {
+    const otid = ((11111 << 16) | 54321) >>> 0;
+    const pid = 0x0000000d;
+    const raw = buildPlatinumWithPartyMon(buildPk45Mon({
+      gen: 4, isParty: true, pid, otid, species: 479, level: 20, exp: 8000, abilityId: 26,
+      heldItemId: 0, moves: [84], nickname: "Washy", metLocationId: 16, formIndex: 2,
+    }));
+    const ctx = buildSaveWriteContext(platinumBundle);
+    const snap = inspectSaveBufferForEditor(raw, "pt.dsv", ctx);
+    expect(snap.pokemon[0].formIndex).toBe(2);
+    const res = applySaveEdits(snap, { pokemonEdits: { "party:0": { level: 40 } } }, ctx);
+
+    const wash = platinumBundle.pokemon["rotom-wash"].base_stats;
+    const normal = platinumBundle.pokemon["rotom"].base_stats;
+    expect(wash).not.toEqual(normal);
+    const expected = computeGen3PlusPartyStats(wash, gen4Ivs, zeroEvs, 40, pid % 25, 479)!;
+    const wrong = computeGen3PlusPartyStats(normal, gen4Ivs, zeroEvs, 40, pid % 25, 479)!;
+    expect(expected.defense).not.toBe(wrong.defense);
+    const stored = readGen4PartyStats(res.bytes, 0x00a0, pid);
+    expect(stored).toEqual({ level: 40, ...expected });
+  });
+
+  it("Gen 4: an alternate form with unknown base stats keeps its stored party stats instead of writing default-form stats", () => {
+    const otid = ((11111 << 16) | 54321) >>> 0;
+    const pid = 0x0000000d;
+    // Giratina has stat-different forms; form index 7 has no known mapping.
+    const raw = buildPlatinumWithPartyMon(buildPk45Mon({
+      gen: 4, isParty: true, pid, otid, species: 487, level: 47, exp: 120000, abilityId: 46,
+      heldItemId: 0, moves: [467], nickname: "Tina", metLocationId: 16, formIndex: 7,
+    }));
+    const ctx = buildSaveWriteContext(platinumBundle);
+    const before = readGen4PartyStats(new Uint8Array(raw), 0x00a0, pid);
+    const snap = inspectSaveBufferForEditor(raw, "pt.dsv", ctx);
+    const res = applySaveEdits(snap, { pokemonEdits: { "party:0": { nickname: "Origin" } } }, ctx);
+    const after = readGen4PartyStats(res.bytes, 0x00a0, pid);
+    expect(after).toEqual(before); // 40 HP / zero stats from the fixture, untouched
+    expect(parseSaveBuffer(toAb(res.bytes), "pt.dsv").party[0].nickname).toBe("Origin");
+  });
+
+  it("Gen 6: recalculated party stats for Pumpkaboo Super Size (form 3) use that form's base stats", () => {
+    const xBundle = loadTestBundle("x");
+    const ec = 0x12345678;
+    const pid = 0x87654321;
+    const otid = ((22222 << 16) | 11111) >>> 0;
+    const bytes = buildGen6Save(GEN6_XY_SIZE, {
+      myItemLength: 0xb88, items: [],
+      partyMon: buildPk67Mon({
+        gen: 6, isParty: true, ec, pid, otid, species: 710, level: 20, exp: 8000, abilityId: 53,
+        natureIndex: 3, heldItemId: 0, moves: [33], nickname: "Pumpkin", formIndex: 3,
+      }),
+    });
+    const ctx = buildSaveWriteContext(xBundle);
+    const snap = inspectSaveBufferForEditor(toAb(bytes), "main", ctx);
+    const res = applySaveEdits(snap, { pokemonEdits: { "party:0": { level: 30 } } }, ctx);
+
+    const superSize = xBundle.pokemon["pumpkaboo-super"].base_stats;
+    expect(superSize).not.toEqual(xBundle.pokemon["pumpkaboo-average"].base_stats);
+    const expected = computeGen3PlusPartyStats(
+      superSize, { hp: 10, attack: 12, defense: 14, speed: 16, sp_atk: 18, sp_def: 20 }, zeroEvs, 30, 3, 710,
+    )!;
+    const mon = res.bytes.slice(0x14200, 0x14200 + 0x104);
+    const mv = new DataView(mon.buffer);
+    cryptGen45Words(mv, 0xe8, 0x104 - 0xe8, ec);
+    expect(mv.getUint8(0xec)).toBe(30);
+    expect({
+      maxHp: mv.getUint16(0xf2, true), attack: mv.getUint16(0xf4, true), defense: mv.getUint16(0xf6, true),
+      speed: mv.getUint16(0xf8, true), spAtk: mv.getUint16(0xfa, true), spDef: mv.getUint16(0xfc, true),
+    }).toEqual(expected);
+  });
+
+  it("Gen 3: edits preserve the IV-word ability bit (bit 31) even when it differs from PID parity; only explicit ability edits change it", () => {
+    // Fixture Treecko: PID 3 (odd) but IV-word ability bit 0.
+    const raw = buildGen3EmeraldDualSlotSave();
+    expect(parseSaveBuffer(raw.slice(0), "emerald.sav").party[0].abilitySlot).toBe(0);
+    const snap = inspectSaveBufferForEditor(raw, "emerald.sav");
+    expect(snap.pokemon[0].abilitySlot).toBe(0);
+
+    const res = applySaveEdits(snap, { pokemonEdits: { "party:0": { nickname: "Leafy", natureIndex: 10, ivs: { hp: 31, attack: 0, defense: 31, speed: 31, sp_atk: 31, sp_def: 31 } } } });
+    const reparsed = parseSaveBuffer(toAb(res.bytes), "emerald.sav").party[0];
+    expect(reparsed.natureIndex).toBe(10);
+    expect(reparsed.ivs.hp).toBe(31);
+    expect(reparsed.abilitySlot).toBe(0);
+
+    const snap2 = inspectSaveBufferForEditor(res.bytes, "emerald.sav");
+    const res2 = applySaveEdits(snap2, { pokemonEdits: { "party:0": { abilitySlot: 1 } } });
+    expect(parseSaveBuffer(toAb(res2.bytes), "emerald.sav").party[0].abilitySlot).toBe(1);
+  });
+});
+
+function toAb(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
