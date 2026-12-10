@@ -5,8 +5,7 @@ import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
 import type { LegalSection } from "./components/LegalModal";
-import { MobileBottomNav } from "./components/MobileBottomNav";
-import { MobileTabPill } from "./components/MobileTabPill";
+import { MobileOmniPillDock } from "./components/MobileOmniPillDock";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
 import { TabBar } from "./components/TabBar";
@@ -56,7 +55,6 @@ const KeyboardShortcutsModal = lazyNamed(D, "KeyboardShortcutsModal");
 const ShortcutsWalkthrough = lazyNamed(D, "ShortcutsWalkthrough");
 const LegalModal = lazyNamed(() => import("./components/LegalModal"), "LegalModal");
 const OmnisearchModal = lazyNamed(() => import("./components/OmnisearchModal"), "OmnisearchModal");
-const MobileSidebarSheet = lazyNamed(() => import("./components/MobileSidebarSheet"), "MobileSidebarSheet");
 const MobileTabSwitcherSheet = lazyNamed(() => import("./components/MobileTabSwitcherSheet"), "MobileTabSwitcherSheet");
 const UpNextBossToast = lazyNamed(() => import("./components/UpNextBossToast"), "UpNextBossToast");
 const RosterView = lazyNamed(() => import("./views/RosterView"), "RosterView");
@@ -70,7 +68,7 @@ const REFERENCE_VIEWS = { move: lazyNamed(R, "MoveView"), type: lazyNamed(R, "Ty
 
 interface ToastMessage { kind: "info" | "error"; text: string }
 type WorkspaceOverlay =
-  | { kind: "none" } | { kind: "settings" } | { kind: "mobileSidebar" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
+  | { kind: "none" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
   | { kind: "saveImport"; initialFile?: File | null }
   | { kind: "bossVictory"; trainerId: string; isEditing: boolean; pendingUpNext?: UpNextBossNotice | null }
@@ -135,8 +133,8 @@ function WorkspaceShell({
   const workspaceSwipeContentRef = useRef<HTMLDivElement | null>(null);
 
   const mobileDestinations = useMemo(
-    () => buildMobileSwipeDestinations(tabs, settings.unifiedRunTab || workspaceMode === "editor"),
-    [tabs, settings.unifiedRunTab, workspaceMode],
+    () => buildMobileSwipeDestinations(tabs, workspaceMode === "editor"),
+    [tabs, workspaceMode],
   );
   const activeMobileDestinationId =
     workspaceMode === "calc"
@@ -224,14 +222,6 @@ function WorkspaceShell({
   );
 
   const closeOverlay = useCallback(() => setOverlay({ kind: "none" }), []);
-  const handleSwipeActivateTab = useCallback(
-    (tabId: string, dir?: "prev" | "next") => {
-      const tab = tabs.find((t) => t.id === tabId);
-      if (!tab) return;
-      navigateToDestination({ id: `tab:${tab.id}`, kind: "tab", tab, label: tab.label }, dir, 0);
-    },
-    [navigateToDestination, tabs],
-  );
   const handleCloseAllResearchTabs = useCallback(() => {
     for (const tab of tabs) {
       if (!isPinnedTab(tab.kind)) closeTab(tab.id);
@@ -250,9 +240,6 @@ function WorkspaceShell({
   const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen;
   const anyOverlayOpenRef = useRef(anyOverlayOpen);
   anyOverlayOpenRef.current = anyOverlayOpen;
-
-  const hasExtraTabs = tabs.some((t) => t.kind !== "run" && t.kind !== "bosses" && t.kind !== "roster");
-  const showMobileTabPill = workspaceMode === "tracker" && hasExtraTabs;
 
   useOverlayHistory(overlay.kind !== "none", closeOverlay);
 
@@ -277,14 +264,11 @@ function WorkspaceShell({
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.documentElement.style.setProperty(
-      "--ce-mobile-bottom-offset",
-      showMobileTabPill ? "7.75rem" : "4.75rem",
-    );
+    document.documentElement.style.setProperty("--ce-mobile-bottom-offset", "5.5rem");
     return () => {
       document.documentElement.style.removeProperty("--ce-mobile-bottom-offset");
     };
-  }, [showMobileTabPill]);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -457,14 +441,8 @@ function WorkspaceShell({
     }
   };
 
-  const sharedSidebarProps = {
-    bundle, dexIndex, run: activeRun, activeTab, selectedRosterLocationId,
-    onEditPokemonSet: openPokemonSetModal, onSetPokemonStatus: setPokemonStatus, onSwapPartyMember: swapPartyMember,
-    onEvolvePokemon: handleEvolve, onOpenEncounterModal: openEncounterModal, onOpenCalc: openCalc,
-  };
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
-  const hasRunWorkspaceHeader = workspaceMode === "tracker" && (activeTab.kind === "run" || activeTab.kind === "bosses" || activeTab.kind === "roster");
   const mainPad = `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
 
   return (
@@ -478,7 +456,6 @@ function WorkspaceShell({
           onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={deleteRun} onOpenNewRun={onOpenNewRun}
           onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
-          onOpenMobileSidebar={!hasRunWorkspaceHeader ? () => setOverlay({ kind: "mobileSidebar" }) : undefined}
           onExportRun={onExportRun}
           onExportAllRuns={onExportAllRuns}
           onImportRunFile={onImportRunFile}
@@ -513,7 +490,6 @@ function WorkspaceShell({
                   onOpenSaveImport={openSaveImportModal}
                   onQuickResyncSave={handleQuickResyncSave}
                   linkedSaveFileName={linkedFileName}
-                  onOpenTeamDrawer={() => setOverlay({ kind: "mobileSidebar" })}
                   onUpdateRules={setRules}
                 />
               )}
@@ -589,45 +565,29 @@ function WorkspaceShell({
         </div>
       )}
 
-      {showMobileTabPill && (
-        <MobileTabPill
-          tabs={tabs}
-          activeTab={activeTab}
-          onActivateTab={handleSwipeActivateTab}
-          onCloseTab={closeTab}
-          onOpenSwitcher={() => setOverlay({ kind: "tabSwitcher" })}
-        />
-      )}
-
-      <MobileBottomNav
-        workspaceMode={workspaceMode} activeTabKind={activeTab.kind} unifiedRunTab={settings.unifiedRunTab} partyCount={partyCount}
-        onGoToRun={() => navigateToDestination({ id: `tab:${RUN_TAB.id}`, kind: "tab", tab: RUN_TAB, label: settings.unifiedRunTab ? "Run" : "Encounters" })}
-        onGoToBosses={() => navigateToDestination({ id: `tab:${BOSSES_TAB.id}`, kind: "tab", tab: BOSSES_TAB, label: BOSSES_TAB.label })}
-        onGoToRoster={() => navigateToDestination({ id: `tab:${ROSTER_TAB.id}`, kind: "tab", tab: ROSTER_TAB, label: ROSTER_TAB.label })}
+      <MobileOmniPillDock
+        destinations={mobileDestinations}
+        activeDestinationId={activeMobileDestinationId}
+        onNavigate={(target, dir) => navigateToDestination(target, dir, 0)}
+        onCloseTab={closeTab}
+        onOpenGrid={() => setOverlay({ kind: "tabSwitcher" })}
         onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
-        onGoToCalc={() => navigateToDestination({ id: "mode:calc", kind: "calc", label: "Calc" })}
-        onGoToEditor={() => navigateToDestination({ id: "mode:editor", kind: "editor", label: "Save Editor" })}
       />
 
       <Suspense fallback={null}>
-        {overlay.kind === "mobileSidebar" && (
-          <MobileSidebarSheet
-            isOpen
-            workspaceMode={workspaceMode}
-            onGoToEditor={() => setWorkspaceMode("editor")}
-            onClose={closeOverlay}
-            {...sharedSidebarProps}
-            onOpenTab={(k, s, l) => { openTab(k, s, l); setWorkspaceMode("tracker"); }}
-          />
-        )}
         {overlay.kind === "tabSwitcher" && (
           <MobileTabSwitcherSheet
             isOpen
             tabs={tabs}
-            activeTabId={activeTabId}
-            onActivateTab={(id) => { setWorkspaceMode("tracker"); activateTab(id); }}
+            activeDestinationId={activeMobileDestinationId}
+            workspaceMode={workspaceMode}
+            partyCount={partyCount}
+            badgesEarned={badgesEarned}
+            totalBadges={totalBadges}
+            onNavigateDestination={(target) => navigateToDestination(target)}
             onCloseTab={closeTab}
             onCloseAllResearchTabs={handleCloseAllResearchTabs}
+            onGoToEditor={() => navigateToDestination({ id: "mode:editor", kind: "editor", label: "Save Editor" })}
             onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
             onClose={closeOverlay}
           />

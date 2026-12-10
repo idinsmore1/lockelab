@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement } from "react";
-import { ChevronRight, FileUp, PanelRight, RefreshCw } from "lucide-react";
+import { ChevronRight, FileUp, RefreshCw } from "lucide-react";
 import {
   formatTrainerDisplayName,
   type ActiveLevelCapInfo,
@@ -26,7 +26,6 @@ export interface RunWorkspaceHeaderProps {
   onOpenSaveImport: () => void;
   onQuickResyncSave?: () => void;
   linkedSaveFileName?: string | null;
-  onOpenTeamDrawer: () => void;
   onUpdateRules?: (rules: string[]) => void;
 }
 
@@ -43,7 +42,6 @@ export function RunWorkspaceHeader({
   onOpenSaveImport,
   onQuickResyncSave,
   linkedSaveFileName,
-  onOpenTeamDrawer,
   onUpdateRules,
 }: RunWorkspaceHeaderProps): ReactElement {
   const counts = useMemo(() => {
@@ -173,7 +171,7 @@ export function RunWorkspaceHeader({
             type="button"
             onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
             title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
+            className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
           >
             <span className="text-slate-500">Next:</span>
             <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
@@ -185,17 +183,6 @@ export function RunWorkspaceHeader({
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={onOpenTeamDrawer}
-          title="Open Team & Run Info"
-          aria-label="Open Team and Run Info"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-slate-50 hover:text-slate-900 ${FOCUS_RING}`}
-        >
-          <PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
-          <span>Team</span>
-        </button>
       </div>
     </header>
   );

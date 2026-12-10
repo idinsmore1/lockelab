@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, Download, FilePenLine, MessageSquarePlus, Notebook, PanelRight, Pencil, Plus, Search, Settings, Trash2, Upload, X } from "lucide-react";
+import { Award, Calculator, Check, ChevronDown, Download, FilePenLine, MessageSquarePlus, Notebook, Pencil, Plus, Search, Settings, Trash2, Upload, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { RunState } from "../types/run";
@@ -12,7 +12,7 @@ export interface TopBarProps {
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void; onOpenSearch: () => void; onOpenSettings: () => void;
   onSelectRun: (runId: string) => void; onRenameRun?: (runId: string, name: string) => void;
   onDeleteRun?: (runId: string) => void; onOpenNewRun: () => void; onGoToRunTab?: () => void;
-  onGoToLevelCapTrainer?: () => void; onOpenMobileSidebar?: () => void;
+  onGoToLevelCapTrainer?: () => void;
   onExportRun?: () => void; onExportAllRuns?: () => void; onImportRunFile?: (file: File) => void;
 }
 
@@ -21,7 +21,7 @@ const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[
 export function TopBar({
   activeRun, runs, gameName, badgesEarned, totalBadges, levelCap, levelCapTrainerName,
   workspaceMode, feedbackUrl, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
-  onSelectRun, onRenameRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToLevelCapTrainer, onOpenMobileSidebar,
+  onSelectRun, onRenameRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToLevelCapTrainer,
   onExportRun, onExportAllRuns, onImportRunFile,
 }: TopBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
@@ -203,7 +203,6 @@ export function TopBar({
           </div>
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
-          {onOpenMobileSidebar && <button type="button" onClick={onOpenMobileSidebar} title="Open Team & Run Info" aria-label="Open Team and Run Info" className={`hidden md:inline-flex ${chipCls}`}><PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" /><span>Team</span></button>}
           <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
           <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share beta feedback" aria-label="Send beta feedback" className={`hidden sm:inline-flex lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
         </div>

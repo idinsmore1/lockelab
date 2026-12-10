@@ -452,20 +452,14 @@
 :root[data-swipe-transition] .ce-chrome-bottom {
   view-transition-name: ce-chrome-bottom;
 }
-:root[data-swipe-transition] .ce-chrome-pill {
-  view-transition-name: ce-chrome-pill;
-}
 ::view-transition-old(ce-chrome-top),
 ::view-transition-new(ce-chrome-top),
 ::view-transition-old(ce-chrome-bottom),
-::view-transition-new(ce-chrome-bottom),
-::view-transition-old(ce-chrome-pill),
-::view-transition-new(ce-chrome-pill) {
+::view-transition-new(ce-chrome-bottom) {
   animation: none;
 }
 ::view-transition-group(ce-chrome-top),
-::view-transition-group(ce-chrome-bottom),
-::view-transition-group(ce-chrome-pill) {
+::view-transition-group(ce-chrome-bottom) {
   animation: none;
   z-index: 30;
 }

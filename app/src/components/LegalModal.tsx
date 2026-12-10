@@ -13,7 +13,7 @@ export interface LegalModalProps {
 
 const ATTRIBUTIONS = [
   { name: "PokéAPI & PokeAPI/sprites", url: "https://pokeapi.co/", role: "Species stats, moves, abilities, items, type charts, evolutions, encounter tables, and Pokémon & item sprites." },
-  { name: "PokéSprite (msikma/pokesprite)", url: "https://github.com/msikma/pokesprite", role: "Compact PC box and party menu Pokémon icons used across the Roster, Sidebar, and route tables." },
+  { name: "PokéSprite (msikma/pokesprite)", url: "https://github.com/msikma/pokesprite", role: "Compact PC box and party menu Pokémon icons used across the Roster and route tables." },
   { name: "@smogon/calc & Pokémon Showdown", url: "https://github.com/smogon/damage-calc", role: "Damage calculation engine, Showdown/PKHeX set import compatibility, and trainer portraits." },
   { name: "Kingler Calc (VanillaNuzlockeCalc)", url: "https://www.kinglercalc.com/", role: "Trainer dataset format and bidirectional damage calculator workflow inspiration." },
   { name: "Bulbagarden Archives", url: "https://archives.bulbagarden.net/", role: "Core series game logos and Gen 4 trainer overworld sprites." },
