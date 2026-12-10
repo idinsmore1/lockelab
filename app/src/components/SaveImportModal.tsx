@@ -11,6 +11,7 @@ import { FOCUS_RING } from "./ui";
 export interface SaveImportModalProps {
   isOpen: boolean; bundle: GameBundle; run: RunState; initialFile?: File | null;
   canUseNativePicker: boolean; onPickNativeFile: () => Promise<File | null>;
+  onDropSaveFile: (dataTransfer: DataTransfer | null | undefined) => Promise<File | null>;
   onApplySync: (updatedRun: RunState, summaryLabel: string) => void; onClose: () => void;
 }
 
@@ -18,7 +19,7 @@ const DIFF_BADGE_CLS: Record<string, string> = { added: "bg-emerald-100 text-eme
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 export function SaveImportModal({
-  isOpen, bundle, run, initialFile = null, canUseNativePicker, onPickNativeFile, onApplySync, onClose,
+  isOpen, bundle, run, initialFile = null, canUseNativePicker, onPickNativeFile, onDropSaveFile, onApplySync, onClose,
 }: SaveImportModalProps): ReactElement | null {
   const [parsed, setParsed] = useState<ParsedSaveFile | null>(null);
   const [isParsing, setIsParsing] = useState(false);
@@ -86,8 +87,9 @@ export function SaveImportModal({
   const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) void handleFile(file);
+    void onDropSaveFile(e.dataTransfer).then((file) => {
+      if (file) void handleFile(file);
+    });
   };
 
   const handleConfirmSync = (): void => {
@@ -150,7 +152,7 @@ export function SaveImportModal({
             <button type="button" disabled={isParsing} onClick={() => void handleChooseFileClick()} className={`mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}>
               <Upload className="h-4 w-4" aria-hidden="true" /><span>Choose Save File</span>
             </button>
-            {canUseNativePicker && <p className="mt-2.5 text-[11px] text-slate-400">Using Choose Save File remembers your file for one-click Re-sync this session.</p>}
+            {canUseNativePicker && <p className="mt-2.5 text-[11px] text-slate-400">Dropping or choosing a save file remembers it for one-click Re-sync &amp; direct editing this session.</p>}
           </div>
 
           {error && (

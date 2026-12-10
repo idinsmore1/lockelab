@@ -111,7 +111,7 @@ function WorkspaceShell({
     setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame,
     addCustomLocation, removeCustomLocation, syncRunFromSave,
   } = useRunStore();
-  const { canUseNativePicker, canWriteLinkedFile, linkedFileName, pickAndLinkSaveFile, readLinkedSaveFile, writeLinkedSaveFile } = useSaveFileHandle(activeRun.id);
+  const { canUseNativePicker, canWriteLinkedFile, linkedFileName, pickAndLinkSaveFile, linkSaveFileFromDrop, readLinkedSaveFile, writeLinkedSaveFile } = useSaveFileHandle(activeRun.id);
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
 
@@ -550,6 +550,7 @@ function WorkspaceShell({
                   canWriteLinkedFile={canWriteLinkedFile}
                   linkedFileName={linkedFileName}
                   onPickNativeFile={pickAndLinkSaveFile}
+                  onDropSaveFile={linkSaveFileFromDrop}
                   onReadLinkedFile={readLinkedSaveFile}
                   onWriteLinkedFile={writeLinkedSaveFile}
                   onApplySync={syncRunFromSave}
@@ -687,7 +688,7 @@ function WorkspaceShell({
           />
         )}
         {overlay.kind === "saveImport" && (
-          <SaveImportModal isOpen bundle={bundle} run={activeRun} initialFile={overlay.initialFile ?? null} canUseNativePicker={canUseNativePicker} onPickNativeFile={pickAndLinkSaveFile} onApplySync={syncRunFromSave} onClose={closeOverlay} />
+          <SaveImportModal isOpen bundle={bundle} run={activeRun} initialFile={overlay.initialFile ?? null} canUseNativePicker={canUseNativePicker} onPickNativeFile={pickAndLinkSaveFile} onDropSaveFile={linkSaveFileFromDrop} onApplySync={syncRunFromSave} onClose={closeOverlay} />
         )}
         {overlay.kind === "hallOfFame" && (
           <HallOfFameModal

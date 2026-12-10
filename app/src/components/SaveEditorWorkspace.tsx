@@ -69,6 +69,7 @@ export interface SaveEditorWorkspaceProps {
   canWriteLinkedFile: boolean;
   linkedFileName: string | null;
   onPickNativeFile: () => Promise<File | null>;
+  onDropSaveFile: (dataTransfer: DataTransfer | null | undefined) => Promise<File | null>;
   onReadLinkedFile: () => Promise<File | null>;
   onWriteLinkedFile: (bytes: Uint8Array) => Promise<boolean>;
   onApplySync: (updatedRun: RunState, summaryLabel: string) => void;
@@ -185,6 +186,7 @@ export function SaveEditorWorkspace({
   canWriteLinkedFile,
   linkedFileName,
   onPickNativeFile,
+  onDropSaveFile,
   onReadLinkedFile,
   onWriteLinkedFile,
   onApplySync,
@@ -326,8 +328,10 @@ export function SaveEditorWorkspace({
   const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
     e.preventDefault();
     setIsDragging(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f) void loadSaveFile(f);
+    autoLoadedRunRef.current = run.id;
+    void onDropSaveFile(e.dataTransfer).then((f) => {
+      if (f) void loadSaveFile(f);
+    });
   };
 
   // Resolve effective state of a Pokemon combining base snapshot + pending edit

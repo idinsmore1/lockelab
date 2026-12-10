@@ -11,10 +11,21 @@ interface FileSystemWritableFileStreamLike {
   close(): Promise<void>;
 }
 
-interface FileSystemFileHandleLike {
+export interface FileSystemFileHandleLike {
+  readonly kind?: "file" | "directory";
   readonly name: string;
   getFile(): Promise<File>;
   createWritable?: () => Promise<FileSystemWritableFileStreamLike>;
+}
+
+interface DataTransferItemWithHandle {
+  readonly kind: string;
+  getAsFileSystemHandle?: () => Promise<FileSystemFileHandleLike | null>;
+}
+
+interface DataTransferLike {
+  readonly files?: ArrayLike<File> | null;
+  readonly items?: ArrayLike<DataTransferItemWithHandle> | null;
 }
 
 interface WindowWithFilePicker extends Window {
@@ -22,6 +33,35 @@ interface WindowWithFilePicker extends Window {
 }
 
 const linkedHandles = new Map<string, FileSystemFileHandleLike>();
+
+/**
+ * Synchronously extracts a FileSystemFileHandle promise (when supported by the
+ * browser's File System Access API) and fallback File from a drop event's
+ * DataTransfer before the browser clears it at the end of the event tick.
+ */
+export function extractDroppedSaveFile(
+  dataTransfer: DataTransferLike | null | undefined,
+): { handlePromise: Promise<FileSystemFileHandleLike | null> | null; fallbackFile: File | null } {
+  const fallbackFile = dataTransfer?.files?.[0] ?? null;
+  const items = dataTransfer?.items;
+  if (items) {
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (item?.kind === "file" && typeof item.getAsFileSystemHandle === "function") {
+        try {
+          const handlePromise = item.getAsFileSystemHandle().then(
+            (handle) => (handle && (!handle.kind || handle.kind === "file") ? handle : null),
+            () => null,
+          );
+          return { handlePromise, fallbackFile };
+        } catch {
+          break;
+        }
+      }
+    }
+  }
+  return { handlePromise: null, fallbackFile };
+}
 
 export function downloadBinarySaveFile(fileName: string, bytes: Uint8Array): void {
   const copy = new ArrayBuffer(bytes.byteLength);
@@ -53,6 +93,7 @@ export interface UseSaveFileHandleResult {
   canWriteLinkedFile: boolean;
   linkedFileName: string | null;
   pickAndLinkSaveFile: () => Promise<File | null>;
+  linkSaveFileFromDrop: (dataTransfer: DataTransfer | null | undefined) => Promise<File | null>;
   readLinkedSaveFile: () => Promise<File | null>;
   writeLinkedSaveFile: (bytes: Uint8Array) => Promise<boolean>;
   clearLinkedSaveFile: () => void;
@@ -90,6 +131,28 @@ export function useSaveFileHandle(runId: string | null): UseSaveFileHandleResult
     }
   }, [runId]);
 
+  const linkSaveFileFromDrop = useCallback(
+    async (dataTransfer: DataTransfer | null | undefined): Promise<File | null> => {
+      const { handlePromise, fallbackFile } = extractDroppedSaveFile(dataTransfer);
+      if (handlePromise) {
+        const handle = await handlePromise;
+        if (handle) {
+          if (runId) {
+            linkedHandles.set(runId, handle);
+            setVersion((v) => v + 1);
+          }
+          try {
+            return await handle.getFile();
+          } catch {
+            // Fall back to DataTransfer.files if reading the handle fails
+          }
+        }
+      }
+      return fallbackFile;
+    },
+    [runId],
+  );
+
   const readLinkedSaveFile = useCallback(async (): Promise<File | null> => {
     const handle = runId ? linkedHandles.get(runId) : undefined;
     return handle ? handle.getFile() : null;
@@ -117,6 +180,7 @@ export function useSaveFileHandle(runId: string | null): UseSaveFileHandleResult
     canWriteLinkedFile,
     linkedFileName: linkedHandle?.name ?? null,
     pickAndLinkSaveFile,
+    linkSaveFileFromDrop,
     readLinkedSaveFile,
     writeLinkedSaveFile,
     clearLinkedSaveFile,
