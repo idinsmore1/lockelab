@@ -25,6 +25,7 @@ import {
   packIvWord,
   SLUG_TO_MOVE_ID,
 } from "./editorHelpers";
+import { MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
 import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
 import { applySaveSyncPlan, buildSaveSyncPlan } from "./reconcile";
 import { SaveParseError } from "./types";
@@ -268,7 +269,7 @@ function buildPk45Mon(params: {
     view.setUint16(bOff + 0x1e, params.metLocationId, true);
     encodeGen4String(view, cOff, params.nickname, 11);
   } else {
-    view.setUint16(dOff + 0x10, params.metLocationId, true);
+    view.setUint16(dOff + 0x18, params.metLocationId, true); // PK5 met location @ 0x80
     encodeGen5String(view, cOff, params.nickname, 11);
   }
   const csum = sumUint16Words(view, 0x08, 0x80);
@@ -334,9 +335,9 @@ function buildGen5BlackSaveWithMirrorTable(): ArrayBuffer {
   view.setUint16(0x19414, 22222, true);
   view.setUint16(0x19416, 33333, true);
 
-  // Misc block @ 0x21D00 (len 0x1AC, mirrorIndex 58)
-  view.setUint32(0x21d00, 50000, true); // Money
-  view.setUint8(0x21d04, 0b00000011); // 2 badges
+  // Misc block @ 0x21200 (len 0xEC, mirrorIndex 52)
+  view.setUint32(0x21200, 50000, true); // Money
+  view.setUint8(0x21204, 0b00000011); // 2 badges
 
   // Party block @ 0x18E00 (len 0x534, mirrorIndex 26)
   view.setUint32(0x18e04, 1, true);
@@ -355,14 +356,14 @@ function buildGen5BlackSaveWithMirrorTable(): ArrayBuffer {
     [0x18400, 0x09c0, 25],
     [0x18e00, 0x0534, 26],
     [0x19400, 0x0068, 27],
-    [0x21d00, 0x01ac, 58],
+    [0x21200, 0x00ec, 52],
   ];
   for (const [off, len, idx] of blocks) {
     const crc = crc16Ccitt(bytes, off, len);
     view.setUint16(off + len + 2, crc, true);
     view.setUint16(0x23f00 + idx * 2, crc, true);
   }
-  view.setUint16(0x23f00 + 0x8c + 2, crc16Ccitt(bytes, 0x23f00, 0x8c), true);
+  view.setUint16(0x23f00 + 0x8c + 0x0e, crc16Ccitt(bytes, 0x23f00, 0x8c), true); // table CRC @ 0x23F9A
   return bytes.buffer;
 }
 
@@ -723,13 +724,13 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
       [0x18400, 0x09c0, 25],
       [0x18e00, 0x0534, 26],
       [0x19400, 0x0068, 27],
-      [0x21d00, 0x01ac, 58],
+      [0x21200, 0x00ec, 52],
     ] as const) {
       const expected = crc16Ccitt(res.bytes, off, len);
       expect(view.getUint16(off + len + 2, true)).toBe(expected);
       expect(view.getUint16(0x23f00 + idx * 2, true)).toBe(expected);
     }
-    expect(view.getUint16(0x23f00 + 0x8c + 2, true)).toBe(crc16Ccitt(res.bytes, 0x23f00, 0x8c));
+    expect(view.getUint16(0x23f00 + 0x8c + 0x0e, true)).toBe(crc16Ccitt(res.bytes, 0x23f00, 0x8c));
 
     expect(res.reparsed.party[0].saveIdentity).toBe(oldIdentity);
     expect(res.reparsed.party[0].nickname).toBe("Samurott");
@@ -927,5 +928,146 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(g4After.pokemon[0].speciesNationalId).toBe(391);
     expect(g4After.pokemon[0].abilityId).toBe(66);
     expect(g4After.pokemon[0].currentHp).toBeGreaterThan(g4Snap.pokemon[0].currentHp ?? 0);
+  });
+});
+
+describe("bughunt regressions: save block offsets match real game layouts", () => {
+  function gen3SectionChecksum(view: DataView, off: number, len: number): number {
+    let sum = 0;
+    for (let i = 0; i < len; i += 4) sum = (sum + view.getUint32(off + i, true)) >>> 0;
+    return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
+  }
+
+  it("Gen 3 badge flags are read/written inside section 2 of SaveBlock1 (0x1270 is large-block relative), even with rotated sections", () => {
+    const lens = [3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000];
+    const bytes = new Uint8Array(buildGen3EmeraldDualSlotSave());
+    const view = new DataView(bytes.buffer);
+    // Rotate slot A's physical sections by 5 (real saves rotate every save); footers keep their IDs.
+    const slotA = bytes.slice(0, 0xe000);
+    for (let i = 0; i < 14; i += 1) bytes.set(slotA.subarray(i * 0x1000, (i + 1) * 0x1000), ((i + 5) % 14) * 0x1000);
+    const sec2 = ((2 + 5) % 14) * 0x1000;
+    // Real Emerald: badge flag 0x867 -> byte 0x1270 + 0x10C = 0x137C of SaveBlock1 -> section 2 offset 0x3FC, bit 7.
+    bytes[sec2 + 0x3fc] |= 0x80; // badge 1
+    bytes[sec2 + 0x3fd] |= 0x01; // badge 2
+    view.setUint16(sec2 + 0xff6, gen3SectionChecksum(view, sec2, lens[2]), true);
+
+    const parsed = parseSaveBuffer(bytes.buffer, "emerald.sav");
+    expect(parsed.badgeCount).toBe(2);
+
+    const snap = inspectSaveBufferForEditor(bytes, "emerald.sav");
+    expect(snap.trainer.badges.slice(0, 3)).toEqual([true, true, false]);
+    const res = applySaveEdits(snap, { trainerEdit: { badges: [true, true, true, false, false, false, false, false] } });
+    expect(res.reparsed.badgeCount).toBe(3);
+    expect(res.bytes[sec2 + 0x3fd] & 0x02).toBe(0x02); // badge 3 = flag 0x869 -> bit 1 of 0x3FD
+    // Only section 2's data byte + its checksum changed; no other section (e.g. section 3) was touched.
+    const changed: number[] = [];
+    for (let i = 0; i < 0x20010; i += 1) if (res.bytes[i] !== bytes[i]) changed.push(i);
+    expect(changed.every((i) => (i >= sec2 && i < sec2 + 0xf80) || i === sec2 + 0xff6 || i === sec2 + 0xff7)).toBe(true);
+  });
+
+  it("Gen 4 HGSS Kanto badges are read/written at Trainer1 + 0x1F (general 0x83)", () => {
+    const bytes = new Uint8Array(0x80000);
+    const view = new DataView(bytes.buffer);
+    encodeGen4String(view, 0x64, "Lyra", 8);
+    view.setUint16(0x74, 12345, true);
+    bytes[0x7e] = 0b00000011; // 2 Johto badges
+    bytes[0x83] = 0b00000111; // 3 Kanto badges
+    bytes[0x86] = 0xff; // unrelated data that must not be treated as badges
+    const genLen = 0xf628, storOff = 0xf700, storLen = 0x12310;
+    view.setUint16(genLen - 2, crc16Ccitt(bytes, 0, genLen - 16), true);
+    view.setUint16(storOff + storLen - 2, crc16Ccitt(bytes, storOff, storLen - 16), true);
+
+    const parsed = parseSaveBuffer(bytes.buffer, "heartgold.sav");
+    expect(parsed.gameHint).toBe("heartgold");
+    expect(parsed.badgeCount).toBe(5);
+
+    const snap = inspectSaveBufferForEditor(bytes, "heartgold.sav");
+    expect(snap.trainer.kantoBadges?.slice(0, 4)).toEqual([true, true, true, false]);
+    const res = applySaveEdits(snap, { trainerEdit: { kantoBadges: [true, true, true, true, false, false, false, false] } });
+    expect(res.bytes[0x83]).toBe(0b00001111);
+    expect(res.bytes[0x86]).toBe(0xff);
+    expect(res.reparsed.badgeCount).toBe(6);
+  });
+
+  it("Gen 5 met location is read from PK5 0x80 (block D + 0x18), not the egg date at 0x78", () => {
+    // Fixture stores met location 4 at 0x80 and leaves egg date (0x78) zero.
+    const parsed = parseSaveBuffer(buildGen5BlackSaveWithMirrorTable(), "black.sav");
+    expect(parsed.party[0].metLocationId).toBe(4);
+  });
+
+  function buildGen5B2W2Save(): ArrayBuffer {
+    const bytes = new Uint8Array(0x80000);
+    const view = new DataView(bytes.buffer);
+    const otid = ((33333 << 16) | 22222) >>> 0;
+    encodeGen5String(view, 0x19404, "Nate", 8);
+    view.setUint16(0x19414, 22222, true);
+    view.setUint16(0x19416, 33333, true);
+    view.setUint32(0x21100, 1234, true); // Misc: money
+    view.setUint8(0x21104, 0b00000001); // Misc: 1 badge
+    view.setUint8(0x21d04, 0xff); // Battle Subway Wi-Fi block data — must never be treated as badges
+    view.setUint32(0x18e04, 1, true);
+    bytes.set(
+      buildPk45Mon({
+        gen: 5, isParty: true, pid: 0x12340001, otid, species: 501, level: 16, exp: 3400,
+        abilityId: 67, natureIndex: 3, heldItemId: 0, moves: [55, 33], nickname: "Mizu", metLocationId: 4,
+      }),
+      0x18e08,
+    );
+    // PKHeX SaveBlockAccessor5B2W2: inventory 0x9EC, party 0x534, trainer 0xB0, misc (52) 0x21100/0xF0,
+    // Battle Subway Wi-Fi (58) 0x21D00/0xB90; checksum table 0x25F00/0x94 with its CRC at 0x25FA2.
+    for (const [off, len, idx] of [
+      [0x18400, 0x09ec, 25], [0x18e00, 0x0534, 26], [0x19400, 0x00b0, 27], [0x21100, 0x00f0, 52], [0x21d00, 0x0b90, 58],
+    ] as const) {
+      const crc = crc16Ccitt(bytes, off, len);
+      view.setUint16(off + len + 2, crc, true);
+      view.setUint16(0x25f00 + idx * 2, crc, true);
+    }
+    view.setUint16(0x25fa2, crc16Ccitt(bytes, 0x25f00, 0x94), true);
+    return bytes.buffer;
+  }
+
+  it("Gen 5 B2W2 is detected via the 0x25FA2 table CRC and edits keep every block + table CRC valid", () => {
+    const raw = buildGen5B2W2Save();
+    const parsed = parseSaveBuffer(raw, "black2.sav");
+    expect(parsed.gameHint).toBe("black-2");
+    expect(parsed.badgeCount).toBe(1);
+
+    const snap = inspectSaveBufferForEditor(raw, "black2.sav");
+    expect(snap.trainer.money).toBe(1234);
+    expect(snap.bag.supported).toBe(true);
+    const gen5Items = getSlugToItemIdMap(5);
+    const res = applySaveEdits(snap, {
+      pokemonEdits: { "party:0": { nickname: "Dewott" } },
+      bagEdits: [{ pocketId: "medicine", itemId: gen5Items["rare-candy"], count: 5 }],
+      trainerEdit: { name: "Rosa", money: 5000, badges: [true, true, true, false, false, false, false, false] },
+    });
+    const view = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
+    for (const [off, len, idx] of [
+      [0x18400, 0x09ec, 25], [0x18e00, 0x0534, 26], [0x19400, 0x00b0, 27], [0x21100, 0x00f0, 52], [0x21d00, 0x0b90, 58],
+    ] as const) {
+      const expected = crc16Ccitt(res.bytes, off, len);
+      expect(view.getUint16(off + len + 2, true)).toBe(expected);
+      expect(view.getUint16(0x25f00 + idx * 2, true)).toBe(expected);
+    }
+    expect(view.getUint16(0x25fa2, true)).toBe(crc16Ccitt(res.bytes, 0x25f00, 0x94));
+    expect(res.bytes[0x21d04]).toBe(0xff);
+    expect(view.getUint32(0x21100, true)).toBe(5000);
+    expect(res.reparsed.gameHint).toBe("black-2");
+    expect(res.reparsed.badgeCount).toBe(3);
+    expect(res.reparsed.trainerName).toBe("Rosa");
+    // Nothing outside the edited blocks, their CRCs, and the checksum table changed.
+    const allowed: Array<[number, number]> = [
+      [0x18400, 0x18400 + 0x9ec + 4], [0x18e00, 0x18e00 + 0x534 + 4], [0x19400, 0x19400 + 0xb0 + 4],
+      [0x21100, 0x21100 + 0xf0 + 4], [0x25f00, 0x25fa4],
+    ];
+    const orig = new Uint8Array(raw);
+    for (let i = 0; i < orig.length; i += 1) {
+      if (orig[i] !== res.bytes[i]) expect(allowed.some(([a, b]) => i >= a && i < b)).toBe(true);
+    }
+  });
+
+  it("rejects empty and absurdly large files before parsing", () => {
+    expect(() => parseSaveBuffer(new ArrayBuffer(0), "empty.sav")).toThrow(/empty/);
+    expect(() => parseSaveBuffer(new ArrayBuffer(MAX_SAVE_FILE_BYTES + 1), "huge.bin")).toThrow(/too large/);
   });
 });

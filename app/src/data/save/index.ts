@@ -1,4 +1,4 @@
-export { parseSaveBuffer } from "./detect";
+export { getSaveFileSizeError, MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
 export {
   applySaveEdits,
   inspectSaveBufferForEditor,

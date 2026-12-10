@@ -177,12 +177,13 @@ export function buildSaveSyncPlan(
     }
     if (!matched && resolvedLocId && !starterBase) {
       const atLoc = run.encounters[resolvedLocId];
-      if (atLoc?.outcome === "caught" && !claimed.has(atLoc.locationId)) matched = atLoc;
+      // Records already bound to a save identity belong to that specific Pokémon (matched above via byIdentity).
+      if (atLoc?.outcome === "caught" && !atLoc.saveIdentity && !claimed.has(atLoc.locationId)) matched = atLoc;
     }
     if (!matched) {
       const lowerNick = nickname.toLowerCase();
       for (const [, rec] of existingEntries) {
-        if (rec.outcome === "caught" && !claimed.has(rec.locationId) && ((nickname.length > 0 && rec.nickname.trim().toLowerCase() === lowerNick) || (rec.pokemonSlug === pokemonSlug && !rec.saveIdentity))) {
+        if (rec.outcome === "caught" && !rec.saveIdentity && !claimed.has(rec.locationId) && ((nickname.length > 0 && rec.nickname.trim().toLowerCase() === lowerNick) || rec.pokemonSlug === pokemonSlug)) {
           matched = rec;
           break;
         }
@@ -330,9 +331,23 @@ export function applySaveSyncPlan(run: RunState, plan: SaveSyncPlan, locationOve
   const nextPartyOrder: string[] = [];
 
   for (const item of plan.items) {
-    const overrideLocId = locationOverrides?.[item.id];
+    const requestedOverride = locationOverrides?.[item.id];
+    // A location override must never overwrite a caught encounter that belongs to a different synced
+    // Pokémon. Merging into a manually logged (identity-less) record is allowed, but keeps its death.
+    const overrideTarget = requestedOverride ? nextEncounters[requestedOverride] : undefined;
+    const targetIsCaught = overrideTarget?.outcome === "caught";
+    const overrideLocId = requestedOverride && !(targetIsCaught && overrideTarget.saveIdentity && overrideTarget.saveIdentity !== item.record.saveIdentity)
+      ? requestedOverride
+      : undefined;
     const finalLocationId = overrideLocId || item.record.locationId;
-    const record: EncounterRecord = { ...item.record, locationId: finalLocationId };
+    const mergedInto = overrideLocId && targetIsCaught ? overrideTarget : undefined;
+    const record: EncounterRecord = mergedInto
+      ? {
+          ...item.record, locationId: finalLocationId, caughtAt: mergedInto.caughtAt, deathNote: mergedInto.deathNote,
+          nickname: item.record.nickname || mergedInto.nickname,
+          ...(mergedInto.status === "dead" ? { status: "dead" as const } : {}),
+        }
+      : { ...item.record, locationId: finalLocationId };
     nextEncounters[finalLocationId] = record;
 
     if (record.status === "party" && nextPartyOrder.length < 6) nextPartyOrder.push(finalLocationId);

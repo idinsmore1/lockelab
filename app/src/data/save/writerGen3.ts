@@ -30,6 +30,7 @@ import type {
   SaveTrainerSnapshot,
   SaveWriteContext,
 } from "./editorTypes";
+import { gen3LargeBlockByteOffset } from "./gen3";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -329,8 +330,8 @@ function inspectGen3Trainer(
   const badges: boolean[] = [];
   for (let i = 0; i < 8; i += 1) {
     const flag = layout.cfg.badgeFlag + i;
-    const byteIdx = layout.sec2 + layout.cfg.flags + (flag >> 3);
-    const set = byteIdx < bytes.length && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1;
+    const byteIdx = gen3LargeBlockByteOffset(layout.slot.sections, layout.cfg.flags + (flag >> 3));
+    const set = byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1;
     badges.push(set);
   }
 
@@ -978,8 +979,8 @@ function applyGen3TrainerEdit(
   if (trainerEdit.badges !== undefined) {
     for (let i = 0; i < 8 && i < trainerEdit.badges.length; i += 1) {
       const flag = layout.cfg.badgeFlag + i;
-      const byteIdx = layout.sec2 + layout.cfg.flags + (flag >> 3);
-      if (byteIdx >= out.length) continue;
+      const byteIdx = gen3LargeBlockByteOffset(layout.slot.sections, layout.cfg.flags + (flag >> 3));
+      if (byteIdx === null) continue;
       const mask = 1 << (flag & 7);
       if (trainerEdit.badges[i]) {
         out[byteIdx] |= mask;

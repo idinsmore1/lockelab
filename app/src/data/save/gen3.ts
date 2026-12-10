@@ -17,6 +17,18 @@ const SECTION_SIZE = 0x1000;
 const SECTIONS_PER_SLOT = 14;
 const SLOT_SIZE = SECTION_SIZE * SECTIONS_PER_SLOT;
 const SECTION_DATA_LENGTHS = [3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000];
+const LARGE_BLOCK_SECTOR_USED = 0xf80;
+
+/**
+ * SaveBlock1 ("large block") is split across section IDs 1–4, 0xF80 bytes each. Offsets such as the
+ * event-flag array (0x1270 on Emerald) are relative to that assembled block, so they must be mapped
+ * to (section, offset-within-section) — the sections are physically rotated within the slot.
+ */
+export function gen3LargeBlockByteOffset(sections: ReadonlyMap<number, number>, largeOffset: number): number | null {
+  const sectionId = 1 + Math.floor(largeOffset / LARGE_BLOCK_SECTOR_USED);
+  const secOff = sectionId <= 4 ? sections.get(sectionId) : undefined;
+  return secOff === undefined ? null : secOff + (largeOffset % LARGE_BLOCK_SECTOR_USED);
+}
 
 const VARIANT_CONFIG = {
   rs: { partyCount: 0x0234, partyData: 0x0238, flags: 0x1220, badgeFlag: 0x807, gameHint: "ruby", label: "Gen 3 · Ruby / Sapphire" },
@@ -101,7 +113,6 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
 
   const sec0 = activeSlot.sections.get(0)!;
   const sec1 = activeSlot.sections.get(1)!;
-  const sec2 = activeSlot.sections.get(2)!;
   const gameCode = view.getUint32(sec0 + 0x00ac, true);
   const cfg = VARIANT_CONFIG[gameCode === 0 ? "rs" : gameCode === 1 ? "frlg" : "emerald"];
 
@@ -124,8 +135,8 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   let badgeCount = 0;
   for (let i = 0; i < 8; i += 1) {
     const flag = cfg.badgeFlag + i;
-    const byteIdx = sec2 + cfg.flags + (flag >> 3);
-    if (byteIdx < bytes.length && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeCount += 1;
+    const byteIdx = gen3LargeBlockByteOffset(activeSlot.sections, cfg.flags + (flag >> 3));
+    if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeCount += 1;
   }
 
   return {

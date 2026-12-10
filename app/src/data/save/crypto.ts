@@ -167,7 +167,8 @@ export function readPk45Mon(bytes: Uint8Array, offset: number, gen: 4 | 5, isPar
     level: clampLevel(isParty ? view.getUint8(0x8c) : null), exp: view.getUint32(aOff + 0x08, true),
     abilityId: abilityId > 0 ? abilityId : null, abilitySlot: null, natureIndex: rawNat < 25 ? rawNat : pid % 25,
     heldItemId: view.getUint16(aOff + 0x02, true), moveIds: readMoves4(view, bOff), ivs, evs: readEvs6(view, aOff + 0x10),
-    metLocationId: gen === 4 ? view.getUint16(bOff + 0x1e, true) || view.getUint16(dOff + 0x10, true) : view.getUint16(dOff + 0x10, true),
+    // Met location: Pt/HGSS extended field at 0x46 (block B +0x1E), else the DP/BW field at 0x80 (block D +0x18).
+    metLocationId: gen === 4 ? view.getUint16(bOff + 0x1e, true) || view.getUint16(dOff + 0x18, true) : view.getUint16(dOff + 0x18, true),
     isEgg, isParty, ...slotInfo,
   };
 }

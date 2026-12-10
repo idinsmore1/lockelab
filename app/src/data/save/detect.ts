@@ -7,6 +7,20 @@ import { detectGen67Layout, parseGen67Save } from "./gen67";
 import { isBdspSaveBuffer, parseBdspSave, tryParseSwishCryptoSave } from "./gen89";
 import { SaveParseError, type ParsedSaveFile } from "./types";
 
+/**
+ * Largest file we will read. The biggest supported format (decrypted Scarlet/Violet main) is a few
+ * MiB; anything far beyond that is not a save and would only stall or OOM the tab while decoding.
+ */
+export const MAX_SAVE_FILE_BYTES = 32 * 1024 * 1024;
+
+export function getSaveFileSizeError(byteLength: number, fileName: string): string | null {
+  if (byteLength === 0) return `"${fileName}" is empty (0 bytes), so it can't be a save file.`;
+  if (byteLength > MAX_SAVE_FILE_BYTES) {
+    return `"${fileName}" is too large (${byteLength.toLocaleString()} bytes) to be a Pokémon save file. Supported saves are at most ${MAX_SAVE_FILE_BYTES / (1024 * 1024)} MiB.`;
+  }
+  return null;
+}
+
 const SAVE_STATE_EXTENSIONS = [".ss0", ".ss1", ".ss2", ".dst", ".sgm", ".state", ".savestate"];
 
 function stripEmulatorFooters(raw: Uint8Array): Uint8Array {
@@ -28,6 +42,9 @@ export function parseSaveBuffer(buffer: ArrayBuffer, fileName: string): ParsedSa
       `"${fileName}" looks like an emulator save state (${stateExt}), not an in-game battery save. Save in-game and import the battery save file instead.`,
     );
   }
+
+  const sizeError = getSaveFileSizeError(buffer.byteLength, fileName);
+  if (sizeError) throw new SaveParseError(sizeError);
 
   const raw = new Uint8Array(buffer);
   const bytes = stripEmulatorFooters(raw);

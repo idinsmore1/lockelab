@@ -23,7 +23,7 @@ interface Gen4Layout {
 
 const GEN4_LAYOUTS: readonly Gen4Layout[] = [
   { variant: "platinum", gameHint: "platinum", gameHintLabel: "Gen 4 · Platinum", generalSize: 0xcf2c, footerSize: 20, storageOffset: 0xcf2c, storageSize: 0x121e4, trainerNameOffset: 0x0068, trainerIdOffset: 0x0078, badgesOffset: 0x0082, kantoBadgesOffset: null, partyCountOffset: 0x009c, partyDataOffset: 0x00a0, boxDataOffset: 0x0004, boxStride: 30 * 136, boxNamesOffset: 0x11ee4 },
-  { variant: "hgss", gameHint: "heartgold", gameHintLabel: "Gen 4 · HeartGold / SoulSilver", generalSize: 0xf628, footerSize: 16, storageOffset: 0xf700, storageSize: 0x12310, trainerNameOffset: 0x0064, trainerIdOffset: 0x0074, badgesOffset: 0x007e, kantoBadgesOffset: 0x0086, partyCountOffset: 0x0094, partyDataOffset: 0x0098, boxDataOffset: 0x0000, boxStride: 0x1000, boxNamesOffset: 0x12008 },
+  { variant: "hgss", gameHint: "heartgold", gameHintLabel: "Gen 4 · HeartGold / SoulSilver", generalSize: 0xf628, footerSize: 16, storageOffset: 0xf700, storageSize: 0x12310, trainerNameOffset: 0x0064, trainerIdOffset: 0x0074, badgesOffset: 0x007e, kantoBadgesOffset: 0x0083, partyCountOffset: 0x0094, partyDataOffset: 0x0098, boxDataOffset: 0x0000, boxStride: 0x1000, boxNamesOffset: 0x12008 },
   { variant: "dp", gameHint: "diamond", gameHintLabel: "Gen 4 · Diamond / Pearl", generalSize: 0xc100, footerSize: 20, storageOffset: 0xc100, storageSize: 0x121e0, trainerNameOffset: 0x0064, trainerIdOffset: 0x0074, badgesOffset: 0x007e, kantoBadgesOffset: null, partyCountOffset: 0x0094, partyDataOffset: 0x0098, boxDataOffset: 0x0004, boxStride: 30 * 136, boxNamesOffset: 0x11ee4 },
 ];
 

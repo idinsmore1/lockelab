@@ -18,7 +18,7 @@ import {
   SCXorShift32,
   SWISH_HASH_SIZE,
 } from "./swishCrypto";
-import { SaveParseError } from "./types";
+import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 const platinumBundle = loadTestBundle("platinum");
 const yellowBundle = loadTestBundle("yellow");
@@ -127,11 +127,13 @@ function buildSyntheticGen3EmeraldSave(withRtcFooter = true): ArrayBuffer {
     view.setUint32(monOff + 0x20 + i, (pView.getUint32(i, true) ^ key) >>> 0, true);
   }
 
-  // Section 2: 3 Emerald badges (flags 0x867, 0x868, 0x869 from flagsStart 0x1270)
+  // Section 2: 3 Emerald badges (flags 0x867, 0x868, 0x869 from flagsStart 0x1270).
+  // 0x1270 is relative to SaveBlock1, which spans sections 1–4 at 0xF80 bytes each, so the
+  // flag byte 0x1270 + 0x10C = 0x137C lives in section 2 at 0x137C - 0xF80 = 0x3FC.
   const sec2 = 0x2000;
   for (let b = 0; b < 3; b += 1) {
     const flag = 0x867 + b;
-    bytes[sec2 + 0x1270 + (flag >> 3)] |= 1 << (flag & 7);
+    bytes[sec2 + 0x1270 + (flag >> 3) - 0xf80] |= 1 << (flag & 7);
   }
 
   // Write footers + checksums for all 14 sections in Slot A
@@ -198,7 +200,7 @@ function buildGen45EncryptedMon(params: {
     view.setUint16(bOff + 0x1e, params.metLocationId, true);
     encodeGen4Ascii(view, cOff, params.nickname, 11);
   } else {
-    view.setUint16(dOff + 0x10, params.metLocationId, true);
+    view.setUint16(dOff + 0x18, params.metLocationId, true); // PK5 met location @ 0x80
     encodeGen5Utf16(view, cOff, params.nickname, 11);
   }
 
@@ -285,7 +287,7 @@ function buildSyntheticGen5Black2Save(): ArrayBuffer {
 
   encodeGen5Utf16(view, 0x19400 + 0x04, "Nate", 8);
   view.setUint16(0x19400 + 0x14, 22222, true);
-  view.setUint8(0x21e04, 0b00000011); // 2 badges
+  view.setUint8(0x21104, 0b00000011); // 2 badges (B2W2 Misc block 0x21100 + 0x04)
 
   // Party block at 0x18E00 (size 0x534)
   view.setUint32(0x18e00 + 0x04, 1, true);
@@ -309,7 +311,7 @@ function buildSyntheticGen5Black2Save(): ArrayBuffer {
   const partyCrc = crc16Ccitt(bytes, 0x18e00, 0x534);
   view.setUint16(0x18e00 + 0x534 + 2, partyCrc, true);
   const b2w2InfoCrc = crc16Ccitt(bytes, 0x25f00, 0x94);
-  view.setUint16(0x25f00 + 0x94 + 2, b2w2InfoCrc, true);
+  view.setUint16(0x25f00 + 0x94 + 0x0e, b2w2InfoCrc, true); // checksum table CRC @ 0x25FA2
 
   return bytes.buffer;
 }
@@ -1104,5 +1106,53 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     expect(syncedFemaleRun.playerGender).toBe("female");
     expect(syncedFemaleRun.beatenTrainers["lucas-route-202-chimchar"]?.beaten).toBe(true);
     expect(syncedFemaleRun.beatenTrainers["dawn-route-202-chimchar"]).toBeUndefined();
+  });
+});
+
+describe("bughunt regressions: reconciler never re-binds records that belong to another save Pokémon", () => {
+  const spread = { hp: 0, attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 };
+  const mon = (over: Partial<ParsedSavePokemon>): ParsedSavePokemon => ({
+    saveIdentity: "g4:00000001:1", speciesNationalId: 396, formIndex: 0, nickname: "", level: 10, exp: 0,
+    abilityId: null, abilitySlot: null, natureIndex: null, heldItemId: 0, moveIds: [], ivs: spread, evs: spread,
+    metLocationId: 0, isEgg: false, isParty: false, boxIndex: 0, boxSlot: 0, ...over,
+  });
+  const save = (mons: ParsedSavePokemon[]): ParsedSaveFile => ({
+    generation: 4, gameHint: "platinum", gameHintLabel: "Gen 4 · Platinum", locationTable: "gen4", trainerName: "Dawn",
+    trainerId: 1, badgeCount: 0, party: mons.filter((m) => m.isParty), boxes: mons.filter((m) => !m.isParty), boxMeta: [], fileName: "pt.sav",
+  });
+  const deadBob = {
+    locationId: "sinnoh-route-202", outcome: "caught" as const, pokemonSlug: "starly", nickname: "Bob", level: 12,
+    status: "dead" as const, deathNote: "Crit by Roark", caughtAt: "2024-01-01T00:00:00.000Z", saveIdentity: "g4:0000dead:1",
+  };
+  const opts = { syncBadges: false, includeBoxes: true, graveBoxIndex: null };
+
+  it("a new Pokémon reusing a dead Pokémon's nickname is not marked dead and does not overwrite the dead record", () => {
+    const run = { ...createNewRun("platinum", "Pt", []), encounters: { [deadBob.locationId]: deadBob } };
+    // The dead Bob was released in-game; a new live Bidoof (#399) is also nicknamed "Bob" in honour of it.
+    const plan = buildSaveSyncPlan(save([mon({ saveIdentity: "g4:00000b0b:1", speciesNationalId: 399, nickname: "Bob", isParty: true, partySlot: 0 })]), platinumBundle, run, opts);
+    expect(plan.items[0].kind).toBe("added");
+    expect(plan.items[0].record.status).toBe("party");
+    const next = applySaveSyncPlan(run, plan);
+    expect(next.encounters[deadBob.locationId]).toEqual(deadBob);
+  });
+
+  it("a second Pokémon met on the same route does not take over that route's already-synced (dead) record", () => {
+    const run = { ...createNewRun("platinum", "Pt", []), encounters: { [deadBob.locationId]: deadBob } };
+    // metLocationId 17 = sinnoh-route-202 (same route as dead Bob), different Pokémon.
+    const plan = buildSaveSyncPlan(save([mon({ saveIdentity: "g4:00000c0c:1", speciesNationalId: 403, metLocationId: 17 })]), platinumBundle, run, opts);
+    expect(plan.items[0].kind).toBe("added");
+    expect(plan.items[0].record.status).toBe("box");
+    expect(plan.items[0].record.locationId).not.toBe(deadBob.locationId);
+    expect(applySaveSyncPlan(run, plan).encounters[deadBob.locationId]).toEqual(deadBob);
+  });
+
+  it("a location override in the import modal cannot overwrite another synced Pokémon's encounter", () => {
+    const run = { ...createNewRun("platinum", "Pt", []), encounters: { [deadBob.locationId]: deadBob } };
+    const added = mon({ saveIdentity: "g4:00000d0d:1", speciesNationalId: 403 });
+    const plan = buildSaveSyncPlan(save([added]), platinumBundle, run, opts);
+    expect(plan.items[0].kind).toBe("added");
+    const next = applySaveSyncPlan(run, plan, { [added.saveIdentity]: deadBob.locationId });
+    expect(next.encounters[deadBob.locationId]).toEqual(deadBob);
+    expect(Object.values(next.encounters).some((r) => r.saveIdentity === added.saveIdentity)).toBe(true);
   });
 });

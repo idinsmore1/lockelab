@@ -37,7 +37,7 @@ import type {
   TrainerSaveEdit,
 } from "./editorTypes";
 import { detectGen4Layout } from "./gen4";
-import { detectGen5Variant } from "./gen5";
+import { detectGen5Variant, GEN5_LAYOUTS, GEN5_MISC_BLOCK_INDEX, gen5ChecksumTableCrcOffset } from "./gen5";
 import { decodeGen4String, decodeGen5String, levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile } from "./types";
 
@@ -76,11 +76,9 @@ const GEN5_POCKETS: readonly PocketDef[] = [
 ];
 
 const GEN5_INVENTORY_OFFSET = 0x18400;
-const GEN5_INVENTORY_LEN = 0x09c0;
 const GEN5_PARTY_OFFSET = 0x18e00;
 const GEN5_PARTY_LEN = 0x0534;
 const GEN5_TRAINER_OFFSET = 0x19400;
-const GEN5_TRAINER_LEN = 0x0068;
 
 function getGen4BagBase(variant: "dp" | "platinum" | "hgss"): number {
   if (variant === "dp") return 0x0624;
@@ -131,60 +129,29 @@ interface Gen5MiscInfo {
   crcValidOrSynthetic: boolean;
 }
 
+// Misc block (index 52): money @ +0x00, badge flags @ +0x04. BW 0x21200 / B2W2 0x21100.
 function resolveGen5MiscBlock(
   bytes: Uint8Array,
   view: DataView,
   variant: "bw" | "b2w2",
 ): Gen5MiscInfo {
-  if (variant === "bw") {
-    const offset = 0x21d00;
-    const length = 0x01ac;
-    const storedCrc = view.getUint16(offset + length + 2, true);
-    const computed = crc16Ccitt(bytes, offset, length);
-    const valid = storedCrc === computed;
-    const syntheticZero = storedCrc === 0 && isRangeAllZero(bytes, offset + 8, length - 8);
-    return {
-      offset,
-      length: valid || syntheticZero ? length : null,
-      mirrorIndex: 58,
-      crcValidOrSynthetic: valid || syntheticZero,
-    };
-  }
-
-  // B2W2: badges at 0x21E04 inside block 0x21E00
-  const offset = 0x21e00;
-  const checkLen = (len: number): boolean => {
-    if (offset + len + 4 > bytes.length) return false;
-    return view.getUint16(offset + len + 2, true) === crc16Ccitt(bytes, offset, len);
-  };
-
-  if (checkLen(0x01ac)) {
-    return { offset, length: 0x01ac, crcValidOrSynthetic: true };
-  }
-  for (let len = 0x80; len <= 0x300; len += 4) {
-    if (checkLen(len)) {
-      return { offset, length: len, crcValidOrSynthetic: true };
-    }
-  }
-
-  // Check if synthetic test buffer with 0 stored CRC at default 0x01AC
-  const defaultLen = 0x01ac;
-  const storedDefaultCrc =
-    offset + defaultLen + 4 <= bytes.length ? view.getUint16(offset + defaultLen + 2, true) : 0;
-  const syntheticZero =
-    storedDefaultCrc === 0 && isRangeAllZero(bytes, offset + 8, defaultLen - 8);
+  const { miscOffset: offset, miscLength: length } = GEN5_LAYOUTS[variant];
+  const storedCrc = view.getUint16(offset + length + 2, true);
+  const valid = storedCrc === crc16Ccitt(bytes, offset, length);
+  const syntheticZero = storedCrc === 0 && isRangeAllZero(bytes, offset + 8, length - 8);
   return {
     offset,
-    length: syntheticZero ? defaultLen : null,
-    crcValidOrSynthetic: syntheticZero,
+    length: valid || syntheticZero ? length : null,
+    mirrorIndex: GEN5_MISC_BLOCK_INDEX,
+    crcValidOrSynthetic: valid || syntheticZero,
   };
 }
 
-function isGen5InventorySupported(bytes: Uint8Array, view: DataView): boolean {
-  if (GEN5_INVENTORY_OFFSET + GEN5_INVENTORY_LEN + 4 > bytes.length) return false;
-  const stored = view.getUint16(GEN5_INVENTORY_OFFSET + GEN5_INVENTORY_LEN + 2, true);
-  if (stored === crc16Ccitt(bytes, GEN5_INVENTORY_OFFSET, GEN5_INVENTORY_LEN)) return true;
-  return stored === 0 && isRangeAllZero(bytes, GEN5_INVENTORY_OFFSET, GEN5_INVENTORY_LEN);
+function isGen5InventorySupported(bytes: Uint8Array, view: DataView, inventoryLen: number): boolean {
+  if (GEN5_INVENTORY_OFFSET + inventoryLen + 4 > bytes.length) return false;
+  const stored = view.getUint16(GEN5_INVENTORY_OFFSET + inventoryLen + 2, true);
+  if (stored === crc16Ccitt(bytes, GEN5_INVENTORY_OFFSET, inventoryLen)) return true;
+  return stored === 0 && isRangeAllZero(bytes, GEN5_INVENTORY_OFFSET, inventoryLen);
 }
 
 function updateGen5BlockChecksum(
@@ -1031,7 +998,7 @@ export function inspectGen45Save(
     }
 
     // Bag
-    const bagSupported = isGen5InventorySupported(payload, view);
+    const bagSupported = isGen5InventorySupported(payload, view, GEN5_LAYOUTS[variant].inventoryLength);
     const bag: SaveBagSnapshot = bagSupported
       ? {
           supported: true,
@@ -1195,8 +1162,9 @@ export function patchGen45Save(
       throw new SaveParseError("Could not validate Gen 5 save checksums.");
     }
 
-    const infoOff = variant === "b2w2" ? 0x25f00 : 0x23f00;
-    const infoLen = variant === "b2w2" ? 0x94 : 0x8c;
+    const gen5Layout = GEN5_LAYOUTS[variant];
+    const infoOff = gen5Layout.checksumTableOffset;
+    const infoLen = gen5Layout.checksumTableLength;
 
     // Resolve Misc block BEFORE applying edits so we capture valid block length & old CRC
     const miscBefore = resolveGen5MiscBlock(out, view, variant);
@@ -1228,7 +1196,7 @@ export function patchGen45Save(
     }
 
     if (patch.bagEdits && patch.bagEdits.length > 0) {
-      if (!isGen5InventorySupported(payload, new DataView(payload.buffer, payload.byteOffset, payload.byteLength))) {
+      if (!isGen5InventorySupported(payload, new DataView(payload.buffer, payload.byteOffset, payload.byteLength), gen5Layout.inventoryLength)) {
         throw new SaveParseError("Gen 5 inventory block checksum could not be verified for writing.");
       }
       if (applyBagEditsToPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, patch.bagEdits)) {
@@ -1250,6 +1218,9 @@ export function patchGen45Save(
         miscTouched = true;
       }
       if (patch.trainerEdit.badges !== undefined) {
+        if (!miscBefore.crcValidOrSynthetic) {
+          throw new SaveParseError("Gen 5 misc/badge block checksum could not be verified for writing.");
+        }
         out[miscBefore.offset + 0x04] = packBadgesByte(patch.trainerEdit.badges);
         miscTouched = true;
       }
@@ -1279,7 +1250,7 @@ export function patchGen45Save(
         infoLen,
         "Gen 5 Inventory",
         GEN5_INVENTORY_OFFSET,
-        GEN5_INVENTORY_LEN,
+        gen5Layout.inventoryLength,
         25,
         checksums,
       );
@@ -1307,7 +1278,7 @@ export function patchGen45Save(
         infoLen,
         "Gen 5 Trainer Data",
         GEN5_TRAINER_OFFSET,
-        GEN5_TRAINER_LEN,
+        gen5Layout.trainerLength,
         27,
         checksums,
       );
@@ -1329,7 +1300,7 @@ export function patchGen45Save(
 
     // Finally recompute the Checksum Info Block CRC itself if any block was updated
     if (checksums.length > 0) {
-      const infoCrcOff = infoOff + infoLen + 2;
+      const infoCrcOff = gen5ChecksumTableCrcOffset(gen5Layout);
       const beforeInfoCrc = view.getUint16(infoCrcOff, true);
       const afterInfoCrc = crc16Ccitt(out, infoOff, infoLen);
       view.setUint16(infoCrcOff, afterInfoCrc, true);

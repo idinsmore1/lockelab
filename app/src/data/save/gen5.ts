@@ -6,15 +6,40 @@ const GEN5_PARTY_BLOCK = 0x18e00;
 const GEN5_PARTY_SIZE = 0x534;
 const GEN5_TRAINER_BLOCK = 0x19400;
 
+/**
+ * Per-variant block geometry (matches PKHeX SaveBlockAccessor5BW / 5B2W2). Every block stores its
+ * CRC-16 at offset + length + 2 and mirrors it in the checksum table at tableOffset + index * 2;
+ * the checksum table's own CRC is stored at tableOffset + tableLength + 0x0E.
+ */
+export interface Gen5Layout {
+  checksumTableOffset: number;
+  checksumTableLength: number;
+  inventoryLength: number;
+  trainerLength: number;
+  miscOffset: number;
+  miscLength: number;
+}
+
+export const GEN5_LAYOUTS: Readonly<Record<"bw" | "b2w2", Gen5Layout>> = {
+  bw: { checksumTableOffset: 0x23f00, checksumTableLength: 0x8c, inventoryLength: 0x09c0, trainerLength: 0x68, miscOffset: 0x21200, miscLength: 0xec },
+  b2w2: { checksumTableOffset: 0x25f00, checksumTableLength: 0x94, inventoryLength: 0x09ec, trainerLength: 0xb0, miscOffset: 0x21100, miscLength: 0xf0 },
+};
+export const GEN5_MISC_BLOCK_INDEX = 52;
+export const gen5ChecksumTableCrcOffset = (layout: Gen5Layout): number =>
+  layout.checksumTableOffset + layout.checksumTableLength + 0x0e;
+
 export function detectGen5Variant(bytes: Uint8Array): "bw" | "b2w2" | null {
   if (bytes.length < 0x80000) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const validCrc = (off: number, len: number) =>
     view.getUint16(off + len + 2, true) === crc16Ccitt(bytes, off, len);
+  const validTable = (layout: Gen5Layout) =>
+    view.getUint16(gen5ChecksumTableCrcOffset(layout), true) ===
+    crc16Ccitt(bytes, layout.checksumTableOffset, layout.checksumTableLength);
 
   if (!validCrc(GEN5_PARTY_BLOCK, GEN5_PARTY_SIZE)) return null;
-  if (validCrc(0x25f00, 0x94)) return "b2w2";
-  if (validCrc(0x23f00, 0x8c)) return "bw";
+  if (validTable(GEN5_LAYOUTS.b2w2)) return "b2w2";
+  if (validTable(GEN5_LAYOUTS.bw)) return "bw";
   return "bw";
 }
 
@@ -40,7 +65,7 @@ export function parseGen5Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     trainerName: decodeGen5String(view, GEN5_TRAINER_BLOCK + 0x04, 8),
     trainerId: view.getUint16(GEN5_TRAINER_BLOCK + 0x14, true),
     trainerGender: parseGenderByte(view.getUint8(GEN5_TRAINER_BLOCK + 0x21)),
-    badgeCount: countSetBits(view.getUint8(variant === "b2w2" ? 0x21e04 : 0x21d04)),
+    badgeCount: countSetBits(view.getUint8(GEN5_LAYOUTS[variant].miscOffset + 0x04)),
     party,
     boxes,
     boxMeta: readBoxMeta(24, (i) => decodeGen5String(view, 0x00004 + i * 40, 20)),
