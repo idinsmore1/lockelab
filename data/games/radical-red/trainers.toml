@@ -3,7 +3,8 @@
 _replace = true
 
 [ace-trainer-andrew]
-name = "Ace Trainer Andrew"
+name = "Andrew"
+trainer_class = "Ace Trainer"
 location_id = "two-island"
 [[ace-trainer-andrew.party]]
 pokemon_id = "infernape"
@@ -62,7 +63,7 @@ evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [pkmn-trainer-red-postgame]
 name = "Red"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "treasure-beach"
 [[pkmn-trainer-red-postgame.party]]
 pokemon_id = "pikachu-libre"
@@ -201,7 +202,8 @@ nature = "jolly"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 
 [friendly-pkmnmaniac]
-name = "Friendly PkMnManiac"
+name = "Friendly Maniac"
+trainer_class = "PokéManiac"
 location_id = "cerulean-city"
 [[friendly-pkmnmaniac.party]]
 pokemon_id = "aron"
@@ -254,6 +256,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 15
 
 [friendly-teacher]
 name = "Friendly Teacher"
+trainer_class = "Teacher"
 location_id = "viridian-city"
 [[friendly-teacher.party]]
 pokemon_id = "shedinja"
@@ -305,7 +308,7 @@ nature = "jolly"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 
 [leader-bugsy]
-name = "Bugsy"
+name = "Bugsy (Rematch)"
 trainer_class = "Leader"
 location_id = "kanto-route-25"
 [[leader-bugsy.party]]
@@ -364,7 +367,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 0 }
 
 [friendly-coach]
-name = "Friendly Coach"
+name = "Trainer (Speed EVs)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach.party]]
 pokemon_id = "jumpluff"
@@ -411,7 +415,8 @@ nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [friendly-coach-lavender-town-exp-farm]
-name = "Friendly Coach"
+name = "Trainer (Attack EVs)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach-lavender-town-exp-farm.party]]
 pokemon_id = "stoutland"
@@ -458,7 +463,8 @@ nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [friendly-coach-11]
-name = "Friendly Coach"
+name = "Trainer (Defense EVs)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach-11.party]]
 pokemon_id = "coalossal"
@@ -504,7 +510,8 @@ nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [friendly-coach-12]
-name = "Friendly Coach"
+name = "Trainer (Sp. Atk EVs)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach-12.party]]
 pokemon_id = "beautifly"
@@ -550,7 +557,8 @@ nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [friendly-coach-13]
-name = "Friendly Coach"
+name = "Trainer (Sp. Def EVs)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach-13.party]]
 pokemon_id = "dustox"
@@ -650,7 +658,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 
 [pkmn-trainer-haley]
 name = "Haley"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-15"
 [[pkmn-trainer-haley.party]]
 pokemon_id = "magnezone"
@@ -709,7 +717,7 @@ evs = { hp = 252, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 0 }
 
 [pkmn-trainer-sam]
 name = "Sam"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "celadon-city"
 [[pkmn-trainer-sam.party]]
 pokemon_id = "luvdisc"
@@ -741,7 +749,7 @@ evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [pkmn-trainer-shelly]
 name = "Shelly"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "celadon-city"
 [[pkmn-trainer-shelly.party]]
 pokemon_id = "dodrio"
@@ -782,7 +790,7 @@ evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [pkmn-trainer-cole]
 name = "Cole"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-8"
 [[pkmn-trainer-cole.party]]
 pokemon_id = "yanmega"
@@ -841,7 +849,7 @@ evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 6 }
 
 [pkmn-trainer-ketchup]
 name = "Ketchup"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "cerulean-cave"
 [[pkmn-trainer-ketchup.party]]
 pokemon_id = "cloyster"
@@ -899,8 +907,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [pkmn-trainer-ketchup-cerulean-cave-2f]
-name = "Ketchup"
-trainer_class = "PkMn Trainer"
+name = "Ketchup (Inner Cave)"
+trainer_class = "Pokémon Trainer"
 location_id = "cerulean-cave"
 [[pkmn-trainer-ketchup-cerulean-cave-2f.party]]
 pokemon_id = "azumarill"
@@ -958,7 +966,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [ace-trainer-nelle]
-name = "Ace Trainer Nelle"
+name = "Nelle"
+trainer_class = "Ace Trainer"
 location_id = "viridian-forest"
 [[ace-trainer-nelle.party]]
 pokemon_id = "charcadet"
@@ -1097,7 +1106,7 @@ evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [pkmn-trainer-brendan-route-23]
 name = "Brendan"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-23"
 [[pkmn-trainer-brendan-route-23.party]]
 pokemon_id = "deoxys-attack"
@@ -1155,7 +1164,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [friendly-coach-27]
-name = "Friendly Coach"
+name = "Trainer (EXP)"
+trainer_class = "Friendly Coach"
 location_id = "lavender-town"
 [[friendly-coach-27.party]]
 pokemon_id = "audino"
@@ -1213,7 +1223,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [leader-morty]
-name = "Morty"
+name = "Morty (Post-Game)"
 trainer_class = "Leader"
 location_id = "pokemon-tower"
 [[leader-morty.party]]
@@ -1272,7 +1282,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [leader-misty-cerulean-city-gym]
-name = "Misty"
+name = "Misty (Post-Game)"
 trainer_class = "Leader"
 location_id = "cerulean-city"
 [[leader-misty-cerulean-city-gym.party]]
@@ -1390,7 +1400,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [leader-clair-viridian-city-gym]
-name = "Clair"
+name = "Clair (Post-Game)"
 trainer_class = "Leader"
 location_id = "viridian-city"
 [[leader-clair-viridian-city-gym.party]]
@@ -1481,7 +1491,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 4, sp_def = 0, speed = 252 }
 
 [dumbass-jojo-fan]
-name = "Jojo Fan"
+name = "Jojo Fan (Post-Game)"
 trainer_class = "Dumbass"
 location_id = "one-island"
 [[dumbass-jojo-fan.party]]
@@ -1540,7 +1550,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [rocket-admin-ariana]
-name = "Ariana"
+name = "Ariana (Post-Game)"
 trainer_class = "Rocket Admin"
 location_id = "mt-ember"
 [[rocket-admin-ariana.party]]
@@ -1599,7 +1609,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 6 }
 
 [rocket-admin-archer]
-name = "Archer"
+name = "Archer (Post-Game)"
 trainer_class = "Rocket Admin"
 location_id = "mt-ember"
 [[rocket-admin-archer.party]]
@@ -1658,7 +1668,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [leader-falkner]
-name = "Falkner"
+name = "Falkner (Post-Game)"
 trainer_class = "Leader"
 location_id = "rock-tunnel"
 [[leader-falkner.party]]
@@ -1712,7 +1722,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 0, sp_def = 31, speed = 31 
 
 [pkmn-trainer-brendan-viridian-forest]
 name = "Brendan"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "viridian-forest"
 [[pkmn-trainer-brendan-viridian-forest.party]]
 pokemon_id = "corphish"
@@ -1935,7 +1945,7 @@ evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 0, speed = 4 }
 
 [pkmn-trainer-brendan-ss-anne]
 name = "Brendan"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "ss-anne"
 [[pkmn-trainer-brendan-ss-anne.party]]
 pokemon_id = "loudred"
@@ -2158,7 +2168,7 @@ evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 6 }
 
 [pkmn-trainer-brendan-silph-co]
 name = "Brendan"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "silph-co"
 [[pkmn-trainer-brendan-silph-co.party]]
 pokemon_id = "masquerain"
@@ -2249,7 +2259,7 @@ evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
 
 [pkmn-trainer-brendan-fuchsia]
 name = "Brendan"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "fuchsia-city"
 [[pkmn-trainer-brendan-fuchsia.party]]
 pokemon_id = "metagross"
@@ -2365,127 +2375,9 @@ nature = "jolly"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
 
-[leader-pryce]
-name = "Pryce"
-trainer_class = "Leader"
-location_id = "kanto-sea-route-20"
-[[leader-pryce.party]]
-pokemon_id = "jynx"
-level = 71
-ability = "dry-skin"
-held_item = "focus-sash"
-moves = ["lovely-kiss", "psystrike", "freeze-dry", "focus-blast"]
-nature = "timid"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 252, sp_def = 4, speed = 252 }
-[[leader-pryce.party]]
-pokemon_id = "cloyster"
-level = 71
-ability = "skill-link"
-held_item = "white-herb"
-moves = ["shell-smash", "icicle-spear", "waterfall", "rock-blast"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce.party]]
-pokemon_id = "walrein"
-level = 71
-ability = "fur-coat"
-held_item = "leftovers"
-moves = ["toxic", "rest", "sleep-talk", "ice-beam"]
-nature = "calm"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 252, speed = 0 }
-[[leader-pryce.party]]
-pokemon_id = "baxcalibur"
-level = 71
-ability = "thermal-exchange"
-held_item = "dragon-fang"
-moves = ["dragon-dance", "icicle-crash", "glaive-rush", "earthquake"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce.party]]
-pokemon_id = "arctozolt"
-level = 71
-ability = "slush-rush"
-held_item = "life-orb"
-moves = ["bolt-beak", "icicle-crash", "freeze-dry", "low-kick"]
-nature = "lonely"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce.party]]
-pokemon_id = "glalie"
-level = 71
-ability = "ice-body"
-held_item = "glalitite"
-moves = ["fake-out", "quick-attack", "earthquake", "double-edge"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-
-[leader-pryce-route-20]
-name = "Pryce"
-trainer_class = "Leader"
-location_id = "kanto-sea-route-20"
-[[leader-pryce-route-20.party]]
-pokemon_id = "jynx"
-level = 71
-ability = "dry-skin"
-held_item = "focus-sash"
-moves = ["lovely-kiss", "psystrike", "freeze-dry", "focus-blast"]
-nature = "timid"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 252, sp_def = 4, speed = 252 }
-[[leader-pryce-route-20.party]]
-pokemon_id = "cloyster"
-level = 71
-ability = "skill-link"
-held_item = "white-herb"
-moves = ["shell-smash", "icicle-spear", "waterfall", "rock-blast"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce-route-20.party]]
-pokemon_id = "walrein"
-level = 71
-ability = "fur-coat"
-held_item = "leftovers"
-moves = ["toxic", "rest", "sleep-talk", "ice-beam"]
-nature = "calm"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 252, speed = 0 }
-[[leader-pryce-route-20.party]]
-pokemon_id = "baxcalibur"
-level = 71
-ability = "thermal-exchange"
-held_item = "dragon-fang"
-moves = ["dragon-dance", "icicle-crash", "glaive-rush", "earthquake"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce-route-20.party]]
-pokemon_id = "arctozolt"
-level = 71
-ability = "slush-rush"
-held_item = "life-orb"
-moves = ["bolt-beak", "icicle-crash", "freeze-dry", "low-kick"]
-nature = "lonely"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-[[leader-pryce-route-20.party]]
-pokemon_id = "glalie"
-level = 71
-ability = "ice-body"
-held_item = "glalitite"
-moves = ["fake-out", "quick-attack", "earthquake", "double-edge"]
-nature = "jolly"
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
-
 [pkmn-trainer-may-cinnabar]
 name = "May"
-trainer_class = "PkMn Trainer"
+trainer_class = "Pokémon Trainer"
 location_id = "cinnabar-island"
 [[pkmn-trainer-may-cinnabar.party]]
 pokemon_id = "solrock"
@@ -2602,7 +2494,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [leader-jasmine]
-name = "Jasmine"
+name = "Jasmine (Bronzong Team)"
 trainer_class = "Leader"
 location_id = "cinnabar-island"
 [[leader-jasmine.party]]
@@ -2661,7 +2553,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [leader-jasmine-cinnabar-island-lab]
-name = "Jasmine"
+name = "Jasmine (Forretress Team)"
 trainer_class = "Leader"
 location_id = "cinnabar-island"
 [[leader-jasmine-cinnabar-island-lab.party]]
@@ -2978,7 +2870,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [team-rocket-grunt]
-name = "Team Rocket Grunt"
+name = "Grunt I"
+trainer_class = "Team Rocket Grunt"
 location_id = "cerulean-cave"
 [[team-rocket-grunt.party]]
 pokemon_id = "golbat"
@@ -3003,7 +2896,8 @@ nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-cerulean-cave-2f]
-name = "Team Rocket Grunt"
+name = "Grunt II"
+trainer_class = "Team Rocket Grunt"
 location_id = "cerulean-cave"
 [[team-rocket-grunt-cerulean-cave-2f.party]]
 pokemon_id = "weavile"
@@ -3021,7 +2915,8 @@ nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-cerulean-cave-1f]
-name = "Team Rocket Grunt"
+name = "Grunt III"
+trainer_class = "Team Rocket Grunt"
 location_id = "cerulean-cave"
 [[team-rocket-grunt-cerulean-cave-1f.party]]
 pokemon_id = "ursaring"
@@ -3046,7 +2941,8 @@ nature = "lonely"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-73]
-name = "Team Rocket Grunt"
+name = "Grunt IV"
+trainer_class = "Team Rocket Grunt"
 location_id = "cerulean-cave"
 [[team-rocket-grunt-73.party]]
 pokemon_id = "absol"
@@ -3123,7 +3019,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [leader-bugsy-kindle-road]
-name = "Bugsy"
+name = "Bugsy (Post-Game)"
 trainer_class = "Leader"
 location_id = "kindle-road"
 [[leader-bugsy-kindle-road.party]]
@@ -3182,7 +3078,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 0 
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [leader-whitney]
-name = "Whitney"
+name = "Whitney (Post-Game)"
 trainer_class = "Leader"
 location_id = "two-island"
 [[leader-whitney.party]]
@@ -3361,7 +3257,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [leader-pryce-seafoam-islands-kyogres-chamber]
-name = "Pryce"
+name = "Pryce (Post-Game)"
 trainer_class = "Leader"
 location_id = "seafoam-islands"
 [[leader-pryce-seafoam-islands-kyogres-chamber.party]]
@@ -3538,7 +3434,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [ace-trainer-samantha]
-name = "Ace Trainer Samantha"
+name = "Samantha"
+trainer_class = "Ace Trainer"
 location_id = "pokemon-tower"
 [[ace-trainer-samantha.party]]
 pokemon_id = "torkoal"
@@ -3714,7 +3611,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [ace-trainer-nick]
-name = "Ace Trainer Nick"
+name = "Nick"
+trainer_class = "Ace Trainer"
 location_id = "berry-forest"
 [[ace-trainer-nick.party]]
 pokemon_id = "ninetales-alola"
@@ -3890,7 +3788,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [ace-trainer-barry]
-name = "Ace Trainer Barry"
+name = "Barry"
+trainer_class = "Ace Trainer"
 location_id = "berry-forest"
 [[ace-trainer-barry.party]]
 pokemon_id = "landorus-therian"
@@ -4419,7 +4318,8 @@ nature = "rash"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
 [ace-trainer-symes]
-name = "Ace Trainer Symes"
+name = "Symes"
+trainer_class = "Ace Trainer"
 location_id = "pokemon-tower"
 [[ace-trainer-symes.party]]
 pokemon_id = "rillaboom"
@@ -4687,7 +4587,8 @@ nature = "bashful"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 
 [ace-trainer-runan]
-name = "Ace Trainer Runan"
+name = "Runan"
+trainer_class = "Ace Trainer"
 location_id = "pokemon-tower"
 [[ace-trainer-runan.party]]
 pokemon_id = "krookodile"
@@ -5573,7 +5474,8 @@ nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
 [pokemaniac-mark]
-name = "Pokemaniac Mark"
+name = "Mark"
+trainer_class = "PokéManiac"
 location_id = "kanto-route-10"
 [[pokemaniac-mark.party]]
 pokemon_id = "rhyperior"
@@ -5593,7 +5495,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-herman]
-name = "Pokemaniac Herman"
+name = "Herman"
+trainer_class = "PokéManiac"
 location_id = "kanto-route-10"
 [[pokemaniac-herman.party]]
 pokemon_id = "lickitung"
@@ -5613,7 +5516,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-cooprt]
-name = "Pokemaniac Cooprt"
+name = "Cooper"
+trainer_class = "PokéManiac"
 location_id = "rock-tunnel"
 [[pokemaniac-cooprt.party]]
 pokemon_id = "mightyena"
@@ -5641,7 +5545,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-steve]
-name = "Pokemaniac Steve"
+name = "Steve"
+trainer_class = "PokéManiac"
 location_id = "rock-tunnel"
 [[pokemaniac-steve.party]]
 pokemon_id = "braixen"
@@ -5661,7 +5566,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-winston]
-name = "Pokemaniac Winston"
+name = "Winston"
+trainer_class = "PokéManiac"
 location_id = "rock-tunnel"
 [[pokemaniac-winston.party]]
 pokemon_id = "magneton"
@@ -5673,7 +5579,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-dawson]
-name = "Pokemaniac Dawson"
+name = "Dawson"
+trainer_class = "PokéManiac"
 location_id = "kanto-victory-road-2"
 [[pokemaniac-dawson.party]]
 pokemon_id = "lapras"
@@ -5701,7 +5608,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 4, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 252 }
 
 [pokemaniac-ashton]
-name = "Pokemaniac Ashton"
+name = "Ashton"
+trainer_class = "PokéManiac"
 location_id = "rock-tunnel"
 [[pokemaniac-ashton.party]]
 pokemon_id = "arctibax"
@@ -5848,7 +5756,8 @@ nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [ace-trainer-sharon]
-name = "Ace Trainer Sharon"
+name = "Sharon"
+trainer_class = "Ace Trainer"
 location_id = "berry-forest"
 [[ace-trainer-sharon.party]]
 pokemon_id = "serperior"
@@ -5906,7 +5815,8 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [ace-trainer-janny]
-name = "Ace Trainer Janny"
+name = "Janny"
+trainer_class = "Ace Trainer"
 location_id = "berry-forest"
 [[ace-trainer-janny.party]]
 pokemon_id = "pelipper"
@@ -5964,7 +5874,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [gatekeeper-owen]
-name = "Gatekeeper Owen"
+name = "Owen"
+trainer_class = "Gatekeeper"
 location_id = "berry-forest"
 [[gatekeeper-owen.party]]
 pokemon_id = "meloetta-pirouette"
@@ -6048,7 +5959,7 @@ nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [super-nerd-aavery]
-name = "Aavery"
+name = "Avery"
 trainer_class = "Super Nerd"
 location_id = "cinnabar-island"
 [[super-nerd-aavery.party]]
@@ -6081,7 +5992,8 @@ nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [ace-trainer-derek]
-name = "Ace Trainer Derek"
+name = "Derek"
+trainer_class = "Ace Trainer"
 location_id = "cinnabar-island"
 [[ace-trainer-derek.party]]
 pokemon_id = "mienshao"
@@ -6130,7 +6042,8 @@ ivs = { hp = 31, attack = 31, defense = 30, sp_atk = 31, sp_def = 30, speed = 30
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [ace-trainer-zac]
-name = "Ace Trainer Zac"
+name = "Zac"
+trainer_class = "Ace Trainer"
 location_id = "cinnabar-island"
 [[ace-trainer-zac.party]]
 pokemon_id = "nidoking"
@@ -6963,7 +6876,7 @@ nature = "quiet"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [professor-oak]
-name = "Oak"
+name = "Oak (Rematch)"
 trainer_class = "Professor"
 location_id = "pallet-town"
 [[professor-oak.party]]
@@ -7060,7 +6973,8 @@ nature = "quiet"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [ace-trainer-lucy]
-name = "Ace Trainer Lucy"
+name = "Lucy"
+trainer_class = "Ace Trainer"
 location_id = "cinnabar-island"
 [[ace-trainer-lucy.party]]
 pokemon_id = "lycanroc-midday"
@@ -7499,7 +7413,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
 
 [swimmerm-luis]
-name = "SwimmerM Luis"
+name = "Luis"
+trainer_class = "Swimmer♂"
 location_id = "cerulean-city"
 [[swimmerm-luis.party]]
 pokemon_id = "shellder"
@@ -7517,7 +7432,8 @@ nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-richard]
-name = "SwimmerM Richard"
+name = "Richard"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-richard.party]]
 pokemon_id = "dondozo"
@@ -7535,7 +7451,8 @@ nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-reece]
-name = "SwimmerM Reece"
+name = "Reece"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-reece.party]]
 pokemon_id = "seaking"
@@ -7560,7 +7477,8 @@ nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-matthew]
-name = "SwimmerM Matthew"
+name = "Matthew"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-matthew.party]]
 pokemon_id = "poliwhirl"
@@ -7578,7 +7496,8 @@ nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-douglas]
-name = "SwimmerM Douglas"
+name = "Douglas"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-douglas.party]]
 pokemon_id = "azumarill"
@@ -7610,7 +7529,8 @@ nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-david]
-name = "SwimmerM David"
+name = "David"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-david.party]]
 pokemon_id = "gyarados"
@@ -7635,7 +7555,8 @@ nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-tony]
-name = "SwimmerM Tony"
+name = "Tony"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-tony.party]]
 pokemon_id = "seadra"
@@ -7653,7 +7574,8 @@ nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-axle]
-name = "SwimmerM Axle"
+name = "Axle"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-19"
 [[swimmerm-axle.party]]
 pokemon_id = "tentacool"
@@ -7692,7 +7614,8 @@ nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-barry]
-name = "SwimmerM Barry"
+name = "Barry"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-20"
 [[swimmerm-barry.party]]
 pokemon_id = "shellder"
@@ -7710,7 +7633,8 @@ nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-dean]
-name = "SwimmerM Dean"
+name = "Dean"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-20"
 [[swimmerm-dean.party]]
 pokemon_id = "swampert"
@@ -7721,7 +7645,8 @@ nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-darrin]
-name = "SwimmerM Darrin"
+name = "Darrin"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-20"
 [[swimmerm-darrin.party]]
 pokemon_id = "seadra"
@@ -7753,7 +7678,8 @@ nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-spencer]
-name = "SwimmerM Spencer"
+name = "Spencer"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-21"
 [[swimmerm-spencer.party]]
 pokemon_id = "inteleon"
@@ -7771,7 +7697,8 @@ nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-jack]
-name = "SwimmerM Jack"
+name = "Jack"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-21"
 [[swimmerm-jack.party]]
 pokemon_id = "starmie"
@@ -7782,7 +7709,8 @@ nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-jerome]
-name = "SwimmerM Jerome"
+name = "Jerome"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-21"
 [[swimmerm-jerome.party]]
 pokemon_id = "simipour"
@@ -7800,7 +7728,8 @@ nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerm-roland]
-name = "SwimmerM Roland"
+name = "Roland"
+trainer_class = "Swimmer♂"
 location_id = "kanto-sea-route-21"
 [[swimmerm-roland.party]]
 pokemon_id = "poliwhirl"
@@ -8245,7 +8174,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [swimmerf-tiffany]
-name = "SwimmerF Tiffany"
+name = "Tiffany"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-20"
 [[swimmerf-tiffany.party]]
 pokemon_id = "lapras"
@@ -8256,7 +8186,8 @@ nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-nora]
-name = "SwimmerF Nora"
+name = "Nora"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-20"
 [[swimmerf-nora.party]]
 pokemon_id = "kingler"
@@ -8281,7 +8212,8 @@ nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-melissa]
-name = "SwimmerF Melissa"
+name = "Melissa"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-20"
 [[swimmerf-melissa.party]]
 pokemon_id = "slowking"
@@ -8337,7 +8269,8 @@ nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-anya]
-name = "SwimmerF Anya"
+name = "Anya"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-19"
 [[swimmerf-anya.party]]
 pokemon_id = "quagsire"
@@ -8376,7 +8309,8 @@ nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-alice]
-name = "SwimmerF Alice"
+name = "Alice"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-19"
 [[swimmerf-alice.party]]
 pokemon_id = "gyarados"
@@ -8394,7 +8328,8 @@ nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-connie]
-name = "SwimmerF Connie"
+name = "Connie"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-19"
 [[swimmerf-connie.party]]
 pokemon_id = "floatzel"
@@ -8419,7 +8354,8 @@ nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-shirley]
-name = "SwimmerF Shirley"
+name = "Shirley"
+trainer_class = "Swimmer♀"
 location_id = "kanto-sea-route-20"
 [[swimmerf-shirley.party]]
 pokemon_id = "poliwrath"
@@ -9025,7 +8961,8 @@ nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [ace-trainer-wilton]
-name = "Ace Trainer Wilton"
+name = "Wilton"
+trainer_class = "Ace Trainer"
 location_id = "kanto-route-18"
 [[ace-trainer-wilton.party]]
 pokemon_id = "dragapult"
@@ -9065,7 +9002,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [dragon-tamer-ramiro]
-name = "Dragon Tamer Ramiro"
+name = "Ramiro"
+trainer_class = "Dragon Tamer"
 location_id = "kanto-route-18"
 [[dragon-tamer-ramiro.party]]
 pokemon_id = "pikachu-surfing"
@@ -9465,7 +9403,7 @@ nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [rival-blue]
-name = "Blue"
+name = "Blue (Charmander, Oak's Lab)"
 trainer_class = "Rival"
 location_id = "pallet-town"
 [[rival-blue.party]]
@@ -9477,7 +9415,7 @@ nature = "modest"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-pallet-town-oaks-lab]
-name = "Blue"
+name = "Blue (Squirtle, Oak's Lab)"
 trainer_class = "Rival"
 location_id = "pallet-town"
 [[rival-blue-pallet-town-oaks-lab.party]]
@@ -9489,7 +9427,7 @@ nature = "bashful"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-328]
-name = "Blue"
+name = "Blue (Bulbasaur, Oak's Lab)"
 trainer_class = "Rival"
 location_id = "pallet-town"
 [[rival-blue-328.party]]
@@ -9889,7 +9827,7 @@ nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [scientist-parkker]
-name = "Parkker"
+name = "Parker"
 trainer_class = "Scientist"
 location_id = "silph-co"
 [[scientist-parkker.party]]
@@ -10120,7 +10058,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
 
 [team-rocket-grunt-mt-moon-b2f]
-name = "Team Rocket Grunt"
+name = "Grunt I"
+trainer_class = "Team Rocket Grunt"
 location_id = "mt-moon"
 [[team-rocket-grunt-mt-moon-b2f.party]]
 pokemon_id = "rattata"
@@ -10138,7 +10077,8 @@ nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-352]
-name = "Team Rocket Grunt"
+name = "Grunt II"
+trainer_class = "Team Rocket Grunt"
 location_id = "mt-moon"
 [[team-rocket-grunt-352.party]]
 pokemon_id = "shroodle"
@@ -10163,7 +10103,8 @@ nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-353]
-name = "Team Rocket Grunt"
+name = "Grunt III"
+trainer_class = "Team Rocket Grunt"
 location_id = "mt-moon"
 [[team-rocket-grunt-353.party]]
 pokemon_id = "stunky"
@@ -10181,7 +10122,8 @@ nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-354]
-name = "Team Rocket Grunt"
+name = "Grunt IV"
+trainer_class = "Team Rocket Grunt"
 location_id = "mt-moon"
 [[team-rocket-grunt-354.party]]
 pokemon_id = "rattata-alola"
@@ -10199,7 +10141,8 @@ nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-cerulean-city]
-name = "Team Rocket Grunt"
+name = "Grunt"
+trainer_class = "Team Rocket Grunt"
 location_id = "cerulean-city"
 [[team-rocket-grunt-cerulean-city.party]]
 pokemon_id = "persian-alola"
@@ -10235,7 +10178,8 @@ nature = "rash"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 
 [team-rocket-grunt-route-24]
-name = "Team Rocket Grunt"
+name = "Grunt"
+trainer_class = "Team Rocket Grunt"
 location_id = "kanto-route-24"
 [[team-rocket-grunt-route-24.party]]
 pokemon_id = "growlithe"
@@ -10271,7 +10215,8 @@ nature = "adamant"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
 
 [team-rocket-grunt-celadon-city-game-corner]
-name = "Team Rocket Grunt"
+name = "Grunt"
+trainer_class = "Team Rocket Grunt"
 location_id = "celadon-city"
 [[team-rocket-grunt-celadon-city-game-corner.party]]
 pokemon_id = "hypno"
@@ -10311,7 +10256,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [team-rocket-grunt-rocket-hideout-b1f]
-name = "Team Rocket Grunt"
+name = "Grunt I"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-rocket-hideout-b1f.party]]
 pokemon_id = "drowzee"
@@ -10329,7 +10275,8 @@ nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-359]
-name = "Team Rocket Grunt"
+name = "Grunt II"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-359.party]]
 pokemon_id = "raticate"
@@ -10347,7 +10294,8 @@ nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-360]
-name = "Team Rocket Grunt"
+name = "Grunt III"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-360.party]]
 pokemon_id = "ariados"
@@ -10372,7 +10320,8 @@ nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-361]
-name = "Team Rocket Grunt"
+name = "Grunt IV"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-361.party]]
 pokemon_id = "krokorok"
@@ -10404,7 +10353,8 @@ nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-362]
-name = "Team Rocket Grunt"
+name = "Grunt V"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-362.party]]
 pokemon_id = "muk-alola"
@@ -10422,7 +10372,8 @@ nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-rocket-hideout-b2f]
-name = "Team Rocket Grunt"
+name = "Grunt VI"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-rocket-hideout-b2f.party]]
 pokemon_id = "golbat"
@@ -10461,7 +10412,8 @@ nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-rocket-hideout-b3f]
-name = "Team Rocket Grunt"
+name = "Grunt VII"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-rocket-hideout-b3f.party]]
 pokemon_id = "fearow"
@@ -10486,7 +10438,8 @@ nature = "hardy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-365]
-name = "Team Rocket Grunt"
+name = "Grunt VIII"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-365.party]]
 pokemon_id = "machoke"
@@ -10504,7 +10457,8 @@ nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-rocket-hideout-b4f]
-name = "Team Rocket Grunt"
+name = "Grunt IX"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-rocket-hideout-b4f.party]]
 pokemon_id = "weezing-galar"
@@ -10544,7 +10498,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 40, sp_atk = 216, sp_def = 0, speed = 0 }
 
 [team-rocket-grunt-367]
-name = "Team Rocket Grunt"
+name = "Grunt X"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-367.party]]
 pokemon_id = "talonflame"
@@ -10584,7 +10539,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 4 }
 
 [team-rocket-grunt-368]
-name = "Team Rocket Grunt"
+name = "Grunt XI"
+trainer_class = "Team Rocket Grunt"
 location_id = "rocket-hideout"
 [[team-rocket-grunt-368.party]]
 pokemon_id = "weezing"
@@ -10602,7 +10558,8 @@ nature = "relaxed"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-pokemon-tower-7f]
-name = "Team Rocket Grunt"
+name = "Grunt I"
+trainer_class = "Team Rocket Grunt"
 location_id = "pokemon-tower"
 [[team-rocket-grunt-pokemon-tower-7f.party]]
 pokemon_id = "golbat"
@@ -10627,7 +10584,8 @@ nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-370]
-name = "Team Rocket Grunt"
+name = "Grunt II"
+trainer_class = "Team Rocket Grunt"
 location_id = "pokemon-tower"
 [[team-rocket-grunt-370.party]]
 pokemon_id = "rhydon"
@@ -10645,7 +10603,8 @@ nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-371]
-name = "Team Rocket Grunt"
+name = "Grunt III"
+trainer_class = "Team Rocket Grunt"
 location_id = "pokemon-tower"
 [[team-rocket-grunt-371.party]]
 pokemon_id = "seviper"
@@ -10677,7 +10636,8 @@ nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-2f]
-name = "Team Rocket Grunt"
+name = "Grunt I"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-2f.party]]
 pokemon_id = "marowak"
@@ -10695,7 +10655,8 @@ nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-374]
-name = "Team Rocket Grunt"
+name = "Grunt II"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-374.party]]
 pokemon_id = "golbat"
@@ -10734,7 +10695,8 @@ nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-3f]
-name = "Team Rocket Grunt"
+name = "Grunt III"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-3f.party]]
 pokemon_id = "cacturne"
@@ -10759,7 +10721,8 @@ nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-4f]
-name = "Team Rocket Grunt"
+name = "Grunt IV"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-4f.party]]
 pokemon_id = "machamp"
@@ -10777,7 +10740,8 @@ nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-377]
-name = "Team Rocket Grunt"
+name = "Grunt V"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-377.party]]
 pokemon_id = "skuntank"
@@ -10802,7 +10766,8 @@ nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-5f]
-name = "Team Rocket Grunt"
+name = "Grunt VI"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-5f.party]]
 pokemon_id = "houndstone"
@@ -10813,7 +10778,8 @@ nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-379]
-name = "Team Rocket Grunt"
+name = "Grunt VII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-379.party]]
 pokemon_id = "hypno"
@@ -10824,7 +10790,8 @@ nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-6f]
-name = "Team Rocket Grunt"
+name = "Grunt VIII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-6f.party]]
 pokemon_id = "conkeldurr"
@@ -10842,7 +10809,8 @@ nature = "serious"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-381]
-name = "Team Rocket Grunt"
+name = "Grunt IX"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-381.party]]
 pokemon_id = "corviknight"
@@ -10867,7 +10835,8 @@ nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-8f]
-name = "Team Rocket Grunt"
+name = "Grunt X"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-8f.party]]
 pokemon_id = "crawdaunt"
@@ -10899,7 +10868,8 @@ nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-7f]
-name = "Team Rocket Grunt"
+name = "Grunt XI"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-7f.party]]
 pokemon_id = "marowak-alola"
@@ -10917,7 +10887,8 @@ nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-384]
-name = "Team Rocket Grunt"
+name = "Grunt XII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-384.party]]
 pokemon_id = "sandslash"
@@ -10935,7 +10906,8 @@ nature = "jolly"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-385]
-name = "Team Rocket Grunt"
+name = "Grunt XIII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-385.party]]
 pokemon_id = "perrserker"
@@ -10967,7 +10939,8 @@ nature = "rash"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-386]
-name = "Team Rocket Grunt"
+name = "Grunt XIV"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-386.party]]
 pokemon_id = "seviper"
@@ -10992,7 +10965,8 @@ nature = "jolly"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-9f]
-name = "Team Rocket Grunt"
+name = "Grunt XV"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-9f.party]]
 pokemon_id = "sandaconda"
@@ -11017,7 +10991,8 @@ nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-388]
-name = "Team Rocket Grunt"
+name = "Grunt XVI"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-388.party]]
 pokemon_id = "golbat"
@@ -11042,7 +11017,8 @@ nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-10f]
-name = "Team Rocket Grunt"
+name = "Grunt XVII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-10f.party]]
 pokemon_id = "machamp"
@@ -11053,7 +11029,8 @@ nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-silph-co-11f]
-name = "Team Rocket Grunt"
+name = "Grunt XVIII"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-silph-co-11f.party]]
 pokemon_id = "copperajah"
@@ -11092,7 +11069,8 @@ nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [team-rocket-grunt-391]
-name = "Team Rocket Grunt"
+name = "Grunt XIX"
+trainer_class = "Team Rocket Grunt"
 location_id = "silph-co"
 [[team-rocket-grunt-391.party]]
 pokemon_id = "shedinja"
@@ -11117,7 +11095,8 @@ nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
 [ace-trainer-george]
-name = "Ace Trainer George"
+name = "George"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-george.party]]
 pokemon_id = "exeggutor-alola"
@@ -11166,7 +11145,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [ace-trainer-colby]
-name = "Ace Trainer Colby"
+name = "Colby"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-colby.party]]
 pokemon_id = "feraligatr"
@@ -11215,7 +11195,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 252, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [ace-trainer-rolando]
-name = "Ace Trainer Rolando"
+name = "Rolando"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-rolando.party]]
 pokemon_id = "cyclizar"
@@ -11264,7 +11245,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 0 }
 
 [ace-trainer-mary]
-name = "Ace Trainer Mary"
+name = "Mary"
+trainer_class = "Ace Trainer"
 location_id = "celadon-city"
 [[ace-trainer-mary.party]]
 pokemon_id = "grotle"
@@ -11308,7 +11290,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 0, defense = 0, sp_atk = 252, sp_def = 252, speed = 0 }
 
 [ace-trainer-caroline]
-name = "Ace Trainer Caroline"
+name = "Caroline"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-caroline.party]]
 pokemon_id = "bellossom"
@@ -11357,7 +11340,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 6, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [ace-trainer-alexa]
-name = "Ace Trainer Alexa"
+name = "Alexa"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-alexa.party]]
 pokemon_id = "clefable"
@@ -11406,7 +11390,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 252, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [ace-trainer-naomi]
-name = "Ace Trainer Naomi"
+name = "Naomi"
+trainer_class = "Ace Trainer"
 location_id = "kanto-victory-road-2"
 [[ace-trainer-naomi.party]]
 pokemon_id = "maushold-family-of-four"
@@ -13309,7 +13294,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 
 [sis-and-bro-lia-luc]
 name = "Lia & Luc"
-trainer_class = "Sis And Bro"
+trainer_class = "Sis and Bro"
 location_id = "kanto-sea-route-19"
 [[sis-and-bro-lia-luc.party]]
 pokemon_id = "vaporeon"
@@ -13328,7 +13313,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 
 [sis-and-bro-lil-ian]
 name = "Lil & Ian"
-trainer_class = "Sis And Bro"
+trainer_class = "Sis and Bro"
 location_id = "kanto-sea-route-21"
 [[sis-and-bro-lil-ian.party]]
 pokemon_id = "crawdaunt"
@@ -13437,8 +13422,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 252 }
 
 [aroma-lady-nikki]
-name = "Lady Nikki"
-trainer_class = "Aroma"
+name = "Nikki"
+trainer_class = "Aroma Lady"
 location_id = "bond-bridge"
 [[aroma-lady-nikki.party]]
 pokemon_id = "sableye"
@@ -13496,7 +13481,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [biker-goon]
-name = "Goon"
+name = "Goon I"
 trainer_class = "Biker"
 location_id = "three-island"
 [[biker-goon.party]]
@@ -13519,7 +13504,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [biker-goon-three-island]
-name = "Goon"
+name = "Goon II"
 trainer_class = "Biker"
 location_id = "three-island"
 [[biker-goon-three-island.party]]
@@ -13551,7 +13536,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [biker-goon-529]
-name = "Goon"
+name = "Goon III"
 trainer_class = "Biker"
 location_id = "three-island"
 [[biker-goon-529.party]]
@@ -13699,7 +13684,8 @@ nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [swimmerf-amara]
-name = "SwimmerF Amara"
+name = "Amara"
+trainer_class = "Swimmer♀"
 location_id = "treasure-beach"
 [[swimmerf-amara.party]]
 pokemon_id = "milotic"
@@ -13730,7 +13716,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [swimmerf-maria]
-name = "SwimmerF Maria"
+name = "Maria"
+trainer_class = "Swimmer♀"
 location_id = "kindle-road"
 [[swimmerf-maria.party]]
 pokemon_id = "inteleon"
@@ -13770,7 +13757,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [swimmerf-abigail]
-name = "SwimmerF Abigail"
+name = "Abigail"
+trainer_class = "Swimmer♀"
 location_id = "kindle-road"
 [[swimmerf-abigail.party]]
 pokemon_id = "azumarill"
@@ -13810,7 +13798,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 0 }
 
 [swimmerm-finn]
-name = "SwimmerM Finn"
+name = "Finn"
+trainer_class = "Swimmer♂"
 location_id = "kindle-road"
 [[swimmerm-finn.party]]
 pokemon_id = "overqwil"
@@ -13850,7 +13839,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmerm-garrett]
-name = "SwimmerM Garrett"
+name = "Garrett"
+trainer_class = "Swimmer♂"
 location_id = "kindle-road"
 [[swimmerm-garrett.party]]
 pokemon_id = "mantine-sevii"
@@ -14177,8 +14167,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [aroma-lady-violet]
-name = "Lady Violet"
-trainer_class = "Aroma"
+name = "Violet"
+trainer_class = "Aroma Lady"
 location_id = "bond-bridge"
 [[aroma-lady-violet.party]]
 pokemon_id = "flapple"
@@ -14336,7 +14326,8 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 
 [swimmerf-tisha]
-name = "SwimmerF Tisha"
+name = "Tisha"
+trainer_class = "Swimmer♀"
 location_id = "bond-bridge"
 [[swimmerf-tisha.party]]
 pokemon_id = "pelipper"
@@ -14426,7 +14417,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 0, sp_atk = 4, sp_def = 0, speed = 252 }
 
 [gatekeeper-logan]
-name = "Gatekeeper Logan"
+name = "Logan"
+trainer_class = "Gatekeeper"
 location_id = "mt-ember"
 [[gatekeeper-logan.party]]
 pokemon_id = "yanmega"
@@ -14466,7 +14458,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [pkmn-ranger-beth]
-name = "PkMn Ranger Beth"
+name = "Beth"
+trainer_class = "Pokémon Ranger"
 location_id = "mt-ember"
 [[pkmn-ranger-beth.party]]
 pokemon_id = "scizor"
@@ -14547,7 +14540,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [ghost]
-name = "Ghost"
+name = "Marowak"
+trainer_class = "Ghost"
 location_id = "pokemon-tower"
 [[ghost.party]]
 pokemon_id = "marowak-alola"
