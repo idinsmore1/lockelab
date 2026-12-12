@@ -280,9 +280,9 @@ function LocalTestLoginForm({
     <form
       method="post"
       action="/api/local/login"
-      className={compact ? "flex flex-wrap items-center gap-1.5" : "flex flex-col gap-2 sm:flex-row sm:items-end"}
+      className={compact ? "flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto" : "flex flex-col gap-2 sm:flex-row sm:items-end"}
     >
-      <div className={compact ? "flex items-center gap-1.5" : "min-w-0 flex-1 space-y-1"}>
+      <div className={compact ? "flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none" : "min-w-0 flex-1 space-y-1"}>
         <label
           htmlFor={id}
           className={compact ? "text-xs font-medium text-slate-700" : "block text-xs font-medium text-slate-700"}
@@ -297,7 +297,7 @@ function LocalTestLoginForm({
           autoComplete="off"
           disabled={disabled}
           placeholder="Enter code"
-          className={`${compact ? "min-h-[32px] w-32 px-2.5 py-1 sm:min-h-0" : "min-h-[38px] w-full px-3 py-2 sm:min-h-0"} rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+          className={`${compact ? "min-h-10 min-w-0 flex-1 px-2.5 py-1 sm:min-h-0 sm:w-40 sm:flex-none" : "min-h-10 w-full px-3 py-2 sm:min-h-0"} rounded-lg border border-slate-200 bg-white text-base sm:text-xs text-slate-900 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         />
       </div>
       <button

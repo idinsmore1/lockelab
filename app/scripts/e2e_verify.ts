@@ -404,6 +404,36 @@ async function main() {
       );
     });
 
+    await step("2b. Mobile roster and fixed navigation fit the viewport", async () => {
+      await clickButtonByText("Roster", "nav[aria-label='Workspace tabs']");
+      await waitFor(bodyHas("Active Party"), "Roster visible");
+      try {
+        for (const width of [320, 375, 402, 430]) {
+          await cdp.send("Emulation.setDeviceMetricsOverride", {
+            width, height: 800, deviceScaleFactor: 2, mobile: true,
+          }, sessionId);
+          await waitFor(`window.innerWidth === ${width}`, "Mobile viewport");
+          const fits = await evalPage<boolean>(`(() => {
+            const dock = document.querySelector('[aria-label="Mobile navigation dock"]');
+            const party = Array.from(document.querySelectorAll('main h2')).find(h => h.textContent.includes('Active Party'));
+            const grid = party?.parentElement?.parentElement?.nextElementSibling;
+            const visible = el => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.left >= -1 && r.right <= window.innerWidth + 1;
+            };
+            return document.documentElement.scrollWidth <= window.innerWidth &&
+              dock && visible(dock) && dock.getBoundingClientRect().bottom <= window.innerHeight + 1 &&
+              grid?.children.length === 6 && Array.from(grid.children).every(visible);
+          })()`);
+          assert(fits, "Roster fits at " + width + "px");
+        }
+      } finally {
+        await cdp.send("Emulation.clearDeviceMetricsOverride", {}, sessionId);
+      }
+      await evalPage(`document.querySelector('nav[aria-label="Workspace tabs"] button[title$="(E)"]').click()`);
+      await waitFor(bodyHas("Route 201"), "Returned to encounters");
+    });
+
     // 3. Navigating to LocationView (wild encounters table)
     await step("3. Navigating to LocationView (wild encounters table)", async () => {
       const clickedRoute = await evalPage<boolean>(`(() => {

@@ -147,7 +147,7 @@ export function SaveMonitorBar({
           )}
 
           {statusDetail && (
-            <span className="min-w-0 truncate text-[11px] opacity-85" title={statusDetail}>
+            <span className="min-w-0 max-w-full text-[11px] wrap-anywhere opacity-85 sm:truncate" title={statusDetail}>
               {statusDetail}
             </span>
           )}
