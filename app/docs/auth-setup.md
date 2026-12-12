@@ -65,9 +65,9 @@ Store all client secrets and the session pepper as Cloudflare Worker secrets—n
 | `DB` | D1 binding | Yes | Main D1 database (`migrations/0001_runs.sql` + `migrations/0002_auth.sql`). |
 | `CLOUD_ENABLED` | Var | Yes | Must be `"true"` in `wrangler.jsonc` / environment vars to enable `/api/*`. |
 | `AUTH_ENABLED` | Var | Optional | Set `"false"` to disable auth routes independently while keeping secrets stored. |
-| `APP_ORIGIN` | Var | Recommended | Canonical trusted origin for this environment (e.g. `https://dev-lockelab.<subdomain>.workers.dev`). |
+| `APP_ORIGIN` | Var | Required on HTTPS unless allowlisted | Canonical trusted origin for this environment (e.g. `https://dev-lockelab.<subdomain>.workers.dev`). |
 | `AUTH_ALLOWED_ORIGINS` | Var | Optional | Comma-separated list of trusted origins (merged with `APP_ORIGIN` when set). |
-| `SESSION_SECRET` | Secret | Recommended | Random 32+ byte secret used as an HMAC-SHA-256 pepper for stored session hashes. Rotating it immediately invalidates all active sessions. |
+| `SESSION_SECRET` | Secret | Required | Random 32+ byte secret used as an HMAC-SHA-256 pepper for stored session hashes. Rotating it immediately invalidates all active sessions. |
 | `GOOGLE_CLIENT_ID` | Secret/Var | Per-provider | Google OAuth client ID. |
 | `GOOGLE_CLIENT_SECRET` | Secret | Per-provider | Google OAuth client secret. |
 | `DISCORD_CLIENT_ID` | Secret/Var | Per-provider | Discord OAuth client ID. |

@@ -102,6 +102,9 @@ jobs:
     needs: verify
     if: github.ref == 'refs/heads/main'
     environment: production
+    env:
+      VITE_CLOUD_ENABLED: ${{ vars.LOCKELAB_CLOUD_ENABLED || 'false' }}
+      VITE_BACKUPS_ENABLED: ${{ vars.LOCKELAB_BACKUPS_ENABLED || 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -123,6 +126,7 @@ jobs:
           (cd app && bun install --frozen-lockfile && bun run build)
 
       - name: Apply production D1 migrations (additive, before deploy)
+        if: env.VITE_CLOUD_ENABLED == 'true'
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -139,12 +143,20 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy
+        run: |
+          if [ "$VITE_CLOUD_ENABLED" = true ]; then
+            bunx wrangler deploy
+          else
+            bunx wrangler deploy --config wrangler.static.jsonc
+          fi
 
   deploy-preview:
     needs: verify
     if: github.ref != 'refs/heads/main'
     environment: preview
+    env:
+      VITE_CLOUD_ENABLED: ${{ vars.LOCKELAB_CLOUD_ENABLED || 'false' }}
+      VITE_BACKUPS_ENABLED: ${{ vars.LOCKELAB_BACKUPS_ENABLED || 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -184,6 +196,7 @@ jobs:
           (cd app && bun install --frozen-lockfile && bun run build)
 
       - name: Apply preview D1 migrations (isolated preview DBs, before deploy)
+        if: env.VITE_CLOUD_ENABLED == 'true'
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
@@ -207,7 +220,9 @@ jobs:
         run: |
           set -euo pipefail
           preview_name="$(printf '%s' "$REF_NAME" | tr '[:upper:]/_' '[:lower:]--' | sed 's/[^a-z0-9-]/-/g; s/^-*//; s/-*$//')"
-          output="$(bunx wrangler preview --name "$preview_name" --json)"
+          config=wrangler.static.jsonc
+          if [ "$VITE_CLOUD_ENABLED" = true ]; then config=wrangler.jsonc; fi
+          output="$(bunx wrangler preview --config "$config" --name "$preview_name" --json)"
           printf '%s\n' "$output"
           preview_url="$(printf '%s' "$output" | jq -er '.preview.urls[0]' || true)"
           if [ -n "$preview_url" ]; then

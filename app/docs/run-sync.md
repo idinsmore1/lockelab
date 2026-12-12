@@ -2,7 +2,7 @@
 
 Players should be able to sign in and pick up a run on another device. When a player syncs an emulator save, the tracker should reflect the correct progress across devices.
 
-See the [ten implementation phases](#implementation-plan) for dependencies, tests and rollout. The design below is proposed for review.
+See the [ten implementation phases](#implementation-plan) for dependencies, tests and rollout. See [verification and rollout](sync-verification.md) for implementation status and remaining release checks.
 
 ## In scope
 
