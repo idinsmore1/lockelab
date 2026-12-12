@@ -255,6 +255,7 @@ export async function putRun(
       const body: RunWriteResponse = { revision: 1 };
       return jsonResponse(200, body);
     } catch (err) {
+      if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
       if (!isConstraintError(err)) throw err;
 
       // Re-check for a concurrent identical requestId that just committed.
@@ -308,12 +309,13 @@ export async function putRun(
       ).bind(requestId, revision, nextRevision, now, digest, ownerId, runId, nextRevision, requestId),
     ]);
 
-    if ((results[0]?.meta?.changes ?? 0) === 1) {
+    if ((results[0]?.meta?.changes ?? 0) > 0) {
       const body: RunWriteResponse = { revision: nextRevision };
       return jsonResponse(200, body);
     }
   } catch (err) {
-    if (!isConstraintError(err)) throw err;
+    if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
+      if (!isConstraintError(err)) throw err;
   }
 
   const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
@@ -380,7 +382,7 @@ export async function deleteRun(
       ).bind(requestId, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
     ]);
 
-    if ((results[0]?.meta?.changes ?? 0) === 1) {
+    if ((results[0]?.meta?.changes ?? 0) > 0) {
       const body: RunWriteResponse = { revision: nextRevision };
       return jsonResponse(200, body);
     }
@@ -454,7 +456,7 @@ export async function restoreRun(
       ).bind(requestId, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
     ]);
 
-    if ((results[0]?.meta?.changes ?? 0) === 1) {
+    if ((results[0]?.meta?.changes ?? 0) > 0) {
       const body: RunWriteResponse = { revision: nextRevision };
       return jsonResponse(200, body);
     }
@@ -572,7 +574,7 @@ export async function purgeRun(
       ).bind(requestId, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
     ]);
 
-    claimed = (results[0]?.meta?.changes ?? 0) === 1;
+    claimed = (results[0]?.meta?.changes ?? 0) > 0;
   } catch (err) {
     if (!isConstraintError(err)) throw err;
   }

@@ -110,7 +110,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               <code className={CODE_CHIP}>HttpOnly</code> cookies (<code className={CODE_CHIP}>SameSite=Lax</code>,{" "}
               <code className={CODE_CHIP}>Secure</code> over HTTPS) solely to bind the sign-in flow and maintain your revocable session.
               LockeLab requests minimal identity permissions (<code className={CODE_CHIP}>openid</code> for Google,{" "}
-              <code className={CODE_CHIP}>identify</code> for Discord, and public user ID only for GitHub) and stores only each provider&apos;s stable user ID linked to your LockeLab account—never your email address, password, or provider access tokens. Accounts are never merged automatically by email address.
+              <code className={CODE_CHIP}>identify</code> for Discord, and public user ID only for GitHub) and stores only each provider&apos;s stable user ID linked to your LockeLab account—never your email address, password, or provider access tokens. Accounts are never merged automatically by email address. To limit repeated sign-in attempts, the server temporarily counts requests by IP address in memory.
             </p>
           </section>
           <section>
@@ -121,12 +121,12 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               {["lockelab:runs:v1", "lockelab:tabs:v1:*", "lockelab:settings:v1", "lockelab:shortcuts-tour-seen:v1", "lockelab:cloud:*"].map((k, i) => (
                 <span key={k}>{i > 0 ? (i === 4 ? ", and " : ", ") : ""}<code className={CODE_CHIP}>{k}</code></span>
               ))}
-              ). If you sign in, synced runs and pending offline edits are cached in account-scoped{" "}
+              ). If you sign in, synced runs, pending offline edits and queued emulator backups are cached in account-scoped{" "}
               <code className={CODE_CHIP}>IndexedDB</code> so they remain isolated from guest runs and other accounts on the same device.
             </p>
             <p className="mt-2">
               <span className="font-medium text-slate-800">Local emulator save files:</span>{" "}
-              Save files you import or link for monitoring stay local to your device. LockeLab reads linked emulator files locally while open, never writes cloud updates automatically into a local save file, and never deletes local emulator files. Any save file edits are only written when you explicitly save or download from the Save Editor. You can export your runs as JSON backups or clear browser storage at any time.
+              Save files you import or link for monitoring stay local unless you enable emulator backups. LockeLab reads linked emulator files locally while open, never writes cloud updates automatically into a local save file, and never deletes local emulator files. Any save file edits are only written when you explicitly save or download from the Save Editor. You can export your runs as JSON backups or clear browser storage at any time.
             </p>
           </section>
           <section>
@@ -149,7 +149,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               <span className="font-medium text-slate-800">7-day recovery window</span> (both continue counting toward storage during recovery). You can restore them together before expiry or confirm permanent deletion sooner; after 7 days, both are permanently removed from LockeLab cloud storage.
             </p>
             <p className="mt-2">
-              Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping any pending offline edits scoped to their original account. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
+              Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping cached runs, pending offline edits and queued files scoped to their original account. This cache is not encrypted by LockeLab. On a shared computer, finish syncing and clear site data after signing out to remove local copies. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
             </p>
           </section>
           <section>

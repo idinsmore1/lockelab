@@ -1517,3 +1517,14 @@ describe("Phase 6 worker authentication", () => {
     expect(afterLogoutRuns.status).toBe(401);
   });
 });
+
+it("limits OAuth start bursts per source before writing more states", async () => {
+  const env = makeEnv(new FakeD1Database());
+  const start = (ip: string, time = 60000) => handleAuth(new Request(ORIGIN + "/api/auth/google/login", {
+    method: "POST", headers: { Origin: ORIGIN, "CF-Connecting-IP": ip },
+  }), env, { now: () => time });
+  for (let i = 0; i < 12; i++) expect((await start("192.0.2.1")).status).toBe(303);
+  expect((await start("192.0.2.1")).status).toBe(429);
+  expect((await start("192.0.2.2")).status).toBe(303);
+  expect((await start("192.0.2.1", 120000)).status).toBe(303);
+});

@@ -86,7 +86,7 @@ export async function runCleanupBatch(
       )
         .bind(row.owner_id, row.run_id)
         .run();
-      if ((del.meta?.changes ?? 0) === 1) {
+      if ((del.meta?.changes ?? 0) > 0) {
         result.deleted += 1;
       }
     } catch {
@@ -148,7 +148,7 @@ export async function runCleanupBatch(
         )
           .bind(row.owner_id, row.run_id)
           .run();
-        if ((del.meta?.changes ?? 0) === 1) {
+        if ((del.meta?.changes ?? 0) > 0) {
           result.deleted += 1;
         }
       } catch {

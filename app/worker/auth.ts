@@ -244,7 +244,7 @@ function readBoundedCredential(value: string | undefined): string | null {
 }
 
 function getProviderCredentials(env: Env, provider: AuthProvider): ProviderCredentials | null {
-  if (!env.DB || env.CLOUD_ENABLED !== "true" || (env.AUTH_ENABLED !== undefined && env.AUTH_ENABLED !== "true")) {
+  if (!env.SESSION_SECRET?.trim() || env.SESSION_SECRET.trim().length > MAX_CREDENTIAL_LENGTH || !env.DB || env.CLOUD_ENABLED !== "true" || (env.AUTH_ENABLED !== undefined && env.AUTH_ENABLED !== "true")) {
     return null;
   }
   let clientId: string | null = null;
@@ -266,7 +266,7 @@ function getProviderCredentials(env: Env, provider: AuthProvider): ProviderCrede
 }
 
 function isAuthEnabled(env: Env): boolean {
-  if (!env.DB || env.CLOUD_ENABLED !== "true" || (env.AUTH_ENABLED !== undefined && env.AUTH_ENABLED !== "true")) {
+  if (!env.SESSION_SECRET?.trim() || env.SESSION_SECRET.trim().length > MAX_CREDENTIAL_LENGTH || !env.DB || env.CLOUD_ENABLED !== "true" || (env.AUTH_ENABLED !== undefined && env.AUTH_ENABLED !== "true")) {
     return false;
   }
   return AUTH_PROVIDERS.some((provider) => getProviderCredentials(env, provider) !== null);
@@ -304,9 +304,7 @@ function isAllowedOrigin(requestUrl: URL, env: Env): boolean {
     return allowed.has(requestUrl.origin);
   }
 
-  if (requestUrl.protocol === "https:") {
-    return true;
-  }
+  if (requestUrl.protocol === "https:") return false;
   if (
     requestUrl.protocol === "http:" &&
     (requestUrl.hostname === "localhost" || requestUrl.hostname === "127.0.0.1")
@@ -558,6 +556,25 @@ async function handleLogout(
   return jsonResponse(200, { ok: true }, headers);
 }
 
+// Best-effort burst control before D1. Isolates do not share counters.
+// Rotate on access and cap the map so unique sources cannot grow it indefinitely.
+let startWindow = -1;
+const starts = new Map<string, number>();
+function allowOAuthStart(request: Request, now: number): boolean {
+  const source = request.headers.get("CF-Connecting-IP");
+  if (!source || source.length > 45) return true;
+  const minute = Math.floor(now / 60000);
+  if (minute !== startWindow) {
+    starts.clear();
+    startWindow = minute;
+  }
+  const count = starts.get(source) ?? 0;
+  if (count >= 12) return false;
+  if (!count && starts.size >= 1024) starts.delete(starts.keys().next().value!);
+  starts.set(source, count + 1);
+  return true;
+}
+
 async function handleStartOAuth(
   request: Request,
   env: Env,
@@ -583,6 +600,10 @@ async function handleStartOAuth(
   const returnTo = validateReturnTo(rawReturnTo, requestUrl);
   if (!returnTo) {
     return jsonResponse(400, { error: "invalid_return_to" });
+  }
+
+  if (!allowOAuthStart(request, nowMs)) {
+    return jsonResponse(429, { error: "too_many_login_attempts" });
   }
 
   let linkAccountId: string | null = null;

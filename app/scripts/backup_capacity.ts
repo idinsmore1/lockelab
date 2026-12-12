@@ -8,7 +8,7 @@ const folder = join(import.meta.dir, "../backup-migrations");
 const schema = readdirSync(folder).filter(name => name.endsWith(".sql")).sort()
   .map(name => readFileSync(join(folder, name), "utf8")).join("\n");
 
-for (const size of [512, 2048, 16384, 32768, 131072, 524410]) {
+for (const size of [512, 2048, 4100, 16384, 32768, 32769, 131072, 524410]) {
   const db = new Database(":memory:");
   try {
     db.exec(schema);
