@@ -41,6 +41,10 @@ function isCloudUiEnabled(): boolean {
   return import.meta.env.VITE_CLOUD_ENABLED === "true";
 }
 
+function isLocalTestLoginEnabled(): boolean {
+  return (import.meta.env.DEV || import.meta.env.MODE === "local-cloud") && import.meta.env.VITE_LOCAL_TEST_LOGIN === "true";
+}
+
 export function authFormAction(provider: AuthProviderId, action: AuthAction): string {
   return `/api/auth/${provider}/${action}`;
 }
@@ -258,6 +262,50 @@ function AuthActionForm({
     <form method="post" action={authFormAction(provider, action)} className="inline-flex">
       <button type="submit" disabled={disabled} title={title} className={className}>
         {label}
+      </button>
+    </form>
+  );
+}
+
+function LocalTestLoginForm({
+  id,
+  disabled = false,
+  compact = false,
+}: {
+  id: string;
+  disabled?: boolean;
+  compact?: boolean;
+}): ReactElement {
+  return (
+    <form
+      method="post"
+      action="/api/local/login"
+      className={compact ? "flex flex-wrap items-center gap-1.5" : "flex flex-col gap-2 sm:flex-row sm:items-end"}
+    >
+      <div className={compact ? "flex items-center gap-1.5" : "min-w-0 flex-1 space-y-1"}>
+        <label
+          htmlFor={id}
+          className={compact ? "text-xs font-medium text-slate-700" : "block text-xs font-medium text-slate-700"}
+        >
+          Local test code
+        </label>
+        <input
+          id={id}
+          name="code"
+          type="password"
+          required
+          autoComplete="off"
+          disabled={disabled}
+          placeholder="Enter code"
+          className={`${compact ? "min-h-[32px] w-32 px-2.5 py-1 sm:min-h-0" : "min-h-[38px] w-full px-3 py-2 sm:min-h-0"} rounded-lg border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={disabled}
+        className={`${compact ? "min-h-[32px] px-2.5 py-1 sm:min-h-0" : "min-h-[38px] px-3.5 py-2 sm:min-h-0"} inline-flex shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+      >
+        Sign in
       </button>
     </form>
   );
@@ -526,6 +574,7 @@ export function CloudPanel(): ReactElement | null {
 
 function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const { runs } = useRunStore();
+  const localTestLogin = isLocalTestLoginEnabled();
 
   const enrolledSet = useMemo(() => new Set(cloud.enrolled), [cloud.enrolled]);
   const conflictIds = useMemo(() => new Set(cloud.conflicts.map((c) => c.id)), [cloud.conflicts]);
@@ -548,29 +597,56 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
           </p>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-            <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-            <span>Sign in to sync runs</span>
+        {localTestLogin ? (
+          <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+                <span>Sign in to local test account</span>
+              </div>
+              <StatusPill tone="amber" size="xs">
+                Local test account
+              </StatusPill>
+            </div>
+            <p className="text-[11px] leading-relaxed text-amber-900">
+              Disposable local shared test account for development. Use the code printed by{" "}
+              <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
+                bun run dev:cloud
+              </code>
+              .
+            </p>
+            <LocalTestLoginForm id="cloud-panel-local-login-code" disabled={cloud.busy} />
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
+              account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
+              deleted.
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {AUTH_PROVIDERS.map(({ id, label }) => (
-              <AuthActionForm
-                key={id}
-                provider={id}
-                action="login"
-                label={`Continue with ${label}`}
-                disabled={cloud.busy}
-                className={`inline-flex min-h-[38px] sm:min-h-0 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
-              />
-            ))}
+        ) : (
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span>Sign in to sync runs</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {AUTH_PROVIDERS.map(({ id, label }) => (
+                <AuthActionForm
+                  key={id}
+                  provider={id}
+                  action="login"
+                  label={`Continue with ${label}`}
+                  disabled={cloud.busy}
+                  className={`inline-flex min-h-[38px] sm:min-h-0 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                />
+              ))}
+            </div>
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
+              account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
+              deleted.
+            </p>
           </div>
-          <p className="text-[11px] leading-relaxed text-slate-500">
-            Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
-            account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
-            deleted.
-          </p>
-        </div>
+        )}
       </section>
     );
   }
@@ -584,13 +660,26 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
         <div>
           <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
           <p className="mt-0.5 text-xs text-slate-500">
-            Manage synced runs, optional save backups, linked sign-in methods, and 7-day recovery.
+            {localTestLogin
+              ? "Manage synced runs, optional save backups, and 7-day recovery for the local test account."
+              : "Manage synced runs, optional save backups, linked sign-in methods, and 7-day recovery."}
           </p>
         </div>
         <StatusPill tone={accountBadge.tone} size="xs">
           {accountBadge.label}
         </StatusPill>
       </div>
+
+      {localTestLogin && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900">
+          <span>
+            Signed in to the <strong className="font-semibold">disposable local shared test account</strong>.
+          </span>
+          <StatusPill tone="amber" size="xs">
+            Local test account
+          </StatusPill>
+        </div>
+      )}
 
       {/* Sync status bar & account actions */}
       <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -720,54 +809,56 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
       </div>
 
       {/* Linked providers */}
-      <div className="space-y-2">
-        <div>
-          <h4 className="text-xs font-semibold text-slate-800">Linked Sign-In Methods</h4>
-          <p className="text-[11px] text-slate-500">
-            Link another provider to access the same runs and backup allowance. At least one method must remain linked.
-          </p>
-        </div>
-        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-          {AUTH_PROVIDERS.map(({ id, label }) => {
-            const isLinked = linkedProviders.has(id);
-            return (
-              <div key={id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2">
+      {!localTestLogin && (
+        <div className="space-y-2">
+          <div>
+            <h4 className="text-xs font-semibold text-slate-800">Linked Sign-In Methods</h4>
+            <p className="text-[11px] text-slate-500">
+              Link another provider to access the same runs and backup allowance. At least one method must remain linked.
+            </p>
+          </div>
+          <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            {AUTH_PROVIDERS.map(({ id, label }) => {
+              const isLinked = linkedProviders.has(id);
+              return (
+                <div key={id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {isLinked ? (
+                      <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                    ) : (
+                      <Unlink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-900">{label}</span>
+                    {isLinked && (
+                      <StatusPill tone="emerald" size="xs">
+                        Linked
+                      </StatusPill>
+                    )}
+                  </div>
                   {isLinked ? (
-                    <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                    <AuthActionForm
+                      provider={id}
+                      action="unlink"
+                      label="Unlink"
+                      disabled={cloud.busy || !canUnlink}
+                      title={canUnlink ? `Unlink ${label}` : "Keep at least one sign-in method linked"}
+                      className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                    />
                   ) : (
-                    <Unlink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                  )}
-                  <span className="text-xs font-semibold text-slate-900">{label}</span>
-                  {isLinked && (
-                    <StatusPill tone="emerald" size="xs">
-                      Linked
-                    </StatusPill>
+                    <AuthActionForm
+                      provider={id}
+                      action="link"
+                      label={`Link ${label}`}
+                      disabled={cloud.busy}
+                      className={`min-h-[32px] sm:min-h-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                    />
                   )}
                 </div>
-                {isLinked ? (
-                  <AuthActionForm
-                    provider={id}
-                    action="unlink"
-                    label="Unlink"
-                    disabled={cloud.busy || !canUnlink}
-                    title={canUnlink ? `Unlink ${label}` : "Keep at least one sign-in method linked"}
-                    className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
-                  />
-                ) : (
-                  <AuthActionForm
-                    provider={id}
-                    action="link"
-                    label={`Link ${label}`}
-                    disabled={cloud.busy}
-                    className={`min-h-[32px] sm:min-h-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
-                  />
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 7-day recovery */}
       <div className="space-y-2">
@@ -804,8 +895,35 @@ export function NewRunCloudAccess(): ReactElement | null {
 
 function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
   const [showRecovery, setShowRecovery] = useState(false);
+  const localTestLogin = isLocalTestLoginEnabled();
 
   if (!cloud.accountId) {
+    if (localTestLogin) {
+      return (
+        <div className="border-b border-amber-200/80 bg-amber-50/60 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-800">
+                <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+                <span className="font-semibold">Local test sign-in</span>
+                <StatusPill tone="amber" size="xs">
+                  Local test account
+                </StatusPill>
+              </div>
+              <p className="text-[11px] text-amber-900">
+                Disposable local shared test account — use the code printed by{" "}
+                <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
+                  bun run dev:cloud
+                </code>
+                .
+              </p>
+            </div>
+            <LocalTestLoginForm id="new-run-local-login-code" disabled={cloud.busy} compact />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -838,6 +956,11 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
           <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
           <span className="font-medium text-slate-800">Cloud Sync</span>
+          {localTestLogin && (
+            <StatusPill tone="amber" size="xs">
+              Local test account
+            </StatusPill>
+          )}
           <StatusPill tone={badge.tone} size="xs">
             {badge.label}
           </StatusPill>
@@ -877,6 +1000,12 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
           </button>
         </div>
       </div>
+
+      {localTestLogin && (
+        <p className="mt-1 text-[11px] text-amber-800">
+          Signed in to the disposable local shared test account.
+        </p>
+      )}
 
       {showRecovery && (
         <div className="mt-2.5 max-h-56 overflow-y-auto pr-0.5">

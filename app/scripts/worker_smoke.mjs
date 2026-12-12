@@ -2,7 +2,7 @@
 // Run from app with bun scripts/worker_smoke.mjs.
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
-import { readFileSync, readdirSync } from "node:fs";
+import { migrateLocal } from "./migrate_local.mjs";
 import { createHmac, createHash, randomBytes } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
@@ -22,13 +22,7 @@ try {
   origin = (await mf.ready).origin;
   const db = await mf.getD1Database("DB");
   const files = await mf.getD1Database("BACKUPS");
-  for (const [folder, binding] of [["migrations",db],["backup-migrations",files]]) {
-    for (const name of readdirSync(folder).filter(f => f.endsWith(".sql")).sort()) {
-      const sql = readFileSync(folder + "/" + name,"utf8").replace(/--[^\n]*/g,"");
-      const statements = sql.match(/CREATE TRIGGER[\s\S]*?END;|(?:CREATE|INSERT|ALTER)[\s\S]*?;/gi);
-      await binding.batch(statements.map(s => binding.prepare(s)));
-    }
-  }
+  await migrateLocal(db, files);
   const now = Date.now();
   await db.prepare("INSERT INTO accounts(id) VALUES ('alice')").run();
   const hash = createHmac("sha256",secret).update(token).digest("hex");

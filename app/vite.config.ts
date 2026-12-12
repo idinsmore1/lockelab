@@ -7,9 +7,13 @@ import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 
 function gameBundlesBridgePlugin(): Plugin {
+  let outDir: string;
   const sourceDir = path.resolve(__dirname, "../dist/games");
   return {
     name: "lockelab-game-bundles-bridge",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir, "games");
+    },
     configureServer(server) {
       server.middlewares.use("/games", (req, res, next) => {
         const cleanUrl = (req.url ?? "").split("?")[0].replace(/^\/+/, "");
@@ -29,7 +33,6 @@ function gameBundlesBridgePlugin(): Plugin {
     },
     closeBundle() {
       if (!existsSync(sourceDir)) return;
-      const outDir = path.resolve(__dirname, "dist/games");
       mkdirSync(outDir, { recursive: true });
       for (const entry of readdirSync(sourceDir)) {
         if (entry.endsWith(".json")) copyFileSync(path.join(sourceDir, entry), path.join(outDir, entry));
@@ -44,6 +47,7 @@ export default defineConfig({
     tailwindcss(),
     gameBundlesBridgePlugin(),
     VitePWA({
+      disable: process.env.LOCKELAB_DISPOSABLE_BUILD === "1",
       registerType: "prompt",
       includeAssets: ["icons/apple-touch-icon-180x180.png"],
       manifest: {

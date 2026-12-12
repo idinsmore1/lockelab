@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { gzipSync, gunzipSync } from "node:zlib";
+const host = "http://127.0.0.1:5174";
+const tail = process.argv.includes("--tailscale");
+const child = Bun.spawn(["bun","scripts/dev_cloud.mjs",...(tail ? ["--tailscale"] : [])], {stdout:"pipe",stderr:"inherit"});
+try {
+  let code;
+  let output = "";
+  for await (const data of child.stdout.values({preventCancel:true})) {
+    output += new TextDecoder().decode(data);
+    code = output.match(/Temporary pairing code ([0-9a-f]{16})/)?.[1];
+    if (code && (!tail || output.includes("Available within your tailnet"))) break;
+  }
+  if (!code) throw new Error("Failed to start test server");
+  const remote = tail ? output.match(/Phone (https:\/\/[a-z0-9.-]+\.ts\.net:8443)/)?.[1] : host;
+  assert(remote);
+  const call = (path,opts={},base=host) => fetch(base+path,{redirect:"manual",...opts});
+  const login = (value, origin=host, base=host) => call("/api/local/login",{method:"POST",headers:{origin},body:new URLSearchParams({code:value})},base);
+  assert.equal((await login(code,"https://example.org")).status,403);
+  assert.equal((await login("bad")).status,403);
+  assert.equal((await call("/api/runs")).status,401);
+  assert.equal((await call("/api/auth/google/login",{method:"POST"})).status,404);
+  const html = await (await call("/")).text();
+  const js = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map(m => m[1]);
+
+  const entry = (await Promise.all(js.map(async path => (await call(path)).text()))).join("");
+  const panel = entry.match(/CloudPanel-[a-zA-Z0-9_-]+\.js/)?.[0];
+  assert(panel && (await (await call("/assets/"+panel)).text()).includes("/api/local/login"),"missing pairing UI");
+  const clients = [];
+  for (let i=0;i<2;i++) {
+    const base = i === 0 ? host : remote;
+    assert.equal((await call("/games/index.json",{},base)).status,200);
+    const auth = await login(code,base,base);
+    if (base !== host) assert.match(auth.headers.get("set-cookie"), /^__Host-.*; Secure/);
+    assert.equal(auth.status,303);
+    const cookie = auth.headers.get("set-cookie").split(";")[0];
+    clients.push((path,method="GET",body,extra={}) => call("/api/"+path,{method,body,headers:{cookie,origin:base,...extra}},base));
+  }
+  const [mac,phone] = clients;
+  const session = async client => (await client("auth/session")).json();
+  const account = (await session(mac)).accountId;
+  assert(account);
+  assert.equal((await session(phone)).accountId,account);
+  const bytes = Buffer.alloc(524410,97);
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  const run = {id:"test-run",gameId:"platinum",name:"Test",createdAt:new Date().toISOString(),rules:[],encounters:{},beatenTrainers:{},lastSave:{hash}};
+  const path = "runs/test-run";
+  assert.equal((await mac(path,"PUT",JSON.stringify({run,revision:0,requestId:"create"}),{"content-type":"application/json"})).status,200);
+  assert.equal((await (await phone(path)).json()).run.name,"Test");
+  const backup = path+"/backup";
+  const upload = await mac(backup,"PUT",gzipSync(bytes),{"X-Backup-Revision":"1","X-Backup-Filename":"test.dsv","X-Backup-Format":"gen4-dsv","X-Backup-Encoding":"gzip","X-Backup-Original-Bytes":String(bytes.length),"X-Backup-Sha256":hash});
+  assert.equal(upload.status,200);
+  assert.equal((await phone(backup,"HEAD")).headers.get("X-Backup-Sha256"),hash);
+  assert.deepEqual(gunzipSync(Buffer.from(await (await phone(backup)).arrayBuffer())),bytes);
+  assert.equal((await phone("auth/logout","POST")).status,200);
+  assert.equal((await phone("runs")).status,401);
+  assert.equal((await mac("runs")).status,200);
+  console.log("Pairing, CSRF, two sessions, tracker sync, backup bytes and isolated logout passed.");
+} finally {
+  child.kill("SIGTERM");
+  await child.exited;
+}

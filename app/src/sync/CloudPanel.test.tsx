@@ -346,4 +346,75 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(authFormIdx).toBeGreaterThan(-1);
     expect(createFormIdx).toBeGreaterThan(authFormIdx);
   });
+
+  it("replaces OAuth forms with local test login POST form in both signed-out prompts when local test login is enabled in DEV", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_LOCAL_TEST_LOGIN", "true");
+    const cloud = makeCloud({ accountId: null });
+
+    for (const html of [
+      renderWithCloud(createElement(CloudPanel), cloud),
+      renderWithCloud(createElement(NewRunCloudAccess), cloud),
+    ]) {
+      expect(html).not.toContain("/api/auth/google/login");
+      expect(html).not.toContain("/api/auth/discord/login");
+      expect(html).not.toContain("/api/auth/github/login");
+      expect(html).toContain('action="/api/local/login" method="post"');
+      expect(html).toMatch(/<label[^>]*for="([^"]+)"[^>]*>[^<]+<\/label>/);
+      const labelFor = html.match(/<label[^>]*for="([^"]+)"/)?.[1];
+      expect(labelFor).toBeTruthy();
+      expect(html).toContain(`id="${labelFor}"`);
+      expect(html).toMatch(/<input[^>]*type="password"[^>]*name="code"|<input[^>]*name="code"[^>]*type="password"/);
+      expect(html).toContain('type="submit"');
+      expect(html).toContain("bun run dev:cloud");
+      expect(html).toMatch(/disposable local shared test account/i);
+    }
+  });
+
+  it("hides provider management and indicates disposable local shared test account when signed in during local test mode", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("DEV", true);
+    vi.stubEnv("VITE_LOCAL_TEST_LOGIN", "true");
+    const cloud = makeCloud({
+      accountId: "local-test-acct",
+      providers: ["google"],
+      status: "Synced",
+      deleted: [{ id: "run-del", deletedAt: Date.now() }],
+    });
+
+    const panelHtml = renderWithCloud(createElement(CloudPanel), cloud);
+    expect(panelHtml).toMatch(/disposable local shared test account/i);
+    expect(panelHtml).not.toContain("Linked Sign-In Methods");
+    expect(panelHtml).not.toContain("/api/auth/google/unlink");
+    expect(panelHtml).not.toContain("/api/auth/discord/link");
+    expect(panelHtml).not.toContain("/api/auth/github/link");
+    expect(panelHtml).toContain("Sign out");
+    expect(panelHtml).toContain("Deleted Runs (7-Day Recovery)");
+
+    const newRunHtml = renderWithCloud(createElement(NewRunCloudAccess), cloud);
+    expect(newRunHtml).toMatch(/disposable local shared test account/i);
+    expect(newRunHtml).toContain("Recover deleted (1)");
+  });
+
+  it("gates local test login strictly behind DEV even when VITE_LOCAL_TEST_LOGIN is 'true'", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_LOCAL_TEST_LOGIN", "true");
+
+    const signedOutPanel = renderWithCloud(createElement(CloudPanel), makeCloud({ accountId: null }));
+    expect(signedOutPanel).not.toContain("/api/local/login");
+    expect(signedOutPanel).toContain('action="/api/auth/google/login" method="post"');
+
+    const signedOutNewRun = renderWithCloud(createElement(NewRunCloudAccess), makeCloud({ accountId: null }));
+    expect(signedOutNewRun).not.toContain("/api/local/login");
+    expect(signedOutNewRun).toContain('action="/api/auth/google/login" method="post"');
+
+    const signedInPanel = renderWithCloud(
+      createElement(CloudPanel),
+      makeCloud({ accountId: "acct-1", providers: ["google"], status: "Synced" }),
+    );
+    expect(signedInPanel).toContain("Linked Sign-In Methods");
+    expect(signedInPanel).not.toMatch(/disposable local shared test account/i);
+  });
 });
