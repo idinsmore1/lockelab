@@ -4,6 +4,7 @@ import {
   evaluateAutoSyncReview,
   loadMonitorPref,
   readStableSaveFile,
+  rememberLinkedSave,
   saveMonitorPref,
   type SaveMonitorStatus,
 } from "../data/save/monitor";
@@ -202,12 +203,13 @@ export function useSaveMonitor({
 
   // Remember the most recently linked file name locally so reload can explain what to reconnect.
   useEffect(() => {
-    if (!linkedFileName) return;
+    if (!linkedHandle || !linkedFileName) return;
     setLastLinkedFileName(linkedFileName);
     setPermissionLostMessage(null);
     setFileMissingMessage(null);
-    saveMonitorPref(run.id, { lastLinkedFileName: linkedFileName });
-  }, [linkedFileName, run.id]);
+    const pref = rememberLinkedSave(run.id, linkedFileName, canUseNativePicker);
+    setEnabledState(pref.enabled);
+  }, [canUseNativePicker, linkedHandle, linkedFileName, run.id]);
 
   // Subscribe to cross-tab save events for this run.
   useEffect(() => {

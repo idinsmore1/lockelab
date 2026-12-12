@@ -26,6 +26,7 @@ export type SaveMonitorStatus =
 
 export interface SaveMonitorPref {
   enabled: boolean;
+  disabledByUser?: boolean;
   lastLinkedFileName: string | null;
   pausedAfterActiveDownload?: boolean;
   updatedAt: number;
@@ -46,6 +47,9 @@ function loadAllMonitorPrefs(): PersistedMonitorPrefs {
         if (typeof v.enabled !== "boolean") continue;
         out[key] = {
           enabled: v.enabled,
+          // Old records did not distinguish a disabled switch from the default.
+          disabledByUser: v.disabledByUser === true ||
+            (v.disabledByUser === undefined && !v.enabled && Boolean(v.lastLinkedFileName)),
           lastLinkedFileName: typeof v.lastLinkedFileName === "string" ? v.lastLinkedFileName : null,
           pausedAfterActiveDownload: v.pausedAfterActiveDownload === true,
           updatedAt: typeof v.updatedAt === "number" ? v.updatedAt : 0,
@@ -96,6 +100,7 @@ export function saveMonitorPref(runId: string, patch: Partial<Omit<SaveMonitorPr
   };
   const next: SaveMonitorPref = {
     enabled: patch.enabled ?? prev.enabled,
+    disabledByUser: patch.enabled === undefined ? prev.disabledByUser === true : !patch.enabled,
     lastLinkedFileName:
       patch.lastLinkedFileName !== undefined ? patch.lastLinkedFileName : prev.lastLinkedFileName,
     pausedAfterActiveDownload:
@@ -107,6 +112,13 @@ export function saveMonitorPref(runId: string, patch: Partial<Omit<SaveMonitorPr
   all[runId] = next;
   persistAllMonitorPrefs(all, runId);
   return next;
+}
+
+/** Called only after a readable handle is committed, never on file selection. */
+export function rememberLinkedSave(runId: string, fileName: string, supported: boolean): SaveMonitorPref {
+  const prev = loadMonitorPref(runId);
+  const start = supported && !prev.disabledByUser && !prev.pausedAfterActiveDownload;
+  return saveMonitorPref(runId, { lastLinkedFileName: fileName, ...(start ? { enabled: true } : {}) });
 }
 
 export function deleteMonitorPref(runId: string): void {

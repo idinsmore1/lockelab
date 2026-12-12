@@ -495,7 +495,7 @@ export function SaveImportModal({
             </div>
             {canUseNativePicker && !restored && (
               <p className="mt-2.5 text-[11px] text-slate-400">
-                Your previous linked file stays untouched until you confirm. Accepting links this file for Re-sync &amp; editing.
+                Confirming links the file for editing and watches it for changes on this device unless you’ve turned Auto-sync off.
               </p>
             )}
           </div>

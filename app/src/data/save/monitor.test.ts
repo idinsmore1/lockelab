@@ -3,7 +3,7 @@ import type { FileSystemFileHandleLike } from "../../hooks/useSaveFileHandle";
 import { loadTestBundle } from "../testBundle";
 import type { RunState } from "../../types/run";
 import { computeSha256Hex } from "./hash";
-import { evaluateAutoSyncReview, readStableSaveFile } from "./monitor";
+import { evaluateAutoSyncReview, readStableSaveFile, loadMonitorPref, rememberLinkedSave, saveMonitorPref } from "./monitor";
 import type { SaveSyncPlan } from "./reconcile";
 import type { ParsedSaveFile } from "./types";
 
@@ -315,4 +315,28 @@ describe("evaluateAutoSyncReview", () => {
     expect(evalRes.reasons.some((r) => r.includes("Save counter decreased"))).toBe(true);
     expect(evalRes.reasons.some((r) => r.includes("missing from this save"))).toBe(true);
   });
+});
+
+it("starts monitoring supported links locally, respecting the device switch and download pause", () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  try {
+    expect(loadMonitorPref("new").enabled).toBe(false);
+    // Accepting an import records this flag before React applies the handle.
+    saveMonitorPref("new", { pausedAfterActiveDownload: false });
+    expect(rememberLinkedSave("new", "game.dsv", true).enabled).toBe(true);
+    saveMonitorPref("new", { enabled: false });
+    expect(rememberLinkedSave("new", "another.dsv", true).enabled).toBe(false);
+    saveMonitorPref("new", { enabled: true });
+    expect(rememberLinkedSave("new", "another.dsv", true).enabled).toBe(true);
+    expect(rememberLinkedSave("unsupported", "game.sav", false).enabled).toBe(false);
+    saveMonitorPref("download", { pausedAfterActiveDownload: true });
+    expect(rememberLinkedSave("download", "old.sav", true).pausedAfterActiveDownload).toBe(true);
+    expect([...storage.keys()]).toEqual(["lockelab:save-monitor-prefs:v1"]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
