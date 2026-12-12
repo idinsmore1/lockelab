@@ -33,7 +33,7 @@ function pickActiveGen4Block(
   relOffset: number,
   blockSize: number,
   footerSize: number,
-): number | null {
+): { off: number; count: number } | null {
   const check = (off: number) => {
     if (off + blockSize > bytes.length) return null;
     const dataLen = blockSize - footerSize;
@@ -42,18 +42,20 @@ function pickActiveGen4Block(
   };
   const a = check(relOffset);
   const b = check(0x40000 + relOffset);
-  if (a && b) return (b.count > a.count ? b : a).off;
-  return (a ?? b)?.off ?? null;
+  if (a && b) return b.count > a.count ? b : a;
+  return a ?? b ?? null;
 }
 
-export function detectGen4Layout(bytes: Uint8Array): { layout: Gen4Layout; generalOffset: number; storageOffset: number } | null {
+export function detectGen4Layout(bytes: Uint8Array): { layout: Gen4Layout; generalOffset: number; storageOffset: number; saveCounter: number } | null {
   if (bytes.length < 0x80000) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   for (const layout of GEN4_LAYOUTS) {
-    const generalOffset = pickActiveGen4Block(bytes, view, 0, layout.generalSize, layout.footerSize);
-    if (generalOffset === null) continue;
-    const storageOffset = pickActiveGen4Block(bytes, view, layout.storageOffset, layout.storageSize, layout.footerSize);
-    if (storageOffset !== null) return { layout, generalOffset, storageOffset };
+    const general = pickActiveGen4Block(bytes, view, 0, layout.generalSize, layout.footerSize);
+    if (general === null) continue;
+    const storage = pickActiveGen4Block(bytes, view, layout.storageOffset, layout.storageSize, layout.footerSize);
+    if (storage !== null) {
+      return { layout, generalOffset: general.off, storageOffset: storage.off, saveCounter: general.count };
+    }
   }
   return null;
 }
@@ -64,7 +66,7 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     throw new SaveParseError("Could not validate Gen 4 save checksums. Make sure this is a valid DP, Platinum, or HGSS .sav/.dsv file.");
   }
 
-  const { layout, generalOffset, storageOffset } = detected;
+  const { layout, generalOffset, storageOffset, saveCounter } = detected;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const primaryBadges = countSetBits(view.getUint8(generalOffset + layout.badgesOffset));
   const kantoBadges = layout.kantoBadgesOffset !== null ? countSetBits(view.getUint8(generalOffset + layout.kantoBadgesOffset)) : 0;
@@ -77,14 +79,24 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     (b, s) => readPk45Mon(bytes, storageOffset + layout.boxDataOffset + b * layout.boxStride + s * 136, 4, false, { boxIndex: b, boxSlot: s }),
   );
 
+  const ptOff = generalOffset + layout.trainerIdOffset + 0x12;
+  const ptHours = view.getUint16(ptOff, true);
+  const ptMinutes = view.getUint8(ptOff + 2);
+  const ptSeconds = view.getUint8(ptOff + 3);
+  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+
   return {
     generation: 4,
     gameHint: layout.gameHint,
     gameHintLabel: layout.gameHintLabel,
     trainerName: decodeGen4String(view, generalOffset + layout.trainerNameOffset, 8),
     trainerId: view.getUint16(generalOffset + layout.trainerIdOffset, true),
+    secretId: view.getUint16(generalOffset + layout.trainerIdOffset + 2, true),
     trainerGender: parseGenderByte(view.getUint8(generalOffset + layout.trainerIdOffset + 8)),
     badgeCount: primaryBadges + kantoBadges,
+    saveCounter,
+    playtimeSeconds,
+    pcBoxesComplete: true,
     party,
     boxes,
     boxMeta: readBoxMeta(18, (i) => decodeGen4String(view, storageOffset + layout.boxNamesOffset + i * 40, 20)),

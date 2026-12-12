@@ -19,6 +19,7 @@ interface Gen1Layout {
   pikaFriendshipOffset: number;
   currentBoxIndexOffset: number;
   starterOffset: number;
+  playTimeOffset: number | null;
   partyOffset: number;
   currentBoxOffset: number;
   checksumOffset: number;
@@ -28,8 +29,8 @@ interface Gen1Layout {
 }
 
 const GEN1_LAYOUTS: readonly Gen1Layout[] = [
-  { region: "int", otOffset: 0x2598, badgesOffset: 0x2602, tidOffset: 0x2605, pikaFriendshipOffset: 0x271c, currentBoxIndexOffset: 0x284c, starterOffset: 0x29c3, partyOffset: 0x2f2c, currentBoxOffset: 0x30c0, checksumOffset: 0x3523, boxCount: 12, boxSlotCount: 20, stringLen: 11 },
-  { region: "jpn", otOffset: 0x2598, badgesOffset: 0x25f8, tidOffset: 0x25fb, pikaFriendshipOffset: 0x2712, currentBoxIndexOffset: 0x2842, starterOffset: 0x29b9, partyOffset: 0x2ed5, currentBoxOffset: 0x302d, checksumOffset: 0x3594, boxCount: 8, boxSlotCount: 30, stringLen: 6 },
+  { region: "int", otOffset: 0x2598, badgesOffset: 0x2602, tidOffset: 0x2605, pikaFriendshipOffset: 0x271c, currentBoxIndexOffset: 0x284c, starterOffset: 0x29c3, playTimeOffset: 0x2ced, partyOffset: 0x2f2c, currentBoxOffset: 0x30c0, checksumOffset: 0x3523, boxCount: 12, boxSlotCount: 20, stringLen: 11 },
+  { region: "jpn", otOffset: 0x2598, badgesOffset: 0x25f8, tidOffset: 0x25fb, pikaFriendshipOffset: 0x2712, currentBoxIndexOffset: 0x2842, starterOffset: 0x29b9, playTimeOffset: null, partyOffset: 0x2ed5, currentBoxOffset: 0x302d, checksumOffset: 0x3594, boxCount: 8, boxSlotCount: 30, stringLen: 6 },
 ];
 
 export function detectGen1Layout(bytes: Uint8Array): Gen1Layout | null {
@@ -130,10 +131,25 @@ export function parseGen1Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   const boxListSize = (layout.stringLen * 2 + 34) * layout.boxSlotCount + 2, halfBoxes = layout.boxCount / 2;
 
   const boxes: ParsedSavePokemon[] = [];
+  let pcBoxesComplete = true;
   for (let b = 0; b < layout.boxCount; b += 1) {
     const offset = b === currentBox ? layout.currentBoxOffset
       : boxesInitialized ? (b < halfBoxes ? 0x4000 + b * boxListSize : 0x6000 + (b - halfBoxes) * boxListSize) : null;
-    if (offset !== null) boxes.push(...parseGen12List(bytes, view, offset, layout.boxSlotCount, false, layout.stringLen, 1, identityCounts, b));
+    if (offset !== null) {
+      const rawCount = offset < bytes.length ? bytes[offset] : 0xff;
+      if (rawCount !== 0xff && rawCount > layout.boxSlotCount) pcBoxesComplete = false;
+      boxes.push(...parseGen12List(bytes, view, offset, layout.boxSlotCount, false, layout.stringLen, 1, identityCounts, b));
+    }
+  }
+
+  let playtimeSeconds: number | null = null;
+  if (layout.playTimeOffset !== null && layout.playTimeOffset + 4 <= bytes.length) {
+    const hours = bytes[layout.playTimeOffset];
+    const minutes = bytes[layout.playTimeOffset + 2];
+    const seconds = bytes[layout.playTimeOffset + 3];
+    if (minutes < 60 && seconds < 60) {
+      playtimeSeconds = hours * 3600 + minutes * 60 + seconds;
+    }
   }
 
   return {
@@ -141,7 +157,12 @@ export function parseGen1Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     gameHintLabel: isYellow ? "Gen 1 · Yellow" : "Gen 1 · Red / Blue",
     locationTable: "none",
     trainerName: decodeGen12String(bytes.subarray(layout.otOffset, layout.otOffset + layout.stringLen)),
-    trainerId: view.getUint16(layout.tidOffset, false), badgeCount: countSetBits(bytes[layout.badgesOffset]),
+    trainerId: view.getUint16(layout.tidOffset, false),
+    secretId: null,
+    badgeCount: countSetBits(bytes[layout.badgesOffset]),
+    saveCounter: null,
+    playtimeSeconds,
+    pcBoxesComplete,
     party, boxes, boxMeta: readBoxMeta(layout.boxCount, (i) => `Box ${i + 1}`), fileName,
   };
 }

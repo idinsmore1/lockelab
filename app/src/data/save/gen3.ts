@@ -157,12 +157,22 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeCount += 1;
   }
 
+  const ptHours = view.getUint16(sec0 + 0x000e, true);
+  const ptMinutes = view.getUint8(sec0 + 0x0010);
+  const ptSeconds = view.getUint8(sec0 + 0x0011);
+  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+
   return {
     generation: 3, gameHint: cfg.gameHint, gameHintLabel: cfg.label,
     trainerName: decodeGen3String(bytes.subarray(sec0, sec0 + 8)),
     trainerId: view.getUint16(sec0 + 0x000a, true),
+    secretId: view.getUint16(sec0 + 0x000c, true),
     trainerGender: parseGenderByte(view.getUint8(sec0 + 0x0008)),
-    badgeCount, party, boxes,
+    badgeCount,
+    saveCounter: activeSlot.saveIndex,
+    playtimeSeconds,
+    pcBoxesComplete: true,
+    party, boxes,
     boxMeta: readBoxMeta(14, (i) => decodeGen3String(pcBuffer.subarray(0x8344 + i * 9, 0x8344 + i * 9 + 9))),
     fileName,
   };

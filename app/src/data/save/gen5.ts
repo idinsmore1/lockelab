@@ -58,14 +58,23 @@ export function parseGen5Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     (b, s) => readPk45Mon(bytes, 0x00400 + b * 0x1000 + s * 136, 5, false, { boxIndex: b, boxSlot: s }),
   );
 
+  const ptHours = view.getUint16(GEN5_TRAINER_BLOCK + 0x24, true);
+  const ptMinutes = view.getUint8(GEN5_TRAINER_BLOCK + 0x26);
+  const ptSeconds = view.getUint8(GEN5_TRAINER_BLOCK + 0x27);
+  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+
   return {
     generation: 5,
     gameHint: variant === "b2w2" ? "black-2" : "black",
     gameHintLabel: variant === "b2w2" ? "Gen 5 · Black 2 / White 2" : "Gen 5 · Black / White",
     trainerName: decodeGen5String(view, GEN5_TRAINER_BLOCK + 0x04, 8),
     trainerId: view.getUint16(GEN5_TRAINER_BLOCK + 0x14, true),
+    secretId: view.getUint16(GEN5_TRAINER_BLOCK + 0x16, true),
     trainerGender: parseGenderByte(view.getUint8(GEN5_TRAINER_BLOCK + 0x21)),
     badgeCount: countSetBits(view.getUint8(GEN5_LAYOUTS[variant].miscOffset + 0x04)),
+    saveCounter: null,
+    playtimeSeconds,
+    pcBoxesComplete: true,
     party,
     boxes,
     boxMeta: readBoxMeta(24, (i) => decodeGen5String(view, 0x00004 + i * 40, 20)),
