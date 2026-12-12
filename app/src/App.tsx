@@ -51,6 +51,7 @@ const EncounterModal = lazyNamed(() => import("./components/EncounterModal"), "E
 const PokemonSetModal = lazyNamed(() => import("./components/PokemonSetModal"), "PokemonSetModal");
 const BossVictoryModal = lazyNamed(() => import("./components/BossVictoryModal"), "BossVictoryModal");
 const HallOfFameModal = lazyNamed(() => import("./components/HallOfFameModal"), "HallOfFameModal");
+const CloudPrompts = lazyNamed(() => import("./sync/CloudPanel"), "CloudPrompts");
 const SettingsDrawer = lazyNamed(() => import("./components/SettingsDrawer"), "SettingsDrawer");
 const KeyboardShortcutsModal = lazyNamed(D, "KeyboardShortcutsModal");
 const ShortcutsWalkthrough = lazyNamed(D, "ShortcutsWalkthrough");
@@ -831,6 +832,7 @@ function AppContent(): ReactElement {
       )}
 
       <Suspense fallback={null}>
+        {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPrompts />}
         {catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
         {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
       </Suspense>

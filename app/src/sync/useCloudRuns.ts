@@ -3,6 +3,9 @@ import { isSyncEligible } from "../data/catalog";
 import { readWithLegacyMigration, saveRaw } from "../state/storage";
 import type { PersistedRunsV1, RunState } from "../types/run";
 import { cloudEnabled, type CloudState } from "./context";
+import { clearLinkedSaveFileForRun } from "../hooks/useSaveFileHandle";
+import { saveLifecycleStore } from "../data/save/lifecycle";
+import { accountFetch } from "./accountFetch";
 import { queueBackup, flushBackup, cancelBackup } from "./pendingBackup";
 import { guests, replaceAccount } from "./projection";
 
@@ -36,7 +39,13 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
 
   const publish = useCallback((runs: RunState[]) => {
     const next = replaceAccount(latest.current, owned.current, runs);
-    owned.current = new Set(runs.map(r => r.id));
+    const ids = new Set(runs.map(r => r.id));
+    for (const key of owned.current) {
+      if (ids.has(key)) continue;
+      clearLinkedSaveFileForRun(key);
+      saveLifecycleStore.deleteRun(key);
+    }
+    owned.current = ids;
     baseline.current = runs;
     latest.current = next;
     adopt(next);
@@ -151,10 +160,12 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     const events = typeof BroadcastChannel === "function" ? new BroadcastChannel("lockelab-session") : null;
     channel.current = events;
     if (events) events.onmessage = () => reset();
+    window.addEventListener("lockelab-session-expired", reset);
     window.addEventListener("online", resume);
     window.addEventListener("focus", resume);
     void refresh();
     return () => {
+      window.removeEventListener("lockelab-session-expired", reset);
       window.removeEventListener("online", resume);
       window.removeEventListener("focus", resume);
       events?.close();
@@ -248,7 +259,8 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       await writes.current;
       if (dirty.current.size) return;
       try {
-        const response = await fetch("/api/auth/logout", { method: "POST" });
+        if (!account.current) return;
+        const response = await accountFetch(account.current, "/api/auth/logout", { method: "POST" });
         if (!response.ok) throw new Error();
         channel.current?.postMessage("logout");
         reset();

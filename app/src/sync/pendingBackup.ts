@@ -67,14 +67,15 @@ export async function flushBackup(owner: string, run: RunState, signal: AbortSig
   const item = await pending(owner, run.id);
   if (!item || signal.aborted) return;
   if (item.hash !== run.lastSave?.hash) throw new Error("Save changed on another device. Review the backup.");
-  const { uploadBackup, backupInfo } = await import("./backup");
-  const info = await backupInfo(run.id);
+  const { uploadBackup } = await import("./backup");
+  const { inspectBackup, transfer } = await import("./backupSession");
+  const inspected = await inspectBackup(owner, run.id, signal);
   if (signal.aborted || backupPreference(owner, run.id) === null) return;
-  let revision = info?.revision ?? 0;
-  if (info?.hash !== item.hash) {
+  let revision = inspected.revision;
+  if (inspected.info?.sha256 !== item.hash) {
     if (revision !== item.revision) throw new Error("The backup changed on another device.");
-    const updated = await uploadBackup(run.id, item.bytes, item.name, revision);
-    revision = updated.revision;
+    const updated = await uploadBackup(run.id, item.bytes, item.name, revision + 1, transfer(owner, signal));
+    revision = updated.backup.revision;
   }
   if (signal.aborted || backupPreference(owner, run.id) === null) return;
   setBackupPreference(owner, run.id, revision);
