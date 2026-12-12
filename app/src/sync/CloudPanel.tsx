@@ -1,0 +1,1186 @@
+import { useMemo, useState, type ReactElement } from "react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Cloud,
+  CloudOff,
+  Link2,
+  LogOut,
+  RefreshCw,
+  RotateCcw,
+  ShieldAlert,
+  Trash2,
+  Unlink,
+} from "lucide-react";
+import { ModalShell } from "../components/ModalShell";
+import { FOCUS_RING, StatusPill, ToggleSwitch, type StatusPillTone } from "../components/ui";
+import { isSyncEligible } from "../data/catalog";
+import { titleCaseSlug } from "../data/format";
+import { useRunStore } from "../state/runStore";
+import type { EncounterRecord, RunState } from "../types/run";
+import { BackupControls } from "./BackupControls";
+import { useCloud, type CloudState } from "./context";
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+export const AUTH_PROVIDERS = [
+  { id: "google", label: "Google" },
+  { id: "discord", label: "Discord" },
+  { id: "github", label: "GitHub" },
+] as const;
+
+export type AuthProviderId = (typeof AUTH_PROVIDERS)[number]["id"];
+export type AuthAction = "login" | "link" | "unlink";
+
+type CloudConflict = CloudState["conflicts"][number];
+type CloudDeletedRun = CloudState["deleted"][number];
+
+function isCloudUiEnabled(): boolean {
+  return import.meta.env.VITE_CLOUD_ENABLED === "true";
+}
+
+export function authFormAction(provider: AuthProviderId, action: AuthAction): string {
+  return `/api/auth/${provider}/${action}`;
+}
+
+function toEpochMs(ts: number): number {
+  return ts < 1e12 ? ts * 1000 : ts;
+}
+
+export function formatRecoveryExpiry(
+  deletedAt: number | null,
+  nowMs: number = Date.now(),
+): { label: string; exact: string | null; expired: boolean } {
+  if (deletedAt === null || !Number.isFinite(deletedAt)) {
+    return { label: "7-day recovery window", exact: null, expired: false };
+  }
+  const expiresAt = toEpochMs(deletedAt) + SEVEN_DAYS_MS;
+  const exact = new Date(expiresAt).toLocaleString();
+  const remaining = expiresAt - nowMs;
+  if (remaining <= 0) {
+    return { label: "Expired", exact, expired: true };
+  }
+  const totalHours = Math.floor(remaining / (60 * 60 * 1000));
+  if (totalHours < 1) {
+    return { label: "Expires in <1h", exact, expired: false };
+  }
+  if (totalHours < 24) {
+    return { label: `Expires in ${totalHours}h`, exact, expired: false };
+  }
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return {
+    label: hours > 0 ? `Expires in ${days}d ${hours}h` : `Expires in ${days}d`,
+    exact,
+    expired: false,
+  };
+}
+
+function getAccountStatusBadge(
+  status: string,
+  busy: boolean,
+  conflictCount: number,
+): { label: string; tone: StatusPillTone } {
+  if (/fail|paused|error|offline/i.test(status)) {
+    return { label: "Failed", tone: "rose" };
+  }
+  if (conflictCount > 0 || /review/i.test(status)) {
+    return { label: "Review", tone: "amber" };
+  }
+  if (busy || /pending|syncing/i.test(status)) {
+    return { label: "Pending", tone: "indigo" };
+  }
+  if (/synced/i.test(status)) {
+    return { label: "Synced", tone: "emerald" };
+  }
+  return { label: "Local", tone: "slate" };
+}
+
+function getRunStatusBadge(
+  run: RunState,
+  enrolled: ReadonlySet<string>,
+  conflictIds: ReadonlySet<string>,
+  status: string,
+  busy: boolean,
+): { label: string; tone: StatusPillTone } {
+  if (!isSyncEligible(run.gameId)) {
+    return { label: "Local only", tone: "slate" };
+  }
+  if (conflictIds.has(run.id)) {
+    return { label: "Review", tone: "amber" };
+  }
+  if (!enrolled.has(run.id)) {
+    return { label: "Local", tone: "neutral" };
+  }
+  if (/fail|paused|error|offline/i.test(status)) {
+    return { label: "Failed", tone: "rose" };
+  }
+  if (busy || /pending|syncing/i.test(status)) {
+    return { label: "Pending", tone: "indigo" };
+  }
+  return { label: "Synced", tone: "emerald" };
+}
+
+interface RunSummary {
+  caught: number;
+  party: number;
+  box: number;
+  dead: number;
+  beatenTrainers: number;
+  hasHallOfFame: boolean;
+}
+
+function summarizeRun(run: RunState): RunSummary {
+  let caught = 0;
+  let party = 0;
+  let box = 0;
+  let dead = 0;
+  for (const enc of Object.values(run.encounters)) {
+    if (enc.outcome === "caught") {
+      caught += 1;
+      if (enc.status === "party") party += 1;
+      else if (enc.status === "box") box += 1;
+      else if (enc.status === "dead") dead += 1;
+    }
+  }
+  let beatenTrainers = 0;
+  for (const tr of Object.values(run.beatenTrainers)) {
+    if (tr.beaten) beatenTrainers += 1;
+  }
+  return { caught, party, box, dead, beatenTrainers, hasHallOfFame: Boolean(run.hallOfFame) };
+}
+
+function formatEncounterShort(enc: EncounterRecord): string {
+  const species = enc.pokemonSlug ? titleCaseSlug(enc.pokemonSlug) : "Unknown";
+  const label = enc.nickname.trim() ? `${enc.nickname.trim()} (${species})` : species;
+  const lvl = enc.level !== null ? ` Lv.${enc.level}` : "";
+  return enc.outcome === "caught" ? `${label}${lvl} [${enc.status}]` : enc.outcome;
+}
+
+function encountersDiffer(a: EncounterRecord, b: EncounterRecord): boolean {
+  if (
+    a.outcome !== b.outcome ||
+    a.pokemonSlug !== b.pokemonSlug ||
+    a.nickname !== b.nickname ||
+    a.level !== b.level ||
+    a.status !== b.status ||
+    a.deathNote !== b.deathNote ||
+    (a.ability ?? null) !== (b.ability ?? null) ||
+    (a.nature ?? null) !== (b.nature ?? null) ||
+    (a.heldItem ?? null) !== (b.heldItem ?? null)
+  ) {
+    return true;
+  }
+  const movesA = a.moves ?? [];
+  const movesB = b.moves ?? [];
+  if (movesA.length !== movesB.length) return true;
+  return movesA.some((m, idx) => m !== movesB[idx]);
+}
+
+export function describeRunDifferences(local: RunState, remote: RunState): string[] {
+  const diffs: string[] = [];
+  if (local.name !== remote.name) {
+    diffs.push(`Run name: "${local.name}" on this device vs "${remote.name}" in cloud.`);
+  }
+
+  const allLocations = new Set([...Object.keys(local.encounters), ...Object.keys(remote.encounters)]);
+  for (const loc of allLocations) {
+    const l = local.encounters[loc];
+    const r = remote.encounters[loc];
+    const locName = titleCaseSlug(loc);
+    if (l && !r) {
+      diffs.push(`${locName}: ${formatEncounterShort(l)} only on this device.`);
+    } else if (!l && r) {
+      diffs.push(`${locName}: ${formatEncounterShort(r)} only in cloud.`);
+    } else if (l && r && encountersDiffer(l, r)) {
+      diffs.push(`${locName}: ${formatEncounterShort(l)} on this device vs ${formatEncounterShort(r)} in cloud.`);
+    }
+  }
+
+  const allTrainers = new Set([...Object.keys(local.beatenTrainers), ...Object.keys(remote.beatenTrainers)]);
+  let localOnlyTrainers = 0;
+  let remoteOnlyTrainers = 0;
+  for (const id of allTrainers) {
+    const lBeaten = Boolean(local.beatenTrainers[id]?.beaten);
+    const rBeaten = Boolean(remote.beatenTrainers[id]?.beaten);
+    if (lBeaten && !rBeaten) localOnlyTrainers += 1;
+    else if (!lBeaten && rBeaten) remoteOnlyTrainers += 1;
+  }
+  if (localOnlyTrainers > 0) {
+    diffs.push(
+      `${localOnlyTrainers} trainer ${localOnlyTrainers === 1 ? "victory" : "victories"} marked beaten only on this device.`,
+    );
+  }
+  if (remoteOnlyTrainers > 0) {
+    diffs.push(
+      `${remoteOnlyTrainers} trainer ${remoteOnlyTrainers === 1 ? "victory" : "victories"} marked beaten only in cloud.`,
+    );
+  }
+
+  if (Boolean(local.hallOfFame) !== Boolean(remote.hallOfFame)) {
+    diffs.push(
+      local.hallOfFame
+        ? "Hall of Fame recorded on this device but not in cloud."
+        : "Hall of Fame recorded in cloud but not on this device.",
+    );
+  }
+
+  const localOrder = (local.partyOrder ?? []).join(",");
+  const remoteOrder = (remote.partyOrder ?? []).join(",");
+  if (localOrder !== remoteOrder) {
+    diffs.push("Party order differs between this device and cloud.");
+  }
+
+  if (diffs.length === 0) {
+    diffs.push("Tracker fields match; differences may involve save revisions or metadata.");
+  }
+  return diffs;
+}
+
+function AuthActionForm({
+  provider,
+  action,
+  label,
+  disabled = false,
+  title,
+  className,
+}: {
+  provider: AuthProviderId;
+  action: AuthAction;
+  label: string;
+  disabled?: boolean;
+  title?: string;
+  className: string;
+}): ReactElement {
+  return (
+    <form method="post" action={authFormAction(provider, action)} className="inline-flex">
+      <button type="submit" disabled={disabled} title={title} className={className}>
+        {label}
+      </button>
+    </form>
+  );
+}
+
+function RunSnapshotBox({ heading, run }: { heading: string; run: RunState }): ReactElement {
+  const summary = summarizeRun(run);
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <div className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{heading}</div>
+      <div className="mt-1 truncate text-xs font-semibold text-slate-900">{run.name}</div>
+      <div className="text-[11px] text-slate-500">{titleCaseSlug(run.gameId)}</div>
+      <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-600">
+        <div>
+          <dt className="inline text-slate-400">Caught: </dt>
+          <dd className="inline font-semibold text-slate-800">{summary.caught}</dd>
+        </div>
+        <div>
+          <dt className="inline text-slate-400">Party: </dt>
+          <dd className="inline font-semibold text-slate-800">{summary.party}</dd>
+        </div>
+        <div>
+          <dt className="inline text-slate-400">Box / Dead: </dt>
+          <dd className="inline font-semibold text-slate-800">
+            {summary.box} / {summary.dead}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline text-slate-400">Trainers: </dt>
+          <dd className="inline font-semibold text-slate-800">{summary.beatenTrainers}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function ConflictCard({
+  conflict,
+  busy,
+  onResolve,
+}: {
+  conflict: CloudConflict;
+  busy: boolean;
+  onResolve: (id: string, choice: "local" | "remote" | "copy") => void;
+}): ReactElement {
+  const { local, remote } = conflict;
+  const bothPresent = Boolean(local && remote);
+  const deletedRemotely = Boolean(local && !remote);
+  const diffs = useMemo(() => (local && remote ? describeRunDifferences(local, remote) : []), [local, remote]);
+  const shownDiffs = diffs.slice(0, 8);
+  const hiddenDiffCount = Math.max(0, diffs.length - shownDiffs.length);
+  const title = local?.name ?? remote?.name ?? conflict.id;
+
+  return (
+    <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+      <div className="flex items-start gap-2.5">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold text-slate-900">{title}</div>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+            {deletedRemotely
+              ? "This run was deleted or expired in the cloud while this device had unsynced changes. Your run will not be recreated automatically—save your unsynced progress as a separate run or accept the deletion."
+              : bothPresent
+                ? "Changes on this device and in the cloud conflict. Both versions stay intact until you choose how to resolve them."
+                : "Cloud has a version of this run that differs from this device. Choose how to proceed."}
+          </p>
+        </div>
+      </div>
+
+      <div className={`grid gap-2 ${bothPresent ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+        {local && <RunSnapshotBox heading="This device (Local)" run={local} />}
+        {remote && <RunSnapshotBox heading="Cloud (Remote)" run={remote} />}
+      </div>
+
+      {bothPresent && shownDiffs.length > 0 && (
+        <div className="rounded-lg border border-amber-200/80 bg-white px-3 py-2">
+          <div className="text-[11px] font-semibold text-slate-700">Differences</div>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
+            {shownDiffs.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          {hiddenDiffCount > 0 && (
+            <p className="mt-1 text-[11px] text-slate-500">
+              …and {hiddenDiffCount} more {hiddenDiffCount === 1 ? "difference" : "differences"}.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {deletedRemotely ? (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "copy")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Save as separate run
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "remote")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Accept deletion
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "local")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep this device
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "local")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep this device
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "remote")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Use cloud version
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onResolve(conflict.id, "copy")}
+              className={`min-h-[36px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep both as separate run
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RecoveryList({
+  deleted,
+  busy,
+  onRestore,
+  onPurge,
+  compact = false,
+}: {
+  deleted: CloudDeletedRun[];
+  busy: boolean;
+  onRestore: (id: string) => void;
+  onPurge: (id: string) => void;
+  compact?: boolean;
+}): ReactElement {
+  const [confirmPurgeId, setConfirmPurgeId] = useState<string | null>(null);
+
+  if (deleted.length === 0) {
+    return (
+      <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+        No deleted cloud runs in recovery. Deleted synced runs stay recoverable here for 7 days.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {deleted.map((item) => {
+        const expiry = formatRecoveryExpiry(item.deletedAt);
+        const confirming = confirmPurgeId === item.id;
+        return (
+          <div
+            key={item.id}
+            className={`rounded-xl border border-slate-200 bg-white ${compact ? "p-2.5" : "p-3"}`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-mono text-xs font-semibold text-slate-900">{item.id}</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <StatusPill tone={expiry.expired ? "rose" : "amber"} size="xs">
+                    {expiry.label}
+                  </StatusPill>
+                  {expiry.exact && <span>({expiry.exact})</span>}
+                </div>
+              </div>
+              {!confirming && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onRestore(item.id)}
+                    className={`inline-flex min-h-[34px] sm:min-h-0 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Restore</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirmPurgeId(item.id)}
+                    className={`inline-flex min-h-[34px] sm:min-h-0 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>Delete permanently</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {confirming && (
+              <div
+                role="alert"
+                className="mt-2.5 space-y-2 rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-[11px] text-rose-800"
+              >
+                <p className="leading-relaxed">
+                  Permanently delete this cloud run and its associated cloud backup across all devices? This cannot be
+                  undone. Local emulator files on your device are never deleted.
+                </p>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmPurgeId(null)}
+                    className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmPurgeId(null);
+                      onPurge(item.id);
+                    }}
+                    className={`min-h-[32px] sm:min-h-0 rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                  >
+                    Confirm permanent delete
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Cloud sync settings panel rendered inside SettingsDrawer.
+ * Covers sign-in, provider linking/unlinking, per-run sync enrollment,
+ * BackupControls mounting for enrolled runs, conflict review, and 7-day recovery.
+ */
+export function CloudPanel(): ReactElement | null {
+  const cloud = useCloud();
+  if (!isCloudUiEnabled() || !cloud) return null;
+  return <CloudPanelBody cloud={cloud} />;
+}
+
+function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
+  const { runs } = useRunStore();
+
+  const enrolledSet = useMemo(() => new Set(cloud.enrolled), [cloud.enrolled]);
+  const conflictIds = useMemo(() => new Set(cloud.conflicts.map((c) => c.id)), [cloud.conflicts]);
+  const linkedProviders = useMemo(
+    () => new Set(cloud.providers.map((p) => p.toLowerCase())),
+    [cloud.providers],
+  );
+  const eligibleRuns = useMemo(() => runs.filter((r) => isSyncEligible(r.gameId)), [runs]);
+  const ineligibleRuns = useMemo(() => runs.filter((r) => !isSyncEligible(r.gameId)), [runs]);
+
+  const canUnlink = linkedProviders.size > 1;
+
+  if (!cloud.accountId) {
+    return (
+      <section className="space-y-3 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
+        <div>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Sign-in is optional. Keep tracking locally, or sign in to sync eligible Gen 1–7 runs across devices.
+          </p>
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+            <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+            <span>Sign in to sync runs</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {AUTH_PROVIDERS.map(({ id, label }) => (
+              <AuthActionForm
+                key={id}
+                provider={id}
+                action="login"
+                label={`Continue with ${label}`}
+                disabled={cloud.busy}
+                className={`inline-flex min-h-[38px] sm:min-h-0 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              />
+            ))}
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
+            account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
+            deleted.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const accountId = cloud.accountId;
+  const accountBadge = getAccountStatusBadge(cloud.status, cloud.busy, cloud.conflicts.length);
+
+  return (
+    <section className="space-y-4 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Manage synced runs, optional save backups, linked sign-in methods, and 7-day recovery.
+          </p>
+        </div>
+        <StatusPill tone={accountBadge.tone} size="xs">
+          {accountBadge.label}
+        </StatusPill>
+      </div>
+
+      {/* Sync status bar & account actions */}
+      <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div role="status" className="text-xs font-semibold text-slate-900">
+              {cloud.status || "Signed in"}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              {cloud.enrolled.length} synced {cloud.enrolled.length === 1 ? "run" : "runs"} · Local guest runs stay
+              separate on sign-out.
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              disabled={cloud.busy}
+              onClick={cloud.refresh}
+              className={`inline-flex min-h-[34px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${cloud.busy ? "animate-spin" : ""}`} aria-hidden="true" />
+              <span>{cloud.busy ? "Syncing…" : "Sync now"}</span>
+            </button>
+            <button
+              type="button"
+              disabled={cloud.busy}
+              onClick={cloud.logout}
+              className={`inline-flex min-h-[34px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Active sync conflicts */}
+      {cloud.conflicts.length > 0 && (
+        <div className="space-y-2" role="region" aria-label="Sync conflicts">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {cloud.conflicts.length} sync {cloud.conflicts.length === 1 ? "conflict" : "conflicts"} to review
+            </span>
+          </div>
+          {cloud.conflicts.map((conflict) => (
+            <ConflictCard key={conflict.id} conflict={conflict} busy={cloud.busy} onResolve={cloud.resolve} />
+          ))}
+        </div>
+      )}
+
+      {/* Per-run sync enrollment & backups */}
+      <div className="space-y-2">
+        <div>
+          <h4 className="text-xs font-semibold text-slate-800">Runs &amp; Emulator Backups</h4>
+          <p className="text-[11px] text-slate-500">
+            Choose which Gen 1–7 runs sync across devices. Save backups are enabled separately per synced run—removing a
+            backup never deletes its run.
+          </p>
+        </div>
+
+        {runs.length === 0 ? (
+          <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+            No runs on this device yet.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {eligibleRuns.map((run) => {
+              const isEnrolled = enrolledSet.has(run.id);
+              const badge = getRunStatusBadge(run, enrolledSet, conflictIds, cloud.status, cloud.busy);
+              return (
+                <div key={run.id} className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-xs font-semibold text-slate-900">{run.name}</span>
+                        <StatusPill tone={badge.tone} size="xs">
+                          {badge.label}
+                        </StatusPill>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">
+                        {titleCaseSlug(run.gameId)} ·{" "}
+                        {isEnrolled
+                          ? "Synced with your account across devices."
+                          : "Local only on this device."}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <ToggleSwitch
+                        checked={isEnrolled}
+                        ariaLabel={`${isEnrolled ? "Disable" : "Enable"} cloud sync for ${run.name}`}
+                        onChange={(next) => {
+                          if (cloud.busy) return;
+                          if (next) cloud.enable([run.id]);
+                          else cloud.disable(run.id);
+                        }}
+                      />
+                    </div>
+                  </div>
+                  {isEnrolled && <BackupControls accountId={accountId} run={run} />}
+                </div>
+              );
+            })}
+
+            {ineligibleRuns.length > 0 && (
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                  <CloudOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Local-only runs (Gen 8–9 not eligible for cloud sync)</span>
+                </div>
+                <ul className="space-y-1">
+                  {ineligibleRuns.map((run) => (
+                    <li key={run.id} className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                      <span className="truncate">
+                        {run.name} <span className="text-[11px] text-slate-400">({titleCaseSlug(run.gameId)})</span>
+                      </span>
+                      <StatusPill tone="slate" size="xs">
+                        Local only
+                      </StatusPill>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Linked providers */}
+      <div className="space-y-2">
+        <div>
+          <h4 className="text-xs font-semibold text-slate-800">Linked Sign-In Methods</h4>
+          <p className="text-[11px] text-slate-500">
+            Link another provider to access the same runs and backup allowance. At least one method must remain linked.
+          </p>
+        </div>
+        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          {AUTH_PROVIDERS.map(({ id, label }) => {
+            const isLinked = linkedProviders.has(id);
+            return (
+              <div key={id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  {isLinked ? (
+                    <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Unlink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  )}
+                  <span className="text-xs font-semibold text-slate-900">{label}</span>
+                  {isLinked && (
+                    <StatusPill tone="emerald" size="xs">
+                      Linked
+                    </StatusPill>
+                  )}
+                </div>
+                {isLinked ? (
+                  <AuthActionForm
+                    provider={id}
+                    action="unlink"
+                    label="Unlink"
+                    disabled={cloud.busy || !canUnlink}
+                    title={canUnlink ? `Unlink ${label}` : "Keep at least one sign-in method linked"}
+                    className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                  />
+                ) : (
+                  <AuthActionForm
+                    provider={id}
+                    action="link"
+                    label={`Link ${label}`}
+                    disabled={cloud.busy}
+                    className={`min-h-[32px] sm:min-h-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 7-day recovery */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h4 className="text-xs font-semibold text-slate-800">Deleted Runs (7-Day Recovery)</h4>
+            <p className="text-[11px] text-slate-500">
+              Deleting a synced run hides it on all devices for 7 days and keeps its cloud backup recoverable together.
+              Local emulator files are never deleted.
+            </p>
+          </div>
+          {cloud.deleted.length > 0 && (
+            <StatusPill tone="amber" size="xs">
+              {cloud.deleted.length}
+            </StatusPill>
+          )}
+        </div>
+        <RecoveryList deleted={cloud.deleted} busy={cloud.busy} onRestore={cloud.restore} onPurge={cloud.purge} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Compact sign-in and 7-day recovery access strip for NewRunModal.
+ * Intended to be rendered in ModalShell's `subHeader` (outside the run-creation <form>)
+ * so same-origin auth POST forms are never nested inside another <form>.
+ */
+export function NewRunCloudAccess(): ReactElement | null {
+  const cloud = useCloud();
+  if (!isCloudUiEnabled() || !cloud) return null;
+  return <NewRunCloudAccessBody cloud={cloud} />;
+}
+
+function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
+  const [showRecovery, setShowRecovery] = useState(false);
+
+  if (!cloud.accountId) {
+    return (
+      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs text-slate-700">
+            <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+            <span>Already tracking on another device? Sign in to load your synced runs:</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {AUTH_PROVIDERS.map(({ id, label }) => (
+              <AuthActionForm
+                key={id}
+                provider={id}
+                action="login"
+                label={label}
+                disabled={cloud.busy}
+                className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const badge = getAccountStatusBadge(cloud.status, cloud.busy, cloud.conflicts.length);
+
+  return (
+    <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+          <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+          <span className="font-medium text-slate-800">Cloud Sync</span>
+          <StatusPill tone={badge.tone} size="xs">
+            {badge.label}
+          </StatusPill>
+          {cloud.conflicts.length > 0 && (
+            <StatusPill tone="amber" size="xs">
+              {cloud.conflicts.length} {cloud.conflicts.length === 1 ? "conflict" : "conflicts"}
+            </StatusPill>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={cloud.busy}
+            onClick={cloud.refresh}
+            className={`inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+          >
+            <RefreshCw className={`h-3 w-3 ${cloud.busy ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>Sync</span>
+          </button>
+          <button
+            type="button"
+            aria-expanded={showRecovery}
+            onClick={() => setShowRecovery((prev) => !prev)}
+            className={`inline-flex min-h-[32px] sm:min-h-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+              cloud.deleted.length > 0
+                ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>Recover deleted ({cloud.deleted.length})</span>
+            {showRecovery ? (
+              <ChevronUp className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3 w-3" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {showRecovery && (
+        <div className="mt-2.5 max-h-56 overflow-y-auto pr-0.5">
+          <RecoveryList
+            deleted={cloud.deleted}
+            busy={cloud.busy}
+            onRestore={cloud.restore}
+            onPurge={cloud.purge}
+            compact
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Global cloud prompts mounted by parent (App):
+ * - First sign-in eligible run selector (preselected, deselectable before upload)
+ * - New-run opt-in reminder ("Keep local" / "Enable sync" + "Don't show again")
+ * - Conflict resolution modal (with minimize pill so player can inspect tracker first)
+ */
+export function CloudPrompts(): ReactElement | null {
+  const cloud = useCloud();
+  if (!isCloudUiEnabled() || !cloud || !cloud.accountId) return null;
+  return <CloudPromptsBody cloud={cloud} />;
+}
+
+function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null {
+  const [selectionState, setSelectionState] = useState<{ key: string; ids: Set<string> }>({
+    key: "",
+    ids: new Set(),
+  });
+  const [suppressState, setSuppressState] = useState<{ key: string; value: boolean }>({
+    key: "",
+    value: false,
+  });
+  const [minimizedConflictKey, setMinimizedConflictKey] = useState<string | null>(null);
+
+  const eligiblePromptRuns = useMemo(
+    () => (cloud.prompt ?? []).filter((r) => isSyncEligible(r.gameId)),
+    [cloud.prompt],
+  );
+  const promptKey = useMemo(
+    () => `${cloud.first ? "first" : "new"}:${eligiblePromptRuns.map((r) => r.id).join("|")}`,
+    [cloud.first, eligiblePromptRuns],
+  );
+  const conflictKey = useMemo(
+    () => cloud.conflicts.map((c) => c.id).join("|"),
+    [cloud.conflicts],
+  );
+
+  // 1. First sign-in selector or new-run opt-in reminder
+  if (eligiblePromptRuns.length > 0) {
+    if (cloud.first) {
+      const selectedIds =
+        selectionState.key === promptKey
+          ? selectionState.ids
+          : new Set(eligiblePromptRuns.map((r) => r.id));
+
+      const setSelected = (next: Set<string>): void => {
+        setSelectionState({ key: promptKey, ids: next });
+      };
+
+      const toggleRun = (id: string): void => {
+        const next = new Set(selectedIds);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        setSelected(next);
+      };
+
+      const handleConfirm = (): void => {
+        if (selectedIds.size === 0) {
+          cloud.dismiss(false);
+          return;
+        }
+        cloud.enable(Array.from(selectedIds));
+      };
+
+      return (
+        <ModalShell
+          isOpen
+          onClose={() => cloud.dismiss(false)}
+          maxWidthClass="max-w-lg"
+          titleId="cloud-first-signin-title"
+          title="Choose runs to sync"
+          subtitle="Select which eligible local runs to upload to your account. Excluded runs stay local on this device."
+          closeLabel="Keep all runs local"
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => cloud.dismiss(false)}
+                className={`min-h-[38px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+              >
+                Keep all local
+              </button>
+              <button
+                type="button"
+                disabled={cloud.busy}
+                onClick={handleConfirm}
+                className={`min-h-[38px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              >
+                {selectedIds.size > 0
+                  ? `Sync selected (${selectedIds.size})`
+                  : "Continue without syncing"}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-slate-700">
+                Eligible Gen 1–7 local runs ({eligiblePromptRuns.length})
+              </span>
+              <div className="flex items-center gap-2 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set(eligiblePromptRuns.map((r) => r.id)))}
+                  className="font-medium text-indigo-700 hover:underline cursor-pointer"
+                >
+                  Select all
+                </button>
+                <span className="text-slate-300">·</span>
+                <button
+                  type="button"
+                  onClick={() => setSelected(new Set())}
+                  className="font-medium text-slate-600 hover:underline cursor-pointer"
+                >
+                  Deselect all
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {eligiblePromptRuns.map((run) => {
+                const checked = selectedIds.has(run.id);
+                return (
+                  <label
+                    key={run.id}
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 transition ${
+                      checked
+                        ? "border-indigo-200 bg-indigo-50/50"
+                        : "border-slate-200 bg-white hover:bg-slate-50"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleRun(run.id)}
+                        className="h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold text-slate-900">{run.name}</span>
+                        <span className="block text-[11px] text-slate-500">{titleCaseSlug(run.gameId)}</span>
+                      </span>
+                    </span>
+                    {checked && (
+                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              You can change sync choices anytime in Settings. Emulator save file backups stay off by default and
+              require a separate opt-in.
+            </p>
+          </div>
+        </ModalShell>
+      );
+    }
+
+    // New-run opt-in reminder
+    const dontShowAgain = suppressState.key === promptKey ? suppressState.value : false;
+    const setDontShowAgain = (value: boolean): void => {
+      setSuppressState({ key: promptKey, value });
+    };
+
+    const handleEnableNewRuns = (): void => {
+      cloud.enable(eligiblePromptRuns.map((r) => r.id));
+      if (dontShowAgain) {
+        cloud.dismiss(true);
+      }
+    };
+
+    return (
+      <ModalShell
+        isOpen
+        onClose={() => cloud.dismiss(dontShowAgain)}
+        maxWidthClass="max-w-md"
+        titleId="cloud-new-run-prompt-title"
+        title="Enable cloud sync for this run?"
+        subtitle="New runs start local even while signed in."
+        closeLabel="Keep local"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => cloud.dismiss(dontShowAgain)}
+              className={`min-h-[38px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep local
+            </button>
+            <button
+              type="button"
+              disabled={cloud.busy}
+              onClick={handleEnableNewRuns}
+              className={`min-h-[38px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Enable sync
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-3.5">
+          <div className="space-y-1.5">
+            {eligiblePromptRuns.map((run) => (
+              <div
+                key={run.id}
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+              >
+                <span className="truncate text-xs font-semibold text-slate-900">{run.name}</span>
+                <span className="shrink-0 text-[11px] text-slate-500">{titleCaseSlug(run.gameId)}</span>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-xs leading-relaxed text-slate-600">
+            Syncing keeps tracker progress updated across your devices. Emulator save backups stay off unless you opt in
+            separately in Settings.
+          </p>
+
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5">
+            <input
+              type="checkbox"
+              checked={dontShowAgain}
+              onChange={(e) => setDontShowAgain(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+            />
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold text-slate-900">Don&apos;t show again</span>
+              <span className="block text-[11px] text-slate-500">
+                Future new runs will stay local. You can enable sync anytime in Settings.
+              </span>
+            </span>
+          </label>
+        </div>
+      </ModalShell>
+    );
+  }
+
+  // 2. Conflict resolution prompt
+  if (cloud.conflicts.length > 0) {
+    const activeConflict = cloud.conflicts[0];
+    const isMinimized = minimizedConflictKey === conflictKey;
+
+    if (isMinimized) {
+      return (
+        <div className="fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] z-[54] md:bottom-4">
+          <button
+            type="button"
+            onClick={() => setMinimizedConflictKey(null)}
+            className={`inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 shadow-lg transition hover:bg-amber-100 cursor-pointer ${FOCUS_RING}`}
+          >
+            <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            <span>
+              Review sync {cloud.conflicts.length === 1 ? "conflict" : `conflicts (${cloud.conflicts.length})`}
+            </span>
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <ModalShell
+        isOpen
+        onClose={() => setMinimizedConflictKey(conflictKey)}
+        maxWidthClass="max-w-xl"
+        titleId="cloud-conflict-modal-title"
+        eyebrow={
+          cloud.conflicts.length > 1 ? `Conflict 1 of ${cloud.conflicts.length}` : "Cloud Sync Conflict"
+        }
+        title="Review conflicting run changes"
+        subtitle="Tracker data and cloud backups stay unchanged until you pick an option."
+        closeLabel="Decide later"
+        footer={
+          <button
+            type="button"
+            onClick={() => setMinimizedConflictKey(conflictKey)}
+            className={`min-h-[38px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+          >
+            Decide later
+          </button>
+        }
+      >
+        <ConflictCard conflict={activeConflict} busy={cloud.busy} onResolve={cloud.resolve} />
+      </ModalShell>
+    );
+  }
+
+  return null;
+}

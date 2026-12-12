@@ -3,6 +3,7 @@ import { Check, Upload } from "lucide-react";
 import { formatGameDisplayName, groupCatalogByGeneration } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { getGameLogoUrl } from "../data/sprites";
+import { NewRunCloudAccess } from "../sync/CloudPanel";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -154,6 +155,7 @@ export function NewRunModal({
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
       subtitle="Choose a game to load its Pokédex, routes, and trainers into your workspace."
+      subHeader={import.meta.env.VITE_CLOUD_ENABLED === "true" ? <NewRunCloudAccess /> : undefined}
       onSubmit={handleSubmit}
       bodyClassName="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
       footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4"

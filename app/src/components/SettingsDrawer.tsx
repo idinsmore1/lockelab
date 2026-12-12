@@ -3,6 +3,7 @@ import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor,
 import { KOFI_URL } from "../data/feedback";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { ACCENTS, THEMES, useSettingsStore, type RunLayoutMode, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
+import { CloudPanel } from "../sync/CloudPanel";
 import { ModalShell } from "./ModalShell";
 import type { WorkspaceMode } from "./TopBar";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
@@ -211,6 +212,8 @@ export function SettingsDrawer({
           ))}
         </div>
       </section>
+
+      {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPanel />}
 
       <section className="space-y-2.5 border-t border-slate-200 pt-5">
         <SectionHead title="Run Tabs & Layout" subtitle="Split Boss Fights into their own pinned tab, or combine them with Encounters in a single Run tab." />

@@ -1,0 +1,348 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GameCatalogEntry } from "../types/bundle";
+import type { RunState } from "../types/run";
+import { CloudContext, type CloudState } from "./context";
+
+const mockRuns: RunState[] = [];
+
+vi.mock("../state/runStore", () => ({
+  useRunStore: () => ({ runs: mockRuns }),
+}));
+
+vi.mock("./BackupControls", () => ({
+  BackupControls: ({ accountId, run }: { accountId: string; run: RunState }) =>
+    createElement("div", { "data-testid": `backup-controls:${accountId}:${run.id}` }, `BackupControls(${run.id})`),
+}));
+
+import { NewRunModal } from "../components/NewRunModal";
+import {
+  CloudPanel,
+  CloudPrompts,
+  NewRunCloudAccess,
+  authFormAction,
+  describeRunDifferences,
+  formatRecoveryExpiry,
+} from "./CloudPanel";
+
+function makeRun(overrides: Partial<RunState> = {}): RunState {
+  return {
+    id: "run-1",
+    name: "Platinum Run 1",
+    gameId: "platinum",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    rules: ["first-encounter"],
+    encounters: {
+      "route-201": {
+        locationId: "route-201",
+        outcome: "caught",
+        pokemonSlug: "starly",
+        nickname: "Birb",
+        level: 5,
+        status: "party",
+        deathNote: "",
+        caughtAt: "2026-01-01T00:10:00.000Z",
+      },
+    },
+    beatenTrainers: {
+      roark: { beaten: true },
+    },
+    ...overrides,
+  };
+}
+
+function makeCloud(overrides: Partial<CloudState> = {}): CloudState {
+  return {
+    accountId: null,
+    providers: [],
+    status: "Local only",
+    busy: false,
+    enrolled: [],
+    deleted: [],
+    conflicts: [],
+    enable: vi.fn(),
+    disable: vi.fn(),
+    resolve: vi.fn(),
+    restore: vi.fn(),
+    purge: vi.fn(),
+    refresh: vi.fn(),
+    logout: vi.fn(),
+    prompt: null,
+    dismiss: vi.fn(),
+    first: false,
+    ...overrides,
+  };
+}
+
+function renderWithCloud(node: ReturnType<typeof createElement>, cloud: CloudState | undefined): string {
+  return renderToStaticMarkup(createElement(CloudContext.Provider, { value: cloud }, node));
+}
+
+describe("CloudPanel helpers", () => {
+  it("builds same-origin auth form actions for all providers and verbs", () => {
+    expect(authFormAction("google", "login")).toBe("/api/auth/google/login");
+    expect(authFormAction("github", "link")).toBe("/api/auth/github/link");
+    expect(authFormAction("discord", "unlink")).toBe("/api/auth/discord/unlink");
+  });
+
+  it("formats 7-day recovery expiry for ms, unix seconds, expired, and null", () => {
+    const now = Date.UTC(2026, 6, 10, 12, 0, 0);
+    const twoDaysAgoMs = now - 2 * 24 * 60 * 60 * 1000;
+    expect(formatRecoveryExpiry(twoDaysAgoMs, now)).toMatchObject({ label: "Expires in 5d", expired: false });
+
+    const sixDaysAgoSec = Math.floor((now - (6 * 24 + 20) * 60 * 60 * 1000) / 1000);
+    expect(formatRecoveryExpiry(sixDaysAgoSec, now)).toMatchObject({ label: "Expires in 4h", expired: false });
+
+    const eightDaysAgoMs = now - 8 * 24 * 60 * 60 * 1000;
+    expect(formatRecoveryExpiry(eightDaysAgoMs, now)).toMatchObject({ label: "Expired", expired: true });
+
+    expect(formatRecoveryExpiry(null, now)).toEqual({
+      label: "7-day recovery window",
+      exact: null,
+      expired: false,
+    });
+  });
+
+  it("describes meaningful differences between conflicting run snapshots", () => {
+    const local = makeRun({ name: "Platinum Local" });
+    const remote = makeRun({
+      name: "Platinum Cloud",
+      encounters: {
+        "route-201": {
+          ...local.encounters["route-201"],
+          nickname: "Sky",
+          level: 14,
+        },
+        "route-202": {
+          locationId: "route-202",
+          outcome: "caught",
+          pokemonSlug: "shinx",
+          nickname: "Spark",
+          level: 4,
+          status: "box",
+          deathNote: "",
+          caughtAt: "2026-01-01T00:20:00.000Z",
+        },
+      },
+      beatenTrainers: { roark: { beaten: true }, gardenia: { beaten: true } },
+    });
+
+    const diffs = describeRunDifferences(local, remote);
+    expect(diffs.some((d) => d.includes("Platinum Local") && d.includes("Platinum Cloud"))).toBe(true);
+    expect(diffs.some((d) => d.includes("Birb") && d.includes("Sky"))).toBe(true);
+    expect(diffs.some((d) => d.includes("Spark") && d.includes("only in cloud"))).toBe(true);
+    expect(diffs.some((d) => d.includes("1 trainer victory marked beaten only in cloud"))).toBe(true);
+  });
+});
+
+describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
+  beforeEach(() => {
+    mockRuns.length = 0;
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("renders nothing when VITE_CLOUD_ENABLED is not 'true' or context is undefined", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "false");
+    const cloud = makeCloud({ accountId: "acct-1", providers: ["google"] });
+    expect(renderWithCloud(createElement(CloudPanel), cloud)).toBe("");
+    expect(renderWithCloud(createElement(CloudPrompts), cloud)).toBe("");
+    expect(renderWithCloud(createElement(NewRunCloudAccess), cloud)).toBe("");
+
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    expect(renderWithCloud(createElement(CloudPanel), undefined)).toBe("");
+    expect(renderWithCloud(createElement(CloudPrompts), undefined)).toBe("");
+    expect(renderWithCloud(createElement(NewRunCloudAccess), undefined)).toBe("");
+  });
+
+  it("renders same-origin login POST forms for Google, Discord, and GitHub when signed out", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const cloud = makeCloud({ accountId: null });
+
+    const panelHtml = renderWithCloud(createElement(CloudPanel), cloud);
+    expect(panelHtml).toContain('action="/api/auth/google/login" method="post"');
+    expect(panelHtml).toContain('action="/api/auth/discord/login" method="post"');
+    expect(panelHtml).toContain('action="/api/auth/github/login" method="post"');
+
+    const newRunHtml = renderWithCloud(createElement(NewRunCloudAccess), cloud);
+    expect(newRunHtml).toContain('action="/api/auth/google/login" method="post"');
+    expect(newRunHtml).toContain('action="/api/auth/discord/login" method="post"');
+    expect(newRunHtml).toContain('action="/api/auth/github/login" method="post"');
+
+    expect(renderWithCloud(createElement(CloudPrompts), cloud)).toBe("");
+  });
+
+  it("renders enrolled runs with BackupControls, filters ineligible Gen 8-9 runs, and protects last linked provider", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const enrolledRun = makeRun({ id: "run-plat", name: "Platinum Synced", gameId: "platinum" });
+    const romHackRun = makeRun({ id: "run-rr", name: "Radical Red Local", gameId: "radical-red" });
+    const gen9Run = makeRun({ id: "run-sv", name: "Scarlet Local", gameId: "scarlet" });
+    mockRuns.push(enrolledRun, romHackRun, gen9Run);
+
+    const cloud = makeCloud({
+      accountId: "acct-42",
+      providers: ["google"],
+      status: "Synced",
+      enrolled: ["run-plat"],
+      deleted: [{ id: "run-old", deletedAt: Date.now() - 24 * 60 * 60 * 1000 }],
+    });
+
+    const html = renderWithCloud(createElement(CloudPanel), cloud);
+    expect(html).toContain("Platinum Synced");
+    expect(html).toContain('data-testid="backup-controls:acct-42:run-plat"');
+    expect(html).toContain("Radical Red Local");
+    expect(html).toContain('aria-label="Enable cloud sync for Radical Red Local"');
+    expect(html).not.toContain('data-testid="backup-controls:acct-42:run-rr"');
+    expect(html).toContain("Scarlet Local");
+    expect(html).toContain("Gen 8–9 not eligible for cloud sync");
+    expect(html).not.toContain('aria-label="Enable cloud sync for Scarlet Local"');
+    expect(html).not.toContain('data-testid="backup-controls:acct-42:run-sv"');
+
+    // Only one linked provider -> unlink button disabled; others offer link
+    expect(html).toMatch(/action="\/api\/auth\/google\/unlink"[^>]*><button[^>]*disabled=""/);
+    expect(html).toContain('action="/api/auth/discord/link"');
+    expect(html).toContain('action="/api/auth/github/link"');
+
+    // 7-day recovery entry
+    expect(html).toContain("run-old");
+    expect(html).toContain("Restore");
+    expect(html).toContain("Delete permanently");
+  });
+
+  it("enables unlink when multiple providers are linked", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const cloud = makeCloud({
+      accountId: "acct-42",
+      providers: ["google", "github"],
+      status: "Synced",
+    });
+
+    const html = renderWithCloud(createElement(CloudPanel), cloud);
+    expect(html).toContain('action="/api/auth/google/unlink"');
+    expect(html).toContain('action="/api/auth/github/unlink"');
+    expect(html).not.toMatch(/action="\/api\/auth\/google\/unlink"[^>]*><button[^>]*disabled=""/);
+  });
+
+  it("renders first sign-in selector with eligible runs preselected and excludes Gen 8-9 runs", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const eligible = makeRun({ id: "run-1", name: "FireRed Run", gameId: "firered" });
+    const ineligible = makeRun({ id: "run-2", name: "Violet Run", gameId: "violet" });
+    const cloud = makeCloud({
+      accountId: "acct-1",
+      providers: ["google"],
+      first: true,
+      prompt: [eligible, ineligible],
+    });
+
+    const html = renderWithCloud(createElement(CloudPrompts), cloud);
+    expect(html).toContain("Choose runs to sync");
+    expect(html).toContain("FireRed Run");
+    expect(html).not.toContain("Violet Run");
+    expect(html).toContain("Sync selected (1)");
+    expect(html).toContain("Keep all local");
+    expect(html).toContain('checked=""');
+  });
+
+  it("renders new-run opt-in reminder with Keep local, Enable sync, and Don't show again", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const newRun = makeRun({ id: "run-new", name: "HeartGold Run", gameId: "heartgold" });
+    const cloud = makeCloud({
+      accountId: "acct-1",
+      providers: ["discord"],
+      first: false,
+      prompt: [newRun],
+    });
+
+    const html = renderWithCloud(createElement(CloudPrompts), cloud);
+    expect(html).toContain("Enable cloud sync for this run?");
+    expect(html).toContain("HeartGold Run");
+    expect(html).toContain("Keep local");
+    expect(html).toContain("Enable sync");
+    expect(html).toContain("Don&#x27;t show again");
+  });
+
+  it("renders conflict modal with differences and resolution options, including remote deletion case", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const local = makeRun({ id: "run-c", name: "Emerald Local" });
+    const remote = makeRun({ id: "run-c", name: "Emerald Cloud" });
+
+    const bothHtml = renderWithCloud(
+      createElement(CloudPrompts),
+      makeCloud({
+        accountId: "acct-1",
+        providers: ["google"],
+        status: "Review changes",
+        conflicts: [{ id: "run-c", local, remote }],
+      }),
+    );
+    expect(bothHtml).toContain("Review conflicting run changes");
+    expect(bothHtml).toContain("Emerald Local");
+    expect(bothHtml).toContain("Emerald Cloud");
+    expect(bothHtml).toContain("Keep this device");
+    expect(bothHtml).toContain("Use cloud version");
+    expect(bothHtml).toContain("Keep both as separate run");
+
+    const deletedHtml = renderWithCloud(
+      createElement(CloudPrompts),
+      makeCloud({
+        accountId: "acct-1",
+        providers: ["google"],
+        status: "Review changes",
+        conflicts: [{ id: "run-c", local, remote: null }],
+      }),
+    );
+    expect(deletedHtml).toContain("deleted or expired in the cloud");
+    expect(deletedHtml).toContain("Save as separate run");
+    expect(deletedHtml).toContain("Accept deletion");
+  });
+
+  it("renders recovery access in NewRunCloudAccess when signed in", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const cloud = makeCloud({
+      accountId: "acct-1",
+      providers: ["github"],
+      status: "Synced",
+      deleted: [{ id: "run-deleted-1", deletedAt: Date.now() }],
+    });
+
+    const html = renderWithCloud(createElement(NewRunCloudAccess), cloud);
+    expect(html).toContain("Cloud Sync");
+    expect(html).toContain("Recover deleted (1)");
+  });
+
+  it("mounts NewRunCloudAccess outside NewRunModal's run-creation form and gates it behind VITE_CLOUD_ENABLED", () => {
+    const sampleCatalog: GameCatalogEntry[] = [
+      {
+        id: "platinum",
+        name: "Pokémon Platinum",
+        generation: 4,
+        mechanics_generation: 4,
+        region: "sinnoh",
+        extends: null,
+      },
+    ];
+    const modalProps = {
+      isOpen: true,
+      catalog: sampleCatalog,
+      existingRuns: [],
+      canClose: false,
+      onCreateRun: vi.fn(),
+      onImportRunFile: vi.fn(),
+      onClose: vi.fn(),
+    };
+
+    vi.stubEnv("VITE_CLOUD_ENABLED", "false");
+    const disabledHtml = renderWithCloud(createElement(NewRunModal, modalProps), makeCloud({ accountId: null }));
+    expect(disabledHtml).not.toContain("/api/auth/google/login");
+
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    const enabledHtml = renderWithCloud(createElement(NewRunModal, modalProps), makeCloud({ accountId: null }));
+    const authFormIdx = enabledHtml.indexOf('action="/api/auth/google/login"');
+    const createFormIdx = enabledHtml.indexOf('<form class="flex min-h-0 flex-1 flex-col">');
+    expect(authFormIdx).toBeGreaterThan(-1);
+    expect(createFormIdx).toBeGreaterThan(authFormIdx);
+  });
+});
