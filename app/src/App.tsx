@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
@@ -9,6 +9,9 @@ import type { LegalSection } from "./components/LegalModal";
 import { MobileOmniPillDock } from "./components/MobileOmniPillDock";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
+import type { EditorCommitPayload, EditorDraftController } from "./components/SaveEditorWorkspace";
+import type { AcceptedImportPayload, StagedImportCandidate } from "./components/SaveImportModal";
+import { SaveMonitorBar } from "./components/SaveMonitorBar";
 import { TabBar } from "./components/TabBar";
 import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
@@ -20,8 +23,11 @@ import {
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
   type DerivedDexIndex,
 } from "./data/dex";
+import { isSyncEligible } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
+import { saveLifecycleStore } from "./data/save/lifecycle";
+import { deleteMonitorPref } from "./data/save/monitor";
 import type { OmnisearchIndex } from "./data/search";
 import type { WinningRunExportOptions } from "./data/winningRunExport";
 import { buildMobileSwipeDestinations, type MobileSwipeDestination } from "./hooks/swipeMath";
@@ -29,7 +35,12 @@ import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { useGameBundle } from "./hooks/useGameBundle";
 import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
 import { useOverlayHistory } from "./hooks/useOverlayHistory";
-import { useSaveFileHandle } from "./hooks/useSaveFileHandle";
+import {
+  clearLinkedSaveFileForRun,
+  useSaveFileHandle,
+  type FileSystemFileHandleLike,
+} from "./hooks/useSaveFileHandle";
+import { useSaveMonitor, type AutoSyncCommitPayload } from "./hooks/useSaveMonitor";
 import { useTabSwipeNavigation } from "./hooks/useTabSwipeNavigation";
 import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { RunProvider, useRunStore } from "./state/runStore";
@@ -72,7 +83,12 @@ interface ToastMessage { kind: "info" | "error"; text: string }
 type WorkspaceOverlay =
   | { kind: "none" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
-  | { kind: "saveImport"; initialFile?: File | null }
+  | {
+      kind: "saveImport";
+      initialFile?: File | null;
+      initialHandle?: FileSystemFileHandleLike | null;
+      initialCandidate?: StagedImportCandidate | null;
+    }
   | { kind: "bossVictory"; trainerId: string; isEditing: boolean; pendingUpNext?: UpNextBossNotice | null }
   | { kind: "hallOfFame"; championTrainerId: string | null };
 
@@ -100,21 +116,57 @@ interface WorkspaceShellProps {
   isLegalModalOpen: boolean; isNewRunOpen: boolean;
   onOpenNewRun: () => void; onImportRunFile: (file: File) => void;
   onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: (s: LegalSection) => void;
+  onShowToast: (kind: ToastMessage["kind"], text: string) => void;
 }
 
 function WorkspaceShell({
   bundle, dexIndex, activeRun, isLegalModalOpen, isNewRunOpen,
-  onOpenNewRun, onImportRunFile, onExportRun, onExportAllRuns, onOpenLegal,
+  onOpenNewRun, onImportRunFile, onExportRun, onExportAllRuns, onOpenLegal, onShowToast,
 }: WorkspaceShellProps): ReactElement {
   const {
     runs, selectRun, renameRun, deleteRun, setRules, upsertEncounter, deleteEncounter,
     setPokemonStatus, swapPartyMember, reorderParty, evolveEncounter,
     setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame,
-    addCustomLocation, removeCustomLocation, syncRunFromSave,
+    addCustomLocation, removeCustomLocation, syncRunFromSave, importRunState,
   } = useRunStore();
-  const { canUseNativePicker, canWriteLinkedFile, linkedFileName, pickAndLinkSaveFile, linkSaveFileFromDrop, readLinkedSaveFile, writeLinkedSaveFile } = useSaveFileHandle(activeRun.id);
+  const {
+    canUseNativePicker,
+    canWriteLinkedFile,
+    linkedFileName,
+    linkedHandle,
+    storedHandleFileName,
+    permissionStatus,
+    pickSaveFileCandidate,
+    extractSaveFileCandidateFromDrop,
+    commitLinkedSaveFile,
+    reconnectStoredHandle,
+    readLinkedSaveFile,
+    writeLinkedSaveFile,
+    clearLinkedSaveFile,
+  } = useSaveFileHandle(activeRun.id);
   const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
+
+  const acceptedSave = useSyncExternalStore(
+    useCallback((listener) => saveLifecycleStore.subscribe(activeRun.id, listener), [activeRun.id]),
+    useCallback(() => saveLifecycleStore.getAcceptedSave(activeRun.id), [activeRun.id]),
+    () => null,
+  );
+  const acceptedSaveRevision = useSyncExternalStore(
+    useCallback((listener) => saveLifecycleStore.subscribe(activeRun.id, listener), [activeRun.id]),
+    useCallback(() => saveLifecycleStore.getRevision(activeRun.id), [activeRun.id]),
+    () => 0,
+  );
+
+  useEffect(() => {
+    saveLifecycleStore.setActiveRunId(activeRun.id);
+  }, [activeRun.id]);
+
+  const [hasEditorDraft, setHasEditorDraft] = useState(false);
+  const editorDraftControllerRef = useRef<EditorDraftController | null>(null);
+  const quickResyncReqIdRef = useRef(0);
+  const activeRunIdRef = useRef(activeRun.id);
+  activeRunIdRef.current = activeRun.id;
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("tracker");
   const [hasOpenedCalc, setHasOpenedCalc] = useState(false);
@@ -232,10 +284,40 @@ function WorkspaceShell({
   const openEncounterModal = useCallback((locationId: string) => setOverlay({ kind: "encounter", locationId }), []);
   const openPokemonSetModal = useCallback((locationId: string) => setOverlay({ kind: "pokemonSet", locationId }), []);
   const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
-  const openSaveImportModal = useCallback(() => setOverlay({ kind: "saveImport", initialFile: null }), []);
+  const openSaveImportModal = useCallback(
+    () => setOverlay({ kind: "saveImport", initialFile: null, initialHandle: null, initialCandidate: null }),
+    [],
+  );
   const handleQuickResyncSave = useCallback(() => {
-    void readLinkedSaveFile().then((f) => setOverlay({ kind: "saveImport", initialFile: f ?? null }), () => setOverlay({ kind: "saveImport", initialFile: null }));
-  }, [readLinkedSaveFile]);
+    const reqId = (quickResyncReqIdRef.current += 1);
+    const targetRunId = activeRunIdRef.current;
+    const targetHandle = linkedHandle;
+    void readLinkedSaveFile().then(
+      (f) => {
+        if (reqId !== quickResyncReqIdRef.current || activeRunIdRef.current !== targetRunId) return;
+        setOverlay({
+          kind: "saveImport",
+          initialFile: f ?? null,
+          initialHandle: f ? targetHandle : null,
+          initialCandidate: null,
+        });
+      },
+      () => {
+        if (reqId !== quickResyncReqIdRef.current || activeRunIdRef.current !== targetRunId) return;
+        setOverlay({ kind: "saveImport", initialFile: null, initialHandle: null, initialCandidate: null });
+      },
+    );
+  }, [linkedHandle, readLinkedSaveFile]);
+
+  const handleDeleteRunWithCleanup = useCallback(
+    (runId: string) => {
+      saveLifecycleStore.deleteRun(runId);
+      clearLinkedSaveFileForRun(runId);
+      deleteMonitorPref(runId);
+      deleteRun(runId);
+    },
+    [deleteRun],
+  );
   const handleEvolve = useCallback((locId: string, slug: string, validAbilities?: string[]) => evolveEncounter(locId, slug, validAbilities ?? bundle.pokemon[slug]?.abilities), [evolveEncounter, bundle.pokemon]);
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => setWalkthroughTrigger((p) => ({ action, seq: (p?.seq ?? 0) + 1 })), []);
 
@@ -323,6 +405,146 @@ function WorkspaceShell({
   const totalBadges = dexIndex.gymLeaders.length || 8;
   const nextBoss = useMemo(() => getNextBoss(dexIndex, activeRun.beatenTrainers), [dexIndex, activeRun.beatenTrainers]);
   const levelCapInfo = useMemo(() => getActiveLevelCapInfo(bundle, dexIndex, activeRun), [bundle, dexIndex, activeRun]);
+
+  const handleCommitAutoSync = useCallback(
+    (payload: AutoSyncCommitPayload): number => {
+      const record = saveLifecycleStore.acceptSave({
+        runId: activeRun.id,
+        fileName: payload.fileName,
+        bytes: payload.bytes,
+        sha256: payload.sha256,
+        source: "auto-sync",
+        hasPersistentLink: Boolean(payload.handle ?? linkedHandle),
+        parsed: payload.parsed,
+      });
+      if (payload.updatedRun && payload.summaryLabel) {
+        syncRunFromSave(payload.updatedRun, payload.summaryLabel);
+      }
+      return record.revision;
+    },
+    [activeRun.id, linkedHandle, syncRunFromSave],
+  );
+
+  const handleOpenImportWithCandidate = useCallback((candidate: StagedImportCandidate) => {
+    setOverlay({
+      kind: "saveImport",
+      initialFile: null,
+      initialHandle: candidate.handle,
+      initialCandidate: candidate,
+    });
+  }, []);
+
+  const saveMonitor = useSaveMonitor({
+    run: activeRun,
+    bundle,
+    badgesEarned,
+    canUseNativePicker,
+    linkedHandle,
+    linkedFileName,
+    storedHandleFileName,
+    permissionStatus,
+    hasEditorDraft,
+    onCommitAutoSync: handleCommitAutoSync,
+    onReconnectStoredHandle: reconnectStoredHandle,
+    onPickCandidateFile: pickSaveFileCandidate,
+    onOpenImportWithCandidate: handleOpenImportWithCandidate,
+    onCommitLinkedHandle: commitLinkedSaveFile,
+    onNotify: onShowToast,
+  });
+
+  const handleAcceptImportSave = useCallback(
+    (payload: AcceptedImportPayload) => {
+      commitLinkedSaveFile(payload.handle);
+      const record = saveLifecycleStore.acceptSave({
+        runId: activeRun.id,
+        fileName: payload.fileName,
+        bytes: payload.bytes,
+        sha256: payload.sha256,
+        source: "manual-import",
+        hasPersistentLink: Boolean(payload.handle),
+        parsed: payload.parsed,
+      });
+      saveMonitor.notifyAcceptedAcrossTabs(activeRun.id, payload.sha256, record.revision, payload.fileName);
+      if (payload.updatedRun) {
+        syncRunFromSave(payload.updatedRun, payload.summaryLabel);
+      } else {
+        onShowToast("info", payload.summaryLabel);
+      }
+    },
+    [activeRun.id, commitLinkedSaveFile, onShowToast, saveMonitor, syncRunFromSave],
+  );
+
+  const handleCreateSeparateRunFromSave = useCallback(
+    (separateRun: RunState, payload: AcceptedImportPayload) => {
+      const created = importRunState(separateRun);
+      saveLifecycleStore.acceptSave({
+        runId: created.id,
+        fileName: payload.fileName,
+        bytes: payload.bytes,
+        sha256: payload.sha256,
+        source: "manual-import",
+        hasPersistentLink: false,
+        parsed: payload.parsed,
+      });
+      onShowToast("info", payload.summaryLabel);
+    },
+    [importRunState, onShowToast],
+  );
+
+  const handleCommitEditorSave = useCallback(
+    (payload: EditorCommitPayload) => {
+      if (payload.linkAction.kind === "set") {
+        commitLinkedSaveFile(payload.linkAction.handle);
+      } else if (payload.linkAction.kind === "clear") {
+        commitLinkedSaveFile(null);
+      }
+      const hasPersistentLink =
+        payload.linkAction.kind === "set"
+          ? true
+          : payload.linkAction.kind === "clear"
+            ? false
+            : Boolean(linkedHandle);
+
+      const record = saveLifecycleStore.acceptSave({
+        runId: activeRun.id,
+        fileName: payload.fileName,
+        bytes: payload.bytes,
+        sha256: payload.sha256,
+        source:
+          payload.mode === "write-linked"
+            ? "editor-write"
+            : payload.mode === "download-active"
+              ? "editor-download-active"
+              : "editor-open",
+        hasPersistentLink,
+        parsed: payload.parsed,
+        markEditorHandled: payload.markEditorHandled,
+      });
+
+      if (payload.markEditorHandled) {
+        saveMonitor.notifyEditorHandledAcrossTabs(activeRun.id, payload.sha256);
+      }
+      if (payload.mode === "download-active") {
+        saveMonitor.pauseAfterActiveDownload(payload.fileName);
+      } else if (payload.mode === "write-linked") {
+        saveMonitor.notifyAcceptedAcrossTabs(activeRun.id, payload.sha256, record.revision, payload.fileName);
+      }
+
+      if (payload.updatedRun && payload.summaryLabel) {
+        syncRunFromSave(payload.updatedRun, payload.summaryLabel);
+      }
+    },
+    [activeRun.id, commitLinkedSaveFile, linkedHandle, saveMonitor, syncRunFromSave],
+  );
+
+  const handleDownloadDraftCopy = useCallback(() => {
+    editorDraftControllerRef.current?.downloadDraftCopy();
+  }, []);
+
+  const handleDiscardDraftAndLoadIncoming = useCallback(() => {
+    editorDraftControllerRef.current?.discardDraftAndLoadLatest();
+    void saveMonitor.continuePendingAfterDraftDiscarded();
+  }, [saveMonitor]);
 
   const { partyCount, caughtCount } = useMemo(() => {
     let party = 0; let caught = 0;
@@ -461,7 +683,7 @@ function WorkspaceShell({
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
           workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
           onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
-          onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={deleteRun} onOpenNewRun={onOpenNewRun}
+          onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={onOpenNewRun}
           onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
           onExportRun={onExportRun}
@@ -500,21 +722,45 @@ function WorkspaceShell({
                 )}
               >
               {(activeTab.kind === "run" || activeTab.kind === "bosses" || activeTab.kind === "roster") && (
-                <RunWorkspaceHeader
-                  tabKind={activeTab.kind}
-                  dexIndex={dexIndex}
-                  run={activeRun}
-                  badgesEarned={badgesEarned}
-                  totalBadges={totalBadges}
-                  nextBoss={nextBoss}
-                  levelCapInfo={levelCapInfo}
-                  isCompact={isCompact}
-                  onOpenNextBoss={handleOpenBossInBossesTab}
-                  onOpenSaveImport={openSaveImportModal}
-                  onQuickResyncSave={handleQuickResyncSave}
-                  linkedSaveFileName={linkedFileName}
-                  onUpdateRules={setRules}
-                />
+                <>
+                  <RunWorkspaceHeader
+                    tabKind={activeTab.kind}
+                    dexIndex={dexIndex}
+                    run={activeRun}
+                    badgesEarned={badgesEarned}
+                    totalBadges={totalBadges}
+                    nextBoss={nextBoss}
+                    levelCapInfo={levelCapInfo}
+                    isCompact={isCompact}
+                    onOpenNextBoss={handleOpenBossInBossesTab}
+                    onOpenSaveImport={openSaveImportModal}
+                    onQuickResyncSave={handleQuickResyncSave}
+                    linkedSaveFileName={linkedFileName}
+                    onUpdateRules={setRules}
+                  />
+                  {(canUseNativePicker || saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate || saveMonitor.status !== "off") && (
+                    <SaveMonitorBar
+                      enabled={saveMonitor.enabled}
+                      status={saveMonitor.status}
+                      statusDetail={saveMonitor.statusDetail}
+                      canUseNativePicker={canUseNativePicker}
+                      linkedFileName={linkedFileName}
+                      pausedAfterActiveDownload={saveMonitor.pausedAfterActiveDownload}
+                      pendingCandidate={saveMonitor.pendingCandidate}
+                      isCompact={isCompact}
+                      onToggleEnabled={saveMonitor.setEnabled}
+                      onCheckNow={() => void saveMonitor.checkNow()}
+                      onReconnect={() => void saveMonitor.reconnect()}
+                      onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
+                      onOpenManualImport={openSaveImportModal}
+                      onUnlink={clearLinkedSaveFile}
+                      onOpenPendingReview={saveMonitor.openPendingReview}
+                      onCancelPending={saveMonitor.cancelPendingCandidate}
+                      onDownloadDraftCopy={handleDownloadDraftCopy}
+                      onDiscardDraftAndLoadIncoming={handleDiscardDraftAndLoadIncoming}
+                    />
+                  )}
+                </>
               )}
               <div className="min-w-0"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
               </ErrorBoundary>
@@ -541,20 +787,45 @@ function WorkspaceShell({
             <main className={`${workspaceMode === "editor" ? "block" : "hidden"} ${mainPad}`}>
               <ErrorBoundary name="save editor" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The save editor" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading save editor…" />}>
+                {(saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate) && (
+                  <SaveMonitorBar
+                    enabled={saveMonitor.enabled}
+                    status={saveMonitor.status}
+                    statusDetail={saveMonitor.statusDetail}
+                    canUseNativePicker={canUseNativePicker}
+                    linkedFileName={linkedFileName}
+                    pausedAfterActiveDownload={saveMonitor.pausedAfterActiveDownload}
+                    pendingCandidate={saveMonitor.pendingCandidate}
+                    isCompact={isCompact}
+                    onToggleEnabled={saveMonitor.setEnabled}
+                    onCheckNow={() => void saveMonitor.checkNow()}
+                    onReconnect={() => void saveMonitor.reconnect()}
+                    onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
+                    onOpenManualImport={openSaveImportModal}
+                    onUnlink={clearLinkedSaveFile}
+                    onOpenPendingReview={saveMonitor.openPendingReview}
+                    onCancelPending={saveMonitor.cancelPendingCandidate}
+                    onDownloadDraftCopy={handleDownloadDraftCopy}
+                    onDiscardDraftAndLoadIncoming={handleDiscardDraftAndLoadIncoming}
+                  />
+                )}
                 <SaveEditorWorkspace
                   bundle={bundle}
                   dexIndex={dexIndex}
                   run={activeRun}
+                  acceptedSave={acceptedSave}
                   levelCap={levelCapInfo?.cap ?? null}
                   levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
                   canUseNativePicker={canUseNativePicker}
                   canWriteLinkedFile={canWriteLinkedFile}
                   linkedFileName={linkedFileName}
-                  onPickNativeFile={pickAndLinkSaveFile}
-                  onDropSaveFile={linkSaveFileFromDrop}
+                  onPickNativeCandidate={pickSaveFileCandidate}
+                  onDropSaveCandidate={extractSaveFileCandidateFromDrop}
                   onReadLinkedFile={readLinkedSaveFile}
                   onWriteLinkedFile={writeLinkedSaveFile}
-                  onApplySync={syncRunFromSave}
+                  onCommitEditorSave={handleCommitEditorSave}
+                  onDraftStateChange={setHasEditorDraft}
+                  draftControllerRef={editorDraftControllerRef}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
@@ -689,7 +960,25 @@ function WorkspaceShell({
           />
         )}
         {overlay.kind === "saveImport" && (
-          <SaveImportModal isOpen bundle={bundle} run={activeRun} initialFile={overlay.initialFile ?? null} canUseNativePicker={canUseNativePicker} onPickNativeFile={pickAndLinkSaveFile} onDropSaveFile={linkSaveFileFromDrop} onApplySync={syncRunFromSave} onClose={closeOverlay} />
+          <SaveImportModal
+            isOpen
+            bundle={bundle}
+            run={activeRun}
+            acceptedSave={acceptedSave}
+            currentRevision={acceptedSaveRevision}
+            initialFile={overlay.initialFile ?? null}
+            initialHandle={overlay.initialHandle ?? null}
+            initialCandidate={overlay.initialCandidate ?? null}
+            canUseNativePicker={canUseNativePicker}
+            onPickNativeCandidate={pickSaveFileCandidate}
+            onDropSaveCandidate={extractSaveFileCandidateFromDrop}
+            hasDraft={hasEditorDraft}
+            onDownloadDraft={handleDownloadDraftCopy}
+            onDiscardDraft={() => editorDraftControllerRef.current?.discardDraftAndLoadLatest()}
+            onAcceptSave={handleAcceptImportSave}
+            onCreateSeparateRun={handleCreateSeparateRunFromSave}
+            onClose={closeOverlay}
+          />
         )}
         {overlay.kind === "hallOfFame" && (
           <HallOfFameModal
@@ -739,6 +1028,10 @@ function AppContent(): ReactElement {
 
   const handleCreateRun = useCallback((gameId: string, name: string, rules: string[]) => {
     if (!catalog || isCreatingRun) return;
+    if (!isSyncEligible(gameId, catalog.games)) {
+      showToast("error", "New runs are limited to Generations 1–7 and supported ROM hacks.");
+      return;
+    }
     const entry = catalog.games.find((g) => g.id === gameId);
     if (!entry) { showToast("error", `Game '${gameId}' not found.`); return; }
     setIsCreatingRun(true);
@@ -824,7 +1117,7 @@ function AppContent(): ReactElement {
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} unifiedRunTab={settings.unifiedRunTab} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
             key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen}
-            onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection}
+            onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
           />
         </TabProvider>
       ) : (

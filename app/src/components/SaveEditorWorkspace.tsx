@@ -6,6 +6,7 @@ import {
   useState,
   type ChangeEvent,
   type DragEvent,
+  type MutableRefObject,
   type ReactElement,
 } from "react";
 import {
@@ -32,6 +33,7 @@ import { titleCaseSlug } from "../data/format";
 import type {
   BagItemSaveEdit,
   EditableSavePokemon,
+  ParsedSaveFile,
   PokemonSaveEdit,
   SaveChecksumChange,
   SaveEditorSnapshot,
@@ -40,6 +42,8 @@ import type {
   SupportedSaveGeneration,
   TrainerSaveEdit,
 } from "../data/save";
+import { computeSha256Hex } from "../data/save/hash";
+import type { AcceptedSaveRecord } from "../data/save/lifecycle";
 import { NATURE_INDEX_TO_SLUG, levelFromExp } from "../data/save/tables/text";
 import {
   ABILITY_ID_TO_SLUG,
@@ -49,6 +53,8 @@ import { STAT_KEYS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import {
   downloadBinarySaveFile,
   makeBackupSaveFileName,
+  type FileSystemFileHandleLike,
+  type StagedPickedSaveFile,
 } from "../hooks/useSaveFileHandle";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
@@ -56,23 +62,49 @@ import type { RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
+import { SaveFileGuide } from "./SaveFileGuide";
 import { TypeBadge } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
+
+export interface EditorDraftController {
+  downloadDraftCopy: () => boolean;
+  discardDraftAndLoadLatest: () => void;
+}
+
+export type EditorLinkAction =
+  | { kind: "keep" }
+  | { kind: "clear" }
+  | { kind: "set"; handle: FileSystemFileHandleLike };
+
+export interface EditorCommitPayload {
+  mode: "write-linked" | "download-active" | "open-file";
+  fileName: string;
+  bytes: Uint8Array;
+  sha256: string;
+  parsed: ParsedSaveFile;
+  linkAction: EditorLinkAction;
+  updatedRun: RunState | null;
+  summaryLabel: string | null;
+  markEditorHandled: boolean;
+}
 
 export interface SaveEditorWorkspaceProps {
   bundle: GameBundle;
   dexIndex: DerivedDexIndex;
   run: RunState;
+  acceptedSave: AcceptedSaveRecord | null;
   levelCap: number | null;
   levelCapTrainerName: string | null;
   canUseNativePicker: boolean;
   canWriteLinkedFile: boolean;
   linkedFileName: string | null;
-  onPickNativeFile: () => Promise<File | null>;
-  onDropSaveFile: (dataTransfer: DataTransfer | null | undefined) => Promise<File | null>;
+  onPickNativeCandidate: () => Promise<StagedPickedSaveFile | null>;
+  onDropSaveCandidate: (dataTransfer: DataTransfer | null | undefined) => Promise<StagedPickedSaveFile | null>;
   onReadLinkedFile: () => Promise<File | null>;
   onWriteLinkedFile: (bytes: Uint8Array) => Promise<boolean>;
-  onApplySync: (updatedRun: RunState, summaryLabel: string) => void;
+  onCommitEditorSave: (payload: EditorCommitPayload) => void;
+  onDraftStateChange?: (hasDraft: boolean) => void;
+  draftControllerRef?: MutableRefObject<EditorDraftController | null>;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
 }
 
@@ -180,24 +212,35 @@ export function SaveEditorWorkspace({
   bundle,
   dexIndex,
   run,
+  acceptedSave,
   levelCap,
   levelCapTrainerName,
   canUseNativePicker,
   canWriteLinkedFile,
   linkedFileName,
-  onPickNativeFile,
-  onDropSaveFile,
+  onPickNativeCandidate,
+  onDropSaveCandidate,
   onReadLinkedFile,
   onWriteLinkedFile,
-  onApplySync,
+  onCommitEditorSave,
+  onDraftStateChange,
+  draftControllerRef,
   onOpenTab,
 }: SaveEditorWorkspaceProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const saveModRef = useRef<typeof import("../data/save") | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const autoLoadedRunRef = useRef<string | null>(null);
+  const loadRequestIdRef = useRef(0);
+  const runIdRef = useRef(run.id);
+  runIdRef.current = run.id;
 
   const [snapshot, setSnapshot] = useState<SaveEditorSnapshot | null>(null);
+  const [loadedMeta, setLoadedMeta] = useState<{
+    runId: string;
+    revision: number;
+    sha256: string;
+  } | null>(null);
+  const [pendingIncomingSave, setPendingIncomingSave] = useState<AcceptedSaveRecord | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -222,6 +265,8 @@ export function SaveEditorWorkspace({
   const [exportPreview, setExportPreview] = useState<{
     result: SaveWriteResult;
     diffs: string[];
+    baseRevision: number;
+    baseSha256: string;
   } | null>(null);
   const [isWritingDisk, setIsWritingDisk] = useState(false);
 
@@ -261,43 +306,175 @@ export function SaveEditorWorkspace({
     setRosterFilter(snap.parsed.party.length > 0 ? "party" : "boxes");
   }, []);
 
-  const loadSaveFile = useCallback(
-    async (file: File) => {
+  const loadAcceptedSaveRecord = useCallback(
+    async (record: AcceptedSaveRecord, notice?: string) => {
+      const reqId = (loadRequestIdRef.current += 1);
+      const targetRunId = record.runId;
+      const isStale = (): boolean =>
+        reqId !== loadRequestIdRef.current || runIdRef.current !== targetRunId;
+
+      setIsLoading(true);
+      setError(null);
+      try {
+        const mod = await ensureSaveMod();
+        if (isStale()) return;
+        const ctx = mod.buildSaveWriteContext(bundle);
+        const snap = mod.inspectSaveBufferForEditor(record.bytes, record.fileName, ctx);
+        if (isStale()) return;
+        setSnapshot(snap);
+        setLoadedMeta({
+          runId: record.runId,
+          revision: record.revision,
+          sha256: record.sha256,
+        });
+        setPendingIncomingSave(null);
+        setExportPreview(null);
+        resetDraftEdits(snap);
+        if (notice) setStatusNotice(notice);
+      } catch (err: unknown) {
+        if (isStale()) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not inspect accepted save file for editing.",
+        );
+      } finally {
+        if (reqId === loadRequestIdRef.current) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [bundle, ensureSaveMod, resetDraftEdits],
+  );
+
+  const loadPickedSaveFile = useCallback(
+    async (file: File, linkAction: EditorLinkAction) => {
+      const reqId = (loadRequestIdRef.current += 1);
+      const targetRunId = runIdRef.current;
+      const isStale = (): boolean =>
+        reqId !== loadRequestIdRef.current || runIdRef.current !== targetRunId;
+
       setIsLoading(true);
       setError(null);
       setStatusNotice(null);
       try {
         const mod = await ensureSaveMod();
+        if (isStale()) return;
         const sizeError = mod.getSaveFileSizeError(file.size, file.name);
         if (sizeError) throw new Error(sizeError);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (isStale()) return;
         const ctx = mod.buildSaveWriteContext(bundle);
-        const snap = mod.inspectSaveBufferForEditor(await file.arrayBuffer(), file.name, ctx);
+        const snap = mod.inspectSaveBufferForEditor(bytes, file.name, ctx);
+        const sha256 = await computeSha256Hex(bytes);
+        if (isStale()) return;
         setSnapshot(snap);
+        setLoadedMeta({
+          runId: targetRunId,
+          revision: (acceptedSave?.revision ?? 0) + 1,
+          sha256,
+        });
+        setPendingIncomingSave(null);
+        setExportPreview(null);
         resetDraftEdits(snap);
+        onCommitEditorSave({
+          mode: "open-file",
+          fileName: file.name,
+          bytes,
+          sha256,
+          parsed: snap.parsed,
+          linkAction,
+          updatedRun: null,
+          summaryLabel: null,
+          markEditorHandled: false,
+        });
       } catch (err: unknown) {
+        if (isStale()) return;
         setError(
           err instanceof Error
             ? err.message
             : "Could not parse save file. Make sure this is an in-game battery or decrypted save file.",
         );
       } finally {
-        setIsLoading(false);
+        if (reqId === loadRequestIdRef.current) {
+          setIsLoading(false);
+        }
       }
     },
-    [bundle, ensureSaveMod, resetDraftEdits],
+    [acceptedSave?.revision, bundle, ensureSaveMod, onCommitEditorSave, resetDraftEdits],
   );
 
-  // Auto-load linked save file if available for this run
+  const hasPendingEditsRef = useRef(false);
+  const loadedMetaRef = useRef(loadedMeta);
+  loadedMetaRef.current = loadedMeta;
+  const acceptedSaveRef = useRef(acceptedSave);
+  acceptedSaveRef.current = acceptedSave;
+
+  // Subscribe to accepted-save revision changes for the active run.
   useEffect(() => {
-    if (!linkedFileName || snapshot || autoLoadedRunRef.current === run.id) return;
-    autoLoadedRunRef.current = run.id;
+    if (!acceptedSave || acceptedSave.runId !== run.id) return;
+    const loaded = loadedMetaRef.current;
+    const alreadyMatches =
+      loaded !== null &&
+      loaded.runId === acceptedSave.runId &&
+      loaded.revision === acceptedSave.revision &&
+      loaded.sha256 === acceptedSave.sha256;
+    if (alreadyMatches) {
+      setPendingIncomingSave(null);
+      return;
+    }
+
+    // Invalidate any export preview built from an older revision immediately.
+    setExportPreview((prev) =>
+      prev && (prev.baseRevision !== acceptedSave.revision || prev.baseSha256 !== acceptedSave.sha256)
+        ? null
+        : prev,
+    );
+
+    // Preserve unsaved drafts instead of silently clobbering user edits.
+    if (hasPendingEditsRef.current && loaded && loaded.runId === acceptedSave.runId) {
+      setPendingIncomingSave(acceptedSave);
+      return;
+    }
+
+    // Refresh clean editor to the exact accepted save bytes.
+    const sameBytesAsLoaded = Boolean(loaded && loaded.runId === acceptedSave.runId && loaded.sha256 === acceptedSave.sha256);
+    if (sameBytesAsLoaded) {
+      setLoadedMeta({
+        runId: acceptedSave.runId,
+        revision: acceptedSave.revision,
+        sha256: acceptedSave.sha256,
+      });
+      setPendingIncomingSave(null);
+      return;
+    }
+
+    void loadAcceptedSaveRecord(
+      acceptedSave,
+      loaded ? `Refreshed Save Editor to "${acceptedSave.fileName}" (rev ${acceptedSave.revision}).` : undefined,
+    );
+  }, [acceptedSave, loadAcceptedSaveRecord, run.id]);
+
+  // If no accepted save exists in memory yet, fall back to reading the linked file once on mount.
+  useEffect(() => {
+    if (acceptedSave || !linkedFileName || snapshot) return;
+    let cancelled = false;
     void onReadLinkedFile().then(
       (file) => {
-        if (file) void loadSaveFile(file);
+        if (!cancelled && file && !acceptedSaveRef.current) {
+          void loadPickedSaveFile(file, { kind: "keep" });
+        }
       },
-      (err: unknown) => setError(`Could not read the linked save file${err instanceof Error ? `: ${err.message}` : "."}`),
+      (err: unknown) => {
+        if (!cancelled) {
+          setError(`Could not read the linked save file${err instanceof Error ? `: ${err.message}` : "."}`);
+        }
+      },
     );
-  }, [linkedFileName, loadSaveFile, onReadLinkedFile, run.id, snapshot]);
+    return () => {
+      cancelled = true;
+    };
+  }, [acceptedSave, linkedFileName, loadPickedSaveFile, onReadLinkedFile, snapshot]);
 
   useEffect(() => {
     if (!statusNotice) return;
@@ -314,8 +491,13 @@ export function SaveEditorWorkspace({
     }
     if (canUseNativePicker) {
       try {
-        const file = await onPickNativeFile();
-        if (file) await loadSaveFile(file);
+        const picked = await onPickNativeCandidate();
+        if (picked) {
+          await loadPickedSaveFile(
+            picked.file,
+            picked.handle ? { kind: "set", handle: picked.handle } : { kind: "clear" },
+          );
+        }
         // null = user cancelled the native picker; don't pop a second file dialog.
         return;
       } catch {
@@ -328,9 +510,20 @@ export function SaveEditorWorkspace({
   const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
     e.preventDefault();
     setIsDragging(false);
-    autoLoadedRunRef.current = run.id;
-    void onDropSaveFile(e.dataTransfer).then((f) => {
-      if (f) void loadSaveFile(f);
+    if (
+      diffLines.length > 0 &&
+      !window.confirm("Discard your pending save edits and open the dropped file?")
+    ) {
+      return;
+    }
+    const targetRunId = runIdRef.current;
+    void onDropSaveCandidate(e.dataTransfer).then((picked) => {
+      if (picked && runIdRef.current === targetRunId) {
+        void loadPickedSaveFile(
+          picked.file,
+          picked.handle ? { kind: "set", handle: picked.handle } : { kind: "clear" },
+        );
+      }
     });
   };
 
@@ -788,6 +981,74 @@ export function SaveEditorWorkspace({
     [bagCounts, getItemDisplayName, itemMaps.slugToId, snapshot, writable],
   );
 
+  const hasPendingEdits = Boolean(snapshot && diffLines.length > 0);
+  hasPendingEditsRef.current = hasPendingEdits;
+
+  useEffect(() => {
+    onDraftStateChange?.(hasPendingEdits);
+  }, [hasPendingEdits, onDraftStateChange]);
+
+  // Invalidate any stale export preview whenever the underlying snapshot or pending patch changes.
+  useEffect(() => {
+    setExportPreview(null);
+  }, [currentPatch, snapshot]);
+
+  const isDraftStaleAgainstActive = Boolean(
+    acceptedSave &&
+      loadedMeta &&
+      loadedMeta.runId === acceptedSave.runId &&
+      (loadedMeta.revision !== acceptedSave.revision || loadedMeta.sha256 !== acceptedSave.sha256),
+  );
+
+  const handleDownloadDraftCopy = useCallback((): boolean => {
+    const mod = saveModRef.current;
+    if (!snapshot || !mod) return false;
+    setError(null);
+    try {
+      const ctx = mod.buildSaveWriteContext(bundle);
+      const result = mod.applySaveEdits(snapshot, currentPatch, ctx);
+      const draftName = snapshot.parsed.fileName.replace(/(\.[^.]+)$/, ".draft$1");
+      downloadBinarySaveFile(
+        draftName === snapshot.parsed.fileName ? `${snapshot.parsed.fileName}.draft` : draftName,
+        result.bytes,
+      );
+      setStatusNotice(
+        `Downloaded draft copy "${draftName}". Active run, incoming save, and linked file were left unchanged.`,
+      );
+      return true;
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not export draft copy.");
+      return false;
+    }
+  }, [bundle, currentPatch, snapshot]);
+
+  const handleDiscardDraftAndLoadLatest = useCallback((): void => {
+    const target = pendingIncomingSave ?? acceptedSaveRef.current;
+    if (target && target.runId === runIdRef.current) {
+      void loadAcceptedSaveRecord(
+        target,
+        `Discarded draft edits and loaded "${target.fileName}" (rev ${target.revision}).`,
+      );
+      return;
+    }
+    if (snapshot) {
+      resetDraftEdits(snapshot);
+      setPendingIncomingSave(null);
+      setExportPreview(null);
+    }
+  }, [loadAcceptedSaveRecord, pendingIncomingSave, resetDraftEdits, snapshot]);
+
+  useEffect(() => {
+    if (!draftControllerRef) return;
+    draftControllerRef.current = {
+      downloadDraftCopy: handleDownloadDraftCopy,
+      discardDraftAndLoadLatest: handleDiscardDraftAndLoadLatest,
+    };
+    return () => {
+      draftControllerRef.current = null;
+    };
+  }, [draftControllerRef, handleDiscardDraftAndLoadLatest, handleDownloadDraftCopy]);
+
   const handleOpenExportPreview = (): void => {
     const mod = saveModRef.current;
     if (!snapshot || !mod) return;
@@ -795,7 +1056,12 @@ export function SaveEditorWorkspace({
     try {
       const ctx = mod.buildSaveWriteContext(bundle);
       const result = mod.applySaveEdits(snapshot, currentPatch, ctx);
-      setExportPreview({ result, diffs: diffLines });
+      setExportPreview({
+        result,
+        diffs: diffLines,
+        baseRevision: loadedMeta?.revision ?? acceptedSave?.revision ?? 0,
+        baseSha256: loadedMeta?.sha256 ?? "",
+      });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Save verification failed — write aborted.");
     }
@@ -809,11 +1075,20 @@ export function SaveEditorWorkspace({
   };
 
   const finalizeAfterCommit = useCallback(
-    (result: SaveWriteResult, actionLabel: string) => {
+    async (
+      result: SaveWriteResult,
+      mode: "write-linked" | "download-active",
+      actionLabel: string,
+    ) => {
       const mod = saveModRef.current;
       if (!mod || !snapshot) return;
+      const sha256 = await computeSha256Hex(result.bytes);
+      let updatedRun: RunState | null = null;
+      let summaryLabel: string | null = null;
+
       if (syncToRunOnSave) {
-        const { updatedRun, plan } = mod.syncEditedSaveToRun(run, result, bundle, {
+        const { updatedRun: nextRun, plan } = mod.syncEditedSaveToRun(run, result, bundle, {
+          fingerprint: {hash: sha256, byteLength: result.bytes.byteLength, fileName: result.reparsed.fileName},
           graveBoxIndex,
         });
         const changedMons = plan.addedCount + plan.updatedCount;
@@ -821,13 +1096,13 @@ export function SaveEditorWorkspace({
         if (plan.badgesToMark.length > 0) progressParts.push(`${plan.badgesToMark.length} badge(s)`);
         if (plan.storyBossesToMark.length > 0) progressParts.push(`${plan.storyBossesToMark.length} prior boss(es)`);
         const badgePart = progressParts.length > 0 ? ` + ${progressParts.join(", ")}` : "";
-        onApplySync(
-          updatedRun,
+        updatedRun = nextRun;
+        summaryLabel =
           changedMons > 0
             ? `Edited & synced ${changedMons} Pokémon${badgePart} (${snapshot.parsed.fileName})`
-            : `Synced edited save (${snapshot.parsed.fileName})`,
-        );
+            : `Synced edited save (${snapshot.parsed.fileName})`;
       }
+
       const ctx = mod.buildSaveWriteContext(bundle);
       const refreshed = mod.inspectSaveBufferForEditor(
         result.bytes,
@@ -835,14 +1110,33 @@ export function SaveEditorWorkspace({
         ctx,
       );
       setSnapshot(refreshed);
+      setLoadedMeta({
+        runId: run.id,
+        revision: (acceptedSave?.revision ?? 0) + 1,
+        sha256,
+      });
+      setPendingIncomingSave(null);
       resetDraftEdits(refreshed);
       setExportPreview(null);
       setStatusNotice(actionLabel);
+
+      onCommitEditorSave({
+        mode,
+        fileName: snapshot.parsed.fileName,
+        bytes: result.bytes,
+        sha256,
+        parsed: result.reparsed,
+        linkAction: { kind: "keep" },
+        updatedRun,
+        summaryLabel,
+        markEditorHandled: true,
+      });
     },
-    [bundle, graveBoxIndex, onApplySync, resetDraftEdits, run, snapshot, syncToRunOnSave],
+    [acceptedSave?.revision, bundle, graveBoxIndex, onCommitEditorSave, resetDraftEdits, run, snapshot, syncToRunOnSave],
   );
 
-  const handleConfirmDownload = (): void => {
+  /** "Download a copy": leaves active run, accepted save, linked file, monitoring, and backup unchanged. */
+  const handleConfirmDownloadCopy = (): void => {
     if (!snapshot || !exportPreview) return;
     if (autoBackup) {
       downloadBinarySaveFile(
@@ -855,11 +1149,32 @@ export function SaveEditorWorkspace({
     } else {
       downloadBinarySaveFile(snapshot.parsed.fileName, exportPreview.result.bytes);
     }
-    finalizeAfterCommit(
+    setExportPreview(null);
+    setStatusNotice(
+      `Downloaded a separate copy of "${snapshot.parsed.fileName}". Active run and linked file were left unchanged.`,
+    );
+  };
+
+  /** "Download and use as active save": updates tracker/accepted save and pauses watching the old linked file. */
+  const handleConfirmDownloadActive = async (): Promise<void> => {
+    if (!snapshot || !exportPreview) return;
+    if (autoBackup) {
+      downloadBinarySaveFile(
+        makeBackupSaveFileName(snapshot.parsed.fileName),
+        snapshot.rawBytes,
+      );
+      window.setTimeout(() => {
+        downloadBinarySaveFile(snapshot.parsed.fileName, exportPreview.result.bytes);
+      }, 150);
+    } else {
+      downloadBinarySaveFile(snapshot.parsed.fileName, exportPreview.result.bytes);
+    }
+    await finalizeAfterCommit(
       exportPreview.result,
+      "download-active",
       autoBackup
-        ? `Downloaded backup .bak + patched "${snapshot.parsed.fileName}".`
-        : `Downloaded patched "${snapshot.parsed.fileName}".`,
+        ? `Downloaded backup .bak + active save "${snapshot.parsed.fileName}".`
+        : `Downloaded "${snapshot.parsed.fileName}" and set it as active save.`,
     );
   };
 
@@ -868,6 +1183,19 @@ export function SaveEditorWorkspace({
     setIsWritingDisk(true);
     setError(null);
     try {
+      // Block stale writes if a newer accepted save revision arrived while editing/previewing.
+      if (
+        isDraftStaleAgainstActive ||
+        (acceptedSave &&
+          (exportPreview.baseRevision !== acceptedSave.revision ||
+            exportPreview.baseSha256 !== acceptedSave.sha256))
+      ) {
+        setExportPreview(null);
+        throw new Error(
+          "A newer save was accepted for this run while you were editing. Write aborted — download a draft copy or reload the incoming save first.",
+        );
+      }
+
       // Refuse to overwrite the linked file unless it still holds exactly the bytes this
       // patch was built from. Otherwise we would clobber a different save (the user loaded
       // file A via drag-drop / file input / Import modal re-link while the handle points at
@@ -880,7 +1208,7 @@ export function SaveEditorWorkspace({
         linkedBytes.every((b, i) => b === snapshot.rawBytes[i]);
       if (!sameAsLoaded) {
         throw new Error(
-          `The linked file "${linkedFileName ?? "save"}" no longer matches the save loaded in the editor (a different file is linked, or it changed on disk). Nothing was written — reload the linked file or use Download .sav instead.`,
+          `The linked file "${linkedFileName ?? "save"}" no longer matches the save loaded in the editor (a different file is linked, or it changed on disk). Nothing was written — reload the linked file or download a copy instead.`,
         );
       }
       if (autoBackup) {
@@ -891,10 +1219,11 @@ export function SaveEditorWorkspace({
       }
       const ok = await onWriteLinkedFile(exportPreview.result.bytes);
       if (!ok) {
-        throw new Error("Could not write directly to linked file — use Download .sav instead.");
+        throw new Error("Could not write directly to linked file — use Download instead.");
       }
-      finalizeAfterCommit(
+      await finalizeAfterCommit(
         exportPreview.result,
+        "write-linked",
         `Wrote verified changes directly to "${linkedFileName ?? snapshot.parsed.fileName}".`,
       );
     } catch (err: unknown) {
@@ -912,7 +1241,7 @@ export function SaveEditorWorkspace({
       onChange={(e: ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files?.[0];
         e.target.value = "";
-        if (f) void loadSaveFile(f);
+        if (f) void loadPickedSaveFile(f, { kind: "clear" });
       }}
     />
   );
@@ -961,6 +1290,7 @@ export function SaveEditorWorkspace({
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>Choose Save File</span>
               </button>
+              <SaveFileGuide game={bundle} />
               {linkedFileName && (
                 <button
                   type="button"
@@ -968,7 +1298,7 @@ export function SaveEditorWorkspace({
                   onClick={() =>
                     void onReadLinkedFile().then(
                       (f) => {
-                        if (f) void loadSaveFile(f);
+                        if (f) void loadPickedSaveFile(f, { kind: "keep" });
                       },
                       (err: unknown) => setError(`Could not read the linked save file${err instanceof Error ? `: ${err.message}` : "."}`),
                     )
@@ -982,7 +1312,50 @@ export function SaveEditorWorkspace({
             </div>
           </div>
 
-          {error && (
+          {pendingIncomingSave && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <div className="min-w-0">
+              <div className="font-semibold">
+                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
+              </div>
+              <p className="mt-0.5 text-[11px] text-amber-900">
+                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleDownloadDraftCopy()}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 ${FOCUS_RING}`}
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>Download draft copy</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscardDraftAndLoadLatest}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+            >
+              <span>Discard edits &amp; load incoming</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingIncomingSave(null)}
+              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep editing draft
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error && (
             <div
               role="alert"
               className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800"
@@ -1107,6 +1480,49 @@ export function SaveEditorWorkspace({
           </div>
         )}
       </div>
+
+      {pendingIncomingSave && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <div className="min-w-0">
+              <div className="font-semibold">
+                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
+              </div>
+              <p className="mt-0.5 text-[11px] text-amber-900">
+                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleDownloadDraftCopy()}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 ${FOCUS_RING}`}
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>Download draft copy</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscardDraftAndLoadLatest}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+            >
+              <span>Discard edits &amp; load incoming</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingIncomingSave(null)}
+              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep editing draft
+            </button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div
@@ -1789,7 +2205,7 @@ export function SaveEditorWorkspace({
               >
                 Cancel
               </button>
-              {canWriteLinkedFile && (
+              {canWriteLinkedFile && !isDraftStaleAgainstActive && (
                 <button
                   type="button"
                   disabled={isWritingDisk}
@@ -1802,11 +2218,23 @@ export function SaveEditorWorkspace({
               )}
               <button
                 type="button"
-                onClick={handleConfirmDownload}
-                className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ce-accent-hover)] cursor-pointer ${FOCUS_RING}`}
+                disabled={isWritingDisk}
+                onClick={handleConfirmDownloadCopy}
+                title="Download a separate patched file without changing your active run, linked file, or monitoring"
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download .sav</span>
+                <span>Download a copy</span>
+              </button>
+              <button
+                type="button"
+                disabled={isWritingDisk}
+                onClick={() => void handleConfirmDownloadActive()}
+                title="Download the patched save, update your active save/run, and pause watching the old linked file"
+                className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ce-accent-hover)] disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download &amp; use as active save</span>
               </button>
             </div>
           </div>
@@ -1814,7 +2242,50 @@ export function SaveEditorWorkspace({
       >
         {exportPreview && (
           <div className="space-y-4 text-xs">
-            {error && (
+            {pendingIncomingSave && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <div className="min-w-0">
+              <div className="font-semibold">
+                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
+              </div>
+              <p className="mt-0.5 text-[11px] text-amber-900">
+                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleDownloadDraftCopy()}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 ${FOCUS_RING}`}
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>Download draft copy</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscardDraftAndLoadLatest}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+            >
+              <span>Discard edits &amp; load incoming</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingIncomingSave(null)}
+              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Keep editing draft
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error && (
               <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-800">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
                 <span>{error}</span>
