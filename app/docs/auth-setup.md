@@ -1,0 +1,142 @@
+# LockeLab Authentication Setup (Google, Discord & GitHub)
+
+This document explains how to configure OAuth 2.0 / OpenID Connect sign-in for LockeLab's Cloudflare Worker API (`app/worker/auth.ts`) across local development, isolated previews, and production.
+
+## Security Defaults & Environment Isolation
+
+- **Disabled by default without credentials.** A provider is only active when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` Worker secrets are non-empty. If no provider credentials are configured, all sign-in, linking, unlinking, and callback endpoints fail closed (`503 auth_disabled`), `authenticate()` returns `null`, and `GET /api/auth/session` returns `{ "accountId": null, "providers": [] }`.
+- **Master feature flags.** The main Worker also gates `/api/*` behind `CLOUD_ENABLED = "true"` in `app/wrangler.jsonc` (set to `"false"` in production until Phase 10 passes). You can additionally set `AUTH_ENABLED = "false"` as an auth-only kill switch even while secrets remain stored.
+- **Separate apps and secrets per environment.** Never reuse production OAuth client secrets or callback URLs in local development or branch previews. Register separate OAuth applications (or separate preview credentials) for local dev, preview, and production, and bind each environment to its own D1 database (`lockelab-db-preview` vs `lockelab-db`).
+- **Minimal identity permissions & no email merging.** LockeLab never requests email or repository scopes and never stores email addresses, usernames, or provider access tokens. Accounts are keyed solely by each provider's stable user ID (`sub` for Google, numeric `id` for GitHub, snowflake `id` for Discord). Matching emails across unrelated accounts are never merged automatically.
+
+---
+
+## Callback URLs to Register
+
+Each provider requires an exact registered callback URL per trusted environment:
+
+| Environment | Origin example | Callback URL pattern |
+| --- | --- | --- |
+| Local dev (`wrangler dev` / Vite proxy) | `http://localhost:8787` or `http://localhost:5173` | `http://localhost:8787/api/auth/{google\|github\|discord}/callback` (or `:5173` via Vite's `/api` proxy) |
+| Branch preview | `https://dev-lockelab.<subdomain>.workers.dev` | `https://dev-lockelab.<subdomain>.workers.dev/api/auth/{google\|github\|discord}/callback` |
+| Production | `https://lockelab.<subdomain>.workers.dev` | `https://lockelab.<subdomain>.workers.dev/api/auth/{google\|github\|discord}/callback` |
+
+Specifically, register these three paths on the matching host:
+
+- `/api/auth/google/callback`
+- `/api/auth/discord/callback`
+- `/api/auth/github/callback`
+
+---
+
+## Provider Registration
+
+### 1. Google (OpenID Connect + PKCE S256 + Nonce + JWKS)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → **APIs & Services → Credentials** (and configure the OAuth consent screen if not yet configured).
+2. Create an **OAuth client ID** of type **Web application** (use separate clients for local/preview vs production).
+3. Under **Authorized redirect URIs**, add the exact `/api/auth/google/callback` URL for that environment.
+4. No extra API scopes are required—LockeLab requests only `scope=openid` and verifies the signed ID token (`iss`, `aud`, `exp`, `iat`, `nonce`, `sub`, and JWS signature via Google's JWKS at `https://www.googleapis.com/oauth2/v3/certs`).
+5. Save the Client ID and Client Secret as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+### 2. Discord (OAuth 2.0 + PKCE S256)
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create an application per environment (e.g. `LockeLab (Preview)` and `LockeLab`).
+2. Go to **OAuth2 → General** and add the exact `/api/auth/discord/callback` URL under **Redirects**.
+3. LockeLab requests only `scope=identify` and calls `GET https://discord.com/api/v10/users/@me` to read the stable numeric snowflake `id`.
+4. Copy the Client ID and Client Secret into `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`.
+
+### 3. GitHub (OAuth 2.0 + PKCE S256)
+
+1. Open **GitHub Settings → Developer settings → OAuth Apps → New OAuth App**.
+   - Note: GitHub OAuth Apps allow only **one** Authorization callback URL per app, so create one OAuth App per environment (local, preview, production).
+2. Set **Authorization callback URL** to the exact `/api/auth/github/callback` URL for that environment.
+3. LockeLab intentionally omits `scope` (empty scope), which grants read-only access to the public profile at `GET https://api.github.com/user` to read the stable numeric `id` without email or repository access.
+4. Generate a Client Secret and save both values as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+
+---
+
+## Worker Environment Variables & Secrets
+
+Store all client secrets and the session pepper as Cloudflare Worker secrets—never commit them to `wrangler.jsonc` or git.
+
+| Binding | Type | Required | Description |
+| --- | --- | --- | --- |
+| `DB` | D1 binding | Yes | Main D1 database (`migrations/0001_runs.sql` + `migrations/0002_auth.sql`). |
+| `CLOUD_ENABLED` | Var | Yes | Must be `"true"` in `wrangler.jsonc` / environment vars to enable `/api/*`. |
+| `AUTH_ENABLED` | Var | Optional | Set `"false"` to disable auth routes independently while keeping secrets stored. |
+| `APP_ORIGIN` | Var | Recommended | Canonical trusted origin for this environment (e.g. `https://dev-lockelab.<subdomain>.workers.dev`). |
+| `AUTH_ALLOWED_ORIGINS` | Var | Optional | Comma-separated list of trusted origins (merged with `APP_ORIGIN` when set). |
+| `SESSION_SECRET` | Secret | Recommended | Random 32+ byte secret used as an HMAC-SHA-256 pepper for stored session hashes. Rotating it immediately invalidates all active sessions. |
+| `GOOGLE_CLIENT_ID` | Secret/Var | Per-provider | Google OAuth client ID. |
+| `GOOGLE_CLIENT_SECRET` | Secret | Per-provider | Google OAuth client secret. |
+| `DISCORD_CLIENT_ID` | Secret/Var | Per-provider | Discord OAuth client ID. |
+| `DISCORD_CLIENT_SECRET` | Secret | Per-provider | Discord OAuth client secret. |
+| `GITHUB_CLIENT_ID` | Secret/Var | Per-provider | GitHub OAuth App client ID. |
+| `GITHUB_CLIENT_SECRET` | Secret | Per-provider | GitHub OAuth App client secret. |
+
+### Setting Secrets in Cloudflare
+
+For the `preview` environment:
+
+```bash
+cd app
+bunx wrangler secret put SESSION_SECRET --env preview
+bunx wrangler secret put GOOGLE_CLIENT_ID --env preview
+bunx wrangler secret put GOOGLE_CLIENT_SECRET --env preview
+bunx wrangler secret put DISCORD_CLIENT_ID --env preview
+bunx wrangler secret put DISCORD_CLIENT_SECRET --env preview
+bunx wrangler secret put GITHUB_CLIENT_ID --env preview
+bunx wrangler secret put GITHUB_CLIENT_SECRET --env preview
+```
+
+For production (only after Phase 10 release checks pass), run the same commands without `--env preview` using production OAuth credentials.
+
+### Local Development (`.dev.vars`)
+
+Create an untracked `app/.dev.vars` file (gitignored by default in Wrangler projects; verify it is never committed):
+
+```dotenv
+CLOUD_ENABLED=true
+WRITES_ENABLED=true
+APP_ORIGIN=http://localhost:8787
+SESSION_SECRET=replace-with-local-random-32-byte-secret
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+DISCORD_CLIENT_ID=...
+DISCORD_CLIENT_SECRET=...
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+```
+
+Apply local D1 migrations before starting `wrangler dev`:
+
+```bash
+cd app
+bun run db:migrate:local
+```
+
+For remote preview/production environments, apply additive migrations **before** deploying code that depends on them:
+
+```bash
+cd app
+bunx wrangler d1 migrations apply DB --remote --env preview
+```
+
+---
+
+## Endpoint & Cookie Summary
+
+- `GET /api/auth/session` → `200 { accountId: string | null, providers: string[] }` (`Cache-Control: no-store`).
+- `POST /api/auth/logout` → revokes active session in D1, clears cookies (`Max-Age=0`), returns `200 { ok: true }` (or `303` on browser form navigation).
+- `POST /api/auth/{google|github|discord}/login` → same-origin form `POST`, sets single-use browser-binding cookie (`__Host-lockelab_oauth` on HTTPS, `lockelab_oauth` on localhost HTTP), redirects `303` to provider authorize URL with PKCE `S256` (+ `nonce` for Google).
+- `POST /api/auth/{google|github|discord}/link` → requires active session authenticated within the last **10 minutes** (`FRESH_AUTH_WINDOW_MS`); redirects `303` to provider authorize URL.
+- `POST /api/auth/{google|github|discord}/unlink` → requires active session authenticated within the last **10 minutes** and atomically refuses to remove the account's last remaining sign-in method (`409 last_provider` / `auth_error=last_provider`).
+- `GET /api/auth/{google|github|discord}/callback` → atomically consumes single-use state bound to browser cookie + provider, verifies callback + token + identity server-side, rotates any prior session token on login, sets revocable session cookie (`__Host-lockelab_session`, `Secure; HttpOnly; SameSite=Lax; Path=/`, 30-day TTL), and redirects `303` back to validated same-origin `returnTo`.
+
+## Pre-Release Verification Checklist
+
+1. **Disabled without credentials:** Deploy without provider secrets and verify `/api/auth/{provider}/login` returns `503` and `/api/auth/session` returns `{ accountId: null, providers: [] }`.
+2. **Each provider works on trusted preview:** Sign in with Google, Discord, and GitHub separately on the preview origin.
+3. **Account linking across devices:** Link GitHub and Discord to a Google account, then sign in through GitHub and Discord in clean browser profiles and confirm the same `accountId` and runs load without duplicates.
+4. **Security edge cases:** Test cancelled consent (`auth_error=cancelled`), replayed callbacks, missing/mismatched browser cookie, duplicate provider link (`provider_already_linked`), linking an identity owned by another account (`identity_already_linked`), matching emails across two unlinked accounts (must stay separate), fresh-auth expiry before link/unlink (`reauth_required`), last-provider unlink rejection (`last_provider`), and sign-out revocation.

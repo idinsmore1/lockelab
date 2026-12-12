@@ -98,25 +98,66 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
       ) : (
         <div className="space-y-4 text-xs leading-relaxed text-slate-600">
           <section>
-            <h3 className="text-sm font-semibold text-slate-900">No Accounts, Cookies, or Tracking</h3>
-            <p className="mt-1">LockeLab is a static client-side web application. No user account or login is required, and the app does not use advertising cookies, third-party analytics, or behavioral tracking scripts.</p>
-          </section>
-          <section>
-            <h3 className="text-sm font-semibold text-slate-900">Local Browser Storage</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Optional Sign-In, Cookies &amp; No Tracking</h3>
             <p className="mt-1">
-              Your Nuzlocke runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, appearance settings, and keyboard tour dismissal state are saved strictly inside your browser&apos;s{" "}
-              <code className={CODE_CHIP}>localStorage</code> (keys{" "}
-              {["lockelab:runs:v1", "lockelab:tabs:v1:*", "lockelab:settings:v1", "lockelab:shortcuts-tour-seen:v1"].map((k, i) => (
-                <span key={k}>{i > 0 ? (i === 3 ? ", and " : ", ") : ""}<code className={CODE_CHIP}>{k}</code></span>
-              ))}
-              ). None of your run data is sent to or stored on a LockeLab server. You can export your runs as JSON backups or clear your browser storage at any time.
+              Sign-in is completely optional—you can track Nuzlocke runs locally without an account. LockeLab does not use advertising cookies, third-party analytics, or behavioral tracking scripts.
+            </p>
+            <p className="mt-2">
+              When cloud sync is enabled and you choose to sign in or link an account with{" "}
+              <span className="font-medium text-slate-800">Google</span>,{" "}
+              <span className="font-medium text-slate-800">Discord</span>, or{" "}
+              <span className="font-medium text-slate-800">GitHub</span>, LockeLab sets strictly necessary first-party{" "}
+              <code className={CODE_CHIP}>HttpOnly</code> cookies (<code className={CODE_CHIP}>SameSite=Lax</code>,{" "}
+              <code className={CODE_CHIP}>Secure</code> over HTTPS) solely to bind the sign-in flow and maintain your revocable session.
+              LockeLab requests minimal identity permissions (<code className={CODE_CHIP}>openid</code> for Google,{" "}
+              <code className={CODE_CHIP}>identify</code> for Discord, and public user ID only for GitHub) and stores only each provider&apos;s stable user ID linked to your LockeLab account—never your email address, password, or provider access tokens. Accounts are never merged automatically by email address.
             </p>
           </section>
           <section>
-            <h3 className="text-sm font-semibold text-slate-900">Third-Party Requests</h3>
-            <p className="mt-1">To display game assets and handle optional links, your browser requests static resources from:</p>
+            <h3 className="text-sm font-semibold text-slate-900">Local Browser Storage &amp; Emulator File Access</h3>
+            <p className="mt-1">
+              Guest runs, caught Pokémon, encounter notes, defeated trainers, open workspace tabs, appearance settings, and preferences are saved inside your browser&apos;s{" "}
+              <code className={CODE_CHIP}>localStorage</code> (keys{" "}
+              {["lockelab:runs:v1", "lockelab:tabs:v1:*", "lockelab:settings:v1", "lockelab:shortcuts-tour-seen:v1", "lockelab:cloud:*"].map((k, i) => (
+                <span key={k}>{i > 0 ? (i === 4 ? ", and " : ", ") : ""}<code className={CODE_CHIP}>{k}</code></span>
+              ))}
+              ). If you sign in, synced runs and pending offline edits are cached in account-scoped{" "}
+              <code className={CODE_CHIP}>IndexedDB</code> so they remain isolated from guest runs and other accounts on the same device.
+            </p>
+            <p className="mt-2">
+              <span className="font-medium text-slate-800">Local emulator save files:</span>{" "}
+              Save files you import or link for monitoring stay local to your device. LockeLab reads linked emulator files locally while open, never writes cloud updates automatically into a local save file, and never deletes local emulator files. Any save file edits are only written when you explicitly save or download from the Save Editor. You can export your runs as JSON backups or clear browser storage at any time.
+            </p>
+          </section>
+          <section>
+            <h3 className="text-sm font-semibold text-slate-900">Cloud Sync &amp; Optional Save Backups</h3>
+            <p className="mt-1">
+              Cloud sync is opt-in per eligible Gen 1–7 run. Excluded runs and Gen 8–9 runs stay strictly in your browser and are never uploaded.
+              For runs you enroll in sync, LockeLab stores validated tracker JSON (encounters, manual field locks, notes, defeated trainers, metadata, and the accepted save file hash) in{" "}
+              <span className="font-medium text-slate-800">Cloudflare D1</span> under your account so you can continue across devices.
+            </p>
+            <p className="mt-2">
+              <span className="font-medium text-slate-800">Optional emulator backups:</span>{" "}
+              Emulator file backups require a separate opt-in per synced run. Backups are losslessly compressed (gzip when smaller) and stored in a separate Cloudflare D1 database, subject to a{" "}
+              <span className="font-medium text-slate-800">2 MiB per-account allowance</span> (counted after compression, including backups of deleted runs awaiting expiry). Removing a cloud backup deletes only the cloud file without deleting your run or any local file.
+            </p>
+          </section>
+          <section>
+            <h3 className="text-sm font-semibold text-slate-900">Retention, Deletion &amp; Sign-Out</h3>
+            <p className="mt-1">
+              Deleting a synced run hides it across your devices and retains the cloud tracker record and any associated cloud backup in a{" "}
+              <span className="font-medium text-slate-800">7-day recovery window</span> (both continue counting toward storage during recovery). You can restore them together before expiry or confirm permanent deletion sooner; after 7 days, both are permanently removed from LockeLab cloud storage.
+            </p>
+            <p className="mt-2">
+              Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping any pending offline edits scoped to their original account. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
+            </p>
+          </section>
+          <section>
+            <h3 className="text-sm font-semibold text-slate-900">Third-Party Services &amp; Requests</h3>
+            <p className="mt-1">To serve game assets and handle optional sign-in or links, your browser may contact:</p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5">
-              <li>Static game JSON bundles served from this site&apos;s host.</li>
+              <li><span className="font-medium text-slate-800">Cloudflare Workers &amp; D1</span>, hosting this site, static game JSON bundles, and (only when opted in) your synced runs and save backups.</li>
+              <li><span className="font-medium text-slate-800">Google</span>, <span className="font-medium text-slate-800">Discord</span>, or <span className="font-medium text-slate-800">GitHub</span>, only when you actively initiate sign-in or account linking with that provider.</li>
               <li>Pokémon, item, and trainer sprite images hosted by <span className="font-medium text-slate-800">GitHub (PokeAPI/sprites &amp; PokéSprite)</span>, <span className="font-medium text-slate-800">Pokémon Showdown</span>, and <span className="font-medium text-slate-800">Bulbagarden Archives</span>.</li>
               <li><span className="font-medium text-slate-800">GitHub</span>, only if you click the Feedback or repository links (which open in a new tab).</li>
             </ul>
