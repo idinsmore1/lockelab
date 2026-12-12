@@ -367,14 +367,14 @@ function ConflictCard({
             >
               Accept deletion
             </button>
-            <button
+            {conflict.remoteRevision !== null && (<button
               type="button"
               disabled={busy}
               onClick={() => onResolve(conflict.id, "local")}
               className={`min-h-[36px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
             >
               Keep this device
-            </button>
+            </button>)}
           </>
         ) : (
           <>

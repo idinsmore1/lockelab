@@ -1471,6 +1471,23 @@ export function mergeRun(
     if (m) mergedEncounters[locId] = m;
   }
 
+  if (confirmedSaveMatches) {
+    const surviving = new Set(Object.values(mergedEncounters).map(r => r.encounterId));
+    const assigned = new Set<string>();
+    for (const [key, match] of Object.entries(confirmedSaveMatches)) {
+      if (!surviving.has(match.encounterId)) {
+        delete confirmedSaveMatches[key];
+        continue;
+      }
+      if (assigned.has(match.encounterId)) conflicts.push({
+        path: "confirmedSaveMatches", reason: "conflicting-identity",
+        base: base?.confirmedSaveMatches, local: local.confirmedSaveMatches, remote: remote.confirmedSaveMatches,
+        message: "Two different save identities were assigned to the same encounter.",
+      });
+      assigned.add(match.encounterId);
+    }
+  }
+
   // Cross-location duplicate identity validation.
   checkDuplicateIdentities(base, mergedEncounters, local, remote, conflicts);
 

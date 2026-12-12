@@ -16,3 +16,15 @@ export function replaceAccount(state: PersistedRunsV1, owned: ReadonlySet<string
   if (incoming.some(r => ids.has(r.id))) throw new Error("A local run has the same ID. Export it before syncing.");
   return project(state, [...local, ...incoming]);
 }
+
+// Called only after the player agrees to keep both copies. Never change server IDs.
+export function separateGuests(state: PersistedRunsV1, collisions: ReadonlySet<string>): PersistedRunsV1 {
+  let activeRunId = state.activeRunId;
+  const runs = state.runs.map(run => {
+    if (!collisions.has(run.id)) return run;
+    const id = crypto.randomUUID();
+    if (activeRunId === run.id) activeRunId = id;
+    return { ...run, id, name: run.name + " (local copy)" };
+  });
+  return { ...state, activeRunId, runs };
+}

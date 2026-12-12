@@ -8,7 +8,7 @@ export interface CloudState {
   busy: boolean;
   enrolled: string[];
   deleted: { id: string; deletedAt: number | null }[];
-  conflicts: { id: string; local?: RunState | null; remote?: RunState | null }[];
+  conflicts: { id: string; remoteRevision?: number | null; local?: RunState | null; remote?: RunState | null }[];
   enable: (ids: string[]) => void;
   disable: (id: string) => void;
   resolve: (id: string, choice: "local" | "remote" | "copy") => void;

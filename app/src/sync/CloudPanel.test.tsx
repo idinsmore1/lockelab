@@ -317,6 +317,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     const sampleCatalog: GameCatalogEntry[] = [
       {
         id: "platinum",
+        bundle_file: "platinum.json",
         name: "Pokémon Platinum",
         generation: 4,
         mechanics_generation: 4,

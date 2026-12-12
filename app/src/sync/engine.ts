@@ -353,6 +353,9 @@ async function apiRequest(
     headers,
     body,
     credentials: "same-origin",
+    redirect: "error",
+    cache: "no-store",
+    mode: "same-origin",
     signal: init.signal,
   });
 
@@ -556,8 +559,17 @@ async function applyLocalEditsToEnrolledLocked(
   db: SyncDb,
   accountId: string,
   runs: RunState[],
+  editsOnly = false,
 ): Promise<Map<string, SyncedRunRecord>> {
-  const existing = await db.getAllForAccount(accountId);
+  const existing: SyncedRunRecord[] = [];
+  if (editsOnly) {
+    for (const id of new Set(runs.map(r => r.id))) {
+      const record = await db.get(accountId, id);
+      if (record) existing.push(record);
+    }
+  } else {
+    existing.push(...await db.getAllForAccount(accountId));
+  }
   const byId = new Map(existing.map((r) => [r.runId, r]));
   const toSave: SyncedRunRecord[] = [];
   const now = Date.now();
@@ -731,7 +743,7 @@ export async function saveEdits(accountId: string, runs: RunState[]): Promise<vo
   assertAccountId(accountId);
   const db = getDb();
   await withAccountDbLock(accountId, undefined, async () => {
-    await applyLocalEditsToEnrolledLocked(db, accountId, runs);
+    await applyLocalEditsToEnrolledLocked(db, accountId, runs, true);
   });
 }
 
