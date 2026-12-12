@@ -213,6 +213,9 @@ bun install
 # Start the local Vite dev server
 bun run dev
 
+# Optional disposable sync environment, with private mobile access
+bun run dev:cloud --tailscale
+
 # Run unit tests & typechecking
 bun run test
 bun run typecheck
