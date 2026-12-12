@@ -1,4 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode, useState } from "react";
+import { CloudContext } from "../sync/context";
+import { useCloudRuns } from "../sync/useCloudRuns";
+import { guests } from "../sync/projection";
+import { createContext, useCallback, useRef, useContext, useEffect, useMemo, useReducer, type ReactNode, useState } from "react";
 import type {
   CustomLocation,
   EncounterOutcome,
@@ -441,6 +444,7 @@ export type RunStoreAction =
   | RunAction
   | { type: "UNDO" }
   | { type: "CLEAR_UNDO" }
+  | { type: "ACCOUNT_SYNC"; persisted: PersistedRunsV1 }
   | { type: "EXTERNAL_SYNC"; persisted: PersistedRunsV1 };
 
 const encLabel = (r: EncounterRecord): string => r.nickname.trim() || r.pokemonSlug || "encounter";
@@ -469,6 +473,7 @@ function getUndoLabel(prev: PersistedRunsV1, action: RunAction): string | null {
 export function runStoreReducer(state: RunStoreInternalState, action: RunStoreAction): RunStoreInternalState {
   if (action.type === "UNDO") return state.undoSnapshot ? { persisted: state.undoSnapshot.state, undoSnapshot: null } : state;
   if (action.type === "CLEAR_UNDO") return state.undoSnapshot ? { ...state, undoSnapshot: null } : state;
+  if (action.type === "ACCOUNT_SYNC") return { persisted: action.persisted, undoSnapshot: null };
   if (action.type === "EXTERNAL_SYNC") {
     // Another tab wrote runs: adopt them (keeping this tab's selected run when it still exists) and drop
     // the undo snapshot, which would otherwise restore a pre-sync copy over the other tab's changes.
@@ -616,14 +621,21 @@ export interface RunProviderProps { children: ReactNode }
 export function RunProvider({ children }: RunProviderProps): ReactNode {
   const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => ({ persisted: loadPersistedRuns(), undoSnapshot: null }));
   const state = storeState.persisted;
+  const adopt = useCallback((persisted: PersistedRunsV1) => dispatch({type: "ACCOUNT_SYNC", persisted}), []);
+  const { cloud, owned, created, remove, failed } = useCloudRuns(state, adopt);
+  const current = useRef(state);
+  current.current = state;
   const skipSave = storeState.fromExternalSync === true;
   // Writing back a state adopted from another tab would ping-pong between tabs with different active runs.
   const [saveFailed, setSaveFailed] = useState(false);
-  useEffect(() => { if (!skipSave) setSaveFailed(!savePersistedRuns(state)); }, [state, skipSave]);
+  useEffect(() => { if (!skipSave) setSaveFailed(!savePersistedRuns(guests(state, owned.current))); }, [state, skipSave, owned]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent): void => {
-      if (e.key === RUNS_STORAGE_KEY && e.newValue !== null) dispatch({ type: "EXTERNAL_SYNC", persisted: loadPersistedRuns() });
+      if (e.key !== RUNS_STORAGE_KEY || e.newValue === null) return;
+      const local = guests(loadPersistedRuns(), owned.current);
+      const privateRuns = current.current.runs.filter(r => owned.current.has(r.id));
+      dispatch({ type: "EXTERNAL_SYNC", persisted: { ...local, runs: [...local.runs, ...privateRuns] } });
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -633,10 +645,10 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);
 
   const actions = useMemo(() => ({
-    createRun: (gameId: string, name: string, defaultRules: string[]): RunState => { const run = createNewRun(gameId, name, defaultRules); dispatch({ type: "CREATE_RUN", run }); return run; },
+    createRun: (gameId: string, name: string, defaultRules: string[]): RunState => { const run = createNewRun(gameId, name, defaultRules); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
     renameRun: (runId: string, name: string) => dispatch({ type: "RENAME_RUN", runId, name }),
-    deleteRun: (runId: string) => { removeStorageKeys(`${TAB_PREFIX}${runId}`, `${LEGACY_TAB_PREFIX}${runId}`); dispatch({ type: "DELETE_RUN", runId }); },
+    deleteRun: (runId: string) => { if (remove(runId)) return; removeStorageKeys(`${TAB_PREFIX}${runId}`, `${LEGACY_TAB_PREFIX}${runId}`); dispatch({ type: "DELETE_RUN", runId }); },
     setRules: (rules: string[]) => dispatch({ type: "SET_RULES", rules }),
     upsertEncounter: (record: EncounterRecord) => dispatch({ type: "UPSERT_ENCOUNTER", record }),
     deleteEncounter: (locationId: string) => dispatch({ type: "DELETE_ENCOUNTER", locationId }),
@@ -661,7 +673,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
     undo: () => dispatch({ type: "UNDO" }),
     clearUndo: () => dispatch({ type: "CLEAR_UNDO" }),
-  }), []);
+  }), [created, remove]);
 
   const value = useMemo<RunStoreValue>(
     () => ({
@@ -673,12 +685,12 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       exportAllRunsJson: () => exportAllRunsToJson(state),
       undoLabel: storeState.undoSnapshot?.label ?? null,
       partyCount,
-      saveFailed,
+      saveFailed: saveFailed || failed,
     }),
-    [state, activeRun, actions, storeState.undoSnapshot, partyCount, saveFailed],
+    [state, activeRun, actions, storeState.undoSnapshot, partyCount, saveFailed, failed],
   );
 
-  return <RunStoreContext.Provider value={value}>{children}</RunStoreContext.Provider>;
+  return <CloudContext.Provider value={cloud}><RunStoreContext.Provider value={value}>{children}</RunStoreContext.Provider></CloudContext.Provider>;
 }
 
 export function useRunStore(): RunStoreValue {

@@ -1,0 +1,82 @@
+import { saveLifecycleStore } from "../data/save/lifecycle";
+import type { RunState } from "../types/run";
+
+export interface PendingBackup {
+  revision: number;
+  hash: string;
+  name: string;
+  bytes: Uint8Array;
+}
+export const backupsEnabled = import.meta.env.VITE_BACKUPS_ENABLED === "true";
+const pref = (owner: string, id: string) => JSON.stringify(["lockelab-backup", owner, id]);
+export const backupPreference = (owner: string, id: string) => {
+  const value = localStorage.getItem(pref(owner, id));
+  return value === null ? null : Number(value);
+};
+export function setBackupPreference(owner: string, id: string, revision: number | null) {
+  if (revision === null) localStorage.removeItem(pref(owner, id));
+  else localStorage.setItem(pref(owner, id), String(revision));
+}
+
+// Keep binaries out of run JSON. Only read a single run at a time, even after a long outage.
+function pending(owner: string, id: string, change?: (previous?: PendingBackup) => PendingBackup | undefined) {
+  return new Promise<PendingBackup | undefined>((resolve, reject) => {
+    const open = indexedDB.open("lockelab-backup-queue", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("files");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction("files", change ? "readwrite" : "readonly");
+      const store = tx.objectStore("files");
+      const key = [owner, id];
+      const get = store.get(key);
+      let result: PendingBackup | undefined;
+      get.onsuccess = () => {
+        result = get.result;
+        if (!change) return;
+        const next = change(result);
+        if (next === result) return;
+        if (next) store.put(next, key);
+        else store.delete(key);
+        result = next;
+      };
+      tx.oncomplete = () => { db.close(); resolve(result); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+export async function cancelBackup(owner: string, id: string) {
+  setBackupPreference(owner, id, null);
+  await pending(owner, id, () => undefined);
+}
+
+export async function queueBackup(owner: string, run: RunState) {
+  if (!backupsEnabled) return;
+  const revision = backupPreference(owner, run.id);
+  if (revision === null) return;
+  const file = saveLifecycleStore.getAcceptedSave(run.id);
+  if (!file || file.sha256 !== run.lastSave?.hash || file.source === "editor-open") return;
+  if (file.byteLength > 524410) throw new Error("Save exceeds the backup size limit.");
+  await pending(owner, run.id, old => old?.hash === file.sha256 ? old :
+    { name: file.fileName, hash: file.sha256, bytes: file.bytes, revision });
+}
+
+export async function flushBackup(owner: string, run: RunState, signal: AbortSignal) {
+  if (!backupsEnabled || backupPreference(owner, run.id) === null) return;
+  const item = await pending(owner, run.id);
+  if (!item || signal.aborted) return;
+  if (item.hash !== run.lastSave?.hash) throw new Error("Save changed on another device. Review the backup.");
+  const { uploadBackup, backupInfo } = await import("./backup");
+  const info = await backupInfo(run.id);
+  if (signal.aborted || backupPreference(owner, run.id) === null) return;
+  let revision = info?.revision ?? 0;
+  if (info?.hash !== item.hash) {
+    if (revision !== item.revision) throw new Error("The backup changed on another device.");
+    const updated = await uploadBackup(run.id, item.bytes, item.name, revision);
+    revision = updated.revision;
+  }
+  if (signal.aborted || backupPreference(owner, run.id) === null) return;
+  setBackupPreference(owner, run.id, revision);
+  await pending(owner, run.id, old => old?.hash === item.hash ? undefined : old);
+}
