@@ -2,18 +2,25 @@ import { CloudContext } from "../sync/context";
 import { useCloudRuns } from "../sync/useCloudRuns";
 import { guests } from "../sync/projection";
 import { createContext, useCallback, useRef, useContext, useEffect, useMemo, useReducer, type ReactNode, useState } from "react";
-import type {
-  CustomLocation,
-  EncounterOutcome,
-  EncounterRecord,
-  HallOfFameMember,
-  HallOfFameRecord,
-  PersistedRunsV1,
-  PlayerGender,
-  PokemonStatus,
-  RunState,
-  TrainerProgress,
+import {
+  CURRENT_RUN_SCHEMA_VERSION,
+  LOCKABLE_ENCOUNTER_FIELDS,
+  type AcceptedSaveFingerprint,
+  type ConfirmedSaveMatch,
+  type CustomLocation,
+  type EncounterFieldLocks,
+  type EncounterOutcome,
+  type EncounterRecord,
+  type HallOfFameMember,
+  type HallOfFameRecord,
+  type LockableEncounterField,
+  type PersistedRunsV1,
+  type PlayerGender,
+  type PokemonStatus,
+  type RunState,
+  type TrainerProgress,
 } from "../types/run";
+import type { StatSpread } from "../types/bundle";
 import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
 import { listStorageKeys, loadJson, removeStorageKeys, saveJson, saveRaw } from "./storage";
 
@@ -28,14 +35,78 @@ const LEGACY_TAB_PREFIX = "catchem:tabs:v1:";
 const MAX_PARTY_SIZE = 6;
 const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as const;
 const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
-const VALID_STATUSES = new Set<string>(["party", "box", "dead"]);
+const VALID_STATUSES = new Set<string>(["party", "box", "dead", "released"]);
+const LOCKABLE_FIELD_SET = new Set<string>(LOCKABLE_ENCOUNTER_FIELDS);
 const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === "female";
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
 const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
 
 const emptyRuns = (): PersistedRunsV1 => ({ version: 1, activeRunId: null, runs: [] });
 const generateRunId = (): string => `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+export const generateEncounterId = (): string => `enc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function makeLegacyEncounterId(locationId: string, usedIds?: ReadonlySet<string>): string {
+  const base = `enc:${locationId}`;
+  if (!usedIds || !usedIds.has(base)) return base;
+  let n = 2;
+  while (usedIds.has(`${base}:${n}`)) n += 1;
+  return `${base}:${n}`;
+}
+
+export function isFieldLocked(
+  record: Pick<EncounterRecord, "lockedFields"> | undefined | null,
+  field: LockableEncounterField,
+): boolean {
+  return record?.lockedFields?.[field] === true;
+}
+
+export function getLockedFieldsList(
+  record: Pick<EncounterRecord, "lockedFields"> | undefined | null,
+): LockableEncounterField[] {
+  if (!record?.lockedFields) return [];
+  return LOCKABLE_ENCOUNTER_FIELDS.filter((f) => record.lockedFields?.[f] === true);
+}
+
+export function normalizeFieldLocks(locks: EncounterFieldLocks | undefined): EncounterFieldLocks | undefined {
+  if (!locks) return undefined;
+  const clean: EncounterFieldLocks = {};
+  let count = 0;
+  for (const field of LOCKABLE_ENCOUNTER_FIELDS) {
+    if (locks[field] === true) {
+      clean[field] = true;
+      count += 1;
+    }
+  }
+  return count > 0 ? clean : undefined;
+}
+
+const isAllZeroSpread = (s: StatSpread): boolean => STAT_KEYS.every((k) => s[k] === 0);
+const sameSpreadOrUnsetZero = (a?: StatSpread, b?: StatSpread): boolean => {
+  if (a === b) return true;
+  if (!a && b) return isAllZeroSpread(b);
+  if (a && !b) return isAllZeroSpread(a);
+  return Boolean(a && b && STAT_KEYS.every((k) => a[k] === b[k]));
+};
+
+/** Returns which lockable Pokémon attributes were manually changed between `prev` and `next`. */
+export function diffLockedFields(prev: EncounterRecord, next: EncounterRecord): LockableEncounterField[] {
+  const changed: LockableEncounterField[] = [];
+  if ((prev.pokemonSlug ?? null) !== (next.pokemonSlug ?? null)) changed.push("pokemonSlug");
+  if (prev.nickname.trim() !== next.nickname.trim()) changed.push("nickname");
+  if ((prev.level ?? null) !== (next.level ?? null)) changed.push("level");
+  if ((prev.ability ?? null) !== (next.ability ?? null)) changed.push("ability");
+  if ((prev.nature ?? null) !== (next.nature ?? null)) changed.push("nature");
+  if ((prev.heldItem ?? null) !== (next.heldItem ?? null)) changed.push("heldItem");
+  const prevMoves = (prev.moves ?? []).filter(Boolean).join(",");
+  const nextMoves = (next.moves ?? []).filter(Boolean).join(",");
+  if (prevMoves !== nextMoves) changed.push("moves");
+  if (!sameSpreadOrUnsetZero(prev.ivs, next.ivs)) changed.push("ivs");
+  if (!sameSpreadOrUnsetZero(prev.evs, next.evs)) changed.push("evs");
+  return changed;
+}
+
 const isStatSpread = (v: unknown): boolean => isPlainObject(v) && STAT_KEYS.every((k) => isFiniteNum(v[k]));
+const isOptNullFiniteNum = (v: unknown): boolean => v === undefined || v === null || isFiniteNum(v);
 // Slugs/ids from untrusted run data are used to index plain-object maps (bundle.pokemon, run.encounters, ...);
 // values like "constructor" resolve to inherited Object.prototype members there and crash views.
 const isOptNullSafeKey = (v: unknown): boolean => v === undefined || v === null || isSafeKey(v);
@@ -43,8 +114,39 @@ const hasBuildFields = (v: Record<string, unknown>): boolean =>
   isOptNullSafeKey(v.ability) && isOptNullSafeKey(v.nature) && isOptNullSafeKey(v.heldItem) &&
   (v.moves === undefined || (Array.isArray(v.moves) && v.moves.every(isSafeKey)));
 
+const isEncounterFieldLocks = (v: unknown): v is EncounterFieldLocks =>
+  isPlainObject(v) && Object.entries(v).every(([k, val]) => LOCKABLE_FIELD_SET.has(k) && val === true);
+
+const isConfirmedSaveMatch = (v: unknown): v is ConfirmedSaveMatch =>
+  isPlainObject(v) &&
+  isSafeKey(v.saveIdentity) && v.saveIdentity.trim().length > 0 &&
+  isSafeKey(v.encounterId) && v.encounterId.trim().length > 0 &&
+  (v.pokemonSlug === undefined || isSafeKey(v.pokemonSlug)) &&
+  typeof v.confirmedAt === "string";
+
+const isAcceptedSaveFingerprint = (v: unknown): v is AcceptedSaveFingerprint =>
+  isPlainObject(v) &&
+  typeof v.hash === "string" && v.hash.trim().length > 0 &&
+  typeof v.fileName === "string" &&
+  isFiniteNum(v.byteLength) && v.byteLength >= 0 &&
+  typeof v.acceptedAt === "string" &&
+  isFiniteNum(v.generation) &&
+  typeof v.gameHint === "string" &&
+  typeof v.gameHintLabel === "string" &&
+  typeof v.trainerName === "string" &&
+  isFiniteNum(v.trainerId) &&
+  isOptNullFiniteNum(v.secretId) &&
+  isOptNullFiniteNum(v.saveCounter) &&
+  isOptNullFiniteNum(v.playtimeSeconds) &&
+  isFiniteNum(v.badgeCount) &&
+  isOptNullFiniteNum(v.totalPokemonCount) &&
+  isOptNullFiniteNum(v.maxLevel) &&
+  isOptNullFiniteNum(v.totalExp) &&
+  typeof v.pcBoxesComplete === "boolean";
+
 const isEncounterRecord = (v: unknown): v is EncounterRecord =>
   isPlainObject(v) &&
+  (v.encounterId === undefined || (isSafeKey(v.encounterId) && v.encounterId.trim().length > 0)) &&
   isSafeKey(v.locationId) &&
   typeof v.outcome === "string" && VALID_OUTCOMES.has(v.outcome) &&
   (v.pokemonSlug === null || isSafeKey(v.pokemonSlug)) &&
@@ -56,7 +158,8 @@ const isEncounterRecord = (v: unknown): v is EncounterRecord =>
   hasBuildFields(v) &&
   (v.ivs === undefined || isStatSpread(v.ivs)) &&
   (v.evs === undefined || isStatSpread(v.evs)) &&
-  isOptStr(v.saveIdentity);
+  isOptStr(v.saveIdentity) &&
+  (v.lockedFields === undefined || isEncounterFieldLocks(v.lockedFields));
 
 const isTrainerProgress = (v: unknown): v is TrainerProgress =>
   isPlainObject(v) &&
@@ -85,12 +188,20 @@ const isHallOfFameRecord = (v: unknown): v is HallOfFameRecord =>
 const isCustomLocation = (v: unknown): v is CustomLocation =>
   isPlainObject(v) && isSafeKey(v.id) && v.id.trim().length > 0 && typeof v.name === "string" && v.name.trim().length > 0;
 
-const cloneEncounter = (e: EncounterRecord): EncounterRecord => ({
-  ...e,
-  ...(e.moves !== undefined ? { moves: [...e.moves] } : {}),
-  ...(e.ivs !== undefined ? { ivs: { ...e.ivs } } : {}),
-  ...(e.evs !== undefined ? { evs: { ...e.evs } } : {}),
-});
+const cloneEncounter = (e: EncounterRecord): EncounterRecord => {
+  const cleanLocks = normalizeFieldLocks(e.lockedFields);
+  const copy: EncounterRecord = {
+    ...e,
+    ...(e.moves !== undefined ? { moves: [...e.moves] } : {}),
+    ...(e.ivs !== undefined ? { ivs: { ...e.ivs } } : {}),
+    ...(e.evs !== undefined ? { evs: { ...e.evs } } : {}),
+  };
+  if (cleanLocks) copy.lockedFields = cleanLocks;
+  else delete copy.lockedFields;
+  return copy;
+};
+const cloneConfirmedSaveMatch = (m: ConfirmedSaveMatch): ConfirmedSaveMatch => ({ ...m });
+const cloneAcceptedSaveFingerprint = (f: AcceptedSaveFingerprint): AcceptedSaveFingerprint => ({ ...f });
 const cloneTrainerProgress = (e: TrainerProgress): TrainerProgress => ({
   ...e,
   ...(e.teamLocationIds !== undefined ? { teamLocationIds: [...e.teamLocationIds] } : {}),
@@ -165,11 +276,39 @@ function validateAndCloneRunFields(
     hallOfFame = cloneHallOfFame(raw.hallOfFame);
   }
 
+  let schemaVersion: number | undefined;
+  if (raw.schemaVersion !== undefined) {
+    if (!isFiniteNum(raw.schemaVersion) || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > CURRENT_RUN_SCHEMA_VERSION) {
+      return { ok: false, error: `Unsupported run 'schemaVersion': ${String(raw.schemaVersion)}.` };
+    }
+    schemaVersion = raw.schemaVersion;
+  }
+
+  let confirmedSaveMatches: Record<string, ConfirmedSaveMatch> | undefined;
+  if (raw.confirmedSaveMatches !== undefined) {
+    const cmRes = validateRecordMap(
+      raw.confirmedSaveMatches,
+      isConfirmedSaveMatch,
+      cloneConfirmedSaveMatch,
+      "confirmedSaveMatches",
+      "confirmed save match",
+    );
+    if (!cmRes.ok) return cmRes;
+    if (Object.keys(cmRes.map).length > 0) confirmedSaveMatches = cmRes.map;
+  }
+
+  let lastSave: AcceptedSaveFingerprint | undefined;
+  if (raw.lastSave !== undefined) {
+    if (!isAcceptedSaveFingerprint(raw.lastSave)) return { ok: false, error: "Invalid 'lastSave' fingerprint." };
+    lastSave = cloneAcceptedSaveFingerprint(raw.lastSave);
+  }
+
   return {
     ok: true,
     data: {
       id: typeof raw.id === "string" && raw.id ? raw.id : undefined,
       createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : undefined,
+      ...(schemaVersion !== undefined ? { schemaVersion } : {}),
       name: raw.name,
       gameId: raw.gameId,
       rules: [...raw.rules],
@@ -179,8 +318,72 @@ function validateAndCloneRunFields(
       ...(customLocations !== undefined ? { customLocations } : {}),
       ...(partyOrder !== undefined || normalizedPartyOrder.length > 0 ? { partyOrder: normalizedPartyOrder } : {}),
       ...(hallOfFame !== undefined ? { hallOfFame } : {}),
+      ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
+      ...(lastSave !== undefined ? { lastSave } : {}),
     },
   };
+}
+
+/**
+ * In-place idempotent migration to the current run schema (`CURRENT_RUN_SCHEMA_VERSION`).
+ * Never regenerates `run.id`; assigns deterministic stable `encounterId`s to legacy encounters,
+ * normalizes field lock maps, and prunes orphaned `confirmedSaveMatches`.
+ */
+export function migrateRunState(run: RunState): RunState {
+  const usedEncounterIds = new Set<string>();
+  const nextEncounters: Record<string, EncounterRecord> = {};
+  let changed = run.schemaVersion !== CURRENT_RUN_SCHEMA_VERSION;
+
+  for (const [locId, rec] of Object.entries(run.encounters)) {
+    const cleanLocks = normalizeFieldLocks(rec.lockedFields);
+    let encounterId = rec.encounterId?.trim();
+    if (!encounterId || usedEncounterIds.has(encounterId)) {
+      encounterId = makeLegacyEncounterId(locId, usedEncounterIds);
+      changed = true;
+    }
+    usedEncounterIds.add(encounterId);
+
+    const locksChanged =
+      (cleanLocks === undefined && rec.lockedFields !== undefined) ||
+      (cleanLocks !== undefined && rec.lockedFields === undefined);
+    if (locksChanged) changed = true;
+
+    const nextRec: EncounterRecord = { ...rec, encounterId };
+    if (cleanLocks) nextRec.lockedFields = cleanLocks;
+    else delete nextRec.lockedFields;
+    nextEncounters[locId] = nextRec;
+  }
+
+  let nextConfirmedMatches = run.confirmedSaveMatches;
+  if (run.confirmedSaveMatches) {
+    const filtered: Record<string, ConfirmedSaveMatch> = {};
+    let keptCount = 0;
+    const origCount = Object.keys(run.confirmedSaveMatches).length;
+    for (const [key, match] of Object.entries(run.confirmedSaveMatches)) {
+      if (usedEncounterIds.has(match.encounterId)) {
+        filtered[key] = match;
+        keptCount += 1;
+      }
+    }
+    if (keptCount !== origCount) {
+      changed = true;
+      nextConfirmedMatches = keptCount > 0 ? filtered : undefined;
+    }
+  }
+
+  if (!changed) return run;
+
+  const migrated: RunState = {
+    ...run,
+    schemaVersion: CURRENT_RUN_SCHEMA_VERSION,
+    encounters: nextEncounters,
+  };
+  if (nextConfirmedMatches && Object.keys(nextConfirmedMatches).length > 0) {
+    migrated.confirmedSaveMatches = nextConfirmedMatches;
+  } else {
+    delete migrated.confirmedSaveMatches;
+  }
+  return migrated;
 }
 
 const toRunState = (data: Omit<RunState, "id" | "createdAt"> & { createdAt?: string }, id: string): RunState =>
@@ -251,7 +454,16 @@ function updateActiveRun(state: PersistedRunsV1, updater: (run: RunState) => Run
 }
 
 export function createNewRun(gameId: string, name: string, defaultRules: string[]): RunState {
-  return { id: generateRunId(), name, gameId, createdAt: new Date().toISOString(), rules: [...defaultRules], encounters: {}, beatenTrainers: {} };
+  return {
+    id: generateRunId(),
+    name,
+    gameId,
+    createdAt: new Date().toISOString(),
+    schemaVersion: CURRENT_RUN_SCHEMA_VERSION,
+    rules: [...defaultRules],
+    encounters: {},
+    beatenTrainers: {},
+  };
 }
 
 export type RunAction =
@@ -263,6 +475,7 @@ export type RunAction =
   | { type: "UPSERT_ENCOUNTER"; record: EncounterRecord }
   | { type: "DELETE_ENCOUNTER"; locationId: string }
   | { type: "SET_POKEMON_STATUS"; locationId: string; status: PokemonStatus; deathNote?: string }
+  | { type: "SET_ENCOUNTER_FIELD_LOCK"; locationId: string; field: LockableEncounterField; locked: boolean }
   | { type: "EVOLVE_ENCOUNTER"; locationId: string; newPokemonSlug: string; validAbilities?: string[] }
   | { type: "SET_TRAINER_BEATEN"; trainerId: string; beaten: boolean; notes?: string }
   | { type: "SET_TRAINER_VICTORY_DETAILS"; trainerId: string; teamLocationIds?: string[]; mvpLocationId?: string | null; notes?: string }
@@ -279,8 +492,10 @@ export type RunAction =
 /** Pure reducer managing all Nuzlocke runs and the active run's encounters/trainers. */
 export function runReducer(state: PersistedRunsV1, action: RunAction): PersistedRunsV1 {
   switch (action.type) {
-    case "CREATE_RUN":
-      return { ...state, activeRunId: action.run.id, runs: [...state.runs, action.run] };
+    case "CREATE_RUN": {
+      const migrated = migrateRunState(action.run);
+      return { ...state, activeRunId: migrated.id, runs: [...state.runs, migrated] };
+    }
     case "SELECT_RUN":
       return state.runs.some((r) => r.id === action.runId) ? { ...state, activeRunId: action.runId } : state;
     case "RENAME_RUN": {
@@ -295,15 +510,62 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
       return updateActiveRun(state, (run) => ({ ...run, rules: [...action.rules] }));
     case "UPSERT_ENCOUNTER":
       return updateActiveRun(state, (run) => {
+        const existing = run.encounters[action.record.locationId];
         const status = clampPartyStatus(run.encounters, action.record.locationId, action.record.outcome, action.record.status);
-        return withEncounters(run, { ...run.encounters, [action.record.locationId]: { ...action.record, status } });
+        const isSameEncounter = Boolean(
+          existing &&
+          (
+            (action.record.encounterId && existing.encounterId === action.record.encounterId) ||
+            existing.caughtAt === action.record.caughtAt
+          ),
+        );
+        const encounterId =
+          action.record.encounterId?.trim() ||
+          (isSameEncounter ? existing?.encounterId : undefined) ||
+          generateEncounterId();
+
+        // Automatically lock any Pokémon attribute manually changed on an existing caught encounter.
+        let nextLocks: EncounterFieldLocks | undefined;
+        if (existing && existing.outcome === "caught" && action.record.outcome === "caught" && isSameEncounter) {
+          const baseLocks: EncounterFieldLocks =
+            action.record.lockedFields !== undefined
+              ? { ...action.record.lockedFields }
+              : { ...(existing.lockedFields ?? {}) };
+          for (const changedField of diffLockedFields(existing, action.record)) {
+            baseLocks[changedField] = true;
+          }
+          nextLocks = normalizeFieldLocks(baseLocks);
+        } else {
+          nextLocks = normalizeFieldLocks(action.record.lockedFields);
+        }
+
+        const nextRecord: EncounterRecord = {
+          ...action.record,
+          encounterId,
+          status,
+        };
+        if (nextLocks) nextRecord.lockedFields = nextLocks;
+        else delete nextRecord.lockedFields;
+
+        return withEncounters(run, { ...run.encounters, [action.record.locationId]: nextRecord });
       });
     case "DELETE_ENCOUNTER":
       return updateActiveRun(state, (run) => {
         if (!(action.locationId in run.encounters)) return run;
+        const removed = run.encounters[action.locationId];
         const next = { ...run.encounters };
         delete next[action.locationId];
-        return withEncounters(run, next);
+        let nextRun = withEncounters(run, next);
+        if (removed?.encounterId && nextRun.confirmedSaveMatches) {
+          const filtered: Record<string, ConfirmedSaveMatch> = {};
+          for (const [k, m] of Object.entries(nextRun.confirmedSaveMatches)) {
+            if (m.encounterId !== removed.encounterId) filtered[k] = m;
+          }
+          nextRun = { ...nextRun };
+          if (Object.keys(filtered).length > 0) nextRun.confirmedSaveMatches = filtered;
+          else delete nextRun.confirmedSaveMatches;
+        }
+        return nextRun;
       });
     case "SET_POKEMON_STATUS":
       return updateActiveRun(state, (run) => {
@@ -313,11 +575,30 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
         const deathNote = status === "dead" && action.deathNote !== undefined ? action.deathNote : existing.deathNote;
         return withEncounters(run, { ...run.encounters, [action.locationId]: { ...existing, status, deathNote } });
       });
+    case "SET_ENCOUNTER_FIELD_LOCK":
+      return updateActiveRun(state, (run) => {
+        const existing = run.encounters[action.locationId];
+        if (!existing) return run;
+        const currentLocked = isFieldLocked(existing, action.field);
+        if (currentLocked === action.locked) return run;
+        const nextLocksObj: EncounterFieldLocks = { ...(existing.lockedFields ?? {}) };
+        if (action.locked) nextLocksObj[action.field] = true;
+        else delete nextLocksObj[action.field];
+        const cleanLocks = normalizeFieldLocks(nextLocksObj);
+        const nextRec: EncounterRecord = { ...existing };
+        if (cleanLocks) nextRec.lockedFields = cleanLocks;
+        else delete nextRec.lockedFields;
+        return { ...run, encounters: { ...run.encounters, [action.locationId]: nextRec } };
+      });
     case "EVOLVE_ENCOUNTER":
       return updateActiveRun(state, (run) => {
         const existing = run.encounters[action.locationId];
         if (!existing) return run;
-        const clearAbility = action.validAbilities !== undefined && existing.ability != null && !action.validAbilities.includes(existing.ability);
+        const clearAbility =
+          !isFieldLocked(existing, "ability") &&
+          action.validAbilities !== undefined &&
+          existing.ability != null &&
+          !action.validAbilities.includes(existing.ability);
         return {
           ...run,
           encounters: { ...run.encounters, [action.locationId]: { ...existing, pokemonSlug: action.newPokemonSlug, ...(clearAbility ? { ability: null } : {}) } },
@@ -403,29 +684,32 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
         return { ...run, partyOrder: nextOrder };
       });
     case "IMPORT_RUN": {
-      const exists = state.runs.some((r) => r.id === action.run.id);
+      const migrated = migrateRunState(action.run);
+      const exists = state.runs.some((r) => r.id === migrated.id);
       return {
         ...state,
-        activeRunId: action.run.id,
-        runs: exists ? state.runs.map((r) => (r.id === action.run.id ? action.run : r)) : [...state.runs, action.run],
+        activeRunId: migrated.id,
+        runs: exists ? state.runs.map((r) => (r.id === migrated.id ? migrated : r)) : [...state.runs, migrated],
       };
     }
     case "IMPORT_RUNS": {
       if (action.runs.length === 0) return state;
+      const migratedRuns = action.runs.map(migrateRunState);
       const nextRuns = [...state.runs];
-      for (const incoming of action.runs) {
+      for (const incoming of migratedRuns) {
         const idx = nextRuns.findIndex((r) => r.id === incoming.id);
         if (idx >= 0) nextRuns[idx] = incoming;
         else nextRuns.push(incoming);
       }
       const activeIdx = action.activeRunIndex ?? 0;
-      const activeTarget = action.runs[activeIdx] ?? action.runs[0];
+      const activeTarget = migratedRuns[activeIdx] ?? migratedRuns[0];
       return { ...state, activeRunId: activeTarget.id, runs: nextRuns };
     }
     case "SYNC_FROM_SAVE": {
       const targetId = action.updatedRun.id;
       if (!state.runs.some((r) => r.id === targetId)) return state;
-      const norm = withEncounters(action.updatedRun, action.updatedRun.encounters, action.updatedRun.partyOrder);
+      const migrated = migrateRunState(action.updatedRun);
+      const norm = withEncounters(migrated, migrated.encounters, migrated.partyOrder);
       return { ...state, runs: state.runs.map((r) => (r.id === targetId ? norm : r)) };
     }
     default:
@@ -514,7 +798,10 @@ export function loadPersistedRuns(): PersistedRunsV1 {
         const seenIds = new Set<string>();
         for (const item of parsed.runs) {
           const v = validateAndCloneRunFields(item);
-          if (v.ok && v.data.id && !seenIds.has(v.data.id)) { seenIds.add(v.data.id); runs.push(toRunState(v.data, v.data.id)); }
+          if (v.ok && v.data.id && !seenIds.has(v.data.id)) {
+            seenIds.add(v.data.id);
+            runs.push(migrateRunState(toRunState(v.data, v.data.id)));
+          }
         }
         if (runs.length !== parsed.runs.length) backupRaw();
         const activeRunId = typeof parsed.activeRunId === "string" && runs.some((r) => r.id === parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
@@ -595,6 +882,7 @@ export interface RunStoreValue {
   upsertEncounter: (record: EncounterRecord) => void;
   deleteEncounter: (locationId: string) => void;
   setPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
+  setEncounterFieldLock: (locationId: string, field: LockableEncounterField, locked: boolean) => void;
   swapPartyMember: (incomingLocationId: string, outgoingLocationId: string) => void;
   reorderParty: (locationId: string, toIndex: number) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => void;
@@ -653,6 +941,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     upsertEncounter: (record: EncounterRecord) => dispatch({ type: "UPSERT_ENCOUNTER", record }),
     deleteEncounter: (locationId: string) => dispatch({ type: "DELETE_ENCOUNTER", locationId }),
     setPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => dispatch({ type: "SET_POKEMON_STATUS", locationId, status, deathNote }),
+    setEncounterFieldLock: (locationId: string, field: LockableEncounterField, locked: boolean) => dispatch({ type: "SET_ENCOUNTER_FIELD_LOCK", locationId, field, locked }),
     swapPartyMember: (incomingLocationId: string, outgoingLocationId: string) => dispatch({ type: "SWAP_PARTY_MEMBER", incomingLocationId, outgoingLocationId }),
     reorderParty: (locationId: string, toIndex: number) => dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
     evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug, validAbilities }),
@@ -697,4 +986,8 @@ export function useRunStore(): RunStoreValue {
   const ctx = useContext(RunStoreContext);
   if (!ctx) throw new Error("useRunStore must be used within a RunProvider");
   return ctx;
+}
+
+export function useOptionalRunStore(): RunStoreValue | null {
+  return useContext(RunStoreContext);
 }
