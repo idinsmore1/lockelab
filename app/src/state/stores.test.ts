@@ -14,6 +14,7 @@ import {
   exportAllRunsToJson,
   exportRunToJson,
   loadPersistedRuns,
+  migrateRunState,
   parseImportedRunJson,
   parseImportedRunsJson,
   runReducer,
@@ -31,6 +32,7 @@ import {
 } from "./settingsStore.tsx";
 import {
   BOSSES_TAB,
+  CURRENT_RUN_SCHEMA_VERSION,
   ENCOUNTERS_TAB,
   HALL_OF_FAME_TAB,
   RUN_TAB,
@@ -38,6 +40,7 @@ import {
   makeTabId,
   type EncounterRecord,
   type PersistedRunsV1,
+  type RunState,
   type TabDescriptor,
 } from "../types/run.ts";
 
@@ -1250,5 +1253,192 @@ describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () 
       expect(loaded?.tabs.some((t) => t.id === evil.id)).toBe(false);
       expect(loaded?.activeTabId).toBe(ENCOUNTERS_TAB.id);
     });
+  });
+});
+
+describe("Phase 2 run migration, stable encounter IDs, field locks, and recovery", () => {
+  it("migrates legacy runs without regenerating run IDs and assigns stable encounter IDs", () => {
+    withMockLocalStorage((storage) => {
+      const legacyRun: RunState = {
+        id: "run-original-stable-id",
+        name: "Legacy Platinum",
+        gameId: "platinum",
+        createdAt: "2025-12-01T00:00:00.000Z",
+        rules: ["first-encounter"],
+        encounters: {
+          "__starter__": makeEncounter("__starter__", "chimchar", "party"),
+          "sinnoh-route-201": makeEncounter("sinnoh-route-201", "starly", "box"),
+        },
+        beatenTrainers: {},
+      };
+      storage.setItem(
+        RUNS_STORAGE_KEY,
+        JSON.stringify({ version: 1, activeRunId: legacyRun.id, runs: [legacyRun] }),
+      );
+
+      const loaded = loadPersistedRuns();
+      expect(loaded.activeRunId).toBe("run-original-stable-id");
+      expect(loaded.runs).toHaveLength(1);
+      expect(loaded.runs[0].id).toBe("run-original-stable-id");
+      expect(loaded.runs[0].schemaVersion).toBe(CURRENT_RUN_SCHEMA_VERSION);
+      expect(loaded.runs[0].encounters["__starter__"].encounterId).toBeTruthy();
+      expect(loaded.runs[0].encounters["sinnoh-route-201"].encounterId).toBeTruthy();
+      expect(loaded.runs[0].encounters["__starter__"].encounterId).not.toBe(
+        loaded.runs[0].encounters["sinnoh-route-201"].encounterId,
+      );
+      // Idempotent migration keeps the exact same encounter IDs
+      const migratedAgain = migrateRunState(loaded.runs[0]);
+      expect(migratedAgain).toBe(loaded.runs[0]);
+    });
+  });
+
+  it("validates Phase 2 JSON export fields (locks, confirmed matches, released status, lastSave.hash) and rejects corrupt payloads", () => {
+    const baseRun = createNewRun("platinum", "Phase 2 Run", ["first-encounter"]);
+    baseRun.encounters["sinnoh-route-201"] = {
+      ...makeEncounter("sinnoh-route-201", "starly", "released"),
+      encounterId: "enc-starly-1",
+      ability: "keen-eye",
+      lockedFields: { ability: true, nickname: true },
+      saveIdentity: "g4:00001234:54321",
+    };
+    baseRun.confirmedSaveMatches = {
+      "g4:00001234:54321": {
+        saveIdentity: "g4:00001234:54321",
+        encounterId: "enc-starly-1",
+        pokemonSlug: "starly",
+        confirmedAt: "2026-01-01T00:00:00.000Z",
+      },
+    };
+    baseRun.lastSave = {
+      hash: "a".repeat(64),
+      fileName: "platinum.dsv",
+      byteLength: 524410,
+      acceptedAt: "2026-01-01T00:00:00.000Z",
+      generation: 4,
+      gameHint: "platinum",
+      gameHintLabel: "Gen 4 · Platinum",
+      trainerName: "Dawn",
+      trainerId: 54321,
+      secretId: 12345,
+      saveCounter: 12,
+      playtimeSeconds: 3665,
+      badgeCount: 4,
+      totalPokemonCount: 8,
+      maxLevel: 30,
+      totalExp: 45000,
+      pcBoxesComplete: true,
+    };
+
+    const parsed = parseImportedRunJson(exportRunToJson(baseRun));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.run.encounters["sinnoh-route-201"].status).toBe("released");
+    expect(parsed.run.encounters["sinnoh-route-201"].lockedFields).toEqual({ ability: true, nickname: true });
+    expect(parsed.run.confirmedSaveMatches?.["g4:00001234:54321"]?.encounterId).toBe("enc-starly-1");
+    expect(parsed.run.lastSave?.hash).toBe("a".repeat(64));
+
+    // Reject unknown future schemaVersion and preserve original raw storage on migration failure
+    withMockLocalStorage((storage) => {
+      const futureRaw = JSON.stringify({
+        version: 1,
+        activeRunId: "run-future",
+        runs: [{ ...baseRun, id: "run-future", schemaVersion: 99 }],
+      });
+      storage.setItem(RUNS_STORAGE_KEY, futureRaw);
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toHaveLength(0);
+      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+      expect(keys.some((k) => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) && storage.getItem(k) === futureRaw)).toBe(true);
+    });
+
+    // Reject invalid lockedFields keys or non-true values
+    const badLocks = parseImportedRunJson(
+      JSON.stringify({
+        format: "lockelab-run-v1",
+        run: {
+          ...baseRun,
+          encounters: {
+            "sinnoh-route-201": { ...makeEncounter("sinnoh-route-201", "starly"), lockedFields: { unknownField: true } },
+          },
+        },
+      }),
+    );
+    expect(badLocks.ok).toBe(false);
+  });
+
+  it("auto-locks manually edited fields on existing encounters, supports explicit unlock, preserves locks on evolve, and supports undo on save sync", () => {
+    const run = createNewRun("platinum", "Lock Test", ["first-encounter"]);
+    let store: RunStoreInternalState = { persisted: EMPTY_RUNS, undoSnapshot: null };
+    store = runStoreReducer(store, { type: "CREATE_RUN", run });
+
+    // Initial catch creation does not lock attributes
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("sinnoh-route-201", "starly", "party"), ability: "keen-eye", level: 5 },
+    });
+    const initial = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(initial.encounterId).toBeTruthy();
+    expect(initial.lockedFields).toBeUndefined();
+
+    // Manually changing ability auto-locks ONLY ability
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...initial, ability: "reckless" },
+    });
+    const afterManualEdit = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(afterManualEdit.encounterId).toBe(initial.encounterId);
+    expect(afterManualEdit.ability).toBe("reckless");
+    expect(afterManualEdit.lockedFields).toEqual({ ability: true });
+
+    // Evolving preserves encounterId and locked ability even when validAbilities excludes it
+    store = runStoreReducer(store, {
+      type: "EVOLVE_ENCOUNTER",
+      locationId: "sinnoh-route-201",
+      newPokemonSlug: "staravia",
+      validAbilities: ["intimidate"],
+    });
+    const afterEvo = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(afterEvo.pokemonSlug).toBe("staravia");
+    expect(afterEvo.ability).toBe("reckless");
+    expect(afterEvo.lockedFields).toEqual({ ability: true });
+
+    // Explicit unlock clears the field lock
+    store = runStoreReducer(store, {
+      type: "SET_ENCOUNTER_FIELD_LOCK",
+      locationId: "sinnoh-route-201",
+      field: "ability",
+      locked: false,
+    });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].lockedFields).toBeUndefined();
+
+    // SYNC_FROM_SAVE records undo snapshot and UNDO restores prior encounters & lastSave cleanly
+    const preSyncRun = store.persisted.runs[0];
+    const syncedRun: RunState = {
+      ...preSyncRun,
+      encounters: {
+        ...preSyncRun.encounters,
+        "sinnoh-route-201": { ...preSyncRun.encounters["sinnoh-route-201"], status: "released" },
+      },
+      lastSave: {
+        hash: "b".repeat(64),
+        fileName: "pt.dsv",
+        byteLength: 524410,
+        acceptedAt: "2026-01-02T00:00:00.000Z",
+        generation: 4,
+        gameHint: "platinum",
+        gameHintLabel: "Gen 4 · Platinum",
+        trainerName: "Dawn",
+        trainerId: 54321,
+        badgeCount: 1,
+        pcBoxesComplete: true,
+      },
+    };
+    store = runStoreReducer(store, { type: "SYNC_FROM_SAVE", updatedRun: syncedRun, summaryLabel: "Synced pt.dsv" });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].status).toBe("released");
+    expect(store.persisted.runs[0].lastSave?.hash).toBe("b".repeat(64));
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].status).toBe("party");
+    expect(store.persisted.runs[0].lastSave).toBeUndefined();
   });
 });
