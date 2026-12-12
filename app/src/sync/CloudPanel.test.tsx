@@ -367,6 +367,9 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
       expect(html).toContain(`id="${labelFor}"`);
       expect(html).toMatch(/<input[^>]*type="password"[^>]*name="code"|<input[^>]*name="code"[^>]*type="password"/);
       expect(html).toContain('type="submit"');
+      expect(html).toMatch(/inputmode="numeric"/i);
+      expect(html).toMatch(/maxlength="4"/i);
+      expect(html).toContain('pattern="[0-9]{4}"');
       expect(html).toContain("bun run dev:cloud");
       expect(html).toMatch(/disposable local shared test account/i);
     }

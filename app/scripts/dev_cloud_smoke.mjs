@@ -9,7 +9,7 @@ try {
   let output = "";
   for await (const data of child.stdout.values({preventCancel:true})) {
     output += new TextDecoder().decode(data);
-    code = output.match(/Temporary pairing code ([0-9a-f]{16})/)?.[1];
+    code = output.match(/Temporary pairing PIN ([0-9]{4})\b/)?.[1];
     if (code && (!tail || output.includes("Available within your tailnet"))) break;
   }
   if (!code) throw new Error("Failed to start test server");
@@ -56,7 +56,13 @@ try {
   assert.equal((await phone("auth/logout","POST")).status,200);
   assert.equal((await phone("runs")).status,401);
   assert.equal((await mac("runs")).status,200);
-  console.log("Pairing, CSRF, two sessions, tracker sync, backup bytes and isolated logout passed.");
+  const wrong = code === "0000" ? "0001" : "0000";
+  for (let i = 0; i < 5; i++) assert.equal((await login(wrong)).status,403);
+  const blocked = await login(code,remote,remote);
+  assert.equal(blocked.status,429);
+  assert(Number(blocked.headers.get("retry-after")) > 0);
+  assert.equal((await mac("runs")).status,200);
+  console.log("PIN pairing, cooldown, CSRF, two sessions, tracker sync, backup bytes and isolated logout passed.");
 } finally {
   child.kill("SIGTERM");
   await child.exited;

@@ -14,12 +14,12 @@ bun run dev:cloud --tailscale
 Omit `--tailscale` for Mac-only testing with two separate browser profiles. No provider credentials or remote databases are needed. The command builds a temporary copy of the app and starts the Worker locally. It builds missing game data with uv. Restart after editing code.
 
 1. Keep the terminal open. On the Mac, open [the local app](http://127.0.0.1:5174). On your phone, connect to the same tailnet and open the printed HTTPS URL. The first certificate request may take a minute. The command uses foreground Tailscale Serve on port 8443 and refuses to replace an existing route there.
-2. In New Run or Settings, enter the same temporary code on both devices. Anyone with the code and access to that address shares the test account. Use copies of saves and keep the original files elsewhere.
+2. In New Run or Settings, enter the same four-digit PIN from the terminal on both devices. Five incorrect attempts pause new sign-ins for one minute across both devices. Anyone with the PIN and access to that address shares the test account. Use copies of saves and keep the original files elsewhere.
 3. On the Mac, create a run and enable sync for it. Import a save and confirm the review. In Settings, expand **Emulator backup** for the run and select **Enable backups**. Wait for the current backup status.
 4. On the phone, choose **Sync now** in Settings. Open the run’s **Emulator backup** and tap **Download**. Import the downloaded file in a compatible emulator. Syncing the tracker never writes to the emulator automatically.
 5. To test the return trip, export an in-game save from the phone emulator, import it into the same run, review any differences and enable backups on the phone. Sync again on the Mac and download the updated file.
 
-Export anything you want to keep before pressing Ctrl+C. This stops the private route and discards both test databases. Each launch creates a new account and pairing code. Browser storage and downloads can survive shutdown. Use private browsing or dedicated test profiles for isolation.
+Export anything you want to keep before pressing Ctrl+C. This stops the private route and discards both test databases. Each launch creates a new account and pairing PIN. Browser storage and downloads can survive shutdown. Use private browsing or dedicated test profiles for isolation.
 
 Run `bun scripts/dev_cloud_smoke.mjs` for two synthetic sessions, or append `--tailscale` to run the second through the private HTTPS URL. Stop the interactive server first. Both modes passed locally with a byte-for-byte synthetic 524,410-byte transfer. This checks the API and transport. A physical phone and emulator are still needed to verify the mobile file picker and export flow.
 

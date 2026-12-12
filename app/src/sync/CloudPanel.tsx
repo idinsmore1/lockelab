@@ -287,16 +287,19 @@ function LocalTestLoginForm({
           htmlFor={id}
           className={compact ? "text-xs font-medium text-slate-700" : "block text-xs font-medium text-slate-700"}
         >
-          Local test code
+          Pairing PIN
         </label>
         <input
           id={id}
           name="code"
           type="password"
+          inputMode="numeric"
+          pattern="[0-9]{4}"
+          maxLength={4}
           required
           autoComplete="off"
           disabled={disabled}
-          placeholder="Enter code"
+          placeholder="4 digits"
           className={`${compact ? "min-h-10 min-w-0 flex-1 px-2.5 py-1 sm:min-h-0 sm:w-40 sm:flex-none" : "min-h-10 w-full px-3 py-2 sm:min-h-0"} rounded-lg border border-slate-200 bg-white text-base sm:text-xs text-slate-900 placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         />
       </div>
@@ -609,7 +612,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
               </StatusPill>
             </div>
             <p className="text-[11px] leading-relaxed text-amber-900">
-              Disposable local shared test account for development. Use the code printed by{" "}
+              Disposable local shared test account for development. Use the PIN printed by{" "}
               <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
                 bun run dev:cloud
               </code>
@@ -911,7 +914,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
                 </StatusPill>
               </div>
               <p className="text-[11px] text-amber-900">
-                Disposable local shared test account — use the code printed by{" "}
+                Disposable local shared test account — use the PIN printed by{" "}
                 <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
                   bun run dev:cloud
                 </code>

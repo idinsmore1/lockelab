@@ -1,5 +1,5 @@
 // Disposable test host. Never imported by the frontend or Worker entrypoint.
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,7 +31,10 @@ function phoneOrigin() {
 
 const phone = process.argv.includes("--tailscale") ? phoneOrigin() : null;
 if (phone) origins.set(new URL(phone).host, phone);
-const code = randomBytes(8).toString("hex");
+const pin = String(randomInt(10000)).padStart(4, "0");
+// One shared attempt budget for the Mac and tailnet, independent of client headers.
+let failures = 0;
+let retryAt = 0;
 const secret = randomBytes(32).toString("hex");
 const account = crypto.randomUUID();
 const temp = mkdtempSync(join(tmpdir(), "lockelab-cloud-"));
@@ -50,14 +53,27 @@ for (const signal of ["SIGINT","SIGTERM"]) process.once(signal, async () => {
 });
 
 async function login(req, origin, db) {
-  const reject = (status) => new Response("Pairing failed. Go back and check the current terminal code.", {
+  const reject = (status) => new Response("Pairing failed. Go back and check the PIN shown in the terminal.", {
     status, headers: { "Cache-Control": "no-store" },
   });
   if (req.method !== "POST" || req.headers.get("origin") !== origin) return reject(403);
   if (req.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded" ||
       !req.headers.has("content-length") || Number(req.headers.get("content-length")) > 256) return reject(400);
-  const supplied = new URLSearchParams(await req.text()).get("code")?.trim().toLowerCase();
-  if (!/^[a-f0-9]{16}$/.test(supplied ?? "") || !timingSafeEqual(Buffer.from(supplied), Buffer.from(code))) return reject(403);
+  const supplied = new URLSearchParams(await req.text()).get("code") ?? "";
+  const remaining = Math.ceil((retryAt - Date.now()) / 1000);
+  if (remaining > 0) {
+    return new Response("Too many incorrect PINs. Try again in " + remaining + " seconds.", {
+      status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(remaining) },
+    });
+  }
+  if (!/^[0-9]{4}$/.test(supplied) || !timingSafeEqual(Buffer.from(supplied), Buffer.from(pin))) {
+    if (++failures >= 5) {
+      failures = 0;
+      retryAt = Date.now() + 60000;
+    }
+    return reject(403);
+  }
+  failures = 0;
   const token = randomBytes(32).toString("base64url");
   const hash = createHmac("sha256", secret).update(token).digest("hex");
   const now = Date.now();
@@ -140,7 +156,7 @@ try {
     },
   });
   console.log("Mac",local);
-  console.log("Temporary pairing code",code);
+  console.log("Temporary pairing PIN",pin);
   console.log("Shared test account. Export any changes before Ctrl+C discards the local databases.");
   if (phone) {
     console.log("Phone", phone);
