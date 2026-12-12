@@ -12,6 +12,8 @@ import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
+import { useCloud } from "../sync/context";
+import { BackupSettingsDrawer } from "../sync/CloudPanel";
 import { BackupNotice } from "../sync/BackupNotice";
 import { SaveFileGuide } from "./SaveFileGuide";
 import { FOCUS_RING } from "./ui";
@@ -87,6 +89,8 @@ export function SaveImportModal({
   onCreateSeparateRun,
   onClose,
 }: SaveImportModalProps): ReactElement | null {
+  const cloud = useCloud();
+  const [showBackups, setShowBackups] = useState(false);
   const [staged, setStaged] = useState<InternalStagedCandidate | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -183,6 +187,7 @@ export function SaveImportModal({
   useEffect(() => {
     parseRequestIdRef.current += 1;
     if (!isOpen) {
+      setShowBackups(false);
       setStaged(null);
       setIsParsing(false);
       setError(null);
@@ -361,6 +366,10 @@ export function SaveImportModal({
     onClose();
   };
 
+  if (isOpen && showBackups && cloud?.accountId) {
+    return <BackupSettingsDrawer runIds={[run.id]} onClose={() => setShowBackups(false)} />;
+  }
+
   return (
     <ModalShell
       isOpen={isOpen}
@@ -407,7 +416,7 @@ export function SaveImportModal({
         </div>
       }
     >
-      <BackupNotice run={run} />
+      <BackupNotice run={run} onOpen={() => setShowBackups(true)} />
       <input
         ref={fileInputRef}
         type="file"

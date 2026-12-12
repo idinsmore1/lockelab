@@ -9,9 +9,9 @@ import { backupPreference, backupsEnabled, cancelBackup, queueBackup, setBackupP
 const limit = 2 * 1024 * 1024;
 const button = "rounded-md border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-100 disabled:opacity-50";
 
-export function BackupControls({ accountId, run }: {accountId: string; run: RunState}) {
+export function BackupControls({ accountId, run, initiallyOpen = false }: {accountId: string; run: RunState; initiallyOpen?: boolean}) {
   const cloud = useCloud();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [used, setUsed] = useState<number>();
@@ -44,7 +44,7 @@ export function BackupControls({ accountId, run }: {accountId: string; run: RunS
     } catch { setMessage("Could not complete this action. Check your connection and the current save version."); }
     finally { setBusy(false); }
   };
-  return <details className="mt-2 text-xs text-slate-600" onToggle={e => setOpen(e.currentTarget.open)}>
+  return <details open={open} className="mt-2 text-xs text-slate-600" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary className="cursor-pointer font-medium">Emulator backup</summary>
     {open && <div className="mt-2 space-y-2">
       {used !== undefined && <div>

@@ -12,13 +12,14 @@ vi.mock("../state/runStore", () => ({
 }));
 
 vi.mock("./BackupControls", () => ({
-  BackupControls: ({ accountId, run }: { accountId: string; run: RunState }) =>
-    createElement("div", { "data-testid": `backup-controls:${accountId}:${run.id}` }, `BackupControls(${run.id})`),
+  BackupControls: ({ accountId, run, initiallyOpen }: { accountId: string; run: RunState; initiallyOpen?: boolean }) =>
+    createElement("div", { "data-open": initiallyOpen, "data-testid": `backup-controls:${accountId}:${run.id}` }, `BackupControls(${run.id})`),
 }));
 
 import { BackupNotice } from "./BackupNotice";
 import { NewRunModal } from "../components/NewRunModal";
 import {
+  BackupSettingsDrawer,
   CloudPanel,
   CloudPrompts,
   NewRunCloudAccess,
@@ -247,20 +248,37 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(html).toContain('checked=""');
   });
 
+  it("targets the requested run and opens backup controls only after sync enrollment", () => {
+    const run = makeRun({ id: "target", name: "Active Platinum" });
+    mockRuns.push(makeRun({ id: "other", name: "Other Platinum" }), run);
+    const drawer = createElement(BackupSettingsDrawer, { runIds: [run.id], onClose: vi.fn() });
+    const cloud = makeCloud({ accountId: "acct-1", enrolled: ["other"] });
+    const local = renderWithCloud(drawer, cloud);
+    expect(local).toContain("Enable cloud sync for Active Platinum");
+    expect(local).not.toContain("Other Platinum");
+    expect(local).not.toContain("backup-controls:");
+    const synced = renderWithCloud(drawer, { ...cloud, enrolled: ["other", run.id] });
+    expect(synced).toContain('data-testid="backup-controls:acct-1:target"');
+    expect(synced).toContain('data-open="true"');
+    expect(synced).not.toContain("Other Platinum");
+    expect(cloud.enable).not.toHaveBeenCalled();
+  });
+
   it("explains separate backup consent only when available and not already enabled", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
     vi.stubEnv("VITE_BACKUPS_ENABLED", "true");
     const run = makeRun();
     const cloud = makeCloud({ accountId: "acct-1", prompt: [run] });
-    const notice = createElement(BackupNotice, { run });
+    const notice = createElement(BackupNotice, { onOpen: vi.fn(), run });
     for (const first of [true, false]) {
       const html = renderWithCloud(createElement(CloudPrompts), { ...cloud, first });
       expect(html).toContain("Synced saves can be backed up to the cloud with your permission.");
       expect(html).toContain("Runs &amp; Emulator Backups");
+      expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Settings<\/button>/);
     }
     expect(renderWithCloud(notice, { ...cloud, enrolled: [] })).toContain("Enable this option");
     expect(renderWithCloud(notice, { ...cloud, accountId: null })).toBe("");
-    expect(renderWithCloud(createElement(BackupNotice, { run: makeRun({ gameId: "sword" }) }), cloud)).toBe("");
+    expect(renderWithCloud(createElement(BackupNotice, { onOpen: vi.fn(), run: makeRun({ gameId: "sword" }) }), cloud)).toBe("");
     vi.stubGlobal("localStorage", { getItem: () => "0" });
     try {
       expect(renderWithCloud(notice, { ...cloud, enrolled: [run.id] })).toBe("");

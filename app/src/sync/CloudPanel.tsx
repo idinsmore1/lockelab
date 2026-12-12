@@ -105,18 +105,18 @@ function getAccountStatusBadge(
 
 function getRunStatusBadge(
   run: RunState,
-  enrolled: ReadonlySet<string>,
-  conflictIds: ReadonlySet<string>,
+  enrolled: boolean,
+  conflicted: boolean,
   status: string,
   busy: boolean,
 ): { label: string; tone: StatusPillTone } {
   if (!isSyncEligible(run.gameId)) {
     return { label: "Local only", tone: "slate" };
   }
-  if (conflictIds.has(run.id)) {
+  if (conflicted) {
     return { label: "Review", tone: "amber" };
   }
-  if (!enrolled.has(run.id)) {
+  if (!enrolled) {
     return { label: "Local", tone: "neutral" };
   }
   if (/fail|paused|error|offline/i.test(status)) {
@@ -565,6 +565,77 @@ function RecoveryList({
   );
 }
 
+function RunBackupSettings({ run, cloud, focused = false }: {
+  run: RunState;
+  cloud: CloudState;
+  focused?: boolean;
+}) {
+  const isEnrolled = cloud.enrolled.includes(run.id);
+  const badge = getRunStatusBadge(run, isEnrolled, cloud.conflicts.some(c => c.id === run.id), cloud.status, cloud.busy);
+  if (!cloud.accountId) return null;
+  return (
+    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="truncate text-xs font-semibold text-slate-900">{run.name}</span>
+            <StatusPill tone={badge.tone} size="xs">
+              {badge.label}
+            </StatusPill>
+          </div>
+          <div className="mt-0.5 text-[11px] text-slate-500">
+            {titleCaseSlug(run.gameId)} ·{" "}
+            {isEnrolled
+              ? "Synced with your account across devices."
+              : focused ? "Enable cloud sync for this run to access emulator backups." : "Local only on this device."}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <ToggleSwitch
+            checked={isEnrolled}
+            ariaLabel={`${isEnrolled ? "Disable" : "Enable"} cloud sync for ${run.name}`}
+            onChange={(next) => {
+              if (cloud.busy) return;
+              if (next) cloud.enable([run.id]);
+              else cloud.disable(run.id);
+            }}
+          />
+        </div>
+      </div>
+      {isEnrolled && <BackupControls accountId={cloud.accountId} run={run} initiallyOpen={focused} />}
+    </div>
+  );
+}
+
+export function BackupSettingsDrawer({ runIds, onClose }: { runIds: string[]; onClose: () => void }) {
+  const cloud = useCloud();
+  const { runs } = useRunStore();
+  const [selected, setSelected] = useState(runIds[0]);
+  const choices = runs.filter(r => runIds.includes(r.id) && isSyncEligible(r.gameId));
+  const run = choices.find(r => r.id === selected) ?? choices[0];
+  if (!cloud?.accountId) return null;
+  return (
+    <ModalShell
+      isOpen variant="drawer" onClose={onClose} escapeOptions={{ exclusive: true }}
+      titleId="backup-settings-title" title="Runs &amp; Emulator Backups"
+      subtitle="Settings"
+      footer={<button type="button" onClick={onClose} className={`min-h-10 cursor-pointer rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white ${FOCUS_RING}`}>Done</button>}
+    >
+      {choices.length > 1 && (
+        <label className="block text-xs font-semibold">
+          Run
+          <select className="mt-1 block w-full rounded-lg border border-slate-200 bg-white p-2 text-base"
+            value={run?.id} onChange={e => setSelected(e.target.value)}>
+            {choices.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
+      )}
+      {run ? <RunBackupSettings key={run.id} run={run} cloud={cloud} focused /> : <p>This run is no longer available.</p>}
+      {cloud.status !== "Synced" && <p role="status" className="text-xs text-slate-600">{cloud.status}</p>}
+    </ModalShell>
+  );
+}
+
 /**
  * Cloud sync settings panel rendered inside SettingsDrawer.
  * Covers sign-in, provider linking/unlinking, per-run sync enrollment,
@@ -580,8 +651,6 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const { runs } = useRunStore();
   const localTestLogin = isLocalTestLoginEnabled();
 
-  const enrolledSet = useMemo(() => new Set(cloud.enrolled), [cloud.enrolled]);
-  const conflictIds = useMemo(() => new Set(cloud.conflicts.map((c) => c.id)), [cloud.conflicts]);
   const linkedProviders = useMemo(
     () => new Set(cloud.providers.map((p) => p.toLowerCase())),
     [cloud.providers],
@@ -655,7 +724,6 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
     );
   }
 
-  const accountId = cloud.accountId;
   const accountBadge = getAccountStatusBadge(cloud.status, cloud.busy, cloud.conflicts.length);
 
   return (
@@ -751,42 +819,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
           </p>
         ) : (
           <div className="space-y-2">
-            {eligibleRuns.map((run) => {
-              const isEnrolled = enrolledSet.has(run.id);
-              const badge = getRunStatusBadge(run, enrolledSet, conflictIds, cloud.status, cloud.busy);
-              return (
-                <div key={run.id} className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-xs font-semibold text-slate-900">{run.name}</span>
-                        <StatusPill tone={badge.tone} size="xs">
-                          {badge.label}
-                        </StatusPill>
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        {titleCaseSlug(run.gameId)} ·{" "}
-                        {isEnrolled
-                          ? "Synced with your account across devices."
-                          : "Local only on this device."}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <ToggleSwitch
-                        checked={isEnrolled}
-                        ariaLabel={`${isEnrolled ? "Disable" : "Enable"} cloud sync for ${run.name}`}
-                        onChange={(next) => {
-                          if (cloud.busy) return;
-                          if (next) cloud.enable([run.id]);
-                          else cloud.disable(run.id);
-                        }}
-                      />
-                    </div>
-                  </div>
-                  {isEnrolled && <BackupControls accountId={accountId} run={run} />}
-                </div>
-              );
-            })}
+            {eligibleRuns.map(run => <RunBackupSettings key={run.id} run={run} cloud={cloud} />)}
 
             {ineligibleRuns.length > 0 && (
               <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -1062,6 +1095,10 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
     [cloud.conflicts],
   );
 
+  const [backupIds, setBackupIds] = useState<string[] | null>(null);
+  if (backupIds) return <BackupSettingsDrawer runIds={backupIds} onClose={() => setBackupIds(null)} />;
+  const openBackups = () => setBackupIds(eligiblePromptRuns.map(run => run.id));
+
   // 1. First sign-in selector or new-run opt-in reminder
   if (eligiblePromptRuns.length > 0) {
     if (cloud.first) {
@@ -1181,7 +1218,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
             <p className="text-[11px] leading-relaxed text-slate-500">
               You can change sync choices anytime in Settings.
             </p>
-            <BackupNotice />
+            <BackupNotice onOpen={openBackups} />
           </div>
         </ModalShell>
       );
@@ -1245,7 +1282,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
           <p className="text-xs leading-relaxed text-slate-600">
             Syncing keeps tracker progress updated across your devices. Save file backups are off by default.
           </p>
-          <BackupNotice />
+          <BackupNotice onOpen={openBackups} />
 
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5">
             <input
