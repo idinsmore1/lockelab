@@ -31,7 +31,7 @@ function gameBundlesBridgePlugin(): Plugin {
         res.end(readFileSync(filePath));
       });
     },
-    closeBundle() {
+    writeBundle() {
       if (!existsSync(sourceDir)) return;
       mkdirSync(outDir, { recursive: true });
       for (const entry of readdirSync(sourceDir)) {
