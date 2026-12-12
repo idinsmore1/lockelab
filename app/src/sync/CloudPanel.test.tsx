@@ -289,7 +289,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(renderWithCloud(notice, { ...cloud, enrolled: [] })).toBe("");
   });
 
-  it("renders new-run opt-in reminder with Keep local, Enable sync, and Don't show again", () => {
+  it("renders new-run opt-in reminder with Local only, Enable sync, and Don't show again", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
     const newRun = makeRun({ id: "run-new", name: "HeartGold Run", gameId: "heartgold" });
     const cloud = makeCloud({
@@ -302,7 +302,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     const html = renderWithCloud(createElement(CloudPrompts), cloud);
     expect(html).toContain("Enable cloud sync for this run?");
     expect(html).toContain("HeartGold Run");
-    expect(html).toContain("Keep local");
+    expect(html).toContain("Local only");
     expect(html).toContain("Enable sync");
     expect(html).toContain("Don&#x27;t show again");
   });

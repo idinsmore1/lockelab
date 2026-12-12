@@ -1062,7 +1062,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
 /**
  * Global cloud prompts mounted by parent (App):
  * - First sign-in eligible run selector (preselected, deselectable before upload)
- * - New-run opt-in reminder ("Keep local" / "Enable sync" + "Don't show again")
+ * - New-run opt-in reminder ("Local only" / "Enable sync" + "Don't show again")
  * - Conflict resolution modal (with minimize pill so player can inspect tracker first)
  */
 export function CloudPrompts(): ReactElement | null {
@@ -1245,7 +1245,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
         titleId="cloud-new-run-prompt-title"
         title="Enable cloud sync for this run?"
         subtitle="New runs start local even while signed in."
-        closeLabel="Keep local"
+        closeLabel="Local only"
         footer={
           <>
             <button
@@ -1253,7 +1253,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
               onClick={() => cloud.dismiss(dontShowAgain)}
               className={`min-h-[38px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
             >
-              Keep local
+              Local only
             </button>
             <button
               type="button"
