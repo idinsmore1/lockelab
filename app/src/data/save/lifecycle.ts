@@ -2,6 +2,7 @@ import type { FileSystemFileHandleLike } from "../../hooks/useSaveFileHandle";
 import type { ParsedSaveFile } from "./types";
 
 export type AcceptedSaveSource =
+  | "cloud-backup"
   | "manual-import"
   | "auto-sync"
   | "editor-write"

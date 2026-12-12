@@ -46,17 +46,22 @@ try {
   const account = (await session(mac)).accountId;
   assert(account);
   assert.equal((await session(phone)).accountId,account);
-  const bytes = Buffer.alloc(524410,97);
+  const editor = process.argv.includes("--editor");
+  const bytes = editor ? Buffer.from((await import("../src/data/save/yellowFixture")).buildYellowSave({
+    pikachuLevel:18, potionCount:12, moneyHundreds:42,
+  })) : Buffer.alloc(524410,97);
+  const fileName = editor ? "yellow.sav" : "test.dsv";
   const hash = createHash("sha256").update(bytes).digest("hex");
-  const run = {id:"test-run",gameId:"platinum",name:"Test",createdAt:new Date().toISOString(),rules:[],encounters:{},beatenTrainers:{},lastSave:{hash}};
+  const run = {id:"test-run",gameId:editor ? "yellow" : "platinum",name:"Test",createdAt:new Date().toISOString(),rules:[],encounters:{},beatenTrainers:{},lastSave:{hash,fileName,byteLength:bytes.length,acceptedAt:new Date().toISOString()}};
   const path = "runs/test-run";
   assert.equal((await mac(path,"PUT",JSON.stringify({run,revision:0,requestId:"create"}),{"content-type":"application/json"})).status,200);
   assert.equal((await (await phone(path)).json()).run.name,"Test");
   const backup = path+"/backup";
-  const upload = await mac(backup,"PUT",gzipSync(bytes),{"X-Backup-Revision":"1","X-Backup-Filename":"test.dsv","X-Backup-Format":"gen4-dsv","X-Backup-Encoding":"gzip","X-Backup-Original-Bytes":String(bytes.length),"X-Backup-Sha256":hash});
+  const upload = await mac(backup,"PUT",gzipSync(bytes),{"X-Backup-Revision":"1","X-Backup-Filename":fileName,"X-Backup-Format":editor ? "gen1-sav" : "gen4-dsv","X-Backup-Encoding":"gzip","X-Backup-Original-Bytes":String(bytes.length),"X-Backup-Sha256":hash});
   assert.equal(upload.status,200);
   assert.equal((await phone(backup,"HEAD")).headers.get("X-Backup-Sha256"),hash);
   assert.deepEqual(gunzipSync(Buffer.from(await (await phone(backup)).arrayBuffer())),bytes);
+  if (editor) await (await import("./cloud_editor_check")).verifyCloudEditor(host,code);
   assert.equal((await phone("auth/logout","POST")).status,200);
   assert.equal((await phone("runs")).status,401);
   assert.equal((await mac("runs")).status,200);

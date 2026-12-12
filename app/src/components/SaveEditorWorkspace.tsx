@@ -1,3 +1,4 @@
+import { cloudSaveMessages, type CloudSaveState } from "../sync/useCloudSave";
 import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
 import type { SaveSyncDecisions } from "../data/save";
 import {
@@ -96,6 +97,7 @@ export interface SaveEditorWorkspaceProps {
   dexIndex: DerivedDexIndex;
   run: RunState;
   acceptedSave: AcceptedSaveRecord | null;
+  cloudSave?: CloudSaveState;
   levelCap: number | null;
   levelCapTrainerName: string | null;
   canUseNativePicker: boolean;
@@ -216,6 +218,7 @@ export function SaveEditorWorkspace({
   dexIndex,
   run,
   acceptedSave,
+  cloudSave,
   levelCap,
   levelCapTrainerName,
   canUseNativePicker,
@@ -1264,11 +1267,16 @@ export function SaveEditorWorkspace({
     />
   );
 
+  if (!snapshot && cloudSave === "loading") {
+    return <p role="status" className="py-8 text-center text-sm text-slate-600">{cloudSaveMessages.loading}</p>;
+  }
+
   // Empty state before a save is loaded
   if (!snapshot) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         {fileInputEl}
+        {cloudSave && <p role="status" className="text-sm text-slate-700">{cloudSaveMessages[cloudSave]}</p>}
         <Card compact={isCompact} className="space-y-4">
           <div
             onDragOver={(e) => {
@@ -1411,7 +1419,7 @@ export function SaveEditorWorkspace({
                 {snapshot.parsed.fileName}
               </span>
               <span className="text-slate-500">
-                {formatBytesSize(snapshot.rawBytes.length)} · {snapshot.parsed.gameHintLabel}
+                {acceptedSave?.source === "cloud-backup" && loadedMeta?.sha256 === acceptedSave.sha256 && "Cloud backup · "}{formatBytesSize(snapshot.rawBytes.length)} · {snapshot.parsed.gameHintLabel}
               </span>
             </span>
 

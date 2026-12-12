@@ -1,3 +1,4 @@
+import { cloudSaveMessages, type CloudSaveState } from "../sync/useCloudSave";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type ReactElement } from "react";
 import { AlertTriangle, Check, FileUp, HardDrive, Info, RefreshCw, ShieldCheck, Skull, Upload } from "lucide-react";
 import type {
@@ -44,6 +45,8 @@ export interface SaveImportModalProps {
   bundle: GameBundle;
   run: RunState;
   acceptedSave: AcceptedSaveRecord | null;
+  cloudSave?: CloudSaveState;
+  onOpenEditor?: () => void;
   currentRevision: number;
   initialFile?: File | null;
   initialHandle?: FileSystemFileHandleLike | null;
@@ -77,6 +80,8 @@ export function SaveImportModal({
   bundle,
   run,
   acceptedSave,
+  cloudSave,
+  onOpenEditor,
   currentRevision,
   initialFile = null,
   initialHandle = null,
@@ -366,6 +371,7 @@ export function SaveImportModal({
     onClose();
   };
 
+  const restored = acceptedSave?.source === "cloud-backup" && acceptedSave.sha256 === run.lastSave?.hash;
   if (isOpen && showBackups && cloud?.accountId) {
     return <BackupSettingsDrawer runIds={[run.id]} onClose={() => setShowBackups(false)} />;
   }
@@ -416,6 +422,7 @@ export function SaveImportModal({
         </div>
       }
     >
+      {cloudSave && <p role="status" className="mb-3 text-sm text-slate-700">{cloudSaveMessages[cloudSave]}</p>}
       <BackupNotice run={run} onOpen={() => setShowBackups(true)} />
       <input
         ref={fileInputRef}
@@ -436,7 +443,7 @@ export function SaveImportModal({
           <button type="button" onClick={onDiscardDraft}>Discard draft and review import</button>
         </div>
       </div>}
-      {!parsed || !staged ? (
+      {cloudSave === "loading" ? null : !parsed || !staged ? (
         <div className="space-y-4">
           <div
             onDragOver={(e) => {
@@ -459,13 +466,22 @@ export function SaveImportModal({
               )}
             </div>
             <p className="text-sm font-semibold text-slate-900">
-              {isParsing ? "Reading save file…" : "Drop your save file here"}
+              {isParsing ? "Reading save file…" : restored ? "Cloud save loaded" : "Drop your save file here"}
             </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500">
+            {restored ? (
+              <p className="mt-1 max-w-md wrap-anywhere text-xs text-slate-600">
+                {acceptedSave.fileName} matches this run. Choose another file only if you have a newer save.
+              </p>
+            ) : <p className="mt-1 max-w-md text-xs text-slate-500">
               Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks), Gen 6–7 (3DS decrypted{" "}
               <code>main</code>), and Gen 8–9 (Switch SwSh, BDSP <code>SaveData.bin</code>, SV <code>main</code>).
-            </p>
+            </p>}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {restored && onOpenEditor && (
+                <button type="button" onClick={onOpenEditor} className={`rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold cursor-pointer ${FOCUS_RING}`}>
+                  Open in Editor
+                </button>
+              )}
               <button
                 type="button"
                 disabled={isParsing}
@@ -473,11 +489,11 @@ export function SaveImportModal({
                 className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Choose Save File</span>
+                <span>{restored ? "Choose another save" : "Choose Save File"}</span>
               </button>
               <SaveFileGuide game={bundle} />
             </div>
-            {canUseNativePicker && (
+            {canUseNativePicker && !restored && (
               <p className="mt-2.5 text-[11px] text-slate-400">
                 Your previous linked file stays untouched until you confirm. Accepting links this file for Re-sync &amp; editing.
               </p>

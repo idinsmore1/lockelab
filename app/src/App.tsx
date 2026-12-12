@@ -23,6 +23,7 @@ import {
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
   type DerivedDexIndex,
 } from "./data/dex";
+import { useCloudSave } from "./sync/useCloudSave";
 import { useCloud } from "./sync/context";
 import { isSyncEligible } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
@@ -316,6 +317,12 @@ function WorkspaceShell({
   }, [linkedHandle, readLinkedSaveFile]);
 
   const cloud = useCloud();
+  const wantsSave = overlay.kind === "saveImport"
+    ? !overlay.initialFile && !overlay.initialCandidate && !overlay.initialHandle
+    : workspaceMode === "editor";
+  const cloudSave = useCloudSave(cloud, activeRun,
+    wantsSave && !acceptedSave && !linkedHandle && !storedHandleFileName && !hasEditorDraft,
+  );
   const handleDeleteRunWithCleanup = useCallback(
     (runId: string) => {
       if (cloud?.enrolled.includes(runId)) {
@@ -831,6 +838,7 @@ function WorkspaceShell({
                   dexIndex={dexIndex}
                   run={activeRun}
                   acceptedSave={acceptedSave}
+                  cloudSave={cloudSave}
                   levelCap={levelCapInfo?.cap ?? null}
                   levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
                   canUseNativePicker={canUseNativePicker}
@@ -982,6 +990,8 @@ function WorkspaceShell({
             bundle={bundle}
             run={activeRun}
             acceptedSave={acceptedSave}
+            cloudSave={cloudSave}
+            onOpenEditor={() => { closeOverlay(); setWorkspaceMode("editor"); }}
             currentRevision={acceptedSaveRevision}
             initialFile={overlay.initialFile ?? null}
             initialHandle={overlay.initialHandle ?? null}
