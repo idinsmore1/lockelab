@@ -152,7 +152,10 @@ try {
       if (!["GET","HEAD"].includes(req.method) || !paths.has(name)) return new Response(null,{status:404});
       const file = Bun.file(join(out, name));
       if (!await file.exists()) return new Response(null,{status:404});
-      return new Response(file, {headers:{"Cache-Control":"no-store","X-Frame-Options":"DENY"}});
+      // Only Vite's content-hashed code can survive a disposable session.
+      const cache = /^assets\/[^/]+-[\w-]{8}\.(js|css)$/.test(name)
+        ? "private, max-age=31536000, immutable" : "no-store";
+      return new Response(file, {headers:{"Cache-Control":cache,"X-Frame-Options":"DENY"}});
     },
   });
   console.log("Mac",local);

@@ -21,9 +21,13 @@ try {
   assert.equal((await login("bad")).status,403);
   assert.equal((await call("/api/runs")).status,401);
   assert.equal((await call("/api/auth/google/login",{method:"POST"})).status,404);
-  const html = await (await call("/")).text();
+  const page = await call("/");
+  assert.equal(page.headers.get("cache-control"), "no-store");
+  assert.equal((await call("/api/auth/session")).headers.get("cache-control"), "no-store");
+  const html = await page.text();
   const js = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map(m => m[1]);
 
+  assert.match((await call(js[0], {method:"HEAD"})).headers.get("cache-control"), /immutable/);
   const entry = (await Promise.all(js.map(async path => (await call(path)).text()))).join("");
   const panel = entry.match(/CloudPanel-[a-zA-Z0-9_-]+\.js/)?.[0];
   assert(panel && (await (await call("/assets/"+panel)).text()).includes("/api/local/login"),"missing pairing UI");
