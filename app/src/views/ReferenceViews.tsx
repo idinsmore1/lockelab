@@ -26,8 +26,8 @@ interface PokemonGridItem { slug: string; pokemon: PokemonEntry; detail?: string
 interface RunCatchInfo { status: PokemonStatus; label: string; }
 
 const LEARN_LABELS: Record<string, string> = { machine: "TM/HM", tutor: "Tutor", egg: "Egg" };
-const RUN_PRIORITY: Record<PokemonStatus, number> = { party: 0, box: 1, dead: 2 };
-const RUN_TONE: Record<PokemonStatus, StatusPillTone> = { party: "indigo", box: "emerald", dead: "rose" };
+const RUN_PRIORITY: Record<PokemonStatus, number> = { party: 0, box: 1, dead: 2, released: 3 };
+const RUN_TONE: Record<PokemonStatus, StatusPillTone> = { party: "indigo", box: "emerald", dead: "rose", released: "amber" };
 const MATCHUP_BADGES = {
   emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
   amber: "border-amber-200 bg-amber-50 text-amber-800",

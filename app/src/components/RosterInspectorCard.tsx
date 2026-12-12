@@ -118,7 +118,7 @@ export interface RosterInspectorCardProps {
   onOpenCalc: () => void; onAfterAction?: () => void; embedded?: boolean;
 }
 
-const STATUS_BADGE: Record<PokemonStatus, string> = { party: "bg-indigo-100 text-indigo-700", dead: "bg-rose-100 text-rose-700", box: "bg-slate-100 text-slate-600" };
+const STATUS_BADGE: Record<PokemonStatus, string> = { party: "bg-indigo-100 text-indigo-700", dead: "bg-rose-100 text-rose-700", box: "bg-slate-100 text-slate-600", released: "bg-amber-100 text-amber-800" };
 const STATUS_TABS: Array<{ status: PokemonStatus; label: string; activeText: string }> = [
   { status: "party", label: "Party", activeText: "text-indigo-600" },
   { status: "box", label: "Box", activeText: "text-indigo-600" },

@@ -28,7 +28,7 @@ const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string
   { key: "tutor", label: "Tutor", methodLabel: "Move Tutor" },
   { key: "egg", label: "Egg", methodLabel: "Egg Move" },
 ];
-const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2 };
+const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2, released: 3 };
 const toTitle = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 const pad3 = (n: number): string => String(n).padStart(3, "0");
 

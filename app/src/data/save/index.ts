@@ -43,9 +43,21 @@ export {
 } from "./reconcile";
 export {
   SaveParseError,
+  type AmbiguousMatchCandidate,
+  type AmbiguousSaveMatch,
+  type MissingPokemonResolution,
+  type MissingSavePokemon,
   type ParsedSaveBox,
   type ParsedSaveFile,
   type ParsedSavePokemon,
+  type SaveFileFingerprintInput,
   type SaveLocationTable,
+  type SaveProgressAssessment,
+  type SaveProgressComparison,
+  type SaveProgressSignalStatus,
+  type SaveReviewSeverity,
+  type SaveRollbackDecision,
+  type SaveSyncDecisions,
+  type SaveSyncSource,
   type SupportedSaveGeneration,
 } from "./types";

@@ -1,5 +1,5 @@
 import type { StatSpread } from "../../types/bundle";
-import type { PlayerGender } from "../../types/run";
+import type { EncounterRecord, PlayerGender, PokemonStatus } from "../../types/run";
 
 export function parseGenderByte(byte: number | undefined): PlayerGender | undefined {
   if (byte === 0) return "male";
@@ -46,13 +46,121 @@ export interface ParsedSaveFile {
   locationTable?: SaveLocationTable;
   trainerName: string;
   trainerId: number;
+  /** 16-bit Secret ID when available in this generation (Gen 3–7). */
+  secretId?: number | null;
   trainerGender?: PlayerGender;
   badgeCount: number;
   badgeNumbers?: number[];
+  /** Monotonic in-game save counter when present (Gen 3 saveIndex, Gen 4 saveCount). */
+  saveCounter?: number | null;
+  /** Total in-game playtime in seconds when readable in this generation. */
+  playtimeSeconds?: number | null;
+  /** True when all PC boxes in the save were readable; false for partial or unverified PC reads. */
+  pcBoxesComplete?: boolean;
   party: ParsedSavePokemon[];
   boxes: ParsedSavePokemon[];
   boxMeta: ParsedSaveBox[];
   fileName: string;
+}
+
+export interface SaveFileFingerprintInput {
+  /** Lowercase hex SHA-256 digest of the exact raw save bytes. */
+  hash: string;
+  /** Exact byte length of the raw save file. */
+  byteLength: number;
+  /** Original filename (defaults to `parsed.fileName`). */
+  fileName?: string;
+}
+
+export type SaveSyncSource = "manual" | "auto" | "editor";
+
+export type SaveProgressSignalStatus = "newer" | "same" | "older" | "mismatch" | "unavailable";
+
+export interface SaveProgressComparison {
+  signal: "game" | "trainer" | "saveCounter" | "playtime" | "badges" | "pokemonCount" | "maxLevel" | "totalExp";
+  label: string;
+  previous: string | null;
+  incoming: string | null;
+  status: SaveProgressSignalStatus;
+  detail?: string;
+}
+
+export type SaveReviewSeverity = "none" | "info" | "warning" | "conflict";
+
+export interface SaveProgressAssessment {
+  /** True when the incoming file has the exact same SHA-256 hash as `run.lastSave?.hash`. */
+  isDuplicateFile: boolean;
+  /** True when the save belongs to a different trainer than the last accepted save. */
+  isTrainerMismatch: boolean;
+  /** True when the save looks like a different game or generation than the active run. */
+  isGameMismatch: boolean;
+  /** True when in-game counters, playtime, badges, or team progress look older / rolled back. */
+  isPossibleRollback: boolean;
+  /** True when progress signals conflict (e.g. higher save counter but fewer badges or shorter playtime). */
+  hasConflictingSignals: boolean;
+  /** Highest severity across all checks. */
+  severity: SaveReviewSeverity;
+  /** Human-readable reasons explaining why review is needed. */
+  reasons: string[];
+  /** Per-signal comparison rows for showing differences to the player. */
+  comparisons: SaveProgressComparison[];
+}
+
+export interface AmbiguousMatchCandidate {
+  encounterId: string;
+  locationId: string;
+  pokemonSlug: string | null;
+  nickname: string;
+  level: number | null;
+  status: PokemonStatus;
+  reason: string;
+  score: number;
+}
+
+export interface AmbiguousSaveMatch {
+  /** Key identifying this save Pokémon in the plan (`item.id`). */
+  saveItemId: string;
+  saveIdentity: string;
+  source: ParsedSavePokemon;
+  pokemonSlug: string;
+  displayName: string;
+  nickname: string;
+  level: number | null;
+  /** Why automatic matching paused (multiple entries fit, nickname/species-only match, or Gen 1–2 collision). */
+  reason: string;
+  isIdentityCollision: boolean;
+  candidates: AmbiguousMatchCandidate[];
+  /** Default choice: an existing `locationId` or `"new"`. */
+  suggestedTarget: string | "new";
+}
+
+export type MissingPokemonResolution = "dead" | "released" | "keep";
+
+export interface MissingSavePokemon {
+  encounterId: string;
+  locationId: string;
+  record: EncounterRecord;
+  defaultResolution: MissingPokemonResolution;
+}
+
+export type SaveRollbackDecision = "keep-current" | "accept-save" | "create-separate-run";
+
+export interface SaveSyncDecisions {
+  /** Choice when a rollback, trainer mismatch, or conflicting progress is flagged. */
+  rollbackAction?: SaveRollbackDecision;
+  /** Optional custom name when `rollbackAction === "create-separate-run"`. */
+  separateRunName?: string;
+  /**
+   * Player decision for each ambiguous match keyed by `AmbiguousSaveMatch.saveItemId`:
+   * either an existing `locationId` (to bind & remember) or `"new"` (to create a new entry).
+   */
+  matchChoices?: Record<string, string | "new">;
+  /** Location override for newly added Pokémon keyed by `item.id` (`saveIdentity`). */
+  locationOverrides?: Record<string, string>;
+  /** Resolution for each missing previously-matched Pokémon keyed by `locationId`. */
+  missingChoices?: Record<string, MissingPokemonResolution>;
+  /** Exact accepted save fingerprint to record in `run.lastSave`. */
+  fingerprint?: SaveFileFingerprintInput;
 }
 
 export class SaveParseError extends Error {
