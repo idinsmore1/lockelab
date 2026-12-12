@@ -23,6 +23,7 @@ import {
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
   type DerivedDexIndex,
 } from "./data/dex";
+import { useCloud } from "./sync/context";
 import { isSyncEligible } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
@@ -309,14 +310,19 @@ function WorkspaceShell({
     );
   }, [linkedHandle, readLinkedSaveFile]);
 
+  const cloud = useCloud();
   const handleDeleteRunWithCleanup = useCallback(
     (runId: string) => {
+      if (cloud?.enrolled.includes(runId)) {
+        deleteRun(runId);
+        return;
+      }
       saveLifecycleStore.deleteRun(runId);
       clearLinkedSaveFileForRun(runId);
       deleteMonitorPref(runId);
       deleteRun(runId);
     },
-    [deleteRun],
+    [cloud, deleteRun],
   );
   const handleEvolve = useCallback((locId: string, slug: string, validAbilities?: string[]) => evolveEncounter(locId, slug, validAbilities ?? bundle.pokemon[slug]?.abilities), [evolveEncounter, bundle.pokemon]);
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => setWalkthroughTrigger((p) => ({ action, seq: (p?.seq ?? 0) + 1 })), []);
@@ -493,6 +499,12 @@ function WorkspaceShell({
 
   const handleCommitEditorSave = useCallback(
     (payload: EditorCommitPayload) => {
+      if (payload.separateRun) {
+        handleCreateSeparateRunFromSave(payload.separateRun, {
+          ...payload, handle: null, summaryLabel: payload.summaryLabel ?? "Created separate run",
+        });
+        return;
+      }
       if (payload.linkAction.kind === "set") {
         commitLinkedSaveFile(payload.linkAction.handle);
       } else if (payload.linkAction.kind === "clear") {
@@ -534,7 +546,7 @@ function WorkspaceShell({
         syncRunFromSave(payload.updatedRun, payload.summaryLabel);
       }
     },
-    [activeRun.id, commitLinkedSaveFile, linkedHandle, saveMonitor, syncRunFromSave],
+    [activeRun.id, commitLinkedSaveFile, linkedHandle, saveMonitor, syncRunFromSave, handleCreateSeparateRunFromSave],
   );
 
   const handleDownloadDraftCopy = useCallback(() => {
@@ -1020,6 +1032,19 @@ function AppContent(): ReactElement {
   const statusToastRef = useRef<HTMLDivElement | null>(null);
 
   const showToast = useCallback((kind: ToastMessage["kind"], text: string) => setToast({ kind, text }), []);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const error = url.searchParams.get("auth_error");
+    const status = url.searchParams.get("auth_status");
+    if (!error && !status) return;
+    if (error) {
+      showToast("error", error === "reauth_required" ? "Sign in again before changing linked providers." :
+        error === "cancelled" ? "Sign-in cancelled." : error === "identity_already_linked" ?
+        "That sign-in already belongs to another account." : "Could not complete sign-in. Try again from settings.");
+    } else if (status === "linked" || status === "unlinked") showToast("info", "Sign-in methods updated.");
+    for (const key of ["auth_error", "auth_status", "provider"]) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url);
+  }, [showToast]);
   const dismissToast = useCallback(() => setToast(null), []);
   useToastSwipeDismiss({ toastRef: undoToastRef, axis: "down-or-x", enabled: Boolean(undoLabel), onDismiss: clearUndo });
   useToastSwipeDismiss({ toastRef: statusToastRef, axis: "down-or-x", enabled: Boolean(toast), onDismiss: dismissToast });

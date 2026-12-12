@@ -72,21 +72,7 @@ export function createInitialSaveSyncDecisions(
   fingerprint?: SaveFileFingerprintInput,
 ): SaveSyncDecisions {
   const matchChoices: Record<string, string | "new"> = {};
-  const claimedTargets = new Set<string>();
-  for (const amb of plan.ambiguousMatches) {
-    if (amb.suggestedTarget !== "new" && !claimedTargets.has(amb.suggestedTarget)) {
-      matchChoices[amb.saveItemId] = amb.suggestedTarget;
-      claimedTargets.add(amb.suggestedTarget);
-    } else {
-      matchChoices[amb.saveItemId] = "new";
-    }
-  }
-
   const missingChoices: Record<string, MissingPokemonResolution> = {};
-  for (const missing of plan.missingPokemon) {
-    missingChoices[missing.locationId] = missing.defaultResolution;
-  }
-
   const rollbackRequired = needsRollbackChoice(plan);
   const separateRunSuffix = plan.parsed.trainerName.trim() || plan.parsed.fileName;
 
@@ -117,7 +103,8 @@ export function validateSaveSyncDecisions(
 
   const chosenTargets = new Map<string, string>();
   for (const amb of plan.ambiguousMatches) {
-    const choice = decisions.matchChoices?.[amb.saveItemId] ?? "new";
+    const choice = decisions.matchChoices?.[amb.saveItemId];
+    if (!choice) return {valid:false,error:"Choose a match or create a new encounter for every uncertain Pokémon."};
     if (choice !== "new") {
       if (chosenTargets.has(choice)) {
         return {
@@ -127,6 +114,17 @@ export function validateSaveSyncDecisions(
       }
       chosenTargets.set(choice, amb.saveItemId);
     }
+  }
+  const locations = new Set<string>();
+  for (const item of plan.items) {
+    const match = decisions.matchChoices?.[item.id];
+    const location = match && match !== "new" ? match : decisions.locationOverrides?.[item.id] || item.record.locationId;
+    if (locations.has(location)) return {valid:false,error:"Choose a different location for each imported Pokémon."};
+    locations.add(location);
+  }
+  for (const missing of plan.missingPokemon) {
+    if (!chosenTargets.has(missing.locationId) && !decisions.missingChoices?.[missing.locationId])
+      return {valid:false,error:"Choose what happened to each missing Pokémon."};
   }
   return { valid: true, error: null };
 }
@@ -370,7 +368,7 @@ export function SaveSyncReviewPanel({
               <div className="space-y-2">
                 {plan.ambiguousMatches.map((amb) => {
                   const monEntry = bundle.pokemon[amb.pokemonSlug];
-                  const selectedTarget = decisions.matchChoices?.[amb.saveItemId] ?? "new";
+                  const selectedTarget = decisions.matchChoices?.[amb.saveItemId] ?? "";
                   return (
                     <div key={amb.saveItemId} className="rounded-xl border border-indigo-200/80 bg-white p-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -401,6 +399,7 @@ export function SaveSyncReviewPanel({
                           onChange={(e) => setMatchChoice(amb.saveItemId, e.target.value)}
                           className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 sm:max-w-[260px] ${FOCUS_RING}`}
                         >
+                          <option disabled value="">Choose a match</option>
                           <option value="new">Create as new encounter</option>
                           {amb.candidates.map((cand) => {
                             const candSpecies = cand.pokemonSlug
@@ -447,8 +446,7 @@ export function SaveSyncReviewPanel({
                   const rec = missing.record;
                   const monEntry = rec.pokemonSlug ? bundle.pokemon[rec.pokemonSlug] : undefined;
                   const displayName = rec.nickname.trim() || monEntry?.display_name || rec.pokemonSlug || "Pokémon";
-                  const currentChoice: MissingPokemonResolution =
-                    decisions.missingChoices?.[missing.locationId] ?? missing.defaultResolution;
+                  const currentChoice = decisions.missingChoices?.[missing.locationId];
                   return (
                     <div
                       key={missing.locationId}

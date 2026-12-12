@@ -11,6 +11,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import { buildYellowSave } from "../src/data/save/yellowFixture";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -84,7 +85,7 @@ function startStaticServer(rootDir: string) {
   });
 }
 
-class CdpClient {
+export class CdpClient {
   private ws: WebSocket;
   private nextId = 1;
   private pending = new Map<
@@ -169,7 +170,7 @@ class CdpClient {
   }
 }
 
-async function launchChrome(): Promise<{
+export async function launchChrome(): Promise<{
   proc: ReturnType<typeof Bun.spawn>;
   wsUrl: string;
   userDataDir: string;
@@ -598,6 +599,36 @@ async function main() {
       assert(parsedExport.run?.gameId === "platinum", "Export run.gameId mismatch");
     });
 
+    await step("10. Same-name inventory-only import refreshes the mounted editor", async () => {
+      const run = {id:"run-yellow", name:"Yellow regression", gameId:"yellow", createdAt:new Date().toISOString(),
+        rules:[], encounters:{}, beatenTrainers:{}};
+      const stored = JSON.stringify({version:1,activeRunId:run.id,runs:[run]});
+      await evalPage(`localStorage.setItem("lockelab:runs:v1", ${JSON.stringify(stored)})`);
+      await cdp.send("Page.reload", {}, sessionId);
+      await waitFor(bodyHas("Yellow regression"), "Yellow loaded");
+      for (const money of [30, 42]) {
+        const bytes = buildYellowSave({pikachuLevel:18, potionCount:money / 2, moneyHundreds:money});
+        await waitFor(bodyHas("Sync Save"), "Tracker active");
+        await clickButtonByText("Sync Save");
+        await waitFor(bodyHas("Choose Save File"), "Import dialog");
+        await evalPage(`(() => {
+          const input = document.querySelector('[role="dialog"] input[type=file]');
+          const transfer = new DataTransfer();
+          transfer.items.add(new File([Uint8Array.from(atob("${Buffer.from(bytes).toString("base64")}"), c=>c.charCodeAt(0))], "yellow.sav"));
+          input.files = transfer.files;
+          input.dispatchEvent(new Event("change", {bubbles:true}));
+        })()`);
+        await waitFor(`Array.from(document.querySelectorAll('[role="dialog"] button')).some(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent))`, "Review ready");
+        await evalPage(`Array.from(document.querySelectorAll('[role="dialog"] button')).find(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent)).click()`);
+        await waitFor(`!document.getElementById("save-import-modal-title")`, "Import accepted");
+        await clickButtonByText("Editor", "[role='group'][aria-label='Workspace mode']");
+        await waitFor(bodyHas("Trainer & Badges"), "Editor loaded");
+        await clickButtonByText("Trainer & Badges");
+        await waitFor(`Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value === "${money*100}")`, "Money refreshed");
+        await clickButtonByText("Tracker", "[role='group'][aria-label='Workspace mode']");
+      }
+    });
+
     assert(consoleErrors.length === 0, `Console errors detected:\n${consoleErrors.join("\n")}`);
     assert(pageExceptions.length === 0, `Uncaught page exceptions:\n${pageExceptions.join("\n")}`);
     assert(localHttpErrors.length === 0, `Local HTTP >=400 errors:\n${localHttpErrors.join("\n")}`);
@@ -611,4 +642,4 @@ async function main() {
   }
 }
 
-await main();
+if (import.meta.main) await main();

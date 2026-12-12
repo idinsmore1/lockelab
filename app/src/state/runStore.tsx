@@ -1,3 +1,4 @@
+import { saveLifecycleStore } from "../data/save/lifecycle";
 import { CloudContext } from "../sync/context";
 import { useCloudRuns } from "../sync/useCloudRuns";
 import { guests } from "../sync/projection";
@@ -911,6 +912,8 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const state = storeState.persisted;
   const adopt = useCallback((persisted: PersistedRunsV1) => dispatch({type: "ACCOUNT_SYNC", persisted}), []);
   const { cloud, owned, created, remove, failed } = useCloudRuns(state, adopt);
+  const undoState = useRef(storeState.undoSnapshot);
+  undoState.current = storeState.undoSnapshot;
   const current = useRef(state);
   current.current = state;
   const skipSave = storeState.fromExternalSync === true;
@@ -960,7 +963,19 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     },
     importRunState: (run: RunState): RunState => { const withId: RunState = { ...run, id: run.id || generateRunId() }; dispatch({ type: "IMPORT_RUN", run: withId }); return withId; },
     syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
-    undo: () => dispatch({ type: "UNDO" }),
+    undo: () => {
+      const prior = undoState.current?.state;
+      if (prior) {
+        for (const run of current.current.runs) {
+          const old = prior.runs.find(r => r.id === run.id);
+          if (old && old.lastSave?.hash !== run.lastSave?.hash) {
+            saveLifecycleStore.deleteRun(run.id);
+            if (run.lastSave) saveLifecycleStore.markDismissedCandidate(run.id, run.lastSave.hash);
+          }
+        }
+      }
+      dispatch({ type: "UNDO" });
+    },
     clearUndo: () => dispatch({ type: "CLEAR_UNDO" }),
   }), [created, remove]);
 

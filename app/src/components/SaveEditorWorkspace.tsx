@@ -1,3 +1,5 @@
+import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
+import type { SaveSyncDecisions } from "../data/save";
 import {
   useCallback,
   useEffect,
@@ -77,6 +79,7 @@ export type EditorLinkAction =
   | { kind: "set"; handle: FileSystemFileHandleLike };
 
 export interface EditorCommitPayload {
+  separateRun?: RunState;
   mode: "write-linked" | "download-active" | "open-file";
   fileName: string;
   bytes: Uint8Array;
@@ -300,7 +303,7 @@ export function SaveEditorWorkspace({
       /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
     );
     setGraveBoxIndex(
-      detectedGrave ? detectedGrave.index : Math.max(0, snap.parsed.boxMeta.length - 1),
+      detectedGrave?.index ?? -1,
     );
     setSelectedSlotKey(snap.pokemon[0]?.slotKey ?? null);
     setRosterFilter(snap.parsed.party.length > 0 ? "party" : "boxes");
@@ -368,6 +371,8 @@ export function SaveEditorWorkspace({
         const snap = mod.inspectSaveBufferForEditor(bytes, file.name, ctx);
         const sha256 = await computeSha256Hex(bytes);
         if (isStale()) return;
+        if (acceptedSave && acceptedSave.sha256 !== sha256 &&
+            !window.confirm("Use this save in the editor? This replaces the active file link. Unsaved editor changes will be discarded.")) return;
         setSnapshot(snap);
         setLoadedMeta({
           runId: targetRunId,
@@ -412,6 +417,14 @@ export function SaveEditorWorkspace({
 
   // Subscribe to accepted-save revision changes for the active run.
   useEffect(() => {
+    if (!acceptedSave && loadedMetaRef.current) {
+      setExportPreview(null);
+      if (!hasPendingEditsRef.current) {
+        setSnapshot(null);
+        setLoadedMeta(null);
+      }
+      return;
+    }
     if (!acceptedSave || acceptedSave.runId !== run.id) return;
     const loaded = loadedMetaRef.current;
     const alreadyMatches =
@@ -457,7 +470,7 @@ export function SaveEditorWorkspace({
 
   // If no accepted save exists in memory yet, fall back to reading the linked file once on mount.
   useEffect(() => {
-    if (acceptedSave || !linkedFileName || snapshot) return;
+    if (acceptedSave || !linkedFileName || snapshot || run.lastSave) return;
     let cancelled = false;
     void onReadLinkedFile().then(
       (file) => {
@@ -890,6 +903,10 @@ export function SaveEditorWorkspace({
       setError("Your party must keep at least 1 Pokémon.");
       return;
     }
+    if (graveBoxIndex < 0) {
+      setError("Select a grave box in the Grave tab before moving a Pokémon there.");
+      return;
+    }
     const freeSlot = findFreeBoxSlot(graveBoxIndex);
     if (freeSlot === null) {
       setError("Selected Grave box is full.");
@@ -994,7 +1011,7 @@ export function SaveEditorWorkspace({
   }, [currentPatch, snapshot]);
 
   const isDraftStaleAgainstActive = Boolean(
-    acceptedSave &&
+    (!acceptedSave && loadedMeta) || acceptedSave &&
       loadedMeta &&
       loadedMeta.runId === acceptedSave.runId &&
       (loadedMeta.revision !== acceptedSave.revision || loadedMeta.sha256 !== acceptedSave.sha256),
@@ -1074,6 +1091,17 @@ export function SaveEditorWorkspace({
     setStatusNotice(`Downloaded untouched backup "${bakName}".`);
   };
 
+  const review = useMemo(() => {
+    if (!exportPreview || !syncToRunOnSave) return null;
+    return saveModRef.current?.syncEditedSaveToRun(run, exportPreview.result, bundle, {
+      graveBoxIndex: graveBoxIndex < 0 ? null : graveBoxIndex,
+    }) ?? null;
+  }, [exportPreview, run, bundle, graveBoxIndex, syncToRunOnSave]);
+  const [selection, setSelection] = useState<{review: typeof review; decisions: SaveSyncDecisions}>();
+  const decisions = selection && selection.review === review ? selection.decisions :
+    review ? createInitialSaveSyncDecisions(review.plan, run.name) : {};
+  const validation = review ? validateSaveSyncDecisions(review.plan, decisions) : {valid:true,error:null};
+  const blocked = !validation.valid || decisions.rollbackAction === "keep-current";
   const finalizeAfterCommit = useCallback(
     async (
       result: SaveWriteResult,
@@ -1086,21 +1114,10 @@ export function SaveEditorWorkspace({
       let updatedRun: RunState | null = null;
       let summaryLabel: string | null = null;
 
-      if (syncToRunOnSave) {
-        const { updatedRun: nextRun, plan } = mod.syncEditedSaveToRun(run, result, bundle, {
-          fingerprint: {hash: sha256, byteLength: result.bytes.byteLength, fileName: result.reparsed.fileName},
-          graveBoxIndex,
-        });
-        const changedMons = plan.addedCount + plan.updatedCount;
-        const progressParts: string[] = [];
-        if (plan.badgesToMark.length > 0) progressParts.push(`${plan.badgesToMark.length} badge(s)`);
-        if (plan.storyBossesToMark.length > 0) progressParts.push(`${plan.storyBossesToMark.length} prior boss(es)`);
-        const badgePart = progressParts.length > 0 ? ` + ${progressParts.join(", ")}` : "";
-        updatedRun = nextRun;
-        summaryLabel =
-          changedMons > 0
-            ? `Edited & synced ${changedMons} Pokémon${badgePart} (${snapshot.parsed.fileName})`
-            : `Synced edited save (${snapshot.parsed.fileName})`;
+      const resolved = review ? mod.applySaveSyncDecisions(review.baseRun, review.plan, decisions, bundle) : null;
+      if (resolved) {
+        updatedRun = resolved.action === "applied" ? resolved.updatedRun : null;
+        summaryLabel = resolved.summaryLabel || "Synced edited save";
       }
 
       const ctx = mod.buildSaveWriteContext(bundle);
@@ -1122,6 +1139,7 @@ export function SaveEditorWorkspace({
 
       onCommitEditorSave({
         mode,
+        separateRun: resolved?.separateRun,
         fileName: snapshot.parsed.fileName,
         bytes: result.bytes,
         sha256,
@@ -1132,7 +1150,7 @@ export function SaveEditorWorkspace({
         markEditorHandled: true,
       });
     },
-    [acceptedSave?.revision, bundle, graveBoxIndex, onCommitEditorSave, resetDraftEdits, run, snapshot, syncToRunOnSave],
+    [acceptedSave?.revision, bundle, review, decisions, onCommitEditorSave, resetDraftEdits, run, snapshot],
   );
 
   /** "Download a copy": leaves active run, accepted save, linked file, monitoring, and backup unchanged. */
@@ -1201,7 +1219,7 @@ export function SaveEditorWorkspace({
       // file A via drag-drop / file input / Import modal re-link while the handle points at
       // file B) or newer in-game progress written by the emulator since loading.
       const linkedFile = await onReadLinkedFile();
-      const linkedBytes = linkedFile ? new Uint8Array(await linkedFile.arrayBuffer()) : null;
+      const linkedBytes = linkedFile && linkedFile.size === snapshot.rawBytes.byteLength ? new Uint8Array(await linkedFile.arrayBuffer()) : null;
       const sameAsLoaded =
         linkedBytes !== null &&
         linkedBytes.length === snapshot.rawBytes.length &&
@@ -1648,6 +1666,7 @@ export function SaveEditorWorkspace({
                     onChange={(e) => setGraveBoxIndex(Number(e.target.value))}
                     className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
                   >
+                    <option value={-1}>None</option>
                     {snapshot.parsed.boxMeta.map((b) => (
                       <option key={b.index} value={b.index}>
                         {b.name}
@@ -2208,7 +2227,7 @@ export function SaveEditorWorkspace({
               {canWriteLinkedFile && !isDraftStaleAgainstActive && (
                 <button
                   type="button"
-                  disabled={isWritingDisk}
+                  disabled={isWritingDisk || blocked || decisions.rollbackAction === "create-separate-run"}
                   onClick={() => void handleConfirmWriteLinked()}
                   className={`inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
                 >
@@ -2228,7 +2247,7 @@ export function SaveEditorWorkspace({
               </button>
               <button
                 type="button"
-                disabled={isWritingDisk}
+                disabled={isWritingDisk || blocked || isDraftStaleAgainstActive}
                 onClick={() => void handleConfirmDownloadActive()}
                 title="Download the patched save, update your active save/run, and pause watching the old linked file"
                 className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ce-accent-hover)] disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
@@ -2240,6 +2259,9 @@ export function SaveEditorWorkspace({
           </div>
         }
       >
+        {review?.plan.requiresReview && <SaveSyncReviewPanel bundle={bundle} run={review.baseRun} plan={review.plan}
+          decisions={decisions} onChangeDecisions={next => setSelection({ review, decisions: next })}
+          validationError={validation.error} />}
         {exportPreview && (
           <div className="space-y-4 text-xs">
             {pendingIncomingSave && (

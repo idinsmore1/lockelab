@@ -167,7 +167,7 @@ export function syncEditedSaveToRun(
   writeResult: SaveWriteResult,
   bundle: GameBundle,
   options?: Partial<SaveSyncOptions>,
-): { updatedRun: RunState; plan: SaveSyncPlan } {
+): { updatedRun: RunState; plan: SaveSyncPlan; baseRun: RunState } {
   const remapEntries = Object.entries(writeResult.identityRemap);
   let baseRun = run;
   if (remapEntries.length > 0) {
@@ -224,5 +224,5 @@ export function syncEditedSaveToRun(
     fingerprint,
   });
   const updatedRun = applySaveSyncPlan(baseRun, plan, { fingerprint }, bundle);
-  return { updatedRun, plan };
+  return { updatedRun, plan, baseRun };
 }
