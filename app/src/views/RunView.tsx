@@ -167,7 +167,7 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
   locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean;
 }): ReactElement | null {
   const isCaught = record.outcome === "caught" && Boolean(record.pokemonSlug);
-  const isAlive = isCaught && record.status !== "dead";
+  const isAlive = isCaught && record.status !== "dead" && record.status !== "released";
   if (!isCaught) return null;
   const base = isMobile ? "inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition" : "inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition";
   const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
@@ -214,8 +214,9 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
     const [tone, cls, text] = record.outcome !== "caught"
       ? (["neutral", "font-medium", record.outcome === "missed" ? "Missed" : "Skipped"] as const)
       : record.status === "dead" ? (["rose", "", `Dead${lv}`] as const)
-        : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
-          : (["slate", "font-medium", `Box${lv}`] as const);
+        : record.status === "released" ? (["amber", "", `Released${lv}`] as const)
+          : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
+            : (["slate", "font-medium", `Box${lv}`] as const);
     return (
       <div className="space-y-2 py-3">
         <div className="flex items-center justify-between gap-2">
@@ -249,7 +250,11 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
                 const deadText = `Dead${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
                 return <span title={deadText} className="min-w-0 truncate font-medium text-red-700">{deadText}</span>;
               })()
-                : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
+                : record.status === "released" ? (() => {
+                  const relText = `Released${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
+                  return <span title={relText} className="min-w-0 truncate font-medium text-amber-800">{relText}</span>;
+                })()
+                  : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
             {actions}
           </div>
         )}
@@ -481,7 +486,7 @@ function RunViewImpl({
       .map((row) => {
         const record = row.record;
         const pokemon = record?.pokemonSlug != null ? bundle.pokemon[record.pokemonSlug] : undefined;
-        const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
+        const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.status !== "released" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
         return { row, record, pokemon, canEvolve, speciesDisplay: pokemon?.display_name ?? record?.pokemonSlug ?? "", trimmedNickname: record?.nickname.trim() ?? "" };
       });
   }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);

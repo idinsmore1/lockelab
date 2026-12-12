@@ -1,7 +1,8 @@
 import { useId, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react";
-import { Search, X } from "lucide-react";
+import { Lock, Search, Unlock, X } from "lucide-react";
 import { clampInt, STAT_KEYS, STAT_LABELS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import type { PokemonEntry, StatSpread } from "../types/bundle";
+import type { LockableEncounterField } from "../types/run";
 import { PokemonBoxIcon } from "./PokemonSprite";
 
 export const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
@@ -275,6 +276,67 @@ export function ToggleSwitch({ checked, onChange, ariaLabel }: { checked: boolea
       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition ${FOCUS_RING} ${checked ? "bg-[var(--ce-accent)]" : "bg-slate-300"}`}
     >
       <span className={`h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`} />
+    </button>
+  );
+}
+
+export const LOCKABLE_FIELD_LABELS: Readonly<Record<LockableEncounterField, string>> = {
+  pokemonSlug: "Species",
+  nickname: "Nickname",
+  level: "Level",
+  ability: "Ability",
+  nature: "Nature",
+  heldItem: "Held item",
+  moves: "Moves",
+  ivs: "IVs",
+  evs: "EVs",
+};
+
+export function FieldLockButton({
+  field,
+  locked,
+  onToggle,
+  compact = false,
+}: {
+  field: LockableEncounterField;
+  locked: boolean;
+  onToggle?: (nextLocked: boolean) => void;
+  compact?: boolean;
+}): ReactElement | null {
+  const label = LOCKABLE_FIELD_LABELS[field];
+  if (!locked && !onToggle) return null;
+  if (!locked) {
+    return (
+      <button
+        type="button"
+        onClick={() => onToggle?.(true)}
+        title={`Lock ${label.toLowerCase()} so save imports won't overwrite it`}
+        aria-label={`Lock ${label}`}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-transparent text-slate-400 transition hover:border-slate-200 hover:bg-slate-100 hover:text-slate-600 ${compact ? "px-1 py-0.5 text-[10px]" : "px-1.5 py-0.5 text-[11px]"} ${FOCUS_RING}`}
+      >
+        <Unlock className="h-3 w-3" aria-hidden="true" />
+      </button>
+    );
+  }
+  const cls = `inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 font-semibold text-amber-800 ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"}`;
+  if (!onToggle) {
+    return (
+      <span className={cls} title={`${label} is locked from save imports`}>
+        <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+        <span>Locked</span>
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(false)}
+      title={`${label} is locked from save imports — click to unlock`}
+      aria-label={`Unlock ${label}`}
+      className={`${cls} cursor-pointer transition hover:border-amber-400 hover:bg-amber-100 ${FOCUS_RING}`}
+    >
+      <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+      <span>Locked</span>
     </button>
   );
 }

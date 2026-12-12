@@ -86,7 +86,7 @@ const isMovesEq = (a?: string[], b?: string[]) => { const ca = (a ?? []).filter(
 const getKoBadgeCls = (ko: string, side: Side) => (/OHKO|2HKO/i.test(ko) ? (side === "player" ? "border-emerald-200 bg-emerald-100 text-emerald-800" : THEME.opponent.badge) : "border-slate-200 bg-slate-100 text-slate-600");
 const getFallbackSlug = (b: GameBundle) => Object.entries(b.pokemon).sort(([, a], [, c]) => a.id - c.id || a.display_name.localeCompare(c.display_name))[0]?.[0] ?? "";
 const getAliveCaught = (b: GameBundle, r: RunState) => Object.values(r.encounters)
-  .filter((e) => e.outcome === "caught" && e.status !== "dead" && e.pokemonSlug && b.pokemon[e.pokemonSlug])
+  .filter((e) => e.outcome === "caught" && e.status !== "dead" && e.status !== "released" && e.pokemonSlug && b.pokemon[e.pokemonSlug])
   .sort((a, c) => Number(a.status !== "party") - Number(c.status !== "party") || a.caughtAt.localeCompare(c.caughtAt));
 const getInitialPlayer = (b: GameBundle, r: RunState) => {
   const first = getAliveCaught(b, r)[0];
@@ -575,7 +575,7 @@ export function DamageCalcWorkspace({
     if (!selectedLocId) { lastSyncedRef.current = undefined; return; }
     const prev = lastSyncedRef.current; const cur = selectedRecord;
     if (cur === prev) return;
-    if (!cur || cur.outcome !== "caught" || cur.status === "dead" || !cur.pokemonSlug || !bundle.pokemon[cur.pokemonSlug]) {
+    if (!cur || cur.outcome !== "caught" || cur.status === "dead" || cur.status === "released" || !cur.pokemonSlug || !bundle.pokemon[cur.pokemonSlug]) {
       resetToInitialPlayer(); patchField({ playerCrits: [...NO_CRITS] }); return;
     }
     lastSyncedRef.current = cur;
@@ -644,7 +644,7 @@ export function DamageCalcWorkspace({
   const isActiveTrainerInFiltered = !selectedTrainerId || !trainerSearch.trim() || [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
 
   const hasUnsavedPlayerChanges = useMemo(() => {
-    if (!selectedLocId || !selectedRecord || selectedRecord.outcome !== "caught" || selectedRecord.status === "dead") return false;
+    if (!selectedLocId || !selectedRecord || selectedRecord.outcome !== "caught" || selectedRecord.status === "dead" || selectedRecord.status === "released") return false;
     const base = buildCalcStateFromEncounter(bundle, selectedRecord);
     return (
       playerState.pokemonSlug !== base.pokemonSlug || playerState.level !== base.level || (playerState.ability ?? null) !== (base.ability ?? null) ||

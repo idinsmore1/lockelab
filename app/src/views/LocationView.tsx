@@ -46,12 +46,15 @@ function EncounterStatusCard({ locationId, isEncounterArea, encounterRecord, cau
 }): ReactElement {
   const isCaught = Boolean(encounterRecord?.outcome === "caught" && encounterRecord.pokemonSlug);
   const isDead = encounterRecord?.status === "dead";
+  const isReleased = encounterRecord?.status === "released";
   const species = encounterRecord?.pokemonSlug ? (caughtPokemon?.display_name ?? encounterRecord.pokemonSlug) : "";
   const title = encounterRecord?.nickname.trim() ? `${encounterRecord.nickname.trim()} the ${species}` : species;
   const lv = encounterRecord?.level !== null && encounterRecord ? `, Lv. ${encounterRecord.level}` : "";
   const sub = isDead
     ? `${encounterRecord?.level !== null ? `Caught/lost at Lv. ${encounterRecord?.level}` : "Lost"}${encounterRecord?.deathNote.trim() ? ` — ${encounterRecord.deathNote.trim()}` : ""}`
-    : `${encounterRecord?.status === "party" ? "In party" : "In box"}${lv}`;
+    : isReleased
+      ? `Released${lv}${encounterRecord?.deathNote.trim() ? ` — ${encounterRecord.deathNote.trim()}` : ""}`
+      : `${encounterRecord?.status === "party" ? "In party" : "In box"}${lv}`;
 
   return (
     <div className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:w-auto sm:min-w-[260px]">

@@ -51,7 +51,7 @@ function renderLocationStatus(rec: EncounterRecord | undefined, bundle: GameBund
   if (!rec) return <span className="font-semibold text-slate-900">Encounter still open</span>;
   if (rec.outcome === "caught" && rec.pokemonSlug) {
     const name = bundle.pokemon[rec.pokemonSlug]?.display_name ?? toTitle(rec.pokemonSlug);
-    return <span className={rec.status === "dead" ? "font-medium text-red-600" : "text-slate-700"}>Caught {name}{rec.nickname ? ` (${rec.nickname})` : ""}{rec.status === "dead" ? ", dead" : ""}</span>;
+    return <span className={rec.status === "dead" ? "font-medium text-red-600" : rec.status === "released" ? "font-medium text-amber-700" : "text-slate-700"}>Caught {name}{rec.nickname ? ` (${rec.nickname})` : ""}{rec.status === "dead" ? ", dead" : rec.status === "released" ? ", released" : ""}</span>;
   }
   return <span className="text-slate-500">{rec.outcome === "missed" ? "Missed encounter" : "Skipped"}</span>;
 }
@@ -148,7 +148,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
           <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2 lg:hidden">
             <div className="min-w-0 text-xs">
               <span className="font-semibold text-slate-900">In your run: {runEncounter.nickname.trim() || bundle.pokemon[runEncounter.pokemonSlug]?.display_name || runEncounter.pokemonSlug}</span>
-              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : "Dead"}</span>
+              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : runEncounter.status === "released" ? "Released" : "Dead"}</span>
             </div>
             {onEditPokemonSet && <button type="button" onClick={() => onEditPokemonSet(runEncounter.locationId)} className="shrink-0 cursor-pointer rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50">Edit set</button>}
           </div>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Skull, Users } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Lock, LogOut, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon } from "../components/RosterInspectorCard";
 import { TypeBadge } from "../components/TypeBadge";
 import { Card, SearchFilterBar } from "../components/ui";
-import { sortPartyByOrder } from "../state/runStore";
+import { getLockedFieldsList, sortPartyByOrder } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import type { PokemonStatus, RunState, TabKind } from "../types/run";
@@ -30,7 +30,7 @@ export interface RosterViewProps {
   linkedSaveFileName?: string | null;
 }
 
-type RosterFilter = "all" | "party" | "box" | "dead";
+type RosterFilter = "all" | "party" | "box" | "dead" | "released";
 type DropTarget = "party" | "box" | "dead" | `slot:${string}` | `swap:${string}` | null;
 
 function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
@@ -72,14 +72,15 @@ export function RosterView({
   const partyMons = useMemo(() => sortPartyByOrder(caughtMons.filter((m) => m.record.status === "party"), run.partyOrder), [caughtMons, run.partyOrder]);
   const boxMons = useMemo(() => caughtMons.filter((m) => m.record.status === "box"), [caughtMons]);
   const deadMons = useMemo(() => caughtMons.filter((m) => m.record.status === "dead"), [caughtMons]);
+  const releasedMons = useMemo(() => caughtMons.filter((m) => m.record.status === "released"), [caughtMons]);
   const activeSelectedMon = useMemo(() => resolveSelectedCaughtPokemon(caughtMons, selectedLocationId), [caughtMons, selectedLocationId]);
 
   const displayedGridMons = useMemo(() => {
-    const byFilter = { all: caughtMons, party: partyMons, box: boxMons, dead: deadMons }[filter];
+    const byFilter = { all: caughtMons, party: partyMons, box: boxMons, dead: deadMons, released: releasedMons }[filter];
     const q = search.trim().toLowerCase();
     return !q ? byFilter : byFilter.filter((m) =>
       [m.record.nickname, m.pokemon.display_name, m.pokemon.types.join(" "), m.locationName, m.record.ability || m.pokemon.abilities.join(" ")].some((f) => f.toLowerCase().includes(q)));
-  }, [caughtMons, filter, partyMons, boxMons, deadMons, search]);
+  }, [caughtMons, filter, partyMons, boxMons, deadMons, releasedMons, search]);
 
   const handleSelectPokemon = (locationId: string): void => {
     onSelectLocationId(locationId);
@@ -127,6 +128,7 @@ export function RosterView({
     { key: "party", label: "Party", count: partyMons.length, icon: <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> },
     { key: "box", label: "Box", count: boxMons.length, icon: <BoxIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "box", dropRing: "ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700" },
     { key: "dead", label: "Graveyard", count: deadMons.length, icon: <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "dead", dropRing: "ring-2 ring-rose-500 bg-rose-50 text-rose-700" },
+    ...(releasedMons.length > 0 ? [{ key: "released" as const, label: "Released", count: releasedMons.length, icon: <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> }] : []),
   ];
   const draggedMon = draggedLocationId ? caughtMons.find((m) => m.locationId === draggedLocationId) : undefined;
 
@@ -210,7 +212,8 @@ export function RosterView({
             ) : (
               <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 ${isCompact ? "gap-2" : "gap-2.5"}`}>
                 {displayedGridMons.map((mon) => {
-                  const isSelected = activeSelectedMon?.locationId === mon.locationId, status = mon.record.status, isDead = status === "dead", isParty = status === "party";
+                  const isSelected = activeSelectedMon?.locationId === mon.locationId, status = mon.record.status, isDead = status === "dead", isReleased = status === "released", isParty = status === "party";
+                  const lockedCount = getLockedFieldsList(mon.record).length;
                   const canSwap = Boolean(draggedMon && draggedMon.locationId !== mon.locationId && ((draggedMon.record.status === "party" && status === "box") || (draggedMon.record.status === "box" && status === "party")));
                   const swapKey: `swap:${string}` = `swap:${mon.locationId}`;
                   const swapDropProps = canSwap ? makeDropHandlers(swapKey) : draggedLocationId ? {
@@ -223,13 +226,18 @@ export function RosterView({
                       className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-all select-none ${isCompact ? "h-36 p-2" : "h-40 p-2.5"} ${
                         dropTarget === swapKey ? "border-indigo-500 bg-indigo-50/80 shadow-xs ring-2 ring-indigo-500"
                           : isSelected ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600"
-                            : isDead ? "border-rose-200 bg-rose-50/30 opacity-80 hover:border-rose-300" : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs"
+                            : isDead ? "border-rose-200 bg-rose-50/30 opacity-80 hover:border-rose-300"
+                              : isReleased ? "border-amber-200 bg-amber-50/30 opacity-80 hover:border-amber-300"
+                                : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs"
                       }`}>
                       {status === "box" && <QuickStatusButton label={partyMons.length >= 6 ? "Party is full (6/6)" : "Move to Party"} disabled={partyMons.length >= 6} tone="party" icon={<ArrowUpToLine className="h-3 w-3" />} onClick={() => onSetPokemonStatus(mon.locationId, "party")} />}
                       {isParty && <QuickStatusButton label="Move to Box" tone="box" icon={<ArrowDownToLine className="h-3 w-3" />} onClick={() => onSetPokemonStatus(mon.locationId, "box")} />}
-                      <div className="flex items-center justify-between">
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${isParty ? "bg-indigo-100 text-indigo-700" : isDead ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-600"}`}>Lv. {mon.record.level ?? "?"}</span>
-                        {isParty && <span title="In party" className="hidden h-2 w-2 rounded-full bg-indigo-500 transition-opacity md:inline-block md:group-hover:opacity-0" />}
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${isParty ? "bg-indigo-100 text-indigo-700" : isDead ? "bg-rose-100 text-rose-700" : isReleased ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{isReleased ? "Released" : `Lv. ${mon.record.level ?? "?"}`}</span>
+                        <div className="flex items-center gap-1">
+                          {lockedCount > 0 && <span title={`${lockedCount} locked field${lockedCount === 1 ? "" : "s"}`} className="inline-flex items-center text-amber-600"><Lock className="h-3 w-3" aria-hidden="true" /></span>}
+                          {isParty && <span title="In party" className="hidden h-2 w-2 rounded-full bg-indigo-500 transition-opacity md:inline-block md:group-hover:opacity-0" />}
+                        </div>
                       </div>
                       <div className="flex items-center justify-center"><PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={isCompact ? 52 : 60} /></div>
                       <div className="overflow-hidden text-center">
