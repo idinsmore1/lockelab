@@ -1,6 +1,7 @@
 import type { GameBundle } from "../../types/bundle";
-import type { RunState } from "../../types/run";
+import type { ConfirmedSaveMatch, RunState } from "../../types/run";
 import { parseSaveBuffer } from "./detect";
+import { sha256HexSync } from "./hash";
 import {
   isRomHackWriteGuarded,
   makeSlotKey,
@@ -172,14 +173,34 @@ export function syncEditedSaveToRun(
   if (remapEntries.length > 0) {
     const remap = new Map(remapEntries);
     const nextEncounters = { ...run.encounters };
-    let changed = false;
+    let encChanged = false;
     for (const [locId, rec] of Object.entries(nextEncounters)) {
       if (rec.saveIdentity && remap.has(rec.saveIdentity)) {
         nextEncounters[locId] = { ...rec, saveIdentity: remap.get(rec.saveIdentity) };
-        changed = true;
+        encChanged = true;
       }
     }
-    if (changed) baseRun = { ...run, encounters: nextEncounters };
+
+    let nextConfirmed = run.confirmedSaveMatches;
+    let confChanged = false;
+    if (run.confirmedSaveMatches) {
+      const remappedConfirmed: Record<string, ConfirmedSaveMatch> = {};
+      for (const [key, match] of Object.entries(run.confirmedSaveMatches)) {
+        const mappedKey = remap.get(key) ?? key;
+        const mappedId = remap.get(match.saveIdentity) ?? match.saveIdentity;
+        if (mappedKey !== key || mappedId !== match.saveIdentity) confChanged = true;
+        remappedConfirmed[mappedKey] = { ...match, saveIdentity: mappedId };
+      }
+      if (confChanged) nextConfirmed = remappedConfirmed;
+    }
+
+    if (encChanged || confChanged) {
+      baseRun = {
+        ...run,
+        ...(encChanged ? { encounters: nextEncounters } : {}),
+        ...(confChanged ? { confirmedSaveMatches: nextConfirmed } : {}),
+      };
+    }
   }
 
   const graveBox =
@@ -189,11 +210,19 @@ export function syncEditedSaveToRun(
           /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
         )?.index ?? null);
 
+  const fingerprint = options?.fingerprint ?? {
+    hash: sha256HexSync(writeResult.bytes),
+    byteLength: writeResult.bytes.byteLength,
+    fileName: writeResult.reparsed.fileName,
+  };
+
   const plan = buildSaveSyncPlan(writeResult.reparsed, bundle, baseRun, {
     syncBadges: options?.syncBadges ?? true,
     includeBoxes: options?.includeBoxes ?? true,
     graveBoxIndex: graveBox,
+    source: options?.source ?? "editor",
+    fingerprint,
   });
-  const updatedRun = applySaveSyncPlan(baseRun, plan);
+  const updatedRun = applySaveSyncPlan(baseRun, plan, { fingerprint }, bundle);
   return { updatedRun, plan };
 }

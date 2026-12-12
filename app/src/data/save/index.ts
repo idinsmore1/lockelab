@@ -32,9 +32,18 @@ export type {
   TrainerSaveEdit,
 } from "./editorTypes";
 export {
+  applySaveSyncDecisions,
   applySaveSyncPlan,
+  buildAcceptedSaveFingerprint,
   buildSaveSyncPlan,
+  formatPlaytimeSeconds,
+  formatSaveSyncSummaryLabel,
+  getBaseSaveIdentity,
   getSaveGameMismatchWarning,
+  SAVE_PROGRESS_SIGNALS_BY_GEN,
+  type ApplySaveSyncResult,
+  type GenerationSaveSignalSpec,
+  type SaveMatchConfidence,
   type SaveSyncBadgeItem,
   type SaveSyncBossItem,
   type SaveSyncDiffItem,
