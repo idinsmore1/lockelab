@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { extractDroppedSaveFile, type FileSystemFileHandleLike } from "./useSaveFileHandle";
+import {
+  extractDroppedSaveFile,
+  extractSaveFileCandidateFromDropData,
+  pickSaveFileCandidateFromWindow,
+  supportsFileSystemAccess,
+  type FileSystemFileHandleLike,
+} from "./useSaveFileHandle";
 
 describe("extractDroppedSaveFile", () => {
   it("extracts a FileSystemFileHandle synchronously when getAsFileSystemHandle is available", async () => {
@@ -75,5 +81,57 @@ describe("extractDroppedSaveFile", () => {
 
     expect(fallbackFile).toBe(file);
     expect(await handlePromise).toBeNull();
+  });
+});
+
+describe("staged save file picking without mutating active links", () => {
+  it("picks a staged candidate from window.showOpenFilePicker and returns null on AbortError", async () => {
+    const file = new File([new Uint8Array([1, 2, 3, 4])], "platinum.dsv");
+    const mockHandle: FileSystemFileHandleLike = {
+      kind: "file",
+      name: "platinum.dsv",
+      getFile: async () => file,
+    };
+
+    const fakeWin = {
+      showOpenFilePicker: async () => [mockHandle],
+    } as unknown as Window & { showOpenFilePicker?: () => Promise<FileSystemFileHandleLike[]> };
+
+    expect(supportsFileSystemAccess(fakeWin)).toBe(true);
+    const candidate = await pickSaveFileCandidateFromWindow(fakeWin);
+    expect(candidate).toEqual({ file, fileName: "platinum.dsv", handle: mockHandle });
+
+    const abortWin = {
+      showOpenFilePicker: async () => {
+        throw new DOMException("User cancelled", "AbortError");
+      },
+    } as unknown as Window & { showOpenFilePicker?: () => Promise<FileSystemFileHandleLike[]> };
+    expect(await pickSaveFileCandidateFromWindow(abortWin)).toBeNull();
+  });
+
+  it("reports supportsFileSystemAccess=false on browsers without persistent file access", () => {
+    const safariLikeWin = {} as unknown as Window;
+    expect(supportsFileSystemAccess(safariLikeWin)).toBe(false);
+  });
+
+  it("stages dropped files with or without a persistent handle", async () => {
+    const file = new File([new Uint8Array([9, 8, 7])], "emerald.sav");
+    const handle: FileSystemFileHandleLike = {
+      kind: "file",
+      name: "emerald.sav",
+      getFile: async () => file,
+    };
+
+    const withHandle = await extractSaveFileCandidateFromDropData({
+      files: [file],
+      items: [{ kind: "file", getAsFileSystemHandle: () => Promise.resolve(handle) }],
+    });
+    expect(withHandle).toEqual({ file, fileName: "emerald.sav", handle });
+
+    const withoutHandle = await extractSaveFileCandidateFromDropData({
+      files: [file],
+      items: [{ kind: "file" }],
+    });
+    expect(withoutHandle).toEqual({ file, fileName: "emerald.sav", handle: null });
   });
 });

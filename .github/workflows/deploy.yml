@@ -1,10 +1,14 @@
-# Build and deploy the static site to Cloudflare:
-#   - push to main -> production (`wrangler deploy`)
-#   - push to dev  -> persistent branch preview (`wrangler preview --name dev`)
+# Build and deploy LockeLab (static assets + same-origin Worker + D1) to Cloudflare:
+#   - push to main -> production (`environment: production`, additive D1 migrations, then `wrangler deploy`)
+#   - push to dev  -> isolated branch preview (`environment: preview`, preview D1 migrations, then `wrangler preview --name dev`)
 #
-# Required GitHub repository secrets (Settings -> Secrets and variables -> Actions):
-#   CLOUDFLARE_API_TOKEN   - API token with "Workers Scripts: Edit" permission
-#   CLOUDFLARE_ACCOUNT_ID  - Cloudflare account ID
+# Required GitHub Environment secrets (Settings -> Environments):
+#   production:
+#     CLOUDFLARE_API_TOKEN           - Production API token (Workers Scripts: Edit, D1: Edit)
+#     CLOUDFLARE_ACCOUNT_ID          - Production Cloudflare account ID
+#   preview:
+#     CLOUDFLARE_PREVIEW_API_TOKEN   - Preview-scoped API token (isolated from production)
+#     CLOUDFLARE_PREVIEW_ACCOUNT_ID  - Preview Cloudflare account ID
 name: Deploy to Cloudflare
 
 on:
@@ -13,7 +17,7 @@ on:
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
 # Never run two deploys for the same branch at once; a newer push cancels an in-progress one.
-# The job only needs to read the repository; deploy credentials come from Cloudflare secrets.
+# The job only needs to read the repository; deploy credentials come from environment secrets.
 permissions:
   contents: read
 
@@ -28,7 +32,7 @@ env:
   CSV_DIR: resources/data/pokeapi_v2_csv
 
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -70,30 +74,134 @@ jobs:
         working-directory: app
         run: bun install --frozen-lockfile
 
-      - name: App tests
+      - name: App and Worker typecheck
+        working-directory: app
+        run: |
+          bun run typecheck
+          bun run typecheck:worker
+
+      - name: App and Worker tests
         run: |
           uv run lockelab build renegade-platinum-demo
           (cd app && bun run test)
           rm -f dist/games/renegade-platinum-demo.json
 
+      - name: Verify local D1 migrations apply cleanly
+        working-directory: app
+        run: |
+          bunx wrangler d1 migrations apply DB --local --force
+          if compgen -G "backup-migrations/*.sql" > /dev/null; then
+            bunx wrangler d1 migrations apply BACKUPS --local --force
+          fi
+
       - name: Build app
         working-directory: app
         run: bun run build
 
+  deploy-production:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Cache PokeAPI CSVs
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.CSV_DIR }}
+          key: pokeapi-csv-${{ env.POKEAPI_SHA }}
+
+      - name: Build game bundles and app
+        run: |
+          uv sync --frozen
+          uv run lockelab build --all
+          (cd app && bun install --frozen-lockfile && bun run build)
+
+      - name: Apply production D1 migrations (additive, before deploy)
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          bunx wrangler d1 migrations apply DB --remote --force
+          if compgen -G "backup-migrations/*.sql" > /dev/null; then
+            bunx wrangler d1 migrations apply BACKUPS --remote --force
+          fi
+
       - name: Deploy production
-        if: github.ref == 'refs/heads/main'
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bunx wrangler deploy
 
-      - name: Deploy preview
-        if: github.ref != 'refs/heads/main'
+  deploy-preview:
+    needs: verify
+    if: github.ref != 'refs/heads/main'
+    environment: preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Cache PokeAPI CSVs
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ env.CSV_DIR }}
+          key: pokeapi-csv-${{ env.POKEAPI_SHA }}
+
+      - name: Verify preview D1 isolation
+        working-directory: app
+        run: |
+          bun -e '
+            const raw = await Bun.file("wrangler.jsonc").text();
+            const stripped = raw.replace(/^\s*\/\/.*$/gm, "");
+            const cfg = JSON.parse(stripped);
+            const prodIds = new Set((cfg.d1_databases ?? []).flatMap((d) => [d.database_name, d.database_id].filter(Boolean)));
+            for (const [label, list] of [["previews", cfg.previews?.d1_databases], ["env.preview", cfg.env?.preview?.d1_databases]]) {
+              if (!Array.isArray(list) || list.length === 0) throw new Error(`Missing ${label}.d1_databases`);
+              for (const db of list) {
+                if (prodIds.has(db.database_name) || (db.database_id && prodIds.has(db.database_id))) {
+                  throw new Error(`${label} binding ${db.binding} references a production D1 database!`);
+                }
+              }
+            }
+          '
+
+      - name: Build game bundles and app
+        run: |
+          uv sync --frozen
+          uv run lockelab build --all
+          (cd app && bun install --frozen-lockfile && bun run build)
+
+      - name: Apply preview D1 migrations (isolated preview DBs, before deploy)
         working-directory: app
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo "CLOUDFLARE_PREVIEW_API_TOKEN must be set for preview deploys" >&2; exit 1; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID:-}" || { echo "CLOUDFLARE_PREVIEW_ACCOUNT_ID must be set for preview deploys" >&2; exit 1; }
+          bunx wrangler d1 migrations apply DB --remote --env preview --force
+          if compgen -G "backup-migrations/*.sql" > /dev/null; then
+            bunx wrangler d1 migrations apply BACKUPS --remote --env preview --force
+          fi
+
+      - name: Deploy preview
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCOUNT_ID }}
           # Passed through the environment so a branch name is never interpolated into the script.
           REF_NAME: ${{ github.ref_name }}
         run: |

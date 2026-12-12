@@ -89,8 +89,12 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/games\//],
+        navigateFallbackDenylist: [/^\/games\//, /^\/api(\/|$)/],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname === "/api" || url.pathname.startsWith("/api/"),
+            handler: "NetworkOnly",
+          },
           {
             urlPattern: ({ url }) => url.pathname.startsWith("/games/"),
             handler: "StaleWhileRevalidate",
@@ -120,7 +124,19 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173, allowedHosts: [".ts.net"] },
+  server: {
+    port: 5173,
+    allowedHosts: [".ts.net"],
+    proxy: {
+      "/api": {
+        target: process.env.LOCKELAB_API_ORIGIN ?? "http://127.0.0.1:8787",
+        changeOrigin: false,
+      },
+    },
+  },
   preview: { port: 4173, allowedHosts: [".ts.net"] },
-  test: { environment: "node", include: ["src/**/*.test.ts", "src/**/*.test.tsx"] },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "worker/**/*.test.ts"],
+  },
 });
