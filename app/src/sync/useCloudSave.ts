@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { saveLifecycleStore } from "../data/save/lifecycle";
 import { isSyncEligible } from "../data/catalog";
 import type { RunState } from "../types/run";
+import { adoptBackupRevision } from "./pendingBackup";
 import type { CloudState } from "./context";
 
 export type CloudSaveState = "loading" | "missing" | "different" | "failed" | null;
@@ -34,6 +35,7 @@ export async function loadCloudSave(owner: string, id: string, hash: string, sig
     const { parseSaveBuffer } = await import("../data/save/detect");
     if (stale()) return null;
     const parsed = parseSaveBuffer(bytes.slice().buffer, info.fileName);
+    adoptBackupRevision(owner, id, info.revision);
     saveLifecycleStore.acceptSave({
       runId: id, fileName: info.fileName, bytes, parsed, sha256: hash,
       source: "cloud-backup", hasPersistentLink: false,

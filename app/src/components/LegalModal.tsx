@@ -126,7 +126,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
             </p>
             <p className="mt-2">
               <span className="font-medium text-slate-800">Local emulator save files:</span>{" "}
-              Save files you import or link for monitoring stay local unless you enable emulator backups. LockeLab reads linked emulator files locally while open, never writes cloud updates automatically into a local save file, and never deletes local emulator files. Any save file edits are only written when you explicitly save or download from the Save Editor. You can export your runs as JSON backups or clear browser storage at any time.
+              Save files you import or link for monitoring stay local unless you enable emulator backups. LockeLab watches linked emulator files locally by default while open on supported devices. You can turn Auto-sync off. LockeLab never writes cloud updates automatically into a local save file, and never deletes local emulator files. Any save file edits are only written when you explicitly save or download from the Save Editor. You can export your runs as JSON backups or clear browser storage at any time.
             </p>
           </section>
           <section>
@@ -138,7 +138,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
             </p>
             <p className="mt-2">
               <span className="font-medium text-slate-800">Optional emulator backups:</span>{" "}
-              Emulator file backups require a separate opt-in per synced run. Backups are losslessly compressed (gzip when smaller) and stored in a separate Cloudflare D1 database, subject to a{" "}
+              Emulator file backups require a separate opt-in per synced run. Opening a verified current backup on another device enables future updates there unless paused on that device. Backups are losslessly compressed (gzip when smaller) and stored in a separate Cloudflare D1 database, subject to a{" "}
               <span className="font-medium text-slate-800">2 MiB per-account allowance</span> (counted after compression, including backups of deleted runs awaiting expiry). Removing a cloud backup deletes only the cloud file without deleting your run or any local file.
             </p>
           </section>

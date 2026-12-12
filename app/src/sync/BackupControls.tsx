@@ -52,7 +52,7 @@ export function BackupControls({ accountId, run, initiallyOpen = false }: {accou
         <meter className="w-full" min={0} max={limit} value={used} aria-label="Backup storage used" />
       </div>}
       {info && <p>Last backup · {new Date(info.uploadedAt).toLocaleString()} · {info.sha256 === run.lastSave?.hash ? "Current" : "Different save"}</p>}
-      <p>When enabled on this device, accepting a save replaces the previous cloud copy. Your local file stays untouched.</p>
+      <p>Opening a current cloud backup enables updates on that device unless paused. New saves you accept replace the cloud copy. Your local file stays untouched.</p>
       <fieldset disabled={busy || cloud?.busy || used === undefined} className="flex flex-wrap gap-2">
         <button type="button" className={button} onClick={() => void perform(async () => {
           if (enabled) await cancelBackup(accountId, id);
@@ -62,7 +62,7 @@ export function BackupControls({ accountId, run, initiallyOpen = false }: {accou
             await queueBackup(accountId, run);
             cloud?.refresh();
           }
-        })}>{enabled ? "Pause backups" : "Enable backups"}</button>
+        })}>{enabled ? "Pause on this device" : "Enable backups"}</button>
         {info && <>
           <button type="button" className={button} onClick={() => void perform(async () => { const file = await downloadBackup(id, transfer(accountId)); downloadBinarySaveFile(file.info.fileName, file.bytes); })}>Download</button>
           <button type="button" className={button} onClick={() => void perform(async () => {

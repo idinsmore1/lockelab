@@ -10,7 +10,7 @@ See the [ten implementation phases](#implementation-plan) for dependencies, test
 - Sync runs across devices within Cloudflare’s free tier.
 - Handle updates from game saves such as `.dsv` and `.sav`.
 - Give players a short guide for finding their emulator save on their operating system.
-- Let players opt into automatic updates from a linked save while LockeLab is open. Keep manual re-sync available on every device.
+- Watch linked saves by default on supported devices while LockeLab is open. Respect the player’s per-device Auto-sync switch. Keep manual re-sync available on every device.
 - Pause automatic sync for a potentially older save. Show the differences and ask whether to keep current progress, accept the older save or create a separate run. Keep the tracker and cloud backup unchanged until the player decides.
 - Offer optional emulator backups within Cloudflare’s free tier. Allow 2 MiB per account after compression, separate from tracker data.
 - Launch with Gen 1–7 and supported ROM hacks. Hide Gen 8 and 9 from new run creation and keep their existing code and data. Preserve local access to existing runs and allow export. Revisit support after launch.
@@ -73,7 +73,7 @@ The [editor](../src/components/SaveEditorWorkspace.tsx) currently enables tracke
 
 ## Backup limits
 
-Keep one backup per enabled run. Show usage in account settings and allow removal of a backup without deleting its run. Preserve the original bytes, including any emulator footer. Test that a download matches the upload byte for byte. Tie the file to the accepted import so a failed upload never appears current.
+Keep one backup per enabled run. Opening a verified current backup on another device enables future updates there unless the player has paused backups on that device. Show usage in account settings and allow removal of a backup without deleting its run. Preserve the original bytes, including any emulator footer. Test that a download matches the upload byte for byte. Tie the file to the accepted import so a failed upload never appears current.
 
 **Proposed storage.** Use a separate D1 database for backups.
 

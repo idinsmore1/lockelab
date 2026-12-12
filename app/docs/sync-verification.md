@@ -17,7 +17,7 @@ Omit `--tailscale` for Mac-only testing with two separate browser profiles. No p
 2. In New Run or Settings, enter the same four-digit PIN from the terminal on both devices. Five incorrect attempts pause new sign-ins for one minute across both devices. Anyone with the PIN and access to that address shares the test account. Use copies of saves and keep the original files elsewhere.
 3. On the Mac, create a run and enable sync for it. Import a save and confirm the review. In Settings, expand **Emulator backup** for the run and select **Enable backups**. Wait for the current backup status.
 4. On the phone, choose **Sync now** in Settings. Open the run’s **Emulator backup** and tap **Download**. Import the downloaded file in a compatible emulator. Syncing the tracker never writes to the emulator automatically.
-5. To test the return trip, export an in-game save from the phone emulator, import it into the same run, review any differences and enable backups on the phone. Sync again on the Mac and download the updated file.
+5. To test the return trip, export an in-game save from the phone emulator, import it into the same run, review any differences and check that updates are enabled on the phone. Opening the current backup in Sync Save or Editor enables updates unless previously paused. A manual download alone leaves the setting unchanged. Sync again on the Mac and download the updated file.
 
 Export anything you want to keep before pressing Ctrl+C. This stops the private route and discards both test databases. Each launch creates a new account and pairing PIN. Browser storage and downloads can survive shutdown. Use private browsing or dedicated test profiles for isolation.
 

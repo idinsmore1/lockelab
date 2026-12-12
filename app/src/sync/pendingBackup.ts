@@ -11,11 +11,24 @@ export const backupsEnabled = import.meta.env.VITE_BACKUPS_ENABLED === "true";
 const pref = (owner: string, id: string) => JSON.stringify(["lockelab-backup", owner, id]);
 export const backupPreference = (owner: string, id: string) => {
   const value = localStorage.getItem(pref(owner, id));
-  return value === null ? null : Number(value);
+  if (value === null || !/^\d+$/.test(value)) return null;
+  const revision = Number(value);
+  return Number.isSafeInteger(revision) ? revision : null;
 };
 export function setBackupPreference(owner: string, id: string, revision: number | null) {
-  if (revision === null) localStorage.removeItem(pref(owner, id));
-  else localStorage.setItem(pref(owner, id), String(revision));
+  localStorage.setItem(pref(owner, id), revision === null ? "paused" : String(revision));
+}
+
+// A verified existing backup carries the run's consent to a new device.
+// Keep explicit device pauses and never move a known revision backwards.
+export function adoptBackupRevision(owner: string, id: string, revision: number) {
+  try {
+    const previous = backupPreference(owner, id);
+    if (previous === null && localStorage.getItem(pref(owner, id)) !== null) return;
+    if (previous === null || revision > previous) setBackupPreference(owner, id, revision);
+  } catch {
+    // Reading an existing save still works when preferences cannot be stored.
+  }
 }
 
 // Keep binaries out of run JSON. Only read a single run at a time, even after a long outage.
@@ -56,7 +69,7 @@ export async function queueBackup(owner: string, run: RunState) {
   const revision = backupPreference(owner, run.id);
   if (revision === null) return;
   const file = saveLifecycleStore.getAcceptedSave(run.id);
-  if (!file || file.sha256 !== run.lastSave?.hash || file.source === "editor-open") return;
+  if (!file || file.sha256 !== run.lastSave?.hash || file.source === "editor-open" || file.source === "cloud-backup") return;
   if (file.byteLength > 524410) throw new Error("Save exceeds the backup size limit.");
   await pending(owner, run.id, old => old?.hash === file.sha256 ? old :
     { name: file.fileName, hash: file.sha256, bytes: file.bytes, revision });

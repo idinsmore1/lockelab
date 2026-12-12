@@ -48,6 +48,15 @@ export async function verifyCloudEditor(host: string, code: string) {
       await click("Trainer & Badges");
       await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Restored money");
       assert.equal(await evaluate(count),1);
+      const preference = `localStorage.getItem(JSON.stringify(["lockelab-backup", (await (await fetch("/api/auth/session")).json()).accountId, "test-run"]))`;
+      assert.equal(await evaluate(`(async () => ${preference})()`), direct ? "paused" : "1");
+      if (!direct) {
+        await click("Settings");
+        await waitFor(`document.querySelector("summary") && [...document.querySelectorAll("summary")].some(s=>s.textContent.trim()==="Emulator backup")`, "Backup settings");
+        await evaluate(`[...document.querySelectorAll("summary")].find(s=>s.textContent.trim()==="Emulator backup").click()`);
+        await click("Pause on this device");
+        await waitFor('document.body.innerText.includes("Enable backups")', "Device pause");
+      }
     }
     console.log("Cloud save loaded through Sync Save and direct Editor after reload, once per page.");
   } finally {
