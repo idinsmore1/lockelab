@@ -16,6 +16,7 @@ vi.mock("./BackupControls", () => ({
     createElement("div", { "data-testid": `backup-controls:${accountId}:${run.id}` }, `BackupControls(${run.id})`),
 }));
 
+import { BackupNotice } from "./BackupNotice";
 import { NewRunModal } from "../components/NewRunModal";
 import {
   CloudPanel,
@@ -244,6 +245,30 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(html).toContain("Sync selected (1)");
     expect(html).toContain("Keep all local");
     expect(html).toContain('checked=""');
+  });
+
+  it("explains separate backup consent only when available and not already enabled", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("VITE_BACKUPS_ENABLED", "true");
+    const run = makeRun();
+    const cloud = makeCloud({ accountId: "acct-1", prompt: [run] });
+    const notice = createElement(BackupNotice, { run });
+    for (const first of [true, false]) {
+      const html = renderWithCloud(createElement(CloudPrompts), { ...cloud, first });
+      expect(html).toContain("Synced saves can be backed up to the cloud with your permission.");
+      expect(html).toContain("Runs &amp; Emulator Backups");
+    }
+    expect(renderWithCloud(notice, { ...cloud, enrolled: [] })).toContain("Enable this option");
+    expect(renderWithCloud(notice, { ...cloud, accountId: null })).toBe("");
+    expect(renderWithCloud(createElement(BackupNotice, { run: makeRun({ gameId: "sword" }) }), cloud)).toBe("");
+    vi.stubGlobal("localStorage", { getItem: () => "0" });
+    try {
+      expect(renderWithCloud(notice, { ...cloud, enrolled: [run.id] })).toBe("");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    vi.stubEnv("VITE_BACKUPS_ENABLED", "false");
+    expect(renderWithCloud(notice, { ...cloud, enrolled: [] })).toBe("");
   });
 
   it("renders new-run opt-in reminder with Keep local, Enable sync, and Don't show again", () => {

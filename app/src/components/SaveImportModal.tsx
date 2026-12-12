@@ -12,6 +12,7 @@ import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
+import { BackupNotice } from "../sync/BackupNotice";
 import { SaveFileGuide } from "./SaveFileGuide";
 import { FOCUS_RING } from "./ui";
 
@@ -406,6 +407,7 @@ export function SaveImportModal({
         </div>
       }
     >
+      <BackupNotice run={run} />
       <input
         ref={fileInputRef}
         type="file"

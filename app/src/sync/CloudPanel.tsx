@@ -20,6 +20,7 @@ import { isSyncEligible } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { useRunStore } from "../state/runStore";
 import type { EncounterRecord, RunState } from "../types/run";
+import { BackupNotice } from "./BackupNotice";
 import { BackupControls } from "./BackupControls";
 import { useCloud, type CloudState } from "./context";
 
@@ -1178,9 +1179,9 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
             </div>
 
             <p className="text-[11px] leading-relaxed text-slate-500">
-              You can change sync choices anytime in Settings. Emulator save file backups stay off by default and
-              require a separate opt-in.
+              You can change sync choices anytime in Settings.
             </p>
+            <BackupNotice />
           </div>
         </ModalShell>
       );
@@ -1242,9 +1243,9 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
           </div>
 
           <p className="text-xs leading-relaxed text-slate-600">
-            Syncing keeps tracker progress updated across your devices. Emulator save backups stay off unless you opt in
-            separately in Settings.
+            Syncing keeps tracker progress updated across your devices. Save file backups are off by default.
           </p>
+          <BackupNotice />
 
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5">
             <input
