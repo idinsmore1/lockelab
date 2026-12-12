@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { Check, Upload } from "lucide-react";
-import { formatGameDisplayName, groupCatalogByGeneration } from "../data/catalog";
+import {
+  filterSyncEligibleCatalog,
+  formatGameDisplayName,
+  groupCatalogByGeneration,
+  isSyncEligible,
+} from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { getGameLogoUrl } from "../data/sprites";
 import { NewRunCloudAccess } from "../sync/CloudPanel";
@@ -42,8 +47,9 @@ export function NewRunModal({
   onImportRunFile,
   onClose,
 }: NewRunModalProps): ReactElement | null {
-  const generationGroups = useMemo(() => groupCatalogByGeneration(catalog), [catalog]);
-  const defaultInitialGame = generationGroups[0]?.games[0] ?? catalog[0];
+  const eligibleCatalog = useMemo(() => filterSyncEligibleCatalog(catalog), [catalog]);
+  const generationGroups = useMemo(() => groupCatalogByGeneration(eligibleCatalog), [eligibleCatalog]);
+  const defaultInitialGame = generationGroups[0]?.games[0] ?? eligibleCatalog[0];
 
   const [activeGeneration, setActiveGeneration] = useState<number | null>(() => defaultInitialGame?.generation ?? null);
   const [selectedGameId, setSelectedGameId] = useState<string>(() => defaultInitialGame?.id ?? "");
@@ -54,19 +60,20 @@ export function NewRunModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const genTabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const catalogById = useMemo(() => new Map(catalog.map((e) => [e.id, e])), [catalog]);
+  const eligibleCatalogById = useMemo(() => new Map(eligibleCatalog.map((e) => [e.id, e])), [eligibleCatalog]);
 
   useEffect(() => {
     if (!isOpen) return;
-    const defaultGame = catalog.find((e) => e.id === selectedGameId) ?? generationGroups[0]?.games[0] ?? catalog[0];
+    const defaultGame = eligibleCatalog.find((e) => e.id === selectedGameId) ?? generationGroups[0]?.games[0] ?? eligibleCatalog[0];
     setActiveGeneration(defaultGame?.generation ?? null);
     setSelectedGameId(defaultGame?.id ?? "");
     setRunName(defaultGame ? suggestRunName(defaultGame, existingRuns) : "New run");
     setHasEditedName(false);
     setSelectedRules(DEFAULT_RUN_RULES);
-  }, [isOpen, catalog, generationGroups]);
+  }, [isOpen, eligibleCatalog, generationGroups]);
 
   const activeGroup = generationGroups.find((g) => g.generation === activeGeneration) ?? generationGroups[0] ?? null;
-  const selectedGame = catalogById.get(selectedGameId) ?? defaultInitialGame;
+  const selectedGame = eligibleCatalogById.get(selectedGameId) ?? defaultInitialGame;
   const fallbackSuggestion = suggestRunName(selectedGame, existingRuns);
 
   const handleSelectGame = (entry: GameCatalogEntry): void => {
@@ -103,7 +110,7 @@ export function NewRunModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    if (!selectedGame || isSubmitting) return;
+    if (!selectedGame || !isSyncEligible(selectedGame.id, catalog) || isSubmitting) return;
     onCreateRun(selectedGame.id, runName.trim() || fallbackSuggestion, selectedRules);
   };
 
