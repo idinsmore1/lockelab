@@ -369,6 +369,11 @@ async function main() {
       await waitFor(bodyHas("Start a Nuzlocke run"), "New Run modal visible");
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
       await clickButtonByText("Platinum", "[role='tabpanel']");
+      // Host network estimates fluctuate in headless Chrome. Exercise the
+      // eligible path explicitly before mounting the workspace.
+      await evalPage(`Object.defineProperty(navigator, "connection", {
+        configurable: true, value: { effectiveType: "4g", downlink: 10, saveData: false }
+      }); performance.setResourceTimingBufferSize(1000); true`);
       await clickButtonByText("Start run");
       await waitFor(
         `${bodyHas("Encounters")} && ${bodyHas("Route 201")} && Boolean(document.querySelector('nav[aria-label="Workspace tabs"]'))`,
@@ -379,6 +384,14 @@ async function main() {
         const skip = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").trim() === "Skip tour");
         if (skip) skip.click();
       })()`);
+    });
+
+    await step("1b. Roster and Calc code loads before first use", async () => {
+      await waitFor(
+        `["RosterView-", "DamageCalcWorkspace-"].every(chunk =>
+          performance.getEntriesByType("resource").some(entry => entry.name.includes("/assets/" + chunk)))`,
+        "Both workspace chunks downloaded while the tracker is idle",
+      );
     });
 
     // 2. Log an encounter on Route 201 via EncounterModal

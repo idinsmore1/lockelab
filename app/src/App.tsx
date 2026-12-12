@@ -50,12 +50,15 @@ import { readWithLegacyMigration } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
 import { BOSSES_TAB, ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
+import { preloadWorkspaces } from "./utils/preloadWorkspaces";
 import { RunView } from "./views/RunView";
 
 const lazyNamed = <K extends string, T extends Record<K, ComponentType<any>>>(loader: () => Promise<T>, name: K) => lazy(() => loader().then((m) => ({ default: m[name] })));
 const D = () => import("./components/KeyboardShortcutsModal");
 const R = () => import("./views/ReferenceViews");
-const DamageCalcWorkspace = lazyNamed(() => import("./components/DamageCalcWorkspace"), "DamageCalcWorkspace");
+const loadRoster = () => import("./views/RosterView");
+const loadCalc = () => import("./components/DamageCalcWorkspace");
+const DamageCalcWorkspace = lazyNamed(loadCalc, "DamageCalcWorkspace");
 const SaveEditorWorkspace = lazyNamed(() => import("./components/SaveEditorWorkspace"), "SaveEditorWorkspace");
 const SaveImportModal = lazyNamed(() => import("./components/SaveImportModal"), "SaveImportModal");
 const NewRunModal = lazyNamed(() => import("./components/NewRunModal"), "NewRunModal");
@@ -71,7 +74,7 @@ const LegalModal = lazyNamed(() => import("./components/LegalModal"), "LegalModa
 const OmnisearchModal = lazyNamed(() => import("./components/OmnisearchModal"), "OmnisearchModal");
 const MobileTabSwitcherSheet = lazyNamed(() => import("./components/MobileTabSwitcherSheet"), "MobileTabSwitcherSheet");
 const UpNextBossToast = lazyNamed(() => import("./components/UpNextBossToast"), "UpNextBossToast");
-const RosterView = lazyNamed(() => import("./views/RosterView"), "RosterView");
+const RosterView = lazyNamed(loadRoster, "RosterView");
 const BossesView = lazyNamed(() => import("./views/BossesView"), "BossesView");
 const PokemonView = lazyNamed(() => import("./views/PokemonView"), "PokemonView");
 const LocationView = lazyNamed(() => import("./views/LocationView"), "LocationView");
@@ -162,6 +165,8 @@ function WorkspaceShell({
   useEffect(() => {
     saveLifecycleStore.setActiveRunId(activeRun.id);
   }, [activeRun.id]);
+
+  useEffect(() => preloadWorkspaces([loadRoster, loadCalc]), []);
 
   const [hasEditorDraft, setHasEditorDraft] = useState(false);
   const editorDraftControllerRef = useRef<EditorDraftController | null>(null);
