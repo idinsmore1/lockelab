@@ -1,6 +1,10 @@
 # LockeLab
 
-**The all-in-one Pokémon Nuzlocke workspace — run tracker, game-accurate Pokédex, and integrated damage calculator with zero tab sprawl.**
+**The all-in-one Pokémon Nuzlocke workspace — run tracker, game-accurate Pokédex, integrated damage calculator, and save file sync with zero tab sprawl.**
+
+### ▶ [Open LockeLab at lockelab.app](https://lockelab.app)
+
+No install or account needed. It runs in your browser and can be installed as an app (PWA).
 
 Most Nuzlocke trackers only give you a checklist of routes and deaths, forcing you to keep a dozen browser tabs open across wikis, boss docs, and external damage calculators. **LockeLab** brings your entire run into a single fast, keyboard-first, local-first web app where every Pokémon, move, trainer, route, and damage calculation is scoped to the exact game (or ROM hack) you are playing.
 
@@ -16,7 +20,8 @@ Typical Nuzlocke runs mean constantly bouncing between a tracker, Bulbapedia/Ser
 | **Game Reference & Search** | External wikis (easy to hit wrong-gen data)   | **Instant game-scoped Omnisearch** (`/` or `⌘K`) across every Pokémon, trainer, route, move, ability, and item in your chosen game                           |
 | **Damage Calculator**       | Separate tab + manual stat/move re-entry      | **Built-in `@smogon/calc` workspace** synced directly with your caught Pokémon (levels, moves, abilities, natures, items, IVs/EVs) and trainer gauntlets     |
 | **ROM Hack Support**        | Hardcoded lists or duplicated databases       | **Inheritable TOML overlays** (`extends = "platinum"`) that patch only what changed, plus a Kingler Calc `SETDEX` importer                                   |
-| **Speed & Privacy**         | Account walls or slow per-page server lookups | **100% static, zero login, local-first** — once you pick a game, its compiled JSON bundle loads into memory for instant lookups; runs live in `localStorage` |
+| **Save Files**              | Manual entry after every play session         | **Import and link your emulator save** — party, boxes, and progress sync into the tracker, plus a built-in save editor                                       |
+| **Speed & Privacy**         | Account walls or slow per-page server lookups | **Local-first, no account required** — once you pick a game, its compiled JSON bundle loads into memory for instant lookups; runs live in your browser. Sign-in is optional, only for cloud sync |
 | **Sprites & Polish**        | Generic modern icons everywhere               | **Generation-accurate sprites** (including Gen-specific bosses, Totems, and Titans), 12 themes (4 light / 8 dark), and full keyboard navigation              |
 
 ---
@@ -32,9 +37,10 @@ Typical Nuzlocke runs mean constantly bouncing between a tracker, Bulbapedia/Ser
 
 ### Multi-Tab Workspace & Instant Omnisearch
 
-- Open as many entity tabs (Pokémon, trainers, locations, moves, abilities, items) alongside your **Run** and **Roster** tabs as you need.
+- Open as many entity tabs (Pokémon, trainers, locations, moves, abilities, items) alongside your pinned **Encounters**, **Bosses**, and **Roster** tabs as you need.
 - Fuzzy **Omnisearch** queries the active game's entire in-memory JSON bundle—so learnsets, base stats, type charts, encounter tables, and boss teams always match the exact version you are playing.
-- Switch between **stacked** and **parallel** run layouts, **comfortable** or **compact** density, and **12 built-in themes** (4 light, 8 dark) with customizable accents.
+- Choose **comfortable** or **compact** density and **12 built-in themes** (4 light, 8 dark) with customizable accents, or follow your system's light/dark setting.
+- **Mobile-friendly**: swipe between tabs, bottom-sheet tab switcher, and a quick-access search dock.
 
 ### Integrated Damage Calculator
 
@@ -43,6 +49,19 @@ Typical Nuzlocke runs mean constantly bouncing between a tracker, Bulbapedia/Ser
 - **Route & League Trainer Queues**: launch a route's trainer list or the Elite Four & Champion gauntlet straight into the calc, step through opponents one by one, and mark trainers beaten without leaving the calculator.
 - Full field controls for weather, terrain, screens, hazards, stat boosts, status conditions, and crits.
 
+### Save File Import, Sync & Editor
+
+- **Import your emulator save** (`.sav`, `.srm`, `.dsv` for Gen 1–5; decrypted main saves for 3DS Gen 6–7) to fill in your party, boxes, and progress without manual entry.
+- **Link a save file** on supported browsers and LockeLab picks up changes each time you save in-game. Older-looking saves are paused for review instead of overwriting newer progress, and LockeLab never writes to a linked save by itself.
+- **Built-in save editor** (Gen 1–7) for Pokémon (species, level, moves, nature, ability, held item, IVs/EVs, and box/party moves), bag items, money, and badges. Checksums are recalculated for you. You can download the edited save, or write it back to your linked file after LockeLab confirms the file hasn't changed since you loaded it.
+- A **"Where's my save file?"** guide with steps for common emulators on Windows, macOS, Linux, iOS, and Android.
+
+### Optional Cloud Sync (Beta)
+
+- **Sign in with Google, Discord, or GitHub** to continue a run on another device. Signing in is never required, and runs stay local unless you choose to sync them.
+- **Optional emulator save backups** (up to 2 MiB per account, compressed), kept separate from tracker data.
+- Cloud sync is still in beta and is being rolled out gradually, so it may not be available on lockelab.app yet. Always keep your original save files.
+
 ### Keyboard-First Navigation
 
 Every core action is one keystroke away (single-key shortcuts pause automatically while typing in inputs):
@@ -50,9 +69,9 @@ Every core action is one keystroke away (single-key shortcuts pause automaticall
 | Shortcut               | Action                                                               |
 | ---------------------- | -------------------------------------------------------------------- |
 | `/` or `⌘K`            | Open Omnisearch (Pokémon, trainers, routes, moves, abilities, items) |
-| `T` / `C`              | Switch to **Tracker** or **Damage Calc**                             |
+| `T` / `C` / `S`        | Switch to **Tracker**, **Damage Calc**, or **Save Editor**           |
 | `⌘⇧C` / `Ctrl+Shift+C` | Toggle between Tracker & Damage Calc                                 |
-| `R` / `B`              | Jump to **Run** or **Roster** tab                                    |
+| `E` / `B` / `R`        | Jump to **Encounters**, **Bosses**, or **Roster** tab                |
 | `N` / `X`              | Open a new tab / Close active tab                                    |
 | `[` / `]`              | Switch to previous / next tab                                        |
 | `1–9`                  | Jump to tab 1–8 (`9` = last tab)                                     |
@@ -92,7 +111,7 @@ You can also convert existing Kingler Calc `SETDEX` trainer files straight into 
 
 ## Supported Games
 
-LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus **4 pre-compiled ROM hack editions**—each with routes, encounters, bosses, and trainers:
+LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus **4 pre-compiled ROM hack editions**—each with routes, encounters, bosses, and trainers. New runs can be started for Gen 1–7 and the ROM hacks. Gen 8–9 are hidden from new runs for now, but existing runs for them still open and can be exported:
 
 | Gen           | Games                                                                         |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -113,31 +132,30 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus
 
 Planned features and upcoming milestones for LockeLab:
 
-- ~~**Progressive Web App (PWA) Setup**~~ - have LockeLab be natively installed through PWA
+- **Cloud sync out of beta** — finish the rollout of cross-device run sync and emulator save backups on lockelab.app.
 
-- ~~**Native `.sav` file import** — directly parse Pokémon save files to sync your party, box, badges, and encounter state without manual entry.~~
-
-- ~~**LockeLab Nuzlocke Save Editor** — A native save editor for basic replacements and bag items~~ 
+- **Gen 8–9 new runs** — bring Sword/Shield, BDSP, and Scarlet/Violet back to new run creation once sync and save support are solid.
 
 - **LockeLab Stats workspace** — a dedicated view alongside **Tracker** and **Calc** where all of your runs are archived for cross-run history, trends, and analysis.
 
 - **Popular ROM hacks built in** — pre-compiled, ready-to-play overlays for community-favorite ROM hacks alongside the mainline catalog.
 
-- **Swipe-Forward Mobile Experience** - currently, the app feels much better on desktop. A swipe to navigate experience would be far better.
-
 ---
 
 ## Architecture
 
-LockeLab is split into a **Python data pipeline** (`src/lockelab`) that compiles validated static JSON bundles and a **React + TypeScript + Vite SPA** (`app/`) that loads the active game bundle into memory:
+LockeLab is split into a **Python data pipeline** (`src/lockelab`) that compiles validated static JSON bundles, a **React + TypeScript + Vite PWA** (`app/`) that loads the active game bundle into memory, and an **optional Cloudflare Worker** (`app/worker/`) for sign-in, cloud sync, and save backups. The app is fully functional without the Worker:
 
 ```mermaid
 flowchart LR
   CSV["PokeAPI v2 CSVs"] --> Builder["Python Pipeline (lockelab CLI)"]
   TOML["Inheritable Game TOMLs<br/>(data/games/*)"] --> Builder
   Builder -->|"Pydantic validation"| JSON["Per-Game JSON Bundles<br/>(dist/games/*.json)"]
-  JSON --> App["Static React + Vite App<br/>(In-Memory Search & @smogon/calc)"]
-  App <--> LS["Browser localStorage<br/>(Runs, Tabs, Settings)"]
+  JSON --> App["React + Vite PWA<br/>(In-Memory Search, @smogon/calc,<br/>Save Parsing & Editor)"]
+  App <--> LS["Browser Storage<br/>(Runs, Tabs, Settings)"]
+  Save["Emulator Save File"] <-->|"import / linked file"| App
+  App <-.->|"optional, signed in"| Worker["Cloudflare Worker /api<br/>(OAuth, Sync, Backups)"]
+  Worker <--> D1["D1: Tracker DB<br/>+ Backup DB"]
 ```
 
 ### Repository Layout
@@ -150,8 +168,15 @@ lockelab/
 ├── dist/games/          # Compiled per-game JSON bundles & catalog (index.json)
 ├── dist/schema/         # Exported GameBundle JSON Schema
 └── app/                 # TypeScript + React 19 + Tailwind CSS v4 + Vite frontend (Bun)
-    ├── src/             # Views, components, Damage Calc, Omnisearch, localStorage stores
-    └── wrangler.jsonc   # Cloudflare Workers Static Assets deployment config
+    ├── src/             # Views, components, Damage Calc, Omnisearch, browser stores
+    │   ├── data/save/   # Save file parsers, writers, editor, and linked-save monitor
+    │   └── sync/        # Client side of sign-in, cloud sync, and backups
+    ├── worker/          # Cloudflare Worker: OAuth, accounts, run sync, backups
+    ├── migrations/      # D1 tracker database migrations
+    ├── backup-migrations/ # D1 backup database migrations
+    ├── scripts/         # Release, end-to-end, synthetic save, and sync checks
+    ├── docs/            # Sync design, verification, save fixtures, auth setup
+    └── wrangler.jsonc   # Cloudflare Workers deployment config (static assets + /api Worker)
 ```
 
 ---
@@ -216,9 +241,14 @@ bun run dev
 # Optional disposable sync environment, with private mobile access
 bun run dev:cloud --tailscale
 
-# Run unit tests & typechecking
+# Run unit tests & typechecking (app and Worker)
 bun run test
 bun run typecheck
+bun run typecheck:worker
+
+# Full local release check (needs Chrome, built game data, and the
+# renegade-platinum-demo fixture; see app/docs/sync-verification.md)
+bun run test:release
 
 # Production build
 bun run build
@@ -230,10 +260,12 @@ GitHub Actions verifies pull requests targeting `test`, `dev` or `main`. Branch 
 
 - Push to `test` to update [the test preview](https://test.lockelab.app). Each verified deployment migrates its dedicated tracker and backup databases. See [authentication setup](app/docs/auth-setup.md) to enable cloud sign-in.
 - Push to `dev` to update [the protected preview](https://dev.lockelab.app). The workflow checks OAuth secret names, applies both preview D1 migrations and deploys the named Worker Preview `dev`.
-- Push to `main` to deploy production. The default static deployment skips D1. Cloud deployment requires both cloud and backup flags enabled and separate production resources configured.
+- Push to `main` to deploy production at [lockelab.app](https://lockelab.app). The default static deployment skips D1. Cloud deployment requires both cloud and backup flags enabled and separate production resources configured.
 - To retry a deployment, run **Deploy to Cloudflare** on the intended branch. For a rollback, revert the affected commit on that branch. Keep migrations additive because reverting code leaves database changes in place.
 
 Restrict the GitHub `preview` environment to `dev` and `test`. Store `CLOUDFLARE_PREVIEW_ACCOUNT_ID` and `CLOUDFLARE_PREVIEW_API_TOKEN` there. Rotate the token by replacing that secret with a token granting Workers Scripts Edit and D1 Edit for the owning account, verifying a deployment, then revoking the old token. These permissions span the selected account. Keep OAuth credentials in [Worker secrets](app/docs/auth-setup.md).
+
+LockeLab is designed to run on Cloudflare's **Workers Free plan**. Static assets are free and unlimited, and the Worker only handles `/api/*`. If the free Worker or D1 daily limits are reached, cloud requests fail until the 00:00 UTC reset. The app itself keeps working locally. All environments share the account's daily limits.
 
 ---
 
@@ -262,7 +294,7 @@ See `data/games/renegade-platinum-demo/` for a complete working example.
 
 ## Support
 
-LockeLab is free, open-source, and has no ads or accounts. If it has been helpful for your runs and you'd like to support development, you can buy me a coffee on Ko-fi:
+LockeLab is free, open-source, has no ads, and never requires an account. If it has been helpful for your runs and you'd like to support development, you can buy me a coffee on Ko-fi:
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/idinsmore1)
 
