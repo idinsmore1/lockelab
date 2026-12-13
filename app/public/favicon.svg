@@ -1,62 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
+    <linearGradient id="bg-sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+    </linearGradient>
     <clipPath id="flask-interior">
-      <path d="M214 190 L214 236 C214 244 211 251 207 258 L138 370 C128 386 140 406 159 406 L353 406 C372 406 384 386 374 370 L305 258 C301 251 298 244 298 236 L298 190 Z" />
+      <path d="M200 112 L200 178 L98 356 C84 380 101 410 129 410 L383 410 C411 410 428 380 414 356 L312 178 L312 112 Z" />
     </clipPath>
   </defs>
 
   <!-- Rounded LockeLab dark navy badge -->
-  <rect width="512" height="512" rx="96" fill="#161e2e" />
+  <rect width="512" height="512" rx="108" fill="#0f172a" />
+  <rect width="512" height="512" rx="108" fill="url(#bg-sheen)" />
+  <rect x="14" y="14" width="484" height="484" rx="96" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4" />
 
-  <!-- Padlock Shackle -->
-  <path
-    d="M202 164 L202 140 C202 108 226 86 256 86 C286 86 310 108 310 140 L310 164"
-    fill="none"
-    stroke="#f8fafc"
-    stroke-width="26"
-    stroke-linecap="butt"
-  />
-  <path
-    d="M202 164 L202 140 C202 108 226 86 256 86 C286 86 310 108 310 140 L310 164"
-    fill="none"
-    stroke="#cbd5e1"
-    stroke-width="10"
-    stroke-linecap="butt"
-  />
-
-  <!-- Liquid layers & bubbles clipped inside flask -->
+  <!-- Split crimson / cool-steel liquid clipped inside flask -->
   <g clip-path="url(#flask-interior)">
-    <path
-      d="M110 296 C158 274 202 314 256 294 C310 274 352 296 402 316 L402 420 L110 420 Z"
-      fill="#fb4b5e"
-    />
-    <path
-      d="M110 326 C164 304 204 344 256 322 C308 300 352 320 402 342 L402 420 L110 420 Z"
-      fill="#e11d48"
-    />
-    <path
-      d="M110 350 C166 374 216 350 264 334 C314 318 358 338 402 362 L402 420 L110 420 Z"
-      fill="#4f46e5"
-    />
-    <circle cx="242" cy="266" r="11" fill="#fb4b5e" />
-    <circle cx="270" cy="248" r="7.5" fill="#fb4b5e" />
-    <circle cx="250" cy="228" r="5" fill="#fb4b5e" />
+    <rect x="70" y="224" width="372" height="92" fill="#e11d48" />
+    <rect x="70" y="316" width="372" height="104" fill="#64748b" />
+    <line x1="120" y1="224" x2="392" y2="224" stroke="#ffffff" stroke-width="8" stroke-opacity="0.38" />
+    <line x1="80" y1="316" x2="432" y2="316" stroke="#0f172a" stroke-width="20" />
   </g>
-
-  <!-- Centered dark keyhole cutout -->
-  <circle cx="256" cy="332" r="18" fill="#161e2e" />
-  <path d="M247 344 L265 344 L271 384 L241 384 Z" fill="#161e2e" />
 
   <!-- Flask outer outline -->
   <path
-    d="M204 184 L204 236 C204 242 202 248 198 254 L128 368 C114 391 130 420 157 420 L355 420 C382 420 398 391 384 368 L314 254 C310 248 308 242 308 236 L308 184"
+    d="M198 112 L198 178 L94 358 C79 384 98 416 128 416 L384 416 C414 416 433 384 418 358 L314 178 L314 112"
     fill="none"
     stroke="#f8fafc"
-    stroke-width="22"
+    stroke-width="26"
     stroke-linejoin="round"
     stroke-linecap="round"
   />
 
-  <!-- Flask lip / collar -->
-  <rect x="176" y="168" width="160" height="22" rx="11" fill="#f8fafc" />
+  <!-- Flat Erlenmeyer flask top lip -->
+  <rect x="164" y="84" width="184" height="30" rx="15" fill="#f8fafc" />
+
+  <!-- Integrated circular keyhole dial -->
+  <circle cx="256" cy="316" r="52" fill="#0f172a" stroke="#f8fafc" stroke-width="16" />
+  <circle cx="256" cy="306" r="15" fill="#f8fafc" />
+  <path d="M248 316 L264 316 L269 344 L243 344 Z" fill="#f8fafc" />
 </svg>
