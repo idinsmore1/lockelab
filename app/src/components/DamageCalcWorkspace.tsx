@@ -16,7 +16,7 @@ import {
 import { getNextEvolutions, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import { fuzzyScore } from "../data/search";
-import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
+import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
 import {
   clearCalcDrafts,
   evolveCalcPokemonState,
@@ -75,7 +75,6 @@ const SELECT_CLS = "rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:p
 const NUM_CLS = "w-16 sm:w-14 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-base sm:text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none";
 const BOOST_FIELDS: ReadonlyArray<[keyof CalcBoosts, string]> = [["attack", "Atk"], ["defense", "Def"], ["sp_atk", "SpA"], ["sp_def", "SpD"], ["speed", "Spe"]];
 const BOOST_VALUES = [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6];
-const SPREAD_PRESETS = [["31 IVs", "ivs", MAX_IV_SPREAD], ["0 IVs", "ivs", ZERO_SPREAD], ["0 EVs", "evs", ZERO_SPREAD]] as const;
 const SCREENS_TOGGLES: ReadonlyArray<{ key: SideBoolKey; label: string }> = [
   { key: "isReflect", label: "Reflect" }, { key: "isLightScreen", label: "Light Screen" }, { key: "isAuroraVeil", label: "Aurora Veil" }, { key: "isTailwind", label: "Tailwind" }, { key: "isHelpingHand", label: "Helping Hand" },
 ];
@@ -554,16 +553,20 @@ function CalcSidePanel({
 
       <details className="group rounded-lg border border-slate-200 bg-slate-50/70">
         <summary className="flex cursor-pointer list-none items-center justify-between px-2.5 py-1.5 text-xs font-medium text-slate-700 select-none hover:text-slate-900">
-          <span className="inline-flex items-center gap-1.5"><ChevronDown className="h-3.5 w-3.5 text-slate-400 transition group-open:rotate-180" />IVs &amp; EVs</span>
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${evOverflow ? "border-amber-300 bg-amber-100 text-amber-800" : "border-transparent text-slate-500"}`}>{evOverflow && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}{totalEvs} / 510 EVs</span>
+          <span className="inline-flex items-center gap-1.5"><ChevronDown className="h-3.5 w-3.5 text-slate-400 transition group-open:rotate-180" />EVs &amp; IVs</span>
+          <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${evOverflow ? "border-amber-300 bg-amber-100 text-amber-800" : "border-transparent text-slate-500"}`}>{evOverflow && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />}{totalEvs} / 510 EVs</span>
         </summary>
-        <div className="space-y-2 border-t border-slate-200 px-2.5 py-2">
+        <div className="space-y-1.5 border-t border-slate-200 px-2 py-1.5">
           {evOverflow && <div className="flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900"><AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" /><span>Total EVs ({totalEvs}) exceed the 510 EV limit.</span></div>}
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-[11px] text-slate-500">IVs (0–31) / EVs (0–252)</span>
-            <div className="flex items-center gap-1">{SPREAD_PRESETS.map(([lbl, field, sp]) => <button key={lbl} type="button" onClick={() => set({ [field]: { ...sp } })} className="cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700">{lbl}</button>)}</div>
-          </div>
-          <StatSpreadEditor ivs={state.ivs} evs={state.evs} ariaPrefix={side} onChangeIv={(st, v) => set({ ivs: { ...state.ivs, [st]: v } })} onChangeEv={(st, v) => set({ evs: { ...state.evs, [st]: v } })} />
+          <StatSpreadEditor
+            ivs={state.ivs}
+            evs={state.evs}
+            ariaPrefix={side}
+            onChangeIv={(st, v) => set({ ivs: { ...state.ivs, [st]: v } })}
+            onChangeEv={(st, v) => set({ evs: { ...state.evs, [st]: v } })}
+            onPresetIvs={(ivs) => set({ ivs })}
+            onResetEvs={() => set({ evs: { ...ZERO_SPREAD } })}
+          />
         </div>
       </details>
     </section>
