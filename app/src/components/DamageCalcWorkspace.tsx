@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, Info, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, computeCalcStats,
   DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
@@ -33,13 +33,14 @@ import type { RunState, TabKind } from "../types/run";
 import { BeatenToggleButton } from "./BeatenToggleButton";
 import { CalcCompactFieldBar } from "./CalcCompactFieldBar";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
-import { CategoryBadge, TypeBadge } from "./TypeBadge";
+import { CategoryBadge, POKEMONDB_TYPE_COLORS, TypeBadge } from "./TypeBadge";
 import { BufferedNumberInput, SegmentedControl, StatSpreadEditor } from "./ui";
 
 export interface CalcTrainerQueue { title: string; trainerIds: string[] }
 
 export interface DamageCalcWorkspaceProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState;
+  levelCap?: number | null;
   initialTrainerId?: string | null; initialPartyIndex?: number;
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   trainerQueue?: CalcTrainerQueue | null; onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
@@ -50,6 +51,7 @@ type Side = "player" | "opponent";
 type SideKey = "playerSide" | "opponentSide";
 type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
 type FieldTab = "screens" | "hazards" | "more";
+type TeamPickerTab = "party" | "box" | "custom";
 interface ComboboxOption { value: string; label: string; meta?: string; group?: string; searchText?: string }
 
 const THEME: Record<Side, { border: string; badge: string; text: string; tab: string; chipActive: string; chipIdle: string; group: string; toggleOn: string }> = {
@@ -71,7 +73,6 @@ const THEME: Record<Side, { border: string; badge: string; text: string; tab: st
 
 const SELECT_CLS = "rounded-md border border-slate-300 bg-white px-2 py-1.5 sm:py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none";
 const NUM_CLS = "w-16 sm:w-14 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-base sm:text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none";
-const CHIP_BASE = "inline-flex shrink-0 min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-xs transition";
 const BOOST_FIELDS: ReadonlyArray<[keyof CalcBoosts, string]> = [["attack", "Atk"], ["defense", "Def"], ["sp_atk", "SpA"], ["sp_def", "SpD"], ["speed", "Spe"]];
 const BOOST_VALUES = [6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6];
 const SPREAD_PRESETS = [["31 IVs", "ivs", MAX_IV_SPREAD], ["0 IVs", "ivs", ZERO_SPREAD], ["0 EVs", "evs", ZERO_SPREAD]] as const;
@@ -111,37 +112,6 @@ function buildCatalog(b: GameBundle) {
     sortedItems: named(b.items),
     sortedAllTrainers: Object.entries(b.trainers).map(([id, trainer]) => ({ id, trainer })).sort(byLabel((x) => formatTrainerDisplayName(x.trainer))),
   };
-}
-
-function ScrollableChipStrip({ itemCount, children }: { itemCount: number; children: ReactNode }): ReactElement {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [st, setSt] = useState({ up: false, down: false });
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const upd = () => {
-      const ov = el.scrollHeight - el.clientHeight > 2;
-      const up = ov && el.scrollTop > 2;
-      const down = ov && el.scrollTop + el.clientHeight < el.scrollHeight - 2;
-      setSt((p) => (p.up === up && p.down === down ? p : { up, down }));
-    };
-    upd();
-    el.addEventListener("scroll", upd, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(upd) : undefined;
-    ro?.observe(el);
-    return () => { el.removeEventListener("scroll", upd); ro?.disconnect(); };
-  }, [itemCount]);
-  return (
-    <div className="relative lg:min-h-[7rem] lg:flex-1">
-      <div ref={scrollRef} className="flex flex-nowrap content-start gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:max-h-32 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm-visible-scrollbar lg:absolute lg:inset-0 lg:max-h-none">{children}</div>
-      {st.up && <div aria-hidden="true" className="pointer-events-none absolute top-0 right-2 left-0 hidden h-4 bg-gradient-to-b from-[var(--ce-surface)] to-transparent sm:block" />}
-      {st.down && (
-        <div aria-hidden="true" className="pointer-events-none absolute right-2 bottom-0 left-0 hidden h-7 items-end justify-center bg-gradient-to-t from-[var(--ce-surface)] via-[var(--ce-surface)]/85 to-transparent pb-0.5 sm:flex">
-          <span className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-[var(--ce-surface)]/95 px-2 py-0.5 text-[10px] font-medium text-slate-500 shadow-2xs"><ChevronDown className="h-3 w-3" />Scroll</span>
-        </div>
-      )}
-    </div>
-  );
 }
 
 const SIDE_MOD_KEYS = ["isReflect", "isLightScreen", "isAuroraVeil", "isTailwind", "isHelpingHand", "isSR", "isProtected", "isSeeded", "isForesight"] as const;
@@ -601,21 +571,36 @@ function CalcSidePanel({
 }
 
 export function DamageCalcWorkspace({
-  bundle, dexIndex, run, initialTrainerId, initialPartyIndex, onOpenTab,
+  bundle, dexIndex, run, levelCap = null, initialTrainerId, initialPartyIndex, onOpenTab,
   trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
   const aliveCaught = useMemo(() => getAliveCaughtEncounters(bundle, run), [bundle, run]);
+  const partyCaught = useMemo(() => aliveCaught.filter((e) => e.status === "party"), [aliveCaught]);
+  const boxCaught = useMemo(() => aliveCaught.filter((e) => e.status !== "party"), [aliveCaught]);
   /* eslint-disable react-hooks/exhaustive-deps */
   const initialPersisted = useMemo(() => loadCalcDrafts(run.id), []);
-  const initialPlayer = useMemo(() => resolveInitialCalcPlayer(bundle, run, initialPersisted), []);
+  const initialPlayer = useMemo(() => resolveInitialCalcPlayer(bundle, run, initialPersisted, levelCap ?? 50), []);
   const initialOpp = useMemo(() => resolveTrainer(bundle, dexIndex, run, initialTrainerId, initialPartyIndex), []);
   /* eslint-enable react-hooks/exhaustive-deps */
+
+  const resolveTeamTab = (locId: string | null): TeamPickerTab => {
+    if (!locId) return "custom";
+    const rec = run.encounters[locId];
+    if (rec?.status === "party") return "party";
+    if (rec) return "box";
+    return partyCaught.length > 0 ? "party" : boxCaught.length > 0 ? "box" : "custom";
+  };
 
   const [calcDrafts, setCalcDrafts] = useState<Record<string, CalcPokemonState>>(initialPersisted.drafts);
   const [customPlayerState, setCustomPlayerState] = useState<CalcPokemonState | null>(initialPersisted.customPlayerState ?? null);
   const [playerState, setPlayerState] = useState(initialPlayer.state);
   const [selectedLocId, setSelectedLocId] = useState<string | null>(initialPlayer.locationId);
+  const [teamTab, setTeamTab] = useState<TeamPickerTab>(() => resolveTeamTab(initialPlayer.locationId));
+  const [boxSearch, setBoxSearch] = useState("");
+  const [recentCustomSlugs, setRecentCustomSlugs] = useState<string[]>(() =>
+    initialPlayer.locationId === null && initialPlayer.state.pokemonSlug ? [initialPlayer.state.pokemonSlug] : [],
+  );
   const [selectedTrainerId, setSelectedTrainerId] = useState<string | null>(initialOpp.trainerId);
   const [selectedPartyIdx, setSelectedPartyIdx] = useState(initialOpp.partyIndex);
   const [opponentState, setOpponentState] = useState(initialOpp.state);
@@ -647,11 +632,13 @@ export function DamageCalcWorkspace({
     if (loadedRunKeyRef.current === nextKey) return;
     loadedRunKeyRef.current = nextKey;
     const persisted = loadCalcDrafts(run.id);
-    const resolved = resolveInitialCalcPlayer(bundle, run, persisted);
+    const resolved = resolveInitialCalcPlayer(bundle, run, persisted, levelCap ?? 50);
     setCalcDrafts(persisted.drafts);
     setCustomPlayerState(persisted.customPlayerState ?? null);
     setSelectedLocId(resolved.locationId);
     setPlayerState(resolved.state);
+    setTeamTab(resolveTeamTab(resolved.locationId));
+    setBoxSearch("");
   }, [bundle.meta.id, run.id]);
 
   useEffect(() => {
@@ -687,10 +674,11 @@ export function DamageCalcWorkspace({
 
   const handleSelectCustomSpecies = (slug: string) => {
     if (!slug) return;
-    const nextState = buildCalcStateFromPokemon(bundle, slug, playerState.level);
+    const nextState = buildCalcStateFromPokemon(bundle, slug, levelCap ?? playerState.level);
     setSelectedLocId(null);
     setPlayerState(nextState);
     setCustomPlayerState(nextState);
+    setRecentCustomSlugs((prev) => [slug, ...prev.filter((s) => s !== slug)].slice(0, 6));
     patchField({ playerCrits: [...NO_CRITS] });
     saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState });
   };
@@ -703,7 +691,7 @@ export function DamageCalcWorkspace({
     if (selectedLocId && isAliveCaughtEncounter(bundle, rec)) {
       setPlayerState(buildCalcStateFromEncounter(bundle, rec));
     } else {
-      const next = getDefaultCalcPlayer(bundle, run);
+      const next = getDefaultCalcPlayer(bundle, run, levelCap ?? 50);
       setSelectedLocId(next.locationId);
       setPlayerState(next.state);
     }
@@ -795,6 +783,81 @@ export function DamageCalcWorkspace({
     />
   );
 
+  const filteredBoxCaught = useMemo(() => {
+    const q = normFilter(boxSearch);
+    if (!q) return boxCaught;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return boxCaught.filter((rec) => {
+      const draft = calcDrafts[rec.locationId];
+      const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
+      const sp = slug ? bundle.pokemon[slug] : undefined;
+      if (!sp) return false;
+      const hay = normFilter(`${rec.nickname} ${sp.display_name} ${sp.name} ${slug} ${sp.types.join(" ")}`);
+      return tokens.every((t) => hay.includes(t));
+    });
+  }, [boxCaught, boxSearch, calcDrafts, bundle.pokemon]);
+
+  const selectedOriginTab: TeamPickerTab = selectedLocId === null
+    ? "custom"
+    : run.encounters[selectedLocId]?.status === "party"
+      ? "party"
+      : "box";
+
+  const renderTeamSlotCard = (rec: (typeof aliveCaught)[number]) => {
+    const draft = calcDrafts[rec.locationId];
+    const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
+    const sp = slug ? bundle.pokemon[slug] : undefined;
+    if (!sp) return null;
+    const isSelected = selectedLocId === rec.locationId;
+    const isModified = mismatchedLocIds.has(rec.locationId);
+    const nick = rec.nickname.trim();
+    const displayName = nick || sp.display_name;
+    const subtitle = nick ? sp.display_name : sp.types.map((t) => titleCaseSlug(t, "-")).join(" / ");
+    const lv = draft?.level ?? rec.level ?? 50;
+    return (
+      <button
+        key={rec.locationId}
+        type="button"
+        onClick={() => handleSelectCaughtPokemon(rec.locationId)}
+        title={`${displayName}${nick ? ` (${sp.display_name})` : ""} · Lv.${lv}${isModified ? " · Modified in calc" : ""}`}
+        className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-md border px-2 py-1.5 text-left transition ${
+          isSelected
+            ? `${THEME.player.chipActive} ring-1 ring-[var(--ce-calc-player-border,#c7d2fe)]`
+            : THEME.player.chipIdle
+        }`}
+      >
+        {isModified && (
+          <span
+            className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-500"
+            title="Modified in calc"
+            aria-label="Modified in calc"
+          />
+        )}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <PokemonBoxIcon pokemon={sp} className="h-5 w-7 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <span className="block truncate pr-2 text-[11px] font-semibold leading-tight text-slate-900">
+              {displayName}
+            </span>
+            <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px] leading-tight text-slate-500">
+              <span className="truncate">{subtitle}</span>
+              <span className="shrink-0 font-mono tabular-nums">Lv.{lv}</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex h-[3px] w-full overflow-hidden rounded-xs" aria-hidden="true">
+          {sp.types.map((t) => (
+            <span
+              key={t}
+              className="flex-1"
+              style={{ backgroundColor: POKEMONDB_TYPE_COLORS[t.toLowerCase()] ?? POKEMONDB_TYPE_COLORS.unknown }}
+            />
+          ))}
+        </div>
+      </button>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <div role="tablist" aria-label="Calculator side" className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:hidden">
@@ -811,58 +874,157 @@ export function DamageCalcWorkspace({
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
         <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}</span>
-              <div className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleResyncWithSave}
-                  title={hasCalcMismatch ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.` : "Re-sync all calc Pokémon with your loaded save"}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
-                    hasCalcMismatch
-                      ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team</span>
+              <button
+                type="button"
+                onClick={handleResyncWithSave}
+                title={hasCalcMismatch ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.` : "Re-sync all calc Pokémon with your loaded save"}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                  hasCalcMismatch
+                    ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Re-sync save</span>
+              </button>
+              {hasCalcMismatch && (
+                <span
+                  role="status"
+                  aria-label="Calc does not match loaded save"
+                  title={`${mismatchedLocIds.size} Pokémon in calc ${mismatchedLocIds.size === 1 ? "differs" : "differ"} from loaded save`}
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
                 >
-                  <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>Re-sync save</span>
-                </button>
-                {hasCalcMismatch && (
-                  <span
-                    role="status"
-                    aria-label="Calc does not match loaded save"
-                    title={`${mismatchedLocIds.size} Pokémon in calc ${mismatchedLocIds.size === 1 ? "differs" : "differ"} from loaded save`}
-                    className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                    Differs from save
-                  </span>
-                )}
-              </div>
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                  Differs from save
+                </span>
+              )}
             </div>
-            <div className="flex min-w-[200px] items-center gap-1.5 text-xs">
-              <span className="shrink-0 text-[11px] font-medium text-slate-500">Custom</span>
-              <FilterableCombobox ariaLabel="Custom player Pokémon" value={playerState.pokemonSlug} options={pokemonComboOptions} placeholder="Choose species..." className="min-w-0 flex-1" onChange={handleSelectCustomSpecies} />
-            </div>
-          </div>
-          {aliveCaught.length > 0 ? (
-            <ScrollableChipStrip itemCount={aliveCaught.length}>
-              {aliveCaught.map((rec) => {
-                const draft = calcDrafts[rec.locationId];
-                const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
-                const sp = slug ? bundle.pokemon[slug] : undefined;
-                if (!sp) return null;
-                const isModified = mismatchedLocIds.has(rec.locationId);
+
+            <div role="tablist" aria-label="Team source" className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5">
+              {([
+                { id: "party" as const, label: `Party (${partyCaught.length})` },
+                { id: "box" as const, label: `Box (${boxCaught.length})` },
+                { id: "custom" as const, label: "Custom" },
+              ]).map(({ id, label }) => {
+                const active = teamTab === id;
+                const hasSelectedHere = selectedOriginTab === id && !active;
                 return (
-                  <button key={rec.locationId} type="button" onClick={() => handleSelectCaughtPokemon(rec.locationId)} className={`${CHIP_BASE} ${selectedLocId === rec.locationId ? THEME.player.chipActive : THEME.player.chipIdle}`}>
-                    <PokemonBoxIcon pokemon={sp} className="h-5 w-7" /><span className="max-w-[96px] truncate">{rec.nickname.trim() || sp.display_name}</span><span className="text-[10px] text-slate-500">Lv.{draft?.level ?? rec.level ?? 50}</span>
-                    {rec.status === "party" && <span className={`rounded border px-1 text-[9px] font-semibold uppercase ${THEME.player.badge}`}>P</span>}
-                    {isModified && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" title="Modified in calc" aria-label="Modified in calc" />}
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTeamTab(id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold transition ${
+                      active
+                        ? "bg-white text-slate-900 shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <span>{label}</span>
+                    {hasSelectedHere && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--ce-calc-player-accent,#4f46e5)]"
+                        title="Active Pokémon is in this tab"
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 );
               })}
-            </ScrollableChipStrip>
-          ) : <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">No caught Pokémon in this run yet — pick any species from Custom above.</p>}
+            </div>
+          </div>
+
+          {teamTab === "party" && (
+            partyCaught.length > 0 ? (
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                {partyCaught.map(renderTeamSlotCard)}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                No Pokémon in your active party yet — switch to Box or Custom above.
+              </p>
+            )
+          )}
+
+          {teamTab === "box" && (
+            boxCaught.length > 0 ? (
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={boxSearch}
+                    onChange={(e) => setBoxSearch(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Escape" && boxSearch) setBoxSearch(""); }}
+                    placeholder="Filter box by nickname, species, or type..."
+                    aria-label="Filter boxed Pokémon"
+                    className="w-full rounded-md border border-slate-300 bg-white py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  />
+                  {boxSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setBoxSearch("")}
+                      aria-label="Clear box filter"
+                      className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                {filteredBoxCaught.length > 0 ? (
+                  <div className="grid max-h-[144px] grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3 sm-visible-scrollbar">
+                    {filteredBoxCaught.map(renderTeamSlotCard)}
+                  </div>
+                ) : (
+                  <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                    No boxed Pokémon match &ldquo;{boxSearch}&rdquo;.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                No boxed Pokémon in this run yet — switch to Party or Custom above.
+              </p>
+            )
+          )}
+
+          {teamTab === "custom" && (
+            <div className="space-y-2 py-0.5">
+              <FilterableCombobox
+                ariaLabel="Custom player Pokémon"
+                value={selectedLocId === null ? playerState.pokemonSlug : ""}
+                options={pokemonComboOptions}
+                placeholder="Choose any species to theorycraft..."
+                onChange={handleSelectCustomSpecies}
+              />
+              {recentCustomSlugs.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-medium text-slate-500">Recent:</span>
+                  {recentCustomSlugs.map((slug) => {
+                    const sp = bundle.pokemon[slug];
+                    if (!sp) return null;
+                    const isActive = selectedLocId === null && playerState.pokemonSlug === slug;
+                    return (
+                      <button
+                        key={slug}
+                        type="button"
+                        onClick={() => handleSelectCustomSpecies(slug)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] transition ${
+                          isActive ? THEME.player.chipActive : THEME.player.chipIdle
+                        }`}
+                      >
+                        <PokemonBoxIcon pokemon={sp} className="h-4 w-5" />
+                        <span>{sp.display_name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} space-y-2.5 ${mobileSide === "opponent" ? "block" : "hidden lg:block"}`}>
@@ -931,21 +1093,53 @@ export function DamageCalcWorkspace({
             </div>
           )}
           {activeTrainer && activeTrainer.party.length > 0 && (
-            <div>
-              <span className="mb-1 block text-[11px] font-medium text-slate-500">Enemy Party</span>
-              <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-                {activeTrainer.party.map((mon, idx) => {
-                  const sp = bundle.pokemon[mon.pokemon_id];
-                  return (
-                    <button key={`${mon.pokemon_id}-${idx}`} type="button" onClick={() => { setSelectedPartyIdx(idx); setSelectedMoveKey(null); setOpponentState(buildCalcStateFromTrainerPokemon(bundle, mon)); patchField({ opponentCrits: [...NO_CRITS] }); }} className={`${CHIP_BASE} ${selectedPartyIdx === idx ? THEME.opponent.chipActive : THEME.opponent.chipIdle}`}>
-                      {sp && <PokemonBoxIcon pokemon={sp} className="h-5 w-7" />}<span className="max-w-[96px] truncate">{sp?.display_name ?? fmtFallback(mon.pokemon_id)}</span><span className="text-[10px] text-slate-500">Lv.{mon.level}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {activeTrainer.party.map((mon, idx) => {
+                const sp = bundle.pokemon[mon.pokemon_id];
+                const displayName = sp?.display_name ?? fmtFallback(mon.pokemon_id);
+                const types = sp?.types ?? [];
+                const typeLabel = types.map((t) => titleCaseSlug(t, "-")).join(" / ");
+                const isSelected = selectedPartyIdx === idx;
+                return (
+                  <button
+                    key={`${mon.pokemon_id}-${idx}`}
+                    type="button"
+                    onClick={() => { setSelectedPartyIdx(idx); setSelectedMoveKey(null); setOpponentState(buildCalcStateFromTrainerPokemon(bundle, mon)); patchField({ opponentCrits: [...NO_CRITS] }); }}
+                    title={`${displayName}${typeLabel ? ` (${typeLabel})` : ""} · Lv.${mon.level}`}
+                    className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-md border px-2 py-1.5 text-left transition ${
+                      isSelected
+                        ? `${THEME.opponent.chipActive} ring-1 ring-[var(--ce-calc-opponent-border,#fecdd3)]`
+                        : THEME.opponent.chipIdle
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      {sp && <PokemonBoxIcon pokemon={sp} className="h-5 w-7 shrink-0" />}
+                      <div className="min-w-0 flex-1">
+                        <span className="block truncate text-[11px] font-semibold leading-tight text-slate-900">
+                          {displayName}
+                        </span>
+                        <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px] leading-tight text-slate-500">
+                          <span className="truncate">{typeLabel || "—"}</span>
+                          <span className="shrink-0 font-mono tabular-nums">Lv.{mon.level}</span>
+                        </div>
+                      </div>
+                    </div>
+                    {types.length > 0 && (
+                      <div className="flex h-[3px] w-full overflow-hidden rounded-xs" aria-hidden="true">
+                        {types.map((t) => (
+                          <span
+                            key={t}
+                            className="flex-1"
+                            style={{ backgroundColor: POKEMONDB_TYPE_COLORS[t.toLowerCase()] ?? POKEMONDB_TYPE_COLORS.unknown }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
-          {activeTrainer?.notes?.trim() && <div aria-label="Trainer battle notes" className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-2 text-xs text-amber-950"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" /><p className="leading-relaxed">{activeTrainer.notes}</p></div>}
         </section>
       </div>
 

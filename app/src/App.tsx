@@ -525,7 +525,8 @@ function WorkspaceShell({
               <ErrorBoundary name="damage calculator" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The damage calculator" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading damage calculator…" />}>
                 <DamageCalcWorkspace
-                  bundle={bundle} dexIndex={dexIndex} run={activeRun} initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
+                  bundle={bundle} dexIndex={dexIndex} run={activeRun} levelCap={levelCapInfo?.cap ?? null}
+                  initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={(q) => setCalcTarget((p) => ({ ...p, trainerQueue: q }))}
                   onClearTrainerQueue={() => setCalcTarget((p) => ({ ...p, trainerQueue: null }))} onToggleTrainerBeaten={handleToggleTrainerBeaten}
                   onOpenTab={handleOpenTabAndReturnToTracker}

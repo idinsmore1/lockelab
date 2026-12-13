@@ -160,26 +160,43 @@ export function getMismatchedCalcLocationIds(
 }
 
 export function getAliveCaughtEncounters(bundle: GameBundle, run: RunState): EncounterRecord[] {
+  const partyOrderIdx = new Map((run.partyOrder ?? []).map((id, idx) => [id, idx]));
   return Object.values(run.encounters)
     .filter((e) => isAliveCaughtEncounter(bundle, e))
-    .sort((a, c) => Number(a.status !== "party") - Number(c.status !== "party") || a.caughtAt.localeCompare(c.caughtAt));
+    .sort((a, c) => {
+      const partyDiff = Number(a.status !== "party") - Number(c.status !== "party");
+      if (partyDiff !== 0) return partyDiff;
+      if (a.status === "party" && c.status === "party") {
+        const ai = partyOrderIdx.get(a.locationId);
+        const ci = partyOrderIdx.get(c.locationId);
+        if (ai !== undefined && ci !== undefined && ai !== ci) return ai - ci;
+        if (ai !== undefined && ci === undefined) return -1;
+        if (ai === undefined && ci !== undefined) return 1;
+      }
+      return a.caughtAt.localeCompare(c.caughtAt);
+    });
 }
 
 function getFallbackSlug(bundle: GameBundle): string {
   return Object.entries(bundle.pokemon).sort(([, a], [, c]) => a.id - c.id || a.display_name.localeCompare(c.display_name))[0]?.[0] ?? "";
 }
 
-export function getDefaultCalcPlayer(bundle: GameBundle, run: RunState): { locationId: string | null; state: CalcPokemonState } {
+export function getDefaultCalcPlayer(
+  bundle: GameBundle,
+  run: RunState,
+  defaultLevel = 50,
+): { locationId: string | null; state: CalcPokemonState } {
   const first = getAliveCaughtEncounters(bundle, run)[0];
   return first
     ? { locationId: first.locationId, state: buildCalcStateFromEncounter(bundle, first) }
-    : { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), 50) };
+    : { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), defaultLevel) };
 }
 
 export function resolveInitialCalcPlayer(
   bundle: GameBundle,
   run: RunState,
   persisted: PersistedCalcDrafts,
+  defaultLevel = 50,
 ): { locationId: string | null; state: CalcPokemonState } {
   if (persisted.selectedLocId === null && persisted.customPlayerState && bundle.pokemon[persisted.customPlayerState.pokemonSlug]) {
     return { locationId: null, state: persisted.customPlayerState };
@@ -202,7 +219,7 @@ export function resolveInitialCalcPlayer(
     }
     return { locationId: first.locationId, state: buildCalcStateFromEncounter(bundle, first) };
   }
-  return { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), 50) };
+  return { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), defaultLevel) };
 }
 
 /**
