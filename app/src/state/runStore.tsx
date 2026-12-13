@@ -23,6 +23,7 @@ import {
 } from "../types/run";
 import type { StatSpread } from "../types/bundle";
 import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
+import { CALC_DRAFTS_STORAGE_PREFIX } from "./calcDrafts";
 import { listStorageKeys, loadJson, removeStorageKeys, saveJson, saveRaw } from "./storage";
 
 export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
@@ -939,7 +940,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     createRun: (gameId: string, name: string, defaultRules: string[]): RunState => { const run = createNewRun(gameId, name, defaultRules); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
     renameRun: (runId: string, name: string) => dispatch({ type: "RENAME_RUN", runId, name }),
-    deleteRun: (runId: string) => { if (remove(runId)) return; removeStorageKeys(`${TAB_PREFIX}${runId}`, `${LEGACY_TAB_PREFIX}${runId}`); dispatch({ type: "DELETE_RUN", runId }); },
+    deleteRun: (runId: string) => { if (remove(runId)) return; removeStorageKeys(`${TAB_PREFIX}${runId}`, `${LEGACY_TAB_PREFIX}${runId}`, `${CALC_DRAFTS_STORAGE_PREFIX}${runId}`); dispatch({ type: "DELETE_RUN", runId }); },
     setRules: (rules: string[]) => dispatch({ type: "SET_RULES", rules }),
     upsertEncounter: (record: EncounterRecord) => dispatch({ type: "UPSERT_ENCOUNTER", record }),
     deleteEncounter: (locationId: string) => dispatch({ type: "DELETE_ENCOUNTER", locationId }),

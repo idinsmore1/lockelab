@@ -240,31 +240,89 @@ export function BufferedNumberInput({ value, min, max, fallback, onCommit, ariaL
   );
 }
 
-export function StatSpreadEditor({ ivs, evs, onChangeIv, onChangeEv, ariaPrefix = "", shortLabels = true }: {
-  ivs: StatSpread; evs: StatSpread; onChangeIv: (stat: StatKey, v: number) => void; onChangeEv: (stat: StatKey, v: number) => void;
-  ariaPrefix?: string; shortLabels?: boolean;
+export function StatSpreadEditor({
+  ivs,
+  evs,
+  onChangeIv,
+  onChangeEv,
+  onPresetIvs,
+  onResetEvs,
+  ariaPrefix = "",
+  shortLabels = true,
+}: {
+  ivs: StatSpread;
+  evs: StatSpread;
+  onChangeIv: (stat: StatKey, v: number) => void;
+  onChangeEv: (stat: StatKey, v: number) => void;
+  onPresetIvs?: (spread: StatSpread) => void;
+  onResetEvs?: () => void;
+  ariaPrefix?: string;
+  shortLabels?: boolean;
 }): ReactElement {
-  const fields = [
-    { key: "iv" as const, label: "IV", max: 31, spread: ivs, onChange: onChangeIv, cls: "text-slate-800" },
-    { key: "ev" as const, label: "EV", max: 252, spread: evs, onChange: onChangeEv, cls: "text-slate-600" },
-  ];
+  const totalEvs = STAT_KEYS.reduce((sum, k) => sum + evs[k], 0);
+  const evPct = Math.min(100, Math.round((totalEvs / 510) * 100));
+  const evOver = totalEvs > 510;
+  const presetBtnCls = "cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700";
+
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-1.5">
-      {STAT_KEYS.map((stat) => {
-        const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
-        return (
-          <div key={stat} className="space-y-1 text-center">
-            <span className="block text-[10px] font-semibold text-slate-500">{lbl}</span>
-            {fields.map(({ key, label, max, spread, onChange, cls }) => (
-              <BufferedNumberInput
-                key={key} value={spread[stat]} min={0} max={max} fallback={0} onCommit={(val) => onChange(stat, val)}
-                ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} ${label}`} placeholder={label}
-                className={`w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] ${cls} focus:border-indigo-500 focus:outline-none`}
-              />
-            ))}
+    <div className="space-y-1.5">
+      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded border border-emerald-300/80 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-emerald-700 uppercase">EVs</span>
+            <span className="text-[10px] text-slate-500">0–252</span>
+            <div className="h-1 w-14 overflow-hidden rounded-xs bg-slate-200" aria-hidden="true">
+              <div className={`h-full transition-all ${evOver ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${evPct}%` }} />
+            </div>
           </div>
-        );
-      })}
+          {onResetEvs && <button type="button" onClick={onResetEvs} className={presetBtnCls}>0 EVs</button>}
+        </div>
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
+          {STAT_KEYS.map((stat) => {
+            const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
+            return (
+              <div key={stat} className="space-y-0.5 text-center">
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <BufferedNumberInput
+                  value={evs[stat]} min={0} max={252} fallback={0} onCommit={(val) => onChangeEv(stat, val)}
+                  ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} EV`} placeholder="0"
+                  className="w-full rounded border border-emerald-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded border border-indigo-300/80 bg-indigo-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-indigo-700 uppercase">IVs</span>
+            <span className="text-[10px] text-slate-500">0–31</span>
+          </div>
+          {onPresetIvs && (
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => onPresetIvs({ hp: 31, attack: 31, defense: 31, sp_atk: 31, sp_def: 31, speed: 31 })} className={presetBtnCls}>All 31</button>
+              <button type="button" onClick={() => onPresetIvs({ hp: 0, attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 })} className={presetBtnCls}>All 0</button>
+            </div>
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
+          {STAT_KEYS.map((stat) => {
+            const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
+            return (
+              <div key={stat} className="space-y-0.5 text-center">
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <BufferedNumberInput
+                  value={ivs[stat]} min={0} max={31} fallback={0} onCommit={(val) => onChangeIv(stat, val)}
+                  ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} IV`} placeholder="0"
+                  className="w-full rounded border border-indigo-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

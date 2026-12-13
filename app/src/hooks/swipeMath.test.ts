@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RUN_TAB, ROSTER_TAB } from "../types/run";
+import { ENCOUNTERS_TAB, ROSTER_TAB } from "../types/run";
 import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "./useOverlayHistory";
 import {
   applyRubberBand,
@@ -87,10 +87,10 @@ describe("swipeMath", () => {
   });
 
   it("builds a continuous mobile swipe chain from tracker tabs through Calc and optional Editor", () => {
-    const base = buildMobileSwipeDestinations([RUN_TAB, ROSTER_TAB]);
+    const base = buildMobileSwipeDestinations([ENCOUNTERS_TAB, ROSTER_TAB]);
     expect(base.map((d) => d.id)).toEqual(["tab:run", "tab:roster", "mode:calc"]);
 
-    const withEditor = buildMobileSwipeDestinations([RUN_TAB, ROSTER_TAB], true);
+    const withEditor = buildMobileSwipeDestinations([ENCOUNTERS_TAB, ROSTER_TAB], true);
     expect(withEditor.map((d) => d.id)).toEqual([
       "tab:run",
       "tab:roster",

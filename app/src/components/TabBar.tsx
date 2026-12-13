@@ -125,7 +125,7 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
                   isCompact ? "py-1" : "py-1.5"
                 } ${canClose ? (isCompact ? "pl-2.5 pr-1" : "pl-3 pr-1.5") : isCompact ? "px-2.5" : "px-3.5"}`}
               >
-                {renderTabIcon(tab.kind, undefined, tab.label)}
+                {renderTabIcon(tab.kind)}
                 <span>{tab.label}</span>
               </button>
               {canClose && (

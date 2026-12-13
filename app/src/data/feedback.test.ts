@@ -5,7 +5,7 @@ import {
   buildFeedbackUrl,
   GITHUB_ISSUES_NEW_URL,
 } from "./feedback";
-import { RUN_TAB } from "../types/run";
+import { ENCOUNTERS_TAB } from "../types/run";
 
 describe("buildFeedbackIssueUrl", () => {
   it("builds a GitHub new issue URL with pre-filled Pokémon tab context", () => {
@@ -47,7 +47,7 @@ describe("buildFeedbackIssueUrl", () => {
       gameId: "platinum",
       gameName: "Pokémon Platinum",
       workspaceMode: "calc",
-      activeTab: RUN_TAB,
+      activeTab: ENCOUNTERS_TAB,
       badgesEarned: 0,
       totalBadges: 8,
       partyCount: 1,
@@ -64,7 +64,7 @@ describe("buildFeedbackIssueUrl", () => {
       gameId: "platinum",
       gameName: "Pokémon Platinum",
       workspaceMode: "tracker" as const,
-      activeTab: RUN_TAB,
+      activeTab: ENCOUNTERS_TAB,
       badgesEarned: 3,
       totalBadges: 8,
       partyCount: 6,

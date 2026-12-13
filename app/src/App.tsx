@@ -50,7 +50,7 @@ import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { readWithLegacyMigration } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
-import { BOSSES_TAB, ROSTER_TAB, RUN_TAB, type RunState, type TabKind } from "./types/run";
+import { BOSSES_TAB, ENCOUNTERS_TAB, ROSTER_TAB, type RunState, type TabKind } from "./types/run";
 import { preloadWorkspaces } from "./utils/preloadWorkspaces";
 import { RunView } from "./views/RunView";
 
@@ -99,7 +99,7 @@ type WorkspaceOverlay =
   | { kind: "hallOfFame"; championTrainerId: string | null };
 
 function resolveEntityLabel(b: GameBundle, kind: TabKind, slug: string): string | null {
-  if (kind === "run") return "Run";
+  if (kind === "run") return "Encounters";
   if (kind === "bosses") return "Bosses";
   if (kind === "roster") return "Roster";
   if (kind === "hallOfFame") return "Hall of Fame";
@@ -391,7 +391,7 @@ function WorkspaceShell({
       activateAfterHydration(ROSTER_TAB.id);
     } else if (launchMode === "tracker") {
       setWorkspaceMode("tracker");
-      activateAfterHydration(RUN_TAB.id);
+      activateAfterHydration(ENCOUNTERS_TAB.id);
     }
     params.delete("mode");
     const nextSearch = params.toString();
@@ -597,16 +597,12 @@ function WorkspaceShell({
   });
 
   const handleOpenBossInBossesTab = useCallback(
-    (trainerId: string, trainerName: string) => {
+    (trainerId: string) => {
       setWorkspaceMode("tracker");
-      if (settings.unifiedRunTab) {
-        openTab("trainer", trainerId, trainerName);
-        return;
-      }
       setFocusedBossRequest({ trainerId, seq: Date.now() });
       activateTab(BOSSES_TAB.id);
     },
-    [activateTab, openTab, settings.unifiedRunTab],
+    [activateTab],
   );
 
   const handleOpenInRoster = useCallback(
@@ -674,9 +670,9 @@ function WorkspaceShell({
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
-        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onToggleTrainerBeaten={handleToggleTrainerBeaten} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
+        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
-        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(RUN_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} focusedBossRequest={focusedBossRequest} />;
+        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(ENCOUNTERS_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
         return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
       case "roster":
@@ -709,7 +705,7 @@ function WorkspaceShell({
           workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
           onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
           onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={onOpenNewRun}
-          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(settings.unifiedRunTab ? RUN_TAB.id : BOSSES_TAB.id); }}
+          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
           onExportRun={onExportRun}
           onExportAllRuns={onExportAllRuns}
@@ -797,10 +793,10 @@ function WorkspaceShell({
               <ErrorBoundary name="damage calculator" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The damage calculator" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading damage calculator…" />}>
                 <DamageCalcWorkspace
-                  bundle={bundle} dexIndex={dexIndex} run={activeRun} initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
+                  bundle={bundle} dexIndex={dexIndex} run={activeRun} levelCap={levelCapInfo?.cap ?? null}
+                  initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={(q) => setCalcTarget((p) => ({ ...p, trainerQueue: q }))}
                   onClearTrainerQueue={() => setCalcTarget((p) => ({ ...p, trainerQueue: null }))} onToggleTrainerBeaten={handleToggleTrainerBeaten}
-                  onUpdateEncounter={(locId, patch) => { const ex = activeRun.encounters[locId]; if (ex) upsertEncounter({ ...ex, ...patch }); }}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
@@ -879,7 +875,7 @@ function WorkspaceShell({
           >
             {swipePreview.direction === "prev" && <ChevronLeft className="h-3.5 w-3.5 shrink-0" />}
             {swipePreview.target.kind === "tab" ? (
-              renderTabIcon(swipePreview.target.tab.kind, "h-3.5 w-3.5 shrink-0", swipePreview.target.tab.label)
+              renderTabIcon(swipePreview.target.tab.kind, "h-3.5 w-3.5 shrink-0")
             ) : swipePreview.target.kind === "calc" ? (
               <Calculator className="h-3.5 w-3.5 shrink-0" />
             ) : (
@@ -1042,7 +1038,6 @@ function ShellErrorCard({ title, message, footer }: { title: string; message: st
 }
 
 function AppContent(): ReactElement {
-  const { settings } = useSettingsStore();
   const { runs, activeRun, saveFailed, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle, retry: retryGameData } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
@@ -1160,7 +1155,7 @@ function AppContent(): ReactElement {
         </div>
       )}
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
-        <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} unifiedRunTab={settings.unifiedRunTab} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
+        <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
             key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen}
             onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
