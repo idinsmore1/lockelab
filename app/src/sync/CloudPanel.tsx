@@ -1,18 +1,15 @@
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState, type FormEvent, type ReactElement } from "react";
 import {
   AlertTriangle,
-  Check,
   ChevronDown,
   ChevronUp,
   Cloud,
   CloudOff,
-  Link2,
   LogOut,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
   Trash2,
-  Unlink,
 } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { FOCUS_RING, StatusPill, ToggleSwitch, type StatusPillTone } from "../components/ui";
@@ -20,17 +17,21 @@ import { isSyncEligible } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { useRunStore } from "../state/runStore";
 import type { EncounterRecord, RunState } from "../types/run";
+import { AccountDataControls, useReauthentication } from "./AccountActions";
 import { BackupNotice } from "./BackupNotice";
 import { BackupControls } from "./BackupControls";
 import { useCloud, type CloudState } from "./context";
+import {
+  AUTH_PROVIDERS,
+  ProviderLogo,
+  ProviderSignInForm,
+  lastProvider,
+  type AuthProviderId,
+} from "./ProviderBrand";
+
+export { AUTH_PROVIDERS, type AuthProviderId } from "./ProviderBrand";
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
-export const AUTH_PROVIDERS = [
-  { id: "google", label: "Google" },
-  { id: "discord", label: "Discord" },
-  { id: "github", label: "GitHub" },
-] as const;
 
 // Public build setting for staged rollouts. The Worker still checks credentials.
 function visibleProviders() {
@@ -40,7 +41,6 @@ function visibleProviders() {
   return AUTH_PROVIDERS.filter(({ id }) => enabled.has(id));
 }
 
-export type AuthProviderId = (typeof AUTH_PROVIDERS)[number]["id"];
 export type AuthAction = "login" | "link" | "unlink";
 
 type CloudConflict = CloudState["conflicts"][number];
@@ -48,6 +48,10 @@ type CloudDeletedRun = CloudState["deleted"][number];
 
 function isCloudUiEnabled(): boolean {
   return import.meta.env.VITE_CLOUD_ENABLED === "true";
+}
+
+function isBackupsEnabled(): boolean {
+  return import.meta.env.VITE_BACKUPS_ENABLED === "true";
 }
 
 function isLocalTestLoginEnabled(): boolean {
@@ -256,20 +260,29 @@ function AuthActionForm({
   provider,
   action,
   label,
+  ariaLabel,
   disabled = false,
   title,
+  onSubmit,
   className,
 }: {
   provider: AuthProviderId;
-  action: AuthAction;
+  action: "link" | "unlink";
   label: string;
+  ariaLabel?: string;
   disabled?: boolean;
   title?: string;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   className: string;
 }): ReactElement {
   return (
-    <form method="post" action={authFormAction(provider, action)} className="inline-flex">
-      <button type="submit" disabled={disabled} title={title} className={className}>
+    <form
+      method="post"
+      action={authFormAction(provider, action)}
+      onSubmit={onSubmit}
+      className="inline-flex shrink-0"
+    >
+      <button type="submit" disabled={disabled} title={title} aria-label={ariaLabel} className={className}>
         {label}
       </button>
     </form>
@@ -652,12 +665,102 @@ export function BackupSettingsDrawer({ runIds, onClose }: { runIds: string[]; on
 export function CloudPanel(): ReactElement | null {
   const cloud = useCloud();
   if (!isCloudUiEnabled() || !cloud) return null;
-  return <CloudPanelBody cloud={cloud} />;
+  return cloud.accountId ? <CloudPanelBody cloud={cloud} /> : <CloudPanelSignedOut cloud={cloud} />;
+}
+
+function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
+  const localTestLogin = isLocalTestLoginEnabled();
+  const backupsEnabled = isBackupsEnabled();
+  const providers = visibleProviders();
+  const remembered = lastProvider();
+  const lastUsedProvider = providers.find((p) => p.id === remembered) ?? null;
+
+  return (
+    <section className="space-y-3 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
+      <div>
+        <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Sign-in is optional. Keep tracking locally, or sign in to sync eligible Gen 1–7 runs across devices.
+        </p>
+      </div>
+
+      {localTestLogin ? (
+        <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span>Sign in to local test account</span>
+            </div>
+            <StatusPill tone="amber" size="xs">
+              Local test account
+            </StatusPill>
+          </div>
+          <p className="text-[11px] leading-relaxed text-amber-900">
+            Disposable local shared test account for development. Use the PIN printed by{" "}
+            <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
+              bun run dev:cloud
+            </code>
+            .
+          </p>
+          <LocalTestLoginForm id="cloud-panel-local-login-code" disabled={cloud.busy} />
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Only runs you opt in leave this device.
+            {backupsEnabled
+              ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
+              : ""}{" "}
+            Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span>Sign in to sync runs</span>
+            </div>
+            {lastUsedProvider && (
+              <StatusPill tone="slate" size="xs">
+                Last used: {lastUsedProvider.label}
+              </StatusPill>
+            )}
+          </div>
+          <div role="group" aria-label="Sign-in providers" className="grid grid-cols-1 gap-2">
+            {providers.map(({ id, label }) => (
+              <ProviderSignInForm
+                key={id}
+                provider={id}
+                label={label}
+                action={authFormAction(id, "login")}
+                disabled={cloud.busy}
+              />
+            ))}
+          </div>
+          {providers.length > 1 && (
+            <p className="text-[11px] leading-relaxed text-slate-600">
+              Already have an account? Sign in with a linked provider—signing in with an unlinked provider creates a
+              separate account.
+            </p>
+          )}
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Only runs you opt in leave this device.
+            {backupsEnabled
+              ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
+              : ""}{" "}
+            Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
+          </p>
+        </div>
+      )}
+    </section>
+  );
 }
 
 function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const { runs } = useRunStore();
+  const { guard, dialog } = useReauthentication();
   const localTestLogin = isLocalTestLoginEnabled();
+  const backupsEnabled = isBackupsEnabled();
+  const providers = visibleProviders();
+  const remembered = lastProvider();
 
   const linkedProviders = useMemo(
     () => new Set(cloud.providers.map((p) => p.toLowerCase())),
@@ -667,70 +770,6 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const ineligibleRuns = useMemo(() => runs.filter((r) => !isSyncEligible(r.gameId)), [runs]);
 
   const canUnlink = linkedProviders.size > 1;
-
-  if (!cloud.accountId) {
-    return (
-      <section className="space-y-3 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
-        <div>
-          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Sign-in is optional. Keep tracking locally, or sign in to sync eligible Gen 1–7 runs across devices.
-          </p>
-        </div>
-
-        {localTestLogin ? (
-          <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-                <span>Sign in to local test account</span>
-              </div>
-              <StatusPill tone="amber" size="xs">
-                Local test account
-              </StatusPill>
-            </div>
-            <p className="text-[11px] leading-relaxed text-amber-900">
-              Disposable local shared test account for development. Use the PIN printed by{" "}
-              <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
-                bun run dev:cloud
-              </code>
-              .
-            </p>
-            <LocalTestLoginForm id="cloud-panel-local-login-code" disabled={cloud.busy} />
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
-              account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
-              deleted.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-              <span>Sign in to sync runs</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
-              {visibleProviders().map(({ id, label }) => (
-                <AuthActionForm
-                  key={id}
-                  provider={id}
-                  action="login"
-                  label={`Continue with ${label}`}
-                  disabled={cloud.busy}
-                  className={`inline-flex min-h-[38px] sm:min-h-0 w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
-                />
-              ))}
-            </div>
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Only runs you opt in leave this device. Emulator save backups require a separate opt-in (2 MiB allowance per
-              account). Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or
-              deleted.
-            </p>
-          </div>
-        )}
-      </section>
-    );
-  }
 
   const accountBadge = getAccountStatusBadge(cloud.status, cloud.busy, cloud.conflicts.length);
 
@@ -855,28 +894,43 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
 
       {/* Linked providers */}
       {!localTestLogin && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div>
             <h4 className="text-xs font-semibold text-slate-800">Linked Sign-In Methods</h4>
             <p className="text-[11px] text-slate-500">
-              Link another provider to access the same runs and backup allowance. At least one method must remain linked.
+              Link another provider while signed in to access the same runs
+              {backupsEnabled ? " and backup allowance" : ""}. At least one method must remain linked.
             </p>
           </div>
+          <div
+            role="note"
+            className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-amber-900"
+          >
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <span>
+              Signing in with an unlinked provider creates a separate account instead of merging into this one. Link
+              other providers here first so they share this account.
+            </span>
+          </div>
           <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-            {visibleProviders().map(({ id, label }) => {
+            {providers.map(({ id, label }) => {
               const isLinked = linkedProviders.has(id);
+              const isLastUsed = isLinked && remembered === id;
               return (
-                <div key={id} className="flex items-center justify-between gap-3 px-3 py-2.5">
-                  <div className="flex min-w-0 items-center gap-2">
-                    {isLinked ? (
-                      <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
-                    ) : (
-                      <Unlink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                    )}
+                <div key={id} className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2.5">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-900">
+                      <ProviderLogo provider={id} className="h-4 w-4 shrink-0" />
+                    </span>
                     <span className="text-xs font-semibold text-slate-900">{label}</span>
                     {isLinked && (
                       <StatusPill tone="emerald" size="xs">
-                        Linked
+                        Connected
+                      </StatusPill>
+                    )}
+                    {isLastUsed && (
+                      <StatusPill tone="indigo" size="xs">
+                        Last used
                       </StatusPill>
                     )}
                   </div>
@@ -885,17 +939,21 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
                       provider={id}
                       action="unlink"
                       label="Unlink"
+                      ariaLabel={`Unlink ${label}`}
                       disabled={cloud.busy || !canUnlink}
                       title={canUnlink ? `Unlink ${label}` : "Keep at least one sign-in method linked"}
-                      className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                      onSubmit={(event) => guard(event, "unlink", id)}
+                      className={`min-h-[34px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
                     />
                   ) : (
                     <AuthActionForm
                       provider={id}
                       action="link"
-                      label={`Link ${label}`}
+                      label="Link"
+                      ariaLabel={`Link ${label}`}
                       disabled={cloud.busy}
-                      className={`min-h-[32px] sm:min-h-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+                      onSubmit={(event) => guard(event, "link", id)}
+                      className={`min-h-[34px] sm:min-h-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
                     />
                   )}
                 </div>
@@ -923,6 +981,9 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
         </div>
         <RecoveryList deleted={cloud.deleted} busy={cloud.busy} onRestore={cloud.restore} onPurge={cloud.purge} />
       </div>
+
+      <AccountDataControls />
+      {dialog}
     </section>
   );
 }
@@ -969,22 +1030,36 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
       );
     }
 
+    const providers = visibleProviders();
+    const remembered = lastProvider();
+    const lastUsedProvider = providers.find((p) => p.id === remembered) ?? null;
+
     return (
-      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-slate-700">
-            <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
-            <span>Already tracking on another device? Sign in to load your synced runs:</span>
+      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-slate-700">
+              <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span>Already tracking on another device? Sign in to load your synced runs.</span>
+            </div>
+            {lastUsedProvider && (
+              <StatusPill tone="slate" size="xs">
+                Last used: {lastUsedProvider.label}
+              </StatusPill>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {visibleProviders().map(({ id, label }) => (
-              <AuthActionForm
+          <div
+            role="group"
+            aria-label="Sign-in providers"
+            className="grid grid-cols-1 gap-2 sm:grid-flow-col sm:auto-cols-fr"
+          >
+            {providers.map(({ id, label }) => (
+              <ProviderSignInForm
                 key={id}
                 provider={id}
-                action="login"
                 label={label}
+                action={authFormAction(id, "login")}
                 disabled={cloud.busy}
-                className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               />
             ))}
           </div>
@@ -1069,7 +1144,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
 
 /**
  * Global cloud prompts mounted by parent (App):
- * - First sign-in eligible run selector (preselected, deselectable before upload)
+ * - First sign-in eligible run selector (explicit per-run opt-in, unchecked by default)
  * - New-run opt-in reminder ("Local only" / "Enable sync" + "Don't show again")
  * - Conflict resolution modal (with minimize pill so player can inspect tracker first)
  */
@@ -1089,6 +1164,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
     value: false,
   });
   const [minimizedConflictKey, setMinimizedConflictKey] = useState<string | null>(null);
+  const backupsEnabled = isBackupsEnabled();
 
   const eligiblePromptRuns = useMemo(
     () => (cloud.prompt ?? []).filter((r) => isSyncEligible(r.gameId)),
@@ -1113,7 +1189,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
       const selectedIds =
         selectionState.key === promptKey
           ? selectionState.ids
-          : new Set(eligiblePromptRuns.map((r) => r.id));
+          : new Set<string>();
 
       const setSelected = (next: Set<string>): void => {
         setSelectionState({ key: promptKey, ids: next });
@@ -1141,8 +1217,8 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
           maxWidthClass="max-w-lg"
           titleId="cloud-first-signin-title"
           title="Choose runs to sync"
-          subtitle="Select which eligible local runs to upload to your account. Excluded runs stay local on this device."
-          closeLabel="Keep all runs local"
+          subtitle="Runs stay local until you opt them in. Check any Gen 1–7 runs you want to sync across devices."
+          closeLabel="Local only"
           footer={
             <>
               <button
@@ -1150,17 +1226,15 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
                 onClick={() => cloud.dismiss(false)}
                 className={`min-h-[38px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
               >
-                Keep all local
+                Local only
               </button>
               <button
                 type="button"
-                disabled={cloud.busy}
+                disabled={cloud.busy || selectedIds.size === 0}
                 onClick={handleConfirm}
                 className={`min-h-[38px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
-                {selectedIds.size > 0
-                  ? `Sync selected (${selectedIds.size})`
-                  : "Continue without syncing"}
+                Sync selected ({selectedIds.size})
               </button>
             </>
           }
@@ -1213,19 +1287,31 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
                         <span className="block text-[11px] text-slate-500">{titleCaseSlug(run.gameId)}</span>
                       </span>
                     </span>
-                    {checked && (
-                      <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                        <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                      </span>
-                    )}
+                    <StatusPill tone={checked ? "indigo" : "neutral"} size="xs">
+                      {checked ? "Will sync" : "Local only"}
+                    </StatusPill>
                   </label>
                 );
               })}
             </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              You can change sync choices anytime in Settings.
-            </p>
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
+              <p>
+                <strong className="font-semibold text-slate-800">Local by default:</strong> Unchecked runs stay on this
+                device only. You can enable or disable sync per run anytime in Settings.
+              </p>
+              {backupsEnabled && (
+                <p>
+                  <strong className="font-semibold text-slate-800">Optional save backups:</strong> Emulator save file
+                  backups are off by default and enabled separately per synced run (2 MiB allowance per account). Local
+                  emulator files are never modified or deleted.
+                </p>
+              )}
+              <p>
+                <strong className="font-semibold text-slate-800">7-day recovery:</strong> Deleted synced runs remain
+                recoverable for 7 days in Settings before permanent removal.
+              </p>
+            </div>
             <BackupNotice onOpen={openBackups} />
           </div>
         </ModalShell>

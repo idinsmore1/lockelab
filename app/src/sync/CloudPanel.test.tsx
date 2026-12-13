@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type FormEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameCatalogEntry } from "../types/bundle";
@@ -6,9 +6,19 @@ import type { RunState } from "../types/run";
 import { CloudContext, type CloudState } from "./context";
 
 const mockRuns: RunState[] = [];
+const mockGuard = vi.fn((_event: FormEvent<HTMLFormElement>, _action: "link" | "unlink", _provider: string) => {});
+const mockUseReauthentication = vi.fn(() => ({
+  guard: mockGuard,
+  dialog: createElement("div", { "data-testid": "reauth-dialog" }, "ReauthDialog"),
+}));
 
 vi.mock("../state/runStore", () => ({
   useRunStore: () => ({ runs: mockRuns }),
+}));
+
+vi.mock("./AccountActions", () => ({
+  AccountDataControls: () => createElement("div", { "data-testid": "account-data-controls" }, "AccountDataControls"),
+  useReauthentication: () => mockUseReauthentication(),
 }));
 
 vi.mock("./BackupControls", () => ({
@@ -27,6 +37,7 @@ import {
   describeRunDifferences,
   formatRecoveryExpiry,
 } from "./CloudPanel";
+import { ProviderLogo, lastProvider, rememberProvider } from "./ProviderBrand";
 
 function makeRun(overrides: Partial<RunState> = {}): RunState {
   return {
@@ -138,13 +149,88 @@ describe("CloudPanel helpers", () => {
   });
 });
 
+function makeMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
+
+describe("ProviderBrand helpers", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders local official SVG marks for Google, Discord, and GitHub and null for unknown providers", () => {
+    for (const provider of ["google", "Discord", "GITHUB"]) {
+      const html = renderToStaticMarkup(createElement(ProviderLogo, { provider }));
+      expect(html).toContain("<svg");
+      expect(html).toContain('aria-hidden="true"');
+      expect(html).toContain(`data-provider="${provider.toLowerCase()}"`);
+      expect(html).not.toContain("<img");
+      expect(html).not.toContain("http");
+    }
+    expect(renderToStaticMarkup(createElement(ProviderLogo, { provider: "unknown" }))).toBe("");
+  });
+
+  it("remembers and reads the last provider safely across normal, invalid, missing, and throwing storage", () => {
+    const storage = makeMemoryStorage();
+    vi.stubGlobal("localStorage", storage);
+
+    expect(lastProvider()).toBeNull();
+    rememberProvider("GitHub");
+    expect(lastProvider()).toBe("github");
+    rememberProvider("invalid-provider");
+    expect(lastProvider()).toBe("github");
+    rememberProvider("  discord ");
+    expect(lastProvider()).toBe("discord");
+
+    // Missing localStorage
+    vi.stubGlobal("localStorage", undefined);
+    expect(() => rememberProvider("google")).not.toThrow();
+    expect(lastProvider()).toBeNull();
+
+    // Throwing localStorage
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    });
+    expect(() => rememberProvider("google")).not.toThrow();
+    expect(lastProvider()).toBeNull();
+  });
+});
+
 describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
   beforeEach(() => {
     mockRuns.length = 0;
+    mockGuard.mockClear();
+    mockUseReauthentication.mockClear();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("renders nothing when VITE_CLOUD_ENABLED is not 'true' or context is undefined", () => {
@@ -172,25 +258,54 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(linked).not.toMatch(/auth\/(google|discord)\//);
   });
 
-  it("renders same-origin login POST forms for Google, Discord, and GitHub when signed out", () => {
+  it("renders equal-prominence branded SVG login POST forms for Google, Discord, and GitHub when signed out", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
     const cloud = makeCloud({ accountId: null });
 
     const panelHtml = renderWithCloud(createElement(CloudPanel), cloud);
-    expect(panelHtml).toContain('action="/api/auth/google/login" method="post"');
-    expect(panelHtml).toContain('action="/api/auth/discord/login" method="post"');
-    expect(panelHtml).toContain('action="/api/auth/github/login" method="post"');
-
     const newRunHtml = renderWithCloud(createElement(NewRunCloudAccess), cloud);
-    expect(newRunHtml).toContain('action="/api/auth/google/login" method="post"');
-    expect(newRunHtml).toContain('action="/api/auth/discord/login" method="post"');
-    expect(newRunHtml).toContain('action="/api/auth/github/login" method="post"');
+
+    for (const html of [panelHtml, newRunHtml]) {
+      expect(html).toContain('role="group" aria-label="Sign-in providers"');
+      expect(html).toContain('action="/api/auth/google/login" method="post"');
+      expect(html).toContain('action="/api/auth/discord/login" method="post"');
+      expect(html).toContain('action="/api/auth/github/login" method="post"');
+      expect(html).toContain("Continue with Google");
+      expect(html).toContain("Continue with Discord");
+      expect(html).toContain("Continue with GitHub");
+      expect(html).toContain('data-provider="google"');
+      expect(html).toContain('data-provider="discord"');
+      expect(html).toContain('data-provider="github"');
+      expect(html.match(/min-h-\[42px\]/g)?.length).toBe(3);
+      expect(html).not.toContain("<img");
+    }
+
+    expect(panelHtml).toContain("signing in with an unlinked provider creates a separate account");
+    expect(panelHtml).not.toContain('data-testid="account-data-controls"');
+    expect(panelHtml).not.toContain('data-testid="reauth-dialog"');
+    expect(mockUseReauthentication).not.toHaveBeenCalled();
 
     expect(renderWithCloud(createElement(CloudPrompts), cloud)).toBe("");
   });
 
-  it("renders enrolled runs with BackupControls, filters ineligible Gen 8-9 runs, and protects last linked provider", () => {
+  it("shows last-used hint on signed-out sign-in forms only when remembered provider is visible", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubGlobal("localStorage", makeMemoryStorage());
+    rememberProvider("discord");
+
+    const cloud = makeCloud({ accountId: null });
+    expect(renderWithCloud(createElement(CloudPanel), cloud)).toContain("Last used: Discord");
+    expect(renderWithCloud(createElement(NewRunCloudAccess), cloud)).toContain("Last used: Discord");
+
+    vi.stubEnv("VITE_AUTH_PROVIDERS", "github");
+    expect(renderWithCloud(createElement(CloudPanel), cloud)).not.toContain("Last used: Discord");
+    expect(renderWithCloud(createElement(NewRunCloudAccess), cloud)).not.toContain("Last used: Discord");
+  });
+
+  it("renders enrolled runs with BackupControls, filters ineligible Gen 8-9 runs, shows linked method rows, AccountDataControls, and mounts reauth dialog once", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubGlobal("localStorage", makeMemoryStorage());
+    rememberProvider("google");
     const enrolledRun = makeRun({ id: "run-plat", name: "Platinum Synced", gameId: "platinum" });
     const romHackRun = makeRun({ id: "run-rr", name: "Radical Red Local", gameId: "radical-red" });
     const gen9Run = makeRun({ id: "run-sv", name: "Scarlet Local", gameId: "scarlet" });
@@ -215,15 +330,44 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(html).not.toContain('aria-label="Enable cloud sync for Scarlet Local"');
     expect(html).not.toContain('data-testid="backup-controls:acct-42:run-sv"');
 
+    // Linked method rows: official logos, Connected + Last used badges, separate-account warning, Link/Unlink forms
+    expect(html).toContain('data-provider="google"');
+    expect(html).toContain('data-provider="discord"');
+    expect(html).toContain('data-provider="github"');
+    expect(html).toContain("Connected");
+    expect(html).toContain("Last used");
+    expect(html).toContain("Signing in with an unlinked provider creates a separate account");
+
     // Only one linked provider -> unlink button disabled; others offer link
-    expect(html).toMatch(/action="\/api\/auth\/google\/unlink"[^>]*><button[^>]*disabled=""/);
-    expect(html).toContain('action="/api/auth/discord/link"');
-    expect(html).toContain('action="/api/auth/github/link"');
+    expect(html).toMatch(/action="\/api\/auth\/google\/unlink"[^>]*><button[^>]*disabled=""[^>]*>Unlink<\/button>/);
+    expect(html).toMatch(/action="\/api\/auth\/discord\/link"[^>]*><button[^>]*aria-label="Link Discord"[^>]*>Link<\/button>/);
+    expect(html).toMatch(/action="\/api\/auth\/github\/link"[^>]*><button[^>]*aria-label="Link GitHub"[^>]*>Link<\/button>/);
 
     // 7-day recovery entry
     expect(html).toContain("run-old");
     expect(html).toContain("Restore");
     expect(html).toContain("Delete permanently");
+
+    // AccountDataControls rendered and reauth dialog mounted once
+    expect(html).toContain('data-testid="account-data-controls"');
+    expect(html.match(/data-testid="reauth-dialog"/g)?.length).toBe(1);
+    expect(mockUseReauthentication).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not show Last used badge on an unlinked provider row", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubGlobal("localStorage", makeMemoryStorage());
+    rememberProvider("discord");
+
+    const cloud = makeCloud({
+      accountId: "acct-42",
+      providers: ["google"],
+      status: "Synced",
+    });
+
+    const html = renderWithCloud(createElement(CloudPanel), cloud);
+    expect(html).toContain("Connected");
+    expect(html).not.toContain("Last used");
   });
 
   it("enables unlink when multiple providers are linked", () => {
@@ -240,8 +384,9 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(html).not.toMatch(/action="\/api\/auth\/google\/unlink"[^>]*><button[^>]*disabled=""/);
   });
 
-  it("renders first sign-in selector with eligible runs preselected and excludes Gen 8-9 runs", () => {
+  it("renders first sign-in onboarding with unchecked explicit per-run opt-in, Local only, recovery, and flag-gated backup quota", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("VITE_BACKUPS_ENABLED", "false");
     const eligible = makeRun({ id: "run-1", name: "FireRed Run", gameId: "firered" });
     const ineligible = makeRun({ id: "run-2", name: "Violet Run", gameId: "violet" });
     const cloud = makeCloud({
@@ -251,13 +396,22 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
       prompt: [eligible, ineligible],
     });
 
-    const html = renderWithCloud(createElement(CloudPrompts), cloud);
-    expect(html).toContain("Choose runs to sync");
-    expect(html).toContain("FireRed Run");
-    expect(html).not.toContain("Violet Run");
-    expect(html).toContain("Sync selected (1)");
-    expect(html).toContain("Keep all local");
-    expect(html).toContain('checked=""');
+    const withoutBackups = renderWithCloud(createElement(CloudPrompts), cloud);
+    expect(withoutBackups).toContain("Choose runs to sync");
+    expect(withoutBackups).toContain("FireRed Run");
+    expect(withoutBackups).not.toContain("Violet Run");
+    expect(withoutBackups).not.toContain('checked=""');
+    expect(withoutBackups).toContain("Local only");
+    expect(withoutBackups).toMatch(/<button[^>]*disabled=""[^>]*>Sync selected \(0\)<\/button>/);
+    expect(withoutBackups).toContain("7-day recovery");
+    expect(withoutBackups).not.toContain("2 MiB allowance per account");
+
+    vi.stubEnv("VITE_BACKUPS_ENABLED", "true");
+    const withBackups = renderWithCloud(createElement(CloudPrompts), cloud);
+    expect(withBackups).not.toContain('checked=""');
+    expect(withBackups).toContain("2 MiB allowance per account");
+    expect(withBackups).toContain("7-day recovery");
+    expect(withBackups).toContain("Synced saves can be backed up to the cloud with your permission.");
   });
 
   it("targets the requested run and opens backup controls only after sync enrollment", () => {
