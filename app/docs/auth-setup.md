@@ -18,7 +18,7 @@ Each provider requires an exact registered callback URL per trusted environment:
 | Environment | Origin example | Callback URL pattern |
 | --- | --- | --- |
 | Local dev (`wrangler dev` / Vite proxy) | `http://localhost:8787` or `http://localhost:5173` | `http://localhost:8787/api/auth/{google\|github\|discord}/callback` (or `:5173` via Vite's `/api` proxy) |
-| Branch preview | `https://dev-lockelab.<subdomain>.workers.dev` | `https://dev-lockelab.<subdomain>.workers.dev/api/auth/{google\|github\|discord}/callback` |
+| Branch preview | `https://dev.lockelab.app` | `https://dev.lockelab.app/api/auth/{google\|github\|discord}/callback` |
 | Production | `https://lockelab.<subdomain>.workers.dev` | `https://lockelab.<subdomain>.workers.dev/api/auth/{google\|github\|discord}/callback` |
 
 Specifically, register these three paths on the matching host:
@@ -49,7 +49,7 @@ Specifically, register these three paths on the matching host:
 ### 3. GitHub (OAuth 2.0 + PKCE S256)
 
 1. Open **GitHub Settings → Developer settings → OAuth Apps → New OAuth App**.
-   - Note: GitHub OAuth Apps allow only **one** Authorization callback URL per app, so create one OAuth App per environment (local, preview, production).
+   - Create a separate [OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) for each environment. For dev, use homepage `https://dev.lockelab.app` and callback `https://dev.lockelab.app/api/auth/github/callback`. Leave Device Flow off.
 2. Set **Authorization callback URL** to the exact `/api/auth/github/callback` URL for that environment.
 3. LockeLab intentionally omits `scope` (empty scope), which grants read-only access to the public profile at `GET https://api.github.com/user` to read the stable numeric `id` without email or repository access.
 4. Generate a Client Secret and save both values as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
@@ -65,7 +65,7 @@ Store all client secrets and the session pepper as Cloudflare Worker secrets—n
 | `DB` | D1 binding | Yes | Main D1 database (`migrations/0001_runs.sql` + `migrations/0002_auth.sql`). |
 | `CLOUD_ENABLED` | Var | Yes | Must be `"true"` in `wrangler.jsonc` / environment vars to enable `/api/*`. |
 | `AUTH_ENABLED` | Var | Optional | Set `"false"` to disable auth routes independently while keeping secrets stored. |
-| `APP_ORIGIN` | Var | Required on HTTPS unless allowlisted | Canonical trusted origin for this environment (e.g. `https://dev-lockelab.<subdomain>.workers.dev`). |
+| `APP_ORIGIN` | Var | Required on HTTPS unless allowlisted | Canonical trusted origin for this environment (e.g. `https://dev.lockelab.app`). |
 | `AUTH_ALLOWED_ORIGINS` | Var | Optional | Comma-separated list of trusted origins (merged with `APP_ORIGIN` when set). |
 | `SESSION_SECRET` | Secret | Required | Random 32+ byte secret used as an HMAC-SHA-256 pepper for stored session hashes. Rotating it immediately invalidates all active sessions. |
 | `GOOGLE_CLIENT_ID` | Secret/Var | Per-provider | Google OAuth client ID. |
@@ -77,20 +77,16 @@ Store all client secrets and the session pepper as Cloudflare Worker secrets—n
 
 ### Setting Secrets in Cloudflare
 
-For the `preview` environment:
+For the named Worker Preview serving `dev.lockelab.app`, use `wrangler preview` with `--name dev`. The Wrangler environment `--env preview` targets a separate deployment. Check existing secret names before changing anything. Set `SESSION_SECRET` only on initial setup or intentional rotation.
 
 ```bash
 cd app
-bunx wrangler secret put SESSION_SECRET --env preview
-bunx wrangler secret put GOOGLE_CLIENT_ID --env preview
-bunx wrangler secret put GOOGLE_CLIENT_SECRET --env preview
-bunx wrangler secret put DISCORD_CLIENT_ID --env preview
-bunx wrangler secret put DISCORD_CLIENT_SECRET --env preview
-bunx wrangler secret put GITHUB_CLIENT_ID --env preview
-bunx wrangler secret put GITHUB_CLIENT_SECRET --env preview
+bunx wrangler preview secret list --name dev
+bunx wrangler preview secret put GITHUB_CLIENT_ID --name dev
+bunx wrangler preview secret put GITHUB_CLIENT_SECRET --name dev
 ```
 
-For production (only after Phase 10 release checks pass), run the same commands without `--env preview` using production OAuth credentials.
+For a GitHub-only rollout, build the client with `VITE_CLOUD_ENABLED=true VITE_AUTH_PROVIDERS=github` and run the built app checks with `bun scripts/e2e_verify.ts --cloud --github-only`. The comma-separated list controls visible buttons. Omitting it shows all three providers. Credentials belong exclusively in Worker secrets. Set the preview Worker origin to `APP_ORIGIN=https://dev.lockelab.app` and use the same hostname for the entire sign-in flow.
 
 ### Local Development (`.dev.vars`)
 

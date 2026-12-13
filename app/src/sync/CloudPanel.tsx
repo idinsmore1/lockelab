@@ -32,6 +32,14 @@ export const AUTH_PROVIDERS = [
   { id: "github", label: "GitHub" },
 ] as const;
 
+// Public build setting for staged rollouts. The Worker still checks credentials.
+function visibleProviders() {
+  const list = import.meta.env.VITE_AUTH_PROVIDERS as string | undefined;
+  if (list === undefined) return AUTH_PROVIDERS;
+  const enabled = new Set(list.split(",").map(id => id.trim()));
+  return AUTH_PROVIDERS.filter(({ id }) => enabled.has(id));
+}
+
 export type AuthProviderId = (typeof AUTH_PROVIDERS)[number]["id"];
 export type AuthAction = "login" | "link" | "unlink";
 
@@ -701,8 +709,8 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
               <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
               <span>Sign in to sync runs</span>
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {AUTH_PROVIDERS.map(({ id, label }) => (
+            <div className="grid grid-cols-1 gap-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
+              {visibleProviders().map(({ id, label }) => (
                 <AuthActionForm
                   key={id}
                   provider={id}
@@ -855,7 +863,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
             </p>
           </div>
           <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-            {AUTH_PROVIDERS.map(({ id, label }) => {
+            {visibleProviders().map(({ id, label }) => {
               const isLinked = linkedProviders.has(id);
               return (
                 <div key={id} className="flex items-center justify-between gap-3 px-3 py-2.5">
@@ -969,7 +977,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
             <span>Already tracking on another device? Sign in to load your synced runs:</span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {AUTH_PROVIDERS.map(({ id, label }) => (
+            {visibleProviders().map(({ id, label }) => (
               <AuthActionForm
                 key={id}
                 provider={id}

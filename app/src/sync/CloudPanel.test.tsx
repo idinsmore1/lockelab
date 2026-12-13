@@ -160,6 +160,18 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(renderWithCloud(createElement(NewRunCloudAccess), undefined)).toBe("");
   });
 
+  it("offers only configured login and linking methods during a GitHub rollout", () => {
+    vi.stubEnv("VITE_CLOUD_ENABLED", "true");
+    vi.stubEnv("VITE_AUTH_PROVIDERS", "github");
+    for (const component of [CloudPanel, NewRunCloudAccess]) {
+      const html = renderWithCloud(createElement(component), makeCloud());
+      expect(html).toContain('/api/auth/github/login');
+      expect(html).not.toMatch(/auth\/(google|discord)\//);
+    }
+    const linked = renderWithCloud(createElement(CloudPanel), makeCloud({ accountId: "acct", providers: ["github"] }));
+    expect(linked).not.toMatch(/auth\/(google|discord)\//);
+  });
+
   it("renders same-origin login POST forms for Google, Discord, and GitHub when signed out", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
     const cloud = makeCloud({ accountId: null });

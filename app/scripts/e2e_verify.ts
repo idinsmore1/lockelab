@@ -395,11 +395,12 @@ async function main() {
       await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
       await waitFor(bodyHas("Start a Nuzlocke run"), "New Run modal visible");
       if (process.argv.includes("--cloud")) {
-        await waitFor('document.querySelectorAll(\'form[action$="/login"]\').length === 3', "All OAuth forms visible");
+        const expected = process.argv.includes("--github-only") ? ["github"] : ["discord","github","google"];
+        await waitFor(`document.querySelectorAll('form[action$="/login"]').length === ${expected.length}`, "Configured OAuth forms visible");
         const forms = await evalPage<string[]>(`Array.from(document.forms)
           .filter(f=>f.action.endsWith("/login")).map(f=>f.method+" "+f.getAttribute("action")).sort()`);
-        assert(forms.join(",") === ["discord","github","google"].map(p=>"post /api/auth/"+p+"/login").join(","),
-          "Only the three same-origin provider forms are present");
+        assert(forms.join(",") === expected.map(p=>"post /api/auth/"+p+"/login").join(","),
+          "Only configured same-origin provider forms are present");
       }
       assert(!await evalPage('document.querySelector(\'input[name="code"], form[action="/api/local/login"]\') !== null'), "PIN login absent");
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
