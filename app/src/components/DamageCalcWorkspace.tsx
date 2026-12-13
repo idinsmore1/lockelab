@@ -31,6 +31,7 @@ import {
 import type { GameBundle, MoveEntry, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { BeatenToggleButton } from "./BeatenToggleButton";
+import { CalcCompactFieldBar } from "./CalcCompactFieldBar";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
 import { BufferedNumberInput, SegmentedControl, StatSpreadEditor } from "./ui";
@@ -1039,15 +1040,23 @@ export function DamageCalcWorkspace({
         </div>
       </div>
 
-      <div className="space-y-2 xl:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
-          <div className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}><Zap className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{speedBadge.text}</span></div>
-          <button type="button" onClick={() => setMobileFieldOpen((o) => !o)} aria-expanded={mobileFieldOpen} className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${mobileFieldOpen || activeFieldModifierCount > 0 ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}>
-            <span>Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFieldOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        {mobileFieldOpen && fieldPanel}
-      </div>
+      <CalcCompactFieldBar
+        fieldState={fieldState}
+        isOpen={mobileFieldOpen}
+        onSetOpen={setMobileFieldOpen}
+        playerLabel={playerState.label}
+        opponentLabel={opponentState.label}
+        playerSpeed={matchup.playerSpeed}
+        opponentSpeed={matchup.opponentSpeed}
+        fasterSide={matchup.fasterSide}
+        speedBadge={speedBadge}
+        activeModifierCount={activeFieldModifierCount}
+        hasActiveModifiers={activeFieldModifierCount > 0 || activeCritCount > 0 || fieldState.isCrit}
+        onPatchField={patchField}
+        onToggleSideFlag={toggleSideFlag}
+        onSetSpikes={setSideSpikes}
+        onResetField={resetField}
+      />
 
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
         <div className={mobileSide === "player" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
