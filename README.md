@@ -140,6 +140,22 @@ Planned features and upcoming milestones for LockeLab:
 
 ---
 
+## Star LockeLab on GitHub
+
+If LockeLab makes your runs easier, please give the repo a ⭐ on [GitHub](https://github.com/idinsmore1/lockelab). It's free, takes one click, and helps other Nuzlocke players find the project.
+
+[![GitHub stars](https://img.shields.io/github/stars/idinsmore1/lockelab?style=social)](https://github.com/idinsmore1/lockelab)
+
+---
+
+## Support
+
+LockeLab is free, open-source, has no ads, and never requires an account. If it has been helpful for your runs and you'd like to support development, you can buy me a coffee on Ko-fi:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/idinsmore1)
+
+---
+
 ## Architecture
 
 LockeLab is split into a **Python data pipeline** (`src/lockelab`) that compiles validated static JSON bundles, a **React + TypeScript + Vite PWA** (`app/`) that loads the active game bundle into memory, and an **optional Cloudflare Worker** (`app/worker/`) for sign-in, cloud sync, and save backups. The app is fully functional without the Worker:
@@ -287,14 +303,6 @@ LockeLab is designed to run on Cloudflare's **Workers Free plan**. Static assets
    ```
 
 See `data/games/renegade-platinum-demo/` for a complete working example.
-
----
-
-## Support
-
-LockeLab is free, open-source, has no ads, and never requires an account. If it has been helpful for your runs and you'd like to support development, you can buy me a coffee on Ko-fi:
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/idinsmore1)
 
 ---
 
