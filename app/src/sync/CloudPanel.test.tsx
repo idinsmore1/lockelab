@@ -320,6 +320,12 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     });
 
     const html = renderWithCloud(createElement(CloudPanel), cloud);
+    const headings = Array.from(html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g), match => match[1]);
+    expect(headings.slice(0, 3)).toEqual([
+      "Linked Sign-In Methods",
+      "Runs &amp; Emulator Backups",
+      "Deleted Runs (7-Day Recovery)",
+    ]);
     expect(html).toContain("Platinum Synced");
     expect(html).toContain('data-testid="backup-controls:acct-42:run-plat"');
     expect(html).toContain("Radical Red Local");

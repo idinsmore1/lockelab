@@ -786,7 +786,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
           <p className="mt-0.5 text-xs text-slate-500">
             {localTestLogin
               ? "Manage synced runs, optional save backups, and 7-day recovery for the local test account."
-              : "Manage synced runs, optional save backups, linked sign-in methods, and 7-day recovery."}
+              : "Manage linked sign-in methods, synced runs, optional save backups, and 7-day recovery."}
           </p>
         </div>
         <StatusPill tone={accountBadge.tone} size="xs">
@@ -838,63 +838,6 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Active sync conflicts */}
-      {cloud.conflicts.length > 0 && (
-        <div className="space-y-2" role="region" aria-label="Sync conflicts">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
-              {cloud.conflicts.length} sync {cloud.conflicts.length === 1 ? "conflict" : "conflicts"} to review
-            </span>
-          </div>
-          {cloud.conflicts.map((conflict) => (
-            <ConflictCard key={conflict.id} conflict={conflict} busy={cloud.busy} onResolve={cloud.resolve} />
-          ))}
-        </div>
-      )}
-
-      {/* Per-run sync enrollment & backups */}
-      <div className="space-y-2">
-        <div>
-          <h4 className="text-xs font-semibold text-slate-800">Runs &amp; Emulator Backups</h4>
-          <p className="text-[11px] text-slate-500">
-            Choose which Gen 1–7 runs sync across devices. Save backups are enabled separately per synced run—removing a
-            backup never deletes its run.
-          </p>
-        </div>
-
-        {runs.length === 0 ? (
-          <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
-            No runs on this device yet.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {eligibleRuns.map(run => <RunBackupSettings key={run.id} run={run} cloud={cloud} />)}
-
-            {ineligibleRuns.length > 0 && (
-              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                  <CloudOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                  <span>Local-only runs (Gen 8–9 not eligible for cloud sync)</span>
-                </div>
-                <ul className="space-y-1">
-                  {ineligibleRuns.map((run) => (
-                    <li key={run.id} className="flex items-center justify-between gap-2 text-xs text-slate-600">
-                      <span className="truncate">
-                        {run.name} <span className="text-[11px] text-slate-400">({titleCaseSlug(run.gameId)})</span>
-                      </span>
-                      <StatusPill tone="slate" size="xs">
-                        Local only
-                      </StatusPill>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Linked providers */}
@@ -969,6 +912,63 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
           </div>
         </div>
       )}
+
+      {/* Active sync conflicts */}
+      {cloud.conflicts.length > 0 && (
+        <div className="space-y-2" role="region" aria-label="Sync conflicts">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {cloud.conflicts.length} sync {cloud.conflicts.length === 1 ? "conflict" : "conflicts"} to review
+            </span>
+          </div>
+          {cloud.conflicts.map((conflict) => (
+            <ConflictCard key={conflict.id} conflict={conflict} busy={cloud.busy} onResolve={cloud.resolve} />
+          ))}
+        </div>
+      )}
+
+      {/* Per-run sync enrollment & backups */}
+      <div className="space-y-2">
+        <div>
+          <h4 className="text-xs font-semibold text-slate-800">Runs &amp; Emulator Backups</h4>
+          <p className="text-[11px] text-slate-500">
+            Choose which Gen 1–7 runs sync across devices. Save backups are enabled separately per synced run—removing a
+            backup never deletes its run.
+          </p>
+        </div>
+
+        {runs.length === 0 ? (
+          <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+            No runs on this device yet.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {eligibleRuns.map(run => <RunBackupSettings key={run.id} run={run} cloud={cloud} />)}
+
+            {ineligibleRuns.length > 0 && (
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                  <CloudOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span>Local-only runs (Gen 8–9 not eligible for cloud sync)</span>
+                </div>
+                <ul className="space-y-1">
+                  {ineligibleRuns.map((run) => (
+                    <li key={run.id} className="flex items-center justify-between gap-2 text-xs text-slate-600">
+                      <span className="truncate">
+                        {run.name} <span className="text-[11px] text-slate-400">({titleCaseSlug(run.gameId)})</span>
+                      </span>
+                      <StatusPill tone="slate" size="xs">
+                        Local only
+                      </StatusPill>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* 7-day recovery */}
       <div className="space-y-2">
