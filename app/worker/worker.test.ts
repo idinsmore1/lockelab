@@ -449,6 +449,23 @@ describe("D1 migrations and indexed query plans", () => {
 });
 
 describe("Routing, no-store headers, and same-origin CSRF", () => {
+  it("blocks private preview aliases before serving static files or API requests", async () => {
+    const origin = "https://test.lockelab.app";
+    const h = createHarness({ envOverrides: { RESTRICT_TO_APP_ORIGIN: "true", APP_ORIGIN: origin } });
+    for (const alias of ["https://abcd1234.lockelab.app", "https://abcd1234-lockelab.idinsmore1.workers.dev"]) {
+      for (const path of ["/", "/assets/app.js", "/api/auth/session"]) {
+        const response = await h.call(new Request(alias + path));
+        expect(response.status).toBe(403);
+        expectNoStore(response);
+      }
+    }
+    expect(h.assetsFetch).not.toHaveBeenCalled();
+    expect(h.mockAuth).not.toHaveBeenCalled();
+    expect((await h.call(new Request(origin))).status).toBe(200);
+    h.env.APP_ORIGIN = undefined;
+    expect((await h.call(new Request(origin))).status).toBe(403);
+  });
+
   it("passes non-API paths to ASSETS and never serves SPA HTML on API failures", async () => {
     const h = createHarness();
 
@@ -2370,6 +2387,8 @@ describe("Deployment isolation and static config guards", () => {
           });
           const config = JSON.parse(readFileSync(path.join(cwd, `wrangler.${branch}.generated.json`), "utf8"));
           const enabled = branch === "dev" ? "true" : flag;
+          expect(config.assets.run_worker_first).toEqual(branch === "test" ? true : ["/api/*"]);
+          expect(config.previews.vars.RESTRICT_TO_APP_ORIGIN).toBe(branch === "test" ? "true" : undefined);
           expect(config.previews.vars).toMatchObject({
             APP_ORIGIN: `https://${branch}.lockelab.app`,
             CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled, BACKUPS_ENABLED: enabled,

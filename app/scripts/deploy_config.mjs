@@ -33,6 +33,12 @@ if (!production) {
     CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled,
     BACKUPS_ENABLED: enabled, APP_ORIGIN: `https://${target}.lockelab.app`,
   };
+  // Build-specific preview aliases inherit the wider dev policy. Serve test only
+  // at its owner-protected origin, including static files and SPA navigation.
+  if (test) {
+    config.assets.run_worker_first = true;
+    config.previews.vars.RESTRICT_TO_APP_ORIGIN = "true";
+  }
   writeFileSync(`wrangler.${target}.generated.json`, JSON.stringify(config, null, 2));
 } else {
   ok(config.vars.CLOUD_ENABLED === "true" && config.vars.AUTH_ENABLED === "true" &&

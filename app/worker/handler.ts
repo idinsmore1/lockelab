@@ -233,12 +233,16 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
 export function createWorker(deps: WorkerDeps): ExportedHandler<Env> {
   return {
     async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
-      let pathname: string;
+      let url: URL;
       try {
-        pathname = new URL(request.url).pathname;
+        url = new URL(request.url);
       } catch {
         return errorResponse(400, "Invalid request URL.", "INVALID_URL");
       }
+      if (isFlagEnabled(env.RESTRICT_TO_APP_ORIGIN) && url.origin !== env.APP_ORIGIN) {
+        return errorResponse(403, "Use the configured application origin.", "ORIGIN_RESTRICTED");
+      }
+      const { pathname } = url;
 
       if (pathname === "/api" || pathname.startsWith("/api/")) {
         try {

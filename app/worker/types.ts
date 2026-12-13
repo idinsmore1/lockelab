@@ -10,6 +10,7 @@ export interface Env {
 
   // Optional auth / environment configuration (used by ./auth and deployment config).
   APP_ORIGIN?: string;
+  RESTRICT_TO_APP_ORIGIN?: string;
   AUTH_ENABLED?: string;
   AUTH_ALLOWED_ORIGINS?: string;
   SESSION_SECRET?: string;
