@@ -1,3 +1,4 @@
+import { readTrackerJson } from "./trackerStorage";
 import { errorResponse, jsonResponse, readBoundedJson } from "./http";
 import {
   type BackupModule,
@@ -23,7 +24,7 @@ interface RunListRow {
 }
 
 interface RunStateRow {
-  run_json: string;
+  run_json: unknown;
   revision: number;
   deleted_at: number | null;
   purging_at: number | null;
@@ -162,7 +163,7 @@ export async function getRun(
 
   let parsedRun: Record<string, unknown>;
   try {
-    parsedRun = JSON.parse(row.run_json) as Record<string, unknown>;
+    parsedRun = JSON.parse(await readTrackerJson(row.run_json)) as Record<string, unknown>;
   } catch {
     return errorResponse(500, "Stored run data is corrupted.", "CORRUPT_RUN_DATA");
   }

@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { createHmac } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -372,6 +373,38 @@ describe("D1 migrations and indexed query plans", () => {
       .prepare(`SELECT run_id, revision, accepted_hash FROM runs WHERE owner_id = 'acct-1' AND run_id = 'run-1'`)
       .get() as Record<string, unknown>;
     expect(row).toEqual({ run_id: "run-1", revision: 1, accepted_hash: HASH_A });
+  });
+
+  it("keeps populated legacy runs readable and preserves logical usage across the storage migration", async () => {
+    const h = createHarness();
+    const db = h.db.sqlite;
+    const legacy = JSON.stringify(makeRun("legacy", { name: "Pokémon 🐦" }));
+    db.prepare("INSERT INTO runs(owner_id,run_id,revision,run_json,created_at,updated_at,last_request_id) VALUES ('acct-1','legacy',1,?,1,1,'first')").run(legacy);
+    const migration = readFileSync(path.join(APP_ROOT, "migrations/0005_tracker_storage.sql"), "utf8");
+    db.exec(migration);
+    const get = () => h.call(makeRequest("/api/runs/legacy", { account: "acct-1" }));
+    expect(await (await get()).json()).toEqual({ run: JSON.parse(legacy), revision: 1 });
+    const usage = () => db.prepare("SELECT bytes, runs FROM tracker_usage WHERE owner_id='acct-1'").get();
+    const size = Buffer.byteLength(legacy);
+    expect(usage()).toEqual({ bytes: size, runs: 1 });
+
+    const replace = db.prepare("UPDATE runs SET run_json=? WHERE run_id='legacy'");
+    const packed = (length: number) => Buffer.concat([
+      Buffer.from("gz1:" + String(length).padStart(6, "0")), gzipSync(legacy),
+    ]);
+    replace.run(packed(size));
+    expect(await (await get()).json()).toEqual({ run: JSON.parse(legacy), revision: 1 });
+    expect(usage()).toEqual({ bytes: size, runs: 1 });
+    for (const corrupt of [packed(size - 1), packed(size + 1), packed(524289), packed(size).subarray(0, 16)]) {
+      replace.run(corrupt);
+      const response = await get();
+      expect(response.status).toBe(500);
+      expect(await response.json()).toMatchObject({ code: "CORRUPT_RUN_DATA" });
+    }
+    replace.run("{}");
+    expect(usage()).toEqual({ bytes: 2, runs: 1 });
+    db.exec("DELETE FROM runs");
+    expect(usage()).toBeUndefined();
   });
 
   it("uses indexes for listing, lookup, cleanup, and request pruning", () => {

@@ -1,3 +1,4 @@
+import { DecompressionBoundsError, decompressGzipBounded, readBoundedBody, toUint8Array } from "./binary";
 import type { AccountBackupCleanupResult, Env } from "./types";
 
 export const ACCOUNT_BACKUP_LIMIT_BYTES = 2 * 1024 * 1024; // 2 MiB (2,097,152 bytes)
@@ -57,15 +58,6 @@ const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const MAX_ID_LENGTH = 128;
 const MAX_FILENAME_LENGTH = 255;
 const GZIP_MIN_BYTES = 18;
-const STREAM_CHUNK_BYTES = 4096;
-
-class DecompressionBoundsError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "DecompressionBoundsError";
-  }
-}
-
 function baseSecurityHeaders(): Headers {
   const headers = new Headers();
   headers.set("Cache-Control", "no-store");
@@ -155,26 +147,6 @@ function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return copy.buffer;
 }
 
-function toUint8Array(value: unknown): Uint8Array | null {
-  if (value instanceof Uint8Array) {
-    return value;
-  }
-  if (value instanceof ArrayBuffer) {
-    return new Uint8Array(value);
-  }
-  if (ArrayBuffer.isView(value)) {
-    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-  }
-  if (Array.isArray(value)) {
-    const out = new Uint8Array(value.length);
-    for (let i = 0; i < value.length; i += 1) {
-      out[i] = Number(value[i]) & 0xff;
-    }
-    return out;
-  }
-  return null;
-}
-
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes));
   const view = new Uint8Array(digest);
@@ -183,48 +155,6 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
     hex += view[i].toString(16).padStart(2, "0");
   }
   return hex;
-}
-
-async function readBoundedBody(
-  body: ReadableStream<Uint8Array> | null,
-  maxBytes: number,
-): Promise<{ ok: true; bytes: Uint8Array } | { ok: false; reason: "empty" | "too_large" }> {
-  if (!body) return { ok: false, reason: "empty" };
-  const reader = body.getReader();
-  // Keep allocation bounded even for a stream of single-byte chunks.
-  const buffer = new Uint8Array(maxBytes);
-  let total = 0;
-  try {
-    while (true) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      if (value.byteLength > maxBytes - total) {
-        await reader.cancel().catch(() => {});
-        return {ok: false, reason: "too_large"};
-      }
-      buffer.set(value, total);
-      total += value.byteLength;
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  if (total === 0) return {ok: false, reason: "empty"};
-  return {ok: true, bytes: buffer.subarray(0, total)};
-}
-
-async function decompressGzipBounded(compressed: Uint8Array, maxBytes: number): Promise<Uint8Array> {
-  // Feed small pieces to bound the amount a single inflate call can enqueue.
-  let offset = 0;
-  const input = new ReadableStream<Uint8Array<ArrayBuffer>>({
-    pull(controller) {
-      if (offset >= compressed.length) return controller.close();
-      controller.enqueue(compressed.slice(offset, offset + STREAM_CHUNK_BYTES));
-      offset += STREAM_CHUNK_BYTES;
-    },
-  });
-  const result = await readBoundedBody(input.pipeThrough(new DecompressionStream("gzip")), maxBytes);
-  if (!result.ok) throw new DecompressionBoundsError("Invalid expanded size");
-  return result.bytes;
 }
 
 function rowToMetadata(
