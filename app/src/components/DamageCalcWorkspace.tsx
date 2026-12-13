@@ -435,8 +435,8 @@ function CalcSidePanel({
         {state.label && <span className="truncate text-xs font-medium text-slate-500">{state.label}</span>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5">
-        {pokemon ? <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={48} /> : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">?</div>}
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-2">
+        {pokemon ? <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={72} /> : <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">?</div>}
         <div className="min-w-[140px] flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             {pokemon && onOpenTab ? (
@@ -735,9 +735,16 @@ export function DamageCalcWorkspace({
     if (!selectedTrainerId || validQueueIds.length <= 1) return;
     const rail = splitRailRef.current;
     const activeEl = rail?.querySelector<HTMLElement>("[aria-current='true']");
-    if (rail && activeEl) {
-      rail.scrollLeft = Math.max(0, activeEl.offsetLeft - rail.clientWidth / 2 + activeEl.clientWidth / 2);
-    }
+    if (!rail || !activeEl) return;
+    const railRect = rail.getBoundingClientRect();
+    const elRect = activeEl.getBoundingClientRect();
+    if (railRect.width === 0) return;
+    const pad = 4;
+    if (elRect.left >= railRect.left + pad && elRect.right <= railRect.right - pad) return;
+    rail.scrollLeft = Math.max(
+      0,
+      rail.scrollLeft + (elRect.left - railRect.left) - (railRect.width - elRect.width) / 2,
+    );
   }, [selectedTrainerId, validQueueIds.length]);
 
   useEffect(() => {
@@ -1191,7 +1198,7 @@ export function DamageCalcWorkspace({
             <div
               ref={splitRailRef}
               aria-label={`${effectiveQueue.title} trainers`}
-              className="flex items-center gap-1 overflow-x-auto rounded-md border border-slate-200 bg-slate-100 p-1 sm-visible-scrollbar"
+              className="relative flex items-center gap-1 overflow-x-auto rounded-md border border-slate-200 bg-slate-100 p-1 sm-visible-scrollbar"
             >
               {validQueueIds.map((id) => {
                 const t = bundle.trainers[id];

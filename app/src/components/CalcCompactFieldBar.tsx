@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, RotateCcw, SlidersHorizontal, X, Zap } from "lucide-react";
 import type { CalcFieldState, CalcSideField, CalcTerrain, CalcWeather } from "../data/calc";
 import { SegmentedControl } from "./ui";
@@ -290,6 +291,9 @@ export function CalcCompactFieldBar({
 
   useEffect(() => {
     if (!isOpen) return;
+    const isMobileModal = !desktopWrapRef.current || desktopWrapRef.current.offsetParent === null;
+    const prevOverflow = isMobileModal ? document.body.style.overflow : null;
+    if (isMobileModal) document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onSetOpen(false);
     };
@@ -301,6 +305,7 @@ export function CalcCompactFieldBar({
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("mousedown", onMouseDown);
     return () => {
+      if (prevOverflow !== null) document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onMouseDown);
     };
@@ -602,16 +607,16 @@ export function CalcCompactFieldBar({
           )}
         </div>
 
-        {isOpen && (
+        {isOpen && typeof document !== "undefined" && createPortal(
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Field and side modifiers"
             onClick={(e) => { if (e.target === e.currentTarget) onSetOpen(false); }}
-            className="fixed inset-0 z-50 flex items-end bg-slate-900/40 backdrop-blur-[1px]"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-[1px] lg:hidden"
           >
-            <div className="max-h-[82vh] w-full space-y-3 overflow-y-auto rounded-t-xl border-t-2 border-[var(--ce-calc-player-accent,#4f46e5)] bg-white p-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div className="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[var(--ce-calc-player-border,#c7d2fe)] bg-white shadow-2xl">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-[var(--ce-calc-player-text,#4338ca)]" aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-slate-900">Field &amp; Side Modifiers</h3>
@@ -643,31 +648,34 @@ export function CalcCompactFieldBar({
                 </div>
               </div>
 
-              <GlobalControlsBlock fieldState={fieldState} onPatchField={onPatchField} />
+              <div className="space-y-3 overflow-y-auto p-3.5">
+                <GlobalControlsBlock fieldState={fieldState} onPatchField={onPatchField} />
 
-              <div className="border-t border-slate-200 pt-2.5">
-                <SideControlsBlock
-                  sideKey="playerSide"
-                  side="player"
-                  title="Your Side"
-                  sideField={fieldState.playerSide}
-                  onToggleSideFlag={onToggleSideFlag}
-                  onSetSpikes={onSetSpikes}
-                />
-              </div>
+                <div className="border-t border-slate-200 pt-2.5">
+                  <SideControlsBlock
+                    sideKey="playerSide"
+                    side="player"
+                    title="Your Side"
+                    sideField={fieldState.playerSide}
+                    onToggleSideFlag={onToggleSideFlag}
+                    onSetSpikes={onSetSpikes}
+                  />
+                </div>
 
-              <div className="border-t border-slate-200 pt-2.5">
-                <SideControlsBlock
-                  sideKey="opponentSide"
-                  side="opponent"
-                  title="Opp Side"
-                  sideField={fieldState.opponentSide}
-                  onToggleSideFlag={onToggleSideFlag}
-                  onSetSpikes={onSetSpikes}
-                />
+                <div className="border-t border-slate-200 pt-2.5">
+                  <SideControlsBlock
+                    sideKey="opponentSide"
+                    side="opponent"
+                    title="Opp Side"
+                    sideField={fieldState.opponentSide}
+                    onToggleSideFlag={onToggleSideFlag}
+                    onSetSpikes={onSetSpikes}
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
     </div>

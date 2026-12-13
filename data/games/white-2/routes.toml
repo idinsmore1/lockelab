@@ -19,6 +19,12 @@ trainer_ids = [
   "hugh-1-snivy-aspertia",
   "hugh-1-oshawott-aspertia",
   "hugh-1-tepig-aspertia",
+]
+
+[aspertia-gym]
+name = "Aspertia Gym"
+is_encounter_area = false
+trainer_ids = [
   "youngster-pedro",
   "lass-serena",
   "leader-cheren",
@@ -80,10 +86,16 @@ nearby = [
   { location_id = "castelia-city", direction = "East" },
 ]
 trainer_ids = [
+  "grunt-virbank-city",
+]
+
+[virbank-gym]
+name = "Virbank Gym"
+is_encounter_area = false
+trainer_ids = [
   "roughneck-nicky",
   "guitarist-billy-jo",
   "leader-roxie",
-  "grunt-virbank-city",
 ]
 
 [virbank-complex]
@@ -107,6 +119,31 @@ nearby = [
   { location_id = "unova-route-4", direction = "North" },
 ]
 trainer_ids = [
+  "roughneck-ricky",
+  "dancer-jean-paul",
+  "guitarist-tina",
+]
+
+[castelia-gym]
+name = "Castelia Gym"
+is_encounter_area = false
+trainer_ids = [
+  "harlequin-clarence",
+  "harlequin-jack",
+  "harlequin-gary",
+  "harlequin-anders",
+  "leader-burgh",
+]
+
+[castelia-battle-company]
+name = "Battle Company"
+is_encounter_area = false
+trainer_ids = [
+  "clerk-britney",
+  "clerk-clemens",
+  "clerk-warren",
+  "clerk-gilligan",
+  "school-kid-neil",
   "ace-trainer-mariana",
   "ace-trainer-henry",
   "lass-sibyl",
@@ -115,16 +152,14 @@ trainer_ids = [
   "socialite-cassandra",
   "gentleman-robert",
   "maid-tanya",
+]
+
+[game-freak-building]
+name = "Game Freak Building"
+is_encounter_area = false
+trainer_ids = [
   "gf-morimoto",
   "gf-nishino",
-  "harlequin-clarence",
-  "harlequin-jack",
-  "harlequin-gary",
-  "harlequin-anders",
-  "leader-burgh",
-  "roughneck-ricky",
-  "dancer-jean-paul",
-  "guitarist-tina",
 ]
 
 [castelia-sewers]
@@ -155,6 +190,12 @@ trainer_ids = [
   "scientist-lumina",
   "scientist-terrance",
   "backpacker-kendall",
+]
+
+[relic-passage-upper]
+name = "Relic Passage (Driftveil / Upper)"
+is_encounter_area = false
+trainer_ids = [
   "backpacker-eileen",
   "backpacker-randall",
   "hiker-keith",
@@ -225,8 +266,22 @@ nearby = [
 ]
 trainer_ids = [
   "ingo-and-emmet-double",
+  "grunt-1-nimbasa-city",
+  "grunt-2-nimbasa-city",
+]
+
+[nimbasa-old-gym]
+name = "Nimbasa Old Gym"
+is_encounter_area = false
+trainer_ids = [
   "rich-boy-rolan",
   "lady-colette",
+]
+
+[nimbasa-ferris-wheel]
+name = "Nimbasa Ferris Wheel"
+is_encounter_area = false
+trainer_ids = [
   "lass-persephone",
   "nursery-aide-june",
   "clerk-trisha",
@@ -235,12 +290,16 @@ trainer_ids = [
   "clerk-augustin",
   "hiker-andy",
   "guitarist-january",
+]
+
+[nimbasa-gym]
+name = "Nimbasa Gym"
+is_encounter_area = false
+trainer_ids = [
   "beauty-nikola",
   "beauty-fleming",
   "beauty-ampere",
   "leader-elesa",
-  "grunt-1-nimbasa-city",
-  "grunt-2-nimbasa-city",
 ]
 
 [unova-route-16]
@@ -301,6 +360,12 @@ nearby = [
 ]
 trainer_ids = [
   "pkmn-trainer-rood",
+]
+
+[driftveil-gym]
+name = "Driftveil Gym"
+is_encounter_area = false
+trainer_ids = [
   "worker-noel",
   "worker-tavarius",
   "worker-niel",
@@ -309,6 +374,27 @@ trainer_ids = [
   "worker-tibor",
   "worker-maynard",
   "leader-clay",
+]
+
+[pokemon-world-tournament]
+name = "Pokémon World Tournament"
+is_encounter_area = false
+trainer_ids = [
+  "rival-3-snivy-pwt",
+  "rival-3-tepig-pwt",
+  "rival-3-oshawott-pwt",
+  "cheren-pwt",
+  "colress-2-pwt",
+]
+
+[plasma-frigate-pwt]
+name = "Plasma Frigate (PWT / Driftveil)"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-plasma-frigate",
+  "grunt-2-plasma-frigate",
+  "plasma-double-1-plasma-frigate",
+  "plasma-double-2-plasma-frigate",
 ]
 
 [unova-route-6]
@@ -360,6 +446,10 @@ nearby = [
   { location_id = "unova-route-7", direction = "North" },
   { location_id = "lentimas-town", direction = "East" },
 ]
+
+[mistralton-gym]
+name = "Mistralton Gym"
+is_encounter_area = false
 trainer_ids = [
   "pilot-flynn",
   "pilot-winslow",
@@ -580,17 +670,23 @@ nearby = [
   { location_id = "unova-route-9", direction = "West" },
 ]
 trainer_ids = [
+  "grunt-1-opelucid-city",
+  "grunt-2-opelucid-city",
+  "grunt-3-opelucid-city",
+  "zinzolin-2-opelucid",
+  "plasma-shadow-opelucid-city",
+]
+
+[opelucid-gym]
+name = "Opelucid Gym"
+is_encounter_area = false
+trainer_ids = [
   "veteran-lucius",
   "veteran-rhona",
   "veteran-jerry",
   "veteran-denae",
   "veteran-ron",
   "leader-drayden",
-  "grunt-1-opelucid-city",
-  "grunt-2-opelucid-city",
-  "grunt-3-opelucid-city",
-  "zinzolin-2-opelucid",
-  "plasma-shadow-opelucid-city",
 ]
 
 [unova-route-9]
@@ -647,6 +743,10 @@ nearby = [
   { location_id = "unova-route-21", direction = "South" },
   { location_id = "unova-route-22", direction = "West" },
 ]
+
+[humilau-gym]
+name = "Humilau Gym"
+is_encounter_area = false
 trainer_ids = [
   "ace-trainer-doyle",
   "ace-trainer-melina",
@@ -655,6 +755,21 @@ trainer_ids = [
   "ace-trainer-sable",
   "ace-trainer-enzio",
   "leader-marlon",
+]
+
+[plasma-frigate-route-21]
+name = "Plasma Frigate (Route 21)"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-plasma-frigate-2",
+  "plasma-double-1-plasma-frigate-2",
+  "grunt-2-plasma-frigate-2",
+  "grunt-3-plasma-frigate-2",
+  "grunt-4-plasma-frigate-2",
+  "grunt-5-plasma-frigate-2",
+  "grunt-6-plasma-frigate-2",
+  "grunt-7-plasma-frigate-2",
+  "grunt-8-plasma-frigate-2",
 ]
 
 [unova-route-22]
@@ -673,24 +788,11 @@ trainer_ids = [
 ]
 
 [plasma-frigate]
-name = "Plasma Frigate"
+name = "Plasma Frigate (Giant Chasm)"
 story_order = 44
 is_encounter_area = false
 nearby = [{ location_id = "giant-chasm", direction = "East" }]
 trainer_ids = [
-  "grunt-1-plasma-frigate",
-  "grunt-2-plasma-frigate",
-  "plasma-double-1-plasma-frigate",
-  "plasma-double-2-plasma-frigate",
-  "grunt-1-plasma-frigate-2",
-  "plasma-double-1-plasma-frigate-2",
-  "grunt-2-plasma-frigate-2",
-  "grunt-3-plasma-frigate-2",
-  "grunt-4-plasma-frigate-2",
-  "grunt-5-plasma-frigate-2",
-  "grunt-6-plasma-frigate-2",
-  "grunt-7-plasma-frigate-2",
-  "grunt-8-plasma-frigate-2",
   "plasma-double-1-plasma-frigate-3",
   "grunt-2-plasma-frigate-3",
   "grunt-3-plasma-frigate-3",
@@ -743,6 +845,16 @@ trainer_ids = [
   "veteran-murphy",
   "black-belt-jay",
   "ranger-thalia",
+]
+
+[unova-victory-road-2]
+story_order = 47
+nearby = [
+  { location_id = "unova-route-23", direction = "South" },
+  { location_id = "unova-victory-road", direction = "West" },
+  { location_id = "unova-pokemon-league", direction = "North" },
+]
+trainer_ids = [
   "ace-trainer-billy",
   "ace-trainer-jamie",
   "psychic-alia",
@@ -763,16 +875,10 @@ trainer_ids = [
   "veteran-hugo",
   "black-belt-martell",
   "battle-girl-chalina",
-]
-
-[unova-victory-road-2]
-story_order = 47
-nearby = [
-  { location_id = "unova-route-23", direction = "South" },
-  { location_id = "unova-victory-road", direction = "West" },
-  { location_id = "unova-pokemon-league", direction = "North" },
-]
-trainer_ids = [
+  "ace-trainer-elmer",
+  "ace-trainer-caroll",
+  "veteran-portia",
+  "veteran-sterling",
   "hugh-4-tepig-victory-road",
   "hugh-4-snivy-victory-road",
   "hugh-4-oshawott-victory-road",
@@ -795,12 +901,6 @@ trainer_ids = [
 
 [unova-victory-road]
 nearby = [{ location_id = "unova-victory-road-2", direction = "East" }]
-trainer_ids = [
-  "ace-trainer-elmer",
-  "ace-trainer-caroll",
-  "veteran-portia",
-  "veteran-sterling",
-]
 
 [mistralton-cave]
 nearby = [

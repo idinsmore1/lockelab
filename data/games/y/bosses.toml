@@ -5,7 +5,7 @@
 [leader-viola]
 name = "Viola"
 trainer_class = "Leader"
-location_id = "santalune-city"
+location_id = "santalune-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -30,7 +30,7 @@ moves = ["infestation", "tackle", "harden"]
 [leader-grant]
 name = "Grant"
 trainer_class = "Leader"
-location_id = "cyllage-city"
+location_id = "cyllage-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -55,7 +55,7 @@ moves = ["bite", "stomp", "rock-tomb"]
 [leader-korrina]
 name = "Korrina"
 trainer_class = "Leader"
-location_id = "shalour-city"
+location_id = "shalour-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -86,7 +86,7 @@ moves = ["hone-claws", "flying-press", "roost", "power-up-punch"]
 [leader-ramos]
 name = "Ramos"
 trainer_class = "Leader"
-location_id = "coumarine-city"
+location_id = "coumarine-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -117,7 +117,7 @@ moves = ["take-down", "bulldoze", "grass-knot"]
 [leader-clemont]
 name = "Clemont"
 trainer_class = "Leader"
-location_id = "lumiose-city"
+location_id = "lumiose-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -148,7 +148,7 @@ moves = ["quick-attack", "grass-knot", "thunderbolt", "razor-wind"]
 [leader-valerie]
 name = "Valerie"
 trainer_class = "Leader"
-location_id = "laverre-city"
+location_id = "laverre-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -179,7 +179,7 @@ moves = ["charm", "quick-attack", "swift", "dazzling-gleam"]
 [leader-olympia]
 name = "Olympia"
 trainer_class = "Leader"
-location_id = "anistar-city"
+location_id = "anistar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -210,7 +210,7 @@ moves = ["fake-out", "shadow-ball", "psychic", "disarming-voice"]
 [leader-wulfric]
 name = "Wulfric"
 trainer_class = "Leader"
-location_id = "snowbelle-city"
+location_id = "snowbelle-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -477,7 +477,7 @@ moves = ["pound", "bubble", "growl"]
 [sycamore-1-lumiose]
 name = "Professor Sycamore"
 trainer_class = "Pokémon Professor"
-location_id = "lumiose-city"
+location_id = "sycamore-pokemon-lab"
 boss_category = "story"
 story_order = 4
 notes = "Lumiose City Lab — Kanto Starter Gift Battle"

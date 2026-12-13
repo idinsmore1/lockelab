@@ -245,7 +245,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 15
 [friendly-teacher]
 name = "Friendly Teacher"
 trainer_class = "Teacher"
-location_id = "viridian-city"
+location_id = "post-game-battles"
 [[friendly-teacher.party]]
 pokemon_id = "shedinja"
 level = 100
@@ -351,7 +351,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [friendly-coach]
 name = "Trainer (Speed EVs)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach.party]]
 pokemon_id = "jumpluff"
 level = 1
@@ -398,7 +398,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [friendly-coach-lavender-town-exp-farm]
 name = "Trainer (Attack EVs)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach-lavender-town-exp-farm.party]]
 pokemon_id = "stoutland"
 level = 1
@@ -445,7 +445,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [friendly-coach-11]
 name = "Trainer (Defense EVs)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach-11.party]]
 pokemon_id = "coalossal"
 level = 1
@@ -492,7 +492,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [friendly-coach-12]
 name = "Trainer (Sp. Atk EVs)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach-12.party]]
 pokemon_id = "beautifly"
 level = 1
@@ -539,7 +539,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [friendly-coach-13]
 name = "Trainer (Sp. Def EVs)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach-13.party]]
 pokemon_id = "dustox"
 level = 1
@@ -586,7 +586,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [dumbass-gambler]
 name = "Gambler"
 trainer_class = "Dumbass"
-location_id = "celadon-city"
+location_id = "post-game-battles"
 [[dumbass-gambler.party]]
 pokemon_id = "dusknoir"
 level = 100
@@ -946,7 +946,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [dumbass-creator]
 name = "Creator"
 trainer_class = "Dumbass"
-location_id = "indigo-plateau"
+location_id = "post-game-battles"
 [[dumbass-creator.party]]
 pokemon_id = "gigalith"
 level = 100
@@ -1105,7 +1105,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [friendly-coach-27]
 name = "Trainer (EXP)"
 trainer_class = "Friendly Coach"
-location_id = "lavender-town"
+location_id = "lavender-ev-training"
 [[friendly-coach-27.party]]
 pokemon_id = "audino"
 level = 36
@@ -1158,7 +1158,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-morty]
 name = "Morty (Post-Game)"
 trainer_class = "Leader"
-location_id = "pokemon-tower"
+location_id = "post-game-battles"
 [[leader-morty.party]]
 pokemon_id = "mimikyu-disguised"
 level = 100
@@ -1211,7 +1211,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-misty-cerulean-city-gym]
 name = "Misty (Post-Game)"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "post-game-battles"
 [[leader-misty-cerulean-city-gym.party]]
 pokemon_id = "pikachu-flying"
 level = 100
@@ -1264,7 +1264,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [dumbass-gian]
 name = "Gian"
 trainer_class = "Dumbass"
-location_id = "saffron-city"
+location_id = "post-game-battles"
 [[dumbass-gian.party]]
 pokemon_id = "magearna"
 level = 100
@@ -1317,7 +1317,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-clair-viridian-city-gym]
 name = "Clair (Post-Game)"
 trainer_class = "Leader"
-location_id = "viridian-city"
+location_id = "post-game-battles"
 [[leader-clair-viridian-city-gym.party]]
 pokemon_id = "dragapult"
 level = 100
@@ -1558,7 +1558,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-falkner]
 name = "Falkner (Post-Game)"
 trainer_class = "Leader"
-location_id = "rock-tunnel"
+location_id = "post-game-battles"
 [[leader-falkner.party]]
 pokemon_id = "pidgeot"
 level = 100
@@ -1648,7 +1648,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 0, sp_def = 31, speed = 31 
 [leader-falkner-pewter-museum]
 name = "Falkner"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "pewter-museum"
 [[leader-falkner-pewter-museum.party]]
 pokemon_id = "trumbeak"
 level = 14
@@ -1791,7 +1791,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 31
 [leader-misty-rematch]
 name = "Misty"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "gym-rematches"
 [[leader-misty-rematch.party]]
 pokemon_id = "iron-bundle"
 level = 68
@@ -1950,7 +1950,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-lt-surge-rematch]
 name = "Lt. Surge"
 trainer_class = "Leader"
-location_id = "vermilion-city"
+location_id = "gym-rematches"
 [[leader-lt-surge-rematch.party]]
 pokemon_id = "pawmot"
 level = 68
@@ -2143,7 +2143,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-brock-rematch]
 name = "Brock"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "gym-rematches"
 [[leader-brock-rematch.party]]
 pokemon_id = "iron-boulder"
 level = 68
@@ -2461,7 +2461,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-jasmine-cinnabar-1]
 name = "Jasmine"
 trainer_class = "Leader"
-location_id = "cinnabar-island"
+location_id = "cinnabar-lab"
 [[leader-jasmine-cinnabar-1.party]]
 pokemon_id = "gliscor"
 level = 73
@@ -2514,7 +2514,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-erika-rematch]
 name = "Erika"
 trainer_class = "Leader"
-location_id = "celadon-city"
+location_id = "gym-rematches"
 [[leader-erika-rematch.party]]
 pokemon_id = "meowscarada"
 level = 68
@@ -2899,7 +2899,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 [leader-clair]
 name = "Clair"
 trainer_class = "Leader"
-location_id = "viridian-city"
+location_id = "viridian-gym"
 [[leader-clair.party]]
 pokemon_id = "shuckle"
 level = 81
@@ -3325,7 +3325,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-samantha]
 name = "Samantha"
 trainer_class = "Ace Trainer"
-location_id = "pokemon-tower"
+location_id = "post-game-battles"
 [[ace-trainer-samantha.party]]
 pokemon_id = "torkoal"
 level = 100
@@ -4184,7 +4184,7 @@ ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [ace-trainer-symes]
 name = "Symes"
 trainer_class = "Ace Trainer"
-location_id = "pokemon-tower"
+location_id = "post-game-battles"
 [[ace-trainer-symes.party]]
 pokemon_id = "rillaboom"
 level = 100
@@ -4465,7 +4465,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-runan]
 name = "Runan"
 trainer_class = "Ace Trainer"
-location_id = "pokemon-tower"
+location_id = "post-game-battles"
 [[ace-trainer-runan.party]]
 pokemon_id = "krookodile"
 level = 100
@@ -4688,7 +4688,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [lass-kay]
 name = "Kay"
 trainer_class = "Lass"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[lass-kay.party]]
 pokemon_id = "nuzleaf"
 level = 38
@@ -4707,7 +4707,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [lass-lisa]
 name = "Lisa"
 trainer_class = "Lass"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[lass-lisa.party]]
 pokemon_id = "arboliva"
 level = 39
@@ -4879,7 +4879,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [sailor-dwayne]
 name = "Dwayne"
 trainer_class = "Sailor"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 [[sailor-dwayne.party]]
 pokemon_id = "plusle"
 level = 28
@@ -4898,7 +4898,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [camper-liam]
 name = "Liam"
 trainer_class = "Camper"
-location_id = "pewter-city"
+location_id = "pewter-gym"
 [[camper-liam.party]]
 pokemon_id = "growlithe-hisui"
 level = 11
@@ -5129,7 +5129,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [picnicker-diana]
 name = "Diana"
 trainer_class = "Picnicker"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 [[picnicker-diana.party]]
 pokemon_id = "drednaw"
 level = 22
@@ -5362,7 +5362,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [picnicker-tina]
 name = "Tina"
 trainer_class = "Picnicker"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[picnicker-tina.party]]
 pokemon_id = "breloom"
 level = 37
@@ -5845,7 +5845,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [super-nerd-erik]
 name = "Erik"
 trainer_class = "Super Nerd"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[super-nerd-erik.party]]
 pokemon_id = "ninetales"
 level = 72
@@ -5871,7 +5871,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 [super-nerd-aavery]
 name = "Avery"
 trainer_class = "Super Nerd"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[super-nerd-aavery.party]]
 pokemon_id = "heatmor"
 level = 72
@@ -5904,7 +5904,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 [ace-trainer-derek]
 name = "Derek"
 trainer_class = "Ace Trainer"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[ace-trainer-derek.party]]
 pokemon_id = "zapdos-galar"
 level = 76
@@ -5949,7 +5949,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-zac]
 name = "Zac"
 trainer_class = "Ace Trainer"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[ace-trainer-zac.party]]
 pokemon_id = "cinderace"
 level = 76
@@ -6461,7 +6461,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [professor-oak-postgame-1]
 name = "Oak"
 trainer_class = "Professor"
-location_id = "pallet-town"
+location_id = "post-game-battles"
 [[professor-oak-postgame-1.party]]
 pokemon_id = "tauros"
 level = 100
@@ -6785,7 +6785,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [professor-oak]
 name = "Oak (Rematch)"
 trainer_class = "Professor"
-location_id = "pallet-town"
+location_id = "post-game-battles"
 [[professor-oak.party]]
 pokemon_id = "pidgeot"
 level = 100
@@ -6838,7 +6838,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [burglar-quinn]
 name = "Quinn"
 trainer_class = "Burglar"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[burglar-quinn.party]]
 pokemon_id = "incineroar"
 level = 72
@@ -6864,7 +6864,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [burglar-ramon]
 name = "Ramon"
 trainer_class = "Burglar"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[burglar-ramon.party]]
 pokemon_id = "salazzle"
 level = 74
@@ -6876,7 +6876,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [ace-trainer-lucy]
 name = "Lucy"
 trainer_class = "Ace Trainer"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[ace-trainer-lucy.party]]
 pokemon_id = "lycanroc-midday"
 level = 76
@@ -7005,7 +7005,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [engineer-baily]
 name = "Baily"
 trainer_class = "Engineer"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 [[engineer-baily.party]]
 pokemon_id = "voltorb"
 level = 28
@@ -7351,7 +7351,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [swimmerm-luis]
 name = "Luis"
 trainer_class = "Swimmer♂"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 [[swimmerm-luis.party]]
 pokemon_id = "shellder"
 level = 19
@@ -8010,7 +8010,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [beauty-bridget]
 name = "Bridget"
 trainer_class = "Beauty"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[beauty-bridget.party]]
 pokemon_id = "oddish"
 level = 37
@@ -8043,7 +8043,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [beauty-tamia]
 name = "Tamia"
 trainer_class = "Beauty"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[beauty-tamia.party]]
 pokemon_id = "scovillain"
 level = 35
@@ -8062,7 +8062,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [beauty-lori]
 name = "Lori"
 trainer_class = "Beauty"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[beauty-lori.party]]
 pokemon_id = "exeggutor-alola"
 level = 36
@@ -8338,7 +8338,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [psychic-johan]
 name = "Johan"
 trainer_class = "Psychic"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[psychic-johan.party]]
 pokemon_id = "grumpig"
 level = 53
@@ -8371,7 +8371,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [psychic-tyron]
 name = "Tyron"
 trainer_class = "Psychic"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[psychic-tyron.party]]
 pokemon_id = "mr-mime"
 level = 53
@@ -8390,7 +8390,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [psychic-cameron]
 name = "Cameron"
 trainer_class = "Psychic"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[psychic-cameron.party]]
 pokemon_id = "slowbro"
 level = 54
@@ -8416,7 +8416,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [psychic-preston]
 name = "Preston"
 trainer_class = "Psychic"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[psychic-preston.party]]
 pokemon_id = "bronzong"
 level = 54
@@ -8533,7 +8533,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [juggler-kirk]
 name = "Kirk"
 trainer_class = "Juggler"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[juggler-kirk.party]]
 pokemon_id = "electrode"
 level = 63
@@ -8566,7 +8566,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [juggler-shawn]
 name = "Shawn"
 trainer_class = "Juggler"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[juggler-shawn.party]]
 pokemon_id = "magmortar"
 level = 63
@@ -8597,7 +8597,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [juggler-kayden]
 name = "Kayden"
 trainer_class = "Juggler"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[juggler-kayden.party]]
 pokemon_id = "mr-mime"
 level = 68
@@ -8650,7 +8650,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [juggler-nate]
 name = "Nate"
 trainer_class = "Juggler"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[juggler-nate.party]]
 pokemon_id = "skuntank"
 level = 63
@@ -8669,7 +8669,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [tamer-phil]
 name = "Phil"
 trainer_class = "Tamer"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[tamer-phil.party]]
 pokemon_id = "copperajah"
 level = 62
@@ -8688,7 +8688,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [tamer-edgar]
 name = "Edgar"
 trainer_class = "Tamer"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[tamer-edgar.party]]
 pokemon_id = "arbok"
 level = 62
@@ -9223,7 +9223,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [leader-chuck-saffron-dojo]
 name = "Chuck"
 trainer_class = "Leader"
-location_id = "saffron-city"
+location_id = "fighting-dojo"
 [[leader-chuck-saffron-dojo.party]]
 pokemon_id = "iron-crown"
 level = 36
@@ -9276,7 +9276,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [black-belt-mike]
 name = "Mike"
 trainer_class = "Black Belt"
-location_id = "saffron-city"
+location_id = "fighting-dojo"
 [[black-belt-mike.party]]
 pokemon_id = "hariyama"
 level = 46
@@ -9305,7 +9305,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [black-belt-hideki]
 name = "Hideki"
 trainer_class = "Black Belt"
-location_id = "saffron-city"
+location_id = "fighting-dojo"
 [[black-belt-hideki.party]]
 pokemon_id = "conkeldurr"
 level = 45
@@ -9326,7 +9326,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [black-belt-aaron]
 name = "Aaron"
 trainer_class = "Black Belt"
-location_id = "saffron-city"
+location_id = "fighting-dojo"
 [[black-belt-aaron.party]]
 pokemon_id = "sirfetchd"
 level = 46
@@ -9339,7 +9339,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [black-belt-hitoshi]
 name = "Hitoshi"
 trainer_class = "Black Belt"
-location_id = "saffron-city"
+location_id = "fighting-dojo"
 [[black-belt-hitoshi.party]]
 pokemon_id = "sawk"
 level = 45
@@ -11375,7 +11375,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-mary]
 name = "Mary"
 trainer_class = "Ace Trainer"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[ace-trainer-mary.party]]
 pokemon_id = "weavile"
 level = 43
@@ -11571,7 +11571,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-brock]
 name = "Brock"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "pewter-gym"
 [[leader-brock.party]]
 pokemon_id = "hippopotas"
 level = 13
@@ -11624,7 +11624,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 0 
 [leader-misty]
 name = "Misty"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 [[leader-misty.party]]
 pokemon_id = "politoed"
 level = 27
@@ -11677,7 +11677,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-lt-surge]
 name = "Lt. Surge"
 trainer_class = "Leader"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 [[leader-lt-surge.party]]
 pokemon_id = "rotom-frost"
 level = 35
@@ -11730,7 +11730,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 31
 [leader-erika]
 name = "Erika"
 trainer_class = "Leader"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 [[leader-erika.party]]
 pokemon_id = "ogerpon-cornerstone-mask"
 level = 44
@@ -11783,7 +11783,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-koga]
 name = "Koga"
 trainer_class = "Leader"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 [[leader-koga.party]]
 pokemon_id = "tapu-lele"
 level = 68
@@ -11836,7 +11836,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 31
 [leader-blaine]
 name = "Blaine"
 trainer_class = "Leader"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 [[leader-blaine.party]]
 pokemon_id = "sandy-shocks"
 level = 76
@@ -11889,7 +11889,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [leader-sabrina]
 name = "Sabrina"
 trainer_class = "Leader"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 battle_format = "doubles"
 [[leader-sabrina.party]]
 pokemon_id = "tapu-fini"
@@ -11981,7 +11981,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 [gentleman-tucker]
 name = "Tucker"
 trainer_class = "Gentleman"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 [[gentleman-tucker.party]]
 pokemon_id = "alakazam"
 level = 34
@@ -12185,7 +12185,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [rival-blue-victory-road-1]
 name = "Blue"
 trainer_class = "Rival"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 [[rival-blue-victory-road-1.party]]
 pokemon_id = "zapdos"
 level = 82
@@ -12238,7 +12238,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [rival-blue-victory-road-2]
 name = "Blue"
 trainer_class = "Rival"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 [[rival-blue-victory-road-2.party]]
 pokemon_id = "iron-hands"
 level = 82
@@ -12291,7 +12291,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [rival-blue-victory-road-3]
 name = "Blue"
 trainer_class = "Rival"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 [[rival-blue-victory-road-3.party]]
 pokemon_id = "charizard"
 level = 82
@@ -12803,7 +12803,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [channeler-amanda]
 name = "Amanda"
 trainer_class = "Channeler"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[channeler-amanda.party]]
 pokemon_id = "dusclops"
 level = 54
@@ -12822,7 +12822,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [channeler-stacy]
 name = "Stacy"
 trainer_class = "Channeler"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[channeler-stacy.party]]
 pokemon_id = "armarouge"
 level = 54
@@ -12834,7 +12834,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 [channeler-tasha]
 name = "Tasha"
 trainer_class = "Channeler"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 [[channeler-tasha.party]]
 pokemon_id = "gengar"
 level = 55

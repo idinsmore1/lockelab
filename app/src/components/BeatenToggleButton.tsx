@@ -18,9 +18,9 @@ const CELEBRATION_STARS: Array<[string, string, string, string, string, string]>
 
 const VARIANT_CLASSES = {
   primary: {
-    check: "h-4 w-4",
-    beaten: "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
-    unbeaten: "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-indigo-600 bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+    check: "h-3.5 w-3.5",
+    beaten: "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 shadow-xs transition hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+    unbeaten: "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-indigo-600 bg-indigo-600 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
   },
   calc: {
     check: "h-3 w-3",

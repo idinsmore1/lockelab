@@ -73,11 +73,8 @@ nearby = [
   { location_id = "sinnoh-route-218", direction = "West" },
 ]
 trainer_ids = [
-  "school-kid-harrison",
-  "school-kid-christine",
   "grunt-double-jubilife-city",
 ]
-
 [sinnoh-route-203]
 story_order = 8
 nearby = [
@@ -116,12 +113,6 @@ nearby = [
   { location_id = "oreburgh-mine", direction = "South" },
   { location_id = "sinnoh-route-207", direction = "North" },
 ]
-trainer_ids = [
-  "youngster-jonathon",
-  "youngster-darius",
-  "leader-roark",
-]
-
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -222,21 +213,6 @@ story_order = 18
 
 [eterna-city]
 story_order = 19
-trainer_ids = [
-  "lass-caroline",
-  "aroma-lady-jenna",
-
-  "aroma-lady-angela",
-  "leader-gardenia",
-  "grunt-1-tgeb-1f",
-  "grunt-2-tgeb-1f",
-  "grunt-3-tgeb-2f",
-  "grunt-4-tgeb-2f",
-  "grunt-5-tgeb-3f",
-  "scientist-travon",
-  "jupiter-1-tgeb",
-]
-
 [sinnoh-route-211]
 story_order = 20
 trainer_ids = [
@@ -315,18 +291,6 @@ trainer_ids = [
 
 [hearthome-city]
 story_order = 25
-trainer_ids = [
-  "youngster-donny",
-  "lass-molly",
-  "school-kid-chance",
-  "school-kid-mackenzie",
-
-  "ace-trainer-allen",
-
-  "ace-trainer-catherine",
-  "leader-fantina",
-]
-
 [sinnoh-route-209]
 story_order = 26
 trainer_ids = [
@@ -407,31 +371,8 @@ trainer_ids = [
 [veilstone-city]
 story_order = 31
 trainer_ids = [
-  "black-belt-colby",
-
-  "black-belt-darren",
-  "black-belt-rafael",
-  "black-belt-jeffery",
-  "leader-maylene",
   "grunt-double-veilstone-city",
-
-  "grunt-1-galactic-warehouse",
-  "grunt-2-galactic-warehouse",
-  "grunt-1-tghq",
-  "grunt-2-tghq",
-  "scientist-fredrick",
-  "grunt-3-tghq",
-  "grunt-4-tghq",
-  "grunt-5-tghq",
-
-  "grunt-6-tghq",
-  "scientist-darrius",
-  "grunt-7-tghq",
-  "grunt-8-tghq",
-  "cyrus-2-tghq",
-  "saturn-2-tghq",
 ]
-
 [sinnoh-route-214]
 story_order = 32
 trainer_ids = [
@@ -449,27 +390,8 @@ trainer_ids = [
 [valor-lakefront]
 story_order = 33
 trainer_ids = [
-  "artist-ismael",
-  "beauty-harley",
-  "lass-blythe",
-  "veteran-emanuel",
-  "collector-eugene",
-  "aroma-lady-alison",
-  "school-kid-esteban",
-  "pokefan-meredith",
-  "scientist-emilio",
-  "pokemon-breeder-kaylee",
-  "pi-kendrick",
-  "beauty-gabriella",
-  "gentleman-leonardo",
-  "socialite-rebecca",
-  "cameraman-darryl",
-  "reporter-valerie",
-  "rich-boy-roman",
-  "lady-kylie",
   "grunt-valor-lakefront",
 ]
-
 [sinnoh-route-213]
 story_order = 34
 trainer_ids = [
@@ -494,15 +416,7 @@ trainer_ids = [
   "rival-4-piplup-pastoria-city",
   "rival-4-turtwig-pastoria-city",
   "rival-4-chimchar-pastoria-city",
-  "tuber-jacky",
-  "fisherman-walter",
-  "sailor-damian",
-  "tuber-caitlyn",
-  "fisherman-erick",
-  "sailor-samson",
-  "leader-wake",
 ]
-
 [great-marsh]
 story_order = 36
 
@@ -569,20 +483,7 @@ trainer_ids = [
   "rival-5-piplup-canalave-city",
   "rival-5-turtwig-canalave-city",
   "rival-5-chimchar-canalave-city",
-  "black-belt-ricky",
-  "worker-gary",
-  "worker-jackson",
-
-  "ace-trainer-cesar",
-  "worker-gerardo",
-
-  "black-belt-david",
-
-  "ace-trainer-breanna",
-
-  "leader-byron",
 ]
-
 [iron-island]
 story_order = 42
 trainer_ids = [
@@ -648,18 +549,6 @@ story_order = 46
 name = "Snowpoint City"
 story_order = 47
 is_encounter_area = false
-trainer_ids = [
-  "ace-trainer-anton",
-  "ace-trainer-alicia",
-
-  "ace-trainer-savannah",
-
-  "ace-trainer-sergio",
-  "ace-trainer-brenna",
-  "ace-trainer-isaiah",
-  "leader-candice",
-]
-
 [lake-acuity]
 story_order = 48
 
@@ -667,12 +556,8 @@ story_order = 48
 story_order = 49
 trainer_ids = [
   "grunt-double-spear-pillar",
-
   "mars-and-jupiter-spear-pillar",
-
-  "cyrus-3-distortion-world",
 ]
-
 [sinnoh-route-222]
 story_order = 50
 trainer_ids = [
@@ -694,21 +579,6 @@ trainer_ids = [
 
 [sunyshore-city]
 story_order = 51
-trainer_ids = [
-  "school-kid-tiera",
-  "school-kid-forrest",
-  "guitarist-jerry",
-
-  "poke-kid-meghan",
-
-  "guitarist-lonnie",
-  "ace-trainer-destiny",
-  "guitarist-preston",
-
-  "ace-trainer-zachery",
-  "leader-volkner",
-]
-
 [sinnoh-sea-route-223]
 story_order = 52
 trainer_ids = [
@@ -744,33 +614,16 @@ trainer_ids = [
   "dragon-tamer-ondrej",
   "veteran-edgar",
   "dragon-tamer-clinton",
-  "ace-trainer-micah",
-  "ace-trainer-brandi",
-  "psychic-desiree",
-  "psychic-landon",
-  "black-belt-eddie",
-  "veteran-terrell",
-  "dragon-tamer-joe",
-  "bird-keeper-autumn",
-  "psychic-deandre",
-  "psychic-kendra",
-  "black-belt-willie",
-  "veteran-brenden",
 ]
-
 [sinnoh-pokemon-league]
 story_order = 54
 trainer_ids = [
-  "rival-6-piplup-pokemon-league",
-  "rival-6-turtwig-pokemon-league",
-  "rival-6-chimchar-pokemon-league",
   "elite-four-aaron",
   "elite-four-bertha",
   "elite-four-flint",
   "elite-four-lucian",
   "champion-cynthia",
 ]
-
 # Optional & post-game locations
 
 [fuego-ironworks]
@@ -913,4 +766,203 @@ trainer_ids = [
   "swimmer-glenn",
   "swimmer-sophia",
   "swimmer-sam",
+]
+
+# Sub-locations (Gyms, Facilities, & Story Interiors)
+
+[oreburgh-gym]
+name = "Oreburgh Gym"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-jonathon",
+  "youngster-darius",
+  "leader-roark",
+]
+
+[eterna-gym]
+name = "Eterna Gym"
+is_encounter_area = false
+trainer_ids = [
+  "lass-caroline",
+  "aroma-lady-jenna",
+  "aroma-lady-angela",
+  "leader-gardenia",
+]
+
+[tg-eterna-bldg]
+name = "Team Galactic Eterna Building"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-tgeb-1f",
+  "grunt-2-tgeb-1f",
+  "grunt-3-tgeb-2f",
+  "grunt-4-tgeb-2f",
+  "grunt-5-tgeb-3f",
+  "scientist-travon",
+  "jupiter-1-tgeb",
+]
+
+[hearthome-gym]
+name = "Hearthome Gym"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-donny",
+  "lass-molly",
+  "school-kid-chance",
+  "school-kid-mackenzie",
+  "ace-trainer-allen",
+  "ace-trainer-catherine",
+  "leader-fantina",
+]
+
+[veilstone-gym]
+name = "Veilstone Gym"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-colby",
+  "black-belt-darren",
+  "black-belt-rafael",
+  "black-belt-jeffery",
+  "leader-maylene",
+]
+
+[galactic-hq]
+name = "Team Galactic HQ"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-galactic-warehouse",
+  "grunt-2-galactic-warehouse",
+  "grunt-1-tghq",
+  "grunt-2-tghq",
+  "scientist-fredrick",
+  "grunt-3-tghq",
+  "grunt-4-tghq",
+  "grunt-5-tghq",
+  "grunt-6-tghq",
+  "scientist-darrius",
+  "grunt-7-tghq",
+  "grunt-8-tghq",
+  "cyrus-2-tghq",
+  "saturn-2-tghq",
+]
+
+[pastoria-gym]
+name = "Pastoria Gym"
+is_encounter_area = false
+trainer_ids = [
+  "tuber-jacky",
+  "fisherman-walter",
+  "sailor-damian",
+  "tuber-caitlyn",
+  "fisherman-erick",
+  "sailor-samson",
+  "leader-wake",
+]
+
+[canalave-gym]
+name = "Canalave Gym"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-ricky",
+  "worker-gary",
+  "worker-jackson",
+  "ace-trainer-cesar",
+  "worker-gerardo",
+  "black-belt-david",
+  "ace-trainer-breanna",
+  "leader-byron",
+]
+
+[snowpoint-gym]
+name = "Snowpoint Gym"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-anton",
+  "ace-trainer-alicia",
+  "ace-trainer-savannah",
+  "ace-trainer-sergio",
+  "ace-trainer-brenna",
+  "ace-trainer-isaiah",
+  "leader-candice",
+]
+
+[sunyshore-gym]
+name = "Sunyshore Gym"
+is_encounter_area = false
+trainer_ids = [
+  "school-kid-tiera",
+  "school-kid-forrest",
+  "guitarist-jerry",
+  "poke-kid-meghan",
+  "guitarist-lonnie",
+  "ace-trainer-destiny",
+  "guitarist-preston",
+  "ace-trainer-zachery",
+  "leader-volkner",
+]
+
+[trainers-school]
+name = "Trainers' School"
+is_encounter_area = false
+trainer_ids = [
+  "school-kid-harrison",
+  "school-kid-christine",
+]
+
+[seven-stars-restaurant]
+name = "Seven Stars Restaurant"
+is_encounter_area = false
+trainer_ids = [
+  "artist-ismael",
+  "beauty-harley",
+  "lass-blythe",
+  "veteran-emanuel",
+  "collector-eugene",
+  "aroma-lady-alison",
+  "school-kid-esteban",
+  "pokefan-meredith",
+  "scientist-emilio",
+  "pokemon-breeder-kaylee",
+  "pi-kendrick",
+  "beauty-gabriella",
+  "gentleman-leonardo",
+  "socialite-rebecca",
+  "cameraman-darryl",
+  "reporter-valerie",
+  "rich-boy-roman",
+  "lady-kylie",
+]
+
+[distortion-world]
+name = "Distortion World"
+is_encounter_area = false
+trainer_ids = [
+  "cyrus-3-distortion-world",
+]
+
+[sinnoh-victory-road-postgame]
+name = "Victory Road (Post-Game / Marley)"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-micah",
+  "ace-trainer-brandi",
+  "psychic-desiree",
+  "psychic-landon",
+  "black-belt-eddie",
+  "veteran-terrell",
+  "dragon-tamer-joe",
+  "bird-keeper-autumn",
+  "psychic-deandre",
+  "psychic-kendra",
+  "black-belt-willie",
+  "veteran-brenden",
+]
+
+[pokemon-league-entrance]
+name = "Pokémon League Entrance"
+is_encounter_area = false
+trainer_ids = [
+  "rival-6-piplup-pokemon-league",
+  "rival-6-turtwig-pokemon-league",
+  "rival-6-chimchar-pokemon-league",
 ]

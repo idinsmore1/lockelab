@@ -62,6 +62,12 @@ trainer_ids = [
   "cheren-striaton-snivy",
   "cheren-striaton-tepig",
   "cheren-striaton-oshawott",
+]
+
+[striaton-gym]
+name = "Striaton Gym"
+is_encounter_area = false
+trainer_ids = [
   "waiter-maxwell",
   "waitress-tia",
   "leader-striaton",
@@ -116,6 +122,12 @@ nearby = [
 ]
 trainer_ids = [
   "n-2-nacrene",
+]
+
+[nacrene-gym]
+name = "Nacrene Gym"
+is_encounter_area = false
+trainer_ids = [
   "school-kid-carter",
   "scientist-satomi",
   "school-kid-lydia",
@@ -147,19 +159,6 @@ trainer_ids = [
   "grunt-3-pinwheel-forest",
   "pokemon-ranger-miguel",
   "grunt-4-pinwheel-forest",
-  "clerk-ingrid",
-  "clerk-clemens",
-  "scientist-randall",
-  "clerk-alberta",
-  "clerk-warren",
-  "clerk-ivan",
-  "scientist-samantha",
-  "scientist-steve",
-  "clerk-wade",
-  "janitor-geoff",
-  "dancer-mickey",
-  "dancer-edmond",
-  "dancer-raymond",
 ]
 
 [skyarrow-bridge]
@@ -180,14 +179,45 @@ nearby = [
 ]
 trainer_ids = [
   "grunt-castelia-city",
+  "bianca-castelia-snivy",
+  "bianca-castelia-tepig",
+  "bianca-castelia-oshawott",
+]
+
+[castelia-gym]
+name = "Castelia Gym"
+is_encounter_area = false
+trainer_ids = [
   "harlequin-jack",
   "harlequin-kerry",
   "harlequin-rick",
   "harlequin-louis",
   "leader-burgh",
-  "bianca-castelia-snivy",
-  "bianca-castelia-tepig",
-  "bianca-castelia-oshawott",
+]
+
+[castelia-battle-company]
+name = "Battle Company"
+is_encounter_area = false
+trainer_ids = [
+  "clerk-ingrid",
+  "clerk-clemens",
+  "scientist-randall",
+  "clerk-alberta",
+  "clerk-warren",
+  "clerk-ivan",
+  "scientist-samantha",
+  "scientist-steve",
+  "clerk-wade",
+  "janitor-geoff",
+]
+
+[castelia-dancers]
+name = "Castelia City (Dancers)"
+is_encounter_area = false
+trainer_ids = [
+  "dancer-mickey",
+  "dancer-edmond",
+  "dancer-raymond",
 ]
 
 [unova-route-4]
@@ -238,6 +268,12 @@ trainer_ids = [
   "psychic-low",
   "psychic-perry",
   "psychic-dua",
+]
+
+[relic-castle-plasma]
+name = "Relic Castle (Team Plasma)"
+is_encounter_area = false
+trainer_ids = [
   "grunt-1-relic-castle-b1f",
   "grunt-2-relic-castle-b2f",
   "grunt-3-relic-castle-b2f",
@@ -259,6 +295,12 @@ nearby = [
 trainer_ids = [
   "n-3-nimbasa",
   "grunt-nibassa-city",
+]
+
+[nimbasa-gym]
+name = "Nimbasa Gym"
+is_encounter_area = false
+trainer_ids = [
   "lady-magnolia",
   "rich-boy-cody",
   "rich-boy-rolan",
@@ -314,15 +356,21 @@ nearby = [
 ]
 trainer_ids = [
   "biker-charles",
+  "bianca-4-snivy-driftveil-city",
+  "bianca-4-tepig-driftveil-city",
+  "bianca-4-oshawott-driftveil-city",
+]
+
+[driftveil-gym]
+name = "Driftveil Gym"
+is_encounter_area = false
+trainer_ids = [
   "worker-felix",
   "worker-sterling",
   "worker-don",
   "clerk-isaac",
   "clerk-katie",
   "leader-clay",
-  "bianca-4-snivy-driftveil-city",
-  "bianca-4-tepig-driftveil-city",
-  "bianca-4-oshawott-driftveil-city",
 ]
 
 [cold-storage]
@@ -386,6 +434,10 @@ nearby = [
   { location_id = "chargestone-cave", direction = "East" },
   { location_id = "unova-route-7", direction = "North" },
 ]
+
+[mistralton-gym]
+name = "Mistralton Gym"
+is_encounter_area = false
 trainer_ids = [
   "worker-cliff",
   "worker-brady",
@@ -465,6 +517,10 @@ nearby = [
   { location_id = "dragonspiral-tower", direction = "North" },
   { location_id = "unova-route-8", direction = "East" },
 ]
+
+[icirrus-gym]
+name = "Icirrus Gym"
+is_encounter_area = false
 trainer_ids = [
   "black-belt-grant",
   "battle-girl-miriam",
@@ -544,6 +600,10 @@ nearby = [
   { location_id = "unova-route-10", direction = "North" },
   { location_id = "unova-route-11", direction = "East" },
 ]
+
+[opelucid-gym]
+name = "Opelucid Gym"
+is_encounter_area = false
 trainer_ids = [
   "ace-trainer-webster",
   "ace-trainer-olwen",
@@ -605,6 +665,12 @@ trainer_ids = [
   "elite-four-grimsley",
   "elite-four-caitlin",
   "elite-four-shauntal",
+]
+
+[unova-pokemon-league-rematch]
+name = "Pokémon League (Rematch)"
+is_encounter_area = false
+trainer_ids = [
   "shauntal-2",
   "marshal-2",
   "grimsley-2",

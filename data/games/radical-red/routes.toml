@@ -2692,3 +2692,94 @@ _delete = true
 
 [water-path]
 _delete = true
+
+# Dedicated sub-locations (clear inherited FireRed trainer_ids & add Radical Red sub-locations)
+
+[pewter-gym]
+name = "Pewter Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[cerulean-gym]
+name = "Cerulean Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[vermilion-gym]
+name = "Vermilion Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[celadon-gym]
+name = "Celadon Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[fuchsia-gym]
+name = "Fuchsia Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[saffron-gym]
+name = "Saffron Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[cinnabar-gym]
+name = "Cinnabar Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[viridian-gym]
+name = "Viridian Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[fighting-dojo]
+name = "Fighting Dojo"
+is_encounter_area = false
+trainer_ids = []
+
+[kanto-route-22-rematch]
+name = "Route 22 (Pre-League)"
+is_encounter_area = false
+trainer_ids = []
+
+[gym-rematches]
+name = "Gym Leader Rematches"
+is_encounter_area = false
+trainer_ids = []
+
+[pewter-museum]
+name = "Pewter Museum"
+is_encounter_area = false
+trainer_ids = []
+
+[lavender-ev-training]
+name = "Lavender Town (EV/EXP Training)"
+is_encounter_area = false
+trainer_ids = []
+
+[cinnabar-lab]
+name = "Cinnabar Lab"
+is_encounter_area = false
+trainer_ids = []
+
+[post-game-battles]
+name = "Kanto Post-Game Battles"
+is_encounter_area = false
+trainer_ids = []
+
+# Unused FireRed sub-locations removed in Radical Red
+
+[rocket-warehouse]
+_delete = true
+
+[indigo-plateau-rematch]
+_delete = true
+
+[kanto-vs-seeker-rematches]
+_delete = true
+
+[sevii-vs-seeker-rematches]
+_delete = true

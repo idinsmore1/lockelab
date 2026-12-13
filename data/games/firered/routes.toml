@@ -33,18 +33,6 @@ nearby = [
   { location_id = "kanto-route-22", direction = "West" },
   { location_id = "kanto-route-2", direction = "North" },
 ]
-trainer_ids = [
-  "tamer-cole",
-  "black-belt-kiyo",
-  "tamer-jason",
-  "black-belt-atsushi",
-  "cooltrainer-samuel",
-  "black-belt-takashi",
-  "cooltrainer-yuji",
-  "cooltrainer-warren",
-  "leader-giovanni",
-]
-
 [kanto-route-22]
 story_order = 5
 nearby = [
@@ -55,11 +43,7 @@ trainer_ids = [
   "rival-1-charmander-r22",
   "rival-1-squirtle-r22",
   "rival-1-bulbasaur-r22",
-  "rival-6-charmander-r22",
-  "rival-6-bulbasaur-r22",
-  "rival-6-squirtle-r22",
 ]
-
 [kanto-route-2]
 story_order = 6
 nearby = [
@@ -88,11 +72,6 @@ nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
 ]
-trainer_ids = [
-  "camper-liam",
-  "leader-brock",
-]
-
 [kanto-route-3]
 story_order = 9
 nearby = [
@@ -108,15 +87,7 @@ trainer_ids = [
   "lass-sally",
   "bug-catcher-james",
   "lass-robin",
-  "youngster-ben-2-route-3",
-  "youngster-ben-4-route-3",
-  "bug-catcher-colton-2-route-3",
-  "bug-catcher-colton-3-route-3",
-  "bug-catcher-colton-4-route-3",
-  "lass-janice-2-route-3",
-  "lass-janice-3-route-3",
 ]
-
 [mt-moon]
 story_order = 10
 nearby = [
@@ -159,14 +130,10 @@ nearby = [
 ]
 trainer_ids = [
   "rival-2-bulbasaur-cerulean",
-  "swimmer-luis",
-  "picknicker-diana",
-  "leader-misty",
   "team-rocket-grunt-dig",
   "rival-2-charmander-cerulean",
   "rival-2-squirtle-cerulean",
 ]
-
 [kanto-route-24]
 story_order = 13
 nearby = [
@@ -181,13 +148,7 @@ trainer_ids = [
   "camper-ethan",
   "team-rocket-grunt-nugget-bridge",
   "camper-shane",
-  "youngster-timmy-2-route-24",
-  "youngster-timmy-3-route-24",
-  "youngster-timmy-4-route-24",
-  "lass-reli-2-route-24",
-  "lass-reli-3-route-24",
 ]
-
 [kanto-route-25]
 story_order = 14
 nearby = [{ location_id = "kanto-route-24", direction = "West" }]
@@ -201,15 +162,7 @@ trainer_ids = [
   "camper-flint",
   "youngster-chad",
   "lass-haley",
-  "youngster-chad-2-route-25",
-  "youngster-chad-3-route-25",
-  "youngster-chad-4-route-25",
-  "picnicker-kelsey-2-route-25",
-  "picnicker-kelsey-3-route-25",
-  "picnicker-kelsey-4-route-25",
-  "hiker-franklin-2-route-25",
 ]
-
 [kanto-route-5]
 story_order = 15
 nearby = [
@@ -231,17 +184,7 @@ trainer_ids = [
   "bug-catcher-elijah",
   "picknicker-isabelle",
   "camper-jeff",
-  "camper-ricky-2-route-6",
-  "camper-ricky-3-route-6",
-  "camper-ricky-4-route-6",
-  "camper-jeff-2-route-6",
-  "camper-jeff-3-route-6",
-  "camper-jeff-4-route-6",
-  "picnicker-isabelle-2-route-6",
-  "picnicker-isabelle-3-route-6",
-  "picnicker-isabelle-4-route-6",
 ]
-
 [vermilion-city]
 story_order = 17
 nearby = [
@@ -249,13 +192,6 @@ nearby = [
   { location_id = "ss-anne", direction = "South" },
   { location_id = "kanto-route-11", direction = "East" },
 ]
-trainer_ids = [
-  "sailor-dwayne",
-  "engineer-baily",
-  "gentleman-tucker",
-  "leader-lt-surge",
-]
-
 [ss-anne]
 story_order = 18
 nearby = [{ location_id = "vermilion-city", direction = "North" }]
@@ -299,12 +235,7 @@ trainer_ids = [
   "youngster-yasu",
   "gamer-darian",
   "gamer-dirk",
-  "youngster-yasu-2-route-11",
-  "youngster-yasu-3-route-11",
-  "engineer-bernie-2-route-11",
-  "gamer-darian-2-route-11",
 ]
-
 [digletts-cave]
 story_order = 20
 nearby = [
@@ -328,15 +259,7 @@ trainer_ids = [
   "hiker-alan",
   "hiker-brice",
   "picknicker-caitlin",
-  "picnicker-alicia-2-route-9",
-  "picnicker-alicia-3-route-9",
-  "picnicker-alicia-4-route-9",
-  "hiker-jeremy-2-route-9",
-  "camper-chris-2-route-9",
-  "camper-chris-3-route-9",
-  "camper-chris-4-route-9",
 ]
-
 [kanto-route-10]
 story_order = 22
 nearby = [
@@ -352,13 +275,7 @@ trainer_ids = [
   "hiker-trent",
   "pokemaniac-herman",
   "pokemaniac-mark",
-  "pokemaniac-mark-2-route-10",
-  "pokemaniac-mark-3-route-10",
-  "pokemaniac-herman-2-route-10",
-  "pokemaniac-herman-3-route-10",
-  "hiker-trent-2-route-10",
 ]
-
 [rock-tunnel]
 story_order = 23
 nearby = [
@@ -414,14 +331,7 @@ trainer_ids = [
   "biker-ricardo",
   "gamer-stan",
   "super-nerd-aidan",
-  "lass-megan-2-route-8",
-  "lass-megan-3-route-8",
-  "super-nerd-glenn-2-route-8",
-  "twins-eli-and-anne-2-route-8",
-  "biker-jaren-2-route-8",
-  "gamer-rich-2-route-8",
 ]
-
 [kanto-route-7]
 story_order = 26
 nearby = [
@@ -435,19 +345,6 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
-trainer_ids = [
-  "lass-kay",
-  "beauty-bridget",
-  "cooltrainer-mary",
-  "lass-lisa",
-  "picknicker-tina",
-  "beauty-lori",
-  "beauty-tamia",
-  "leader-erika",
-  "grunt-1-rocket-hideout",
-  "giovanni-1-rocket-hideout",
-]
-
 [pokemon-tower]
 story_order = 28
 nearby = [{ location_id = "lavender-town", direction = "West" }]
@@ -481,26 +378,6 @@ nearby = [
   { location_id = "kanto-route-7", direction = "West" },
   { location_id = "kanto-route-8", direction = "East" },
 ]
-trainer_ids = [
-  "black-belt-hideki",
-  "black-belt-hitoshi",
-  "black-belt-mike",
-  "black-belt-aaron",
-  "black-belt-koichi",
-  "rival-5-charmander-silph-co",
-  "rival-5-bulbasaur-silph-co",
-  "rival-5-squirtle-silph-co",
-  "giovanni-2-silph-co",
-  "psychic-cameron",
-  "psychic-tyron",
-  "channeler-stacy",
-  "psychic-preston",
-  "channeler-amanda",
-  "channeler-tasha",
-  "psychic-johan",
-  "leader-sabrina",
-]
-
 [kanto-route-16]
 story_order = 30
 nearby = [
@@ -515,10 +392,7 @@ trainer_ids = [
   "biker-hideo",
   "biker-ruben",
   "cue-ball-camron",
-  "biker-ruben-2-route-16",
-  "cue-ball-camron-2-route-16",
 ]
-
 [kanto-route-17]
 story_order = 31
 nearby = [
@@ -536,11 +410,7 @@ trainer_ids = [
   "cue-ball-corey",
   "biker-jaxon",
   "biker-william",
-  "biker-jaxon-2-route-17",
-  "cue-ball-isaiah-2-route-17",
-  "cue-ball-corey-2-route-17",
 ]
-
 [kanto-route-18]
 story_order = 32
 nearby = [
@@ -551,10 +421,7 @@ trainer_ids = [
   "bird-keeper-jacob",
   "bird-keeper-wilton",
   "bird-keeper-ramiro",
-  "bird-keeper-jacob-2-route-18",
-  "bird-keeper-jacob-3-route-18",
 ]
-
 [kanto-route-12]
 story_order = 33
 nearby = [
@@ -571,12 +438,7 @@ trainer_ids = [
   "rocker-luca",
   "camper-justin",
   "fisherman-andrew",
-  "fisherman-elliot-2-route-12",
-  "rocker-luca-2-route-12",
-  "young-couple-gia-and-jes-2-route-12",
-  "young-couple-gia-and-jes-3-route-12",
 ]
-
 [kanto-route-13]
 story_order = 34
 nearby = [
@@ -594,14 +456,7 @@ trainer_ids = [
   "bird-keeper-robert",
   "bird-keeper-perry",
   "biker-jared",
-  "beauty-sheila-2-route-13",
-  "bird-keeper-robert-2-route-13",
-  "bird-keeper-robert-3-route-13",
-  "picnicker-susie-2-route-13",
-  "picnicker-susie-3-route-13",
-  "picnicker-susie-4-route-13",
 ]
-
 [kanto-route-14]
 story_order = 35
 nearby = [
@@ -620,13 +475,7 @@ trainer_ids = [
   "biker-malik",
   "biker-isaac",
   "biker-lukas",
-  "biker-lukas-2-route-14",
-  "bird-keeper-benny-2-route-14",
-  "bird-keeper-benny-3-route-14",
-  "bird-keeper-marlon-2-route-14",
-  "bird-keeper-marlon-3-route-14",
 ]
-
 [kanto-route-15]
 story_order = 36
 nearby = [
@@ -645,16 +494,7 @@ trainer_ids = [
   "bird-keeper-chester",
   "bird-keeper-edwin",
   "picknicker-yazmin",
-  "bird-keeper-chester-2-route-15",
-  "bird-keeper-chester-3-route-15",
-  "picnicker-becky-2-route-15",
-  "picnicker-becky-3-route-15",
-  "picnicker-becky-4-route-15",
-  "crush-kin-ron-mya-2-route-15",
-  "crush-kin-ron-mya-3-route-15",
-  "crush-kin-ron-mya-4-route-15",
 ]
-
 [fuchsia-city]
 story_order = 37
 nearby = [
@@ -663,16 +503,6 @@ nearby = [
   { location_id = "kanto-safari-zone", direction = "North" },
   { location_id = "kanto-sea-route-19", direction = "South" },
 ]
-trainer_ids = [
-  "juggler-nate",
-  "juggler-kayden",
-  "juggler-kirk",
-  "tamer-edgar",
-  "tamer-phil",
-  "juggler-shawn",
-  "leader-koga",
-]
-
 [kanto-safari-zone]
 story_order = 38
 nearby = [{ location_id = "fuchsia-city", direction = "South" }]
@@ -699,11 +529,7 @@ trainer_ids = [
   "swimmer-alice",
   "swimmer-anya",
   "swimmer-connie",
-  "swimmer-matthew-2-route-19",
-  "swimmer-tony-2-route-19",
-  "swimmer-alice-2-route-19",
 ]
-
 [kanto-sea-route-20]
 story_order = 41
 nearby = [
@@ -722,12 +548,7 @@ trainer_ids = [
   "swimmer-dean",
   "picknicker-missy",
   "swimmer-melissa",
-  "swimmer-darrin-2-route-20",
-  "swimmer-melissa-2-route-20",
-  "picnicker-missy-2-route-20",
-  "picnicker-missy-3-route-20",
 ]
-
 [seafoam-islands]
 story_order = 42
 nearby = [{ location_id = "kanto-sea-route-20", direction = "Outside" }]
@@ -739,17 +560,6 @@ nearby = [
   { location_id = "pokemon-mansion", direction = "Inside" },
   { location_id = "kanto-sea-route-21", direction = "North" },
 ]
-trainer_ids = [
-  "burglar-quinn",
-  "super-nerd-erik",
-  "super-nerd-avery",
-  "burglar-ramon",
-  "super-nerd-derek",
-  "burglar-dusty",
-  "super-nerd-zac",
-  "leader-blaine",
-]
-
 [pokemon-mansion]
 story_order = 44
 nearby = [{ location_id = "cinnabar-island", direction = "Outside" }]
@@ -779,12 +589,7 @@ trainer_ids = [
   "sis-and-bro-lil-ian",
   "fisherman-ronald",
   "fisherman-wade",
-  "swimmer-jack-2-route-21",
-  "fisherman-wade-2-route-21-north",
-  "sis-and-bro-lil-ian-2-route-21-north",
-  "sis-and-bro-lil-ian-3-route-21-north",
 ]
-
 [one-island]
 story_order = 46
 nearby = [
@@ -811,19 +616,7 @@ trainer_ids = [
   "swimmer-finn-one-island-kindle-road",
   "swimmer-maria-one-island-kindle-road",
   "fisherman-tommy-one-island-kindle-road",
-  "crush-girl-sharon-2-one-island-kindle-road",
-  "crush-girl-sharon-3-one-island-kindle-road",
-  "swimmer-finn-2-one-island-kindle-road",
-  "crush-girl-tanya-2-one-island-kindle-road",
-  "crush-girl-tanya-3-one-island-kindle-road",
-  "black-belt-shea-2-one-island-kindle-road",
-  "black-belt-shea-3-one-island-kindle-road",
-  "black-belt-hugh-2-one-island-kindle-road",
-  "black-belt-hugh-3-one-island-kindle-road",
-  "crush-kin-mik-and-kia-2-one-island-kindle-road",
-  "crush-kin-mik-and-kia-3-one-island-kindle-road",
 ]
-
 [mt-ember]
 story_order = 48
 nearby = [{ location_id = "kindle-road", direction = "South" }]
@@ -866,10 +659,7 @@ trainer_ids = [
   "swimmer-tisha",
   "tuber-amira",
   "aroma-lady-nikki",
-  "tuber-amira-2-three-island-bond-bridge",
-  "twins-joy-meg-2-three-island-bond-bridge",
 ]
-
 [berry-forest]
 story_order = 52
 nearby = [{ location_id = "bond-bridge", direction = "East" }]
@@ -917,15 +707,7 @@ trainer_ids = [
   "champion-blue-charmander",
   "champion-blue-squirtle",
   "champion-blue-bulbasaur",
-  "lorelei-2",
-  "bruno-2",
-  "agatha-2",
-  "lance-2",
-  "rival-champ-2-bulbasaur",
-  "rival-champ-2-charmander",
-  "rival-champ-2-squirtle",
 ]
-
 [cerulean-cave]
 nearby = [{ location_id = "cerulean-city", direction = "South" }]
 
@@ -956,25 +738,14 @@ trainer_ids = [
   "grunt-1-49-five-island-meadow",
   "grunt-2-50-five-island-meadow",
   "grunt-3-51-five-island-meadow",
-  "grunt-1-42-five-island-rocket-warehouse",
-  "grunt-1-47-five-island-rocket-warehouse",
-  "grunt-2-48-five-island-rocket-warehouse",
-  "team-rocket-admin-five-island-rocket-warehouse",
-  "team-rocket-admin-2-five-island-rocket-warehouse",
-  "scientist-gideon-five-island-rocket-warehouse",
 ]
-
 [memorial-pillar]
 nearby = [{ location_id = "five-isle-meadow", direction = "North" }]
 trainer_ids = [
   "bird-keeper-milo-five-island-memorial-pillar",
   "bird-keeper-chaz-five-island-memorial-pillar",
   "bird-keeper-harold-five-island-memorial-pillar",
-  "bird-keeper-milo-2-five-island-memorial-pillar",
-  "bird-keeper-chaz-2-five-island-memorial-pillar",
-  "bird-keeper-harold-2-five-island-memorial-pillar",
 ]
-
 [water-labyrinth]
 nearby = [
   { location_id = "five-island", direction = "South" },
@@ -982,9 +753,7 @@ nearby = [
 ]
 trainer_ids = [
   "pokemon-breeder-alize-five-island-water-labyrinth",
-  "pokemon-breeder-alize-2-five-island-water-labyrinth",
 ]
-
 [resort-gorgeous]
 nearby = [
   { location_id = "water-labyrinth", direction = "South" },
@@ -998,10 +767,7 @@ trainer_ids = [
   "youngster-destin-five-island-resort-gorgeous",
   "painter-daisy-five-island-resort-gorgeous",
   "swimmer-toby-five-island-resort-gorgeous",
-  "painter-rayna-2-five-island-resort-gorgeous",
-  "youngster-destin-2-five-island-resort-gorgeous",
 ]
-
 [lost-cave]
 nearby = [{ location_id = "resort-gorgeous", direction = "Outside" }]
 trainer_ids = [
@@ -1018,9 +784,7 @@ trainer_ids = [
   "swimmer-mymo-six-island-outcast-island",
   "fisherman-tylor",
   "grunt-1-46-six-island-outcast-island",
-  "swimmer-nicole-2-six-island-outcast-island",
 ]
-
 [green-path]
 nearby = [
   { location_id = "outcast-island", direction = "North" },
@@ -1028,9 +792,7 @@ nearby = [
 ]
 trainer_ids = [
   "psychic-jaclyn-six-island-green-path",
-  "psychic-jaclyn-2-six-island-green-path",
 ]
-
 [water-path]
 nearby = [
   { location_id = "green-path", direction = "West" },
@@ -1044,10 +806,7 @@ trainer_ids = [
   "swimmer-samir-six-island-water-path",
   "twins-miu-mia-six-island-water-path",
   "aroma-lady-rose-six-island-water-path",
-  "swimmer-samir-2-six-island-water-path",
-  "hiker-earl-2-six-island-water-path",
 ]
-
 [pattern-bush]
 nearby = [{ location_id = "water-path", direction = "Outside" }]
 trainer_ids = [
@@ -1073,10 +832,7 @@ trainer_ids = [
   "ruin-maniac-stanly-six-island-ruin-valley",
   "ruin-maniac-foster-six-island-ruin-valley",
   "ruin-maniac-larry-six-island-ruin-valley",
-  "ruin-maniac-larry-2-six-island-ruin-valley",
-  "pokemaniac-hector-2-six-island-ruin-valley",
 ]
-
 [canyon-entrance]
 nearby = [{ location_id = "sevault-canyon", direction = "South" }]
 trainer_ids = [
@@ -1085,11 +841,7 @@ trainer_ids = [
   "pokemon-ranger-nicolas-seven-island-sevault-canyon-entrance",
   "pokemon-ranger-madeline-seven-island-sevault-canyon-entrance",
   "young-couple-eve-and-jon-seven-island-sevault-canyon-entrance",
-  "pokemon-ranger-nicolas-2-seven-island-sevault-canyon-entrance",
-  "pokemon-ranger-madeline-2-seven-island-sevault-canyon-entrance",
-  "juggler-mason-2-seven-island-sevault-canyon-entrance",
 ]
-
 [sevault-canyon]
 nearby = [
   { location_id = "canyon-entrance", direction = "North" },
@@ -1103,15 +855,7 @@ trainer_ids = [
   "crush-girl-cyndy-seven-island-sevault-canyon",
   "cooltrainer-leroy-seven-island-sevault-canyon",
   "cooltrainer-michelle-seven-island-sevault-canyon",
-  "crush-girl-cyndy-2-seven-island-sevault-canyon",
-  "tamer-evan-2-seven-island-sevault-canyon",
-  "pokemon-ranger-jackson-2-seven-island-sevault-canyon",
-  "pokemon-ranger-katelyn-2-seven-island-sevault-canyon",
-  "cooltrainer-leroy-2-seven-island-sevault-canyon",
-  "cooltrainer-michelle-2-seven-island-sevault-canyon",
-  "cool-couple-lex-nya-2-seven-island-sevault-canyon",
 ]
-
 [tanoby-ruins]
 nearby = [{ location_id = "sevault-canyon", direction = "North" }]
 trainer_ids = [
@@ -1125,6 +869,7 @@ trainer_ids = [
 name = "Rocket Hideout"
 is_encounter_area = false
 trainer_ids = [
+  "grunt-1-rocket-hideout",
   "grunt-2-rocket-hideout",
   "grunt-3-rocket-hideout",
   "grunt-4-rocket-hideout",
@@ -1136,8 +881,8 @@ trainer_ids = [
   "grunt-10-rocket-hideout",
   "grunt-11-rocket-hideout",
   "grunt-12-rocket-hideout",
+  "giovanni-1-rocket-hideout",
 ]
-
 [silph-co]
 name = "Silph Co."
 is_encounter_area = false
@@ -1172,12 +917,295 @@ trainer_ids = [
   "scientist-travis",
   "grunt-18-silph-co-11f",
   "grunt-19-silph-co-11f",
+  "rival-5-charmander-silph-co",
+  "rival-5-bulbasaur-silph-co",
+  "rival-5-squirtle-silph-co",
+  "giovanni-2-silph-co",
 ]
-
 [trainer-tower]
 trainer_ids = [
   "psychic-rodette-seven-island-trainer-tower",
   "psychic-dario-seven-island-trainer-tower",
+]
+
+[pewter-gym]
+name = "Pewter Gym"
+is_encounter_area = false
+trainer_ids = [
+  "camper-liam",
+  "leader-brock",
+]
+
+[cerulean-gym]
+name = "Cerulean Gym"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-luis",
+  "picknicker-diana",
+  "leader-misty",
+]
+
+[vermilion-gym]
+name = "Vermilion Gym"
+is_encounter_area = false
+trainer_ids = [
+  "sailor-dwayne",
+  "engineer-baily",
+  "gentleman-tucker",
+  "leader-lt-surge",
+]
+
+[celadon-gym]
+name = "Celadon Gym"
+is_encounter_area = false
+trainer_ids = [
+  "lass-kay",
+  "beauty-bridget",
+  "cooltrainer-mary",
+  "lass-lisa",
+  "picknicker-tina",
+  "beauty-lori",
+  "beauty-tamia",
+  "leader-erika",
+]
+
+[fuchsia-gym]
+name = "Fuchsia Gym"
+is_encounter_area = false
+trainer_ids = [
+  "juggler-nate",
+  "juggler-kayden",
+  "juggler-kirk",
+  "tamer-edgar",
+  "tamer-phil",
+  "juggler-shawn",
+  "leader-koga",
+]
+
+[saffron-gym]
+name = "Saffron Gym"
+is_encounter_area = false
+trainer_ids = [
+  "psychic-cameron",
+  "psychic-tyron",
+  "channeler-stacy",
+  "psychic-preston",
+  "channeler-amanda",
+  "channeler-tasha",
+  "psychic-johan",
+  "leader-sabrina",
+]
+
+[cinnabar-gym]
+name = "Cinnabar Gym"
+is_encounter_area = false
+trainer_ids = [
+  "burglar-quinn",
+  "super-nerd-erik",
+  "super-nerd-avery",
+  "burglar-ramon",
+  "super-nerd-derek",
+  "burglar-dusty",
+  "super-nerd-zac",
+  "leader-blaine",
+]
+
+[viridian-gym]
+name = "Viridian Gym"
+is_encounter_area = false
+trainer_ids = [
+  "tamer-cole",
+  "black-belt-kiyo",
+  "tamer-jason",
+  "black-belt-atsushi",
+  "cooltrainer-samuel",
+  "black-belt-takashi",
+  "cooltrainer-yuji",
+  "cooltrainer-warren",
+  "leader-giovanni",
+]
+
+[fighting-dojo]
+name = "Fighting Dojo"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-hideki",
+  "black-belt-hitoshi",
+  "black-belt-mike",
+  "black-belt-aaron",
+  "black-belt-koichi",
+]
+
+[kanto-route-22-rematch]
+name = "Route 22 (Pre-League)"
+is_encounter_area = false
+trainer_ids = [
+  "rival-6-charmander-r22",
+  "rival-6-bulbasaur-r22",
+  "rival-6-squirtle-r22",
+]
+
+[rocket-warehouse]
+name = "Rocket Warehouse"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-42-five-island-rocket-warehouse",
+  "grunt-1-47-five-island-rocket-warehouse",
+  "grunt-2-48-five-island-rocket-warehouse",
+  "team-rocket-admin-five-island-rocket-warehouse",
+  "team-rocket-admin-2-five-island-rocket-warehouse",
+  "scientist-gideon-five-island-rocket-warehouse",
+]
+
+[indigo-plateau-rematch]
+name = "Indigo Plateau (Rematch)"
+is_encounter_area = false
+trainer_ids = [
+  "lorelei-2",
+  "bruno-2",
+  "agatha-2",
+  "lance-2",
+  "rival-champ-2-bulbasaur",
+  "rival-champ-2-charmander",
+  "rival-champ-2-squirtle",
+]
+
+[kanto-vs-seeker-rematches]
+name = "Kanto VS Seeker Rematches"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-ben-2-route-3",
+  "youngster-ben-4-route-3",
+  "bug-catcher-colton-2-route-3",
+  "bug-catcher-colton-3-route-3",
+  "bug-catcher-colton-4-route-3",
+  "lass-janice-2-route-3",
+  "lass-janice-3-route-3",
+  "youngster-timmy-2-route-24",
+  "youngster-timmy-3-route-24",
+  "youngster-timmy-4-route-24",
+  "lass-reli-2-route-24",
+  "lass-reli-3-route-24",
+  "youngster-chad-2-route-25",
+  "youngster-chad-3-route-25",
+  "youngster-chad-4-route-25",
+  "picnicker-kelsey-2-route-25",
+  "picnicker-kelsey-3-route-25",
+  "picnicker-kelsey-4-route-25",
+  "hiker-franklin-2-route-25",
+  "camper-ricky-2-route-6",
+  "camper-ricky-3-route-6",
+  "camper-ricky-4-route-6",
+  "camper-jeff-2-route-6",
+  "camper-jeff-3-route-6",
+  "camper-jeff-4-route-6",
+  "picnicker-isabelle-2-route-6",
+  "picnicker-isabelle-3-route-6",
+  "picnicker-isabelle-4-route-6",
+  "youngster-yasu-2-route-11",
+  "youngster-yasu-3-route-11",
+  "engineer-bernie-2-route-11",
+  "gamer-darian-2-route-11",
+  "picnicker-alicia-2-route-9",
+  "picnicker-alicia-3-route-9",
+  "picnicker-alicia-4-route-9",
+  "hiker-jeremy-2-route-9",
+  "camper-chris-2-route-9",
+  "camper-chris-3-route-9",
+  "camper-chris-4-route-9",
+  "pokemaniac-mark-2-route-10",
+  "pokemaniac-mark-3-route-10",
+  "pokemaniac-herman-2-route-10",
+  "pokemaniac-herman-3-route-10",
+  "hiker-trent-2-route-10",
+  "lass-megan-2-route-8",
+  "lass-megan-3-route-8",
+  "super-nerd-glenn-2-route-8",
+  "twins-eli-and-anne-2-route-8",
+  "biker-jaren-2-route-8",
+  "gamer-rich-2-route-8",
+  "biker-ruben-2-route-16",
+  "cue-ball-camron-2-route-16",
+  "biker-jaxon-2-route-17",
+  "cue-ball-isaiah-2-route-17",
+  "cue-ball-corey-2-route-17",
+  "bird-keeper-jacob-2-route-18",
+  "bird-keeper-jacob-3-route-18",
+  "fisherman-elliot-2-route-12",
+  "rocker-luca-2-route-12",
+  "young-couple-gia-and-jes-2-route-12",
+  "young-couple-gia-and-jes-3-route-12",
+  "beauty-sheila-2-route-13",
+  "bird-keeper-robert-2-route-13",
+  "bird-keeper-robert-3-route-13",
+  "picnicker-susie-2-route-13",
+  "picnicker-susie-3-route-13",
+  "picnicker-susie-4-route-13",
+  "biker-lukas-2-route-14",
+  "bird-keeper-benny-2-route-14",
+  "bird-keeper-benny-3-route-14",
+  "bird-keeper-marlon-2-route-14",
+  "bird-keeper-marlon-3-route-14",
+  "bird-keeper-chester-2-route-15",
+  "bird-keeper-chester-3-route-15",
+  "picnicker-becky-2-route-15",
+  "picnicker-becky-3-route-15",
+  "picnicker-becky-4-route-15",
+  "crush-kin-ron-mya-2-route-15",
+  "crush-kin-ron-mya-3-route-15",
+  "crush-kin-ron-mya-4-route-15",
+  "swimmer-matthew-2-route-19",
+  "swimmer-tony-2-route-19",
+  "swimmer-alice-2-route-19",
+  "swimmer-darrin-2-route-20",
+  "swimmer-melissa-2-route-20",
+  "picnicker-missy-2-route-20",
+  "picnicker-missy-3-route-20",
+  "swimmer-jack-2-route-21",
+  "fisherman-wade-2-route-21-north",
+  "sis-and-bro-lil-ian-2-route-21-north",
+  "sis-and-bro-lil-ian-3-route-21-north",
+]
+
+[sevii-vs-seeker-rematches]
+name = "Sevii Islands VS Seeker Rematches"
+is_encounter_area = false
+trainer_ids = [
+  "crush-girl-sharon-2-one-island-kindle-road",
+  "crush-girl-sharon-3-one-island-kindle-road",
+  "swimmer-finn-2-one-island-kindle-road",
+  "crush-girl-tanya-2-one-island-kindle-road",
+  "crush-girl-tanya-3-one-island-kindle-road",
+  "black-belt-shea-2-one-island-kindle-road",
+  "black-belt-shea-3-one-island-kindle-road",
+  "black-belt-hugh-2-one-island-kindle-road",
+  "black-belt-hugh-3-one-island-kindle-road",
+  "crush-kin-mik-and-kia-2-one-island-kindle-road",
+  "crush-kin-mik-and-kia-3-one-island-kindle-road",
+  "tuber-amira-2-three-island-bond-bridge",
+  "twins-joy-meg-2-three-island-bond-bridge",
+  "bird-keeper-milo-2-five-island-memorial-pillar",
+  "bird-keeper-chaz-2-five-island-memorial-pillar",
+  "bird-keeper-harold-2-five-island-memorial-pillar",
+  "pokemon-breeder-alize-2-five-island-water-labyrinth",
+  "painter-rayna-2-five-island-resort-gorgeous",
+  "youngster-destin-2-five-island-resort-gorgeous",
+  "swimmer-nicole-2-six-island-outcast-island",
+  "psychic-jaclyn-2-six-island-green-path",
+  "swimmer-samir-2-six-island-water-path",
+  "hiker-earl-2-six-island-water-path",
+  "ruin-maniac-larry-2-six-island-ruin-valley",
+  "pokemaniac-hector-2-six-island-ruin-valley",
+  "pokemon-ranger-nicolas-2-seven-island-sevault-canyon-entrance",
+  "pokemon-ranger-madeline-2-seven-island-sevault-canyon-entrance",
+  "juggler-mason-2-seven-island-sevault-canyon-entrance",
+  "crush-girl-cyndy-2-seven-island-sevault-canyon",
+  "tamer-evan-2-seven-island-sevault-canyon",
+  "pokemon-ranger-jackson-2-seven-island-sevault-canyon",
+  "pokemon-ranger-katelyn-2-seven-island-sevault-canyon",
+  "cooltrainer-leroy-2-seven-island-sevault-canyon",
+  "cooltrainer-michelle-2-seven-island-sevault-canyon",
+  "cool-couple-lex-nya-2-seven-island-sevault-canyon",
   "psychic-dario-2-seven-island-trainer-tower",
   "psychic-rodette-2-seven-island-trainer-tower",
 ]

@@ -491,9 +491,19 @@ describe("getTrainerRouteQueue", () => {
     });
 
     const oreburghQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-roark");
-    expect(oreburghQueue?.title).toBe("Oreburgh City");
+    expect(oreburghQueue?.title).toBe("Oreburgh Gym");
     expect(oreburghQueue?.trainerIds).toContain("leader-roark");
     expect(oreburghQueue?.trainerIds.length).toBeGreaterThan(1);
+
+    const veilstoneGymQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-maylene");
+    expect(veilstoneGymQueue?.title).toBe("Veilstone Gym");
+    expect(veilstoneGymQueue?.trainerIds).toHaveLength(5);
+    expect(veilstoneGymQueue?.trainerIds).not.toContain("cyrus-2-tghq");
+
+    const galacticHqQueue = getTrainerRouteQueue(platinumBundle, dex, run, "cyrus-2-tghq");
+    expect(galacticHqQueue?.title).toBe("Team Galactic HQ");
+    expect(galacticHqQueue?.trainerIds).toContain("saturn-2-tghq");
+    expect(galacticHqQueue?.trainerIds).not.toContain("leader-maylene");
 
     const e4Queue = getTrainerRouteQueue(platinumBundle, dex, run, "elite-four-aaron");
     expect(e4Queue?.title).toBe("Elite Four & Champion");

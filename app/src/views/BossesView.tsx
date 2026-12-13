@@ -203,8 +203,11 @@ function BossesViewImpl({
           <Card compact={isCompact} className={isCompact ? "!px-3.5 !py-2.5" : "!px-4 !py-3"}>
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Boss Gauntlet</h2>
-                <StatusPill tone="indigo" size="xs" className="tabular-nums">
+                <StatusPill
+                  tone="indigo"
+                  size="sm"
+                  className={`tabular-nums ${isCompact ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm font-bold"}`}
+                >
                   {defeatedShownCount} / {displayedBosses.length} defeated
                 </StatusPill>
                 {hasStarterPlaceholderRivals && (
@@ -238,7 +241,7 @@ function BossesViewImpl({
           </Card>
 
           {/* Concept B: Split Chronological Rail + Sticky Boss Prep Inspector */}
-          <div className={`grid grid-cols-1 md:grid-cols-[minmax(265px,0.88fr)_minmax(0,1.45fr)] md:items-start ${isCompact ? "gap-3" : "gap-4 xl:gap-5"}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-[minmax(250px,0.78fr)_minmax(0,1.55fr)] md:items-start ${isCompact ? "gap-3" : "gap-3.5 xl:gap-4"}`}>
             {/* Left Pane: Strict Top-to-Bottom Gauntlet Rail with Trainer Sprites */}
             <div className={`${mobileDetailOpen ? "hidden md:block" : "block"} overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs`}>
               {visibleRailBosses.length === 0 ? (
@@ -465,15 +468,15 @@ function BossInspectorPane({
   }, [trainer.party]);
 
   return (
-    <div className={isCompact ? "space-y-3" : "space-y-4"}>
-      <Card compact={isCompact}>
-        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-20 w-20 sm:h-24 sm:w-24" />
-            <div className="min-w-0 space-y-1.5">
+    <div className={isCompact ? "space-y-2" : "space-y-2.5"}>
+      <Card compact className="!px-3.5 !py-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-14 w-14 sm:h-16 sm:w-16" />
+            <div className="min-w-0 space-y-1">
               <div>
-                <div className="flex items-center gap-1.5">
-                  <h2 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"}`}>
+                <div className="flex items-center gap-1">
+                  <h2 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                     {displayName}
                   </h2>
                   <button
@@ -481,37 +484,37 @@ function BossInspectorPane({
                     onClick={() => onOpenTab("trainer", trainerId, tabLabel)}
                     title={`Open ${displayName} in a dedicated tab`}
                     aria-label={`Open ${displayName} in a dedicated tab`}
-                    className={`inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 ${FOCUS_RING}`}
+                    className={`inline-flex cursor-pointer items-center justify-center rounded-md p-0.5 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 ${FOCUS_RING}`}
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
                 {(trainerLocation || locationSub) && (
-                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <div className="flex items-center gap-1 text-xs text-slate-500">
+                    <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
                     {trainerLocation?.isNavigable ? (
                       <button
                         type="button"
                         onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
-                        className={`cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
+                        className={`truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
                       >
                         {locationSub && locationSub !== trainerLocation.name ? `${locationSub} (${trainerLocation.name})` : trainerLocation.name}
                       </button>
                     ) : (
-                      <span className="font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
+                      <span className="truncate font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {specialtyTypeSlug && specialtyTypeName ? (
                   <TypeBadge type={specialtyTypeSlug} onClick={() => onOpenTab("type", specialtyTypeSlug, specialtyTypeName)} />
                 ) : (
                   <span
                     style={{ backgroundColor: typeStyle.badgeBg, textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}
-                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase"
+                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase"
                   >
                     {formatBossSpecialty(trainer)}
                   </span>
@@ -523,7 +526,7 @@ function BossInspectorPane({
                         ? "Enforced by your run's level cap rules"
                         : "Highest Pokémon level (not an enforced level cap)"
                     }
-                    className={`inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs tabular-nums ${
+                    className={`inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-[11px] tabular-nums ${
                       levelBadge.kind === "cap"
                         ? "border-indigo-200 bg-indigo-50/70 font-extrabold text-indigo-950"
                         : "border-slate-200 bg-slate-50 font-bold text-slate-700"
@@ -538,7 +541,7 @@ function BossInspectorPane({
                 {isNext && <StatusPill tone="indigo" size="xs"><Shield className="h-3 w-3" />Up Next</StatusPill>}
                 {trainer.badge_number !== null && <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{trainer.badge_number}</StatusPill>}
                 {battleFormatLabel && (
-                  <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">
+                  <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800">
                     {battleFormatLabel}
                   </span>
                 )}
@@ -551,7 +554,7 @@ function BossInspectorPane({
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className={`inline-flex min-h-[38px] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 sm:flex-none ${FOCUS_RING}`}
+                className={`inline-flex h-8 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:flex-none ${FOCUS_RING}`}
               >
                 <Calculator className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                 <span>Calc vs Boss</span>
@@ -562,7 +565,7 @@ function BossInspectorPane({
         </div>
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-2.5 flex flex-col gap-2 border-t border-slate-100 pt-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Winning Team:</span>
               {loggedMembers.length > 0 ? loggedMembers.map(({ locId, rec }) => {
@@ -588,7 +591,7 @@ function BossInspectorPane({
             <button
               type="button"
               onClick={() => onEditBossTeam(trainerId)}
-              className={`inline-flex cursor-pointer items-center gap-1 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}
+              className={`inline-flex cursor-pointer items-center gap-1 self-start rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}
             >
               <Pencil className="h-3 w-3" aria-hidden="true" />
               <span>{loggedMembers.length > 0 ? "Edit team" : "Log team"}</span>
@@ -597,9 +600,9 @@ function BossInspectorPane({
         )}
       </Card>
 
-      <section className={isCompact ? "space-y-2" : "space-y-2.5"}>
+      <section className="space-y-1.5">
         <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+          <h3 className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
             Opponent Party ({trainer.party.length})
           </h3>
         </div>
@@ -608,10 +611,10 @@ function BossInspectorPane({
             No party data available for this boss.
           </Card>
         ) : (
-          <div className={`grid grid-cols-1 xl:grid-cols-2 ${isCompact ? "gap-2.5" : "gap-3.5"}`}>
+          <div className={`grid grid-cols-1 lg:grid-cols-2 ${isCompact ? "gap-2" : "gap-2.5"}`}>
             {trainer.party.map((mon, idx) => (
               <PartyPokemonCard
-                key={`${mon.pokemon_id}-${idx}`}
+                key={`${trainerId}-${mon.pokemon_id}-${idx}`}
                 mon={mon}
                 bundle={bundle}
                 isCompact={isCompact}

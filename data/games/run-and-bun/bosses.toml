@@ -7,7 +7,7 @@ boss_order = 1
 badge_number = 1
 level_cap = 21
 specialty_type = "fighting"
-location_id = "dewford-town"
+location_id = "dewford-gym"
 notes = "Dewford Gym Leader — Knuckle Badge (Gym 1 in Run & Bun)"
 
 [leader-roxanne]
@@ -17,7 +17,7 @@ boss_order = 2
 badge_number = 2
 level_cap = 25
 specialty_type = "rock"
-location_id = "rustboro-city"
+location_id = "rustboro-gym"
 notes = "Rustboro Gym Leader — Stone Badge (Gym 2 in Run & Bun)"
 
 [leader-wattson]
@@ -27,7 +27,7 @@ boss_order = 3
 badge_number = 3
 level_cap = 35
 specialty_type = "electric"
-location_id = "mauville-city"
+location_id = "mauville-gym"
 notes = "Mauville Gym Leader — Dynamo Badge"
 
 [trainer-rival-cycling-road-sceptile]
@@ -70,7 +70,7 @@ boss_order = 7
 badge_number = 4
 level_cap = 42
 specialty_type = "normal"
-location_id = "petalburg-city"
+location_id = "petalburg-gym"
 notes = "Petalburg Gym Leader — Balance Badge (Gym 4 in Run & Bun)"
 
 [winstrate-vito-fallarbor]
@@ -104,7 +104,7 @@ boss_order = 11
 badge_number = 5
 level_cap = 58
 specialty_type = "fire"
-location_id = "lavaridge-town"
+location_id = "lavaridge-gym"
 notes = "Lavaridge Gym Leader — Heat Badge (Gym 5 in Run & Bun)"
 
 [aqua-admin-shelly-weather-institute]
@@ -155,7 +155,7 @@ boss_order = 16
 badge_number = 6
 level_cap = 70
 specialty_type = "flying"
-location_id = "fortree-city"
+location_id = "fortree-gym"
 notes = "Fortree Gym Leader — Feather Badge"
 
 [trainer-rival-lilycove-sceptile]
@@ -196,7 +196,7 @@ is_boss = true
 boss_category = "evil_team"
 boss_order = 20
 level_cap = 77
-location_id = "mt-pyre"
+location_id = "mt-pyre-summit"
 notes = "Mt. Pyre Summit — Team Aqua Leader"
 
 [magma-admin-tabitha-magma-hideout]
@@ -230,7 +230,7 @@ boss_order = 24
 badge_number = 7
 level_cap = 86
 specialty_type = "psychic"
-location_id = "mossdeep-city"
+location_id = "mossdeep-gym"
 battle_format = "doubles"
 notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge"
 
@@ -241,7 +241,7 @@ boss_order = 25
 badge_number = 7
 level_cap = 86
 specialty_type = "psychic"
-location_id = "mossdeep-city"
+location_id = "mossdeep-gym"
 battle_format = "doubles"
 notes = "Mossdeep Gym Leaders Tate & Liza (Liza's half) — Mind Badge"
 
@@ -250,7 +250,7 @@ is_boss = true
 boss_category = "evil_team"
 boss_order = 26
 level_cap = 87
-location_id = "mossdeep-city"
+location_id = "mossdeep-space-center"
 notes = "Mossdeep Space Center — Team Magma Admin"
 
 [magma-leader-maxie-space-center]
@@ -258,7 +258,7 @@ is_boss = true
 boss_category = "evil_team"
 boss_order = 27
 level_cap = 89
-location_id = "mossdeep-city"
+location_id = "mossdeep-space-center"
 battle_format = "multi"
 notes = "Mossdeep Space Center — Team Magma Leader (tag battle with Steven)"
 
@@ -267,7 +267,7 @@ is_boss = true
 boss_category = "evil_team"
 boss_order = 28
 level_cap = 89
-location_id = "mossdeep-city"
+location_id = "mossdeep-space-center"
 battle_format = "multi"
 notes = "Mossdeep Space Center — Team Magma Admin (tag battle with Steven)"
 
@@ -294,7 +294,7 @@ boss_order = 31
 badge_number = 8
 level_cap = 93
 specialty_type = "water"
-location_id = "sootopolis-city"
+location_id = "sootopolis-gym"
 notes = "Sootopolis Gym Leader — Rain Badge"
 
 [trainer-wally-vr]

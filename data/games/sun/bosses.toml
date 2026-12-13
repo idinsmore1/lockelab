@@ -24,7 +24,7 @@ moves = ["tackle", "leer", "bite", "bide"]
 [kahuna-hala]
 name = "Hala"
 trainer_class = "Island Kahuna"
-location_id = "iki-town"
+location_id = "iki-town-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -182,7 +182,7 @@ moves = ["shadow-claw", "play-rough", "slash", "mimic"]
 [kahuna-nanu]
 name = "Nanu"
 trainer_class = "Island Kahuna"
-location_id = "malie-city"
+location_id = "malie-city-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 9
@@ -214,7 +214,7 @@ moves = ["power-gem", "fake-out", "pay-day", "feint-attack"]
 [kahuna-hapu]
 name = "Hapu"
 trainer_class = "Island Kahuna"
-location_id = "vast-poni-canyon"
+location_id = "poni-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 10
@@ -1067,7 +1067,7 @@ moves = ["fell-stinger", "sucker-punch", "poison-jab", "shadow-sneak"]
 [guzma-2-po-town]
 name = "Guzma"
 trainer_class = "Team Skull Boss"
-location_id = "po-town"
+location_id = "shady-house"
 boss_category = "evil_team"
 story_order = 14
 notes = "Po Town Shady House — Guzma Battle #2"

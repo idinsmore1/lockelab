@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useId, useState, type KeyboardEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from "react";
 import { Search, X } from "lucide-react";
 import { clampInt, STAT_KEYS, STAT_LABELS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import type { PokemonEntry, StatSpread } from "../types/bundle";
@@ -20,6 +20,7 @@ export function Card({
   headerRight,
   compact = false,
   className = "",
+  onClick,
   children,
 }: {
   as?: "section" | "div" | "article" | "header";
@@ -27,10 +28,11 @@ export function Card({
   headerRight?: ReactNode;
   compact?: boolean;
   className?: string;
+  onClick?: MouseEventHandler<HTMLElement>;
   children: ReactNode;
 }): ReactElement {
   return (
-    <Tag className={`rounded-xl border border-slate-200 bg-white shadow-xs ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
+    <Tag onClick={onClick} className={`rounded-xl border border-slate-200 bg-white shadow-xs ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
       {(title || headerRight) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
@@ -68,7 +70,7 @@ export function StatusPill({
   tone?: StatusPillTone; size?: "xs" | "sm"; title?: string; className?: string; children: ReactNode;
 }): ReactElement {
   return (
-    <span title={title} className={`inline-flex items-center gap-1 rounded-full border font-semibold ${PILL_TONES[tone]} ${size === "xs" ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs"} ${className}`}>
+    <span title={title} className={`inline-flex items-center gap-1 rounded-md border font-semibold ${PILL_TONES[tone]} ${size === "xs" ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs"} ${className}`}>
       {children}
     </span>
   );

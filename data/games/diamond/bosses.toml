@@ -5,7 +5,7 @@
 [leader-roark]
 name = "Roark"
 trainer_class = "Leader"
-location_id = "oreburgh-city"
+location_id = "oreburgh-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -39,7 +39,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [leader-gardenia]
 name = "Gardenia"
 trainer_class = "Leader"
-location_id = "eterna-city"
+location_id = "eterna-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -74,7 +74,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [leader-maylene]
 name = "Maylene"
 trainer_class = "Leader"
-location_id = "veilstone-city"
+location_id = "veilstone-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -109,7 +109,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-wake]
 name = "Wake"
 trainer_class = "Leader"
-location_id = "pastoria-city"
+location_id = "pastoria-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -144,7 +144,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-fantina]
 name = "Fantina"
 trainer_class = "Leader"
-location_id = "hearthome-city"
+location_id = "hearthome-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -179,7 +179,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-byron]
 name = "Byron"
 trainer_class = "Leader"
-location_id = "canalave-city"
+location_id = "canalave-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -214,7 +214,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-candice]
 name = "Candice"
 trainer_class = "Leader"
-location_id = "snowpoint-city"
+location_id = "snowpoint-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -256,7 +256,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-volkner]
 name = "Volkner"
 trainer_class = "Leader"
-location_id = "sunyshore-city"
+location_id = "sunyshore-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -957,7 +957,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [rival-5-turtwig-pokemon-league]
 name = "Rival 5 (Turtwig, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1008,7 +1008,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [rival-5-chimchar-pokemon-league]
 name = "Rival 5 (Chimchar, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1059,7 +1059,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [rival-5-piplup-pokemon-league]
 name = "Rival 5 (Piplup, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1135,7 +1135,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [jupiter-1-tgeb]
 name = "Jupiter"
 trainer_class = "Commander"
-location_id = "eterna-city"
+location_id = "tg-eterna-bldg"
 boss_category = "evil_team"
 story_order = 5
 notes = "Eterna Galactic Building — Team Galactic Commander"
@@ -1218,7 +1218,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [cyrus-1-tghq]
 name = "Cyrus"
 trainer_class = "Galactic Boss"
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 16
 notes = "Galactic HQ — Team Galactic Boss"
@@ -1247,7 +1247,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [saturn-2-tghq]
 name = "Saturn"
 trainer_class = "Commander"
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 17
 notes = "Galactic HQ — Team Galactic Commander"

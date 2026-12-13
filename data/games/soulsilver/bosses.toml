@@ -5,7 +5,7 @@
 [leader-falkner]
 name = "Falkner"
 trainer_class = "Leader"
-location_id = "violet-city"
+location_id = "violet-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -32,7 +32,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [leader-bugsy]
 name = "Bugsy"
 trainer_class = "Leader"
-location_id = "azalea-town"
+location_id = "azalea-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -67,7 +67,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [leader-whitney]
 name = "Whitney"
 trainer_class = "Leader"
-location_id = "goldenrod-city"
+location_id = "goldenrod-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -95,7 +95,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [leader-morty]
 name = "Morty"
 trainer_class = "Leader"
-location_id = "ecruteak-city"
+location_id = "ecruteak-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -137,7 +137,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-chuck]
 name = "Chuck"
 trainer_class = "Leader"
-location_id = "cianwood-city"
+location_id = "cianwood-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -165,7 +165,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-jasmine]
 name = "Jasmine"
 trainer_class = "Leader"
-location_id = "olivine-city"
+location_id = "olivine-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -200,7 +200,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-pryce]
 name = "Pryce"
 trainer_class = "Leader"
-location_id = "mahogany-town"
+location_id = "mahogany-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -235,7 +235,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-clair]
 name = "Clair"
 trainer_class = "Leader"
-location_id = "blackthorn-city"
+location_id = "blackthorn-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -528,7 +528,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-lt-surge]
 name = "Lt. Surge"
 trainer_class = "Leader"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 14
@@ -577,7 +577,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-sabrina]
 name = "Sabrina"
 trainer_class = "Leader"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 15
@@ -612,7 +612,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-misty]
 name = "Misty"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 16
@@ -654,7 +654,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-erika]
 name = "Erika"
 trainer_class = "Leader"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 17
@@ -696,7 +696,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-janine]
 name = "Janine"
 trainer_class = "Leader"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 18
@@ -745,7 +745,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-brock]
 name = "Brock"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "pewter-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 19
@@ -794,7 +794,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-blaine]
 name = "Blaine"
 trainer_class = "Leader"
-location_id = "seafoam-islands"
+location_id = "cinnabar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 20
@@ -829,7 +829,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [leader-blue]
 name = "Blue"
 trainer_class = "Leader"
-location_id = "viridian-city"
+location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 21
@@ -1182,7 +1182,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [rival-4-chikorita-goldenrod-tunnel]
 name = "Rival 4 (Chikorita, Goldenrod Tunnel)"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 boss_category = "rival"
 story_order = 14
 notes = "Goldenrod Tunnel — Rival Battle #4"
@@ -1225,7 +1225,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [rival-4-cyndaquil-goldenrod-tunnel]
 name = "Rival 4 (Cyndaquil, Goldenrod Tunnel)"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 boss_category = "rival"
 story_order = 14
 notes = "Goldenrod Tunnel — Rival Battle #4"
@@ -1268,7 +1268,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [rival-4-totodile-goldenrod-tunnel]
 name = "Rival 4 (Totodile, Goldenrod Tunnel)"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 boss_category = "rival"
 story_order = 14
 notes = "Goldenrod Tunnel — Rival Battle #4"
@@ -1676,7 +1676,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [kimono-girl-zuki]
 name = "Zuki"
 trainer_class = "Kimono Girl"
-location_id = "ecruteak-city"
+location_id = "ecruteak-dance-theater"
 boss_category = "story"
 story_order = 20
 notes = "Ecruteak Dance Theater — Kimono Girl #1"
@@ -1691,7 +1691,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [kimono-girl-naoko]
 name = "Naoko"
 trainer_class = "Kimono Girl"
-location_id = "ecruteak-city"
+location_id = "ecruteak-dance-theater"
 boss_category = "story"
 story_order = 21
 notes = "Ecruteak Dance Theater — Kimono Girl #2"
@@ -1706,7 +1706,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [kimono-girl-miki]
 name = "Miki"
 trainer_class = "Kimono Girl"
-location_id = "ecruteak-city"
+location_id = "ecruteak-dance-theater"
 boss_category = "story"
 story_order = 22
 notes = "Ecruteak Dance Theater — Kimono Girl #3"
@@ -1721,7 +1721,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [kimono-girl-sayo]
 name = "Sayo"
 trainer_class = "Kimono Girl"
-location_id = "ecruteak-city"
+location_id = "ecruteak-dance-theater"
 boss_category = "story"
 story_order = 23
 notes = "Ecruteak Dance Theater — Kimono Girl #4"
@@ -1736,7 +1736,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [kimono-girl-kuni]
 name = "Kuni"
 trainer_class = "Kimono Girl"
-location_id = "ecruteak-city"
+location_id = "ecruteak-dance-theater"
 boss_category = "story"
 story_order = 24
 notes = "Ecruteak Dance Theater — Kimono Girl #5"

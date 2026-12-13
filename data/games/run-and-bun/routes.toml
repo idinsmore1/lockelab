@@ -2560,3 +2560,69 @@ _delete = true
 
 [terra-cave]
 _delete = true
+
+[rustboro-gym]
+name = "Rustboro Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[dewford-gym]
+name = "Dewford Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[mauville-gym]
+name = "Mauville Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[lavaridge-gym]
+name = "Lavaridge Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[petalburg-gym]
+name = "Petalburg Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[fortree-gym]
+name = "Fortree Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[mossdeep-gym]
+name = "Mossdeep Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[sootopolis-gym]
+name = "Sootopolis Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[slateport-oceanic-museum]
+name = "Oceanic Museum"
+is_encounter_area = false
+trainer_ids = []
+
+[mossdeep-space-center]
+name = "Mossdeep Space Center"
+is_encounter_area = false
+trainer_ids = []
+
+[winstrate-house]
+name = "Winstrate Family House"
+is_encounter_area = false
+trainer_ids = []
+
+[mt-pyre-summit]
+name = "Mt. Pyre Summit"
+is_encounter_area = false
+trainer_ids = []
+
+[mt-chimney-post-raid]
+_delete = true
+
+[meteor-falls-steven]
+_delete = true

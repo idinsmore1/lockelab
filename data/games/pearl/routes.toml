@@ -69,11 +69,8 @@ nearby = [
   { location_id = "sinnoh-route-218", direction = "West" },
 ]
 trainer_ids = [
-  "school-kid-christine",
-  "school-kid-harrison",
   "grunt-double-jubilife-city",
 ]
-
 [sinnoh-route-203]
 story_order = 8
 nearby = [
@@ -112,12 +109,6 @@ nearby = [
   { location_id = "oreburgh-mine", direction = "South" },
   { location_id = "sinnoh-route-207", direction = "North" },
 ]
-trainer_ids = [
-  "youngster-jonathon",
-  "youngster-darius",
-  "leader-roark",
-]
-
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -227,21 +218,6 @@ nearby = [
   { location_id = "sinnoh-route-206", direction = "South" },
   { location_id = "sinnoh-route-211", direction = "East" },
 ]
-trainer_ids = [
-  "lass-caroline",
-  "aroma-lady-jenna",
-  "aroma-lady-angela",
-  "beauty-lindsay",
-  "leader-gardenia",
-  "grunt-1-tgeb-1f",
-  "grunt-2-tgeb-1f",
-  "grunt-3-tgeb-2f",
-  "grunt-4-tgeb-2f",
-  "grunt-5-tgeb-3f",
-  "scientist-travon",
-  "jupiter-1-tgeb",
-]
-
 [sinnoh-route-211]
 story_order = 21
 nearby = [
@@ -356,17 +332,7 @@ trainer_ids = [
   "rival-2-chimchar-hearthome-city",
   "rival-2-turtwig-hearthome-city",
   "rival-2-piplup-hearthome-city",
-  "youngster-donny",
-  "lass-molly",
-  "picknicker-cheyenne",
-  "camper-drew",
-  "school-kid-chance",
-  "school-kid-mackenzie",
-  "ace-trainer-allen",
-  "ace-trainer-catherine",
-  "leader-fantina",
 ]
-
 [sinnoh-route-209]
 story_order = 28
 nearby = [
@@ -471,28 +437,8 @@ nearby = [
   { location_id = "sinnoh-route-214", direction = "South" },
 ]
 trainer_ids = [
-  "black-belt-darren",
-  "black-belt-jeffery",
-  "black-belt-rafael",
-  "black-belt-colby",
-  "leader-maylene",
   "grunt-double-veilstone-city",
-  "grunt-1-galactic-warehouse",
-  "grunt-2-galactic-warehouse",
-  "grunt-3-galactic-warehouse",
-  "grunt-4-galactic-warehouse",
-  "scientist-fredrick",
-  "grunt-5-galactic-warehouse",
-  "grunt-6-galactic-warehouse",
-  "grunt-1-galactic-hq",
-  "grunt-2-galactic-hq",
-  "sceintist-darrius",
-  "grunt-3-galactic-hq",
-  "grunt-4-galactic-hq",
-  "cyrus-1-tghq",
-  "saturn-2-tghq",
 ]
-
 [sinnoh-route-214]
 story_order = 35
 nearby = [
@@ -551,18 +497,10 @@ nearby = [
   { location_id = "sinnoh-route-212", direction = "West" },
 ]
 trainer_ids = [
-  "tuber-jacky",
-  "fisherman-walter",
-  "sailor-damian",
-  "tuber-caitlyn",
-  "fisherman-erick",
-  "sailor-samson",
-  "leader-wake",
   "rival-3-chimchar-pastoria-city",
   "rival-3-turtwig-pastoria-city",
   "rival-3-piplup-pastoria-city",
 ]
-
 [great-marsh]
 story_order = 39
 nearby = [{ location_id = "pastoria-city", direction = "South" }]
@@ -633,16 +571,7 @@ trainer_ids = [
   "rival-4-chimchar-canalave-city",
   "rival-4-turtwig-canalave-city",
   "rival-4-piplup-canalave-city",
-  "black-belt-ricky",
-  "worker-gary",
-  "worker-jackson",
-  "ace-trainer-cesar",
-  "worker-gerardo",
-  "black-belt-david",
-  "ace-trainer-breanna",
-  "leader-byron",
 ]
-
 [iron-island]
 story_order = 45
 nearby = [{ location_id = "canalave-city", direction = "East" }]
@@ -723,15 +652,6 @@ nearby = [
   { location_id = "acuity-lakefront", direction = "West" },
   { location_id = "snowpoint-temple", direction = "North" },
 ]
-trainer_ids = [
-  "ace-trainer-anton",
-  "ace-trainer-alicia",
-  "ace-trainer-savannah",
-  "ace-trainer-sergio",
-  "ace-trainer-isaiah",
-  "leader-candice",
-]
-
 [lake-acuity]
 story_order = 51
 nearby = [{ location_id = "acuity-lakefront", direction = "East" }]
@@ -771,18 +691,6 @@ nearby = [
   { location_id = "sinnoh-route-222", direction = "West" },
   { location_id = "sinnoh-sea-route-223", direction = "North" },
 ]
-trainer_ids = [
-  "school-kid-tiera",
-  "school-kid-forrest",
-  "guitarist-jerry",
-  "poke-kid-meghan",
-  "guitarist-lonnie",
-  "ace-trainer-destiny",
-  "guitarist-preston",
-  "ace-trainer-zachery",
-  "leader-volkner",
-]
-
 [sinnoh-sea-route-223]
 story_order = 55
 nearby = [
@@ -823,16 +731,12 @@ nearby = [{ location_id = "sinnoh-victory-road", direction = "South" }]
 
 # Optional & post-game locations
 trainer_ids = [
-  "rival-5-chimchar-pokemon-league",
-  "rival-5-turtwig-pokemon-league",
-  "rival-5-piplup-pokemon-league",
   "elite-four-aaron",
   "elite-four-bertha",
   "elite-four-flint",
   "elite-four-lucian",
   "champion-cynthia",
 ]
-
 [fuego-ironworks]
 nearby = [{ location_id = "sinnoh-route-205", direction = "South" }]
 trainer_ids = [
@@ -977,4 +881,156 @@ trainer_ids = [
   "swimmer-gabrielle",
   "swimmer-francisco",
   "swimmer-troy",
+]
+
+# Sub-locations (Gyms, Facilities, & Story Interiors)
+
+[oreburgh-gym]
+name = "Oreburgh Gym"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-jonathon",
+  "youngster-darius",
+  "leader-roark",
+]
+
+[eterna-gym]
+name = "Eterna Gym"
+is_encounter_area = false
+trainer_ids = [
+  "lass-caroline",
+  "aroma-lady-jenna",
+  "aroma-lady-angela",
+  "beauty-lindsay",
+  "leader-gardenia",
+]
+
+[tg-eterna-bldg]
+name = "Team Galactic Eterna Building"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-tgeb-1f",
+  "grunt-2-tgeb-1f",
+  "grunt-3-tgeb-2f",
+  "grunt-4-tgeb-2f",
+  "grunt-5-tgeb-3f",
+  "scientist-travon",
+  "jupiter-1-tgeb",
+]
+
+[hearthome-gym]
+name = "Hearthome Gym"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-donny",
+  "lass-molly",
+  "picknicker-cheyenne",
+  "camper-drew",
+  "school-kid-chance",
+  "school-kid-mackenzie",
+  "ace-trainer-allen",
+  "ace-trainer-catherine",
+  "leader-fantina",
+]
+
+[veilstone-gym]
+name = "Veilstone Gym"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-darren",
+  "black-belt-jeffery",
+  "black-belt-rafael",
+  "black-belt-colby",
+  "leader-maylene",
+]
+
+[galactic-hq]
+name = "Team Galactic HQ"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-galactic-warehouse",
+  "grunt-2-galactic-warehouse",
+  "grunt-3-galactic-warehouse",
+  "grunt-4-galactic-warehouse",
+  "scientist-fredrick",
+  "grunt-5-galactic-warehouse",
+  "grunt-6-galactic-warehouse",
+  "grunt-1-galactic-hq",
+  "grunt-2-galactic-hq",
+  "sceintist-darrius",
+  "grunt-3-galactic-hq",
+  "grunt-4-galactic-hq",
+  "cyrus-1-tghq",
+  "saturn-2-tghq",
+]
+
+[pastoria-gym]
+name = "Pastoria Gym"
+is_encounter_area = false
+trainer_ids = [
+  "tuber-jacky",
+  "fisherman-walter",
+  "sailor-damian",
+  "tuber-caitlyn",
+  "fisherman-erick",
+  "sailor-samson",
+  "leader-wake",
+]
+
+[canalave-gym]
+name = "Canalave Gym"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-ricky",
+  "worker-gary",
+  "worker-jackson",
+  "ace-trainer-cesar",
+  "worker-gerardo",
+  "black-belt-david",
+  "ace-trainer-breanna",
+  "leader-byron",
+]
+
+[snowpoint-gym]
+name = "Snowpoint Gym"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-anton",
+  "ace-trainer-alicia",
+  "ace-trainer-savannah",
+  "ace-trainer-sergio",
+  "ace-trainer-isaiah",
+  "leader-candice",
+]
+
+[sunyshore-gym]
+name = "Sunyshore Gym"
+is_encounter_area = false
+trainer_ids = [
+  "school-kid-tiera",
+  "school-kid-forrest",
+  "guitarist-jerry",
+  "poke-kid-meghan",
+  "guitarist-lonnie",
+  "ace-trainer-destiny",
+  "guitarist-preston",
+  "ace-trainer-zachery",
+  "leader-volkner",
+]
+
+[trainers-school]
+name = "Trainers' School"
+is_encounter_area = false
+trainer_ids = [
+  "school-kid-christine",
+  "school-kid-harrison",
+]
+
+[pokemon-league-entrance]
+name = "Pokémon League Entrance"
+is_encounter_area = false
+trainer_ids = [
+  "rival-5-chimchar-pokemon-league",
+  "rival-5-turtwig-pokemon-league",
+  "rival-5-piplup-pokemon-league",
 ]
