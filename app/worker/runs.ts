@@ -51,10 +51,6 @@ interface RequestRecordRow {
   result_revision: number;
 }
 
-interface CountRow {
-  count: number;
-}
-
 function isExpired(deletedAt: number | null, now: number): boolean {
   return deletedAt !== null && Number(deletedAt) <= now - RECOVERY_WINDOW_MS;
 }
@@ -215,38 +211,18 @@ export async function putRun(
   const hashBytes = await crypto.subtle.digest("SHA-256", runBytes);
   const digest = Array.from(new Uint8Array(hashBytes), b => b.toString(16).padStart(2, "0")).join("");
 
-  const priorRequest = await lookupRequestRecord(env, ownerId, requestId);
-  if (priorRequest) {
-    const replay = checkIdempotentReplay(priorRequest, runId, "put", revision, digest);
-    if (!replay.matched) return replay.response;
-    const body: RunWriteResponse = { revision: replay.resultRevision };
-    return jsonResponse(200, body);
-  }
-
+  // D1 batches are atomic. The unique request key rolls back any colliding
+  // mutation. Only fetch the replay record on a collision or failed condition.
   const stored = await storeTrackerJson(runJson, runBytes);
+  const replayPut = async () => {
+    const prior = await lookupRequestRecord(env, ownerId, requestId);
+    if (!prior) return null;
+    const replay = checkIdempotentReplay(prior, runId, "put", revision, digest);
+    return replay.matched ? jsonResponse(200, { revision: replay.resultRevision }) : replay.response;
+  };
 
-  // revision === 0 is create-only.
+  // The quota trigger atomically enforces both limits, including concurrent creates.
   if (revision === 0) {
-    const countRow = await env.DB.prepare(
-      `SELECT COUNT(*) AS count
-       FROM runs
-       WHERE owner_id = ? AND purging_at IS NULL`,
-    )
-      .bind(ownerId)
-      .first<CountRow>();
-
-    if (Number(countRow?.count ?? 0) >= MAX_RUNS_PER_ACCOUNT) {
-      // Only block if this run does not already exist (existing ID returns 409 below).
-      const existing = await lookupRunMeta(env, ownerId, runId);
-      if (!existing) {
-        return errorResponse(
-          403,
-          `Account run limit (${MAX_RUNS_PER_ACCOUNT}) reached.`,
-          "RUN_LIMIT_REACHED",
-        );
-      }
-    }
-
     try {
       await env.DB.batch([
         env.DB.prepare(
@@ -264,16 +240,17 @@ export async function putRun(
       return jsonResponse(200, body);
     } catch (err) {
       if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
-      if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
-      if (!isConstraintError(err)) throw err;
-
-      // Re-check for a concurrent identical requestId that just committed.
-      const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
-      if (racedRequest) {
-        const replay = checkIdempotentReplay(racedRequest, runId, "put", 0, digest);
-        if (!replay.matched) return replay.response;
-        const body: RunWriteResponse = { revision: replay.resultRevision };
-        return jsonResponse(200, body);
+      const full = String(err).includes("TRACKER_CAPACITY");
+      if (!full && !isConstraintError(err)) throw err;
+      const replay = await replayPut();
+      if (replay) return replay;
+      if (full) {
+        const usage = await env.DB.prepare("SELECT runs FROM tracker_usage WHERE owner_id = ?")
+          .bind(ownerId).first<{ runs: number }>();
+        if (usage && usage.runs >= MAX_RUNS_PER_ACCOUNT) {
+          return errorResponse(403, `Account run limit (${MAX_RUNS_PER_ACCOUNT}) reached.`, "RUN_LIMIT_REACHED");
+        }
+        return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
       }
 
       const existing = await lookupRunMeta(env, ownerId, runId);
@@ -324,17 +301,14 @@ export async function putRun(
     }
   } catch (err) {
     if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
-    if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
+    if (String(err).includes("TRACKER_CAPACITY")) {
+      return (await replayPut()) ?? errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
+    }
     if (!isConstraintError(err)) throw err;
   }
 
-  const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
-  if (racedRequest) {
-    const replay = checkIdempotentReplay(racedRequest, runId, "put", revision, digest);
-    if (!replay.matched) return replay.response;
-    const body: RunWriteResponse = { revision: replay.resultRevision };
-    return jsonResponse(200, body);
-  }
+  const replay = await replayPut();
+  if (replay) return replay;
 
   const existing = await lookupRunMeta(env, ownerId, runId);
   if (!existing || existing.purging_at !== null || isExpired(existing.deleted_at, now)) {
@@ -365,14 +339,6 @@ export async function deleteRun(
   if (!validated.ok) return errorResponse(400, validated.error, "INVALID_REQUEST");
 
   const { revision, requestId } = validated;
-
-  const priorRequest = await lookupRequestRecord(env, ownerId, requestId);
-  if (priorRequest) {
-    const replay = checkIdempotentReplay(priorRequest, runId, "delete", revision);
-    if (!replay.matched) return replay.response;
-    const body: RunWriteResponse = { revision: replay.resultRevision };
-    return jsonResponse(200, body);
-  }
 
   const nextRevision = revision + 1;
   try {
@@ -438,14 +404,6 @@ export async function restoreRun(
   if (!validated.ok) return errorResponse(400, validated.error, "INVALID_REQUEST");
 
   const { revision, requestId } = validated;
-
-  const priorRequest = await lookupRequestRecord(env, ownerId, requestId);
-  if (priorRequest) {
-    const replay = checkIdempotentReplay(priorRequest, runId, "restore", revision);
-    if (!replay.matched) return replay.response;
-    const body: RunWriteResponse = { revision: replay.resultRevision };
-    return jsonResponse(200, body);
-  }
 
   const cutoff = now - RECOVERY_WINDOW_MS;
   const nextRevision = revision + 1;

@@ -190,6 +190,15 @@ try {
     "REQUEST_ID_CONFLICT",
   );
 
+  // A reused request ID fails on the second statement of the batch. The first
+  // statement and its quota trigger must roll back together in real workerd.
+  await expectErrorCode(alice, runPath, {
+    method: "PUT", expected: 409,
+    body: JSON.stringify({ run: { ...aliceRun, name: "Must roll back" }, revision: 1, requestId: "create" }),
+  }, "REQUEST_ID_CONFLICT");
+  assert.deepEqual(await (await sendAs(alice, runPath)).json(), { run: aliceRun, revision: 1 });
+  assert.equal(await db.prepare("SELECT bytes FROM tracker_usage WHERE owner_id='alice'").first("bytes"), storage.bytes);
+
   // Bidirectional account pinning mismatch checks.
   await expectErrorCode(alice, runPath, { pin: "bob", expected: 401 }, "ACCOUNT_MISMATCH");
   await expectErrorCode(bob, runPath, { pin: "alice", expected: 401 }, "ACCOUNT_MISMATCH");
@@ -232,6 +241,16 @@ try {
     await (await sendAs(alice, `${runPath}/restore`, { method: "POST", body: JSON.stringify({ revision: 2, requestId: "restore" }) })).json(),
     { revision: 3 },
   );
+  // Retries after recovery return the original revisions without repeating either mutation.
+  assert.deepEqual(
+    await (await sendAs(alice, runPath, { method: "DELETE", body: JSON.stringify({ revision: 1, requestId: "delete" }) })).json(),
+    { revision: 2 },
+  );
+  assert.deepEqual(
+    await (await sendAs(alice, runPath + "/restore", { method: "POST", body: JSON.stringify({ revision: 2, requestId: "restore" }) })).json(),
+    { revision: 3 },
+  );
+  assert.deepEqual(await (await sendAs(alice, runPath)).json(), { run: aliceRun, revision: 3 });
   const restoredDownload = await sendAs(alice, `${runPath}/backup`);
   assert.deepEqual(gunzipSync(Buffer.from(await restoredDownload.arrayBuffer())), aliceBytes);
 

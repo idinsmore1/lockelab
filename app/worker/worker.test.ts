@@ -683,6 +683,49 @@ describe("Feature gates (CLOUD_ENABLED, WRITES_ENABLED, BACKUPS_ENABLED)", () =>
 });
 
 describe("Tracker runs contract, concurrency, idempotency, validation, and isolation", () => {
+  it("uses one batch per successful PUT and skips equal-size usage writes without losing replay protection", async () => {
+    const h = createHarness();
+    const db = h.db.sqlite;
+    const prepare = vi.spyOn(h.db, "prepare");
+    const batch = vi.spyOn(h.db, "batch");
+    const put = (id: string, revision: number, requestId: string, note: string) =>
+      h.call(makeRequest("/api/runs/" + id, {
+        method: "PUT", account: "acct-1", body: { run: makeRun(id, { note }), revision, requestId },
+      }));
+    const changes = () => Number(db.prepare("SELECT total_changes() AS n").get()!.n);
+    const note = "A".repeat(4096);
+    expect((await put("one", 0, "create", note)).status).toBe(200);
+    const before = changes();
+    expect((await put("one", 1, "edit", "B".repeat(4096))).status).toBe(200);
+    expect(changes() - before).toBe(2); // runs + run_requests, no tracker_usage write
+    expect(batch).toHaveBeenCalledTimes(2);
+    expect(prepare.mock.calls.map(([sql]) => sql.trim().split(/\s/)[0])).toEqual(["INSERT", "INSERT", "UPDATE", "INSERT"]);
+
+    // A request ID collision on the second statement must undo a successful first statement.
+    expect((await put("other", 0, "create", note)).status).toBe(409);
+    expect((await put("one", 2, "edit", "wrong")).status).toBe(409);
+    expect(await (await put("one", 1, "edit", "B".repeat(4096))).json()).toEqual({ revision: 2 });
+    expect(await (await put("one", 0, "create", note)).json()).toEqual({ revision: 1 });
+    expect(db.prepare("SELECT run_id, revision FROM runs").all()).toEqual([{ run_id: "one", revision: 2 }]);
+    expect(db.prepare("SELECT runs, bytes FROM tracker_usage").get())
+      .toEqual({ runs: 1, bytes: Buffer.byteLength(JSON.stringify(makeRun("one", { note }))) });
+  });
+
+  it("enforces the account run limit atomically and still recognizes retries at capacity", async () => {
+    const h = createHarness();
+    const create = (id: string, requestId: string) => h.call(makeRequest("/api/runs/" + id, {
+      method: "PUT", account: "acct-1", body: { run: makeRun(id), revision: 0, requestId },
+    }));
+    for (let i = 0; i < 200; i++) expect((await create("r" + i, "req" + i)).status).toBe(200);
+    const full = await create("extra", "extra");
+    expect(full.status).toBe(403);
+    expect(await full.json()).toMatchObject({ code: "RUN_LIMIT_REACHED" });
+    expect((await create("r1", "req1")).status).toBe(200);
+    expect((await create("r1", "different")).status).toBe(409);
+    expect((await create("extra", "req1")).status).toBe(409);
+    expect(h.db.sqlite.prepare("SELECT runs FROM tracker_usage").get()).toEqual({ runs: 200 });
+  });
+
   it("charges original bytes for compressed runs and rolls back an over-budget update", async () => {
     const h = createHarness();
     const put = (id: string, revision: number, note: string) => h.call(makeRequest("/api/runs/" + id, {

@@ -43,6 +43,14 @@ Set `CHROME_BIN` if Chrome is outside the usual macOS path or Linux PATH. CI run
 - `bun scripts/worker_smoke.mjs` exercises the Worker with disposable D1 databases. It checks account isolation, expiration, conditional writes, quota exhaustion, deletion, seven-day cleanup, recovery and feature switches. `bun scripts/backup_capacity.ts` measures local SQLite allocation.
 - `bun scripts/dev_cloud_smoke.mjs --editor` combines local login, browser-managed test files, an editor write followed by an in-game save simulation, automatic updates, backup retrieval from another session, rollback review, sign-out and local retention. These tests do not grant native disk permissions or access real emulator files.
 
+## Tracker storage and rollback
+
+Apply migration `0005_tracker_storage.sql` before enabling the compressed writer. It replaces the usage triggers without rewriting existing rows. The Worker reads both legacy JSON text and gzip BLOBs. On the next edit, it compresses validated JSON of at least 1 KiB only when the result (including a 10-byte header) is smaller. Clients still exchange JSON. Quotas, revision checks and retry hashes use the original content. Equal-byte-length edits skip the usage counter write.
+
+Once compressed rows exist, keep migration 0005 in place. To stop writing compressed records, roll back to the compatible reader at `8efb98a` or disable compression in a newer Worker. Earlier JSON-only Workers cannot read compressed rows. No bulk conversion is required.
+
+For a local measurement, run `bun scripts/worker_smoke.mjs` from the app directory. It prints logical and stored bytes for a synthetic 60-encounter run and verifies byte accounting, retries and rollback of conflicting writes. Measure Worker CPU and D1 usage on preview before broad rollout. The normal write path uses a single D1 batch after authentication. Conflicts and retries can require additional lookups.
+
 ## Limits and tradeoffs
 
 Each account can store 2 MiB of emulator backups after compression. One current file per enrolled and separately opted-in run is retained. Deleted runs count during the seven-day recovery period. The backup database reserves 4,096 bytes per current file and 512 per revision key against a shared 400,000,000-byte budget. Those reservations estimate overhead. Monitor actual page usage and pause uploads early if space runs low.
