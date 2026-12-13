@@ -57,6 +57,7 @@ export interface AuthRuntimeOptions {
 export interface SessionInfoResponse {
   accountId: string | null;
   providers: string[];
+  freshUntil?: number;
 }
 
 interface SessionRecord {
@@ -326,12 +327,50 @@ function validateSameOriginMutation(request: Request, requestUrl: URL): boolean 
   return true;
 }
 
+const REAUTH_RETURN_PREFIX = "reauth:";
+const REAUTH_MARKER_RE = /^reauth:([0-9a-f]{64}):(|google|github|discord):(\/.*)$/;
+
+interface ReauthMarker {
+  sessionTokenHash: string;
+  linkProvider: AuthProvider | null;
+  returnTo: string;
+}
+
+function encodeReauthMarker(
+  sessionTokenHash: string,
+  linkProvider: AuthProvider | null,
+  returnTo: string,
+): string {
+  return `${REAUTH_RETURN_PREFIX}${sessionTokenHash}:${linkProvider ?? ""}:${returnTo}`;
+}
+
+function parseReauthMarker(raw: string, requestUrl: URL): ReauthMarker | null {
+  const match = REAUTH_MARKER_RE.exec(raw);
+  if (!match) {
+    return null;
+  }
+  const [, sessionTokenHash, rawLinkProvider, rawReturnTo] = match;
+  if (rawLinkProvider !== "" && !isAuthProvider(rawLinkProvider)) {
+    return null;
+  }
+  const returnTo = validateReturnTo(rawReturnTo, requestUrl);
+  if (!returnTo) {
+    return null;
+  }
+  return {
+    sessionTokenHash,
+    linkProvider: rawLinkProvider === "" ? null : rawLinkProvider,
+    returnTo,
+  };
+}
+
 function validateReturnTo(raw: string | null, requestUrl: URL): string | null {
   if (raw === null || raw === "") {
     return "/";
   }
   if (
     raw.length > MAX_RETURN_TO_LENGTH ||
+    raw.startsWith(REAUTH_RETURN_PREFIX) ||
     !raw.startsWith("/") ||
     raw.startsWith("//") ||
     raw.includes("\\") ||
@@ -522,7 +561,11 @@ async function handleGetSession(
     return jsonResponse(200, body);
   }
   const providers = await listAccountProviders(env, session.accountId);
-  const body: SessionInfoResponse = { accountId: session.accountId, providers };
+  const body: SessionInfoResponse = {
+    accountId: session.accountId,
+    providers,
+    freshUntil: Math.min(session.expiresAt, session.authenticatedAt + FRESH_AUTH_WINDOW_MS),
+  };
   return jsonResponse(200, body);
 }
 
@@ -575,12 +618,87 @@ function allowOAuthStart(request: Request, now: number): boolean {
   return true;
 }
 
+async function beginOAuthFlow(params: {
+  env: Env;
+  requestUrl: URL;
+  provider: AuthProvider;
+  credentials: ProviderCredentials;
+  dbIntent: "login" | "link";
+  accountId: string | null;
+  storedReturnTo: string;
+  nowMs: number;
+  extraHeaders?: Headers;
+}): Promise<Response> {
+  const state = oauth.generateRandomState();
+  const codeVerifier = oauth.generateRandomCodeVerifier();
+  const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier);
+  const nonce = params.provider === "google" ? oauth.generateRandomNonce() : null;
+  const browserBinding = randomBase64Url(32);
+
+  const [stateHash, browserBindingHash] = await Promise.all([
+    sha256Hex(state),
+    sha256Hex(browserBinding),
+  ]);
+
+  const expiresAt = params.nowMs + OAUTH_STATE_TTL_MS;
+
+  await params.env.DB.batch([
+    params.env.DB.prepare(
+      `INSERT INTO auth_oauth_states (
+         state_hash,
+         browser_binding_hash,
+         provider,
+         intent,
+         account_id,
+         code_verifier,
+         nonce,
+         return_to,
+         created_at,
+         expires_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      stateHash,
+      browserBindingHash,
+      params.provider,
+      params.dbIntent,
+      params.accountId,
+      codeVerifier,
+      nonce,
+      params.storedReturnTo,
+      params.nowMs,
+      expiresAt,
+    ),
+  ]);
+
+  const redirectUri = `${params.requestUrl.origin}/api/auth/${params.provider}/callback`;
+  const authUrl = buildAuthorizationUrl({
+    provider: params.provider,
+    credentials: params.credentials,
+    redirectUri,
+    state,
+    codeChallenge,
+    nonce,
+  });
+
+  const headers = params.extraHeaders ? new Headers(params.extraHeaders) : new Headers();
+  headers.append(
+    "Set-Cookie",
+    formatCookie(
+      oauthCookieName(params.requestUrl),
+      browserBinding,
+      params.requestUrl,
+      Math.floor(OAUTH_STATE_TTL_MS / 1000),
+    ),
+  );
+  return redirectResponse(authUrl, headers);
+}
+
 async function handleStartOAuth(
   request: Request,
   env: Env,
   requestUrl: URL,
   provider: AuthProvider,
-  intent: "login" | "link",
+  intent: "login" | "link" | "reauth",
   nowMs: number,
 ): Promise<Response> {
   const credentials = getProviderCredentials(env, provider);
@@ -602,11 +720,29 @@ async function handleStartOAuth(
     return jsonResponse(400, { error: "invalid_return_to" });
   }
 
+  let linkProvider: AuthProvider | null = null;
+  if (intent === "reauth") {
+    const rawLinkProvider =
+      parsedBody.params.get("linkProvider") ?? parsedBody.params.get("link_provider");
+    if (rawLinkProvider !== null && rawLinkProvider !== "") {
+      if (!isAuthProvider(rawLinkProvider)) {
+        return respondActionError(request, requestUrl, 400, "invalid_link_provider", returnTo);
+      }
+      if (!getProviderCredentials(env, rawLinkProvider)) {
+        return respondActionError(request, requestUrl, 503, "auth_disabled", returnTo);
+      }
+      linkProvider = rawLinkProvider;
+    }
+  }
+
   if (!allowOAuthStart(request, nowMs)) {
     return jsonResponse(429, { error: "too_many_login_attempts" });
   }
 
-  let linkAccountId: string | null = null;
+  let dbIntent: "login" | "link" = "login";
+  let stateAccountId: string | null = null;
+  let storedReturnTo = returnTo;
+
   if (intent === "link") {
     const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
     if (!session) {
@@ -623,71 +759,39 @@ async function handleStartOAuth(
     if (existingProvider) {
       return respondActionError(request, requestUrl, 409, "provider_already_linked", returnTo);
     }
-    linkAccountId = session.accountId;
+    dbIntent = "link";
+    stateAccountId = session.accountId;
+  } else if (intent === "reauth") {
+    const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
+    if (!session) {
+      return respondActionError(request, requestUrl, 401, "unauthenticated", returnTo);
+    }
+    const linked = await listAccountProviders(env, session.accountId);
+    if (!linked.includes(provider)) {
+      return respondActionError(request, requestUrl, 404, "provider_not_linked", returnTo);
+    }
+    if (linkProvider && linked.includes(linkProvider)) {
+      return respondActionError(request, requestUrl, 409, "provider_already_linked", returnTo);
+    }
+    const encodedReturnTo = encodeReauthMarker(session.tokenHash, linkProvider, returnTo);
+    if (encodedReturnTo.length > MAX_RETURN_TO_LENGTH) {
+      return jsonResponse(400, { error: "invalid_return_to" });
+    }
+    dbIntent = "link";
+    stateAccountId = session.accountId;
+    storedReturnTo = encodedReturnTo;
   }
 
-  const state = oauth.generateRandomState();
-  const codeVerifier = oauth.generateRandomCodeVerifier();
-  const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier);
-  const nonce = provider === "google" ? oauth.generateRandomNonce() : null;
-  const browserBinding = randomBase64Url(32);
-
-  const [stateHash, browserBindingHash] = await Promise.all([
-    sha256Hex(state),
-    sha256Hex(browserBinding),
-  ]);
-
-  const expiresAt = nowMs + OAUTH_STATE_TTL_MS;
-
-  await env.DB.batch([
-    env.DB.prepare(
-      `INSERT INTO auth_oauth_states (
-         state_hash,
-         browser_binding_hash,
-         provider,
-         intent,
-         account_id,
-         code_verifier,
-         nonce,
-         return_to,
-         created_at,
-         expires_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(
-      stateHash,
-      browserBindingHash,
-      provider,
-      intent,
-      linkAccountId,
-      codeVerifier,
-      nonce,
-      returnTo,
-      nowMs,
-      expiresAt,
-    ),
-  ]);
-
-  const redirectUri = `${requestUrl.origin}/api/auth/${provider}/callback`;
-  const authUrl = buildAuthorizationUrl({
+  return beginOAuthFlow({
+    env,
+    requestUrl,
     provider,
     credentials,
-    redirectUri,
-    state,
-    codeChallenge,
-    nonce,
+    dbIntent,
+    accountId: stateAccountId,
+    storedReturnTo,
+    nowMs,
   });
-
-  const headers = new Headers();
-  headers.append(
-    "Set-Cookie",
-    formatCookie(
-      oauthCookieName(requestUrl),
-      browserBinding,
-      requestUrl,
-      Math.floor(OAUTH_STATE_TTL_MS / 1000),
-    ),
-  );
-  return redirectResponse(authUrl, headers);
 }
 
 async function handleUnlink(
@@ -858,7 +962,19 @@ async function handleCallback(
     return respondActionError(request, requestUrl, 400, "invalid_state", "/", clearOauthHeaders);
   }
 
-  const returnTo = validateReturnTo(stateRow.return_to, requestUrl) ?? "/";
+  const isReauthState =
+    stateRow.intent === "link" && stateRow.return_to.startsWith(REAUTH_RETURN_PREFIX);
+  let reauthContext: ReauthMarker | null = null;
+  let returnTo: string;
+  if (isReauthState) {
+    reauthContext = parseReauthMarker(stateRow.return_to, requestUrl);
+    if (!reauthContext || !stateRow.account_id) {
+      return respondActionError(request, requestUrl, 400, "invalid_state", "/", clearOauthHeaders);
+    }
+    returnTo = reauthContext.returnTo;
+  } else {
+    returnTo = validateReturnTo(stateRow.return_to, requestUrl) ?? "/";
+  }
   if (stateRow.expires_at <= nowMs) {
     return respondActionError(
       request,
@@ -911,6 +1027,166 @@ async function handleCallback(
       "identity_verification_failed",
       returnTo,
       clearOauthHeaders,
+    );
+  }
+
+  if (reauthContext !== null) {
+    if (!stateRow.account_id) {
+      return respondActionError(
+        request,
+        requestUrl,
+        400,
+        "invalid_state",
+        returnTo,
+        clearOauthHeaders,
+      );
+    }
+
+    const activeSession = await resolveActiveSession(request, env, requestUrl, nowMs, false);
+    if (
+      !activeSession ||
+      activeSession.accountId !== stateRow.account_id ||
+      !timingSafeEqualString(activeSession.tokenHash, reauthContext.sessionTokenHash)
+    ) {
+      return respondActionError(
+        request,
+        requestUrl,
+        401,
+        "session_changed",
+        returnTo,
+        clearOauthHeaders,
+      );
+    }
+
+    const identity = await env.DB.prepare(
+      `SELECT account_id FROM auth_identities WHERE provider = ? AND provider_user_id = ?`,
+    )
+      .bind(provider, verifiedUserId)
+      .first<{ account_id: string }>();
+
+    if (!identity || identity.account_id !== activeSession.accountId) {
+      return respondActionError(
+        request,
+        requestUrl,
+        403,
+        "reauth_account_mismatch",
+        returnTo,
+        clearOauthHeaders,
+      );
+    }
+
+    const newSessionToken = randomBase64Url(32);
+    const newTokenHash = await hashSessionToken(newSessionToken, env);
+    const sessionExpiresAt = nowMs + SESSION_TTL_MS;
+
+    const rotateResults = await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO auth_sessions (
+           token_hash,
+           account_id,
+           created_at,
+           authenticated_at,
+           last_seen_at,
+           expires_at,
+           revoked_at
+         )
+         SELECT ?, account_id, ?, ?, ?, ?, NULL
+         FROM auth_sessions
+         WHERE token_hash = ?
+           AND account_id = ?
+           AND revoked_at IS NULL
+           AND expires_at > ?`,
+      ).bind(
+        newTokenHash,
+        nowMs,
+        nowMs,
+        nowMs,
+        sessionExpiresAt,
+        activeSession.tokenHash,
+        activeSession.accountId,
+        nowMs,
+      ),
+      env.DB.prepare(
+        `UPDATE auth_sessions
+         SET revoked_at = ?
+         WHERE token_hash = ?
+           AND account_id = ?
+           AND revoked_at IS NULL`,
+      ).bind(nowMs, activeSession.tokenHash, activeSession.accountId),
+    ]);
+
+    if (!rotateResults[0]?.meta || rotateResults[0].meta.changes < 1) {
+      return respondActionError(
+        request,
+        requestUrl,
+        401,
+        "session_changed",
+        returnTo,
+        clearOauthHeaders,
+      );
+    }
+
+    const sessionCookieHeader = formatCookie(
+      sessionCookieName(requestUrl),
+      newSessionToken,
+      requestUrl,
+      Math.floor(SESSION_TTL_MS / 1000),
+    );
+
+    if (reauthContext.linkProvider) {
+      const linkCredentials = getProviderCredentials(env, reauthContext.linkProvider);
+      if (!linkCredentials) {
+        const errHeaders = new Headers(clearOauthHeaders);
+        errHeaders.append("Set-Cookie", sessionCookieHeader);
+        return respondActionError(
+          request,
+          requestUrl,
+          503,
+          "auth_disabled",
+          returnTo,
+          errHeaders,
+        );
+      }
+
+      const existingLink = await env.DB.prepare(
+        `SELECT provider FROM auth_identities WHERE account_id = ? AND provider = ?`,
+      )
+        .bind(activeSession.accountId, reauthContext.linkProvider)
+        .first<{ provider: string }>();
+
+      if (existingLink) {
+        const errHeaders = new Headers(clearOauthHeaders);
+        errHeaders.append("Set-Cookie", sessionCookieHeader);
+        return respondActionError(
+          request,
+          requestUrl,
+          409,
+          "provider_already_linked",
+          returnTo,
+          errHeaders,
+        );
+      }
+
+      const linkStartHeaders = new Headers();
+      linkStartHeaders.append("Set-Cookie", sessionCookieHeader);
+      return beginOAuthFlow({
+        env,
+        requestUrl,
+        provider: reauthContext.linkProvider,
+        credentials: linkCredentials,
+        dbIntent: "link",
+        accountId: activeSession.accountId,
+        storedReturnTo: returnTo,
+        nowMs,
+        extraHeaders: linkStartHeaders,
+      });
+    }
+
+    const responseHeaders = new Headers(clearOauthHeaders);
+    responseHeaders.append("Set-Cookie", sessionCookieHeader);
+    return redirectResponse(
+      buildReturnUrl(requestUrl, returnTo, { auth_status: "reauthenticated", provider }),
+      responseHeaders,
     );
   }
 
@@ -1084,10 +1360,34 @@ export async function authenticate(
 }
 
 /**
+ * Resolves the authenticated LockeLab account ID only when the session is active
+ * and was interactively authenticated within FRESH_AUTH_WINDOW_MS.
+ * Returns null when unauthenticated, stale, revoked, expired, or auth is disabled.
+ */
+export async function authenticateFresh(
+  request: Request,
+  env: Env,
+  options?: AuthRuntimeOptions,
+): Promise<string | null> {
+  let requestUrl: URL;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return null;
+  }
+  const nowMs = options?.now ? options.now() : Date.now();
+  const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
+  if (!session || !isFreshSession(session, nowMs)) {
+    return null;
+  }
+  return session.accountId;
+}
+
+/**
  * Handles all /api/auth/* routes:
  * - GET  /api/auth/session
  * - POST /api/auth/logout
- * - POST /api/auth/{google|github|discord}/{login|link|unlink}
+ * - POST /api/auth/{google|github|discord}/{login|link|reauth|unlink}
  * - GET  /api/auth/{google|github|discord}/callback
  */
 export async function handleAuth(
@@ -1134,7 +1434,7 @@ export async function handleAuth(
     return jsonResponse(404, { error: "not_found" });
   }
 
-  if (action === "login" || action === "link") {
+  if (action === "login" || action === "link" || action === "reauth") {
     if (request.method !== "POST") {
       return methodNotAllowed("POST");
     }

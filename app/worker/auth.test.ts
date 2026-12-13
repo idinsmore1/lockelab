@@ -7,6 +7,7 @@ import {
   OAUTH_STATE_TTL_MS,
   SESSION_TTL_MS,
   authenticate,
+  authenticateFresh,
   handleAuth,
   type AuthProvider,
   type AuthRuntimeOptions,
@@ -369,17 +370,23 @@ async function runOAuthFlow(params: {
   env: Env;
   jar: CookieJar;
   provider: AuthProvider;
-  action: "login" | "link";
+  action: "login" | "link" | "reauth";
   options: AuthRuntimeOptions;
   returnTo?: string;
+  linkProvider?: string;
   origin?: string;
   secFetchMode?: string;
   githubIssuer?: string;
 }) {
   const origin = params.origin ?? ORIGIN;
-  const formBody = params.returnTo
-    ? new URLSearchParams({ returnTo: params.returnTo }).toString()
-    : undefined;
+  const formParams = new URLSearchParams();
+  if (params.returnTo !== undefined) {
+    formParams.set("returnTo", params.returnTo);
+  }
+  if (params.linkProvider !== undefined) {
+    formParams.set("linkProvider", params.linkProvider);
+  }
+  const formBody = [...formParams.keys()].length > 0 ? formParams.toString() : undefined;
   const startHeaders = new Headers({
     Origin: origin,
     "Sec-Fetch-Site": "same-origin",
@@ -581,9 +588,14 @@ describe("Phase 6 worker authentication", () => {
       options,
     );
     expect(sessionRes.status).toBe(200);
-    const sessionData = (await sessionRes.json()) as { accountId: string; providers: string[] };
+    const sessionData = (await sessionRes.json()) as {
+      accountId: string;
+      providers: string[];
+      freshUntil: number;
+    };
     expect(sessionData.accountId).toBe(storedSessions[0].account_id);
     expect(sessionData.providers).toEqual(["google"]);
+    expect(sessionData.freshUntil).toBe(now + FRESH_AUTH_WINDOW_MS);
 
     const authedAccountId = await authenticate(
       new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
@@ -697,6 +709,9 @@ describe("Phase 6 worker authentication", () => {
     expect(gh.authUrl?.searchParams.has("scope")).toBe(false);
     expect(gh.authUrl?.searchParams.get("code_challenge_method")).toBe("S256");
     expect(gh.callbackRes?.status).toBe(303);
+    expect(gh.callbackRes?.headers.get("Location")).toBe(
+      `${ORIGIN}/?auth_status=signed_in&provider=github`,
+    );
     const ghAccount = await authenticate(
       new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: ghJar.header() } }),
       env,
@@ -710,6 +725,9 @@ describe("Phase 6 worker authentication", () => {
     expect(dc.authUrl?.searchParams.get("scope")).toBe("identify");
     expect(dc.authUrl?.searchParams.get("code_challenge_method")).toBe("S256");
     expect(dc.callbackRes?.status).toBe(303);
+    expect(dc.callbackRes?.headers.get("Location")).toBe(
+      `${ORIGIN}/?auth_status=signed_in&provider=discord`,
+    );
     const dcAccount = await authenticate(
       new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: dcJar.header() } }),
       env,
@@ -771,6 +789,9 @@ describe("Phase 6 worker authentication", () => {
 
     const linkDc = await runOAuthFlow({ env, jar: device1, provider: "discord", action: "link", options });
     expect(linkDc.callbackRes?.status).toBe(303);
+    expect(linkDc.callbackRes?.headers.get("Location")).toBe(
+      `${ORIGIN}/?auth_status=linked&provider=discord`,
+    );
 
     const sessionRes = await handleAuth(
       new Request(`${ORIGIN}/api/auth/session`, { headers: { Cookie: device1.header() } }),
@@ -780,6 +801,7 @@ describe("Phase 6 worker authentication", () => {
     expect(await sessionRes.json()).toEqual({
       accountId,
       providers: ["discord", "github", "google"],
+      freshUntil: now + FRESH_AUTH_WINDOW_MS,
     });
 
     // Device 2 signs in through GitHub -> same account
@@ -1570,6 +1592,660 @@ describe("Phase 6 worker authentication", () => {
       ctx,
     );
     expect(afterLogoutRuns.status).toBe(401);
+  });
+
+  it("exports authenticateFresh and reports freshUntil on GET /api/auth/session", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    let now = 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch(
+      { googleSub: "g-fresh-helper" },
+      () => now,
+    );
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+
+    // Unauthenticated: authenticateFresh returns null and session omits freshUntil
+    expect(await authenticateFresh(new Request(`${ORIGIN}/api/account`), env, options)).toBeNull();
+    const signedOutRes = await handleAuth(new Request(`${ORIGIN}/api/auth/session`), env, options);
+    expect(await signedOutRes.json()).toEqual({ accountId: null, providers: [] });
+
+    const jar = new CookieJar();
+    await runOAuthFlow({ env, jar, provider: "google", action: "login", options });
+    const accountId = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    expect(accountId).toBeTruthy();
+
+    const initialFreshUntil = now + FRESH_AUTH_WINDOW_MS;
+    const freshSessionRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/session`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    expect(await freshSessionRes.json()).toEqual({
+      accountId,
+      providers: ["google"],
+      freshUntil: initialFreshUntil,
+    });
+
+    // At the exact freshness boundary, authenticateFresh still succeeds
+    now = initialFreshUntil;
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(accountId);
+
+    // 1 ms past freshness window: authenticate() still succeeds, authenticateFresh() returns null
+    now = initialFreshUntil + 1;
+    expect(
+      await authenticate(
+        new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(accountId);
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+
+    // Session payload still reports the expired freshUntil timestamp so the UI knows reauth is needed
+    const staleSessionRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/session`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    expect(await staleSessionRes.json()).toEqual({
+      accountId,
+      providers: ["google"],
+      freshUntil: initialFreshUntil,
+    });
+
+    // Auth disabled -> authenticateFresh returns null
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        makeEnv(db, { AUTH_ENABLED: "false" }),
+        options,
+      ),
+    ).toBeNull();
+
+    // Invalid URL -> authenticateFresh returns null
+    expect(
+      await authenticateFresh({ url: "not a url", headers: new Headers() } as unknown as Request, env, options),
+    ).toBeNull();
+  });
+
+  it("reauthenticates a stale session via POST /api/auth/:provider/reauth without linkProvider", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    let now = 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch(
+      { googleSub: "g-reauth-only" },
+      () => now,
+    );
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+
+    const jar = new CookieJar();
+    await runOAuthFlow({ env, jar, provider: "google", action: "login", options });
+    const accountId = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    const oldCookie = jar.header();
+
+    // Make session stale
+    now += FRESH_AUTH_WINDOW_MS + 60_000;
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+
+    // Reauth without linkProvider -> redirects to /?auth_status=reauthenticated&provider=google
+    const reauth = await runOAuthFlow({
+      env,
+      jar,
+      provider: "google",
+      action: "reauth",
+      options,
+    });
+    expect(reauth.startRes.status).toBe(303);
+    expect(reauth.callbackRes?.status).toBe(303);
+    expect(reauth.callbackRes?.headers.get("Location")).toBe(
+      `${ORIGIN}/?auth_status=reauthenticated&provider=google`,
+    );
+    expect(jar.get("__Host-lockelab_oauth")).toBeUndefined();
+    expect(jar.header()).not.toBe(oldCookie);
+
+    // Old session token is revoked; new session is fresh for the same account
+    expect(
+      await authenticate(
+        new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: oldCookie } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(accountId);
+
+    const sessionRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/session`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    expect(await sessionRes.json()).toEqual({
+      accountId,
+      providers: ["google"],
+      freshUntil: now + FRESH_AUTH_WINDOW_MS,
+    });
+
+    // Only 1 account exists
+    const acctCount = db.sqlite.prepare("SELECT COUNT(*) as c FROM accounts").get() as { c: number };
+    expect(acctCount.c).toBe(1);
+  });
+
+  it("chains reauth directly into linkProvider OAuth and completes linking on the same account", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    let now = 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch(
+      { googleSub: "g-reauth-chain", githubId: 778899 },
+      () => now,
+    );
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+
+    const worker = createWorker({
+      handleAuth: (req, e) => handleAuth(req, e, options),
+      authenticate: (req, e) => authenticate(req, e, options),
+      handleBackup: async () => new Response(null, { status: 501 }),
+      deleteBackup: async () => {},
+      backupUsage: async () => 0,
+      now: () => now,
+    });
+    const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+
+    const jar = new CookieJar();
+    await runOAuthFlow({ env, jar, provider: "google", action: "login", options });
+    const accountId = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    const staleCookie = jar.header();
+
+    // Advance past freshness window
+    now += FRESH_AUTH_WINDOW_MS + 30_000;
+
+    // 1. POST /api/auth/google/reauth with linkProvider=github and returnTo=/?tab=settings
+    const startReauth = await worker.fetch!(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Sec-Fetch-Mode": "navigate",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jar.header(),
+        },
+        body: new URLSearchParams({ linkProvider: "github", returnTo: "/?tab=settings" }).toString(),
+      }),
+      env,
+      ctx,
+    );
+    expect(startReauth.status).toBe(303);
+    jar.absorb(startReauth);
+    const googleUrl = new URL(startReauth.headers.get("Location")!);
+    expect(googleUrl.origin).toBe("https://accounts.google.com");
+    const state1 = googleUrl.searchParams.get("state")!;
+    const nonce1 = googleUrl.searchParams.get("nonce")!;
+
+    // 2. Google callback succeeds -> rotates session and redirects straight to GitHub OAuth
+    const googleCb = await worker.fetch!(
+      new Request(
+        `${ORIGIN}/api/auth/google/callback?code=reauth-code:nonce:${nonce1}&state=${state1}&iss=https://accounts.google.com`,
+        {
+          method: "GET",
+          headers: {
+            "Sec-Fetch-Site": "cross-site",
+            "Sec-Fetch-Mode": "navigate",
+            Cookie: jar.header(),
+          },
+        },
+      ),
+      env,
+      ctx,
+    );
+    expect(googleCb.status).toBe(303);
+    const cbCookies = getSetCookies(googleCb);
+    expect(cbCookies.some((c) => c.startsWith("__Host-lockelab_session=") && !c.includes("Max-Age=0"))).toBe(true);
+    expect(cbCookies.some((c) => c.startsWith("__Host-lockelab_oauth=") && !c.includes("Max-Age=0"))).toBe(true);
+    jar.absorb(googleCb);
+    expect(jar.header()).not.toBe(staleCookie);
+
+    const githubUrl = new URL(googleCb.headers.get("Location")!);
+    expect(githubUrl.origin).toBe("https://github.com");
+    expect(githubUrl.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/auth/github/callback`);
+    const state2 = githubUrl.searchParams.get("state")!;
+
+    // Old stale cookie is already revoked
+    expect(
+      await authenticate(
+        new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: staleCookie } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+
+    // 3. GitHub callback completes link and redirects to returnTo with auth_status=linked&provider=github
+    const githubCb = await worker.fetch!(
+      new Request(
+        `${ORIGIN}/api/auth/github/callback?code=gh-link-code&state=${state2}&iss=https://github.com/login/oauth`,
+        {
+          method: "GET",
+          headers: {
+            "Sec-Fetch-Site": "cross-site",
+            "Sec-Fetch-Mode": "navigate",
+            Cookie: jar.header(),
+          },
+        },
+      ),
+      env,
+      ctx,
+    );
+    expect(githubCb.status).toBe(303);
+    expect(githubCb.headers.get("Location")).toBe(
+      `${ORIGIN}/?tab=settings&auth_status=linked&provider=github`,
+    );
+    jar.absorb(githubCb);
+    expect(jar.get("__Host-lockelab_oauth")).toBeUndefined();
+
+    // Account now has both Google and GitHub linked and a fresh session
+    const sessionRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/session`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+    expect(await sessionRes.json()).toEqual({
+      accountId,
+      providers: ["github", "google"],
+      freshUntil: now + FRESH_AUTH_WINDOW_MS,
+    });
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(accountId);
+  });
+
+  it("enforces reauth security: same account, linked provider, no auto-create/switch, and no marker spoofing", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    let now = 1_770_000_000_000;
+    const behavior: MockProviderBehavior = {
+      googleSub: "g-owner-a",
+      githubId: 11111,
+    };
+    const { mockFetch, jwksCache } = await createMockProviderFetch(behavior, () => now);
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+
+    // Unauthenticated reauth rejected
+    const unauthRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin" },
+      }),
+      env,
+      options,
+    );
+    expect(unauthRes.status).toBe(401);
+    expect(await unauthRes.json()).toEqual({ error: "unauthenticated" });
+
+    // GET /reauth rejected with 405
+    const wrongMethod = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, { method: "GET" }),
+      env,
+      options,
+    );
+    expect(wrongMethod.status).toBe(405);
+    expect(wrongMethod.headers.get("Allow")).toBe("POST");
+
+    // Sign in Account A with Google
+    const jarA = new CookieJar();
+    await runOAuthFlow({ env, jar: jarA, provider: "google", action: "login", options });
+    const acctA = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jarA.header() } }),
+      env,
+      options,
+    );
+
+    // Sign in Account B with a different Google identity
+    behavior.googleSub = "g-owner-b";
+    const jarB = new CookieJar();
+    await runOAuthFlow({ env, jar: jarB, provider: "google", action: "login", options });
+    const acctB = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jarB.header() } }),
+      env,
+      options,
+    );
+    expect(acctB).not.toBe(acctA);
+
+    // Make sessions stale
+    now += FRESH_AUTH_WINDOW_MS + 10_000;
+
+    // 1. User-supplied reauth marker spoofing in returnTo is rejected across login, link, and reauth
+    const fakeMarker = `reauth:${"a".repeat(64)}:github:/`;
+    for (const action of ["login", "link", "reauth"] as const) {
+      const spoofRes = await handleAuth(
+        new Request(`${ORIGIN}/api/auth/google/${action}`, {
+          method: "POST",
+          headers: {
+            Origin: ORIGIN,
+            "Sec-Fetch-Site": "same-origin",
+            "Content-Type": "application/x-www-form-urlencoded",
+            Cookie: jarA.header(),
+          },
+          body: new URLSearchParams({ returnTo: fakeMarker }).toString(),
+        }),
+        env,
+        options,
+      );
+      expect(spoofRes.status).toBe(400);
+      expect(await spoofRes.json()).toEqual({ error: "invalid_return_to" });
+    }
+
+    // 2. Reauth with unlinked provider is rejected (404 provider_not_linked)
+    const unlinkedProviderRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/github/reauth`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin", Cookie: jarA.header() },
+      }),
+      env,
+      options,
+    );
+    expect(unlinkedProviderRes.status).toBe(404);
+    expect(await unlinkedProviderRes.json()).toEqual({ error: "provider_not_linked" });
+
+    // 3. Reauth with invalid linkProvider or already-linked linkProvider rejected
+    const badLinkProviderRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jarA.header(),
+        },
+        body: new URLSearchParams({ linkProvider: "twitter" }).toString(),
+      }),
+      env,
+      options,
+    );
+    expect(badLinkProviderRes.status).toBe(400);
+    expect(await badLinkProviderRes.json()).toEqual({ error: "invalid_link_provider" });
+
+    const alreadyLinkedTarget = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jarA.header(),
+        },
+        body: new URLSearchParams({ linkProvider: "google" }).toString(),
+      }),
+      env,
+      options,
+    );
+    expect(alreadyLinkedTarget.status).toBe(409);
+    expect(await alreadyLinkedTarget.json()).toEqual({ error: "provider_already_linked" });
+
+    // 4. Reauth with disabled linkProvider credentials rejected before starting OAuth
+    const noGithubEnv = makeEnv(db, { GITHUB_CLIENT_ID: undefined, GITHUB_CLIENT_SECRET: undefined });
+    const disabledTarget = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jarA.header(),
+        },
+        body: new URLSearchParams({ linkProvider: "github" }).toString(),
+      }),
+      noGithubEnv,
+      options,
+    );
+    expect(disabledTarget.status).toBe(503);
+    expect(await disabledTarget.json()).toEqual({ error: "auth_disabled" });
+
+    // 5. Overlong returnTo that would exceed DB 512-char limit after marker encoding is rejected
+    const overlongReturnTo = `/${"x".repeat(480)}`;
+    const overlongRes = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jarA.header(),
+        },
+        body: new URLSearchParams({ returnTo: overlongReturnTo, linkProvider: "github" }).toString(),
+      }),
+      env,
+      options,
+    );
+    expect(overlongRes.status).toBe(400);
+    expect(await overlongRes.json()).toEqual({ error: "invalid_return_to" });
+
+    // 6. Account A reauths with Account B's Google identity -> 403, NO account switch, session stays stale
+    behavior.googleSub = "g-owner-b";
+    const switchAttempt = await runOAuthFlow({
+      env,
+      jar: jarA,
+      provider: "google",
+      action: "reauth",
+      linkProvider: "github",
+      options,
+    });
+    expect(switchAttempt.callbackRes?.status).toBe(403);
+    expect(await switchAttempt.callbackRes?.json()).toEqual({ error: "reauth_account_mismatch" });
+    expect(
+      await authenticate(
+        new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jarA.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(acctA);
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jarA.header() } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+
+    // 7. Account A reauths with a brand-new unseen Google identity -> 403, NO account created, session stays stale
+    behavior.googleSub = "g-brand-new-stranger";
+    const accountsBefore = (db.sqlite.prepare("SELECT COUNT(*) as c FROM accounts").get() as { c: number }).c;
+    const strangerAttempt = await runOAuthFlow({
+      env,
+      jar: jarA,
+      provider: "google",
+      action: "reauth",
+      secFetchMode: "navigate",
+      options,
+    });
+    expect(strangerAttempt.callbackRes?.status).toBe(303);
+    expect(strangerAttempt.callbackRes?.headers.get("Location")).toBe(
+      `${ORIGIN}/?auth_error=reauth_account_mismatch`,
+    );
+    const accountsAfter = (db.sqlite.prepare("SELECT COUNT(*) as c FROM accounts").get() as { c: number }).c;
+    expect(accountsAfter).toBe(accountsBefore);
+    expect(
+      await authenticate(
+        new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jarA.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(acctA);
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jarA.header() } }),
+        env,
+        options,
+      ),
+    ).toBeNull();
+
+    // 8. Cancelled reauth redirects cleanly to user returnTo (never leaks internal reauth marker)
+    const startCancel = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jarA.header(),
+        },
+        body: new URLSearchParams({ returnTo: "/?tab=settings", linkProvider: "github" }).toString(),
+      }),
+      env,
+      options,
+    );
+    jarA.absorb(startCancel);
+    const cancelState = new URL(startCancel.headers.get("Location")!).searchParams.get("state")!;
+    const cancelCb = await handleAuth(
+      new Request(
+        `${ORIGIN}/api/auth/google/callback?error=access_denied&state=${cancelState}&iss=https://accounts.google.com`,
+        { headers: { Cookie: jarA.header() } },
+      ),
+      env,
+      options,
+    );
+    expect(cancelCb.status).toBe(303);
+    expect(cancelCb.headers.get("Location")).toBe(`${ORIGIN}/?tab=settings&auth_error=cancelled`);
+
+    // 9. Session replaced (even for the same account) while reauth is in flight -> 401 session_changed
+    behavior.googleSub = "g-owner-a";
+    const startInFlight = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin", Cookie: jarA.header() },
+      }),
+      env,
+      options,
+    );
+    const inFlightUrl = new URL(startInFlight.headers.get("Location")!);
+    const inFlightState = inFlightUrl.searchParams.get("state")!;
+    const inFlightNonce = inFlightUrl.searchParams.get("nonce")!;
+    const tempJar = new CookieJar();
+    tempJar.absorb(startInFlight);
+    const inFlightOauthCookie = `__Host-lockelab_oauth=${tempJar.get("__Host-lockelab_oauth")}`;
+
+    // Replace session on jarA via a separate login for the same account
+    await runOAuthFlow({ env, jar: jarA, provider: "google", action: "login", options });
+
+    const staleBoundCb = await handleAuth(
+      new Request(
+        `${ORIGIN}/api/auth/google/callback?code=c:nonce:${inFlightNonce}&state=${inFlightState}&iss=https://accounts.google.com`,
+        {
+          headers: {
+            Cookie: `${jarA.header()}; ${inFlightOauthCookie}`,
+          },
+        },
+      ),
+      env,
+      options,
+    );
+    expect(staleBoundCb.status).toBe(401);
+    expect(await staleBoundCb.json()).toEqual({ error: "session_changed" });
+  });
+
+  it("keeps rotated session if linkProvider becomes already linked before reauth callback completes", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    let now = 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch(
+      { googleSub: "g-race-link", githubId: 90909 },
+      () => now,
+    );
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+
+    const jar = new CookieJar();
+    await runOAuthFlow({ env, jar, provider: "google", action: "login", options });
+    const accountId = await authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jar.header() } }),
+      env,
+      options,
+    );
+
+    now += FRESH_AUTH_WINDOW_MS + 5_000;
+
+    const startReauth = await handleAuth(
+      new Request(`${ORIGIN}/api/auth/google/reauth`, {
+        method: "POST",
+        headers: {
+          Origin: ORIGIN,
+          "Sec-Fetch-Site": "same-origin",
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: jar.header(),
+        },
+        body: new URLSearchParams({ linkProvider: "github" }).toString(),
+      }),
+      env,
+      options,
+    );
+    jar.absorb(startReauth);
+    const authUrl = new URL(startReauth.headers.get("Location")!);
+    const state = authUrl.searchParams.get("state")!;
+    const nonce = authUrl.searchParams.get("nonce")!;
+
+    // Simulate another session/tab linking GitHub while reauth was in flight
+    db.sqlite
+      .prepare(
+        "INSERT INTO auth_identities (provider, provider_user_id, account_id, created_at) VALUES (?, ?, ?, ?)",
+      )
+      .run("github", "90909", accountId!, now);
+
+    const cbRes = await handleAuth(
+      new Request(
+        `${ORIGIN}/api/auth/google/callback?code=c:nonce:${nonce}&state=${state}&iss=https://accounts.google.com`,
+        { headers: { Cookie: jar.header() } },
+      ),
+      env,
+      options,
+    );
+    expect(cbRes.status).toBe(409);
+    expect(await cbRes.json()).toEqual({ error: "provider_already_linked" });
+    jar.absorb(cbRes);
+
+    // User still has the newly rotated fresh session cookie!
+    expect(
+      await authenticateFresh(
+        new Request(`${ORIGIN}/api/account`, { headers: { Cookie: jar.header() } }),
+        env,
+        options,
+      ),
+    ).toBe(accountId);
   });
 });
 
