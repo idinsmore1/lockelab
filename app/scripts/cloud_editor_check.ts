@@ -264,8 +264,9 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await waitFor('document.body.innerText.includes("Local only on this device.")', "Unenrolled");
     await click("Sign out");
     await waitFor('!!document.querySelector("input[name=code]")', "Signed out");
+    await evaluate('document.documentElement.dataset.beforeReload = "true"');
     await cdp.send("Page.reload", {}, sessionId);
-    await waitFor('document.body.innerText.includes("Sync Save") && document.body.innerText.includes("Sparky")', "Local copy survives sign-out");
+    await waitFor('document.body && !document.documentElement.dataset.beforeReload && document.body.innerText.includes("Sync Save") && document.body.innerText.includes("Sparky")', "Local copy survives sign-out");
     const local = await evaluate('JSON.parse(localStorage.getItem("lockelab:runs:v1")).runs');
     assert.equal(local.length, 1);
     assert.equal(local[0].lastSave.hash, updatedHash);
