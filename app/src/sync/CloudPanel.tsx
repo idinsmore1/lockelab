@@ -20,6 +20,7 @@ import type { EncounterRecord, RunState } from "../types/run";
 import { AccountDataControls, useReauthentication } from "./AccountActions";
 import { BackupNotice } from "./BackupNotice";
 import { BackupControls } from "./BackupControls";
+import { BetaLabel, backupReminder } from "./CloudBeta";
 import { useCloud, type CloudState } from "./context";
 import {
   AUTH_PROVIDERS,
@@ -683,7 +684,7 @@ function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
   return (
     <section className="space-y-3 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
       <div>
-        <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
+        <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account <BetaLabel /></h3>
         <p className="mt-0.5 text-xs text-slate-500">
           Sign-in is optional. Keep tracking locally, or sign in to sync eligible Gen 1–7 runs across devices.
         </p>
@@ -782,7 +783,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
     <section className="space-y-4 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account</h3>
+          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Cloud Sync &amp; Account <BetaLabel /></h3>
           <p className="mt-0.5 text-xs text-slate-500">
             {localTestLogin
               ? "Manage synced runs, optional save backups, and 7-day recovery for the local test account."
@@ -1048,6 +1049,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
             <div className="flex items-center gap-2 text-xs text-slate-700">
               <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
               <span>Sign in to load your synced runs.</span>
+              <BetaLabel />
             </div>
             {lastUsedProvider && (
               <StatusPill tone="slate" size="xs">
@@ -1084,6 +1086,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
           <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
           <span className="font-medium text-slate-800">Cloud Sync</span>
+          <BetaLabel />
           {localTestLogin && (
             <StatusPill tone="amber" size="xs">
               Local test account
@@ -1312,7 +1315,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
                 <p>
                   <strong className="font-semibold text-slate-800">Optional save backups:</strong> Emulator save file
                   backups are off by default and enabled separately per synced run (2 MiB allowance per account). Local
-                  emulator files are never modified or deleted.
+                  emulator files are never modified or deleted. {backupReminder}
                 </p>
               )}
               <p>

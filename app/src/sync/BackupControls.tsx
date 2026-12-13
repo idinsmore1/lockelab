@@ -1,3 +1,4 @@
+import { BetaLabel, backupReminder } from "./CloudBeta";
 import { useEffect, useState } from "react";
 import type { RunState } from "../types/run";
 import { downloadBinarySaveFile } from "../hooks/useSaveFileHandle";
@@ -45,8 +46,9 @@ export function BackupControls({ accountId, run, initiallyOpen = false }: {accou
     finally { setBusy(false); }
   };
   return <details open={open} className="mt-2 text-xs text-slate-600" onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary className="cursor-pointer font-medium">Emulator backup</summary>
+    <summary className="cursor-pointer font-medium">Emulator backup <BetaLabel /></summary>
     {open && <div className="mt-2 space-y-2">
+      <p className="font-medium text-slate-800">{backupReminder}</p>
       {used !== undefined && <div>
         <p>{(used / 1048576).toFixed(2)} of 2 MiB used across your account</p>
         <meter className="w-full" min={0} max={limit} value={used} aria-label="Backup storage used" />
