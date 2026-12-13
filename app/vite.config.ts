@@ -17,6 +17,7 @@ function gameBundlesBridgePlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use("/games", (req, res, next) => {
         const cleanUrl = (req.url ?? "").split("?")[0].replace(/^\/+/, "");
+        if (cleanUrl === "update/") return next();
         if (!cleanUrl || cleanUrl.includes("..")) return next();
         const filePath = path.join(sourceDir, cleanUrl);
         if (!existsSync(filePath)) {
@@ -89,6 +90,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Keep recovery reachable even when an old app shell controls navigation.
+        globIgnores: ["games/update/**", "update-check.js"],
         globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
@@ -100,7 +103,7 @@ export default defineConfig({
             handler: "NetworkOnly",
           },
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/games/"),
+            urlPattern: ({ url }) => url.pathname.startsWith("/games/") && !url.pathname.startsWith("/games/update/"),
             handler: "StaleWhileRevalidate",
             options: { cacheName: "lockelab-game-bundles", expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },

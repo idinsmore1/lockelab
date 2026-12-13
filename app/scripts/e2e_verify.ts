@@ -57,6 +57,7 @@ function readGlobalHeaders(rootDir: string): Record<string, string> {
 const apiRequests: string[] = [];
 let probeCount = 0;
 let testSession: { accountId: string; providers: string[]; freshUntil: number } | null = null;
+let swVersionComment: string | null = null;
 function startStaticServer(rootDir: string) {
   const globalHeaders = readGlobalHeaders(rootDir);
   return Bun.serve({
@@ -96,6 +97,15 @@ function startStaticServer(rootDir: string) {
         return new Response("Not Found", { status: 404 });
       }
       const ext = path.extname(target).toLowerCase();
+      if (url.pathname === "/sw.js" && swVersionComment) {
+        return new Response(`${readFileSync(target, "utf8")}\n// ${swVersionComment}\n`, {
+          headers: {
+            ...globalHeaders,
+            "Content-Type": MIME_TYPES[".js"],
+            "Cache-Control": "no-store",
+          },
+        });
+      }
       return new Response(Bun.file(target), {
         headers: {
           ...globalHeaders,
@@ -906,12 +916,76 @@ async function main() {
       });
     }
 
+    if (process.argv.includes("--cloud") || process.argv.includes("--static")) {
+      await step("13. /games/update/ checks for updates without losing runs and applies a new worker", async () => {
+        const runsBefore = await evalPage<string>('localStorage.getItem("lockelab:runs:v1") || ""');
+        assert(runsBefore.length > 0, "Expected existing run data in localStorage before update check");
+
+        await cdp.send("Page.navigate", { url: `${baseUrl}/games/update/` }, sessionId);
+        await waitFor(
+          `window.location.pathname === "/games/update/" && (document.querySelector("#status")?.textContent || "").includes("LockeLab is up to date")`,
+          "Update page reports LockeLab is up to date",
+        );
+
+        const applyHidden = await evalPage<boolean>(`(() => {
+          const btn = document.querySelector("#apply");
+          if (!btn) return false;
+          const style = getComputedStyle(btn);
+          return btn.hidden || style.display === "none" || style.visibility === "hidden" || btn.getBoundingClientRect().width === 0;
+        })()`);
+        assert(applyHidden, "Button #apply must be hidden when LockeLab is up to date");
+
+        const runsAfterCheck = await evalPage<string>('localStorage.getItem("lockelab:runs:v1") || ""');
+        assert(runsAfterCheck === runsBefore, "localStorage run data unchanged after up-to-date check");
+
+        swVersionComment = `e2e-sw-update-${Date.now()}`;
+        await cdp.send("Page.reload", {}, sessionId);
+        await waitFor(
+          `(() => {
+            const btn = document.querySelector("#apply");
+            if (!btn || btn.hidden || btn.disabled) return false;
+            const style = getComputedStyle(btn);
+            const rect = btn.getBoundingClientRect();
+            return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+          })()`,
+          "Button #apply visible when a new service worker is available",
+        );
+
+        await evalPage(`document.querySelector("#apply")?.click()`);
+        let lastErr: unknown = null;
+        const deadline = Date.now() + 15_000;
+        while (true) {
+          try {
+            const arrived = await evalPage<boolean>(
+              `window.location.pathname === "/" && Boolean(document.querySelector('nav[aria-label="Workspace tabs"]'))`,
+            );
+            if (arrived) break;
+            lastErr = null;
+          } catch (err) {
+            lastErr = err;
+          }
+          if (Date.now() > deadline) {
+            throw new Error(
+              `Timed out waiting for #apply to return to /${lastErr instanceof Error ? ` (${lastErr.message})` : ""}`,
+            );
+          }
+          await Bun.sleep(50);
+        }
+
+        const runsAfterApply = await evalPage<string>('localStorage.getItem("lockelab:runs:v1") || ""');
+        deepStrictEqual(JSON.parse(runsAfterApply), JSON.parse(runsBefore));
+        deepStrictEqual(Object.keys(JSON.parse(runsAfterApply).runs[0]), Object.keys(JSON.parse(runsBefore).runs[0]));
+        assert(runsAfterApply === runsBefore, "localStorage run data preserved after applying update");
+      });
+    }
+
     assert(consoleErrors.length === 0, `Console errors detected:\n${consoleErrors.join("\n")}`);
     assert(pageExceptions.length === 0, `Uncaught page exceptions:\n${pageExceptions.join("\n")}`);
     assert(localHttpErrors.length === 0, `Local HTTP >=400 errors:\n${localHttpErrors.join("\n")}`);
 
     console.log("\nALL E2E CHECKS PASSED (0 console errors, 0 page errors)");
   } finally {
+    swVersionComment = null;
     cdp.close();
     proc.kill();
     await proc.exited;

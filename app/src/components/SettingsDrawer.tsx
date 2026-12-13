@@ -265,6 +265,11 @@ export function SettingsDrawer({
           )}
         </section>
       )}
+      {import.meta.env.PROD && (
+        <a href="/games/update/" className="block border-t border-slate-200 pt-4 text-sm font-semibold text-indigo-700 underline underline-offset-4">
+          Check for updates
+        </a>
+      )}
     </ModalShell>
   );
 }

@@ -16,5 +16,11 @@
 /manifest.webmanifest
   Cache-Control: public, max-age=0, must-revalidate
 
-/games/*
+/games/*.json
   Cache-Control: public, max-age=3600, must-revalidate
+
+/games/update/*
+  Cache-Control: no-store
+
+/update-check.js
+  Cache-Control: no-store
