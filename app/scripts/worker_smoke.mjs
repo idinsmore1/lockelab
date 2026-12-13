@@ -1,59 +1,518 @@
-// Local workerd integration, disposable D1 bindings and a synthetic session.
+// Local workerd integration, disposable D1 bindings and synthetic sessions.
 // Run from app with bun scripts/worker_smoke.mjs.
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
 import { migrateLocal } from "./migrate_local.mjs";
-import { createHmac, createHash, randomBytes } from "node:crypto";
+import { createHmac, createHash } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 
-const {outputFiles} = await build({entryPoints:["worker/index.ts"], bundle:true, format:"esm", write:false});
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ACCOUNT_QUOTA_BYTES = 2 * 1024 * 1024;
+const QUOTA_CHUNK_BYTES = 512 * 1024;
+
+function sha256Hex(data) {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function deterministicBytes(seed, length) {
+  const out = Buffer.allocUnsafe(length);
+  let state = (seed >>> 0) || 1;
+  for (let i = 0; i < length; i += 4) {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    state >>>= 0;
+    const remaining = Math.min(4, length - i);
+    for (let j = 0; j < remaining; j += 1) {
+      out[i + j] = (state >>> (j * 8)) & 0xff;
+    }
+  }
+  return out;
+}
+
+const { outputFiles } = await build({
+  entryPoints: ["worker/index.ts"],
+  bundle: true,
+  format: "esm",
+  write: false,
+});
+
+const secret = sha256Hex("lockelab-worker-smoke-secret");
+const tokenFor = (label) => createHash("sha256").update(`lockelab-worker-smoke-token:${label}`).digest("base64url");
+const hashToken = (token) => createHmac("sha256", secret).update(token).digest("hex");
+
+const alice = { id: "alice", token: tokenFor("alice") };
+const bob = { id: "bob", token: tokenFor("bob") };
+const expiredAlice = { id: "alice", token: tokenFor("alice-expired") };
+
+const persistDir = mkdtempSync(join(tmpdir(), "lockelab-worker-smoke-"));
+
+function makeOptions(overrides = {}) {
+  return convertV4MiniflareOptions({
+    host: "127.0.0.1",
+    modules: true,
+    script: outputFiles[0].text,
+    compatibilityDate: "2026-11-30",
+    resourcePersistencePath: persistDir,
+    d1Databases: ["DB", "BACKUPS"],
+    bindings: {
+      CLOUD_ENABLED: "true",
+      WRITES_ENABLED: "true",
+      BACKUPS_ENABLED: "true",
+      GOOGLE_CLIENT_ID: "local",
+      GOOGLE_CLIENT_SECRET: "local",
+      SESSION_SECRET: secret,
+      ...overrides,
+    },
+  });
+}
+
+let mf;
 let origin;
-const secret = randomBytes(32).toString("hex");
-const token = randomBytes(32).toString("base64url");
-const mf = new Miniflare(convertV4MiniflareOptions({
-  modules:true, script: outputFiles[0].text, compatibilityDate:"2026-11-30",
-  d1Databases:["DB","BACKUPS"], bindings:{
-    CLOUD_ENABLED:"true", WRITES_ENABLED:"true", BACKUPS_ENABLED:"true",
-    GOOGLE_CLIENT_ID:"local", GOOGLE_CLIENT_SECRET:"local", SESSION_SECRET:secret,
-  },
-}));
-try {
+let db;
+let files;
+
+async function startWorker(overrides = {}) {
+  if (mf) {
+    await mf.dispose();
+    mf = undefined;
+  }
+  mf = new Miniflare(makeOptions(overrides));
   origin = (await mf.ready).origin;
-  const db = await mf.getD1Database("DB");
-  const files = await mf.getD1Database("BACKUPS");
+  db = await mf.getD1Database("DB");
+  files = await mf.getD1Database("BACKUPS");
+}
+
+async function setSwitches(overrides = {}) {
+  await startWorker(overrides);
+}
+
+async function sendAs(account, path, { method = "GET", body, headers = {}, expected = 200, pin = account.id } = {}) {
+  const reqHeaders = {
+    Origin: origin,
+    Cookie: `lockelab_session=${account.token}`,
+    ...(pin !== null ? { "X-LockeLab-Account": pin } : {}),
+    ...(typeof body === "string" ? { "Content-Type": "application/json" } : {}),
+    ...headers,
+  };
+  const response = await fetch(origin + path, { method, body, headers: reqHeaders });
+  assert.equal(response.headers.get("cache-control"), "no-store", `Expected no-store on ${method} ${path}`);
+  if (response.status !== expected) {
+    throw new Error(`${method} ${path} expected ${expected}, got ${response.status}: ${await response.text()}`);
+  }
+  return response;
+}
+
+async function expectErrorCode(account, path, opts, expectedCode) {
+  const response = await sendAs(account, path, opts);
+  const json = await response.json();
+  assert.equal(json.code ?? json.error, expectedCode, `Unexpected error code on ${opts.method ?? "GET"} ${path}`);
+  return json;
+}
+
+function makeRun(id, name, hash) {
+  return {
+    id,
+    gameId: "platinum",
+    name,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    rules: [],
+    encounters: {},
+    beatenTrainers: {},
+    ...(hash ? { lastSave: { hash } } : {}),
+  };
+}
+
+function makeBackupHeaders(revision, bytes, digest, encoding = "gzip", fileName = "test.dsv") {
+  return {
+    "Content-Type": "application/octet-stream",
+    "X-Backup-Revision": String(revision),
+    "X-Backup-Format": "gen4-dsv",
+    "X-Backup-Filename": fileName,
+    "X-Backup-Encoding": encoding,
+    "X-Backup-Original-Bytes": String(bytes.length),
+    "X-Backup-Sha256": digest,
+  };
+}
+
+try {
+  await startWorker();
   await migrateLocal(db, files);
+
   const now = Date.now();
-  await db.prepare("INSERT INTO accounts(id) VALUES ('alice')").run();
-  const hash = createHmac("sha256",secret).update(token).digest("hex");
-  await db.prepare("INSERT INTO auth_sessions VALUES (?, 'alice', ?, ?, ?, ?, NULL)").bind(hash,now,now,now,now+600000).run();
-  const path = "/api/runs/run-test";
-  async function send(method, suffix="", body, extra={}, expected=200) {
-    const response = await fetch(origin+path+suffix,{method, body,
-      headers:{Origin:origin,Cookie:"lockelab_session="+token,"X-LockeLab-Account":"alice","Content-Type":"application/json",...extra}});
-    assert.equal(response.headers.get("cache-control"),"no-store");
-    if (response.status !== expected) throw new Error(method+" "+suffix+" "+response.status+" "+await response.text());
-    return response;
+  await db.batch([
+    db.prepare("INSERT INTO accounts(id) VALUES ('alice')"),
+    db.prepare("INSERT INTO accounts(id) VALUES ('bob')"),
+    db.prepare("INSERT INTO auth_sessions VALUES (?, 'alice', ?, ?, ?, ?, NULL)").bind(
+      hashToken(alice.token), now, now, now, now + 600_000,
+    ),
+    db.prepare("INSERT INTO auth_sessions VALUES (?, 'bob', ?, ?, ?, ?, NULL)").bind(
+      hashToken(bob.token), now, now, now, now + 600_000,
+    ),
+    db.prepare("INSERT INTO auth_sessions VALUES (?, 'alice', ?, ?, ?, ?, NULL)").bind(
+      hashToken(expiredAlice.token), now - 120_000, now - 120_000, now - 120_000, now - 60_000,
+    ),
+  ]);
+
+  // 1. Core run sync, idempotency, session pinning, gzip backup, soft-delete, and recovery.
+  const runPath = "/api/runs/run-test";
+  const aliceBytes = Buffer.concat([deterministicBytes(1, 262_144), Buffer.alloc(262_144), Buffer.alloc(122)]);
+  const aliceDigest = sha256Hex(aliceBytes);
+  const aliceRun = makeRun("run-test", "Test", aliceDigest);
+  const createBody = JSON.stringify({ run: aliceRun, revision: 0, requestId: "create" });
+
+  assert.deepEqual(await (await sendAs(alice, runPath, { method: "PUT", body: createBody })).json(), { revision: 1 });
+  assert.deepEqual(await (await sendAs(alice, runPath, { method: "PUT", body: createBody })).json(), { revision: 1 });
+  await expectErrorCode(
+    alice,
+    runPath,
+    { method: "PUT", body: JSON.stringify({ run: { ...aliceRun, name: "changed" }, revision: 0, requestId: "create" }), expected: 409 },
+    "REQUEST_ID_CONFLICT",
+  );
+
+  // Bidirectional account pinning mismatch checks.
+  await expectErrorCode(alice, runPath, { pin: "bob", expected: 401 }, "ACCOUNT_MISMATCH");
+  await expectErrorCode(bob, runPath, { pin: "alice", expected: 401 }, "ACCOUNT_MISMATCH");
+
+  const aliceGzip = gzipSync(aliceBytes);
+  const aliceUpload = await (
+    await sendAs(alice, `${runPath}/backup`, {
+      method: "PUT",
+      body: aliceGzip,
+      headers: makeBackupHeaders(1, aliceBytes, aliceDigest, "gzip", "test.dsv"),
+    })
+  ).json();
+  const aliceStoredBytes = aliceUpload.backup.storedBytes;
+  assert.equal(aliceStoredBytes, aliceGzip.length);
+  assert.deepEqual(await (await sendAs(alice, "/api/usage")).json(), { bytes: aliceStoredBytes });
+
+  // Soft-delete Alice's run and verify recovery-path isolation for Bob before Alice restores.
+  assert.deepEqual(
+    await (await sendAs(alice, runPath, { method: "DELETE", body: JSON.stringify({ revision: 1, requestId: "delete" }) })).json(),
+    { revision: 2 },
+  );
+  await sendAs(alice, `${runPath}/backup`, { expected: 404 });
+
+  assert.deepEqual(await (await sendAs(bob, "/api/runs")).json(), { runs: [] });
+  await expectErrorCode(bob, runPath, { expected: 404 }, "RUN_NOT_FOUND");
+  await expectErrorCode(
+    bob,
+    `${runPath}/restore`,
+    { method: "POST", body: JSON.stringify({ revision: 2, requestId: "bob-restore-alice" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await expectErrorCode(
+    bob,
+    `${runPath}/purge`,
+    { method: "POST", body: JSON.stringify({ revision: 2, requestId: "bob-purge-alice" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+
+  assert.deepEqual(
+    await (await sendAs(alice, `${runPath}/restore`, { method: "POST", body: JSON.stringify({ revision: 2, requestId: "restore" }) })).json(),
+    { revision: 3 },
+  );
+  const restoredDownload = await sendAs(alice, `${runPath}/backup`);
+  assert.deepEqual(gunzipSync(Buffer.from(await restoredDownload.arrayBuffer())), aliceBytes);
+
+  // 2. Second account isolation on active run, backup, usage, and colliding run IDs.
+  assert.deepEqual(await (await sendAs(bob, "/api/runs")).json(), { runs: [] });
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: 0 });
+  await expectErrorCode(bob, runPath, { expected: 404 }, "RUN_NOT_FOUND");
+  await expectErrorCode(
+    bob,
+    runPath,
+    { method: "PUT", body: JSON.stringify({ run: makeRun("run-test", "Hijack", aliceDigest), revision: 3, requestId: "bob-put-alice" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await expectErrorCode(
+    bob,
+    runPath,
+    { method: "DELETE", body: JSON.stringify({ revision: 3, requestId: "bob-del-alice" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await expectErrorCode(
+    bob,
+    `${runPath}/purge`,
+    { method: "POST", body: JSON.stringify({ revision: 3, requestId: "bob-purge-active-alice" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await sendAs(bob, `${runPath}/backup`, { method: "HEAD", expected: 404 });
+  await expectErrorCode(bob, `${runPath}/backup`, { expected: 404 }, "RUN_NOT_FOUND");
+  await expectErrorCode(
+    bob,
+    `${runPath}/backup`,
+    { method: "PUT", body: aliceGzip, headers: makeBackupHeaders(1, aliceBytes, aliceDigest, "gzip", "hijack.dsv"), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await expectErrorCode(bob, `${runPath}/backup?revision=1`, { method: "DELETE", expected: 404 }, "RUN_NOT_FOUND");
+
+  // Bob creates his own run with the same runId ("run-test") and distinct backup, then purges it.
+  const bobBytes = deterministicBytes(2, 4096);
+  const bobDigest = sha256Hex(bobBytes);
+  const bobRun = makeRun("run-test", "Bob Run", bobDigest);
+  assert.deepEqual(
+    await (await sendAs(bob, runPath, { method: "PUT", body: JSON.stringify({ run: bobRun, revision: 0, requestId: "bob-create" }) })).json(),
+    { revision: 1 },
+  );
+  await sendAs(bob, `${runPath}/backup`, {
+    method: "PUT",
+    body: bobBytes,
+    headers: makeBackupHeaders(1, bobBytes, bobDigest, "identity", "bob.dsv"),
+  });
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: bobBytes.length });
+  assert.equal((await (await sendAs(bob, runPath)).json()).run.name, "Bob Run");
+  assert.deepEqual(Buffer.from(await (await sendAs(bob, `${runPath}/backup`)).arrayBuffer()), bobBytes);
+
+  // Alice's same-ID run, backup, and usage remain isolated and untouched.
+  assert.equal((await (await sendAs(alice, runPath)).json()).run.name, "Test");
+  assert.deepEqual(await (await sendAs(alice, "/api/usage")).json(), { bytes: aliceStoredBytes });
+  assert.deepEqual(gunzipSync(Buffer.from(await (await sendAs(alice, `${runPath}/backup`)).arrayBuffer())), aliceBytes);
+
+  // Bob purges his run-test; Alice's run-test and backup survive intact.
+  assert.deepEqual(
+    await (await sendAs(bob, `${runPath}/purge`, { method: "POST", body: JSON.stringify({ revision: 1, requestId: "bob-purge-own" }) })).json(),
+    { revision: 2 },
+  );
+  assert.deepEqual(await (await sendAs(bob, "/api/runs")).json(), { runs: [] });
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: 0 });
+  assert.equal((await (await sendAs(alice, runPath)).json()).revision, 3);
+  assert.deepEqual(gunzipSync(Buffer.from(await (await sendAs(alice, `${runPath}/backup`)).arrayBuffer())), aliceBytes);
+
+  // 3. Expired session rejection across auth and protected API paths.
+  assert.deepEqual(
+    await (await sendAs(expiredAlice, "/api/auth/session", { pin: null })).json(),
+    { accountId: null, providers: [] },
+  );
+  await expectErrorCode(expiredAlice, "/api/runs", { expected: 401 }, "UNAUTHORIZED");
+  await expectErrorCode(expiredAlice, runPath, { expected: 401 }, "UNAUTHORIZED");
+  await expectErrorCode(
+    expiredAlice,
+    runPath,
+    { method: "PUT", body: JSON.stringify({ run: aliceRun, revision: 3, requestId: "expired-put" }), expected: 401 },
+    "UNAUTHORIZED",
+  );
+  await expectErrorCode(expiredAlice, `${runPath}/backup`, { expected: 401 }, "UNAUTHORIZED");
+  await expectErrorCode(expiredAlice, "/api/usage", { expected: 401 }, "UNAUTHORIZED");
+
+  // 4. Account 2 MiB backup quota + 7-day expiry + paused writes + scheduled cleanup reclamation.
+  // Fill Bob's exact 2 MiB allowance (4 x 512 KiB identity-encoded backups).
+  let quota2Bytes;
+  for (let i = 1; i <= 4; i += 1) {
+    const chunk = deterministicBytes(10 + i, QUOTA_CHUNK_BYTES);
+    if (i === 2) quota2Bytes = chunk;
+    const chunkDigest = sha256Hex(chunk);
+    const id = `quota-${i}`;
+    await sendAs(bob, `/api/runs/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ run: makeRun(id, `Quota ${i}`, chunkDigest), revision: 0, requestId: `bob-create-${id}` }),
+    });
+    await sendAs(bob, `/api/runs/${id}/backup`, {
+      method: "PUT",
+      body: chunk,
+      headers: makeBackupHeaders(1, chunk, chunkDigest, "identity", `${id}.dsv`),
+    });
   }
-  const bytes = Buffer.concat([randomBytes(262144),Buffer.alloc(262144),Buffer.alloc(122)]);
-  const digest = createHash("sha256").update(bytes).digest("hex");
-  const run = {id:"run-test",gameId:"platinum",name:"Test",createdAt:new Date().toISOString(),rules:[],encounters:{},beatenTrainers:{},lastSave:{hash:digest}};
-  const create = JSON.stringify({run,revision:0,requestId:"create"});
-  await send("PUT","",create);
-  await send("PUT","",create);
-  await send("PUT","",JSON.stringify({run:{...run,name:"changed"},revision:0,requestId:"create"}),{},409);
-  await send("GET","",undefined,{"X-LockeLab-Account":"bob"},401);
-  const headers = {"Content-Type":"application/octet-stream","X-Backup-Revision":"1","X-Backup-Format":"gen4-dsv",
-    "X-Backup-Filename":"test.dsv","X-Backup-Encoding":"gzip","X-Backup-Original-Bytes":String(bytes.length),"X-Backup-Sha256":digest};
-  await send("PUT","/backup",gzipSync(bytes),headers);
-  await send("DELETE","",JSON.stringify({revision:1,requestId:"delete"}));
-  await send("GET","/backup",undefined,{},404);
-  await send("POST","/restore",JSON.stringify({revision:2,requestId:"restore"}));
-  const download = await send("GET","/backup");
-  assert.deepEqual(gunzipSync(Buffer.from(await download.arrayBuffer())),bytes);
-  for (const [binding,table] of [[db,"runs"],[files,"run_backups"]]) {
-    const {meta} = await binding.prepare("SELECT revision FROM "+table+" WHERE owner_id=? AND run_id=?").bind("alice","run-test").all();
-    console.log(table, {size:meta.size_after, reads:meta.rows_read, writes:meta.rows_written});
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: ACCOUNT_QUOTA_BYTES });
+
+  // A 5th backup exceeds Bob's 2 MiB allowance (507) without poisoning backup_revisions.
+  const overflowBytes = deterministicBytes(20, 1024);
+  const overflowDigest = sha256Hex(overflowBytes);
+  await sendAs(bob, "/api/runs/quota-5", {
+    method: "PUT",
+    body: JSON.stringify({ run: makeRun("quota-5", "Quota 5", overflowDigest), revision: 0, requestId: "bob-create-quota-5" }),
+  });
+  await expectErrorCode(
+    bob,
+    "/api/runs/quota-5/backup",
+    { method: "PUT", body: overflowBytes, headers: makeBackupHeaders(1, overflowBytes, overflowDigest, "identity", "quota-5.dsv"), expected: 507 },
+    "account_quota_exceeded",
+  );
+
+  // Soft-deleting quota-1 (will expire) and quota-2 (stays within 7-day recovery window) keeps both charged to quota.
+  await sendAs(bob, "/api/runs/quota-1", {
+    method: "DELETE",
+    body: JSON.stringify({ revision: 1, requestId: "bob-delete-quota-1" }),
+  });
+  await sendAs(bob, "/api/runs/quota-2", {
+    method: "DELETE",
+    body: JSON.stringify({ revision: 1, requestId: "bob-delete-quota-2" }),
+  });
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: ACCOUNT_QUOTA_BYTES });
+  await expectErrorCode(
+    bob,
+    "/api/runs/quota-5/backup",
+    { method: "PUT", body: overflowBytes, headers: makeBackupHeaders(1, overflowBytes, overflowDigest, "identity", "quota-5.dsv"), expected: 507 },
+    "account_quota_exceeded",
+  );
+
+  // Capture pre-cleanup DB and BACKUPS accounting, then age quota-1 past 7 days.
+  const quota1Row = await db
+    .prepare("SELECT length(CAST(run_json AS BLOB)) AS json_bytes FROM runs WHERE owner_id = 'bob' AND run_id = 'quota-1'")
+    .first();
+  const trackerBefore = await db.prepare("SELECT bytes, runs FROM tracker_usage WHERE owner_id = 'bob'").first();
+  const globalBefore = await files.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").first();
+  const overheadBefore = await files.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").first();
+
+  const eightDaysAgo = Date.now() - 8 * DAY_MS;
+  await db.batch([
+    db.prepare("UPDATE runs SET deleted_at = ? WHERE owner_id = 'bob' AND run_id = 'quota-1'").bind(eightDaysAgo),
+    db.prepare("UPDATE run_requests SET created_at = ? WHERE owner_id = 'bob' AND run_id = 'quota-1'").bind(eightDaysAgo),
+  ]);
+
+  // Past 7 days (before cron sweep): hidden from list/get/restore, ID unavailable, quota still held.
+  const bobVisible = await (await sendAs(bob, "/api/runs")).json();
+  assert.equal(bobVisible.runs.some((r) => r.id === "quota-1"), false);
+  await expectErrorCode(bob, "/api/runs/quota-1", { expected: 404 }, "RUN_NOT_FOUND");
+  await expectErrorCode(
+    bob,
+    "/api/runs/quota-1/restore",
+    { method: "POST", body: JSON.stringify({ revision: 2, requestId: "bob-restore-expired" }), expected: 404 },
+    "RUN_NOT_FOUND",
+  );
+  await expectErrorCode(
+    bob,
+    "/api/runs/quota-1",
+    { method: "PUT", body: JSON.stringify({ run: makeRun("quota-1", "Reuse", overflowDigest), revision: 0, requestId: "bob-reuse-expired" }), expected: 409 },
+    "RUN_ID_UNAVAILABLE",
+  );
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: ACCOUNT_QUOTA_BYTES });
+
+  // 5a. Paused writes switch (WRITES_ENABLED="false"): reads work, writes & scheduled cleanup pause.
+  await setSwitches({ WRITES_ENABLED: "false" });
+  assert.equal((await (await sendAs(alice, "/api/auth/session", { pin: null })).json()).accountId, "alice");
+  assert.equal((await (await sendAs(alice, "/api/runs")).json()).runs.length, 1);
+  assert.equal((await (await sendAs(alice, runPath)).json()).revision, 3);
+  assert.deepEqual(await (await sendAs(alice, "/api/usage")).json(), { bytes: aliceStoredBytes });
+  await sendAs(alice, `${runPath}/backup`, { method: "HEAD", expected: 200 });
+  assert.deepEqual(gunzipSync(Buffer.from(await (await sendAs(alice, `${runPath}/backup`)).arrayBuffer())), aliceBytes);
+
+  await expectErrorCode(
+    alice,
+    runPath,
+    { method: "PUT", body: JSON.stringify({ run: aliceRun, revision: 3, requestId: "paused-put" }), expected: 503 },
+    "WRITES_DISABLED",
+  );
+  await expectErrorCode(
+    alice,
+    runPath,
+    { method: "DELETE", body: JSON.stringify({ revision: 3, requestId: "paused-delete" }), expected: 503 },
+    "WRITES_DISABLED",
+  );
+  await expectErrorCode(
+    alice,
+    `${runPath}/restore`,
+    { method: "POST", body: JSON.stringify({ revision: 3, requestId: "paused-restore" }), expected: 503 },
+    "WRITES_DISABLED",
+  );
+  await expectErrorCode(
+    alice,
+    `${runPath}/purge`,
+    { method: "POST", body: JSON.stringify({ revision: 3, requestId: "paused-purge" }), expected: 503 },
+    "WRITES_DISABLED",
+  );
+  await expectErrorCode(
+    alice,
+    `${runPath}/backup`,
+    { method: "PUT", body: aliceGzip, headers: makeBackupHeaders(2, aliceBytes, aliceDigest, "gzip", "test.dsv"), expected: 503 },
+    "WRITES_DISABLED",
+  );
+  await expectErrorCode(alice, `${runPath}/backup?revision=1`, { method: "DELETE", expected: 503 }, "WRITES_DISABLED");
+
+  // Scheduled cleanup is also a no-op while writes are paused.
+  const pausedCron = await (await mf.getWorker()).scheduled({ cron: "0 * * * *" });
+  assert.equal(pausedCron.outcome, "ok");
+  assert.ok(await db.prepare("SELECT 1 FROM runs WHERE owner_id = 'bob' AND run_id = 'quota-1'").first());
+  assert.ok(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(expiredAlice.token)).first());
+
+  // Re-enable writes and run real scheduled() cleanup in workerd.
+  await setSwitches({ WRITES_ENABLED: "true" });
+  const cronResult = await (await mf.getWorker()).scheduled({ cron: "0 * * * *" });
+  assert.equal(cronResult.outcome, "ok");
+
+  // Verify expired run, backup, revision watermark, old request rows, and expired session are swept,
+  // while the in-window soft-deleted run (quota-2) survives cleanup and can still be restored.
+  assert.equal(await db.prepare("SELECT 1 FROM runs WHERE owner_id = 'bob' AND run_id = 'quota-1'").first(), null);
+  assert.equal(await db.prepare("SELECT 1 FROM run_requests WHERE owner_id = 'bob' AND run_id = 'quota-1'").first(), null);
+  assert.equal(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(expiredAlice.token)).first(), null);
+  assert.ok(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(alice.token)).first());
+  assert.ok(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(bob.token)).first());
+  assert.equal(await files.prepare("SELECT 1 FROM run_backups WHERE owner_id = 'bob' AND run_id = 'quota-1'").first(), null);
+  assert.equal(await files.prepare("SELECT 1 FROM backup_revisions WHERE owner_id = 'bob' AND run_id = 'quota-1'").first(), null);
+  assert.deepEqual(
+    await (await sendAs(bob, "/api/runs/quota-2/restore", { method: "POST", body: JSON.stringify({ revision: 2, requestId: "bob-restore-quota-2" }) })).json(),
+    { revision: 3 },
+  );
+  assert.deepEqual(Buffer.from(await (await sendAs(bob, "/api/runs/quota-2/backup")).arrayBuffer()), quota2Bytes);
+
+  // Verify account, global, overhead, and tracker quotas were all reclaimed accurately.
+  const expectedBobAfterCleanup = ACCOUNT_QUOTA_BYTES - QUOTA_CHUNK_BYTES;
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: expectedBobAfterCleanup });
+  const globalAfter = await files.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").first();
+  const overheadAfter = await files.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").first();
+  const trackerAfter = await db.prepare("SELECT bytes, runs FROM tracker_usage WHERE owner_id = 'bob'").first();
+  assert.equal(Number(globalAfter.total_bytes), Number(globalBefore.total_bytes) - QUOTA_CHUNK_BYTES);
+  assert.equal(Number(overheadAfter.reserved), Number(overheadBefore.reserved) - (4096 + 512));
+  assert.equal(Number(trackerAfter.runs), Number(trackerBefore.runs) - 1);
+  assert.equal(Number(trackerAfter.bytes), Number(trackerBefore.bytes) - Number(quota1Row.json_bytes));
+
+  // Previously quota-blocked upload now succeeds after 7-day cleanup freed space.
+  await sendAs(bob, "/api/runs/quota-5/backup", {
+    method: "PUT",
+    body: overflowBytes,
+    headers: makeBackupHeaders(1, overflowBytes, overflowDigest, "identity", "quota-5.dsv"),
+  });
+  assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: expectedBobAfterCleanup + overflowBytes.length });
+
+  // 5b. Backups switch (BACKUPS_ENABLED="false"): backups & usage return 503 while tracker sync works.
+  await setSwitches({ BACKUPS_ENABLED: "false" });
+  await expectErrorCode(alice, "/api/usage", { expected: 503 }, "BACKUPS_DISABLED");
+  await sendAs(alice, `${runPath}/backup`, { method: "HEAD", expected: 503 });
+  await expectErrorCode(alice, `${runPath}/backup`, { expected: 503 }, "BACKUPS_DISABLED");
+  await expectErrorCode(
+    alice,
+    `${runPath}/backup`,
+    { method: "PUT", body: aliceGzip, headers: makeBackupHeaders(2, aliceBytes, aliceDigest, "gzip", "test.dsv"), expected: 503 },
+    "BACKUPS_DISABLED",
+  );
+  await expectErrorCode(alice, `${runPath}/backup?revision=1`, { method: "DELETE", expected: 503 }, "BACKUPS_DISABLED");
+  assert.deepEqual(
+    await (
+      await sendAs(alice, runPath, {
+        method: "PUT",
+        body: JSON.stringify({ run: { ...aliceRun, name: "Backups Off Edit" }, revision: 3, requestId: "edit-backups-off" }),
+      })
+    ).json(),
+    { revision: 4 },
+  );
+
+  // 5c. Master cloud switch (CLOUD_ENABLED="false"): all /api/* routes return 503.
+  await setSwitches({ CLOUD_ENABLED: "false" });
+  await expectErrorCode(alice, "/api/auth/session", { pin: null, expected: 503 }, "CLOUD_DISABLED");
+  await expectErrorCode(alice, "/api/runs", { expected: 503 }, "CLOUD_DISABLED");
+  await expectErrorCode(alice, "/api/usage", { expected: 503 }, "CLOUD_DISABLED");
+  await expectErrorCode(alice, `${runPath}/backup`, { expected: 503 }, "CLOUD_DISABLED");
+
+  // Re-enable all switches and verify Alice's updated run and backup remain intact.
+  await setSwitches();
+  const finalRun = await (await sendAs(alice, runPath)).json();
+  assert.equal(finalRun.revision, 4);
+  assert.equal(finalRun.run.name, "Backups Off Edit");
+  assert.deepEqual(gunzipSync(Buffer.from(await (await sendAs(alice, `${runPath}/backup`)).arrayBuffer())), aliceBytes);
+
+  for (const [binding, table] of [[db, "runs"], [files, "run_backups"]]) {
+    const { meta } = await binding.prepare(`SELECT revision FROM ${table} WHERE owner_id=? AND run_id=?`).bind("alice", "run-test").all();
+    console.log(table, { size: meta.size_after, reads: meta.rows_read, writes: meta.rows_written });
   }
-  console.log("Local Worker, D1, session pinning, conditional writes, recovery and gzip round trip passed.");
-} finally { await mf.dispose(); }
+  console.log(
+    "Local Worker, D1, session pinning, conditional writes, recovery, gzip round trip, " +
+      "second-account isolation, expired session, 7-day cleanup + quota reclamation, and kill switches passed.",
+  );
+} finally {
+  if (mf) await mf.dispose();
+  rmSync(persistDir, { recursive: true, force: true });
+}

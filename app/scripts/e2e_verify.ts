@@ -11,14 +11,16 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import { threeDS } from "./synthetic/three_ds";
 import { buildYellowSave } from "../src/data/save/yellowFixture";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const SCRIPT_DIR = import.meta.dir;
 const APP_DIR = path.resolve(SCRIPT_DIR, "..");
-const APP_DIST_DIR = path.join(APP_DIR, "dist");
-const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const APP_DIST_DIR = process.env.LOCKELAB_E2E_DIST || path.join(APP_DIR, "dist");
+const CHROME_BIN = process.env.CHROME_BIN || Bun.which("google-chrome") || Bun.which("chromium") ||
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const MIME_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -51,6 +53,8 @@ function readGlobalHeaders(rootDir: string): Record<string, string> {
   return headers;
 }
 
+const apiRequests: string[] = [];
+let probeCount = 0;
 function startStaticServer(rootDir: string) {
   const globalHeaders = readGlobalHeaders(rootDir);
   return Bun.serve({
@@ -58,10 +62,20 @@ function startStaticServer(rootDir: string) {
     port: 0,
     fetch(req) {
       const url = new URL(req.url);
+      if (url.pathname.startsWith("/api/")) {
+        apiRequests.push(req.method + " " + url.pathname);
+        if (url.pathname === "/api/auth/session") {
+          return Response.json({ accountId: null, providers: [] }, { headers: { "Cache-Control": "no-store" } });
+        }
+        if (url.pathname === "/api/runs/probe") {
+          return Response.json({ sequence: ++probeCount });
+        }
+        return new Response(null, { status: 404 });
+      }
       let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
       if (!rel || rel.endsWith("/")) rel += "index.html";
       const target = path.resolve(rootDir, rel);
-      if (!target.startsWith(rootDir)) {
+      if (!target.startsWith(rootDir + path.sep)) {
         return new Response("Forbidden", { status: 403 });
       }
       if (!existsSync(target) || statSync(target).isDirectory()) {
@@ -180,6 +194,7 @@ export async function launchChrome(): Promise<{
     [
       CHROME_BIN,
       "--headless=new",
+      ...(process.platform === "linux" ? ["--disable-dev-shm-usage"] : []),
       "--remote-debugging-port=0",
       `--user-data-dir=${userDataDir}`,
       "--no-first-run",
@@ -210,8 +225,21 @@ export async function launchChrome(): Promise<{
     await Bun.sleep(25);
   }
   proc.kill();
+  await proc.exited;
   rmSync(userDataDir, { recursive: true, force: true });
   throw new Error("Timed out waiting for Chrome DevToolsActivePort");
+}
+
+export async function connectChrome() {
+  const chrome = await launchChrome();
+  try {
+    return { ...chrome, cdp: await CdpClient.connect(chrome.wsUrl) };
+  } catch (error) {
+    chrome.proc.kill();
+    await chrome.proc.exited;
+    rmSync(chrome.userDataDir, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 function assert(cond: unknown, message: string): asserts cond {
@@ -230,8 +258,7 @@ async function main() {
 
   const server = startStaticServer(APP_DIST_DIR);
   const baseUrl = `http://127.0.0.1:${server.port}`;
-  const { proc, wsUrl, userDataDir } = await launchChrome();
-  const cdp = await CdpClient.connect(wsUrl);
+  const { proc, cdp, userDataDir } = await connectChrome().catch(error => { server.stop(true); throw error; });
 
   const consoleErrors: string[] = [];
   const pageExceptions: string[] = [];
@@ -367,6 +394,14 @@ async function main() {
     await step("1. Catalog load & New Run creation (Platinum)", async () => {
       await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
       await waitFor(bodyHas("Start a Nuzlocke run"), "New Run modal visible");
+      if (process.argv.includes("--cloud")) {
+        await waitFor('document.querySelectorAll(\'form[action$="/login"]\').length === 3', "All OAuth forms visible");
+        const forms = await evalPage<string[]>(`Array.from(document.forms)
+          .filter(f=>f.action.endsWith("/login")).map(f=>f.method+" "+f.getAttribute("action")).sort()`);
+        assert(forms.join(",") === ["discord","github","google"].map(p=>"post /api/auth/"+p+"/login").join(","),
+          "Only the three same-origin provider forms are present");
+      }
+      assert(!await evalPage('document.querySelector(\'input[name="code"], form[action="/api/local/login"]\') !== null'), "PIN login absent");
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
       await clickButtonByText("Platinum", "[role='tabpanel']");
       // Host network estimates fluctuate in headless Chrome. Exercise the
@@ -647,6 +682,9 @@ async function main() {
         rules:[], encounters:{}, beatenTrainers:{}};
       const stored = JSON.stringify({version:1,activeRunId:run.id,runs:[run]});
       await evalPage(`localStorage.setItem("lockelab:runs:v1", ${JSON.stringify(stored)})`);
+      if (process.argv.includes("--static") || process.argv.includes("--cloud")) {
+        await evalPage("navigator.serviceWorker.ready.then(() => true)");
+      }
       await cdp.send("Page.reload", {}, sessionId);
       await waitFor(bodyHas("Yellow regression"), "Yellow loaded");
       for (const money of [30, 42]) {
@@ -672,6 +710,55 @@ async function main() {
       }
     });
 
+    await step("10b. Gen 7 edited saves cannot replace the linked file or active backup", async () => {
+      const run = { id:"run-sun", name:"Sun regression", gameId:"sun", createdAt:new Date().toISOString(),
+        rules:[], encounters:{}, beatenTrainers:{} };
+      const stored = JSON.stringify({ version:1, activeRunId:run.id, runs:[run] });
+      await evalPage(`localStorage.setItem("lockelab:runs:v1", ${JSON.stringify(stored)})`);
+      await cdp.send("Page.reload", {}, sessionId);
+      await waitFor(bodyHas("Sun regression"), "Sun loaded");
+      await clickButtonByText("Editor", "[role='group'][aria-label='Workspace mode']");
+      await waitFor(bodyHas("Open a Save File in the Save Editor"), "Editor empty state");
+      await evalPage(`(async () => {
+        const handle = await (await navigator.storage.getDirectory()).getFileHandle("main", {create:true});
+        const writer = await handle.createWritable();
+        await writer.write(Uint8Array.from(atob("${Buffer.from(threeDS("sun")).toString("base64")}"), c=>c.charCodeAt(0)));
+        await writer.close();
+        window.showOpenFilePicker = async () => [handle];
+      })()`);
+      await clickButtonByText("Choose Save File");
+      await waitFor(bodyHas("Gen 7 edits are copy-only"), "Gen 7 warning");
+      await clickButtonByText("Trainer & Badges");
+      await waitFor("Array.from(document.querySelectorAll('label')).some(l=>l.textContent.includes('Money'))", "Trainer editor");
+      await evalPage("Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes('Money')).querySelector('button').click()");
+      await waitFor("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Revert' && !b.disabled)", "Edited money");
+      await clickButtonByText("Export .sav");
+      await waitFor(bodyHas("no updated Gen 7 signature"), "Signature warning");
+      const options = await evalPage<string>("document.querySelector('[role=dialog]').innerText");
+      assert(options.includes("Download a copy") && !/Write to Linked File|use as active save|Also sync edits/.test(options),
+        "Only a separate copy is available");
+      await clickButtonByText("Cancel", "[role=dialog]");
+    });
+
+    if (process.argv.includes("--cloud") || process.argv.includes("--static")) {
+      const cloud = process.argv.includes("--cloud");
+      assert(apiRequests.length > 0 === cloud, "Only cloud builds should check a session");
+      assert(apiRequests.every(r => r === "GET /api/auth/session"), "Guest actions never send tracker or backup data");
+      await step("11. Production service worker keeps API data out of Cache Storage", async () => {
+        await waitFor("Boolean(navigator.serviceWorker.controller)", "Page controlled after reload");
+        const result = await evalPage(`(async () => {
+          const responses = [];
+          for (let i = 0; i < 2; i++) responses.push((await (await fetch("/api/runs/probe")).json()).sequence);
+          for (const key of await caches.keys()) {
+            const stored = await (await caches.open(key)).keys();
+            if (stored.some(r=>new URL(r.url).pathname.startsWith("/api/"))) return false;
+          }
+          return responses.join(",") === "1,2";
+        })()`);
+        assert(result, "API responses must come from the network");
+      });
+    }
+
     assert(consoleErrors.length === 0, `Console errors detected:\n${consoleErrors.join("\n")}`);
     assert(pageExceptions.length === 0, `Uncaught page exceptions:\n${pageExceptions.join("\n")}`);
     assert(localHttpErrors.length === 0, `Local HTTP >=400 errors:\n${localHttpErrors.join("\n")}`);
@@ -680,6 +767,7 @@ async function main() {
   } finally {
     cdp.close();
     proc.kill();
+    await proc.exited;
     rmSync(userDataDir, { recursive: true, force: true });
     server.stop(true);
   }

@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { migrateLocal } from "./migrate_local.mjs";
 
-const localPort = process.argv.includes("--smoke") ? 5176 : 5174;
+const localPort = process.argv.includes("--smoke") ? Number(process.env.LOCKELAB_SMOKE_PORT ?? 5176) : 5174;
 const local = `http://127.0.0.1:${localPort}`;
 const port = 8443;
 const origins = new Map([[new URL(local).host, local]]);

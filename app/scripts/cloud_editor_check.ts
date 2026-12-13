@@ -1,17 +1,28 @@
 // Exercise the compiled UI against the real local Worker with a fresh browser profile.
+import { createHash } from "node:crypto";
 import { rmSync } from "node:fs";
 import assert from "node:assert/strict";
-import { CdpClient, launchChrome } from "./e2e_verify";
+import { connectChrome } from "./e2e_verify";
 
-export async function verifyCloudEditor(host: string, code: string, bytes: Uint8Array) {
-  const chrome = await launchChrome();
-  const cdp = await CdpClient.connect(chrome.wsUrl);
+export async function verifyCloudEditor(host: string, code: string, bytes: Uint8Array, updated: Uint8Array) {
+  const chrome = await connectChrome();
+  const { cdp } = chrome;
   try {
     const {targetId} = await cdp.send("Target.createTarget", {url:"about:blank"});
     const {sessionId} = await cdp.send("Target.attachToTarget", {targetId, flatten:true});
-    const evaluate = async (expression: string) => (await cdp.send("Runtime.evaluate", {
-      expression, returnByValue:true, awaitPromise:true,
-    }, sessionId)).result?.value;
+    const browserErrors: string[] = [];
+    cdp.on("Runtime.exceptionThrown", ({exceptionDetails}) => browserErrors.push(exceptionDetails.text));
+    cdp.on("Runtime.consoleAPICalled", ({type, args}) => {
+      if (type === "error") browserErrors.push(args[0]?.description ?? args[0]?.value ?? "console.error");
+    });
+    await cdp.send("Runtime.enable", {}, sessionId);
+    const evaluate = async (expression: string) => {
+      const response = await cdp.send("Runtime.evaluate", {
+        expression, returnByValue:true, awaitPromise:true,
+      }, sessionId);
+      if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? response.exceptionDetails.text);
+      return response.result?.value;
+    };
     async function waitFor(expression:string, label:string) {
       for (let i=0; i<100; i++) {
         if (await evaluate(expression)) return;
@@ -21,7 +32,7 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     }
     const click = (label:string) => waitFor(`(() => {
       const b = [...document.querySelectorAll("button")].find(el => el.offsetWidth && el.textContent.trim()===${JSON.stringify(label)});
-      if (!b || b.disabled) return false;
+      if (!b || b.matches(":disabled")) return false;
       b.click(); return true;
     })()`,label);
     await cdp.send("Page.navigate", {url:host}, sessionId);
@@ -141,6 +152,73 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await waitFor('document.body.innerText.includes("Import a copy")', "Editor fallback");
     assert.equal(await evaluate("window.manualPicks"), 0);
     await waitFor(watching, "Failed editor switch preserves previous link");
+    // Real browser file writes -> monitor -> editor -> Worker -> independent session.
+    const remote = '(async () => (await fetch("/api/runs/test-run")).json())()';
+    assert.equal((await evaluate(remote)).revision, 1, "Linking must not edit the cloud run");
+    await click("Settings");
+    const summary = '[...document.querySelectorAll("summary")].find(s=>s.textContent.trim()==="Emulator backup")';
+    await waitFor(`Boolean(${summary})`, "Backup controls");
+    await evaluate(`${summary}.click()`);
+    await click("Enable backups");
+    await waitFor('document.body.innerText.includes("Pause on this device")', "Backup opt-in");
+    await click("Done");
+    const writeLinked = async (data: Uint8Array) => {
+      assert.equal(await evaluate(`(async () => {
+        const handle = await (await navigator.storage.getDirectory()).getFileHandle("local.sav");
+        const stream = await handle.createWritable();
+        await stream.write(Uint8Array.from(atob("${Buffer.from(data).toString("base64")}"), c=>c.charCodeAt(0)));
+        await stream.close();
+        return true;
+      })()`), true);
+    };
+    // Exercise a real editor write before the next simulated in-game save.
+    // Block automatic .bak downloads outside the disposable browser profile.
+    await cdp.send("Browser.setDownloadBehavior", { behavior: "deny" });
+    await evaluate(`(() => {
+      const input = [...document.querySelectorAll("label")].find(l=>l.textContent.includes("Money")).querySelector("input");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "4300");
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+    })()`);
+    await click("Export .sav");
+    await click("Write to Linked File");
+    await waitFor(`(async () => {
+      const file = await (await (await navigator.storage.getDirectory()).getFileHandle("local.sav")).getFile();
+      const data = new Uint8Array(await file.arrayBuffer());
+      if (data[0x25f3] !== 0 || data[0x25f4] !== 0x43 || data[0x25f5] !== 0) return false;
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+      const hash = Array.from(digest, n=>n.toString(16).padStart(2,"0")).join("");
+      const backup = await fetch("/api/runs/test-run/backup", { method:"HEAD" });
+      return backup.headers.get("X-Backup-Sha256") === hash;
+    })()`, "Editor write-back and automatic backup");
+    assert.equal((await evaluate(remote)).revision, 2);
+    await writeLinked(updated);
+    const updatedHash = createHash("sha256").update(updated).digest("hex");
+    await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="5000")', "Live editor refresh");
+    await waitFor(`(async () => (await fetch("/api/runs/test-run/backup",{method:"HEAD"})).headers.get("X-Backup-Sha256")==="${updatedHash}")()`, "Backup updated");
+    const latest = await evaluate(remote);
+    assert.equal(latest.revision, 3);
+    assert.equal(latest.run.lastSave.hash, updatedHash);
+    assert.equal(Object.values<{ level: number }>(latest.run.encounters)[0].level, 19);
+
+    await writeLinked(bytes);
+    await waitFor('document.body.innerText.includes("Review Changes")', "Older save paused");
+    assert.equal((await evaluate(remote)).revision, 3);
+    await click("Cancel");
+    await click("Tracker");
+    await click("Settings");
+    const enrollment = `document.querySelector('[aria-label="Disable cloud sync for Test"]')`;
+    await waitFor(`Boolean(${enrollment})`, "Enrollment control");
+    await evaluate(`${enrollment}.click()`);
+    await waitFor('document.body.innerText.includes("Local only on this device.")', "Unenrolled");
+    await click("Sign out");
+    await waitFor('!!document.querySelector("input[name=code]")', "Signed out");
+    await cdp.send("Page.reload", {}, sessionId);
+    await waitFor('document.body.innerText.includes("Sync Save") && document.body.innerText.includes("Sparky")', "Local copy survives sign-out");
+    const local = await evaluate('JSON.parse(localStorage.getItem("lockelab:runs:v1")).runs');
+    assert.equal(local.length, 1);
+    assert.equal(local[0].lastSave.hash, updatedHash);
+    assert.deepEqual(browserErrors, []);
+    console.log("Live save, backup, rollback pause, unenrollment and local retention passed.");
     console.log("Verified identical-file linking, stale-file rejection and local editor reload.");
     console.log("Cloud save loaded through Sync Save and direct Editor after reload, once per page.");
   } finally {

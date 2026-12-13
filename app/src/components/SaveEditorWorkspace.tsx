@@ -1104,12 +1104,14 @@ export function SaveEditorWorkspace({
     setStatusNotice(`Downloaded untouched backup "${bakName}".`);
   };
 
+  // Gen 7 needs a new save signature after checksum changes. Keep the original recoverable.
+  const copyOnly = snapshot?.parsed.generation === 7;
   const review = useMemo(() => {
-    if (!exportPreview || !syncToRunOnSave) return null;
+    if (copyOnly || !exportPreview || !syncToRunOnSave) return null;
     return saveModRef.current?.syncEditedSaveToRun(run, exportPreview.result, bundle, {
       graveBoxIndex: graveBoxIndex < 0 ? null : graveBoxIndex,
     }) ?? null;
-  }, [exportPreview, run, bundle, graveBoxIndex, syncToRunOnSave]);
+  }, [copyOnly, exportPreview, run, bundle, graveBoxIndex, syncToRunOnSave]);
   const [selection, setSelection] = useState<{review: typeof review; decisions: SaveSyncDecisions}>();
   const decisions = selection && selection.review === review ? selection.decisions :
     review ? createInitialSaveSyncDecisions(review.plan, run.name) : {};
@@ -1188,7 +1190,7 @@ export function SaveEditorWorkspace({
 
   /** "Download and use as active save": updates tracker/accepted save and pauses watching the old linked file. */
   const handleConfirmDownloadActive = async (): Promise<void> => {
-    if (!snapshot || !exportPreview) return;
+    if (copyOnly || !snapshot || !exportPreview) return;
     if (autoBackup) {
       downloadBinarySaveFile(
         makeBackupSaveFileName(snapshot.parsed.fileName),
@@ -1210,7 +1212,7 @@ export function SaveEditorWorkspace({
   };
 
   const handleConfirmWriteLinked = async (): Promise<void> => {
-    if (!snapshot || !exportPreview || !canWriteLinkedFile) return;
+    if (copyOnly || !snapshot || !exportPreview || !canWriteLinkedFile) return;
     setIsWritingDisk(true);
     setError(null);
     try {
@@ -1508,6 +1510,12 @@ export function SaveEditorWorkspace({
           </div>
         </div>
 
+        {copyOnly && (
+          <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+            Gen 7 edits are copy-only. LockeLab cannot sign edited files, so the game may reject them.
+            Keep your original save.
+          </p>
+        )}
         {/* ROM Hack Save Guard / Read-Only Protection Banner */}
         {!writable && snapshot.readOnlyReason && (
           <div className="flex items-start gap-2.5 border-t border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 sm:px-4">
@@ -2230,12 +2238,12 @@ export function SaveEditorWorkspace({
         isOpen={exportPreview !== null}
         onClose={() => setExportPreview(null)}
         titleId="save-editor-export-title"
-        title="Verified Save Patch Preview"
-        subtitle="Post-write re-parse & checksum verification passed. Review your surgical edits before saving."
+        title={copyOnly ? "Gen 7 copy preview" : "Verified Save Patch Preview"}
+        subtitle={copyOnly ? "Only a separate copy is available." : "Review your changes before saving."}
         maxWidthClass="max-w-xl"
         footer={
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+            {!copyOnly && <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={syncToRunOnSave}
@@ -2243,7 +2251,7 @@ export function SaveEditorWorkspace({
                 className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
               />
               <span>Also sync edits to LockeLab run</span>
-            </label>
+            </label>}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -2252,7 +2260,7 @@ export function SaveEditorWorkspace({
               >
                 Cancel
               </button>
-              {canWriteLinkedFile && !isDraftStaleAgainstActive && (
+              {!copyOnly && canWriteLinkedFile && !isDraftStaleAgainstActive && (
                 <button
                   type="button"
                   disabled={isWritingDisk || blocked || decisions.rollbackAction === "create-separate-run"}
@@ -2273,7 +2281,7 @@ export function SaveEditorWorkspace({
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download a copy</span>
               </button>
-              <button
+              {!copyOnly && <button
                 type="button"
                 disabled={isWritingDisk || blocked || isDraftStaleAgainstActive}
                 onClick={() => void handleConfirmDownloadActive()}
@@ -2282,7 +2290,7 @@ export function SaveEditorWorkspace({
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download &amp; use as active save</span>
-              </button>
+              </button>}
             </div>
           </div>
         }
@@ -2341,7 +2349,12 @@ export function SaveEditorWorkspace({
                 <span>{error}</span>
               </div>
             )}
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900">
+            {copyOnly ? (
+              <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
+                This copy has no updated Gen 7 signature. The game may reject it. Keep your original file
+                and backup until you verify the copy in-game.
+              </p>
+            ) : <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
               <span>
                 <strong>Integrity Verified:</strong> Output size (
@@ -2350,7 +2363,7 @@ export function SaveEditorWorkspace({
                   exportPreview.result.reparsed.boxes.length}{" "}
                 Pokémon structs, emulator footers, and all block checksums re-parsed cleanly.
               </span>
-            </div>
+            </div>}
 
             <div className="space-y-1.5">
               <div className="font-semibold text-slate-700">

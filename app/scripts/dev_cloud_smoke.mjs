@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
-const host = "http://127.0.0.1:5176";
+const host = "http://127.0.0.1:" + Number(process.env.LOCKELAB_SMOKE_PORT ?? 5176);
 const tail = process.argv.includes("--tailscale");
 const child = Bun.spawn(["bun","scripts/dev_cloud.mjs","--smoke",...(tail ? ["--tailscale"] : [])], {stdout:"pipe",stderr:"inherit"});
+const startup = setTimeout(() => child.kill("SIGTERM"), 120_000);
 try {
   let code;
   let output = "";
@@ -12,6 +13,7 @@ try {
     code = output.match(/Temporary pairing PIN ([0-9]{4})\b/)?.[1];
     if (code && (!tail || output.includes("Available within your tailnet"))) break;
   }
+  clearTimeout(startup);
   if (!code) throw new Error("Failed to start test server");
   const remote = tail ? output.match(/Phone (https:\/\/[a-z0-9.-]+\.ts\.net:8443)/)?.[1] : host;
   assert(remote);
@@ -76,8 +78,18 @@ try {
   assert.equal(upload.status,200);
   assert.equal((await phone(backup,"HEAD")).headers.get("X-Backup-Sha256"),hash);
   assert.deepEqual(gunzipSync(Buffer.from(await (await phone(backup)).arrayBuffer())),bytes);
-  if (editor) await (await import("./cloud_editor_check")).verifyCloudEditor(host,code,bytes);
-  if (editor) assert.equal((await (await mac(path)).json()).revision, 1, "Linking must not edit the cloud run");
+  if (editor) {
+    const updated = (await import("../src/data/save/yellowFixture")).buildYellowSave({
+      pikachuLevel:19, potionCount:14, moneyHundreds:50,
+    });
+    await (await import("./cloud_editor_check")).verifyCloudEditor(host,code,bytes,updated);
+    const synced = await (await phone(path)).json();
+    assert.equal(synced.revision, 3);
+    assert.equal(synced.run.lastSave.hash, createHash("sha256").update(updated).digest("hex"));
+    const restored = await phone(backup);
+    assert.equal(restored.status, 200);
+    assert.deepEqual(gunzipSync(Buffer.from(await restored.arrayBuffer())), Buffer.from(updated));
+  }
   assert.equal((await phone("auth/logout","POST")).status,200);
   assert.equal((await phone("runs")).status,401);
   assert.equal((await mac("runs")).status,200);
@@ -89,6 +101,7 @@ try {
   assert.equal((await mac("runs")).status,200);
   console.log("PIN pairing, cooldown, CSRF, two sessions, tracker sync, backup bytes and isolated logout passed.");
 } finally {
+  clearTimeout(startup);
   child.kill("SIGTERM");
   await child.exited;
 }
