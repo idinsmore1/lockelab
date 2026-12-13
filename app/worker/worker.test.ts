@@ -683,6 +683,63 @@ describe("Feature gates (CLOUD_ENABLED, WRITES_ENABLED, BACKUPS_ENABLED)", () =>
 });
 
 describe("Tracker runs contract, concurrency, idempotency, validation, and isolation", () => {
+  it("revalidates per account across same-size edits, recovery expiry, restores and permanent purges", async () => {
+    const h = createHarness();
+    const list = (tag = "", account: string | null = "acct-1") => h.call(makeRequest("/api/runs", {
+      account, headers: { "If-None-Match": tag },
+    }));
+    const mutate = async (id: string, revision: number, op: "put" | "delete" | "restore" | "purge") => {
+      const response = await h.call(makeRequest("/api/runs/" + id + (op === "restore" || op === "purge" ? "/" + op : ""), {
+        method: op === "put" ? "PUT" : op === "delete" ? "DELETE" : "POST",
+        account: "acct-1",
+        body: { revision, requestId: id + "-" + revision, run: op === "put" ? makeRun(id, { name: "Test " + revision }) : undefined },
+      }));
+      expect(response.status).toBe(200);
+    };
+    const changed = async (previous: string, ids: string[]) => {
+      const response = await list(previous);
+      expect(response.status).toBe(200);
+      expect((await response.json()).runs.map((r: { id: string }) => r.id)).toEqual(ids);
+      const tag = response.headers.get("ETag");
+      expect(tag).toBeTruthy();
+      expect(tag).not.toBe(previous);
+      const hit = await list(tag!);
+      expect(hit.status).toBe(304);
+      expect(hit.headers.get("ETag")).toBe(tag);
+      expectNoStore(hit);
+      expect(await hit.text()).toBe("");
+      return tag!;
+    };
+
+    let tag = await changed("", []);
+    await mutate("b", 0, "put");
+    tag = await changed(tag, ["b"]);
+    expect(h.db.sqlite.prepare("SELECT * FROM run_list_versions").all()).toEqual([]);
+    await mutate("a", 0, "put");
+    tag = await changed(tag, ["a", "b"]);
+    expect(await (await list(tag, "acct-2")).json()).toEqual({ runs: [] });
+    expect((await list(tag, null)).status).toBe(401);
+    await mutate("b", 1, "put");
+    tag = await changed(tag, ["a", "b"]);
+    await mutate("a", 1, "delete");
+    tag = await changed(tag, ["a", "b"]);
+    await mutate("a", 2, "restore");
+    tag = await changed(tag, ["a", "b"]);
+    await mutate("a", 3, "delete");
+    tag = await changed(tag, ["a", "b"]);
+    h.advanceMs(RECOVERY_WINDOW_MS - 1);
+    expect((await list(tag)).status).toBe(304);
+    h.advanceMs(1);
+    tag = await changed(tag, ["b"]);
+    await mutate("c", 0, "put");
+    tag = await changed(tag, ["b", "c"]);
+    await mutate("b", 2, "purge");
+    tag = await changed(tag, ["c"]);
+    await h.runCron();
+    await changed(tag, ["c"]);
+    expect(h.db.sqlite.prepare("SELECT * FROM run_list_versions").all()).toEqual([]);
+  });
+
   it("uses one batch per successful PUT and skips equal-size usage writes without losing replay protection", async () => {
     const h = createHarness();
     const db = h.db.sqlite;

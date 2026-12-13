@@ -124,7 +124,7 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
   // GET /api/runs -> { runs: [{ id, revision, deletedAt, acceptedHash }] }
   if (pathname === "/api/runs") {
     if (method !== "GET") return methodNotAllowed("GET");
-    return listRuns(env, ownerId, now);
+    return listRuns(env, ownerId, now, request.headers.get("If-None-Match"));
   }
 
   // /api/runs/:id and sub-routes (/restore, /purge, /backup)

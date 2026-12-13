@@ -114,29 +114,57 @@ async function lookupRunMeta(env: Env, ownerId: string, runId: string): Promise<
     .first<RunMetaRow>();
 }
 
-export async function listRuns(env: Env, ownerId: string, now: number): Promise<Response> {
-  const cutoff = now - RECOVERY_WINDOW_MS;
-  const result = await env.DB.prepare(
-    `SELECT run_id, revision, deleted_at, accepted_hash
-     FROM runs
-     WHERE owner_id = ?
-       AND purging_at IS NULL
-       AND (deleted_at IS NULL OR deleted_at > ?)
-     ORDER BY run_id ASC
-     LIMIT ?`,
-  )
-    .bind(ownerId, cutoff, MAX_RUNS_PER_ACCOUNT)
-    .all<RunListRow>();
+function unchanged(tag: string): Response {
+  return new Response(null, { status: 304, headers: { ETag: tag } });
+}
 
-  const runs: RunSummary[] = (result.results ?? []).map((row) => ({
+export async function listRuns(env: Env, ownerId: string, now: number, validator: string | null): Promise<Response> {
+  // Expiration changes visibility before the cleanup cron physically removes a run.
+  const match = validator?.match(/^W\/"runs1-([A-F0-9]{32})-([0-9]{1,16})"$/);
+  const expected = match && (match[2] === "0" || Number(match[2]) > now) ? match[1] : null;
+
+  // One snapshot, including when the token changes. A matching token makes the
+  // indexed owner key NULL, so the LEFT JOIN returns only the version row.
+  const result = await env.DB.prepare(
+    `SELECT token, run_id, revision, deleted_at, accepted_hash
+     FROM (SELECT (SELECT token FROM run_list_versions WHERE owner_id = ?1) AS token) AS stamp
+     LEFT JOIN runs ON runs.owner_id = iif(stamp.token = ?2, NULL, ?1)
+       AND purging_at IS NULL AND (deleted_at IS NULL OR deleted_at > ?3)
+     LIMIT ?4`,
+  ).bind(ownerId, expected, now - RECOVERY_WINDOW_MS, MAX_RUNS_PER_ACCOUNT)
+    .all<RunListRow & { token: string | null }>();
+
+  const token = result.results[0]?.token;
+  if (token && token === expected && match) {
+    return unchanged(match[0]);
+  }
+  const rows = result.results[0]?.run_id === null ? [] : result.results;
+  const runs: RunSummary[] = rows.map((row) => ({
     id: row.run_id,
     revision: Number(row.revision),
     deletedAt: row.deleted_at === null ? null : Number(row.deleted_at),
     acceptedHash: row.accepted_hash ?? null,
   }));
 
+  // D1 otherwise sorts the outer join into a temporary table. Run IDs are ASCII.
+  runs.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const body: RunListResponse = { runs };
-  return jsonResponse(200, body);
+  if (!token) {
+    // Empty or single-run accounts already cost at most one row read. Avoid a
+    // persistent version write, but still suppress unchanged response bodies.
+    const bytes = new TextEncoder().encode(JSON.stringify([ownerId, runs]));
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const tag = `W/"small1-${btoa(String.fromCharCode(...hash))}"`;
+    return validator === tag ? unchanged(tag) : jsonResponse(200, body, { ETag: tag });
+  }
+  let expires = 0;
+  for (const { deletedAt } of runs) {
+    if (deletedAt !== null) {
+      const deadline = deletedAt + RECOVERY_WINDOW_MS;
+      if (!expires || deadline < expires) expires = deadline;
+    }
+  }
+  return jsonResponse(200, body, { ETag: `W/"runs1-${token}-${expires}"` });
 }
 
 export async function getRun(

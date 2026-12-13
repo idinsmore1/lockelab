@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -15,14 +15,12 @@ import {
 import { createWorker } from "./handler";
 import type { Env } from "./types";
 
-const RUNS_MIGRATION_SQL = readFileSync(
-  path.resolve(import.meta.dirname, "../migrations/0001_runs.sql"),
-  "utf8",
-);
-const AUTH_MIGRATION_SQL = readFileSync(
-  path.resolve(import.meta.dirname, "../migrations/0002_auth.sql"),
-  "utf8",
-);
+const migrations = path.resolve(import.meta.dirname, "../migrations");
+const schema = readdirSync(migrations)
+  .filter(name => name.endsWith(".sql"))
+  .sort()
+  .map(name => readFileSync(path.join(migrations, name), "utf8"))
+  .join("\n");
 
 interface FakeD1Meta {
   changes: number;
@@ -93,9 +91,7 @@ class FakeD1Database {
   constructor() {
     this.sqlite = new DatabaseSync(":memory:");
     this.sqlite.exec("PRAGMA foreign_keys = ON;");
-    this.sqlite.exec(RUNS_MIGRATION_SQL);
-    this.sqlite.exec(AUTH_MIGRATION_SQL);
-    this.sqlite.exec(readFileSync(path.resolve(import.meta.dirname, "../migrations/0004_account_deletions.sql"), "utf8"));
+    this.sqlite.exec(schema);
   }
 
   prepare(sql: string): FakeD1PreparedStatement {

@@ -368,6 +368,15 @@ try {
     "account_quota_exceeded",
   );
 
+  const summary = await sendAs(bob, "/api/runs");
+  const listTag = summary.headers.get("ETag");
+  assert.ok(listTag);
+  const conditional = { "If-None-Match": listTag };
+  const unchanged = await sendAs(bob, "/api/runs", { headers: conditional, expected: 304 });
+  assert.equal(unchanged.headers.get("ETag"), listTag);
+  assert.equal(await unchanged.text(), "");
+  await expectErrorCode(alice, "/api/runs", { headers: conditional, pin: "bob", expected: 401 }, "ACCOUNT_MISMATCH");
+
   // Soft-deleting quota-1 (will expire) and quota-2 (stays within 7-day recovery window) keeps both charged to quota.
   await sendAs(bob, "/api/runs/quota-1", {
     method: "DELETE",
@@ -384,6 +393,10 @@ try {
     { method: "PUT", body: overflowBytes, headers: makeBackupHeaders(1, overflowBytes, overflowDigest, "identity", "quota-5.dsv"), expected: 507 },
     "account_quota_exceeded",
   );
+
+  const refreshed = await sendAs(bob, "/api/runs", { headers: conditional });
+  assert.notEqual(refreshed.headers.get("ETag"), listTag);
+  assert.ok((await refreshed.json()).runs.find(r => r.id === "quota-1").deletedAt);
 
   // Capture pre-cleanup DB and BACKUPS accounting, then age quota-1 past 7 days.
   const quota1Row = await db
@@ -549,7 +562,7 @@ try {
   await expectErrorCode(bob, "/api/account/delete", { ...deletion, pin: null, expected: 400 }, "ACCOUNT_HEADER_REQUIRED");
   assert.deepEqual(await (await sendAs(bob, "/api/account/delete", deletion)).json(), { ok: true });
   await sendAs(bob, "/api/runs", { expected: 401 });
-  for (const [binding, table] of [[db,"runs"], [db,"run_requests"], [db,"tracker_usage"],
+  for (const [binding, table] of [[db,"runs"], [db,"run_requests"], [db,"tracker_usage"], [db,"run_list_versions"],
     [files,"run_backups"], [files,"backup_revisions"], [files,"backup_account_usage"]]) {
     assert.equal(await binding.prepare("SELECT 1 FROM " + table + " WHERE owner_id = ?").bind("bob").first(), null, table);
   }
