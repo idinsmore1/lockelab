@@ -528,7 +528,6 @@ function WorkspaceShell({
                   bundle={bundle} dexIndex={dexIndex} run={activeRun} initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={(q) => setCalcTarget((p) => ({ ...p, trainerQueue: q }))}
                   onClearTrainerQueue={() => setCalcTarget((p) => ({ ...p, trainerQueue: null }))} onToggleTrainerBeaten={handleToggleTrainerBeaten}
-                  onUpdateEncounter={(locId, patch) => { const ex = activeRun.encounters[locId]; if (ex) upsertEncounter({ ...ex, ...patch }); }}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>

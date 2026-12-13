@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RotateCcw, Save, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, computeCalcStats,
   DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
@@ -16,8 +16,18 @@ import {
 import { titleCaseSlug } from "../data/format";
 import { fuzzyScore } from "../data/search";
 import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
-import type { GameBundle, MoveEntry, StatSpread, TrainerEntry } from "../types/bundle";
-import type { EncounterRecord, RunState, TabKind } from "../types/run";
+import {
+  clearCalcDrafts,
+  getAliveCaughtEncounters,
+  getDefaultCalcPlayer,
+  getMismatchedCalcLocationIds,
+  isAliveCaughtEncounter,
+  loadCalcDrafts,
+  resolveInitialCalcPlayer,
+  saveCalcDrafts,
+} from "../state/calcDrafts";
+import type { GameBundle, MoveEntry, TrainerEntry } from "../types/bundle";
+import type { RunState, TabKind } from "../types/run";
 import { BeatenToggleButton } from "./BeatenToggleButton";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
@@ -31,7 +41,6 @@ export interface DamageCalcWorkspaceProps {
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   trainerQueue?: CalcTrainerQueue | null; onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
   onClearTrainerQueue?: () => void; onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
-  onUpdateEncounter?: (locationId: string, patch: Partial<Pick<EncounterRecord, "level" | "moves" | "ability" | "nature" | "heldItem" | "ivs" | "evs">>) => void;
 }
 
 type Side = "player" | "opponent";
@@ -81,17 +90,8 @@ const fmtFallback = (s: string) => titleCaseSlug(s, "-");
 const gameTypeOf = (t: TrainerEntry): "Doubles" | "Singles" => (t.battle_format === "doubles" || t.battle_format === "multi" ? "Doubles" : "Singles");
 const byLabel = <T,>(k: (x: T) => string) => (a: T, b: T) => k(a).localeCompare(k(b));
 const normFilter = (r: string) => r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const isSpreadEq = (a: StatSpread, b: StatSpread) => STAT_KEYS.every((k) => a[k] === b[k]);
-const isMovesEq = (a?: string[], b?: string[]) => { const ca = (a ?? []).filter(Boolean); const cb = (b ?? []).filter(Boolean); return ca.length === cb.length && ca.every((m, i) => m === cb[i]); };
 const getKoBadgeCls = (ko: string, side: Side) => (/OHKO|2HKO/i.test(ko) ? (side === "player" ? "border-emerald-200 bg-emerald-100 text-emerald-800" : THEME.opponent.badge) : "border-slate-200 bg-slate-100 text-slate-600");
 const getFallbackSlug = (b: GameBundle) => Object.entries(b.pokemon).sort(([, a], [, c]) => a.id - c.id || a.display_name.localeCompare(c.display_name))[0]?.[0] ?? "";
-const getAliveCaught = (b: GameBundle, r: RunState) => Object.values(r.encounters)
-  .filter((e) => e.outcome === "caught" && e.status !== "dead" && e.pokemonSlug && b.pokemon[e.pokemonSlug])
-  .sort((a, c) => Number(a.status !== "party") - Number(c.status !== "party") || a.caughtAt.localeCompare(c.caughtAt));
-const getInitialPlayer = (b: GameBundle, r: RunState) => {
-  const first = getAliveCaught(b, r)[0];
-  return first ? { state: buildCalcStateFromEncounter(b, first), locationId: first.locationId } : { state: buildCalcStateFromPokemon(b, getFallbackSlug(b), 50), locationId: null };
-};
 function resolveTrainer(b: GameBundle, dex: DerivedDexIndex, r: RunState, initId?: string | null, initIdx?: number) {
   const trainerId = initId && b.trainers[initId] ? initId : (getNextBoss(dex, r.beatenTrainers, { bundle: b, run: r })?.id ?? Object.keys(b.trainers)[0] ?? null);
   const t = trainerId ? b.trainers[trainerId] : undefined;
@@ -311,11 +311,11 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
 }
 
 function CalcSidePanel({
-  side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, hasUnsavedChanges = false, onSaveChanges, onResetChanges,
+  side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, differsFromSave = false, onResyncWithSave,
 }: {
   side: Side; bundle: GameBundle; state: CalcPokemonState; catalog: ReturnType<typeof buildCatalog>;
   onChange: (n: CalcPokemonState) => void; onOpenTab?: DamageCalcWorkspaceProps["onOpenTab"];
-  isTheorycraft?: boolean; hasUnsavedChanges?: boolean; onSaveChanges?: () => void; onResetChanges?: () => void;
+  isTheorycraft?: boolean; differsFromSave?: boolean; onResyncWithSave?: () => void;
 }): ReactElement {
   const pokemon = bundle.pokemon[state.pokemonSlug];
   const set = (patch: Partial<CalcPokemonState>) => onChange({ ...state, ...patch });
@@ -367,24 +367,38 @@ function CalcSidePanel({
   return (
     <section className={`h-full rounded-xl border bg-white shadow-xs ${THEME[side].border} p-4 space-y-3`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${THEME[side].badge}`}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${THEME[side].badge}`}>
             {side === "player" ? <Shield className="h-3 w-3" /> : <Swords className="h-3 w-3" />}{side === "player" ? "Your Pokémon" : "Opponent Pokémon"}
           </span>
-          {side === "player" && isTheorycraft && <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Theorycraft</span>}
+          {side === "player" && isTheorycraft && <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Theorycraft</span>}
+          {side === "player" && differsFromSave && (
+            <>
+              {onResyncWithSave && (
+                <button
+                  type="button"
+                  onClick={onResyncWithSave}
+                  title="Re-sync all calc Pokémon with your loaded save"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 transition hover:bg-amber-100"
+                >
+                  <RefreshCw className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                  <span>Re-sync save</span>
+                </button>
+              )}
+              <span
+                role="status"
+                aria-label="This Pokémon differs from loaded save"
+                title="This Pokémon's calc set differs from your loaded save"
+                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                Differs from save
+              </span>
+            </>
+          )}
         </div>
         {state.label && <span className="truncate text-xs font-medium text-slate-500">{state.label}</span>}
       </div>
-
-      {side === "player" && hasUnsavedChanges && (
-        <div role="region" aria-label="Unsaved theorycraft changes" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50/90 px-2.5 py-2 text-xs text-amber-950">
-          <span className="font-medium">What-if edits differ from saved run set</span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {onResetChanges && <button type="button" onClick={onResetChanges} className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-amber-900 transition hover:bg-amber-100"><RotateCcw className="h-3 w-3" aria-hidden="true" />Reset to run</button>}
-            {onSaveChanges && <button type="button" onClick={onSaveChanges} className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-calc-player-accent,#4f46e5)] px-2.5 py-1 text-[11px] font-semibold text-white shadow-2xs transition hover:opacity-90"><Save className="h-3 w-3" aria-hidden="true" />Save changes to run</button>}
-          </div>
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5">
         {pokemon ? <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={48} /> : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">?</div>}
@@ -527,18 +541,20 @@ function CalcSidePanel({
 
 export function DamageCalcWorkspace({
   bundle, dexIndex, run, initialTrainerId, initialPartyIndex, onOpenTab,
-  trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten, onUpdateEncounter,
+  trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
-  const aliveCaught = useMemo(() => getAliveCaught(bundle, run), [bundle, run]);
+  const aliveCaught = useMemo(() => getAliveCaughtEncounters(bundle, run), [bundle, run]);
   /* eslint-disable react-hooks/exhaustive-deps */
-  const initialPlayer = useMemo(() => getInitialPlayer(bundle, run), []);
+  const initialPersisted = useMemo(() => loadCalcDrafts(run.id), []);
+  const initialPlayer = useMemo(() => resolveInitialCalcPlayer(bundle, run, initialPersisted), []);
   const initialOpp = useMemo(() => resolveTrainer(bundle, dexIndex, run, initialTrainerId, initialPartyIndex), []);
   /* eslint-enable react-hooks/exhaustive-deps */
 
+  const [calcDrafts, setCalcDrafts] = useState<Record<string, CalcPokemonState>>(initialPersisted.drafts);
+  const [customPlayerState, setCustomPlayerState] = useState<CalcPokemonState | null>(initialPersisted.customPlayerState ?? null);
   const [playerState, setPlayerState] = useState(initialPlayer.state);
   const [selectedLocId, setSelectedLocId] = useState<string | null>(initialPlayer.locationId);
-  const lastSyncedRef = useRef<EncounterRecord | undefined>(initialPlayer.locationId ? run.encounters[initialPlayer.locationId] : undefined);
   const [selectedTrainerId, setSelectedTrainerId] = useState<string | null>(initialOpp.trainerId);
   const [selectedPartyIdx, setSelectedPartyIdx] = useState(initialOpp.partyIndex);
   const [opponentState, setOpponentState] = useState(initialOpp.state);
@@ -562,34 +578,20 @@ export function DamageCalcWorkspace({
     return { ...p, isCrit: false, [key]: next };
   });
   const resetField = () => setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
-  const resetToInitialPlayer = () => {
-    const next = getInitialPlayer(bundle, run);
-    setPlayerState(next.state); setSelectedLocId(next.locationId);
-    lastSyncedRef.current = next.locationId ? run.encounters[next.locationId] : undefined;
-  };
 
+  const loadedRunKeyRef = useRef(`${bundle.meta.id}:${run.id}`);
   /* eslint-disable react-hooks/exhaustive-deps */
-  useEffect(() => { resetToInitialPlayer(); }, [bundle.meta.id, run.id]);
-  const selectedRecord = selectedLocId ? run.encounters[selectedLocId] : undefined;
   useEffect(() => {
-    if (!selectedLocId) { lastSyncedRef.current = undefined; return; }
-    const prev = lastSyncedRef.current; const cur = selectedRecord;
-    if (cur === prev) return;
-    if (!cur || cur.outcome !== "caught" || cur.status === "dead" || !cur.pokemonSlug || !bundle.pokemon[cur.pokemonSlug]) {
-      resetToInitialPlayer(); patchField({ playerCrits: [...NO_CRITS] }); return;
-    }
-    lastSyncedRef.current = cur;
-    const fromRec = buildCalcStateFromEncounter(bundle, cur);
-    if (!prev || prev.pokemonSlug !== cur.pokemonSlug) { setPlayerState(fromRec); return; }
-    setPlayerState((p) => {
-      const patch: Partial<CalcPokemonState> = {};
-      if (prev.nickname !== cur.nickname) patch.label = fromRec.label;
-      if (prev.level !== cur.level && cur.level !== p.level) patch.level = fromRec.level;
-      for (const k of ["ability", "nature", "heldItem", "ivs", "evs"] as const) if (prev[k] !== cur[k]) (patch as Record<string, unknown>)[k] = fromRec[k];
-      if (!isMovesEq(prev.moves, cur.moves) && !isMovesEq(cur.moves, p.moves)) patch.moves = fromRec.moves;
-      return Object.keys(patch).length > 0 ? { ...p, ...patch } : p;
-    });
-  }, [selectedLocId, selectedRecord, bundle]);
+    const nextKey = `${bundle.meta.id}:${run.id}`;
+    if (loadedRunKeyRef.current === nextKey) return;
+    loadedRunKeyRef.current = nextKey;
+    const persisted = loadCalcDrafts(run.id);
+    const resolved = resolveInitialCalcPlayer(bundle, run, persisted);
+    setCalcDrafts(persisted.drafts);
+    setCustomPlayerState(persisted.customPlayerState ?? null);
+    setSelectedLocId(resolved.locationId);
+    setPlayerState(resolved.state);
+  }, [bundle.meta.id, run.id]);
 
   useEffect(() => {
     const next = resolveTrainer(bundle, dexIndex, run, initialTrainerId, initialPartyIndex);
@@ -598,6 +600,54 @@ export function DamageCalcWorkspace({
     if (t) patchField({ gameType: gameTypeOf(t) });
   }, [bundle.meta.id, run.id, initialTrainerId, initialPartyIndex]);
   /* eslint-enable react-hooks/exhaustive-deps */
+
+  const handlePlayerStateChange = (next: CalcPokemonState) => {
+    setPlayerState(next);
+    if (selectedLocId) {
+      const nextDrafts = { ...calcDrafts, [selectedLocId]: next };
+      setCalcDrafts(nextDrafts);
+      saveCalcDrafts(run.id, { drafts: nextDrafts, selectedLocId, customPlayerState });
+    } else {
+      setCustomPlayerState(next);
+      saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: next });
+    }
+  };
+
+  const handleSelectCaughtPokemon = (locationId: string) => {
+    const rec = run.encounters[locationId];
+    if (!isAliveCaughtEncounter(bundle, rec)) return;
+    const draft = calcDrafts[locationId];
+    const nextState = draft && bundle.pokemon[draft.pokemonSlug] ? draft : buildCalcStateFromEncounter(bundle, rec);
+    setSelectedLocId(locationId);
+    setPlayerState(nextState);
+    patchField({ playerCrits: [...NO_CRITS] });
+    saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState });
+  };
+
+  const handleSelectCustomSpecies = (slug: string) => {
+    if (!slug) return;
+    const nextState = buildCalcStateFromPokemon(bundle, slug, playerState.level);
+    setSelectedLocId(null);
+    setPlayerState(nextState);
+    setCustomPlayerState(nextState);
+    patchField({ playerCrits: [...NO_CRITS] });
+    saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState });
+  };
+
+  const handleResyncWithSave = () => {
+    clearCalcDrafts(run.id);
+    setCalcDrafts({});
+    setCustomPlayerState(null);
+    const rec = selectedLocId ? run.encounters[selectedLocId] : undefined;
+    if (selectedLocId && isAliveCaughtEncounter(bundle, rec)) {
+      setPlayerState(buildCalcStateFromEncounter(bundle, rec));
+    } else {
+      const next = getDefaultCalcPlayer(bundle, run);
+      setSelectedLocId(next.locationId);
+      setPlayerState(next.state);
+    }
+    patchField({ playerCrits: [...NO_CRITS] });
+  };
 
   const activeTrainer = selectedTrainerId ? bundle.trainers[selectedTrainerId] : undefined;
   const validQueueIds = useMemo(() => (trainerQueue?.trainerIds ?? []).filter((id) => Boolean(bundle.trainers[id])), [trainerQueue, bundle.trainers]);
@@ -643,15 +693,11 @@ export function DamageCalcWorkspace({
 
   const isActiveTrainerInFiltered = !selectedTrainerId || !trainerSearch.trim() || [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
 
-  const hasUnsavedPlayerChanges = useMemo(() => {
-    if (!selectedLocId || !selectedRecord || selectedRecord.outcome !== "caught" || selectedRecord.status === "dead") return false;
-    const base = buildCalcStateFromEncounter(bundle, selectedRecord);
-    return (
-      playerState.pokemonSlug !== base.pokemonSlug || playerState.level !== base.level || (playerState.ability ?? null) !== (base.ability ?? null) ||
-      (playerState.nature ?? "hardy") !== (base.nature ?? "hardy") || (playerState.heldItem ?? null) !== (base.heldItem ?? null) ||
-      !isMovesEq(playerState.moves, base.moves) || !isSpreadEq(playerState.ivs, base.ivs) || !isSpreadEq(playerState.evs, base.evs)
-    );
-  }, [bundle, playerState, selectedLocId, selectedRecord]);
+  const mismatchedLocIds = useMemo(
+    () => getMismatchedCalcLocationIds(bundle, run, calcDrafts, { locationId: selectedLocId, state: playerState }),
+    [bundle, run, calcDrafts, selectedLocId, playerState],
+  );
+  const hasCalcMismatch = mismatchedLocIds.size > 0;
 
   const handleSelectTrainer = (trainerId: string, opts?: { syncQueue?: boolean }) => {
     const t = bundle.trainers[trainerId];
@@ -704,21 +750,53 @@ export function DamageCalcWorkspace({
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
         <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team{aliveCaught.length > 0 ? ` · Party & Box (${aliveCaught.length})` : ""}</span>
+              <div className="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleResyncWithSave}
+                  title={hasCalcMismatch ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.` : "Re-sync all calc Pokémon with your loaded save"}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                    hasCalcMismatch
+                      ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Re-sync save</span>
+                </button>
+                {hasCalcMismatch && (
+                  <span
+                    role="status"
+                    aria-label="Calc does not match loaded save"
+                    title={`${mismatchedLocIds.size} Pokémon in calc ${mismatchedLocIds.size === 1 ? "differs" : "differ"} from loaded save`}
+                    className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                    Differs from save
+                  </span>
+                )}
+              </div>
+            </div>
             <div className="flex min-w-[200px] items-center gap-1.5 text-xs">
               <span className="shrink-0 text-[11px] font-medium text-slate-500">Custom</span>
-              <FilterableCombobox ariaLabel="Custom player Pokémon" value={playerState.pokemonSlug} options={pokemonComboOptions} placeholder="Choose species..." className="min-w-0 flex-1" onChange={(slug) => { if (!slug) return; setSelectedLocId(null); lastSyncedRef.current = undefined; setPlayerState(buildCalcStateFromPokemon(bundle, slug, playerState.level)); patchField({ playerCrits: [...NO_CRITS] }); }} />
+              <FilterableCombobox ariaLabel="Custom player Pokémon" value={playerState.pokemonSlug} options={pokemonComboOptions} placeholder="Choose species..." className="min-w-0 flex-1" onChange={handleSelectCustomSpecies} />
             </div>
           </div>
           {aliveCaught.length > 0 ? (
             <ScrollableChipStrip itemCount={aliveCaught.length}>
               {aliveCaught.map((rec) => {
-                const sp = rec.pokemonSlug ? bundle.pokemon[rec.pokemonSlug] : undefined;
+                const draft = calcDrafts[rec.locationId];
+                const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
+                const sp = slug ? bundle.pokemon[slug] : undefined;
                 if (!sp) return null;
+                const isModified = mismatchedLocIds.has(rec.locationId);
                 return (
-                  <button key={rec.locationId} type="button" onClick={() => { setSelectedLocId(rec.locationId); lastSyncedRef.current = rec; setPlayerState(buildCalcStateFromEncounter(bundle, rec)); patchField({ playerCrits: [...NO_CRITS] }); }} className={`${CHIP_BASE} ${selectedLocId === rec.locationId ? THEME.player.chipActive : THEME.player.chipIdle}`}>
-                    <PokemonBoxIcon pokemon={sp} className="h-5 w-7" /><span className="max-w-[96px] truncate">{rec.nickname.trim() || sp.display_name}</span><span className="text-[10px] text-slate-500">Lv.{rec.level ?? 50}</span>
+                  <button key={rec.locationId} type="button" onClick={() => handleSelectCaughtPokemon(rec.locationId)} className={`${CHIP_BASE} ${selectedLocId === rec.locationId ? THEME.player.chipActive : THEME.player.chipIdle}`}>
+                    <PokemonBoxIcon pokemon={sp} className="h-5 w-7" /><span className="max-w-[96px] truncate">{rec.nickname.trim() || sp.display_name}</span><span className="text-[10px] text-slate-500">Lv.{draft?.level ?? rec.level ?? 50}</span>
                     {rec.status === "party" && <span className={`rounded border px-1 text-[9px] font-semibold uppercase ${THEME.player.badge}`}>P</span>}
+                    {isModified && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" title="Modified in calc" aria-label="Modified in calc" />}
                   </button>
                 );
               })}
@@ -905,10 +983,10 @@ export function DamageCalcWorkspace({
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
         <div className={mobileSide === "player" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
           <CalcSidePanel
-            side="player" bundle={bundle} state={playerState} catalog={catalog} onChange={setPlayerState} onOpenTab={onOpenTab}
-            isTheorycraft={selectedLocId === null || hasUnsavedPlayerChanges} hasUnsavedChanges={hasUnsavedPlayerChanges}
-            onSaveChanges={onUpdateEncounter ? () => selectedLocId && onUpdateEncounter(selectedLocId, { level: playerState.level, moves: playerState.moves.filter(Boolean), ability: playerState.ability, nature: playerState.nature, heldItem: playerState.heldItem, ivs: { ...playerState.ivs }, evs: { ...playerState.evs } }) : undefined}
-            onResetChanges={selectedRecord ? () => { lastSyncedRef.current = selectedRecord; setPlayerState(buildCalcStateFromEncounter(bundle, selectedRecord)); } : undefined}
+            side="player" bundle={bundle} state={playerState} catalog={catalog} onChange={handlePlayerStateChange} onOpenTab={onOpenTab}
+            isTheorycraft={selectedLocId === null}
+            differsFromSave={Boolean(selectedLocId && mismatchedLocIds.has(selectedLocId))}
+            onResyncWithSave={handleResyncWithSave}
           />
         </div>
         <div className="hidden min-w-0 xl:block">{fieldPanel}</div>
