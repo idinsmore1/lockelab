@@ -648,6 +648,21 @@ describe("Phase 6 worker authentication", () => {
     expect(await badIssRes.json()).toEqual({ error: "invalid_callback" });
   });
 
+  it.each([
+    ["incorrect_client_credentials", "github_credentials"],
+    ["redirect_uri_mismatch", "github_callback"],
+    ["bad_verification_code", "github_code"],
+    ["untrusted-error", "token_exchange_failed"],
+  ])("reports only safe GitHub callback errors for %s", async (error, expected) => {
+    const { callbackRes } = await runOAuthFlow({
+      env: makeEnv(new FakeD1Database()), jar: new CookieJar(), provider: "github",
+      action: "login", secFetchMode: "navigate",
+      options: { fetch: async () => Response.json({ error, error_description: "private details" }) },
+    });
+    expect(callbackRes?.headers.get("Location")).toBe(`${ORIGIN}/?auth_error=${expected}`);
+    expect(callbackRes?.headers.get("Set-Cookie")).not.toContain("lockelab_session=");
+  });
+
   it("completes GitHub and Discord OAuth 2.0 sign-in with PKCE and minimal scopes", async () => {
     const db = new FakeD1Database();
     const env = makeEnv(db);

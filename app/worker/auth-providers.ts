@@ -38,6 +38,12 @@ export type ProviderErrorCode =
   | "cancelled"
   | "provider_error"
   | "invalid_callback"
+  | "github_credentials"
+  | "github_callback"
+  | "github_code"
+  | "github_unreachable"
+  | "github_profile_denied"
+  | "github_profile_unreachable"
   | "token_exchange_failed"
   | "identity_verification_failed";
 
@@ -242,7 +248,7 @@ export async function verifyProviderCallback(params: VerifyCallbackParams): Prom
       { [oauth.customFetch]: customFetchImpl },
     );
   } catch {
-    throw new ProviderCallbackError("token_exchange_failed", "Failed to reach provider token endpoint.");
+    throw new ProviderCallbackError(params.provider === "github" ? "github_unreachable" : "token_exchange_failed", "Failed to reach provider token endpoint.");
   }
 
   if (params.provider === "google") {
@@ -279,7 +285,16 @@ export async function verifyProviderCallback(params: VerifyCallbackParams): Prom
   let tokenResult: oauth.TokenEndpointResponse;
   try {
     tokenResult = await oauth.processAuthorizationCodeResponse(as, client, tokenResponse);
-  } catch {
+  } catch (error) {
+    // GitHub may return HTTP 200 with an OAuth error instead of an access token.
+    // Only translate known codes. Never log the response or pass its text to the browser.
+    if (params.provider === "github") {
+      const cause = error instanceof oauth.OperationProcessingError ? error.cause as { body?: { error?: unknown } } | undefined : undefined;
+      const code = error instanceof oauth.ResponseBodyError ? error.error : cause?.body?.error;
+      if (code === "incorrect_client_credentials") throw new ProviderCallbackError("github_credentials", "GitHub rejected the app credentials.");
+      if (code === "redirect_uri_mismatch") throw new ProviderCallbackError("github_callback", "GitHub rejected the callback address.");
+      if (code === "bad_verification_code") throw new ProviderCallbackError("github_code", "GitHub rejected the authorization code.");
+    }
     throw new ProviderCallbackError("token_exchange_failed", "Provider token exchange failed.");
   }
 
@@ -300,10 +315,10 @@ export async function verifyProviderCallback(params: VerifyCallbackParams): Prom
         { [oauth.customFetch]: customFetchImpl },
       );
     } catch {
-      throw new ProviderCallbackError("identity_verification_failed", "GitHub user identity request failed.");
+      throw new ProviderCallbackError("github_profile_unreachable", "GitHub user identity request failed.");
     }
     if (!userResponse.ok) {
-      throw new ProviderCallbackError("identity_verification_failed", "GitHub user identity endpoint returned an error.");
+      throw new ProviderCallbackError("github_profile_denied", "GitHub user identity endpoint returned an error.");
     }
     const payload = await readBoundedJson(userResponse);
     const rawId = payload.id;

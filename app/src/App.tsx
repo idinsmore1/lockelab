@@ -23,6 +23,7 @@ import {
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
   type DerivedDexIndex,
 } from "./data/dex";
+import { authErrorMessage } from "./sync/authError";
 import { useCloudSave } from "./sync/useCloudSave";
 import { useCloud } from "./sync/context";
 import { isSyncEligible } from "./data/catalog";
@@ -1054,9 +1055,7 @@ function AppContent(): ReactElement {
     const status = url.searchParams.get("auth_status");
     if (!error && !status) return;
     if (error) {
-      showToast("error", error === "reauth_required" ? "Sign in again before changing linked providers." :
-        error === "cancelled" ? "Sign-in cancelled." : error === "identity_already_linked" ?
-        "That sign-in already belongs to another account." : "Could not complete sign-in. Try again from settings.");
+      showToast("error", authErrorMessage(error));
     } else if (status === "linked" || status === "unlinked") showToast("info", "Sign-in methods updated.");
     for (const key of ["auth_error", "auth_status", "provider"]) url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url);
