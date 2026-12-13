@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildFeedbackFormUrl,
   buildFeedbackIssueUrl,
@@ -8,6 +8,30 @@ import {
 import { ENCOUNTERS_TAB } from "../types/run";
 
 describe("buildFeedbackUrl", () => {
+  it("uses the new run's route before browser history has caught up", () => {
+    vi.stubGlobal("window", {
+      location: { href: "https://lockelab.example/app/?mode=tracker#/platinum/run" },
+    });
+    try {
+      const url = new URL(buildFeedbackUrl({
+        gameId: "red",
+        gameName: "Pokémon Red",
+        workspaceMode: "tracker",
+        activeTab: ENCOUNTERS_TAB,
+        badgesEarned: 0,
+        totalBadges: 8,
+        partyCount: 0,
+        caughtCount: 0,
+        viewport: "1280×800",
+      }));
+      expect(url.searchParams.get("entry.1629817642")?.split("\n")).toContain(
+        "URL: https://lockelab.example/app/?mode=tracker#/red/run",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens the LockeLab form with only App Context filled, leaving Summary and Details blank", () => {
     const url = new URL(buildFeedbackUrl({
       gameId: "platinum",

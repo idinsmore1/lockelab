@@ -1,3 +1,4 @@
+import { encodeTabHash } from "../state/tabStore";
 import type { TabDescriptor, TabKind } from "../types/run";
 
 export const GITHUB_REPO_URL = "https://github.com/idinsmore1/lockelab";
@@ -57,7 +58,10 @@ function buildFeedbackParts(ctx: FeedbackContext) {
           : ctx.activeTab.label;
   const title = `[Beta] ${titleContext}: `;
 
-  const resolvedUrl = ctx.url ?? (typeof window !== "undefined" ? window.location.href : undefined);
+  // The tab store syncs history after render, so location.hash can still belong to the previous run.
+  const resolvedUrl = ctx.url ?? (typeof window !== "undefined"
+    ? new URL(encodeTabHash(ctx.gameId, ctx.activeTab), window.location.href).href
+    : undefined);
   const resolvedViewport =
     ctx.viewport ?? (typeof window !== "undefined" ? `${window.innerWidth}×${window.innerHeight}` : undefined);
   const resolvedUserAgent = ctx.userAgent ?? (typeof navigator !== "undefined" ? navigator.userAgent : undefined);
