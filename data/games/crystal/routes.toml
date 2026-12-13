@@ -92,8 +92,11 @@ nearby = [
   { location_id = "johto-route-36", direction = "West" },
   { location_id = "johto-route-32", direction = "South" },
 ]
+
+[violet-gym]
+name = "Violet Gym"
+is_encounter_area = false
 trainer_ids = [
-  "sage-li",
   "bird-keeper-abe",
   "bird-keeper-rod",
   "leader-falkner",
@@ -108,6 +111,7 @@ trainer_ids = [
   "sage-edmond",
   "sage-neal",
   "sage-troy",
+  "sage-li",
 ]
 
 [johto-route-32]
@@ -152,6 +156,12 @@ trainer_ids = [
   "fire-breather-bill",
   "poke-maniac-larry",
   "fire-breather-ray",
+]
+
+[union-cave-b2f]
+name = "Union Cave (Surf / B2F)"
+is_encounter_area = false
+trainer_ids = [
   "hiker-leonard",
   "hiker-phillip",
   "pokemaniac-andrew",
@@ -179,14 +189,20 @@ nearby = [
   { location_id = "ilex-forest", direction = "West" },
 ]
 trainer_ids = [
+  "rival-2-totodile-azalea",
+  "rival-2-cyndaquil-azalea",
+  "rival-2-chikorita-azalea",
+]
+
+[azalea-gym]
+name = "Azalea Gym"
+is_encounter_area = false
+trainer_ids = [
   "amy-may",
   "bug-catcher-al",
   "bug-catcher-benny",
   "bug-catcher-josh",
   "leader-bugsy",
-  "rival-2-totodile-azalea",
-  "rival-2-cyndaquil-azalea",
-  "rival-2-chikorita-azalea",
 ]
 
 [slowpoke-well]
@@ -235,19 +251,16 @@ nearby = [
   { location_id = "goldenrod-tunnel", direction = "Underground" },
   { location_id = "radio-tower", direction = "Tower" },
 ]
+
+[goldenrod-gym]
+name = "Goldenrod Gym"
+is_encounter_area = false
 trainer_ids = [
   "beauty-victoria",
   "beauty-samantha",
   "lass-carrie",
   "lass-bridget",
   "leader-whitney",
-  "grunt-1-underground",
-  "grunt-2-underground",
-  "grunt-3-underground",
-  "grunt-4-underground",
-  "grunt-5-underground",
-  "grunt-6-underground",
-  "grunt-7-underground",
 ]
 
 [johto-route-35]
@@ -316,6 +329,10 @@ nearby = [
   { location_id = "johto-route-38", direction = "West" },
   { location_id = "johto-route-42", direction = "East" },
 ]
+
+[ecruteak-gym]
+name = "Ecruteak Gym"
+is_encounter_area = false
 trainer_ids = [
   "sage-ping",
   "medium-grace",
@@ -368,8 +385,11 @@ nearby = [
   { location_id = "johto-lighthouse", direction = "East" },
   { location_id = "johto-sea-route-40", direction = "West" },
 ]
+
+[olivine-gym]
+name = "Olivine Gym"
+is_encounter_area = false
 trainer_ids = [
-  "sailor-ernest",
   "leader-jasmine",
 ]
 
@@ -403,6 +423,12 @@ story_order = 32
 nearby = [{ location_id = "johto-sea-route-41", direction = "East" }]
 trainer_ids = [
   "eusine-cianwood",
+]
+
+[cianwood-gym]
+name = "Cianwood Gym"
+is_encounter_area = false
+trainer_ids = [
   "black-belt-yoshi",
   "black-belt-lao",
   "blackbelt-nob",
@@ -447,6 +473,10 @@ nearby = [
   { location_id = "team-rocket-hq", direction = "Inside" },
   { location_id = "johto-route-44", direction = "East" },
 ]
+
+[mahogany-gym]
+name = "Mahogany Gym"
+is_encounter_area = false
 trainer_ids = [
   "skier-roxanne",
   "boarder-brad",
@@ -505,11 +535,24 @@ trainer_ids = [
   "poke-maniac-issac",
   "super-nerd-teru",
   "poke-maniac-donald",
+]
+
+[goldenrod-underground-takeover]
+name = "Goldenrod Tunnel (Rocket Takeover)"
+is_encounter_area = false
+trainer_ids = [
   "rival-4-totodile-goldenrod",
   "rival-4-chikorita-goldenrod",
+  "rival-4-cyndaquil-goldenrod",
+  "grunt-1-underground",
+  "grunt-2-underground",
+  "grunt-3-underground",
   "burgular-eddie",
   "burgular-duncan",
-  "rival-4-cyndaquil-goldenrod",
+  "grunt-4-underground",
+  "grunt-5-underground",
+  "grunt-6-underground",
+  "grunt-7-underground",
 ]
 
 [radio-tower]
@@ -565,6 +608,10 @@ nearby = [
   { location_id = "dragons-den", direction = "North" },
   { location_id = "johto-route-45", direction = "South" },
 ]
+
+[blackthorn-gym]
+name = "Blackthorn Gym"
+is_encounter_area = false
 trainer_ids = [
   "cooltrainer-fran",
   "cooltrainer-cody",
@@ -672,6 +719,10 @@ nearby = [
   { location_id = "kanto-route-11", direction = "East" },
   { location_id = "digletts-cave", direction = "East" },
 ]
+
+[vermilion-gym]
+name = "Vermilion Gym"
+is_encounter_area = false
 trainer_ids = [
   "guitarist-vincent",
   "juggler-horton",
@@ -700,6 +751,10 @@ nearby = [
   { location_id = "kanto-route-7", direction = "West" },
   { location_id = "kanto-route-8", direction = "East" },
 ]
+
+[saffron-gym]
+name = "Saffron Gym"
+is_encounter_area = false
 trainer_ids = [
   "medium-rebecca",
   "psychic-franklin",
@@ -723,6 +778,10 @@ nearby = [
   { location_id = "kanto-route-4", direction = "West" },
   { location_id = "kanto-route-9", direction = "East" },
 ]
+
+[cerulean-gym]
+name = "Cerulean Gym"
+is_encounter_area = false
 trainer_ids = [
   "swimmer-brianna",
   "sailor-parker",
@@ -831,6 +890,10 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
+
+[celadon-gym]
+name = "Celadon Gym"
+is_encounter_area = false
 trainer_ids = [
   "jo-zoe",
   "lass-michelle",
@@ -945,6 +1008,10 @@ nearby = [
   { location_id = "kanto-route-15", direction = "East" },
   { location_id = "kanto-sea-route-19", direction = "South" },
 ]
+
+[fuchsia-gym]
+name = "Fuchsia Gym"
+is_encounter_area = false
 trainer_ids = [
   "lass-linda",
   "picknicker-cindy",
@@ -981,6 +1048,10 @@ nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
 ]
+
+[pewter-gym]
+name = "Pewter Gym"
+is_encounter_area = false
 trainer_ids = [
   "camper-jerry",
   "leader-brock",
@@ -1030,6 +1101,10 @@ nearby = [
   { location_id = "kanto-route-1", direction = "South" },
   { location_id = "kanto-route-22", direction = "West" },
 ]
+
+[viridian-gym]
+name = "Viridian Gym"
+is_encounter_area = false
 trainer_ids = [
   "leader-blue",
 ]
@@ -1085,6 +1160,10 @@ name = "Seafoam Islands"
 story_order = 89
 is_encounter_area = false
 nearby = [{ location_id = "kanto-sea-route-20", direction = "Outside" }]
+
+[cinnabar-gym]
+name = "Cinnabar Gym (Seafoam Islands)"
+is_encounter_area = false
 trainer_ids = [
   "leader-blaine",
 ]
@@ -1135,6 +1214,7 @@ trainer_ids = [
   "sailor-kent",
   "bird-keeper-denis",
   "sailor-terrel",
+  "sailor-ernest",
 ]
 
 [ss-aqua]

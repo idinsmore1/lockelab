@@ -83,6 +83,10 @@ nearby = [
   { location_id = "kalos-route-22", direction = "East" },
   { location_id = "kalos-route-4", direction = "North" },
 ]
+
+[santalune-gym]
+name = "Santalune Gym"
+is_encounter_area = false
 trainer_ids = [
   "youngster-david",
   "youngster-zachary",
@@ -134,36 +138,66 @@ nearby = [
   { location_id = "lysandre-labs", direction = "Inside" },
 ]
 trainer_ids = [
-  "chef-roger",
-  "chef-roger-2",
-  "chef-roger-3",
-  "sycamore-1-lumiose",
   "punk-guy-faust",
   "black-belt-killian",
   "beauty-anais",
   "punk-girl-lillian",
   "beauty-aimee",
-  "chef-kamaboko",
-  "waitress-paget",
   "beauty-cassandra",
-  "owner-toro",
-  "garcon-jacopo",
+]
+
+[sycamore-pokemon-lab]
+name = "Sycamore Pokémon Lab"
+is_encounter_area = false
+trainer_ids = [
+  "sycamore-1-lumiose",
+]
+
+[lumiose-gym]
+name = "Lumiose Gym"
+is_encounter_area = false
+trainer_ids = [
   "schoolboy-finnian",
-  "rising-star-estel",
-  "ace-trainer-rico",
   "poke-fan-lydie",
-  "leader-clemont",
-  "grunt-1-lysandre-cafe",
-  "grunt-2-lysandre-cafe",
-  "pokemon-trainer-az",
+  "rising-star-estel",
   "ace-trainer-mathis",
   "ace-trainer-maxim",
-  "butler-chalmers",
+  "ace-trainer-rico",
+  "leader-clemont",
+]
+
+[lysandre-cafe]
+name = "Lysandre Café"
+is_encounter_area = false
+trainer_ids = [
+  "grunt-1-lysandre-cafe",
+  "grunt-2-lysandre-cafe",
+]
+
+[lumiose-restaurants]
+name = "Lumiose Restaurants"
+is_encounter_area = false
+trainer_ids = [
+  "chef-roger",
+  "chef-roger-2",
+  "chef-roger-3",
+  "chef-kamaboko",
+  "waitress-paget",
+  "owner-toro",
+  "garcon-jacopo",
   "chef-albern",
   "chef-albern2",
+]
+
+[lumiose-looker-bureau]
+name = "Lumiose City (Post-Game / Looker)"
+is_encounter_area = false
+trainer_ids = [
   "lumiose-gang-member-eris",
   "lumiose-gang-member-nix",
   "lumiose-gang-member-sedna",
+  "pokemon-trainer-az",
+  "butler-chalmers",
 ]
 
 [kalos-route-5]
@@ -291,6 +325,12 @@ trainer_ids = [
   "swimmer-marissa",
   "sky-trainer-aveza",
   "sky-trainer-colm",
+]
+
+[cyllage-gym]
+name = "Cyllage Gym"
+is_encounter_area = false
+trainer_ids = [
   "rising-star-didier",
   "rising-star-manon",
   "hiker-craig",
@@ -325,7 +365,6 @@ nearby = [
 ]
 trainer_ids = [
   "korrina-1-geosenge",
-  "grunt-geosenge-town",
 ]
 
 [kalos-route-11]
@@ -367,6 +406,10 @@ nearby = [
   { location_id = "tower-of-mastery", direction = "North" },
   { location_id = "kalos-route-12", direction = "East" },
 ]
+
+[shalour-gym]
+name = "Shalour Gym"
+is_encounter_area = false
 trainer_ids = [
   "roller-skater-kate",
   "roller-skater-shun",
@@ -429,6 +472,16 @@ trainer_ids = [
   "rival-2-chespin-coumarine",
   "rival-2-froakie-coumarine",
   "rival-2-fennekin-coumarine",
+]
+
+[coumarine-gym]
+name = "Coumarine Gym"
+is_encounter_area = false
+trainer_ids = [
+  "pokemon-ranger-chaise",
+  "pokemon-ranger-brooke",
+  "pokemon-ranger-maurice",
+  "pokemon-ranger-twiggy",
   "leader-ramos",
 ]
 
@@ -468,10 +521,6 @@ nearby = [
   { location_id = "laverre-city", direction = "North" },
 ]
 trainer_ids = [
-  "pokemon-ranger-chaise",
-  "pokemon-ranger-brooke",
-  "pokemon-ranger-maurice",
-  "pokemon-ranger-twiggy",
   "rival-3-fennekin-r14",
   "rival-3-chespin-r14",
   "rival-3-froakie-r14",
@@ -490,6 +539,12 @@ nearby = [
 ]
 trainer_ids = [
   "fairy-tale-girl-imogen",
+]
+
+[laverre-gym]
+name = "Laverre Gym"
+is_encounter_area = false
+trainer_ids = [
   "furisode-girl-blossom",
   "furisode-girl-katherine",
   "furisode-girl-kali",
@@ -621,13 +676,19 @@ trainer_ids = [
   "rival-4-fennekin-anistar",
   "rival-4-chespin-anistar",
   "serena-4-chespin-anistar-city",
+  "rival-4-froakie-anistar",
+]
+
+[anistar-gym]
+name = "Anistar Gym"
+is_encounter_area = false
+trainer_ids = [
   "psychic-paschal",
   "psychic-harry",
   "psychic-arthur",
   "hex-maniac-melanie",
   "hex-maniac-arachna",
   "leader-olympia",
-  "rival-4-froakie-anistar",
 ]
 
 [lysandre-labs]
@@ -650,6 +711,12 @@ trainer_ids = [
   "grunt-8-lysandre-labs",
   "mable-2-lysandre-labs",
   "xerosic",
+]
+
+[lysandre-labs-postgame]
+name = "Lysandre Labs (Post-Game)"
+is_encounter_area = false
+trainer_ids = [
   "lumiose-gang-member-eris-2",
   "lumiose-gang-member-nix-2",
   "lumiose-gang-member-sedna-2",
@@ -659,6 +726,7 @@ trainer_ids = [
 story_order = 45
 nearby = [{ location_id = "geosenge-town", direction = "Exit" }]
 trainer_ids = [
+  "grunt-geosenge-town",
   "lysandre-2-secret-hq",
   "flare-admin-1-double-secret-hq",
   "flare-admin-2-double-secret-hq",
@@ -746,6 +814,10 @@ nearby = [
   { location_id = "kalos-route-20", direction = "South" },
   { location_id = "kalos-route-21", direction = "West" },
 ]
+
+[snowbelle-gym]
+name = "Snowbelle Gym"
+is_encounter_area = false
 trainer_ids = [
   "ace-trainer-imelda",
   "ace-trainer-viktor",

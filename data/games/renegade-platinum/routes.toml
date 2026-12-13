@@ -3827,3 +3827,105 @@ trainer_ids = []
 name = "Survival Area"
 is_encounter_area = false
 trainer_ids = []
+
+# Sub-locations (Gyms, Facilities, & Story Interiors)
+
+[oreburgh-gym]
+name = "Oreburgh Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[eterna-gym]
+name = "Eterna Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[tg-eterna-bldg]
+name = "Team Galactic Eterna Building"
+is_encounter_area = false
+trainer_ids = []
+
+[hearthome-gym]
+name = "Hearthome Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[veilstone-gym]
+name = "Veilstone Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[galactic-hq]
+name = "Team Galactic HQ"
+is_encounter_area = false
+trainer_ids = []
+
+[pastoria-gym]
+name = "Pastoria Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[canalave-gym]
+name = "Canalave Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[snowpoint-gym]
+name = "Snowpoint Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[sunyshore-gym]
+name = "Sunyshore Gym"
+is_encounter_area = false
+trainer_ids = []
+
+[trainers-school]
+name = "Trainers' School"
+is_encounter_area = false
+trainer_ids = []
+
+[seven-stars-restaurant]
+name = "Seven Stars Restaurant"
+is_encounter_area = false
+trainer_ids = []
+
+[distortion-world]
+name = "Distortion World"
+is_encounter_area = false
+trainer_ids = []
+
+[sinnoh-victory-road-postgame]
+name = "Victory Road (Post-Game / Marley)"
+is_encounter_area = false
+trainer_ids = []
+
+[pokemon-league-entrance]
+name = "Pokémon League Entrance"
+is_encounter_area = false
+trainer_ids = []
+
+[jubilife-tv]
+name = "Jubilife TV"
+is_encounter_area = false
+trainer_ids = []
+
+[sinnoh-pokemon-league-rematch]
+name = "Pokémon League (Rematch)"
+is_encounter_area = false
+trainer_ids = []
+
+[hearthome-johto-leaders]
+name = "Hearthome City (Johto Leaders)"
+is_encounter_area = false
+trainer_ids = []
+
+[pokemon-mansion]
+name = "Pokémon Mansion (Team Galactic)"
+is_encounter_area = false
+trainer_ids = []
+
+[battleground]
+name = "Battleground"
+is_encounter_area = false
+trainer_ids = []

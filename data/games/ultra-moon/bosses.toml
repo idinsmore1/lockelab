@@ -24,7 +24,7 @@ moves = ["tackle", "tail-whip", "quick-attack", "bite"]
 [kahuna-hala]
 name = "Hala"
 trainer_class = "Island Kahuna"
-location_id = "iki-town"
+location_id = "iki-town-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -183,7 +183,7 @@ moves = ["shadow-claw", "play-rough", "leech-life", "hone-claws"]
 [kahuna-nanu]
 name = "Nanu"
 trainer_class = "Island Kahuna"
-location_id = "malie-city"
+location_id = "malie-city-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 9
@@ -221,7 +221,7 @@ moves = ["power-gem", "fake-out", "dark-pulse", "feint-attack"]
 [totem-ribombee]
 name = "Totem Ribombee"
 trainer_class = "Totem Pokémon"
-location_id = "seafolk-village"
+location_id = "minas-trial"
 is_boss = true
 boss_category = "story"
 boss_order = 10
@@ -240,7 +240,7 @@ moves = ["pollen-puff", "dazzling-gleam", "psychic", "quiver-dance"]
 [kahuna-hapu]
 name = "Hapu"
 trainer_class = "Island Kahuna"
-location_id = "exeggutor-island"
+location_id = "poni-grand-trial"
 is_boss = true
 boss_category = "gym"
 boss_order = 11
@@ -1054,7 +1054,7 @@ moves = ["bug-buzz", "air-slash", "scary-face", "ominous-wind"]
 [guzma-2-po-town]
 name = "Guzma"
 trainer_class = "Team Skull Boss"
-location_id = "po-town"
+location_id = "shady-house"
 boss_category = "evil_team"
 story_order = 14
 notes = "Po Town Shady House — Guzma Battle #2"

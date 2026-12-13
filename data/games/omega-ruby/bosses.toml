@@ -5,7 +5,7 @@
 [leader-roxanne]
 name = "Roxanne"
 trainer_class = "Leader"
-location_id = "rustboro-city"
+location_id = "rustboro-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -30,7 +30,7 @@ moves = ["tackle", "harden", "rock-tomb"]
 [leader-brawly]
 name = "Brawly"
 trainer_class = "Leader"
-location_id = "dewford-town"
+location_id = "dewford-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -55,7 +55,7 @@ moves = ["arm-thrust", "knock-off", "bulk-up"]
 [leader-wattson]
 name = "Wattson"
 trainer_class = "Leader"
-location_id = "mauville-city"
+location_id = "mauville-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -86,7 +86,7 @@ moves = ["supersonic", "magnet-bomb", "volt-switch"]
 [leader-flannery]
 name = "Flannery"
 trainer_class = "Leader"
-location_id = "lavaridge-town"
+location_id = "lavaridge-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -117,7 +117,7 @@ moves = ["overheat", "body-slam", "curse", "sunny-day"]
 [leader-norman]
 name = "Norman"
 trainer_class = "Leader"
-location_id = "petalburg-city"
+location_id = "petalburg-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -148,7 +148,7 @@ moves = ["retaliate", "feint-attack", "chip-away", "swagger"]
 [leader-winona]
 name = "Winona"
 trainer_class = "Leader"
-location_id = "fortree-city"
+location_id = "fortree-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -185,7 +185,7 @@ moves = ["dragon-breath", "cotton-guard", "roost", "earthquake"]
 [leader-tate-and-liza]
 name = "Tate & Liza"
 trainer_class = "Leaders"
-location_id = "mossdeep-city"
+location_id = "mossdeep-gym"
 battle_format = "doubles"
 is_boss = true
 boss_category = "gym"
@@ -211,7 +211,7 @@ moves = ["sunny-day", "rock-slide", "psychic", "solar-beam"]
 [leader-wallace]
 name = "Wallace"
 trainer_class = "Leader"
-location_id = "sootopolis-city"
+location_id = "sootopolis-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -876,7 +876,7 @@ moves = ["lava-plume", "earth-power", "rock-slide", "yawn"]
 [tabitha-2-weather-institute]
 name = "Tabitha"
 trainer_class = "Magma Admin"
-location_id = "hoenn-route-119"
+location_id = "weather-institute"
 boss_category = "evil_team"
 story_order = 12
 notes = "Weather Institute — Team Magma Admin"

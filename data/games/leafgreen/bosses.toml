@@ -5,7 +5,7 @@
 [leader-brock]
 name = "Brock"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "pewter-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -30,7 +30,7 @@ moves = ["tackle", "bind", "rock-tomb", "harden"]
 [leader-misty]
 name = "Misty"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -55,7 +55,7 @@ moves = ["rapid-spin", "swift", "recover", "water-pulse"]
 [leader-lt-surge]
 name = "Lt. Surge"
 trainer_class = "Leader"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -86,7 +86,7 @@ moves = ["shock-wave", "thunder-wave", "quick-attack", "double-team"]
 [leader-erika]
 name = "Erika"
 trainer_class = "Leader"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -117,7 +117,7 @@ moves = ["giga-drain", "stun-spore", "acid", "sleep-powder"]
 [leader-koga]
 name = "Koga"
 trainer_class = "Leader"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -154,7 +154,7 @@ moves = ["tackle", "sludge", "smokescreen", "toxic"]
 [leader-sabrina]
 name = "Sabrina"
 trainer_class = "Leader"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -191,7 +191,7 @@ moves = ["psychic", "recover", "future-sight", "calm-mind"]
 [leader-blaine]
 name = "Blaine"
 trainer_class = "Leader"
-location_id = "cinnabar-island"
+location_id = "cinnabar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -228,7 +228,7 @@ moves = ["bite", "roar", "take-down", "fire-blast"]
 [leader-giovanni]
 name = "Giovanni"
 trainer_class = "Leader"
-location_id = "viridian-city"
+location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -958,7 +958,7 @@ moves = ["vine-whip", "poison-powder", "sleep-powder", "razor-leaf"]
 [rival-5-bulbasaur-silph-co]
 name = "Blue (Bulbasaur, Silph Co.)"
 trainer_class = "Pokémon Trainer"
-location_id = "saffron-city"
+location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
 story_order = 10
@@ -997,7 +997,7 @@ moves = ["wing-attack", "flamethrower", "slash", "smokescreen"]
 [rival-5-charmander-silph-co]
 name = "Blue (Charmander, Silph Co.)"
 trainer_class = "Pokémon Trainer"
-location_id = "saffron-city"
+location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
 story_order = 10
@@ -1036,7 +1036,7 @@ moves = ["water-gun", "bite", "rain-dance", "protect"]
 [rival-5-squirtle-silph-co]
 name = "Blue (Squirtle, Silph Co.)"
 trainer_class = "Pokémon Trainer"
-location_id = "saffron-city"
+location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
 story_order = 10
@@ -1075,7 +1075,7 @@ moves = ["razor-leaf", "sleep-powder", "sweet-scent", "growth"]
 [rival-6-bulbasaur-r22]
 name = "Blue (Bulbasaur, Route 22 Rematch)"
 trainer_class = "Pokémon Trainer"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
 story_order = 16
@@ -1120,7 +1120,7 @@ moves = ["flamethrower", "wing-attack", "slash", "fire-spin"]
 [rival-6-charmander-r22]
 name = "Blue (Charmander, Route 22 Rematch)"
 trainer_class = "Pokémon Trainer"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
 story_order = 16
@@ -1165,7 +1165,7 @@ moves = ["hydro-pump", "bite", "withdraw", "water-gun"]
 [rival-6-squirtle-r22]
 name = "Blue (Squirtle, Route 22 Rematch)"
 trainer_class = "Pokémon Trainer"
-location_id = "kanto-route-22"
+location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
 story_order = 16
@@ -1212,7 +1212,7 @@ moves = ["razor-leaf", "sleep-powder", "leech-seed", "growth"]
 [giovanni-1-rocket-hideout]
 name = "Giovanni"
 trainer_class = "Team Rocket Boss"
-location_id = "celadon-city"
+location_id = "rocket-hideout"
 is_boss = false
 boss_category = "evil_team"
 story_order = 7
@@ -1239,7 +1239,7 @@ moves = ["tail-whip", "bite", "mega-punch", "rage"]
 [giovanni-2-silph-co]
 name = "Giovanni"
 trainer_class = "Team Rocket Boss"
-location_id = "saffron-city"
+location_id = "silph-co"
 is_boss = false
 boss_category = "evil_team"
 story_order = 11

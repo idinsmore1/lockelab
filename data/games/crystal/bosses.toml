@@ -5,7 +5,7 @@
 [leader-falkner]
 name = "Falkner"
 trainer_class = "Leader"
-location_id = "violet-city"
+location_id = "violet-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -28,7 +28,7 @@ moves = ["tackle", "mud-slap", "gust"]
 [leader-bugsy]
 name = "Bugsy"
 trainer_class = "Leader"
-location_id = "azalea-town"
+location_id = "azalea-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -56,7 +56,7 @@ moves = ["quick-attack", "leer", "fury-cutter"]
 [leader-whitney]
 name = "Whitney"
 trainer_class = "Leader"
-location_id = "goldenrod-city"
+location_id = "goldenrod-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -79,7 +79,7 @@ moves = ["rollout", "attract", "stomp", "milk-drink"]
 [leader-morty]
 name = "Morty"
 trainer_class = "Leader"
-location_id = "ecruteak-city"
+location_id = "ecruteak-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -112,7 +112,7 @@ moves = ["hypnosis", "shadow-ball", "mean-look", "dream-eater"]
 [leader-chuck]
 name = "Chuck"
 trainer_class = "Leader"
-location_id = "cianwood-city"
+location_id = "cianwood-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -135,7 +135,7 @@ moves = ["hypnosis", "mind-reader", "surf", "dynamic-punch"]
 [leader-jasmine]
 name = "Jasmine"
 trainer_class = "Leader"
-location_id = "olivine-city"
+location_id = "olivine-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -163,7 +163,7 @@ moves = ["screech", "sunny-day", "rock-throw", "iron-tail"]
 [leader-pryce]
 name = "Pryce"
 trainer_class = "Leader"
-location_id = "mahogany-town"
+location_id = "mahogany-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -191,7 +191,7 @@ moves = ["icy-wind", "fury-attack", "mist", "blizzard"]
 [leader-clair]
 name = "Clair"
 trainer_class = "Leader"
-location_id = "blackthorn-city"
+location_id = "blackthorn-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -418,7 +418,7 @@ moves = ["fire-blast", "safeguard", "outrage", "hyper-beam"]
 [leader-lt-surge]
 name = "Lt. Surge"
 trainer_class = "Leader"
-location_id = "vermilion-city"
+location_id = "vermilion-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 14
@@ -456,7 +456,7 @@ moves = ["thunder-wave", "light-screen", "swift", "thunder-punch"]
 [leader-sabrina]
 name = "Sabrina"
 trainer_class = "Leader"
-location_id = "saffron-city"
+location_id = "saffron-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 15
@@ -484,7 +484,7 @@ moves = ["recover", "future-sight", "psychic", "reflect"]
 [leader-misty]
 name = "Misty"
 trainer_class = "Leader"
-location_id = "cerulean-city"
+location_id = "cerulean-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 16
@@ -517,7 +517,7 @@ moves = ["surf", "confuse-ray", "recover", "ice-beam"]
 [leader-erika]
 name = "Erika"
 trainer_class = "Leader"
-location_id = "celadon-city"
+location_id = "celadon-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 17
@@ -550,7 +550,7 @@ moves = ["sunny-day", "synthesis", "petal-dance", "solar-beam"]
 [leader-janine]
 name = "Janine"
 trainer_class = "Leader"
-location_id = "fuchsia-city"
+location_id = "fuchsia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 18
@@ -588,7 +588,7 @@ moves = ["foresight", "double-team", "gust", "psychic"]
 [leader-brock]
 name = "Brock"
 trainer_class = "Leader"
-location_id = "pewter-city"
+location_id = "pewter-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 19
@@ -626,7 +626,7 @@ moves = ["slash", "surf", "endure", "giga-drain"]
 [leader-blaine]
 name = "Blaine"
 trainer_class = "Leader"
-location_id = "seafoam-islands"
+location_id = "cinnabar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 20
@@ -654,7 +654,7 @@ moves = ["quick-attack", "fire-spin", "fury-attack", "fire-blast"]
 [leader-blue]
 name = "Blue"
 trainer_class = "Leader"
-location_id = "viridian-city"
+location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 21
@@ -942,7 +942,7 @@ moves = ["leer", "rage", "water-gun", "bite"]
 [rival-4-chikorita-goldenrod]
 name = "Silver"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 15
@@ -976,7 +976,7 @@ moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
 [rival-4-cyndaquil-goldenrod]
 name = "Silver"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 15
@@ -1010,7 +1010,7 @@ moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
 [rival-4-totodile-goldenrod]
 name = "Silver"
 trainer_class = "Rival"
-location_id = "goldenrod-tunnel"
+location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 15

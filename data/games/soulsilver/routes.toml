@@ -78,6 +78,10 @@ nearby = [
   { location_id = "johto-route-32", direction = "South" },
   { location_id = "johto-route-36", direction = "West" },
 ]
+
+[violet-gym]
+name = "Violet Gym"
+is_encounter_area = false
 trainer_ids = [
   "bird-keeper-abe",
   "bird-keeper-rod",
@@ -139,6 +143,12 @@ trainer_ids = [
   "hiker-russel",
   "fire-breather-bill",
   "poke-maniac-larry",
+]
+
+[union-cave-b2f]
+name = "Union Cave (Surf / B2F)"
+is_encounter_area = false
+trainer_ids = [
   "hiker-leonard",
   "hiker-phillip",
   "poke-maniac-andrew",
@@ -168,14 +178,20 @@ nearby = [
   { location_id = "ilex-forest", direction = "West" },
 ]
 trainer_ids = [
+  "rival-2-chikorita-azalea-town",
+  "rival-2-cyndaquil-azalea-town",
+  "rival-2-totodile-azalea-town",
+]
+
+[azalea-gym]
+name = "Azalea Gym"
+is_encounter_area = false
+trainer_ids = [
   "bug-catcher-al",
   "bug-catcher-benny",
   "bug-catcher-josh",
   "amy-mimi-double",
   "leader-bugsy",
-  "rival-2-chikorita-azalea-town",
-  "rival-2-cyndaquil-azalea-town",
-  "rival-2-totodile-azalea-town",
 ]
 
 [slowpoke-well]
@@ -220,6 +236,10 @@ nearby = [
   { location_id = "goldenrod-tunnel", direction = "West" },
   { location_id = "goldenrod-radio-tower", direction = "North" },
 ]
+
+[goldenrod-gym]
+name = "Goldenrod Gym"
+is_encounter_area = false
 trainer_ids = [
   "beauty-victoria",
   "beauty-samantha",
@@ -298,11 +318,23 @@ nearby = [
 ]
 trainer_ids = [
   "rocket-grunt-ecruteak",
+]
+
+[ecruteak-gym]
+name = "Ecruteak Gym"
+is_encounter_area = false
+trainer_ids = [
   "medium-georgina",
   "medium-grace",
   "medium-edith",
   "medium-martha",
   "leader-morty",
+]
+
+[ecruteak-dance-theater]
+name = "Ecruteak Dance Theater"
+is_encounter_area = false
+trainer_ids = [
   "kimono-girl-zuki",
   "kimono-girl-naoko",
   "kimono-girl-miki",
@@ -356,6 +388,12 @@ nearby = [
 ]
 trainer_ids = [
   "beauty-charlotte",
+]
+
+[olivine-gym]
+name = "Olivine Gym"
+is_encounter_area = false
+trainer_ids = [
   "leader-jasmine",
 ]
 
@@ -382,6 +420,12 @@ nearby = [
 ]
 trainer_ids = [
   "eusine",
+]
+
+[cianwood-gym]
+name = "Cianwood Gym"
+is_encounter_area = false
+trainer_ids = [
   "black-belt-yoshi",
   "blackbelt-nob",
   "black-belt-lao",
@@ -445,6 +489,10 @@ nearby = [
   { location_id = "johto-route-44", direction = "East" },
   { location_id = "team-rocket-hq", direction = "South" },
 ]
+
+[mahogany-gym]
+name = "Mahogany Gym"
+is_encounter_area = false
 trainer_ids = [
   "skier-diana",
   "boarder-patton",
@@ -510,7 +558,15 @@ trainer_ids = [
   "super-nerd-teru",
   "poke-maniac-issac",
   "super-nerd-eric",
+]
+
+[goldenrod-underground-takeover]
+name = "Goldenrod Tunnel (Rocket Takeover)"
+is_encounter_area = false
+trainer_ids = [
   "rival-4-chikorita-goldenrod-tunnel",
+  "rival-4-cyndaquil-goldenrod-tunnel",
+  "rival-4-totodile-goldenrod-tunnel",
   "grunt-1-underground",
   "grunt-2-underground",
   "grunt-3-underground",
@@ -520,9 +576,6 @@ trainer_ids = [
   "grunt-5-underground",
   "grunt-6-underground",
   "grunt-7-underground",
-  "grunt-10-rt-3f",
-  "rival-4-cyndaquil-goldenrod-tunnel",
-  "rival-4-totodile-goldenrod-tunnel",
 ]
 
 [goldenrod-radio-tower]
@@ -531,7 +584,19 @@ story_order = 41
 is_encounter_area = false
 nearby = [{ location_id = "goldenrod-city", direction = "South" }]
 trainer_ids = [
+  "grunt-1-rt-1f",
+  "grunt-2-rt-2f",
+  "grunt-3-rt-2f",
+  "grunt-4-rt-2f",
+  "grunt-5-rt-2f",
+  "grunt-6-rt-3f",
+  "scientist-garett",
+  "grunt-7-rt-3f",
+  "grunt-8-rt-4f",
+  "scientist-trenton",
   "petrel-2-radio-tower",
+  "grunt-10-rt-3f",
+  "grunt-9-rt-4f",
   "proton-2-radio-tower",
   "ariana-2-radio-tower",
   "archer-radio-tower",
@@ -567,6 +632,10 @@ nearby = [
   { location_id = "dragons-den", direction = "North" },
   { location_id = "johto-route-45", direction = "South" },
 ]
+
+[blackthorn-gym]
+name = "Blackthorn Gym"
+is_encounter_area = false
 trainer_ids = [
   "ace-trainer-paulo",
   "ace-trainer-lola",
@@ -674,20 +743,26 @@ name = "Indigo Plateau"
 story_order = 54
 is_encounter_area = false
 nearby = [{ location_id = "kanto-victory-road-1", direction = "South" }]
-
-# Kanto Post-League Story Progression
 trainer_ids = [
   "elite-four-will",
   "elite-four-koga",
   "elite-four-bruno",
   "elite-four-karen",
   "champion-lance",
+]
+
+[indigo-plateau-rematch]
+name = "Indigo Plateau (Rematch)"
+is_encounter_area = false
+trainer_ids = [
   "e4-will-r2",
   "e4-koga-r2",
   "e4-bruno-r2",
   "e4-karen-r2",
   "champion-lance-r2",
 ]
+
+# Kanto Post-League Story Progression
 
 [vermilion-city]
 story_order = 55
@@ -696,6 +771,10 @@ nearby = [
   { location_id = "kanto-route-11", direction = "East" },
   { location_id = "digletts-cave", direction = "East" },
 ]
+
+[vermilion-gym]
+name = "Vermilion Gym"
+is_encounter_area = false
 trainer_ids = [
   "juggler-horton",
   "guitarist-vincent",
@@ -723,6 +802,10 @@ nearby = [
   { location_id = "kanto-route-7", direction = "West" },
   { location_id = "kanto-route-8", direction = "East" },
 ]
+
+[saffron-gym]
+name = "Saffron Gym"
+is_encounter_area = false
 trainer_ids = [
   "medium-rebecca",
   "psychic-jared",
@@ -747,6 +830,10 @@ nearby = [
   { location_id = "kanto-route-4", direction = "West" },
   { location_id = "cerulean-cave", direction = "West" },
 ]
+
+[cerulean-gym]
+name = "Cerulean Gym"
+is_encounter_area = false
 trainer_ids = [
   "sailor-parker",
   "sailor-eddie",
@@ -851,6 +938,10 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
+
+[celadon-gym]
+name = "Celadon Gym"
+is_encounter_area = false
 trainer_ids = [
   "jo-zoe",
   "lass-michelle",
@@ -905,6 +996,10 @@ nearby = [
   { location_id = "kanto-route-15", direction = "East" },
   { location_id = "kanto-sea-route-19", direction = "South" },
 ]
+
+[fuchsia-gym]
+name = "Fuchsia Gym"
+is_encounter_area = false
 trainer_ids = [
   "picknicker-cindy",
   "camper-barry",
@@ -1040,6 +1135,10 @@ nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
 ]
+
+[pewter-gym]
+name = "Pewter Gym"
+is_encounter_area = false
 trainer_ids = [
   "camper-jerry",
   "hiker-edwin",
@@ -1128,18 +1227,14 @@ trainer_ids = [
 story_order = 87
 nearby = [{ location_id = "kanto-sea-route-20", direction = "South" }]
 trainer_ids = [
-  "leader-blaine",
   "skier-cady",
   "boarder-shaun",
   "boarder-bryce",
 ]
 
-[cinnabar-island]
-story_order = 88
-nearby = [
-  { location_id = "kanto-sea-route-20", direction = "East" },
-  { location_id = "kanto-sea-route-21", direction = "North" },
-]
+[cinnabar-gym]
+name = "Cinnabar Gym (Seafoam Islands)"
+is_encounter_area = false
 trainer_ids = [
   "scientist-lowell",
   "scientist-daniel",
@@ -1147,6 +1242,14 @@ trainer_ids = [
   "scientist-linden",
   "super-nerd-waldo",
   "super-nerd-merle",
+  "leader-blaine",
+]
+
+[cinnabar-island]
+story_order = 88
+nearby = [
+  { location_id = "kanto-sea-route-20", direction = "East" },
+  { location_id = "kanto-sea-route-21", direction = "North" },
 ]
 
 [kanto-sea-route-21]
@@ -1197,6 +1300,10 @@ nearby = [
   { location_id = "kanto-route-2", direction = "North" },
   { location_id = "kanto-route-22", direction = "West" },
 ]
+
+[viridian-gym]
+name = "Viridian Gym"
+is_encounter_area = false
 trainer_ids = [
   "ace-trainer-arabella",
   "ace-trainer-salma",
@@ -1246,23 +1353,6 @@ trainer_ids = [
   "lass-connie",
   "sailor-terrel",
   "sailor-roberto",
-]
-
-[radio-tower]
-name = "Radio Tower"
-is_encounter_area = false
-trainer_ids = [
-  "grunt-1-rt-1f",
-  "grunt-2-rt-2f",
-  "grunt-3-rt-2f",
-  "grunt-4-rt-2f",
-  "grunt-5-rt-2f",
-  "grunt-6-rt-3f",
-  "scientist-garett",
-  "grunt-7-rt-3f",
-  "grunt-8-rt-4f",
-  "scientist-trenton",
-  "grunt-9-rt-4f",
 ]
 
 [ss-aqua]

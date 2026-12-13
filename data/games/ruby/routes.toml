@@ -70,17 +70,6 @@ nearby = [
   { location_id = "hoenn-route-102", direction = "East" },
   { location_id = "hoenn-route-104", direction = "West" },
 ]
-trainer_ids = [
-  "cooltrainer-mary",
-  "cooltrainer-george",
-  "cooltrainer-berke",
-  "cooltrainer-lori",
-  "cooltrainer-randall",
-  "cooltrainer-parker",
-  "cooltrainer-jody",
-  "leader-norman",
-]
-
 [hoenn-route-104]
 story_order = 8
 nearby = [
@@ -114,12 +103,6 @@ nearby = [
   { location_id = "hoenn-route-116", direction = "East" },
   { location_id = "hoenn-route-115", direction = "North" },
 ]
-trainer_ids = [
-  "youngster-josh",
-  "youngster-tommy",
-  "leader-roxanne",
-]
-
 [hoenn-route-116]
 story_order = 11
 nearby = [
@@ -177,13 +160,6 @@ nearby = [
   { location_id = "hoenn-route-106", direction = "West" },
   { location_id = "hoenn-route-107", direction = "East" },
 ]
-trainer_ids = [
-  "battle-girl-laura",
-  "black-belt-hideki",
-  "battle-girl-tessa",
-  "leader-brawly",
-]
-
 [granite-cave]
 story_order = 16
 nearby = [{ location_id = "hoenn-route-106", direction = "East" }]
@@ -255,12 +231,9 @@ nearby = [
   { location_id = "hoenn-route-134", direction = "East" },
 ]
 trainer_ids = [
-  "magma-grunt-slateport-meseum",
-  "magma-grunt-2-slateport-meseum",
   "gentleman-tucker",
   "lady-anette",
 ]
-
 [hoenn-route-110]
 story_order = 22
 nearby = [
@@ -302,15 +275,9 @@ nearby = [
 ]
 trainer_ids = [
   "wally-1-mauville",
-  "guitarist-kirk",
-  "youngster-ben",
-  "battle-girl-vivian",
-  "guitarist-shawn",
-  "leader-wattson",
   "picnicker-martha",
   "battle-girl-cora",
 ]
-
 [hoenn-route-117]
 story_order = 24
 nearby = [
@@ -343,10 +310,6 @@ nearby = [
   { location_id = "hoenn-route-113", direction = "North" },
 ]
 trainer_ids = [
-  "winstrate-victor",
-  "winstrate-victoria",
-  "winstrate-vivi",
-  "winstrate-vicky",
   "interviewer-gabby-ty-1",
   "picnicker-irene",
   "camper-travis",
@@ -360,7 +323,6 @@ trainer_ids = [
   "picnicker-becky",
   "interviewer-gabby-ty-6",
 ]
-
 [hoenn-route-112]
 story_order = 27
 nearby = [
@@ -445,12 +407,7 @@ trainer_ids = [
   "magma-grunt-mt-chimney",
   "magma-admin-tabitha-mt-chimney",
   "maxie-1-mt-chimney",
-  "beauty-shirley",
-  "beauty-sheila",
-  "expert-shelby",
-  "beauty-melissa",
 ]
-
 [jagged-pass]
 story_order = 34
 nearby = [
@@ -471,14 +428,7 @@ nearby = [
 ]
 trainer_ids = [
   "picnicker-diana",
-  "kindler-cole",
-  "cooltrainer-zane",
-  "kindler-axle",
-  "battle-girl-sadie",
-  "kindler-andy",
-  "leader-flannery",
 ]
-
 [hoenn-route-115]
 story_order = 36
 nearby = [
@@ -549,14 +499,6 @@ nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
-trainer_ids = [
-  "bird-keeper-jared",
-  "picnicker-kylee",
-  "camper-terrell",
-  "bird-keeper-will",
-  "leader-winona",
-]
-
 [hoenn-route-120]
 story_order = 41
 nearby = [
@@ -617,11 +559,7 @@ trainer_ids = [
   "black-belt-atsushi",
   "hex-maniac-tasha",
   "hex-maniac-valerie",
-  "magma-grunt-1-mt-pyre",
-  "magma-grunt-2-mt-pyre",
-  "magma-grunt-3-mt-pyre",
 ]
-
 [hoenn-route-123]
 story_order = 46
 nearby = [
@@ -697,16 +635,6 @@ nearby = [
   { location_id = "hoenn-route-124", direction = "West" },
   { location_id = "hoenn-route-127", direction = "South" },
 ]
-trainer_ids = [
-  "psychic-preston",
-  "psychic-maura",
-  "psychic-samantha",
-  "psychic-virgil",
-  "psychic-fritz",
-  "psychic-hannah",
-  "leader-tate-and-liza",
-]
-
 [hoenn-route-127]
 story_order = 53
 nearby = [
@@ -771,18 +699,6 @@ nearby = [
   { location_id = "hoenn-route-126", direction = "Surface" },
   { location_id = "cave-of-origin", direction = "North" },
 ]
-trainer_ids = [
-  "beauty-tiffany",
-  "lass-crissy",
-  "beauty-olivia",
-  "pokefan-marissa",
-  "beauty-bridget",
-  "lady-brianna",
-  "beauty-connie",
-  "lass-andrea",
-  "leader-wallace",
-]
-
 [cave-of-origin]
 story_order = 58
 nearby = [{ location_id = "sootopolis-city", direction = "South" }]
@@ -978,4 +894,136 @@ trainer_ids = [
   "pokefan-colton",
   "sailor-phillip",
   "sailor-leonard",
+]
+
+[rustboro-gym]
+name = "Rustboro Gym"
+is_encounter_area = false
+trainer_ids = [
+  "youngster-josh",
+  "youngster-tommy",
+  "leader-roxanne",
+]
+
+[dewford-gym]
+name = "Dewford Gym"
+is_encounter_area = false
+trainer_ids = [
+  "battle-girl-laura",
+  "black-belt-hideki",
+  "battle-girl-tessa",
+  "leader-brawly",
+]
+
+[mauville-gym]
+name = "Mauville Gym"
+is_encounter_area = false
+trainer_ids = [
+  "guitarist-kirk",
+  "youngster-ben",
+  "battle-girl-vivian",
+  "guitarist-shawn",
+  "leader-wattson",
+]
+
+[lavaridge-gym]
+name = "Lavaridge Gym"
+is_encounter_area = false
+trainer_ids = [
+  "kindler-cole",
+  "cooltrainer-zane",
+  "kindler-axle",
+  "battle-girl-sadie",
+  "kindler-andy",
+  "leader-flannery",
+]
+
+[petalburg-gym]
+name = "Petalburg Gym"
+is_encounter_area = false
+trainer_ids = [
+  "cooltrainer-mary",
+  "cooltrainer-george",
+  "cooltrainer-berke",
+  "cooltrainer-lori",
+  "cooltrainer-randall",
+  "cooltrainer-parker",
+  "cooltrainer-jody",
+  "leader-norman",
+]
+
+[fortree-gym]
+name = "Fortree Gym"
+is_encounter_area = false
+trainer_ids = [
+  "bird-keeper-jared",
+  "picnicker-kylee",
+  "camper-terrell",
+  "bird-keeper-will",
+  "leader-winona",
+]
+
+[mossdeep-gym]
+name = "Mossdeep Gym"
+is_encounter_area = false
+trainer_ids = [
+  "psychic-preston",
+  "psychic-maura",
+  "psychic-samantha",
+  "psychic-virgil",
+  "psychic-fritz",
+  "psychic-hannah",
+  "leader-tate-and-liza",
+]
+
+[sootopolis-gym]
+name = "Sootopolis Gym"
+is_encounter_area = false
+trainer_ids = [
+  "beauty-tiffany",
+  "lass-crissy",
+  "beauty-olivia",
+  "pokefan-marissa",
+  "beauty-bridget",
+  "lady-brianna",
+  "beauty-connie",
+  "lass-andrea",
+  "leader-wallace",
+]
+
+[slateport-oceanic-museum]
+name = "Oceanic Museum"
+is_encounter_area = false
+trainer_ids = [
+  "magma-grunt-slateport-meseum",
+  "magma-grunt-2-slateport-meseum",
+]
+
+[winstrate-house]
+name = "Winstrate Family House"
+is_encounter_area = false
+trainer_ids = [
+  "winstrate-victor",
+  "winstrate-victoria",
+  "winstrate-vivi",
+  "winstrate-vicky",
+]
+
+[mt-pyre-summit]
+name = "Mt. Pyre Summit"
+is_encounter_area = false
+trainer_ids = [
+  "magma-grunt-1-mt-pyre",
+  "magma-grunt-2-mt-pyre",
+  "magma-grunt-3-mt-pyre",
+]
+
+[mt-chimney-post-raid]
+name = "Mt. Chimney (Post-Raid)"
+is_encounter_area = false
+trainer_ids = [
+  "beauty-shirley",
+  "beauty-sheila",
+  "expert-shelby",
+  "beauty-melissa",
 ]

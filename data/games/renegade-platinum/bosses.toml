@@ -85,7 +85,7 @@ story_order = 4
 notes = "Route 203 — Rival Barry"
 
 [leader-roark]
-location_id = "oreburgh-city"
+location_id = "oreburgh-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -110,7 +110,7 @@ story_order = 7
 notes = "Eterna Forest — Optional Stat Trainer Battle"
 
 [leader-gardenia]
-location_id = "eterna-city"
+location_id = "eterna-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -121,7 +121,7 @@ specialty_type = "grass"
 notes = "Eterna Gym Leader — Forest Badge"
 
 [commander-jupiter-1-eterna]
-location_id = "eterna-city"
+location_id = "tg-eterna-bldg"
 is_boss = false
 boss_category = "evil_team"
 story_order = 9
@@ -185,7 +185,7 @@ specialty_type = "bug"
 notes = "Route 208 (Pre-Hearthome) — Elite Four Aaron Story Battle"
 
 [leader-fantina]
-location_id = "hearthome-city"
+location_id = "hearthome-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -217,14 +217,14 @@ story_order = 15
 notes = "Hearthome City — Rival Barry"
 
 [commander-saturn-1-backlot]
-location_id = "sinnoh-route-212"
+location_id = "pokemon-mansion"
 is_boss = false
 boss_category = "evil_team"
 story_order = 16
 notes = "Pokémon Mansion (Route 212) — Team Galactic Commander"
 
 [leader-maylene]
-location_id = "veilstone-city"
+location_id = "veilstone-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -256,7 +256,7 @@ story_order = 18
 notes = "Pastoria City — Rival Barry"
 
 [leader-wake]
-location_id = "pastoria-city"
+location_id = "pastoria-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -351,7 +351,7 @@ story_order = 25
 notes = "Iron Island — Stat Trainer Riley"
 
 [leader-byron]
-location_id = "canalave-city"
+location_id = "canalave-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -376,7 +376,7 @@ story_order = 28
 notes = "Lake Verity — Team Galactic Commander"
 
 [leader-candice]
-location_id = "snowpoint-city"
+location_id = "snowpoint-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -387,14 +387,14 @@ specialty_type = "ice"
 notes = "Snowpoint Gym Leader — Icicle Badge"
 
 [galactic-boss-cyrus-2-hq]
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 is_boss = false
 boss_category = "evil_team"
 story_order = 30
 notes = "Galactic HQ — Team Galactic Boss"
 
 [commander-saturn-3-hq]
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 is_boss = false
 boss_category = "evil_team"
 story_order = 31
@@ -422,14 +422,14 @@ story_order = 34
 notes = "Spear Pillar — Team Galactic Boss (Dialga & Palkia)"
 
 [galactic-boss-cyrus-3-distortion]
-location_id = "spear-pillar"
+location_id = "distortion-world"
 is_boss = false
 boss_category = "evil_team"
 story_order = 35
 notes = "Distortion World — Team Galactic Boss"
 
 [leader-volkner]
-location_id = "sunyshore-city"
+location_id = "sunyshore-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -440,21 +440,21 @@ specialty_type = "electric"
 notes = "Sunyshore Gym Leader — Beacon Badge"
 
 [rival-6-chimchar-league]
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 is_boss = false
 boss_category = "rival"
 story_order = 37
 notes = "Pokémon League — Rival Barry"
 
 [rival-6-piplup-league]
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 is_boss = false
 boss_category = "rival"
 story_order = 37
 notes = "Pokémon League — Rival Barry"
 
 [rival-6-turtwig-league]
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 is_boss = false
 boss_category = "rival"
 story_order = 37
@@ -657,7 +657,7 @@ level_cap = 78
 notes = "Sinnoh League Champion — Team D (Clefable Lead)"
 
 [story-marley-victory-road]
-location_id = "sinnoh-victory-road"
+location_id = "sinnoh-victory-road-postgame"
 is_boss = false
 boss_category = "story"
 story_order = 43

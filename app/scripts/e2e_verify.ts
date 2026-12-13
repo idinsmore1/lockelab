@@ -581,12 +581,13 @@ async function main() {
       await waitFor(`${bodyHas("Protect")} || ${bodyHas("Return")}`, "TM and HM learnset tab rendered moves");
     });
 
+    const bossRail = `document.querySelector('[role="listbox"][aria-label="Boss progression order"]')`;
     // 5. Bosses tab: defeat a boss, BossVictoryModal, then open the trainer in the damage calc
     await step("5. Bosses tab: defeat Roark + BossVictoryModal", async () => {
       await openTabBar("Bosses");
       await waitFor(
-        `${bodyHas("Boss Gauntlet")} && ${bodyHas("Roark")}`,
-        "Bosses tab rendered Boss Gauntlet with Roark",
+        `${bossRail}?.innerText.includes("Roark") && ${bossRail}?.innerText.includes("Oreburgh Gym")`,
+        "Boss progression lists Roark at Oreburgh Gym",
       );
       await clickByAriaLabel("Mark Roark as defeated");
       await waitFor(
@@ -713,7 +714,7 @@ async function main() {
     await step("9. HallOfFame / winning run export check", async () => {
       // Bosses tab -> enable Elite Four & Champion rows
       await openTabBar("Bosses");
-      await waitFor(bodyHas("Boss Gauntlet"), "Bosses tab visible");
+      await waitFor(`Boolean(${bossRail}) && ${bodyHas("Elite Four & Champion")}`, "Boss progression and league controls visible");
       const toggledE4 = await evalPage<boolean>(`(() => {
         const labels = Array.from(document.querySelectorAll("label"));
         const lbl = labels.find(l => (l.textContent || "").includes("Elite Four & Champion"));

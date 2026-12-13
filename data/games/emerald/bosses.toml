@@ -5,7 +5,7 @@
 [leader-roxanne]
 name = "Roxanne"
 trainer_class = "Leader"
-location_id = "rustboro-city"
+location_id = "rustboro-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -37,7 +37,7 @@ moves = ["block", "harden", "rock-throw", "rock-tomb"]
 [leader-brawly]
 name = "Brawly"
 trainer_class = "Leader"
-location_id = "dewford-town"
+location_id = "dewford-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -69,7 +69,7 @@ moves = ["arm-thrust", "vital-throw", "reversal", "bulk-up"]
 [leader-wattson]
 name = "Wattson"
 trainer_class = "Leader"
-location_id = "mauville-city"
+location_id = "mauville-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -107,7 +107,7 @@ moves = ["quick-attack", "thunder-wave", "shock-wave", "howl"]
 [leader-flannery]
 name = "Flannery"
 trainer_class = "Leader"
-location_id = "lavaridge-town"
+location_id = "lavaridge-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -145,7 +145,7 @@ moves = ["overheat", "sunny-day", "body-slam", "attract"]
 [leader-norman]
 name = "Norman"
 trainer_class = "Leader"
-location_id = "petalburg-city"
+location_id = "petalburg-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -183,7 +183,7 @@ moves = ["counter", "yawn", "facade", "feint-attack"]
 [leader-winona]
 name = "Winona"
 trainer_class = "Leader"
-location_id = "fortree-city"
+location_id = "fortree-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -227,7 +227,7 @@ moves = ["earthquake", "dragon-breath", "dragon-dance", "aerial-ace"]
 [leader-tate-and-liza]
 name = "Tate & Liza"
 trainer_class = "Leader"
-location_id = "mossdeep-city"
+location_id = "mossdeep-gym"
 battle_format = "doubles"
 is_boss = true
 boss_category = "gym"
@@ -267,7 +267,7 @@ moves = ["sunny-day", "solar-beam", "psychic", "flamethrower"]
 [leader-juan]
 name = "Juan"
 trainer_class = "Leader"
-location_id = "sootopolis-city"
+location_id = "sootopolis-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
