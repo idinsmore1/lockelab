@@ -160,9 +160,10 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
             <p className="mt-1">To serve game assets and handle optional sign-in or links, your browser may contact:</p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5">
               <li><span className="font-medium text-slate-800">Cloudflare Workers &amp; D1</span>, hosting this site, static game JSON bundles, and (only when opted in) your synced runs and save backups.</li>
-              <li><span className="font-medium text-slate-800">Google</span>, <span className="font-medium text-slate-800">Discord</span>, or <span className="font-medium text-slate-800">GitHub</span>, only when you actively initiate sign-in or account linking with that provider.</li>
+              <li><span className="font-medium text-slate-800">Google</span>, <span className="font-medium text-slate-800">Discord</span>, or <span className="font-medium text-slate-800">GitHub</span>, when you actively initiate sign-in or account linking with that provider.</li>
               <li>Pokémon, item, and trainer sprite images hosted by <span className="font-medium text-slate-800">GitHub (PokeAPI/sprites &amp; PokéSprite)</span>, <span className="font-medium text-slate-800">Pokémon Showdown</span>, and <span className="font-medium text-slate-800">Bulbagarden Archives</span>.</li>
-              <li><span className="font-medium text-slate-800">GitHub</span>, only if you click the Feedback or repository links (which open in a new tab).</li>
+              <li>Opening Feedback sends your game, active tab, run progress, page URL, browser window size and browser information to <span className="font-medium text-slate-800">Google Forms</span> to fill in App Context. You can edit or clear that field before submitting. Your report and included context may appear in a public <span className="font-medium text-slate-800">GitHub</span> issue. Uploaded screenshots stay in Google Drive.</li>
+              <li>Repository links open <span className="font-medium text-slate-800">GitHub</span> in a new tab.</li>
             </ul>
             <p className="mt-2">Those external hosts may log standard HTTP request metadata (such as IP address and user agent) under their own privacy policies.</p>
           </section>

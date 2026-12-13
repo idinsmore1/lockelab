@@ -4,7 +4,7 @@ export const GITHUB_REPO_URL = "https://github.com/idinsmore1/lockelab";
 export const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;
 export const KOFI_URL = "https://ko-fi.com/idinsmore1";
 export const DEFAULT_FEEDBACK_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSeOatZuqyW8CJlADQTaQZpUB4S23A50nWXtJhtB1I_VWd9zOQ/viewform";
+  "https://docs.google.com/forms/d/e/1FAIpQLSe2F-C_0oGbU-teo2Fd8kfe2Kdz_maXW6cuj2vufyo2cJ2zKg/viewform";
 
 export interface FeedbackFormConfig {
   formUrl: string;
@@ -14,8 +14,8 @@ export interface FeedbackFormConfig {
 
 export const DEFAULT_FEEDBACK_FORM_CONFIG: FeedbackFormConfig = {
   formUrl: (import.meta.env.VITE_FEEDBACK_FORM_URL as string | undefined)?.trim() || DEFAULT_FEEDBACK_FORM_URL,
-  titleEntryId: (import.meta.env.VITE_FEEDBACK_FORM_TITLE_ENTRY as string | undefined)?.trim() || "entry.845717421",
-  contextEntryId: (import.meta.env.VITE_FEEDBACK_FORM_CONTEXT_ENTRY as string | undefined)?.trim() || "entry.721225993",
+  // The reporter writes the Summary. Only App Context is prefilled.
+  contextEntryId: (import.meta.env.VITE_FEEDBACK_FORM_CONTEXT_ENTRY as string | undefined)?.trim() || "entry.1629817642",
 };
 
 export interface FeedbackContext {

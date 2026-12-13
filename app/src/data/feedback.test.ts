@@ -7,6 +7,28 @@ import {
 } from "./feedback";
 import { ENCOUNTERS_TAB } from "../types/run";
 
+describe("buildFeedbackUrl", () => {
+  it("opens the LockeLab form with only App Context filled, leaving Summary and Details blank", () => {
+    const url = new URL(buildFeedbackUrl({
+      gameId: "platinum",
+      gameName: "Pokémon Platinum",
+      workspaceMode: "calc",
+      activeTab: ENCOUNTERS_TAB,
+      badgesEarned: 2,
+      totalBadges: 8,
+      partyCount: 4,
+      caughtCount: 7,
+    }));
+    expect(url.origin + url.pathname).toBe(
+      "https://docs.google.com/forms/d/e/1FAIpQLSe2F-C_0oGbU-teo2Fd8kfe2Kdz_maXW6cuj2vufyo2cJ2zKg/viewform",
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      usp: "pp_url",
+      "entry.1629817642": expect.stringContaining("Game: Pokémon Platinum (platinum)\nMode: Damage Calculator"),
+    });
+  });
+});
+
 describe("buildFeedbackIssueUrl", () => {
   it("builds a GitHub new issue URL with pre-filled Pokémon tab context", () => {
     const url = buildFeedbackIssueUrl({
