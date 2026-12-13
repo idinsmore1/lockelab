@@ -212,7 +212,9 @@ function makeRequest(
     }
     body = JSON.stringify(options.body);
   }
-  return new Request(`${ORIGIN}${pathAndQuery}`, { method, headers, body });
+  // Node's fetch requires half-duplex for streamed request bodies.
+  const init = { method, headers, body, ...(body instanceof ReadableStream ? { duplex: "half" as const } : {}) };
+  return new Request(`${ORIGIN}${pathAndQuery}`, init);
 }
 
 interface HarnessOptions {
@@ -2201,13 +2203,28 @@ describe("Deployment isolation and static config guards", () => {
     expect(workflow).toContain("environment: production");
     expect(workflow).toContain("environment: preview");
     expect(workflow).toContain("CLOUDFLARE_PREVIEW_API_TOKEN");
-    expect(workflow).toContain("wrangler d1 migrations apply DB --remote --force");
-    expect(workflow).toContain("wrangler d1 migrations apply DB --remote --env preview --force");
-    expect(workflow.indexOf("wrangler d1 migrations apply DB --remote --force")).toBeLessThan(
-      workflow.indexOf("bunx wrangler deploy"),
-    );
-    expect(workflow.indexOf("wrangler d1 migrations apply DB --remote --env preview --force")).toBeLessThan(
-      workflow.indexOf("bunx wrangler preview"),
-    );
+    const [beforePreview, preview] = workflow.split("  deploy-preview:");
+    const production = beforePreview.split("  deploy-production:")[1]!;
+    expect(preview).toContain("github.ref == 'refs/heads/dev'");
+    expect(production).toContain("github.ref == 'refs/heads/main'");
+    expect(preview).not.toContain("secrets.CLOUDFLARE_API_TOKEN");
+    expect(production).not.toContain("CLOUDFLARE_PREVIEW_");
+    expect(preview).toContain("node scripts/deploy_config.mjs dev");
+    expect(preview).toContain("VITE_CLOUD_ENABLED: 'true'");
+    expect(preview).not.toContain("wrangler.static.jsonc");
+    for (const [job, target, publish] of [
+      [production, "", "deploy"],
+      [preview!, " --env preview", 'preview --name dev --config "$config"'],
+    ] as const) {
+      const cli = "node node_modules/wrangler/bin/wrangler.js ";
+      const start = job.indexOf(cli + publish);
+      expect(start).toBeGreaterThan(0);
+      expect(job).toContain("actions/download-artifact@");
+      for (const binding of ["DB", "BACKUPS"]) {
+        const migration = job.indexOf(cli + "d1 migrations apply " + binding + " --remote" + target + " --force");
+        expect(migration).toBeGreaterThan(0);
+        expect(migration).toBeLessThan(start);
+      }
+    }
   });
 });

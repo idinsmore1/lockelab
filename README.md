@@ -226,16 +226,13 @@ bun run build
 
 ### Deployment
 
-The app deploys as a pure static site to **Cloudflare Workers Static Assets** via Wrangler (`app/wrangler.jsonc`) and GitHub Actions (`.github/workflows/deploy.yml`):
+GitHub Actions verifies pull requests targeting `dev` or `main`. Branch deployments use the tested assets from the same workflow run.
 
-- Pushes to `main` deploy to production (`wrangler deploy`).
-- Pushes to `dev` deploy a persistent **Cloudflare Workers Preview** (`wrangler preview --name dev`) at `https://dev-lockelab.<your-subdomain>.workers.dev`.
+- Push to `dev` to update [the protected preview](https://dev.lockelab.app). The workflow checks OAuth secret names, applies both preview D1 migrations and deploys the named Worker Preview `dev`.
+- Push to `main` to deploy production. The default static deployment skips D1. Cloud deployment requires both cloud and backup flags enabled and separate production resources configured.
+- To retry a deployment, run **Deploy to Cloudflare** on the intended branch. For a rollback, revert the affected commit on that branch. Keep migrations additive because reverting code leaves database changes in place.
 
-```bash
-cd app
-bun run deploy          # Production deploy
-bun run deploy:preview  # Branch preview deploy (defaults to current Git branch)
-```
+Restrict the GitHub `preview` environment to `dev`. Store `CLOUDFLARE_PREVIEW_ACCOUNT_ID` and `CLOUDFLARE_PREVIEW_API_TOKEN` there. Rotate the token by replacing that secret with a token granting Workers Scripts Edit and D1 Edit for the owning account, verifying a deployment, then revoking the old token. These permissions span the selected account. Keep OAuth credentials in [Worker secrets](app/docs/auth-setup.md).
 
 ---
 

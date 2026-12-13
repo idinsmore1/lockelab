@@ -48,11 +48,13 @@
       {
         "binding": "DB",
         "database_name": "lockelab-db-preview",
+        "database_id": "2b56f99f-2a56-4c78-b14c-bd8619b61c3c",
         "migrations_dir": "./migrations"
       },
       {
         "binding": "BACKUPS",
         "database_name": "lockelab-backups-preview",
+        "database_id": "6e65e6f2-f11c-4486-befd-da2ea8d32848",
         "migrations_dir": "./backup-migrations"
       }
     ]
@@ -69,11 +71,13 @@
         {
           "binding": "DB",
           "database_name": "lockelab-db-preview",
+          "database_id": "2b56f99f-2a56-4c78-b14c-bd8619b61c3c",
           "migrations_dir": "./migrations"
         },
         {
           "binding": "BACKUPS",
           "database_name": "lockelab-backups-preview",
+          "database_id": "6e65e6f2-f11c-4486-befd-da2ea8d32848",
           "migrations_dir": "./backup-migrations"
         }
       ]

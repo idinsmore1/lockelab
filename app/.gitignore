@@ -6,3 +6,4 @@
 .dev.vars*
 .env*
 !.env.example
+/wrangler.dev.generated.json

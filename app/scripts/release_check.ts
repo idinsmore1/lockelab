@@ -1,5 +1,5 @@
 // Local-only checks. Sequential so builds, Chrome and workerd don't compete for memory.
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -28,15 +28,20 @@ try {
     await check("Unit and integration tests", ["run", "test"]);
   }
   await check("Synthetic imports, edits and backups", ["scripts/synthetic_saves.ts"]);
+  const artifacts = process.env.LOCKELAB_RELEASE_DIR;
   for (const mode of ["static", "cloud"]) {
     const flag = String(mode === "cloud");
     const out = join(temp, mode);
     await check(mode + " production build", ["x", "vite", "build", "--outDir", out, "--logLevel", "warn"], {
-      VITE_CLOUD_ENABLED: flag, VITE_BACKUPS_ENABLED: flag,
+      VITE_CLOUD_ENABLED: flag, VITE_BACKUPS_ENABLED: flag, VITE_AUTH_PROVIDERS: "google,discord,github",
       // Even accidental test-login configuration must never expose a production PIN form.
       VITE_LOCAL_TEST_LOGIN: "true", LOCKELAB_DISPOSABLE_BUILD: "0", NODE_ENV: "production",
     });
     await check(mode + " guest UI and PWA", ["scripts/e2e_verify.ts", "--" + mode], { LOCKELAB_E2E_DIST: out });
+    if (artifacts) {
+      if (existsSync(join(out, "games/renegade-platinum-demo.json"))) throw new Error("Test fixture in release build");
+      cpSync(out, join(artifacts, mode), { recursive: true, force: false, errorOnExist: true });
+    }
   }
   await check("Backup quota and allocation", ["scripts/backup_capacity.ts"]);
   await check("Worker and two D1 databases", ["scripts/worker_smoke.mjs"]);
