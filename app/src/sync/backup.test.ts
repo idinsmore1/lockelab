@@ -456,7 +456,9 @@ describe("src/sync/backup.ts (Phase 8 browser transfer library)", () => {
       expect(info?.isCurrent).toBe(true);
 
       const downloaded = await downloadBackup(fixture.runId, { fetch: server.fetch });
-      expect(downloaded.bytes).toEqual(fixture.bytes);
+      expect(downloaded.bytes.byteLength).toBe(fixture.bytes.byteLength);
+      const mismatch = downloaded.bytes.findIndex((byte, i) => byte !== fixture.bytes[i]);
+      expect(mismatch, `${fixture.runId} first differing byte`).toBe(-1);
       expect(downloaded.info.fileName).toBe(fixture.fileName);
       expect(downloaded.info.sha256).toBe(expectedSha);
 
