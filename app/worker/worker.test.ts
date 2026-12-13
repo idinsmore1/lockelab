@@ -1,6 +1,8 @@
 import { gzipSync } from "node:zlib";
 import { createHmac } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
@@ -2356,6 +2358,38 @@ describe("Deployment isolation and static config guards", () => {
     expect(viteConfig).toContain('handler: "NetworkOnly"');
   });
 
+  it("keeps test and dev migrations and Worker bindings isolated across cloud rollouts", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "lockelab-preview-"));
+    try {
+      copyFileSync(path.join(APP_ROOT, "wrangler.jsonc"), path.join(cwd, "wrangler.jsonc"));
+      const ids = new Set<string>();
+      for (const branch of ["dev", "test"]) {
+        for (const flag of ["false", "true"]) {
+          execFileSync(process.execPath, [path.join(APP_ROOT, "scripts/deploy_config.mjs"), branch], {
+            cwd, env: { ...process.env, LOCKELAB_TEST_CLOUD_ENABLED: flag },
+          });
+          const config = JSON.parse(readFileSync(path.join(cwd, `wrangler.${branch}.generated.json`), "utf8"));
+          const enabled = branch === "dev" ? "true" : flag;
+          expect(config.previews.vars).toMatchObject({
+            APP_ORIGIN: `https://${branch}.lockelab.app`,
+            CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled, BACKUPS_ENABLED: enabled,
+          });
+          const databases = config.previews.d1_databases;
+          expect(databases).toEqual(config.env.preview.d1_databases);
+          const suffix = branch === "dev" ? "preview" : "test";
+          expect(databases).toEqual(expect.arrayContaining([
+            expect.objectContaining({ binding: "DB", database_name: `lockelab-db-${suffix}` }),
+            expect.objectContaining({ binding: "BACKUPS", database_name: `lockelab-backups-${suffix}` }),
+          ]));
+          for (const db of databases) ids.add(db.database_id);
+        }
+      }
+      expect(ids.size).toBe(4);
+    } finally {
+      rmSync(cwd, { recursive: true });
+    }
+  });
+
   it("isolates preview deploy credentials and applies migrations before deploying in GitHub Actions", () => {
     const workflow = readFileSync(path.join(REPO_ROOT, ".github/workflows/deploy.yml"), "utf8");
     expect(workflow).toContain("environment: production");
@@ -2367,12 +2401,18 @@ describe("Deployment isolation and static config guards", () => {
     expect(production).toContain("github.ref == 'refs/heads/main'");
     expect(preview).not.toContain("secrets.CLOUDFLARE_API_TOKEN");
     expect(production).not.toContain("CLOUDFLARE_PREVIEW_");
-    expect(preview).toContain("node scripts/deploy_config.mjs dev");
-    expect(preview).toContain("VITE_CLOUD_ENABLED: 'true'");
+    expect(workflow).toContain("push:\n    branches: [main, dev, test]");
+    expect(preview).toContain("github.ref == 'refs/heads/test'");
+    expect(preview).toContain("github.event_name != 'pull_request'");
+    expect(preview).toContain("PREVIEW_NAME: ${{ github.ref_name }}");
+    expect(preview).toContain('node scripts/deploy_config.mjs "$PREVIEW_NAME"');
+    expect(preview).toContain('config="wrangler.${PREVIEW_NAME}.generated.json"');
+    expect(preview).toContain("'.previews.vars.CLOUD_ENABLED'");
+    expect(preview).toContain('preview secret list --name "$PREVIEW_NAME"');
     expect(preview).not.toContain("wrangler.static.jsonc");
     for (const [job, target, publish] of [
       [production, "", "deploy"],
-      [preview!, " --env preview", 'preview --name dev --config "$config"'],
+      [preview!, " --env preview", 'preview --name "$PREVIEW_NAME" --config "$config"'],
     ] as const) {
       const cli = "node node_modules/wrangler/bin/wrangler.js ";
       const start = job.indexOf(cli + publish);

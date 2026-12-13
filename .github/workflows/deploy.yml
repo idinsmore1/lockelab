@@ -1,6 +1,6 @@
 # Build and deploy LockeLab (static assets + same-origin Worker + D1) to Cloudflare:
 #   - push to main -> production (`environment: production`, additive D1 migrations, then `wrangler deploy`)
-#   - push to dev  -> isolated branch preview (`environment: preview`, preview D1 migrations, then `wrangler preview --name dev`)
+#   - push to dev or test -> named Worker Preview with its own D1 pair
 #
 # Required GitHub Environment secrets (Settings -> Environments):
 #   production:
@@ -13,9 +13,9 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, test]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, test]
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
 # Serialize deployments. Only superseded PR checks can be cancelled mid-run.
@@ -101,9 +101,11 @@ jobs:
             node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --local --force
           fi
 
-      - name: Validate dev deployment bindings
+      - name: Validate isolated preview deployment bindings
         working-directory: app
-        run: node scripts/deploy_config.mjs dev
+        run: |
+          node scripts/deploy_config.mjs dev
+          node scripts/deploy_config.mjs test
 
       - name: Verify synthetic saves, production UI, offline sync and local Worker
         timeout-minutes: 12
@@ -113,7 +115,7 @@ jobs:
         run: bun run test:release --integration-only
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main')
         with:
           name: verified-site
           path: ${{ runner.temp }}/release/
@@ -178,10 +180,11 @@ jobs:
 
   deploy-preview:
     needs: verify
-    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test') && github.event_name != 'pull_request'
     environment: preview
     env:
-      VITE_CLOUD_ENABLED: 'true'
+      PREVIEW_NAME: ${{ github.ref_name }}
+      LOCKELAB_TEST_CLOUD_ENABLED: ${{ vars.LOCKELAB_TEST_CLOUD_ENABLED || 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -200,17 +203,14 @@ jobs:
         run: |
           set -euo pipefail
           bun install --frozen-lockfile
+          node scripts/deploy_config.mjs "$PREVIEW_NAME"
           mode=static
-          if [ "$VITE_CLOUD_ENABLED" = true ]; then mode=cloud; fi
+          if [ "$(jq -r '.previews.vars.CLOUD_ENABLED' "wrangler.${PREVIEW_NAME}.generated.json")" = true ]; then mode=cloud; fi
           test ! -e dist
           mv "$RUNNER_TEMP/release/$mode" dist
           test -s dist/index.html && test -s dist/_headers && test -s dist/games/index.json
           test ! -e dist/games/renegade-platinum-demo.json
-      - name: Prepare isolated preview config
-        working-directory: app
-        run: node scripts/deploy_config.mjs dev
-
-      - name: Verify dev credentials, migrate preview databases and publish
+      - name: Verify credentials, migrate preview databases and publish
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
@@ -219,10 +219,12 @@ jobs:
           set -euo pipefail
           : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_PREVIEW_API_TOKEN}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_PREVIEW_ACCOUNT_ID}"
-          config=wrangler.dev.generated.json
-          node node_modules/wrangler/bin/wrangler.js preview secret list --name dev --config "$config" --json |
-            jq -e '(["SESSION_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GITHUB_CLIENT_ID","GITHUB_CLIENT_SECRET","DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET"] - map(.name)) == []'
+          config="wrangler.${PREVIEW_NAME}.generated.json"
+          if [ "$(jq -r '.previews.vars.AUTH_ENABLED' "$config")" = true ]; then
+            node node_modules/wrangler/bin/wrangler.js preview secret list --name "$PREVIEW_NAME" --config "$config" --json |
+              jq -e '(["SESSION_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GITHUB_CLIENT_ID","GITHUB_CLIENT_SECRET","DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET"] - map(.name)) == []'
+          fi
           node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --env preview --force --config "$config"
           node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --env preview --force --config "$config"
-          node node_modules/wrangler/bin/wrangler.js preview --name dev --config "$config" --tag "$GITHUB_SHA"
-          echo 'Deployed [dev.lockelab.app](https://dev.lockelab.app)' >> "$GITHUB_STEP_SUMMARY"
+          node node_modules/wrangler/bin/wrangler.js preview --name "$PREVIEW_NAME" --config "$config" --tag "$GITHUB_SHA"
+          echo "Deployed [${PREVIEW_NAME}.lockelab.app](https://${PREVIEW_NAME}.lockelab.app)" >> "$GITHUB_STEP_SUMMARY"
