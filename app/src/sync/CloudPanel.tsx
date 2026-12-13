@@ -1047,7 +1047,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs text-slate-700">
               <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
-              <span>Already tracking on another device? Sign in to load your synced runs.</span>
+              <span>Sign in to load your synced runs.</span>
             </div>
             {lastUsedProvider && (
               <StatusPill tone="slate" size="xs">
@@ -1070,7 +1070,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
               />
             ))}
           </div>
-          {providers.length > 1 && <p className="text-[11px] text-slate-600">Use a linked sign-in method. A new method creates a separate account.</p>}
+          {providers.length > 1 && <p className="text-[11px] text-slate-600">Use your usual sign-in method to access the same account.</p>}
         </div>
       </div>
     );

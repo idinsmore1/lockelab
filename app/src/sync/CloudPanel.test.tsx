@@ -559,9 +559,11 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     vi.stubEnv("VITE_CLOUD_ENABLED", "true");
     const enabledHtml = renderWithCloud(createElement(NewRunModal, modalProps), makeCloud({ accountId: null }));
     const authFormIdx = enabledHtml.indexOf('action="/api/auth/google/login"');
-    const createFormIdx = enabledHtml.indexOf('<form class="flex min-h-0 flex-1 flex-col">');
+    const createFormIdx = enabledHtml.indexOf('<form id="new-run-form"');
     expect(authFormIdx).toBeGreaterThan(-1);
     expect(createFormIdx).toBeGreaterThan(authFormIdx);
+    expect(enabledHtml.slice(0, createFormIdx).match(/<\/form>/g)).toHaveLength(3);
+    expect(enabledHtml).toContain('form="new-run-form"');
   });
 
   it("replaces OAuth forms with local test login POST form in both signed-out prompts when local test login is enabled in DEV", () => {

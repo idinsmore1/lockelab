@@ -409,6 +409,37 @@ async function main() {
           .filter(f=>f.action.endsWith("/login")).map(f=>f.method+" "+f.getAttribute("action")).sort()`);
         assert(forms.join(",") === expected.map(p=>"post /api/auth/"+p+"/login").join(","),
           "Only configured same-origin provider forms are present");
+        try {
+          for (const [width, height] of [[320, 568], [390, 700], [402, 730], [430, 820]]) {
+            await cdp.send("Emulation.setDeviceMetricsOverride", {
+              width, height, deviceScaleFactor: 2, mobile: true,
+            }, sessionId);
+            await waitFor(`window.innerWidth === ${width}`, "Mobile sign-in viewport");
+            const accessible = await evalPage<boolean>(`(() => {
+              const scrollParent = el => {
+                while (el && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+                return el;
+              };
+              const body = scrollParent(document.querySelector("#new-run-name"));
+              const buttons = [...document.querySelectorAll('form[action$="/login"] button')];
+              if (!body || !buttons.length || body.scrollWidth > body.clientWidth + 1) return false;
+              const bounds = body.getBoundingClientRect();
+              const reachable = buttons.every(button => {
+                if (scrollParent(button) !== body) return false;
+                button.scrollIntoView({block: "nearest", behavior: "instant"});
+                const r = button.getBoundingClientRect();
+                return r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 &&
+                  r.left >= 0 && r.right <= innerWidth && r.height > 0 &&
+                  button.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+              });
+              body.scrollTop = 0;
+              return reachable;
+            })()`);
+            assert(accessible, "All sign-in buttons share the run form scroll area and are tappable at " + width);
+          }
+        } finally {
+          await cdp.send("Emulation.clearDeviceMetricsOverride", {}, sessionId);
+        }
       }
       assert(!await evalPage('document.querySelector(\'input[name="code"], form[action="/api/local/login"]\') !== null'), "PIN login absent");
       await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");

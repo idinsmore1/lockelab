@@ -169,21 +169,8 @@ export function NewRunModal({
       maxWidthClass="max-w-3xl"
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
-      subtitle="Choose a game to load its Pokédex, routes, and trainers into your workspace."
-      subHeader={import.meta.env.VITE_CLOUD_ENABLED === "true" ? <>
-        <div className="max-h-[34dvh] overflow-y-auto overscroll-contain">
-          <NewRunCloudAccess />
-          {cloud?.accountId && !existingRuns.length && (
-            <p className="px-5 py-2 text-xs leading-relaxed text-slate-600">
-              Welcome to LockeLab Cloud. New runs start local. You can sync each run across devices and recover deleted synced runs for seven days.
-              {import.meta.env.VITE_BACKUPS_ENABLED === "true" && " Optional emulator backups share 2 MiB per account."}
-            </p>
-          )}
-        </div>
-        {cloud?.accountId && <button type="button" className="mx-4 min-h-10 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setManage(true)}>Manage account</button>}
-      </> : undefined}
-      onSubmit={handleSubmit}
-      bodyClassName="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
+      subtitle="Choose a game to start a local run."
+      bodyClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4"
       footer={
         <>
@@ -202,6 +189,7 @@ export function NewRunModal({
             )}
             <button
               type="submit"
+              form="new-run-form"
               disabled={!selectedGame || isSubmitting}
               className={`min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
             >
@@ -211,122 +199,137 @@ export function NewRunModal({
         </>
       }
     >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="block text-xs font-medium text-slate-700">Game</span>
-          {activeGroup && <span className="text-[11px] text-slate-400">{activeGroup.games.length} {activeGroup.games.length === 1 ? "game" : "games"}</span>}
-        </div>
-        {generationGroups.length === 0 ? (
-          <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-500">No games found in the catalog.</p>
-        ) : (
-          <>
-            <div role="tablist" aria-label="Game generations" className="mt-2 flex flex-wrap gap-1.5">
-              {generationGroups.map((group, idx) => {
-                const isActive = group.generation === activeGroup?.generation;
-                const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
-                  const len = generationGroups.length;
-                  const targetIdx =
-                    event.key === "ArrowRight" || event.key === "ArrowDown" ? (idx + 1) % len
-                      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (idx - 1 + len) % len
-                        : event.key === "Home" ? 0
-                          : event.key === "End" ? len - 1
-                            : null;
-                  if (targetIdx === null) return;
-                  event.preventDefault();
-                  const next = generationGroups[targetIdx];
-                  if (!next) return;
-                  handleSelectGeneration(next.generation);
-                  genTabRefs.current[next.generation]?.focus();
-                };
-                return (
-                  <button
-                    key={group.generation}
-                    ref={(el) => { genTabRefs.current[group.generation] = el; }}
-                    id={`new-run-gen-tab-${group.generation}`}
-                    type="button"
-                    role="tab"
-                    tabIndex={isActive ? 0 : -1}
-                    aria-selected={isActive}
-                    aria-controls={`new-run-gen-panel-${group.generation}`}
-                    onClick={() => handleSelectGeneration(group.generation)}
-                    onKeyDown={onKeyDown}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
-                      isActive ? "bg-indigo-600 text-white shadow-xs" : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                    }`}
-                  >
-                    {group.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {activeGroup && (
-              <div id={`new-run-gen-panel-${activeGroup.generation}`} role="tabpanel" aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`} className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {activeGroup.games.map((entry) => {
-                  const selected = entry.id === selectedGame?.id;
-                  const displayName = formatGameDisplayName(entry.name);
-                  const baseGame = entry.extends
-                    ? formatGameDisplayName(catalogById.get(entry.extends)?.name ?? entry.extends)
-                    : null;
-                  const mechanicsLabel =
-                    entry.mechanics_generation && entry.mechanics_generation !== entry.generation
-                      ? `Gen ${entry.mechanics_generation} mechanics`
-                      : `Generation ${entry.generation}`;
-                  const logoUrl = getGameLogoUrl(entry.id, entry.extends);
+      {/* Keep OAuth and run creation as sibling forms in a single scroll area. */}
+      {import.meta.env.VITE_CLOUD_ENABLED === "true" && (
+        <>
+          <NewRunCloudAccess />
+          {cloud?.accountId && !existingRuns.length && (
+            <p className="px-5 py-2 text-xs leading-relaxed text-slate-600">
+              Welcome to LockeLab Cloud. New runs start local. You can sync each run across devices and recover deleted synced runs for seven days.
+              {import.meta.env.VITE_BACKUPS_ENABLED === "true" && " Optional emulator backups share 2 MiB per account."}
+            </p>
+          )}
+          {cloud?.accountId && <button type="button" className="mx-4 min-h-10 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setManage(true)}>Manage account</button>}
+        </>
+      )}
+      <form id="new-run-form" onSubmit={handleSubmit} className="space-y-5 px-4 py-4 sm:px-6 sm:py-5">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="block text-xs font-medium text-slate-700">Game</span>
+            {activeGroup && <span className="text-[11px] text-slate-400">{activeGroup.games.length} {activeGroup.games.length === 1 ? "game" : "games"}</span>}
+          </div>
+          {generationGroups.length === 0 ? (
+            <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-500">No games found in the catalog.</p>
+          ) : (
+            <>
+              <div role="tablist" aria-label="Game generations" className="mt-2 flex flex-wrap gap-1.5">
+                {generationGroups.map((group, idx) => {
+                  const isActive = group.generation === activeGroup?.generation;
+                  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+                    const len = generationGroups.length;
+                    const targetIdx =
+                      event.key === "ArrowRight" || event.key === "ArrowDown" ? (idx + 1) % len
+                        : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (idx - 1 + len) % len
+                          : event.key === "Home" ? 0
+                            : event.key === "End" ? len - 1
+                              : null;
+                    if (targetIdx === null) return;
+                    event.preventDefault();
+                    const next = generationGroups[targetIdx];
+                    if (!next) return;
+                    handleSelectGeneration(next.generation);
+                    genTabRefs.current[next.generation]?.focus();
+                  };
                   return (
                     <button
-                      key={entry.id}
+                      key={group.generation}
+                      ref={(el) => { genTabRefs.current[group.generation] = el; }}
+                      id={`new-run-gen-tab-${group.generation}`}
                       type="button"
-                      aria-pressed={selected}
-                      onClick={() => handleSelectGame(entry)}
-                      className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition cursor-pointer ${FOCUS_RING} ${
-                        selected ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      role="tab"
+                      tabIndex={isActive ? 0 : -1}
+                      aria-selected={isActive}
+                      aria-controls={`new-run-gen-panel-${group.generation}`}
+                      onClick={() => handleSelectGeneration(group.generation)}
+                      onKeyDown={onKeyDown}
+                      className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+                        isActive ? "bg-indigo-600 text-white shadow-xs" : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
-                      {logoUrl && (
-                        <div className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-1">
-                          <img src={logoUrl} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.parentElement?.classList.add("hidden")} className="max-h-full max-w-full object-contain" />
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex w-full items-start justify-between gap-2">
-                          <span className="truncate text-sm font-semibold text-slate-900">{displayName}</span>
-                          {selected && (
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
-                              <Check className="h-2.5 w-2.5" />
-                            </span>
-                          )}
-                        </div>
-                        <span className="mt-0.5 block text-xs text-slate-500">{mechanicsLabel} · {titleCaseSlug(entry.region)}</span>
-                        {baseGame && (
-                          <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                            ROM Hack (extends {baseGame})
-                          </span>
-                        )}
-                      </div>
+                      {group.label}
                     </button>
                   );
                 })}
               </div>
-            )}
-          </>
-        )}
-      </div>
 
-      <div>
-        <label htmlFor="new-run-name" className="block text-xs font-medium text-slate-700">Run name</label>
-        <input
-          id="new-run-name"
-          type="text"
-          value={runName}
-          onChange={(e) => { setRunName(e.target.value); setHasEditedName(true); }}
-          placeholder={fallbackSuggestion}
-          className={`${INPUT_CLASS} mt-1.5 border-slate-200`}
-        />
-      </div>
+              {activeGroup && (
+                <div id={`new-run-gen-panel-${activeGroup.generation}`} role="tabpanel" aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`} className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {activeGroup.games.map((entry) => {
+                    const selected = entry.id === selectedGame?.id;
+                    const displayName = formatGameDisplayName(entry.name);
+                    const baseGame = entry.extends
+                      ? formatGameDisplayName(catalogById.get(entry.extends)?.name ?? entry.extends)
+                      : null;
+                    const mechanicsLabel =
+                      entry.mechanics_generation && entry.mechanics_generation !== entry.generation
+                        ? `Gen ${entry.mechanics_generation} mechanics`
+                        : `Generation ${entry.generation}`;
+                    const logoUrl = getGameLogoUrl(entry.id, entry.extends);
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => handleSelectGame(entry)}
+                        className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition cursor-pointer ${FOCUS_RING} ${
+                          selected ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        {logoUrl && (
+                          <div className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-1">
+                            <img src={logoUrl} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.parentElement?.classList.add("hidden")} className="max-h-full max-w-full object-contain" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex w-full items-start justify-between gap-2">
+                            <span className="truncate text-sm font-semibold text-slate-900">{displayName}</span>
+                            {selected && (
+                              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                                <Check className="h-2.5 w-2.5" />
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-0.5 block text-xs text-slate-500">{mechanicsLabel} · {titleCaseSlug(entry.region)}</span>
+                          {baseGame && (
+                            <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                              ROM Hack (extends {baseGame})
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
 
-      {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
-      {renderRuleSection("Run rules", "Locked once the run starts.", "sm:grid-cols-2 lg:grid-cols-3", (id) => !LEVEL_CAP_RULE_IDS.has(id))}
+        <div>
+          <label htmlFor="new-run-name" className="block text-xs font-medium text-slate-700">Run name</label>
+          <input
+            id="new-run-name"
+            type="text"
+            value={runName}
+            onChange={(e) => { setRunName(e.target.value); setHasEditedName(true); }}
+            placeholder={fallbackSuggestion}
+            className={`${INPUT_CLASS} mt-1.5 border-slate-200`}
+          />
+        </div>
+
+        {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
+        {renderRuleSection("Run rules", "Locked once the run starts.", "sm:grid-cols-2 lg:grid-cols-3", (id) => !LEVEL_CAP_RULE_IDS.has(id))}
+      </form>
     </ModalShell>
   );
 }
