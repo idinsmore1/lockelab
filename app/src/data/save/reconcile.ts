@@ -653,10 +653,10 @@ function assessSaveProgress(params: {
   let isTrainerMismatch = false;
   const formatTrainer = (name: string, tid: number, sid?: number | null) =>
     `${name || "Unknown"} (ID ${String(tid).padStart(5, "0")}${sid != null ? ` / SID ${String(sid).padStart(5, "0")}` : ""})`;
-  if (last) {
+  if (last && Number.isInteger(last.trainerId)) {
     const tidDiff = last.trainerId !== parsed.trainerId;
     const sidDiff = last.secretId != null && parsed.secretId != null && last.secretId !== parsed.secretId;
-    const prevName = last.trainerName.trim().toLowerCase();
+    const prevName = typeof last.trainerName === "string" ? last.trainerName.trim().toLowerCase() : "";
     const nextName = parsed.trainerName.trim().toLowerCase();
     const nameDiff = source !== "editor" && prevName.length > 0 && nextName.length > 0 && prevName !== nextName;
     isTrainerMismatch = tidDiff || sidDiff || nameDiff;

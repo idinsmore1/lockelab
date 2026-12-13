@@ -650,6 +650,16 @@ describe("Phase 2 repeated files, wrong trainers, rollbacks, conflicting signals
     return applySaveSyncPlan(run, plan, { fingerprint: fp }, platinumBundle);
   }
 
+  it("handles a synced fingerprint with no trainer name while still checking the ID", () => {
+    const run = makeAcceptedRun();
+    Reflect.deleteProperty(run.lastSave!, "trainerName");
+    const plan = buildSaveSyncPlan(makeSave({ trainerId: 42 }), platinumBundle, run);
+    expect(plan.assessment.isTrainerMismatch).toBe(true);
+    Reflect.deleteProperty(run.lastSave!, "trainerId");
+    const partial = buildSaveSyncPlan(makeSave(), platinumBundle, run);
+    expect(partial.assessment.comparisons.find(row => row.signal === "trainer")?.status).toBe("unavailable");
+  });
+
   it("flags repeated identical files via run.lastSave.hash", () => {
     const run = makeAcceptedRun();
     expect(run.lastSave?.hash).toBe("c".repeat(64));
