@@ -423,6 +423,8 @@ async function runOAuthFlow(params: {
     callbackUrl.searchParams.set("iss", "https://accounts.google.com");
   } else if (params.provider === "github") {
     callbackUrl.searchParams.set("iss", params.githubIssuer ?? "https://github.com/login/oauth");
+  } else if (params.provider === "discord") {
+    callbackUrl.searchParams.set("iss", "https://discord.com");
   }
 
   const cbHeaders = new Headers();
@@ -715,6 +717,29 @@ describe("Phase 6 worker authentication", () => {
     );
     expect(dcAccount).toBeTruthy();
     expect(dcAccount).not.toBe(ghAccount);
+  });
+
+  it("links Google and Discord to an existing GitHub login and preserves its account on fresh sign-ins", async () => {
+    const env = makeEnv(new FakeD1Database());
+    const now = () => 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch({}, now);
+    const options = { fetch: mockFetch, now, jwksCache };
+    const jar = new CookieJar();
+    const account = (cookies: CookieJar) => authenticate(
+      new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: cookies.header() } }), env, options,
+    );
+    await runOAuthFlow({ env, jar, provider: "github", action: "login", options });
+    const original = await account(jar);
+    expect(original).toBeTruthy();
+    for (const provider of ["google", "discord"] as const) {
+      const linked = await runOAuthFlow({ env, jar, provider, action: "link", options });
+      expect(linked.authUrl?.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/auth/${provider}/callback`);
+      expect(linked.callbackRes?.headers.get("Location")).toBe(`${ORIGIN}/?auth_status=linked&provider=${provider}`);
+      const fresh = new CookieJar();
+      await runOAuthFlow({ env, jar: fresh, provider, action: "login", options });
+      expect(await account(fresh)).toBe(original);
+    }
+    expect(await account(jar)).toBe(original);
   });
 
   it("links GitHub and Discord to a Google account so signing in on another device opens the same account", async () => {
