@@ -498,6 +498,10 @@ async function main() {
         const count = process.argv.includes("--github-only") ? 1 : 3;
         await waitFor(`document.querySelectorAll('[role="dialog"] form[action$="/login"] button svg').length === ${count}`, "Local provider logos");
         assert(!await evalPage(`!!document.querySelector('form[action="/api/local/login"]')`), "No PIN in account drawer");
+        assert(
+          !await evalPage<boolean>(`Array.from(document.querySelectorAll('[aria-labelledby="manage-account-title"] button')).some(b => (b.textContent || "").trim() === "Done")`),
+          "Account drawer has no Done button",
+        );
         await evalPage(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
         await waitFor(`!${bodyHas("Sign in to LockeLab")}`, "Drawer closed");
       });
@@ -637,6 +641,19 @@ async function main() {
       await waitFor(
         `(document.body?.innerText || "").includes("Appearance & Settings")`,
         "SettingsDrawer opened",
+      );
+      const settingsText = await evalPage<string>(
+        `document.querySelector('[aria-labelledby="settings-drawer-title"]')?.innerText || ""`,
+      );
+      assert(
+        !/Cloud Sync|Sign in to sync|Sign in to local test account|Sign out|Manage account|Manage backups|Export synced runs|Delete cloud account|Emulator backup/i.test(settingsText),
+        "SettingsDrawer must not contain account or cloud sync controls",
+      );
+      assert(
+        !await evalPage<boolean>(
+          `Boolean(document.querySelector('[aria-labelledby="settings-drawer-title"] [aria-label="Cloud Sync"], [aria-labelledby="settings-drawer-title"] form[action*="/api/auth/"]'))`,
+        ),
+        "SettingsDrawer must not render CloudPanel or auth forms",
       );
       await clickButtonByText("Hoenn Emerald", "[role='dialog']");
       await waitFor(
@@ -801,6 +818,10 @@ async function main() {
           await waitFor(bodyHas("Manage account"), "Account menu");
           await clickButtonByText("Manage account", "header");
           await waitFor(bodyHas("Delete cloud account"), "Account data controls");
+          assert(
+            !await evalPage<boolean>(`Array.from(document.querySelectorAll('[aria-labelledby="manage-account-title"] button')).some(b => (b.textContent || "").trim() === "Done")`),
+            "Account drawer has no Done button",
+          );
         };
         await cdp.send("Page.reload", {}, sessionId);
         await Bun.sleep(400);
@@ -812,6 +833,25 @@ async function main() {
         await evalPage(`document.querySelector('form[action="/api/auth/google/link"] button').click()`);
         await waitFor(`document.querySelector('form[action="/api/auth/github/reauth"] input[name="linkProvider"]')?.value === "google"`, "Link intent preserved");
         await clickButtonByText("Cancel", '[aria-labelledby="reauth-title"]');
+        await evalPage(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+        await waitFor(`!document.querySelector('[aria-labelledby="manage-account-title"]')`, "Account drawer closed via Escape");
+        await clickByAriaLabel("Open Appearance and Settings");
+        await waitFor(bodyHas("Appearance & Settings"), "SettingsDrawer opened while signed in");
+        const signedInSettingsText = await evalPage<string>(
+          `document.querySelector('[aria-labelledby="settings-drawer-title"]')?.innerText || ""`,
+        );
+        assert(
+          !/Cloud Sync|Sign out|Manage account|Manage backups|Export synced runs|Delete cloud account|Runs & Emulator Backups/i.test(signedInSettingsText),
+          "SettingsDrawer must not contain account controls while signed in",
+        );
+        assert(
+          !await evalPage<boolean>(
+            `Boolean(document.querySelector('[aria-labelledby="settings-drawer-title"] [aria-label="Cloud Sync"], [aria-labelledby="settings-drawer-title"] form[action*="/api/auth/"]'))`,
+          ),
+          "SettingsDrawer must not render CloudPanel while signed in",
+        );
+        await clickButtonByText("Done", '[aria-labelledby="settings-drawer-title"]');
+        await waitFor(`!document.querySelector('[aria-labelledby="settings-drawer-title"]')`, "SettingsDrawer closed");
         testSession.freshUntil = Date.now() + 600000;
         await cdp.send("Page.reload", {}, sessionId);
         await Bun.sleep(400);

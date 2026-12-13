@@ -62,11 +62,13 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
       const preference = `localStorage.getItem(JSON.stringify(["lockelab-backup", (await (await fetch("/api/auth/session")).json()).accountId, "test-run"]))`;
       assert.equal(await evaluate(`(async () => ${preference})()`), direct ? "paused" : "1");
       if (!direct) {
-        await click("Settings");
-        await waitFor(`document.querySelector("summary") && [...document.querySelectorAll("summary")].some(s=>s.textContent.trim()==="Emulator backup")`, "Backup settings");
-        await evaluate(`[...document.querySelectorAll("summary")].find(s=>s.textContent.trim()==="Emulator backup").click()`);
+        await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
+        await click("Manage backups");
+        await waitFor('document.querySelector("details[open] summary")?.textContent.includes("Emulator backup")', "Backup settings");
         await click("Pause on this device");
         await waitFor('document.body.innerText.includes("Enable backups")', "Device pause");
+        await click("Done");
+        await waitFor('!document.querySelector(\'[aria-labelledby="backup-settings-title"]\')', "Backup drawer closed");
       }
     }
     // Use a real, persistable Chromium file handle. Only the OS picker is stubbed.
@@ -165,13 +167,13 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     // Real browser file writes -> monitor -> editor -> Worker -> independent session.
     const remote = '(async () => (await fetch("/api/runs/test-run")).json())()';
     assert.equal((await evaluate(remote)).revision, 1, "Linking must not edit the cloud run");
-    await click("Settings");
-    const summary = '[...document.querySelectorAll("summary")].find(s=>s.textContent.trim()==="Emulator backup")';
-    await waitFor(`Boolean(${summary})`, "Backup controls");
-    await evaluate(`${summary}.click()`);
+    await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
+    await click("Manage backups");
+    await waitFor('document.querySelector("details[open] summary")?.textContent.includes("Emulator backup")', "Backup controls");
     await click("Enable backups");
     await waitFor('document.body.innerText.includes("Pause on this device")', "Backup opt-in");
     await click("Done");
+    await waitFor('!document.querySelector(\'[aria-labelledby="backup-settings-title"]\')', "Backup drawer closed");
     const writeLinked = async (data: Uint8Array) => {
       assert.equal(await evaluate(`(async () => {
         const handle = await (await navigator.storage.getDirectory()).getFileHandle("local.sav");
@@ -222,15 +224,42 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await click("Manage backups");
     await waitFor('document.querySelector("details[open] summary")?.textContent.includes("Emulator backup")', "Account menu opens active backup");
     await click("Done");
+    await waitFor('!document.querySelector(\'[aria-labelledby="backup-settings-title"]\')', "Backup drawer closed");
     await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
     await click("Manage account");
     await click("Export synced runs");
     await waitFor('document.body.innerText.includes("Export ready")', "Cloud JSON export");
+    assert.equal(
+      await evaluate(`[...document.querySelectorAll('[aria-labelledby="manage-account-title"] button')].some(b => b.textContent.trim() === "Done")`),
+      false,
+      "Account drawer has no Done button",
+    );
     await evaluate(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
-    await waitFor('!document.body.innerText.includes("Export synced runs")', "Account drawer closed");
+    await waitFor('!document.body.innerText.includes("Export synced runs") && !document.querySelector(\'[aria-labelledby="manage-account-title"]\')', "Account drawer closed");
     await click("Settings");
+    await waitFor('document.body.innerText.includes("Appearance & Settings")', "Settings drawer opened");
+    const settingsText = await evaluate('document.querySelector(\'[aria-labelledby="settings-drawer-title"]\')?.innerText ?? ""');
+    assert.equal(
+      /Cloud Sync|Sign out|Manage account|Manage backups|Emulator backup|Export synced runs|Delete cloud account/i.test(settingsText),
+      false,
+      "Settings must not contain account controls",
+    );
+    assert.equal(
+      await evaluate('Boolean(document.querySelector(\'[aria-labelledby="settings-drawer-title"] [aria-label="Cloud Sync"], [aria-labelledby="settings-drawer-title"] [aria-label*="cloud sync"]\'))'),
+      false,
+      "Settings must not contain cloud sync controls",
+    );
+    await click("Done");
+    await waitFor('!document.querySelector(\'[aria-labelledby="settings-drawer-title"]\')', "Settings drawer closed");
+    await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
+    await click("Manage account");
     const enrollment = `document.querySelector('[aria-label="Disable cloud sync for Test"]')`;
     await waitFor(`Boolean(${enrollment})`, "Enrollment control");
+    assert.equal(
+      await evaluate(`[...document.querySelectorAll('[aria-labelledby="manage-account-title"] button')].some(b => b.textContent.trim() === "Done")`),
+      false,
+      "Account drawer has no Done button",
+    );
     await evaluate(`${enrollment}.click()`);
     await waitFor('document.body.innerText.includes("Local only on this device.")', "Unenrolled");
     await click("Sign out");
