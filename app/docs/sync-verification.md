@@ -51,6 +51,14 @@ Once compressed rows exist, keep migration 0005 in place. To stop writing compre
 
 For a local measurement, run `bun scripts/worker_smoke.mjs` from the app directory. It prints logical and stored bytes for a synthetic 60-encounter run and verifies byte accounting, retries and rollback of conflicting writes. Measure Worker CPU and D1 usage on preview before broad rollout. The normal write path uses a single D1 batch after authentication. Conflicts and retries can require additional lookups.
 
+## Conditional tracker lists
+
+Deploy migration `0006_run_list_versions.sql` before the matching Worker. It seeds one random version per account with at least two stored runs. Count changes, revisions, accepted hashes and changes to deletion or purge status invalidate the version in the same transaction. The tag also expires at the earliest visible recovery deadline. Accounts with zero or one run use a hash of the returned metadata and account ID instead. Older Workers can still write through these triggers.
+
+Each tab keeps one account's last list of summaries in memory. It sends the ETag with the next authenticated list request and reuses the list only on a matching 304. Local edits and conflicts still go through the normal sync loop. Reloads, account switches and successful local tracker writes fetch a full list next time. HTTP caching stays disabled.
+
+In local D1, a 100-run list took 1 row read on a hit and 101 on a miss, excluding session checks. Both used a single query. A multi-run edit incurred one additional version write. Check the ratio of unchanged requests to edits and the D1 write budget on preview before production. To roll back, the previous Worker and client can ignore the new table. The triggers still maintain versions while installed.
+
 ## Limits and tradeoffs
 
 Each account can store 2 MiB of emulator backups after compression. One current file per enrolled and separately opted-in run is retained. Deleted runs count during the seven-day recovery period. The backup database reserves 4,096 bytes per current file and 512 per revision key against a shared 400,000,000-byte budget. Those reservations estimate overhead. Monitor actual page usage and pause uploads early if space runs low.

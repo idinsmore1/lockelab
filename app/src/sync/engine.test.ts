@@ -489,6 +489,52 @@ describe("Phase 7 offline sync engine", () => {
     vi.restoreAllMocks();
   });
 
+  it("reuses only a confirmed list for the same account and still uploads local edits on 304", async () => {
+    const run = makeRun("etag");
+    server.seedRow("owner", run);
+    const tag = 'W/"runs1-1234567890ABCDEF1234567890ABCDEF-0"';
+    const seen: Array<string | null> = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url !== "/api/runs") return server.fetchMock(url, init);
+      const headers = new Headers(init.headers);
+      const validator = headers.get("If-None-Match");
+      seen.push(validator);
+      if (validator) return new Response(null, { status: 304, headers: { ETag: tag } });
+      const response = await server.fetchMock(url, init);
+      response.headers.set("ETag", tag);
+      return response;
+    });
+    await syncRuns("owner", []);
+    const unchanged = await syncRuns("owner", []);
+    expect(unchanged.runs).toEqual([run]);
+    await syncRuns("owner", [{ ...run, name: "Edited offline" }]);
+    expect(server.getRow("owner", run.id)?.run.name).toBe("Edited offline");
+    await syncRuns("owner", []);
+    expect((await syncRuns("other", [])).runs).toEqual([]);
+    expect(seen).toEqual([null, tag, tag, null, null]);
+  });
+
+  it("refetches once when a 304 loses its validator and never treats a failed refresh as an empty list", async () => {
+    server.seedRow("owner", makeRun("one"));
+    const seen: Array<string | null> = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url !== "/api/runs") return server.fetchMock(url, init);
+      const validator = new Headers(init.headers).get("If-None-Match");
+      seen.push(validator);
+      if (validator) return new Response(null, { status: 304 });
+      const response = await server.fetchMock(url, init);
+      response.headers.set("ETag", '"version"');
+      return response;
+    });
+    await syncRuns("owner", []);
+    server.seedRow("owner", makeRun("two"));
+    expect((await syncRuns("owner", [])).runs.map(r => r.id).sort()).toEqual(["one", "two"]);
+    expect(seen).toEqual([null, '"version"', null]);
+    server.setOffline(true);
+    await expect(syncRuns("owner", [])).rejects.toThrow();
+    expect(await loadEnrolled("owner")).toHaveLength(2);
+  });
+
   it("enrolls explicitly, never uploads or returns non-enrolled runs, and sends X-LockeLab-Account on all requests", async () => {
     const enrolledRun = makeRun("run-enrolled");
     const localOnlyRun = makeRun("run-local-only");

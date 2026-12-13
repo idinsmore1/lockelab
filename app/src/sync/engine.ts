@@ -328,6 +328,10 @@ async function parseJsonResponse(res: Response, endpoint: string): Promise<unkno
   }
 }
 
+// One tab-local snapshot per open sync DB. Never use a cached list without
+// authenticated server confirmation, including after an account switch.
+const runLists = new WeakMap<SyncDb, { accountId: string; tag: string; runs: RemoteMeta[] }>();
+
 async function apiRequest(
   accountId: string,
   path: string,
@@ -335,13 +339,15 @@ async function apiRequest(
     method: "GET" | "PUT" | "DELETE" | "POST";
     body?: Record<string, unknown>;
     signal?: AbortSignal;
+    ifNoneMatch?: string;
   },
-): Promise<{ status: number; data: unknown }> {
+): Promise<{ status: number; data: unknown; tag: string | null }> {
   throwIfAborted(init.signal);
   const headers: Record<string, string> = {
     Accept: "application/json",
     [ACCOUNT_HEADER]: accountId,
   };
+  if (init.ifNoneMatch) headers["If-None-Match"] = init.ifNoneMatch;
   let body: string | undefined;
   if (init.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -359,6 +365,12 @@ async function apiRequest(
     signal: init.signal,
   });
 
+  const tag = res.headers.get("ETag");
+  if (res.status === 304 && init.ifNoneMatch) {
+    if (tag === init.ifNoneMatch) return { status: 304, data: null, tag };
+    // An intermediary may strip or rewrite the validator. Retry unconditionally once.
+    return apiRequest(accountId, path, { ...init, ifNoneMatch: undefined });
+  }
   const data = await parseJsonResponse(res, `${init.method} ${path}`);
 
   if (!res.ok) {
@@ -377,7 +389,9 @@ async function apiRequest(
     throw new SyncHttpError(msg, res.status, { revision: rev, deletedAt, body: data });
   }
 
-  return { status: res.status, data };
+  // Avoid a guaranteed conditional miss after our own successful mutation.
+  if (init.method !== "GET") runLists.delete(getDb());
+  return { status: res.status, data, tag };
 }
 
 function parseRemoteMeta(raw: unknown): RemoteMeta {
@@ -405,11 +419,21 @@ function parseRemoteMeta(raw: unknown): RemoteMeta {
 }
 
 async function apiListRuns(accountId: string, signal?: AbortSignal): Promise<RemoteMeta[]> {
-  const { data } = await apiRequest(accountId, "/api/runs", { method: "GET", signal });
+  const db = getDb();
+  const previous = runLists.get(db);
+  const cached = previous?.accountId === accountId ? previous : undefined;
+  const { status, data, tag } = await apiRequest(accountId, "/api/runs", {
+    method: "GET", signal, ifNoneMatch: cached?.tag,
+  });
+  // Reuse metadata only. The merge loop must still process pending local edits.
+  if (status === 304 && cached) return deepClone(cached.runs);
   if (!isPlainObject(data) || !Array.isArray(data.runs)) {
     throw new SyncValidationError("GET /api/runs returned invalid payload shape.");
   }
-  return data.runs.map(parseRemoteMeta);
+  const runs = data.runs.map(parseRemoteMeta);
+  if (tag) runLists.set(db, { accountId, tag, runs: deepClone(runs) });
+  else runLists.delete(db);
+  return runs;
 }
 
 async function apiGetRun(
@@ -1594,6 +1618,8 @@ export async function syncRuns(
         }
         if (remoteMeta.deletedAt !== null) {
           deleted.push(remoteMeta);
+          if (rec.serverRevision === remoteMeta.revision && rec.deletedAt === remoteMeta.deletedAt &&
+              rec.acceptedHash === remoteMeta.acceptedHash) continue;
           await withAccountDbLock(accountId, signal, async () => {
             const live = await db.get(accountId, id);
             if (live) {
