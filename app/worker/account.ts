@@ -17,8 +17,9 @@ const HTTPS_OAUTH_COOKIE = "__Host-lockelab_oauth";
 const DEV_OAUTH_COOKIE = "lockelab_oauth";
 
 const MAX_ROW_BATCH_SIZE = 100;
-const MAX_DELETE_ROUNDS = 25;
-const MAX_CLEANUP_ACCOUNTS_PER_TICK = 20;
+const MAX_DELETE_ROUNDS = 10;
+// Two queues, each with up to two accounts at three D1 calls apiece.
+const MAX_CLEANUP_ACCOUNTS_PER_TICK = 2;
 
 export interface DeleteAccountOptions {
   now: number;
@@ -124,7 +125,9 @@ export async function deleteAccountDbBatch(
          AND NOT EXISTS (SELECT 1 FROM runs WHERE owner_id = ?)`,
     ).bind(accountId, accountId),
     env.DB.prepare(`DELETE FROM auth_identities WHERE account_id = ?`).bind(accountId),
-    env.DB.prepare(`DELETE FROM auth_oauth_states WHERE account_id = ?`).bind(accountId),
+    env.DB.prepare(`DELETE FROM auth_oauth_states WHERE rowid IN (
+      SELECT rowid FROM auth_oauth_states WHERE account_id = ? LIMIT ?
+    )`).bind(accountId, limit),
     env.DB.prepare(
       `DELETE FROM auth_sessions
        WHERE rowid IN (
@@ -133,7 +136,10 @@ export async function deleteAccountDbBatch(
          LIMIT ?
        )`,
     ).bind(accountId, limit),
-    env.DB.prepare(`DELETE FROM accounts WHERE id = ?`).bind(accountId),
+    // Avoid bypassing the row limits through ON DELETE CASCADE.
+    env.DB.prepare(`DELETE FROM accounts WHERE id = ?
+      AND NOT EXISTS (SELECT 1 FROM auth_sessions WHERE account_id = ?)
+      AND NOT EXISTS (SELECT 1 FROM auth_oauth_states WHERE account_id = ?)`).bind(accountId, accountId, accountId),
     env.DB.prepare(
       `SELECT
          EXISTS(SELECT 1 FROM runs WHERE owner_id = ?) AS has_runs,
@@ -169,8 +175,7 @@ export async function deleteAccountDbBatch(
  * Step 1 (atomic in `env.DB`):
  *   - Records a durable `account_deletions` tombstone (activating DB triggers that block any
  *     concurrent writes, session creation, identity links, or OAuth link/reauth flows).
- *   - Revokes/deletes all sessions, linked provider identities, OAuth link/reauth states,
- *     and the `accounts` row.
+ *   - Invalidates every session and deletes the linked provider identities.
  *   - Freezes and wipes all `runs` (`purging_at = now`, `run_json = '{}'`, `accepted_hash = NULL`)
  *     so any concurrent backup upload fails its post-upload recheck and deletes itself.
  *
@@ -203,7 +208,7 @@ export async function deleteAccount(
   const deleteBackupsBatch = options.deleteAccountBackupsBatch ?? defaultDeleteAccountBackupsBatch;
 
   // Step 1: Atomically lock the account, revoke all sessions & linked identities,
-  // remove the account row, and freeze/wipe all runs before touching BACKUPS.
+  // and freeze the at-most 200 runs (4 MiB total) before touching BACKUPS.
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO account_deletions (account_id, requested_at, updated_at, completed_at)
@@ -212,9 +217,8 @@ export async function deleteAccount(
          updated_at = excluded.updated_at`,
     ).bind(ownerId, now, now),
     env.DB.prepare(`DELETE FROM auth_identities WHERE account_id = ?`).bind(ownerId),
-    env.DB.prepare(`DELETE FROM auth_oauth_states WHERE account_id = ?`).bind(ownerId),
-    env.DB.prepare(`DELETE FROM auth_sessions WHERE account_id = ?`).bind(ownerId),
-    env.DB.prepare(`DELETE FROM accounts WHERE id = ?`).bind(ownerId),
+    // Session lookup rejects tombstoned accounts immediately. Bounded batches
+    // below remove sessions and OAuth states, even after interrupted cleanup.
     env.DB.prepare(
       `UPDATE runs
        SET purging_at = COALESCE(purging_at, ?),
@@ -416,6 +420,9 @@ export async function cleanupAccountDeletions(
       }
     } catch {
       summary.failed += 1;
+      // Move failed final sweeps behind pending work to avoid starving other owners.
+      await env.DB.prepare(`UPDATE account_deletions SET completed_at = NULL, updated_at = ?
+        WHERE account_id = ? AND completed_at <= ?`).bind(now, row.account_id, tombstoneCutoff).run();
     }
   }
 

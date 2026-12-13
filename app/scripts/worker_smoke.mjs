@@ -508,6 +508,18 @@ try {
     const { meta } = await binding.prepare(`SELECT revision FROM ${table} WHERE owner_id=? AND run_id=?`).bind("alice", "run-test").all();
     console.log(table, { size: meta.size_after, reads: meta.rows_read, writes: meta.rows_written });
   }
+  // Exercise the real account deletion route against both disposable databases.
+  const deletion = { method: "POST", body: JSON.stringify({ confirm: "DELETE" }) };
+  await expectErrorCode(bob, "/api/account/delete", { ...deletion, pin: "alice", expected: 401 }, "ACCOUNT_MISMATCH");
+  await expectErrorCode(bob, "/api/account/delete", { ...deletion, pin: null, expected: 400 }, "ACCOUNT_HEADER_REQUIRED");
+  assert.deepEqual(await (await sendAs(bob, "/api/account/delete", deletion)).json(), { ok: true });
+  await sendAs(bob, "/api/runs", { expected: 401 });
+  for (const [binding, table] of [[db,"runs"], [db,"run_requests"], [db,"tracker_usage"],
+    [files,"run_backups"], [files,"backup_revisions"], [files,"backup_account_usage"]]) {
+    assert.equal(await binding.prepare("SELECT 1 FROM " + table + " WHERE owner_id = ?").bind("bob").first(), null, table);
+  }
+  assert.deepEqual(gunzipSync(Buffer.from(await (await sendAs(alice, runPath + "/backup")).arrayBuffer())), aliceBytes);
+  console.log("Account deletion revoked the session, removed tracker and backup data, and preserved the other account.");
   console.log(
     "Local Worker, D1, session pinning, conditional writes, recovery, gzip round trip, " +
       "second-account isolation, expired session, 7-day cleanup + quota reclamation, and kill switches passed.",

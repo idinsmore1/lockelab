@@ -482,7 +482,8 @@ async function resolveActiveSession(
   const row = await env.DB.prepare(
     `SELECT account_id, authenticated_at, last_seen_at, expires_at, revoked_at
      FROM auth_sessions
-     WHERE token_hash = ?`,
+     WHERE token_hash = ?
+       AND NOT EXISTS (SELECT 1 FROM account_deletions WHERE account_id = auth_sessions.account_id)`,
   )
     .bind(tokenHash)
     .first<SessionRow>();
@@ -586,11 +587,14 @@ async function handleLogout(
   const rawToken = readCookie(request, sessionCookieName(requestUrl));
   if (rawToken && TOKEN_RE.test(rawToken) && env.DB) {
     const tokenHash = await hashSessionToken(rawToken, env);
-    await env.DB.prepare(
-      `UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL`,
-    )
-      .bind(nowMs, tokenHash)
-      .run();
+    const expected = request.headers.get("X-LockeLab-Account");
+    const revoked = await env.DB.prepare(
+      `UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL
+         AND (? IS NULL OR account_id = ?)`,
+    ).bind(nowMs, tokenHash, expected, expected).run();
+    if (expected !== null && !revoked.meta.changes) {
+      return jsonResponse(401, { error: "session_changed" });
+    }
   }
 
   if (isBrowserNavigation(request)) {
@@ -703,7 +707,7 @@ async function handleStartOAuth(
 ): Promise<Response> {
   const credentials = getProviderCredentials(env, provider);
   if (!credentials) {
-    return jsonResponse(503, { error: "auth_disabled" });
+    return respondActionError(request, requestUrl, 503, "auth_disabled", "/");
   }
   if (!isAllowedOrigin(requestUrl, env) || !validateSameOriginMutation(request, requestUrl)) {
     return jsonResponse(403, { error: "forbidden_origin" });
@@ -717,7 +721,7 @@ async function handleStartOAuth(
   const rawReturnTo = parsedBody.params.get("returnTo") ?? parsedBody.params.get("return_to");
   const returnTo = validateReturnTo(rawReturnTo, requestUrl);
   if (!returnTo) {
-    return jsonResponse(400, { error: "invalid_return_to" });
+    return respondActionError(request, requestUrl, 400, "invalid_return_to", "/");
   }
 
   let linkProvider: AuthProvider | null = null;
@@ -736,7 +740,7 @@ async function handleStartOAuth(
   }
 
   if (!allowOAuthStart(request, nowMs)) {
-    return jsonResponse(429, { error: "too_many_login_attempts" });
+    return respondActionError(request, requestUrl, 429, "too_many_login_attempts", "/");
   }
 
   let dbIntent: "login" | "link" = "login";
@@ -747,6 +751,10 @@ async function handleStartOAuth(
     const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
     if (!session) {
       return respondActionError(request, requestUrl, 401, "unauthenticated", returnTo);
+    }
+    const expectedAccount = parsedBody.params.get("accountId");
+    if (expectedAccount !== null && expectedAccount !== session.accountId) {
+      return respondActionError(request, requestUrl, 401, "session_changed", returnTo);
     }
     if (!isFreshSession(session, nowMs)) {
       return respondActionError(request, requestUrl, 403, "reauth_required", returnTo);
@@ -766,6 +774,10 @@ async function handleStartOAuth(
     if (!session) {
       return respondActionError(request, requestUrl, 401, "unauthenticated", returnTo);
     }
+    const expectedAccount = parsedBody.params.get("accountId");
+    if (expectedAccount !== null && expectedAccount !== session.accountId) {
+      return respondActionError(request, requestUrl, 401, "session_changed", returnTo);
+    }
     const linked = await listAccountProviders(env, session.accountId);
     if (!linked.includes(provider)) {
       return respondActionError(request, requestUrl, 404, "provider_not_linked", returnTo);
@@ -775,7 +787,7 @@ async function handleStartOAuth(
     }
     const encodedReturnTo = encodeReauthMarker(session.tokenHash, linkProvider, returnTo);
     if (encodedReturnTo.length > MAX_RETURN_TO_LENGTH) {
-      return jsonResponse(400, { error: "invalid_return_to" });
+      return respondActionError(request, requestUrl, 400, "invalid_return_to", "/");
     }
     dbIntent = "link";
     stateAccountId = session.accountId;
@@ -802,7 +814,7 @@ async function handleUnlink(
   nowMs: number,
 ): Promise<Response> {
   if (!isAuthEnabled(env)) {
-    return jsonResponse(503, { error: "auth_disabled" });
+    return respondActionError(request, requestUrl, 503, "auth_disabled", "/");
   }
   if (!isAllowedOrigin(requestUrl, env) || !validateSameOriginMutation(request, requestUrl)) {
     return jsonResponse(403, { error: "forbidden_origin" });
@@ -815,12 +827,16 @@ async function handleUnlink(
   const rawReturnTo = parsedBody.params.get("returnTo") ?? parsedBody.params.get("return_to");
   const returnTo = validateReturnTo(rawReturnTo, requestUrl);
   if (!returnTo) {
-    return jsonResponse(400, { error: "invalid_return_to" });
+    return respondActionError(request, requestUrl, 400, "invalid_return_to", "/");
   }
 
   const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
   if (!session) {
     return respondActionError(request, requestUrl, 401, "unauthenticated", returnTo);
+  }
+  const expectedAccount = parsedBody.params.get("accountId");
+  if (expectedAccount !== null && expectedAccount !== session.accountId) {
+    return respondActionError(request, requestUrl, 401, "session_changed", returnTo);
   }
   if (!isFreshSession(session, nowMs)) {
     return respondActionError(request, requestUrl, 403, "reauth_required", returnTo);
@@ -1390,7 +1406,17 @@ export async function authenticateFresh(
  * - POST /api/auth/{google|github|discord}/{login|link|reauth|unlink}
  * - GET  /api/auth/{google|github|discord}/callback
  */
-export async function handleAuth(
+export async function handleAuth(request: Request, env: Env, options?: AuthRuntimeOptions): Promise<Response> {
+  try {
+    return await routeAuth(request, env, options);
+  } catch (error) {
+    // Account deletion may have committed during the provider round trip.
+    if (!/ACCOUNT_DELETED|FOREIGN KEY constraint failed/i.test(String(error))) throw error;
+    return respondActionError(request, new URL(request.url), 401, "session_changed", "/");
+  }
+}
+
+async function routeAuth(
   request: Request,
   env: Env,
   options?: AuthRuntimeOptions,

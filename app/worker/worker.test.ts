@@ -1262,6 +1262,29 @@ function makeBackupBytes(length: number, seed: number): Uint8Array {
 }
 
 describe("Complete account deletion (POST /api/account/delete)", () => {
+  it("bounds both cleanup queues and rotates failed final sweeps behind other accounts", async () => {
+    const h = createHarness();
+    const now = h.getNow();
+    const insert = h.db.sqlite.prepare("INSERT INTO account_deletions VALUES (?, ?, ?, ?)");
+    for (let i = 1; i <= 5; i++) {
+      insert.run("pending-" + i, i, i, null);
+      insert.run("done-" + i, i, i, i);
+    }
+    const calls: string[] = [];
+    const result = await runCleanupBatch(h.env, h.mockDeleteBackup, {
+      now, batchSize: 100,
+      deleteAccountBackupsBatch: async (_, owner) => {
+        calls.push(owner);
+        if (owner === "done-1") throw new Error("Transient outage");
+        return { deletedBackups: 0, deletedRevisions: 0, hasMore: false };
+      },
+    });
+    expect(calls).toEqual(["pending-1", "pending-2", "done-1", "done-2"]);
+    expect(result.accountDeletionsFailed).toBe(1);
+    expect(h.db.sqlite.prepare("SELECT completed_at, updated_at FROM account_deletions WHERE account_id='done-1'").get())
+      .toEqual({ completed_at: null, updated_at: now });
+  });
+
   it("uses indexes for account_deletions queues and auth_oauth_states account lookup", () => {
     const db = new SqliteD1Database(ALL_DB_MIGRATIONS_SQL);
     const explain = (sql: string) =>

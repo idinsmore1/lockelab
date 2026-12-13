@@ -40,7 +40,9 @@ interface ExpiredCandidateRow {
   deleted_at: number;
 }
 
-const MAX_BATCH_SIZE = 100;
+// Workers Free allows 50 D1 calls. Budget six fixed queries (including auth
+// pruning), twelve account cleanup calls and at most three per expired run.
+const MAX_BATCH_SIZE = 10;
 
 /**
  * Runs one small bounded cleanup batch across `env.DB` and `env.BACKUPS`:
@@ -92,6 +94,7 @@ export async function runCleanupBatch(
     `SELECT owner_id, run_id
      FROM runs
      WHERE purging_at IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM account_deletions WHERE account_id = runs.owner_id)
      ORDER BY purging_at ASC
      LIMIT ?`,
   )

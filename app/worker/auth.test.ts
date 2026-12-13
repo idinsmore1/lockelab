@@ -95,6 +95,7 @@ class FakeD1Database {
     this.sqlite.exec("PRAGMA foreign_keys = ON;");
     this.sqlite.exec(RUNS_MIGRATION_SQL);
     this.sqlite.exec(AUTH_MIGRATION_SQL);
+    this.sqlite.exec(readFileSync(path.resolve(import.meta.dirname, "../migrations/0004_account_deletions.sql"), "utf8"));
   }
 
   prepare(sql: string): FakeD1PreparedStatement {
@@ -1896,6 +1897,22 @@ describe("Phase 6 worker authentication", () => {
     ).toBe(accountId);
   });
 
+  it("immediately rejects a session awaiting batched account cleanup", async () => {
+    const db = new FakeD1Database();
+    const env = makeEnv(db);
+    const now = 1_770_000_000_000;
+    const { mockFetch, jwksCache } = await createMockProviderFetch({ googleSub: "deleted-owner" }, () => now);
+    const options: AuthRuntimeOptions = { fetch: mockFetch, now: () => now, jwksCache };
+    const jar = new CookieJar();
+    await runOAuthFlow({ env, jar, provider: "google", action: "login", options });
+    const request = new Request(ORIGIN + "/api/runs", { headers: { Cookie: jar.header() } });
+    const owner = await authenticateFresh(request, env, options);
+    expect(owner).toBeTruthy();
+    db.sqlite.prepare("INSERT INTO account_deletions VALUES (?, ?, ?, NULL)").run(owner!, now, now);
+    expect(await authenticate(request, env, options)).toBeNull();
+    expect(await authenticateFresh(request, env, options)).toBeNull();
+  });
+
   it("enforces reauth security: same account, linked provider, no auto-create/switch, and no marker spoofing", async () => {
     const db = new FakeD1Database();
     const env = makeEnv(db);
@@ -1931,6 +1948,20 @@ describe("Phase 6 worker authentication", () => {
     // Sign in Account A with Google
     const jarA = new CookieJar();
     await runOAuthFlow({ env, jar: jarA, provider: "google", action: "login", options });
+    const staleLogout = await handleAuth(new Request(ORIGIN + "/api/auth/logout", {
+      method: "POST", headers: { Origin: ORIGIN, Cookie: jarA.header(), "X-LockeLab-Account": "another" },
+    }), env, options);
+    expect(staleLogout.status).toBe(401);
+    expect(staleLogout.headers.get("set-cookie")).toBeNull();
+    // A tab rendered before an account switch cannot modify the newer session.
+    for (const path of ["google/reauth", "google/unlink", "github/link"]) {
+      const response = await handleAuth(new Request(ORIGIN + "/api/auth/" + path, {
+        method: "POST", headers: { Origin: ORIGIN, Cookie: jarA.header(), "Sec-Fetch-Site": "same-origin" },
+        body: new URLSearchParams({ accountId: "different-account" }),
+      }), env, options);
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({ error: "session_changed" });
+    }
     const acctA = await authenticate(
       new Request(`${ORIGIN}/api/runs`, { headers: { Cookie: jarA.header() } }),
       env,
