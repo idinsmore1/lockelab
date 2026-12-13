@@ -61,6 +61,23 @@
   },
   // Named preview environment used by `wrangler d1 migrations apply <DB> --remote --env preview`.
   "env": {
+    // The deployment generator uses these same bindings for the named test Preview.
+    "test": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "lockelab-db-test",
+          "database_id": "18de06a8-67d5-4803-b952-bd0f76a434d4",
+          "migrations_dir": "./migrations"
+        },
+        {
+          "binding": "BACKUPS",
+          "database_name": "lockelab-backups-test",
+          "database_id": "d51f4d6d-52da-4e6c-818d-470c08342ff4",
+          "migrations_dir": "./backup-migrations"
+        }
+      ]
+    },
     "preview": {
       "vars": {
         "CLOUD_ENABLED": "false",

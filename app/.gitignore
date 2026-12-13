@@ -7,3 +7,4 @@
 .env*
 !.env.example
 /wrangler.dev.generated.json
+/wrangler.test.generated.json
