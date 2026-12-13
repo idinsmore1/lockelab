@@ -683,6 +683,31 @@ describe("Feature gates (CLOUD_ENABLED, WRITES_ENABLED, BACKUPS_ENABLED)", () =>
 });
 
 describe("Tracker runs contract, concurrency, idempotency, validation, and isolation", () => {
+  it("charges original bytes for compressed runs and rolls back an over-budget update", async () => {
+    const h = createHarness();
+    const put = (id: string, revision: number, note: string) => h.call(makeRequest("/api/runs/" + id, {
+      method: "PUT", account: "acct-1",
+      body: { run: makeRun(id, { note }), revision, requestId: id + "-" + revision },
+    }));
+    const db = h.db.sqlite;
+    const usage = () => db.prepare("SELECT bytes, runs FROM tracker_usage").get();
+    const big = "x".repeat(500_000);
+    for (let i = 0; i < 8; i++) expect((await put("run-" + i, 0, big)).status).toBe(200);
+    expect((await put("small", 0, "ok")).status).toBe(200);
+    expect(db.prepare("SELECT count(*) AS n FROM runs WHERE typeof(run_json)='blob'").get()).toEqual({ n: 8 });
+    const before = usage();
+    const denied = await put("small", 1, big);
+    expect(denied.status).toBe(413);
+    expect(await denied.json()).toMatchObject({ code: "TRACKER_CAPACITY" });
+    expect(usage()).toEqual(before);
+    expect(db.prepare("SELECT revision, typeof(run_json) AS format FROM runs WHERE run_id='small'").get())
+      .toEqual({ revision: 1, format: "text" });
+    expect((await put("run-0", 1, "short")).status).toBe(200);
+    expect((await put("small", 1, big)).status).toBe(200);
+    const get = await h.call(makeRequest("/api/runs/small", { account: "acct-1" }));
+    expect(await get.json()).toEqual({ revision: 2, run: makeRun("small", { note: big }) });
+  });
+
   it("supports create (revision 0), update, SHA-256 extraction, optimistic locking, and idempotent retries", async () => {
     const h = createHarness();
 

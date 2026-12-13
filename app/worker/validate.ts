@@ -97,7 +97,7 @@ function checkSafeJsonTree(root: unknown): string | null {
 }
 
 export type ValidatedRunResult =
-  | { ok: true; runJson: string; acceptedHash: string | null }
+  | { ok: true; runJson: string; runBytes: Uint8Array<ArrayBuffer>; acceptedHash: string | null }
   | { ok: false; error: string };
 
 /**
@@ -179,16 +179,16 @@ export function validateRunPayload(raw: unknown, expectedRunId: string): Validat
   }
 
   const runJson = JSON.stringify(raw);
-  const byteLength = new TextEncoder().encode(runJson).byteLength;
-  if (byteLength > MAX_RUN_BODY_BYTES) {
+  const runBytes = new TextEncoder().encode(runJson);
+  if (runBytes.length > MAX_RUN_BODY_BYTES) {
     return { ok: false, error: `Serialized run exceeds ${MAX_RUN_BODY_BYTES} byte limit.` };
   }
 
-  return { ok: true, runJson, acceptedHash };
+  return { ok: true, runJson, runBytes, acceptedHash };
 }
 
 export type ValidatedPutBody =
-  | { ok: true; revision: number; requestId: string; runJson: string; acceptedHash: string | null }
+  | { ok: true; revision: number; requestId: string; runJson: string; runBytes: Uint8Array<ArrayBuffer>; acceptedHash: string | null }
   | { ok: false; error: string };
 
 export function validatePutBody(body: unknown, expectedRunId: string): ValidatedPutBody {
@@ -211,6 +211,7 @@ export function validatePutBody(body: unknown, expectedRunId: string): Validated
     revision,
     requestId,
     runJson: runResult.runJson,
+    runBytes: runResult.runBytes,
     acceptedHash: runResult.acceptedHash,
   };
 }

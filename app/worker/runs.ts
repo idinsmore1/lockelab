@@ -1,4 +1,4 @@
-import { readTrackerJson } from "./trackerStorage";
+import { readTrackerJson, storeTrackerJson } from "./trackerStorage";
 import { errorResponse, jsonResponse, readBoundedJson } from "./http";
 import {
   type BackupModule,
@@ -211,8 +211,8 @@ export async function putRun(
   const validated = validatePutBody(parsed.value, runId);
   if (!validated.ok) return errorResponse(400, validated.error, "INVALID_RUN_PAYLOAD");
 
-  const { revision, requestId, runJson, acceptedHash } = validated;
-  const hashBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(runJson));
+  const { revision, requestId, runJson, runBytes, acceptedHash } = validated;
+  const hashBytes = await crypto.subtle.digest("SHA-256", runBytes);
   const digest = Array.from(new Uint8Array(hashBytes), b => b.toString(16).padStart(2, "0")).join("");
 
   const priorRequest = await lookupRequestRecord(env, ownerId, requestId);
@@ -222,6 +222,8 @@ export async function putRun(
     const body: RunWriteResponse = { revision: replay.resultRevision };
     return jsonResponse(200, body);
   }
+
+  const stored = await storeTrackerJson(runJson, runBytes);
 
   // revision === 0 is create-only.
   if (revision === 0) {
@@ -251,7 +253,7 @@ export async function putRun(
           `INSERT INTO runs
             (owner_id, run_id, revision, run_json, accepted_hash, created_at, updated_at, deleted_at, purging_at, last_request_id)
            VALUES (?, ?, 1, ?, ?, ?, ?, NULL, NULL, ?)`,
-        ).bind(ownerId, runId, runJson, acceptedHash, now, now, requestId),
+        ).bind(ownerId, runId, stored, acceptedHash, now, now, requestId),
         env.DB.prepare(
           `INSERT INTO run_requests
             (owner_id, request_id, run_id, op, expected_revision, result_revision, created_at, payload_hash)
@@ -306,7 +308,7 @@ export async function putRun(
          SET run_json = ?, accepted_hash = ?, revision = ?, updated_at = ?, last_request_id = ?
          WHERE owner_id = ? AND run_id = ? AND revision = ?
            AND deleted_at IS NULL AND purging_at IS NULL`,
-      ).bind(runJson, acceptedHash, nextRevision, now, requestId, ownerId, runId, revision),
+      ).bind(stored, acceptedHash, nextRevision, now, requestId, ownerId, runId, revision),
       env.DB.prepare(
         `INSERT INTO run_requests
           (owner_id, request_id, run_id, op, expected_revision, result_revision, created_at, payload_hash)

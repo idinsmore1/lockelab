@@ -163,10 +163,26 @@ try {
   const aliceBytes = Buffer.concat([deterministicBytes(1, 262_144), Buffer.alloc(262_144), Buffer.alloc(122)]);
   const aliceDigest = sha256Hex(aliceBytes);
   const aliceRun = makeRun("run-test", "Test", aliceDigest);
+  for (let i = 0; i < 60; i++) {
+    const locationId = "route-" + i;
+    aliceRun.encounters[locationId] = {
+      locationId, encounterId: sha256Hex(locationId).slice(0, 32), outcome: "caught",
+      pokemonSlug: "species-" + i, nickname: "Pokémon " + i, level: i + 3, status: "boxed",
+      deathNote: "", caughtAt: new Date(1700000000000 + i * 789342).toISOString(),
+    };
+  }
   const createBody = JSON.stringify({ run: aliceRun, revision: 0, requestId: "create" });
 
   assert.deepEqual(await (await sendAs(alice, runPath, { method: "PUT", body: createBody })).json(), { revision: 1 });
   assert.deepEqual(await (await sendAs(alice, runPath, { method: "PUT", body: createBody })).json(), { revision: 1 });
+  const storage = await db.prepare(
+    "SELECT typeof(run_json) AS format, length(run_json) AS stored, bytes FROM runs JOIN tracker_usage USING (owner_id) WHERE owner_id='alice'"
+  ).first();
+  assert.equal(storage.format, "blob");
+  assert.equal(storage.bytes, Buffer.byteLength(JSON.stringify(aliceRun)));
+  assert.ok(storage.stored < storage.bytes);
+  assert.deepEqual(await (await sendAs(alice, runPath)).json(), { run: aliceRun, revision: 1 });
+  console.log("60-encounter tracker storage", storage);
   await expectErrorCode(
     alice,
     runPath,
