@@ -690,98 +690,6 @@ export function DamageCalcWorkspace({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          {sides.map(({ side, state }) => {
-            const moves = side === "player" ? matchup.playerMoves : matchup.opponentMoves;
-            return (
-              <div key={side} className="rounded-xl border border-slate-200 bg-white shadow-xs p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className={`truncate text-xs font-semibold ${THEME[side].text}`}>{state.label} → {side === "player" ? opponentState.label : playerState.label}</h3>
-                  <span className="shrink-0 text-[11px] tabular-nums text-slate-400">Target HP: {side === "player" ? matchup.opponentMaxHp : matchup.playerMaxHp}</span>
-                </div>
-                {moves.length === 0 ? <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">No moves selected</p> : (
-                  <div className="space-y-1.5">
-                    {moves.map((move, idx) => {
-                      const sel = activeMoveSelection?.side === side && activeMoveSelection.index === idx;
-                      const isStatus = move.category === "status";
-                      const ko = isStatus ? "—" : move.koText;
-                      return (
-                        <div key={`${side}-${move.moveSlug}-${move.slotIndex}`} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:flex-nowrap ${sel ? `${THEME[side].group} ring-1` : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50"}`}>
-                          <div className="flex min-w-0 flex-1 items-center gap-1">
-                            <button type="button" aria-pressed={sel} onClick={() => setSelectedMoveKey({ side, index: idx })} className="grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 text-left focus:outline-none">
-                              <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
-                              <span className="flex items-center justify-start"><TypeBadge type={move.moveType} size="xs" /></span>
-                              <span className="flex items-center justify-center"><CategoryBadge category={move.category} /></span>
-                            </button>
-                            {onOpenTab && <button type="button" title={`View ${move.moveName}`} onClick={() => onOpenTab("move", move.moveSlug, move.moveName)} className="shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600"><ExternalLink className="h-3 w-3" /></button>}
-                          </div>
-                          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0">
-                            <div className="flex w-10 shrink-0 items-center justify-center">
-                              {isStatus ? <span className="select-none text-[11px] text-slate-400/50" aria-hidden="true">—</span> : (
-                                <button type="button" aria-pressed={move.isCrit} title={`Toggle critical hit for ${move.moveName}`} onClick={() => { toggleMoveCrit(side, move.slotIndex); setSelectedMoveKey({ side, index: idx }); }} className={`w-full cursor-pointer rounded border px-1.5 py-0.5 text-center text-[10px] font-semibold transition ${move.isCrit ? "border-amber-400 bg-amber-100 text-amber-900 shadow-2xs" : "border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-slate-800"}`}>Crit</button>
-                              )}
-                            </div>
-                            <button type="button" onClick={() => setSelectedMoveKey({ side, index: idx })} className="ml-auto flex cursor-pointer items-center gap-2 text-right focus:outline-none sm:ml-0">
-                              <span className="w-[98px] shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">{move.minPercent}% – {move.maxPercent}%</span>
-                              <span
-                                title={ko !== "—" ? ko : undefined}
-                                className={`flex h-8 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border px-2 text-center font-semibold ${getKoBadgeCls(ko, side)}`}
-                              >
-                                <span
-                                  className={`line-clamp-3 break-words ${
-                                    ko.length <= 18
-                                      ? "text-[10px] leading-tight"
-                                      : ko.length <= 32
-                                        ? "text-[9px] leading-[1.1]"
-                                        : "text-[8px] leading-[1.05]"
-                                  }`}
-                                >
-                                  {ko}
-                                </span>
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3 py-2 text-[var(--ce-header-text)] shadow-xs">
-          {activeMoveSelection ? (
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[var(--ce-header-text)]">{activeMoveSelection.result.fullDesc}</span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">{activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP</span>
-              </div>
-              {(activeMoveSelection.result.recoilText || activeMoveSelection.result.recoveryText || (activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1)) && (
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  {activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1 && <span className="rounded bg-white/10 px-1.5 py-0.5 font-medium text-[var(--ce-header-text)]">{activeMoveSelection.result.hits}-hit move</span>}
-                  {activeMoveSelection.result.recoilText && <span className="text-amber-200">Recoil: {activeMoveSelection.result.recoilText}</span>}
-                  {activeMoveSelection.result.recoveryText && <span className="text-emerald-200">Recovery: {activeMoveSelection.result.recoveryText}</span>}
-                </div>
-              )}
-              <div className="break-words font-mono text-[11px] leading-relaxed text-[var(--ce-header-muted)]">Rolls: ({activeMoveSelection.result.rolls.join(", ")})</div>
-            </div>
-          ) : <div className="text-xs text-[var(--ce-header-muted)]">Select a move above or configure movesets below to inspect damage rolls.</div>}
-        </div>
-      </div>
-
-      <div className="space-y-2 xl:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
-          <div className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}><Zap className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{speedBadge.text}</span></div>
-          <button type="button" onClick={() => setMobileFieldOpen((o) => !o)} aria-expanded={mobileFieldOpen} className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${mobileFieldOpen || activeFieldModifierCount > 0 ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}>
-            <span>Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFieldOpen ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-        {mobileFieldOpen && fieldPanel}
-      </div>
-
       <div role="tablist" aria-label="Calculator side" className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:hidden">
         {sides.map(({ side, state }) => {
           const entry = bundle.pokemon[state.pokemonSlug];
@@ -900,6 +808,98 @@ export function DamageCalcWorkspace({
           )}
           {activeTrainer?.notes?.trim() && <div aria-label="Trainer battle notes" className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-2.5 py-2 text-xs text-amber-950"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" /><p className="leading-relaxed">{activeTrainer.notes}</p></div>}
         </section>
+      </div>
+
+      <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {sides.map(({ side, state }) => {
+            const moves = side === "player" ? matchup.playerMoves : matchup.opponentMoves;
+            return (
+              <div key={side} className="rounded-xl border border-slate-200 bg-white shadow-xs p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className={`truncate text-xs font-semibold ${THEME[side].text}`}>{state.label} → {side === "player" ? opponentState.label : playerState.label}</h3>
+                  <span className="shrink-0 text-[11px] tabular-nums text-slate-400">Target HP: {side === "player" ? matchup.opponentMaxHp : matchup.playerMaxHp}</span>
+                </div>
+                {moves.length === 0 ? <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">No moves selected</p> : (
+                  <div className="space-y-1.5">
+                    {moves.map((move, idx) => {
+                      const sel = activeMoveSelection?.side === side && activeMoveSelection.index === idx;
+                      const isStatus = move.category === "status";
+                      const ko = isStatus ? "—" : move.koText;
+                      return (
+                        <div key={`${side}-${move.moveSlug}-${move.slotIndex}`} className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition sm:flex-nowrap ${sel ? `${THEME[side].group} ring-1` : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50"}`}>
+                          <div className="flex min-w-0 flex-1 items-center gap-1">
+                            <button type="button" aria-pressed={sel} onClick={() => setSelectedMoveKey({ side, index: idx })} className="grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-x-2 text-left focus:outline-none">
+                              <span className="truncate font-semibold text-slate-800">{move.moveName}</span>
+                              <span className="flex items-center justify-start"><TypeBadge type={move.moveType} size="xs" /></span>
+                              <span className="flex items-center justify-center"><CategoryBadge category={move.category} /></span>
+                            </button>
+                            {onOpenTab && <button type="button" title={`View ${move.moveName}`} onClick={() => onOpenTab("move", move.moveSlug, move.moveName)} className="shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600"><ExternalLink className="h-3 w-3" /></button>}
+                          </div>
+                          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0">
+                            <div className="flex w-10 shrink-0 items-center justify-center">
+                              {isStatus ? <span className="select-none text-[11px] text-slate-400/50" aria-hidden="true">—</span> : (
+                                <button type="button" aria-pressed={move.isCrit} title={`Toggle critical hit for ${move.moveName}`} onClick={() => { toggleMoveCrit(side, move.slotIndex); setSelectedMoveKey({ side, index: idx }); }} className={`w-full cursor-pointer rounded border px-1.5 py-0.5 text-center text-[10px] font-semibold transition ${move.isCrit ? "border-amber-400 bg-amber-100 text-amber-900 shadow-2xs" : "border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-slate-800"}`}>Crit</button>
+                              )}
+                            </div>
+                            <button type="button" onClick={() => setSelectedMoveKey({ side, index: idx })} className="ml-auto flex cursor-pointer items-center gap-2 text-right focus:outline-none sm:ml-0">
+                              <span className="w-[98px] shrink-0 text-right font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-slate-700">{move.minPercent}% – {move.maxPercent}%</span>
+                              <span
+                                title={ko !== "—" ? ko : undefined}
+                                className={`flex h-8 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-full border px-2 text-center font-semibold ${getKoBadgeCls(ko, side)}`}
+                              >
+                                <span
+                                  className={`line-clamp-3 break-words ${
+                                    ko.length <= 18
+                                      ? "text-[10px] leading-tight"
+                                      : ko.length <= 32
+                                        ? "text-[9px] leading-[1.1]"
+                                        : "text-[8px] leading-[1.05]"
+                                  }`}
+                                >
+                                  {ko}
+                                </span>
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3 py-2 text-[var(--ce-header-text)] shadow-xs">
+          {activeMoveSelection ? (
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[var(--ce-header-text)]">{activeMoveSelection.result.fullDesc}</span>
+                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">{activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP</span>
+              </div>
+              {(activeMoveSelection.result.recoilText || activeMoveSelection.result.recoveryText || (activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1)) && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  {activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1 && <span className="rounded bg-white/10 px-1.5 py-0.5 font-medium text-[var(--ce-header-text)]">{activeMoveSelection.result.hits}-hit move</span>}
+                  {activeMoveSelection.result.recoilText && <span className="text-amber-200">Recoil: {activeMoveSelection.result.recoilText}</span>}
+                  {activeMoveSelection.result.recoveryText && <span className="text-emerald-200">Recovery: {activeMoveSelection.result.recoveryText}</span>}
+                </div>
+              )}
+              <div className="break-words font-mono text-[11px] leading-relaxed text-[var(--ce-header-muted)]">Rolls: ({activeMoveSelection.result.rolls.join(", ")})</div>
+            </div>
+          ) : <div className="text-xs text-[var(--ce-header-muted)]">Select a move above or configure movesets below to inspect damage rolls.</div>}
+        </div>
+      </div>
+
+      <div className="space-y-2 xl:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
+          <div className={`inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${speedBadge.classes}`}><Zap className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{speedBadge.text}</span></div>
+          <button type="button" onClick={() => setMobileFieldOpen((o) => !o)} aria-expanded={mobileFieldOpen} className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${mobileFieldOpen || activeFieldModifierCount > 0 ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}>
+            <span>Field{activeFieldModifierCount > 0 ? ` (${activeFieldModifierCount})` : ""}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileFieldOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        {mobileFieldOpen && fieldPanel}
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_256px_minmax(0,1fr)]">
