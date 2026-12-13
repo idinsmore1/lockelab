@@ -21,18 +21,27 @@ Omit `--tailscale` for Mac-only testing with two separate browser profiles. No p
 
 Export anything you want to keep before pressing Ctrl+C. This stops the private route and discards both test databases. Each launch creates a new account and pairing PIN. Browser storage and downloads can survive shutdown. Use private browsing or dedicated test profiles for isolation.
 
-Run `bun scripts/dev_cloud_smoke.mjs` for two synthetic sessions, or append `--tailscale` to run the second through the private HTTPS URL. Stop the interactive server first. Both modes passed locally with a byte-for-byte synthetic 524,410-byte transfer. This checks the API and transport. A physical phone and emulator are still needed to verify the mobile file picker and export flow.
+Run `bun scripts/dev_cloud_smoke.mjs` for two synthetic sessions, or append `--tailscale` to run the second through the private HTTPS URL. Only the Tailscale variant needs the interactive Tailscale route stopped. The default smoke server uses port 5176, configurable with `LOCKELAB_SMOKE_PORT`. Both modes passed locally with a byte-for-byte synthetic 524,410-byte transfer. This checks the API and transport. A physical phone and emulator are still needed to verify the mobile file picker and export flow.
 
-## Local evidence
+## Automated release gate
 
-Run these commands from the app directory after installing dependencies and building game data with `bun run build:data`.
+From the worktree root, with Bun, uv, PokeAPI data and Chrome installed, run
 
-- Both `bun run typecheck` and `bun run typecheck:worker` passed. `bun run test` passed 410 tests in 40 files. OAuth tests use simulated provider endpoints and signed test tokens.
-- `bun run build` and a Vite build with both cloud flags enabled passed. Vite reports a large damage calculator chunk.
-- `bun scripts/e2e_verify.ts` passed in Chrome with no page or console errors. The second import uses the same filename and changes inventory and money without changing the Pokémon. The already-mounted editor showed the new amount.
-- `bun scripts/sync_devices.ts` exercised the sync engine in two Chrome profiles against a simulated revision API. It covered opt-in, offline edits across reload, merge, deletion, recovery and account isolation.
-- `bun scripts/worker_smoke.mjs` used a synthetic session and two temporary D1 databases in Miniflare. It verified session pinning, conditional writes, request replay, gzip backup, deletion, restoration and byte equality. Each sampled indexed lookup read one row and wrote zero. The sample databases occupied 106,496 and 307,200 bytes. This measures local database allocation, not production CPU or daily traffic.
-- `bun scripts/backup_capacity.ts` checked SQLite allocation and quota rollback. In one run, 1,024 synthetic files of 2 KiB each took 4,575,232 bytes of additional pages for 2,097,152 bytes of payload. Allocation varies with insertion order.
+```sh
+uv run lockelab build --all
+uv run lockelab build renegade-platinum-demo
+cd app
+bun install --frozen-lockfile
+bun run test:release
+```
+
+Set `CHROME_BIN` if Chrome is outside the usual macOS path or Linux PATH. CI runs the same integration stages with `--integration-only` after type checks and unit tests. A failure blocks both deploy jobs. The runner executes stages sequentially to limit concurrent memory use. Temporary builds, browser profiles and databases are disposable. The interactive Tailscale server can stay open.
+
+- The [fixture suite](synthetic-saves.md) verifies import, editor writes and backup recovery. Run `bun scripts/check_save.ts platinum "/path/to/copy.dsv"` for an optional private check of a real file. This checks supported backup sizes and edits only in memory. It reports sizes and results without names.
+- Static and cloud-enabled production builds exercise Chrome desktop and narrow viewports, guest network isolation, same-name save replacement, editor refresh and service worker API cache exclusion. Local test login must remain hidden. OAuth unit tests use simulated providers.
+- `bun scripts/sync_devices.ts` exercises two isolated Chrome profiles and a second tab against a simulated revision API. It covers IndexedDB reloads, independent edits, conflicting choices and stale resolutions, unenrollment, account collisions, recovery and Web Locks contention.
+- `bun scripts/worker_smoke.mjs` exercises the Worker with disposable D1 databases. It checks account isolation, expiration, conditional writes, quota exhaustion, deletion, seven-day cleanup, recovery and feature switches. `bun scripts/backup_capacity.ts` measures local SQLite allocation.
+- `bun scripts/dev_cloud_smoke.mjs --editor` combines local login, browser-managed test files, an editor write followed by an in-game save simulation, automatic updates, backup retrieval from another session, rollback review, sign-out and local retention. These tests do not grant native disk permissions or access real emulator files.
 
 ## Limits and tradeoffs
 

@@ -98,6 +98,11 @@ jobs:
         working-directory: app
         run: bun run build
 
+      - name: Verify synthetic saves, production UI, offline sync and local Worker
+        timeout-minutes: 12
+        working-directory: app
+        run: bun run test:release --integration-only
+
   deploy-production:
     needs: verify
     if: github.ref == 'refs/heads/main'
