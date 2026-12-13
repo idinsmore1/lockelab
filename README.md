@@ -22,7 +22,7 @@ Typical Nuzlocke runs mean constantly bouncing between a tracker, Bulbapedia/Ser
 | **ROM Hack Support**        | Hardcoded lists or duplicated databases       | **Inheritable TOML overlays** (`extends = "platinum"`) that patch only what changed, plus a Kingler Calc `SETDEX` importer                                   |
 | **Save Files**              | Manual entry after every play session         | **Import and link your emulator save** — party, boxes, and progress sync into the tracker, plus a built-in save editor                                       |
 | **Speed & Privacy**         | Account walls or slow per-page server lookups | **Local-first, no account required** — once you pick a game, its compiled JSON bundle loads into memory for instant lookups; runs live in your browser. Sign-in is optional, only for cloud sync |
-| **Sprites & Polish**        | Generic modern icons everywhere               | **Generation-accurate sprites** (including Gen-specific bosses, Totems, and Titans), 12 themes (4 light / 8 dark), and full keyboard navigation              |
+| **Sprites & Polish**        | Generic modern icons everywhere               | **Generation-accurate sprites** (including Gen-specific bosses and Totems), 12 themes (4 light / 8 dark), and full keyboard navigation              |
 
 ---
 
@@ -111,7 +111,7 @@ You can also convert existing Kingler Calc `SETDEX` trainer files straight into 
 
 ## Supported Games
 
-LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus **4 pre-compiled ROM hack editions**—each with routes, encounters, bosses, and trainers. New runs can be started for Gen 1–7 and the ROM hacks. Gen 8–9 are hidden from new runs for now, but existing runs for them still open and can be exported:
+LockeLab supports **28 mainline Pokémon games across Generations 1–7** plus **3 ROM hacks** (Radical Red includes a Hardcore edition)—each with routes, encounters, bosses, and trainers:
 
 | Gen           | Games                                                                         |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -122,8 +122,6 @@ LockeLab ships with **34 mainline Pokémon games across Generations 1–9** plus
 | **Gen 5**     | Black, White, Black 2, White 2                                                |
 | **Gen 6**     | X, Y, Omega Ruby, Alpha Sapphire                                              |
 | **Gen 7**     | Sun, Moon, Ultra Sun, Ultra Moon                                              |
-| **Gen 8**     | Sword, Shield, Brilliant Diamond, Shining Pearl                               |
-| **Gen 9**     | Scarlet, Violet                                                               |
 | **ROM Hacks** | Renegade Platinum, Radical Red (v4.1), Radical Red (v4.1 Hardcore), Run & Bun |
 
 ---
@@ -134,11 +132,11 @@ Planned features and upcoming milestones for LockeLab:
 
 - **Cloud sync out of beta** — finish the rollout of cross-device run sync and emulator save backups on lockelab.app.
 
-- **Gen 8–9 new runs** — bring Sword/Shield, BDSP, and Scarlet/Violet back to new run creation once sync and save support are solid.
+- **Gen 8–9 support** — add Sword, Shield, Brilliant Diamond, Shining Pearl, Scarlet, and Violet once sync and save support are solid.
 
 - **LockeLab Stats workspace** — a dedicated view alongside **Tracker** and **Calc** where all of your runs are archived for cross-run history, trends, and analysis.
 
-- **Popular ROM hacks built in** — pre-compiled, ready-to-play overlays for community-favorite ROM hacks alongside the mainline catalog.
+- **More popular ROM hacks built in** — pre-compiled, ready-to-play overlays for more community-favorite ROM hacks, joining Renegade Platinum, Radical Red, and Run & Bun.
 
 ---
 
