@@ -7,7 +7,8 @@ import { build } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { migrateLocal } from "./migrate_local.mjs";
 
-const local = "http://127.0.0.1:5174";
+const localPort = process.argv.includes("--smoke") ? 5176 : 5174;
+const local = `http://127.0.0.1:${localPort}`;
 const port = 8443;
 const origins = new Map([[new URL(local).host, local]]);
 const tailscale = Bun.which("tailscale") || "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
@@ -125,7 +126,7 @@ try {
   await migrateLocal(db, await mf.getD1Database("BACKUPS"));
   await db.prepare("INSERT INTO accounts(id) VALUES (?)").bind(account).run();
   server = Bun.serve({
-    hostname:"127.0.0.1", port:5174, maxRequestBodySize: 528384,
+    hostname:"127.0.0.1", port:localPort, maxRequestBodySize: 528384,
     async fetch(req) {
       const origin = origins.get(req.headers.get("host"));
       if (!origin) return new Response(null,{status:403});

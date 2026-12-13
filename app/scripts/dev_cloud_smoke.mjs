@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
-const host = "http://127.0.0.1:5174";
+const host = "http://127.0.0.1:5176";
 const tail = process.argv.includes("--tailscale");
-const child = Bun.spawn(["bun","scripts/dev_cloud.mjs",...(tail ? ["--tailscale"] : [])], {stdout:"pipe",stderr:"inherit"});
+const child = Bun.spawn(["bun","scripts/dev_cloud.mjs","--smoke",...(tail ? ["--tailscale"] : [])], {stdout:"pipe",stderr:"inherit"});
 try {
   let code;
   let output = "";
@@ -53,6 +53,21 @@ try {
   const fileName = editor ? "yellow.sav" : "test.dsv";
   const hash = createHash("sha256").update(bytes).digest("hex");
   const run = {id:"test-run",gameId:editor ? "yellow" : "platinum",name:"Test",createdAt:new Date().toISOString(),rules:[],encounters:{},beatenTrainers:{},lastSave:{hash,fileName,byteLength:bytes.length,acceptedAt:new Date().toISOString()}};
+  if (editor) {
+    // Seed the same tracker records a real import would have, so re-linking has zero diff.
+    const { loadTestBundle } = await import("../src/data/testBundle");
+    const { parseSaveBuffer } = await import("../src/data/save/detect");
+    const { buildSaveSyncPlan, applySaveSyncPlan } = await import("../src/data/save/reconcile");
+    const bundle = loadTestBundle(run.gameId);
+    const parsed = parseSaveBuffer(Uint8Array.from(bytes).buffer, fileName);
+    const fingerprint = run.lastSave;
+    delete run.lastSave;
+    const options = { syncBadges:true, includeBoxes:true, graveBoxIndex:null, fingerprint };
+    Object.assign(run, applySaveSyncPlan(run, buildSaveSyncPlan(parsed, bundle, run, options), {fingerprint}, bundle));
+    const repeat = buildSaveSyncPlan(parsed, bundle, run, options);
+    assert.equal(repeat.addedCount + repeat.updatedCount, 0);
+    assert.equal(repeat.requiresReview, false);
+  }
   const path = "runs/test-run";
   assert.equal((await mac(path,"PUT",JSON.stringify({run,revision:0,requestId:"create"}),{"content-type":"application/json"})).status,200);
   assert.equal((await (await phone(path)).json()).run.name,"Test");
@@ -61,7 +76,8 @@ try {
   assert.equal(upload.status,200);
   assert.equal((await phone(backup,"HEAD")).headers.get("X-Backup-Sha256"),hash);
   assert.deepEqual(gunzipSync(Buffer.from(await (await phone(backup)).arrayBuffer())),bytes);
-  if (editor) await (await import("./cloud_editor_check")).verifyCloudEditor(host,code);
+  if (editor) await (await import("./cloud_editor_check")).verifyCloudEditor(host,code,bytes);
+  if (editor) assert.equal((await (await mac(path)).json()).revision, 1, "Linking must not edit the cloud run");
   assert.equal((await phone("auth/logout","POST")).status,200);
   assert.equal((await phone("runs")).status,401);
   assert.equal((await mac("runs")).status,200);

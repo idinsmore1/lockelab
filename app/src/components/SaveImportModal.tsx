@@ -57,6 +57,7 @@ export interface SaveImportModalProps {
   hasDraft?: boolean;
   onDownloadDraft?: () => void;
   onDiscardDraft?: () => void;
+  onLinkMatchingFile?: (handle: FileSystemFileHandleLike) => void;
   onAcceptSave: (payload: AcceptedImportPayload) => void;
   onCreateSeparateRun?: (separateRun: RunState, payload: AcceptedImportPayload) => void;
   onClose: () => void;
@@ -90,6 +91,7 @@ export function SaveImportModal({
   onPickNativeCandidate,
   onDropSaveCandidate,
   hasDraft, onDownloadDraft, onDiscardDraft,
+  onLinkMatchingFile,
   onAcceptSave,
   onCreateSeparateRun,
   onClose,
@@ -286,6 +288,9 @@ export function SaveImportModal({
   const isChangedFile = Boolean(
     staged && (!currentKnownHash || staged.sha256 !== currentKnownHash),
   );
+  // Linking an identical file grants local access without replaying tracker changes.
+  const matchingHandle = staged?.handle && !isChangedFile && staged.sha256 === run.lastSave?.hash &&
+    !initialFile && onLinkMatchingFile ? staged.handle : null;
   const effectiveRollbackAction = decisions.rollbackAction;
   const validation = syncPlan ? validateSaveSyncDecisions(syncPlan, decisions) : { valid:false, error:null };
   const canConfirm = Boolean(
@@ -304,11 +309,12 @@ export function SaveImportModal({
 
   const latestPlan = useRef(syncPlan);
   latestPlan.current = syncPlan;
-  const handleConfirmSync = async (): Promise<void> => {
+  const handleConfirmSync = async (linkOnly = false): Promise<void> => {
     const mod = saveModuleRef.current;
-    if (!syncPlan || !mod || !staged || staged.runId !== run.id || !canConfirm) return;
+    if (!syncPlan || !mod || !staged || staged.runId !== run.id || hasDraft || isParsing ||
+        staged.baseRevision !== currentRevision || (linkOnly ? !matchingHandle : !canConfirm)) return;
 
-    if (staged.handle && effectiveRollbackAction !== "keep-current") {
+    if (staged.handle && (linkOnly || effectiveRollbackAction !== "keep-current")) {
       const requestId = parseRequestIdRef.current;
       setIsParsing(true);
       try {
@@ -322,6 +328,17 @@ export function SaveImportModal({
         setError("The linked file changed or became unavailable. Choose it again to review the latest save.");
         return;
       } finally { setIsParsing(false); }
+    }
+    if (linkOnly && matchingHandle && onLinkMatchingFile) {
+      if (acceptedSave) {
+        onLinkMatchingFile(matchingHandle);
+      } else {
+        onAcceptSave({
+          ...staged, updatedRun: null, summaryLabel: `Linked ${staged.fileName} on this device.`,
+        });
+      }
+      onClose();
+      return;
     }
     const fingerprint = {
       hash: staged.sha256,
@@ -386,12 +403,12 @@ export function SaveImportModal({
       maxWidthClass="max-w-2xl"
       escapeOptions={{ exclusive: true }}
       footer={
-        <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             <span>Parsed 100% locally in your browser</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onClose}
@@ -399,11 +416,21 @@ export function SaveImportModal({
             >
               Cancel
             </button>
-            {syncPlan && staged && (
+            {matchingHandle && (
+              <button
+                type="button"
+                disabled={hasDraft || isParsing || isRevisionSuperseded}
+                onClick={() => void handleConfirmSync(true)}
+                className={`rounded-lg bg-[var(--ce-accent)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+              >
+                Link Local File
+              </button>
+            )}
+            {syncPlan && staged && (!matchingHandle || hasTrackerChanges || syncPlan.requiresReview) && (
               <button
                 type="button"
                 disabled={!canConfirm}
-                onClick={handleConfirmSync}
+                onClick={() => void handleConfirmSync()}
                 className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -470,7 +497,7 @@ export function SaveImportModal({
             </p>
             {restored ? (
               <p className="mt-1 max-w-md wrap-anywhere text-xs text-slate-600">
-                {acceptedSave.fileName} matches this run. Choose another file only if you have a newer save.
+                {acceptedSave.fileName} matches this run. {canUseNativePicker ? "Choose your local copy to watch it for changes, or import a newer save." : "You can also import a newer save."}
               </p>
             ) : <p className="mt-1 max-w-md text-xs text-slate-500">
               Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks), Gen 6–7 (3DS decrypted{" "}
@@ -489,7 +516,7 @@ export function SaveImportModal({
                 className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>{restored ? "Choose another save" : "Choose Save File"}</span>
+                <span>{restored ? "Choose Local Save" : "Choose Save File"}</span>
               </button>
               <SaveFileGuide game={bundle} />
             </div>
@@ -596,10 +623,10 @@ export function SaveImportModal({
             </div>
           )}
 
-          {!hasTrackerChanges && !isChangedFile && (
+          {(matchingHandle || (!hasTrackerChanges && !isChangedFile)) && (
             <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-              <span>This file matches your currently accepted save byte for byte.</span>
+              <span>This file matches your current save. {matchingHandle ? "Link Local File keeps your tracker unchanged." : canUseNativePicker && !staged.handle ? "Use the file picker to grant access for Auto-sync." : ""}</span>
             </div>
           )}
 

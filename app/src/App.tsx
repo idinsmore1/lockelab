@@ -1002,6 +1002,11 @@ function WorkspaceShell({
             hasDraft={hasEditorDraft}
             onDownloadDraft={handleDownloadDraftCopy}
             onDiscardDraft={() => editorDraftControllerRef.current?.discardDraftAndLoadLatest()}
+            onLinkMatchingFile={(handle) => {
+              commitLinkedSaveFile(handle);
+              saveMonitor.resumeWatchingCurrentHandle();
+              onShowToast("info", `Linked ${handle.name} on this device. Tracker unchanged.`);
+            }}
             onAcceptSave={handleAcceptImportSave}
             onCreateSeparateRun={handleCreateSeparateRunFromSave}
             onClose={closeOverlay}

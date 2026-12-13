@@ -751,7 +751,9 @@ export function useSaveMonitor({
       statusDetail = `Auto-sync paused after reload — reconnect "${lastLinkedFileName}" or import manually.`;
     } else {
       status = "paused_no_file";
-      statusDetail = "Auto-sync is on — link a save file to start watching locally.";
+      statusDetail = run.lastSave
+        ? "Save synced. Choose the local file once to let this browser watch for changes."
+        : "Auto-sync is on — link a save file to start watching locally.";
     }
   } else if (otherTabSyncing) {
     status = "other_tab";

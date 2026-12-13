@@ -354,11 +354,11 @@ export function SaveEditorWorkspace({
   );
 
   const loadPickedSaveFile = useCallback(
-    async (file: File, linkAction: EditorLinkAction) => {
+    async (file: File, linkAction: EditorLinkAction, restore?: { hash?: string; cancelled: () => boolean }) => {
       const reqId = (loadRequestIdRef.current += 1);
       const targetRunId = runIdRef.current;
       const isStale = (): boolean =>
-        reqId !== loadRequestIdRef.current || runIdRef.current !== targetRunId;
+        reqId !== loadRequestIdRef.current || runIdRef.current !== targetRunId || Boolean(restore?.cancelled());
 
       setIsLoading(true);
       setError(null);
@@ -374,6 +374,10 @@ export function SaveEditorWorkspace({
         const snap = mod.inspectSaveBufferForEditor(bytes, file.name, ctx);
         const sha256 = await computeSha256Hex(bytes);
         if (isStale()) return;
+        if (restore?.hash && restore.hash !== sha256) {
+          setError("Your linked file has changed. Review it in Sync Save before editing.");
+          return;
+        }
         if (acceptedSave && acceptedSave.sha256 !== sha256 &&
             !window.confirm("Use this save in the editor? This replaces the active file link. Unsaved editor changes will be discarded.")) return;
         setSnapshot(snap);
@@ -473,12 +477,15 @@ export function SaveEditorWorkspace({
 
   // If no accepted save exists in memory yet, fall back to reading the linked file once on mount.
   useEffect(() => {
-    if (acceptedSave || !linkedFileName || snapshot || run.lastSave) return;
+    if (acceptedSave || !linkedFileName || snapshot) return;
     let cancelled = false;
     void onReadLinkedFile().then(
       (file) => {
         if (!cancelled && file && !acceptedSaveRef.current) {
-          void loadPickedSaveFile(file, { kind: "keep" });
+          void loadPickedSaveFile(file, { kind: "keep" }, {
+            hash: run.lastSave?.hash,
+            cancelled: () => cancelled || Boolean(acceptedSaveRef.current),
+          });
         }
       },
       (err: unknown) => {
@@ -490,7 +497,7 @@ export function SaveEditorWorkspace({
     return () => {
       cancelled = true;
     };
-  }, [acceptedSave, linkedFileName, loadPickedSaveFile, onReadLinkedFile, snapshot]);
+  }, [acceptedSave, linkedFileName, loadPickedSaveFile, onReadLinkedFile, run.lastSave?.hash, snapshot]);
 
   useEffect(() => {
     if (!statusNotice) return;

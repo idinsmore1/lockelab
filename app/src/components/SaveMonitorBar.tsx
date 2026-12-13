@@ -51,7 +51,7 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
   paused_no_file: {
     badge: "border-amber-200 bg-amber-50/70 text-amber-900",
     dot: "bg-amber-500",
-    label: "Paused · No file linked",
+    label: "Local file needed",
   },
   paused_reconnect: {
     badge: "border-amber-200 bg-amber-50 text-amber-900",

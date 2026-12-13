@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import assert from "node:assert/strict";
 import { CdpClient, launchChrome } from "./e2e_verify";
 
-export async function verifyCloudEditor(host: string, code: string) {
+export async function verifyCloudEditor(host: string, code: string, bytes: Uint8Array) {
   const chrome = await launchChrome();
   const cdp = await CdpClient.connect(chrome.wsUrl);
   try {
@@ -17,7 +17,7 @@ export async function verifyCloudEditor(host: string, code: string) {
         if (await evaluate(expression)) return;
         await Bun.sleep(100);
       }
-      throw new Error(label + ": " + await evaluate("document.body.innerText.slice(0,650)"));
+      throw new Error(label + ": " + await evaluate("document.querySelector(\"details\")?.textContent ?? document.body.innerText.slice(-1300)"));
     }
     const click = (label:string) => waitFor(`(() => {
       const b = [...document.querySelectorAll("button")].find(el => el.offsetWidth && el.textContent.trim()===${JSON.stringify(label)});
@@ -58,6 +58,43 @@ export async function verifyCloudEditor(host: string, code: string) {
         await waitFor('document.body.innerText.includes("Enable backups")', "Device pause");
       }
     }
+    // Use a real, persistable Chromium file handle. Only the OS picker is stubbed.
+    await click("Tracker");
+    await evaluate(`document.querySelector('[aria-label="Local save file monitoring"] [role="switch"]').click()`);
+    await click("Link Save File");
+    await waitFor('document.body.innerText.includes("Cloud save loaded")', "Matching cloud file");
+    const writeFile = `(async () => {
+      const dir = await navigator.storage.getDirectory();
+      const file = await dir.getFileHandle("local.sav", {create:true});
+      const writer = await file.createWritable();
+      await writer.write(Uint8Array.from(atob("${Buffer.from(bytes).toString("base64")}"), c=>c.charCodeAt(0)));
+      await writer.close();
+      window.showOpenFilePicker = async () => [file];
+      return true;
+    })()`;
+    assert.equal(await evaluate(writeFile), true);
+    await click("Choose Local Save");
+    await waitFor('document.body.textContent.includes("Link Local File")', "Link identical save");
+    await evaluate(`(async () => {
+      const [file] = await showOpenFilePicker();
+      const writer = await file.createWritable({keepExistingData:true});
+      await writer.write(new Uint8Array([123,45,67]));
+      await writer.close();
+    })()`);
+    await click("Link Local File");
+    await waitFor('document.body.innerText.includes("The linked file changed")', "Changed file rejected");
+    assert.equal(await evaluate(writeFile), true);
+    await click("Pick another");
+    await click("Link Local File");
+    const watching = `document.body.innerText.includes('Watching "local.sav" locally')`;
+    await waitFor(watching, "Watching matching local file");
+    await cdp.send("Page.reload", {}, sessionId);
+    await Bun.sleep(400);
+    await waitFor(watching, "Persistent link after reload");
+    await click("Editor");
+    await click("Trainer & Badges");
+    await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Linked money");
+    console.log("Verified identical-file linking, stale-file rejection and local editor reload.");
     console.log("Cloud save loaded through Sync Save and direct Editor after reload, once per page.");
   } finally {
     cdp.close();
