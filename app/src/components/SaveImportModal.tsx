@@ -195,10 +195,10 @@ export function SaveImportModal({
   // Reset or hydrate staged candidate when modal opens/closes or run changes.
   useEffect(() => {
     parseRequestIdRef.current += 1;
+    setIsParsing(false);
     if (!isOpen) {
       setShowBackups(false);
       setStaged(null);
-      setIsParsing(false);
       setError(null);
       setDecisions({});
       setGraveBoxIndex(null);
@@ -247,15 +247,24 @@ export function SaveImportModal({
   }, [staged, parsed, bundle, run, syncBadges, includeBoxes, graveBoxIndex, saveModLoaded]);
 
   const handleChooseFileClick = async (): Promise<void> => {
+    if (isParsing) return;
     if (canUseNativePicker) {
+      // The previous preview stays visible during selection. Freeze it until the
+      // picker cancels or handleCandidateFile takes ownership of the next request.
+      const requestId = ++parseRequestIdRef.current;
+      const targetRunId = runIdRef.current;
+      const active = () => requestId === parseRequestIdRef.current &&
+        isOpenRef.current && runIdRef.current === targetRunId;
+      setIsParsing(true);
       try {
         const picked = await onPickNativeCandidate();
-        if (picked) await handleCandidateFile(picked.file, picked.handle);
-        return;
+        if (picked && active()) await handleCandidateFile(picked.file, picked.handle);
       } catch (err) {
-        setPickerError(pickerFailureMessage(err));
-        return;
+        if (active()) setPickerError(pickerFailureMessage(err));
+      } finally {
+        if (active()) setIsParsing(false);
       }
+      return;
     }
     fileInputRef.current?.click();
   };
@@ -568,6 +577,7 @@ export function SaveImportModal({
             <button
               type="button"
               onClick={() => void handleChooseFileClick()}
+              disabled={isParsing}
               className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />

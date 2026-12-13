@@ -117,7 +117,17 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await click("Link Local File");
     await waitFor('document.body.innerText.includes("The linked file changed")', "Changed file rejected");
     assert.equal(await evaluate(writeFile), true);
+    await evaluate(`(() => {
+      const pick = window.showOpenFilePicker;
+      window.showOpenFilePicker = () => new Promise(resolve => {
+        window.finishPick = () => resolve(pick());
+      });
+    })()`);
     await click("Pick another");
+    await waitFor(`typeof window.finishPick === "function" &&
+      [...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Link Local File" && b.disabled)`,
+      "Previous link cannot be accepted during selection");
+    await evaluate("window.finishPick()");
     await click("Link Local File");
     const watching = `document.body.innerText.includes('Watching "local.sav" locally')`;
     await waitFor(watching, "Watching matching local file");
