@@ -11,6 +11,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import { deepStrictEqual } from "node:assert";
 import { threeDS } from "./synthetic/three_ds";
 import { buildYellowSave } from "../src/data/save/yellowFixture";
 import { tmpdir } from "node:os";
@@ -55,6 +56,7 @@ function readGlobalHeaders(rootDir: string): Record<string, string> {
 
 const apiRequests: string[] = [];
 let probeCount = 0;
+let testSession: { accountId: string; providers: string[]; freshUntil: number } | null = null;
 function startStaticServer(rootDir: string) {
   const globalHeaders = readGlobalHeaders(rootDir);
   return Bun.serve({
@@ -65,7 +67,13 @@ function startStaticServer(rootDir: string) {
       if (url.pathname.startsWith("/api/")) {
         apiRequests.push(req.method + " " + url.pathname);
         if (url.pathname === "/api/auth/session") {
-          return Response.json({ accountId: null, providers: [] }, { headers: { "Cache-Control": "no-store" } });
+          return Response.json(testSession ?? { accountId: null, providers: [] }, { headers: { "Cache-Control": "no-store" } });
+        }
+        if (testSession && url.pathname === "/api/runs" && req.method === "GET") return Response.json({ runs: [] });
+        if (testSession && url.pathname === "/api/account/delete" && req.method === "POST" &&
+            req.headers.get("X-LockeLab-Account") === testSession.accountId) {
+          testSession = null;
+          return Response.json({ ok: true });
         }
         if (url.pathname === "/api/runs/probe") {
           return Response.json({ sequence: ++probeCount });
@@ -483,6 +491,18 @@ async function main() {
       await waitFor(bodyHas("Route 201"), "Returned to encounters");
     });
 
+    if (process.argv.includes("--cloud")) {
+      await step("2c. Header account access and branded sign-in", async () => {
+        await evalPage(`document.querySelector('header button[aria-label="Sign in"]').click()`);
+        await waitFor(bodyHas("Sign in to LockeLab"), "Sign-in drawer");
+        const count = process.argv.includes("--github-only") ? 1 : 3;
+        await waitFor(`document.querySelectorAll('[role="dialog"] form[action$="/login"] button svg').length === ${count}`, "Local provider logos");
+        assert(!await evalPage(`!!document.querySelector('form[action="/api/local/login"]')`), "No PIN in account drawer");
+        await evalPage(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+        await waitFor(`!${bodyHas("Sign in to LockeLab")}`, "Drawer closed");
+      });
+    }
+
     // 3. Navigating to LocationView (wild encounters table)
     await step("3. Navigating to LocationView (wild encounters table)", async () => {
       const clickedRoute = await evalPage<boolean>(`(() => {
@@ -757,6 +777,61 @@ async function main() {
           return responses.join(",") === "1,2";
         })()`);
         assert(result, "API responses must come from the network");
+      });
+    }
+
+    if (process.argv.includes("--cloud") && !process.argv.includes("--github-only")) {
+      await step("12. Account onboarding, reauthentication and deletion in an isolated profile", async () => {
+        testSession = { accountId: "qa-account", providers: ["github"], freshUntil: 1 };
+
+        // The previous scenario linked an OPFS save. Use a separate run so the
+        // local watcher cannot legitimately import new encounters during login.
+        const guest = await evalPage<string>(`(() => {
+          const data = JSON.parse(localStorage.getItem("lockelab:runs:v1"));
+          data.runs[0].id = data.activeRunId = "local-only-account-test";
+          data.runs[0].name = "Phone local only";
+          data.runs[0].rules = ["first-encounter"];
+          const value = JSON.stringify(data);
+          localStorage.setItem("lockelab:runs:v1", value);
+          return value;
+        })()`);
+        const openAccount = async () => {
+          await waitFor(`!!document.querySelector('header button[aria-label="Account"]')`, "Account trigger");
+          await evalPage(`document.querySelector('header button[aria-label="Account"]').click()`);
+          await waitFor(bodyHas("Manage account"), "Account menu");
+          await clickButtonByText("Manage account", "header");
+          await waitFor(bodyHas("Delete cloud account"), "Account data controls");
+        };
+        await cdp.send("Page.reload", {}, sessionId);
+        await Bun.sleep(400);
+        await waitFor('!!document.getElementById("cloud-first-signin-title")', "First sign-in");
+        assert(!await evalPage(`!!document.querySelector('[aria-labelledby="cloud-first-signin-title"] input:checked')`), "No automatic enrollment");
+        await clickButtonByText("Local only", '[role="dialog"]');
+        await openAccount();
+        await waitFor(`!!document.querySelector('form[action="/api/auth/google/link"] button:enabled')`, "Link enabled");
+        await evalPage(`document.querySelector('form[action="/api/auth/google/link"] button').click()`);
+        await waitFor(`document.querySelector('form[action="/api/auth/github/reauth"] input[name="linkProvider"]')?.value === "google"`, "Link intent preserved");
+        await clickButtonByText("Cancel", '[aria-labelledby="reauth-title"]');
+        testSession.freshUntil = Date.now() + 600000;
+        await cdp.send("Page.reload", {}, sessionId);
+        await Bun.sleep(400);
+        await openAccount();
+        await waitFor(`[...document.querySelectorAll('button:enabled')].some(b=>b.textContent==='Delete cloud account')`, "Fresh account");
+        await clickButtonByText("Delete cloud account");
+        await waitFor(`[...document.querySelectorAll('button:disabled')].some(b=>b.textContent==='Permanently delete')`, "Confirmation required");
+        await evalPage(`(() => {
+          const input = [...document.querySelectorAll("label")].find(el => el.textContent.includes("Type DELETE")).querySelector("input");
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"DELETE");
+          input.dispatchEvent(new Event("input", {bubbles:true}));
+          window.alert = () => {};
+        })()`);
+        const beforeDelete = await evalPage<string>('localStorage.getItem("lockelab:runs:v1")');
+        await clickButtonByText("Permanently delete");
+        await waitFor(`!!document.querySelector('header button[aria-label="Sign in"]')`, "Signed out on deletion");
+        const afterDelete = await evalPage<string>('localStorage.getItem("lockelab:runs:v1")');
+        assert(testSession === null && guest, "Test account deleted");
+        deepStrictEqual(JSON.parse(afterDelete), JSON.parse(guest));
+        assert(beforeDelete === afterDelete, "Local-only runs unchanged on account deletion");
       });
     }
 

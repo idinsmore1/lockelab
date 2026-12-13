@@ -218,6 +218,16 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     assert.equal((await evaluate(remote)).revision, 3);
     await click("Cancel");
     await click("Tracker");
+    await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
+    await click("Manage backups");
+    await waitFor('document.querySelector("details[open] summary")?.textContent.includes("Emulator backup")', "Account menu opens active backup");
+    await click("Done");
+    await evaluate(`document.querySelector('header button[aria-label="Account"]').click()`);
+    await click("Manage account");
+    await click("Export synced runs");
+    await waitFor('document.body.innerText.includes("Export ready")', "Cloud JSON export");
+    await evaluate(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+    await waitFor('!document.body.innerText.includes("Export synced runs")', "Account drawer closed");
     await click("Settings");
     const enrollment = `document.querySelector('[aria-label="Disable cloud sync for Test"]')`;
     await waitFor(`Boolean(${enrollment})`, "Enrollment control");
