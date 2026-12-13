@@ -48,7 +48,7 @@ function getDotColorClass(group: "core" | "research" | "calc" | "editor"): strin
 function renderDestinationIcon(dest: MobileSwipeDestination, className = "h-3.5 w-3.5 shrink-0"): ReactElement {
   if (dest.kind === "calc") return <Calculator className={className} aria-hidden="true" />;
   if (dest.kind === "editor") return <FilePenLine className={className} aria-hidden="true" />;
-  return renderTabIcon(dest.tab.kind, className, dest.tab.label);
+  return renderTabIcon(dest.tab.kind, className);
 }
 
 /**

@@ -102,7 +102,6 @@ export interface TabDescriptor {
   label: string;
 }
 
-export const RUN_TAB: TabDescriptor = { id: "run", kind: "run", slug: "", label: "Run" };
 export const ENCOUNTERS_TAB: TabDescriptor = { id: "run", kind: "run", slug: "", label: "Encounters" };
 export const BOSSES_TAB: TabDescriptor = { id: "bosses", kind: "bosses", slug: "", label: "Bosses" };
 export const ROSTER_TAB: TabDescriptor = { id: "roster", kind: "roster", slug: "", label: "Roster" };

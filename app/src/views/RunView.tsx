@@ -1,10 +1,9 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
 import { Dna, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
-import { BossesSection } from "../components/BossesSection";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
 import {
-  getDisplayedBossEntries, hasDefeatedChampion, type DerivedDexIndex,
+  hasDefeatedChampion, type DerivedDexIndex,
 } from "../data/dex";
 import { getNextEvolutions } from "../data/evolutions";
 import { normalizeSlug } from "../data/format";
@@ -27,7 +26,6 @@ export interface RunViewProps {
   onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
-  onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onAddCustomLocation: (location: CustomLocation) => void;
   onRemoveCustomLocation: (locationId: string) => void;
   onOpenHallOfFame?: () => void;
@@ -338,17 +336,13 @@ function AddLocationPanel({
   );
 }
 
-/** Primary run overview tab: summary header, rules badges, boss progression grid, and encounter log. */
+/** Primary encounters tab: summary header, champion banner, and encounter log. */
 function RunViewImpl({
-  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
+  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
-  const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
-  const showAllBosses = settings.showLeagueBosses;
-  const showStoryBattles = settings.showStoryBattles;
-  const showBossesInline = settings.unifiedRunTab;
-  const isParallel = showBossesInline && settings.runLayout === "parallel";
+  const { isCompact } = useSettingsStore();
 
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -486,7 +480,6 @@ function RunViewImpl({
       });
   }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
 
-  const displayedBosses = useMemo(() => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }), [bundle, dexIndex, run, showAllBosses, showStoryBattles]);
   const evolveTarget = useMemo(() => {
     if (!evolveLocationId) return null;
     const record = run.encounters[evolveLocationId];
@@ -527,24 +520,15 @@ function RunViewImpl({
         </section>
       )}
 
-      <div className={isParallel && displayedBosses.length > 0 ? `grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.85fr)] lg:grid-cols-[minmax(0,1.4fr)_minmax(255px,0.85fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] md:items-start ${isCompact ? "gap-3" : "gap-4 xl:gap-5"}` : isCompact ? "space-y-3" : "space-y-6"}>
-        {showBossesInline && (
-          <BossesSection
-            bundle={bundle} dexIndex={dexIndex} run={run} displayedBosses={displayedBosses}
-            showAllBosses={showAllBosses} showStoryBattles={showStoryBattles} isCompact={isCompact} isParallel={isParallel}
-            onToggleLeague={setShowLeagueBosses} onToggleStory={setShowStoryBattles} onOpenTab={onOpenTab} onToggleTrainerBeaten={onToggleTrainerBeaten}
-          />
-        )}
-
-        <Card compact={isCompact} className={isParallel ? "min-w-0 md:order-1 md:p-4" : ""}>
-          <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-            <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Encounters</h2>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              <SearchFilterBar
-                value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
-                ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
-                inputClassName={`transition ${isParallel ? "sm:w-36 xl:w-44 xl:focus:w-52" : "sm:w-44 sm:focus:w-56"}`}
-              />
+      <Card compact={isCompact}>
+        <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
+          <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Encounters</h2>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <SearchFilterBar
+              value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
+              ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
+              inputClassName="transition sm:w-44 sm:focus:w-56"
+            />
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button" onClick={() => setIsAddingLocation((p) => !p)}
@@ -626,8 +610,7 @@ function RunViewImpl({
               </tbody>
             </table>
           </div>
-        </Card>
-      </div>
+      </Card>
 
       {(evolveTarget || (setModalLocationId && run.encounters[setModalLocationId])) && (
         <Suspense fallback={null}>

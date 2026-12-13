@@ -3,9 +3,9 @@ import type { WalkthroughShortcutAction } from "../components/KeyboardShortcutsM
 import type { WorkspaceMode } from "../components/TopBar";
 import {
   BOSSES_TAB,
+  ENCOUNTERS_TAB,
   HALL_OF_FAME_TAB,
   ROSTER_TAB,
-  RUN_TAB,
   type TabDescriptor,
   type TabKind,
 } from "../types/run";
@@ -29,7 +29,7 @@ export interface UseAppShortcutsOptions {
   onNotifyWalkthrough: (action: WalkthroughShortcutAction) => void;
 }
 
-const PINNED_TAB_IDS = new Set([RUN_TAB.id, BOSSES_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
+const PINNED_TAB_IDS = new Set([ENCOUNTERS_TAB.id, BOSSES_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
 const INPUT_TAGS = new Set(["input", "textarea", "select"]);
 
 export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
@@ -115,9 +115,9 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
         case "escape":
           return fire("shortcuts", o.onOpenShortcuts);
         case "e":
-          return switchTab(RUN_TAB.id, "run");
+          return switchTab(ENCOUNTERS_TAB.id, "run");
         case "b":
-          return switchTab(tabs.some((t) => t.id === BOSSES_TAB.id) ? BOSSES_TAB.id : RUN_TAB.id, "bosses");
+          return switchTab(BOSSES_TAB.id, "bosses");
         case "r":
           return switchTab(ROSTER_TAB.id, "roster");
         case "t":
