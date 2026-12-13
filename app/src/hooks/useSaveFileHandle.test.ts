@@ -109,6 +109,19 @@ describe("staged save file picking without mutating active links", () => {
     expect(await pickSaveFileCandidateFromWindow(abortWin)).toBeNull();
   });
 
+  it("preserves the picker receiver and accepts a one-time File without claiming a link", async () => {
+    const file = new File(["test"], "platinum.dsv");
+    const win = {
+      async showOpenFilePicker() {
+        expect(this).toBe(win);
+        return [file];
+      },
+    };
+    expect(await pickSaveFileCandidateFromWindow(win as unknown as Window)).toEqual({
+      file, fileName: file.name, handle: null,
+    });
+  });
+
   it("reports supportsFileSystemAccess=false on browsers without persistent file access", () => {
     const safariLikeWin = {} as unknown as Window;
     expect(supportsFileSystemAccess(safariLikeWin)).toBe(false);

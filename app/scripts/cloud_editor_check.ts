@@ -60,9 +60,31 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     }
     // Use a real, persistable Chromium file handle. Only the OS picker is stubbed.
     await click("Tracker");
-    await evaluate(`document.querySelector('[aria-label="Local save file monitoring"] [role="switch"]').click()`);
+    const toggle = `document.querySelector('[aria-label="Local save file monitoring"] [role="switch"]')`;
+    await evaluate(`(() => {
+      window.picks = 0;
+      window.manualPicks = 0;
+      document.addEventListener("click", e => {
+        if (e.target.matches('input[type="file"]')) { window.manualPicks++; e.preventDefault(); }
+      }, true);
+      window.showOpenFilePicker = async () => {
+        window.picks++;
+        return [{getFile: async () => { throw new DOMException("Denied", "NotAllowedError"); }}];
+      };
+    })()`);
     await click("Link Save File");
+    await waitFor('document.body.innerText.includes("blocked file access")', "Denied link explained");
+    assert.equal(await evaluate(`${toggle}.getAttribute("aria-checked")`), "false");
+    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,0]);
+    await click("Import Manually");
+    await click("Choose Local Save");
+    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,1]);
+    await click("Cancel");
+    await click("Sync Save");
     await waitFor('document.body.innerText.includes("Cloud save loaded")', "Matching cloud file");
+    await click("Choose Local Save");
+    await waitFor('document.body.innerText.includes("Import a copy")', "Explicit fallback");
+    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [2,1]);
     const writeFile = `(async () => {
       const dir = await navigator.storage.getDirectory();
       const file = await dir.getFileHandle("local.sav", {create:true});
@@ -88,12 +110,37 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await click("Link Local File");
     const watching = `document.body.innerText.includes('Watching "local.sav" locally')`;
     await waitFor(watching, "Watching matching local file");
+    await click("Unlink");
+    await cdp.send("Page.reload", {}, sessionId);
+    await Bun.sleep(400);
+    await waitFor(`${toggle}?.getAttribute("aria-checked") === "false"`, "Unlinked after reload");
+    assert.equal(await evaluate(writeFile), true);
+    await evaluate(`(() => {
+      const pick = window.showOpenFilePicker;
+      window.picks = 0;
+      window.showOpenFilePicker = () => { window.picks++; return pick(); };
+      ${toggle}.click();
+    })()`);
+    await waitFor(watching, "Direct local link from the synced fingerprint");
+    assert.equal(await evaluate("window.picks"), 1);
+    assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/backup")).length'), 0);
     await cdp.send("Page.reload", {}, sessionId);
     await Bun.sleep(400);
     await waitFor(watching, "Persistent link after reload");
     await click("Editor");
     await click("Trainer & Badges");
     await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Linked money");
+    await evaluate(`(() => {
+      window.manualPicks = 0;
+      document.addEventListener("click", e => {
+        if (e.target.matches('input[type="file"]')) { window.manualPicks++; e.preventDefault(); }
+      }, true);
+      window.showOpenFilePicker = async () => { throw new DOMException("Blocked", "SecurityError"); };
+    })()`);
+    await click("Switch File");
+    await waitFor('document.body.innerText.includes("Import a copy")', "Editor fallback");
+    assert.equal(await evaluate("window.manualPicks"), 0);
+    await waitFor(watching, "Failed editor switch preserves previous link");
     console.log("Verified identical-file linking, stale-file rejection and local editor reload.");
     console.log("Cloud save loaded through Sync Save and direct Editor after reload, once per page.");
   } finally {

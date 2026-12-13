@@ -13,6 +13,7 @@ import { createSaveTabCoordinator, type SaveTabCoordinator } from "../data/save/
 import type { ParsedSaveFile } from "../data/save/types";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
+import { pickerFailureMessage } from "./useSaveFileHandle";
 import type {
   FileSystemFileHandleLike,
   SaveHandlePermissionStatus,
@@ -180,6 +181,7 @@ export function useSaveMonitor({
   useEffect(() => {
     const coord = coordinatorRef.current;
     return () => {
+      checkEpochRef.current += 1;
       coord?.dispose();
     };
   }, []);
@@ -205,6 +207,7 @@ export function useSaveMonitor({
   useEffect(() => {
     if (!linkedHandle || !linkedFileName) return;
     setLastLinkedFileName(linkedFileName);
+    setErrorMessage(null);
     setPermissionLostMessage(null);
     setFileMissingMessage(null);
     const pref = rememberLinkedSave(run.id, linkedFileName, canUseNativePicker);
@@ -565,72 +568,76 @@ export function useSaveMonitor({
 
   const reconnect = useCallback(async (): Promise<void> => {
     setErrorMessage(null);
-    // 1) Try one-click permission re-grant on a locally stored handle first.
-    if (!pausedAfterActiveDownload) {
-      const restored = await onReconnectStoredHandle();
-      if (restored) {
-        setPermissionLostMessage(null);
-        setFileMissingMessage(null);
-        setPausedAfterActiveDownload(false);
-        saveMonitorPref(run.id, {
-          lastLinkedFileName: restored.name,
-          pausedAfterActiveDownload: false,
-        });
-        latestRef.current.onNotify?.("info", `Reconnected "${restored.name}".`);
-        return;
-      }
-    }
-
-    // 2) Otherwise let the player pick the file to link & review before accepting.
-    try {
-      const picked = await onPickCandidateFile();
-      if (!picked) return;
-      const mod = (saveModRef.current ??= await import("../data/save"));
-      const sizeError = mod.getSaveFileSizeError(picked.file.size, picked.fileName);
-      if (sizeError) {
-        setErrorMessage(sizeError);
-        return;
-      }
-      const bytes = new Uint8Array(await picked.file.arrayBuffer());
-      const sha256 = await computeSha256Hex(bytes);
-      const parsed = mod.parseSaveBuffer(toExactArrayBuffer(bytes), picked.fileName);
-
-      // If the reconnected file matches the already-accepted bytes, just restore the link immediately!
-      const currentAccepted = lifecycleStore.getAcceptedSave(run.id);
-      if (currentAccepted && currentAccepted.sha256 === sha256 && picked.handle) {
-        onCommitLinkedHandle(picked.handle);
-        setPermissionLostMessage(null);
-        setFileMissingMessage(null);
-        setPausedAfterActiveDownload(false);
-        saveMonitorPref(run.id, {
-          lastLinkedFileName: picked.fileName,
-          pausedAfterActiveDownload: false,
-        });
-        latestRef.current.onNotify?.("info", `Reconnected "${picked.fileName}" — save matches active run.`);
-        return;
-      }
-
-      // Otherwise open the review modal with this staged candidate (without mutating link until accepted).
+    const revision = lifecycleStore.getRevision(run.id);
+    const epoch = ++checkEpochRef.current;
+    const stale = () => checkEpochRef.current !== epoch || latestRef.current.run.id !== run.id ||
+      latestRef.current.run.lastSave?.hash !== run.lastSave?.hash ||
+      lifecycleStore.getRevision(run.id) !== revision || latestRef.current.linkedHandle !== linkedHandle;
+    const resume = (name: string) => {
       setPermissionLostMessage(null);
       setFileMissingMessage(null);
+      setPausedAfterActiveDownload(false);
+      setEnabledState(true);
+      saveMonitorPref(run.id, { enabled: true, lastLinkedFileName: name, pausedAfterActiveDownload: false });
+      latestRef.current.onNotify?.("info", `Linked "${name}" on this device.`);
+    };
+
+    // Never follow a failed permission request with a second, unsolicited picker.
+    if (!pausedAfterActiveDownload && storedHandleFileName && permissionStatus !== "denied") {
+      const restored = await onReconnectStoredHandle();
+      if (latestRef.current.run.id !== run.id) return;
+      if (restored) resume(restored.name);
+      else setPermissionLostMessage("Access wasn’t granted. Reconnect to try again or import manually.");
+      return;
+    }
+
+    let picked: StagedPickedSaveFile | null;
+    try {
+      picked = await onPickCandidateFile();
+    } catch (err) {
+      if (!stale()) setErrorMessage(pickerFailureMessage(err));
+      return;
+    }
+    if (!picked || stale()) return;
+    try {
+      const mod = (saveModRef.current ??= await import("../data/save"));
+      if (stale()) return;
+      const sizeError = mod.getSaveFileSizeError(picked.file.size, picked.fileName);
+      if (sizeError) throw new Error(sizeError);
+      const bytes = new Uint8Array(await picked.file.arrayBuffer());
+      const sha256 = await computeSha256Hex(bytes);
+      if (stale()) return;
+      const parsed = mod.parseSaveBuffer(toExactArrayBuffer(bytes), picked.fileName);
+      const current = lifecycleStore.getAcceptedSave(run.id);
+      const matches = (current?.sha256 ?? run.lastSave?.hash) === sha256 &&
+        (!run.lastSave || run.lastSave.hash === sha256);
+      const { handle, fileName } = picked;
+      if (matches && handle && !latestRef.current.hasEditorDraft) {
+        // Re-read through the handle to catch emulator writes during selection.
+        const fresh = await handle.getFile();
+        if (fresh.size !== bytes.byteLength ||
+            await computeSha256Hex(new Uint8Array(await fresh.arrayBuffer())) !== sha256) {
+          throw new Error("The file changed while linking. Choose it again to review the latest save.");
+        }
+        if (stale() || latestRef.current.hasEditorDraft) return;
+        if (!current) {
+          latestRef.current.onCommitAutoSync({
+            fileName, bytes, sha256, parsed, handle, updatedRun: null, summaryLabel: null,
+          });
+        }
+        onCommitLinkedHandle(handle);
+        resume(fileName);
+        return;
+      }
       latestRef.current.onOpenImportWithCandidate({
-        fileName: picked.fileName,
-        bytes,
-        sha256,
-        parsed,
-        handle: picked.handle,
-        baseRevision: lifecycleStore.getRevision(run.id),
+        fileName, bytes, sha256, parsed, handle, baseRevision: revision,
       });
-    } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : "Could not reconnect save file.");
+    } catch (err) {
+      if (!stale()) setErrorMessage(err instanceof Error ? err.message : "Could not read this save.");
     }
   }, [
-    lifecycleStore,
-    onCommitLinkedHandle,
-    onPickCandidateFile,
-    onReconnectStoredHandle,
-    pausedAfterActiveDownload,
-    run.id,
+    lifecycleStore, linkedHandle, onCommitLinkedHandle, onPickCandidateFile, onReconnectStoredHandle,
+    pausedAfterActiveDownload, permissionStatus, run.id, run.lastSave?.hash, storedHandleFileName,
   ]);
 
   const resumeWatchingCurrentHandle = useCallback((): void => {
@@ -720,7 +727,10 @@ export function useSaveMonitor({
   if (!canUseNativePicker) {
     status = "unsupported";
     statusDetail = "This browser doesn't support persistent local save access. Use manual Sync Save.";
-  } else if (!enabled) {
+  } else if (errorMessage && !linkedHandle) {
+    status = "error";
+    statusDetail = errorMessage;
+  } else if (!enabled && !permissionLostMessage) {
     status = "off";
     statusDetail = linkedFileName
       ? `Linked to ${linkedFileName} (manual re-sync only).`
@@ -753,7 +763,7 @@ export function useSaveMonitor({
       status = "paused_no_file";
       statusDetail = run.lastSave
         ? "Save synced. Choose the local file once to let this browser watch for changes."
-        : "Auto-sync is on — link a save file to start watching locally.";
+        : "Choose a local save to start Auto-sync.";
     }
   } else if (otherTabSyncing) {
     status = "other_tab";

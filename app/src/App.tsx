@@ -90,6 +90,7 @@ type WorkspaceOverlay =
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
   | {
       kind: "saveImport";
+      manualOnly?: boolean;
       initialFile?: File | null;
       initialHandle?: FileSystemFileHandleLike | null;
       initialCandidate?: StagedImportCandidate | null;
@@ -318,7 +319,7 @@ function WorkspaceShell({
 
   const cloud = useCloud();
   const wantsSave = overlay.kind === "saveImport"
-    ? !overlay.initialFile && !overlay.initialCandidate && !overlay.initialHandle
+    ? !overlay.manualOnly && !overlay.initialFile && !overlay.initialCandidate && !overlay.initialHandle
     : workspaceMode === "editor";
   const cloudSave = useCloudSave(cloud, activeRun,
     wantsSave && !acceptedSave && !linkedHandle && !storedHandleFileName && !hasEditorDraft,
@@ -776,7 +777,7 @@ function WorkspaceShell({
                       onCheckNow={() => void saveMonitor.checkNow()}
                       onReconnect={() => void saveMonitor.reconnect()}
                       onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
-                      onOpenManualImport={openSaveImportModal}
+                      onOpenManualImport={() => setOverlay({ kind: "saveImport", manualOnly: true })}
                       onUnlink={clearLinkedSaveFile}
                       onOpenPendingReview={saveMonitor.openPendingReview}
                       onCancelPending={saveMonitor.cancelPendingCandidate}
@@ -825,7 +826,7 @@ function WorkspaceShell({
                     onCheckNow={() => void saveMonitor.checkNow()}
                     onReconnect={() => void saveMonitor.reconnect()}
                     onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
-                    onOpenManualImport={openSaveImportModal}
+                    onOpenManualImport={() => setOverlay({ kind: "saveImport", manualOnly: true })}
                     onUnlink={clearLinkedSaveFile}
                     onOpenPendingReview={saveMonitor.openPendingReview}
                     onCancelPending={saveMonitor.cancelPendingCandidate}
@@ -996,7 +997,7 @@ function WorkspaceShell({
             initialFile={overlay.initialFile ?? null}
             initialHandle={overlay.initialHandle ?? null}
             initialCandidate={overlay.initialCandidate ?? null}
-            canUseNativePicker={canUseNativePicker}
+            canUseNativePicker={canUseNativePicker && !overlay.manualOnly}
             onPickNativeCandidate={pickSaveFileCandidate}
             onDropSaveCandidate={extractSaveFileCandidateFromDrop}
             hasDraft={hasEditorDraft}

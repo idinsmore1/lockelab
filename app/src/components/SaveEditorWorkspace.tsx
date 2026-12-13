@@ -56,6 +56,7 @@ import { STAT_KEYS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import {
   downloadBinarySaveFile,
   makeBackupSaveFileName,
+  pickerFailureMessage,
   type FileSystemFileHandleLike,
   type StagedPickedSaveFile,
 } from "../hooks/useSaveFileHandle";
@@ -235,6 +236,7 @@ export function SaveEditorWorkspace({
 }: SaveEditorWorkspaceProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const saveModRef = useRef<typeof import("../data/save") | null>(null);
+  const [pickerError, setPickerError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const loadRequestIdRef = useRef(0);
   const runIdRef = useRef(run.id);
@@ -505,14 +507,15 @@ export function SaveEditorWorkspace({
     return () => window.clearTimeout(t);
   }, [statusNotice]);
 
-  const handleChooseFile = async (): Promise<void> => {
+  const handleChooseFile = async (manual = false): Promise<void> => {
     if (
       diffLines.length > 0 &&
       !window.confirm("Discard your pending save edits and open a different file?")
     ) {
       return;
     }
-    if (canUseNativePicker) {
+    setPickerError(null);
+    if (canUseNativePicker && !manual) {
       try {
         const picked = await onPickNativeCandidate();
         if (picked) {
@@ -523,8 +526,9 @@ export function SaveEditorWorkspace({
         }
         // null = user cancelled the native picker; don't pop a second file dialog.
         return;
-      } catch {
-        // fall through to standard file input
+      } catch (err) {
+        setPickerError(pickerFailureMessage(err));
+        return;
       }
     }
     fileInputRef.current?.click();
@@ -1262,16 +1266,26 @@ export function SaveEditorWorkspace({
   };
 
   const fileInputEl = (
-    <input
-      ref={fileInputRef}
-      type="file"
-      className="hidden"
-      onChange={(e: ChangeEvent<HTMLInputElement>) => {
-        const f = e.target.files?.[0];
-        e.target.value = "";
-        if (f) void loadPickedSaveFile(f, { kind: "clear" });
-      }}
-    />
+    <>
+      {pickerError && (
+        <p role="alert" className="text-sm text-amber-900">
+          {pickerError}{" "}
+          <button type="button" className="font-semibold underline" onClick={() => void handleChooseFile(true)}>
+            Import a copy
+          </button>
+        </p>
+      )}
+      <input
+        ref={fileInputRef}
+        type="file"
+        className="hidden"
+        onChange={(e: ChangeEvent<HTMLInputElement>) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void loadPickedSaveFile(f, { kind: "clear" });
+        }}
+      />
+    </>
   );
 
   if (!snapshot && cloudSave === "loading") {

@@ -8,7 +8,7 @@ import type {
 } from "../data/save";
 import { computeSha256Hex, toExactArrayBuffer } from "../data/save/hash";
 import type { AcceptedSaveRecord } from "../data/save/lifecycle";
-import type { FileSystemFileHandleLike, StagedPickedSaveFile } from "../hooks/useSaveFileHandle";
+import { pickerFailureMessage, type FileSystemFileHandleLike, type StagedPickedSaveFile } from "../hooks/useSaveFileHandle";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -97,6 +97,7 @@ export function SaveImportModal({
   onClose,
 }: SaveImportModalProps): ReactElement | null {
   const cloud = useCloud();
+  const [pickerError, setPickerError] = useState<string | null>(null);
   const [showBackups, setShowBackups] = useState(false);
   const [staged, setStaged] = useState<InternalStagedCandidate | null>(null);
   const [isParsing, setIsParsing] = useState(false);
@@ -128,6 +129,7 @@ export function SaveImportModal({
 
   const stageParsedCandidate = useCallback(
     (candidate: InternalStagedCandidate) => {
+      setPickerError(null);
       setStaged(candidate);
       setError(null);
       const grave = candidate.parsed.boxMeta.find((b) =>
@@ -250,8 +252,9 @@ export function SaveImportModal({
         const picked = await onPickNativeCandidate();
         if (picked) await handleCandidateFile(picked.file, picked.handle);
         return;
-      } catch {
-        // fallback to input
+      } catch (err) {
+        setPickerError(pickerFailureMessage(err));
+        return;
       }
     }
     fileInputRef.current?.click();
@@ -450,6 +453,14 @@ export function SaveImportModal({
       }
     >
       {cloudSave && <p role="status" className="mb-3 text-sm text-slate-700">{cloudSaveMessages[cloudSave]}</p>}
+      {pickerError && (
+        <p role="alert" className="mb-3 text-sm text-amber-900">
+          {pickerError}{" "}
+          <button type="button" className="font-semibold underline" onClick={() => fileInputRef.current?.click()}>
+            Import a copy
+          </button>
+        </p>
+      )}
       <BackupNotice run={run} onOpen={() => setShowBackups(true)} />
       <input
         ref={fileInputRef}
@@ -550,7 +561,7 @@ export function SaveImportModal({
                 <div className="text-[11px] text-slate-500">
                   {parsed.fileName} · {parsed.party.length} party · {parsed.boxes.length} boxed ·{" "}
                   {plural(parsed.badgeCount, "badge")}
-                  {!staged.handle ? " · No persistent file link" : ""}
+                  {!staged.handle ? " · Manual import only · Auto-sync unavailable" : ""}
                 </div>
               </div>
             </div>
@@ -626,7 +637,7 @@ export function SaveImportModal({
           {(matchingHandle || (!hasTrackerChanges && !isChangedFile)) && (
             <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-              <span>This file matches your current save. {matchingHandle ? "Link Local File keeps your tracker unchanged." : canUseNativePicker && !staged.handle ? "Use the file picker to grant access for Auto-sync." : ""}</span>
+              <span>This file matches your current save. {matchingHandle ? "Link Local File keeps your tracker unchanged." : canUseNativePicker && !staged.handle ? "This copy can’t be watched for changes." : ""}</span>
             </div>
           )}
 

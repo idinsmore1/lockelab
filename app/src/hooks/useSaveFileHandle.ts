@@ -213,7 +213,7 @@ export async function pickSaveFileCandidateFromWindow(
   const picker = supportsFileSystemAccess(win) ? win?.showOpenFilePicker : undefined;
   if (!picker) return null;
   try {
-    const [handle] = await picker({
+    const [handle] = await picker.call(win, {
       multiple: false,
       types: [
         {
@@ -224,6 +224,8 @@ export async function pickSaveFileCandidateFromWindow(
       excludeAcceptAllOption: false,
     });
     if (!handle) return null;
+    // Embedded browsers may expose only a one-time File.
+    if (handle instanceof File) return { file: handle, fileName: handle.name, handle: null };
     const file = await handle.getFile();
     return {
       file,
@@ -282,6 +284,13 @@ export function downloadBinarySaveFile(fileName: string, bytes: Uint8Array): voi
 export function makeBackupSaveFileName(fileName: string): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   return `${fileName}.${stamp}.bak`;
+}
+
+export function pickerFailureMessage(error: unknown): string {
+  const reason = error instanceof Error ? error.name : "";
+  return reason === "NotAllowedError" || reason === "SecurityError"
+    ? "This browser blocked file access. Allow access or import a copy without Auto-sync."
+    : "Couldn’t open a persistent file link. Try again or import a copy without Auto-sync.";
 }
 
 export function supportsFileSystemAccess(

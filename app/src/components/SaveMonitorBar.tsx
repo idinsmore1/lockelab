@@ -116,6 +116,7 @@ export function SaveMonitorBar({
   onDiscardDraftAndLoadIncoming,
 }: SaveMonitorBarProps): ReactElement {
   const style = STATUS_STYLE[status];
+  const needsLink = !linkedFileName || status === "paused_permission" || status === "paused_reconnect";
 
   return (
     <section
@@ -205,10 +206,10 @@ export function SaveMonitorBar({
             </>
           )}
 
-          {status === "paused_no_file" && canUseNativePicker && (
+          {canUseNativePicker && !linkedFileName && ["paused_no_file", "off", "error"].includes(status) && (
             <button
               type="button"
-              onClick={onOpenManualImport}
+              onClick={onReconnect}
               className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
             >
               <FileUp className="h-3 w-3" aria-hidden="true" />
@@ -253,7 +254,15 @@ export function SaveMonitorBar({
           {canUseNativePicker && (
             <label className="inline-flex items-center gap-1.5 pl-1 text-[11px] font-medium text-slate-700 select-none">
               <span>Auto-sync</span>
-              <ToggleSwitch checked={enabled} onChange={onToggleEnabled} />
+              <ToggleSwitch
+                ariaLabel="Auto-sync"
+                checked={enabled && !needsLink && status !== "error"}
+                onChange={(next) => {
+                  if (next && needsLink) onReconnect();
+                  else if (next && status === "error") onCheckNow();
+                  else onToggleEnabled(next);
+                }}
+              />
             </label>
           )}
         </div>
