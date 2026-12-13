@@ -34,6 +34,11 @@ export function lastProvider(): string | null {
   }
 }
 
+export function forgetProvider(): void {
+  try { localStorage.removeItem(LAST_PROVIDER_STORAGE_KEY); }
+  catch { /* Browser storage is optional. */ }
+}
+
 export function rememberProvider(provider: string): void {
   const normalized = normalizeProvider(provider);
   if (!normalized) return;

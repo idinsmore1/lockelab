@@ -149,7 +149,10 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               <span className="font-medium text-slate-800">7-day recovery window</span> (both continue counting toward storage during recovery). You can restore them together before expiry or confirm permanent deletion sooner; after 7 days, both are permanently removed from LockeLab cloud storage.
             </p>
             <p className="mt-2">
-              Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping cached runs, pending offline edits and queued files scoped to their original account. This cache is not encrypted by LockeLab. On a shared computer, finish syncing and clear site data after signing out to remove local copies. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
+              Manage account lets you export active cloud runs or permanently delete your LockeLab account. Account deletion revokes access and removes sign-in links, runs in recovery, active cloud runs and emulator backups without a recovery period. Local-only runs and emulator files stay on your devices. Offline copies can remain in other browsers until you clear their site data.
+            </p>
+            <p className="mt-2">
+              This browser remembers your last sign-in provider to help you choose it next time. Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping cached runs, pending offline edits and queued files scoped to their original account. This cache is not encrypted by LockeLab. On a shared computer, finish syncing and clear site data after signing out to remove local copies. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
             </p>
           </section>
           <section>

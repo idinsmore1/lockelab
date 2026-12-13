@@ -23,6 +23,7 @@ import {
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
   type DerivedDexIndex,
 } from "./data/dex";
+import { forgetProvider, lastProvider, providerLabel, rememberProvider } from "./sync/ProviderBrand";
 import { authErrorMessage } from "./sync/authError";
 import { useCloudSave } from "./sync/useCloudSave";
 import { useCloud } from "./sync/context";
@@ -68,6 +69,7 @@ const EncounterModal = lazyNamed(() => import("./components/EncounterModal"), "E
 const PokemonSetModal = lazyNamed(() => import("./components/PokemonSetModal"), "PokemonSetModal");
 const BossVictoryModal = lazyNamed(() => import("./components/BossVictoryModal"), "BossVictoryModal");
 const HallOfFameModal = lazyNamed(() => import("./components/HallOfFameModal"), "HallOfFameModal");
+const AccountDrawer = lazyNamed(() => import("./sync/AccountDrawer"), "AccountDrawer");
 const CloudPrompts = lazyNamed(() => import("./sync/CloudPanel"), "CloudPrompts");
 const SettingsDrawer = lazyNamed(() => import("./components/SettingsDrawer"), "SettingsDrawer");
 const KeyboardShortcutsModal = lazyNamed(D, "KeyboardShortcutsModal");
@@ -87,7 +89,7 @@ const REFERENCE_VIEWS = { move: lazyNamed(R, "MoveView"), type: lazyNamed(R, "Ty
 
 interface ToastMessage { kind: "info" | "error"; text: string }
 type WorkspaceOverlay =
-  | { kind: "none" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
+  | { kind: "none" } | { kind: "account" | "backups" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
   | {
       kind: "saveImport";
@@ -172,6 +174,16 @@ function WorkspaceShell({
   useEffect(() => preloadWorkspaces([loadRoster, loadCalc]), []);
 
   const [hasEditorDraft, setHasEditorDraft] = useState(false);
+  useEffect(() => {
+    if (!hasEditorDraft) return;
+    // Provider sign-in navigates away from the app, including when linking.
+    const protectDraft = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", protectDraft);
+    return () => window.removeEventListener("beforeunload", protectDraft);
+  }, [hasEditorDraft]);
   const editorDraftControllerRef = useRef<EditorDraftController | null>(null);
   const quickResyncReqIdRef = useRef(0);
   const activeRunIdRef = useRef(activeRun.id);
@@ -704,6 +716,7 @@ function WorkspaceShell({
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
           workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
+          onOpenAccount={kind => setOverlay({ kind })}
           onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
           onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={onOpenNewRun}
           onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(BOSSES_TAB.id); }}
@@ -930,6 +943,9 @@ function WorkspaceShell({
             onClose={closeOverlay}
           />
         )}
+        {(overlay.kind === "account" || overlay.kind === "backups") && (
+          <AccountDrawer backups={overlay.kind === "backups"} onClose={closeOverlay} />
+        )}
         {overlay.kind === "settings" && (
           <SettingsDrawer
             isOpen
@@ -1039,9 +1055,13 @@ function ShellErrorCard({ title, message, footer }: { title: string; message: st
 }
 
 function AppContent(): ReactElement {
+  const cloud = useCloud();
   const { runs, activeRun, saveFailed, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle, retry: retryGameData } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
+  const [returnToAccount, setReturnToAccount] = useState(false);
+  const accountOpen = returnToAccount && !!cloud?.accountId && !cloud.prompt;
+  const closeAccount = useCallback(() => setReturnToAccount(false), []);
   const [isCreatingRun, setIsCreatingRun] = useState(false);
   const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -1054,9 +1074,24 @@ function AppContent(): ReactElement {
     const error = url.searchParams.get("auth_error");
     const status = url.searchParams.get("auth_status");
     if (!error && !status) return;
+    const provider = url.searchParams.get("provider") ?? "";
     if (error) {
-      showToast("error", authErrorMessage(error));
-    } else if (status === "linked" || status === "unlinked") showToast("info", "Sign-in methods updated.");
+      showToast(error === "cancelled" ? "info" : "error", authErrorMessage(error));
+    } else if (providerLabel(provider)) {
+      if (status === "signed_in" || status === "reauthenticated") rememberProvider(provider);
+      if (status === "unlinked" && lastProvider() === provider) forgetProvider();
+      if (["signed_in", "linked", "unlinked", "reauthenticated"].includes(status ?? "") && typeof BroadcastChannel === "function") {
+        const events = new BroadcastChannel("lockelab-session");
+        events.postMessage("recheck");
+        events.close();
+      }
+      if (status === "linked") showToast("info", providerLabel(provider) + " connected. You can now sign in with any linked method.");
+      if (status === "unlinked") showToast("info", providerLabel(provider) + " disconnected.");
+      if (status === "reauthenticated") {
+        setReturnToAccount(true);
+        showToast("info", "Account verified. Confirm your change in Manage account.");
+      }
+    }
     for (const key of ["auth_error", "auth_status", "provider"]) url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url);
   }, [showToast]);
@@ -1117,9 +1152,10 @@ function AppContent(): ReactElement {
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   useOverlayHistory(
-    legalSection !== null || (isNewRunOpen && !mustCreateRun),
+    accountOpen || legalSection !== null || (isNewRunOpen && !mustCreateRun),
     useCallback(() => {
       setLegalSection(null);
+      setReturnToAccount(false);
       setIsNewRunOpen(false);
     }, []),
   );
@@ -1147,6 +1183,9 @@ function AppContent(): ReactElement {
 
   return (
     <>
+      {!cloud?.accountId && cloud?.status.startsWith("Sign in again") && (
+        <div role="alert" className="sticky top-0 z-[60] bg-amber-100 p-2 text-center text-xs text-amber-900">{cloud.status}</div>
+      )}
       {saveFailed && (
         <div role="alert" className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-600 px-4 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-xs font-medium text-white">
           <span>Your changes are not being saved: this browser's storage is full or blocked. Back up now or progress will be lost when the app closes.</span>
@@ -1156,7 +1195,7 @@ function AppContent(): ReactElement {
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
-            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen}
+            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen || accountOpen}
             onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
           />
         </TabProvider>
@@ -1166,7 +1205,8 @@ function AppContent(): ReactElement {
 
       <Suspense fallback={null}>
         {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPrompts />}
-        {catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
+        {accountOpen && <AccountDrawer onClose={closeAccount} />}
+        {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
         {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
       </Suspense>
 

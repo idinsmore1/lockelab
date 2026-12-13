@@ -68,6 +68,9 @@ export function OverlayBackdrop({
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== "Tab") return;
+      // A nested confirmation (for example, account verification) owns focus.
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] !== container) return;
       const focusable = getFocusableElements(container);
       if (focusable.length === 0) {
         event.preventDefault();

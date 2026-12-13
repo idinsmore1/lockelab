@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isSyncEligible } from "../data/catalog";
-import { readWithLegacyMigration, saveRaw } from "../state/storage";
+import { deleteMonitorPref } from "../data/save/monitor";
+import { CALC_DRAFTS_STORAGE_PREFIX } from "../state/calcDrafts";
+import { removeStorageKeys, readWithLegacyMigration, saveRaw } from "../state/storage";
 import type { PersistedRunsV1, RunState } from "../types/run";
 import { cloudEnabled, type CloudState } from "./context";
 import { clearLinkedSaveFileForRun } from "../hooks/useSaveFileHandle";
 import { saveLifecycleStore } from "../data/save/lifecycle";
+import { forgetProvider } from "./ProviderBrand";
 import { accountFetch } from "./accountFetch";
-import { queueBackup, flushBackup, cancelBackup } from "./pendingBackup";
+import { queueBackup, flushBackup, cancelBackup, clearAccountBackups } from "./pendingBackup";
 import { guests, replaceAccount, separateGuests } from "./projection";
 
 type Engine = typeof import("./engine");
 type SyncResult = Awaited<ReturnType<Engine["syncRuns"]>>;
-type Session = { accountId: string | null; providers: string[] };
+type Session = { accountId: string | null; providers: string[]; freshUntil?: number };
 const guest: Session = { accountId: null, providers: [] };
 const preference = (id: string, key: string) => `lockelab:cloud:${id}:${key}`;
 const emptyResult: SyncResult = { runs: [], conflicts: [], deleted: [] };
@@ -89,6 +92,12 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     setBusy(false);
   }, [publish]);
 
+  const expire = useCallback(() => {
+    if (!account.current) return;
+    reset();
+    setStatus("Sign in again to resume cloud sync.");
+  }, [reset]);
+
   const schedule = useCallback((ms: number) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void refreshRef.current(), ms);
@@ -158,7 +167,7 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       if (signal.aborted) return;
       if (error instanceof DOMException && error.name === "AbortError") return;
       if ((error as {status?: number})?.status === 401) {
-        reset();
+        expire();
         return;
       }
       const statusCode = (error as {status?: number})?.status;
@@ -166,7 +175,9 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         setStatus(statusCode === 413 ? "Tracker storage full. Export or remove runs to free space." : "Sync needs review. Your changes remain on this device.");
         return;
       }
-      setStatus("Sync paused. Check your connection and try again.");
+      setStatus(!navigator.onLine && account.current && !dirty.current.size
+        ? "Offline. Changes saved on this device. Sync will resume when you’re online."
+        : "Sync paused. Check your connection and try again.");
       if (account.current && delay.current <= 60000) {
         schedule(delay.current);
         delay.current *= 2;
@@ -177,7 +188,7 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         setBusy(false);
       }
     }
-  }, [publish, reset, schedule]);
+  }, [publish, expire, schedule]);
   refreshRef.current = refresh;
 
   useEffect(() => {
@@ -191,21 +202,36 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     };
     const events = typeof BroadcastChannel === "function" ? new BroadcastChannel("lockelab-session") : null;
     channel.current = events;
-    if (events) events.onmessage = () => reset();
-    window.addEventListener("lockelab-session-expired", reset);
+    if (events) events.onmessage = async ({ data }) => {
+      if (data !== "recheck") return reset();
+      const previous = account.current;
+      try {
+        const response = await fetch("/api/auth/session", { cache: "no-store", redirect: "error" });
+        if (!response.ok) return;
+        const info: Session = await response.json();
+        if (events !== channel.current || previous !== account.current) return;
+        if (previous && previous === info.accountId) setSession(info);
+        else {
+          if (previous) reset();
+          if (info.accountId) schedule(100);
+        }
+      } catch { /* The next pinned request also checks the account. */ }
+    };
+    window.addEventListener("lockelab-session-expired", expire);
     window.addEventListener("online", resume);
     window.addEventListener("focus", resume);
     void refresh();
     return () => {
-      window.removeEventListener("lockelab-session-expired", reset);
+      window.removeEventListener("lockelab-session-expired", expire);
       window.removeEventListener("online", resume);
       window.removeEventListener("focus", resume);
+      channel.current = null;
       events?.close();
       controller.current?.abort();
       pending.current = false;
       window.clearTimeout(timer.current);
     };
-  }, [refresh, reset, schedule]);
+  }, [refresh, reset, expire, schedule]);
   const statusRef = useRef(false);
   statusRef.current = status.startsWith("Sync paused");
 
@@ -297,16 +323,65 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     }),
     restore: key => void refresh(async (engine, id) => { await engine.restoreSynced(id, key); }),
     purge: key => void refresh(async (engine, id) => { await engine.purgeSynced(id, key); await cancelBackup(id, key); }),
-    logout: async () => {
-      await writes.current;
-      if (dirty.current.size && !window.confirm("Local storage failed. Sign out and lose unsaved edits?")) return;
+    deleteAccount: async () => {
+      const id = account.current;
+      if (!id || pending.current) throw new Error("Sync in progress");
+      pending.current = true;
+      setBusy(true);
       try {
-        if (!account.current) return;
-        const response = await accountFetch(account.current, "/api/auth/logout", { method: "POST" });
+        await writes.current;
+        if (account.current !== id || dirty.current.size) throw new Error("Account changed");
+        const { deleteCloudAccount } = await import("./accountData");
+        const outcome = await deleteCloudAccount(id);
+        if (outcome === "reauth") return outcome;
+        if (account.current === id) {
+          forgetProvider();
+          for (const key of owned.current) {
+            deleteMonitorPref(key);
+            removeStorageKeys("lockelab:tabs:v1:" + key, "catchem:tabs:v1:" + key, CALC_DRAFTS_STORAGE_PREFIX + key);
+          }
+          channel.current?.postMessage("logout");
+          reset();
+        }
+        try {
+          await writes.current;
+          const { getDefaultSyncDb } = await import("./db");
+          await Promise.all([getDefaultSyncDb().clearAccount(id), clearAccountBackups(id)]);
+          window.alert("Cloud account deleted. Local-only runs and emulator files are unchanged.");
+        } catch {
+          window.alert("Cloud account deleted. Some offline data could not be cleared. Export local runs before clearing site data.");
+        }
+        return outcome;
+      } finally {
+        if (account.current === id) {
+          pending.current = false;
+          setBusy(false);
+        }
+      }
+    },
+    logout: async () => {
+      const id = account.current;
+      if (!id || pending.current) return;
+      pending.current = true;
+      setBusy(true);
+      try {
+        await writes.current;
+        if (account.current !== id) return;
+        if (dirty.current.size && !window.confirm("Local storage failed. Sign out and lose unsaved edits?")) return;
+        const response = await accountFetch(id, "/api/auth/logout", { method: "POST" });
         if (!response.ok) throw new Error();
-        channel.current?.postMessage("logout");
-        reset();
-      } catch { setStatus("Sign-out failed. Reconnect and try again."); }
+        if (account.current === id) {
+          channel.current?.postMessage("logout");
+          reset();
+        }
+      } catch {
+        if (account.current === id) setStatus("Sign-out failed. Reconnect and try again.");
+      } finally {
+        if (account.current === id) {
+          pending.current = false;
+          setBusy(false);
+        }
+      }
     },
   };
   return { cloud, owned, created, remove, failed };

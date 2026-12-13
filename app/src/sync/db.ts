@@ -223,10 +223,9 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
       const tx = db.transaction(RUN_RECORDS_STORE, "readwrite");
       const store = tx.objectStore(RUN_RECORDS_STORE);
       const index = store.index(ACCOUNT_INDEX);
-      const records = await requestToPromise<SyncedRunRecord[]>(index.getAll(accountId));
-      for (const rec of records) {
-        store.delete([rec.accountId, rec.runId]);
-      }
+      // Snapshots may each contain several copies of a run. Read only keys.
+      const keys = await requestToPromise(index.getAllKeys(accountId));
+      for (const key of keys) store.delete(key);
       await transactionDone(tx);
     },
 

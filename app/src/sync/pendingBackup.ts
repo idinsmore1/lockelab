@@ -94,3 +94,24 @@ export async function flushBackup(owner: string, run: RunState, signal: AbortSig
   setBackupPreference(owner, run.id, revision);
   await pending(owner, run.id, old => old?.hash === item.hash ? undefined : old);
 }
+
+// Delete only this owner's composite keys without loading any save bytes.
+export async function clearAccountBackups(owner: string) {
+  await new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open("lockelab-backup-queue", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("files");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction("files", "readwrite");
+      tx.objectStore("files").delete(IDBKeyRange.bound([owner], [owner, []], false, true));
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+  const prefix = JSON.stringify(["lockelab-backup", owner]).slice(0, -1) + ",";
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (key?.startsWith(prefix) || key?.startsWith("lockelab:cloud:" + owner + ":")) localStorage.removeItem(key);
+  }
+}

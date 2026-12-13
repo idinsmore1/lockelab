@@ -100,7 +100,8 @@ function getAccountStatusBadge(
   busy: boolean,
   conflictCount: number,
 ): { label: string; tone: StatusPillTone } {
-  if (/fail|paused|error|offline/i.test(status)) {
+  if (/offline/i.test(status)) return { label: "Offline", tone: "amber" };
+  if (/fail|paused|error/i.test(status)) {
     return { label: "Failed", tone: "rose" };
   }
   if (conflictCount > 0 || /review/i.test(status)) {
@@ -131,7 +132,8 @@ function getRunStatusBadge(
   if (!enrolled) {
     return { label: "Local", tone: "neutral" };
   }
-  if (/fail|paused|error|offline/i.test(status)) {
+  if (/offline/i.test(status)) return { label: "Offline", tone: "amber" };
+  if (/fail|paused|error/i.test(status)) {
     return { label: "Failed", tone: "rose" };
   }
   if (busy || /pending|syncing/i.test(status)) {
@@ -257,6 +259,7 @@ export function describeRunDifferences(local: RunState, remote: RunState): strin
 }
 
 function AuthActionForm({
+  accountId,
   provider,
   action,
   label,
@@ -266,6 +269,7 @@ function AuthActionForm({
   onSubmit,
   className,
 }: {
+  accountId: string;
   provider: AuthProviderId;
   action: "link" | "unlink";
   label: string;
@@ -285,6 +289,7 @@ function AuthActionForm({
       <button type="submit" disabled={disabled} title={title} aria-label={ariaLabel} className={className}>
         {label}
       </button>
+      <input type="hidden" name="accountId" value={accountId} />
     </form>
   );
 }
@@ -756,7 +761,7 @@ function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
 
 function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const { runs } = useRunStore();
-  const { guard, dialog } = useReauthentication();
+  const { guard, dialog, verifyDeletion } = useReauthentication();
   const localTestLogin = isLocalTestLoginEnabled();
   const backupsEnabled = isBackupsEnabled();
   const providers = visibleProviders();
@@ -936,6 +941,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
                   </div>
                   {isLinked ? (
                     <AuthActionForm
+                      accountId={cloud.accountId!}
                       provider={id}
                       action="unlink"
                       label="Unlink"
@@ -947,6 +953,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
                     />
                   ) : (
                     <AuthActionForm
+                      accountId={cloud.accountId!}
                       provider={id}
                       action="link"
                       label="Link"
@@ -982,7 +989,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
         <RecoveryList deleted={cloud.deleted} busy={cloud.busy} onRestore={cloud.restore} onPurge={cloud.purge} />
       </div>
 
-      <AccountDataControls />
+      <AccountDataControls verifyDeletion={verifyDeletion} />
       {dialog}
     </section>
   );
@@ -1063,6 +1070,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
               />
             ))}
           </div>
+          {providers.length > 1 && <p className="text-[11px] text-slate-600">Use a linked sign-in method. A new method creates a separate account.</p>}
         </div>
       </div>
     );

@@ -343,6 +343,8 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     expect(html).toMatch(/action="\/api\/auth\/discord\/link"[^>]*><button[^>]*aria-label="Link Discord"[^>]*>Link<\/button>/);
     expect(html).toMatch(/action="\/api\/auth\/github\/link"[^>]*><button[^>]*aria-label="Link GitHub"[^>]*>Link<\/button>/);
 
+    expect(html.match(/name="accountId" value="acct-42"/g)).toHaveLength(3);
+
     // 7-day recovery entry
     expect(html).toContain("run-old");
     expect(html).toContain("Restore");

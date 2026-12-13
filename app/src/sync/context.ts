@@ -4,6 +4,8 @@ import type { RunState } from "../types/run";
 export interface CloudState {
   accountId: string | null;
   providers: string[];
+  freshUntil?: number;
+  deleteAccount?: () => Promise<"reauth" | "deleted">;
   status: string;
   busy: boolean;
   enrolled: string[];

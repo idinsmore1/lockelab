@@ -149,6 +149,16 @@ export function createMockIdbFactory(options?: { failNextPut?: boolean }): {
                   const indexKeyPath = storeEntry.indexes.get(indexName);
                   if (!indexKeyPath) throw new Error(`Index '${indexName}' not found.`);
                   return {
+                    getAllKeys(query: unknown) {
+                      const { req, succeed } = makeRequest<unknown[]>();
+                      const keys = [];
+                      for (const row of storeEntry.rows.values()) {
+                        const record = row as Record<string, unknown>;
+                        if (record[indexKeyPath] === query) keys.push([record.accountId, record.runId]);
+                      }
+                      succeed(keys);
+                      return req;
+                    },
                     getAll(query: unknown) {
                       const { req, succeed } = makeRequest<unknown[]>();
                       const matches: unknown[] = [];

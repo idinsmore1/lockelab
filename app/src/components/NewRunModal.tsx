@@ -1,3 +1,4 @@
+import { useOverlayHistory } from "../hooks/useOverlayHistory";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { Check, Upload } from "lucide-react";
 import {
@@ -8,6 +9,8 @@ import {
 } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { getGameLogoUrl } from "../data/sprites";
+import { AccountDrawer } from "../sync/AccountDrawer";
+import { useCloud } from "../sync/context";
 import { NewRunCloudAccess } from "../sync/CloudPanel";
 import type { GameCatalogEntry } from "../types/bundle";
 import { KNOWN_RULES, type RunState } from "../types/run";
@@ -47,6 +50,10 @@ export function NewRunModal({
   onImportRunFile,
   onClose,
 }: NewRunModalProps): ReactElement | null {
+  const cloud = useCloud();
+  const [manage, setManage] = useState(false);
+  useEffect(() => setManage(false), [cloud?.accountId]);
+  useOverlayHistory(manage && isOpen, () => setManage(false));
   const eligibleCatalog = useMemo(() => filterSyncEligibleCatalog(catalog), [catalog]);
   const generationGroups = useMemo(() => groupCatalogByGeneration(eligibleCatalog), [eligibleCatalog]);
   const defaultInitialGame = generationGroups[0]?.games[0] ?? eligibleCatalog[0];
@@ -153,6 +160,7 @@ export function NewRunModal({
     </div>
   );
 
+  if (manage && isOpen && cloud?.accountId) return <AccountDrawer onClose={() => setManage(false)} />;
   return (
     <ModalShell
       isOpen={isOpen}
@@ -162,7 +170,18 @@ export function NewRunModal({
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
       subtitle="Choose a game to load its Pokédex, routes, and trainers into your workspace."
-      subHeader={import.meta.env.VITE_CLOUD_ENABLED === "true" ? <NewRunCloudAccess /> : undefined}
+      subHeader={import.meta.env.VITE_CLOUD_ENABLED === "true" ? <>
+        <div className="max-h-[34dvh] overflow-y-auto overscroll-contain">
+          <NewRunCloudAccess />
+          {cloud?.accountId && !existingRuns.length && (
+            <p className="px-5 py-2 text-xs leading-relaxed text-slate-600">
+              Welcome to LockeLab Cloud. New runs start local. You can sync each run across devices and recover deleted synced runs for seven days.
+              {import.meta.env.VITE_BACKUPS_ENABLED === "true" && " Optional emulator backups share 2 MiB per account."}
+            </p>
+          )}
+        </div>
+        {cloud?.accountId && <button type="button" className="mx-4 min-h-10 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setManage(true)}>Manage account</button>}
+      </> : undefined}
       onSubmit={handleSubmit}
       bodyClassName="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5"
       footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4"

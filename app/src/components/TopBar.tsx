@@ -1,3 +1,4 @@
+import { AccountMenu } from "../sync/AccountMenu";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
 import { Award, Calculator, Check, ChevronDown, Download, FilePenLine, MessageSquarePlus, Notebook, Pencil, Plus, Search, Settings, Trash2, Upload, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
@@ -9,6 +10,7 @@ export type WorkspaceMode = "tracker" | "calc" | "editor";
 export interface TopBarProps {
   activeRun: RunState | null; runs: RunState[]; gameName: string; badgesEarned: number; totalBadges: number;
   levelCap: number | null; levelCapTrainerName?: string | null; workspaceMode: WorkspaceMode; feedbackUrl: string;
+  onOpenAccount?: (view: "account" | "backups") => void;
   onChangeWorkspaceMode: (mode: WorkspaceMode) => void; onOpenSearch: () => void; onOpenSettings: () => void;
   onSelectRun: (runId: string) => void; onRenameRun?: (runId: string, name: string) => void;
   onDeleteRun?: (runId: string) => void; onOpenNewRun: () => void; onGoToRunTab?: () => void;
@@ -20,7 +22,7 @@ const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[
 
 export function TopBar({
   activeRun, runs, gameName, badgesEarned, totalBadges, levelCap, levelCapTrainerName,
-  workspaceMode, feedbackUrl, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
+  workspaceMode, feedbackUrl, onOpenAccount, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
   onSelectRun, onRenameRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToLevelCapTrainer,
   onExportRun, onExportAllRuns, onImportRunFile,
 }: TopBarProps): ReactElement {
@@ -73,14 +75,14 @@ export function TopBar({
   return (
     <header className="ce-chrome-top ce-chrome-no-select relative z-20 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
-        <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 lg:shrink-0">
+        <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 xl:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="Go to Run tab" aria-label="LockeLab — Go to Run tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}>
             <img src="/icons/pwa-192x192.png" alt="" aria-hidden="true" className={`shrink-0 rounded-md ring-1 ring-white/15 ${isCompact ? "h-6 w-6" : "h-7 w-7"}`} />
             <span className="hidden lg:inline">LockeLab</span>
           </button>
           <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
 
-          <div ref={dropdownRef} className="relative min-w-0 max-w-[148px] sm:max-w-[210px] md:max-w-[132px] lg:max-w-[200px]">
+          <div ref={dropdownRef} className="relative min-w-0 max-w-[148px] max-[380px]:max-w-[90px] sm:max-w-[210px] md:max-w-[132px] lg:max-w-[200px]">
             <button ref={triggerRef} type="button" onClick={() => setDropdownOpen((o) => !o)} aria-expanded={dropdownOpen} aria-haspopup="menu" className={`inline-flex min-h-[36px] md:min-h-0 max-w-full px-2.5 ${chipCls}`}>
               <span className="truncate">{activeLabel}</span>
               <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[var(--ce-header-muted)] transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
@@ -169,7 +171,7 @@ export function TopBar({
           </div>
         </div>
 
-        <div className="hidden md:flex min-w-[160px] flex-1 justify-center px-1 lg:px-2">
+        <div className="hidden md:flex min-w-[80px] flex-1 justify-center px-1 lg:px-2">
           <button type="button" onClick={onOpenSearch} className={`flex w-full max-w-xl items-center justify-between gap-2 lg:gap-3 rounded-lg bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1 text-xs" : "py-1.5 text-sm"}`}>
             <span className="flex min-w-0 items-center gap-2"><Search className="h-4 w-4 shrink-0 opacity-70" /><span className="truncate">Search Pokémon, trainers, routes, moves, items</span></span>
             <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] lg:inline-block">⌘K</kbd>
@@ -203,6 +205,9 @@ export function TopBar({
           </div>
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+          {import.meta.env.VITE_CLOUD_ENABLED === "true" && onOpenAccount && (
+            <AccountMenu onOpen={onOpenAccount} className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 justify-center ${chipCls}`} />
+          )}
           <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
           <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share beta feedback" aria-label="Send beta feedback" className={`hidden sm:inline-flex lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
         </div>
