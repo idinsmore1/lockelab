@@ -5,6 +5,7 @@ import type { EncounterRecord, RunState } from "../types/run";
 import {
   clearCalcDrafts,
   doesCalcStateDifferFromEncounter,
+  evolveCalcPokemonState,
   getMismatchedCalcLocationIds,
   loadCalcDrafts,
   parsePersistedCalcDrafts,
@@ -172,5 +173,43 @@ describe("calcDrafts persistence & sync detection", () => {
     });
     expect(restoredCustom.locationId).toBeNull();
     expect(restoredCustom.state.pokemonSlug).toBe("garchomp");
+  });
+
+  it("evolves a calc Pokémon in-place while preserving stats, moves, item, nickname, and mapping ability", () => {
+    const rec = makeEncounter({
+      locationId: "route-201",
+      pokemonSlug: "starly",
+      nickname: "FLYONLY",
+      level: 14,
+      ability: "keen-eye",
+      nature: "jolly",
+      heldItem: "oran-berry",
+      moves: ["quick-attack", "wing-attack"],
+      ivs: { hp: 20, attack: 31, defense: 15, sp_atk: 5, sp_def: 12, speed: 31 },
+      evs: { hp: 0, attack: 100, defense: 0, sp_atk: 0, sp_def: 0, speed: 120 },
+    });
+    const initial = buildCalcStateFromEncounter(platinumBundle, rec);
+    const evolved = evolveCalcPokemonState(platinumBundle, initial, "staravia");
+
+    expect(evolved.pokemonSlug).toBe("staravia");
+    expect(evolved.label).toBe("FLYONLY");
+    expect(evolved.level).toBe(14);
+    expect(evolved.nature).toBe("jolly");
+    expect(evolved.heldItem).toBe("oran-berry");
+    expect(evolved.moves).toEqual(initial.moves);
+    expect(evolved.ivs).toEqual(initial.ivs);
+    expect(evolved.evs).toEqual(initial.evs);
+    expect(evolved.ability).toBe("intimidate");
+    expect(doesCalcStateDifferFromEncounter(platinumBundle, evolved, rec)).toBe(true);
+
+    // Un-nicknamed species updates label to evolved display name and keeps valid shared ability
+    const kirlia = { ...buildCalcStateFromPokemon(platinumBundle, "kirlia", 30), ability: "trace" };
+    const gardevoir = evolveCalcPokemonState(platinumBundle, kirlia, "gardevoir");
+    expect(gardevoir.label).toBe("Gardevoir");
+    expect(gardevoir.ability).toBe("trace");
+
+    const gallade = evolveCalcPokemonState(platinumBundle, kirlia, "gallade");
+    expect(gallade.label).toBe("Gallade");
+    expect(gallade.ability).toBe("steadfast");
   });
 });

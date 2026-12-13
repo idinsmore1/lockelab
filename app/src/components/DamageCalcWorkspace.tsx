@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Info, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, Info, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, computeCalcStats,
   DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
@@ -13,11 +13,13 @@ import {
   isTrainerExcludedByRivalCounterpart,
   type DerivedDexIndex,
 } from "../data/dex";
+import { getNextEvolutions, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import { fuzzyScore } from "../data/search";
 import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, MAX_IV_SPREAD, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
 import {
   clearCalcDrafts,
+  evolveCalcPokemonState,
   getAliveCaughtEncounters,
   getDefaultCalcPlayer,
   getMismatchedCalcLocationIds,
@@ -310,6 +312,60 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
   );
 }
 
+function CalcEvolveButton({
+  options, onEvolve,
+}: {
+  options: ReadonlyArray<NextEvolutionOption>;
+  onEvolve: (targetSlug: string) => void;
+}): ReactElement | null {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+
+  if (options.length === 0) return null;
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        title="Evolve in calc (keeps IVs, EVs, nature, moves & item)"
+        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--ce-calc-player-border,#c7d2fe)] bg-[var(--ce-calc-player-soft,#eef2ff)] px-2 py-1 sm:py-0.5 text-xs font-semibold text-[var(--ce-calc-player-text,#4338ca)] transition hover:brightness-95"
+      >
+        <Dna className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <span>Evolve</span>
+        <ChevronDown className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div role="menu" aria-label="Choose evolution" className="absolute left-0 top-full z-40 mt-1 min-w-[160px] rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+          {options.map((opt) => (
+            <button
+              key={opt.slug}
+              type="button"
+              role="menuitem"
+              onClick={() => { setOpen(false); onEvolve(opt.slug); }}
+              className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-1.5 text-left text-xs font-medium text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800"
+            >
+              <PokemonBoxIcon pokemon={opt.pokemon} className="h-5 w-6 shrink-0" />
+              <span className="truncate">{opt.pokemon.display_name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CalcSidePanel({
   side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, differsFromSave = false, onResyncWithSave,
 }: {
@@ -347,6 +403,7 @@ function CalcSidePanel({
   }, [pokemon, isGen12Stats, bundle, state, natureEntry]);
   const totalEvs = getTotalEvs(state.evs);
   const evOverflow = totalEvs > 510;
+  const nextEvolutions = useMemo(() => (side === "player" ? getNextEvolutions(bundle, state.pokemonSlug) : []), [side, bundle, state.pokemonSlug]);
   const transformTarget = resolveHeldItemTransformation(bundle, state.pokemonSlug, state.heldItem);
   const canRevertBase = Boolean(
     !transformTarget &&
@@ -436,6 +493,9 @@ function CalcSidePanel({
               </select>
             </label>
             <label className="inline-flex items-center gap-1 text-xs text-slate-600"><span className="font-medium">HP%</span><BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={NUM_CLS} /></label>
+            {side === "player" && nextEvolutions.length > 0 && (
+              <CalcEvolveButton options={nextEvolutions} onEvolve={(targetSlug) => onChange(evolveCalcPokemonState(bundle, state, targetSlug))} />
+            )}
           </div>
         </div>
       </div>

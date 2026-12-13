@@ -204,3 +204,39 @@ export function resolveInitialCalcPlayer(
   }
   return { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), 50) };
 }
+
+/**
+ * Evolve a calc Pokémon state in-place into `targetSlug`, preserving its level,
+ * IVs, EVs, nature, held item, moves, boosts, status, and HP%, while mapping its
+ * ability to the target species (keeping the same ability if valid, otherwise
+ * matching ability slot index, or falling back to the target's primary ability).
+ */
+export function evolveCalcPokemonState(
+  bundle: GameBundle,
+  state: CalcPokemonState,
+  targetSlug: string,
+): CalcPokemonState {
+  const current = bundle.pokemon[state.pokemonSlug];
+  const target = bundle.pokemon[targetSlug];
+  if (!target) return state;
+
+  let nextAbility: string | null = state.ability;
+  if (target.abilities.length > 0) {
+    if (!nextAbility || !target.abilities.includes(nextAbility)) {
+      const slotIdx = current && nextAbility ? current.abilities.indexOf(nextAbility) : -1;
+      nextAbility = (slotIdx >= 0 ? target.abilities[slotIdx] : undefined) ?? target.abilities[0] ?? null;
+    }
+  } else {
+    nextAbility = null;
+  }
+
+  const nextLabel = current && state.label === current.display_name ? target.display_name : state.label;
+
+  return {
+    ...state,
+    pokemonSlug: targetSlug,
+    label: nextLabel,
+    ability: nextAbility,
+    abilityOn: undefined,
+  };
+}
