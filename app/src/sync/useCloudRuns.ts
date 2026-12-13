@@ -161,7 +161,7 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         if (signal.aborted) break;
         if (updated.conflicts.some(c => c.runId === run.id)) continue;
         try { await flushBackup(id, run, signal); }
-        catch { if (!signal.aborted) setStatus("Backup pending. Review storage and file versions in settings."); }
+        catch { if (!signal.aborted) setStatus("Backup pending. Review storage and file versions in Account → Manage backups."); }
       }
     } catch (error) {
       if (signal.aborted) return;

@@ -10,7 +10,7 @@ export type CloudSaveState = "loading" | "missing" | "different" | "failed" | nu
 export const cloudSaveMessages = {
   loading: "Loading your cloud save…",
   missing: "Your tracker is synced, but there’s no emulator backup for this run.",
-  different: "The cloud backup differs from the tracker’s last save. Check the file in Settings before importing it.",
+  different: "The cloud backup differs from the tracker’s last save. Check the file in Account → Manage backups before importing it.",
   failed: "Couldn’t load a verified cloud save. Reopen to retry or choose a local file.",
 };
 

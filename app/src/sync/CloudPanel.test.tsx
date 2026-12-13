@@ -442,7 +442,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
       const html = renderWithCloud(createElement(CloudPrompts), { ...cloud, first });
       expect(html).toContain("Synced saves can be backed up to the cloud with your permission.");
       expect(html).toContain("Runs &amp; Emulator Backups");
-      expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Settings<\/button>/);
+      expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Runs &amp; Emulator Backups<\/button>/);
     }
     expect(renderWithCloud(notice, { ...cloud, enrolled: [] })).toContain("Enable this option");
     expect(renderWithCloud(notice, { ...cloud, accountId: null })).toBe("");

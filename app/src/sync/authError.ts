@@ -13,8 +13,8 @@ const messages = new Map<string, string>([
   ["cancelled", "Sign-in cancelled. Your runs are unchanged."],
   ["identity_already_linked", "This sign-in method belongs to another LockeLab account. Sign in with it separately to access those runs."],
   ["invalid_state", "This browser couldn’t match the sign-in attempt. Restart sign-in in one tab."],
-  ["expired_state", "Your sign-in timed out. Start again from Settings."],
-  ["invalid_callback", "The sign-in response failed validation. Restart sign-in from Settings."],
+  ["expired_state", "Your sign-in timed out. Please sign in again."],
+  ["invalid_callback", "The sign-in response failed validation. Please sign in again."],
   ["provider_error", "The provider declined the sign-in request."],
   ["github_credentials", "GitHub rejected LockeLab’s app credentials. The site owner needs to check them."],
   ["github_callback", "GitHub rejected LockeLab’s callback URL. The site owner needs to check it."],
@@ -27,5 +27,5 @@ const messages = new Map<string, string>([
 ]);
 
 export function authErrorMessage(code: string): string {
-  return messages.get(code) ?? "Could not complete sign-in. Try again from Settings.";
+  return messages.get(code) ?? "Could not complete sign-in. Please try again.";
 }

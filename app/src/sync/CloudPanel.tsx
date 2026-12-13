@@ -644,7 +644,7 @@ export function BackupSettingsDrawer({ runIds, onClose }: { runIds: string[]; on
     <ModalShell
       isOpen variant="drawer" onClose={onClose} escapeOptions={{ exclusive: true }}
       titleId="backup-settings-title" title="Runs &amp; Emulator Backups"
-      subtitle="Settings"
+      subtitle="Account"
       footer={<button type="button" onClick={onClose} className={`min-h-10 cursor-pointer rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white ${FOCUS_RING}`}>Done</button>}
     >
       {choices.length > 1 && (
@@ -663,7 +663,7 @@ export function BackupSettingsDrawer({ runIds, onClose }: { runIds: string[]; on
 }
 
 /**
- * Cloud sync settings panel rendered inside SettingsDrawer.
+ * Cloud sync controls for the account drawer.
  * Covers sign-in, provider linking/unlinking, per-run sync enrollment,
  * BackupControls mounting for enrolled runs, conflict review, and 7-day recovery.
  */
@@ -1306,7 +1306,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
             <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] leading-relaxed text-slate-600">
               <p>
                 <strong className="font-semibold text-slate-800">Local by default:</strong> Unchecked runs stay on this
-                device only. You can enable or disable sync per run anytime in Settings.
+                device only. Change sync for each run in Account → Manage account.
               </p>
               {backupsEnabled && (
                 <p>
@@ -1317,7 +1317,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
               )}
               <p>
                 <strong className="font-semibold text-slate-800">7-day recovery:</strong> Deleted synced runs remain
-                recoverable for 7 days in Settings before permanent removal.
+                recoverable for 7 days in Account → Manage account.
               </p>
             </div>
             <BackupNotice onOpen={openBackups} />
@@ -1396,7 +1396,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
             <span className="min-w-0">
               <span className="block text-xs font-semibold text-slate-900">Don&apos;t show again</span>
               <span className="block text-[11px] text-slate-500">
-                Future new runs will stay local. You can enable sync anytime in Settings.
+                Future new runs will stay local. Enable sync anytime in Account → Manage account.
               </span>
             </span>
           </label>
