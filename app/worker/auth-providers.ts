@@ -71,7 +71,7 @@ const AUTHORIZATION_SERVERS: Record<AuthProvider, oauth.AuthorizationServer> = {
     jwks_uri: "https://www.googleapis.com/oauth2/v3/certs",
   },
   github: {
-    issuer: "https://github.com",
+    issuer: "https://github.com/login/oauth",
     authorization_endpoint: "https://github.com/login/oauth/authorize",
     token_endpoint: "https://github.com/login/oauth/access_token",
   },

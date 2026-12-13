@@ -374,6 +374,7 @@ async function runOAuthFlow(params: {
   returnTo?: string;
   origin?: string;
   secFetchMode?: string;
+  githubIssuer?: string;
 }) {
   const origin = params.origin ?? ORIGIN;
   const formBody = params.returnTo
@@ -420,6 +421,8 @@ async function runOAuthFlow(params: {
   callbackUrl.searchParams.set("state", state);
   if (params.provider === "google") {
     callbackUrl.searchParams.set("iss", "https://accounts.google.com");
+  } else if (params.provider === "github") {
+    callbackUrl.searchParams.set("iss", params.githubIssuer ?? "https://github.com/login/oauth");
   }
 
   const cbHeaders = new Headers();
@@ -661,6 +664,18 @@ describe("Phase 6 worker authentication", () => {
     });
     expect(callbackRes?.headers.get("Location")).toBe(`${ORIGIN}/?auth_error=${expected}`);
     expect(callbackRes?.headers.get("Set-Cookie")).not.toContain("lockelab_session=");
+  });
+
+  it("rejects a mismatched GitHub issuer before sending the authorization code", async () => {
+    let requests = 0;
+    const { callbackRes } = await runOAuthFlow({
+      env: makeEnv(new FakeD1Database()), jar: new CookieJar(), provider: "github",
+      action: "login", githubIssuer: "https://github.com",
+      options: { fetch: async () => { requests++; throw new Error("Unexpected provider request"); } },
+    });
+    expect(callbackRes?.status).toBe(400);
+    expect(await callbackRes?.json()).toEqual({ error: "invalid_callback" });
+    expect(requests).toBe(0);
   });
 
   it("completes GitHub and Discord OAuth 2.0 sign-in with PKCE and minimal scopes", async () => {
