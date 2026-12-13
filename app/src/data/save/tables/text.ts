@@ -114,3 +114,11 @@ export function levelFromExp(exp: number, growthRate = "medium"): number {
   }
   return low;
 }
+
+// Party records carry an explicit level. Box records only carry accumulated EXP.
+export function savedPokemonLevel(
+  mon: { level: number | null; exp: number },
+  species?: { growth_rate: string } | null,
+): number {
+  return mon.level ?? levelFromExp(mon.exp, species?.growth_rate);
+}

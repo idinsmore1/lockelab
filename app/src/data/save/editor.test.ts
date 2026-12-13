@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createNewRun } from "../../state/runStore";
 import { STARTER_LOCATION_ID } from "../../types/run";
+import { savedPokemonLevel } from "./tables/text";
 import { loadTestBundle } from "../testBundle";
 import {
   BLOCK_SHUFFLE_ORDERS,
@@ -289,7 +290,7 @@ function buildPk45Mon(params: {
   return buf;
 }
 
-function buildGen4PlatinumDsv(): ArrayBuffer {
+function buildGen4PlatinumDsv(boxed?: { species: number; exp: number }): ArrayBuffer {
   const bytes = new Uint8Array(0x80000 + 122);
   const view = new DataView(bytes.buffer);
   // Populate backup block marker at 0x40000 to ensure untouched
@@ -320,6 +321,12 @@ function buildGen4PlatinumDsv(): ArrayBuffer {
   );
 
   const storageOff = 0xcf2c;
+  if (boxed) {
+    bytes.set(buildPk45Mon({
+      gen: 4, isParty: false, pid: 0x12345678, otid, species: boxed.species, level: 0, exp: boxed.exp,
+      abilityId: 22, heldItemId: 0, moves: [98, 19], nickname: "Test", metLocationId: 30,
+    }), storageOff + 4);
+  }
   encodeGen4String(view, storageOff + 0x11ee4 + 1 * 40, "Dead", 20);
 
   view.setUint16(0xcf2c - 2, crc16Ccitt(bytes, 0, 0xcf2c - 20), true);
@@ -637,6 +644,56 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(() => applySaveEdits(guardedSnap, { trainerEdit: { money: 999999 } })).toThrow(SaveParseError);
   });
 
+  describe("Platinum editor level and EXP round trips", () => {
+    const ctx = buildSaveWriteContext(platinumBundle);
+    const open = (bytes: ArrayBuffer | Uint8Array) => inspectSaveBufferForEditor(bytes, "platinum.dsv", ctx);
+    const slot = "box:0:0";
+    const boxed = (snapshot: ReturnType<typeof open>) => snapshot.pokemon.find(mon => mon.slotKey === slot)!;
+
+    // Fixed level 22 thresholds from experience.csv, independent of the editor's formula.
+    it.each([
+      ["staravia", 7577],
+      ["chansey", 8518],
+      ["onix", 10648],
+      ["gible", 13310],
+      ["nincada", 16610],
+      ["shroomish", 7666],
+    ] as const)("writes the exact level 22 EXP for boxed %s", (slug, threshold) => {
+      const entry = platinumBundle.pokemon[slug];
+      const before = open(buildGen4PlatinumDsv({ species: entry.species_id, exp: threshold - 1 }));
+      expect(boxed(before).level).toBeNull();
+      expect.soft(savedPokemonLevel(boxed(before), entry)).toBe(21);
+      const result = applySaveEdits(before, { pokemonEdits: { [slot]: { level: 22 } } }, ctx);
+      const after = boxed(open(result.bytes));
+      expect(after.exp).toBe(threshold);
+      expect(savedPokemonLevel(after, entry)).toBe(22);
+    });
+
+    it("preserves Staravia's exact EXP when withdrawing and depositing it", () => {
+      const before = open(buildGen4PlatinumDsv({ species: 397, exp: 6458 }));
+      expect(savedPokemonLevel(boxed(before), platinumBundle.pokemon.staravia)).toBe(21);
+      const withdraw = applySaveEdits(before, {
+        pokemonEdits: { [slot]: { moveTo: { isParty: true, partySlot: 2 } } },
+      }, ctx);
+      const party = open(withdraw.bytes);
+      expect(party.parsed.party[2]).toMatchObject({ speciesNationalId: 397, level: 21, exp: 6458 });
+      const deposit = applySaveEdits(party, {
+        pokemonEdits: { "party:2": { moveTo: { isParty: false, boxIndex: 0, boxSlot: 0 } } },
+      }, ctx);
+      const after = boxed(open(deposit.bytes));
+      expect(after.exp).toBe(6458);
+      expect(savedPokemonLevel(after, platinumBundle.pokemon.staravia)).toBe(21);
+    });
+
+    it("retains partial progress toward the next level when changing a held item", () => {
+      const before = open(buildGen4PlatinumDsv({ species: 397, exp: 7000 }));
+      const result = applySaveEdits(before, { pokemonEdits: { [slot]: { heldItemId: 155 } } }, ctx);
+      const after = boxed(open(result.bytes));
+      expect(after).toMatchObject({ heldItemId: 155, exp: 7000 });
+      expect(savedPokemonLevel(after, platinumBundle.pokemon.staravia)).toBe(21);
+    });
+  });
+
   it("edits Gen 4 Platinum .dsv, moves fallen party Pokémon to Grave box, preserves DeSmuME footer & backup half, and syncs death to run", () => {
     const rawBuf = buildGen4PlatinumDsv();
     const rawView = new Uint8Array(rawBuf);
@@ -688,6 +745,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(res.reparsed.boxes).toHaveLength(1);
     expect(res.reparsed.boxes[0].boxIndex).toBe(1); // "Dead" box
     expect(res.reparsed.party[0].level).toBe(37);
+    expect(res.reparsed.party[0].exp).toBe(43808); // Chimchar, medium slow
     expect(res.reparsed.party[0].natureIndex).toBe(14);
 
     const after = inspectSaveBufferForEditor(res.bytes, "platinum.dsv", ctx);

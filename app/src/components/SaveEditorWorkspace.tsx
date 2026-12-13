@@ -47,7 +47,7 @@ import type {
 } from "../data/save";
 import { computeSha256Hex } from "../data/save/hash";
 import type { AcceptedSaveRecord } from "../data/save/lifecycle";
-import { NATURE_INDEX_TO_SLUG, levelFromExp } from "../data/save/tables/text";
+import { NATURE_INDEX_TO_SLUG, savedPokemonLevel } from "../data/save/tables/text";
 import {
   ABILITY_ID_TO_SLUG,
   MOVE_ID_TO_SLUG,
@@ -560,8 +560,7 @@ export function SaveEditorWorkspace({
       const edit = pokemonEdits[mon.slotKey];
       const effectiveSpeciesId = edit?.speciesId ?? mon.speciesNationalId;
       const sp = speciesMap.get(effectiveSpeciesId);
-      const growthRate = sp?.entry.growth_rate ?? "medium";
-      const baseLevel = mon.level ?? levelFromExp(mon.exp, growthRate);
+      const baseLevel = savedPokemonLevel(mon, sp?.entry);
       const targetContainer = edit?.moveTo
         ? edit.moveTo.isParty
           ? { isParty: true as const, boxIndex: undefined }
@@ -693,7 +692,7 @@ export function SaveEditorWorkspace({
     for (const eff of effectivePokemon) {
       const { mon, edit } = eff;
       if (!edit || Object.keys(edit).length === 0) continue;
-      const origLv = mon.level ?? levelFromExp(mon.exp, eff.speciesEntry?.growth_rate ?? "medium");
+      const origLv = savedPokemonLevel(mon, eff.speciesEntry);
       // Only send fields that actually differ from the save: e.g. dragging the level slider
       // away and back must not rewrite EXP to the level floor or recompute stats.
       const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
