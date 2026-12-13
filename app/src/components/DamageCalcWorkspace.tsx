@@ -15,7 +15,6 @@ import {
 } from "../data/dex";
 import { getNextEvolutions, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
-import { fuzzyScore } from "../data/search";
 import { calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs, getNatureMultiplier, getTotalEvs, STAT_KEYS, STAT_SHORT_LABELS, ZERO_SPREAD } from "../data/stats";
 import {
   clearCalcDrafts,
@@ -90,6 +89,14 @@ const TERRAIN_OPTIONS = (["None", "Electric", "Grassy", "Misty", "Psychic"] as c
 const GAME_TYPE_OPTIONS = (["Singles", "Doubles"] as const).map((m) => ({ value: m, label: m }));
 
 const fmtFallback = (s: string) => titleCaseSlug(s, "-");
+const formatQueueChipLabel = (t: TrainerEntry, queueTitle: string): string => {
+  const full = formatTrainerDisplayName(t);
+  if (/elite four/i.test(queueTitle)) {
+    const trimmed = full.replace(/^(Elite Four|Champion)\s+/i, "").trim();
+    if (trimmed) return trimmed;
+  }
+  return full;
+};
 const gameTypeOf = (t: TrainerEntry): "Doubles" | "Singles" => (t.battle_format === "doubles" || t.battle_format === "multi" ? "Doubles" : "Singles");
 const byLabel = <T,>(k: (x: T) => string) => (a: T, b: T) => k(a).localeCompare(k(b));
 const normFilter = (r: string) => r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -195,9 +202,9 @@ function CalcFieldPanel({
   );
 }
 
-function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder = "Select...", emptyLabel = "(None)", allowClear = false, className = "" }: {
+function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder = "Select...", emptyLabel = "(None)", allowClear = false, leadingSearchIcon = false, className = "" }: {
   ariaLabel: string; value: string; options: ReadonlyArray<ComboboxOption>; onChange: (v: string) => void;
-  placeholder?: string; emptyLabel?: string; allowClear?: boolean; className?: string;
+  placeholder?: string; emptyLabel?: string; allowClear?: boolean; leadingSearchIcon?: boolean; className?: string;
 }): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -233,6 +240,7 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <div className="relative flex items-center">
+        {leadingSearchIcon && <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
         <input
           ref={inputRef} type="text" role="combobox" aria-label={ariaLabel} aria-expanded={isOpen} aria-controls={listboxId} aria-autocomplete="list"
           aria-activedescendant={isOpen && filtered[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined}
@@ -246,7 +254,7 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
             else if (e.key === "Escape" && isOpen) { e.preventDefault(); e.stopPropagation(); close(); inputRef.current?.blur(); }
             else if (e.key === "Tab") close();
           }}
-          className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-7 pl-2 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+          className={`w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-7 ${leadingSearchIcon ? "pl-7" : "pl-2"} text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none`}
         />
         {allowClear && value !== "" && !isOpen ? (
           <button type="button" tabIndex={-1} aria-label={`Clear ${ariaLabel}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onChange("")} className="absolute right-1.5 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"><X className="h-3 w-3" aria-hidden="true" /></button>
@@ -607,7 +615,9 @@ export function DamageCalcWorkspace({
   const [selectedTrainerId, setSelectedTrainerId] = useState<string | null>(initialOpp.trainerId);
   const [selectedPartyIdx, setSelectedPartyIdx] = useState(initialOpp.partyIndex);
   const [opponentState, setOpponentState] = useState(initialOpp.state);
-  const [trainerSearch, setTrainerSearch] = useState("");
+  const splitRailRef = useRef<HTMLDivElement>(null);
+  const queuePopoverRef = useRef<HTMLDivElement>(null);
+  const [queuePopoverOpen, setQueuePopoverOpen] = useState(false);
   const [fieldState, setFieldState] = useState<CalcFieldState>(() => {
     const t = initialOpp.trainerId ? bundle.trainers[initialOpp.trainerId] : undefined;
     return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
@@ -702,11 +712,44 @@ export function DamageCalcWorkspace({
   };
 
   const activeTrainer = selectedTrainerId ? bundle.trainers[selectedTrainerId] : undefined;
-  const validQueueIds = useMemo(() => (trainerQueue?.trainerIds ?? []).filter((id) => Boolean(bundle.trainers[id])), [trainerQueue, bundle.trainers]);
-  const isQueueActive = Boolean(trainerQueue) && validQueueIds.length > 0;
-  const activeQueueIndex = isQueueActive && selectedTrainerId ? validQueueIds.indexOf(selectedTrainerId) : -1;
+  const locationName = (t: TrainerEntry) => (t.location_id ? bundle.locations[t.location_id]?.name : undefined);
+  const effectiveQueue = useMemo<CalcTrainerQueue | null>(() => {
+    if (trainerQueue && trainerQueue.trainerIds.some((id) => Boolean(bundle.trainers[id]))) {
+      return trainerQueue;
+    }
+    if (!selectedTrainerId || !activeTrainer) return null;
+    const derived = getTrainerRouteQueue(bundle, dexIndex, run, selectedTrainerId);
+    if (derived && derived.trainerIds.length > 0) return derived;
+    return {
+      title: locationName(activeTrainer) ?? formatTrainerDisplayName(activeTrainer),
+      trainerIds: [selectedTrainerId],
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trainerQueue, bundle, dexIndex, run, selectedTrainerId, activeTrainer]);
+  const validQueueIds = useMemo(() => (effectiveQueue?.trainerIds ?? []).filter((id) => Boolean(bundle.trainers[id])), [effectiveQueue, bundle.trainers]);
+  const activeQueueIndex = selectedTrainerId ? validQueueIds.indexOf(selectedTrainerId) : -1;
   const isBeaten = (id: string) => Boolean(run.beatenTrainers[id]?.beaten);
   const matchup = useMemo(() => calculateMatchup(bundle, playerState, opponentState, fieldState), [bundle, playerState, opponentState, fieldState]);
+
+  useEffect(() => {
+    if (!selectedTrainerId || validQueueIds.length <= 1) return;
+    const rail = splitRailRef.current;
+    const activeEl = rail?.querySelector<HTMLElement>("[aria-current='true']");
+    if (rail && activeEl) {
+      rail.scrollLeft = Math.max(0, activeEl.offsetLeft - rail.clientWidth / 2 + activeEl.clientWidth / 2);
+    }
+  }, [selectedTrainerId, validQueueIds.length]);
+
+  useEffect(() => {
+    if (!queuePopoverOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (queuePopoverRef.current && !queuePopoverRef.current.contains(e.target as Node)) setQueuePopoverOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setQueuePopoverOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [queuePopoverOpen]);
 
   const activeMoveSelection = useMemo<{ side: Side; index: number; result: MoveCalcResult } | null>(() => {
     const picked = selectedMoveKey && matchup[selectedMoveKey.side === "player" ? "playerMoves" : "opponentMoves"][selectedMoveKey.index];
@@ -723,27 +766,33 @@ export function DamageCalcWorkspace({
     () => catalog.sortedPokemon.map(({ slug, entry }) => ({ value: slug, label: entry.display_name, meta: `#${entry.regional_dex ?? entry.id}`, searchText: `${entry.display_name} ${entry.name} ${slug} ${entry.aliases.join(" ")} #${entry.regional_dex ?? entry.id}` })),
     [catalog.sortedPokemon],
   );
-  const locationName = (t: TrainerEntry) => (t.location_id ? bundle.locations[t.location_id]?.name : undefined);
-
-  const { filteredBosses, filteredAllTrainers, trainerSearchResults } = useMemo(() => {
+  const trainerComboOptions = useMemo<ComboboxOption[]>(() => {
     const excludedRivals = getExcludedRivalCounterparts(bundle, run);
     const keepCounterpart = (item: { id: string; trainer: TrainerEntry }) =>
       item.id === selectedTrainerId ||
       !isTrainerExcludedByRivalCounterpart(bundle, item.id, run, excludedRivals);
-    const baseBosses = excludedRivals.size > 0 ? dexIndex.bosses.filter(keepCounterpart) : dexIndex.bosses;
-    const baseAll = excludedRivals.size > 0 ? catalog.sortedAllTrainers.filter(keepCounterpart) : catalog.sortedAllTrainers;
-    const q = trainerSearch.trim();
-    if (!q) return { filteredBosses: baseBosses, filteredAllTrainers: baseAll, trainerSearchResults: [] as Array<{ id: string; trainer: TrainerEntry }> };
-    const rank = (items: Array<{ id: string; trainer: TrainerEntry }>) =>
-      items.map((item) => ({ item, score: Math.max(0, ...[formatTrainerDisplayName(item.trainer), item.trainer.name, item.trainer.trainer_class, locationName(item.trainer) ?? "", item.id].filter(Boolean).map((f) => fuzzyScore(q, f))) }))
-        .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).map((x) => x.item);
-    const bosses = rank(baseBosses); const all = rank(baseAll);
-    const seen = new Set<string>();
-    return { filteredBosses: bosses, filteredAllTrainers: all, trainerSearchResults: [...bosses, ...all].filter((i) => !seen.has(i.id) && seen.add(i.id)).slice(0, 12) };
+    const bosses = excludedRivals.size > 0 ? dexIndex.bosses.filter(keepCounterpart) : dexIndex.bosses;
+    const all = excludedRivals.size > 0 ? catalog.sortedAllTrainers.filter(keepCounterpart) : catalog.sortedAllTrainers;
+    const bossIds = new Set(bosses.map(({ id }) => id));
+    const toOption = (id: string, trainer: TrainerEntry, group: string): ComboboxOption => {
+      const display = formatTrainerDisplayName(trainer);
+      const loc = locationName(trainer);
+      const capLabel = trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : "";
+      return {
+        value: id,
+        label: `${display}${capLabel}`,
+        meta: loc,
+        group,
+        searchText: `${display} ${trainer.name} ${trainer.trainer_class} ${loc ?? ""} ${trainer.level_cap !== null ? `cap ${trainer.level_cap}` : ""} ${id}`,
+      };
+    };
+    const opts: ComboboxOption[] = bosses.map(({ id, trainer }) => toOption(id, trainer, "Bosses (Gyms & E4)"));
+    for (const { id, trainer } of all) {
+      if (!bossIds.has(id)) opts.push(toOption(id, trainer, "Other Trainers"));
+    }
+    return opts;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId, trainerSearch]);
-
-  const isActiveTrainerInFiltered = !selectedTrainerId || !trainerSearch.trim() || [...filteredBosses, ...filteredAllTrainers].some(({ id }) => id === selectedTrainerId);
+  }, [bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId]);
 
   const mismatchedLocIds = useMemo(
     () => getMismatchedCalcLocationIds(bundle, run, calcDrafts, { locationId: selectedLocId, state: playerState }),
@@ -757,14 +806,13 @@ export function DamageCalcWorkspace({
     setOpponentState(t?.party.length ? buildCalcStateFromTrainerPokemon(bundle, t.party[0]) : buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), 50));
     patchField({ ...(t ? { gameType: gameTypeOf(t) } : {}), opponentCrits: [...NO_CRITS] });
     if (opts?.syncQueue) {
-      setTrainerSearch("");
       const q = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
       if (q && onActivateTrainerQueue) onActivateTrainerQueue(q);
       else if (!q && onClearTrainerQueue) onClearTrainerQueue();
     }
   };
   const handleStepQueue = (delta: -1 | 1) => {
-    if (!isQueueActive) return;
+    if (validQueueIds.length <= 1) return;
     const nextIdx = (activeQueueIndex >= 0 ? activeQueueIndex : delta > 0 ? -1 : 0) + delta;
     if (nextIdx >= 0 && nextIdx < validQueueIds.length) handleSelectTrainer(validQueueIds[nextIdx]);
   };
@@ -1030,69 +1078,145 @@ export function DamageCalcWorkspace({
           )}
         </section>
 
-        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} space-y-2.5 ${mobileSide === "opponent" ? "block" : "hidden lg:block"}`}>
+        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} flex-col gap-2.5 ${mobileSide === "opponent" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>Opponent Trainer</span>
-            <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              {!isQueueActive && activeTrainer && <span className="hidden max-w-[200px] truncate sm:inline">{formatTrainerDisplayName(activeTrainer)}{locationName(activeTrainer) ? ` · ${locationName(activeTrainer)}` : ""}</span>}
-              {onOpenTab && selectedTrainerId && activeTrainer && <button type="button" onClick={() => onOpenTab("trainer", selectedTrainerId, activeTrainer.name)} className="inline-flex cursor-pointer items-center gap-1 font-medium text-indigo-600 hover:text-indigo-800"><span>Trainer card</span><ArrowRight className="h-3 w-3" /></button>}
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>Opponent Trainer</span>
+              {effectiveQueue && (
+                validQueueIds.length > 5 ? (
+                  <div ref={queuePopoverRef} className="relative">
+                    <button
+                      type="button"
+                      aria-haspopup="listbox"
+                      aria-expanded={queuePopoverOpen}
+                      onClick={() => setQueuePopoverOpen((o) => !o)}
+                      title={`Jump to any trainer in ${effectiveQueue.title}`}
+                      className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:brightness-95 ${THEME.opponent.badge}`}
+                    >
+                      <span className="truncate">{effectiveQueue.title}</span>
+                      <span className="shrink-0 font-mono text-[10px] font-medium opacity-75 tabular-nums">
+                        {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                      </span>
+                      <ChevronDown className={`h-3 w-3 shrink-0 opacity-75 transition-transform ${queuePopoverOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                    </button>
+                    {queuePopoverOpen && (
+                      <div
+                        role="listbox"
+                        aria-label={`${effectiveQueue.title} trainer list`}
+                        className="absolute top-full left-0 z-40 mt-1 max-h-64 w-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg sm-visible-scrollbar"
+                      >
+                        {validQueueIds.map((id, idx) => {
+                          const t = bundle.trainers[id];
+                          const lbl = formatTrainerDisplayName(t);
+                          const beaten = isBeaten(id);
+                          const active = id === selectedTrainerId;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              role="option"
+                              aria-selected={active}
+                              onClick={() => { handleSelectTrainer(id); setQueuePopoverOpen(false); }}
+                              className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${
+                                active
+                                  ? `${THEME.opponent.chipActive}`
+                                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                              }`}
+                            >
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <span className="w-4 shrink-0 text-center font-mono text-[10px] text-slate-400">
+                                  {beaten ? <Check className="mx-auto h-3 w-3 text-emerald-600" aria-hidden="true" /> : `${idx + 1}.`}
+                                </span>
+                                <span className="truncate">{lbl}</span>
+                              </span>
+                              <span className="shrink-0 font-mono text-[10px] text-slate-400 tabular-nums">
+                                {t.level_cap !== null ? `Cap ${t.level_cap}` : `${t.party.length} mon`}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <span className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${THEME.opponent.badge}`}>
+                    <span className="truncate">{effectiveQueue.title}</span>
+                    {validQueueIds.length > 1 && (
+                      <span className="shrink-0 font-mono text-[10px] font-medium opacity-75 tabular-nums">
+                        {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                      </span>
+                    )}
+                  </span>
+                )
+              )}
             </div>
+            {onOpenTab && selectedTrainerId && activeTrainer && (
+              <button type="button" onClick={() => onOpenTab("trainer", selectedTrainerId, activeTrainer.name)} className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-800">
+                <span>Trainer card</span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text" value={trainerSearch} onChange={(e) => setTrainerSearch(e.target.value)} placeholder="Search trainers or gyms..." aria-label="Filter opponent trainers" enterKeyHint="search"
-                onKeyDown={(e) => { if (e.key === "Escape" && trainerSearch) setTrainerSearch(""); else if (e.key === "Enter" && trainerSearchResults.length > 0) { e.preventDefault(); handleSelectTrainer(trainerSearchResults[0].id, { syncQueue: true }); } }}
-                className="w-full rounded-md border border-slate-300 bg-white py-1.5 sm:py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
-              />
-              {trainerSearch && <button type="button" onClick={() => setTrainerSearch("")} aria-label="Clear trainer search" className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"><X className="h-3.5 w-3.5" aria-hidden="true" /></button>}
-              {trainerSearch.trim().length > 0 && (
-                <div role="listbox" aria-label="Matching trainers" className="absolute top-full right-0 left-0 z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
-                  {trainerSearchResults.length === 0 ? <div className="px-2.5 py-2 text-xs text-slate-500">No matching trainers</div> : trainerSearchResults.map(({ id, trainer }) => (
-                    <button key={id} type="button" role="option" aria-selected={id === selectedTrainerId} onClick={() => handleSelectTrainer(id, { syncQueue: true })} className="flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-800">
-                      <span className="truncate font-medium">{formatTrainerDisplayName(trainer)}</span>{locationName(trainer) && <span className="shrink-0 text-[10px] text-slate-500">{locationName(trainer)}</span>}
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
+            <FilterableCombobox
+              ariaLabel="Opponent trainer"
+              value={selectedTrainerId ?? ""}
+              options={trainerComboOptions}
+              onChange={(id) => { if (id) handleSelectTrainer(id, { syncQueue: true }); }}
+              placeholder="Search trainers or gyms..."
+              leadingSearchIcon
+              className="min-w-0 flex-1"
+            />
+            <div className="flex shrink-0 items-center gap-1.5">
+              {validQueueIds.length > 1 && (
+                <div className="inline-flex items-center rounded-md border border-slate-300 bg-white">
+                  {([
+                    { delta: -1, ok: activeQueueIndex > 0, label: "Previous trainer", Icon: ChevronLeft, cls: "rounded-l-md" },
+                    { delta: 1, ok: activeQueueIndex >= 0 ? activeQueueIndex < validQueueIds.length - 1 : validQueueIds.length > 0, label: "Next trainer", Icon: ChevronRight, cls: "rounded-r-md border-l border-slate-200" },
+                  ] as const).map(({ delta, ok, label, Icon, cls }) => (
+                    <button key={label} type="button" onClick={() => handleStepQueue(delta)} disabled={!ok} aria-label={label} title={label} className={`inline-flex cursor-pointer items-center justify-center px-1.5 py-1 text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 ${cls}`}>
+                      <Icon className="h-3.5 w-3.5" />
                     </button>
                   ))}
                 </div>
               )}
+              {onToggleTrainerBeaten && selectedTrainerId && (
+                <BeatenToggleButton resetKey={selectedTrainerId} isBeaten={isBeaten(selectedTrainerId)} onToggle={(n) => onToggleTrainerBeaten(selectedTrainerId, n)} variant="calc" unbeatenLabel="Mark defeated" />
+              )}
             </div>
-            <select aria-label="Opponent trainer" value={selectedTrainerId ?? ""} onChange={(e) => handleSelectTrainer(e.target.value, { syncQueue: true })} className={`w-full ${SELECT_CLS}`}>
-              {!isActiveTrainerInFiltered && activeTrainer && selectedTrainerId && <option value={selectedTrainerId}>{formatTrainerDisplayName(activeTrainer)} (Current)</option>}
-              {filteredBosses.length > 0 && <optgroup label="Bosses (Gyms & E4)">{filteredBosses.map(({ id, trainer }) => <option key={`b:${id}`} value={id}>{formatTrainerDisplayName(trainer)}{trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : ""}</option>)}</optgroup>}
-              {filteredAllTrainers.length > 0 && <optgroup label="All Trainers">{filteredAllTrainers.map(({ id, trainer }) => <option key={`a:${id}`} value={id}>{formatTrainerDisplayName(trainer)}{locationName(trainer) ? ` — ${locationName(trainer)}` : ""}</option>)}</optgroup>}
-            </select>
           </div>
-          {isQueueActive && trainerQueue && (
-            <div className={`space-y-1.5 rounded-lg border p-2 ${THEME.player.group}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">{trainerQueue.title}</span>
-                  <span className="text-[11px] font-medium text-slate-600 tabular-nums">Trainer {Math.max(activeQueueIndex, 0) + 1} of {validQueueIds.length}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="inline-flex items-center rounded-md border border-slate-200 bg-white">
-                    {([
-                      { delta: -1, ok: activeQueueIndex > 0, label: "Previous trainer", Icon: ChevronLeft, cls: "rounded-l-md" },
-                      { delta: 1, ok: activeQueueIndex >= 0 ? activeQueueIndex < validQueueIds.length - 1 : validQueueIds.length > 0, label: "Next trainer", Icon: ChevronRight, cls: "rounded-r-md border-l border-slate-200" },
-                    ] as const).map(({ delta, ok, label, Icon, cls }) => (
-                      <button key={label} type="button" onClick={() => handleStepQueue(delta)} disabled={!ok} aria-label={label} title={label} className={`inline-flex cursor-pointer items-center justify-center px-1.5 py-1 text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 ${cls}`}><Icon className="h-3.5 w-3.5" /></button>
-                    ))}
-                  </div>
-                  {onToggleTrainerBeaten && selectedTrainerId && <BeatenToggleButton resetKey={selectedTrainerId} isBeaten={isBeaten(selectedTrainerId)} onToggle={(n) => onToggleTrainerBeaten(selectedTrainerId, n)} variant="calc" unbeatenLabel="Mark defeated" />}
-                  {onClearTrainerQueue && <button type="button" onClick={onClearTrainerQueue} className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"><X className="h-3 w-3" aria-hidden="true" /><span>Clear</span></button>}
-                </div>
-              </div>
-              <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:max-h-20 sm:flex-wrap sm:overflow-x-hidden sm:overflow-y-auto sm:pr-1.5 sm:pb-0 sm-visible-scrollbar">
-                {validQueueIds.map((id) => {
-                  const t = bundle.trainers[id]; const lbl = formatTrainerDisplayName(t); const beaten = isBeaten(id);
-                  return (
-                    <button key={id} type="button" onClick={() => handleSelectTrainer(id)} title={`${lbl} (${t.party.length} Pokémon)`} className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 py-1 sm:py-0.5 text-[11px] transition ${id === selectedTrainerId ? "border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 shadow-2xs ring-1 ring-indigo-200" : beaten ? "border-emerald-200/90 bg-emerald-50/50 text-slate-600 hover:border-indigo-300 hover:bg-white" : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-slate-900"}`}>
-                      {beaten && <Check className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />}<span className="max-w-[160px] truncate">{lbl}</span>
-                    </button>
-                  );
-                })}
-              </div>
+
+          {effectiveQueue && validQueueIds.length > 1 && (
+            <div
+              ref={splitRailRef}
+              aria-label={`${effectiveQueue.title} trainers`}
+              className="flex items-center gap-1 overflow-x-auto rounded-md border border-slate-200 bg-slate-100 p-1 sm-visible-scrollbar"
+            >
+              {validQueueIds.map((id) => {
+                const t = bundle.trainers[id];
+                const fullLbl = formatTrainerDisplayName(t);
+                const chipLbl = formatQueueChipLabel(t, effectiveQueue.title);
+                const beaten = isBeaten(id);
+                const active = id === selectedTrainerId;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={active ? "true" : undefined}
+                    onClick={() => handleSelectTrainer(id)}
+                    title={`${fullLbl} (${t.party.length} Pokémon)`}
+                    className={`inline-flex flex-auto shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded border px-2.5 py-1 text-[11px] transition ${
+                      active
+                        ? "border-[var(--ce-calc-opponent-accent,#e11d48)] bg-white font-semibold text-slate-900 shadow-2xs"
+                        : "border-transparent text-slate-600 hover:bg-white/60 hover:text-slate-900"
+                    }`}
+                  >
+                    {beaten && <Check className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />}
+                    <span className="max-w-[220px] truncate">{chipLbl}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
           {activeTrainer && activeTrainer.party.length > 0 && (
