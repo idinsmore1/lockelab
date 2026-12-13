@@ -310,7 +310,6 @@ function validateAndCloneRunFields(
     data: {
       id: typeof raw.id === "string" && raw.id ? raw.id : undefined,
       createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : undefined,
-      ...(schemaVersion !== undefined ? { schemaVersion } : {}),
       name: raw.name,
       gameId: raw.gameId,
       rules: [...raw.rules],
@@ -322,6 +321,8 @@ function validateAndCloneRunFields(
       ...(hallOfFame !== undefined ? { hallOfFame } : {}),
       ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
       ...(lastSave !== undefined ? { lastSave } : {}),
+      // Migration appends the version. Keep its position stable on the next reload.
+      ...(schemaVersion !== undefined ? { schemaVersion } : {}),
     },
   };
 }

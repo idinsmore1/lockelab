@@ -2,7 +2,7 @@ import type { PersistedRunsV1, RunState } from "../types/run";
 
 function project(state: PersistedRunsV1, runs: RunState[]): PersistedRunsV1 {
   const activeRunId = runs.some(r => r.id === state.activeRunId) ? state.activeRunId : runs[0]?.id ?? null;
-  return { version: 1, runs, activeRunId };
+  return { version: 1, activeRunId, runs };
 }
 
 // Never write account snapshots into the guest localStorage key.
