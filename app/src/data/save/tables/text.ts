@@ -86,6 +86,7 @@ export function expForLevel(level: number, growthRate: string): number {
   switch (growthRate) {
     case "fast": return Math.floor((4 * n3) / 5);
     case "slow": return Math.floor((5 * n3) / 4);
+    case "medium slow": // English growth rate used by generated game bundles
     case "medium-slow": return Math.max(0, Math.floor((6 / 5) * n3 - 15 * n * n + 100 * n - 140));
     case "slow-then-very-fast":
     case "erratic":

@@ -10,6 +10,7 @@ import {
   sumUint16Words,
 } from "./crypto";
 import { parseSaveBuffer } from "./detect";
+import { expForLevel, levelFromExp } from "./tables/text";
 import { detectGen3Variant } from "./gen3";
 import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
 import { applySaveSyncPlan, buildSaveSyncPlan, getSaveGameMismatchWarning } from "./reconcile";
@@ -373,6 +374,34 @@ describe("Gen 3–5 binary save parsers", () => {
 });
 
 describe("Nuzlocke-safe reconciler & undoable SYNC_FROM_SAVE", () => {
+  it("keeps a level 21 Staravia at the same EXP when auto-sync moves it into a PC box", () => {
+    const save = parseSaveBuffer(buildSyntheticPlatinumDsv(), "platinum.dsv");
+    const staravia = { ...save.party[0], speciesNationalId: 397, nickname: "Fly", level: 21, exp: 6458 };
+    const options = { syncBadges: true, includeBoxes: true, graveBoxIndex: null };
+    const run = createNewRun("platinum", "PC transfer", []);
+    const initial = buildSaveSyncPlan({ ...save, party: [staravia] }, platinumBundle, run, options);
+    const before = applySaveSyncPlan(run, initial);
+    const boxed = { ...staravia, isParty: false, partySlot: undefined, boxIndex: 0, boxSlot: 2, level: null };
+    const next = buildSaveSyncPlan(
+      { ...save, party: [], boxes: [...save.boxes, boxed] }, platinumBundle, before,
+      { ...options, source: "auto" },
+    );
+    const after = applySaveSyncPlan(before, next);
+    const findStaravia = (state: typeof run) =>
+      Object.values(state.encounters).find(record => record.saveIdentity === staravia.saveIdentity);
+    expect(findStaravia(before)).toMatchObject({ status: "party", level: 21 });
+    expect(findStaravia(after)).toMatchObject({ status: "box", level: 21 });
+    expect(next.assessment.isPossibleRollback).toBe(false);
+  });
+
+  it.each(["medium slow", "medium-slow"])("uses exact %s thresholds for reading and writing levels", rate => {
+    expect(expForLevel(21, rate)).toBe(6458);
+    expect(levelFromExp(6457, rate)).toBe(20);
+    expect(levelFromExp(6458, rate)).toBe(21);
+    expect(levelFromExp(7576, rate)).toBe(21);
+    expect(levelFromExp(7577, rate)).toBe(22);
+  });
+
   it("syncs party, grave box, badges, preserves evolutions/deaths on repeat sync, and supports Undo", () => {
     const baseRun = createNewRun("platinum", "Platinum Run", ["first-encounter"]);
     const initialSave = parseSaveBuffer(buildSyntheticPlatinumDsv(), "platinum.dsv");
