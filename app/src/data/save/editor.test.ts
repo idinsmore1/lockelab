@@ -110,10 +110,9 @@ function buildGen2CrystalSaveWithEgg(): ArrayBuffer {
 
   view.setUint16(0x2009, 44444, false);
   bytes.set(encodeGen12String("KRIS", 11), 0x200b);
-  // Crystal Money at 0x23DC: 12500 BCD -> 0x01 0x25 0x00
-  bytes[0x23dc] = 0x01;
-  bytes[0x23dd] = 0x25;
-  bytes[0x23de] = 0x00;
+  bytes.set([0x00, 0x30, 0xd4], 0x23dc); // 12500, unsigned big-endian
+  bytes.set([0x03, 0xe8], 0x23e3); // 1000 coins
+  bytes[0x23df] = 0xab; // First byte of Mom's money
   view.setUint16(0x23e5, 0b00000001_00001111, true); // 4 Johto + 1 Kanto
   // Crystal Item Pocket at 0x2420 (empty initialized: count=0, 0xFF) & Ball Pocket at 0x2465
   bytes[0x2420] = 0;
@@ -518,6 +517,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     const snap = inspectSaveBufferForEditor(rawBuf, "crystal.sav", ctx);
     expect(snap.writable).toBe(true);
     expect(snap.trainer.money).toBe(12500);
+    expect(snap.trainer.coins).toBe(1000);
     expect(snap.bag.supported).toBe(true);
 
     const gen2Items = getSlugToItemIdMap(2);
@@ -540,6 +540,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
         ],
         trainerEdit: {
           money: 345678,
+          coins: 9999,
           badges: [true, true, true, true, true, true, true, true],
           kantoBadges: [true, true, false, false, false, false, false, false],
         },
@@ -560,6 +561,9 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(after.pokemon[0].friendship).toBe(250);
     expect(after.pokemon[0].heldItemId).toBe(gen2Items["leftovers"]);
     expect(after.trainer.money).toBe(345678);
+    expect(after.trainer.coins).toBe(9999);
+    expect([...res.bytes.slice(0x23dc, 0x23e0)]).toEqual([0x05, 0x46, 0x4e, 0xab]);
+    expect([...res.bytes.slice(0x23e3, 0x23e5)]).toEqual([0x27, 0x0f]);
     expect(after.parsed.badgeCount).toBe(10);
     expect(after.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(95);
     expect(after.bag.pockets.find((p) => p.id === "balls")?.items.find((i) => i.slug === "ultra-ball")?.count).toBe(40);
@@ -1171,7 +1175,7 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     view.setUint16(0x2009, 31337, false);
     bytes.set(encodeGen12String("GOLD", 11), 0x200b);
     for (let i = 0x2020; i < 0x2120; i += 1) bytes[i] = (i * 7) & 0xff; // non-blank trainer region
-    bytes[0x23db] = 0x00; bytes[0x23dc] = 0x30; bytes[0x23dd] = 0x00; // ¥3000
+    bytes[0x23db] = 0x00; bytes[0x23dc] = 0x0b; bytes[0x23dd] = 0xb8; // ¥3000
     bytes[0x241f] = 0; bytes[0x2420] = 0xff; bytes[0x2464] = 0; bytes[0x2465] = 0xff;
     bytes[0x288a] = 0; bytes[0x288b] = 0xff; // empty party list
     // Distinct stale backup content, so a missing mirror is detectable.
@@ -1184,7 +1188,9 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     expect(parseSaveBuffer(bytes.buffer.slice(0), "gold.sav").gameHint).toBe("gold");
 
     const snap = inspectSaveBufferForEditor(bytes.buffer.slice(0), "gold.sav");
+    expect(snap.trainer.money).toBe(3000);
     const res = applySaveEdits(snap, { trainerEdit: { name: "ETHAN", money: 999999 } });
+    expect([...res.bytes.slice(0x23db, 0x23de)]).toEqual([0x0f, 0x42, 0x3f]);
     const out = res.bytes;
     const outView = new DataView(out.buffer, out.byteOffset, out.byteLength);
     const copies: Array<[number, number, number]> = [

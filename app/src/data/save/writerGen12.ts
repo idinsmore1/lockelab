@@ -510,8 +510,9 @@ export function inspectGen12Save(
   let coins: number | null = null;
 
   if (intOffsets) {
-    money = decodeBcd24(payload, intOffsets.moneyOffset);
-    coins = decodeBcd16(payload, intOffsets.coinsOffset);
+    // Gen II switched from BCD to big-endian binary currency.
+    money = payload[intOffsets.moneyOffset] * 65536 + view.getUint16(intOffsets.moneyOffset + 1);
+    coins = view.getUint16(intOffsets.coinsOffset);
     const itemsPocket = readCountedPocket(
       payload,
       intOffsets.itemPocketOffset,
@@ -1256,10 +1257,12 @@ export function patchGen12Save(
       const intOffsets = getGen2IntBagOffsets(layout);
       if (intOffsets) {
         if (trainerEdit.money !== undefined) {
-          out.set(encodeBcd24(trainerEdit.money), intOffsets.moneyOffset);
+          const money = Math.max(0, Math.min(999999, trainerEdit.money));
+          out[intOffsets.moneyOffset] = money >>> 16;
+          view.setUint16(intOffsets.moneyOffset + 1, money & 0xffff);
         }
         if (trainerEdit.coins !== undefined) {
-          out.set(encodeBcd16(trainerEdit.coins), intOffsets.coinsOffset);
+          view.setUint16(intOffsets.coinsOffset, Math.max(0, Math.min(9999, trainerEdit.coins)));
         }
       }
     }
