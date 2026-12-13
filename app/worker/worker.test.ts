@@ -1,11 +1,24 @@
+import { createHmac } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
-import { backupUsage, deleteBackup, handleBackup } from "./backup";
+import {
+  authenticate as realAuthenticate,
+  authenticateFresh as realAuthenticateFresh,
+  FRESH_AUTH_WINDOW_MS,
+  handleAuth as realHandleAuth,
+} from "./auth";
+import {
+  backupUsage,
+  deleteAccountBackupsBatch,
+  deleteBackup,
+  handleBackup,
+} from "./backup";
 import { runCleanupBatch } from "./cleanup";
 import { createWorker } from "./handler";
 import {
+  ACCOUNT_DELETION_TOMBSTONE_TTL_MS,
   type Env,
   MAX_RUN_BODY_BYTES,
   RECOVERY_WINDOW_MS,
@@ -21,10 +34,11 @@ const ALL_DB_MIGRATIONS_SQL = readdirSync(path.join(APP_ROOT, "migrations"))
   .sort()
   .map((name) => readFileSync(path.join(APP_ROOT, "migrations", name), "utf8"))
   .join("\n");
-const BACKUPS_MIGRATION_SQL = readFileSync(
-  path.join(APP_ROOT, "backup-migrations/0001_backups.sql"),
-  "utf8",
-);
+const BACKUPS_MIGRATION_SQL = readdirSync(path.join(APP_ROOT, "backup-migrations"))
+  .filter((name) => name.endsWith(".sql"))
+  .sort()
+  .map((name) => readFileSync(path.join(APP_ROOT, "backup-migrations", name), "utf8"))
+  .join("\n");
 
 const ORIGIN = "https://lockelab.example";
 const HASH_A = "a".repeat(64);
@@ -244,6 +258,13 @@ function createHarness(options: HarnessOptions = {}) {
     return auth.slice("Bearer ".length) || null;
   });
 
+  const mockAuthenticateFresh = vi.fn(async (req: Request) => {
+    if (req.headers.get("X-Test-Stale-Session") === "true") return null;
+    const auth = req.headers.get("Authorization");
+    if (!auth?.startsWith("Bearer ")) return null;
+    return auth.slice("Bearer ".length) || null;
+  });
+
   const mockHandleBackup = options.useRealBackups
     ? vi.fn(handleBackup)
     : vi.fn(async (_req: Request, _env: Env, ownerId: string, runId: string, acceptedHash: string | null) =>
@@ -260,6 +281,8 @@ function createHarness(options: HarnessOptions = {}) {
     ? vi.fn(deleteBackup)
     : vi.fn(async () => undefined);
 
+  const mockDeleteAccountBackupsBatch = vi.fn(deleteAccountBackupsBatch);
+
   const mockBackupUsage = options.useRealBackups
     ? vi.fn(backupUsage)
     : vi.fn(async () => 4096);
@@ -267,8 +290,10 @@ function createHarness(options: HarnessOptions = {}) {
   const deps: WorkerDeps = {
     handleAuth: mockAuth,
     authenticate: mockAuthenticate,
+    authenticateFresh: mockAuthenticateFresh,
     handleBackup: mockHandleBackup,
     deleteBackup: mockDeleteBackup,
+    deleteAccountBackupsBatch: mockDeleteAccountBackupsBatch,
     backupUsage: mockBackupUsage,
     now: () => clock,
     ...options.depsOverrides,
@@ -303,8 +328,10 @@ function createHarness(options: HarnessOptions = {}) {
     assetsFetch,
     mockAuth,
     mockAuthenticate,
+    mockAuthenticateFresh,
     mockHandleBackup,
     mockDeleteBackup,
+    mockDeleteAccountBackupsBatch,
     mockBackupUsage,
     call,
     runCron,
@@ -1212,6 +1239,885 @@ describe("Phase 9: seven-day recovery, expiry enforcement, backup gating, purge,
     const restoredCheck = await h.call(makeRequest("/api/runs/r-race", { method: "GET", account: "acct-1" }));
     expect(restoredCheck.status).toBe(200);
     expect(await restoredCheck.json()).toMatchObject({ revision: 3 });
+  });
+});
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const digest = await crypto.subtle.digest("SHA-256", copy.buffer);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hmacSessionToken(token: string, secret: string): string {
+  return createHmac("sha256", secret).update(token).digest("hex");
+}
+
+function makeBackupBytes(length: number, seed: number): Uint8Array {
+  const out = new Uint8Array(length);
+  for (let i = 0; i < length; i += 1) {
+    out[i] = (i * 31 + seed) & 0xff;
+  }
+  return out;
+}
+
+describe("Complete account deletion (POST /api/account/delete)", () => {
+  it("uses indexes for account_deletions queues and auth_oauth_states account lookup", () => {
+    const db = new SqliteD1Database(ALL_DB_MIGRATIONS_SQL);
+    const explain = (sql: string) =>
+      (db.sqlite.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as Array<{ detail: string }>)
+        .map((r) => r.detail)
+        .join(" | ");
+
+    expect(
+      explain(
+        `SELECT account_id FROM account_deletions WHERE completed_at IS NULL ORDER BY updated_at ASC LIMIT 10`,
+      ),
+    ).toContain("idx_account_deletions_pending");
+
+    expect(
+      explain(
+        `SELECT account_id FROM account_deletions WHERE completed_at IS NOT NULL AND completed_at <= 100 ORDER BY completed_at ASC LIMIT 10`,
+      ),
+    ).toContain("idx_account_deletions_completed");
+
+    expect(
+      explain(`DELETE FROM auth_oauth_states WHERE account_id = 'acct-1'`),
+    ).toContain("idx_auth_oauth_states_account");
+
+    // Re-applying all migrations against a populated database is idempotent.
+    db.sqlite.exec(ALL_DB_MIGRATIONS_SQL);
+  });
+
+  it("enforces method, CSRF, kill switches, mandatory X-LockeLab-Account, freshness, and confirm body", async () => {
+    const h = createHarness({ useRealBackups: true });
+
+    // Seed a run so we verify failed requests never mutate anything.
+    const createRes = await h.call(
+      makeRequest("/api/runs/r-keep", {
+        method: "PUT",
+        account: "acct-1",
+        body: { run: makeRun("r-keep"), revision: 0, requestId: "req-keep" },
+      }),
+    );
+    expect(createRes.status).toBe(200);
+
+    // 1. Method checks
+    const getRes = await h.call(makeRequest("/api/account/delete", { method: "GET", account: "acct-1" }));
+    expect(getRes.status).toBe(405);
+    expect(getRes.headers.get("Allow")).toBe("POST");
+    expectNoStore(getRes);
+
+    const optRes = await h.call(
+      new Request(`${ORIGIN}/api/account/delete`, {
+        method: "OPTIONS",
+        headers: { Origin: ORIGIN },
+      }),
+    );
+    expect(optRes.status).toBe(405);
+
+    // 2. CSRF checks
+    const crossOriginRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        sameOrigin: false,
+        headers: { Origin: "https://evil.example", "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(crossOriginRes.status).toBe(403);
+    expect(await crossOriginRes.json()).toMatchObject({ code: "CSRF_REJECTED" });
+
+    const noOriginProofRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        sameOrigin: false,
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(noOriginProofRes.status).toBe(403);
+    expect(await noOriginProofRes.json()).toMatchObject({ code: "CSRF_REJECTED" });
+
+    // 3. Kill switches
+    h.env.CLOUD_ENABLED = "false";
+    const cloudOffRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(cloudOffRes.status).toBe(503);
+    expect(await cloudOffRes.json()).toMatchObject({ code: "CLOUD_DISABLED" });
+    h.env.CLOUD_ENABLED = "true";
+
+    h.env.WRITES_ENABLED = "false";
+    const writesOffRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(writesOffRes.status).toBe(503);
+    expect(await writesOffRes.json()).toMatchObject({ code: "WRITES_DISABLED" });
+    h.env.WRITES_ENABLED = "true";
+
+    h.env.AUTH_ENABLED = "false";
+    const authOffRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(authOffRes.status).toBe(503);
+    expect(await authOffRes.json()).toMatchObject({ code: "AUTH_DISABLED" });
+    h.env.AUTH_ENABLED = undefined;
+
+    const savedBackups = h.env.BACKUPS;
+    h.env.BACKUPS = undefined as unknown as D1Database;
+    const noBackupsRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(noBackupsRes.status).toBe(503);
+    expect(await noBackupsRes.json()).toMatchObject({ code: "BACKUPS_UNAVAILABLE" });
+    h.env.BACKUPS = savedBackups;
+
+    // 4. Auth, mandatory X-LockeLab-Account, and session freshness
+    const unauthRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        headers: { "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(unauthRes.status).toBe(401);
+    expect(await unauthRes.json()).toMatchObject({ code: "UNAUTHORIZED" });
+
+    const missingHeaderRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(missingHeaderRes.status).toBe(400);
+    expect(await missingHeaderRes.json()).toMatchObject({ code: "ACCOUNT_HEADER_REQUIRED" });
+
+    const mismatchHeaderRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-2" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(mismatchHeaderRes.status).toBe(401);
+    expect(await mismatchHeaderRes.json()).toMatchObject({ code: "ACCOUNT_MISMATCH" });
+
+    const emptyHeaderRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(emptyHeaderRes.status).toBe(401);
+    expect(await emptyHeaderRes.json()).toMatchObject({ code: "ACCOUNT_MISMATCH" });
+
+    const staleRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1", "X-Test-Stale-Session": "true" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(staleRes.status).toBe(403);
+    expect(await staleRes.json()).toMatchObject({ code: "REAUTH_REQUIRED" });
+
+    // 5. Confirmation JSON validation
+    const wrongContentType = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-1",
+        headers: { "X-LockeLab-Account": "acct-1", "Content-Type": "text/plain" },
+        rawBody: JSON.stringify({ confirm: "DELETE" }),
+      }),
+    );
+    expect(wrongContentType.status).toBe(415);
+    expect(await wrongContentType.json()).toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
+
+    for (const badBody of [
+      {},
+      { confirm: "delete" },
+      { confirm: "DELETE " },
+      { confirm: "DELETE", extra: true },
+      ["DELETE"],
+      "DELETE",
+    ]) {
+      const badRes = await h.call(
+        makeRequest("/api/account/delete", {
+          method: "POST",
+          account: "acct-1",
+          headers: { "X-LockeLab-Account": "acct-1" },
+          body: badBody,
+        }),
+      );
+      expect(badRes.status).toBe(400);
+      expect(await badRes.json()).toMatchObject({ code: "CONFIRMATION_REQUIRED" });
+    }
+
+    // Account data must remain completely untouched after every rejected attempt.
+    const checkRun = await h.call(makeRequest("/api/runs/r-keep", { method: "GET", account: "acct-1" }));
+    expect(checkRun.status).toBe(200);
+  });
+
+  it("deletes all auth, tracker, and backup data with real auth.ts + backup.ts, releases quota, clears cookies, and isolates other accounts", async () => {
+    const secret = "test-session-secret-0123456789abcdef";
+    const initialNow = 1_770_000_000_000;
+    let clock = initialNow;
+
+    const h = createHarness({
+      initialNow,
+      useRealBackups: true,
+      envOverrides: {
+        SESSION_SECRET: secret,
+        GOOGLE_CLIENT_ID: "gid",
+        GOOGLE_CLIENT_SECRET: "gsec",
+        APP_ORIGIN: ORIGIN,
+      },
+      depsOverrides: {
+        handleAuth: (req, env) => realHandleAuth(req, env, { now: () => clock }),
+        authenticate: (req, env) => realAuthenticate(req, env, { now: () => clock }),
+        authenticateFresh: (req, env) => realAuthenticateFresh(req, env, { now: () => clock }),
+        now: () => clock,
+      },
+    });
+
+    // Seed two accounts with linked providers, multiple sessions (fresh & stale), and pending OAuth states.
+    const freshTokenA = "A".repeat(44);
+    const staleTokenA = "S".repeat(44);
+    const freshTokenB = "B".repeat(44);
+
+    h.db.sqlite.prepare("INSERT INTO accounts (id) VALUES (?)").run("acct-1");
+    h.db.sqlite.prepare("INSERT INTO accounts (id) VALUES (?)").run("acct-2");
+
+    h.db.sqlite
+      .prepare("INSERT INTO auth_identities (provider, provider_user_id, account_id, created_at) VALUES (?, ?, ?, ?)")
+      .run("google", "g-user-1", "acct-1", clock);
+    h.db.sqlite
+      .prepare("INSERT INTO auth_identities (provider, provider_user_id, account_id, created_at) VALUES (?, ?, ?, ?)")
+      .run("github", "gh-user-1", "acct-1", clock);
+    h.db.sqlite
+      .prepare("INSERT INTO auth_identities (provider, provider_user_id, account_id, created_at) VALUES (?, ?, ?, ?)")
+      .run("google", "g-user-2", "acct-2", clock);
+
+    // acct-1 Device A (fresh), acct-1 Device B (stale), acct-2 Device C (fresh)
+    const insertSession = h.db.sqlite.prepare(
+      `INSERT INTO auth_sessions (token_hash, account_id, created_at, authenticated_at, last_seen_at, expires_at, revoked_at)
+       VALUES (?, ?, ?, ?, ?, ?, NULL)`,
+    );
+    insertSession.run(
+      hmacSessionToken(freshTokenA, secret),
+      "acct-1",
+      clock,
+      clock,
+      clock,
+      clock + 30 * 24 * 60 * 60 * 1000,
+    );
+    insertSession.run(
+      hmacSessionToken(staleTokenA, secret),
+      "acct-1",
+      clock - FRESH_AUTH_WINDOW_MS - 60_000,
+      clock - FRESH_AUTH_WINDOW_MS - 60_000,
+      clock - 10_000,
+      clock + 30 * 24 * 60 * 60 * 1000,
+    );
+    insertSession.run(
+      hmacSessionToken(freshTokenB, secret),
+      "acct-2",
+      clock,
+      clock,
+      clock,
+      clock + 30 * 24 * 60 * 60 * 1000,
+    );
+
+    // Pending link/reauth OAuth state for acct-1 and acct-2
+    const insertOauth = h.db.sqlite.prepare(
+      `INSERT INTO auth_oauth_states (state_hash, browser_binding_hash, provider, intent, account_id, code_verifier, nonce, return_to, created_at, expires_at)
+       VALUES (?, ?, 'github', 'link', ?, ?, NULL, '/', ?, ?)`,
+    );
+    insertOauth.run("1".repeat(64), "2".repeat(64), "acct-1", "v".repeat(48), clock, clock + 600_000);
+    insertOauth.run("3".repeat(64), "4".repeat(64), "acct-2", "w".repeat(48), clock, clock + 600_000);
+
+    const cookieHeader = (token: string) => `__Host-lockelab_session=${token}`;
+
+    // Upload runs + backups for acct-1 (2 runs, 1 soft-deleted, 2 backups + 1 removed-backup watermark) and acct-2 (1 run + 1 backup).
+    const saveA1 = makeBackupBytes(4096, 11);
+    const saveA2 = makeBackupBytes(3072, 22);
+    const saveA3 = makeBackupBytes(1024, 33);
+    const saveB1 = makeBackupBytes(5120, 44);
+    const [hashA1, hashA2, hashA3, hashB1] = await Promise.all([
+      sha256Hex(saveA1),
+      sha256Hex(saveA2),
+      sha256Hex(saveA3),
+      sha256Hex(saveB1),
+    ]);
+
+    for (const [token, acct, runId, hash, bytes] of [
+      [freshTokenA, "acct-1", "a-1", hashA1, saveA1],
+      [freshTokenA, "acct-1", "a-2", hashA2, saveA2],
+      [freshTokenA, "acct-1", "a-3", hashA3, saveA3],
+      [freshTokenB, "acct-2", "b-1", hashB1, saveB1],
+    ] as const) {
+      const putRunRes = await h.call(
+        makeRequest(`/api/runs/${runId}`, {
+          method: "PUT",
+          headers: { Cookie: cookieHeader(token), "X-LockeLab-Account": acct },
+          body: { run: makeRun(runId, { lastSave: { hash } }), revision: 0, requestId: `req-${runId}` },
+        }),
+      );
+      expect(putRunRes.status).toBe(200);
+
+      const putBackupRes = await h.call(
+        makeRequest(`/api/runs/${runId}/backup`, {
+          method: "PUT",
+          headers: {
+            Cookie: cookieHeader(token),
+            "X-LockeLab-Account": acct,
+            "X-Backup-Revision": "1",
+            "X-Backup-Filename": encodeURIComponent(`${runId}.sav`),
+            "X-Backup-Format": "gen4",
+            "X-Backup-Encoding": "identity",
+            "X-Backup-Original-Bytes": String(bytes.byteLength),
+            "X-Backup-Sha256": hash,
+          },
+          rawBody: bytes,
+        }),
+      );
+      expect(putBackupRes.status).toBe(200);
+    }
+
+    // Soft-delete a-2 and remove backup on a-3 (leaving a revision watermark on a-3).
+    expect(
+      (
+        await h.call(
+          makeRequest("/api/runs/a-2", {
+            method: "DELETE",
+            headers: { Cookie: cookieHeader(freshTokenA), "X-LockeLab-Account": "acct-1" },
+            body: { revision: 1, requestId: "req-del-a2" },
+          }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await h.call(
+          makeRequest("/api/runs/a-3/backup?revision=1", {
+            method: "DELETE",
+            headers: { Cookie: cookieHeader(freshTokenA), "X-LockeLab-Account": "acct-1" },
+          }),
+        )
+      ).status,
+    ).toBe(200);
+
+    // 1. Stale Device B session is rejected with 403 REAUTH_REQUIRED and leaves everything intact.
+    const staleAttempt = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        headers: { Cookie: cookieHeader(staleTokenA), "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(staleAttempt.status).toBe(403);
+    expect(await staleAttempt.json()).toMatchObject({ code: "REAUTH_REQUIRED" });
+
+    // Even when BACKUPS_ENABLED="false", account deletion still succeeds and cleans up stored backups.
+    h.env.BACKUPS_ENABLED = "false";
+
+    // 2. Fresh Device A session deletes the account completely.
+    const delRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        headers: { Cookie: cookieHeader(freshTokenA), "X-LockeLab-Account": "acct-1" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(delRes.status).toBe(200);
+    expectNoStore(delRes);
+    expect(await delRes.json()).toEqual({ ok: true });
+
+    const setCookies = delRes.headers.getSetCookie();
+    expect(setCookies.some((c) => c.startsWith("__Host-lockelab_session=;") && c.includes("Max-Age=0") && c.includes("Secure"))).toBe(true);
+    expect(setCookies.some((c) => c.startsWith("__Host-lockelab_oauth=;") && c.includes("Max-Age=0") && c.includes("Secure"))).toBe(true);
+
+    // 3. Verify EVERY table in DB and BACKUPS has 0 rows for acct-1.
+    const countDb = (sql: string, param: string) =>
+      (h.db.sqlite.prepare(sql).get(param) as { n: number }).n;
+    const countBackups = (sql: string, param: string) =>
+      (h.backupsDb.sqlite.prepare(sql).get(param) as { n: number }).n;
+
+    expect(countDb("SELECT COUNT(*) AS n FROM accounts WHERE id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM auth_identities WHERE account_id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM auth_sessions WHERE account_id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM auth_oauth_states WHERE account_id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM runs WHERE owner_id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM run_requests WHERE owner_id = ?", "acct-1")).toBe(0);
+    expect(countDb("SELECT COUNT(*) AS n FROM tracker_usage WHERE owner_id = ?", "acct-1")).toBe(0);
+
+    expect(countBackups("SELECT COUNT(*) AS n FROM run_backups WHERE owner_id = ?", "acct-1")).toBe(0);
+    expect(countBackups("SELECT COUNT(*) AS n FROM backup_revisions WHERE owner_id = ?", "acct-1")).toBe(0);
+    expect(countBackups("SELECT COUNT(*) AS n FROM backup_account_usage WHERE owner_id = ?", "acct-1")).toBe(0);
+
+    // 4. Global backup quota & storage headroom match acct-2 alone.
+    const globalUsage = h.backupsDb.sqlite
+      .prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1")
+      .get() as { total_bytes: number };
+    expect(globalUsage.total_bytes).toBe(saveB1.byteLength);
+
+    const overhead = h.backupsDb.sqlite
+      .prepare("SELECT reserved FROM backup_overhead WHERE id = 1")
+      .get() as { reserved: number };
+    expect(overhead.reserved).toBe(4096 + 512);
+
+    // 5. Both Device A and Device B cookies for acct-1 are immediately invalid.
+    for (const token of [freshTokenA, staleTokenA]) {
+      const runsRes = await h.call(
+        makeRequest("/api/runs", { method: "GET", headers: { Cookie: cookieHeader(token) } }),
+      );
+      expect(runsRes.status).toBe(401);
+
+      const sessRes = await h.call(
+        makeRequest("/api/auth/session", { method: "GET", headers: { Cookie: cookieHeader(token) } }),
+      );
+      expect(sessRes.status).toBe(200);
+      expect(await sessRes.json()).toEqual({ accountId: null, providers: [] });
+    }
+
+    // 6. acct-2 is completely untouched.
+    h.env.BACKUPS_ENABLED = "true";
+    expect(countDb("SELECT COUNT(*) AS n FROM accounts WHERE id = ?", "acct-2")).toBe(1);
+    expect(countDb("SELECT COUNT(*) AS n FROM auth_identities WHERE account_id = ?", "acct-2")).toBe(1);
+    expect(countDb("SELECT COUNT(*) AS n FROM auth_oauth_states WHERE account_id = ?", "acct-2")).toBe(1);
+    const bRuns = await h.call(
+      makeRequest("/api/runs", { method: "GET", headers: { Cookie: cookieHeader(freshTokenB) } }),
+    );
+    expect(bRuns.status).toBe(200);
+    expect(await bRuns.json()).toMatchObject({ runs: [{ id: "b-1", revision: 1 }] });
+    const bUsage = await h.call(
+      makeRequest("/api/usage", { method: "GET", headers: { Cookie: cookieHeader(freshTokenB) } }),
+    );
+    expect(bUsage.status).toBe(200);
+    expect(await bUsage.json()).toEqual({ bytes: saveB1.byteLength });
+
+    // 7. Tombstone stays during grace window, then gets pruned cleanly by scheduled cleanup.
+    const tombstone = h.db.sqlite
+      .prepare("SELECT completed_at FROM account_deletions WHERE account_id = 'acct-1'")
+      .get() as { completed_at: number | null };
+    expect(tombstone.completed_at).toBe(clock);
+
+    clock += ACCOUNT_DELETION_TOMBSTONE_TTL_MS - 1;
+    await h.runCron();
+    expect(countDb("SELECT COUNT(*) AS n FROM account_deletions WHERE account_id = ?", "acct-1")).toBe(1);
+
+    clock += 1;
+    await h.runCron();
+    expect(countDb("SELECT COUNT(*) AS n FROM account_deletions WHERE account_id = ?", "acct-1")).toBe(0);
+  });
+
+  it("completes bounded multi-batch cleanup and recovers durably from transient BACKUPS failures via cron", async () => {
+    // Part 1: Bounded rounds exceeded during HTTP request -> scheduled ticks finish cleanly.
+    const h = createHarness({
+      useRealBackups: true,
+      depsOverrides: {
+        accountDeleteBatchSize: 2,
+        accountDeleteMaxRounds: 1,
+      },
+    });
+
+    for (let i = 0; i < 5; i += 1) {
+      const bytes = makeBackupBytes(1024, i + 1);
+      const hash = await sha256Hex(bytes);
+      expect(
+        (
+          await h.call(
+            makeRequest(`/api/runs/bulk-${i}`, {
+              method: "PUT",
+              account: "acct-bulk",
+              body: { run: makeRun(`bulk-${i}`, { lastSave: { hash } }), revision: 0, requestId: `req-bulk-${i}` },
+            }),
+          )
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await h.call(
+            makeRequest(`/api/runs/bulk-${i}/backup`, {
+              method: "PUT",
+              account: "acct-bulk",
+              headers: {
+                "X-Backup-Revision": "1",
+                "X-Backup-Filename": `bulk-${i}.sav`,
+                "X-Backup-Format": "gen4",
+                "X-Backup-Encoding": "identity",
+                "X-Backup-Original-Bytes": String(bytes.byteLength),
+                "X-Backup-Sha256": hash,
+              },
+              rawBody: bytes,
+            }),
+          )
+        ).status,
+      ).toBe(200);
+    }
+
+    const delRes = await h.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-bulk",
+        headers: { "X-LockeLab-Account": "acct-bulk" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(delRes.status).toBe(200);
+    expect(await delRes.json()).toEqual({ ok: true });
+
+    // Only 1 round of 2 rows ran synchronously; remaining 3 rows are durably pending (`completed_at IS NULL`).
+    const pendingRow = h.db.sqlite
+      .prepare("SELECT completed_at FROM account_deletions WHERE account_id = 'acct-bulk'")
+      .get() as { completed_at: number | null };
+    expect(pendingRow.completed_at).toBeNull();
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM run_backups WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(3);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM runs WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(3);
+
+    // Remaining runs are already hidden/frozen (purging_at IS NOT NULL).
+    const listAfter = await h.call(makeRequest("/api/runs", { method: "GET", account: "acct-bulk" }));
+    expect(await listAfter.json()).toEqual({ runs: [] });
+
+    // Two bounded cleanup ticks finish the remaining 3 rows (2 + 1).
+    const tick1 = await runCleanupBatch(h.env, h.mockDeleteBackup, {
+      now: h.getNow() + 1_000,
+      batchSize: 2,
+      accountDeleteBatchSize: 2,
+    });
+    expect(tick1.accountDeletionsProcessed).toBe(1);
+    expect(tick1.accountDeletionsCompleted).toBe(0);
+
+    const tick2 = await runCleanupBatch(h.env, h.mockDeleteBackup, {
+      now: h.getNow() + 2_000,
+      batchSize: 2,
+      accountDeleteBatchSize: 2,
+    });
+    expect(tick2.accountDeletionsProcessed).toBe(1);
+    expect(tick2.accountDeletionsCompleted).toBe(1);
+
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM run_backups WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM backup_revisions WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").get() as { total_bytes: number }).total_bytes,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").get() as { reserved: number }).reserved,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM runs WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM run_requests WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM tracker_usage WHERE owner_id = 'acct-bulk'").get() as { n: number }).n,
+    ).toBe(0);
+
+    // Part 2: Transient BACKUPS failure during POST /api/account/delete -> cron finishes once BACKUPS recovers.
+    let failBackups = true;
+    const h2 = createHarness({
+      useRealBackups: true,
+      depsOverrides: {
+        deleteAccountBackupsBatch: async (env, ownerId, batchSize) => {
+          if (failBackups) throw new Error("Simulated BACKUPS outage");
+          return deleteAccountBackupsBatch(env, ownerId, batchSize);
+        },
+      },
+    });
+    const payload = makeBackupBytes(2048, 77);
+    const hash = await sha256Hex(payload);
+    await h2.call(
+      makeRequest("/api/runs/r-outage", {
+        method: "PUT",
+        account: "acct-outage",
+        body: { run: makeRun("r-outage", { lastSave: { hash } }), revision: 0, requestId: "req-outage" },
+      }),
+    );
+    await h2.call(
+      makeRequest("/api/runs/r-outage/backup", {
+        method: "PUT",
+        account: "acct-outage",
+        headers: {
+          "X-Backup-Revision": "1",
+          "X-Backup-Filename": "outage.sav",
+          "X-Backup-Format": "gen4",
+          "X-Backup-Encoding": "identity",
+          "X-Backup-Original-Bytes": String(payload.byteLength),
+          "X-Backup-Sha256": hash,
+        },
+        rawBody: payload,
+      }),
+    );
+
+    const outageDelRes = await h2.call(
+      makeRequest("/api/account/delete", {
+        method: "POST",
+        account: "acct-outage",
+        headers: { "X-LockeLab-Account": "acct-outage" },
+        body: { confirm: "DELETE" },
+      }),
+    );
+    expect(outageDelRes.status).toBe(200);
+    expect(await outageDelRes.json()).toEqual({ ok: true });
+
+    // Tracker data is already gone, while backup cleanup remains durably pending until BACKUPS recovers.
+    expect(
+      (h2.db.sqlite.prepare("SELECT COUNT(*) AS n FROM runs WHERE owner_id = 'acct-outage'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h2.db.sqlite.prepare("SELECT completed_at FROM account_deletions WHERE account_id = 'acct-outage'").get() as { completed_at: number | null }).completed_at,
+    ).toBeNull();
+    expect(
+      (h2.backupsDb.sqlite.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").get() as { total_bytes: number }).total_bytes,
+    ).toBe(payload.byteLength);
+
+    // Cron while BACKUPS is still down records a failure without dropping the durable work item.
+    const failedTick = await runCleanupBatch(h2.env, h2.mockDeleteBackup, {
+      now: h2.getNow() + 1_000,
+      deleteAccountBackupsBatch: h2.deps.deleteAccountBackupsBatch,
+    });
+    expect(failedTick.accountDeletionsFailed).toBe(1);
+    expect(failedTick.accountDeletionsCompleted).toBe(0);
+
+    // BACKUPS recovers -> cron finishes deletion and releases all global quota and headroom.
+    failBackups = false;
+    const recoveredTick = await runCleanupBatch(h2.env, h2.mockDeleteBackup, {
+      now: h2.getNow() + 2_000,
+      deleteAccountBackupsBatch: h2.deps.deleteAccountBackupsBatch,
+    });
+    expect(recoveredTick.accountDeletionsCompleted).toBe(1);
+    expect(recoveredTick.accountDeletionsFailed).toBe(0);
+    expect(
+      (h2.backupsDb.sqlite.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").get() as { total_bytes: number }).total_bytes,
+    ).toBe(0);
+    expect(
+      (h2.backupsDb.sqlite.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").get() as { reserved: number }).reserved,
+    ).toBe(0);
+  });
+
+  it("prevents racing tracker writes, auth inserts, backup uploads, and stray crashed uploads from resurrecting deleted accounts", async () => {
+    const h = createHarness({ useRealBackups: true });
+    const bytes = makeBackupBytes(2048, 55);
+    const hash = await sha256Hex(bytes);
+
+    await h.call(
+      makeRequest("/api/runs/r-race", {
+        method: "PUT",
+        account: "acct-race",
+        body: { run: makeRun("r-race", { lastSave: { hash } }), revision: 0, requestId: "race-init" },
+      }),
+    );
+
+    // Race 1: Concurrent backup upload that passed getActiveRunForBackup right before account deletion.
+    let triggeredAccountDelete = false;
+    const racingHandleBackup: WorkerDeps["handleBackup"] = async (req, env, ownerId, runId, acceptedHash) => {
+      if (!triggeredAccountDelete && req.method === "PUT") {
+        triggeredAccountDelete = true;
+        const del = await h.call(
+          makeRequest("/api/account/delete", {
+            method: "POST",
+            account: "acct-race",
+            headers: { "X-LockeLab-Account": "acct-race" },
+            body: { confirm: "DELETE" },
+          }),
+        );
+        expect(del.status).toBe(200);
+      }
+      return handleBackup(req, env, ownerId, runId, acceptedHash);
+    };
+    const hRace = createHarness({
+      useRealBackups: true,
+      depsOverrides: { handleBackup: racingHandleBackup },
+    });
+    // Share the same underlying DBs so the racing backup and account delete hit the same databases.
+    (hRace.env as { DB: D1Database }).DB = h.env.DB;
+    (hRace.env as { BACKUPS: D1Database }).BACKUPS = h.env.BACKUPS;
+
+    const racedBackupRes = await hRace.call(
+      makeRequest("/api/runs/r-race/backup", {
+        method: "PUT",
+        account: "acct-race",
+        headers: {
+          "X-Backup-Revision": "1",
+          "X-Backup-Filename": "race.sav",
+          "X-Backup-Format": "gen4",
+          "X-Backup-Encoding": "identity",
+          "X-Backup-Original-Bytes": String(bytes.byteLength),
+          "X-Backup-Sha256": hash,
+        },
+        rawBody: bytes,
+      }),
+    );
+    expect(racedBackupRes.status).toBe(409);
+    expect(await racedBackupRes.json()).toMatchObject({ code: "RUN_REMOVED" });
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM run_backups WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM backup_revisions WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").get() as { total_bytes: number }).total_bytes,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").get() as { reserved: number }).reserved,
+    ).toBe(0);
+
+    // Race 2: Already-authenticated in-flight run create/write after account deletion is blocked by DB triggers.
+    const racedPut = await h.call(
+      makeRequest("/api/runs/r-zombie", {
+        method: "PUT",
+        account: "acct-race",
+        body: { run: makeRun("r-zombie"), revision: 0, requestId: "race-zombie" },
+      }),
+    );
+    expect(racedPut.status).toBe(401);
+    expect(await racedPut.json()).toMatchObject({ code: "ACCOUNT_DELETED" });
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM runs WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM run_requests WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM tracker_usage WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+
+    // Race 3: In-flight auth session / identity / OAuth state inserts for the deleted account are blocked.
+    h.db.sqlite.prepare("INSERT INTO accounts (id) VALUES ('acct-race')").run();
+    expect(() =>
+      h.db.sqlite
+        .prepare(
+          `INSERT INTO auth_sessions (token_hash, account_id, created_at, authenticated_at, last_seen_at, expires_at, revoked_at)
+           VALUES (?, 'acct-race', 100, 100, 100, 200, NULL)`,
+        )
+        .run("a".repeat(64)),
+    ).toThrow(/ACCOUNT_DELETED/);
+    expect(() =>
+      h.db.sqlite
+        .prepare(
+          `INSERT INTO auth_identities (provider, provider_user_id, account_id, created_at)
+           VALUES ('google', 'g-race', 'acct-race', 100)`,
+        )
+        .run(),
+    ).toThrow(/ACCOUNT_DELETED/);
+    expect(() =>
+      h.db.sqlite
+        .prepare(
+          `INSERT INTO auth_oauth_states (state_hash, browser_binding_hash, provider, intent, account_id, code_verifier, nonce, return_to, created_at, expires_at)
+           VALUES (?, ?, 'github', 'link', 'acct-race', ?, NULL, '/', 100, 200)`,
+        )
+        .run("b".repeat(64), "c".repeat(64), "v".repeat(48)),
+    ).toThrow(/ACCOUNT_DELETED/);
+    h.db.sqlite.prepare("DELETE FROM accounts WHERE id = 'acct-race'").run();
+
+    // Race 4: Stray backup left by an isolate crash right before post-upload deleteBackup is swept on tombstone expiry.
+    const strayUpload = await handleBackup(
+      makeRequest("/api/runs/r-stray/backup", {
+        method: "PUT",
+        headers: {
+          "X-Backup-Revision": "1",
+          "X-Backup-Filename": "stray.sav",
+          "X-Backup-Format": "gen4",
+          "X-Backup-Encoding": "identity",
+          "X-Backup-Original-Bytes": String(bytes.byteLength),
+          "X-Backup-Sha256": hash,
+        },
+        rawBody: bytes,
+      }),
+      h.env,
+      "acct-race",
+      "r-stray",
+      hash,
+    );
+    expect(strayUpload.status).toBe(200);
+
+    // Advance past tombstone grace window -> final sweep removes stray backup, releases quota, and prunes tombstone.
+    const sweep = await runCleanupBatch(h.env, h.mockDeleteBackup, {
+      now: h.getNow() + ACCOUNT_DELETION_TOMBSTONE_TTL_MS + 1,
+    });
+    expect(sweep.prunedAccountDeletions).toBe(1);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT COUNT(*) AS n FROM run_backups WHERE owner_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1").get() as { total_bytes: number }).total_bytes,
+    ).toBe(0);
+    expect(
+      (h.backupsDb.sqlite.prepare("SELECT reserved FROM backup_overhead WHERE id = 1").get() as { reserved: number }).reserved,
+    ).toBe(0);
+    expect(
+      (h.db.sqlite.prepare("SELECT COUNT(*) AS n FROM account_deletions WHERE account_id = 'acct-race'").get() as { n: number }).n,
+    ).toBe(0);
+
+    // Race 5: Concurrent double POST /api/account/delete converges cleanly without errors.
+    const hDouble = createHarness({ useRealBackups: true });
+    await hDouble.call(
+      makeRequest("/api/runs/r-dbl", {
+        method: "PUT",
+        account: "acct-dbl",
+        body: { run: makeRun("r-dbl"), revision: 0, requestId: "dbl-1" },
+      }),
+    );
+    const [d1, d2] = await Promise.all([
+      hDouble.call(
+        makeRequest("/api/account/delete", {
+          method: "POST",
+          account: "acct-dbl",
+          headers: { "X-LockeLab-Account": "acct-dbl" },
+          body: { confirm: "DELETE" },
+        }),
+      ),
+      hDouble.call(
+        makeRequest("/api/account/delete", {
+          method: "POST",
+          account: "acct-dbl",
+          headers: { "X-LockeLab-Account": "acct-dbl" },
+          body: { confirm: "DELETE" },
+        }),
+      ),
+    ]);
+    expect(d1.status).toBe(200);
+    expect(d2.status).toBe(200);
+    expect(await d1.json()).toEqual({ ok: true });
+    expect(await d2.json()).toEqual({ ok: true });
   });
 });
 

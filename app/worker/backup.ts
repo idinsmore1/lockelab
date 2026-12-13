@@ -1,4 +1,4 @@
-import type { Env } from "./types";
+import type { AccountBackupCleanupResult, Env } from "./types";
 
 export const ACCOUNT_BACKUP_LIMIT_BYTES = 2 * 1024 * 1024; // 2 MiB (2,097,152 bytes)
 export const GLOBAL_BACKUP_LIMIT_BYTES = 400_000_000; // 400 MB budget inside D1 Free 500 MB DB
@@ -869,6 +869,51 @@ export async function deleteBackup(
       `DELETE FROM backup_revisions WHERE owner_id = ? AND run_id = ?`,
     ).bind(ownerId, runId),
   ]);
+}
+
+export async function deleteAccountBackupsBatch(
+  env: Env,
+  ownerId: string,
+  batchSize = 50,
+): Promise<AccountBackupCleanupResult> {
+  if (!isValidId(ownerId)) {
+    return { deletedBackups: 0, deletedRevisions: 0, hasMore: false };
+  }
+  const limit = Math.max(1, Math.min(Math.floor(batchSize), 100));
+  const results = await env.BACKUPS.batch([
+    env.BACKUPS.prepare(
+      `DELETE FROM run_backups
+       WHERE rowid IN (
+         SELECT rowid FROM run_backups
+         WHERE owner_id = ?
+         LIMIT ?
+       )`,
+    ).bind(ownerId, limit),
+    env.BACKUPS.prepare(
+      `DELETE FROM backup_revisions
+       WHERE rowid IN (
+         SELECT rowid FROM backup_revisions
+         WHERE owner_id = ?
+         LIMIT ?
+       )`,
+    ).bind(ownerId, limit),
+    env.BACKUPS.prepare(
+      `DELETE FROM backup_account_usage
+       WHERE owner_id = ? AND used_bytes = 0`,
+    ).bind(ownerId),
+    env.BACKUPS.prepare(
+      `SELECT
+         EXISTS(SELECT 1 FROM run_backups WHERE owner_id = ?) AS has_backups,
+         EXISTS(SELECT 1 FROM backup_revisions WHERE owner_id = ?) AS has_revisions`,
+    ).bind(ownerId, ownerId),
+  ]);
+
+  const deletedBackups = Number(results[0]?.meta?.changes ?? 0);
+  const deletedRevisions = Number(results[1]?.meta?.changes ?? 0);
+  const remaining = extractFirstRow<{ has_backups: number; has_revisions: number }>(results[3]);
+  const hasMore = Boolean(remaining?.has_backups) || Boolean(remaining?.has_revisions);
+
+  return { deletedBackups, deletedRevisions, hasMore };
 }
 
 export async function backupUsage(env: Env, ownerId: string): Promise<number> {

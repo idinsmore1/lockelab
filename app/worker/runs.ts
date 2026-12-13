@@ -63,6 +63,11 @@ function isConstraintError(err: unknown): boolean {
   return /constraint|unique/i.test(message);
 }
 
+function isAccountDeletedError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.includes("ACCOUNT_DELETED");
+}
+
 async function lookupRequestRecord(
   env: Env,
   ownerId: string,
@@ -255,6 +260,7 @@ export async function putRun(
       const body: RunWriteResponse = { revision: 1 };
       return jsonResponse(200, body);
     } catch (err) {
+      if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
       if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
       if (!isConstraintError(err)) throw err;
 
@@ -314,8 +320,9 @@ export async function putRun(
       return jsonResponse(200, body);
     }
   } catch (err) {
+    if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
     if (String(err).includes("TRACKER_CAPACITY")) return errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
-      if (!isConstraintError(err)) throw err;
+    if (!isConstraintError(err)) throw err;
   }
 
   const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
@@ -387,6 +394,7 @@ export async function deleteRun(
       return jsonResponse(200, body);
     }
   } catch (err) {
+    if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
     if (!isConstraintError(err)) throw err;
   }
 
@@ -461,6 +469,7 @@ export async function restoreRun(
       return jsonResponse(200, body);
     }
   } catch (err) {
+    if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
     if (!isConstraintError(err)) throw err;
   }
 
@@ -576,6 +585,7 @@ export async function purgeRun(
 
     claimed = (results[0]?.meta?.changes ?? 0) > 0;
   } catch (err) {
+    if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
     if (!isConstraintError(err)) throw err;
   }
 

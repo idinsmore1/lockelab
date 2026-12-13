@@ -1,5 +1,7 @@
+import { cleanupAccountDeletions } from "./account";
 import {
   type BackupModule,
+  DEFAULT_ACCOUNT_DELETE_BATCH_SIZE,
   DEFAULT_CLEANUP_BATCH_SIZE,
   type Env,
   RECOVERY_WINDOW_MS,
@@ -9,6 +11,8 @@ import {
 export interface CleanupOptions {
   now?: number;
   batchSize?: number;
+  accountDeleteBatchSize?: number;
+  deleteAccountBackupsBatch?: BackupModule["deleteAccountBackupsBatch"];
 }
 
 export interface CleanupResult {
@@ -18,6 +22,10 @@ export interface CleanupResult {
   skippedRestored: number;
   failed: number;
   prunedRequests: number;
+  accountDeletionsProcessed: number;
+  accountDeletionsCompleted: number;
+  accountDeletionsFailed: number;
+  prunedAccountDeletions: number;
 }
 
 interface PurgingCandidateRow {
@@ -61,7 +69,23 @@ export async function runCleanupBatch(
     skippedRestored: 0,
     failed: 0,
     prunedRequests: 0,
+    accountDeletionsProcessed: 0,
+    accountDeletionsCompleted: 0,
+    accountDeletionsFailed: 0,
+    prunedAccountDeletions: 0,
   };
+
+  // Phase 0: Advance pending durable account deletions and prune expired tombstones.
+  const accountCleanup = await cleanupAccountDeletions(env, {
+    now,
+    accountBatchSize: batchSize,
+    rowBatchSize: options?.accountDeleteBatchSize ?? DEFAULT_ACCOUNT_DELETE_BATCH_SIZE,
+    deleteAccountBackupsBatch: options?.deleteAccountBackupsBatch,
+  });
+  result.accountDeletionsProcessed = accountCleanup.processed;
+  result.accountDeletionsCompleted = accountCleanup.completed;
+  result.accountDeletionsFailed = accountCleanup.failed;
+  result.prunedAccountDeletions = accountCleanup.pruned;
 
   // Phase 1: Retry rows already durably frozen in `purging_at IS NOT NULL`.
   const purgingQuery = await env.DB.prepare(

@@ -233,3 +233,18 @@ export function validateControlBody(body: unknown): ValidatedControlBody {
   }
   return { ok: true, revision, requestId };
 }
+
+export type ValidatedAccountDeleteBody =
+  | { ok: true }
+  | { ok: false; error: string };
+
+export function validateAccountDeleteBody(body: unknown): ValidatedAccountDeleteBody {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be JSON {"confirm":"DELETE"}.' };
+  }
+  const keys = Object.keys(body);
+  if (keys.length !== 1 || keys[0] !== "confirm" || body.confirm !== "DELETE") {
+    return { ok: false, error: 'Request body must be JSON {"confirm":"DELETE"}.' };
+  }
+  return { ok: true };
+}

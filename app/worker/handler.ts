@@ -1,3 +1,4 @@
+import { deleteAccount } from "./account";
 import { runCleanupBatch } from "./cleanup";
 import { checkSameOriginCsrf, enforceNoStore, errorResponse, jsonResponse } from "./http";
 import {
@@ -55,6 +56,15 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
     return errorResponse(503, "Database binding is unavailable.", "DB_UNAVAILABLE");
   }
 
+  if (
+    pathname === "/api/account/delete" &&
+    method === "POST" &&
+    env.AUTH_ENABLED !== undefined &&
+    !isFlagEnabled(env.AUTH_ENABLED)
+  ) {
+    return errorResponse(503, "Authentication is currently disabled.", "AUTH_DISABLED");
+  }
+
   // All remaining /api/* routes require a valid authenticated session.
   const ownerId = await deps.authenticate(request, env);
   if (!ownerId) {
@@ -66,6 +76,35 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
   const pinnedAccount = request.headers.get("X-LockeLab-Account");
   if (pinnedAccount !== null && pinnedAccount !== ownerId) {
     return errorResponse(401, "Authenticated account does not match request account.", "ACCOUNT_MISMATCH");
+  }
+
+  // POST /api/account/delete -> { ok: true }
+  if (pathname === "/api/account/delete") {
+    if (method !== "POST") return methodNotAllowed("POST");
+    if (!isFlagEnabled(env.WRITES_ENABLED)) {
+      return errorResponse(503, "Cloud writes are temporarily paused.", "WRITES_DISABLED");
+    }
+    if (!env.BACKUPS) {
+      return errorResponse(503, "Backup storage binding is unavailable.", "BACKUPS_UNAVAILABLE");
+    }
+    if (pinnedAccount === null) {
+      return errorResponse(400, "X-LockeLab-Account header is required.", "ACCOUNT_HEADER_REQUIRED");
+    }
+    const freshOwnerId = deps.authenticateFresh
+      ? await deps.authenticateFresh(request, env)
+      : null;
+    if (!freshOwnerId) {
+      return errorResponse(403, "Recent sign-in required to delete your account.", "REAUTH_REQUIRED");
+    }
+    if (freshOwnerId !== ownerId) {
+      return errorResponse(401, "Authenticated account does not match request account.", "ACCOUNT_MISMATCH");
+    }
+    return deleteAccount(request, env, ownerId, {
+      now,
+      batchSize: deps.accountDeleteBatchSize,
+      maxRounds: deps.accountDeleteMaxRounds,
+      deleteAccountBackupsBatch: deps.deleteAccountBackupsBatch,
+    });
   }
 
   // GET /api/usage -> { bytes }
@@ -227,6 +266,8 @@ export function createWorker(deps: WorkerDeps): ExportedHandler<Env> {
         runCleanupBatch(env, deps.deleteBackup, {
           now: deps.now ? deps.now() : Date.now(),
           batchSize: deps.cleanupBatchSize,
+          accountDeleteBatchSize: deps.accountDeleteBatchSize,
+          deleteAccountBackupsBatch: deps.deleteAccountBackupsBatch,
         }).then(() => undefined),
       );
     },

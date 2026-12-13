@@ -24,6 +24,13 @@ export interface Env {
 export interface AuthModule {
   handleAuth(request: Request, env: Env): Promise<Response>;
   authenticate(request: Request, env: Env): Promise<string | null>;
+  authenticateFresh?(request: Request, env: Env): Promise<string | null>;
+}
+
+export interface AccountBackupCleanupResult {
+  deletedBackups: number;
+  deletedRevisions: number;
+  hasMore: boolean;
 }
 
 export interface BackupModule {
@@ -35,12 +42,19 @@ export interface BackupModule {
     acceptedHash: string | null,
   ): Promise<Response>;
   deleteBackup(env: Env, ownerId: string, runId: string): Promise<void>;
+  deleteAccountBackupsBatch?(
+    env: Env,
+    ownerId: string,
+    batchSize?: number,
+  ): Promise<AccountBackupCleanupResult>;
   backupUsage(env: Env, ownerId: string): Promise<number>;
 }
 
 export interface WorkerDeps extends AuthModule, BackupModule {
   now?: () => number;
   cleanupBatchSize?: number;
+  accountDeleteBatchSize?: number;
+  accountDeleteMaxRounds?: number;
 }
 
 export interface RunSummary {
@@ -67,6 +81,10 @@ export interface UsageResponse {
   bytes: number;
 }
 
+export interface AccountDeleteResponse {
+  ok: true;
+}
+
 export interface ApiErrorBody {
   error: string;
   code?: string;
@@ -76,10 +94,13 @@ export interface ApiErrorBody {
 
 export const RECOVERY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 export const REQUEST_ID_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+export const ACCOUNT_DELETION_TOMBSTONE_TTL_MS = 60 * 60 * 1000; // 1 hour
 export const MAX_RUN_BODY_BYTES = 512 * 1024; // 512 KiB
 export const MAX_CONTROL_BODY_BYTES = 8 * 1024; // 8 KiB
 export const MAX_RUNS_PER_ACCOUNT = 200;
 export const DEFAULT_CLEANUP_BATCH_SIZE = 10;
+export const DEFAULT_ACCOUNT_DELETE_BATCH_SIZE = 50;
+export const DEFAULT_ACCOUNT_DELETE_MAX_ROUNDS = 10;
 
 export function isFlagEnabled(flag: string | undefined): boolean {
   return flag === "true";

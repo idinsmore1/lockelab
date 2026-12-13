@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import {
   MAX_BACKUP_RAW_BYTES,
   MAX_BACKUP_STORED_BYTES,
   backupUsage,
+  deleteAccountBackupsBatch,
   deleteBackup,
   handleBackup,
 } from "./backup";
@@ -19,11 +20,12 @@ import {
 } from "../src/sync/backup";
 import { crc16Ccitt } from "../src/data/save/crypto";
 
-const MIGRATION_PATH = path.resolve(
-  import.meta.dirname,
-  "../backup-migrations/0001_backups.sql",
-);
-const MIGRATION_SQL = readFileSync(MIGRATION_PATH, "utf8");
+const BACKUP_MIGRATIONS_DIR = path.resolve(import.meta.dirname, "../backup-migrations");
+const MIGRATION_SQL = readdirSync(BACKUP_MIGRATIONS_DIR)
+  .filter((name) => name.endsWith(".sql"))
+  .sort()
+  .map((name) => readFileSync(path.join(BACKUP_MIGRATIONS_DIR, name), "utf8"))
+  .join("\n");
 
 interface FakeD1Meta {
   changes: number;
@@ -974,5 +976,81 @@ describe("worker/backup.ts (Phase 8 D1 backup handler)", () => {
     await expect(
       browserUploadBackup("run-e2e", dsv, "Pokémon Platinum.dsv", 1, { fetch: bridgeFetch }),
     ).rejects.toMatchObject({ code: "stale_revision", status: 409 });
+  });
+
+  it("deletes an account's backups and watermarks in bounded batches while releasing quota and headroom", async () => {
+    const { db, env } = createTestEnv();
+
+    // Seed 3 live backups + 1 deleted-backup revision watermark for owner-a, and 1 live backup for owner-b.
+    const aPayloads = [makePatternBytes(4096, 1), makePatternBytes(6144, 2), makePatternBytes(2048, 3)];
+    for (let i = 0; i < aPayloads.length; i += 1) {
+      const putRes = await handleBackup(
+        await makePutRequest({ rawBytes: aPayloads[i], revision: 1, encoding: "identity" }),
+        env as never,
+        "owner-a",
+        `run-a-${i}`,
+        null,
+      );
+      expect(putRes.status).toBe(200);
+    }
+    // Create a 4th backup then delete it so a revision watermark remains without a backup row.
+    const removedPayload = makePatternBytes(1024, 4);
+    const putRemoved = await handleBackup(
+      await makePutRequest({ rawBytes: removedPayload, revision: 1, encoding: "identity" }),
+      env as never,
+      "owner-a",
+      "run-a-removed",
+      null,
+    );
+    expect(putRemoved.status).toBe(200);
+    const delRemoved = await handleBackup(
+      new Request("https://lockelab.app/api/runs/run-a-removed/backup?revision=1", { method: "DELETE" }),
+      env as never,
+      "owner-a",
+      "run-a-removed",
+      null,
+    );
+    expect(delRemoved.status).toBe(200);
+
+    const bPayload = makePatternBytes(8192, 9);
+    const putB = await handleBackup(
+      await makePutRequest({ rawBytes: bPayload, revision: 1, encoding: "identity" }),
+      env as never,
+      "owner-b",
+      "run-b-1",
+      null,
+    );
+    expect(putB.status).toBe(200);
+
+    // Bounded batch of 2 requires multiple passes for 3 backups + 4 watermarks.
+    const pass1 = await deleteAccountBackupsBatch(env as never, "owner-a", 2);
+    expect(pass1.deletedBackups).toBe(2);
+    expect(pass1.deletedRevisions).toBe(2);
+    expect(pass1.hasMore).toBe(true);
+
+    const pass2 = await deleteAccountBackupsBatch(env as never, "owner-a", 2);
+    expect(pass2.deletedBackups).toBe(1);
+    expect(pass2.deletedRevisions).toBe(2);
+    expect(pass2.hasMore).toBe(false);
+
+    // Verify owner-a is completely gone and global + overhead counters match owner-b exactly.
+    expect(await backupUsage(env as never, "owner-a")).toBe(0);
+    expect(await backupUsage(env as never, "owner-b")).toBe(bPayload.byteLength);
+
+    const acctARow = db.sqlite
+      .prepare("SELECT used_bytes FROM backup_account_usage WHERE owner_id = 'owner-a'")
+      .get();
+    expect(acctARow).toBeUndefined();
+
+    const globalRow = db.sqlite
+      .prepare("SELECT total_bytes FROM backup_global_usage WHERE id = 1")
+      .get() as { total_bytes: number };
+    expect(globalRow.total_bytes).toBe(bPayload.byteLength);
+
+    const overheadRow = db.sqlite
+      .prepare("SELECT reserved FROM backup_overhead WHERE id = 1")
+      .get() as { reserved: number };
+    // Only owner-b's 1 live file (4096) + 1 watermark (512) remain reserved.
+    expect(overheadRow.reserved).toBe(4096 + 512);
   });
 });
