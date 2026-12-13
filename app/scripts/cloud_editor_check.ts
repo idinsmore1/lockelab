@@ -191,6 +191,9 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     })()`);
     await click("Export .sav");
     await click("Write to Linked File");
+    // A File snapshot becomes unreadable if the editor replaces it between
+    // getFile() and arrayBuffer(). Tracker publication follows the write.
+    await waitFor(`(async () => (await ${remote}).revision === 2)()`, "Editor revision published");
     await waitFor(`(async () => {
       const file = await (await (await navigator.storage.getDirectory()).getFileHandle("local.sav")).getFile();
       const data = new Uint8Array(await file.arrayBuffer());
