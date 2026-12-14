@@ -930,7 +930,7 @@ export function DamageCalcWorkspace({
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
-        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 lg:min-h-[266px] ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
+        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 min-h-[300px] ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team</span>
@@ -1033,7 +1033,7 @@ export function DamageCalcWorkspace({
                   )}
                 </div>
                 {filteredBoxCaught.length > 0 ? (
-                  <div className="grid max-h-[168px] grid-cols-2 gap-1.5 overflow-y-auto py-0.5 pr-1 sm:grid-cols-3 sm-visible-scrollbar">
+                  <div className="grid max-h-[200px] grid-cols-2 gap-1.5 overflow-y-auto py-0.5 pr-1 sm:grid-cols-3 sm-visible-scrollbar">
                     {filteredBoxCaught.map(renderTeamSlotCard)}
                   </div>
                 ) : (
@@ -1085,7 +1085,7 @@ export function DamageCalcWorkspace({
           )}
         </section>
 
-        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} flex-col gap-2.5 lg:min-h-[266px] ${mobileSide === "opponent" ? "flex" : "hidden lg:flex"}`}>
+        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} flex-col gap-2.5 min-h-[300px] ${mobileSide === "opponent" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>Opponent Trainer</span>
