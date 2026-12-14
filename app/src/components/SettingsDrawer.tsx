@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent, type ReactElement, type ReactNode }
 import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sun, Upload, type LucideIcon } from "lucide-react";
 import { KOFI_URL } from "../data/feedback";
 import { usePwaInstall } from "../hooks/usePwaInstall";
-import { ACCENTS, THEMES, useSettingsStore, type RunLayoutMode, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
+import { ACCENTS, THEMES, useSettingsStore, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
 import { ModalShell } from "./ModalShell";
 import type { WorkspaceMode } from "./TopBar";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
@@ -24,11 +24,6 @@ const DENSITY_OPTIONS: Array<{ id: UiDensity; label: string; description: string
   { id: "comfortable", label: "Comfortable", description: "Default generous spacing" },
   { id: "compact", label: "Compact", description: "High-density rows & slim bars" },
 ];
-const RUN_LAYOUT_OPTIONS: Array<{ id: RunLayoutMode; label: string; description: string }> = [
-  { id: "parallel", label: "Parallel", description: "Encounters left, Boss Fights right" },
-  { id: "stacked", label: "Stacked", description: "Boss Fights above Encounters" },
-];
-const PARALLEL_BAR_CLASSES = ["bg-[var(--ce-accent)]/40", "bg-[var(--ce-accent)]/30", "bg-[var(--ce-accent)]/25"] as const;
 const ACTIVE_CARD = "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] ring-1 ring-[var(--ce-accent)]";
 const IDLE_CARD = "border-slate-200 bg-white hover:bg-slate-50";
 
@@ -84,15 +79,14 @@ export function SettingsDrawer({
   runCount = 1,
   onClose,
 }: SettingsDrawerProps): ReactElement | null {
-  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setRunLayout, setUnifiedRunTab, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
+  const { settings, effectiveTheme, setTheme, setAccent, setDensity, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
   const [filter, setFilter] = useState<ThemeFilter>("all");
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const { canInstall, isInstalled, isIosSafari, isInstalling, promptInstall } = usePwaInstall();
 
   const handleResetAppearance = (): void => {
-    const { unifiedRunTab, showLeagueBosses, showStoryBattles, promptBossVictoryTeam, mobileSwipeTabs } = settings;
+    const { showLeagueBosses, showStoryBattles, promptBossVictoryTeam, mobileSwipeTabs } = settings;
     resetSettings();
-    if (unifiedRunTab) setUnifiedRunTab(true);
     if (showLeagueBosses) setShowLeagueBosses(true);
     if (showStoryBattles) setShowStoryBattles(true);
     if (!promptBossVictoryTeam) setPromptBossVictoryTeam(false);
@@ -122,7 +116,7 @@ export function SettingsDrawer({
             className={`inline-flex items-center rounded transition opacity-90 hover:opacity-100 ${FOCUS_RING}`}
             aria-label="Support me on Ko-fi"
           >
-            <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
+            <img src="/kofi-button.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
           </a>
           <button type="button" onClick={onClose} className={`min-h-[40px] sm:min-h-0 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 cursor-pointer ${FOCUS_RING}`}>Done</button>
         </>
@@ -213,24 +207,7 @@ export function SettingsDrawer({
       </section>
 
       <section className="space-y-2.5 border-t border-slate-200 pt-5">
-        <SectionHead title="Run Tabs & Layout" subtitle="Split Boss Fights into their own pinned tab, or combine them with Encounters in a single Run tab." />
-        <SettingToggleRow title="Unified Run Tab" description="Combine Encounters and Boss Fights into a single Run tab" checked={settings.unifiedRunTab} onChange={setUnifiedRunTab} />
-        {settings.unifiedRunTab && (
-          <div role="group" aria-label="Run Overview Layout" className="grid grid-cols-2 gap-2">
-            {RUN_LAYOUT_OPTIONS.map((opt) => (
-              <button key={opt.id} type="button" onClick={() => setRunLayout(opt.id)} aria-pressed={settings.runLayout === opt.id} className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${settings.runLayout === opt.id ? ACTIVE_CARD : IDLE_CARD}`}>
-                <div className="mb-2 flex h-9 flex-col gap-1 rounded-md border border-slate-200/80 bg-slate-50 p-1">
-                  {opt.id === "stacked" ? (
-                    <><div className="grid h-2.5 grid-cols-4 gap-0.5">{[0, 1, 2, 3].map((i) => <span key={i} className="rounded-[2px] bg-[var(--ce-accent)]/35" />)}</div><div className="flex-1 rounded-[2px] bg-slate-300/70" /></>
-                  ) : (
-                    <div className="grid h-full grid-cols-[1.45fr_1fr] gap-1"><div className="rounded-[2px] bg-slate-300/70" /><div className="flex flex-col gap-0.5">{PARALLEL_BAR_CLASSES.map((cls) => <span key={cls} className={`flex-1 rounded-[2px] ${cls}`} />)}</div></div>
-                  )}
-                </div>
-                <div className="text-xs font-semibold text-slate-900">{opt.label}</div><div className="mt-0.5 text-[11px] text-slate-500">{opt.description}</div>
-              </button>
-            ))}
-          </div>
-        )}
+        <SectionHead title="Run & Navigation" subtitle="Configure boss victory prompts and mobile tab gestures." />
         <SettingToggleRow title="Boss Victory Team Popup" description="Ask to log the Pokémon used whenever you defeat a boss battle" checked={settings.promptBossVictoryTeam} onChange={setPromptBossVictoryTeam} />
         <SettingToggleRow title="Swipe Between Tabs (Mobile)" description="Swipe left or right on the page to move across open tracker tabs" checked={settings.mobileSwipeTabs} onChange={setMobileSwipeTabs} />
       </section>
@@ -287,6 +264,11 @@ export function SettingsDrawer({
             </div>
           )}
         </section>
+      )}
+      {import.meta.env.PROD && (
+        <a href="/games/update/" className="block border-t border-slate-200 pt-4 text-sm font-semibold text-indigo-700 underline underline-offset-4">
+          Check for updates
+        </a>
       )}
     </ModalShell>
   );

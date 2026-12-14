@@ -99,7 +99,11 @@ def validate_bundle_integrity(bundle: b.GameBundle) -> None:
         chk("type", tr.specialty_type, ow, "specialty_type")
         for attr, smap in seen.items():
             if (num := getattr(tr, attr)) is not None:
-                if num in smap:
+                if num in smap and not (
+                    attr == "badge_number"
+                    and tr.location_id is not None
+                    and tr.location_id == bundle.trainers[smap[num]].location_id
+                ):
                     errors.append(f"Duplicate {attr} {num} on trainers '{smap[num]}' and '{tid}'")
                 smap[num] = tid
         for idx, tp in enumerate(tr.party):
@@ -142,6 +146,8 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
         else extract_game_data(csv_dir, cfg.game.pokeapi)
     )
     moves, pokemon, locations = dict(base.moves), dict(base.pokemon), dict(base.locations)
+    for slug in cfg.deleted_locations:
+        locations.pop(slug, None)
     abilities, items, types = dict(base.abilities), dict(base.items), dict(base.types)
     for slug, tp in cfg.types.items():
         ov = tp.model_dump(exclude_none=True)
@@ -194,6 +200,9 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
             ov.setdefault("encounters", {})
         base_d = {"name": humanize_slug(slug)} if lb is None else lb.model_dump()
         locations[slug] = b.LocationEntry.model_validate({**base_d, **ov})
+    if deleted_locs := set(cfg.deleted_locations) - set(locations):
+        for loc in locations.values():
+            loc.nearby = [nb for nb in loc.nearby if nb.location_id not in deleted_locs]
     trainers = {s: b.TrainerEntry.model_validate(tp.model_dump()) for s, tp in cfg.trainers.items()}
     for ls, loc in locations.items():
         loc.trainer_ids = [t for t in loc.trainer_ids

@@ -2,16 +2,22 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 
 function gameBundlesBridgePlugin(): Plugin {
+  let outDir: string;
   const sourceDir = path.resolve(__dirname, "../dist/games");
   return {
     name: "lockelab-game-bundles-bridge",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir, "games");
+    },
     configureServer(server) {
       server.middlewares.use("/games", (req, res, next) => {
         const cleanUrl = (req.url ?? "").split("?")[0].replace(/^\/+/, "");
+        if (cleanUrl === "update/") return next();
         if (!cleanUrl || cleanUrl.includes("..")) return next();
         const filePath = path.join(sourceDir, cleanUrl);
         if (!existsSync(filePath)) {
@@ -26,9 +32,8 @@ function gameBundlesBridgePlugin(): Plugin {
         res.end(readFileSync(filePath));
       });
     },
-    closeBundle() {
+    writeBundle() {
       if (!existsSync(sourceDir)) return;
-      const outDir = path.resolve(__dirname, "dist/games");
       mkdirSync(outDir, { recursive: true });
       for (const entry of readdirSync(sourceDir)) {
         if (entry.endsWith(".json")) copyFileSync(path.join(sourceDir, entry), path.join(outDir, entry));
@@ -43,7 +48,11 @@ export default defineConfig({
     tailwindcss(),
     gameBundlesBridgePlugin(),
     VitePWA({
+      disable: process.env.LOCKELAB_DISPOSABLE_BUILD === "1",
       registerType: "prompt",
+      // Browsers fetch the manifest without cookies unless told otherwise, so
+      // Cloudflare Access on test and dev would redirect it to its login page.
+      useCredentials: true,
       includeAssets: ["icons/apple-touch-icon-180x180.png"],
       manifest: {
         name: "LockeLab",
@@ -84,14 +93,20 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Keep recovery reachable even when an old app shell controls navigation.
+        globIgnores: ["games/update/**", "update-check.js"],
         globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/(privacy|terms)(\.html)?(\/|\?|$)/, /^\/games\//],
+        navigateFallbackDenylist: [/^\/(privacy|terms)(\.html)?(\/|\?|$)/, /^\/games\//, /^\/api(\/|$)/],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith("/games/"),
+            urlPattern: ({ url }) => url.pathname === "/api" || url.pathname.startsWith("/api/"),
+            handler: "NetworkOnly",
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/games/") && !url.pathname.startsWith("/games/update/"),
             handler: "StaleWhileRevalidate",
             options: { cacheName: "lockelab-game-bundles", expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },
@@ -120,7 +135,19 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173, allowedHosts: [".ts.net"] },
+  server: {
+    port: 5173,
+    allowedHosts: [".ts.net"],
+    proxy: {
+      "/api": {
+        target: process.env.LOCKELAB_API_ORIGIN ?? "http://127.0.0.1:8787",
+        changeOrigin: false,
+      },
+    },
+  },
   preview: { port: 4173, allowedHosts: [".ts.net"] },
-  test: { environment: "node", include: ["src/**/*.test.ts", "src/**/*.test.tsx"] },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "worker/**/*.test.ts"],
+  },
 });

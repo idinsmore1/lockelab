@@ -1,13 +1,15 @@
-import { memo, type ReactElement } from "react";
-import { Award, Backpack, Calculator, MapPin, Pencil, Shield, Sparkles, Star, Swords } from "lucide-react";
+import { memo, useState, type MouseEvent, type ReactElement } from "react";
+import { Award, Backpack, Calculator, ChevronDown, MapPin, Shield, Sparkles, Star, Swords } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
-import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
+import { PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { Card, FOCUS_RING, NotFoundCard, StatusPill } from "../components/ui";
-import { formatStatName, formatTrainerDisplayName, getBossLevelBadge, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
+import { WinningTeamStrip } from "../components/WinningTeamStrip";
+import { Card, FOCUS_RING, HoverTooltip, NatureIcon, NotFoundCard, StatusPill, formatMoveTooltip } from "../components/ui";
+import { formatTrainerDisplayName, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
-import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { getGymBadgeIconUrl } from "../data/sprites";
+import { formatNatureLabel as formatNatureEntry, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, StatSpread, TrainerPokemon } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
@@ -28,19 +30,49 @@ const hasNonZero = (s: StatSpread | null): s is StatSpread => Boolean(s && STAT_
 const resolveName = (rec: Record<string, { name: string }>, slug: string | null): string | null =>
   slug ? (rec[slug]?.name ?? titleCaseSlug(slug)) : null;
 
+const BADGE_NOTE_RE = /^(.*?)\s*[—–-]\s*([A-Za-z]+ Badge)(?:\s+(.*))?$/;
+
+function TrainerHeaderNotes({ notes, meta }: { notes: string; meta: GameBundle["meta"] }): ReactElement {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const match = BADGE_NOTE_RE.exec(notes);
+  const badgeName = match?.[2] ?? null;
+  const iconUrl = badgeName ? getGymBadgeIconUrl(meta, badgeName) : null;
+
+  if (!match || !badgeName || !iconUrl || failedUrl === iconUrl) {
+    return <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{notes}</p>;
+  }
+
+  const prefix = match[1].trim();
+  const suffix = match[3]?.trim() ?? "";
+
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+      {prefix && <span>{prefix}</span>}
+      <img
+        src={iconUrl}
+        alt={badgeName}
+        title={badgeName}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailedUrl(iconUrl)}
+        className="h-5 w-5 shrink-0 object-contain"
+      />
+      {suffix && <span>{suffix}</span>}
+    </p>
+  );
+}
+
 function formatNatureLabel(natureSlug: string, bundle: GameBundle): string {
   const entry = bundle.natures[natureSlug];
   if (!entry) return titleCaseSlug(natureSlug);
-  return entry.increased_stat && entry.decreased_stat
-    ? `${entry.name} (+${formatStatName(entry.increased_stat)} / -${formatStatName(entry.decreased_stat)})`
-    : `${entry.name} (Neutral)`;
+  return formatNatureEntry(entry, STAT_SHORT_LABELS);
 }
 
 function StatSpreadRow({ label, spread }: { label: string; spread: StatSpread }): ReactElement {
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-slate-600">
       <span className="font-semibold tracking-wide text-slate-500 uppercase">{label}:</span>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
         {STAT_ABBR.map((s) => (
           <span key={s.key}><span className="text-slate-400">{s.label}</span> <span className="font-medium text-slate-700">{spread[s.key]}</span></span>
         ))}
@@ -53,6 +85,7 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
   mon: TrainerPokemon; bundle: GameBundle; isCompact: boolean; isAce?: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenCalc?: () => void;
 }): ReactElement {
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const pokemon = bundle.pokemon[mon.pokemon_id];
   const displayName = pokemon?.display_name ?? titleCaseSlug(mon.pokemon_id);
   const abilityLabel = resolveName(bundle.abilities, mon.ability);
@@ -61,18 +94,29 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
   const visibleMoves = mon.moves.slice(0, 4);
   const showIvs = hasNonZero(mon.ivs);
   const showEvs = hasNonZero(mon.evs);
+  const hasMetaChips = Boolean(abilityLabel || itemLabel || natureLabel);
+
+  const handleCardClick = (e: MouseEvent<HTMLElement>): void => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    setMobileExpanded((prev) => !prev);
+  };
 
   return (
-    <Card as="article" compact={isCompact} className={`flex flex-col justify-between ${isAce ? "border-amber-200/90 ring-1 ring-amber-300/70" : ""} ${isCompact ? "" : "!p-4"}`}>
-      <div className={isCompact ? "space-y-2.5" : "space-y-3"}>
-        <div className="flex items-start gap-3">
+    <Card
+      as="article"
+      compact
+      onClick={handleCardClick}
+      className={`flex cursor-pointer flex-col justify-between lg:cursor-default ${isAce ? "border-amber-200/90 ring-1 ring-amber-300/70" : ""} ${isCompact ? "!px-2.5 !py-2" : "!px-3 !py-2.5"}`}
+    >
+      <div className={`flex flex-col ${isCompact ? "gap-1.5" : "gap-2"}`}>
+        <div className="flex items-center gap-2.5">
           {pokemon ? (
             <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)} aria-label={`Open ${displayName} details`}
-              className={`shrink-0 rounded-lg border border-slate-200/80 bg-slate-50 p-1 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={56} />
+              className={`shrink-0 cursor-pointer rounded-md border border-slate-200/80 bg-slate-50 p-0.5 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
+              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={52} />
             </button>
           ) : (
-            <div className="flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">
               {displayName.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -80,27 +124,27 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)}
-                className={`min-w-0 truncate text-left text-base font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
+                className={`min-w-0 truncate text-left text-sm font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
                 {displayName}
               </button>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 {onOpenCalc && (
                   <button type="button" onClick={onOpenCalc} title={`Open Damage Calc vs ${displayName}`}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
                     <Calculator className="h-3 w-3 text-indigo-600" aria-hidden="true" />
                     Calc
                   </button>
                 )}
-                <StatusPill tone="slate" className="tabular-nums">Lv. {mon.level}</StatusPill>
+                <StatusPill tone="slate" size="xs" className="tabular-nums">Lv. {mon.level}</StatusPill>
               </div>
             </div>
             {((pokemon && pokemon.types.length > 0) || isAce) && (
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <div className="mt-1 flex flex-wrap items-center gap-1">
                 {pokemon?.types.map((t) => (
-                  <TypeBadge key={t} type={t} onClick={() => onOpenTab("type", t, resolveName(bundle.types, t) ?? t)} />
+                  <TypeBadge key={t} type={t} size="xs" onClick={() => onOpenTab("type", t, resolveName(bundle.types, t) ?? t)} />
                 ))}
                 {isAce && (
-                  <span title="Boss Ace" className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
+                  <span title="Boss Ace" className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
                     <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-500" aria-hidden="true" />
                     Ace
                   </span>
@@ -110,49 +154,70 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
           </div>
         </div>
 
-        {(abilityLabel || itemLabel || natureLabel) && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {mon.ability && abilityLabel && (
+        <div className={`flex flex-wrap items-center gap-1 ${hasMetaChips ? "" : "lg:hidden"}`}>
+          {mon.ability && abilityLabel && (
+            <HoverTooltip heading={abilityLabel} text={bundle.abilities[mon.ability]?.short_effect}>
               <button type="button" onClick={() => onOpenTab("ability", mon.ability!, abilityLabel)}
-                className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
-                <Sparkles className="h-3 w-3 text-slate-400" /><span className="text-slate-500">Ability:</span><span className="font-medium">{abilityLabel}</span>
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
+                <Sparkles className="h-2.5 w-2.5 text-slate-400" /><span className="font-medium">{abilityLabel}</span>
               </button>
-            )}
-            {mon.held_item && itemLabel && (
-              <button type="button" onClick={() => onOpenTab("item", mon.held_item!, itemLabel)}
-                className={`inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-2 py-1 text-xs font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 ${FOCUS_RING}`}>
-                <Backpack className="h-3 w-3 text-amber-600" />{itemLabel}
-              </button>
-            )}
-            {natureLabel && <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700">{natureLabel}</span>}
-          </div>
-        )}
+            </HoverTooltip>
+          )}
+          {natureLabel && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700">
+              <NatureIcon className="h-2.5 w-2.5 shrink-0 text-emerald-600" />
+              <span>{natureLabel}</span>
+            </span>
+          )}
+          {mon.held_item && itemLabel && (
+            <button type="button" onClick={() => onOpenTab("item", mon.held_item!, itemLabel)}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 ${FOCUS_RING}`}>
+              <Backpack className="h-2.5 w-2.5 text-amber-600" />{itemLabel}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobileExpanded((prev) => !prev);
+            }}
+            aria-expanded={mobileExpanded}
+            aria-label={mobileExpanded ? `Hide ${displayName} moves` : `Show ${displayName} moves`}
+            className={`ml-auto inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 lg:hidden ${FOCUS_RING}`}
+          >
+            <Swords className="h-2.5 w-2.5 text-slate-400" aria-hidden="true" />
+            <span>{visibleMoves.length > 0 ? `${visibleMoves.length} ${visibleMoves.length === 1 ? "move" : "moves"}` : "Moves"}</span>
+            <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${mobileExpanded ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        </div>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase"><Swords className="h-3 w-3" /><span>Moves</span></div>
+        <div className={`space-y-1 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
+          <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <span className="flex items-center gap-1"><Swords className="h-2.5 w-2.5" /><span>Moves</span></span>
+            {visibleMoves.length > 0 && <span>Pow / Acc</span>}
+          </div>
           {visibleMoves.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">No moves recorded</p>
+            <p className="rounded-md border border-dashed border-slate-200 px-2.5 py-1.5 text-xs text-slate-400">No moves recorded</p>
           ) : (
-            <div className="grid grid-cols-1 gap-1.5">
+            <div className="grid grid-cols-1 gap-1">
               {visibleMoves.map((moveSlug, idx) => {
                 const m = bundle.moves[moveSlug];
                 const moveName = m?.name ?? titleCaseSlug(moveSlug);
+                const powerText = m?.power != null ? String(m.power) : "—";
+                const accText = m?.accuracy != null ? `${m.accuracy}%` : "—";
+                const moveTooltip = formatMoveTooltip(moveName, m);
                 return (
-                  <button key={`${moveSlug}-${idx}`} type="button" onClick={() => onOpenTab("move", moveSlug, moveName)}
-                    className={`flex cursor-pointer flex-col gap-1 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 sm:grid sm:grid-cols-[minmax(0,1fr)_4.75rem_1.75rem_3.75rem] sm:items-center sm:gap-2 sm:py-1.5 ${FOCUS_RING}`}>
-                    <div className="flex w-full items-center justify-between gap-2 sm:contents">
-                      <span className="min-w-0 truncate text-left text-xs leading-snug font-semibold text-slate-800">{moveName}</span>
-                      <div className="flex shrink-0 items-center gap-1.5 sm:contents">
-                        <span className="flex justify-start">{m && <TypeBadge type={m.type} size="xs" />}</span>
-                        <span className="flex justify-start">{m && <CategoryBadge category={m.category} />}</span>
-                      </div>
-                    </div>
-                    <span className="flex items-center gap-2 text-[10px] leading-tight font-medium text-slate-500 tabular-nums sm:flex-col sm:items-start sm:gap-0">
-                      <span>{m?.power != null ? `Pow ${m.power}` : "Pow —"}</span>
-                      <span className="sm:hidden">·</span>
-                      <span>{m?.accuracy != null ? `Acc ${m.accuracy}%` : "Acc —"}</span>
-                    </span>
-                  </button>
+                  <HoverTooltip key={`${moveSlug}-${idx}`} heading={moveTooltip.heading} text={moveTooltip.text} className="w-full">
+                    <button type="button" onClick={() => onOpenTab("move", moveSlug, moveName)}
+                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-slate-200/90 bg-slate-50/60 px-2 py-1 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 ${FOCUS_RING}`}>
+                      <span className="min-w-0 flex-1 truncate text-xs leading-tight font-semibold text-slate-800">{moveName}</span>
+                      {m && <TypeBadge type={m.type} size="xs" />}
+                      {m && <CategoryBadge category={m.category} />}
+                      <span className="w-[3.75rem] shrink-0 text-right text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
+                        {powerText} / {accText}
+                      </span>
+                    </button>
+                  </HoverTooltip>
                 );
               })}
             </div>
@@ -161,7 +226,7 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
       </div>
 
       {(showIvs || showEvs) && (
-        <div className="mt-3 space-y-1 border-t border-slate-100 pt-2.5">
+        <div className={`mt-2 space-y-0.5 border-t border-slate-100 pt-1.5 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
           {showIvs && mon.ivs && <StatSpreadRow label="IVs" spread={mon.ivs} />}
           {showEvs && mon.evs && <StatSpreadRow label="EVs" spread={mon.evs} />}
         </div>
@@ -178,7 +243,6 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
   const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
   const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
-  const levelBadge = (trainer.is_boss || trainer.boss_category !== null) ? getBossLevelBadge(trainer, run.rules, dexIndex) : null;
   const displayName = formatTrainerDisplayName(trainer);
   const trainerLocation = trainer.location_id
     ? { id: trainer.location_id, name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id), isNavigable: Boolean(bundle.locations[trainer.location_id]) }
@@ -188,9 +252,6 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
       })();
   const battleFormatLabel = trainer.battle_format === "doubles" ? "Doubles" : trainer.battle_format === "multi" ? "Multi Battle" : null;
   const progress = run.beatenTrainers[trainerId];
-  const loggedMembers = (progress?.teamLocationIds ?? [])
-    .map((locId) => ({ locId, rec: run.encounters[locId] }))
-    .filter((item): item is { locId: string; rec: NonNullable<typeof item.rec> } => Boolean(item.rec?.pokemonSlug));
 
   return (
     <div className={`mx-auto max-w-5xl ${isCompact ? "space-y-3" : "space-y-5"}`}>
@@ -214,16 +275,9 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
                 )}
               </div>
 
-              {((trainer.specialty_type && specialtyLabel) || levelBadge !== null) && (
+              {trainer.specialty_type && specialtyLabel && (
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {trainer.specialty_type && specialtyLabel && (
-                    <TypeBadge type={trainer.specialty_type} onClick={() => onOpenTab("type", trainer.specialty_type!, specialtyLabel)} />
-                  )}
-                  {levelBadge !== null && (
-                    <span className={`inline-flex items-baseline gap-1 text-sm tabular-nums ${levelBadge.kind === "cap" ? "font-extrabold text-slate-800" : "font-bold text-slate-700"}`}>
-                      <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{levelBadge.kind === "cap" ? "Cap" : "Ace"}</span>Lv. {levelBadge.level}
-                    </span>
-                  )}
+                  <TypeBadge type={trainer.specialty_type} onClick={() => onOpenTab("type", trainer.specialty_type!, specialtyLabel)} />
                 </div>
               )}
 
@@ -231,7 +285,7 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
                 <div className="flex flex-wrap items-center gap-2">
                   {isNextBoss && <StatusPill tone="indigo"><Shield className="h-3 w-3" />Next Boss</StatusPill>}
                   {trainer.badge_number !== null && <StatusPill tone="amber"><Award className="h-3 w-3" />Badge #{trainer.badge_number}</StatusPill>}
-                  {battleFormatLabel && <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">{battleFormatLabel}</span>}
+                  {battleFormatLabel && <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">{battleFormatLabel}</span>}
                 </div>
               )}
             </div>
@@ -240,38 +294,27 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
           <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
             {onOpenCalcForTrainer && (
               <button type="button" onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className={`inline-flex min-h-[40px] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 sm:flex-none ${FOCUS_RING}`}>
-                <Calculator className="h-4 w-4 text-indigo-600" /><span className="truncate">Calc vs {displayName}</span>
+                className={`inline-flex h-8 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:flex-none ${FOCUS_RING}`}>
+                <Calculator className="h-3.5 w-3.5 text-indigo-600" /><span className="truncate">Calc vs {displayName}</span>
               </button>
             )}
             <BeatenToggleButton resetKey={trainerId} isBeaten={isBeaten} onToggle={(next) => onToggleTrainerBeaten(trainerId, next)} variant="primary" />
           </div>
         </div>
 
-        {trainer.notes?.trim() && <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{trainer.notes.trim()}</p>}
+        {trainer.notes?.trim() && <TrainerHeaderNotes notes={trainer.notes.trim()} meta={bundle.meta} />}
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Winning Team:</span>
-              {loggedMembers.length > 0 ? loggedMembers.map(({ locId, rec }) => {
-                const mon = bundle.pokemon[rec.pokemonSlug!];
-                const isMvp = progress?.mvpLocationId === locId;
-                const label = rec.nickname.trim() || mon?.display_name || titleCaseSlug(rec.pokemonSlug!);
-                return (
-                  <button key={locId} type="button" onClick={() => onOpenTab("pokemon", rec.pokemonSlug!, mon?.display_name ?? titleCaseSlug(rec.pokemonSlug!))}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition hover:border-indigo-300 ${isMvp ? "border-amber-300 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"} ${FOCUS_RING}`}>
-                    {mon && <PokemonBoxIcon pokemon={mon} />}<span>{label}</span>{isMvp && <Star className="h-3 w-3 fill-amber-400 text-amber-500" />}
-                  </button>
-                );
-              }) : <span className="text-xs text-slate-400">Not logged yet</span>}
-              {progress?.notes?.trim() && <span className="text-xs text-slate-500 italic">— {progress.notes.trim()}</span>}
-            </div>
-            <button type="button" onClick={() => onEditBossTeam(trainerId)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}>
-              <Pencil className="h-3 w-3" aria-hidden="true" /><span>{loggedMembers.length > 0 ? "Edit Team" : "Log Team"}</span>
-            </button>
-          </div>
+          <WinningTeamStrip
+            bundle={bundle}
+            run={run}
+            progress={progress}
+            variant="tiles"
+            showNotes
+            onOpenTab={onOpenTab}
+            onEditTeam={() => onEditBossTeam(trainerId)}
+            className="mt-3"
+          />
         )}
       </Card>
 
@@ -280,9 +323,9 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
         {trainer.party.length === 0 ? (
           <Card as="div" className="text-center text-sm text-slate-500">No party Pokémon listed for this trainer.</Card>
         ) : (
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${isCompact ? "gap-3" : "gap-4"}`}>
+          <div className={`grid grid-cols-1 items-start md:grid-cols-2 lg:items-stretch ${isCompact ? "gap-2" : "gap-2.5"}`}>
             {trainer.party.map((mon, idx) => (
-              <PartyPokemonCard key={`${mon.pokemon_id}-${idx}`} mon={mon} bundle={bundle} isCompact={isCompact}
+              <PartyPokemonCard key={`${trainerId}-${mon.pokemon_id}-${idx}`} mon={mon} bundle={bundle} isCompact={isCompact}
                 onOpenTab={onOpenTab} onOpenCalc={onOpenCalcForTrainer ? () => onOpenCalcForTrainer(trainerId, idx) : undefined} />
             ))}
           </div>

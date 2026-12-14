@@ -5,7 +5,7 @@
 [leader-roark]
 name = "Roark"
 trainer_class = "Leader"
-location_id = "oreburgh-city"
+location_id = "oreburgh-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -39,7 +39,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [leader-gardenia]
 name = "Gardenia"
 trainer_class = "Leader"
-location_id = "eterna-city"
+location_id = "eterna-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -74,7 +74,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [leader-maylene]
 name = "Maylene"
 trainer_class = "Leader"
-location_id = "veilstone-city"
+location_id = "veilstone-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -109,7 +109,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-wake]
 name = "Wake"
 trainer_class = "Leader"
-location_id = "pastoria-city"
+location_id = "pastoria-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -144,7 +144,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [leader-fantina]
 name = "Fantina"
 trainer_class = "Leader"
-location_id = "hearthome-city"
+location_id = "hearthome-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -179,7 +179,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-byron]
 name = "Byron"
 trainer_class = "Leader"
-location_id = "canalave-city"
+location_id = "canalave-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -214,7 +214,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-candice]
 name = "Candice"
 trainer_class = "Leader"
-location_id = "snowpoint-city"
+location_id = "snowpoint-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -256,7 +256,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [leader-volkner]
 name = "Volkner"
 trainer_class = "Leader"
-location_id = "sunyshore-city"
+location_id = "sunyshore-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
@@ -544,7 +544,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 # --- Major Story Battles: Rival (Barry) ---
 
 [rival-1-turtwig-r203]
-name = "Rival 1 (Turtwig, R203)"
+name = "Barry (Turtwig, R203)"
 trainer_class = "Rival"
 location_id = "sinnoh-route-203"
 boss_category = "rival"
@@ -566,7 +566,7 @@ moves = ["scratch", "leer", "ember", "taunt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-1-chimchar-r203]
-name = "Rival 1 (Chimchar, R203)"
+name = "Barry (Chimchar, R203)"
 trainer_class = "Rival"
 location_id = "sinnoh-route-203"
 boss_category = "rival"
@@ -588,7 +588,7 @@ moves = ["pound", "growl", "bubble"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-1-piplup-r203]
-name = "Rival 1 (Piplup, R203)"
+name = "Barry (Piplup, R203)"
 trainer_class = "Rival"
 location_id = "sinnoh-route-203"
 boss_category = "rival"
@@ -610,7 +610,7 @@ moves = ["tackle", "withdraw", "absorb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-2-turtwig-hearthome-city]
-name = "Rival 2 (Turtwig, Hearthome)"
+name = "Barry (Turtwig, Hearthome)"
 trainer_class = "Rival"
 location_id = "hearthome-city"
 boss_category = "rival"
@@ -646,7 +646,7 @@ moves = ["ember", "mach-punch", "fury-swipes", "leer"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-2-chimchar-hearthome-city]
-name = "Rival 2 (Chimchar, Hearthome)"
+name = "Barry (Chimchar, Hearthome)"
 trainer_class = "Rival"
 location_id = "hearthome-city"
 boss_category = "rival"
@@ -682,7 +682,7 @@ moves = ["water-gun", "peck", "metal-claw", "growl"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-2-piplup-hearthome-city]
-name = "Rival 2 (Piplup, Hearthome)"
+name = "Barry (Piplup, Hearthome)"
 trainer_class = "Rival"
 location_id = "hearthome-city"
 boss_category = "rival"
@@ -718,7 +718,7 @@ moves = ["razor-leaf", "bite", "withdraw", "absorb"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-3-turtwig-pastoria-city]
-name = "Rival 3 (Turtwig, Pastoria)"
+name = "Barry (Turtwig, Pastoria)"
 trainer_class = "Rival"
 location_id = "pastoria-city"
 boss_category = "rival"
@@ -754,7 +754,7 @@ moves = ["flame-wheel", "mach-punch", "fury-swipes", "taunt"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-3-chimchar-pastoria-city]
-name = "Rival 3 (Chimchar, Pastoria)"
+name = "Barry (Chimchar, Pastoria)"
 trainer_class = "Rival"
 location_id = "pastoria-city"
 boss_category = "rival"
@@ -790,7 +790,7 @@ moves = ["bubble-beam", "peck", "metal-claw", "fury-attack"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-3-piplup-pastoria-city]
-name = "Rival 3 (Piplup, Pastoria)"
+name = "Barry (Piplup, Pastoria)"
 trainer_class = "Rival"
 location_id = "pastoria-city"
 boss_category = "rival"
@@ -826,7 +826,7 @@ moves = ["razor-leaf", "bite", "mega-drain", "withdraw"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-4-turtwig-canalave-city]
-name = "Rival 4 (Turtwig, Canalave)"
+name = "Barry (Turtwig, Canalave)"
 trainer_class = "Rival"
 location_id = "canalave-city"
 boss_category = "rival"
@@ -869,7 +869,7 @@ moves = ["flame-wheel", "mach-punch", "fury-swipes", "taunt"]
 ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
 
 [rival-4-chimchar-canalave-city]
-name = "Rival 4 (Chimchar, Canalave)"
+name = "Barry (Chimchar, Canalave)"
 trainer_class = "Rival"
 location_id = "canalave-city"
 boss_category = "rival"
@@ -912,7 +912,7 @@ moves = ["brine", "drill-peck", "metal-claw", "fury-attack"]
 ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
 
 [rival-4-piplup-canalave-city]
-name = "Rival 4 (Piplup, Canalave)"
+name = "Barry (Piplup, Canalave)"
 trainer_class = "Rival"
 location_id = "canalave-city"
 boss_category = "rival"
@@ -955,9 +955,9 @@ moves = ["razor-leaf", "bite", "earthquake", "curse"]
 ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
 
 [rival-5-turtwig-pokemon-league]
-name = "Rival 5 (Turtwig, Pokémon League)"
+name = "Barry (Turtwig, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1006,9 +1006,9 @@ moves = ["flare-blitz", "close-combat", "mach-punch", "shadow-claw"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-5-chimchar-pokemon-league]
-name = "Rival 5 (Chimchar, Pokémon League)"
+name = "Barry (Chimchar, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1057,9 +1057,9 @@ moves = ["surf", "drill-peck", "flash-cannon", "ice-beam"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-5-piplup-pokemon-league]
-name = "Rival 5 (Piplup, Pokémon League)"
+name = "Barry (Piplup, Pokémon League)"
 trainer_class = "Rival"
-location_id = "sinnoh-pokemon-league"
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 21
 notes = "Pokémon League — Rival Battle #5"
@@ -1135,7 +1135,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [jupiter-1-tgeb]
 name = "Jupiter"
 trainer_class = "Commander"
-location_id = "eterna-city"
+location_id = "tg-eterna-bldg"
 boss_category = "evil_team"
 story_order = 5
 notes = "Eterna Galactic Building — Team Galactic Commander"
@@ -1218,7 +1218,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [cyrus-1-tghq]
 name = "Cyrus"
 trainer_class = "Galactic Boss"
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 16
 notes = "Galactic HQ — Team Galactic Boss"
@@ -1247,7 +1247,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [saturn-2-tghq]
 name = "Saturn"
 trainer_class = "Commander"
-location_id = "veilstone-city"
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 17
 notes = "Galactic HQ — Team Galactic Commander"

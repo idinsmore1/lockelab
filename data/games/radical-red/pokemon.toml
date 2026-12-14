@@ -2024,7 +2024,7 @@ egg = ["aurora-beam", "power-split", "spit-up", "sticky-web", "stockpile"]
 [arbok]
 types = ["poison", "dark"]
 abilities = ["intimidate", "shed-skin", "strong-jaw"]
-base_stats = { hp = 75, defense = 75 }
+base_stats = { hp = 75, defense = 75, attack = 95 }
 [arbok.learnset]
 level_up = [{ level = 0, move = "poison-jab" }, { level = 1, move = "bite" }, { level = 1, move = "crunch" }, { level = 1, move = "fire-fang" }, { level = 1, move = "ice-fang" }, { level = 1, move = "leer" }, { level = 1, move = "poison-jab" }, { level = 1, move = "thunder-fang" }, { level = 1, move = "wrap" }, { level = 4, move = "poison-sting" }, { level = 9, move = "bite" }, { level = 12, move = "glare" }, { level = 15, move = "poison-tail" }, { level = 17, move = "screech" }, { level = 20, move = "sucker-punch" }, { level = 27, move = "spit-up" }, { level = 27, move = "stockpile" }, { level = 27, move = "swallow" }, { level = 32, move = "poison-fang" }, { level = 39, move = "coil" }, { level = 44, move = "jaw-lock" }, { level = 48, move = "belch" }, { level = 51, move = "haze" }, { level = 63, move = "gunk-shot" }, { level = 69, move = "shed-tail" }]
 machine = ["bulldoze", "dark-pulse", "dig", "dragon-tail", "earthquake", "facade", "giga-drain", "gunk-shot", "hidden-power", "iron-tail", "poison-jab", "protect", "rest", "return", "rock-slide", "rock-tomb", "scale-shot", "seed-bomb", "sleep-talk", "sludge-bomb", "sludge-wave", "stomping-tantrum", "strength", "thief", "toxic", "venoshock"]
@@ -2106,7 +2106,7 @@ tutor = ["body-slam", "charge-beam", "ice-fang", "icicle-spear", "meteor-beam", 
 
 [ariados]
 abilities = ["swarm", "no-guard", "sniper"]
-base_stats = { attack = 95, speed = 70 }
+base_stats = { attack = 95, speed = 70, sp_def = 70 }
 [ariados.learnset]
 level_up = [{ level = 0, move = "swords-dance" }, { level = 1, move = "absorb" }, { level = 1, move = "bug-bite" }, { level = 1, move = "constrict" }, { level = 1, move = "fell-stinger" }, { level = 1, move = "poison-sting" }, { level = 1, move = "sticky-web" }, { level = 1, move = "string-shot" }, { level = 1, move = "swords-dance" }, { level = 1, move = "venom-drench" }, { level = 5, move = "absorb" }, { level = 8, move = "infestation" }, { level = 12, move = "scary-face" }, { level = 15, move = "night-shade" }, { level = 19, move = "shadow-sneak" }, { level = 22, move = "poison-fang" }, { level = 26, move = "sucker-punch" }, { level = 30, move = "spider-web" }, { level = 34, move = "pin-missile" }, { level = 37, move = "cross-poison" }, { level = 42, move = "poison-jab" }, { level = 46, move = "gunk-shot" }, { level = 49, move = "megahorn" }, { level = 54, move = "sticky-web" }, { level = 63, move = "toxic-thread" }]
 machine = ["dig", "electroweb", "facade", "flash", "giga-drain", "gunk-shot", "hidden-power", "leech-life", "poison-jab", "protect", "psychic", "rest", "return", "sleep-talk", "sludge-bomb", "stomping-tantrum", "thief", "toxic", "venoshock", "x-scissor"]
@@ -3041,7 +3041,7 @@ tutor = ["blaze-kick", "bulk-up", "flame-charge", "focus-punch", "hone-claws", "
 egg = ["assist", "blaze-kick", "counter", "double-kick", "encore", "fake-out", "fire-punch", "focus-energy", "focus-punch", "heat-wave", "helping-hand", "power-up-punch", "quick-guard", "submission", "thunder-punch"]
 
 [chimecho]
-base_stats = { hp = 90, speed = 80 }
+base_stats = { hp = 90, speed = 80, defense = 80, sp_def = 90 }
 [chimecho.learnset]
 level_up = [{ level = 1, move = "astonish" }, { level = 1, move = "confusion" }, { level = 1, move = "growl" }, { level = 1, move = "healing-wish" }, { level = 1, move = "synchronoise" }, { level = 1, move = "wrap" }, { level = 4, move = "growl" }, { level = 7, move = "astonish" }, { level = 10, move = "confusion" }, { level = 13, move = "yawn" }, { level = 16, move = "psywave" }, { level = 19, move = "take-down" }, { level = 22, move = "extrasensory" }, { level = 27, move = "heal-bell" }, { level = 32, move = "uproar" }, { level = 37, move = "safeguard" }, { level = 42, move = "double-edge" }, { level = 47, move = "heal-pulse" }, { level = 50, move = "forbidden-spell" }, { level = 52, move = "synchronoise" }, { level = 57, move = "healing-wish" }]
 machine = ["cosmic-power", "dazzling-gleam", "defog", "energy-ball", "expanding-force", "facade", "flash", "future-sight", "grass-knot", "hidden-power", "hyper-voice", "icy-wind", "knock-off", "light-screen", "protect", "psychic", "psychic-noise", "psyshock", "reflect", "rest", "return", "shadow-ball", "sleep-talk", "taunt", "teleport", "thunder-wave", "toxic", "trick-room", "zen-headbutt"]
@@ -3595,7 +3595,7 @@ egg = ["assurance", "astonish", "belch", "dark-pulse", "double-hit", "earth-powe
 
 [delcatty]
 abilities = ["cute-charm", "wonder-skin", "feline-prowess"]
-base_stats = { sp_atk = 65 }
+base_stats = { sp_atk = 65, speed = 90 }
 [delcatty.learnset]
 level_up = [{ level = 1, move = "attract" }, { level = 1, move = "fake-out" }, { level = 1, move = "round" }, { level = 1, move = "sing" }, { level = 55, move = "hyper-voice" }]
 machine = ["blizzard", "cosmic-power", "dig", "draining-kiss", "facade", "flash", "grass-knot", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "iron-tail", "play-rough", "protect", "rest", "return", "rock-smash", "shadow-ball", "sleep-talk", "stomping-tantrum", "strength", "thunder", "thunder-wave", "thunderbolt", "toxic", "wild-charge", "zen-headbutt"]
@@ -4143,7 +4143,7 @@ egg = ["crunch", "curse", "discharge", "eerie-impulse", "electro-ball", "fire-fa
 
 [electrode]
 abilities = ["soundproof", "static", "galvanize"]
-base_stats = { attack = 55, sp_atk = 100 }
+base_stats = { attack = 55, sp_atk = 100, speed = 150 }
 [electrode.learnset]
 level_up = [{ level = 1, move = "charge" }, { level = 1, move = "magnetic-flux" }, { level = 1, move = "sonic-boom" }, { level = 1, move = "tackle" }, { level = 1, move = "tri-attack" }, { level = 4, move = "sonic-boom" }, { level = 6, move = "eerie-impulse" }, { level = 9, move = "shock-wave" }, { level = 11, move = "rollout" }, { level = 13, move = "screech" }, { level = 16, move = "charge-beam" }, { level = 20, move = "swift" }, { level = 22, move = "electro-ball" }, { level = 26, move = "self-destruct" }, { level = 29, move = "light-screen" }, { level = 36, move = "magnet-rise" }, { level = 41, move = "discharge" }, { level = 44, move = "explosion" }, { level = 47, move = "gyro-ball" }, { level = 54, move = "mirror-coat" }, { level = 57, move = "court-change" }]
 machine = ["aura-sphere", "explosion", "facade", "flash", "flash-cannon", "focus-blast", "gyro-ball", "hidden-power", "hyper-voice", "light-screen", "protect", "reflect", "rest", "return", "rising-voltage", "sleep-talk", "supercell-slam", "taunt", "teleport", "thief", "thunder", "thunder-wave", "thunderbolt", "toxic", "volt-switch", "weather-ball", "wild-charge"]
@@ -4304,7 +4304,7 @@ egg = ["ancient-power", "block", "curse", "giga-drain", "grassy-terrain", "ingra
 
 [exploud]
 abilities = ["soundproof", "scrappy", "punk-rock"]
-base_stats = { attack = 81, speed = 73 }
+base_stats = { attack = 81, speed = 73, sp_def = 73 }
 [exploud.learnset]
 level_up = [{ level = 0, move = "crunch" }, { level = 1, move = "bite" }, { level = 1, move = "crunch" }, { level = 1, move = "echoed-voice" }, { level = 1, move = "fire-fang" }, { level = 1, move = "howl" }, { level = 1, move = "hyper-voice" }, { level = 1, move = "ice-fang" }, { level = 1, move = "pound" }, { level = 1, move = "thunder-fang" }, { level = 9, move = "astonish" }, { level = 11, move = "howl" }, { level = 15, move = "screech" }, { level = 18, move = "supersonic" }, { level = 23, move = "stomp" }, { level = 27, move = "uproar" }, { level = 32, move = "roar" }, { level = 36, move = "rest" }, { level = 42, move = "sleep-talk" }, { level = 44, move = "synchronoise" }, { level = 47, move = "boomburst" }, { level = 50, move = "overdrive" }, { level = 54, move = "hyper-beam" }]
 machine = ["aura-sphere", "blizzard", "brick-break", "bulldoze", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "focus-blast", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "low-kick", "overheat", "protect", "rest", "return", "roar", "rock-slide", "rock-smash", "rock-tomb", "shadow-ball", "sleep-talk", "stomping-tantrum", "strength", "surf", "taunt", "thunder-punch", "toxic", "zen-headbutt"]
@@ -4322,7 +4322,7 @@ tutor = ["bug-bite", "bulk-up", "iron-defense", "megahorn", "substitute", "sword
 [farfetchd]
 types = ["flying", "fighting"]
 abilities = ["frisk", "inner-focus", "sharpness"]
-base_stats = { hp = 75, defense = 70, sp_def = 77, speed = 65 }
+base_stats = { hp = 75, defense = 70, sp_def = 77, speed = 65, attack = 90 }
 evolutions = []
 [farfetchd.learnset]
 level_up = [{ level = 1, move = "brave-bird" }, { level = 1, move = "fury-cutter" }, { level = 1, move = "leer" }, { level = 1, move = "peck" }, { level = 1, move = "poison-jab" }, { level = 7, move = "fury-attack" }, { level = 9, move = "aerial-ace" }, { level = 13, move = "knock-off" }, { level = 19, move = "slash" }, { level = 21, move = "dual-wingbeat" }, { level = 31, move = "agility" }, { level = 33, move = "night-slash" }, { level = 37, move = "acrobatics" }, { level = 43, move = "feint" }, { level = 45, move = "false-swipe" }, { level = 55, move = "brave-bird" }, { level = 60, move = "sacred-sword" }, { level = 66, move = "swords-dance" }, { level = 72, move = "drill-peck" }]
@@ -5621,7 +5621,7 @@ egg = ["captivate", "covet", "fake-tears", "feint-attack", "gravity", "heal-puls
 
 [illumise]
 types = ["bug", "fairy"]
-base_stats = { hp = 85, attack = 90, sp_atk = 47, speed = 100 }
+base_stats = { hp = 85, attack = 90, sp_atk = 47, speed = 100, defense = 75, sp_def = 85 }
 [illumise.learnset]
 level_up = [{ level = 1, move = "covet" }, { level = 1, move = "play-nice" }, { level = 5, move = "sweet-scent" }, { level = 9, move = "charm" }, { level = 12, move = "quick-attack" }, { level = 15, move = "bug-bite" }, { level = 18, move = "moonlight" }, { level = 21, move = "wish" }, { level = 24, move = "pounce" }, { level = 26, move = "encore" }, { level = 29, move = "flatter" }, { level = 33, move = "lunge" }, { level = 36, move = "helping-hand" }, { level = 40, move = "zen-headbutt" }, { level = 43, move = "play-rough" }, { level = 47, move = "double-edge" }, { level = 50, move = "infestation" }]
 machine = ["acrobatics", "aerial-ace", "brick-break", "dazzling-gleam", "defog", "dual-wingbeat", "facade", "flash", "giga-drain", "hidden-power", "ice-punch", "light-screen", "play-rough", "protect", "rest", "return", "roost", "shadow-ball", "sleep-talk", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "toxic", "u-turn", "zen-headbutt"]
@@ -5810,7 +5810,7 @@ egg = ["camouflage", "cross-poison", "disable", "feint-attack", "lunge", "pin-mi
 
 [jumpluff]
 abilities = ["chlorophyll", "leaf-guard", "aerilate"]
-base_stats = { attack = 85, sp_atk = 35 }
+base_stats = { attack = 85, sp_atk = 35, sp_def = 95 }
 [jumpluff.learnset]
 level_up = [{ level = 0, move = "double-edge" }, { level = 1, move = "absorb" }, { level = 1, move = "double-edge" }, { level = 1, move = "splash" }, { level = 4, move = "synthesis" }, { level = 6, move = "tail-whip" }, { level = 8, move = "tackle" }, { level = 10, move = "fairy-wind" }, { level = 12, move = "poison-powder" }, { level = 14, move = "stun-spore" }, { level = 16, move = "sleep-powder" }, { level = 20, move = "bullet-seed" }, { level = 24, move = "leech-seed" }, { level = 29, move = "mega-drain" }, { level = 34, move = "acrobatics" }, { level = 39, move = "rage-powder" }, { level = 44, move = "cotton-spore" }, { level = 49, move = "u-turn" }, { level = 54, move = "worry-seed" }, { level = 59, move = "leaf-blade" }, { level = 64, move = "bounce" }, { level = 69, move = "memento" }]
 machine = ["acrobatics", "aerial-ace", "bullet-seed", "dazzling-gleam", "energy-ball", "facade", "flash", "fly", "giga-drain", "grass-knot", "grassy-glide", "hidden-power", "protect", "reflect", "rest", "return", "seed-bomb", "sleep-talk", "toxic", "u-turn"]
@@ -6428,7 +6428,7 @@ machine = ["acrobatics", "aerial-ace", "air-slash", "aura-sphere", "blizzard", "
 tutor = ["calm-mind", "charge-beam", "hex", "meteor-beam", "phantom-force", "solar-beam", "substitute", "sunny-day", "tailwind", "work-up"]
 
 [lunatone]
-base_stats = { sp_atk = 105, speed = 90 }
+base_stats = { sp_atk = 105, speed = 90, hp = 90 }
 [lunatone.learnset]
 level_up = [{ level = 1, move = "confusion" }, { level = 1, move = "harden" }, { level = 1, move = "moonblast" }, { level = 1, move = "power-gem" }, { level = 1, move = "psyshock" }, { level = 1, move = "rock-throw" }, { level = 1, move = "tackle" }, { level = 5, move = "hypnosis" }, { level = 9, move = "rock-polish" }, { level = 13, move = "psybeam" }, { level = 17, move = "embargo" }, { level = 21, move = "rock-slide" }, { level = 25, move = "cosmic-power" }, { level = 29, move = "lumina-crash" }, { level = 33, move = "future-sight" }, { level = 37, move = "stone-edge" }, { level = 41, move = "photon-geyser" }, { level = 45, move = "explosion" }, { level = 49, move = "magic-room" }, { level = 55, move = "meteor-beam" }]
 machine = ["acrobatics", "blizzard", "bulldoze", "cosmic-power", "earth-power", "earthquake", "expanding-force", "explosion", "facade", "flash", "fly", "future-sight", "grass-knot", "gyro-ball", "hidden-power", "ice-beam", "icy-wind", "iron-head", "light-screen", "protect", "psychic", "psyshock", "reflect", "rest", "return", "rock-slide", "rock-tomb", "shadow-ball", "sleep-talk", "stomping-tantrum", "stone-edge", "teleport", "toxic", "trick-room", "weather-ball", "zen-headbutt"]
@@ -6656,7 +6656,7 @@ egg = ["beat-up", "counter", "encore", "focus-punch", "foresight", "meditate", "
 
 [mantine]
 other_forms = ["mantine-sevii"]
-base_stats = { sp_atk = 90 }
+base_stats = { sp_atk = 90, hp = 85 }
 [mantine.learnset]
 level_up = [{ level = 1, move = "bubble" }, { level = 1, move = "bubble-beam" }, { level = 1, move = "bullet-seed" }, { level = 1, move = "psybeam" }, { level = 1, move = "roost" }, { level = 1, move = "signal-beam" }, { level = 1, move = "supersonic" }, { level = 1, move = "tackle" }, { level = 3, move = "supersonic" }, { level = 7, move = "bubble-beam" }, { level = 11, move = "confuse-ray" }, { level = 14, move = "wing-attack" }, { level = 16, move = "headbutt" }, { level = 19, move = "water-pulse" }, { level = 23, move = "wide-guard" }, { level = 27, move = "take-down" }, { level = 32, move = "agility" }, { level = 36, move = "air-slash" }, { level = 39, move = "aqua-ring" }, { level = 46, move = "bounce" }, { level = 49, move = "hydro-pump" }]
 machine = ["acrobatics", "aerial-ace", "air-slash", "blizzard", "body-press", "bulldoze", "bullet-seed", "defog", "dual-wingbeat", "earthquake", "facade", "flip-turn", "gunk-shot", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "iron-head", "liquidation", "protect", "rest", "return", "rock-slide", "rock-tomb", "roost", "scald", "seed-bomb", "sleep-talk", "surf", "toxic", "waterfall"]
@@ -6747,7 +6747,7 @@ tutor = ["body-slam", "fire-fang", "hone-claws", "ice-fang", "psychic-fangs", "r
 
 [masquerain]
 types = ["bug", "water"]
-base_stats = { hp = 80 }
+base_stats = { hp = 80, sp_atk = 100, speed = 80 }
 [masquerain.learnset]
 level_up = [{ level = 1, move = "bubble" }, { level = 1, move = "bubble-beam" }, { level = 1, move = "ominous-wind" }, { level = 1, move = "quick-attack" }, { level = 1, move = "sweet-scent" }, { level = 1, move = "whirlwind" }, { level = 6, move = "quick-attack" }, { level = 9, move = "sweet-scent" }, { level = 14, move = "water-sport" }, { level = 17, move = "air-cutter" }, { level = 22, move = "air-slash" }, { level = 22, move = "scary-face" }, { level = 26, move = "stun-spore" }, { level = 28, move = "bug-buzz" }, { level = 36, move = "hydro-pump" }, { level = 42, move = "hurricane" }, { level = 48, move = "whirlwind" }, { level = 52, move = "quiver-dance" }]
 machine = ["acrobatics", "aerial-ace", "air-slash", "blizzard", "defog", "dual-wingbeat", "energy-ball", "facade", "flash", "fly", "giga-drain", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "liquidation", "protect", "rest", "return", "roost", "scald", "shadow-ball", "sleep-talk", "surf", "thief", "toxic", "u-turn"]
@@ -7373,7 +7373,7 @@ egg = ["bug-bite", "bug-buzz", "endure", "feint-attack", "final-gambit", "flail"
 
 [noctowl]
 abilities = ["tinted-lens", "frisk", "insomnia"]
-base_stats = { hp = 110 }
+base_stats = { hp = 110, sp_atk = 86 }
 [noctowl.learnset]
 level_up = [{ level = 0, move = "air-cutter" }, { level = 1, move = "air-cutter" }, { level = 1, move = "dream-eater" }, { level = 1, move = "esper-wing" }, { level = 1, move = "foresight" }, { level = 1, move = "growl" }, { level = 1, move = "sky-attack" }, { level = 1, move = "tackle" }, { level = 4, move = "hypnosis" }, { level = 7, move = "peck" }, { level = 10, move = "confusion" }, { level = 13, move = "echoed-voice" }, { level = 16, move = "zen-headbutt" }, { level = 19, move = "psycho-shift" }, { level = 23, move = "extrasensory" }, { level = 27, move = "air-slash" }, { level = 31, move = "reflect" }, { level = 39, move = "uproar" }, { level = 43, move = "roost" }, { level = 47, move = "moonblast" }, { level = 51, move = "synchronoise" }, { level = 64, move = "oblivion-wing" }]
 machine = ["aerial-ace", "air-slash", "brave-bird", "defog", "dual-wingbeat", "expanding-force", "facade", "flash", "fly", "future-sight", "heat-wave", "hidden-power", "hurricane", "hyper-voice", "pluck", "protect", "psychic", "psychic-noise", "reflect", "rest", "return", "roost", "shadow-ball", "sleep-talk", "steel-wing", "thief", "toxic", "zen-headbutt"]
@@ -8356,7 +8356,7 @@ egg = ["belly-drum", "curse", "defense-curl", "power-up-punch", "quick-guard", "
 
 [qwilfish]
 abilities = ["toxic-debris", "swift-swim", "intimidate"]
-base_stats = { hp = 80, attack = 105 }
+base_stats = { hp = 80, attack = 105, defense = 85 }
 evolutions = []
 [qwilfish.learnset]
 level_up = [{ level = 1, move = "destiny-bond" }, { level = 1, move = "poison-sting" }, { level = 1, move = "spikes" }, { level = 1, move = "tackle" }, { level = 1, move = "water-gun" }, { level = 9, move = "harden" }, { level = 13, move = "bubble" }, { level = 17, move = "rollout" }, { level = 21, move = "toxic-spikes" }, { level = 25, move = "spit-up" }, { level = 25, move = "stockpile" }, { level = 29, move = "revenge" }, { level = 33, move = "barb-barrage" }, { level = 37, move = "pin-missile" }, { level = 41, move = "take-down" }, { level = 45, move = "aqua-tail" }, { level = 49, move = "poison-jab" }, { level = 53, move = "destiny-bond" }, { level = 57, move = "hydro-pump" }, { level = 60, move = "fell-stinger" }]
@@ -8400,7 +8400,7 @@ egg = []
 
 [raichu]
 types = ["electric", "normal"]
-base_stats = { hp = 70, attack = 100, sp_atk = 100 }
+base_stats = { hp = 70, attack = 100, sp_atk = 100, speed = 110 }
 [raichu.learnset]
 level_up = [{ level = 0, move = "thunderclap" }, { level = 1, move = "baby-doll-eyes" }, { level = 1, move = "fake-out" }, { level = 1, move = "quick-attack" }, { level = 1, move = "tail-whip" }, { level = 1, move = "thunder-shock" }, { level = 1, move = "thunderbolt" }, { level = 1, move = "thunderclap" }, { level = 40, move = "extreme-speed" }, { level = 62, move = "zippy-zap" }]
 machine = ["aura-sphere", "brick-break", "dig", "draining-kiss", "electroweb", "facade", "flash", "focus-blast", "grass-knot", "hidden-power", "hyper-voice", "iron-tail", "knock-off", "light-screen", "play-rough", "protect", "reflect", "rest", "return", "rising-voltage", "rock-smash", "sleep-talk", "strength", "surf", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "toxic", "volt-switch", "wild-charge"]
@@ -9657,7 +9657,7 @@ tutor = ["calm-mind", "iron-defense", "pain-split", "rain-dance", "stored-power"
 egg = ["acid-armor", "astonish", "confuse-ray", "helping-hand", "imprison", "night-shade", "secret-power", "trick"]
 
 [solrock]
-base_stats = { attack = 105, speed = 90 }
+base_stats = { attack = 105, speed = 90, hp = 90 }
 [solrock.learnset]
 level_up = [{ level = 1, move = "confusion" }, { level = 1, move = "flare-blitz" }, { level = 1, move = "harden" }, { level = 1, move = "rock-throw" }, { level = 1, move = "tackle" }, { level = 5, move = "fire-spin" }, { level = 9, move = "rock-polish" }, { level = 13, move = "psywave" }, { level = 17, move = "embargo" }, { level = 21, move = "rock-slide" }, { level = 25, move = "cosmic-power" }, { level = 29, move = "psychic" }, { level = 33, move = "heal-block" }, { level = 37, move = "stone-edge" }, { level = 41, move = "photon-geyser" }, { level = 45, move = "explosion" }, { level = 49, move = "wonder-room" }]
 machine = ["acrobatics", "bulldoze", "cosmic-power", "earth-power", "earthquake", "expanding-force", "explosion", "facade", "fire-blast", "flamethrower", "flash", "fly", "grass-knot", "gyro-ball", "heat-wave", "hidden-power", "iron-head", "light-screen", "overheat", "protect", "psychic", "psyshock", "reflect", "rest", "return", "rock-slide", "rock-tomb", "shadow-ball", "sleep-talk", "stomping-tantrum", "stone-edge", "teleport", "toxic", "trick-room", "weather-ball", "will-o-wisp", "zen-headbutt"]
@@ -10866,7 +10866,7 @@ tutor = ["bug-bite", "bug-buzz", "calm-mind", "iron-defense", "rain-dance", "sol
 [volbeat]
 types = ["bug", "electric"]
 abilities = ["prankster", "illuminate"]
-base_stats = { hp = 85, attack = 47, sp_atk = 90, speed = 100 }
+base_stats = { hp = 85, attack = 47, sp_atk = 90, speed = 100, defense = 75, sp_def = 85 }
 [volbeat.learnset]
 level_up = [{ level = 1, move = "flash" }, { level = 1, move = "thunder-wave" }, { level = 8, move = "confuse-ray" }, { level = 12, move = "quick-attack" }, { level = 15, move = "struggle-bug" }, { level = 19, move = "moonlight" }, { level = 22, move = "helping-hand" }, { level = 26, move = "signal-beam" }, { level = 29, move = "detect" }, { level = 33, move = "thunderbolt" }, { level = 36, move = "tail-glow" }, { level = 40, move = "bug-buzz" }, { level = 43, move = "encore" }, { level = 47, move = "double-edge" }, { level = 50, move = "infestation" }]
 machine = ["acrobatics", "aerial-ace", "brick-break", "dazzling-gleam", "defog", "dual-wingbeat", "facade", "flash", "giga-drain", "hidden-power", "ice-punch", "light-screen", "play-rough", "protect", "rest", "return", "roost", "shadow-ball", "sleep-talk", "thief", "thunder", "thunder-punch", "thunder-wave", "thunderbolt", "toxic", "u-turn", "volt-switch", "zen-headbutt"]
@@ -11455,3 +11455,68 @@ tutor = ["body-slam", "dragon-dance", "pain-split", "sandstorm", "substitute", "
 level_up = [{ level = 1, move = "bite" }, { level = 1, move = "camouflage" }, { level = 1, move = "glare" }, { level = 1, move = "sandstorm" }, { level = 5, move = "safeguard" }, { level = 10, move = "bind" }, { level = 18, move = "dig" }, { level = 26, move = "haze" }, { level = 35, move = "bulldoze" }, { level = 44, move = "crunch" }, { level = 51, move = "lands-wrath" }, { level = 55, move = "dragon-breath" }, { level = 59, move = "extreme-speed" }, { level = 63, move = "thousand-waves" }, { level = 72, move = "coil" }, { level = 80, move = "outrage" }, { level = 82, move = "thousand-arrows" }]
 machine = ["dragon-tail", "facade", "hidden-power", "return", "rock-smash", "strength", "toxic"]
 tutor = ["pain-split"]
+
+# Modern (Gen 9) base stats for species whose stats were buffed after Gen 3.
+# This hack's baseline is the modern stat set, so these override the Gen 3 corrections inherited from FireRed.
+
+[beedrill.base_stats]
+attack = 90
+
+[pidgeot.base_stats]
+speed = 101
+
+[pikachu.base_stats]
+defense = 40
+sp_def = 50
+
+[nidoqueen.base_stats]
+attack = 92
+
+[nidoking.base_stats]
+attack = 102
+
+[clefable.base_stats]
+sp_atk = 95
+
+[wigglytuff.base_stats]
+sp_atk = 85
+
+[vileplume.base_stats]
+sp_atk = 110
+
+[dugtrio.base_stats]
+attack = 100
+
+[poliwrath.base_stats]
+attack = 95
+
+[alakazam.base_stats]
+sp_def = 95
+
+[golem.base_stats]
+attack = 120
+
+[dodrio.base_stats]
+speed = 110
+
+[exeggutor.base_stats]
+sp_def = 75
+
+[ampharos.base_stats]
+defense = 85
+
+[bellossom.base_stats]
+defense = 95
+
+[azumarill.base_stats]
+sp_atk = 60
+
+[magcargo.base_stats]
+hp = 60
+sp_atk = 90
+
+[swellow.base_stats]
+sp_atk = 75
+
+[pelipper.base_stats]
+sp_atk = 95

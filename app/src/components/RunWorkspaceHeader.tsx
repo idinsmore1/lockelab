@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement } from "react";
-import { ChevronRight, FileUp, PanelRight, RefreshCw } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   formatTrainerDisplayName,
   type ActiveLevelCapInfo,
@@ -8,7 +8,6 @@ import {
 import type { TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { RunRulesBadge } from "./RunRulesBadge";
-import { useSettingsStore } from "../state/settingsStore";
 import { FOCUS_RING } from "./ui";
 
 export type RunWorkspaceHeaderTab = "run" | "bosses" | "roster";
@@ -23,10 +22,6 @@ export interface RunWorkspaceHeaderProps {
   levelCapInfo: ActiveLevelCapInfo | null;
   isCompact: boolean;
   onOpenNextBoss: (trainerId: string, trainerName: string) => void;
-  onOpenSaveImport: () => void;
-  onQuickResyncSave?: () => void;
-  linkedSaveFileName?: string | null;
-  onOpenTeamDrawer: () => void;
   onUpdateRules?: (rules: string[]) => void;
 }
 
@@ -40,10 +35,6 @@ export function RunWorkspaceHeader({
   levelCapInfo,
   isCompact,
   onOpenNextBoss,
-  onOpenSaveImport,
-  onQuickResyncSave,
-  linkedSaveFileName,
-  onOpenTeamDrawer,
   onUpdateRules,
 }: RunWorkspaceHeaderProps): ReactElement {
   const counts = useMemo(() => {
@@ -106,15 +97,12 @@ export function RunWorkspaceHeader({
     return { defeated, total };
   }, [dexIndex.bosses, run.beatenTrainers]);
 
-  const { settings } = useSettingsStore();
   const title =
     tabKind === "roster"
       ? "Roster"
       : tabKind === "bosses"
         ? "Bosses"
-        : settings.unifiedRunTab
-          ? "Run"
-          : "Encounters";
+        : "Encounters";
   const subtitle =
     tabKind === "roster"
       ? `${counts.party} in party, ${counts.box} in box, ${counts.dead} dead`
@@ -134,46 +122,21 @@ export function RunWorkspaceHeader({
   const upNextLevelLabel = levelCapInfo ? `Cap ${upNextLevel}` : upNextLevel ? `Lv. ${upNextLevel}` : null;
 
   return (
-    <header className={`flex flex-wrap items-center justify-between gap-3 ${isCompact ? "mb-3" : "mb-5"}`}>
-      <div className={isCompact ? "space-y-0.5" : "space-y-1"}>
+    <header className={isCompact ? "mb-3 space-y-1" : "mb-4 space-y-1.5"}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
             {title}
           </h1>
           <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
         </div>
-        <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{subtitle}</p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {linkedSaveFileName && onQuickResyncSave && (
-          <button
-            type="button"
-            onClick={onQuickResyncSave}
-            title={`Re-read ${linkedSaveFileName} and review changes`}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Re-sync</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={onOpenSaveImport}
-          title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 ${FOCUS_RING}`}
-        >
-          <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Sync Save</span>
-        </button>
 
         {upNextTrainer && upNextTrainerId && (
           <button
             type="button"
             onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
             title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
+            className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
           >
             <span className="text-slate-500">Next:</span>
             <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
@@ -185,18 +148,9 @@ export function RunWorkspaceHeader({
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={onOpenTeamDrawer}
-          title="Open Team & Run Info"
-          aria-label="Open Team and Run Info"
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-slate-50 hover:text-slate-900 ${FOCUS_RING}`}
-        >
-          <PanelRight className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
-          <span>Team</span>
-        </button>
       </div>
+
+      <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{subtitle}</p>
     </header>
   );
 }

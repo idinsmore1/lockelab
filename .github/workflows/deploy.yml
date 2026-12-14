@@ -1,19 +1,31 @@
-# Build and deploy the static site to Cloudflare on every push to main.
+# Build and deploy LockeLab (static assets + same-origin Worker + D1) to Cloudflare:
+#   - push to main -> production (`environment: production`, additive D1 migrations, then `wrangler deploy`)
+#   - push to dev or test -> named Worker Preview with its own D1 pair
 #
-# Required GitHub repository secrets (Settings -> Secrets and variables -> Actions):
-#   CLOUDFLARE_API_TOKEN   - API token with "Workers Scripts: Edit" permission
-#   CLOUDFLARE_ACCOUNT_ID  - Cloudflare account ID
+# Required GitHub Environment secrets (Settings -> Environments):
+#   production:
+#     CLOUDFLARE_API_TOKEN           - Production API token (Workers Scripts: Edit, D1: Edit)
+#     CLOUDFLARE_ACCOUNT_ID          - Production Cloudflare account ID
+#   preview:
+#     CLOUDFLARE_PREVIEW_API_TOKEN   - Dedicated deployment token with account-level permissions
+#     CLOUDFLARE_PREVIEW_ACCOUNT_ID  - Preview Cloudflare account ID
 name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev, test]
+  pull_request:
+    branches: [main, dev, test]
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
-# Never run two deploys at once; a newer push cancels an in-progress one.
+# Serialize deployments. Only superseded PR checks can be cancelled mid-run.
+# The job only needs to read the repository; deploy credentials come from environment secrets.
+permissions:
+  contents: read
+
 concurrency:
-  group: deploy-production
-  cancel-in-progress: true
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # PokeAPI commit whose data/v2/csv exactly matches resources/data/pokeapi_v2_csv.
@@ -22,18 +34,23 @@ env:
   CSV_DIR: resources/data/pokeapi_v2_csv
 
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
 
       - name: Cache PokeAPI CSVs
         id: csv-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ env.CSV_DIR }}
           key: pokeapi-csv-${{ env.POKEAPI_SHA }}
@@ -64,15 +81,150 @@ jobs:
         working-directory: app
         run: bun install --frozen-lockfile
 
-      - name: App tests
+      - name: App and Worker typecheck
+        working-directory: app
+        run: |
+          bun run typecheck
+          bun run typecheck:worker
+
+      - name: App and Worker tests
         run: |
           uv run lockelab build renegade-platinum-demo
           (cd app && bun run test)
           rm -f dist/games/renegade-platinum-demo.json
 
-      - name: Build and deploy
+      - name: Verify local D1 migrations apply cleanly
+        working-directory: app
+        run: |
+          node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --local --force
+          if compgen -G "backup-migrations/*.sql" > /dev/null; then
+            node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --local --force
+          fi
+
+      - name: Validate isolated preview deployment bindings
+        working-directory: app
+        run: |
+          node scripts/deploy_config.mjs dev
+          node scripts/deploy_config.mjs test
+
+      - name: Verify synthetic saves, production UI, offline sync and local Worker
+        timeout-minutes: 12
+        working-directory: app
+        env:
+          LOCKELAB_RELEASE_DIR: ${{ runner.temp }}/release
+        run: bun run test:release --integration-only
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main')
+        with:
+          name: verified-site
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
+
+  deploy-production:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment: production
+    env:
+      VITE_CLOUD_ENABLED: ${{ vars.LOCKELAB_CLOUD_ENABLED || 'false' }}
+      VITE_BACKUPS_ENABLED: ${{ vars.LOCKELAB_BACKUPS_ENABLED || 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-site
+          path: ${{ runner.temp }}/release
+      - name: Install pinned Wrangler and select tested assets
+        working-directory: app
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          mode=static
+          if [ "$VITE_CLOUD_ENABLED" = true ]; then mode=cloud; fi
+          test ! -e dist
+          mv "$RUNNER_TEMP/release/$mode" dist
+          test -s dist/index.html && test -s dist/_headers && test -s dist/games/index.json
+          test ! -e dist/games/renegade-platinum-demo.json
+      - name: Validate production rollout
+        working-directory: app
+        run: |
+          set -euo pipefail
+          case "$VITE_CLOUD_ENABLED/$VITE_BACKUPS_ENABLED" in
+            false/false) ;;
+            true/true) node scripts/deploy_config.mjs main ;;
+            *) echo "No verified bundle for these production flags" >&2; exit 1 ;;
+          esac
+      - name: Apply production migrations and deploy
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bun run build && bunx wrangler deploy
+        run: |
+          set -euo pipefail
+          if [ "$VITE_CLOUD_ENABLED" = true ]; then
+            node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --force
+            node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --force
+            node node_modules/wrangler/bin/wrangler.js deploy
+          else
+            node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.static.jsonc
+          fi
+
+  deploy-preview:
+    needs: verify
+    if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test') && github.event_name != 'pull_request'
+    environment: preview
+    env:
+      PREVIEW_NAME: ${{ github.ref_name }}
+      LOCKELAB_TEST_CLOUD_ENABLED: ${{ vars.LOCKELAB_TEST_CLOUD_ENABLED || 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-site
+          path: ${{ runner.temp }}/release
+      - name: Install pinned Wrangler and select tested assets
+        working-directory: app
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          node scripts/deploy_config.mjs "$PREVIEW_NAME"
+          mode=static
+          if [ "$(jq -r '.previews.vars.CLOUD_ENABLED' "wrangler.${PREVIEW_NAME}.generated.json")" = true ]; then mode=cloud; fi
+          test ! -e dist
+          mv "$RUNNER_TEMP/release/$mode" dist
+          test -s dist/index.html && test -s dist/_headers && test -s dist/games/index.json
+          test ! -e dist/games/renegade-platinum-demo.json
+      - name: Verify credentials, migrate preview databases and publish
+        working-directory: app
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_PREVIEW_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_PREVIEW_ACCOUNT_ID}"
+          config="wrangler.${PREVIEW_NAME}.generated.json"
+          if [ "$(jq -r '.previews.vars.AUTH_ENABLED' "$config")" = true ]; then
+            node node_modules/wrangler/bin/wrangler.js preview secret list --name "$PREVIEW_NAME" --config "$config" --json |
+              jq -e '(["SESSION_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GITHUB_CLIENT_ID","GITHUB_CLIENT_SECRET","DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET"] - map(.name)) == []'
+          fi
+          node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --env preview --force --config "$config"
+          node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --env preview --force --config "$config"
+          node node_modules/wrangler/bin/wrangler.js preview --name "$PREVIEW_NAME" --config "$config" --tag "$GITHUB_SHA"
+          echo "Deployed [${PREVIEW_NAME}.lockelab.app](https://${PREVIEW_NAME}.lockelab.app)" >> "$GITHUB_STEP_SUMMARY"

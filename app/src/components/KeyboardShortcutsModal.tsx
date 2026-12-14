@@ -43,7 +43,7 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<{ keys: string[]; alt
   {
     title: "Navigation & Tabs",
     items: [
-      { keys: ["E"], label: "Jump to Encounters / Run Tab" },
+      { keys: ["E"], label: "Jump to Encounters Tab" },
       { keys: ["B"], label: "Jump to Bosses Tab" },
       { keys: ["R"], label: "Jump to Roster Tab" },
       { keys: ["N"], label: "Open a new tab" },

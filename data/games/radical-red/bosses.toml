@@ -16,21 +16,21 @@ story_order = 1
 notes = "Viridian Forest — Rival Battle #1"
 
 [rival-blue-route-22-1]
-name = "Blue (Route 22 #1, Variant 1)"
+name = "Blue (Charmander, Early)"
 is_boss = false
 boss_category = "rival"
 story_order = 1
 notes = "Route 22 — Early Rival Battle"
 
 [rival-blue-route-22-2]
-name = "Blue (Route 22 #1, Variant 2)"
+name = "Blue (Squirtle, Early)"
 is_boss = false
 boss_category = "rival"
 story_order = 1
 notes = "Route 22 — Early Rival Battle"
 
 [rival-blue-route-22-3]
-name = "Blue (Route 22 #1, Variant 3)"
+name = "Blue (Bulbasaur, Early)"
 is_boss = false
 boss_category = "rival"
 story_order = 1
@@ -57,7 +57,7 @@ level_cap = 21
 notes = "Mt. Moon B2F — Team Rocket Admin"
 
 [leader-bugsy-route-25]
-name = "Bugsy (Route 25)"
+name = "Bugsy"
 is_boss = false
 boss_category = "story"
 story_order = 5
@@ -65,21 +65,21 @@ specialty_type = "bug"
 notes = "Route 25 — Johto Leader Optional Boss"
 
 [rival-blue-cerulean-1]
-name = "Blue (Cerulean, Variant 1)"
+name = "Blue (Charmander, Cerulean)"
 is_boss = false
 boss_category = "rival"
 story_order = 5
 notes = "Cerulean City — Rival Battle"
 
 [rival-blue-cerulean-2]
-name = "Blue (Cerulean, Variant 2)"
+name = "Blue (Squirtle, Cerulean)"
 is_boss = false
 boss_category = "rival"
 story_order = 5
 notes = "Cerulean City — Rival Battle"
 
 [rival-blue-cerulean-3]
-name = "Blue (Cerulean, Variant 3)"
+name = "Blue (Bulbasaur, Cerulean)"
 is_boss = false
 boss_category = "rival"
 story_order = 5
@@ -97,7 +97,7 @@ specialty_type = "water"
 notes = "Cerulean Gym Leader — Cascade Badge"
 
 [leader-whitney-route-11]
-name = "Whitney (Route 11)"
+name = "Whitney"
 is_boss = false
 boss_category = "story"
 story_order = 7
@@ -167,21 +167,21 @@ story_order = 12
 notes = "Silph Co. 11F — Rival Battle #3"
 
 [rival-blue-silph-co-1]
-name = "Blue (Silph Co., Variant 1)"
+name = "Blue (Charmander, Silph Co.)"
 is_boss = false
 boss_category = "rival"
 story_order = 12
 notes = "Silph Co. 7F — Rival Battle"
 
 [rival-blue-silph-co-2]
-name = "Blue (Silph Co., Variant 2)"
+name = "Blue (Squirtle, Silph Co.)"
 is_boss = false
 boss_category = "rival"
 story_order = 12
 notes = "Silph Co. 7F — Rival Battle"
 
 [rival-blue-silph-co-3]
-name = "Blue (Silph Co., Variant 3)"
+name = "Blue (Bulbasaur, Silph Co.)"
 is_boss = false
 boss_category = "rival"
 story_order = 12
@@ -228,7 +228,7 @@ notes = "Saffron Gym Leader — Marsh Badge (Double Battle)"
 [leader-brock-rematch]
 name = "Brock (Rematch)"
 is_boss = false
-boss_category = "gym"
+boss_category = "story"
 story_order = 16
 specialty_type = "rock"
 notes = "Pewter Gym — Mandatory Rematch before Koga"
@@ -236,7 +236,7 @@ notes = "Pewter Gym — Mandatory Rematch before Koga"
 [leader-erika-rematch]
 name = "Erika (Rematch)"
 is_boss = false
-boss_category = "gym"
+boss_category = "story"
 story_order = 16
 specialty_type = "grass"
 notes = "Celadon Gym — Mandatory Rematch before Koga"
@@ -244,7 +244,7 @@ notes = "Celadon Gym — Mandatory Rematch before Koga"
 [leader-lt-surge-rematch]
 name = "Lt. Surge (Rematch)"
 is_boss = false
-boss_category = "gym"
+boss_category = "story"
 story_order = 16
 specialty_type = "electric"
 notes = "Vermilion Gym — Mandatory Rematch before Koga"
@@ -252,7 +252,7 @@ notes = "Vermilion Gym — Mandatory Rematch before Koga"
 [leader-misty-rematch]
 name = "Misty (Rematch)"
 is_boss = false
-boss_category = "gym"
+boss_category = "story"
 story_order = 16
 specialty_type = "water"
 notes = "Cerulean Gym — Mandatory Rematch before Koga"
@@ -296,7 +296,7 @@ specialty_type = "fire"
 notes = "Cinnabar Gym Leader — Volcano Badge"
 
 [leader-jasmine-cinnabar-1]
-name = "Jasmine (Cinnabar Lab)"
+name = "Jasmine"
 is_boss = false
 boss_category = "story"
 story_order = 21
@@ -304,7 +304,7 @@ specialty_type = "steel"
 notes = "Cinnabar Lab — Johto Leader Optional Boss"
 
 [leader-pryce-route-20-1]
-name = "Pryce (Route 20)"
+name = "Pryce"
 is_boss = false
 boss_category = "story"
 story_order = 21
@@ -350,21 +350,21 @@ specialty_type = "dragon"
 notes = "Viridian Gym Leader — Earth Badge"
 
 [rival-blue-victory-road-1]
-name = "Blue (Route 22 #2, Variant 1)"
+name = "Blue (Charmander, Pre-League)"
 is_boss = false
 boss_category = "rival"
 story_order = 25
 notes = "Route 22 — Late-Game Rival Battle"
 
 [rival-blue-victory-road-2]
-name = "Blue (Route 22 #2, Variant 2)"
+name = "Blue (Squirtle, Pre-League)"
 is_boss = false
 boss_category = "rival"
 story_order = 25
 notes = "Route 22 — Late-Game Rival Battle"
 
 [rival-blue-victory-road-3]
-name = "Blue (Route 22 #2, Variant 3)"
+name = "Blue (Bulbasaur, Pre-League)"
 is_boss = false
 boss_category = "rival"
 story_order = 25
@@ -399,7 +399,7 @@ specialty_type = "ice"
 notes = "Indigo Plateau Elite Four #1 — Snow/Ice Team (Double Battle)"
 
 [elite-four-bruno-1]
-name = "Bruno (Team 1)"
+name = "Bruno (Infernape Team)"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 18
@@ -409,7 +409,7 @@ specialty_type = "fighting"
 notes = "Indigo Plateau Elite Four #2 — Infernape Lead Team"
 
 [elite-four-bruno-2]
-name = "Bruno (Team 2)"
+name = "Bruno (Great Tusk Team)"
 is_boss = true
 boss_category = "elite_four"
 story_order = 28
@@ -418,67 +418,67 @@ specialty_type = "fighting"
 notes = "Indigo Plateau Elite Four #2 — Great Tusk Lead Team"
 
 [elite-four-agatha-1]
-name = "Agatha (Team 1)"
+name = "Agatha (Zoroark Team)"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 19
 story_order = 29
 level_cap = 83
 specialty_type = "ghost"
-notes = "Indigo Plateau Elite Four #3 — Zoroark-Hisui Lead Team"
+notes = "Indigo Plateau Elite Four #3 — Zoroark Lead Team"
 
 [elite-four-agatha-2]
-name = "Agatha (Team 2)"
+name = "Agatha (Hisuian Zoroark Team)"
 is_boss = true
 boss_category = "elite_four"
 story_order = 29
 level_cap = 83
 specialty_type = "ghost"
-notes = "Indigo Plateau Elite Four #3 — Grimmsnarl Lead Team"
+notes = "Indigo Plateau Elite Four #3 — Hisuian Zoroark Lead Team"
 
 [elite-four-lance-1]
-name = "Lance (Team 1)"
+name = "Lance (Aerodactyl Team)"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 20
 story_order = 30
 level_cap = 83
 specialty_type = "dragon"
-notes = "Indigo Plateau Elite Four #4 — Garchomp Lead Team"
+notes = "Indigo Plateau Elite Four #4 — Aerodactyl Lead Team"
 
 [elite-four-lance-2]
-name = "Lance (Team 2)"
+name = "Lance (Garchomp Team)"
 is_boss = true
 boss_category = "elite_four"
 story_order = 30
 level_cap = 83
 specialty_type = "dragon"
-notes = "Indigo Plateau Elite Four #4 — Aerodactyl Lead Team"
+notes = "Indigo Plateau Elite Four #4 — Garchomp Lead Team"
 
 [champion-blue-1]
-name = "Champion Blue (Team 1)"
+name = "Blue (Charmander)"
 is_boss = true
 boss_category = "champion"
 boss_order = 21
 story_order = 31
 level_cap = 85
-notes = "Indigo Plateau Champion — Starter Variant 1"
+notes = "Indigo Plateau Champion — Fire Starter Variant"
 
 [champion-blue-2]
-name = "Champion Blue (Team 2)"
+name = "Blue (Squirtle)"
 is_boss = true
 boss_category = "champion"
 story_order = 31
 level_cap = 85
-notes = "Indigo Plateau Champion — Starter Variant 2"
+notes = "Indigo Plateau Champion — Water Starter Variant"
 
 [champion-blue-3]
-name = "Champion Blue (Team 3)"
+name = "Blue (Bulbasaur)"
 is_boss = true
 boss_category = "champion"
 story_order = 31
 level_cap = 85
-notes = "Indigo Plateau Champion — Starter Variant 3"
+notes = "Indigo Plateau Champion — Grass Starter Variant"
 
 [pkmn-trainer-red-postgame]
 name = "Red (Post-Game)"
@@ -488,7 +488,7 @@ story_order = 32
 notes = "Treasure Beach — Post-Game Boss"
 
 [professor-oak-postgame-1]
-name = "Professor Oak (Post-Game)"
+name = "Oak (Post-Game)"
 is_boss = false
 boss_category = "story"
 story_order = 33

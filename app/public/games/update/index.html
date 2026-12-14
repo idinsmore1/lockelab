@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Update LockeLab</title>
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    body { margin:0; padding:12vh 1rem; font:1rem/1.5 system-ui,sans-serif; color:#162136; background:#f1f5f9 }
+    main { max-width:25rem; margin:auto; padding:1.5rem; border:1px solid #dbe3ee; border-radius:1rem; background:white }
+    img { vertical-align:middle; margin-right:.5rem; border-radius:.5rem }
+    h1 { font-size:1.25rem; margin:1.5rem 0 .5rem }
+    p { margin:.5rem 0 1.5rem; color:#475569 }
+    button,a { font:600 .95rem system-ui; color:#4338ca; cursor:pointer; display:inline-block; padding:.8rem 0 }
+    button { background:#4338ca; border:0; border-radius:.55rem; color:white; padding:.8rem 1rem; margin-right:1rem }
+    [hidden] { display:none }
+  </style>
+  <script defer src="/update-check.js"></script>
+</head>
+<body>
+  <main>
+    <strong><img src="/icons/pwa-192x192.png" width="36" height="36" alt="">LockeLab</strong>
+    <h1 id="status" role="status">Checking for updates…</h1>
+    <p id="detail">Your saved runs and settings will stay on this device.</p>
+    <button id="apply" hidden>Update now</button>
+    <button id="retry" hidden>Try again</button>
+    <a href="/">Open LockeLab</a>
+  </main>
+</body>
+</html>

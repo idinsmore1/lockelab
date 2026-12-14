@@ -142,8 +142,7 @@ export function decryptPk6789(bytes: Uint8Array, offset: number, size: number, s
 
 type SlotInfo = { partySlot?: number; boxIndex?: number; boxSlot?: number };
 
-export function readPk45Mon(bytes: Uint8Array, offset: number, gen: 4 | 5, isParty: boolean, slotInfo: SlotInfo): ParsedSavePokemon | null {
-  const size = isParty ? (gen === 4 ? 236 : 220) : 136;
+export function decryptPk45(bytes: Uint8Array, offset: number, size = 136) {
   if (offset + size > bytes.length) return null;
   const view = new DataView(bytes.slice(offset, offset + size).buffer);
   const pid = view.getUint32(0x00, true), storedCrc = view.getUint16(0x06, true);
@@ -151,9 +150,25 @@ export function readPk45Mon(bytes: Uint8Array, offset: number, gen: 4 | 5, isPar
 
   cryptGen45Words(view, 0x08, 0x80, storedCrc);
   if (sumUint16Words(view, 0x08, 0x80) !== storedCrc) return null;
-  if (isParty) cryptGen45Words(view, 0x88, size - 0x88, pid);
+  if (size > 136) cryptGen45Words(view, 0x88, size - 0x88, pid);
 
-  const [aOff, bOff, cOff, dOff] = unshuffleBlocks(((pid >>> 13) & 0x1f) % 24, 0x08, 32);
+  return { view, blockOffsets: unshuffleBlocks(((pid >>> 13) & 0x1f) % 24, 0x08, 32) };
+}
+
+// The party tail has a separate cipher and never needs to change for an OT rename.
+export function encryptStoredPokemon(view: DataView, gen: 4 | 5 | 6 | 7): void {
+  const length = gen <= 5 ? 0x80 : 0xe0;
+  const checksum = sumUint16Words(view, 8, length);
+  view.setUint16(6, checksum, true);
+  cryptGen45Words(view, 8, length, gen <= 5 ? checksum : view.getUint32(0, true));
+}
+
+export function readPk45Mon(bytes: Uint8Array, offset: number, gen: 4 | 5, isParty: boolean, slotInfo: SlotInfo): ParsedSavePokemon | null {
+  const size = isParty ? (gen === 4 ? 236 : 220) : 136;
+  const dec = decryptPk45(bytes, offset, size);
+  if (!dec) return null;
+  const { view, blockOffsets: [aOff, bOff, cOff, dOff] } = dec;
+  const pid = view.getUint32(0, true);
   const speciesNationalId = view.getUint16(aOff, true);
   if (speciesNationalId <= 0 || speciesNationalId > (gen === 4 ? 493 : 649)) return null;
 
@@ -167,7 +182,8 @@ export function readPk45Mon(bytes: Uint8Array, offset: number, gen: 4 | 5, isPar
     level: clampLevel(isParty ? view.getUint8(0x8c) : null), exp: view.getUint32(aOff + 0x08, true),
     abilityId: abilityId > 0 ? abilityId : null, abilitySlot: null, natureIndex: rawNat < 25 ? rawNat : pid % 25,
     heldItemId: view.getUint16(aOff + 0x02, true), moveIds: readMoves4(view, bOff), ivs, evs: readEvs6(view, aOff + 0x10),
-    metLocationId: gen === 4 ? view.getUint16(bOff + 0x1e, true) || view.getUint16(dOff + 0x10, true) : view.getUint16(dOff + 0x10, true),
+    // Met location: Pt/HGSS extended field at 0x46 (block B +0x1E), else the DP/BW field at 0x80 (block D +0x18).
+    metLocationId: gen === 4 ? view.getUint16(bOff + 0x1e, true) || view.getUint16(dOff + 0x18, true) : view.getUint16(dOff + 0x18, true),
     isEgg, isParty, ...slotInfo,
   };
 }

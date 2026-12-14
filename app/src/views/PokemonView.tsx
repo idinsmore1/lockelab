@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { Card, NotFoundCard, StatBar } from "../components/ui";
+import { Card, HoverTooltip, NotFoundCard, StatBar } from "../components/ui";
 import { formatGrowthRate, formatMethodName, formatStatName, type DerivedDexIndex } from "../data/dex";
 import { buildEvolutionTree } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
@@ -28,7 +28,7 @@ const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string
   { key: "tutor", label: "Tutor", methodLabel: "Move Tutor" },
   { key: "egg", label: "Egg", methodLabel: "Egg Move" },
 ];
-const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2 };
+const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2, released: 3 };
 const toTitle = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 const pad3 = (n: number): string => String(n).padStart(3, "0");
 
@@ -51,7 +51,7 @@ function renderLocationStatus(rec: EncounterRecord | undefined, bundle: GameBund
   if (!rec) return <span className="font-semibold text-slate-900">Encounter still open</span>;
   if (rec.outcome === "caught" && rec.pokemonSlug) {
     const name = bundle.pokemon[rec.pokemonSlug]?.display_name ?? toTitle(rec.pokemonSlug);
-    return <span className={rec.status === "dead" ? "font-medium text-red-600" : "text-slate-700"}>Caught {name}{rec.nickname ? ` (${rec.nickname})` : ""}{rec.status === "dead" ? ", dead" : ""}</span>;
+    return <span className={rec.status === "dead" ? "font-medium text-red-600" : rec.status === "released" ? "font-medium text-amber-700" : "text-slate-700"}>Caught {name}{rec.nickname ? ` (${rec.nickname})` : ""}{rec.status === "dead" ? ", dead" : rec.status === "released" ? ", released" : ""}</span>;
   }
   return <span className="text-slate-500">{rec.outcome === "missed" ? "Missed encounter" : "Skipped"}</span>;
 }
@@ -120,12 +120,18 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                 {pokemon.abilities.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-slate-600 sm:ml-1">
                     <span className="text-slate-500">{pokemon.abilities.length > 1 ? "Abilities:" : "Ability:"}</span>
-                    {pokemon.abilities.map((abSlug, idx) => (
-                      <span key={abSlug} className="inline-flex items-center">
-                        {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
-                        <button type="button" onClick={() => onOpenTab("ability", abSlug, bundle.abilities[abSlug]?.name ?? toTitle(abSlug))} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{bundle.abilities[abSlug]?.name ?? toTitle(abSlug)}</button>
-                      </span>
-                    ))}
+                    {pokemon.abilities.map((abSlug, idx) => {
+                      const abEntry = bundle.abilities[abSlug];
+                      const abName = abEntry?.name ?? toTitle(abSlug);
+                      return (
+                        <span key={abSlug} className="inline-flex items-center">
+                          {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
+                          <HoverTooltip heading={abName} text={abEntry?.short_effect}>
+                            <button type="button" onClick={() => onOpenTab("ability", abSlug, abName)} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{abName}</button>
+                          </HoverTooltip>
+                        </span>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -148,7 +154,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
           <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2 lg:hidden">
             <div className="min-w-0 text-xs">
               <span className="font-semibold text-slate-900">In your run: {runEncounter.nickname.trim() || bundle.pokemon[runEncounter.pokemonSlug]?.display_name || runEncounter.pokemonSlug}</span>
-              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : "Dead"}</span>
+              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : runEncounter.status === "released" ? "Released" : "Dead"}</span>
             </div>
             {onEditPokemonSet && <button type="button" onClick={() => onEditPokemonSet(runEncounter.locationId)} className="shrink-0 cursor-pointer rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50">Edit set</button>}
           </div>

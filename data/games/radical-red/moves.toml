@@ -38,7 +38,7 @@ short_effect = "The user conjures an ancient, corrupt spell that brings unexpect
 name = "Sonic Slash"
 type = "flying"
 category = "physical"
-power = 1
+power = 80
 accuracy = 100
 pp = 10
 short_effect = "The user attacks with a swift slash that becomes strong- er the faster the user is."
@@ -85,7 +85,7 @@ power = 120
 short_effect = "The user calls out its underlings to pummel the foe. It has a high critical-hit ratio."
 
 [avalanche]
-priority = 252
+priority = -4
 short_effect = "An attack move that gains in intensity if the target has hurt the user."
 
 [baby-doll-eyes]
@@ -101,7 +101,7 @@ pp = 15
 short_effect = "This attack deals double damage to a target with a status problem, and can in- flict poison."
 
 [beak-blast]
-priority = 253
+priority = -3
 short_effect = "The user heats up its beak, and attacks. Making contact while heating up causes a burn."
 
 [beat-up]
@@ -113,7 +113,6 @@ accuracy = 100
 short_effect = "The user lets out a damaging belch at the target. The user must eat a held Berry to use this."
 
 [bide]
-power = 1
 short_effect = "The user endures attacks for two turns, then strikes back double."
 
 [bitter-malice]
@@ -177,12 +176,11 @@ short_effect = "The user launches its amassed chloro- phyll to inflict damage. I
 [circle-throw]
 accuracy = 100
 pp = 5
-priority = 250
+priority = -6
 short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
 
 [counter]
-power = 1
-priority = 251
+priority = -5
 short_effect = "A retaliation move that counters any physical hit with double the damage."
 
 [covet]
@@ -226,12 +224,11 @@ power = 100
 short_effect = "The user uses its body like a hammer to attack the target and inflict damage."
 
 [dragon-rage]
-power = 1
 short_effect = "The foe is hit with a shock wave that always inflicts 40- HP damage."
 
 [dragon-tail]
 accuracy = 100
-priority = 250
+priority = -6
 short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
 
 [drill-run]
@@ -247,7 +244,6 @@ accuracy = 100
 short_effect = "The user slams the target with its wings. The target is hit twice in a row."
 
 [electro-ball]
-power = 1
 short_effect = "The user hurls an electric orb. The faster the user is than the foe, the greater the damage."
 
 [electroweb]
@@ -255,7 +251,6 @@ accuracy = 100
 short_effect = "The user traps the foe in an electric net. It also lowers the foe's Speed."
 
 [endeavor]
-power = 1
 short_effect = "Gains power the fewer HP the user has compared with the foe."
 
 [expanding-force]
@@ -283,7 +278,6 @@ accuracy = 100
 short_effect = "The user sharply boosts its Attack, Sp. Atk, and Speed by using its own HP."
 
 [final-gambit]
-power = 1
 short_effect = "The user risks all, dealing damage equal to its HP and then fainting from exhaustion."
 
 [fire-fang]
@@ -295,7 +289,6 @@ pp = 5
 short_effect = "If the user moves before the target, the power of this move is doubled."
 
 [flail]
-power = 1
 short_effect = "A desperate attack that becomes more powerful the less HP the user has."
 
 [flash]
@@ -310,7 +303,6 @@ accuracy = 100
 short_effect = "The user unleashes a strong beam. The attack's recoil harshly lowers the user's Sp. Atk stat."
 
 [fling]
-power = 1
 short_effect = "The user flings its held item at the target to attack. Its power and effect depend on the item."
 
 [fly]
@@ -322,7 +314,7 @@ accuracy = 100
 short_effect = "The user dives down onto the target from the sky. This move is both Fighting and Flying type."
 
 [focus-punch]
-priority = 253
+priority = -3
 short_effect = "An attack that is executed last. The user flinches if hit beforehand."
 
 [freeze-shock]
@@ -346,7 +338,7 @@ accuracy = 100
 short_effect = "The user blows cold air that always lands a critical hit. It can cause frostbite."
 
 [frustration]
-power = 1
+power = 102
 short_effect = "This attack move grows more powerful the less the user likes its Trainer."
 
 [fury-attack]
@@ -375,7 +367,6 @@ pp = 10
 short_effect = "After this hits, the foe cannot miss the next turn, and deals double damage."
 
 [grass-knot]
-power = 1
 short_effect = "Grass snares and trips the foe. It does more damage to heavier foes."
 
 [growl]
@@ -383,7 +374,6 @@ pp = 15
 short_effect = "The user growls in a cute way, making the foe lower its Attack stat."
 
 [gyro-ball]
-power = 1
 short_effect = "A high-speed spin. The slower the user is than the foe, the greater the damage."
 
 [hammer-arm]
@@ -403,11 +393,9 @@ pp = 5
 short_effect = "The user calls out its underlings to heal it. The user regains up to half of its max HP."
 
 [heat-crash]
-power = 1
 short_effect = "The user slams down with fire. The more the user outweighs the foe, the greater the damage."
 
 [heavy-slam]
-power = 1
 short_effect = "The user slams into the target. The greater the weight difference, the greater the damage."
 
 [high-horsepower]
@@ -494,7 +482,6 @@ accuracy = 85
 short_effect = "The user forces a kiss on the foe with a scary face that induces sleep."
 
 [low-kick]
-power = 1
 short_effect = "A low, tripping kick that inflicts more damage on heavier foes."
 
 [low-sweep]
@@ -510,7 +497,6 @@ pp = 10
 short_effect = "A burst of light injures the foe. It may also lower the foe's Sp. Def."
 
 [magnitude]
-power = 1
 short_effect = "A ground-shaking attack against all standing Pokemon. Its power varies."
 
 [malignant-chain]
@@ -527,7 +513,6 @@ power = 60
 short_effect = "A tough attack that drains half the damage it inflicted to restore HP."
 
 [metal-burst]
-power = 1
 short_effect = "The user retaliates with much greater force against the opponent that last did damage to it."
 
 [metal-claw]
@@ -552,8 +537,7 @@ pp = 10
 short_effect = "This move deals damage and bypasses protection."
 
 [mirror-coat]
-power = 1
-priority = 251
+priority = -5
 short_effect = "A retaliation move that pays back the foe's special attack double."
 
 [mirror-shot]
@@ -591,11 +575,9 @@ accuracy = 100
 short_effect = "After dealing damage, the user raises its Special Attack."
 
 [natural-gift]
-power = 1
 short_effect = "The type and base power of this move is determined by the user's Berry."
 
 [natures-madness]
-power = 1
 short_effect = "The user hits the target with the force of nature. It halves the target's HP."
 
 [needle-arm]
@@ -608,7 +590,6 @@ accuracy = 100
 short_effect = "The user releases a pitch-black blast at its target."
 
 [night-shade]
-power = 1
 short_effect = "An attack with a mirage that inflicts damage matching the user's level."
 
 [obstruct]
@@ -625,7 +606,6 @@ accuracy = 100
 short_effect = "An intense attack that also sharply reduces the user's Sp. Atk stat."
 
 [pain-split]
-power = 1
 short_effect = "The user adds its HP to the foe's HP, then equally shares the total HP."
 
 [parabolic-charge]
@@ -662,7 +642,6 @@ accuracy = 90
 short_effect = "The user violently whirls its vines or tentacles to lash the foe."
 
 [present]
-power = 1
 short_effect = "The foe is given a booby-trapped gift. It restores HP sometimes, however."
 
 [prismatic-laser]
@@ -678,11 +657,9 @@ accuracy = 100
 short_effect = "The user slams into the foe with psychic energy. It raises the user's Defense too."
 
 [psywave]
-power = 1
 short_effect = "The foe is attacked with an odd, hot energy wave that varies in intensity."
 
 [punishment]
-power = 1
 short_effect = "The more the foe has raised its stats, the greater the move's power."
 
 [razor-leaf]
@@ -694,7 +671,7 @@ accuracy = 100
 short_effect = "The foe is cut by sharp shells. It has a high critical-hit ratio."
 
 [return]
-power = 1
+power = 102
 short_effect = "This attack move grows more powerful the more the user likes its Trainer."
 
 [revelation-dance]
@@ -702,23 +679,22 @@ power = 100
 short_effect = "The user attacks the target by dancing very hard. The user's type determines this move's type."
 
 [revenge]
-priority = 252
+priority = -4
 short_effect = "An attack move that gains in intensity if the target has hurt the user."
 
 [reversal]
-power = 1
 short_effect = "An all-out attack that becomes more powerful the less HP the user has."
 
 [roar]
 pp = 5
-priority = 250
+priority = -6
 short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
 
 [roar-of-time]
 power = 80
 accuracy = 100
 pp = 10
-priority = 250
+priority = -6
 short_effect = "An attack which distorts time. The foe is made to switch out with an ally."
 
 [rock-blast]
@@ -761,7 +737,6 @@ pp = 25
 short_effect = "It hits two to five times in a row. Raises Speed, but lowers Defense."
 
 [seismic-toss]
-power = 1
 short_effect = "A gravity-fed throw that causes damage matching the user's level."
 
 [self-destruct]
@@ -781,7 +756,7 @@ power = 100
 short_effect = "Bypasses opponent's ability. May cause poison."
 
 [shell-trap]
-priority = 253
+priority = -3
 short_effect = "The user sets a shell trap. If the user is hit by a physical move, the trap will explode."
 
 [silk-trap]
@@ -820,7 +795,6 @@ power = 70
 short_effect = "The user ignores the effects of moves and Abilities that draw in moves."
 
 [sonic-boom]
-power = 1
 short_effect = "The foe is hit with a shock wave that always inflicts 20- HP damage."
 
 [spacial-rend]
@@ -841,7 +815,6 @@ power = 110
 short_effect = "The user spins angrily, inflicting damage. This sharply lowers the user's Speed."
 
 [spit-up]
-power = 1
 short_effect = "The power built using Stockpile is released at once for attack."
 
 [springtide-storm]
@@ -879,7 +852,6 @@ accuracy = 100
 short_effect = "A reckless, full- body throw attack that also hurts the user a little."
 
 [super-fang]
-power = 1
 short_effect = "The user attacks with sharp fangs and halves the foe's HP."
 
 [supercell-slam]
@@ -899,7 +871,7 @@ accuracy = 100
 short_effect = "A reckless, full- body charge attack that also hurts the user a little."
 
 [teleport]
-priority = 250
+priority = -6
 short_effect = "Use it to flee from any wild Pokemon. Also warps to the last Poke Center."
 
 [thunder-fang]
@@ -911,7 +883,7 @@ power = 90
 short_effect = "A simultaneous 3-beam attack that may paralyze, burn, or freeze the foe."
 
 [trick-room]
-priority = 249
+priority = -7
 short_effect = "The user creates a bizarre area in which slower Pokemon get to move first for five turns."
 
 [triple-arrows]
@@ -932,7 +904,6 @@ pp = 10
 short_effect = "The user lands an intense kick of tropical origins on the target. It lowers Attack."
 
 [trump-card]
-power = 1
 short_effect = "The fewer PP this move has, the greater its power."
 
 [twin-beam]
@@ -948,7 +919,7 @@ pp = 20
 short_effect = "The user triumphantly dances, raising its Attack, Defense, and Speed."
 
 [vital-throw]
-priority = 255
+priority = -1
 short_effect = "Makes the user attack after the foe. In return, it will not miss."
 
 [wave-crash]
@@ -957,7 +928,7 @@ short_effect = "The user is shrouded in water and slams the foe. It also hurts t
 
 [whirlwind]
 pp = 5
-priority = 250
+priority = -6
 short_effect = "The foe is made to switch out with an ally. In the wild, the battle ends."
 
 [wildbolt-storm]
@@ -965,7 +936,6 @@ accuracy = 90
 short_effect = "The foe is caught in a wind filled with lightning. Can paralyze."
 
 [wring-out]
-power = 1
 short_effect = "The user powerfully wrings the target. The more HP the target has, the greater the power."
 
 [zen-headbutt]

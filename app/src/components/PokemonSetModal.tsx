@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { Check, ClipboardPaste, Dna, Sparkles, SquarePen, X } from "lucide-react";
+import { Check, ClipboardPaste, Dna, Lock, Sparkles, SquarePen, Unlock, X } from "lucide-react";
 import { getNextEvolutions } from "../data/evolutions";
 import {
   calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs,
   getNatureMultiplier, getTotalEvs, parseShowdownSet, solveIvRangeForStat,
   STAT_KEYS, STAT_LABELS, ZERO_SPREAD, type IvRange, type StatKey,
 } from "../data/stats";
+import { getLockedFieldsList, normalizeFieldLocks } from "../state/runStore";
 import type { GameBundle, StatSpread } from "../types/bundle";
-import type { EncounterRecord } from "../types/run";
+import type { EncounterFieldLocks, EncounterRecord, LockableEncounterField } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonSprite } from "./PokemonSprite";
 import { EvolutionModal } from "./RosterInspectorCard";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
-import { SelectField } from "./ui";
+import { FieldLockButton, LOCKABLE_FIELD_LABELS, SelectField } from "./ui";
 
 export interface PokemonSetModalProps {
   bundle: GameBundle; record: EncounterRecord;
@@ -47,7 +48,7 @@ const StatLabel = ({ stat, fallbackClass }: { stat: StatRowModel; fallbackClass:
 export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: PokemonSetModalProps): ReactElement {
   const [nickname, setNickname] = useState(record.nickname);
   const [level, setLevel] = useState(() => clampInt(record.level ?? 5, 1, 100));
-  const [levelInput, setLevelInput] = useState(() => String(clampInt(record.level ?? 5, 1, 100)));
+  const [levelInput, setLevelInput] = useState(() => (record.level != null ? String(clampInt(record.level, 1, 100)) : ""));
   const [ability, setAbility] = useState(record.ability ?? "");
   const [nature, setNature] = useState(record.nature ?? "");
   const [heldItem, setHeldItem] = useState(record.heldItem ?? "");
@@ -64,7 +65,25 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
   const [pasteStatus, setPasteStatus] = useState<{ tone: "success" | "warn"; message: string } | null>(null);
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
+  const [locks, setLocks] = useState<EncounterFieldLocks>(() => ({ ...(record.lockedFields ?? {}) }));
+  const [touchedIvs, setTouchedIvs] = useState(false);
+  const [touchedEvs, setTouchedEvs] = useState(false);
   const prevSlugRef = useRef(record.pokemonSlug);
+
+  const setFieldLocked = useCallback((field: LockableEncounterField, locked: boolean) => {
+    setLocks((prev) => {
+      const next: EncounterFieldLocks = { ...prev };
+      if (locked) next[field] = true;
+      else delete next[field];
+      return next;
+    });
+  }, []);
+
+  const markLocked = useCallback((field: LockableEncounterField) => {
+    setLocks((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  }, []);
+
+  const lockedFieldList = useMemo(() => getLockedFieldsList({ lockedFields: locks }), [locks]);
 
   const clearObservedSolver = useCallback(() => { setObservedInputs({}); setSolvedRanges({}); }, []);
   useEffect(() => { clearObservedSolver(); }, [level, nature, evs, record.pokemonSlug, clearObservedSolver]);
@@ -101,14 +120,14 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
   const handleApplyPaste = (): void => {
     const parsed = parseShowdownSet(pasteText, bundle);
     const applied: string[] = [];
-    if (parsed.nickname?.trim()) { setNickname(parsed.nickname.trim()); applied.push("nickname"); }
-    if (parsed.level !== undefined) { const l = clampInt(parsed.level, 1, 100); setLevel(l); setLevelInput(String(l)); applied.push("level"); }
-    if (parsed.ability !== undefined) { setAbility(parsed.ability ?? ""); if (parsed.ability) applied.push("ability"); }
-    if (parsed.nature !== undefined) { setNature(parsed.nature ?? ""); if (parsed.nature) applied.push("nature"); }
-    if (parsed.heldItem !== undefined) { setHeldItem(parsed.heldItem ?? ""); if (parsed.heldItem) applied.push("item"); }
-    if (parsed.moves !== undefined) { setMoves(toMoveSlots(parsed.moves)); applied.push(`${parsed.moves.length} move${parsed.moves.length === 1 ? "" : "s"}`); }
-    if (parsed.ivs !== undefined) { setIvs({ ...parsed.ivs }); setIvDrafts({}); applied.push("IVs"); }
-    if (parsed.evs !== undefined) { setEvs({ ...parsed.evs }); setEvDrafts({}); applied.push("EVs"); }
+    if (parsed.nickname?.trim()) { setNickname(parsed.nickname.trim()); markLocked("nickname"); applied.push("nickname"); }
+    if (parsed.level !== undefined) { const l = clampInt(parsed.level, 1, 100); setLevel(l); setLevelInput(String(l)); markLocked("level"); applied.push("level"); }
+    if (parsed.ability !== undefined) { setAbility(parsed.ability ?? ""); markLocked("ability"); if (parsed.ability) applied.push("ability"); }
+    if (parsed.nature !== undefined) { setNature(parsed.nature ?? ""); markLocked("nature"); if (parsed.nature) applied.push("nature"); }
+    if (parsed.heldItem !== undefined) { setHeldItem(parsed.heldItem ?? ""); markLocked("heldItem"); if (parsed.heldItem) applied.push("item"); }
+    if (parsed.moves !== undefined) { setMoves(toMoveSlots(parsed.moves)); markLocked("moves"); applied.push(`${parsed.moves.length} move${parsed.moves.length === 1 ? "" : "s"}`); }
+    if (parsed.ivs !== undefined) { setIvs({ ...parsed.ivs }); setIvDrafts({}); setTouchedIvs(true); markLocked("ivs"); applied.push("IVs"); }
+    if (parsed.evs !== undefined) { setEvs({ ...parsed.evs }); setEvDrafts({}); setTouchedEvs(true); markLocked("evs"); applied.push("EVs"); }
     if (applied.length > 0) clearObservedSolver();
     setPasteStatus(applied.length === 0 ? { tone: "warn", message: "No matching Showdown or PKHeX fields found for this game." } : { tone: "success", message: `Applied ${applied.join(", ")}.` });
   };
@@ -117,8 +136,9 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
     const val = parseClampedInt(raw, 0, kind === "iv" ? 31 : 252, 0);
     if (kind === "iv") {
       setIvDrafts((p) => ({ ...p, [stat]: raw })); setIvs((p) => ({ ...p, [stat]: val }));
+      setTouchedIvs(true); markLocked("ivs");
       setObservedInputs((p) => omitKey(p, stat)); setSolvedRanges((p) => omitKey(p, stat));
-    } else { setEvDrafts((p) => ({ ...p, [stat]: raw })); setEvs((p) => ({ ...p, [stat]: val })); }
+    } else { setEvDrafts((p) => ({ ...p, [stat]: raw })); setEvs((p) => ({ ...p, [stat]: val })); setTouchedEvs(true); markLocked("evs"); }
   };
 
   const handleStatBlur = (kind: "iv" | "ev", stat: StatKey): void => {
@@ -136,7 +156,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
     if (!Number.isFinite(parsed) || parsed < 1) { setSolvedRanges((p) => ({ ...p, [stat]: null })); return; }
     const range = solveIvRangeForStat(pokemon.base_stats[stat], level, parsed, stat, natureEntry, evs[stat]);
     setSolvedRanges((p) => ({ ...p, [stat]: range }));
-    if (range) { setIvs((p) => ({ ...p, [stat]: range.mid })); setIvDrafts((p) => omitKey(p, stat)); }
+    if (range) { setIvs((p) => ({ ...p, [stat]: range.mid })); setIvDrafts((p) => omitKey(p, stat)); setTouchedIvs(true); markLocked("ivs"); }
   };
 
   const handleSave = (): void => {
@@ -146,7 +166,20 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
       if (ivDrafts[k] !== undefined) resolvedIvs[k] = parseClampedInt(ivDrafts[k], 0, 31, 0);
       if (evDrafts[k] !== undefined) resolvedEvs[k] = parseClampedInt(evDrafts[k], 0, 252, 0);
     }
-    onSave({ ...record, nickname, level: parseClampedInt(levelInput, 1, 100, 1), ability: ability || null, nature: nature || null, heldItem: heldItem || null, moves: moves.filter(Boolean), ivs: resolvedIvs, evs: resolvedEvs });
+    const cleanLocks = normalizeFieldLocks(locks);
+    onSave({
+      ...record,
+      nickname,
+      level: levelInput.trim() ? parseClampedInt(levelInput, 1, 100, 1) : null,
+      ability: ability || null,
+      nature: nature || null,
+      heldItem: heldItem || null,
+      moves: moves.filter(Boolean),
+      ivs: touchedIvs || record.ivs !== undefined ? resolvedIvs : undefined,
+      evs: touchedEvs || record.evs !== undefined ? resolvedEvs : undefined,
+      // Explicitly pass `{}` when all locks were cleared so `UPSERT_ENCOUNTER` honors explicit unlocks.
+      lockedFields: cleanLocks ?? {},
+    });
     onClose();
   };
 
@@ -203,7 +236,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
                 {isEditingName ? (
                   <div className="flex items-center gap-1.5">
                     <input
-                      type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} autoFocus maxLength={32} placeholder={displaySpeciesName} aria-label="Pokémon nickname"
+                      type="text" value={nickname} onChange={(e) => { setNickname(e.target.value); markLocked("nickname"); }} autoFocus maxLength={32} placeholder={displaySpeciesName} aria-label="Pokémon nickname"
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setIsEditingName(false); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setIsEditingName(false); } }}
                       onBlur={() => setIsEditingName(false)}
                       className="w-40 sm:w-48 rounded-md border border-indigo-400 bg-white px-2 py-0.5 text-base sm:text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
@@ -216,18 +249,20 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
                       {displayNickname ? <>{displayNickname} <span className="font-normal text-slate-500">({displaySpeciesName})</span></> : displaySpeciesName}
                     </h2>
                     <button type="button" onClick={() => setIsEditingName(true)} title="Edit nickname" aria-label="Edit nickname" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer"><SquarePen className="h-3.5 w-3.5" /></button>
+                    {locks.nickname && <FieldLockButton field="nickname" locked compact onToggle={(next) => setFieldLocked("nickname", next)} />}
                   </div>
                 )}
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                     <span>Lv.</span>
                     <input
-                      type="number" inputMode="numeric" min={1} max={100} value={levelInput}
-                      onChange={(e) => { setLevelInput(e.target.value); const v = Number.parseInt(e.target.value, 10); if (e.target.value.trim() && Number.isFinite(v)) setLevel(clampInt(v, 1, 100)); }}
-                      onBlur={() => { const c = parseClampedInt(levelInput, 1, 100, 1); setLevel(c); setLevelInput(String(c)); }}
+                      type="number" inputMode="numeric" min={1} max={100} placeholder="?" value={levelInput}
+                      onChange={(e) => { setLevelInput(e.target.value); markLocked("level"); const v = Number.parseInt(e.target.value, 10); if (e.target.value.trim() && Number.isFinite(v)) setLevel(clampInt(v, 1, 100)); }}
+                      onBlur={() => { if (!levelInput.trim()) return; const c = parseClampedInt(levelInput, 1, 100, 1); setLevel(c); setLevelInput(String(c)); }}
                       className={`w-16 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-base sm:text-xs font-semibold text-slate-900 ${FOCUS_INPUT}`}
                     />
                   </label>
+                  {locks.level && <FieldLockButton field="level" locked compact onToggle={(next) => setFieldLocked("level", next)} />}
                   {pokemon && pokemon.types.length > 0 && <div className="flex items-center gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>}
                 </div>
               </div>
@@ -268,18 +303,61 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
         />
       ) : undefined}
     >
+      {lockedFieldList.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <span>
+              <strong>Locked from save sync:</strong>{" "}
+              {lockedFieldList.map((f) => LOCKABLE_FIELD_LABELS[f]).join(", ")}. Unlock a field to resume save-file updates.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLocks({})}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100"
+          >
+            <Unlock className="h-3 w-3" aria-hidden="true" />
+            <span>Unlock all</span>
+          </button>
+        </div>
+      )}
+
       <section aria-label="Build details">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
-          <SelectField id="set-ability-select" label="Ability" value={ability} onChange={setAbility}>
+          <SelectField
+            id="set-ability-select"
+            label="Ability"
+            value={ability}
+            onChange={(val) => { setAbility(val); markLocked("ability"); }}
+            headerExtra={<FieldLockButton field="ability" locked={Boolean(locks.ability)} compact onToggle={(next) => setFieldLocked("ability", next)} />}
+          >
             <option value="">—</option>
             {speciesAbilities.length > 0 && <optgroup label="Species abilities">{speciesAbilities.map((s) => <option key={`s-${s}`} value={s}>{bundle.abilities[s]?.name ?? s}</option>)}</optgroup>}
             <optgroup label="Other abilities">{otherAbilities.map(([s, e]) => <option key={`o-${s}`} value={s}>{e.name}</option>)}</optgroup>
           </SelectField>
-          <SelectField id="set-nature-select" label="Nature" value={nature} onChange={setNature}>
+          <SelectField
+            id="set-nature-select"
+            label="Nature"
+            value={nature}
+            onChange={(val) => { setNature(val); markLocked("nature"); }}
+            headerExtra={<FieldLockButton field="nature" locked={Boolean(locks.nature)} compact onToggle={(next) => setFieldLocked("nature", next)} />}
+          >
             <option value="">—</option>
             {sortedNatures.map(([s, e]) => <option key={s} value={s}>{formatNatureLabel(e, STAT_LABELS)}</option>)}
           </SelectField>
-          <SelectField id="set-item-select" label="Held Item" value={heldItem} onChange={setHeldItem} headerExtra={<input type="search" value={itemFilter} onChange={(e) => setItemFilter(e.target.value)} placeholder="Filter..." aria-label="Filter held items" className="w-28 sm:w-24 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-base sm:text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none" />}>
+          <SelectField
+            id="set-item-select"
+            label="Held Item"
+            value={heldItem}
+            onChange={(val) => { setHeldItem(val); markLocked("heldItem"); }}
+            headerExtra={
+              <div className="flex items-center gap-1.5">
+                <FieldLockButton field="heldItem" locked={Boolean(locks.heldItem)} compact onToggle={(next) => setFieldLocked("heldItem", next)} />
+                <input type="search" value={itemFilter} onChange={(e) => setItemFilter(e.target.value)} placeholder="Filter..." aria-label="Filter held items" className="w-24 sm:w-20 rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-base sm:text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none" />
+              </div>
+            }
+          >
             <option value="">None</option>
             {filteredItems.map(([s, e]) => <option key={s} value={s}>{e.name}</option>)}
           </SelectField>
@@ -287,13 +365,16 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
       </section>
 
       <section aria-label="Current moves">
-        <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">Current Moves</h3>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Current Moves</h3>
+          <FieldLockButton field="moves" locked={Boolean(locks.moves)} compact onToggle={(next) => setFieldLocked("moves", next)} />
+        </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {moves.map((moveSlug, idx) => {
             const selectedMove = moveSlug ? bundle.moves[moveSlug] : undefined;
             return (
               <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
-                <select aria-label={`Move slot ${idx + 1}`} value={moveSlug} onChange={(e) => setMoves((p) => p.map((m, i) => (i === idx ? e.target.value : m)) as [string, string, string, string])} className={`w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 ${FOCUS_INPUT}`}>
+                <select aria-label={`Move slot ${idx + 1}`} value={moveSlug} onChange={(e) => { setMoves((p) => p.map((m, i) => (i === idx ? e.target.value : m)) as [string, string, string, string]); markLocked("moves"); }} className={`w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 ${FOCUS_INPUT}`}>
                   <option value="">— Empty slot —</option>
                   {moveOptions}
                 </select>
@@ -310,12 +391,26 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
 
       <section aria-label="Stats, IVs, and EVs">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Stats, IVs &amp; EVs</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Stats, IVs &amp; EVs</h3>
+            {locks.ivs && (
+              <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                <span>IVs</span>
+                <FieldLockButton field="ivs" locked compact onToggle={(next) => setFieldLocked("ivs", next)} />
+              </span>
+            )}
+            {locks.evs && (
+              <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                <span>EVs</span>
+                <FieldLockButton field="evs" locked compact onToggle={(next) => setFieldLocked("evs", next)} />
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1 text-xs text-slate-500">
               <span>All IVs:</span>
               {[0, 15, 31].map((preset) => (
-                <button key={preset} type="button" onClick={() => { setIvs(createSpread(preset)); setIvDrafts({}); clearObservedSolver(); }} className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">{preset}</button>
+                <button key={preset} type="button" onClick={() => { setIvs(createSpread(preset)); setIvDrafts({}); setTouchedIvs(true); markLocked("ivs"); clearObservedSolver(); }} className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">{preset}</button>
               ))}
             </div>
             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${totalEvs > 510 ? "border-amber-300 bg-amber-100 text-amber-800" : "border-slate-200 bg-slate-100 text-slate-700"}`}>{totalEvs} / 510 EVs</span>

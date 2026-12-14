@@ -1,7 +1,9 @@
-import { useId, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react";
-import { Search, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
+import { Lock, Search, Unlock, X } from "lucide-react";
 import { clampInt, STAT_KEYS, STAT_LABELS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import type { PokemonEntry, StatSpread } from "../types/bundle";
+import type { LockableEncounterField } from "../types/run";
 import { PokemonBoxIcon } from "./PokemonSprite";
 
 export const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
@@ -20,6 +22,7 @@ export function Card({
   headerRight,
   compact = false,
   className = "",
+  onClick,
   children,
 }: {
   as?: "section" | "div" | "article" | "header";
@@ -27,10 +30,11 @@ export function Card({
   headerRight?: ReactNode;
   compact?: boolean;
   className?: string;
+  onClick?: MouseEventHandler<HTMLElement>;
   children: ReactNode;
 }): ReactElement {
   return (
-    <Tag className={`rounded-xl border border-slate-200 bg-white shadow-xs ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
+    <Tag onClick={onClick} className={`rounded-xl border border-slate-200 bg-white shadow-xs ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
       {(title || headerRight) && (
         <div className="mb-3 flex items-center justify-between gap-2">
           {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
@@ -68,7 +72,7 @@ export function StatusPill({
   tone?: StatusPillTone; size?: "xs" | "sm"; title?: string; className?: string; children: ReactNode;
 }): ReactElement {
   return (
-    <span title={title} className={`inline-flex items-center gap-1 rounded-full border font-semibold ${PILL_TONES[tone]} ${size === "xs" ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs"} ${className}`}>
+    <span title={title} className={`inline-flex items-center gap-1 rounded-md border font-semibold ${PILL_TONES[tone]} ${size === "xs" ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-0.5 text-xs"} ${className}`}>
       {children}
     </span>
   );
@@ -89,7 +93,7 @@ export function PokemonChip({
       type="button" onClick={onClick} title={title}
       className={`inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition ${FOCUS_RING} ${active ? activeClass : idleClass} ${className}`}
     >
-      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="h-7 w-8 -my-1 -translate-y-0.5 shrink-0" />}
+      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="h-7 w-8 -my-1 shrink-0" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{label}</span>
         {sublabel && <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">{sublabel}</span>}
@@ -239,31 +243,89 @@ export function BufferedNumberInput({ value, min, max, fallback, onCommit, ariaL
   );
 }
 
-export function StatSpreadEditor({ ivs, evs, onChangeIv, onChangeEv, ariaPrefix = "", shortLabels = true }: {
-  ivs: StatSpread; evs: StatSpread; onChangeIv: (stat: StatKey, v: number) => void; onChangeEv: (stat: StatKey, v: number) => void;
-  ariaPrefix?: string; shortLabels?: boolean;
+export function StatSpreadEditor({
+  ivs,
+  evs,
+  onChangeIv,
+  onChangeEv,
+  onPresetIvs,
+  onResetEvs,
+  ariaPrefix = "",
+  shortLabels = true,
+}: {
+  ivs: StatSpread;
+  evs: StatSpread;
+  onChangeIv: (stat: StatKey, v: number) => void;
+  onChangeEv: (stat: StatKey, v: number) => void;
+  onPresetIvs?: (spread: StatSpread) => void;
+  onResetEvs?: () => void;
+  ariaPrefix?: string;
+  shortLabels?: boolean;
 }): ReactElement {
-  const fields = [
-    { key: "iv" as const, label: "IV", max: 31, spread: ivs, onChange: onChangeIv, cls: "text-slate-800" },
-    { key: "ev" as const, label: "EV", max: 252, spread: evs, onChange: onChangeEv, cls: "text-slate-600" },
-  ];
+  const totalEvs = STAT_KEYS.reduce((sum, k) => sum + evs[k], 0);
+  const evPct = Math.min(100, Math.round((totalEvs / 510) * 100));
+  const evOver = totalEvs > 510;
+  const presetBtnCls = "cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700";
+
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-1.5">
-      {STAT_KEYS.map((stat) => {
-        const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
-        return (
-          <div key={stat} className="space-y-1 text-center">
-            <span className="block text-[10px] font-semibold text-slate-500">{lbl}</span>
-            {fields.map(({ key, label, max, spread, onChange, cls }) => (
-              <BufferedNumberInput
-                key={key} value={spread[stat]} min={0} max={max} fallback={0} onCommit={(val) => onChange(stat, val)}
-                ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} ${label}`} placeholder={label}
-                className={`w-full rounded border border-slate-300 bg-white px-1 py-1 sm:py-0.5 text-center text-base sm:text-[11px] ${cls} focus:border-indigo-500 focus:outline-none`}
-              />
-            ))}
+    <div className="space-y-1.5">
+      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded border border-emerald-300/80 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-emerald-700 uppercase">EVs</span>
+            <span className="text-[10px] text-slate-500">0–252</span>
+            <div className="h-1 w-14 overflow-hidden rounded-xs bg-slate-200" aria-hidden="true">
+              <div className={`h-full transition-all ${evOver ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${evPct}%` }} />
+            </div>
           </div>
-        );
-      })}
+          {onResetEvs && <button type="button" onClick={onResetEvs} className={presetBtnCls}>0 EVs</button>}
+        </div>
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
+          {STAT_KEYS.map((stat) => {
+            const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
+            return (
+              <div key={stat} className="space-y-0.5 text-center">
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <BufferedNumberInput
+                  value={evs[stat]} min={0} max={252} fallback={0} onCommit={(val) => onChangeEv(stat, val)}
+                  ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} EV`} placeholder="0"
+                  className="w-full rounded border border-emerald-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded border border-indigo-300/80 bg-indigo-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-indigo-700 uppercase">IVs</span>
+            <span className="text-[10px] text-slate-500">0–31</span>
+          </div>
+          {onPresetIvs && (
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => onPresetIvs({ hp: 31, attack: 31, defense: 31, sp_atk: 31, sp_def: 31, speed: 31 })} className={presetBtnCls}>All 31</button>
+              <button type="button" onClick={() => onPresetIvs({ hp: 0, attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 })} className={presetBtnCls}>All 0</button>
+            </div>
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
+          {STAT_KEYS.map((stat) => {
+            const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
+            return (
+              <div key={stat} className="space-y-0.5 text-center">
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <BufferedNumberInput
+                  value={ivs[stat]} min={0} max={31} fallback={0} onCommit={(val) => onChangeIv(stat, val)}
+                  ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} IV`} placeholder="0"
+                  className="w-full rounded border border-indigo-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -277,4 +339,241 @@ export function ToggleSwitch({ checked, onChange, ariaLabel }: { checked: boolea
       <span className={`h-4 w-4 rounded-full bg-[#ffffff] shadow transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`} />
     </button>
   );
+}
+
+export const LOCKABLE_FIELD_LABELS: Readonly<Record<LockableEncounterField, string>> = {
+  pokemonSlug: "Species",
+  nickname: "Nickname",
+  level: "Level",
+  ability: "Ability",
+  nature: "Nature",
+  heldItem: "Held item",
+  moves: "Moves",
+  ivs: "IVs",
+  evs: "EVs",
+};
+
+export function FieldLockButton({
+  field,
+  locked,
+  onToggle,
+  compact = false,
+}: {
+  field: LockableEncounterField;
+  locked: boolean;
+  onToggle?: (nextLocked: boolean) => void;
+  compact?: boolean;
+}): ReactElement | null {
+  const label = LOCKABLE_FIELD_LABELS[field];
+  if (!locked && !onToggle) return null;
+  if (!locked) {
+    return (
+      <button
+        type="button"
+        onClick={() => onToggle?.(true)}
+        title={`Lock ${label.toLowerCase()} so save imports won't overwrite it`}
+        aria-label={`Lock ${label}`}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-transparent text-slate-400 transition hover:border-slate-200 hover:bg-slate-100 hover:text-slate-600 ${compact ? "px-1 py-0.5 text-[10px]" : "px-1.5 py-0.5 text-[11px]"} ${FOCUS_RING}`}
+      >
+        <Unlock className="h-3 w-3" aria-hidden="true" />
+      </button>
+    );
+  }
+  const cls = `inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 font-semibold text-amber-800 ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"}`;
+  if (!onToggle) {
+    return (
+      <span className={cls} title={`${label} is locked from save imports`}>
+        <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+        <span>Locked</span>
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(false)}
+      title={`${label} is locked from save imports — click to unlock`}
+      aria-label={`Unlock ${label}`}
+      className={`${cls} cursor-pointer transition hover:border-amber-400 hover:bg-amber-100 ${FOCUS_RING}`}
+    >
+      <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+      <span>Locked</span>
+    </button>
+  );
+}
+
+export function NatureIcon({ className = "h-3 w-3" }: { className?: string }): ReactElement {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12,22q-1.82-0.23-3.63-0.99q-1.8-0.76-3.21-2.19t-2.29-3.6T2,10V9H3Q4.28,9 5.63,9.32T8.15,10.3q0.3-2.15 1.36-4.41T12,2q1.43,1.63 2.49,3.89t1.36,4.41q1.18-0.65 2.52-0.97Q19.73,9 21,9h1v1q0,3.05-0.88,5.23t-2.29,3.6t-3.2,2.19T12,22Zm-0.05-2.05q-0.28-4.15-2.46-6.28T4.05,11.05q0.28,4.28 2.54,6.38q2.26,2.1 5.36,2.52ZM12,13.6q0.38-0.55 0.91-1.14q0.54-0.59 1.04-1.01q-0.05-1.43-0.56-2.97T12,5.45q-0.88,1.48-1.39,3.03t-0.56,2.97q0.5,0.43 1.05,1.01T12,13.6Zm1.95,5.9q0.92-0.3 1.92-0.88t1.86-1.56t1.48-2.46t0.74-3.55q-2.35,0.35-4.13,1.56T13.1,15.7q0.3,0.8 0.51,1.75t0.34,2.05ZM12,13.6Zm1.95,5.9Zm-2,0.45ZM13.1,15.7ZM12,22Z" />
+    </svg>
+  );
+}
+
+export function HoverTooltip({
+  heading,
+  text,
+  children,
+  className = "",
+}: {
+  heading?: string;
+  text?: string | null;
+  children: ReactNode;
+  className?: string;
+}): ReactElement {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const openedByTouchRef = useRef(false);
+  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const trimmed = text?.trim() ?? "";
+
+  const clearLongPressTimer = (): void => {
+    if (longPressTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearLongPressTimer, []);
+
+  useEffect(() => {
+    if (!pos || !openedByTouchRef.current) return;
+    const dismiss = (): void => {
+      openedByTouchRef.current = false;
+      setPos(null);
+    };
+    window.addEventListener("pointerdown", dismiss, true);
+    window.addEventListener("scroll", dismiss, true);
+    return () => {
+      window.removeEventListener("pointerdown", dismiss, true);
+      window.removeEventListener("scroll", dismiss, true);
+    };
+  }, [pos]);
+
+  if (!trimmed) return <>{children}</>;
+
+  const show = (): void => {
+    const el = anchorRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const halfWidth = 136;
+    const left = Math.min(Math.max(rect.left + rect.width / 2, halfWidth), Math.max(halfWidth, window.innerWidth - halfWidth));
+    const below = rect.top < 96;
+    setPos({ left, top: below ? rect.bottom + 6 : rect.top - 6, below });
+  };
+  const hide = (): void => {
+    openedByTouchRef.current = false;
+    setPos(null);
+  };
+
+  const handleFocus = (e: FocusEvent<HTMLSpanElement>): void => {
+    try {
+      if (e.target.matches(":focus-visible")) show();
+    } catch {
+      show();
+    }
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLSpanElement>): void => {
+    if (e.touches.length !== 1 || typeof window === "undefined") return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    suppressClickRef.current = false;
+    clearLongPressTimer();
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      suppressClickRef.current = true;
+      openedByTouchRef.current = true;
+      show();
+    }, 380);
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLSpanElement>): void => {
+    if (!touchStartRef.current || longPressTimerRef.current === null || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    if (Math.hypot(touch.clientX - touchStartRef.current.x, touch.clientY - touchStartRef.current.y) > 10) {
+      clearLongPressTimer();
+    }
+  };
+
+  const handleTouchEnd = (): void => {
+    clearLongPressTimer();
+    touchStartRef.current = null;
+    if (suppressClickRef.current && typeof window !== "undefined") {
+      window.setTimeout(() => { suppressClickRef.current = false; }, 400);
+    }
+  };
+
+  const handleClickCapture = (e: MouseEvent<HTMLSpanElement>): void => {
+    if (suppressClickRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClickRef.current = false;
+    }
+  };
+
+  const handleContextMenu = (e: MouseEvent<HTMLSpanElement>): void => {
+    if (openedByTouchRef.current || longPressTimerRef.current !== null) {
+      e.preventDefault();
+    }
+  };
+
+  return (
+    <span
+      ref={anchorRef}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={handleFocus}
+      onBlur={hide}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      onClickCapture={handleClickCapture}
+      onContextMenu={handleContextMenu}
+      className={`inline-flex max-w-full [-webkit-touch-callout:none] ${className}`}
+    >
+      {children}
+      {pos && typeof document !== "undefined" && createPortal(
+        <div
+          role="tooltip"
+          style={{ left: pos.left, top: pos.top }}
+          className={`pointer-events-none fixed z-50 w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 shadow-lg ${pos.below ? "" : "-translate-y-full"}`}
+        >
+          {heading && <div className="mb-0.5 font-bold text-slate-900">{heading}</div>}
+          <div>{trimmed}</div>
+        </div>,
+        document.body,
+      )}
+    </span>
+  );
+}
+
+const NO_ADDITIONAL_EFFECT_RE = /^Inflicts regular damage with no additional effect\.?$/i;
+
+export function formatMoveTooltip(
+  moveName: string,
+  move?: { power?: number | null; accuracy?: number | null; pp?: number | null; priority?: number | null; short_effect?: string | null },
+): { heading: string; text: string | null } {
+  const stats = move
+    ? [
+        move.power != null ? `Pow ${move.power}` : null,
+        move.accuracy != null ? `Acc ${move.accuracy}%` : "Acc —",
+        move.pp != null ? `PP ${move.pp}` : null,
+      ].filter(Boolean).join(" · ")
+    : "";
+  const priorityLabel = move?.priority != null && move.priority !== 0
+    ? `${move.priority > 0 ? "+" : ""}${move.priority} Priority`
+    : "";
+  const rawEffect = move?.short_effect?.trim() || "";
+  const secondaryEffect = priorityLabel && NO_ADDITIONAL_EFFECT_RE.test(rawEffect) ? "" : rawEffect;
+  const description = priorityLabel
+    ? (secondaryEffect ? `${priorityLabel}. ${secondaryEffect}` : priorityLabel)
+    : rawEffect;
+  return {
+    heading: description && stats ? `${moveName} · ${stats}` : moveName,
+    text: description || stats || null,
+  };
 }

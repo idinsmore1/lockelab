@@ -8,15 +8,18 @@ import {
 } from "./tabStore.tsx";
 import {
   LEGACY_RUNS_STORAGE_KEY,
+  RUNS_RECOVERY_KEY_PREFIX,
   RUNS_STORAGE_KEY,
   createNewRun,
   exportAllRunsToJson,
   exportRunToJson,
   loadPersistedRuns,
+  migrateRunState,
   parseImportedRunJson,
   parseImportedRunsJson,
   runReducer,
   runStoreReducer,
+  savePersistedRuns,
   type RunStoreInternalState,
 } from "./runStore.tsx";
 import {
@@ -30,13 +33,14 @@ import {
 } from "./settingsStore.tsx";
 import {
   BOSSES_TAB,
+  CURRENT_RUN_SCHEMA_VERSION,
   ENCOUNTERS_TAB,
   HALL_OF_FAME_TAB,
-  RUN_TAB,
   ROSTER_TAB,
   makeTabId,
   type EncounterRecord,
   type PersistedRunsV1,
+  type RunState,
   type TabDescriptor,
 } from "../types/run.ts";
 
@@ -614,7 +618,7 @@ describe("runStoreReducer undo support", () => {
 
 describe("encodeTabHash / decodeTabHash and tabReducer", () => {
   it("round-trips run and entity tab hashes", () => {
-    const runHash = encodeTabHash("platinum", RUN_TAB);
+    const runHash = encodeTabHash("platinum", ENCOUNTERS_TAB);
     expect(runHash).toBe("#/platinum/run");
     expect(decodeTabHash(runHash)).toEqual({
       gameId: "platinum",
@@ -683,10 +687,10 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     // CLOSE_TAB never closes "run", "bosses", or "roster"
     const afterCloseRun = tabReducer(state, {
       type: "CLOSE_TAB",
-      tabId: RUN_TAB.id,
+      tabId: ENCOUNTERS_TAB.id,
     });
     expect(afterCloseRun).toBe(state);
-    expect(afterCloseRun.tabs.some((t) => t.id === RUN_TAB.id)).toBe(true);
+    expect(afterCloseRun.tabs.some((t) => t.id === ENCOUNTERS_TAB.id)).toBe(true);
 
     const afterCloseBosses = tabReducer(state, {
       type: "CLOSE_TAB",
@@ -702,11 +706,22 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     expect(afterCloseRoster).toBe(state);
     expect(afterCloseRoster.tabs.some((t) => t.id === ROSTER_TAB.id)).toBe(true);
 
-    // Activate roarkTab, then close it -> activates adjacent starlyTab
-    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: roarkTab.id });
-    state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
+    // Closing the first closable tab activates the next closable tab (not Roster)
+    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: starlyTab.id });
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: starlyTab.id });
     expect(state.tabs).toHaveLength(4);
-    expect(state.activeTabId).toBe(starlyTab.id);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Re-open starlyTab (now after roarkTab), activate it, then close -> activates previous closable tab (roarkTab)
+    state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab });
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: starlyTab.id });
+    expect(state.tabs).toHaveLength(4);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Closing the last remaining closable tab falls back to Encounters (not Roster)
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
+    expect(state.tabs).toHaveLength(3);
+    expect(state.activeTabId).toBe(ENCOUNTERS_TAB.id);
   });
 
   it("replaces active non-Run/Roster tab in place when replaceActive is true, but preserves pinned Run and Roster tabs", () => {
@@ -740,7 +755,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       replaceActive: true,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
@@ -754,7 +769,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       replaceActive: true,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
@@ -768,7 +783,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       replaceActive: false,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
@@ -783,7 +798,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       replaceActive: true,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       roarkTab.id,
@@ -812,7 +827,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       tab: starlyTab,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
@@ -824,7 +839,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       pinHallOfFame: true,
     });
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
@@ -852,7 +867,7 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       { pinHallOfFame: true },
     );
     expect(state.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
@@ -867,14 +882,14 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       {
         type: "RESTORE_STATE",
         state: {
-          tabs: [RUN_TAB, ROSTER_TAB, starlyTab],
+          tabs: [ENCOUNTERS_TAB, ROSTER_TAB, starlyTab],
           activeTabId: starlyTab.id,
         },
       },
       { pinHallOfFame: true },
     );
     expect(restored.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       HALL_OF_FAME_TAB.id,
@@ -893,60 +908,13 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       pinHallOfFame: false,
     });
     expect(unpinned.tabs.map((t) => t.id)).toEqual([
-      RUN_TAB.id,
+      ENCOUNTERS_TAB.id,
       BOSSES_TAB.id,
       ROSTER_TAB.id,
       starlyTab.id,
       roarkTab.id,
     ]);
-    expect(unpinned.activeTabId).toBe(RUN_TAB.id);
-  });
-
-  it("switches cleanly between split Encounters/Bosses tabs and unified Run tab", () => {
-    const starlyTab: TabDescriptor = {
-      id: makeTabId("pokemon", "starly"),
-      kind: "pokemon",
-      slug: "starly",
-      label: "Starly",
-    };
-
-    // Start in default split mode on Bosses tab with an extra tab open
-    let state = tabReducer(INITIAL_TAB_STATE, { type: "OPEN_TAB", tab: starlyTab });
-    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: BOSSES_TAB.id });
-    expect(state.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
-      `${ENCOUNTERS_TAB.id}:Encounters`,
-      `${BOSSES_TAB.id}:Bosses`,
-      `${ROSTER_TAB.id}:Roster`,
-      `${starlyTab.id}:Starly`,
-    ]);
-    expect(state.activeTabId).toBe(BOSSES_TAB.id);
-
-    // Enabling unifiedRunTab removes Bosses, renames Encounters -> Run, and falls back activeTabId to Run
-    const unified = tabReducer(state, {
-      type: "SYNC_PINNED_TABS",
-      pinHallOfFame: false,
-      unifiedRunTab: true,
-    });
-    expect(unified.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
-      `${RUN_TAB.id}:Run`,
-      `${ROSTER_TAB.id}:Roster`,
-      `${starlyTab.id}:Starly`,
-    ]);
-    expect(unified.activeTabId).toBe(RUN_TAB.id);
-
-    // Disabling unifiedRunTab restores Bosses between Encounters and Roster while preserving extra tabs
-    const splitAgain = tabReducer(unified, {
-      type: "SYNC_PINNED_TABS",
-      pinHallOfFame: false,
-      unifiedRunTab: false,
-    });
-    expect(splitAgain.tabs.map((t) => `${t.id}:${t.label}`)).toEqual([
-      `${ENCOUNTERS_TAB.id}:Encounters`,
-      `${BOSSES_TAB.id}:Bosses`,
-      `${ROSTER_TAB.id}:Roster`,
-      `${starlyTab.id}:Starly`,
-    ]);
-    expect(splitAgain.activeTabId).toBe(RUN_TAB.id);
+    expect(unpinned.activeTabId).toBe(ENCOUNTERS_TAB.id);
   });
 });
 
@@ -968,8 +936,6 @@ describe("settingsStore helpers", () => {
           theme: "gengar",
           accent: "emerald",
           density: "compact",
-          runLayout: "stacked",
-          unifiedRunTab: true,
           followSystem: true,
           showLeagueBosses: true,
           showStoryBattles: true,
@@ -982,8 +948,6 @@ describe("settingsStore helpers", () => {
       theme: "gengar",
       accent: "emerald",
       density: "compact",
-      runLayout: "stacked",
-      unifiedRunTab: true,
       followSystem: true,
       showLeagueBosses: true,
       showStoryBattles: true,
@@ -1109,7 +1073,7 @@ describe("legacy localStorage migration", () => {
       storage.setItem(
         `catchem:tabs:v1:${legacyRun.id}`,
         JSON.stringify({
-          tabs: [RUN_TAB, ROSTER_TAB, legacyTab],
+          tabs: [ENCOUNTERS_TAB, ROSTER_TAB, legacyTab],
           activeTabId: legacyTab.id,
         }),
       );
@@ -1142,11 +1106,325 @@ describe("legacy localStorage migration", () => {
       expect(loaded.theme).toBe("gengar");
       expect(loaded.accent).toBe("violet");
       expect(loaded.density).toBe("compact");
-      expect(loaded.runLayout).toBe("stacked");
       expect(loaded.showLeagueBosses).toBe(true);
       expect(loaded.promptBossVictoryTeam).toBe(false);
       expect(storage.getItem(SETTINGS_STORAGE_KEY)).not.toBeNull();
       expect(storage.getItem(LEGACY_SETTINGS_STORAGE_KEY)).toBeNull();
     });
+  });
+});
+
+describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () => {
+  const importWith = (mutate: (run: Record<string, unknown>) => void) => {
+    const run = createNewRun("platinum", "Crafted", ["first-encounter"]) as unknown as Record<string, unknown>;
+    run.encounters = { "sinnoh-route-201": makeEncounter("sinnoh-route-201", "starly", "party") };
+    mutate(run);
+    return parseImportedRunJson(JSON.stringify({ format: "lockelab-run-v1", run }));
+  };
+
+  it("rejects imported runs whose ids/slugs resolve to Object.prototype members (crash RunView/lookups)", () => {
+    expect(importWith(() => {}).ok).toBe(true);
+    expect(importWith((r) => { r.customLocations = [{ id: "constructor", name: "Boom" }]; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": makeEncounter("route-1", "constructor", "box") }; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": { ...makeEncounter("route-1", "starly"), moves: ["tackle", "toString"] } }; }).ok).toBe(false);
+    expect(importWith((r) => { r.encounters = { "route-1": { ...makeEncounter("route-1", "starly"), ability: "hasOwnProperty" } }; }).ok).toBe(false);
+    expect(importWith((r) => {
+      r.hallOfFame = { completedAt: "2026-01-01", championTrainerId: null, team: [{ locationId: "route-1", pokemonSlug: "valueOf", nickname: "", level: 5, survivedGauntlet: true }] };
+    }).ok).toBe(false);
+  });
+
+  it("rejects a '__proto__' encounter key instead of silently swapping the encounters map prototype", () => {
+    const raw = `{"format":"lockelab-run-v1","run":{"name":"X","gameId":"platinum","rules":[],"beatenTrainers":{},"encounters":{"__proto__":${JSON.stringify(makeEncounter("__proto__", "starly"))}}}}`;
+    const parsed = parseImportedRunJson(raw);
+    expect(parsed.ok).toBe(false);
+    expect(Object.getPrototypeOf({})).toBe(Object.prototype);
+  });
+
+  it("preserves invalid entries in place and backs up only an unreadable list", () => {
+    withMockLocalStorage((storage) => {
+      const good = createNewRun("platinum", "Good", []);
+      const bad = { ...createNewRun("platinum", "Bad", []), encounters: { "route-1": { ...makeEncounter("route-1", "starly"), level: "5" } } };
+      const raw = JSON.stringify({ version: 1, activeRunId: bad.id, runs: [good, bad] });
+      storage.setItem(RUNS_STORAGE_KEY, raw);
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs.map((r) => r.id)).toEqual([good.id]);
+      expect(loaded.activeRunId).toBe(good.id);
+      expect(savePersistedRuns(loaded)).toBe(true);
+      expect(storage.length).toBe(1);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!)).toEqual({ version: 1, activeRunId: good.id, runs: [good, bad] });
+    });
+    withMockLocalStorage((storage) => {
+      const raw = JSON.stringify({ version: 2, runs: [] });
+      storage.setItem(RUNS_STORAGE_KEY, raw);
+      expect(loadPersistedRuns().runs).toHaveLength(0);
+      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+      expect(keys.some((k) => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) && storage.getItem(k) === raw)).toBe(true);
+    });
+    withMockLocalStorage((storage) => {
+      const good = createNewRun("platinum", "Good", []);
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: good.id, runs: [good] }));
+      loadPersistedRuns();
+      expect(storage.length).toBe(1);
+    });
+  });
+
+  it("preserves raw values in their slots across readable reordering and account projection", () => {
+    withMockLocalStorage((storage) => {
+      const a = createNewRun("platinum", "A", []);
+      const b = createNewRun("emerald", "B", []);
+      const badStatus = { ...createNewRun("platinum", "Unknown", []), encounters: { lake: { ...makeEncounter("lake", "starly"), status: "resting" } } };
+      const noId: Partial<RunState> = { ...a, name: "Missing ID" };
+      delete noId.id;
+      const invalidVersion = { ...a, schemaVersion: { toString: null } };
+      const raw = ["old", a, 42, null, noId, b, badStatus, invalidVersion];
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: a.id, runs: raw }));
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toEqual([a, b]);
+      const reordered = runStoreReducer({ persisted: loaded, undoSnapshot: null }, {
+        type: "ACCOUNT_SYNC", persisted: { version: 1, activeRunId: b.id, runs: [b, a] },
+      });
+      expect(savePersistedRuns(reordered.persisted)).toBe(true);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!)).toStrictEqual({
+        version: 1, activeRunId: b.id, runs: ["old", b, 42, null, noId, a, badStatus, invalidVersion],
+      });
+      expect(JSON.parse(exportAllRunsToJson(reordered.persisted)).runs).toEqual([b, a]);
+    });
+  });
+
+  it("keeps duplicate run ids out of the editable list so edits cannot hit a twin", () => {
+    withMockLocalStorage((storage) => {
+      const run = createNewRun("platinum", "Twin", []);
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: run.id, runs: [run, { ...run, name: "Twin copy" }] }));
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toHaveLength(1);
+      expect(loaded.runs[0].name).toBe("Twin");
+      savePersistedRuns(runReducer(loaded, { type: "RENAME_RUN", runId: run.id, name: "Renamed" }));
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!).runs).toEqual([{ ...run, name: "Renamed" }, { ...run, name: "Twin copy" }]);
+    });
+  });
+
+  it("EXTERNAL_SYNC adopts another tab's runs, keeps the local active run, clears undo, and is flagged to skip write-back", () => {
+    const runA = createNewRun("platinum", "A", []);
+    const runB = createNewRun("emerald", "B", []);
+    let store: RunStoreInternalState = { persisted: { version: 1, activeRunId: runA.id, runs: [runA, runB] }, undoSnapshot: null };
+    store = runStoreReducer(store, { type: "DELETE_ENCOUNTER", locationId: "nope" });
+    store = runStoreReducer(store, { type: "DELETE_RUN", runId: runB.id });
+    expect(store.undoSnapshot).not.toBeNull();
+
+    const runC = createNewRun("platinum", "C (other tab)", []);
+    const otherTab: PersistedRunsV1 = { version: 1, activeRunId: runC.id, runs: [runA, runB, runC] };
+    store = runStoreReducer(store, { type: "EXTERNAL_SYNC", persisted: otherTab });
+    expect(store.persisted.runs.map((r) => r.name)).toEqual(["A", "B", "C (other tab)"]);
+    expect(store.persisted.activeRunId).toBe(runA.id);
+    expect(store.undoSnapshot).toBeNull();
+    expect(store.fromExternalSync).toBe(true);
+
+    store = runStoreReducer(store, { type: "RENAME_RUN", runId: runA.id, name: "A2" });
+    expect(store.fromExternalSync).toBeFalsy();
+
+    store = runStoreReducer(store, { type: "EXTERNAL_SYNC", persisted: { version: 1, activeRunId: runC.id, runs: [runC] } });
+    expect(store.persisted.activeRunId).toBe(runC.id);
+  });
+
+  it("decodeTabHash and persisted tabs reject slugs that are Object.prototype members", () => {
+    expect(decodeTabHash("#/platinum/move/constructor")).toBeNull();
+    expect(decodeTabHash("#/platinum/trainer/toString")).toBeNull();
+    expect(decodeTabHash("#/platinum/pokemon/%5F%5Fproto%5F%5F")).toBeNull();
+    expect(decodeTabHash("#/platinum/move/tackle")).toEqual({ gameId: "platinum", kind: "move", slug: "tackle" });
+    withMockLocalStorage((storage) => {
+      const evil: TabDescriptor = { id: "move:constructor", kind: "move", slug: "constructor", label: "x" };
+      storage.setItem("lockelab:tabs:v1:run-x", JSON.stringify({ tabs: [ENCOUNTERS_TAB, evil], activeTabId: evil.id }));
+      const loaded = loadPersistedTabs("run-x");
+      expect(loaded?.tabs.some((t) => t.id === evil.id)).toBe(false);
+      expect(loaded?.activeTabId).toBe(ENCOUNTERS_TAB.id);
+    });
+  });
+});
+
+describe("Phase 2 run migration, stable encounter IDs, field locks, and recovery", () => {
+  it("migrates legacy runs without regenerating run IDs and assigns stable encounter IDs", () => {
+    withMockLocalStorage((storage) => {
+      const legacyRun: RunState = {
+        id: "run-original-stable-id",
+        name: "Legacy Platinum",
+        gameId: "platinum",
+        createdAt: "2025-12-01T00:00:00.000Z",
+        rules: ["first-encounter"],
+        encounters: {
+          "__starter__": makeEncounter("__starter__", "chimchar", "party"),
+          "sinnoh-route-201": makeEncounter("sinnoh-route-201", "starly", "box"),
+        },
+        beatenTrainers: {},
+      };
+      storage.setItem(
+        RUNS_STORAGE_KEY,
+        JSON.stringify({ version: 1, activeRunId: legacyRun.id, runs: [legacyRun] }),
+      );
+
+      const loaded = loadPersistedRuns();
+      expect(loaded.activeRunId).toBe("run-original-stable-id");
+      expect(loaded.runs).toHaveLength(1);
+      expect(loaded.runs[0].id).toBe("run-original-stable-id");
+      expect(loaded.runs[0].schemaVersion).toBe(CURRENT_RUN_SCHEMA_VERSION);
+      expect(loaded.runs[0].encounters["__starter__"].encounterId).toBeTruthy();
+      expect(loaded.runs[0].encounters["sinnoh-route-201"].encounterId).toBeTruthy();
+      expect(loaded.runs[0].encounters["__starter__"].encounterId).not.toBe(
+        loaded.runs[0].encounters["sinnoh-route-201"].encounterId,
+      );
+      // Idempotent migration keeps the exact same encounter IDs
+      const migratedAgain = migrateRunState(loaded.runs[0]);
+      expect(migratedAgain).toBe(loaded.runs[0]);
+    });
+  });
+
+  it("validates Phase 2 JSON export fields (locks, confirmed matches, released status, lastSave.hash) and rejects corrupt payloads", () => {
+    const baseRun = createNewRun("platinum", "Phase 2 Run", ["first-encounter"]);
+    baseRun.encounters["sinnoh-route-201"] = {
+      ...makeEncounter("sinnoh-route-201", "starly", "released"),
+      encounterId: "enc-starly-1",
+      ability: "keen-eye",
+      lockedFields: { ability: true, nickname: true },
+      saveIdentity: "g4:00001234:54321",
+    };
+    baseRun.confirmedSaveMatches = {
+      "g4:00001234:54321": {
+        saveIdentity: "g4:00001234:54321",
+        encounterId: "enc-starly-1",
+        pokemonSlug: "starly",
+        confirmedAt: "2026-01-01T00:00:00.000Z",
+      },
+    };
+    baseRun.lastSave = {
+      hash: "a".repeat(64),
+      fileName: "platinum.dsv",
+      byteLength: 524410,
+      acceptedAt: "2026-01-01T00:00:00.000Z",
+      generation: 4,
+      gameHint: "platinum",
+      gameHintLabel: "Gen 4 · Platinum",
+      trainerName: "Dawn",
+      trainerId: 54321,
+      secretId: 12345,
+      saveCounter: 12,
+      playtimeSeconds: 3665,
+      badgeCount: 4,
+      totalPokemonCount: 8,
+      maxLevel: 30,
+      totalExp: 45000,
+      pcBoxesComplete: true,
+    };
+
+    const parsed = parseImportedRunJson(exportRunToJson(baseRun));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.run.encounters["sinnoh-route-201"].status).toBe("released");
+    expect(parsed.run.encounters["sinnoh-route-201"].lockedFields).toEqual({ ability: true, nickname: true });
+    expect(parsed.run.confirmedSaveMatches?.["g4:00001234:54321"]?.encounterId).toBe("enc-starly-1");
+    expect(parsed.run.lastSave?.hash).toBe("a".repeat(64));
+
+    // Reject unknown future schemaVersion and preserve original raw storage on migration failure
+    withMockLocalStorage((storage) => {
+      const futureRaw = JSON.stringify({
+        version: 1,
+        activeRunId: "run-future",
+        runs: [{ ...baseRun, id: "run-future", schemaVersion: 99 }],
+      });
+      storage.setItem(RUNS_STORAGE_KEY, futureRaw);
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toHaveLength(0);
+      expect(savePersistedRuns(loaded)).toBe(true);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!).runs).toEqual(JSON.parse(futureRaw).runs);
+      expect(storage.length).toBe(1);
+    });
+
+    // Reject invalid lockedFields keys or non-true values
+    const badLocks = parseImportedRunJson(
+      JSON.stringify({
+        format: "lockelab-run-v1",
+        run: {
+          ...baseRun,
+          encounters: {
+            "sinnoh-route-201": { ...makeEncounter("sinnoh-route-201", "starly"), lockedFields: { unknownField: true } },
+          },
+        },
+      }),
+    );
+    expect(badLocks.ok).toBe(false);
+  });
+
+  it("auto-locks manually edited fields on existing encounters, supports explicit unlock, preserves locks on evolve, and supports undo on save sync", () => {
+    const run = createNewRun("platinum", "Lock Test", ["first-encounter"]);
+    let store: RunStoreInternalState = { persisted: EMPTY_RUNS, undoSnapshot: null };
+    store = runStoreReducer(store, { type: "CREATE_RUN", run });
+
+    // Initial catch creation does not lock attributes
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...makeEncounter("sinnoh-route-201", "starly", "party"), ability: "keen-eye", level: 5 },
+    });
+    const initial = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(initial.encounterId).toBeTruthy();
+    expect(initial.lockedFields).toBeUndefined();
+
+    // Manually changing ability auto-locks ONLY ability
+    store = runStoreReducer(store, {
+      type: "UPSERT_ENCOUNTER",
+      record: { ...initial, ability: "reckless" },
+    });
+    const afterManualEdit = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(afterManualEdit.encounterId).toBe(initial.encounterId);
+    expect(afterManualEdit.ability).toBe("reckless");
+    expect(afterManualEdit.lockedFields).toEqual({ ability: true });
+
+    // Evolving preserves encounterId and locked ability even when validAbilities excludes it
+    store = runStoreReducer(store, {
+      type: "EVOLVE_ENCOUNTER",
+      locationId: "sinnoh-route-201",
+      newPokemonSlug: "staravia",
+      validAbilities: ["intimidate"],
+    });
+    const afterEvo = store.persisted.runs[0].encounters["sinnoh-route-201"];
+    expect(afterEvo.pokemonSlug).toBe("staravia");
+    expect(afterEvo.ability).toBe("reckless");
+    expect(afterEvo.lockedFields).toEqual({ ability: true });
+
+    // Explicit unlock clears the field lock
+    store = runStoreReducer(store, {
+      type: "SET_ENCOUNTER_FIELD_LOCK",
+      locationId: "sinnoh-route-201",
+      field: "ability",
+      locked: false,
+    });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].lockedFields).toBeUndefined();
+
+    // SYNC_FROM_SAVE records undo snapshot and UNDO restores prior encounters & lastSave cleanly
+    const preSyncRun = store.persisted.runs[0];
+    const syncedRun: RunState = {
+      ...preSyncRun,
+      encounters: {
+        ...preSyncRun.encounters,
+        "sinnoh-route-201": { ...preSyncRun.encounters["sinnoh-route-201"], status: "released" },
+      },
+      lastSave: {
+        hash: "b".repeat(64),
+        fileName: "pt.dsv",
+        byteLength: 524410,
+        acceptedAt: "2026-01-02T00:00:00.000Z",
+        generation: 4,
+        gameHint: "platinum",
+        gameHintLabel: "Gen 4 · Platinum",
+        trainerName: "Dawn",
+        trainerId: 54321,
+        badgeCount: 1,
+        pcBoxesComplete: true,
+      },
+    };
+    store = runStoreReducer(store, { type: "SYNC_FROM_SAVE", updatedRun: syncedRun, summaryLabel: "Synced pt.dsv" });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].status).toBe("released");
+    expect(store.persisted.runs[0].lastSave?.hash).toBe("b".repeat(64));
+
+    store = runStoreReducer(store, { type: "UNDO" });
+    expect(store.persisted.runs[0].encounters["sinnoh-route-201"].status).toBe("party");
+    expect(store.persisted.runs[0].lastSave).toBeUndefined();
   });
 });

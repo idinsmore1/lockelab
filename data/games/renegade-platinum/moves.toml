@@ -24,9 +24,6 @@ pp = 15
 [barrier]
 pp = 20
 
-[bide]
-power = 1
-
 [bind]
 accuracy = 85
 
@@ -64,9 +61,6 @@ pp = 15
 [cotton-spore]
 accuracy = 100
 
-[counter]
-power = 1
-
 [covet]
 power = 60
 pp = 25
@@ -78,9 +72,6 @@ accuracy = 90
 [cross-poison]
 power = 90
 pp = 15
-
-[crush-grip]
-power = 1
 
 [curse]
 type = "ghost"
@@ -108,15 +99,9 @@ power = 130
 [dragon-pulse]
 power = 85
 
-[dragon-rage]
-power = 1
-
 [drain-punch]
 power = 75
 pp = 10
-
-[endeavor]
-power = 1
 
 [energy-ball]
 power = 90
@@ -131,21 +116,12 @@ power = 110
 power = 35
 accuracy = 85
 
-[fissure]
-power = 1
-
-[flail]
-power = 1
-
 [flame-wheel]
 power = 75
 pp = 15
 
 [flamethrower]
 power = 90
-
-[fling]
-power = 1
 
 [fly]
 power = 100
@@ -155,7 +131,7 @@ accuracy = 100
 priority = 2
 
 [frustration]
-power = 1
+power = 102
 
 [fury-cutter]
 power = 40
@@ -171,20 +147,11 @@ power = 75
 [glare]
 accuracy = 100
 
-[grass-knot]
-power = 1
-
 [growth]
 pp = 20
 
-[guillotine]
-power = 1
-
 [gunk-shot]
 accuracy = 80
-
-[gyro-ball]
-power = 1
 
 [heat-wave]
 power = 95
@@ -222,18 +189,9 @@ pp = 10
 [lick]
 power = 30
 
-[low-kick]
-power = 1
-
 [magma-storm]
 power = 100
 accuracy = 75
-
-[magnitude]
-power = 1
-
-[metal-burst]
-power = 1
 
 [meteor-mash]
 power = 90
@@ -245,23 +203,14 @@ pp = 5
 [minimize]
 pp = 10
 
-[mirror-coat]
-power = 1
-
 [moonlight]
 type = "fairy"
 
 [muddy-water]
 power = 90
 
-[natural-gift]
-power = 1
-
 [needle-arm]
 power = 90
-
-[night-shade]
-power = 1
 
 [outrage]
 pp = 10
@@ -291,24 +240,14 @@ pp = 15
 [power-gem]
 power = 80
 
-[present]
-power = 1
-
 [psycho-shift]
 accuracy = 100
 
 [psywave]
-power = 1
 accuracy = 100
 
-[punishment]
-power = 1
-
 [return]
-power = 1
-
-[reversal]
-power = 1
+power = 102
 
 [rock-blast]
 accuracy = 90
@@ -334,18 +273,12 @@ accuracy = 85
 [scary-face]
 accuracy = 100
 
-[seismic-toss]
-power = 1
-
 [shadow-claw]
 power = 80
 
 [shadow-punch]
 power = 80
 pp = 15
-
-[sheer-cold]
-power = 1
 
 [skull-bash]
 power = 130
@@ -364,12 +297,6 @@ power = 30
 [snore]
 power = 50
 
-[sonic-boom]
-power = 1
-
-[spit-up]
-power = 1
-
 [strength]
 power = 100
 short_effect = "Has a 10% chance to raise the user's Attack by one stage."
@@ -379,9 +306,6 @@ pp = 20
 
 [sucker-punch]
 power = 70
-
-[super-fang]
-power = 1
 
 [surf]
 power = 90
@@ -422,9 +346,6 @@ power = 90
 [toxic]
 accuracy = 90
 
-[trump-card]
-power = 1
-
 [uproar]
 power = 90
 
@@ -444,9 +365,6 @@ accuracy = 85
 
 [wrap]
 accuracy = 90
-
-[wring-out]
-power = 1
 
 [bulldoze]
 name = "Bulldoze"

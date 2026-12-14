@@ -1,3 +1,5 @@
+import type { PersistedRunsV1 } from "../types/run";
+
 function getStorage(): Storage | undefined {
   try {
     return typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
@@ -39,16 +41,27 @@ export function loadJson<T>(
   return parse(readWithLegacyMigration(key, legacyKey));
 }
 
-/** Safely serialize and write a value to `localStorage`, ignoring quota/security errors. */
-export function saveJson(key: string, value: unknown): boolean {
+/** Safely write a raw string to `localStorage`, ignoring quota/security errors. */
+export function saveRaw(key: string, raw: string): boolean {
   const storage = getStorage();
   if (!storage) return false;
   try {
-    storage.setItem(key, JSON.stringify(value));
+    storage.setItem(key, raw);
     return true;
   } catch {
     return false;
   }
+}
+
+/** Safely serialize and write a value to `localStorage`, ignoring quota/security errors. */
+export function saveJson(key: string, value: unknown): boolean {
+  let raw: string;
+  try {
+    raw = JSON.stringify(value);
+  } catch {
+    return false;
+  }
+  return saveRaw(key, raw);
 }
 
 /** Safely remove keys from `localStorage`, ignoring restricted-environment errors. */
@@ -62,4 +75,32 @@ export function removeStorageKeys(...keys: string[]): void {
       // Ignore storage errors in restricted environments
     }
   }
+}
+
+/** Safely list the `localStorage` keys that start with `prefix`. */
+export function listStorageKeys(prefix: string): string[] {
+  const storage = getStorage();
+  if (!storage) return [];
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key !== null && key.startsWith(prefix)) keys.push(key);
+    }
+    return keys;
+  } catch {
+    return [];
+  }
+}
+
+export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
+  JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
+
+export function downloadJsonFile(filename: string, json: string): void {
+  const url = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }

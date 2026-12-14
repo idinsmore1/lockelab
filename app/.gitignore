@@ -1,3 +1,10 @@
 
 # Wrangler local state
 .wrangler/
+
+# Local Worker credentials and frontend environment overrides
+.dev.vars*
+.env*
+!.env.example
+/wrangler.dev.generated.json
+/wrangler.test.generated.json

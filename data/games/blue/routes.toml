@@ -33,17 +33,6 @@ nearby = [
   { location_id = "kanto-route-22", direction = "West" },
   { location_id = "kanto-route-2", direction = "North" },
 ]
-trainer_ids = [
-  "tamer-1-viridian-gym",
-  "blackbelt-1-viridian-gym",
-  "cooltrainer-1-viridian-gym",
-  "cooltrainer-2-viridian-gym",
-  "blackbelt-2-viridian-gym",
-  "tamer-2-viridian-gym",
-  "cooltrainer-3-viridian-gym",
-  "blackbelt-3-viridian-gym",
-  "leader-giovanni",
-]
 
 [kanto-route-22]
 story_order = 5
@@ -55,9 +44,6 @@ trainer_ids = [
   "rival-1-charmander-r22",
   "rival-1-squirtle-r22",
   "rival-1-bulbasaur-r22",
-  "rival-6-charmander-r22",
-  "rival-6-squirtle-r22",
-  "rival-6-bulbasaur-r22",
 ]
 
 [kanto-route-2]
@@ -89,10 +75,6 @@ nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "viridian-forest", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
-]
-trainer_ids = [
-  "jr-trainer-pewter-gym",
-  "leader-brock",
 ]
 
 [kanto-route-3]
@@ -131,21 +113,6 @@ trainer_ids = [
   "rocket-3-mt-moon-b2f",
   "rocket-4-mt-moon-b2f",
   "super-nerd-2-mt-moon-1f",
-  "pokemaniac-1-mt-moon-1f",
-  "pokemaniac-2-mt-moon-b1f",
-  "jr-trainer-1-mt-moon-b1f",
-  "pokemaniac-3-mt-moon-b1f",
-  "hiker-1-mt-moon-b1f",
-  "hiker-2-mt-moon-b1f",
-  "hiker-3-mt-moon-1f",
-  "hiker-4-mt-moon-1f",
-  "hiker-5-mt-moon-1f",
-  "jr-trainer-2-mt-moon-b1f",
-  "hiker-6-mt-moon-b1f",
-  "pokemaniac-4-mt-moon-b1f",
-  "jr-trainer-3-mt-moon-1f",
-  "jr-trainer-4-mt-moon-1f",
-  "jr-trainer-5-mt-moon-1f",
 ]
 
 [kanto-route-4]
@@ -172,9 +139,6 @@ trainer_ids = [
   "rival-2-squirtle-cerulean",
   "rival-2-bulbasaur-cerulean",
   "rocket-cerulean-city",
-  "swimmer-cerulean-gym",
-  "jr-trainer-cerulean-gym",
-  "leader-misty",
 ]
 
 [kanto-route-24]
@@ -239,15 +203,6 @@ story_order = 17
 nearby = [
   { location_id = "kanto-route-6", direction = "North" },
   { location_id = "kanto-route-11", direction = "East" },
-]
-trainer_ids = [
-  "rival-3-charmander-ss-anne",
-  "rival-3-squirtle-ss-anne",
-  "rival-3-bulbasaur-ss-anne",
-  "sailor-vermilion-gym",
-  "rocker-vermilion-gym",
-  "gentleman-vermilion-gym",
-  "leader-lt-surge",
 ]
 
 [kanto-route-11]
@@ -314,6 +269,23 @@ story_order = 22
 nearby = [
   { location_id = "kanto-route-10", direction = "North" },
   { location_id = "lavender-town", direction = "South" },
+]
+trainer_ids = [
+  "pokemaniac-1-mt-moon-1f",
+  "pokemaniac-2-mt-moon-b1f",
+  "jr-trainer-1-mt-moon-b1f",
+  "pokemaniac-3-mt-moon-b1f",
+  "hiker-1-mt-moon-b1f",
+  "hiker-2-mt-moon-b1f",
+  "hiker-3-mt-moon-1f",
+  "hiker-4-mt-moon-1f",
+  "hiker-5-mt-moon-1f",
+  "jr-trainer-2-mt-moon-b1f",
+  "hiker-6-mt-moon-b1f",
+  "pokemaniac-4-mt-moon-b1f",
+  "jr-trainer-3-mt-moon-1f",
+  "jr-trainer-4-mt-moon-1f",
+  "jr-trainer-5-mt-moon-1f",
 ]
 
 [lavender-town]
@@ -386,18 +358,6 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
-trainer_ids = [
-  "rocket-1-game-corner",
-  "giovanni-1-rocket-hideout",
-  "lass-1-celadon-gym",
-  "beauty-1-celadon-gym",
-  "beauty-2-celadon-gym",
-  "jr-trainer-1-celadon-gym",
-  "beauty-3-celadon-gym",
-  "cooltrainer-1-celadon-gym",
-  "lass-2-celadon-gym",
-  "leader-erika",
-]
 
 [saffron-city]
 story_order = 28
@@ -406,24 +366,6 @@ nearby = [
   { location_id = "kanto-route-6", direction = "South" },
   { location_id = "kanto-route-7", direction = "West" },
   { location_id = "kanto-route-8", direction = "East" },
-]
-trainer_ids = [
-  "black-belt-1-fighting-dojo",
-  "black-belt-2-fighting-dojo",
-  "black-belt-3-fighting-dojo",
-  "black-belt-4-fighting-dojo",
-  "rival-5-charmander-silph-co",
-  "rival-5-squirtle-silph-co",
-  "rival-5-bulbasaur-silph-co",
-  "giovanni-2-silph-co",
-  "psychic-se-saffron-gym",
-  "psychic-e-saffron-gym",
-  "psychic-ne-saffron-gym",
-  "channeler-sw-saffron-gym",
-  "channeler-w-saffron-gym",
-  "channeler-n-saffron-gym",
-  "psychic-nw-saffron-gym",
-  "leader-sabrina",
 ]
 
 [kanto-route-16]
@@ -551,15 +493,6 @@ nearby = [
   { location_id = "kanto-safari-zone", direction = "North" },
   { location_id = "kanto-sea-route-19", direction = "South" },
 ]
-trainer_ids = [
-  "juggler-1-fuchsia-gym",
-  "juggler-2-fuchsia-gym",
-  "juggler-3-fuchsia-gym",
-  "tamer-1-fuchsia-gym",
-  "tamer-2-fuchsia-gym",
-  "juggler-4-fuchsia-gym",
-  "leader-koga",
-]
 
 [kanto-safari-zone]
 story_order = 37
@@ -624,16 +557,6 @@ nearby = [
   { location_id = "kanto-sea-route-20", direction = "East" },
   { location_id = "kanto-sea-route-21", direction = "North" },
   { location_id = "pokemon-mansion", direction = "West" },
-]
-trainer_ids = [
-  "burglar-1-cinnabar-gym",
-  "super-nerd-1-cinnabar-gym",
-  "super-nerd-2-cinnabar-gym",
-  "burglar-2-cinnabar-gym",
-  "super-nerd-3-cinnabar-gym",
-  "burglar-3-cinnabar-gym",
-  "super-nerd-4-cinnabar-gym",
-  "leader-blaine",
 ]
 
 [pokemon-mansion]
@@ -738,12 +661,16 @@ trainer_ids = [
   "gentleman-3-ss-anne-2f",
   "gentleman-4-ss-anne-2f",
   "lass-2-ss-anne-2f",
+  "rival-3-charmander-ss-anne",
+  "rival-3-squirtle-ss-anne",
+  "rival-3-bulbasaur-ss-anne",
 ]
 
 [rocket-hideout]
 name = "Rocket Hideout"
 is_encounter_area = false
 trainer_ids = [
+  "rocket-1-game-corner",
   "rocket-1-rh-b1f",
   "rocket-2-rh-b1f",
   "rocket-3-rh-b2f",
@@ -755,6 +682,7 @@ trainer_ids = [
   "rocket-9-rh-b4f",
   "rocket-10-rh-b4f",
   "rocket-11-rh-b1f",
+  "giovanni-1-rocket-hideout",
 ]
 
 [silph-co]
@@ -788,4 +716,124 @@ trainer_ids = [
   "rocket-15-siph-co-10f",
   "rocket-16-siph-co-11f",
   "rocket-17-siph-co-11f",
+  "rival-5-charmander-silph-co",
+  "rival-5-squirtle-silph-co",
+  "rival-5-bulbasaur-silph-co",
+  "giovanni-2-silph-co",
+]
+
+[pewter-gym]
+name = "Pewter Gym"
+is_encounter_area = false
+trainer_ids = [
+  "jr-trainer-pewter-gym",
+  "leader-brock",
+]
+
+[cerulean-gym]
+name = "Cerulean Gym"
+is_encounter_area = false
+trainer_ids = [
+  "swimmer-cerulean-gym",
+  "jr-trainer-cerulean-gym",
+  "leader-misty",
+]
+
+[vermilion-gym]
+name = "Vermilion Gym"
+is_encounter_area = false
+trainer_ids = [
+  "sailor-vermilion-gym",
+  "rocker-vermilion-gym",
+  "gentleman-vermilion-gym",
+  "leader-lt-surge",
+]
+
+[celadon-gym]
+name = "Celadon Gym"
+is_encounter_area = false
+trainer_ids = [
+  "lass-1-celadon-gym",
+  "beauty-1-celadon-gym",
+  "beauty-2-celadon-gym",
+  "jr-trainer-1-celadon-gym",
+  "beauty-3-celadon-gym",
+  "cooltrainer-1-celadon-gym",
+  "lass-2-celadon-gym",
+  "leader-erika",
+]
+
+[fuchsia-gym]
+name = "Fuchsia Gym"
+is_encounter_area = false
+trainer_ids = [
+  "juggler-1-fuchsia-gym",
+  "juggler-2-fuchsia-gym",
+  "juggler-3-fuchsia-gym",
+  "tamer-1-fuchsia-gym",
+  "tamer-2-fuchsia-gym",
+  "juggler-4-fuchsia-gym",
+  "leader-koga",
+]
+
+[saffron-gym]
+name = "Saffron Gym"
+is_encounter_area = false
+trainer_ids = [
+  "psychic-se-saffron-gym",
+  "psychic-e-saffron-gym",
+  "psychic-ne-saffron-gym",
+  "channeler-sw-saffron-gym",
+  "channeler-w-saffron-gym",
+  "channeler-n-saffron-gym",
+  "psychic-nw-saffron-gym",
+  "leader-sabrina",
+]
+
+[cinnabar-gym]
+name = "Cinnabar Gym"
+is_encounter_area = false
+trainer_ids = [
+  "burglar-1-cinnabar-gym",
+  "super-nerd-1-cinnabar-gym",
+  "super-nerd-2-cinnabar-gym",
+  "burglar-2-cinnabar-gym",
+  "super-nerd-3-cinnabar-gym",
+  "burglar-3-cinnabar-gym",
+  "super-nerd-4-cinnabar-gym",
+  "leader-blaine",
+]
+
+[viridian-gym]
+name = "Viridian Gym"
+is_encounter_area = false
+trainer_ids = [
+  "tamer-1-viridian-gym",
+  "blackbelt-1-viridian-gym",
+  "cooltrainer-1-viridian-gym",
+  "cooltrainer-2-viridian-gym",
+  "blackbelt-2-viridian-gym",
+  "tamer-2-viridian-gym",
+  "cooltrainer-3-viridian-gym",
+  "blackbelt-3-viridian-gym",
+  "leader-giovanni",
+]
+
+[fighting-dojo]
+name = "Fighting Dojo"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-1-fighting-dojo",
+  "black-belt-2-fighting-dojo",
+  "black-belt-3-fighting-dojo",
+  "black-belt-4-fighting-dojo",
+]
+
+[kanto-route-22-rematch]
+name = "Route 22 (Pre-League)"
+is_encounter_area = false
+trainer_ids = [
+  "rival-6-charmander-r22",
+  "rival-6-squirtle-r22",
+  "rival-6-bulbasaur-r22",
 ]

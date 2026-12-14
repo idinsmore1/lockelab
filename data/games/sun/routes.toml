@@ -27,8 +27,13 @@ trainer_ids = [
   "rival-hau-1-litten",
   "rival-hau-1-popplio",
   "rival-hau-1-rowlet",
+]
+
+[iki-town-grand-trial]
+name = "Iki Town (Grand Trial)"
+is_encounter_area = false
+trainer_ids = [
   "kahuna-hala",
-  "glaceon-user-rea",
 ]
 
 [alola-route-1]
@@ -44,9 +49,6 @@ trainer_ids = [
   "preschooler-oliver",
   "youngster-kevin",
   "lass-madison",
-  "principal-asuka",
-  "vaporeon-user-polly",
-  "youngster-kai",
 ]
 
 [hauoli-city]
@@ -58,11 +60,6 @@ nearby = [
   { location_id = "melemele-sea", direction = "South" },
 ]
 trainer_ids = [
-  "youth-athlete-hiromi",
-  "preschooler-mia",
-  "youngster-joey",
-  "rising-star-joseph",
-  "teacher-emily",
   "grunt-hauoli-city",
   "captain-ilima-litten",
   "captain-ilima-popplio",
@@ -70,6 +67,24 @@ trainer_ids = [
   "rival-hau-2-litten",
   "rival-hau-2-popplio",
   "rival-hau-2-rowlet",
+]
+
+[trainers-school]
+name = "Trainers' School"
+is_encounter_area = false
+trainer_ids = [
+  "youth-athlete-hiromi",
+  "preschooler-mia",
+  "youngster-joey",
+  "rising-star-joseph",
+  "teacher-emily",
+  "captain-ilima-2-trainer-school",
+]
+
+[battle-buffet]
+name = "Battle Buffet"
+is_encounter_area = false
+trainer_ids = [
   "ace-trainer-tori",
   "beauty-carolyn",
   "black-belt-walter-1",
@@ -86,6 +101,8 @@ trainer_ids = [
   "preschooler-hannah",
   "sightseer-amy",
   "sightseer-george",
+  "youngster-kai",
+  "rising-star-kainoa",
 ]
 
 [alola-route-2]
@@ -113,9 +130,6 @@ trainer_ids = [
 [hauoli-cemetery]
 story_order = 6
 nearby = [{ location_id = "alola-route-2", direction = "West" }]
-trainer_ids = [
-  "umbreon-user-braiden",
-]
 
 [berry-fields]
 story_order = 7
@@ -200,8 +214,6 @@ nearby = [
 trainer_ids = [
   "dexio-1-heahea-city",
   "sina-1-heahea-city",
-  "flareon-user-chad",
-  "game-freak-morimoto",
 ]
 
 [alola-route-4]
@@ -301,7 +313,6 @@ nearby = [
 ]
 trainer_ids = [
   "captain-kiawe",
-  "eevee-user-kagetora",
 ]
 
 [alola-route-7]
@@ -440,7 +451,6 @@ trainer_ids = [
   "swimmer-alicia",
   "swimmer-logan",
   "golf-buddies-tara-tina",
-  "leafeon-user-linnea",
 ]
 
 [malie-city]
@@ -458,13 +468,18 @@ trainer_ids = [
   "sightseer-mitch",
   "preschooler-ailey",
   "sightseer-akali",
-  "kahuna-nanu",
   "ace-trainer-chase",
   "janitor-melvin",
   "janitor-shawn",
-  "jolteon-user-jane",
   "rising-star-elijah",
   "rising-star-sean",
+]
+
+[malie-city-grand-trial]
+name = "Malie City (Grand Trial)"
+is_encounter_area = false
+trainer_ids = [
+  "kahuna-nanu",
 ]
 
 [malie-garden]
@@ -538,7 +553,6 @@ story_order = 40
 nearby = [{ location_id = "alola-route-12", direction = "South" }]
 trainer_ids = [
   "office-worker-shane",
-  "espeon-user-ishaan",
   "trial-guide-katrina",
 ]
 
@@ -655,6 +669,12 @@ trainer_ids = [
   "grunt-double-po-town",
   "grunt-3-po-town",
   "grunt-4-po-town",
+]
+
+[shady-house]
+name = "Shady House"
+is_encounter_area = false
+trainer_ids = [
   "grunt-1-shady-house",
   "grunt-2-shady-house",
   "grunt-3-shady-house",
@@ -705,7 +725,6 @@ nearby = [
 ]
 trainer_ids = [
   "sightseer-marcus",
-  "sylveon-user-kira",
 ]
 
 [poni-wilds]
@@ -765,7 +784,6 @@ nearby = [
   { location_id = "altar-of-the-sunne", direction = "North" },
 ]
 trainer_ids = [
-  "kahuna-hapu",
   "veteran-harry",
   "backpacker-perdy",
   "ace-trainer-aimee-kent",
@@ -782,6 +800,13 @@ trainer_ids = [
   "veteran-eric",
   "totem-kommo-os-trial",
   "totem-kommo-o",
+]
+
+[poni-grand-trial]
+name = "Poni Island (Grand Trial)"
+is_encounter_area = false
+trainer_ids = [
+  "kahuna-hapu",
 ]
 
 [altar-of-the-sunne]
@@ -828,6 +853,12 @@ trainer_ids = [
   "elite-four-kahili",
   "elite-four-olivia",
   "champion-kukui",
+]
+
+[alola-title-defense]
+name = "Pokémon League (Title Defense)"
+is_encounter_area = false
+trainer_ids = [
   "youngster-tristan",
 ]
 
@@ -903,7 +934,6 @@ trainer_ids = [
   "black-belt-tracy",
   "punk-girl-marie",
   "punk-guy-troy",
-  "rising-star-kainoa",
   "scientist-kyle",
   "veteran-leon",
   "veteran-nobuko",
@@ -926,13 +956,31 @@ is_encounter_area = false
 [jubilife-city]
 name = "Jubilife City"
 is_encounter_area = false
-trainer_ids = [
-  "black-belt-duane",
-]
 
 [striaton-city]
 name = "Striaton City"
 is_encounter_area = false
+
+[alola-eevee-users]
+name = "Eevee Users (Post-Game)"
+is_encounter_area = false
 trainer_ids = [
-  "captain-ilima-2-trainer-school",
+  "glaceon-user-rea",
+  "vaporeon-user-polly",
+  "umbreon-user-braiden",
+  "flareon-user-chad",
+  "eevee-user-kagetora",
+  "leafeon-user-linnea",
+  "jolteon-user-jane",
+  "espeon-user-ishaan",
+  "sylveon-user-kira",
+]
+
+[alola-postgame-battles]
+name = "Alola Post-Game Battles"
+is_encounter_area = false
+trainer_ids = [
+  "black-belt-duane",
+  "principal-asuka",
+  "game-freak-morimoto",
 ]

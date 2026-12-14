@@ -2,11 +2,107 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Deployed at https://lockelab.<your-subdomain>.workers.dev
   "name": "lockelab",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-11-30",
-  // Static assets only: no Worker script is needed.
+  // Static assets stay at the top level and are uploaded with both production and preview deploys.
+  // Requests under /api/* always run the Worker first and never fall back to index.html.
   "assets": {
     "directory": "./dist",
-    // Unknown paths fall back to index.html so client-side routes work.
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    // Unknown non-API paths fall back to index.html so client-side routes work.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Account-wide namespace IDs. The deploy generator assigns separate preview IDs.
+  "ratelimits": [
+    { "name": "API_IP_LIMIT", "namespace_id": "705101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "ACCOUNT_WRITE_LIMIT", "namespace_id": "705102", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // Production cloud feature flags remain disabled until Phase 10 release checks pass.
+  "vars": {
+    "CLOUD_ENABLED": "false",
+    "WRITES_ENABLED": "false",
+    "BACKUPS_ENABLED": "false"
+  },
+  // Production D1 databases: separate storage and migrations for tracker data vs backups.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lockelab-db",
+      "migrations_dir": "./migrations"
+    },
+    {
+      "binding": "BACKUPS",
+      "database_name": "lockelab-backups",
+      "migrations_dir": "./backup-migrations"
+    }
+  ],
+  // Hourly bounded cleanup batches for expired 7-day soft-deleted runs and pending purges.
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  // Branch previews (`wrangler preview --name <branch>`).
+  // Bound exclusively to preview D1 databases so previews can never write production data.
+  "previews": {
+    "vars": {
+      "CLOUD_ENABLED": "false",
+      "WRITES_ENABLED": "false",
+      "BACKUPS_ENABLED": "false"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "lockelab-db-preview",
+        "database_id": "2b56f99f-2a56-4c78-b14c-bd8619b61c3c",
+        "migrations_dir": "./migrations"
+      },
+      {
+        "binding": "BACKUPS",
+        "database_name": "lockelab-backups-preview",
+        "database_id": "6e65e6f2-f11c-4486-befd-da2ea8d32848",
+        "migrations_dir": "./backup-migrations"
+      }
+    ]
+  },
+  // Named preview environment used by `wrangler d1 migrations apply <DB> --remote --env preview`.
+  "env": {
+    // The deployment generator uses these same bindings for the named test Preview.
+    "test": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "lockelab-db-test",
+          "database_id": "18de06a8-67d5-4803-b952-bd0f76a434d4",
+          "migrations_dir": "./migrations"
+        },
+        {
+          "binding": "BACKUPS",
+          "database_name": "lockelab-backups-test",
+          "database_id": "d51f4d6d-52da-4e6c-818d-470c08342ff4",
+          "migrations_dir": "./backup-migrations"
+        }
+      ]
+    },
+    "preview": {
+      "vars": {
+        "CLOUD_ENABLED": "false",
+        "WRITES_ENABLED": "false",
+        "BACKUPS_ENABLED": "false"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "lockelab-db-preview",
+          "database_id": "2b56f99f-2a56-4c78-b14c-bd8619b61c3c",
+          "migrations_dir": "./migrations"
+        },
+        {
+          "binding": "BACKUPS",
+          "database_name": "lockelab-backups-preview",
+          "database_id": "6e65e6f2-f11c-4486-befd-da2ea8d32848",
+          "migrations_dir": "./backup-migrations"
+        }
+      ]
+    }
   }
 }

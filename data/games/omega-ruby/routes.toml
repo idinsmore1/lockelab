@@ -67,13 +67,6 @@ nearby = [
   { location_id = "hoenn-route-102", direction = "East" },
   { location_id = "hoenn-route-104", direction = "West" },
 ]
-trainer_ids = [
-  "ace-trainer-mary",
-  "ace-trainer-george",
-  "ace-trainer-burke",
-  "leader-norman",
-]
-
 [hoenn-route-104]
 name = "Route 104"
 story_order = 8
@@ -101,11 +94,6 @@ nearby = [
   { location_id = "hoenn-route-116", direction = "East" },
   { location_id = "hoenn-route-115", direction = "North" },
 ]
-trainer_ids = [
-  "schoolkid-georgia",
-  "leader-roxanne",
-]
-
 [hoenn-route-116]
 name = "Route 116"
 story_order = 11
@@ -137,13 +125,6 @@ nearby = [
   { location_id = "hoenn-route-106", direction = "North" },
   { location_id = "hoenn-route-107", direction = "East" },
 ]
-trainer_ids = [
-  "battle-girl-laura",
-  "hideki",
-  "battle-girl-tessa",
-  "leader-brawly",
-]
-
 [granite-cave]
 name = "Granite Cave"
 story_order = 14
@@ -166,12 +147,9 @@ nearby = [
   { location_id = "hoenn-route-134", direction = "East" },
 ]
 trainer_ids = [
-  "m-grunt-1-museum",
-  "m-grunt-2-museum",
   "m-grunt-1-slateport-harbor",
   "m-grunt-2-slateport-harbor",
 ]
-
 [hoenn-route-110]
 name = "Route 110"
 story_order = 17
@@ -199,12 +177,7 @@ nearby = [
 ]
 trainer_ids = [
   "wally-1-mauville",
-  "guitarist-kirk",
-  "youngster-ben",
-  "guitarist-shawn",
-  "leader-wattson",
 ]
-
 [hoenn-route-117]
 name = "Route 117"
 story_order = 19
@@ -314,11 +287,6 @@ nearby = [
 story_order = 30
 is_encounter_area = false
 nearby = [{ location_id = "hoenn-route-112", direction = "East" }]
-trainer_ids = [
-  "kindler-andy",
-  "leader-flannery",
-]
-
 [hoenn-route-118]
 name = "Route 118"
 story_order = 31
@@ -342,12 +310,10 @@ nearby = [
   { location_id = "fortree-city", direction = "North" },
 ]
 trainer_ids = [
-  "tabitha-2-weather-institute",
   "rival-3-mudkip-r119",
   "rival-3-treecko-r119",
   "rival-3-torchic-r119",
 ]
-
 [fortree-city]
 name = "Fortree City"
 story_order = 34
@@ -356,10 +322,6 @@ nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
-trainer_ids = [
-  "leader-winona",
-]
-
 [hoenn-route-120]
 story_order = 35
 nearby = [
@@ -437,10 +399,6 @@ nearby = [
   { location_id = "hoenn-route-125", direction = "North" },
   { location_id = "hoenn-route-127", direction = "South" },
 ]
-trainer_ids = [
-  "leader-tate-and-liza",
-]
-
 [hoenn-route-125]
 name = "Route 125"
 story_order = 43
@@ -496,10 +454,6 @@ nearby = [
   { location_id = "hoenn-route-126", direction = "Exit" },
   { location_id = "cave-of-origin", direction = "North" },
 ]
-trainer_ids = [
-  "leader-wallace",
-]
-
 [cave-of-origin]
 story_order = 50
 nearby = [{ location_id = "sootopolis-city", direction = "Exit" }]
@@ -683,8 +637,8 @@ is_encounter_area = false
 trainer_ids = [
   "m-grunt-1-weather-institute",
   "m-grunt-2-weather-institute",
+  "tabitha-2-weather-institute",
 ]
-
 [magma-hideout]
 name = "Magma Hideout"
 is_encounter_area = false
@@ -692,4 +646,79 @@ trainer_ids = [
   "m-grunt-1-magma-hideout",
   "m-grunt-2-magma-hideout",
   "m-grunt-3-magma-hideout",
+]
+
+[rustboro-gym]
+name = "Rustboro Gym"
+is_encounter_area = false
+trainer_ids = [
+  "schoolkid-georgia",
+  "leader-roxanne",
+]
+
+[dewford-gym]
+name = "Dewford Gym"
+is_encounter_area = false
+trainer_ids = [
+  "battle-girl-laura",
+  "hideki",
+  "battle-girl-tessa",
+  "leader-brawly",
+]
+
+[mauville-gym]
+name = "Mauville Gym"
+is_encounter_area = false
+trainer_ids = [
+  "guitarist-kirk",
+  "youngster-ben",
+  "guitarist-shawn",
+  "leader-wattson",
+]
+
+[lavaridge-gym]
+name = "Lavaridge Gym"
+is_encounter_area = false
+trainer_ids = [
+  "kindler-andy",
+  "leader-flannery",
+]
+
+[petalburg-gym]
+name = "Petalburg Gym"
+is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-mary",
+  "ace-trainer-george",
+  "ace-trainer-burke",
+  "leader-norman",
+]
+
+[fortree-gym]
+name = "Fortree Gym"
+is_encounter_area = false
+trainer_ids = [
+  "leader-winona",
+]
+
+[mossdeep-gym]
+name = "Mossdeep Gym"
+is_encounter_area = false
+trainer_ids = [
+  "leader-tate-and-liza",
+]
+
+[sootopolis-gym]
+name = "Sootopolis Gym"
+is_encounter_area = false
+trainer_ids = [
+  "leader-wallace",
+]
+
+[slateport-oceanic-museum]
+name = "Oceanic Museum"
+is_encounter_area = false
+trainer_ids = [
+  "m-grunt-1-museum",
+  "m-grunt-2-museum",
 ]

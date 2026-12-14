@@ -27,7 +27,6 @@ export type DarkThemeId =
 export type ThemeId = LightThemeId | DarkThemeId;
 export type AccentId = "default" | "indigo" | "crimson" | "emerald" | "amber" | "violet" | "sky";
 export type UiDensity = "comfortable" | "compact";
-export type RunLayoutMode = "stacked" | "parallel";
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -50,8 +49,6 @@ export interface UserSettingsV1 {
   theme: ThemeId;
   accent: AccentId;
   density: UiDensity;
-  runLayout: RunLayoutMode;
-  unifiedRunTab: boolean;
   followSystem: boolean;
   showLeagueBosses: boolean;
   showStoryBattles: boolean;
@@ -102,8 +99,6 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   theme: "classic",
   accent: "default",
   density: "comfortable",
-  runLayout: "parallel",
-  unifiedRunTab: false,
   followSystem: false,
   showLeagueBosses: false,
   showStoryBattles: false,
@@ -124,11 +119,6 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
       theme: typeof p.theme === "string" && VALID_THEMES.has(p.theme) ? (p.theme as ThemeId) : DEFAULT_SETTINGS.theme,
       accent: typeof p.accent === "string" && VALID_ACCENTS.has(p.accent) ? (p.accent as AccentId) : DEFAULT_SETTINGS.accent,
       density: p.density === "compact" ? "compact" : "comfortable",
-      runLayout: p.runLayout === "stacked" ? "stacked" : "parallel",
-      unifiedRunTab:
-        typeof p.unifiedRunTab === "boolean"
-          ? p.unifiedRunTab
-          : DEFAULT_SETTINGS.unifiedRunTab,
       followSystem: Boolean(p.followSystem),
       showLeagueBosses: Boolean(p.showLeagueBosses),
       showStoryBattles: Boolean(p.showStoryBattles),
@@ -183,8 +173,6 @@ interface SettingsContextValue {
   setTheme: (theme: ThemeId) => void;
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
-  setRunLayout: (runLayout: RunLayoutMode) => void;
-  setUnifiedRunTab: (unifiedRunTab: boolean) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
@@ -232,8 +220,6 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setTheme: (theme: ThemeId) => setSettings((prev) => ({ ...prev, theme, followSystem: false })),
       setAccent: setField("accent"),
       setDensity: setField("density"),
-      setRunLayout: setField("runLayout"),
-      setUnifiedRunTab: setField("unifiedRunTab"),
       setFollowSystem: setField("followSystem"),
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),

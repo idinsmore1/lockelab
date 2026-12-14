@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
+import { useEffect, useState, type CSSProperties, type ReactElement, type SyntheticEvent } from "react";
 import {
   getBossVsSpriteUrls,
   getDualTrainerSpriteUrls,
@@ -7,6 +7,7 @@ import {
   type PokemonSpriteUrls,
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
+import { trimAndCenterSquareSprite, type TrimmedSpriteResult } from "./PokemonSprite";
 
 type SpriteGameMeta = Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>;
 
@@ -31,12 +32,20 @@ const SPECIALTY_FRAME_CLASSES: Record<string, string> = {
   fairy: "border-pink-200 bg-gradient-to-b from-pink-50 to-fuchsia-100/70",
 };
 
+const trimmedTrainerSpriteCache = new Map<string, TrimmedSpriteResult>();
+const noCorsHosts = new Set<string>();
+
+function getHost(url: string): string | null {
+  try { return new URL(url).host; } catch { return null; }
+}
+
 function SpriteImg({
   urls,
   alt = "",
   ariaHidden,
   width,
   height,
+  cropToCenter = false,
   className,
   style,
 }: {
@@ -45,28 +54,79 @@ function SpriteImg({
   ariaHidden?: boolean;
   width?: number;
   height?: number;
+  cropToCenter?: boolean;
   className: string;
   style?: CSSProperties;
 }): ReactElement | null {
-  const [src, setSrc] = useState(urls.primary);
+  const [rawUrl, setRawUrl] = useState(urls.primary);
+  const [useCors, setUseCors] = useState(() => {
+    if (!cropToCenter) return false;
+    const host = getHost(urls.primary);
+    return !host || !noCorsHosts.has(host);
+  });
+  const [trimmed, setTrimmed] = useState<TrimmedSpriteResult | null>(
+    () => (cropToCenter ? trimmedTrainerSpriteCache.get(urls.primary) ?? null : null),
+  );
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setSrc(urls.primary);
+    setRawUrl(urls.primary);
+    const host = getHost(urls.primary);
+    setUseCors(cropToCenter && (!host || !noCorsHosts.has(host)));
+    setTrimmed(cropToCenter ? trimmedTrainerSpriteCache.get(urls.primary) ?? null : null);
     setFailed(false);
-  }, [urls.primary]);
+  }, [urls.primary, cropToCenter]);
 
   if (failed) return null;
+
+  const displaySrc = trimmed?.src ?? rawUrl;
+
+  const handleLoad = (e: SyntheticEvent<HTMLImageElement>): void => {
+    if (!cropToCenter || !useCors || displaySrc.startsWith("data:")) return;
+    if (trimmedTrainerSpriteCache.has(rawUrl)) {
+      const cached = trimmedTrainerSpriteCache.get(rawUrl)!;
+      if (trimmed?.src !== cached.src) setTrimmed(cached);
+      return;
+    }
+    const img = e.currentTarget;
+    const result = trimAndCenterSquareSprite(img, 0.7) ?? {
+      src: rawUrl,
+      width: img.naturalWidth || 80,
+      height: img.naturalHeight || 80,
+    };
+    trimmedTrainerSpriteCache.set(rawUrl, result);
+    setTrimmed(result);
+  };
+
+  const handleError = (): void => {
+    if (useCors) {
+      const host = getHost(rawUrl);
+      if (host) noCorsHosts.add(host);
+      setUseCors(false);
+      return;
+    }
+    if (rawUrl !== urls.fallback) {
+      const host = getHost(urls.fallback);
+      setRawUrl(urls.fallback);
+      setUseCors(cropToCenter && (!host || !noCorsHosts.has(host)));
+      setTrimmed(cropToCenter ? trimmedTrainerSpriteCache.get(urls.fallback) ?? null : null);
+      return;
+    }
+    setFailed(true);
+  };
+
   return (
     <img
-      src={src}
+      src={displaySrc}
+      crossOrigin={useCors && !displaySrc.startsWith("data:") ? "anonymous" : undefined}
       alt={alt}
       aria-hidden={ariaHidden}
       width={width}
       height={height}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => (src !== urls.fallback ? setSrc(urls.fallback) : setFailed(true))}
+      onLoad={handleLoad}
+      onError={handleError}
       className={className}
       style={{ imageRendering: "pixelated", ...style }}
     />
@@ -110,7 +170,7 @@ export function TrainerSprite({ meta, trainer, size = 88, className = "" }: Trai
       style={size ? { width: size, height: size } : undefined}
       className={`relative shrink-0 overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
     >
-      <SpriteImg urls={urls} alt={alt} width={size ?? 116} height={size ?? 116} className="h-full w-full object-contain object-bottom p-1" />
+      <SpriteImg urls={urls} alt={alt} width={size ?? 116} height={size ?? 116} cropToCenter className="h-full w-full object-contain object-center p-1" />
     </div>
   );
 }

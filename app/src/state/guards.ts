@@ -13,3 +13,11 @@ export const isOptNullStr = (v: unknown): v is string | null | undefined =>
 
 export const isStrArr = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string");
+
+/**
+ * True when `v` is a string that cannot resolve to an inherited `Object.prototype` member
+ * (e.g. "constructor", "__proto__", "toString") when used to index a plain-object lookup map
+ * such as `bundle.pokemon[slug]` or `run.encounters[id]`.
+ */
+export const isSafeKey = (v: unknown): v is string =>
+  typeof v === "string" && !(v in Object.prototype);

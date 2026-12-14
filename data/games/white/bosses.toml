@@ -5,7 +5,7 @@
 [leader-striaton]
 name = "Cilan / Chili / Cress"
 trainer_class = "Gym Leader"
-location_id = "striaton-city"
+location_id = "striaton-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -29,7 +29,7 @@ moves = ["vine-whip", "work-up"]
 [leader-lenora]
 name = "Lenora"
 trainer_class = "Gym Leader"
-location_id = "nacrene-city"
+location_id = "nacrene-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -54,7 +54,7 @@ moves = ["retaliate", "crunch", "hypnosis", "leer"]
 [leader-burgh]
 name = "Burgh"
 trainer_class = "Gym Leader"
-location_id = "castelia-city"
+location_id = "castelia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -85,7 +85,7 @@ moves = ["razor-leaf", "struggle-bug", "string-shot", "protect"]
 [leader-elesa]
 name = "Elesa"
 trainer_class = "Gym Leader"
-location_id = "nimbasa-city"
+location_id = "nimbasa-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -116,7 +116,7 @@ moves = ["volt-switch", "spark", "flame-charge", "quick-attack"]
 [leader-clay]
 name = "Clay"
 trainer_class = "Gym Leader"
-location_id = "driftveil-city"
+location_id = "driftveil-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -147,7 +147,7 @@ moves = ["bulldoze", "rock-slide", "slash", "hone-claws"]
 [leader-skyla]
 name = "Skyla"
 trainer_class = "Gym Leader"
-location_id = "mistralton-city"
+location_id = "mistralton-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -178,7 +178,7 @@ moves = ["air-slash", "bubble-beam", "aqua-ring", "aerial-ace"]
 [leader-brycen]
 name = "Brycen"
 trainer_class = "Gym Leader"
-location_id = "icirrus-city"
+location_id = "icirrus-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -209,7 +209,7 @@ moves = ["icicle-crash", "brine", "slash", "swagger"]
 [leader-iris]
 name = "Iris"
 trainer_class = "Gym Leader"
-location_id = "opelucid-city"
+location_id = "opelucid-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8

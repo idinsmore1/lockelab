@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GameBundleV2 } from "../types/bundle.ts";
+import { formatBossCardTitle } from "../components/BossesSection.tsx";
+import type { GameBundle, GameBundleV2, TrainerEntry } from "../types/bundle.ts";
 import type { EncounterRecord, TrainerProgress } from "../types/run.ts";
 import {
   buildDerivedDexIndex,
@@ -182,7 +183,7 @@ describe("starter-dependent rival trainer filtering", () => {
   it("formats clean trainer display names with trainer class and without starter qualifiers", () => {
     expect(
       formatTrainerDisplayName(platinumBundle.trainers["rival-2-chimchar-r203"]),
-    ).toBe("Rival");
+    ).toBe("Barry");
     expect(
       formatTrainerDisplayName({ name: "Michael", trainer_class: "Youngster" }),
     ).toBe("Youngster Michael");
@@ -490,9 +491,19 @@ describe("getTrainerRouteQueue", () => {
     });
 
     const oreburghQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-roark");
-    expect(oreburghQueue?.title).toBe("Oreburgh City");
+    expect(oreburghQueue?.title).toBe("Oreburgh Gym");
     expect(oreburghQueue?.trainerIds).toContain("leader-roark");
     expect(oreburghQueue?.trainerIds.length).toBeGreaterThan(1);
+
+    const veilstoneGymQueue = getTrainerRouteQueue(platinumBundle, dex, run, "leader-maylene");
+    expect(veilstoneGymQueue?.title).toBe("Veilstone Gym");
+    expect(veilstoneGymQueue?.trainerIds).toHaveLength(5);
+    expect(veilstoneGymQueue?.trainerIds).not.toContain("cyrus-2-tghq");
+
+    const galacticHqQueue = getTrainerRouteQueue(platinumBundle, dex, run, "cyrus-2-tghq");
+    expect(galacticHqQueue?.title).toBe("Team Galactic HQ");
+    expect(galacticHqQueue?.trainerIds).toContain("saturn-2-tghq");
+    expect(galacticHqQueue?.trainerIds).not.toContain("leader-maylene");
 
     const e4Queue = getTrainerRouteQueue(platinumBundle, dex, run, "elite-four-aaron");
     expect(e4Queue?.title).toBe("Elite Four & Champion");
@@ -811,5 +822,411 @@ describe("decodeGameBundle v2 & lazy DerivedDexIndex", () => {
     expect(idx.pokemonByMove.flamethrower).toEqual([{ pokemonSlug: "starly", methods: ["machine"] }]);
     expect(idx.trainersByHeldItem.leftovers).toEqual(["rival-1"]);
     expect(idx.pokemonLocations.starly[0].locationId).toBe("route-201");
+  });
+});
+
+describe("ROM hack trainer display names, boss card titles, multi-gen starters, shared badges, and sprites", () => {
+  const makeTrainer = (overrides: Partial<TrainerEntry>): TrainerEntry => ({
+    name: "Trainer",
+    trainer_class: "",
+    location_id: null,
+    battle_format: "singles",
+    is_boss: false,
+    boss_category: null,
+    boss_order: null,
+    story_order: null,
+    badge_number: null,
+    level_cap: null,
+    specialty_type: null,
+    notes: null,
+    party: [],
+    ...overrides,
+  });
+
+  it("formatTrainerDisplayName keeps disambiguator parentheticals and strips starter/route qualifiers", () => {
+    expect(formatTrainerDisplayName({ name: "Lorelei (Rain Team)", trainer_class: "Elite Four" })).toBe(
+      "Elite Four Lorelei (Rain Team)",
+    );
+    expect(formatTrainerDisplayName({ name: "Sidney (Doubles)", trainer_class: "Elite Four" })).toBe(
+      "Elite Four Sidney (Doubles)",
+    );
+    expect(formatTrainerDisplayName({ name: "Roark (Rematch 2)", trainer_class: "Leader" })).toBe(
+      "Leader Roark (Rematch 2)",
+    );
+    expect(formatTrainerDisplayName({ name: "Dawn (Post-Game)", trainer_class: "PkMn Trainer" })).toBe(
+      "PkMn Trainer Dawn (Post-Game)",
+    );
+    expect(formatTrainerDisplayName({ name: "Riley (Partner)", trainer_class: "PkMn Trainer" })).toBe(
+      "PkMn Trainer Riley (Partner)",
+    );
+    expect(formatTrainerDisplayName({ name: "Blissey (Speed EVs)", trainer_class: "" })).toBe(
+      "Blissey (Speed EVs)",
+    );
+    expect(formatTrainerDisplayName({ name: "Rival 2 (Chimchar, R203)", trainer_class: "Rival" })).toBe(
+      "Rival",
+    );
+    expect(formatTrainerDisplayName({ name: "Lass (Route 13)", trainer_class: "Lass" })).toBe("Lass");
+  });
+
+  it("formatBossCardTitle handles named Sinnoh rivals, generic rivals, disambiguated bosses, and duplicated classes", () => {
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Dawn", trainer_class: "Pokémon Trainer", boss_category: "rival" }),
+      ),
+    ).toBe("Dawn");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Lucas (Route 203)", trainer_class: "PkMn Trainer", boss_category: "rival" }),
+      ),
+    ).toBe("Lucas");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Rival 1 (Chimchar, R201)", trainer_class: "Rival", boss_category: "rival" }),
+      ),
+    ).toBe("Barry");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Lorelei (Rain Team)", trainer_class: "Elite Four", is_boss: true, boss_category: "elite_four" }),
+      ),
+    ).toBe("Lorelei (Rain Team)");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Sidney (Doubles)", trainer_class: "Elite Four", is_boss: true, boss_category: "elite_four" }),
+      ),
+    ).toBe("Sidney (Doubles)");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Leader Roark", trainer_class: "Leader", is_boss: true, boss_category: "gym", badge_number: 1 }),
+      ),
+    ).toBe("Roark");
+    expect(
+      formatBossCardTitle(
+        platinumBundle,
+        makeTrainer({ name: "Champion Blue (Charmander)", trainer_class: "Champion", is_boss: true, boss_category: "champion" }),
+      ),
+    ).toBe("Blue");
+  });
+
+  it("matches multi-gen (>3) starters by elemental type across rival variants", () => {
+    const baseMon = platinumBundle.pokemon["chimchar"];
+    const syntheticBundle: GameBundle = {
+      ...platinumBundle,
+      pokemon: {
+        ...platinumBundle.pokemon,
+        bulbasaur: { ...baseMon, id: 1, species_id: 1, species_slug: "bulbasaur", name: "Bulbasaur", display_name: "Bulbasaur", types: ["grass", "poison"], evolutions: [] },
+        charmander: { ...baseMon, id: 4, species_id: 4, species_slug: "charmander", name: "Charmander", display_name: "Charmander", types: ["fire"], evolutions: [] },
+        squirtle: { ...baseMon, id: 7, species_id: 7, species_slug: "squirtle", name: "Squirtle", display_name: "Squirtle", types: ["water"], evolutions: [] },
+        treecko: { ...baseMon, id: 252, species_id: 252, species_slug: "treecko", name: "Treecko", display_name: "Treecko", types: ["grass"], evolutions: [] },
+        torchic: { ...baseMon, id: 255, species_id: 255, species_slug: "torchic", name: "Torchic", display_name: "Torchic", types: ["fire"], evolutions: [] },
+        mudkip: { ...baseMon, id: 258, species_id: 258, species_slug: "mudkip", name: "Mudkip", display_name: "Mudkip", types: ["water"], evolutions: [] },
+      },
+      locations: {
+        ...platinumBundle.locations,
+        starter: {
+          name: "Starter",
+          story_order: 0,
+          is_encounter_area: true,
+          nearby: [],
+          encounters: {
+            gift: [
+              { pokemon_id: "bulbasaur", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+              { pokemon_id: "charmander", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+              { pokemon_id: "squirtle", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+              { pokemon_id: "treecko", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+              { pokemon_id: "torchic", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+              { pokemon_id: "mudkip", min_level: 5, max_level: 5, rate: 100, conditions: [] },
+            ],
+          },
+          trainer_ids: [],
+        },
+      },
+      trainers: {
+        "rival-bulbasaur": makeTrainer({ name: "Blue (Bulbasaur)", trainer_class: "Rival", boss_category: "rival", story_order: 10 }),
+        "rival-charmander": makeTrainer({ name: "Blue (Charmander)", trainer_class: "Rival", boss_category: "rival", story_order: 10 }),
+        "rival-squirtle": makeTrainer({ name: "Blue (Squirtle)", trainer_class: "Rival", boss_category: "rival", story_order: 10 }),
+      },
+    };
+    const multiIndex = buildDerivedDexIndex(syntheticBundle);
+    const torchicRun = {
+      encounters: {
+        starter: {
+          locationId: "starter",
+          outcome: "caught" as const,
+          pokemonSlug: "torchic",
+          nickname: "Blaze",
+          level: 5,
+          status: "party" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+      beatenTrainers: {},
+    };
+
+    expect(
+      filterTrainersForStarter(
+        syntheticBundle,
+        multiIndex,
+        torchicRun,
+        ["rival-bulbasaur", "rival-charmander", "rival-squirtle"],
+      ),
+    ).toEqual(["rival-charmander"]);
+
+    const displayed = getDisplayedBossEntries(syntheticBundle, multiIndex, torchicRun, {
+      showLeague: true,
+      showStoryBattles: true,
+    });
+    expect(displayed.map((e) => e.id)).toEqual(["rival-charmander"]);
+  });
+
+  it("getBadgesEarned counts shared badge_number = 7 (Tate & Liza) as 1 badge only once both are beaten", () => {
+    const sharedBadgeBundle: GameBundle = {
+      ...platinumBundle,
+      trainers: {
+        "leader-tate": makeTrainer({
+          name: "Tate",
+          trainer_class: "Leader",
+          is_boss: true,
+          boss_category: "gym",
+          boss_order: 7,
+          badge_number: 7,
+          level_cap: 42,
+        }),
+        "leader-liza": makeTrainer({
+          name: "Liza",
+          trainer_class: "Leader",
+          is_boss: true,
+          boss_category: "gym",
+          boss_order: 7,
+          badge_number: 7,
+          level_cap: 42,
+        }),
+      },
+    };
+    const sharedIndex = buildDerivedDexIndex(sharedBadgeBundle);
+    expect(getBadgesEarned(sharedIndex, {})).toBe(0);
+    expect(getBadgesEarned(sharedIndex, { "leader-tate": { beaten: true } })).toBe(0);
+    expect(getBadgesEarned(sharedIndex, { "leader-liza": { beaten: true } })).toBe(0);
+    expect(
+      getBadgesEarned(sharedIndex, {
+        "leader-tate": { beaten: true },
+        "leader-liza": { beaten: true },
+      }),
+    ).toBe(1);
+  });
+
+  it("getTrainerSpriteUrls resolves Swimmer♂, Swimmer♀, PkMn Trainer Brendan, and duplicated Leader class names", () => {
+    const swimmerM = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      makeTrainer({ name: "Swimmer♂ Evan", trainer_class: "Swimmer♂" }),
+    );
+    expect(swimmerM).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/swimmer-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/swimmer.png",
+    });
+
+    const swimmerF = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      makeTrainer({ name: "Swimmer♀ Haley", trainer_class: "Swimmer♀" }),
+    );
+    expect(swimmerF).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/swimmerf-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/swimmerf.png",
+    });
+
+    const swimmerMOw = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      makeTrainer({ name: "Swimmer♂ Evan", trainer_class: "Swimmer♂" }),
+    );
+    expect(swimmerMOw?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/2/2c/Swimmer_m_IV_OD.png",
+    );
+
+    const swimmerFOw = getTrainerOverworldSpriteUrls(
+      platinumBundle.meta,
+      makeTrainer({ name: "Swimmer♀ Haley", trainer_class: "Swimmer♀" }),
+    );
+    expect(swimmerFOw?.primary).toBe(
+      "https://archives.bulbagarden.net/media/upload/9/97/Swimmer_f_IV_OD.png",
+    );
+
+    const brendan = getTrainerSpriteUrls(
+      { ...platinumBundle.meta, generation: 3, id: "emerald" },
+      makeTrainer({ name: "PkMn Trainer Brendan", trainer_class: "PkMn Trainer" }),
+    );
+    expect(brendan).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/brendan-e.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/brendan.png",
+    });
+
+    const leaderRoark = getTrainerSpriteUrls(
+      platinumBundle.meta,
+      makeTrainer({ name: "Leader Roark", trainer_class: "Leader", is_boss: true, badge_number: 1 }),
+    );
+    expect(leaderRoark).toEqual({
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
+    });
+  });
+});
+
+describe("mutually-exclusive opposite-gender rival counterpart auto-lock", () => {
+  const renPlatBundle = loadTestBundle("renegade-platinum");
+  const renPlatIndex = buildDerivedDexIndex(renPlatBundle);
+
+  const makeStarterEncounters = (slug: string) => ({
+    starter: {
+      locationId: "starter",
+      outcome: "caught" as const,
+      pokemonSlug: slug,
+      nickname: "",
+      level: 5,
+      status: "party" as const,
+      deathNote: "",
+      caughtAt: "2026-01-01T00:00:00.000Z",
+    },
+  });
+
+  it("shows both Dawn and Lucas before either is beaten or gender is synced, then locks after first win", () => {
+    const encounters = makeStarterEncounters("piplup");
+    const initialBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {} },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const initialIds = initialBosses.map((e) => e.id);
+    expect(initialIds).toContain("dawn-route-202-piplup");
+    expect(initialIds).toContain("lucas-route-202-piplup");
+    expect(initialIds).toContain("dawn-route-207-piplup");
+    expect(initialIds).toContain("lucas-route-207-piplup");
+
+    // Defeating Dawn on Route 202 hides ALL Lucas fights across Bosses, Up Next, and Location trainer lists
+    const afterDawnBeaten = { "dawn-route-202-piplup": { beaten: true } };
+    const dawnLockedBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterDawnBeaten },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const dawnLockedIds = dawnLockedBosses.map((e) => e.id);
+    expect(dawnLockedIds).toContain("dawn-route-202-piplup");
+    expect(dawnLockedIds).toContain("dawn-route-207-piplup");
+    expect(dawnLockedIds).toContain("dawn-route-210-piplup");
+    expect(dawnLockedIds.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Up-next after beating Dawn on Route 202 skips Lucas (Route 202) and points directly to Barry (Route 203)
+    const upNext = getUpNextBossAfterDefeat(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {} },
+      "dawn-route-202-piplup",
+    );
+    expect(upNext?.id).toBe("rival-2-piplup-r203");
+
+    // Non-boss locations (e.g. Route 224 & Jubilife City) also filter out Lucas once Dawn is locked
+    const r224Filtered = filterTrainersForStarter(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterDawnBeaten },
+      renPlatBundle.locations["sinnoh-route-224"].trainer_ids,
+    );
+    expect(r224Filtered).toContain("dawn-route-224-piplup");
+    expect(r224Filtered.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Conversely, defeating Lucas on Route 202 hides ALL Dawn fights
+    const afterLucasBeaten = { "lucas-route-202-piplup": { beaten: true } };
+    const lucasLockedBosses = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: afterLucasBeaten },
+      { showLeague: true, showStoryBattles: true },
+    );
+    const lucasLockedIds = lucasLockedBosses.map((e) => e.id);
+    expect(lucasLockedIds).toContain("lucas-route-202-piplup");
+    expect(lucasLockedIds).toContain("lucas-route-207-piplup");
+    expect(lucasLockedIds).toContain("lucas-route-210-piplup");
+    expect(lucasLockedIds.some((id) => id.startsWith("dawn-"))).toBe(false);
+  });
+
+  it("locks immediately from playerGender even at 0 beaten trainers", () => {
+    const encounters = makeStarterEncounters("turtwig");
+    const maleBossIds = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {}, playerGender: "male" },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(maleBossIds).toContain("dawn-route-202-turtwig");
+    expect(maleBossIds.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    const femaleBossIds = getDisplayedBossEntries(
+      renPlatBundle,
+      renPlatIndex,
+      { encounters, beatenTrainers: {}, playerGender: "female" },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(femaleBossIds).toContain("lucas-route-202-turtwig");
+    expect(femaleBossIds.some((id) => id.startsWith("dawn-"))).toBe(false);
+  });
+
+  it("applies counterpart filtering to Brilliant Diamond, Emerald Rustboro, and X Victory Road, while preserving both Brendan & May in Radical Red", () => {
+    // Brilliant Diamond: Dawn vs Lucas on Route 202 / Veilstone / Sandgem
+    const bdBundle = loadTestBundle("brilliant-diamond");
+    const bdIndex = buildDerivedDexIndex(bdBundle);
+    const bdRoute202 = filterTrainersForStarter(
+      bdBundle,
+      bdIndex,
+      { encounters: makeStarterEncounters("chimchar"), playerGender: "male" },
+      bdBundle.locations["sinnoh-route-202"].trainer_ids,
+    );
+    expect(bdRoute202).toContain("dawn-1-chimchar");
+    expect(bdRoute202.some((id) => id.startsWith("lucas-"))).toBe(false);
+
+    // Emerald: Rustboro Brendan vs Rustboro May on Route 104
+    const emeraldBundle = loadTestBundle("emerald");
+    const emeraldIndex = buildDerivedDexIndex(emeraldBundle);
+    const r104Female = filterTrainersForStarter(
+      emeraldBundle,
+      emeraldIndex,
+      { encounters: makeStarterEncounters("mudkip"), playerGender: "female" },
+      emeraldBundle.locations["hoenn-route-104"].trainer_ids,
+    );
+    expect(r104Female).toContain("rustboro-brendan-mudkip");
+    expect(r104Female).not.toContain("rustboro-may-mudkip");
+
+    // X: Calem vs Serena in Kalos Victory Road
+    const xBundle = loadTestBundle("x");
+    const xIndex = buildDerivedDexIndex(xBundle);
+    const vrMale = filterTrainersForStarter(
+      xBundle,
+      xIndex,
+      { encounters: makeStarterEncounters("froakie"), playerGender: "male" },
+      xBundle.locations["kalos-victory-road"].trainer_ids,
+    );
+    expect(vrMale).toContain("serena-5-froakie-vr");
+    expect(vrMale).not.toContain("calem-5-froakie-vr");
+
+    // Radical Red: you fight BOTH Brendan AND May in the same run — beating Brendan or setting playerGender MUST NOT hide May!
+    const rrBundle = loadTestBundle("radical-red");
+    const rrIndex = buildDerivedDexIndex(rrBundle);
+    const rrBossIds = getDisplayedBossEntries(
+      rrBundle,
+      rrIndex,
+      {
+        encounters: makeStarterEncounters("charmander"),
+        beatenTrainers: { "pkmn-trainer-brendan-viridian-forest": { beaten: true } },
+        playerGender: "female",
+      },
+      { showLeague: true, showStoryBattles: true },
+    ).map((e) => e.id);
+    expect(rrBossIds).toContain("pkmn-trainer-brendan-viridian-forest");
+    expect(rrBossIds).toContain("pkmn-trainer-may-cinnabar");
   });
 });

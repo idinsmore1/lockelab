@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Pencil, Skull, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Lock, Pencil, Skull, X } from "lucide-react";
 import { getLocationDisplayName } from "../data/dex";
 import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
-import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { formatNatureLabel, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { getLockedFieldsList, useOptionalRunStore } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
-import type { EncounterRecord, PokemonStatus, RunState, TabKind } from "../types/run";
+import type { EncounterRecord, LockableEncounterField, PokemonStatus, RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
+import { FieldLockButton, HoverTooltip, LOCKABLE_FIELD_LABELS } from "./ui";
 
 export interface CaughtPokemonItem {
   locationId: string; locationName: string; pokemonSlug: string; pokemon: PokemonEntry; record: EncounterRecord;
@@ -118,17 +120,19 @@ export interface RosterInspectorCardProps {
   onOpenCalc: () => void; onAfterAction?: () => void; embedded?: boolean;
 }
 
-const STATUS_BADGE: Record<PokemonStatus, string> = { party: "bg-indigo-100 text-indigo-700", dead: "bg-rose-100 text-rose-700", box: "bg-slate-100 text-slate-600" };
+const STATUS_BADGE: Record<PokemonStatus, string> = { party: "bg-indigo-100 text-indigo-700", dead: "bg-rose-100 text-rose-700", box: "bg-slate-100 text-slate-600", released: "bg-amber-100 text-amber-800" };
 const STATUS_TABS: Array<{ status: PokemonStatus; label: string; activeText: string }> = [
   { status: "party", label: "Party", activeText: "text-indigo-600" },
   { status: "box", label: "Box", activeText: "text-indigo-600" },
   { status: "dead", label: "Graveyard", activeText: "text-rose-600" },
+  { status: "released", label: "Released", activeText: "text-amber-700" },
 ];
 
 export function RosterInspectorCard({
   bundle, run, selectedLocationId, onOpenTab, onSetPokemonStatus, onSwapPartyMember,
   onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal, onOpenCalc, onAfterAction, embedded = false,
 }: RosterInspectorCardProps): ReactElement | null {
+  const runStore = useOptionalRunStore();
   const [isPickingSwap, setIsPickingSwap] = useState(false);
   const [isEvoOpen, setIsEvoOpen] = useState(false);
   const [deathNoteDraft, setDeathNoteDraft] = useState("");
@@ -154,11 +158,24 @@ export function RosterInspectorCard({
   const { pokemon: activePokemon, record: activeRecord } = activeMon;
   const displayName = activeRecord.nickname.trim() || activePokemon.display_name;
   const lbl = (slug: string | null | undefined, map: Record<string, { name: string }>, fb: string) => (slug ? map[slug]?.name ?? titleCaseSlug(slug, /[-_\s]+/) : fb);
-  const metaRows = [
-    { label: "Nature", value: lbl(activeRecord.nature, bundle.natures, "Not set") },
-    { label: "Ability", value: lbl(activeRecord.ability, bundle.abilities, "—") },
-    { label: "Held Item", value: lbl(activeRecord.heldItem, bundle.items, "None") },
+  const natureEntry = activeRecord.nature ? bundle.natures[activeRecord.nature] : undefined;
+  const natureDisplay = natureEntry
+    ? formatNatureLabel(natureEntry, STAT_SHORT_LABELS)
+    : activeRecord.nature
+      ? titleCaseSlug(activeRecord.nature, /[-_\s]+/)
+      : "Not set";
+  const abilitySlug = activeRecord.ability ?? null;
+  const abilityDisplay = lbl(abilitySlug, bundle.abilities, "—");
+  const abilityEffect = abilitySlug ? bundle.abilities[abilitySlug]?.short_effect : undefined;
+  const metaRows: Array<{ label: string; value: string; field: LockableEncounterField }> = [
+    { label: "Nature", value: natureDisplay, field: "nature" },
+    { label: "Ability", value: abilityDisplay, field: "ability" },
+    { label: "Held Item", value: lbl(activeRecord.heldItem, bundle.items, "None"), field: "heldItem" },
   ];
+  const lockedFields = getLockedFieldsList(activeRecord);
+  const handleUnlockField = runStore
+    ? (field: LockableEncounterField) => runStore.setEncounterFieldLock(activeMon.locationId, field, false)
+    : undefined;
   const evolveTitle = nextEvos.length === 1
     ? `Evolve into ${nextEvos[0].pokemon.display_name}${nextEvos[0].conditions[0] ? ` (${fmtConds(nextEvos[0].conditions)})` : ""}`
     : `Choose evolution (${nextEvos.length} options)`;
@@ -172,6 +189,7 @@ export function RosterInspectorCard({
     }
     setIsPickingSwap(false);
     if (target === "dead") { setDeathNoteDraft(activeRecord.deathNote || ""); onSetPokemonStatus(activeMon.locationId, "dead", activeRecord.deathNote); }
+    else if (target === "released") onSetPokemonStatus(activeMon.locationId, "released");
     else onSetPokemonStatus(activeMon.locationId, "box");
   };
 
@@ -225,9 +243,9 @@ export function RosterInspectorCard({
 
       <div className="space-y-2.5 border-t border-slate-100 pt-3">
         <button type="button" onClick={() => runAct(() => onEditPokemonSet(activeMon.locationId))} className="flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-indigo-700 lg:min-h-0 cursor-pointer"><Pencil className="h-3.5 w-3.5" />Edit Set &amp; Moves</button>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
           {STATUS_TABS.map(({ status, label, activeText }) => (
-            <button key={status} type="button" onClick={() => handleStatusClick(status)} className={`rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${activeRecord.status === status ? `bg-white ${activeText} shadow-2xs` : "text-slate-600 hover:text-slate-900"}`}>{label}</button>
+            <button key={status} type="button" onClick={() => handleStatusClick(status)} className={`rounded-lg py-1.5 text-[11px] font-bold transition-all cursor-pointer ${activeRecord.status === status ? `bg-white ${activeText} shadow-2xs` : "text-slate-600 hover:text-slate-900"}`}>{label}</button>
           ))}
         </div>
         {isPickingSwap && (
@@ -263,11 +281,73 @@ export function RosterInspectorCard({
             </button>
           ) : <span className="truncate font-semibold text-slate-900">{activeMon.locationName}</span>}
         </div>
-        {metaRows.map((row) => <div key={row.label} className="flex items-center justify-between gap-2"><span className="font-medium text-slate-500">{row.label}</span><span className="truncate font-semibold text-slate-900">{row.value}</span></div>)}
+        {metaRows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-medium text-slate-500">
+              <span>{row.label}</span>
+              {activeRecord.lockedFields?.[row.field] && (
+                <FieldLockButton
+                  field={row.field}
+                  locked
+                  compact
+                  onToggle={handleUnlockField ? () => handleUnlockField(row.field) : undefined}
+                />
+              )}
+            </span>
+            {row.field === "ability" && abilitySlug ? (
+              <HoverTooltip heading={abilityDisplay} text={abilityEffect} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => runAct(() => onOpenTab("ability", abilitySlug, abilityDisplay))}
+                  className="flex min-w-0 cursor-pointer items-center gap-1 truncate font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  <span className="truncate">{abilityDisplay}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </button>
+              </HoverTooltip>
+            ) : (
+              <span className="truncate font-semibold text-slate-900">{row.value}</span>
+            )}
+          </div>
+        ))}
       </div>
 
+      {lockedFields.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900">
+          <div className="flex items-center gap-1.5 font-semibold">
+            <Lock className="h-3 w-3 shrink-0 text-amber-700" aria-hidden="true" />
+            <span>Protected from save sync</span>
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {lockedFields.map((field) => (
+              <button
+                key={field}
+                type="button"
+                disabled={!handleUnlockField}
+                onClick={() => handleUnlockField?.(field)}
+                title={handleUnlockField ? `Click to unlock ${LOCKABLE_FIELD_LABELS[field]}` : undefined}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-default"
+              >
+                <span>{LOCKABLE_FIELD_LABELS[field]}</span>
+                {handleUnlockField && <X className="h-2.5 w-2.5" aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-2">
-        <span className="text-xs font-bold text-slate-700">Moves</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-slate-700">Moves</span>
+          {activeRecord.lockedFields?.moves && (
+            <FieldLockButton
+              field="moves"
+              locked
+              compact
+              onToggle={handleUnlockField ? () => handleUnlockField("moves") : undefined}
+            />
+          )}
+        </div>
         <div className="grid grid-cols-2 gap-1.5">
           {[0, 1, 2, 3].map((i) => {
             const slug = activeRecord.moves?.[i]; const entry = slug ? bundle.moves[slug] : null;

@@ -1,0 +1,1419 @@
+import { describe, expect, it } from "vitest";
+import { gba } from "../../../scripts/synthetic/gba";
+import { computeEditorExportGuards } from "../../components/SaveEditorWorkspace";
+import { createNewRun } from "../../state/runStore";
+import type { AcceptedSaveFingerprint } from "../../types/run";
+import { loadTestBundle } from "../testBundle";
+import { applySaveEdits, inspectSaveBufferForEditor } from "./editor";
+import { buildSaveWriteContext } from "./editorHelpers";
+import type { SaveEditPatch, SaveWriteContext } from "./editorTypes";
+import { parseGen3Save } from "./gen3";
+import { evaluateAutoSyncReview } from "./monitor";
+import {
+  applySaveSyncPlan,
+  assessSaveIdentityMismatch,
+  buildAcceptedSaveFingerprint,
+  buildSaveSyncPlan,
+  getSaveGameMismatchWarning,
+} from "./reconcile";
+import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
+import { SaveParseError, type ParsedSaveFile } from "./types";
+
+// Independent Gen 3 save builder written directly from pret pokeruby/pokefirered/pokeemerald
+// section layouts (does not reuse writerGen3 or editorHelpers encoding routines).
+type RawGen3Game = "emerald" | "frlg" | "rs";
+type RawGen3BagPocket = "items" | "key-items" | "balls" | "tms" | "berries";
+
+const TRUE_SECTION_LENS: Readonly<Record<RawGen3Game, readonly number[]>> = {
+  emerald: [0x0f2c, 0x0f80, 0x0f80, 0x0f80, 0x0f08, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x07d0],
+  frlg: [0x0f24, 0x0f80, 0x0f80, 0x0f80, 0x0ee8, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x07d0],
+  rs: [0x0890, 0x0f80, 0x0f80, 0x0f80, 0x0c40, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x0f80, 0x07d0],
+};
+
+const BAG_POCKET_OFFSETS: Readonly<Record<RawGen3Game, Readonly<Record<RawGen3BagPocket, number>>>> = {
+  rs: { items: 0x0560, "key-items": 0x05b0, balls: 0x0600, tms: 0x0640, berries: 0x0740 },
+  emerald: { items: 0x0560, "key-items": 0x05d8, balls: 0x0650, tms: 0x0690, berries: 0x0790 },
+  frlg: { items: 0x0310, "key-items": 0x03b8, balls: 0x0430, tms: 0x0464, berries: 0x054c },
+};
+
+const SHUFFLE_ORDERS = [
+  "GAEM", "GAME", "GEAM", "GEMA", "GMAE", "GMEA",
+  "AGEM", "AGME", "AEGM", "AEMG", "AMGE", "AMEG",
+  "EGAM", "EGMA", "EAGM", "EAMG", "EMGA", "EMAG",
+  "MGAE", "MGEA", "MAGE", "MAEG", "MEGA", "MEAG",
+] as const;
+
+function internalSpeciesOf(nationalId: number): number {
+  if (nationalId <= 251) return nationalId;
+  const hit = Object.entries(GEN3_SPECIES_TO_NATIONAL_ID).find(([, nat]) => nat === nationalId);
+  if (!hit) throw new Error(`No Gen 3 internal species for #${nationalId}`);
+  return Number(hit[0]);
+}
+
+function encodeRawGen3Text(str: string): number[] {
+  return [...str].map((ch) => {
+    const code = ch.charCodeAt(0);
+    if (code >= 65 && code <= 90) return 0xbb + (code - 65);
+    if (code >= 97 && code <= 122) return 0xd5 + (code - 97);
+    if (code >= 48 && code <= 57) return 0xa1 + (code - 48);
+    return 0x00;
+  });
+}
+
+function computeGen3SectorChecksum(bytes: Uint8Array, offset: number, length: number): number {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let sum = 0;
+  for (let i = 0; i < length; i += 4) {
+    sum = (sum + view.getUint32(offset + i, true)) >>> 0;
+  }
+  return ((sum >>> 16) + (sum & 0xffff)) & 0xffff;
+}
+
+interface RawGen3MonSpec {
+  pid: number;
+  otid: number;
+  species: number;
+  item?: number;
+  exp?: number;
+  moves?: number[];
+  isEgg?: boolean;
+  flagsByte?: number;
+  nick?: string;
+  level?: number;
+  corruptChecksum?: boolean;
+}
+
+function encodeRawGen3Mon(spec: RawGen3MonSpec, isParty: boolean): Uint8Array {
+  const out = new Uint8Array(isParty ? 100 : 80);
+  const v = new DataView(out.buffer);
+  v.setUint32(0x00, spec.pid >>> 0, true);
+  v.setUint32(0x04, spec.otid >>> 0, true);
+  out.fill(0xff, 0x08, 0x12);
+  out.set(encodeRawGen3Text(spec.nick ?? "MON").slice(0, 10), 0x08);
+  out[0x12] = 2; // English
+  out[0x13] = spec.flagsByte ?? (spec.isEgg ? 0x06 : 0x02); // hasSpecies (+ isEgg)
+  out.fill(0xff, 0x14, 0x1b);
+  out.set(encodeRawGen3Text("TEST").slice(0, 7), 0x14);
+
+  const g = new Uint8Array(12);
+  const a = new Uint8Array(12);
+  const e = new Uint8Array(12);
+  const m = new Uint8Array(12);
+  const gv = new DataView(g.buffer);
+  const av = new DataView(a.buffer);
+  const mv = new DataView(m.buffer);
+
+  gv.setUint16(0, spec.species & 0xffff, true);
+  gv.setUint16(2, (spec.item ?? 0) & 0xffff, true);
+  gv.setUint32(4, (spec.exp ?? 5460) >>> 0, true);
+  g[9] = 70;
+  (spec.moves ?? [33]).forEach((moveId, idx) => {
+    if (idx < 4) {
+      av.setUint16(idx * 2, moveId & 0xffff, true);
+      a[8 + idx] = 35;
+    }
+  });
+  m[1] = 16; // Hoenn Route 101
+  const ivWord = (10 | (11 << 5) | (12 << 10) | (13 << 15) | (14 << 20) | (15 << 25) | (spec.isEgg ? 1 << 30 : 0)) >>> 0;
+  mv.setUint32(4, ivWord, true);
+
+  const blocks: Record<string, Uint8Array> = { G: g, A: a, E: e, M: m };
+  const plain = new Uint8Array(48);
+  const order = SHUFFLE_ORDERS[(spec.pid >>> 0) % 24];
+  for (let i = 0; i < 4; i += 1) plain.set(blocks[order[i]], i * 12);
+
+  const pv = new DataView(plain.buffer);
+  let csum = 0;
+  for (let i = 0; i < 48; i += 2) csum = (csum + pv.getUint16(i, true)) & 0xffff;
+  if (spec.corruptChecksum) csum = (csum ^ 0x0001) & 0xffff;
+  v.setUint16(0x1c, csum, true);
+
+  const key = (spec.pid ^ spec.otid) >>> 0;
+  for (let i = 0; i < 48; i += 4) {
+    v.setUint32(0x20 + i, (pv.getUint32(i, true) ^ key) >>> 0, true);
+  }
+
+  if (isParty) {
+    out[0x54] = spec.level ?? 20;
+    out[0x55] = 0xff;
+    v.setUint16(0x56, 40, true);
+    v.setUint16(0x58, 40, true);
+    for (let o = 0x5a; o < 0x64; o += 2) v.setUint16(o, 20, true);
+  }
+  return out;
+}
+
+function buildIndependentGen3Save(
+  game: RawGen3Game,
+  opts: {
+    trainerName?: string;
+    tid?: number;
+    sid?: number;
+    counters?: readonly [number, number];
+    playtimeHoursBase?: number;
+    party?: RawGen3MonSpec[];
+    partyCountOverride?: number;
+    partyCountPadding?: readonly [number, number, number];
+    boxes?: Array<{ box: number; slot: number; mon?: RawGen3MonSpec; rawBytes?: Uint8Array }>;
+    currentBox?: number;
+    currentBoxPadding?: readonly [number, number, number];
+    bagItems?: Array<{ pocket: RawGen3BagPocket; slot?: number; itemId: number; qty?: number }>;
+    paddingWrites?: Array<{ slot?: 0 | 1; sectionId: number; offset: number; byte: number }>;
+    corruptSlotChecksums?: Array<{ slot: 0 | 1; sectionId: number }>;
+    sectionSaveIndexOverrides?: Array<{ slot: 0 | 1; sectionId: number; saveIndex: number }>;
+    slotSignatures?: readonly [number, number];
+    blankSlot?: { slot: 0 | 1; fill: 0x00 | 0xff };
+    rsBattleTowerCode?: number;
+  } = {},
+): Uint8Array {
+  const data = new Uint8Array(0x20000);
+  const key = game === "rs" ? 0 : 0xa1b2c3d4;
+  const key16 = key & 0xffff;
+  const tid = opts.tid ?? 0x1092;
+  const sid = opts.sid ?? 0x1234;
+  const otid = ((sid << 16) | tid) >>> 0;
+  const counters = opts.counters ?? ([7, 8] as const);
+  const rotations = [3, 9] as const;
+  const partyBase = game === "frlg" ? 0x34 : 0x234;
+  const moneyOff = game === "frlg" ? 0x290 : 0x490;
+  const trueLens = TRUE_SECTION_LENS[game];
+  const hoursBase = opts.playtimeHoursBase ?? 5;
+
+  for (const slot of [0, 1] as const) {
+    const sb2 = new Uint8Array(0xf80);
+    const sb1 = new Uint8Array(0xf80 * 4);
+    const pc = new Uint8Array(0xf80 * 9);
+    const v2 = new DataView(sb2.buffer);
+    const v1 = new DataView(sb1.buffer);
+    const vpc = new DataView(pc.buffer);
+
+    sb2.fill(0xff, 0, 8);
+    sb2.set(encodeRawGen3Text(opts.trainerName ?? "TEST").slice(0, 7), 0);
+    v2.setUint16(0x0a, tid, true);
+    v2.setUint16(0x0c, sid, true);
+    v2.setUint16(0x0e, hoursBase + slot, true);
+    if (game === "frlg") {
+      v2.setUint32(0xac, 1, true);
+      v2.setUint32(0xf20, key, true);
+    } else if (game === "emerald") {
+      v2.setUint32(0xac, key, true);
+      sb2[0xef1] = 0xff;
+      sb2[0xef9] = 0xff;
+    } else if (opts.rsBattleTowerCode !== undefined) {
+      v2.setUint32(0xac, opts.rsBattleTowerCode >>> 0, true);
+    }
+
+    const party = opts.party ?? [
+      { pid: 0x0badf00d, otid, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" },
+    ];
+    v1.setUint8(partyBase, opts.partyCountOverride ?? party.length);
+    if (opts.partyCountPadding) {
+      sb1[partyBase + 1] = opts.partyCountPadding[0];
+      sb1[partyBase + 2] = opts.partyCountPadding[1];
+      sb1[partyBase + 3] = opts.partyCountPadding[2];
+    }
+    party.forEach((m, i) => sb1.set(encodeRawGen3Mon(m, true), partyBase + 4 + i * 100));
+    v1.setUint32(moneyOff, (3000 ^ key) >>> 0, true);
+    v1.setUint16(moneyOff + 4, (0 ^ key16) & 0xffff, true);
+
+    for (const bagEntry of opts.bagItems ?? []) {
+      const slotOff = BAG_POCKET_OFFSETS[game][bagEntry.pocket] + (bagEntry.slot ?? 0) * 4;
+      v1.setUint16(slotOff, bagEntry.itemId & 0xffff, true);
+      v1.setUint16(slotOff + 2, ((bagEntry.qty ?? 1) ^ key16) & 0xffff, true);
+    }
+
+    vpc.setUint8(0, opts.currentBox ?? 0);
+    if (opts.currentBoxPadding) {
+      pc[1] = opts.currentBoxPadding[0];
+      pc[2] = opts.currentBoxPadding[1];
+      pc[3] = opts.currentBoxPadding[2];
+    }
+    for (const entry of opts.boxes ?? []) {
+      const boxOff = 4 + (entry.box * 30 + entry.slot) * 80;
+      if (entry.rawBytes) {
+        pc.set(entry.rawBytes.subarray(0, 80), boxOff);
+      } else if (entry.mon) {
+        pc.set(encodeRawGen3Mon(entry.mon, false), boxOff);
+      }
+    }
+    for (let i = 0; i < 14; i += 1) {
+      pc.fill(0xff, 0x8344 + i * 9, 0x8344 + (i + 1) * 9);
+      pc.set(encodeRawGen3Text(`BOX${i + 1}`).slice(0, 8), 0x8344 + i * 9);
+    }
+
+    for (let id = 0; id < 14; id += 1) {
+      const off = slot * 0xe000 + ((id + rotations[slot]) % 14) * 0x1000;
+      const src = id === 0 ? sb2 : id <= 4 ? sb1.subarray((id - 1) * 0xf80) : pc.subarray((id - 5) * 0xf80);
+      data.set(src.subarray(0, trueLens[id]), off);
+      for (const pw of opts.paddingWrites ?? []) {
+        if ((pw.slot ?? 1) === slot && pw.sectionId === id) {
+          data[off + pw.offset] = pw.byte & 0xff;
+        }
+      }
+      const dv = new DataView(data.buffer);
+      dv.setUint16(off + 0xff4, id, true);
+      // Authentic per-variant checksum over each game's true pret section size.
+      let csum = computeGen3SectorChecksum(data, off, trueLens[id]);
+      if (opts.corruptSlotChecksums?.some((c) => c.slot === slot && c.sectionId === id)) {
+        csum = (csum ^ 0x0001) & 0xffff;
+      }
+      dv.setUint16(off + 0xff6, csum, true);
+      dv.setUint32(off + 0xff8, (opts.slotSignatures?.[slot] ?? 0x08012025) >>> 0, true);
+      const override = opts.sectionSaveIndexOverrides?.find((o) => o.slot === slot && o.sectionId === id);
+      dv.setUint32(off + 0xffc, (override ? override.saveIndex : counters[slot]) >>> 0, true);
+    }
+  }
+
+  if (opts.blankSlot) {
+    const start = opts.blankSlot.slot * 0xe000;
+    data.fill(opts.blankSlot.fill, start, start + 0xe000);
+  }
+
+  return data;
+}
+
+function stripAdditiveFields(parsed: ParsedSaveFile) {
+  const { nonVanillaLayout: _n, occupiedPokemonSlots: _o, ...rest } = parsed;
+  return rest;
+}
+
+function assertBytesEqual(actual: Uint8Array, expected: Uint8Array): void {
+  expect(actual.length).toBe(expected.length);
+  expect(Buffer.compare(actual, expected)).toBe(0);
+}
+
+function assertReadOnlyAndUnmodified(
+  bytes: Uint8Array,
+  fileName: string,
+  ctx: SaveWriteContext | undefined,
+  patch: SaveEditPatch = { trainerEdit: { money: 9999 } },
+) {
+  const originalInput = bytes.slice();
+  const snap = inspectSaveBufferForEditor(bytes, fileName, ctx);
+  expect(snap.writable).toBe(false);
+  expect(snap.readOnlyReason).toBeTruthy();
+  const originalSnapBytes = snap.rawBytes.slice();
+  expect(() => applySaveEdits(snap, patch, ctx)).toThrow(SaveParseError);
+  assertBytesEqual(bytes, originalInput);
+  assertBytesEqual(snap.rawBytes, originalSnapBytes);
+  return snap;
+}
+
+const emeraldBundle = loadTestBundle("emerald");
+const fireredBundle = loadTestBundle("firered");
+const rubyBundle = loadTestBundle("ruby");
+const runAndBunBundle = loadTestBundle("run-and-bun");
+const radicalRedBundle = loadTestBundle("radical-red");
+const platinumBundle = loadTestBundle("platinum");
+
+const emeraldCtx = buildSaveWriteContext(emeraldBundle);
+const fireredCtx = buildSaveWriteContext(fireredBundle);
+const rubyCtx = buildSaveWriteContext(rubyBundle);
+const runAndBunCtx = buildSaveWriteContext(runAndBunBundle);
+const radicalRedCtx = buildSaveWriteContext(radicalRedBundle);
+
+describe("Gen 3 parser equivalence with 129a0ad", () => {
+  const OT = 0x12341092;
+  const DEFAULT_BOX_META = Array.from({ length: 14 }, (_, index) => ({ index, name: `BOX${index + 1}` }));
+  const SYNTHETIC_BOX_META = Array.from({ length: 14 }, (_, index) => ({ index, name: `Box ${index + 1}` }));
+  const DEFAULT_IVS = { hp: 10, attack: 11, defense: 12, speed: 13, sp_atk: 14, sp_def: 15 };
+  const ZERO_EVS = { hp: 0, attack: 0, defense: 0, speed: 0, sp_atk: 0, sp_def: 0 };
+
+  it("matches 129a0ad parse output on every existing Gen 3 synthetic fixture in scripts/synthetic/gba.ts", () => {
+    const expectedMons = {
+      party: [
+        {
+          saveIdentity: "g3:00000078:305402002",
+          speciesNationalId: 25,
+          formIndex: 0,
+          nickname: "SPARK",
+          level: 20,
+          exp: 8000,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 20,
+          heldItemId: 0,
+          moveIds: [84],
+          ivs: { hp: 24, attack: 19, defense: 21, speed: 8, sp_atk: 3, sp_def: 9 },
+          evs: ZERO_EVS,
+          metLocationId: 0,
+          isEgg: false,
+          isParty: true,
+          partySlot: 0,
+        },
+      ],
+      boxes: [
+        {
+          saveIdentity: "g3:00000090:305402002",
+          speciesNationalId: 16,
+          formIndex: 0,
+          nickname: "WING",
+          level: null,
+          exp: 560,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 19,
+          heldItemId: 0,
+          moveIds: [33],
+          ivs: { hp: 24, attack: 19, defense: 21, speed: 8, sp_atk: 3, sp_def: 9 },
+          evs: ZERO_EVS,
+          metLocationId: 0,
+          isEgg: false,
+          isParty: false,
+          boxIndex: 0,
+          boxSlot: 0,
+        },
+      ],
+    };
+
+    for (const [game, gameHint, gameHintLabel] of [
+      ["ruby", "ruby", "Gen 3 · Ruby / Sapphire"],
+      ["emerald", "emerald", "Gen 3 · Emerald"],
+      ["firered", "firered", "Gen 3 · FireRed / LeafGreen"],
+    ] as const) {
+      const parsed = parseGen3Save(gba(game), `${game}.sav`);
+      expect(stripAdditiveFields(parsed), game).toEqual({
+        generation: 3,
+        gameHint,
+        gameHintLabel,
+        trainerName: "TEST",
+        trainerId: 4242,
+        secretId: 4660,
+        trainerGender: "male",
+        badgeCount: 0,
+        saveCounter: 11,
+        playtimeSeconds: 39600,
+        pcBoxesComplete: true,
+        ...expectedMons,
+        boxMeta: SYNTHETIC_BOX_META,
+        fileName: `${game}.sav`,
+      });
+    }
+  });
+
+  it("matches 129a0ad parse output for Run & Bun species IDs 252–276, Pal Park cleared slots, Bad Eggs, out-of-range species, and non-zero padding", () => {
+    // 1. Internal species IDs 252–276 (used by Run & Bun for Treecko, Mudkip, Taillow, etc.)
+    const rnbSave = buildIndependentGen3Save("emerald", {
+      trainerName: "RNB",
+      party: [
+        { pid: 0x11110001, otid: OT, species: 252, exp: 5460, level: 20, nick: "TREECKO" },
+        { pid: 0x11110002, otid: OT, species: 258, exp: 6000, level: 21, nick: "MUDKIP" },
+      ],
+      boxes: [
+        { box: 0, slot: 3, mon: { pid: 0x11110003, otid: OT, species: 276, exp: 3000, nick: "TAILLOW" } },
+      ],
+    });
+    expect(stripAdditiveFields(parseGen3Save(rnbSave, "rnb-ids.sav"))).toEqual({
+      generation: 3,
+      gameHint: "emerald",
+      gameHintLabel: "Gen 3 · Emerald",
+      trainerName: "RNB",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 8,
+      playtimeSeconds: 21600,
+      pcBoxesComplete: true,
+      party: [
+        {
+          saveIdentity: "g3:11110001:305402002",
+          speciesNationalId: 252,
+          formIndex: 0,
+          nickname: "TREECKO",
+          level: 20,
+          exp: 5460,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 10,
+          heldItemId: 0,
+          moveIds: [33],
+          ivs: DEFAULT_IVS,
+          evs: ZERO_EVS,
+          metLocationId: 16,
+          isEgg: false,
+          isParty: true,
+          partySlot: 0,
+        },
+        {
+          saveIdentity: "g3:11110002:305402002",
+          speciesNationalId: 258,
+          formIndex: 0,
+          nickname: "MUDKIP",
+          level: 21,
+          exp: 6000,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 11,
+          heldItemId: 0,
+          moveIds: [33],
+          ivs: DEFAULT_IVS,
+          evs: ZERO_EVS,
+          metLocationId: 16,
+          isEgg: false,
+          isParty: true,
+          partySlot: 1,
+        },
+      ],
+      boxes: [
+        {
+          saveIdentity: "g3:11110003:305402002",
+          speciesNationalId: 276,
+          formIndex: 0,
+          nickname: "TAILLOW",
+          level: null,
+          exp: 3000,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 12,
+          heldItemId: 0,
+          moveIds: [33],
+          ivs: DEFAULT_IVS,
+          evs: ZERO_EVS,
+          metLocationId: 16,
+          isEgg: false,
+          isParty: false,
+          boxIndex: 0,
+          boxSlot: 3,
+        },
+      ],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "rnb-ids.sav",
+    });
+
+    const expectedTreecko = {
+      saveIdentity: "g3:0badf00d:305402002",
+      speciesNationalId: 252,
+      formIndex: 0,
+      nickname: "TREECKO",
+      level: 20,
+      exp: 5460,
+      abilityId: null,
+      abilitySlot: 0,
+      natureIndex: 7,
+      heldItemId: 0,
+      moveIds: [33],
+      ivs: DEFAULT_IVS,
+      evs: ZERO_EVS,
+      metLocationId: 16,
+      isEgg: false,
+      isParty: true,
+      partySlot: 0,
+    };
+
+    // 2. Pal Park–cleared box slot (non-zero PID/OTID, species=0, hasSpecies cleared, valid checksum)
+    const palParkSave = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" }],
+      boxes: [
+        { box: 0, slot: 0, mon: { pid: 0x22223333, otid: OT, species: 0, flagsByte: 0x00, exp: 12000, moves: [33, 45], nick: "MIGRATED" } },
+        { box: 0, slot: 1, mon: { pid: 0x44445555, otid: OT, species: 25, exp: 4000, nick: "PIKA" } },
+      ],
+    });
+    expect(stripAdditiveFields(parseGen3Save(palParkSave, "pal-park.sav"))).toEqual({
+      generation: 3,
+      gameHint: "emerald",
+      gameHintLabel: "Gen 3 · Emerald",
+      trainerName: "MAY",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 8,
+      playtimeSeconds: 21600,
+      pcBoxesComplete: true,
+      party: [expectedTreecko],
+      boxes: [
+        {
+          saveIdentity: "g3:44445555:305402002",
+          speciesNationalId: 25,
+          formIndex: 0,
+          nickname: "PIKA",
+          level: null,
+          exp: 4000,
+          abilityId: null,
+          abilitySlot: 0,
+          natureIndex: 6,
+          heldItemId: 0,
+          moveIds: [33],
+          ivs: DEFAULT_IVS,
+          evs: ZERO_EVS,
+          metLocationId: 16,
+          isEgg: false,
+          isParty: false,
+          boxIndex: 0,
+          boxSlot: 1,
+        },
+      ],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "pal-park.sav",
+    });
+
+    // 3. Bad Egg (corrupted substruct checksum)
+    const badEggSave = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" }],
+      boxes: [
+        { box: 0, slot: 2, mon: { pid: 0xdeadbeef, otid: OT, species: 25, flagsByte: 0x05, isEgg: true, corruptChecksum: true, nick: "BADEGG" } },
+      ],
+    });
+    expect(stripAdditiveFields(parseGen3Save(badEggSave, "bad-egg.sav"))).toEqual({
+      generation: 3,
+      gameHint: "emerald",
+      gameHintLabel: "Gen 3 · Emerald",
+      trainerName: "MAY",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 8,
+      playtimeSeconds: 21600,
+      pcBoxesComplete: true,
+      party: [expectedTreecko],
+      boxes: [],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "bad-egg.sav",
+    });
+
+    // 4. Out-of-range species (> 411)
+    const outOfRangeSave = buildIndependentGen3Save("emerald", {
+      trainerName: "HACK",
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" },
+        { pid: 0x66667777, otid: OT, species: 0x03a0, exp: 8000, level: 25, nick: "GEN8MON" },
+      ],
+      boxes: [{ box: 1, slot: 5, mon: { pid: 0x88889999, otid: OT, species: 0x0400, exp: 9000, nick: "BOXGEN9" } }],
+    });
+    expect(stripAdditiveFields(parseGen3Save(outOfRangeSave, "out-of-range.sav"))).toEqual({
+      generation: 3,
+      gameHint: "emerald",
+      gameHintLabel: "Gen 3 · Emerald",
+      trainerName: "HACK",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 8,
+      playtimeSeconds: 21600,
+      pcBoxesComplete: true,
+      party: [expectedTreecko],
+      boxes: [],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "out-of-range.sav",
+    });
+
+    // 5. Non-zero padding (both active-slot Emerald sec 13 and FireRed Slot B fallback to Slot A)
+    const emeraldPadSave = buildIndependentGen3Save("emerald", {
+      trainerName: "PAD",
+      paddingWrites: [{ sectionId: 13, offset: 0x07d0, byte: 0x55 }],
+    });
+    expect(stripAdditiveFields(parseGen3Save(emeraldPadSave, "pad-emerald.sav"))).toEqual({
+      generation: 3,
+      gameHint: "emerald",
+      gameHintLabel: "Gen 3 · Emerald",
+      trainerName: "PAD",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 8,
+      playtimeSeconds: 21600,
+      pcBoxesComplete: true,
+      party: [expectedTreecko],
+      boxes: [],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "pad-emerald.sav",
+    });
+
+    const frFallbackSave = buildIndependentGen3Save("frlg", {
+      trainerName: "RED",
+      counters: [10, 11],
+      paddingWrites: [{ slot: 1, sectionId: 0, offset: 0x0f24, byte: 0x42 }],
+    });
+    expect(stripAdditiveFields(parseGen3Save(frFallbackSave, "pad-frlg.sav"))).toEqual({
+      generation: 3,
+      gameHint: "firered",
+      gameHintLabel: "Gen 3 · FireRed / LeafGreen",
+      trainerName: "RED",
+      trainerId: 4242,
+      secretId: 4660,
+      trainerGender: "male",
+      badgeCount: 0,
+      saveCounter: 10, // Falls back to Slot A, matching 129a0ad
+      playtimeSeconds: 18000,
+      pcBoxesComplete: true,
+      party: [expectedTreecko],
+      boxes: [],
+      boxMeta: DEFAULT_BOX_META,
+      fileName: "pad-frlg.sav",
+    });
+  });
+});
+
+describe("Gen 3 save-intrinsic editor guard", () => {
+  const OT = 0x12341092;
+
+  it("locks editor read-only when a newer structurally complete slot fails vanilla checksum validation and parser falls back to the older slot (item 1)", () => {
+    // Reproduced CFRU case: FireRed Slot B (counter 11) has data at 0xF24 with an authentic
+    // FireRed checksum over 0xF24. Slot A (counter 10) is clean.
+    const cfruFallback = buildIndependentGen3Save("frlg", {
+      counters: [10, 11],
+      paddingWrites: [{ slot: 1, sectionId: 0, offset: 0x0f24, byte: 0x42 }],
+    });
+    const frSnap = assertReadOnlyAndUnmodified(cfruFallback, "cfru.sav", fireredCtx);
+    expect(frSnap.parsed.saveCounter).toBe(10); // Parser still reads Slot A for display/sync
+    expect(frSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(frSnap.readOnlyReason).toMatch(/cannot verify/i);
+    expect(frSnap.readOnlyReason).toMatch(/Slot B, save counter 11/);
+    expect(frSnap.readOnlyReason).toMatch(/disabled to protect/i);
+    expect(frSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    // Reverse slot order: newer Slot A (counter 12) fails checksum, falls back to clean Slot B (counter 11).
+    const slotANewerFailed = buildIndependentGen3Save("frlg", {
+      counters: [12, 11],
+      paddingWrites: [{ slot: 0, sectionId: 0, offset: 0x0f24, byte: 0x42 }],
+    });
+    const slotASnap = assertReadOnlyAndUnmodified(slotANewerFailed, "slot-a-newer.sav", fireredCtx);
+    expect(slotASnap.parsed.saveCounter).toBe(11);
+    expect(slotASnap.readOnlyReason).toMatch(/Slot A, save counter 12/);
+    expect(slotASnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    // Ruby/Sapphire Slot B (counter 11) with data at 0xC40 in sec 4 and authentic RS checksum over 0xC40.
+    const rsFallback = buildIndependentGen3Save("rs", {
+      counters: [10, 11],
+      paddingWrites: [{ slot: 1, sectionId: 4, offset: 0x0c40, byte: 0x07 }],
+    });
+    const rsSnap = assertReadOnlyAndUnmodified(rsFallback, "rs-fallback.sav", rubyCtx);
+    expect(rsSnap.parsed.saveCounter).toBe(10);
+
+    // Control: interrupted mid-save in newer Slot B (inconsistent save indices across sections)
+    // is NOT structurally complete, so clean Slot A remains writable.
+    const interruptedWrite = buildIndependentGen3Save("frlg", {
+      counters: [10, 11],
+      corruptSlotChecksums: [{ slot: 1, sectionId: 0 }],
+      sectionSaveIndexOverrides: [{ slot: 1, sectionId: 13, saveIndex: 9 }],
+    });
+    expect(inspectSaveBufferForEditor(interruptedWrite, "interrupted.sav", fireredCtx).writable).toBe(true);
+
+    // Under the order-independent slot rule, any structurally complete unparsed slot that failed
+    // validation (even with a lower numeric counter, e.g. wrap or backup corruption) locks read-only.
+    const olderBackupBad = buildIndependentGen3Save("frlg", {
+      counters: [10, 11],
+      corruptSlotChecksums: [{ slot: 0, sectionId: 0 }],
+    });
+    const olderBadSnap = assertReadOnlyAndUnmodified(olderBackupBad, "older-bad.sav", fireredCtx);
+    expect(olderBadSnap.parsed.saveCounter).toBe(11);
+    expect(olderBadSnap.readOnlyReason).toMatch(/Slot A, save counter 10/);
+  });
+
+  it("locks editor read-only when an unparsed Gen 3 slot carries a consistent custom signature (CFRU)", () => {
+    // CFRU custom signature in newer Slot B (CUSTOM_FILE_SIGNATURE = 0x08012026) while Slot A is clean vanilla.
+    const customSigSlotB = buildIndependentGen3Save("frlg", {
+      counters: [10, 11],
+      slotSignatures: [0x08012025, 0x08012026],
+    });
+    const customSigSnap = assertReadOnlyAndUnmodified(customSigSlotB, "cfru-custom-sig.sav", fireredCtx);
+    expect(customSigSnap.parsed.saveCounter).toBe(10); // Parser still reads clean Slot A
+    expect(customSigSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(customSigSnap.readOnlyReason).toMatch(/Slot B, save counter 11/);
+    expect(customSigSnap.readOnlyReason).toMatch(/0x08012026/);
+
+    // Reverse slot order: custom signature in Slot A while Slot B is clean vanilla.
+    const customSigSlotA = buildIndependentGen3Save("emerald", {
+      counters: [12, 11],
+      slotSignatures: [0x13572468, 0x08012025],
+    });
+    const customSigASnap = assertReadOnlyAndUnmodified(customSigSlotA, "custom-sig-a.sav", emeraldCtx);
+    expect(customSigASnap.parsed.saveCounter).toBe(11);
+    expect(customSigASnap.readOnlyReason).toMatch(/Slot A, save counter 12/);
+    expect(customSigASnap.readOnlyReason).toMatch(/0x13572468/);
+  });
+
+  it("locks editor read-only on Gen 3 save counter wrap (0xFFFFFFFF -> 0) when the wrapped slot fails validation", () => {
+    const wrapChecksumFail = buildIndependentGen3Save("frlg", {
+      counters: [0xffffffff, 0],
+      paddingWrites: [{ slot: 1, sectionId: 0, offset: 0x0f24, byte: 0x42 }],
+    });
+    const wrapSnap = assertReadOnlyAndUnmodified(wrapChecksumFail, "wrap-checksum.sav", fireredCtx);
+    expect(wrapSnap.parsed.saveCounter).toBe(0xffffffff);
+    expect(wrapSnap.readOnlyReason).toMatch(/Slot B, save counter 0/);
+
+    const wrapCustomSig = buildIndependentGen3Save("frlg", {
+      counters: [0xffffffff, 0],
+      slotSignatures: [0x08012025, 0x08012099],
+    });
+    const wrapSigSnap = assertReadOnlyAndUnmodified(wrapCustomSig, "wrap-sig.sav", fireredCtx);
+    expect(wrapSigSnap.parsed.saveCounter).toBe(0xffffffff);
+    expect(wrapSigSnap.readOnlyReason).toMatch(/Slot B, save counter 0/);
+  });
+
+  it("locks editor read-only when the parsed Gen 3 slot has mixed save counters across its 14 sections", () => {
+    const mixedParsedCounters = buildIndependentGen3Save("emerald", {
+      counters: [7, 8],
+      sectionSaveIndexOverrides: [{ slot: 1, sectionId: 13, saveIndex: 6 }],
+    });
+    const mixedSnap = assertReadOnlyAndUnmodified(mixedParsedCounters, "mixed-counters.sav", emeraldCtx);
+    expect(mixedSnap.parsed.saveCounter).toBe(8);
+    expect(mixedSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(mixedSnap.readOnlyReason).toMatch(/Slot B.*mixed save counters/i);
+  });
+
+  it("keeps healthy vanilla Gen 3 saves writable when the second slot is blank or both rotated slots are valid", () => {
+    // First-ever vanilla saves with blank second slot (both 0xFF erased flash and 0x00 zero-filled,
+    // in either Slot B or Slot A) stay writable.
+    for (const [slot, fill] of [
+      [1, 0xff],
+      [1, 0x00],
+      [0, 0xff],
+      [0, 0x00],
+    ] as const) {
+      const firstSave = buildIndependentGen3Save("emerald", {
+        counters: [1, 1],
+        blankSlot: { slot, fill },
+      });
+      const snap = inspectSaveBufferForEditor(firstSave, `first-${slot}-${fill}.sav`, emeraldCtx);
+      expect(snap.writable, `blank slot ${slot} fill 0x${fill.toString(16)}`).toBe(true);
+      expect(snap.parsed.nonVanillaLayout, `blank slot ${slot} fill 0x${fill.toString(16)}`).toBeUndefined();
+      expect(applySaveEdits(snap, { trainerEdit: { money: 7777 } }, emeraldCtx).reparsed.saveCounter).toBe(1);
+    }
+
+    // Blank-flash signature patterns (0x00000000 / 0xFFFFFFFF) in an unparsed slot never trip the guard.
+    for (const blankSig of [0x00000000, 0xffffffff] as const) {
+      const blankSigSave = buildIndependentGen3Save("frlg", {
+        counters: [5, 6],
+        slotSignatures: [0x08012025, blankSig],
+      });
+      expect(inspectSaveBufferForEditor(blankSigSave, `blank-sig-${blankSig}.sav`, fireredCtx).writable).toBe(true);
+    }
+
+    // Healthy alternating vanilla save with two valid rotated slots stays writable.
+    const twoValidSlots = buildIndependentGen3Save("emerald", { counters: [14, 15] });
+    const twoValidSnap = inspectSaveBufferForEditor(twoValidSlots, "two-valid.sav", emeraldCtx);
+    expect(twoValidSnap.writable).toBe(true);
+    expect(twoValidSnap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(twoValidSnap.parsed.saveCounter).toBe(15);
+    expect(applySaveEdits(twoValidSnap, { trainerEdit: { money: 8888 } }, emeraldCtx).reparsed.saveCounter).toBe(15);
+  });
+
+  it("locks saves with out-of-range species (> 411) and Run & Bun species (252–276) while keeping 252–276 in party/boxes (item 2)", () => {
+    const hackSave = buildIndependentGen3Save("emerald", {
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" },
+        { pid: 0x22223333, otid: OT, species: 0x03a0, exp: 8000, level: 20, nick: "HACKMON" },
+      ],
+    });
+
+    for (const [label, ctx] of [
+      ["vanilla Emerald run", emeraldCtx],
+      ["Run & Bun hack run", runAndBunCtx],
+      ["no context", undefined],
+    ] as const) {
+      const snap = assertReadOnlyAndUnmodified(hackSave, "rnb.sav", ctx, {
+        pokemonEdits: { "party:0": { level: 25 } },
+      });
+      expect(snap.parsed.occupiedPokemonSlots, label).toBe(2);
+      expect(snap.parsed.nonVanillaLayout?.hasOutOfRangeIds, label).toBe(true);
+      expect(snap.parsed.nonVanillaLayout?.unrepresentedSlots, label).toEqual([
+        { isParty: true, partySlot: 1, reason: "unsupported-species", rawId: 0x03a0, nickname: "HACKMON" },
+      ]);
+      if (ctx !== runAndBunCtx) {
+        expect(snap.readOnlyReason, label).toMatch(/non-vanilla/i);
+        expect(snap.readOnlyReason, label).toMatch(/cannot verify/i);
+        expect(snap.readOnlyReason, label).toMatch(/disabled to protect/i);
+      }
+    }
+
+    // Internal species 252–276 (Run & Bun): still parsed into party/boxes like 129a0ad, but editor is read-only.
+    const rnbIdsSave = buildIndependentGen3Save("emerald", {
+      party: [{ pid: 0x11112222, otid: OT, species: 252, exp: 5000, level: 18, nick: "TREECKO" }],
+      boxes: [{ box: 2, slot: 11, mon: { pid: 0x33334444, otid: OT, species: 0x0400, exp: 5000, nick: "BOXHACK" } }],
+    });
+    const rnbSnap = assertReadOnlyAndUnmodified(rnbIdsSave, "hack.sav", emeraldCtx, {
+      pokemonEdits: { "party:0": { level: 25 } },
+    });
+    expect(rnbSnap.parsed.party).toHaveLength(1);
+    expect(rnbSnap.parsed.party[0].speciesNationalId).toBe(252);
+    expect(rnbSnap.parsed.party[0].saveIdentity).toBe(`g3:11112222:${OT}`);
+    expect(rnbSnap.parsed.occupiedPokemonSlots).toBe(2);
+    expect(rnbSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(true);
+    expect(rnbSnap.parsed.nonVanillaLayout?.unrepresentedSlots).toEqual([
+      { isParty: false, boxIndex: 2, boxSlot: 11, reason: "unsupported-species", rawId: 0x0400, nickname: "BOXHACK" },
+    ]);
+    expect(rnbSnap.readOnlyReason).toMatch(/2 Pokémon slots use a species ID outside vanilla Gen 3/);
+  });
+
+  it("treats legitimate Pal Park–cleared box slots as empty in parser and writer so vanilla saves stay writable (item 3)", () => {
+    const palParkSave = buildIndependentGen3Save("emerald", {
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" },
+        { pid: 0x01020304, otid: OT, species: 25, exp: 6000, level: 22, nick: "PIKA" },
+      ],
+      boxes: [
+        // Platinum Pal Park leaves PID, OTID, nickname, OT, moves, IVs intact while setting
+        // species = 0, clearing hasSpecies (0x00), and recomputing a valid 16-bit checksum.
+        {
+          box: 0,
+          slot: 0,
+          mon: {
+            pid: 0x22223333,
+            otid: OT,
+            species: 0,
+            flagsByte: 0x00,
+            exp: 12000,
+            moves: [33, 45],
+            nick: "MIGRATED",
+          },
+        },
+      ],
+    });
+
+    const snap = inspectSaveBufferForEditor(palParkSave, "pal-park.sav", emeraldCtx);
+    expect(snap.writable).toBe(true);
+    expect(snap.readOnlyReason).toBeNull();
+    expect(snap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(snap.parsed.boxes).toHaveLength(0);
+    expect(snap.parsed.occupiedPokemonSlots).toBe(2); // Pal Park slot is NOT counted as occupied
+
+    // Moving a party Pokémon directly into the Pal Park–cleared slot (Box 1, slot 0) lands
+    // in Box 1 slot 0 because writerGen3 agrees the slot is empty.
+    const moved = applySaveEdits(
+      snap,
+      { pokemonEdits: { "party:1": { moveTo: { isParty: false, boxIndex: 0, boxSlot: 0 } } } },
+      emeraldCtx,
+    );
+    expect(moved.reparsed.party).toHaveLength(1);
+    expect(moved.reparsed.boxes).toHaveLength(1);
+    expect(moved.reparsed.boxes[0].boxIndex).toBe(0);
+    expect(moved.reparsed.boxes[0].boxSlot).toBe(0);
+    expect(moved.reparsed.boxes[0].nickname).toBe("PIKA");
+    expect(moved.reparsed.occupiedPokemonSlots).toBe(2);
+  });
+
+  it("keeps save sync and auto-sync completely unaffected by a vanilla save with a Bad Egg (item 4)", () => {
+    const initialBadEggBytes = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      counters: [7, 8],
+      playtimeHoursBase: 5,
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" }],
+      boxes: [
+        { box: 0, slot: 0, mon: { pid: 0xdeadbeef, otid: OT, species: 25, flagsByte: 0x05, isEgg: true, corruptChecksum: true, nick: "BADEGG" } },
+      ],
+    });
+    const laterBadEggBytes = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      counters: [8, 9],
+      playtimeHoursBase: 6,
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 9000, level: 23, nick: "TREECKO" }],
+      boxes: [
+        { box: 0, slot: 0, mon: { pid: 0xdeadbeef, otid: OT, species: 25, flagsByte: 0x05, isEgg: true, corruptChecksum: true, nick: "BADEGG" } },
+      ],
+    });
+    const laterCleanBytes = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      counters: [8, 9],
+      playtimeHoursBase: 6,
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 9000, level: 23, nick: "TREECKO" }],
+    });
+
+    const initialParsed = parseGen3Save(initialBadEggBytes, "emerald.sav");
+    const laterBadEggParsed = parseGen3Save(laterBadEggBytes, "emerald.sav");
+    const laterCleanParsed = parseGen3Save(laterCleanBytes, "emerald.sav");
+
+    // Editor IS read-only with literally true wording (no "non-vanilla" or "ROM hack").
+    const badEggSnap = assertReadOnlyAndUnmodified(laterBadEggBytes, "emerald.sav", emeraldCtx);
+    expect(badEggSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(badEggSnap.readOnlyReason).toBe(
+      "This save contains data LockeLab cannot verify (1 occupied Pokémon slot failed its checksum). Editing is disabled to protect your save.",
+    );
+
+    // Sync mismatch warning is null regardless of nonVanillaLayout.
+    expect(getSaveGameMismatchWarning(initialParsed, emeraldBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(laterBadEggParsed, emeraldBundle)).toBeNull();
+
+    // Accept the initial save into a run, then sync the newer save containing the same Bad Egg.
+    const baseRun = createNewRun("emerald", "Emerald Run", []);
+    const initialFp = { hash: "1".repeat(64), byteLength: initialBadEggBytes.byteLength, fileName: "emerald.sav" };
+    const initialPlan = buildSaveSyncPlan(initialParsed, emeraldBundle, baseRun, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      fingerprint: initialFp,
+    });
+    const acceptedRun = {
+      ...applySaveSyncPlan(baseRun, initialPlan, { fingerprint: initialFp }, emeraldBundle),
+      lastSave: buildAcceptedSaveFingerprint(initialParsed, initialFp, emeraldBundle),
+    };
+
+    const laterFp = { hash: "2".repeat(64), byteLength: laterBadEggBytes.byteLength, fileName: "emerald.sav" };
+    const badEggPlan = buildSaveSyncPlan(laterBadEggParsed, emeraldBundle, acceptedRun, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      source: "auto",
+      fingerprint: laterFp,
+    });
+    const cleanPlan = buildSaveSyncPlan(laterCleanParsed, emeraldBundle, acceptedRun, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      source: "auto",
+      fingerprint: laterFp,
+    });
+
+    expect(badEggPlan.warnings).toEqual([]);
+    expect(badEggPlan.requiresReview).toBe(false);
+    expect(badEggPlan.assessment).toEqual(cleanPlan.assessment);
+    expect(badEggPlan.assessment.reasons).toEqual([]);
+    expect(badEggPlan.assessment.isGameMismatch).toBe(false);
+    expect(badEggPlan.assessment.severity).toBe("none");
+
+    const autoEval = evaluateAutoSyncReview(
+      laterBadEggParsed,
+      badEggPlan,
+      emeraldBundle,
+      acceptedRun,
+      0,
+      null,
+    );
+    expect(autoEval.requiresReview).toBe(false);
+    expect(autoEval.reasons).toEqual([]);
+  });
+
+  it("reads partyCount and currentBox as single bytes so adjacent padding bytes do not cause false 257 readings (item 6)", () => {
+    // Adjacent padding byte 0x01 makes little-endian u32 read 0x00000101 = 257 while u8 is 1.
+    const paddedHeaderSave = buildIndependentGen3Save("emerald", {
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20, nick: "TREECKO" }],
+      partyCountPadding: [0x01, 0x00, 0x00],
+      currentBox: 1,
+      currentBoxPadding: [0x01, 0x00, 0x00],
+    });
+
+    const snap = inspectSaveBufferForEditor(paddedHeaderSave, "padded-headers.sav", emeraldCtx);
+    expect(snap.writable).toBe(true);
+    expect(snap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(snap.parsed.party).toHaveLength(1);
+
+    // Editing a party Pokémon still works and preserves the 3 adjacent padding bytes after playerPartyCount.
+    const edited = applySaveEdits(snap, { pokemonEdits: { "party:0": { level: 25 } } }, emeraldCtx);
+    expect(edited.reparsed.party[0].level).toBe(25);
+    expect(inspectSaveBufferForEditor(edited.bytes, "padded-headers.sav", emeraldCtx).writable).toBe(true);
+    // Verify the 3 padding bytes after u8 playerPartyCount in section 1 (slot B rotation=9 -> sec 1 at index 10) survived untouched.
+    const sec1Off = 0xe000 + ((1 + 9) % 14) * 0x1000;
+    expect(edited.bytes[sec1Off + 0x234]).toBe(1);
+    expect(edited.bytes[sec1Off + 0x235]).toBe(0x01);
+    expect(edited.bytes[sec1Off + 0x236]).toBe(0x00);
+    expect(edited.bytes[sec1Off + 0x237]).toBe(0x00);
+
+    // Genuine out-of-range single bytes still lock the editor without calling the save a ROM hack.
+    const extraBoxSave = buildIndependentGen3Save("frlg", { currentBox: 14 });
+    const boxSnap = assertReadOnlyAndUnmodified(extraBoxSave, "box15.sav", fireredCtx);
+    expect(boxSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(boxSnap.readOnlyReason).toMatch(/cannot verify/i);
+    expect(boxSnap.readOnlyReason).toMatch(/PC box \(15\)/i);
+    expect(boxSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    const extraPartySave = buildIndependentGen3Save("emerald", { partyCountOverride: 7 });
+    const partySnap = assertReadOnlyAndUnmodified(extraPartySave, "party7.sav", emeraldCtx);
+    expect(partySnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(partySnap.readOnlyReason).toMatch(/cannot verify/i);
+    expect(partySnap.readOnlyReason).toMatch(/party count \(7\)/i);
+    expect(partySnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+  });
+
+  it("locks on expanded bag items (> 376) in any pocket across Emerald, FireRed, and Ruby, while allowing item ID 376 (item 7)", () => {
+    const pockets: readonly RawGen3BagPocket[] = ["items", "key-items", "balls", "tms", "berries"];
+
+    for (const [game, ctx] of [
+      ["emerald", emeraldCtx],
+      ["frlg", fireredCtx],
+      ["rs", rubyCtx],
+    ] as const) {
+      for (const pocket of pockets) {
+        const expandedBag = buildIndependentGen3Save(game, {
+          bagItems: [{ pocket, slot: 2, itemId: 377, qty: 1 }],
+        });
+        const snap = assertReadOnlyAndUnmodified(expandedBag, `${game}-${pocket}.sav`, ctx);
+        expect(snap.parsed.nonVanillaLayout?.hasOutOfRangeIds, `${game}/${pocket}`).toBe(true);
+        expect(snap.readOnlyReason, `${game}/${pocket}`).toMatch(/non-vanilla/i);
+        expect(snap.readOnlyReason, `${game}/${pocket}`).toMatch(/item ID 377/);
+        expect(snap.readOnlyReason, `${game}/${pocket}`).toMatch(/disabled to protect/i);
+      }
+
+      // Max vanilla Gen 3 item (376 = Old Sea Map) in a bag pocket stays writable.
+      const maxVanillaBag = buildIndependentGen3Save(game, {
+        bagItems: [{ pocket: "key-items", slot: 0, itemId: 376, qty: 1 }],
+      });
+      expect(inspectSaveBufferForEditor(maxVanillaBag, `${game}-376.sav`, ctx).writable, `${game} 376`).toBe(true);
+    }
+  });
+
+  it("locks on failing Pokémon checksums, expanded moves (> 354), expanded held items (> 376), and active-slot non-zero padding with accurate wording", () => {
+    // Failing party Pokémon checksum (Bad Egg)
+    const badPartyChecksum = buildIndependentGen3Save("emerald", {
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20 },
+        { pid: 0x55667788, otid: OT, species: internalSpeciesOf(255), exp: 5460, level: 20, corruptChecksum: true },
+      ],
+    });
+    for (const ctx of [emeraldCtx, runAndBunCtx, undefined] as const) {
+      const snap = assertReadOnlyAndUnmodified(badPartyChecksum, "bad-party.sav", ctx);
+      expect(snap.parsed.nonVanillaLayout?.unrepresentedSlots).toEqual([
+        { isParty: true, partySlot: 1, reason: "invalid-checksum" },
+      ]);
+      if (ctx !== runAndBunCtx) {
+        expect(snap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+        expect(snap.readOnlyReason).toMatch(/cannot verify/i);
+        expect(snap.readOnlyReason).toMatch(/checksum/i);
+        expect(snap.readOnlyReason).toMatch(/disabled to protect/i);
+        expect(snap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+      }
+    }
+
+    // Misaligned compressed PC box data (non-zero PID/OTID + payload failing checksum)
+    const misalignedBox = new Uint8Array(80);
+    misalignedBox[0] = 0x12;
+    misalignedBox[4] = 0x34;
+    misalignedBox[32] = 0x5a;
+    const badBoxSave = buildIndependentGen3Save("frlg", {
+      boxes: [
+        { box: 0, slot: 0, mon: { pid: 0x99887766, otid: OT, species: 25, corruptChecksum: true } },
+        { box: 0, slot: 1, rawBytes: misalignedBox },
+      ],
+    });
+    const boxSnap = assertReadOnlyAndUnmodified(badBoxSave, "cfru-box.sav", fireredCtx);
+    expect(boxSnap.parsed.nonVanillaLayout?.unrepresentedSlots).toEqual([
+      { isParty: false, boxIndex: 0, boxSlot: 0, reason: "invalid-checksum" },
+      { isParty: false, boxIndex: 0, boxSlot: 1, reason: "invalid-checksum" },
+    ]);
+    expect(boxSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    // Expanded move ID (> 354)
+    const expandedMoveSave = buildIndependentGen3Save("emerald", {
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), moves: [33, 355] }],
+    });
+    const moveSnap = assertReadOnlyAndUnmodified(expandedMoveSave, "move.sav", emeraldCtx);
+    expect(moveSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(true);
+    expect(moveSnap.readOnlyReason).toMatch(/non-vanilla/i);
+    expect(moveSnap.readOnlyReason).toMatch(/move ID 355/);
+    expect(assertReadOnlyAndUnmodified(expandedMoveSave, "move.sav", undefined).writable).toBe(false);
+
+    // Expanded held item ID (> 376)
+    const expandedItemSave = buildIndependentGen3Save("emerald", {
+      party: [{ pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), item: 377 }],
+    });
+    const itemSnap = assertReadOnlyAndUnmodified(expandedItemSave, "item.sav", emeraldCtx);
+    expect(itemSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(true);
+    expect(itemSnap.readOnlyReason).toMatch(/non-vanilla/i);
+    expect(itemSnap.readOnlyReason).toMatch(/item ID 377/);
+
+    // Active-slot non-zero sector padding past both game's true size and Emerald's checksum length
+    const emeraldSec13Pad = buildIndependentGen3Save("emerald", {
+      paddingWrites: [{ sectionId: 13, offset: 0x07d0, byte: 0x01 }],
+    });
+    const emeraldPadSnap = assertReadOnlyAndUnmodified(emeraldSec13Pad, "pad-e.sav", emeraldCtx);
+    expect(emeraldPadSnap.parsed.saveCounter).toBe(8);
+    expect(emeraldPadSnap.parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(false);
+    expect(emeraldPadSnap.readOnlyReason).toMatch(/cannot verify/i);
+    expect(emeraldPadSnap.readOnlyReason).toMatch(/padding.*section 13/i);
+    expect(emeraldPadSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    const frlgSec0PadAfterEmeraldLen = buildIndependentGen3Save("frlg", {
+      paddingWrites: [{ sectionId: 0, offset: 0x0f2c, byte: 0x42 }],
+    });
+    const frPadSnap = assertReadOnlyAndUnmodified(frlgSec0PadAfterEmeraldLen, "pad-fr.sav", fireredCtx);
+    expect(frPadSnap.parsed.saveCounter).toBe(8);
+    expect(frPadSnap.readOnlyReason).toMatch(/padding.*section 0/i);
+    expect(frPadSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+
+    const rsSec4PadAfterEmeraldLen = buildIndependentGen3Save("rs", {
+      paddingWrites: [{ sectionId: 4, offset: 0x0f08, byte: 0x07 }],
+    });
+    const rsPadSnap = assertReadOnlyAndUnmodified(rsSec4PadAfterEmeraldLen, "pad-rs.sav", rubyCtx);
+    expect(rsPadSnap.parsed.saveCounter).toBe(8);
+    expect(rsPadSnap.readOnlyReason).toMatch(/padding.*section 4/i);
+    expect(rsPadSnap.readOnlyReason).not.toMatch(/non-vanilla|rom hack/i);
+  });
+
+  it("post-write integrity gate in applySaveEdits aborts without modifying the buffer even if snapshot.writable is bypassed", () => {
+    const hackSave = buildIndependentGen3Save("emerald", {
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: internalSpeciesOf(252), exp: 5460, level: 20 },
+        { pid: 0x22223333, otid: OT, species: 0x03a0, exp: 8000, level: 20, nick: "HACKMON" },
+      ],
+    });
+    const original = hackSave.slice();
+    const snap = inspectSaveBufferForEditor(hackSave, "rnb.sav", emeraldCtx);
+    const bypassed = {
+      ...snap,
+      writable: true,
+      readOnlyReason: null,
+      parsed: { ...snap.parsed, nonVanillaLayout: undefined },
+    };
+    expect(() =>
+      applySaveEdits(bypassed, { pokemonEdits: { "party:0": { level: 25 } } }, emeraldCtx),
+    ).toThrow(/Save integrity check failed/);
+    assertBytesEqual(hackSave, original);
+    assertBytesEqual(bypassed.rawBytes, original);
+  });
+
+  it("has no false positives on vanilla Emerald, FireRed, Ruby saves (including Eggs, max vanilla IDs, and synthetic gba fixtures)", () => {
+    const vanillaEmerald = buildIndependentGen3Save("emerald", {
+      party: [
+        { pid: 0x0badf00d, otid: OT, species: 411, item: 376, moves: [354], exp: 12000, level: 25, nick: "CHIMECHO" },
+        { pid: 0x13579bdf, otid: OT, species: internalSpeciesOf(252), isEgg: true, exp: 0, level: 5, nick: "EGG" },
+      ],
+      boxes: [{ box: 13, slot: 29, mon: { pid: 0x2468ace0, otid: OT, species: 410, item: 139, moves: [354] } }],
+      bagItems: [{ pocket: "items", slot: 0, itemId: 376, qty: 1 }],
+      currentBox: 13,
+    });
+    const eSnap = inspectSaveBufferForEditor(vanillaEmerald, "emerald.sav", emeraldCtx);
+    expect(eSnap.writable).toBe(true);
+    expect(eSnap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(eSnap.parsed.party).toHaveLength(1);
+    expect(eSnap.parsed.occupiedPokemonSlots).toBe(3);
+    const eEdited = applySaveEdits(eSnap, { trainerEdit: { money: 42000 } }, emeraldCtx);
+    expect(inspectSaveBufferForEditor(eEdited.bytes, "emerald.sav", emeraldCtx).trainer.money).toBe(42000);
+
+    const vanillaFireRed = buildIndependentGen3Save("frlg");
+    const frSnap = inspectSaveBufferForEditor(vanillaFireRed, "firered.sav", fireredCtx);
+    expect(frSnap.writable).toBe(true);
+    expect(frSnap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(applySaveEdits(frSnap, { trainerEdit: { money: 12345 } }, fireredCtx).reparsed.gameHint).toBe("firered");
+
+    const vanillaRubyWithBattleTower = buildIndependentGen3Save("rs", { rsBattleTowerCode: 0x00abcdef });
+    const rsSnap = inspectSaveBufferForEditor(vanillaRubyWithBattleTower, "ruby.sav", rubyCtx);
+    expect(rsSnap.writable).toBe(true);
+    expect(rsSnap.parsed.gameHint).toBe("ruby");
+    expect(rsSnap.parsed.nonVanillaLayout).toBeUndefined();
+    expect(applySaveEdits(rsSnap, { trainerEdit: { money: 9876 } }, rubyCtx).reparsed.gameHint).toBe("ruby");
+
+    for (const [game, ctx] of [
+      ["ruby", rubyCtx],
+      ["emerald", emeraldCtx],
+      ["firered", fireredCtx],
+    ] as const) {
+      const fixture = gba(game);
+      const snapWithCtx = inspectSaveBufferForEditor(fixture, `${game}.sav`, ctx);
+      expect(snapWithCtx.writable, `${game} with ctx`).toBe(true);
+      expect(snapWithCtx.parsed.nonVanillaLayout, `${game} nonVanillaLayout`).toBeUndefined();
+      expect(inspectSaveBufferForEditor(fixture, `${game}.sav`).writable, `${game} no ctx`).toBe(true);
+      const res = applySaveEdits(snapWithCtx, { trainerEdit: { money: 54321 } }, ctx);
+      expect(inspectSaveBufferForEditor(res.bytes, `${game}.sav`, ctx).trainer.money).toBe(54321);
+    }
+
+    // Run-level ROM hack guard still locks even a clean-looking save inside Radical Red / Run & Bun runs.
+    expect(inspectSaveBufferForEditor(vanillaFireRed, "rr.sav", radicalRedCtx).writable).toBe(false);
+    expect(inspectSaveBufferForEditor(vanillaEmerald, "rnb.sav", runAndBunCtx).writable).toBe(false);
+  });
+});
+
+describe("Save Editor game, generation, and trainer mismatch block", () => {
+  const lastEmeraldSave: AcceptedSaveFingerprint = {
+    hash: "a".repeat(64),
+    fileName: "emerald.sav",
+    byteLength: 0x20000,
+    acceptedAt: "2026-01-01T00:00:00.000Z",
+    generation: 3,
+    gameHint: "emerald",
+    gameHintLabel: "Gen 3 · Emerald",
+    trainerName: "MAY",
+    trainerId: 12345,
+    secretId: 54321,
+    saveCounter: 8,
+    playtimeSeconds: 3600,
+    badgeCount: 2,
+    totalPokemonCount: 1,
+    maxLevel: 20,
+    totalExp: 5460,
+    pcBoxesComplete: true,
+  };
+
+  it("flags wrong game, wrong generation, and different trainer via the shared reconcile check", () => {
+    const matchingEmerald = inspectSaveBufferForEditor(
+      buildIndependentGen3Save("emerald", { trainerName: "MAY", tid: 12345, sid: 54321 }),
+      "emerald.sav",
+      emeraldCtx,
+    ).parsed;
+    expect(assessSaveIdentityMismatch(matchingEmerald, emeraldBundle, lastEmeraldSave).hasMismatch).toBe(false);
+
+    // Same generation, wrong game (FireRed in Emerald run)
+    const frParsed = inspectSaveBufferForEditor(
+      buildIndependentGen3Save("frlg", { trainerName: "MAY", tid: 12345, sid: 54321 }),
+      "firered.sav",
+      emeraldCtx,
+    ).parsed;
+    const frMismatch = assessSaveIdentityMismatch(frParsed, emeraldBundle, lastEmeraldSave);
+    expect(frMismatch.isGameMismatch).toBe(true);
+    expect(frMismatch.hasMismatch).toBe(true);
+
+    // Different generation (Gen 3 save in Gen 4 Platinum run)
+    const genMismatch = assessSaveIdentityMismatch(matchingEmerald, platinumBundle, undefined);
+    expect(genMismatch.isGameMismatch).toBe(true);
+    expect(genMismatch.hasMismatch).toBe(true);
+
+    // Different trainer ID, different secret ID, or different trainer name
+    const diffTid = inspectSaveBufferForEditor(
+      buildIndependentGen3Save("emerald", { trainerName: "MAY", tid: 55555, sid: 54321 }),
+      "other-tid.sav",
+      emeraldCtx,
+    ).parsed;
+    expect(assessSaveIdentityMismatch(diffTid, emeraldBundle, lastEmeraldSave).isTrainerMismatch).toBe(true);
+
+    const diffSid = inspectSaveBufferForEditor(
+      buildIndependentGen3Save("emerald", { trainerName: "MAY", tid: 12345, sid: 11111 }),
+      "other-sid.sav",
+      emeraldCtx,
+    ).parsed;
+    expect(assessSaveIdentityMismatch(diffSid, emeraldBundle, lastEmeraldSave).isTrainerMismatch).toBe(true);
+
+    const diffName = inspectSaveBufferForEditor(
+      buildIndependentGen3Save("emerald", { trainerName: "BRENDAN", tid: 12345, sid: 54321 }),
+      "other-name.sav",
+      emeraldCtx,
+    ).parsed;
+    const diffNameEditorMismatch = assessSaveIdentityMismatch(diffName, emeraldBundle, lastEmeraldSave);
+    expect(diffNameEditorMismatch.isTrainerMismatch).toBe(true);
+    expect(diffNameEditorMismatch.hasMismatch).toBe(true);
+    // Editor-sourced sync ignores trainer renames, which is why the export modal must lock
+    // mismatched files to plain Download a copy rather than falling back to sync review.
+    expect(
+      assessSaveIdentityMismatch(diffName, emeraldBundle, lastEmeraldSave, { source: "editor" }).hasMismatch,
+    ).toBe(false);
+    const diffNameExportGuards = computeEditorExportGuards({
+      copyOnly: false,
+      canWriteLinkedFile: true,
+      isDraftStaleAgainstActive: false,
+      hasIdentityMismatch: diffNameEditorMismatch.hasMismatch,
+      isUnlinkedLoad: true,
+      syncToRunOnSave: true,
+      reviewBlocked: false,
+      createSeparateRunSelected: false,
+    });
+    expect(diffNameExportGuards).toEqual({
+      canCommitAsLinkedSave: false,
+      canSyncToRun: false,
+      canWriteLinked: false,
+      canDownloadAsActive: false,
+      canDownloadCopy: true,
+    });
+  });
+
+  it("restricts mismatched or unlinked saves strictly to plain Download a copy — no linked write, active-save commit, or run sync (item 5)", () => {
+    for (const [label, flags] of [
+      ["mismatch + syncToRunOnSave=false", { hasIdentityMismatch: true, isUnlinkedLoad: false, syncToRunOnSave: false }],
+      ["mismatch + syncToRunOnSave=true (trainer-name mismatch case)", { hasIdentityMismatch: true, isUnlinkedLoad: true, syncToRunOnSave: true }],
+      ["unlinked load + syncToRunOnSave=true", { hasIdentityMismatch: false, isUnlinkedLoad: true, syncToRunOnSave: true }],
+    ] as const) {
+      const guards = computeEditorExportGuards({
+        copyOnly: false,
+        canWriteLinkedFile: true,
+        isDraftStaleAgainstActive: false,
+        hasIdentityMismatch: flags.hasIdentityMismatch,
+        isUnlinkedLoad: flags.isUnlinkedLoad,
+        syncToRunOnSave: flags.syncToRunOnSave,
+        reviewBlocked: false,
+        createSeparateRunSelected: false,
+      });
+      expect(guards.canSyncToRun, label).toBe(false);
+      expect(guards.canWriteLinked, label).toBe(false);
+      expect(guards.canDownloadAsActive, label).toBe(false);
+      expect(guards.canDownloadCopy, label).toBe(true);
+      if (flags.hasIdentityMismatch) {
+        expect(guards.canCommitAsLinkedSave, label).toBe(false);
+      }
+    }
+
+    const matching = computeEditorExportGuards({
+      copyOnly: false,
+      canWriteLinkedFile: true,
+      isDraftStaleAgainstActive: false,
+      hasIdentityMismatch: false,
+      isUnlinkedLoad: false,
+      syncToRunOnSave: true,
+      reviewBlocked: false,
+      createSeparateRunSelected: false,
+    });
+    expect(matching.canCommitAsLinkedSave).toBe(true);
+    expect(matching.canSyncToRun).toBe(true);
+    expect(matching.canWriteLinked).toBe(true);
+    expect(matching.canDownloadAsActive).toBe(true);
+    expect(matching.canDownloadCopy).toBe(true);
+  });
+
+  it("flags a cross-generation last accepted save as a game mismatch for the editor only while leaving assessSaveProgress sync output unchanged", () => {
+    // Reproduced case: Gold (Gen 2) was accepted into an Emerald (Gen 3) run by the player,
+    // then an Emerald save with the same trainer name and TID is opened.
+    const lastGoldSave: AcceptedSaveFingerprint = {
+      hash: "b".repeat(64),
+      fileName: "gold.sav",
+      byteLength: 0x8000,
+      acceptedAt: "2026-01-01T00:00:00.000Z",
+      generation: 2,
+      gameHint: "gold",
+      gameHintLabel: "Gen 2 · Gold / Silver",
+      trainerName: "MAY",
+      trainerId: 12345,
+      secretId: null,
+      saveCounter: null,
+      playtimeSeconds: 1800,
+      badgeCount: 1,
+      totalPokemonCount: 1,
+      maxLevel: 15,
+      totalExp: 2000,
+      pcBoxesComplete: true,
+    };
+
+    const emeraldBytes = buildIndependentGen3Save("emerald", {
+      trainerName: "MAY",
+      tid: 12345,
+      sid: 54321,
+    });
+    const emeraldParsed = parseGen3Save(emeraldBytes, "emerald.sav");
+
+    // Editor check (`checkLastSaveGenerationMismatch: true`) flags a game mismatch.
+    const editorMismatch = assessSaveIdentityMismatch(emeraldParsed, emeraldBundle, lastGoldSave, {
+      checkLastSaveGenerationMismatch: true,
+    });
+    expect(editorMismatch.isGameMismatch).toBe(true);
+    expect(editorMismatch.isTrainerMismatch).toBe(false);
+    expect(editorMismatch.hasMismatch).toBe(true);
+    expect(editorMismatch.reasons).toEqual([
+      "Save game changed from Gen 2 · Gold / Silver to Gen 3 · Emerald.",
+    ]);
+    expect(editorMismatch.comparisons.find((c) => c.signal === "game")).toEqual({
+      signal: "game",
+      label: "Game",
+      previous: "Gen 2 · Gold / Silver",
+      incoming: "Gen 3 · Emerald",
+      status: "mismatch",
+      detail: "Last accepted save was Gen 2 · Gold / Silver, incoming save is Gen 3 · Emerald.",
+    });
+
+    // Default / sync check output is completely unchanged.
+    const defaultCheck = assessSaveIdentityMismatch(emeraldParsed, emeraldBundle, lastGoldSave);
+    expect(defaultCheck.isGameMismatch).toBe(false);
+    expect(defaultCheck.hasMismatch).toBe(false);
+    expect(defaultCheck.comparisons.find((c) => c.signal === "game")?.status).toBe("same");
+
+    const emeraldRunWithGoldLastSave = {
+      ...createNewRun("emerald", "Emerald Run", []),
+      lastSave: lastGoldSave,
+    };
+    const syncPlan = buildSaveSyncPlan(emeraldParsed, emeraldBundle, emeraldRunWithGoldLastSave, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      source: "manual",
+      fingerprint: { hash: "c".repeat(64), byteLength: emeraldBytes.byteLength, fileName: "emerald.sav" },
+    });
+    expect(syncPlan.assessment.isGameMismatch).toBe(false);
+    expect(syncPlan.assessment.isTrainerMismatch).toBe(false);
+    expect(syncPlan.assessment.comparisons.find((c) => c.signal === "game")).toEqual({
+      signal: "game",
+      label: "Game",
+      previous: "Gen 2 · Gold / Silver",
+      incoming: "Gen 3 · Emerald",
+      status: "same",
+    });
+  });
+});

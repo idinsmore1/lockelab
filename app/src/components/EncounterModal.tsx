@@ -3,12 +3,12 @@ import { Search, Trash2 } from "lucide-react";
 import { findDupeEncounter, getLocationDisplayName, getLocationEncounterAreas, type DerivedDexIndex } from "../data/dex";
 import { getPokemonSpriteUrls } from "../data/sprites";
 import { useEscapeKey } from "../hooks/useEscapeKey";
-import { countPartyMembers } from "../state/runStore";
+import { countPartyMembers, normalizeFieldLocks } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
-import { BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID, type EncounterOutcome, type EncounterRecord, type PokemonStatus, type RunState } from "../types/run";
+import { BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID, type EncounterFieldLocks, type EncounterOutcome, type EncounterRecord, type LockableEncounterField, type PokemonStatus, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
-import { SegmentedControl, type SegmentedOption } from "./ui";
+import { FieldLockButton, SegmentedControl, type SegmentedOption } from "./ui";
 
 export interface EncounterModalProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; locationId: string;
@@ -25,6 +25,7 @@ const STATUS_OPTS: Array<SegmentedOption<PokemonStatus>> = [
   { value: "party", label: "In party", activeClass: "bg-indigo-600 text-white shadow-xs" },
   { value: "box", label: "In box", activeClass: "bg-indigo-600 text-white shadow-xs" },
   { value: "dead", label: "Dead", activeClass: "bg-rose-600 text-white shadow-xs" },
+  { value: "released", label: "Released", activeClass: "bg-amber-600 text-white shadow-xs" },
 ];
 const INPUT_CLS = "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none";
 
@@ -59,12 +60,27 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
   const [levelInput, setLevelInput] = useState(existing?.level != null ? String(existing.level) : "");
   const [status, setStatus] = useState<PokemonStatus>(existing?.outcome === "caught" ? existing.status : otherPartyCount >= 6 ? "box" : "party");
   const [deathNote, setDeathNote] = useState(existing?.deathNote ?? "");
+  const [locks, setLocks] = useState<EncounterFieldLocks>(() => ({ ...(existing?.lockedFields ?? {}) }));
   const [searchQuery, setSearchQuery] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hlIdx, setHlIdx] = useState(0);
   const [err, setErr] = useState<string | null>(null);
   const [spriteFb, setSpriteFb] = useState(false);
   const searchRef = useRef<HTMLDivElement | null>(null);
+
+  const isEditingCaught = Boolean(existing && existing.outcome === "caught");
+  const setFieldLocked = (field: LockableEncounterField, locked: boolean) => {
+    setLocks((prev) => {
+      const next: EncounterFieldLocks = { ...prev };
+      if (locked) next[field] = true;
+      else delete next[field];
+      return next;
+    });
+  };
+  const markLockedIfEditing = (field: LockableEncounterField) => {
+    if (!isEditingCaught) return;
+    setLocks((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
 
   useEscapeKey(dropdownOpen, () => setDropdownOpen(false));
   useEffect(() => {
@@ -109,6 +125,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
 
   const selectSpecies = (slug: string, minLevel?: number) => {
     setPokemonSlug(slug);
+    if (existing && slug !== existing.pokemonSlug) markLockedIfEditing("pokemonSlug");
     if (minLevel !== undefined && !levelInput.trim()) setLevelInput(String(minLevel));
     setSearchQuery(""); setDropdownOpen(false); setHlIdx(0); setErr(null); setSpriteFb(false);
   };
@@ -117,12 +134,26 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
     event.preventDefault();
     if (outcome === "caught" && !pokemonSlug) { setErr("Select a Pokémon before saving this catch."); return; }
     const parsedLv = outcome === "caught" && levelInput.trim() ? Number.parseInt(levelInput.trim(), 10) : null;
-    const validLv = parsedLv !== null && Number.isFinite(parsedLv) && parsedLv > 0 ? parsedLv : null;
+    const validLv = parsedLv !== null && Number.isFinite(parsedLv) && parsedLv > 0 ? Math.min(parsedLv, 100) : null;
+    const cleanLocks = normalizeFieldLocks(locks);
     onSave({
-      ...(outcome === "caught" && existing ? { ...(pokemonSlug === existing.pokemonSlug ? { ability: existing.ability, moves: existing.moves } : {}), nature: existing.nature, heldItem: existing.heldItem, ivs: existing.ivs, evs: existing.evs } : {}),
+      ...(outcome === "caught" && existing
+        ? {
+            ...(existing.encounterId ? { encounterId: existing.encounterId } : {}),
+            ...(existing.saveIdentity ? { saveIdentity: existing.saveIdentity } : {}),
+            ...(pokemonSlug === existing.pokemonSlug ? { ability: existing.ability, moves: existing.moves } : {}),
+            nature: existing.nature,
+            heldItem: existing.heldItem,
+            ivs: existing.ivs,
+            evs: existing.evs,
+            // Explicitly pass `{}` when locks were cleared so `UPSERT_ENCOUNTER` respects unlocks.
+            lockedFields: cleanLocks ?? {},
+          }
+        : {}),
       locationId, outcome, pokemonSlug: pokemonSlug ?? null,
       nickname: outcome === "caught" ? nickname.trim() : "", level: outcome === "caught" ? validLv : null,
-      status: outcome === "caught" ? status : "box", deathNote: outcome === "caught" && status === "dead" ? deathNote.trim() : "",
+      status: outcome === "caught" ? status : "box",
+      deathNote: outcome === "caught" && (status === "dead" || status === "released") ? deathNote.trim() : "",
       caughtAt: existing?.caughtAt ?? new Date().toISOString(),
     });
     onClose();
@@ -161,7 +192,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
               const cp = bundle.pokemon[chip.slug];
               return (
                 <button key={chip.slug} type="button" onClick={() => selectSpecies(chip.slug, chip.minLevel)} className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition cursor-pointer ${pokemonSlug === chip.slug ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}`}>
-                  {cp && <PokemonBoxIcon pokemon={cp} className="h-8 w-9 -my-1 -translate-y-0.5" />}
+                  {cp && <PokemonBoxIcon pokemon={cp} className="h-8 w-9 -my-1" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{chip.displayName}</span>
                     <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">
@@ -178,7 +209,10 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
 
       {!isStarterWithChips && (
         <div ref={searchRef} className="relative">
-          <label htmlFor="encounter-pokemon-search" className="block text-xs font-medium text-slate-700">{outcome === "caught" ? "Pokémon" : "Pokémon (optional)"}</label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="encounter-pokemon-search" className="block text-xs font-medium text-slate-700">{outcome === "caught" ? "Pokémon" : "Pokémon (optional)"}</label>
+            {isEditingCaught && locks.pokemonSlug && <FieldLockButton field="pokemonSlug" locked compact onToggle={(next) => setFieldLocked("pokemonSlug", next)} />}
+          </div>
           {selectedPokemon && (
             <div className="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -230,7 +264,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
                     className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm transition ${isSel ? "bg-indigo-50 font-medium text-indigo-900" : isHl ? "bg-slate-100 text-slate-900" : "text-slate-800 hover:bg-slate-50"}`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <PokemonBoxIcon pokemon={entry} className="-my-1 h-7 w-8 shrink-0 -translate-y-0.5" />
+                      <PokemonBoxIcon pokemon={entry} className="-my-1 h-7 w-8 shrink-0" />
                       <div className="min-w-0 truncate"><span>{entry.display_name}</span>{entry.regional_dex !== null && <span className="ml-2 text-xs text-slate-400">#{String(entry.regional_dex).padStart(3, "0")}</span>}</div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -250,15 +284,27 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
         <>
           {isStarterWithChips && err && <p className="text-xs font-medium text-rose-600">{err}</p>}
           <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-2"><label htmlFor="encounter-nickname" className="block text-xs font-medium text-slate-700">Nickname</label><input id="encounter-nickname" type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="Optional nickname" className={INPUT_CLS} /></div>
-            <div><label htmlFor="encounter-level" className="block text-xs font-medium text-slate-700">Level</label><input id="encounter-level" type="number" inputMode="numeric" min={1} max={100} value={levelInput} onChange={(e) => setLevelInput(e.target.value)} placeholder="Lv." className={INPUT_CLS} /></div>
+            <div className="col-span-2">
+              <div className="flex items-center justify-between gap-1.5">
+                <label htmlFor="encounter-nickname" className="block text-xs font-medium text-slate-700">Nickname</label>
+                {isEditingCaught && locks.nickname && <FieldLockButton field="nickname" locked compact onToggle={(next) => setFieldLocked("nickname", next)} />}
+              </div>
+              <input id="encounter-nickname" type="text" value={nickname} onChange={(e) => { setNickname(e.target.value); markLockedIfEditing("nickname"); }} placeholder="Optional nickname" className={INPUT_CLS} />
+            </div>
+            <div>
+              <div className="flex items-center justify-between gap-1.5">
+                <label htmlFor="encounter-level" className="block text-xs font-medium text-slate-700">Level</label>
+                {isEditingCaught && locks.level && <FieldLockButton field="level" locked compact onToggle={(next) => setFieldLocked("level", next)} />}
+              </div>
+              <input id="encounter-level" type="number" inputMode="numeric" min={1} max={100} value={levelInput} onChange={(e) => { setLevelInput(e.target.value); markLockedIfEditing("level"); }} placeholder="Lv." className={INPUT_CLS} />
+            </div>
           </div>
           <div>
             <SegmentedControl label="Status" value={status} options={STATUS_OPTS} onChange={setStatus} />
             {status === "party" && otherPartyCount >= 6 && <p className="mt-1.5 text-xs text-amber-700">Your party already has 6 Pokémon, so saving will move this catch to the Box.</p>}
           </div>
-          {status === "dead" && (
-            <div><label htmlFor="encounter-death-note" className="block text-xs font-medium text-slate-700">Death note</label><textarea id="encounter-death-note" rows={2} value={deathNote} onChange={(e) => setDeathNote(e.target.value)} placeholder="e.g. Lost to the rival's Piplup on Route 203." className={INPUT_CLS} /></div>
+          {(status === "dead" || status === "released") && (
+            <div><label htmlFor="encounter-death-note" className="block text-xs font-medium text-slate-700">{status === "dead" ? "Death note" : "Notes"}</label><textarea id="encounter-death-note" rows={2} value={deathNote} onChange={(e) => setDeathNote(e.target.value)} placeholder={status === "dead" ? "e.g. Lost to the rival's Piplup on Route 203." : "Optional note (encounter history is preserved)."} className={INPUT_CLS} /></div>
           )}
         </>
       ) : (

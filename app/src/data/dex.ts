@@ -1,4 +1,4 @@
-import { formatGrowthRate, titleCaseSlug } from "./format";
+import { formatGrowthRate, stripLeadingTrainerClass, titleCaseSlug } from "./format";
 import { STAT_LABELS, type StatKey } from "./stats";
 import type {
   EvolutionStep, GameBundle, LocationAreaEntry, LocationEntry, PokemonEntry, TrainerEntry,
@@ -218,9 +218,10 @@ export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]
 
 export {
   filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
-  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getLocationDisplayName, getNextBoss,
-  getRunStarterRootSlug, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
-  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss,
+  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getExcludedRivalCounterparts,
+  getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTrainerRouteQueue,
+  getUpNextBossAfterDefeat, hasDefeatedChampion, isBossVictoryPromptEligible, isChampionBoss,
+  isFinalChampionBoss, isTrainerExcludedByRivalCounterpart,
   type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type TrainerRouteQueue,
 } from "../state/runQueries";
 
@@ -244,8 +245,19 @@ export function getTrainerStarterVariant(trainerId: string, trainer: TrainerEntr
   return starters.find((s) => idParts.includes(s)) ?? null;
 }
 
+const DISAMBIGUATOR_PAREN_RE =
+  /^(?:.*?\bteam(?:\s+\d+)?\b|doubles|multi|rematch(?:\s+\d+)?|post-game|battleground|partner|round\s+\d+|tier\s+\d+|.*?\bevs?(?:\s+\d+)?\b|exp\b.*)$/i;
+
 export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "trainer_class">): string {
-  let cleaned = trainer.name.replace(/\s*\([^)]*\)/g, "").trim();
+  const keptParens: string[] = [];
+  let cleaned = trainer.name
+    .replace(/\s*\(([^)]*)\)/g, (_, inner: string) => {
+      const trimmedInner = inner.trim();
+      if (DISAMBIGUATOR_PAREN_RE.test(trimmedInner)) keptParens.push(`(${trimmedInner})`);
+      return "";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
   if (/^rival\s+\d+$/i.test(cleaned)) cleaned = "Rival";
   let cls = trainer.trainer_class.trim();
   const cmd = cleaned.match(/^(jupiter|mars|saturn)(?:\s+\d+)?$/i);
@@ -256,9 +268,20 @@ export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "t
     cleaned = "Cyrus";
     if (!cls) cls = "Galactic Boss";
   }
-  if (!cls) return cleaned || trainer.name;
-  if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) return cleaned;
-  return cleaned ? `${cls} ${cleaned}` : cls;
+  const suffix = keptParens.length > 0 ? ` ${keptParens.join(" ")}` : "";
+  if (!cls) return cleaned ? `${cleaned}${suffix}` : trainer.name;
+  if (cls.toLowerCase() === "rival" && cleaned && cleaned.toLowerCase() !== "rival") {
+    return `${cleaned}${suffix}`;
+  }
+  if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) return `${cleaned}${suffix}`;
+  return `${cleaned ? `${cls} ${cleaned}` : cls}${suffix}`;
+}
+
+export function isGenericRivalName(trainer: Pick<TrainerEntry, "name" | "trainer_class">): boolean {
+  const display = formatTrainerDisplayName(trainer);
+  const withoutParens = display.replace(/\s*\([^)]*\)/g, "").trim();
+  const base = stripLeadingTrainerClass(withoutParens, trainer.trainer_class);
+  return base === "" || /^rival(?:\s+\d+)?$/i.test(base);
 }
 
 export const formatMethodName = (method: string): string => METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);

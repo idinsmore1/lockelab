@@ -21,7 +21,8 @@ function toSpread(t: StatTuple6, asBaseStats = false): StatSpread {
 }
 
 function mapRecord<In, Out>(src: Record<string, In>, fn: (val: In, key: string) => Out): Record<string, Out> {
-  const out: Record<string, Out> = {};
+  // Null prototype: a lookup such as `bundle.moves["constructor"]` must be undefined, never an inherited Object member.
+  const out: Record<string, Out> = Object.create(null);
   for (const [k, v] of Object.entries(src)) out[k] = fn(v, k);
   return out;
 }

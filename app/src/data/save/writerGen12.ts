@@ -1,21 +1,29 @@
+import { isMail, monLabel, validateHeldItem } from "./itemRules";
 import { hashOtBytes } from "./crypto";
 import {
   GEN1_ITEM_ID_TO_SLUG,
   NATIONAL_ID_TO_GEN1_SPECIES,
+  aggregateBagItems,
   applyGen2ShinyDv16,
+  collectRequestedBagTotals,
   computeGen12PartyStats,
   decodeBcd16,
   decodeBcd24,
   encodeBcd16,
   encodeBcd24,
   encodeGen12String,
+  encodeTrainerName,
   evToStatExp,
   expForLevel,
+  getBagPocketStackRule,
   isGen2ShinyDv16,
   makeSlotKey,
   packGen12Dv16,
+  rebuildPocketSlots,
   toHex16,
   toHex8,
+  type BagPocketStackRule,
+  type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
   BagItemSaveEdit,
@@ -73,6 +81,39 @@ function getGen2IntBagOffsets(layout: Gen2Layout): Gen2IntBagOffsets | null {
     keyItemPocketOffset: 0x2449,
     ballPocketOffset: 0x2464,
   };
+}
+
+/**
+ * Where the game keeps the backup copy of the checksummed Gen 2 region (trainerOffset..checksumEnd).
+ * Crystal (INT/JPN) and JPN Gold/Silver store one contiguous copy, while INT Gold/Silver splits
+ * the backup across five non-contiguous SRAM segments matching `pokegold`'s `SaveBackupPlayerData`
+ * / `SaveBackupPokemonData` and `VerifyBackupChecksum` routines.
+ * Each entry is [sourceStart, sourceEndExclusive, destination].
+ */
+function getGen2BackupCopies(layout: Gen2Layout): ReadonlyArray<readonly [number, number, number]> {
+  if (layout.region === "jpn") {
+    // JPN Crystal (0xADA) and JPN Gold/Silver (0xC83) store one contiguous backup at 0x7209 (bank 3).
+    const len = layout.variant === "crystal" ? 0xada : 0xc83;
+    return [[layout.trainerOffset, layout.trainerOffset + len, 0x7209]];
+  }
+  if (layout.variant === "crystal") {
+    // pokecrystal.sym: sBackupGameData = 00:B209 -> 0x1209, len 0xB7A (sBackupGameDataEnd = 00:BD83).
+    return [[0x2009, 0x2009 + 0xb7a, 0x1209]];
+  }
+  // pokegold.sym (file offset = bank * 0x2000 + (addr - 0xA000)):
+  // sBackupPlayerData1 = 00:B5C7 (0x15C7, len 0x226)
+  // sBackupPlayerData2 = 01:BD96 (0x3D96, len 0x1AA) — right after sHallOfFameEnd (01:BD96);
+  //   PKHeX SAV2.GetFinalData had a transposed 0x3D69 offset that overwrote Hall of Fame team 30.
+  // sBackupPlayerData3 = 00:AC6B (0x0C6B, len 0x47D)
+  // sBackupCurMapData  = 03:BE39 (0x7E39, len 0x034)
+  // sBackupPokemonData = 00:B0E8 (0x10E8, len 0x4DF)
+  return [
+    [0x2009, 0x222f, 0x15c7],
+    [0x222f, 0x23d9, 0x3d96],
+    [0x23d9, 0x2856, 0x0c6b],
+    [0x2856, 0x288a, 0x7e39],
+    [0x288a, 0x2d69, 0x10e8],
+  ];
 }
 
 function getGen1BoxListSize(layout: Gen1Layout): number {
@@ -206,6 +247,12 @@ interface ListGeometry {
   nicknamesStart: number;
 }
 
+// The name field holds NAME_LENGTH (11) bytes, but the naming screen stops at
+// PLAYER_NAME_LENGTH - 1 = 7 characters (pret/pokered, pokecrystal constants). Japanese: 5.
+function gen12MaxTrainerNameLength(stringLen: number): number {
+  return Math.min(7, stringLen - 1);
+}
+
 function getListGeometry(
   listOffset: number,
   capacity: number,
@@ -231,77 +278,105 @@ function getListGeometry(
   };
 }
 
+interface ReadCountedPocketResult {
+  slots: RawBagSlotEntry[];
+  readOnlyReason?: string;
+}
+
+function readRawCountedPocketSlots(
+  bytes: Uint8Array,
+  offset: number,
+  capacity: number,
+): ReadCountedPocketResult {
+  if (offset < 0 || offset + 2 + capacity * 2 > bytes.length) {
+    return {
+      slots: [],
+      readOnlyReason: "Pocket data lies outside the save buffer.",
+    };
+  }
+  const rawCount = bytes[offset];
+  if (rawCount > capacity) {
+    return {
+      slots: [],
+      readOnlyReason: `Pocket counter (${rawCount}) exceeds expected capacity (${capacity}).`,
+    };
+  }
+  const slots: RawBagSlotEntry[] = [];
+  let readOnlyReason: string | undefined;
+  for (let i = 0; i < rawCount; i += 1) {
+    const itemOff = offset + 1 + i * 2;
+    const itemId = bytes[itemOff];
+    const count = bytes[itemOff + 1];
+    if (itemId === 0xff || itemId === 0) {
+      readOnlyReason ??= `Slot ${i + 1} holds an unexpected empty or terminator ID (${toHex8(itemId)}) before the pocket count.`;
+      break;
+    }
+    if (count === 0) {
+      readOnlyReason ??= `Slot ${i + 1} holds item #${itemId} with quantity 0.`;
+      continue;
+    }
+    slots.push({
+      itemId,
+      count,
+      slotIndex: i,
+    });
+  }
+  if (!readOnlyReason && bytes[offset + 1 + rawCount * 2] !== 0xff) {
+    readOnlyReason =
+      rawCount === 0
+        ? `Empty pocket is missing its 0xFF terminator (found ${toHex8(bytes[offset + 1])}).`
+        : `Pocket is missing its 0xFF terminator after ${rawCount} slot${rawCount === 1 ? "" : "s"}.`;
+  }
+  return readOnlyReason ? { slots, readOnlyReason } : { slots };
+}
+
 function readCountedPocket(
   bytes: Uint8Array,
   offset: number,
   capacity: number,
   slugMap: Readonly<Record<number, string>>,
-): SaveBagItemEntry[] | null {
-  if (offset < 0 || offset + 2 + capacity * 2 > bytes.length) return null;
-  const rawCount = bytes[offset];
-  if (rawCount > capacity) return null;
-  const items: SaveBagItemEntry[] = [];
-  for (let i = 0; i < rawCount; i += 1) {
-    const itemOff = offset + 1 + i * 2;
-    const itemId = bytes[itemOff];
-    if (itemId === 0xff || itemId === 0) break;
-    const qty = bytes[itemOff + 1];
-    items.push({
-      itemId,
-      slug: slugMap[itemId] ?? null,
-      count: qty,
-      slotIndex: i,
-    });
-  }
-  return items;
+): { items: SaveBagItemEntry[]; readOnlyReason?: string } {
+  const { slots, readOnlyReason } = readRawCountedPocketSlots(bytes, offset, capacity);
+  return {
+    items: aggregateBagItems(slots, slugMap),
+    ...(readOnlyReason ? { readOnlyReason } : {}),
+  };
 }
 
 function applyCountedPocketEdits(
   out: Uint8Array,
   offset: number,
   capacity: number,
-  maxQty: number,
+  game: "rby" | "gsc",
+  stackRule: BagPocketStackRule,
+  pocketLabel: string,
   edits: readonly BagItemSaveEdit[],
 ): void {
   if (edits.length === 0) return;
-  if (offset < 0 || offset + 2 + capacity * 2 > out.length) return;
-  const rawCount = out[offset];
-  if (rawCount > capacity) return;
+  const requestedTotals = collectRequestedBagTotals(edits, 0xfe);
+  if (requestedTotals.size === 0) return;
 
-  const list: Array<{ itemId: number; count: number }> = [];
-  for (let i = 0; i < rawCount; i += 1) {
-    const itemOff = offset + 1 + i * 2;
-    const id = out[itemOff];
-    if (id === 0xff || id === 0) break;
-    list.push({ itemId: id, count: out[itemOff + 1] });
+  const { slots: rawSlots, readOnlyReason } = readRawCountedPocketSlots(out, offset, capacity);
+  if (readOnlyReason) {
+    throw new SaveParseError(`Cannot edit bag pocket "${pocketLabel}": ${readOnlyReason}`);
   }
 
-  for (const edit of edits) {
-    const itemId = edit.itemId & 0xff;
-    if (itemId <= 0 || itemId === 0xff) continue;
-    const desired = Math.floor(edit.count);
-    const existingIdx = list.findIndex((entry) => entry.itemId === itemId);
-    if (desired <= 0) {
-      if (existingIdx >= 0) {
-        list.splice(existingIdx, 1);
-      }
-    } else {
-      const clampedQty = Math.max(1, Math.min(maxQty, desired));
-      if (existingIdx >= 0) {
-        list[existingIdx].count = clampedQty;
-      } else if (list.length < capacity) {
-        list.push({ itemId, count: clampedQty });
-      }
-    }
-  }
+  const { slots: nextSlots, changed } = rebuildPocketSlots(rawSlots, requestedTotals, {
+    pocket: { game, id: edits[0].pocketId },
+    pocketLabel,
+    capacity,
+    maxQty: stackRule.maxQty,
+    allowMultiStack: stackRule.allowMultiStack,
+  });
+  if (!changed) return;
 
-  out[offset] = list.length;
+  out[offset] = nextSlots.length;
   for (let i = 0; i < capacity; i += 1) {
     const itemOff = offset + 1 + i * 2;
-    if (i < list.length) {
-      out[itemOff] = list[i].itemId & 0xff;
-      out[itemOff + 1] = list[i].count & 0xff;
-    } else if (i === list.length) {
+    if (i < nextSlots.length) {
+      out[itemOff] = nextSlots[i].itemId & 0xff;
+      out[itemOff + 1] = nextSlots[i].count & 0xff;
+    } else if (i === nextSlots.length) {
       out[itemOff] = 0xff;
       out[itemOff + 1] = 0x00;
     } else {
@@ -309,7 +384,7 @@ function applyCountedPocketEdits(
       out[itemOff + 1] = 0x00;
     }
   }
-  out[offset + 1 + list.length * 2] = 0xff;
+  out[offset + 1 + capacity * 2] = nextSlots.length === capacity ? 0xff : 0x00;
 }
 
 function unpackBadgesByte(byte: number): boolean[] {
@@ -416,33 +491,28 @@ export function inspectGen12Save(
     if (layout.region === "int") {
       money = decodeBcd24(payload, GEN1_INT_MONEY_OFFSET);
       coins = decodeBcd16(payload, GEN1_INT_COINS_OFFSET);
-      const bagItems = readCountedPocket(
+      const bagPocket = readCountedPocket(
         payload,
         GEN1_INT_BAG_OFFSET,
         GEN1_INT_BAG_CAPACITY,
         GEN1_ITEM_ID_TO_SLUG,
       );
-      if (bagItems !== null) {
-        bag = {
-          supported: true,
-          pockets: [
-            {
-              id: "items",
-              label: "Bag Items",
-              capacity: GEN1_INT_BAG_CAPACITY,
-              maxQty: 99,
-              canInsertNew: true,
-              items: bagItems,
-            },
-          ],
-        };
-      } else {
-        bag = {
-          supported: false,
-          reason: "Bag item counter exceeded expected Generation 1 capacity.",
-          pockets: [],
-        };
-      }
+      const itemsRule = getBagPocketStackRule("gen1", "items");
+      bag = {
+        supported: true,
+        pockets: [
+          {
+            id: "items",
+            label: "Bag Items",
+            capacity: GEN1_INT_BAG_CAPACITY,
+            maxQty: itemsRule.maxQty,
+            allowMultiStack: itemsRule.allowMultiStack,
+            canInsertNew: !bagPocket.readOnlyReason,
+            ...(bagPocket.readOnlyReason ? { readOnlyReason: bagPocket.readOnlyReason } : {}),
+            items: bagPocket.items,
+          },
+        ],
+      };
     } else {
       bag = {
         supported: false,
@@ -453,7 +523,7 @@ export function inspectGen12Save(
 
     const trainer: SaveTrainerSnapshot = {
       name: parsed.trainerName,
-      maxNameLength: layout.stringLen - 1,
+      maxNameLength: gen12MaxTrainerNameLength(layout.stringLen),
       trainerId: parsed.trainerId,
       secretId: null,
       money,
@@ -485,8 +555,9 @@ export function inspectGen12Save(
   let coins: number | null = null;
 
   if (intOffsets) {
-    money = decodeBcd24(payload, intOffsets.moneyOffset);
-    coins = decodeBcd16(payload, intOffsets.coinsOffset);
+    // Gen II switched from BCD to big-endian binary currency.
+    money = payload[intOffsets.moneyOffset] * 65536 + view.getUint16(intOffsets.moneyOffset + 1);
+    coins = view.getUint16(intOffsets.coinsOffset);
     const itemsPocket = readCountedPocket(
       payload,
       intOffsets.itemPocketOffset,
@@ -499,33 +570,31 @@ export function inspectGen12Save(
       GEN2_BALL_POCKET_CAPACITY,
       GEN2_ITEM_ID_TO_SLUG,
     );
-    if (itemsPocket !== null && ballsPocket !== null) {
-      const pockets: SaveBagPocket[] = [
-        {
-          id: "items",
-          label: "Items",
-          capacity: GEN2_ITEM_POCKET_CAPACITY,
-          maxQty: 99,
-          canInsertNew: true,
-          items: itemsPocket,
-        },
-        {
-          id: "balls",
-          label: "Balls",
-          capacity: GEN2_BALL_POCKET_CAPACITY,
-          maxQty: 99,
-          canInsertNew: true,
-          items: ballsPocket,
-        },
-      ];
-      bag = { supported: true, pockets };
-    } else {
-      bag = {
-        supported: false,
-        reason: "Bag pocket counters did not match standard Generation 2 capacity.",
-        pockets: [],
-      };
-    }
+    const itemsRule = getBagPocketStackRule("gen2", "items");
+    const ballsRule = getBagPocketStackRule("gen2", "balls");
+    const pockets: SaveBagPocket[] = [
+      {
+        id: "items",
+        label: "Items",
+        capacity: GEN2_ITEM_POCKET_CAPACITY,
+        maxQty: itemsRule.maxQty,
+        allowMultiStack: itemsRule.allowMultiStack,
+        canInsertNew: !itemsPocket.readOnlyReason,
+        ...(itemsPocket.readOnlyReason ? { readOnlyReason: itemsPocket.readOnlyReason } : {}),
+        items: itemsPocket.items,
+      },
+      {
+        id: "balls",
+        label: "Balls",
+        capacity: GEN2_BALL_POCKET_CAPACITY,
+        maxQty: ballsRule.maxQty,
+        allowMultiStack: ballsRule.allowMultiStack,
+        canInsertNew: !ballsPocket.readOnlyReason,
+        ...(ballsPocket.readOnlyReason ? { readOnlyReason: ballsPocket.readOnlyReason } : {}),
+        items: ballsPocket.items,
+      },
+    ];
+    bag = { supported: true, pockets };
   } else {
     bag = {
       supported: false,
@@ -536,7 +605,7 @@ export function inspectGen12Save(
 
   const trainer: SaveTrainerSnapshot = {
     name: parsed.trainerName,
-    maxNameLength: layout.stringLen - 1,
+    maxNameLength: gen12MaxTrainerNameLength(layout.stringLen),
     trainerId: parsed.trainerId,
     secretId: null,
     money,
@@ -936,18 +1005,18 @@ function updateGen1BankChecksumsIfNeeded(
   forceUpdate: boolean,
   checksums: SaveChecksumChange[],
 ): void {
-  if (layout.region !== "int") return;
   const bankStart = bankIndex === 2 ? 0x4000 : 0x6000;
-  const allChecksumOff = bankIndex === 2 ? 0x5a4c : 0x7a4c;
+  const boxesPerBank = layout.boxCount / 2;
+  const boxListSize = getGen1BoxListSize(layout);
+  const allChecksumOff = bankStart + boxesPerBank * boxListSize;
   const indivChecksumOff = allChecksumOff + 1;
-  if (indivChecksumOff + 6 > out.length) return;
+  if (indivChecksumOff + boxesPerBank > out.length) return;
 
-  const boxListSize = getGen1BoxListSize(layout); // 0x462 (1122 bytes) in Int
   const beforeExpectedAll = calcGen1InvertedSum(beforeBytes, bankStart, allChecksumOff);
   const hadValidBankChecksum = beforeBytes[allChecksumOff] === beforeExpectedAll;
   if (!forceUpdate && !hadValidBankChecksum) return;
 
-  for (let b = 0; b < 6; b += 1) {
+  for (let b = 0; b < boxesPerBank; b += 1) {
     const boxStart = bankStart + b * boxListSize;
     out[indivChecksumOff + b] = calcGen1InvertedSum(out, boxStart, boxStart + boxListSize);
   }
@@ -994,11 +1063,19 @@ export function patchGen12Save(
     throw new SaveParseError("Could not validate Generation 2 save layout before patching.");
   }
 
-  const stringLen = gen === 1 ? gen1Layout!.stringLen : gen2Layout!.stringLen;
-  const boxCount = gen === 1 ? gen1Layout!.boxCount : gen2Layout!.boxCount;
-  const boxCapacity = gen === 1 ? gen1Layout!.boxSlotCount : gen2Layout!.boxSlotCount;
+  const layout = gen1Layout ?? gen2Layout!;
+  const { stringLen, boxCount, boxSlotCount: boxCapacity } = layout;
+  const trainerOff = gen1Layout?.otOffset ?? gen2Layout!.trainerOffset + 2;
+  const oldName = payload.subarray(trainerOff, trainerOff + stringLen);
+  const name = patch.trainerEdit?.name;
+  const encoded = name === undefined ? null : encodeTrainerName(gen, name, stringLen);
+  const newName = encoded?.some((b, i) => b !== oldName[i]) ? encoded : null;
+  if (newName && name!.length > gen12MaxTrainerNameLength(stringLen)) {
+    throw new SaveParseError(`Trainer names must fit in ${gen12MaxTrainerNameLength(stringLen)} characters.`);
+  }
 
-  const out = payload.slice();
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   const identityRemap: Record<string, string> = {};
   let touchedGen1Bank2 = false;
@@ -1041,6 +1118,7 @@ export function patchGen12Save(
     const mon = monBySlotKey.get(slotKey);
     if (!mon) continue;
 
+    if (gen === 2) validateHeldItem(2, mon.heldItemId, edit);
     const listOffsets = resolveListOffsets(mon.isParty, mon.boxIndex);
     const capacity = mon.isParty ? 6 : boxCapacity;
     const slotIdx = mon.isParty ? (mon.partySlot ?? 0) : (mon.boxSlot ?? 0);
@@ -1076,6 +1154,15 @@ export function patchGen12Save(
     const mon = monBySlotKey.get(slotKey);
     if (!mon) continue;
     if (isSameContainer(mon, edit.moveTo)) continue;
+    // GSC moves sPartyMail along with the packed party (pret pokegold and
+    // pokecrystal engine/pokemon/move_mon.asm, RemoveMonFromPartyOrBox).
+    // Our list writer only moves Pokémon, so don't shift a later Mail holder.
+    const holder = gen === 2 && mon.isParty ? parsed.party.find(other =>
+      (other.partySlot ?? 0) > (mon.partySlot ?? 0) && isMail(2, other.heldItemId)) : undefined;
+    if (holder) {
+      throw new SaveParseError(
+        `Take Mail from ${monLabel(holder)} in-game before depositing ${monLabel(mon)}.`);
+    }
     pendingMoves.push({
       mon,
       sourceIsParty: mon.isParty,
@@ -1164,10 +1251,21 @@ export function patchGen12Save(
   // 3. Apply Bag Edits
   const bagEdits = patch.bagEdits ?? [];
   if (bagEdits.length > 0) {
+    if (bagEdits.some(e => e.pocketId !== "items" && !(gen === 2 && e.pocketId === "balls"))) {
+      throw new SaveParseError("Choose an editable bag pocket for this game.");
+    }
     if (gen === 1) {
       if (gen1Layout!.region === "int") {
         const itemEdits = bagEdits.filter((e) => e.pocketId === "items");
-        applyCountedPocketEdits(out, GEN1_INT_BAG_OFFSET, GEN1_INT_BAG_CAPACITY, 99, itemEdits);
+        applyCountedPocketEdits(
+          out,
+          GEN1_INT_BAG_OFFSET,
+          GEN1_INT_BAG_CAPACITY,
+          "rby",
+          getBagPocketStackRule("gen1", "items"),
+          "Bag Items",
+          itemEdits,
+        );
       }
     } else {
       const intOffsets = getGen2IntBagOffsets(gen2Layout!);
@@ -1178,14 +1276,18 @@ export function patchGen12Save(
           out,
           intOffsets.itemPocketOffset,
           GEN2_ITEM_POCKET_CAPACITY,
-          99,
+          "gsc",
+          getBagPocketStackRule("gen2", "items"),
+          "Items",
           itemEdits,
         );
         applyCountedPocketEdits(
           out,
           intOffsets.ballPocketOffset,
           GEN2_BALL_POCKET_CAPACITY,
-          99,
+          "gsc",
+          getBagPocketStackRule("gen2", "balls"),
+          "Balls",
           ballEdits,
         );
       }
@@ -1197,9 +1299,6 @@ export function patchGen12Save(
   if (trainerEdit) {
     if (gen === 1) {
       const layout = gen1Layout!;
-      if (trainerEdit.name !== undefined) {
-        out.set(encodeGen12String(trainerEdit.name, layout.stringLen), layout.otOffset);
-      }
       if (trainerEdit.badges !== undefined) {
         out[layout.badgesOffset] = packBadgesByte(trainerEdit.badges, out[layout.badgesOffset]);
       }
@@ -1213,9 +1312,6 @@ export function patchGen12Save(
       }
     } else {
       const layout = gen2Layout!;
-      if (trainerEdit.name !== undefined) {
-        out.set(encodeGen12String(trainerEdit.name, layout.stringLen), layout.trainerOffset + 2);
-      }
       if (trainerEdit.badges !== undefined || trainerEdit.kantoBadges !== undefined) {
         const curWord = view.getUint16(layout.johtoBadgesOffset, true);
         const johtoByte =
@@ -1231,16 +1327,116 @@ export function patchGen12Save(
       const intOffsets = getGen2IntBagOffsets(layout);
       if (intOffsets) {
         if (trainerEdit.money !== undefined) {
-          out.set(encodeBcd24(trainerEdit.money), intOffsets.moneyOffset);
+          const money = Math.max(0, Math.min(999999, trainerEdit.money));
+          out[intOffsets.moneyOffset] = money >>> 16;
+          view.setUint16(intOffsets.moneyOffset + 1, money & 0xffff);
         }
         if (trainerEdit.coins !== undefined) {
-          out.set(encodeBcd16(trainerEdit.coins), intOffsets.coinsOffset);
+          view.setUint16(intOffsets.coinsOffset, Math.max(0, Math.min(9999, trainerEdit.coins)));
         }
       }
     }
   }
 
-  // 5. Recompute Checksums
+  // pret/pokered & pokeyellow NameRatersHouseCheckMonOTScript and pokegold &
+  // pokecrystal CheckIfMonIsYourOT compare the ID and all NAME_LENGTH bytes.
+  // Battle obedience uses just the ID. Crystal's caught gender is not compared.
+  if (newName) {
+    const idOff = gen1Layout?.tidOffset ?? gen2Layout!.trainerOffset;
+    const idRel = gen === 1 ? 12 : 6;
+    const owned = (bytes: Uint8Array, entry: number, ot: number) =>
+      bytes[entry + idRel] === payload[idOff] &&
+      bytes[entry + idRel + 1] === payload[idOff + 1] &&
+      oldName.every((b, i) => bytes[ot + i] === b);
+
+    // The tracker hashes OT bytes. Match original slots (including padding) before
+    // composing the new hash with any DV change and duplicate-identity suffix.
+    const hash = hashOtBytes(newName);
+    for (const mon of allMons) {
+      const box = mon.boxIndex ?? 0;
+      const off = mon.isParty ? layout.partyOffset : gen1Layout
+        ? getGen1BoxOffsets(payload, gen1Layout, box)[0]
+        : getGen2PrimaryBoxOffset(payload, gen2Layout!, box);
+      if (off == null) continue;
+      const g = getListGeometry(off, mon.isParty ? 6 : boxCapacity, mon.isParty, stringLen, gen);
+      const index = mon.partySlot ?? mon.boxSlot ?? 0;
+      if (!owned(payload, g.entriesStart + index * g.structSize, g.otNamesStart + index * stringLen)) continue;
+      const key = mon.saveIdentity;
+      const parts = (identityRemap[key] ?? key).split(":");
+      if (parts[3] !== hash) {
+        parts[3] = hash;
+        identityRemap[key] = parts.join(":");
+      }
+    }
+
+    const renameList = (off: number, party = false) => {
+      const capacity = party ? 6 : boxCapacity;
+      const g = getListGeometry(off, capacity, party, stringLen, gen);
+      if (bytesOutOfBounds(out, off, capacity, g.structSize, stringLen) || out[off] > capacity) return;
+      for (let i = 0; i < out[off]; i++) {
+        const ot = g.otNamesStart + i * stringLen;
+        if (!owned(out, g.entriesStart + i * g.structSize, ot)) continue;
+        out.set(newName, ot);
+        if (gen === 1 && off >= 0x6000) touchedGen1Bank3 = true;
+        else if (gen === 1 && off >= 0x4000) touchedGen1Bank2 = true;
+      }
+    };
+    renameList(layout.partyOffset, true);
+    // Current and banked copies can have different counts. Inspect each independently.
+    renameList(layout.currentBoxOffset);
+    if (!gen1Layout || (out[layout.currentBoxIndexOffset] & 0x80) !== 0) {
+      const split = gen2Layout?.splitAtIndex ?? boxCount / 2;
+      const stride = gen1Layout ? getGen1BoxListSize(gen1Layout) : getGen2BoxStride(gen2Layout!);
+      for (let b = 0; b < boxCount; b++) {
+        renameList(b < split ? 0x4000 + b * stride : 0x6000 + (b - split) * stride);
+      }
+    }
+
+    // pret ram/wram.asm: nickname, OT, box struct. Offsets from SAV1Offsets /
+    // SAV2Offsets. DayCare_InitBreeding prepares wEggMon before the ready bit.
+    const daycare = (nick: number) => {
+      const ot = nick + stringLen;
+      const entry = ot + stringLen;
+      if (!owned(out, entry, ot)) return;
+      // The parser does not list daycare Pokémon, but the tracker still holds the identity each had
+      // in the party or PC. Remap it so the Pokémon is recognised when it is taken back.
+      const dvs = (out[entry + (gen === 1 ? 0x1b : 0x15)] << 8) | out[entry + (gen === 1 ? 0x1c : 0x16)];
+      const base = `g${gen}:${(out[entry + idRel] << 8) | out[entry + idRel + 1]}:${dvs.toString(16).padStart(4, "0")}:`;
+      identityRemap[base + hashOtBytes(out.subarray(ot, ot + stringLen))] ??= base + hash;
+      out.set(newName, ot);
+    };
+    if (gen1Layout) {
+      const flag = layout.region === "int" ? 0x2cf4 : 0x2ca7;
+      if (out[flag] === 1) daycare(flag + 1);
+    } else {
+      const crystal = gen2Layout!.variant === "crystal";
+      const man = layout.region === "int" ? (crystal ? 0x2a83 : 0x2aa8) : (crystal ? 0x2a06 : 0x2a2a);
+      const stride = 2 * stringLen + 32;
+      const lady = man + 1 + stride;
+      if (out[man] & 1) daycare(man + 1);
+      if (out[lady] & 1) daycare(lady + 3);
+      if (out[man] & 0x60) daycare(lady + 3 + stride);
+    }
+    out.set(newName, trainerOff);
+  }
+
+  // 5. Skip checksum & backup-mirror writes when edits changed nothing
+  let anyByteChanged = false;
+  for (let i = 0; i < out.length; i += 1) {
+    if (out[i] !== payload[i]) {
+      anyByteChanged = true;
+      break;
+    }
+  }
+  if (!anyByteChanged) {
+    return {
+      payload: payload.slice(),
+      checksums: [],
+      identityRemap,
+    };
+  }
+
+  // 6. Recompute Checksums
   const checksums: SaveChecksumChange[] = [];
   if (gen === 1) {
     const layout = gen1Layout!;
@@ -1253,7 +1449,7 @@ export function patchGen12Save(
       after: toHex8(afterMain),
     });
 
-    if (layout.region === "int" && (out[layout.currentBoxIndexOffset] & 0x80) !== 0) {
+    if ((layout.region === "int" || newName) && (out[layout.currentBoxIndexOffset] & 0x80) !== 0) {
       updateGen1BankChecksumsIfNeeded(payload, out, 2, layout, touchedGen1Bank2, checksums);
       updateGen1BankChecksumsIfNeeded(payload, out, 3, layout, touchedGen1Bank3, checksums);
     }
@@ -1272,7 +1468,16 @@ export function patchGen12Save(
       after: toHex16(sum),
     });
 
-    if (layout.checksumPos2 + 2 <= out.length) {
+    // Keep the backup copy consistent with its checksum: mirror the edited primary region into the
+    // backup region(s) at the game's SRAM backup offsets, then store the same checksum.
+    const backupCopies = getGen2BackupCopies(layout);
+    const backupFits =
+      layout.checksumPos2 + 2 <= out.length &&
+      backupCopies.every(([start, end, dest]) => dest + (end - start) <= out.length);
+    if (backupFits) {
+      for (const [start, end, dest] of backupCopies) {
+        out.copyWithin(dest, start, end);
+      }
       const beforeSum2 = beforeView.getUint16(layout.checksumPos2, true);
       view.setUint16(layout.checksumPos2, sum, true);
       checksums.push({

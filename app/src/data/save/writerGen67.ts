@@ -1,9 +1,11 @@
+import { physicalPocket, validateBagItem, validateHeldItem } from "./itemRules";
 import type { BaseStats } from "../../types/bundle";
 import {
   crc16Ccitt,
   crc16Invert,
   cryptGen45Words,
   decryptPk6789,
+  encryptStoredPokemon,
   readEvs6,
   readPk6789Mon,
   sumUint16Words,
@@ -12,20 +14,24 @@ import {
 } from "./crypto";
 import {
   adjustPidForShinyOnly,
+  aggregateBagItems,
+  collectRequestedBagTotals,
   computeGen3PlusPartyStats,
+  resolvePartyBaseStats,
   encodeGen67String,
   expForLevel,
+  getBagPocketStackRule,
   getItemIdToSlugMap,
   isPidShiny,
   makeSlotKey,
   packIvWord,
   toHex16,
+  type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
   EditableSavePokemon,
   PokemonSaveEdit,
   PokemonSlotTarget,
-  SaveBagItemEntry,
   SaveBagSnapshot,
   SaveChecksumChange,
   SaveEditorSnapshot,
@@ -34,12 +40,15 @@ import type {
   SaveWriteContext,
 } from "./editorTypes";
 import {
+  GEN67_ID_LIMITS,
   GEN6_ORAS_SIZE,
   GEN6_XY_SIZE,
   GEN7_SM_SIZE,
   GEN7_USUM_SIZE,
+  type Gen67Variant,
 } from "./gen67";
 import { decodeGen5String, levelFromExp } from "./tables/text";
+import { hasFusedPokemon, renameEncryptedTrainer, type RenameOt } from "./trainerRename";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 const PK67_STORED_SIZE = 0xe8;
@@ -70,7 +79,7 @@ interface BlockSpec {
 
 interface Gen67Layout {
   generation: 6 | 7;
-  variant: "xy" | "oras" | "sm" | "usum";
+  variant: Gen67Variant;
   fileSize: number;
   maxSpeciesId: number;
   boxCount: number;
@@ -80,6 +89,12 @@ interface Gen67Layout {
   misc: BlockSpec;
   boxLayout: BlockSpec;
   boxData: BlockSpec;
+  /**
+   * MyItem (bag) block. Gen 6: block 1 @ 0x400 (XY len 0xB88, ORAS len 0xB90) — block 0 is Puff.
+   * Gen 7: block 0 @ 0x0 (length taken from the verified BEEF descriptor).
+   * Source: PKHeX SaveBlockAccessor6XY / 6AO / 7SM / 7USUM.
+   */
+  items: BlockSpec;
 }
 
 const GEN67_LAYOUTS: readonly Gen67Layout[] = [
@@ -87,7 +102,7 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     generation: 6,
     variant: "xy",
     fileSize: GEN6_XY_SIZE,
-    maxSpeciesId: 721,
+    maxSpeciesId: GEN67_ID_LIMITS.xy.maxSpeciesId,
     boxCount: 31,
     statusOtOffset: 0x48,
     misc: { id: 11, offset: 0x04200, length: 0x00140 },
@@ -95,12 +110,13 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 53, offset: 0x22600, length: 0x34ad0 },
+    items: { id: 1, offset: 0x00400, length: 0x00b88 },
   },
   {
     generation: 6,
     variant: "oras",
     fileSize: GEN6_ORAS_SIZE,
-    maxSpeciesId: 721,
+    maxSpeciesId: GEN67_ID_LIMITS.oras.maxSpeciesId,
     boxCount: 31,
     statusOtOffset: 0x48,
     misc: { id: 11, offset: 0x04200, length: 0x00130 },
@@ -108,12 +124,13 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 56, offset: 0x33000, length: 0x34ad0 },
+    items: { id: 1, offset: 0x00400, length: 0x00b90 },
   },
   {
     generation: 7,
     variant: "sm",
     fileSize: GEN7_SM_SIZE,
-    maxSpeciesId: 802,
+    maxSpeciesId: GEN67_ID_LIMITS.sm.maxSpeciesId,
     boxCount: 32,
     statusOtOffset: 0x38,
     myStatus: { id: 3, offset: 0x01200, length: 0x000c0 },
@@ -121,12 +138,13 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     misc: { id: 9, offset: 0x04000, length: 0x00200 },
     boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 },
     boxData: { id: 14, offset: 0x04e00, length: 0x36600 },
+    items: { id: 0, offset: 0x00000, length: 0x00de0 },
   },
   {
     generation: 7,
     variant: "usum",
     fileSize: GEN7_USUM_SIZE,
-    maxSpeciesId: 807,
+    maxSpeciesId: GEN67_ID_LIMITS.usum.maxSpeciesId,
     boxCount: 32,
     statusOtOffset: 0x38,
     myStatus: { id: 3, offset: 0x01400, length: 0x000c0 },
@@ -134,6 +152,7 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     misc: { id: 9, offset: 0x04400, length: 0x001fc },
     boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 },
     boxData: { id: 14, offset: 0x05200, length: 0x36600 },
+    items: { id: 0, offset: 0x00000, length: 0x00e28 },
   },
 ];
 
@@ -208,36 +227,51 @@ function requireGen67Layout(bytes: Uint8Array): Gen67Layout {
   return layout;
 }
 
-function resolveBlock0ItemsSpec(
+function resolveItemsBlockSpec(
   bytes: Uint8Array,
   view: DataView,
   layout: Gen67Layout,
 ): BlockSpec | null {
-  const descOff = blockDescriptorOffset(layout, 0);
+  const expected = layout.items;
+  const descOff = blockDescriptorOffset(layout, expected.id);
   if (descOff + 8 > bytes.length) return null;
-  const block0Len = view.getUint32(descOff, true);
-  const block0Id = view.getUint16(descOff + 4, true);
-  if (block0Id !== 0 || block0Len < 0x400 || block0Len > layout.misc.offset) {
-    return null;
+  const descLen = view.getUint32(descOff, true);
+  const descId = view.getUint16(descOff + 4, true);
+  if (descId !== expected.id) return null;
+  let spec: BlockSpec;
+  if (layout.generation === 6) {
+    // Gen 6 MyItem location/size is fixed per game (PKHeX SaveBlockAccessor6XY / 6AO). Refuse if the
+    // save's own BEEF descriptor disagrees, rather than guessing.
+    if (descLen !== expected.length) return null;
+    spec = expected;
+  } else {
+    // Gen 7 MyItem is block 0 @ 0x0 (PKHeX SaveBlockAccessor7SM / 7USUM); keep the verified descriptor length.
+    if (descLen < 0x400 || descLen > expected.length) return null;
+    spec = { id: expected.id, offset: expected.offset, length: descLen };
   }
-  const spec: BlockSpec = { id: 0, offset: 0, length: block0Len };
   if (!validateExactBlockCrc(bytes, view, layout, spec)) return null;
   return spec;
 }
 
-function inspectBagBlock0(
+function inspectBagItemsBlock(
   bytes: Uint8Array,
   view: DataView,
   layout: Gen67Layout,
-): { spec: BlockSpec | null; snapshot: SaveBagSnapshot } {
-  const spec = resolveBlock0ItemsSpec(bytes, view, layout);
+): {
+  spec: BlockSpec | null;
+  rawSlots: RawBagSlotEntry[];
+  slotCountByItemId: Map<number, number>;
+  snapshot: SaveBagSnapshot;
+} {
+  const spec = resolveItemsBlockSpec(bytes, view, layout);
   if (!spec) {
     return {
       spec: null,
+      rawSlots: [],
+      slotCountByItemId: new Map(),
       snapshot: {
         supported: false,
-        reason:
-          "Bag block (Block 0) descriptor or checksum was not verified in this save buffer.",
+        reason: `Bag block (Block ${layout.items.id}) descriptor or checksum was not verified in this save buffer.`,
         pockets: [],
       },
     };
@@ -245,9 +279,10 @@ function inspectBagBlock0(
 
   const itemSlugs = getItemIdToSlugMap(layout.generation);
   const maxItemId = layout.generation === 6 ? 800 : 960;
-  const existingItems: SaveBagItemEntry[] = [];
-
-  for (let pos = 0; pos <= spec.length - 4; pos += 4) {
+  const rawSlots: RawBagSlotEntry[] = [];
+  const slotCountByItemId = new Map<number, number>();
+  for (let rel = 0; rel <= spec.length - 4; rel += 4) {
+    const pos = spec.offset + rel;
     let itemId = 0;
     let count = 0;
     if (layout.generation === 6) {
@@ -259,28 +294,45 @@ function inspectBagBlock0(
       count = (word >>> 10) & 0x3ff;
     }
 
-    if (itemId > 0 && itemId <= maxItemId && count > 0 && count <= 999) {
-      existingItems.push({
-        itemId,
-        slug: itemSlugs[itemId] ?? null,
-        count,
-        slotIndex: pos >>> 2,
-      });
+    if (itemId > 0 && itemId <= maxItemId) {
+      slotCountByItemId.set(itemId, (slotCountByItemId.get(itemId) ?? 0) + 1);
+      if (physicalPocket(layout.variant, rel >>> 2) && count > 0 && count <= 999) {
+        rawSlots.push({
+          itemId,
+          count,
+          // Slot index is relative to the start of the items block.
+          slotIndex: rel >>> 2,
+        });
+      }
     }
   }
 
+  const bagRule = getBagPocketStackRule(layout.generation === 6 ? "gen6" : "gen7", "bag");
+  const items = aggregateBagItems(rawSlots, itemSlugs).map((entry) => {
+    const totalSlotCount = slotCountByItemId.get(entry.itemId) ?? entry.stackCount;
+    return totalSlotCount > 1
+      ? {
+          ...entry,
+          readOnlyReason: `Occupies ${totalSlotCount} duplicate slots — read-only`,
+        }
+      : entry;
+  });
+
   return {
     spec,
+    rawSlots,
+    slotCountByItemId,
     snapshot: {
       supported: true,
       pockets: [
         {
           id: "bag",
           label: "Bag Inventory (Existing Stacks)",
-          capacity: existingItems.length,
-          maxQty: 999,
+          capacity: rawSlots.length,
+          maxQty: bagRule.maxQty,
+          allowMultiStack: bagRule.allowMultiStack,
           canInsertNew: false,
-          items: existingItems,
+          items,
         },
       ],
     },
@@ -377,7 +429,7 @@ export function inspectGen67Save(
     ...parsed.boxes.map((mon) => inspectMonDetails(payload, layout, mon)),
   ];
 
-  const { snapshot: bag } = inspectBagBlock0(payload, view, layout);
+  const { snapshot: bag } = inspectBagItemsBlock(payload, view, layout);
   const trainer = inspectTrainerBlock(payload, view, layout);
 
   return { pokemon, bag, trainer };
@@ -426,6 +478,52 @@ function boxSlotByteOffset(layout: Gen67Layout, boxIndex: number, boxSlot: numbe
   return layout.boxData.offset + (boxIndex * BOX_SLOTS + boxSlot) * PK67_STORED_SIZE;
 }
 
+const GEN67_VARIANT_LABELS: Readonly<Record<Gen67Variant, string>> = {
+  xy: "Pokémon X/Y",
+  oras: "Pokémon Omega Ruby/Alpha Sapphire",
+  sm: "Pokémon Sun/Moon",
+  usum: "Pokémon Ultra Sun/Ultra Moon",
+};
+
+function validateGen67PokemonEdit(edit: PokemonSaveEdit, layout: Gen67Layout): void {
+  const limits = GEN67_ID_LIMITS[layout.variant];
+  const gameLabel = GEN67_VARIANT_LABELS[layout.variant];
+
+  if (edit.speciesId !== undefined) {
+    if (!Number.isInteger(edit.speciesId) || edit.speciesId < 1 || edit.speciesId > limits.maxSpeciesId) {
+      throw new SaveParseError(
+        `Species ID ${edit.speciesId} is out of range for ${gameLabel} (valid: 1–${limits.maxSpeciesId}).`,
+      );
+    }
+  }
+
+  if (edit.abilityId !== undefined && edit.abilityId !== null) {
+    if (!Number.isInteger(edit.abilityId) || edit.abilityId < 1 || edit.abilityId > limits.maxAbilityId) {
+      throw new SaveParseError(
+        `Ability ID ${edit.abilityId} is out of range for ${gameLabel} (valid: 1–${limits.maxAbilityId}).`,
+      );
+    }
+  }
+
+  if (edit.moveIds !== undefined) {
+    for (const moveId of edit.moveIds) {
+      if (!Number.isInteger(moveId) || moveId < 0 || moveId > 0xffff) {
+        throw new SaveParseError(
+          `Move ID ${moveId} is out of range for ${gameLabel} (valid: 0–${limits.maxMoveId}).`,
+        );
+      }
+    }
+    const nonZeroMoves = edit.moveIds.filter((m) => m > 0);
+    for (const extraMove of nonZeroMoves.slice(4)) {
+      if (extraMove > limits.maxMoveId) {
+        throw new SaveParseError(
+          `Move ID ${extraMove} is out of range for ${gameLabel} (valid: 0–${limits.maxMoveId}).`,
+        );
+      }
+    }
+  }
+}
+
 function patchPk67Struct(
   encryptedInput: Uint8Array,
   wasParty: boolean,
@@ -434,6 +532,10 @@ function patchPk67Struct(
   layout: Gen67Layout,
   ctx?: SaveWriteContext,
 ): Uint8Array {
+  validateGen67PokemonEdit(edit, layout);
+  const limits = GEN67_ID_LIMITS[layout.variant];
+  const gameLabel = GEN67_VARIANT_LABELS[layout.variant];
+
   const inSize = wasParty ? PK67_PARTY_SIZE : PK67_STORED_SIZE;
   if (encryptedInput.length < inSize) {
     throw new SaveParseError("Truncated PK6/PK7 Pokémon buffer.");
@@ -466,22 +568,43 @@ function patchPk67Struct(
   );
 
   let speciesId = monView.getUint16(aOff + 0x00, true);
-  if (speciesId < 1 || speciesId > layout.maxSpeciesId) {
+  if (speciesId < 1 || speciesId > limits.maxSpeciesId) {
     throw new SaveParseError(`Invalid PK6/PK7 species ID (${speciesId}).`);
   }
-  if (edit.speciesId !== undefined) {
-    const nextSpecies = Math.max(1, Math.min(layout.maxSpeciesId, Math.round(edit.speciesId)));
-    if (nextSpecies !== speciesId) {
-      speciesId = nextSpecies;
-      monView.setUint16(aOff + 0x00, speciesId, true);
+  // PK6/PK7 form index: byte 0x1D bits 3-7 (block A +0x15).
+  const formIndex = (monView.getUint8(aOff + 0x15) >>> 3) & 0x1f;
+  if (edit.speciesId !== undefined && edit.speciesId !== speciesId && formIndex !== 0) {
+    throw new SaveParseError(
+      `Cannot change species on an alternate-form Pokémon (species #${speciesId}, form ${formIndex}) in ${gameLabel}: form compatibility with species #${edit.speciesId} cannot be verified safely.`,
+    );
+  }
+
+  let validatedMoves: number[] | null = null;
+  if (edit.moveIds !== undefined) {
+    validatedMoves = edit.moveIds.filter((m) => m > 0).slice(0, 4);
+    // A move the Pokémon already knows may stay (in any slot: clearing an earlier slot shifts the
+    // rest down), even if it is out of range for this game; only newly set ids are checked.
+    const knownMoves = new Set<number>();
+    for (let i = 0; i < 4; i += 1) knownMoves.add(monView.getUint16(bOff + 0x1a + i * 2, true));
+    for (const nextMove of validatedMoves) {
+      if (nextMove > limits.maxMoveId && !knownMoves.has(nextMove)) {
+        throw new SaveParseError(
+          `Move ID ${nextMove} is out of range for ${gameLabel} (valid: 0–${limits.maxMoveId}).`,
+        );
+      }
     }
+  }
+
+  if (edit.speciesId !== undefined && edit.speciesId !== speciesId) {
+    speciesId = edit.speciesId;
+    monView.setUint16(aOff + 0x00, speciesId, true);
   }
   const otid = monView.getUint32(aOff + 0x04, true);
   const growthRate = ctx?.growthRateByNationalId?.[speciesId] ?? "medium";
 
   if (edit.heldItemId !== undefined) {
-    const clampedItem = Math.max(0, Math.min(0xffff, Math.round(edit.heldItemId)));
-    monView.setUint16(aOff + 0x02, clampedItem, true);
+    validateHeldItem(layout.generation, monView.getUint16(aOff + 2, true), edit, layout.variant);
+    monView.setUint16(aOff + 0x02, edit.heldItemId, true);
   }
 
   if (edit.exp !== undefined) {
@@ -493,8 +616,8 @@ function patchPk67Struct(
     monView.setUint32(aOff + 0x08, newExp, true);
   }
 
-  if (edit.abilityId != null && edit.abilityId > 0) {
-    monView.setUint8(aOff + 0x0c, edit.abilityId & 0xff);
+  if (edit.abilityId !== undefined && edit.abilityId !== null) {
+    monView.setUint8(aOff + 0x0c, edit.abilityId);
   }
   if (edit.abilitySlot === 0 || edit.abilitySlot === 1) {
     monView.setUint8(aOff + 0x0d, edit.abilitySlot === 1 ? 2 : 1);
@@ -538,22 +661,19 @@ function patchPk67Struct(
     monView.setUint32(bOff + 0x34, (curIvWord | 0x80000000) >>> 0, true);
   }
 
-  if (edit.moveIds !== undefined) {
-    const filteredMoves = edit.moveIds
-      .map((m) => Math.max(0, Math.min(0xffff, Math.round(m))))
-      .filter((m) => m > 0)
-      .slice(0, 4);
-
+  if (validatedMoves !== null) {
     for (let i = 0; i < 4; i += 1) {
       const prevMove = monView.getUint16(bOff + 0x1a + i * 2, true);
-      const nextMove = filteredMoves[i] ?? 0;
-      monView.setUint16(bOff + 0x1a + i * 2, nextMove, true);
-      if (nextMove === 0) {
-        monView.setUint8(bOff + 0x22 + i, 0);
-        monView.setUint8(bOff + 0x26 + i, 0);
-      } else if (nextMove !== prevMove) {
-        const defaultPp = Math.max(1, Math.min(255, ctx?.movePpById?.[nextMove] ?? 20));
-        monView.setUint8(bOff + 0x22 + i, defaultPp);
+      const nextMove = validatedMoves[i] ?? 0;
+      if (nextMove !== prevMove) {
+        monView.setUint16(bOff + 0x1a + i * 2, nextMove, true);
+        if (nextMove === 0) {
+          monView.setUint8(bOff + 0x22 + i, 0);
+          monView.setUint8(bOff + 0x26 + i, 0);
+        } else {
+          const defaultPp = Math.max(1, Math.min(255, ctx?.movePpById?.[nextMove] ?? 20));
+          monView.setUint8(bOff + 0x22 + i, defaultPp);
+        }
       }
     }
   }
@@ -594,9 +714,17 @@ function patchPk67Struct(
     const rawNature = monView.getUint8(aOff + 0x14);
     const effectiveNature = rawNature < 25 ? rawNature : pid % 25;
 
+    // Alternate forms must use their own base stats; if those are unknown, keep the stored party
+    // stats instead of writing wrong ones.
+    const resolvedBase = resolvePartyBaseStats(ctx, speciesId, formIndex);
+    if (resolvedBase.formUnresolved && !wasParty) {
+      throw new SaveParseError(
+        `Cannot move this Pokémon (species #${speciesId}, form ${formIndex}) into the party: its form's base stats are unknown, so its party stats cannot be computed safely. Move it in-game instead.`,
+      );
+    }
     const baseStats =
-      ctx?.baseStatsByNationalId?.[speciesId] ??
-      (!wasParty ? FALLBACK_BASE_STATS : undefined);
+      resolvedBase.stats ??
+      (!wasParty && !resolvedBase.formUnresolved ? FALLBACK_BASE_STATS : undefined);
     const stats = computeGen3PlusPartyStats(
       baseStats,
       effectiveIvs,
@@ -631,15 +759,41 @@ function patchPk67Struct(
     }
   }
 
-  const newMonCrc = sumUint16Words(monView, 0x08, PK67_ENCRYPTED_BODY_LEN);
-  monView.setUint16(0x06, newMonCrc, true);
-
-  cryptGen45Words(monView, 0x08, PK67_ENCRYPTED_BODY_LEN, ec);
+  encryptStoredPokemon(monView, layout.generation);
   if (targetIsParty) {
     cryptGen45Words(monView, PK67_STORED_SIZE, PK67_PARTY_TAIL_LEN, ec);
   }
 
   return monBytes;
+}
+
+// PKHeX SaveBlockAccessor6XY/6AO/7SM/7USUM and GetExtraSlots6XY/6AO/7.
+// These deposits may be locked or linked to other data the editor cannot update.
+// Not checked: the GTS slot (no confirmed "still deposited" flag, and the 3DS GTS closed in
+// April 2024) and the Gen 6 scripted-deposit slot (nothing confirms it is cleared afterwards).
+// A stale copy in either would block renaming for good.
+function checkOtherDeposits(out: Uint8Array, variant: Gen67Variant, rename: RenameOt, fused: boolean): void {
+  const separate = "Separate the fused Pokémon in-game first.";
+  if (variant === "xy" || variant === "oras") {
+    const xy = variant === "xy";
+    for (let i = 0; i < 6; i++) rename(0x4a00 + i * PK67_STORED_SIZE, "the Battle Box");
+    for (const base of xy ? [0x1b200] : [0x1bc00, 0x1bc00 + 0x1f0]) {
+      for (const slot of [base, base + 240]) {
+        if (out[slot] === 1) rename(slot + 8, "the daycare");
+      }
+    }
+    if (fused) rename(xy ? 0x16000 : 0x16a00, "a Kyurem fusion", separate);
+  } else {
+    const sm = variant === "sm";
+    const nursery = sm ? 0x6b400 : 0x6ba00;
+    for (const slot of [nursery, nursery + 233]) {
+      if (out[slot]) rename(slot + 1, "the Pokémon Nursery");
+    }
+    for (let i = 0; fused && i < (sm ? 1 : 3); i++) {
+      rename((sm ? 0x3e00 : 0x4000) + i * PK67_PARTY_SIZE, "a fusion", separate);
+    }
+    for (let i = 0; i < 93; i++) rename((sm ? 0x3b400 : 0x3b800) + 0x16 + i * 236, "Poké Pelago");
+  }
 }
 
 export function patchGen67Save(
@@ -649,6 +803,7 @@ export function patchGen67Save(
   ctx?: SaveWriteContext,
 ): {
   payload: Uint8Array;
+  unsignedGen7Copy: boolean;
   checksums: SaveChecksumChange[];
   identityRemap: Record<string, string>;
 } {
@@ -658,15 +813,41 @@ export function patchGen67Save(
       `Generation mismatch between parsed save (Gen ${parsed.generation}) and payload layout (Gen ${layout.generation}).`,
     );
   }
+  if (parsed.gen67Variant && parsed.gen67Variant !== layout.variant) {
+    throw new SaveParseError(
+      `Variant mismatch between parsed save (${parsed.gen67Variant}) and payload layout (${layout.variant}).`,
+    );
+  }
 
-  const out = payload.slice();
+  // PKHeX.Core/Saves/SAV7.cs GetFinalData re-signs after SetChecksums (Gen 6 uses
+  // SaveFile.cs without signing). Encryption/MemeCrypto/MemeCrypto.cs SignInPlace
+  // signs a SHA-256 of 0x140 (SM) / 0x150 (USUM) bytes at EOF - 0x200, storing
+  // 0x80 bytes at 0x6BB00 / 0x6C100. SAV7SM.cs and SAV7USUM.cs clear that region
+  // on load, so SAV_BEEF.cs ChecksumsValid only checks CRCs, not the signature.
+  const unsignedGen7Copy = layout.generation === 7;
+  if (unsignedGen7Copy && ctx?.allowUnsignedGen7Copy !== true) {
+    throw new SaveParseError(
+      "Choose an unsigned Gen 7 copy to export these edits. Re-export it in PKHeX before playing.",
+    );
+  }
+
+  const pokemonEntries = Object.entries(patch.pokemonEdits ?? {});
+  for (const [, edit] of pokemonEntries) {
+    validateGen67PokemonEdit(edit, layout);
+  }
+
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   const checksums: SaveChecksumChange[] = [];
   const identityRemap: Record<string, string> = {};
 
   let partyTouched = false;
   let boxDataTouched = false;
-  let myStatusTouched = false;
+  const status = layout.myStatus.offset;
+  const rename = renameEncryptedTrainer(out, layout.generation, patch.trainerEdit?.name, {
+    name: status + layout.statusOtOffset, id: status, gender: status + 5, version: status + 4,
+  });
   let miscTouched = false;
   let itemsTouched = false;
   let boxDataValidated = false;
@@ -689,7 +870,6 @@ export function patchGen67Save(
   };
 
   // 1. Pokémon Edits & Slot Moves
-  const pokemonEntries = Object.entries(patch.pokemonEdits ?? {});
   if (pokemonEntries.length > 0) {
     const partyOff = layout.party.offset;
     const partyCountOff = partyOff + MAX_PARTY_SLOTS * PK67_PARTY_SIZE;
@@ -897,50 +1077,111 @@ export function patchGen67Save(
     }
   }
 
-  // 2. Bag Edits (Block 0 in-place stack count updates)
+  // 2. Bag Edits (MyItem block in-place single-slot count updates; never restructures pouches)
   if (patch.bagEdits && patch.bagEdits.length > 0) {
-    const { spec: block0Spec, snapshot: bagSnapshot } = inspectBagBlock0(out, view, layout);
-    if (!block0Spec || !bagSnapshot.supported) {
+    const {
+      spec: itemsSpec,
+      rawSlots,
+      slotCountByItemId,
+      snapshot: bagSnapshot,
+    } = inspectBagItemsBlock(out, view, layout);
+    if (!itemsSpec || !bagSnapshot.supported) {
       throw new SaveParseError(
-        "Cannot edit Gen 6/7 bag inventory: Block 0 checksum or descriptor could not be verified.",
+        `Cannot edit Gen 6/7 bag inventory: Block ${layout.items.id} (MyItem) checksum or descriptor could not be verified.`,
       );
     }
-    const existingItems = bagSnapshot.pockets[0]?.items ?? [];
-    for (const edit of patch.bagEdits) {
-      if (edit.pocketId && edit.pocketId !== "bag") continue;
-      const newCount = Math.max(1, Math.min(999, Math.round(edit.count)));
-      const matchingSlots = existingItems.filter((entry) => entry.itemId === edit.itemId);
-      for (const slot of matchingSlots) {
-        const pos = slot.slotIndex * 4;
-        if (layout.generation === 6) {
-          view.setUint16(pos + 2, newCount, true);
-        } else {
-          const oldWord = view.getUint32(pos, true);
-          const nextWord =
-            ((oldWord & 0xfff00000) | ((newCount & 0x3ff) << 10) | (edit.itemId & 0x3ff)) >>> 0;
-          view.setUint32(pos, nextWord, true);
-        }
-        itemsTouched = true;
-      }
+    const maxItemId = layout.generation === 6 ? 800 : 960;
+    const bagRule = getBagPocketStackRule(layout.generation === 6 ? "gen6" : "gen7", "bag");
+    if (patch.bagEdits.some(edit => edit.pocketId !== "bag")) {
+      throw new SaveParseError("Choose an existing stack in the bag.");
     }
+    const requestedTotals = collectRequestedBagTotals(patch.bagEdits, maxItemId);
+
+    const slotsByItemId = new Map<number, RawBagSlotEntry[]>();
+    for (const slot of rawSlots) {
+      const list = slotsByItemId.get(slot.itemId);
+      if (list) list.push(slot);
+      else slotsByItemId.set(slot.itemId, [slot]);
+    }
+
+    // Validate every requested edit before modifying any byte: real Gen 6–7 saves never hold
+    // duplicate slots, so refuse to change any duplicated item rather than shifting pouch slots.
+    const pendingWrites: Array<{ slot: RawBagSlotEntry; itemId: number; newCount: number }> = [];
+    for (const [itemId, rawRequested] of requestedTotals.entries()) {
+      const matchingSlots = slotsByItemId.get(itemId);
+      const totalSlotCount = slotCountByItemId.get(itemId) ?? 0;
+      if (!matchingSlots || matchingSlots.length === 0) {
+        if (totalSlotCount > 1) {
+          if (!Number.isInteger(rawRequested)) {
+            throw new SaveParseError(
+              `Invalid item quantity for item #${itemId} in Gen ${layout.generation} bag.`,
+            );
+          }
+          const requested = Math.max(0, rawRequested);
+          if (requested !== 0) {
+            throw new SaveParseError(
+              `Cannot edit item #${itemId} in Gen ${layout.generation} bag: it occupies ${totalSlotCount} duplicate slots and cannot be safely restructured.`,
+            );
+          }
+        }
+        if (rawRequested !== 0) {
+          throw new SaveParseError(`Item #${itemId} has no editable stack. Obtain it in-game first.`);
+        }
+        continue;
+      }
+      if (!Number.isInteger(rawRequested)) {
+        throw new SaveParseError(
+          `Invalid item quantity for item #${itemId} in Gen ${layout.generation} bag.`,
+        );
+      }
+      const currentTotal = matchingSlots.reduce((sum, s) => sum + s.count, 0);
+      const requested = Math.max(0, rawRequested);
+      if (requested === currentTotal) continue;
+
+      if (totalSlotCount > 1) {
+        throw new SaveParseError(
+          `Cannot edit item #${itemId} in Gen ${layout.generation} bag: it occupies ${totalSlotCount} duplicate slots and cannot be safely restructured.`,
+        );
+      }
+
+      validateBagItem(layout.variant, physicalPocket(layout.variant, matchingSlots[0].slotIndex), itemId, requested);
+      if (requested > bagRule.maxQty) {
+        throw new SaveParseError(
+          `Cannot set item #${itemId} to ${requested} in Gen ${layout.generation} bag: maximum quantity is ${bagRule.maxQty}.`,
+        );
+      }
+      if (requested < 1) {
+        throw new SaveParseError(
+          `Cannot remove item #${itemId} in Gen ${layout.generation} bag: in-place bag edits require quantity between 1 and ${bagRule.maxQty}.`,
+        );
+      }
+
+      const newCount = requested;
+      if (matchingSlots[0].count === newCount) continue;
+      pendingWrites.push({ slot: matchingSlots[0], itemId, newCount });
+    }
+
+    for (const { slot, itemId, newCount } of pendingWrites) {
+      const pos = itemsSpec.offset + slot.slotIndex * 4;
+      if (layout.generation === 6) {
+        view.setUint16(pos + 2, newCount, true);
+      } else {
+        const oldWord = view.getUint32(pos, true);
+        const nextWord =
+          ((oldWord & 0xfff00000) | ((newCount & 0x3ff) << 10) | (itemId & 0x3ff)) >>> 0;
+        view.setUint32(pos, nextWord, true);
+      }
+      itemsTouched = true;
+    }
+
     if (itemsTouched) {
-      updateBlockCrc(out, view, layout, block0Spec, "Block 0 (Items)", checksums);
+      updateBlockCrc(out, view, layout, itemsSpec, `Block ${itemsSpec.id} (MyItem)`, checksums);
     }
   }
 
   // 3. Trainer & Badges Edits
   if (patch.trainerEdit) {
     const { trainerEdit } = patch;
-    if (trainerEdit.name !== undefined) {
-      encodeGen67String(
-        view,
-        layout.myStatus.offset + layout.statusOtOffset,
-        trainerEdit.name,
-        MAX_GEN67_NAME_WORDS,
-      );
-      myStatusTouched = true;
-    }
-
     if (trainerEdit.money !== undefined) {
       ensureMiscValid();
       const clampedMoney = Math.max(0, Math.min(MAX_GEN67_MONEY, Math.round(trainerEdit.money)));
@@ -973,8 +1214,21 @@ export function patchGen67Save(
     }
   }
 
-  // 4. Update BEEF CRCs for all modified blocks
-  if (myStatusTouched) {
+  // 4. Apply OT changes in final slots and update BEEF CRCs for modified blocks
+  if (rename) {
+    checkOtherDeposits(out, layout.variant, rename, hasFusedPokemon(parsed));
+    const party = layout.party.offset;
+    const count = Math.min(MAX_PARTY_SLOTS, out[party + MAX_PARTY_SLOTS * PK67_PARTY_SIZE]);
+    for (let i = 0; i < count; i++) {
+      if (rename(party + i * PK67_PARTY_SIZE)) partyTouched = true;
+    }
+    ensureBoxDataValid();
+    for (let b = 0; b < layout.boxCount; b++) {
+      for (let i = 0; i < BOX_SLOTS; i++) {
+        if (rename(boxSlotByteOffset(layout, b, i))) boxDataTouched = true;
+      }
+    }
+
     updateBlockCrc(out, view, layout, layout.myStatus, `Block ${layout.myStatus.id} (MyStatus)`, checksums);
   }
   if (miscTouched) {
@@ -989,6 +1243,7 @@ export function patchGen67Save(
 
   return {
     payload: out,
+    unsignedGen7Copy,
     checksums,
     identityRemap,
   };

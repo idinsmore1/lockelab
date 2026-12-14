@@ -3,10 +3,10 @@ import {
   Backpack,
   Boxes,
   Compass,
-  LayoutDashboard,
   ListChecks,
   MapPin,
   Search,
+  Skull,
   Swords,
   Tag,
   Trophy,
@@ -82,10 +82,13 @@ export const TAB_KIND_LABELS: Record<TabKind, string> = {
 };
 
 export function renderTabIcon(kind: TabKind, className = "h-3.5 w-3.5 shrink-0", label?: string): ReactElement {
-  if (kind === "hallOfFame") return <Trophy className={`${className} text-amber-500`} aria-hidden="true" />;
+  if (kind === "hallOfFame") {
+    return label === "Run Summary"
+      ? <Skull className={`${className} text-rose-500`} aria-hidden="true" />
+      : <Trophy className={`${className} text-amber-500`} aria-hidden="true" />;
+  }
   if (kind === "bosses") return <BossIcon className={`${className} opacity-80`} />;
   if (kind === "pokemon") return <PokeBallIcon className={`${className} opacity-75`} />;
-  if (kind === "run" && label === "Run") return <LayoutDashboard className={`${className} opacity-75`} aria-hidden="true" />;
   const Icon = TAB_ICONS[kind] ?? Search;
   return <Icon className={`${className} opacity-75`} aria-hidden="true" />;
 }

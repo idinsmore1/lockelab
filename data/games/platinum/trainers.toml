@@ -9250,7 +9250,7 @@ moves = ["thunder-fang", "crunch", "scary-face", "discharge"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-1-chimchar-r201]
-name = "Rival 1 (Chimchar, R201)"
+name = "Barry (Chimchar, R201)"
 trainer_class = "Rival"
 
 [[rival-1-chimchar-r201.party]]
@@ -9262,7 +9262,7 @@ moves = ["pound", "growl"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-1-piplup-r201]
-name = "Rival 1 (Piplup, R201)"
+name = "Barry (Piplup, R201)"
 trainer_class = "Rival"
 
 [[rival-1-piplup-r201.party]]
@@ -9274,7 +9274,7 @@ moves = ["tackle", "withdraw"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-1-turtwig-r201]
-name = "Rival 1 (Turtwig, R201)"
+name = "Barry (Turtwig, R201)"
 trainer_class = "Rival"
 
 [[rival-1-turtwig-r201.party]]
@@ -9286,7 +9286,7 @@ moves = ["scratch", "leer"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [rival-2-chimchar-r203]
-name = "Rival 2 (Chimchar, R203)"
+name = "Barry (Chimchar, R203)"
 trainer_class = "Rival"
 
 [[rival-2-chimchar-r203.party]]
@@ -9306,7 +9306,7 @@ moves = ["pound", "growl"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [rival-2-piplup-r203]
-name = "Rival 2 (Piplup, R203)"
+name = "Barry (Piplup, R203)"
 trainer_class = "Rival"
 
 [[rival-2-piplup-r203.party]]
@@ -9326,7 +9326,7 @@ moves = ["tackle", "withdraw"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [rival-2-turtwig-r203]
-name = "Rival 2 (Turtwig, R203)"
+name = "Barry (Turtwig, R203)"
 trainer_class = "Rival"
 
 [[rival-2-turtwig-r203.party]]
@@ -9346,7 +9346,7 @@ moves = ["scratch", "leer"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [rival-3-chimchar-r209]
-name = "Rival 3 (Chimchar, R209)"
+name = "Barry (Chimchar, R209)"
 trainer_class = "Rival"
 
 [[rival-3-chimchar-r209.party]]
@@ -9382,7 +9382,7 @@ moves = ["bubble-beam", "peck", "metal-claw", "growl"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-3-piplup-r209]
-name = "Rival 3 (Piplup, R209)"
+name = "Barry (Piplup, R209)"
 trainer_class = "Rival"
 
 [[rival-3-piplup-r209.party]]
@@ -9418,7 +9418,7 @@ moves = ["razor-leaf", "tackle", "absorb", "withdraw"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-3-turtwig-r209]
-name = "Rival 3 (Turtwig, R209)"
+name = "Barry (Turtwig, R209)"
 trainer_class = "Rival"
 
 [[rival-3-turtwig-r209.party]]
@@ -9454,7 +9454,7 @@ moves = ["flame-wheel", "mach-punch", "fury-swipes", "leer"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [rival-4-chimchar-pastoria-city]
-name = "Rival 4 (Chimchar, Pastoria City)"
+name = "Barry (Chimchar, Pastoria City)"
 trainer_class = "Rival"
 
 [[rival-4-chimchar-pastoria-city.party]]
@@ -9490,7 +9490,7 @@ moves = ["bubble-beam", "peck", "metal-claw", "growl"]
 ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 
 [rival-4-piplup-pastoria-city]
-name = "Rival 4 (Piplup, Pastoria City)"
+name = "Barry (Piplup, Pastoria City)"
 trainer_class = "Rival"
 
 [[rival-4-piplup-pastoria-city.party]]
@@ -9526,7 +9526,7 @@ moves = ["razor-leaf", "bite", "mega-drain", "withdraw"]
 ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 
 [rival-4-turtwig-pastoria-city]
-name = "Rival 4 (Turtwig, Pastoria City)"
+name = "Barry (Turtwig, Pastoria City)"
 trainer_class = "Rival"
 
 [[rival-4-turtwig-pastoria-city.party]]
@@ -9562,7 +9562,7 @@ moves = ["flame-wheel", "mach-punch", "fury-swipes", "leer"]
 ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 
 [rival-5-chimchar-canalave-city]
-name = "Rival 5 (Chimchar, Canalave City)"
+name = "Barry (Chimchar, Canalave City)"
 trainer_class = "Rival"
 
 [[rival-5-chimchar-canalave-city.party]]
@@ -9606,7 +9606,7 @@ moves = ["bubble-beam", "aerial-ace", "metal-claw", "fury-attack"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-5-piplup-canalave-city]
-name = "Rival 5 (Piplup, Canalave City)"
+name = "Barry (Piplup, Canalave City)"
 trainer_class = "Rival"
 
 [[rival-5-piplup-canalave-city.party]]
@@ -9650,7 +9650,7 @@ moves = ["razor-leaf", "bite", "mega-drain", "leech-seed"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-5-turtwig-canalave-city]
-name = "Rival 5 (Turtwig, Canalave City)"
+name = "Barry (Turtwig, Canalave City)"
 trainer_class = "Rival"
 
 [[rival-5-turtwig-canalave-city.party]]
@@ -9694,7 +9694,7 @@ moves = ["brick-break", "flame-wheel", "mach-punch", "aerial-ace"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [rival-6-chimchar-pokemon-league]
-name = "Rival 6 (Chimchar, Pokemon League)"
+name = "Barry (Chimchar, Pokemon League)"
 trainer_class = "Rival"
 
 [[rival-6-chimchar-pokemon-league.party]]
@@ -9746,7 +9746,7 @@ moves = ["brine", "aerial-ace", "metal-claw", "shadow-claw"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-6-piplup-pokemon-league]
-name = "Rival 6 (Piplup, Pokemon League)"
+name = "Barry (Piplup, Pokemon League)"
 trainer_class = "Rival"
 
 [[rival-6-piplup-pokemon-league.party]]
@@ -9798,7 +9798,7 @@ moves = ["leaf-storm", "earthquake", "crunch", "synthesis"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-6-turtwig-pokemon-league]
-name = "Rival 6 (Turtwig, Pokemon League)"
+name = "Barry (Turtwig, Pokemon League)"
 trainer_class = "Rival"
 
 [[rival-6-turtwig-pokemon-league.party]]
@@ -9850,7 +9850,7 @@ moves = ["flamethrower", "focus-blast", "shadow-claw", "aerial-ace"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-sky-pillar-partner-chimchar]
-name = "Sky Pillar Partner (Chimchar)"
+name = "Barry (Chimchar) (Partner)"
 trainer_class = "Rival"
 
 [[rival-sky-pillar-partner-chimchar.party]]
@@ -9902,7 +9902,7 @@ moves = ["aqua-jet", "aerial-ace", "metal-claw", "swagger"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-sky-pillar-partner-piplup]
-name = "Sky Pillar Partner (Piplup)"
+name = "Barry (Piplup) (Partner)"
 trainer_class = "Rival"
 
 [[rival-sky-pillar-partner-piplup.party]]
@@ -9954,7 +9954,7 @@ moves = ["giga-drain", "bite", "leech-seed", "synthesis"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rival-sky-pillar-partner-turtwig]
-name = "Sky Pillar Partner (Turtwig)"
+name = "Barry (Turtwig) (Partner)"
 trainer_class = "Rival"
 
 [[rival-sky-pillar-partner-turtwig.party]]

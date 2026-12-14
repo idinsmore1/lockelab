@@ -1,6 +1,8 @@
+import { belongsInPocket, isMail, itemGame, monLabel, physicalPocket } from "./itemRules";
 import type { GameBundle } from "../../types/bundle";
-import type { RunState } from "../../types/run";
+import type { ConfirmedSaveMatch, RunState } from "../../types/run";
 import { parseSaveBuffer } from "./detect";
+import { sha256HexSync } from "./hash";
 import {
   isRomHackWriteGuarded,
   makeSlotKey,
@@ -20,7 +22,7 @@ import {
   type SaveSyncOptions,
   type SaveSyncPlan,
 } from "./reconcile";
-import { SaveParseError } from "./types";
+import { detectGraveBoxIndex, SaveParseError } from "./types";
 import { inspectGen12Save, patchGen12Save } from "./writerGen12";
 import { inspectGen3Save, patchGen3Save } from "./writerGen3";
 import { inspectGen45Save, patchGen45Save } from "./writerGen45";
@@ -37,10 +39,11 @@ export function inspectSaveBufferForEditor(
   fileName: string,
   ctx?: SaveWriteContext,
 ): SaveEditorSnapshot {
-  const rawBytes = input instanceof Uint8Array ? input.slice() : new Uint8Array(input.slice(0));
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const rawBytes = new Uint8Array(input instanceof Uint8Array ? input : input.slice(0));
   const parsed = parseSaveBuffer(toExactArrayBuffer(rawBytes), fileName);
   const { payload, footer } = splitEmulatorFooter(rawBytes);
-  const readOnlyReason = isRomHackWriteGuarded(parsed.generation, ctx);
+  const readOnlyReason = isRomHackWriteGuarded(parsed, ctx);
   const writable = readOnlyReason === null;
 
   let details: Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer">;
@@ -83,6 +86,23 @@ export function inspectSaveBufferForEditor(
     };
   }
 
+  const game = itemGame(parsed.generation, parsed.gen67Variant, parsed.gameHint);
+  if (game) {
+    for (const pocket of details.bag.pockets) {
+      pocket.itemGame = game;
+      for (const item of pocket.items) {
+        const id = parsed.gen67Variant ? physicalPocket(parsed.gen67Variant, item.slotIndex) : pocket.id;
+        if (!belongsInPocket(game, id, item.itemId)) {
+          // 3DS bags are edited in place, so their stacks cannot be taken out.
+          item.removable = !item.readOnlyReason && !pocket.readOnlyReason && !parsed.gen67Variant;
+          item.readOnlyReason ??= item.removable
+            ? "Unrecognized item for this pocket. Keep it as it is, or remove it."
+            : "Unrecognized item for this pocket. Original quantity preserved.";
+        }
+      }
+    }
+  }
+
   return {
     rawBytes,
     payloadLength: payload.length,
@@ -101,13 +121,24 @@ export function applySaveEdits(
 ): SaveWriteResult {
   const guardReason = !snapshot.writable
     ? (snapshot.readOnlyReason ?? "This save file is locked to read-only mode.")
-    : isRomHackWriteGuarded(snapshot.parsed.generation, ctx);
+    : isRomHackWriteGuarded(snapshot.parsed, ctx);
   if (guardReason) {
     throw new SaveParseError(guardReason);
   }
 
   const basePayload = snapshot.rawBytes.slice(0, snapshot.payloadLength);
   const gen = snapshot.parsed.generation;
+
+  // Several Pokémon can change at once, so say which one holds the Mail.
+  // The writers repeat this check on the bytes they are about to change.
+  for (const mon of [...snapshot.parsed.party, ...snapshot.parsed.boxes]) {
+    const edit = patch.pokemonEdits?.[makeSlotKey(mon)];
+    if (!edit || !isMail(gen, mon.heldItemId)) continue;
+    if ((edit.heldItemId !== undefined && edit.heldItemId !== mon.heldItemId) || edit.moveTo?.isParty === false) {
+      throw new SaveParseError(
+        `Take Mail from ${monLabel(mon)} in-game before changing its item or depositing it.`);
+    }
+  }
 
   const patched =
     gen === 1 || gen === 2
@@ -140,6 +171,21 @@ export function applySaveEdits(
 
   const reparsed = parseSaveBuffer(toExactArrayBuffer(fullBytes), snapshot.parsed.fileName);
 
+  if (reparsed.nonVanillaLayout) {
+    throw new SaveParseError(
+      `Save integrity check failed: patched save contains data LockeLab cannot verify (${reparsed.nonVanillaLayout.reason}). Write aborted to protect your save.`,
+    );
+  }
+  if (
+    snapshot.parsed.occupiedPokemonSlots !== undefined &&
+    reparsed.occupiedPokemonSlots !== undefined &&
+    reparsed.occupiedPokemonSlots !== snapshot.parsed.occupiedPokemonSlots
+  ) {
+    throw new SaveParseError(
+      `Save integrity check failed: expected ${snapshot.parsed.occupiedPokemonSlots} occupied Pokémon slots after patching, but re-parse found ${reparsed.occupiedPokemonSlots}. Write aborted to protect your save.`,
+    );
+  }
+
   const originalTotalMons = snapshot.parsed.party.length + snapshot.parsed.boxes.length;
   const reparsedTotalMons = reparsed.party.length + reparsed.boxes.length;
   if (reparsedTotalMons !== originalTotalMons) {
@@ -155,6 +201,7 @@ export function applySaveEdits(
 
   return {
     bytes: fullBytes,
+    unsignedGen7Copy: gen === 7,
     reparsed,
     checksums: patched.checksums,
     identityRemap: patched.identityRemap,
@@ -166,34 +213,63 @@ export function syncEditedSaveToRun(
   writeResult: SaveWriteResult,
   bundle: GameBundle,
   options?: Partial<SaveSyncOptions>,
-): { updatedRun: RunState; plan: SaveSyncPlan } {
+): { updatedRun: RunState; plan: SaveSyncPlan; baseRun: RunState } {
+  if (writeResult.unsignedGen7Copy !== false) {
+    throw new SaveParseError("An unsigned Gen 7 copy cannot be synced to a run.");
+  }
   const remapEntries = Object.entries(writeResult.identityRemap);
   let baseRun = run;
   if (remapEntries.length > 0) {
     const remap = new Map(remapEntries);
     const nextEncounters = { ...run.encounters };
-    let changed = false;
+    let encChanged = false;
     for (const [locId, rec] of Object.entries(nextEncounters)) {
       if (rec.saveIdentity && remap.has(rec.saveIdentity)) {
         nextEncounters[locId] = { ...rec, saveIdentity: remap.get(rec.saveIdentity) };
-        changed = true;
+        encChanged = true;
       }
     }
-    if (changed) baseRun = { ...run, encounters: nextEncounters };
+
+    let nextConfirmed = run.confirmedSaveMatches;
+    let confChanged = false;
+    if (run.confirmedSaveMatches) {
+      const remappedConfirmed: Record<string, ConfirmedSaveMatch> = {};
+      for (const [key, match] of Object.entries(run.confirmedSaveMatches)) {
+        const mappedKey = remap.get(key) ?? key;
+        const mappedId = remap.get(match.saveIdentity) ?? match.saveIdentity;
+        if (mappedKey !== key || mappedId !== match.saveIdentity) confChanged = true;
+        remappedConfirmed[mappedKey] = { ...match, saveIdentity: mappedId };
+      }
+      if (confChanged) nextConfirmed = remappedConfirmed;
+    }
+
+    if (encChanged || confChanged) {
+      baseRun = {
+        ...run,
+        ...(encChanged ? { encounters: nextEncounters } : {}),
+        ...(confChanged ? { confirmedSaveMatches: nextConfirmed } : {}),
+      };
+    }
   }
 
   const graveBox =
     options?.graveBoxIndex !== undefined
       ? options.graveBoxIndex
-      : (writeResult.reparsed.boxMeta.find((b) =>
-          /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
-        )?.index ?? null);
+      : detectGraveBoxIndex(writeResult.reparsed);
+
+  const fingerprint = options?.fingerprint ?? {
+    hash: sha256HexSync(writeResult.bytes),
+    byteLength: writeResult.bytes.byteLength,
+    fileName: writeResult.reparsed.fileName,
+  };
 
   const plan = buildSaveSyncPlan(writeResult.reparsed, bundle, baseRun, {
     syncBadges: options?.syncBadges ?? true,
     includeBoxes: options?.includeBoxes ?? true,
     graveBoxIndex: graveBox,
+    source: options?.source ?? "editor",
+    fingerprint,
   });
-  const updatedRun = applySaveSyncPlan(baseRun, plan);
-  return { updatedRun, plan };
+  const updatedRun = applySaveSyncPlan(baseRun, plan, { fingerprint }, bundle);
+  return { updatedRun, plan, baseRun };
 }

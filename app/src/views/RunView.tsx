@@ -1,10 +1,9 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
-import { Dna, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
-import { BossesSection } from "../components/BossesSection";
+import { Dna, Flag, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
 import {
-  getDisplayedBossEntries, hasDefeatedChampion, type DerivedDexIndex,
+  hasDefeatedChampion, type DerivedDexIndex,
 } from "../data/dex";
 import { getNextEvolutions } from "../data/evolutions";
 import { normalizeSlug } from "../data/format";
@@ -27,7 +26,6 @@ export interface RunViewProps {
   onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
-  onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onAddCustomLocation: (location: CustomLocation) => void;
   onRemoveCustomLocation: (locationId: string) => void;
   onOpenHallOfFame?: () => void;
@@ -167,7 +165,7 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
   locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean;
 }): ReactElement | null {
   const isCaught = record.outcome === "caught" && Boolean(record.pokemonSlug);
-  const isAlive = isCaught && record.status !== "dead";
+  const isAlive = isCaught && record.status !== "dead" && record.status !== "released";
   if (!isCaught) return null;
   const base = isMobile ? "inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition" : "inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition";
   const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
@@ -214,8 +212,9 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
     const [tone, cls, text] = record.outcome !== "caught"
       ? (["neutral", "font-medium", record.outcome === "missed" ? "Missed" : "Skipped"] as const)
       : record.status === "dead" ? (["rose", "", `Dead${lv}`] as const)
-        : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
-          : (["slate", "font-medium", `Box${lv}`] as const);
+        : record.status === "released" ? (["amber", "", `Released${lv}`] as const)
+          : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
+            : (["slate", "font-medium", `Box${lv}`] as const);
     return (
       <div className="space-y-2 py-3">
         <div className="flex items-center justify-between gap-2">
@@ -249,7 +248,11 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
                 const deadText = `Dead${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
                 return <span title={deadText} className="min-w-0 truncate font-medium text-red-700">{deadText}</span>;
               })()
-                : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
+                : record.status === "released" ? (() => {
+                  const relText = `Released${record.level !== null ? ` at Lv. ${record.level}` : ""}${record.deathNote.trim() ? `, ${record.deathNote.trim()}` : ""}`;
+                  return <span title={relText} className="min-w-0 truncate font-medium text-amber-800">{relText}</span>;
+                })()
+                  : <span className="min-w-0 truncate text-slate-700">{record.status === "party" ? "In party" : "In box"}{record.level !== null ? `, Lv. ${record.level}` : ""}</span>}
             {actions}
           </div>
         )}
@@ -338,17 +341,13 @@ function AddLocationPanel({
   );
 }
 
-/** Primary run overview tab: summary header, rules badges, boss progression grid, and encounter log. */
+/** Primary encounters tab: summary header, champion banner, and encounter log. */
 function RunViewImpl({
-  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus, onToggleTrainerBeaten,
+  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
 }: RunViewProps): ReactElement {
   const { evolveEncounter, upsertEncounter } = useRunStore();
-  const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
-  const showAllBosses = settings.showLeagueBosses;
-  const showStoryBattles = settings.showStoryBattles;
-  const showBossesInline = settings.unifiedRunTab;
-  const isParallel = showBossesInline && settings.runLayout === "parallel";
+  const { isCompact } = useSettingsStore();
 
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -481,12 +480,11 @@ function RunViewImpl({
       .map((row) => {
         const record = row.record;
         const pokemon = record?.pokemonSlug != null ? bundle.pokemon[record.pokemonSlug] : undefined;
-        const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
+        const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.status !== "released" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
         return { row, record, pokemon, canEvolve, speciesDisplay: pokemon?.display_name ?? record?.pokemonSlug ?? "", trimmedNickname: record?.nickname.trim() ?? "" };
       });
   }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
 
-  const displayedBosses = useMemo(() => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }), [bundle, dexIndex, run, showAllBosses, showStoryBattles]);
   const evolveTarget = useMemo(() => {
     if (!evolveLocationId) return null;
     const record = run.encounters[evolveLocationId];
@@ -508,7 +506,31 @@ function RunViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      {hasDefeatedChampion(bundle, dexIndex, run) && (
+      {run.endedRun ? (
+        <section className={`flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between ${run.endedRun.outcome === "whiteout" ? "border-rose-200/90 bg-rose-50/50" : "border-slate-300/90 bg-slate-100/70"}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${run.endedRun.outcome === "whiteout" ? "border-rose-300/80 bg-rose-100 text-rose-700" : "border-slate-300 bg-slate-200/80 text-slate-700"}`}>
+              {run.endedRun.outcome === "whiteout" ? <Skull className="h-4 w-4" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-slate-900">
+                {run.endedRun.outcome === "whiteout"
+                  ? `Run Ended — Whiteout${run.endedRun.trainerName ? ` vs. ${run.endedRun.trainerName}` : ""}`
+                  : "Run Archived — Abandoned"}
+              </div>
+              <p className="truncate text-[11px] text-slate-600">
+                View your full run summary, export stats, or start your next attempt.
+              </p>
+            </div>
+          </div>
+          {onOpenHallOfFame && (
+            <button type="button" onClick={onOpenHallOfFame} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
+              {run.endedRun.outcome === "whiteout" ? <Skull className="h-3.5 w-3.5" aria-hidden="true" /> : <Flag className="h-3.5 w-3.5" aria-hidden="true" />}
+              <span>Open Run Summary</span>
+            </button>
+          )}
+        </section>
+      ) : hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600"><Trophy className="h-4 w-4" aria-hidden="true" /></div>
@@ -527,24 +549,15 @@ function RunViewImpl({
         </section>
       )}
 
-      <div className={isParallel && displayedBosses.length > 0 ? `grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.85fr)] lg:grid-cols-[minmax(0,1.4fr)_minmax(255px,0.85fr)] xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] md:items-start ${isCompact ? "gap-3" : "gap-4 xl:gap-5"}` : isCompact ? "space-y-3" : "space-y-6"}>
-        {showBossesInline && (
-          <BossesSection
-            bundle={bundle} dexIndex={dexIndex} run={run} displayedBosses={displayedBosses}
-            showAllBosses={showAllBosses} showStoryBattles={showStoryBattles} isCompact={isCompact} isParallel={isParallel}
-            onToggleLeague={setShowLeagueBosses} onToggleStory={setShowStoryBattles} onOpenTab={onOpenTab} onToggleTrainerBeaten={onToggleTrainerBeaten}
-          />
-        )}
-
-        <Card compact={isCompact} className={isParallel ? "min-w-0 md:order-1 md:p-4" : ""}>
-          <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-            <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Encounters</h2>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-              <SearchFilterBar
-                value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
-                ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
-                inputClassName={`transition ${isParallel ? "sm:w-36 xl:w-44 xl:focus:w-52" : "sm:w-44 sm:focus:w-56"}`}
-              />
+      <Card compact={isCompact}>
+        <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
+          <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Encounters</h2>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <SearchFilterBar
+              value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
+              ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
+              inputClassName="transition sm:w-44 sm:focus:w-56"
+            />
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button" onClick={() => setIsAddingLocation((p) => !p)}
@@ -626,8 +639,7 @@ function RunViewImpl({
               </tbody>
             </table>
           </div>
-        </Card>
-      </div>
+      </Card>
 
       {(evolveTarget || (setModalLocationId && run.encounters[setModalLocationId])) && (
         <Suspense fallback={null}>

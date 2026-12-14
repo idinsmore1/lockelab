@@ -1,10 +1,69 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   getBossVsSpriteUrls,
+  getDualTrainerSpriteUrls,
   getGameLogoUrl,
+  getGymBadgeIconUrl,
+  getItemSpriteUrls,
   getPokemonBoxIconUrls,
+  getPokemonSpriteUrls,
+  getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "./sprites";
+import { loadTestBundle } from "./testBundle";
+
+describe("content security policy", () => {
+  it("allows every sprite the built game data can request, and no wider than a sprite directory", () => {
+    const policy = readFileSync(path.resolve(__dirname, "../../public/_headers"), "utf8")
+      .split("\n").find(line => line.includes("Content-Security-Policy:"))!;
+    const external = (directive: string) => policy.split(";")
+      .find(part => part.trim().startsWith(directive + " "))!.trim().split(/\s+/).filter(source => source.startsWith("http"));
+    const allowed = external("img-src");
+    // The service worker fetches the same files to cache them.
+    expect(external("connect-src")).toEqual(["https://cloudflareinsights.com", ...allowed]);
+    for (const source of allowed) {
+      expect(source.startsWith("https://") && source.endsWith("/"), source).toBe(true);
+      expect(new URL(source).pathname.split("/").length, source).toBeGreaterThan(3);
+    }
+
+    const urls = new Set<string>();
+    const add = (...found: Array<{ primary: string; fallback: string } | string | null>) => {
+      for (const url of found) {
+        if (typeof url === "string") urls.add(url);
+        else if (url) urls.add(url.primary).add(url.fallback);
+      }
+    };
+    const games = readdirSync(path.resolve(__dirname, "../../../dist/games"))
+      .filter(file => file.endsWith(".json") && file !== "index.json").map(file => file.slice(0, -5));
+    expect(games.length).toBeGreaterThan(30);
+    for (const game of games) {
+      const bundle = loadTestBundle(game);
+      add(getGameLogoUrl(bundle.meta.id, bundle.meta.extends));
+      for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
+        add(getPokemonSpriteUrls(bundle.meta, pokemon), getPokemonBoxIconUrls(pokemon),
+          getPokemonBoxIconUrls({ ...pokemon, slug }), getPokemonBoxIconUrls({ id: pokemon.id, species_id: pokemon.species_id }));
+      }
+      for (const slug of Object.keys(bundle.items)) add(getItemSpriteUrls(slug));
+      for (const trainer of Object.values(bundle.trainers)) {
+        add(getTrainerSpriteUrls(bundle.meta, trainer), getTrainerOverworldSpriteUrls(bundle.meta, trainer),
+          getBossVsSpriteUrls(bundle.meta, trainer), ...(getDualTrainerSpriteUrls(bundle.meta, trainer) ?? []));
+        const badgeMatch = trainer.notes?.match(/[—–-]\s*([A-Za-z]+ Badge)/);
+        if (badgeMatch) {
+          const badgeUrl = getGymBadgeIconUrl(bundle.meta, badgeMatch[1]);
+          expect(badgeUrl, `${game} ${trainer.name} ${badgeMatch[1]}`).not.toBeNull();
+          add(badgeUrl);
+        }
+      }
+    }
+    const remote = [...urls].filter(url => /^[a-z]+:/i.test(url));
+    expect(remote.length).toBeGreaterThan(1000);
+    expect(remote.filter(url => !allowed.some(source => url.startsWith(source)))).toEqual([]);
+    // A source nothing uses should not stay on the list.
+    expect(allowed.filter(source => !remote.some(url => url.startsWith(source)))).toEqual([]);
+  });
+});
 
 describe("multi-generation trainer sprite resolution", () => {
   it("resolves generation-suffixed Showdown boss sprites for Hoenn and Kanto", () => {
@@ -132,7 +191,19 @@ describe("multi-generation trainer sprite resolution", () => {
     ).toBe("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/950.png");
   });
 
-  it("prefers form-specific PokéSprite URLs and provides PokeAPI fallbacks for alternate forms and Gen 9 Pokémon", () => {
+  it("prefers uniform gen7x PokéSprite URLs for Gen 1–7 forms and gen8/PokeAPI for Gen 8–9 Pokémon", () => {
+    expect(
+      getPokemonBoxIconUrls({
+        id: 476,
+        species_slug: "probopass",
+      }),
+    ).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/probopass.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/476.png",
+    });
+
     expect(
       getPokemonBoxIconUrls({
         id: 10009,
@@ -141,7 +212,7 @@ describe("multi-generation trainer sprite resolution", () => {
       }),
     ).toEqual({
       primary:
-        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/rotom-wash.png",
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/rotom-wash.png",
       fallback:
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10009.png",
     });
@@ -154,7 +225,7 @@ describe("multi-generation trainer sprite resolution", () => {
       }),
     ).toEqual({
       primary:
-        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/raichu-alola.png",
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/raichu-alola.png",
       fallback:
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10100.png",
     });
@@ -198,6 +269,24 @@ describe("multi-generation trainer sprite resolution", () => {
 
     expect(getGameLogoUrl("platinum")).toBe(
       "https://archives.bulbagarden.net/media/upload/9/9f/Platinum-logo.png",
+    );
+  });
+
+  it("resolves gym badge icons including regional overrides", () => {
+    expect(getGymBadgeIconUrl({ region: "hoenn" }, "Stone Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/17.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "hoenn" }, "Knuckle Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/18.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "kalos" }, "Fairy Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/48.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "galar" }, "Fairy Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/56.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "paldea" }, "Bug Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/70.png",
     );
   });
 });

@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useState, type ReactElement } from "react";
-import { Calculator, Pencil, RotateCcw, Sparkles } from "lucide-react";
+import { Calculator, CheckCheck, Pencil, RotateCcw, Sparkles } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { TrainerOverworldIcon } from "../components/TrainerSprite";
@@ -46,12 +46,15 @@ function EncounterStatusCard({ locationId, isEncounterArea, encounterRecord, cau
 }): ReactElement {
   const isCaught = Boolean(encounterRecord?.outcome === "caught" && encounterRecord.pokemonSlug);
   const isDead = encounterRecord?.status === "dead";
+  const isReleased = encounterRecord?.status === "released";
   const species = encounterRecord?.pokemonSlug ? (caughtPokemon?.display_name ?? encounterRecord.pokemonSlug) : "";
   const title = encounterRecord?.nickname.trim() ? `${encounterRecord.nickname.trim()} the ${species}` : species;
   const lv = encounterRecord?.level !== null && encounterRecord ? `, Lv. ${encounterRecord.level}` : "";
   const sub = isDead
     ? `${encounterRecord?.level !== null ? `Caught/lost at Lv. ${encounterRecord?.level}` : "Lost"}${encounterRecord?.deathNote.trim() ? ` — ${encounterRecord.deathNote.trim()}` : ""}`
-    : `${encounterRecord?.status === "party" ? "In party" : "In box"}${lv}`;
+    : isReleased
+      ? `Released${lv}${encounterRecord?.deathNote.trim() ? ` — ${encounterRecord.deathNote.trim()}` : ""}`
+      : `${encounterRecord?.status === "party" ? "In party" : "In box"}${lv}`;
 
   return (
     <div className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:w-auto sm:min-w-[260px]">
@@ -267,6 +270,10 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
   const trainers = visibleTrainerIds
     .map((id) => (bundle.trainers[id] ? { id, trainer: bundle.trainers[id], label: formatTrainerDisplayName(bundle.trainers[id]), isBeaten: Boolean(run.beatenTrainers[id]?.beaten) } : null))
     .filter((x): x is NonNullable<typeof x> => x !== null);
+  const undefeatedTrainers = trainers.filter((t) => !t.isBeaten);
+  const handleMarkAllDefeated = () => {
+    for (const t of undefeatedTrainers) onToggleTrainerBeaten(t.id, true);
+  };
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
@@ -374,13 +381,28 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
                 <p className="mt-0.5 text-xs text-slate-500">Multiple rival variants shown — log your starter on the Run tab to filter to your rival&apos;s team.</p>
               )}
             </div>
-            {onOpenCalcForRoute && (
-              <button type="button" onClick={() => onOpenCalcForRoute(location.name, visibleTrainerIds)}
-                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 ${FOCUS_RING}`}>
-                <Calculator className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-                <span>Calc route trainers ({visibleTrainerIds.length})</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={undefeatedTrainers.length === 0}
+                onClick={handleMarkAllDefeated}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-xs transition sm:min-h-0 ${FOCUS_RING} ${
+                  undefeatedTrainers.length === 0
+                    ? "cursor-default border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "cursor-pointer border-slate-300 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                }`}
+              >
+                <CheckCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                <span>{undefeatedTrainers.length === 0 ? "All defeated" : "Mark all as defeated"}</span>
               </button>
-            )}
+              {onOpenCalcForRoute && (
+                <button type="button" onClick={() => onOpenCalcForRoute(location.name, visibleTrainerIds)}
+                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 ${FOCUS_RING}`}>
+                  <Calculator className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                  <span>Calc route trainers ({visibleTrainerIds.length})</span>
+                </button>
+              )}
+            </div>
           </div>
           <div className="md:overflow-x-auto">
             <table className="block w-full border-collapse text-left text-sm md:table">

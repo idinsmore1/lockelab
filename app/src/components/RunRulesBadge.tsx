@@ -83,7 +83,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         }}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border font-medium transition ${
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border font-medium transition ${
           open
             ? "border-indigo-300 bg-indigo-50 text-indigo-700"
             : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
@@ -107,7 +107,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
             <span className="text-xs font-semibold text-slate-900">
               {isEditing ? "Edit Run Rules" : "Active Run Rules"}
             </span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
               {isEditing ? draftRules.length : rules.length}
             </span>
           </div>

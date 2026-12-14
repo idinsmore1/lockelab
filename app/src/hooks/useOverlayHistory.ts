@@ -17,6 +17,27 @@ export function isOverlayHistoryState(value: unknown): value is OverlayHistorySt
   );
 }
 
+const clearSuppressedTabPop = (): void => {
+  suppressNextTabPop = false;
+};
+
+/**
+ * Flags the popstate event currently being dispatched (or, when `awaitPop`,
+ * the next one) as an overlay unwind so tabStore ignores it. The flag is
+ * cleared in a macrotask after that dispatch finishes, so it never lingers
+ * when no tabStore listener is mounted to consume it (e.g. LegalModal or
+ * NewRunModal opened from the no-run / bundle-error screen); a lingering flag
+ * would silently swallow the user's next real Back press between tabs.
+ */
+export function suppressTabPop(awaitPop: boolean): void {
+  suppressNextTabPop = true;
+  const scheduleClear = (): void => {
+    window.setTimeout(clearSuppressedTabPop, 0);
+  };
+  if (awaitPop) window.addEventListener("popstate", scheduleClear, { once: true });
+  else scheduleClear();
+}
+
 /**
  * Returns true once when a popstate event was triggered solely to unwind an
  * overlay history sentinel, letting tabStore ignore it without changing tabs.
@@ -58,7 +79,7 @@ export function useOverlayHistory(isOpen: boolean, onDismiss: () => void): void 
     // Only pop our sentinel if it is still the active history entry (if a tab
     // navigation already replaced it, leave the clean tab entry in place).
     if (isOverlayHistoryState(window.history.state) && window.history.state.token === activeToken) {
-      suppressNextTabPop = true;
+      suppressTabPop(true);
       window.history.back();
     }
   }, [isOpen]);
@@ -70,7 +91,7 @@ export function useOverlayHistory(isOpen: boolean, onDismiss: () => void): void 
       if (activeToken === null) return;
       if (isOverlayHistoryState(event.state) && event.state.token === activeToken) return;
       pushedTokenRef.current = null;
-      suppressNextTabPop = true;
+      suppressTabPop(false);
       onDismissRef.current();
     };
     window.addEventListener("popstate", handlePopState, true);
@@ -87,7 +108,7 @@ export function useOverlayHistory(isOpen: boolean, onDismiss: () => void): void 
         isOverlayHistoryState(window.history.state) &&
         window.history.state.token === activeToken
       ) {
-        suppressNextTabPop = true;
+        suppressTabPop(true);
         window.history.back();
       }
     };

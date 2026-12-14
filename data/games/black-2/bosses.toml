@@ -5,7 +5,7 @@
 [leader-cheren]
 name = "Cheren"
 trainer_class = "Gym Leader"
-location_id = "aspertia-city"
+location_id = "aspertia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
@@ -30,7 +30,7 @@ moves = ["tackle", "work-up"]
 [leader-roxie]
 name = "Roxie"
 trainer_class = "Gym Leader"
-location_id = "virbank-city"
+location_id = "virbank-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
@@ -55,7 +55,7 @@ moves = ["venoshock", "protect", "poison-sting", "pursuit"]
 [leader-burgh]
 name = "Burgh"
 trainer_class = "Gym Leader"
-location_id = "castelia-city"
+location_id = "castelia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
@@ -87,7 +87,7 @@ moves = ["struggle-bug", "razor-leaf", "cut", "string-shot"]
 [leader-elesa]
 name = "Elesa"
 trainer_class = "Gym Leader"
-location_id = "nimbasa-city"
+location_id = "nimbasa-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
@@ -119,7 +119,7 @@ moves = ["volt-switch", "flame-charge", "quick-attack", "pursuit"]
 [leader-clay]
 name = "Clay"
 trainer_class = "Gym Leader"
-location_id = "driftveil-city"
+location_id = "driftveil-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
@@ -151,7 +151,7 @@ moves = ["bulldoze", "rock-slide", "slash", "metal-claw"]
 [leader-skyla]
 name = "Skyla"
 trainer_class = "Gym Leader"
-location_id = "mistralton-city"
+location_id = "mistralton-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
@@ -183,7 +183,7 @@ moves = ["air-slash", "bubble-beam", "feather-dance", "roost"]
 [leader-drayden]
 name = "Drayden"
 trainer_class = "Gym Leader"
-location_id = "opelucid-city"
+location_id = "opelucid-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
@@ -215,7 +215,7 @@ moves = ["dragon-tail", "dragon-dance", "slash", "assurance"]
 [leader-marlon]
 name = "Marlon"
 trainer_class = "Gym Leader"
-location_id = "humilau-city"
+location_id = "humilau-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8

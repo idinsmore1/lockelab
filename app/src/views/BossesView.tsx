@@ -1,22 +1,23 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
   ArrowLeft, Award, Calculator, Check, ChevronLeft, ChevronRight,
-  ExternalLink, MapPin, Pencil, Shield, Star, Trophy,
+  Flag, MapPin, Shield, Skull, Trophy,
 } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import {
   formatBossCardTitle, formatBossSpecialty, getBossLocationSubtitle, getBossTypeStyle,
 } from "../components/BossesSection";
-import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { TypeBadge } from "../components/TypeBadge";
+import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import { Card, FOCUS_RING, SegmentedControl, StatusPill } from "../components/ui";
 import {
   formatTrainerDisplayName, getActiveLevelCapInfo, getBossLevelBadge, getDisplayedBossEntries,
-  getNextBoss, hasDefeatedChampion, isBossVictoryPromptEligible, isMajorStoryBattle,
+  getNextBoss, hasDefeatedChampion, isBossVictoryPromptEligible,
   type BossDisplayEntry, type DerivedDexIndex,
 } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
+import { extractBadgeName, getGymBadgeIconUrl } from "../data/sprites";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
@@ -33,6 +34,7 @@ export interface BossesViewProps {
   onGoToEncounters?: () => void;
   onOpenHallOfFame?: () => void;
   onOpenHallOfFameModal?: () => void;
+  onWipedHere?: (trainerId: string) => void;
   focusedBossRequest?: { trainerId: string; seq: number } | null;
 }
 
@@ -57,7 +59,7 @@ function resolveTrainerLocation(bundle: GameBundle, trainerId: string, trainer: 
 function BossesViewImpl({
   bundle, dexIndex, run, onOpenTab, onToggleTrainerBeaten,
   onOpenCalcForTrainer, onEditBossTeam, onGoToEncounters,
-  onOpenHallOfFame, onOpenHallOfFameModal, focusedBossRequest,
+  onOpenHallOfFame, onOpenHallOfFameModal, onWipedHere, focusedBossRequest,
 }: BossesViewProps): ReactElement {
   const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
   const showAllBosses = settings.showLeagueBosses;
@@ -174,7 +176,31 @@ function BossesViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-5"}>
-      {hasDefeatedChampion(bundle, dexIndex, run) && (
+      {run.endedRun ? (
+        <section className={`flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between ${run.endedRun.outcome === "whiteout" ? "border-rose-200/90 bg-rose-50/50" : "border-slate-300/90 bg-slate-100/70"}`}>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${run.endedRun.outcome === "whiteout" ? "border-rose-300/80 bg-rose-100 text-rose-700" : "border-slate-300 bg-slate-200/80 text-slate-700"}`}>
+              {run.endedRun.outcome === "whiteout" ? <Skull className="h-4 w-4" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-slate-900">
+                {run.endedRun.outcome === "whiteout"
+                  ? `Run Ended — Whiteout${run.endedRun.trainerName ? ` vs. ${run.endedRun.trainerName}` : ""}`
+                  : "Run Archived — Abandoned"}
+              </div>
+              <p className="truncate text-[11px] text-slate-600">
+                View your full run summary, export stats, or start your next attempt.
+              </p>
+            </div>
+          </div>
+          {onOpenHallOfFame && (
+            <button type="button" onClick={onOpenHallOfFame} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
+              {run.endedRun.outcome === "whiteout" ? <Skull className="h-3.5 w-3.5" aria-hidden="true" /> : <Flag className="h-3.5 w-3.5" aria-hidden="true" />}
+              <span>Open Run Summary</span>
+            </button>
+          )}
+        </section>
+      ) : hasDefeatedChampion(bundle, dexIndex, run) && (
         <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600"><Trophy className="h-4 w-4" aria-hidden="true" /></div>
@@ -203,8 +229,11 @@ function BossesViewImpl({
           <Card compact={isCompact} className={isCompact ? "!px-3.5 !py-2.5" : "!px-4 !py-3"}>
             <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Boss Gauntlet</h2>
-                <StatusPill tone="indigo" size="xs" className="tabular-nums">
+                <StatusPill
+                  tone="indigo"
+                  size="sm"
+                  className={`tabular-nums ${isCompact ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm font-bold"}`}
+                >
                   {defeatedShownCount} / {displayedBosses.length} defeated
                 </StatusPill>
                 {hasStarterPlaceholderRivals && (
@@ -238,7 +267,7 @@ function BossesViewImpl({
           </Card>
 
           {/* Concept B: Split Chronological Rail + Sticky Boss Prep Inspector */}
-          <div className={`grid grid-cols-1 md:grid-cols-[minmax(265px,0.88fr)_minmax(0,1.45fr)] md:items-start ${isCompact ? "gap-3" : "gap-4 xl:gap-5"}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-[minmax(250px,0.78fr)_minmax(0,1.55fr)] md:items-start ${isCompact ? "gap-3" : "gap-3.5 xl:gap-4"}`}>
             {/* Left Pane: Strict Top-to-Bottom Gauntlet Rail with Trainer Sprites */}
             <div className={`${mobileDetailOpen ? "hidden md:block" : "block"} overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs`}>
               {visibleRailBosses.length === 0 ? (
@@ -403,7 +432,6 @@ function BossesViewImpl({
 
                 <BossInspectorPane
                   bundle={bundle}
-                  dexIndex={dexIndex}
                   run={run}
                   entry={activeBoss}
                   isNext={!run.beatenTrainers[activeBoss.id]?.beaten && highlightedBossId === activeBoss.id}
@@ -412,6 +440,7 @@ function BossesViewImpl({
                   onToggleTrainerBeaten={onToggleTrainerBeaten}
                   onOpenCalcForTrainer={onOpenCalcForTrainer}
                   onEditBossTeam={onEditBossTeam}
+                  onWipedHere={onWipedHere}
                 />
               </div>
             )}
@@ -422,12 +451,34 @@ function BossesViewImpl({
   );
 }
 
+function BossGymBadge({ meta, badgeNumber, notes }: { meta: GameBundle["meta"]; badgeNumber: number; notes?: string | null }): ReactElement {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const badgeName = extractBadgeName(notes);
+  const iconUrl = badgeName ? getGymBadgeIconUrl(meta, badgeName) : null;
+
+  if (!badgeName || !iconUrl || failedUrl === iconUrl) {
+    return <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{badgeNumber}</StatusPill>;
+  }
+
+  const label = `${badgeName} (Badge #${badgeNumber})`;
+  return (
+    <img
+      src={iconUrl}
+      alt={label}
+      title={label}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedUrl(iconUrl)}
+      className="h-6 w-6 shrink-0 object-contain"
+    />
+  );
+}
+
 function BossInspectorPane({
-  bundle, dexIndex, run, entry, isNext, isCompact,
-  onOpenTab, onToggleTrainerBeaten, onOpenCalcForTrainer, onEditBossTeam,
+  bundle, run, entry, isNext, isCompact,
+  onOpenTab, onToggleTrainerBeaten, onOpenCalcForTrainer, onEditBossTeam, onWipedHere,
 }: {
   bundle: GameBundle;
-  dexIndex: DerivedDexIndex;
   run: RunState;
   entry: BossDisplayEntry;
   isNext: boolean;
@@ -436,24 +487,19 @@ function BossInspectorPane({
   onToggleTrainerBeaten: (trainerId: string, beaten: boolean) => void;
   onOpenCalcForTrainer?: (trainerId: string, partyIndex?: number) => void;
   onEditBossTeam?: (trainerId: string) => void;
+  onWipedHere?: (trainerId: string) => void;
 }): ReactElement {
   const { id: trainerId, trainer } = entry;
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
   const displayName = formatTrainerDisplayName(trainer);
-  const cardTitle = formatBossCardTitle(bundle, trainer);
   const locationSub = getBossLocationSubtitle(bundle, trainer);
-  const tabLabel = isMajorStoryBattle(trainer) && locationSub ? `${cardTitle} (${locationSub})` : cardTitle;
   const trainerLocation = resolveTrainerLocation(bundle, trainerId, trainer);
   const specialtyTypeSlug = trainer.specialty_type?.trim().toLowerCase() ?? null;
   const specialtyTypeName = specialtyTypeSlug ? (bundle.types[specialtyTypeSlug]?.name ?? titleCaseSlug(specialtyTypeSlug)) : null;
   const typeStyle = getBossTypeStyle(trainer);
-  const levelBadge = getBossLevelBadge(trainer, run.rules, dexIndex);
   const battleFormatLabel = trainer.battle_format === "doubles" ? "Doubles" : trainer.battle_format === "multi" ? "Multi Battle" : null;
 
   const progress = run.beatenTrainers[trainerId];
-  const loggedMembers = (progress?.teamLocationIds ?? [])
-    .map((locId) => ({ locId, rec: run.encounters[locId] }))
-    .filter((item): item is { locId: string; rec: NonNullable<typeof item.rec> } => Boolean(item.rec?.pokemonSlug));
 
   const aceIndex = useMemo(() => {
     if (trainer.party.length === 0) return -1;
@@ -465,80 +511,52 @@ function BossInspectorPane({
   }, [trainer.party]);
 
   return (
-    <div className={isCompact ? "space-y-3" : "space-y-4"}>
-      <Card compact={isCompact}>
-        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-20 w-20 sm:h-24 sm:w-24" />
-            <div className="min-w-0 space-y-1.5">
+    <div className={isCompact ? "space-y-2" : "space-y-2.5"}>
+      <Card compact className="!px-3.5 !py-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-14 w-14 sm:h-16 sm:w-16" />
+            <div className="min-w-0 space-y-1">
               <div>
-                <div className="flex items-center gap-1.5">
-                  <h2 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"}`}>
-                    {displayName}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => onOpenTab("trainer", trainerId, tabLabel)}
-                    title={`Open ${displayName} in a dedicated tab`}
-                    aria-label={`Open ${displayName} in a dedicated tab`}
-                    className={`inline-flex cursor-pointer items-center justify-center rounded-md p-1 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 ${FOCUS_RING}`}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
+                <h2 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                  {displayName}
+                </h2>
 
                 {(trainerLocation || locationSub) && (
-                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  <div className="flex items-center gap-1 text-xs text-slate-500">
+                    <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
                     {trainerLocation?.isNavigable ? (
                       <button
                         type="button"
                         onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
-                        className={`cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
+                        className={`truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
                       >
                         {locationSub && locationSub !== trainerLocation.name ? `${locationSub} (${trainerLocation.name})` : trainerLocation.name}
                       </button>
                     ) : (
-                      <span className="font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
+                      <span className="truncate font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {specialtyTypeSlug && specialtyTypeName ? (
                   <TypeBadge type={specialtyTypeSlug} onClick={() => onOpenTab("type", specialtyTypeSlug, specialtyTypeName)} />
                 ) : (
                   <span
                     style={{ backgroundColor: typeStyle.badgeBg, textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}
-                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase"
+                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase"
                   >
                     {formatBossSpecialty(trainer)}
                   </span>
                 )}
-                {levelBadge && (
-                  <span
-                    title={
-                      levelBadge.kind === "cap"
-                        ? "Enforced by your run's level cap rules"
-                        : "Highest Pokémon level (not an enforced level cap)"
-                    }
-                    className={`inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-xs tabular-nums ${
-                      levelBadge.kind === "cap"
-                        ? "border-indigo-200 bg-indigo-50/70 font-extrabold text-indigo-950"
-                        : "border-slate-200 bg-slate-50 font-bold text-slate-700"
-                    }`}
-                  >
-                    <span className={`text-[10px] font-semibold tracking-wider uppercase ${levelBadge.kind === "cap" ? "text-indigo-600" : "text-slate-500"}`}>
-                      {levelBadge.kind === "cap" ? "Cap" : "Ace"}
-                    </span>
-                    Lv. {levelBadge.level}
-                  </span>
-                )}
                 {isNext && <StatusPill tone="indigo" size="xs"><Shield className="h-3 w-3" />Up Next</StatusPill>}
-                {trainer.badge_number !== null && <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{trainer.badge_number}</StatusPill>}
+                {trainer.badge_number !== null && (
+                  <BossGymBadge meta={bundle.meta} badgeNumber={trainer.badge_number} notes={trainer.notes} />
+                )}
                 {battleFormatLabel && (
-                  <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-800">
+                  <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800">
                     {battleFormatLabel}
                   </span>
                 )}
@@ -551,55 +569,43 @@ function BossInspectorPane({
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className={`inline-flex min-h-[38px] flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:min-h-0 sm:flex-none ${FOCUS_RING}`}
+                className={`inline-flex h-8 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:flex-none ${FOCUS_RING}`}
               >
                 <Calculator className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                 <span>Calc vs Boss</span>
               </button>
             )}
             <BeatenToggleButton resetKey={trainerId} isBeaten={isBeaten} onToggle={(next) => onToggleTrainerBeaten(trainerId, next)} variant="primary" />
+            {!isBeaten && !run.endedRun && onWipedHere && (
+              <button
+                type="button"
+                onClick={() => onWipedHere(trainerId)}
+                title={`Record whiteout against ${displayName}`}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 ${FOCUS_RING}`}
+              >
+                <Skull className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Wiped here</span>
+              </button>
+            )}
           </div>
         </div>
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Winning Team:</span>
-              {loggedMembers.length > 0 ? loggedMembers.map(({ locId, rec }) => {
-                const mon = bundle.pokemon[rec.pokemonSlug!];
-                const isMvp = progress?.mvpLocationId === locId;
-                const label = rec.nickname.trim() || mon?.display_name || titleCaseSlug(rec.pokemonSlug!);
-                return (
-                  <button
-                    key={locId}
-                    type="button"
-                    onClick={() => onOpenTab("pokemon", rec.pokemonSlug!, mon?.display_name ?? titleCaseSlug(rec.pokemonSlug!))}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition hover:border-indigo-300 ${
-                      isMvp ? "border-amber-300 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"
-                    } ${FOCUS_RING}`}
-                  >
-                    {mon && <PokemonBoxIcon pokemon={mon} />}
-                    <span>{label}</span>
-                    {isMvp && <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />}
-                  </button>
-                );
-              }) : <span className="text-xs text-slate-400">Not logged yet</span>}
-            </div>
-            <button
-              type="button"
-              onClick={() => onEditBossTeam(trainerId)}
-              className={`inline-flex cursor-pointer items-center gap-1 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}
-            >
-              <Pencil className="h-3 w-3" aria-hidden="true" />
-              <span>{loggedMembers.length > 0 ? "Edit team" : "Log team"}</span>
-            </button>
-          </div>
+          <WinningTeamStrip
+            bundle={bundle}
+            run={run}
+            progress={progress}
+            variant="tiles"
+            onOpenTab={onOpenTab}
+            onEditTeam={() => onEditBossTeam(trainerId)}
+            className="mt-2.5"
+          />
         )}
       </Card>
 
-      <section className={isCompact ? "space-y-2" : "space-y-2.5"}>
+      <section className="space-y-1.5">
         <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+          <h3 className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
             Opponent Party ({trainer.party.length})
           </h3>
         </div>
@@ -608,10 +614,10 @@ function BossInspectorPane({
             No party data available for this boss.
           </Card>
         ) : (
-          <div className={`grid grid-cols-1 xl:grid-cols-2 ${isCompact ? "gap-2.5" : "gap-3.5"}`}>
+          <div className={`grid grid-cols-1 lg:grid-cols-2 ${isCompact ? "gap-2" : "gap-2.5"}`}>
             {trainer.party.map((mon, idx) => (
               <PartyPokemonCard
-                key={`${mon.pokemon_id}-${idx}`}
+                key={`${trainerId}-${mon.pokemon_id}-${idx}`}
                 mon={mon}
                 bundle={bundle}
                 isCompact={isCompact}

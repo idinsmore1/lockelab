@@ -1,3 +1,4 @@
+import type { ItemGame } from "./itemRules";
 import type { BaseStats, StatSpread } from "../../types/bundle";
 import type { ParsedSaveFile, ParsedSavePokemon } from "./types";
 
@@ -15,14 +16,26 @@ export interface SaveBagItemEntry {
   slug: string | null;
   count: number;
   slotIndex: number;
+  /** Number of physical bag slots currently occupied by this item in the save. */
+  stackCount: number;
+  /** When set, this item's quantity cannot be safely edited (e.g. duplicate Gen 6–7 slots). */
+  readOnlyReason?: string;
+  /** A stack the editor does not recognise for this pocket can still be taken out whole. */
+  removable?: boolean;
 }
 
 export interface SaveBagPocket {
+  itemGame?: ItemGame;
   id: string;
   label: string;
   capacity: number;
   maxQty: number;
+  /** Whether quantities above `maxQty` split across multiple slots (Gen 1–2, RS/Emerald Items & Poké Balls). */
+  allowMultiStack: boolean;
   canInsertNew: boolean;
+  insertDisabledReason?: string;
+  /** When set, this pocket contains anomalous/unrepresentable slots and cannot be safely edited. */
+  readOnlyReason?: string;
   items: SaveBagItemEntry[];
 }
 
@@ -99,10 +112,25 @@ export interface SaveEditPatch {
 }
 
 export interface SaveWriteContext {
+  /** Only for a separate download that will be re-signed outside LockeLab. */
+  allowUnsignedGen7Copy?: true;
   activeGameId?: string;
+  /** Bundle `meta.version`: the base game (also set on ROM hacks), e.g. "firered" or "leafgreen". */
+  baseVersion?: string;
   baseGeneration?: number;
   mechanicsGeneration?: number | null;
+  /** Default-form base stats per National Dex species. */
   baseStatsByNationalId?: Readonly<Record<number, BaseStats>>;
+  /**
+   * Base stats per (species, in-save form index) for forms whose index → bundle entry mapping is
+   * known (Gen 4–7 form numbering, see FORM_INDEX_SLUGS in editorHelpers).
+   */
+  formBaseStatsByNationalId?: Readonly<Record<number, Readonly<Record<number, BaseStats>>>>;
+  /**
+   * Species whose bundle forms do not all share the same base stats. For these, a non-zero form
+   * index without a known mapping means party stats must NOT be recalculated from default stats.
+   */
+  statVaryingFormSpecies?: Readonly<Record<number, true>>;
   growthRateByNationalId?: Readonly<Record<number, string>>;
   typesByNationalId?: Readonly<Record<number, readonly string[]>>;
   movePpById?: Readonly<Record<number, number>>;
@@ -115,6 +143,8 @@ export interface SaveChecksumChange {
 }
 
 export interface SaveWriteResult {
+  /** When true, restrict this output to a separate download. */
+  unsignedGen7Copy: boolean;
   bytes: Uint8Array;
   reparsed: ParsedSaveFile;
   checksums: SaveChecksumChange[];

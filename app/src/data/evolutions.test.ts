@@ -127,3 +127,18 @@ describe("visual evolution tree data builder", () => {
     expect(getNextEvolutions(platinumBundle, "nonexistent-mon")).toEqual([]);
   });
 });
+
+describe("evolution tree regional-form branches (Radical Red)", () => {
+  it("includes Perrserker (evolves from Galarian Meowth only) in the Meowth tree", () => {
+    const rr = loadTestBundle("radical-red");
+    const idx = buildDerivedDexIndex(rr);
+    const species = new Set<string>();
+    const walk = (n: NonNullable<ReturnType<typeof buildEvolutionTree>>): void => {
+      species.add(n.pokemon.species_slug);
+      n.edges.forEach((e) => walk(e.target));
+    };
+    walk(buildEvolutionTree(rr, idx, "perrserker")!);
+    expect(species.has("perrserker")).toBe(true);
+    expect(species.has("persian")).toBe(true);
+  });
+});

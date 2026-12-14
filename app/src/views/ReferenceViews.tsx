@@ -26,8 +26,8 @@ interface PokemonGridItem { slug: string; pokemon: PokemonEntry; detail?: string
 interface RunCatchInfo { status: PokemonStatus; label: string; }
 
 const LEARN_LABELS: Record<string, string> = { machine: "TM/HM", tutor: "Tutor", egg: "Egg" };
-const RUN_PRIORITY: Record<PokemonStatus, number> = { party: 0, box: 1, dead: 2 };
-const RUN_TONE: Record<PokemonStatus, StatusPillTone> = { party: "indigo", box: "emerald", dead: "rose" };
+const RUN_PRIORITY: Record<PokemonStatus, number> = { party: 0, box: 1, dead: 2, released: 3 };
+const RUN_TONE: Record<PokemonStatus, StatusPillTone> = { party: "indigo", box: "emerald", dead: "rose", released: "amber" };
 const MATCHUP_BADGES = {
   emerald: "border-emerald-200 bg-emerald-50 text-emerald-800",
   amber: "border-amber-200 bg-amber-50 text-amber-800",
@@ -55,7 +55,7 @@ function useActiveRunCaughtMap(bundle: GameBundle): { isMatchingRun: boolean; ca
       if (rec.outcome !== "caught" || !rec.pokemonSlug) continue;
       const prev = map.get(rec.pokemonSlug);
       if (!prev || RUN_PRIORITY[rec.status] < RUN_PRIORITY[prev.status]) {
-        const st = rec.status === "party" ? "Party" : rec.status === "box" ? "Box" : "Dead";
+        const st = rec.status === "party" ? "Party" : rec.status === "box" ? "Box" : rec.status === "released" ? "Released" : "Dead";
         const nick = rec.nickname.trim();
         map.set(rec.pokemonSlug, { status: rec.status, label: nick ? `${nick} · ${st}` : st });
       }

@@ -1,19 +1,57 @@
-export { parseSaveBuffer } from "./detect";
-export {
-  applySaveEdits,
-  inspectSaveBufferForEditor,
+import {
+  applySaveEdits as applySaveEditsInternal,
+  inspectSaveBufferForEditor as inspectSaveBufferForEditorInternal,
   syncEditedSaveToRun,
 } from "./editor";
+import type {
+  SaveEditorSnapshot,
+  SaveEditPatch,
+  SaveWriteContext,
+  SaveWriteResult,
+} from "./editorTypes";
+
+export { getSaveFileSizeError, MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
+export { GEN67_ID_LIMITS, type Gen67IdLimits } from "./gen67";
+
+/** Public editor entrypoint: requires `ctx` so run-level ROM hack guards cannot be omitted accidentally. */
+export const inspectSaveBufferForEditor: (
+  input: ArrayBuffer | Uint8Array,
+  fileName: string,
+  ctx: SaveWriteContext,
+) => SaveEditorSnapshot = inspectSaveBufferForEditorInternal;
+
+/** Public editor entrypoint: requires `ctx` so run-level ROM hack guards cannot be omitted accidentally. */
+export const applySaveEdits: (
+  snapshot: SaveEditorSnapshot,
+  patch: SaveEditPatch,
+  ctx: SaveWriteContext,
+) => SaveWriteResult = applySaveEditsInternal;
+
+export { syncEditedSaveToRun };
 export {
+  buildSaveEditorCatalogs,
+  BAG_POCKET_STACK_RULES,
   buildSaveWriteContext,
+  canPocketFitBagDraft,
+  clampEditableBagItemTotal,
+  countBagItemSlots,
+  countPocketSlotsUsed,
   expForLevel,
+  getBagPocketStackRule,
   getItemIdToSlugMap,
+  getSaveEditorMaxSpeciesId,
+  getMaxEditableBagItemTotal,
   getSlugToItemIdMap,
   isRomHackWriteGuarded,
   makeSlotKey,
   SLUG_TO_ABILITY_ID,
   SLUG_TO_MOVE_ID,
   SLUG_TO_NATURE_INDEX,
+  type SaveEditorCatalogBundleNames,
+  type SaveEditorCatalogEntry,
+  type SaveEditorCatalogs,
+  type BagPocketStackRule,
+  type BagStackRuleVariant,
 } from "./editorHelpers";
 export type {
   BagItemSaveEdit,
@@ -32,8 +70,20 @@ export type {
   TrainerSaveEdit,
 } from "./editorTypes";
 export {
+  applySaveSyncDecisions,
   applySaveSyncPlan,
+  assessSaveIdentityMismatch,
+  buildAcceptedSaveFingerprint,
   buildSaveSyncPlan,
+  formatPlaytimeSeconds,
+  formatSaveSyncSummaryLabel,
+  getBaseSaveIdentity,
+  getSaveGameMismatchWarning,
+  SAVE_PROGRESS_SIGNALS_BY_GEN,
+  type ApplySaveSyncResult,
+  type GenerationSaveSignalSpec,
+  type SaveIdentityMismatchAssessment,
+  type SaveMatchConfidence,
   type SaveSyncBadgeItem,
   type SaveSyncBossItem,
   type SaveSyncDiffItem,
@@ -42,9 +92,25 @@ export {
 } from "./reconcile";
 export {
   SaveParseError,
+  type AmbiguousMatchCandidate,
+  type AmbiguousSaveMatch,
+  type Gen67Variant,
+  type MissingPokemonResolution,
+  type MissingSavePokemon,
+  type NonVanillaSaveLayout,
+  type NonVanillaSaveSlot,
+  type NonVanillaSaveSlotReason,
   type ParsedSaveBox,
   type ParsedSaveFile,
   type ParsedSavePokemon,
+  type SaveFileFingerprintInput,
   type SaveLocationTable,
+  type SaveProgressAssessment,
+  type SaveProgressComparison,
+  type SaveProgressSignalStatus,
+  type SaveReviewSeverity,
+  type SaveRollbackDecision,
+  type SaveSyncDecisions,
+  type SaveSyncSource,
   type SupportedSaveGeneration,
 } from "./types";

@@ -1,7 +1,9 @@
+import { belongsInPocket, validateHeldItem, type ItemGame } from "./itemRules";
 import {
   BLOCK_SHUFFLE_ORDERS,
   crc16Ccitt,
   cryptGen45Words,
+  encryptStoredPokemon,
   makeSaveIdentity,
   readPk45Mon,
   sumUint16Words,
@@ -10,23 +12,31 @@ import {
 } from "./crypto";
 import {
   adjustPidForShinyOnly,
+  aggregateBagItems,
+  applySingleStackDuplicateGuards,
+  collectRequestedBagTotals,
   computeGen3PlusPartyStats,
+  resolvePartyBaseStats,
   encodeGen4String,
   encodeGen5String,
   expForLevel,
+  findSingleStackDuplicateReason,
+  getBagPocketStackRule,
   getItemIdToSlugMap,
   isPidShiny,
   makeSlotKey,
   packIvWord,
+  rebuildPocketSlots,
   solvePidForNatureAndShiny,
   toHex16,
+  type BagStackRuleVariant,
+  type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
   BagItemSaveEdit,
   EditableSavePokemon,
   PokemonSaveEdit,
   PokemonSlotTarget,
-  SaveBagItemEntry,
   SaveBagPocket,
   SaveBagSnapshot,
   SaveChecksumChange,
@@ -37,8 +47,9 @@ import type {
   TrainerSaveEdit,
 } from "./editorTypes";
 import { detectGen4Layout } from "./gen4";
-import { detectGen5Variant } from "./gen5";
+import { detectGen5Variant, GEN5_LAYOUTS, GEN5_MISC_BLOCK_INDEX, gen5ChecksumTableCrcOffset } from "./gen5";
 import { decodeGen4String, decodeGen5String, levelFromExp } from "./tables/text";
+import { hasFusedPokemon, renameEncryptedTrainer, type RenameOt } from "./trainerRename";
 import { SaveParseError, type ParsedSaveFile } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -50,37 +61,37 @@ interface PocketDef {
   label: string;
   relOffset: number;
   capacity: number;
-  maxQty: number;
 }
 
 const GEN4_DP_PT_POCKETS: readonly PocketDef[] = [
-  { id: "items", label: "Items", relOffset: 0x000, capacity: 165, maxQty: 999 },
-  { id: "tms", label: "TMs & HMs", relOffset: 0x35c, capacity: 100, maxQty: 99 },
-  { id: "medicine", label: "Medicine", relOffset: 0x51c, capacity: 40, maxQty: 999 },
-  { id: "berries", label: "Berries", relOffset: 0x5bc, capacity: 64, maxQty: 999 },
-  { id: "balls", label: "Poké Balls", relOffset: 0x6bc, capacity: 15, maxQty: 999 },
+  { id: "items", label: "Items", relOffset: 0x000, capacity: 165 },
+  { id: "tms", label: "TMs & HMs", relOffset: 0x35c, capacity: 100 },
+  { id: "medicine", label: "Medicine", relOffset: 0x51c, capacity: 40 },
+  { id: "berries", label: "Berries", relOffset: 0x5bc, capacity: 64 },
+  { id: "balls", label: "Poké Balls", relOffset: 0x6bc, capacity: 15 },
 ];
 
 const GEN4_HGSS_POCKETS: readonly PocketDef[] = [
-  { id: "items", label: "Items", relOffset: 0x000, capacity: 165, maxQty: 999 },
-  { id: "medicine", label: "Medicine", relOffset: 0x520, capacity: 40, maxQty: 999 },
-  { id: "berries", label: "Berries", relOffset: 0x5c0, capacity: 64, maxQty: 999 },
-  { id: "balls", label: "Poké Balls", relOffset: 0x6c0, capacity: 24, maxQty: 999 },
+  { id: "items", label: "Items", relOffset: 0x000, capacity: 165 },
+  { id: "medicine", label: "Medicine", relOffset: 0x520, capacity: 40 },
+  { id: "berries", label: "Berries", relOffset: 0x5c0, capacity: 64 },
+  { id: "balls", label: "Poké Balls", relOffset: 0x6c0, capacity: 24 },
 ];
 
 const GEN5_POCKETS: readonly PocketDef[] = [
-  { id: "items", label: "Items", relOffset: 0x000, capacity: 310, maxQty: 999 },
-  { id: "tms", label: "TMs & HMs", relOffset: 0x624, capacity: 109, maxQty: 1 },
-  { id: "medicine", label: "Medicine", relOffset: 0x7d8, capacity: 48, maxQty: 999 },
-  { id: "berries", label: "Berries", relOffset: 0x898, capacity: 64, maxQty: 999 },
+  { id: "items", label: "Items", relOffset: 0x000, capacity: 310 },
+  { id: "tms", label: "TMs & HMs", relOffset: 0x624, capacity: 109 },
+  { id: "medicine", label: "Medicine", relOffset: 0x7d8, capacity: 48 },
+  { id: "berries", label: "Berries", relOffset: 0x898, capacity: 64 },
 ];
 
+const GEN4_HGSS_BOX_MODIFIED_FLAGS_OFFSET = 0x12004;
+const GEN4_HGSS_BOX_ALL_MODIFIED = 0x3ffff; // 18 boxes, BOX_ALL_MODIFIED_FLAG in pret/pokeheartgold
+
 const GEN5_INVENTORY_OFFSET = 0x18400;
-const GEN5_INVENTORY_LEN = 0x09c0;
 const GEN5_PARTY_OFFSET = 0x18e00;
 const GEN5_PARTY_LEN = 0x0534;
 const GEN5_TRAINER_OFFSET = 0x19400;
-const GEN5_TRAINER_LEN = 0x0068;
 
 function getGen4BagBase(variant: "dp" | "platinum" | "hgss"): number {
   if (variant === "dp") return 0x0624;
@@ -90,6 +101,10 @@ function getGen4BagBase(variant: "dp" | "platinum" | "hgss"): number {
 
 function getGen4PocketDefs(variant: "dp" | "platinum" | "hgss"): readonly PocketDef[] {
   return variant === "hgss" ? GEN4_HGSS_POCKETS : GEN4_DP_PT_POCKETS;
+}
+
+function getGen4StackRuleVariant(variant: "dp" | "platinum" | "hgss"): BagStackRuleVariant {
+  return variant === "hgss" ? "gen4-hgss" : "gen4-dp-pt";
 }
 
 // ---------------------------------------------------------------------------
@@ -131,60 +146,29 @@ interface Gen5MiscInfo {
   crcValidOrSynthetic: boolean;
 }
 
+// Misc block (index 52): money @ +0x00, badge flags @ +0x04. BW 0x21200 / B2W2 0x21100.
 function resolveGen5MiscBlock(
   bytes: Uint8Array,
   view: DataView,
   variant: "bw" | "b2w2",
 ): Gen5MiscInfo {
-  if (variant === "bw") {
-    const offset = 0x21d00;
-    const length = 0x01ac;
-    const storedCrc = view.getUint16(offset + length + 2, true);
-    const computed = crc16Ccitt(bytes, offset, length);
-    const valid = storedCrc === computed;
-    const syntheticZero = storedCrc === 0 && isRangeAllZero(bytes, offset + 8, length - 8);
-    return {
-      offset,
-      length: valid || syntheticZero ? length : null,
-      mirrorIndex: 58,
-      crcValidOrSynthetic: valid || syntheticZero,
-    };
-  }
-
-  // B2W2: badges at 0x21E04 inside block 0x21E00
-  const offset = 0x21e00;
-  const checkLen = (len: number): boolean => {
-    if (offset + len + 4 > bytes.length) return false;
-    return view.getUint16(offset + len + 2, true) === crc16Ccitt(bytes, offset, len);
-  };
-
-  if (checkLen(0x01ac)) {
-    return { offset, length: 0x01ac, crcValidOrSynthetic: true };
-  }
-  for (let len = 0x80; len <= 0x300; len += 4) {
-    if (checkLen(len)) {
-      return { offset, length: len, crcValidOrSynthetic: true };
-    }
-  }
-
-  // Check if synthetic test buffer with 0 stored CRC at default 0x01AC
-  const defaultLen = 0x01ac;
-  const storedDefaultCrc =
-    offset + defaultLen + 4 <= bytes.length ? view.getUint16(offset + defaultLen + 2, true) : 0;
-  const syntheticZero =
-    storedDefaultCrc === 0 && isRangeAllZero(bytes, offset + 8, defaultLen - 8);
+  const { miscOffset: offset, miscLength: length } = GEN5_LAYOUTS[variant];
+  const storedCrc = view.getUint16(offset + length + 2, true);
+  const valid = storedCrc === crc16Ccitt(bytes, offset, length);
+  const syntheticZero = storedCrc === 0 && isRangeAllZero(bytes, offset + 8, length - 8);
   return {
     offset,
-    length: syntheticZero ? defaultLen : null,
-    crcValidOrSynthetic: syntheticZero,
+    length: valid || syntheticZero ? length : null,
+    mirrorIndex: GEN5_MISC_BLOCK_INDEX,
+    crcValidOrSynthetic: valid || syntheticZero,
   };
 }
 
-function isGen5InventorySupported(bytes: Uint8Array, view: DataView): boolean {
-  if (GEN5_INVENTORY_OFFSET + GEN5_INVENTORY_LEN + 4 > bytes.length) return false;
-  const stored = view.getUint16(GEN5_INVENTORY_OFFSET + GEN5_INVENTORY_LEN + 2, true);
-  if (stored === crc16Ccitt(bytes, GEN5_INVENTORY_OFFSET, GEN5_INVENTORY_LEN)) return true;
-  return stored === 0 && isRangeAllZero(bytes, GEN5_INVENTORY_OFFSET, GEN5_INVENTORY_LEN);
+function isGen5InventorySupported(bytes: Uint8Array, view: DataView, inventoryLen: number): boolean {
+  if (GEN5_INVENTORY_OFFSET + inventoryLen + 4 > bytes.length) return false;
+  const stored = view.getUint16(GEN5_INVENTORY_OFFSET + inventoryLen + 2, true);
+  if (stored === crc16Ccitt(bytes, GEN5_INVENTORY_OFFSET, inventoryLen)) return true;
+  return stored === 0 && isRangeAllZero(bytes, GEN5_INVENTORY_OFFSET, inventoryLen);
 }
 
 function updateGen5BlockChecksum(
@@ -235,35 +219,60 @@ function updateGen5BlockChecksum(
 // Bag Reading & Patching Helpers
 // ---------------------------------------------------------------------------
 
+interface ReadGen45PocketResult {
+  slots: RawBagSlotEntry[];
+  readOnlyReason?: string;
+}
+
+function readRawGen45PocketSlots(
+  view: DataView,
+  pocketOff: number,
+  capacity: number,
+): ReadGen45PocketResult {
+  const slots: RawBagSlotEntry[] = [];
+  let readOnlyReason: string | undefined;
+  for (let s = 0; s < capacity; s += 1) {
+    const slotOff = pocketOff + s * 4;
+    const itemId = view.getUint16(slotOff, true);
+    const count = view.getUint16(slotOff + 2, true);
+    if (itemId === 0 && count === 0) continue;
+    if (itemId > 0 && count === 0) {
+      readOnlyReason ??= `Slot ${s + 1} holds item #${itemId} with quantity 0.`;
+      continue;
+    }
+    if (itemId === 0 && count > 0) {
+      readOnlyReason ??= `Slot ${s + 1} holds item #0 with non-zero quantity (${count}).`;
+      continue;
+    }
+    slots.push({ itemId, count, slotIndex: s });
+  }
+  return readOnlyReason ? { slots, readOnlyReason } : { slots };
+}
+
 function readBagPockets(
   view: DataView,
   baseOffset: number,
   defs: readonly PocketDef[],
   gen: 4 | 5,
+  stackVariant: BagStackRuleVariant,
 ): SaveBagPocket[] {
   const slugMap = getItemIdToSlugMap(gen);
   return defs.map((def) => {
-    const pocketOff = baseOffset + def.relOffset;
-    const items: SaveBagItemEntry[] = [];
-    for (let s = 0; s < def.capacity; s += 1) {
-      const slotOff = pocketOff + s * 4;
-      const itemId = view.getUint16(slotOff, true);
-      const count = view.getUint16(slotOff + 2, true);
-      if (itemId > 0 && count > 0) {
-        items.push({
-          itemId,
-          slug: slugMap[itemId] ?? null,
-          count,
-          slotIndex: s,
-        });
-      }
-    }
+    const pocketRead = readRawGen45PocketSlots(view, baseOffset + def.relOffset, def.capacity);
+    const rule = getBagPocketStackRule(stackVariant, def.id);
+    const { items, pocketReadOnlyReason: dupReadOnlyReason } = applySingleStackDuplicateGuards(
+      aggregateBagItems(pocketRead.slots, slugMap),
+      rule.allowMultiStack,
+    );
+    const readOnlyReason = pocketRead.readOnlyReason ?? dupReadOnlyReason;
     return {
       id: def.id,
       label: def.label,
       capacity: def.capacity,
-      maxQty: def.maxQty,
-      canInsertNew: true,
+      maxQty: rule.maxQty,
+      allowMultiStack: rule.allowMultiStack,
+      canInsertNew: !readOnlyReason,
+      ...(readOnlyReason ? { readOnlyReason } : {}),
       items,
     };
   });
@@ -273,8 +282,10 @@ function applyBagEditsToPockets(
   view: DataView,
   baseOffset: number,
   defs: readonly PocketDef[],
+  game: "dp" | "platinum" | "hgss" | "unova",
   edits: readonly BagItemSaveEdit[],
 ): boolean {
+  const stackVariant = game === "unova" ? "gen5" : getGen4StackRuleVariant(game);
   let touched = false;
   const editsByPocket = new Map<string, BagItemSaveEdit[]>();
   for (const edit of edits) {
@@ -288,55 +299,51 @@ function applyBagEditsToPockets(
     if (!def) {
       throw new SaveParseError(`Unknown bag pocket "${pocketId}".`);
     }
-    const pocketOff = baseOffset + def.relOffset;
+    const requestedTotals = collectRequestedBagTotals(pocketEdits, 0xffff);
+    if (requestedTotals.size === 0) continue;
 
-    // Read existing non-empty entries in order
-    const entries: Array<{ itemId: number; count: number }> = [];
-    for (let s = 0; s < def.capacity; s += 1) {
-      const slotOff = pocketOff + s * 4;
-      const itemId = view.getUint16(slotOff, true);
-      const count = view.getUint16(slotOff + 2, true);
-      if (itemId > 0 && count > 0) {
-        entries.push({ itemId, count });
-      }
+    const pocketOff = baseOffset + def.relOffset;
+    const pocketRead = readRawGen45PocketSlots(view, pocketOff, def.capacity);
+    const rule = getBagPocketStackRule(stackVariant, def.id);
+    const readOnlyReason =
+      pocketRead.readOnlyReason ??
+      findSingleStackDuplicateReason(pocketRead.slots, rule.allowMultiStack);
+    if (readOnlyReason) {
+      throw new SaveParseError(`Cannot edit bag pocket "${def.label}": ${readOnlyReason}`);
     }
 
-    for (const edit of pocketEdits) {
-      if (edit.itemId <= 0) continue;
-      const clampedCount = Math.max(0, Math.min(def.maxQty, Math.round(edit.count)));
-      const existingIdx = entries.findIndex((e) => e.itemId === edit.itemId);
-      if (clampedCount === 0) {
-        if (existingIdx >= 0) {
-          entries.splice(existingIdx, 1);
-          touched = true;
-        }
-      } else if (existingIdx >= 0) {
-        if (entries[existingIdx].count !== clampedCount) {
-          entries[existingIdx].count = clampedCount;
-          touched = true;
-        }
-      } else {
-        if (entries.length >= def.capacity) {
-          throw new SaveParseError(
-            `Bag pocket "${def.label}" is full (${def.capacity}/${def.capacity} slots).`,
-          );
-        }
-        entries.push({ itemId: edit.itemId, count: clampedCount });
-        touched = true;
-      }
+    const { slots: nextSlots, changed } = rebuildPocketSlots(pocketRead.slots, requestedTotals, {
+      pocket: { game, id: def.id },
+      pocketLabel: def.label,
+      capacity: def.capacity,
+      maxQty: rule.maxQty,
+      allowMultiStack: rule.allowMultiStack,
+    });
+    if (!changed) continue;
+
+    // Gen 4 sorts the Berry and TM/HM pockets by ID whenever an item is added
+    // (pokeplatinum src/bag.c Bag_TryAddItem, pokeheartgold src/bag.c Bag_AddItem).
+    // Sinnoh's Berry Tag screen relies on it: it browses by ID but moves the bag
+    // cursor one row at a time (pokeplatinum src/applications/berry_tag.c).
+    // Match the games on insertion. Never reorder unrecognized stacks.
+    if (game !== "unova" && (def.id === "berries" || def.id === "tms") &&
+        nextSlots.every(slot => belongsInPocket(game, def.id, slot.itemId)) &&
+        nextSlots.some(next => !pocketRead.slots.some(slot => slot.itemId === next.itemId))) {
+      nextSlots.sort((a, b) => a.itemId - b.itemId);
     }
 
     // Write back compacted entries followed by zeroed slots
     for (let s = 0; s < def.capacity; s += 1) {
       const slotOff = pocketOff + s * 4;
-      if (s < entries.length) {
-        view.setUint16(slotOff, entries[s].itemId, true);
-        view.setUint16(slotOff + 2, entries[s].count, true);
+      if (s < nextSlots.length) {
+        view.setUint16(slotOff, nextSlots[s].itemId, true);
+        view.setUint16(slotOff + 2, nextSlots[s].count, true);
       } else {
         view.setUint16(slotOff, 0, true);
         view.setUint16(slotOff + 2, 0, true);
       }
     }
+    touched = true;
   }
 
   return touched;
@@ -649,8 +656,17 @@ function applyEditsAndSerializePk45(
     const rawNat = gen === 5 ? viewB.getUint8(0x19) : 255;
     const finalNature = rawNat < 25 ? rawNat : newPid % 25;
 
+    // PK4/PK5 form index: byte 0x40 bits 3-7 (block B +0x18). Alternate forms (Rotom-Wash,
+    // Giratina-Origin, Therian, ...) must use their own base stats, never the default form's.
+    const formIndex = (viewB.getUint8(0x18) >>> 3) & 0x1f;
+    const resolvedBase = resolvePartyBaseStats(ctx, speciesId, formIndex);
+    if (resolvedBase.formUnresolved && !dec.partyTail) {
+      throw new SaveParseError(
+        `Cannot move this Pokémon (species #${speciesId}, form ${formIndex}) into the party: its form's base stats are unknown, so its party stats cannot be computed safely. Move it in-game instead.`,
+      );
+    }
     const computed = computeGen3PlusPartyStats(
-      ctx?.baseStatsByNationalId?.[speciesId],
+      resolvedBase.stats,
       finalIvs,
       finalEvs,
       finalLevel,
@@ -687,9 +703,7 @@ function applyEditsAndSerializePk45(
   }
 
   // Compute checksum & encrypt
-  const newMonCrc = sumUint16Words(monView, 0x08, 0x80);
-  monView.setUint16(0x06, newMonCrc, true);
-  cryptGen45Words(monView, 0x08, 0x80, newMonCrc);
+  encryptStoredPokemon(monView, gen);
   if (targetIsParty) {
     cryptGen45Words(monView, 0x88, targetSize - 0x88, newPid);
   }
@@ -742,6 +756,7 @@ function isBoxSlotOccupied(bytes: Uint8Array, view: DataView, offset: number): b
 // ---------------------------------------------------------------------------
 
 interface StorageGeometry {
+  itemGame: ItemGame;
   gen: 4 | 5;
   partyCountOffset: number;
   partyDataOffset: number;
@@ -757,12 +772,12 @@ function applyPokemonEdits(
   pokemonEdits: Record<string, PokemonSaveEdit>,
   ctx: SaveWriteContext | undefined,
   identityRemap: Record<string, string>,
+  rename: RenameOt | undefined,
 ): { partyTouched: boolean; touchedBoxes: Set<number> } {
   let partyTouched = false;
   const touchedBoxes = new Set<number>();
 
   const entries = Object.entries(pokemonEdits);
-  if (entries.length === 0) return { partyTouched, touchedBoxes };
 
   // Sort party -> box moves from highest partySlot descending so shifting left
   // does not invalidate lower party slot indices if multiple edits exist.
@@ -799,6 +814,8 @@ function applyPokemonEdits(
       : geom.boxSlotOffset(src.boxIndex, src.boxSlot);
 
     const decrypted = decryptPk45Struct(out, srcOffset, geom.gen, src.isParty);
+    const heldItem = decrypted.blockA[2] | (decrypted.blockA[3] << 8);
+    validateHeldItem(geom.gen, heldItem, edit, geom.itemGame);
     const moveTo = edit.moveTo && !isSameSlot(src, edit.moveTo) ? edit.moveTo : undefined;
 
     if (!moveTo) {
@@ -931,6 +948,17 @@ function applyPokemonEdits(
     }
   }
 
+  if (rename) {
+    const count = Math.min(6, view.getUint32(geom.partyCountOffset, true));
+    for (let i = 0; i < count; i++) {
+      if (rename(geom.partyDataOffset + i * geom.partyMonSize)) partyTouched = true;
+    }
+    for (let b = 0; b < geom.boxCount; b++) {
+      for (let i = 0; i < 30; i++) {
+        if (rename(geom.boxSlotOffset(b, i))) touchedBoxes.add(b);
+      }
+    }
+  }
   return { partyTouched, touchedBoxes };
 }
 
@@ -979,7 +1007,7 @@ export function inspectGen45Save(
     const pocketDefs = getGen4PocketDefs(layout.variant);
     const bag: SaveBagSnapshot = {
       supported: true,
-      pockets: readBagPockets(view, bagBase, pocketDefs, 4),
+      pockets: readBagPockets(view, bagBase, pocketDefs, 4, getGen4StackRuleVariant(layout.variant)),
     };
 
     // Trainer
@@ -1031,11 +1059,11 @@ export function inspectGen45Save(
     }
 
     // Bag
-    const bagSupported = isGen5InventorySupported(payload, view);
+    const bagSupported = isGen5InventorySupported(payload, view, GEN5_LAYOUTS[variant].inventoryLength);
     const bag: SaveBagSnapshot = bagSupported
       ? {
           supported: true,
-          pockets: readBagPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, 5),
+          pockets: readBagPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, 5, "gen5"),
         }
       : {
           supported: false,
@@ -1079,10 +1107,6 @@ function applyGen4TrainerEdit(
   trainerEdit: TrainerSaveEdit,
 ): boolean {
   let touched = false;
-  if (trainerEdit.name !== undefined) {
-    encodeGen4String(view, generalOffset + layout.trainerNameOffset, trainerEdit.name, 8);
-    touched = true;
-  }
   if (trainerEdit.money !== undefined) {
     const clamped = Math.max(0, Math.min(999999, Math.floor(trainerEdit.money)));
     view.setUint32(generalOffset + layout.trainerIdOffset + 4, clamped >>> 0, true);
@@ -1109,7 +1133,8 @@ export function patchGen45Save(
   checksums: SaveChecksumChange[];
   identityRemap: Record<string, string>;
 } {
-  const out = payload.slice();
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   const checksums: SaveChecksumChange[] = [];
   const identityRemap: Record<string, string> = {};
@@ -1121,15 +1146,33 @@ export function patchGen45Save(
     }
     const { layout, generalOffset, storageOffset } = detected;
 
-    let generalTouched = false;
+    const id = generalOffset + layout.trainerIdOffset;
+    const rename = renameEncryptedTrainer(out, 4, patch.trainerEdit?.name, {
+      name: generalOffset + layout.trainerNameOffset, id, gender: id + 8,
+    });
+    let generalTouched = !!rename;
+    if (rename) {
+      // pret DaycareMon begins with BoxPokemon, then mail and steps (236 bytes).
+      // Save table GlobalTrade follows the padded special encounter/roamer data.
+      const [daycare, gts] = {
+        dp: [0x141c, 0x73e8], platinum: [0x1654, 0x8080], hgss: [0x15fc, 0x6910],
+      }[layout.variant];
+      rename(generalOffset + daycare);
+      rename(generalOffset + daycare + 236);
+      if (view.getUint16(generalOffset + gts + 236, true)) rename(generalOffset + gts, "the GTS");
+      // pret Pokewalker_SetBoxMon, PKHeX SAV4HGSS.WalkerPair.
+      if (layout.variant === "hgss") rename(generalOffset + 0xe5e0, "the Pokéwalker");
+    }
     let storageTouched = false;
+    const touchedBoxes = new Set<number>();
 
-    if (patch.pokemonEdits && Object.keys(patch.pokemonEdits).length > 0) {
+    if (rename || patch.pokemonEdits) {
       const res = applyPokemonEdits(
         out,
         view,
         {
           gen: 4,
+          itemGame: layout.variant,
           partyCountOffset: generalOffset + layout.partyCountOffset,
           partyDataOffset: generalOffset + layout.partyDataOffset,
           partyMonSize: 236,
@@ -1137,18 +1180,22 @@ export function patchGen45Save(
           boxSlotOffset: (b, s) =>
             storageOffset + layout.boxDataOffset + b * layout.boxStride + s * 136,
         },
-        patch.pokemonEdits,
+        patch.pokemonEdits ?? {},
         ctx,
         identityRemap,
+        rename,
       );
       if (res.partyTouched) generalTouched = true;
-      if (res.touchedBoxes.size > 0) storageTouched = true;
+      if (res.touchedBoxes.size > 0) {
+        for (const boxIndex of res.touchedBoxes) touchedBoxes.add(boxIndex);
+        storageTouched = true;
+      }
     }
 
     if (patch.bagEdits && patch.bagEdits.length > 0) {
       const bagBase = generalOffset + getGen4BagBase(layout.variant);
       const pocketDefs = getGen4PocketDefs(layout.variant);
-      if (applyBagEditsToPockets(view, bagBase, pocketDefs, patch.bagEdits)) {
+      if (applyBagEditsToPockets(view, bagBase, pocketDefs, layout.variant, patch.bagEdits)) {
         generalTouched = true;
       }
     }
@@ -1174,6 +1221,18 @@ export function patchGen45Save(
     }
 
     if (storageTouched) {
+      // HGSS copies only the boxes flagged in PCStorage.boxModifiedFlag (u32 @ +0x12004, bit
+      // `1 << boxIndex`) to the other save half on its next save, but checksums all of storage
+      // (pret/pokeheartgold Save_CalcPCBoxModifiedFlags / Save_WritePCBoxes). Flag every box, as
+      // PKHeX does (SAV4HGSS FlagsBoxContentChanged): flagging only the boxes touched here would
+      // leave the next save invalid if an earlier edit changed another box without flagging it.
+      if (layout.variant === "hgss" && touchedBoxes.size > 0) {
+        view.setUint32(
+          storageOffset + GEN4_HGSS_BOX_MODIFIED_FLAGS_OFFSET,
+          GEN4_HGSS_BOX_ALL_MODIFIED,
+          true,
+        );
+      }
       const dataLen = layout.storageSize - layout.footerSize;
       const crcOff = storageOffset + layout.storageSize - 2;
       const before = view.getUint16(crcOff, true);
@@ -1195,8 +1254,9 @@ export function patchGen45Save(
       throw new SaveParseError("Could not validate Gen 5 save checksums.");
     }
 
-    const infoOff = variant === "b2w2" ? 0x25f00 : 0x23f00;
-    const infoLen = variant === "b2w2" ? 0x94 : 0x8c;
+    const gen5Layout = GEN5_LAYOUTS[variant];
+    const infoOff = gen5Layout.checksumTableOffset;
+    const infoLen = gen5Layout.checksumTableLength;
 
     // Resolve Misc block BEFORE applying edits so we capture valid block length & old CRC
     const miscBefore = resolveGen5MiscBlock(out, view, variant);
@@ -1204,43 +1264,62 @@ export function patchGen45Save(
     let partyTouched = false;
     const touchedBoxes = new Set<number>();
     let inventoryTouched = false;
-    let trainerTouched = false;
+    const rename = renameEncryptedTrainer(out, 5, patch.trainerEdit?.name, {
+      name: GEN5_TRAINER_OFFSET + 4, id: GEN5_TRAINER_OFFSET + 0x14,
+      gender: GEN5_TRAINER_OFFSET + 0x21, version: GEN5_TRAINER_OFFSET + 0x1f,
+    });
+    const trainerTouched = !!rename;
+    if (rename) {
+      // PKHeX SaveBlockAccessor5BW/B2W2, Daycare5, BattleBox5 and GetExtraSlots5.
+      // These blocks have independent checksums and may be linked to online data.
+      const bw = variant === "bw";
+      for (let i = 0; i < 2; i++) {
+        const slot = (bw ? 0x20e00 : 0x20d00) + i * 228;
+        if (view.getUint32(slot, true) === 1) rename(slot + 4, "the daycare");
+      }
+      for (let i = 0; i < 6; i++) rename((bw ? 0x20a00 : 0x20900) + i * 136, "the Battle Box");
+      // The GTS slot is not checked: Gen 4 keeps the Pokémon's bytes after it comes back and only
+      // clears a "listed" flag (pret/pokeplatinum network_handler.c). No such flag is confirmed for
+      // Gen 5, so a past deposit would block renaming for good.
+      if (out[0x1d300 + 0x1a3]) rename(0x1d308, "the Pokémon Global Link");
+      if (!bw && hasFusedPokemon(parsed)) {
+        rename(0x1fa04, "a Kyurem fusion", "Separate the fused Pokémon in-game first.");
+      }
+    }
     let miscTouched = false;
 
-    if (patch.pokemonEdits && Object.keys(patch.pokemonEdits).length > 0) {
+    if (rename || patch.pokemonEdits) {
       const res = applyPokemonEdits(
         out,
         view,
         {
           gen: 5,
+          itemGame: "unova",
           partyCountOffset: GEN5_PARTY_OFFSET + 0x04,
           partyDataOffset: GEN5_PARTY_OFFSET + 0x08,
           partyMonSize: 220,
           boxCount: 24,
           boxSlotOffset: (b, s) => 0x00400 + b * 0x1000 + s * 136,
         },
-        patch.pokemonEdits,
+        patch.pokemonEdits ?? {},
         ctx,
         identityRemap,
+        rename,
       );
       if (res.partyTouched) partyTouched = true;
       for (const b of res.touchedBoxes) touchedBoxes.add(b);
     }
 
     if (patch.bagEdits && patch.bagEdits.length > 0) {
-      if (!isGen5InventorySupported(payload, new DataView(payload.buffer, payload.byteOffset, payload.byteLength))) {
+      if (!isGen5InventorySupported(payload, new DataView(payload.buffer, payload.byteOffset, payload.byteLength), gen5Layout.inventoryLength)) {
         throw new SaveParseError("Gen 5 inventory block checksum could not be verified for writing.");
       }
-      if (applyBagEditsToPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, patch.bagEdits)) {
+      if (applyBagEditsToPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, "unova", patch.bagEdits)) {
         inventoryTouched = true;
       }
     }
 
     if (patch.trainerEdit) {
-      if (patch.trainerEdit.name !== undefined) {
-        encodeGen5String(view, GEN5_TRAINER_OFFSET + 0x04, patch.trainerEdit.name, 8);
-        trainerTouched = true;
-      }
       if (patch.trainerEdit.money !== undefined) {
         if (!miscBefore.crcValidOrSynthetic) {
           throw new SaveParseError("Gen 5 misc/money block checksum could not be verified for writing.");
@@ -1250,6 +1329,9 @@ export function patchGen45Save(
         miscTouched = true;
       }
       if (patch.trainerEdit.badges !== undefined) {
+        if (!miscBefore.crcValidOrSynthetic) {
+          throw new SaveParseError("Gen 5 misc/badge block checksum could not be verified for writing.");
+        }
         out[miscBefore.offset + 0x04] = packBadgesByte(patch.trainerEdit.badges);
         miscTouched = true;
       }
@@ -1279,7 +1361,7 @@ export function patchGen45Save(
         infoLen,
         "Gen 5 Inventory",
         GEN5_INVENTORY_OFFSET,
-        GEN5_INVENTORY_LEN,
+        gen5Layout.inventoryLength,
         25,
         checksums,
       );
@@ -1307,7 +1389,7 @@ export function patchGen45Save(
         infoLen,
         "Gen 5 Trainer Data",
         GEN5_TRAINER_OFFSET,
-        GEN5_TRAINER_LEN,
+        gen5Layout.trainerLength,
         27,
         checksums,
       );
@@ -1329,7 +1411,7 @@ export function patchGen45Save(
 
     // Finally recompute the Checksum Info Block CRC itself if any block was updated
     if (checksums.length > 0) {
-      const infoCrcOff = infoOff + infoLen + 2;
+      const infoCrcOff = gen5ChecksumTableCrcOffset(gen5Layout);
       const beforeInfoCrc = view.getUint16(infoCrcOff, true);
       const afterInfoCrc = crc16Ccitt(out, infoOff, infoLen);
       view.setUint16(infoCrcOff, afterInfoCrc, true);
