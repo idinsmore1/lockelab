@@ -244,7 +244,7 @@ function BossesViewImpl({
                       >
                         {allShownDefeated ? <Trophy className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
                       </span>
-                      <div className="flex items-baseline gap-1 tabular-nums">
+                      <div className="leading-none tabular-nums">
                         <span className={`font-extrabold tracking-tight text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
                           {defeatedShownCount}
                         </span>
