@@ -155,18 +155,19 @@ export function tabReducer(
         ? state
         : { ...state, activeTabId: action.tabId };
     case "CLOSE_TAB": {
-      if (
-        action.tabId === ENCOUNTERS_TAB.id ||
-        action.tabId === BOSSES_TAB.id ||
-        action.tabId === ROSTER_TAB.id ||
-        (pinHallOfFame && action.tabId === HALL_OF_FAME_TAB.id)
-      ) {
-        return state;
-      }
+      const isPinnedId = (id: string) =>
+        id === ENCOUNTERS_TAB.id ||
+        id === BOSSES_TAB.id ||
+        id === ROSTER_TAB.id ||
+        (pinHallOfFame && id === HALL_OF_FAME_TAB.id);
+      if (isPinnedId(action.tabId)) return state;
       const idx = state.tabs.findIndex((t) => t.id === action.tabId);
       if (idx === -1) return state;
       const tabs = state.tabs.filter((t) => t.id !== action.tabId);
-      return { tabs, activeTabId: state.activeTabId === action.tabId ? (tabs[idx - 1]?.id ?? ENCOUNTERS_TAB.id) : state.activeTabId };
+      if (state.activeTabId !== action.tabId) return { tabs, activeTabId: state.activeTabId };
+      const nextClosable = tabs[idx] && !isPinnedId(tabs[idx].id) ? tabs[idx] : null;
+      const prevClosable = tabs[idx - 1] && !isPinnedId(tabs[idx - 1].id) ? tabs[idx - 1] : null;
+      return { tabs, activeTabId: nextClosable?.id ?? prevClosable?.id ?? ENCOUNTERS_TAB.id };
     }
     case "RESTORE_STATE":
       return normalizeWorkspaceState(action.state, pinHallOfFame, hallOfFameLabel);

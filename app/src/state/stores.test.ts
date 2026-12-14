@@ -706,11 +706,22 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
     expect(afterCloseRoster).toBe(state);
     expect(afterCloseRoster.tabs.some((t) => t.id === ROSTER_TAB.id)).toBe(true);
 
-    // Activate roarkTab, then close it -> activates adjacent starlyTab
-    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: roarkTab.id });
-    state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
+    // Closing the first closable tab activates the next closable tab (not Roster)
+    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: starlyTab.id });
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: starlyTab.id });
     expect(state.tabs).toHaveLength(4);
-    expect(state.activeTabId).toBe(starlyTab.id);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Re-open starlyTab (now after roarkTab), activate it, then close -> activates previous closable tab (roarkTab)
+    state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab });
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: starlyTab.id });
+    expect(state.tabs).toHaveLength(4);
+    expect(state.activeTabId).toBe(roarkTab.id);
+
+    // Closing the last remaining closable tab falls back to Encounters (not Roster)
+    state = tabReducer(state, { type: "CLOSE_TAB", tabId: roarkTab.id });
+    expect(state.tabs).toHaveLength(3);
+    expect(state.activeTabId).toBe(ENCOUNTERS_TAB.id);
   });
 
   it("replaces active non-Run/Roster tab in place when replaceActive is true, but preserves pinned Run and Roster tabs", () => {
