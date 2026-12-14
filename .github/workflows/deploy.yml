@@ -170,9 +170,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
+          node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --force
+          node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --force
           if [ "$VITE_CLOUD_ENABLED" = true ]; then
-            node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --force
-            node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --force
             node node_modules/wrangler/bin/wrangler.js deploy
           else
             node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.static.jsonc

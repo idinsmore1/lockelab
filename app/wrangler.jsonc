@@ -29,11 +29,13 @@
     {
       "binding": "DB",
       "database_name": "lockelab-db",
+      "database_id": "40a1f9af-ad31-474b-8533-d537c3301cbd",
       "migrations_dir": "./migrations"
     },
     {
       "binding": "BACKUPS",
       "database_name": "lockelab-backups",
+      "database_id": "c3d3523e-16b1-4d48-afb1-4d7302d66aae",
       "migrations_dir": "./backup-migrations"
     }
   ],
