@@ -750,7 +750,7 @@ export function useSaveMonitor({
 
   if (!canUseNativePicker) {
     status = "unsupported";
-    statusDetail = "This browser doesn't support persistent local save access. Use manual Sync Save.";
+    statusDetail = "This browser doesn't support persistent local save access. Use manual Link Save.";
   } else if (errorMessage && !linkedHandle) {
     status = "error";
     statusDetail = errorMessage;

@@ -451,7 +451,7 @@ export interface SaveIdentityMismatchAssessment {
 }
 
 /**
- * Shared game, generation, and trainer identity check used by both Sync Save and the Save Editor.
+ * Shared game, generation, and trainer identity check used by both Link Save and the Save Editor.
  */
 export function assessSaveIdentityMismatch(
   parsed: ParsedSaveFile,

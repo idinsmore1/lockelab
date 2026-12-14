@@ -264,7 +264,7 @@ describe("SaveMonitorBar and picker guide UI", () => {
       <SaveMonitorPill
         enabled={false}
         status="unsupported"
-        statusDetail="This browser doesn't support persistent local save access. Use manual Sync Save."
+        statusDetail="This browser doesn't support persistent local save access. Use manual Link Save."
         canUseNativePicker={false}
         linkedFileName={null}
         pausedAfterActiveDownload={false}

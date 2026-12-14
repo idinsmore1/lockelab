@@ -1939,7 +1939,7 @@ describe("SaveEditorWorkspace async identity and revision re-validation", () => 
     await flushAsync(8);
 
     expect(onCommitEditorSave2).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Your linked file has changed. Review it in Sync Save before editing.");
+    expect(container.textContent).toContain("Your linked file has changed. Review it in Link Save before editing.");
   });
 
   it("opens a matching-trainer Emerald save unlinked and copy-only in SaveEditorWorkspace when the run's last accepted save was from a different generation (Gold)", async () => {

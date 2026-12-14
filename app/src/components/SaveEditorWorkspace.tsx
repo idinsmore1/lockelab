@@ -769,7 +769,7 @@ export function SaveEditorWorkspace({
           acceptedSaveRef.current?.runId === targetRunId ? acceptedSaveRef.current : null;
         const expectedHash = restore?.getExpectedHash?.();
         if (expectedHash && expectedHash !== sha256) {
-          setError("Your linked file has changed. Review it in Sync Save before editing.");
+          setError("Your linked file has changed. Review it in Link Save before editing.");
           return;
         }
         const mismatch = assessSaveIdentityMismatch(snap.parsed, latestBundle, latestLastSave, {
