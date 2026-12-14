@@ -170,6 +170,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
+          if [ "$VITE_CLOUD_ENABLED" = true ]; then
+            node node_modules/wrangler/bin/wrangler.js secret list --format json |
+              jq -e '(["SESSION_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GITHUB_CLIENT_ID","GITHUB_CLIENT_SECRET","DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET"] - map(.name)) == []'
+          fi
           node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --remote --force
           node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --remote --force
           if [ "$VITE_CLOUD_ENABLED" = true ]; then
