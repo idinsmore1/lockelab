@@ -2635,6 +2635,19 @@ describe("Deployment isolation and static config guards", () => {
     expect(viteConfig).toContain('handler: "NetworkOnly"');
   });
 
+  it("keeps a production Worker for secrets while the guest build has no cloud access", () => {
+    const config = JSON.parse(readFileSync(path.join(APP_ROOT, "wrangler.static.jsonc"), "utf8")
+      .replace(/^\s*\/\/.*$/gm, ""));
+    expect(config.main).toBe("./worker/index.ts");
+    expect(config.assets).toMatchObject({ binding: "ASSETS", run_worker_first: ["/api", "/api/*"] });
+    expect(config.vars).toMatchObject({
+      APP_ORIGIN: "https://lockelab.app",
+      CLOUD_ENABLED: "false", AUTH_ENABLED: "false", WRITES_ENABLED: "false", BACKUPS_ENABLED: "false",
+    });
+    expect(config.d1_databases).toBeUndefined();
+    expect(config.triggers).toBeUndefined();
+  });
+
   it("keeps test and dev migrations and Worker bindings isolated across cloud rollouts", () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "lockelab-preview-"));
     try {
