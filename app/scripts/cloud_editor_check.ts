@@ -47,7 +47,7 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
         await cdp.send("Page.reload", {}, sessionId);
         await Bun.sleep(300);
       }
-      await waitFor('document.body.innerText.includes("Link Save")',"Cloud run");
+      await waitFor('document.body?.innerText.includes("Link Save")',"Cloud run");
       await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.trim()==="Skip tour")?.click()');
       const count = 'performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/backup")).length';
       assert.equal(await evaluate(count),0);
@@ -138,11 +138,30 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await waitFor(watching, "Watching matching local file");
     await openMonitor();
     assert.equal(await evaluate(`${toggle}?.getAttribute("aria-checked")`), "true");
+    // The fresh profile has one linked file. The UI updates before the async
+    // handle transaction commits, and reloading can abort a pending write.
+    const handleCount = `(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open("lockelab-save-handles-v1");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      try {
+        return await new Promise((resolve, reject) => {
+          const req = db.transaction("handles").objectStore("handles").count();
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } finally { db.close(); }
+    })()`;
+    await waitFor(`${handleCount}.then(n => n === 1)`, "Initial file handle persisted");
     await click("Unlink", controls + " button");
+    await waitFor(`${handleCount}.then(n => n === 0)`, "Unlink persisted");
+    await evaluate('document.documentElement.dataset.beforeReload = "true"');
     await cdp.send("Page.reload", {}, sessionId);
     // Wait for the restored status before opening its menu: a status change while
     // the menu is open re-renders the pill and closes it.
-    await waitFor(`${pill}?.previousElementSibling?.title.includes("reconnect")`, "Reconnect status after reload");
+    await waitFor(`document.body && !document.documentElement.dataset.beforeReload && ${pill}?.previousElementSibling?.title.includes("reconnect")`, "Reconnect status after reload");
     await openMonitor();
     await waitFor(`document.querySelector('${controls}')?.innerText.includes("reconnect")`, "Unlinked after reload");
     assert.equal(await evaluate(toggle), null);
@@ -156,8 +175,10 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await waitFor(watching, "Direct local link from the synced fingerprint");
     assert.equal(await evaluate("window.picks"), 1);
     assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/backup")).length'), 0);
+    await waitFor(`${handleCount}.then(n => n === 1)`, "Reconnected handle persisted");
+    await evaluate('document.documentElement.dataset.beforeReload = "true"');
     await cdp.send("Page.reload", {}, sessionId);
-    await Bun.sleep(400);
+    await waitFor("document.body && !document.documentElement.dataset.beforeReload", "Reload after reconnect");
     await waitFor(watching, "Persistent link after reload");
     await click("Editor");
     await click("Trainer & Badges");
