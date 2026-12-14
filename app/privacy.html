@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · LockeLab</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt="">LockeLab</a>
+    <nav aria-label="Legal"><a href="/privacy" aria-current="page">Privacy</a><a href="/terms">Terms</a></nav>
+  </header>
+  <main>
+    <h1>Privacy Policy</h1>
+    <time datetime="2026-12-14">Last updated December 14, 2026</time>
+    <p>Sign-in is completely optional. You can use LockeLab to track a Pokémon Nuzlocke run in your browser. When cloud features are available, you choose which eligible runs to sync and whether to back up emulator saves separately.</p>
+
+    <h2>What stays on your device</h2>
+    <p>LockeLab uses localStorage for guest runs, tabs, preferences and your last sign-in provider. It uses IndexedDB to keep each account’s synced runs, pending edits and queued backups separate. LockeLab does not encrypt this browser cache. Clearing site data can erase changes that exist only on this device.</p>
+    <p><strong>Local emulator save files.</strong> LockeLab can monitor a linked file while open on supported devices. You can turn off Auto-sync. LockeLab never writes cloud updates automatically into your save file and never deletes local emulator files. The Save Editor writes changes only when you save or download them.</p>
+
+    <h2>Google sign-in and linked accounts</h2>
+    <p>When you choose Google, LockeLab requests only the <code>openid</code> scope. Our server verifies Google’s signed identity token and stores the stable Google account identifier (<code>sub</code>) with your LockeLab account in Cloudflare D1. We use it to recognize you when you sign in, link a provider or verify an account action. We do not request your Google email, profile, contacts or Drive files.</p>
+    <p>Cloudflare processes this identifier for us as our hosting and database provider. We do not sell it, use it for advertising or send it to other sign-in providers. We keep the link until you unlink Google or delete your account. To remove your only sign-in method without deleting your account, link another method first.</p>
+    <p>Discord uses the <code>identify</code> scope. GitHub uses public account information. For each provider we keep the stable user ID, never your password, email address or provider access tokens. Accounts are never merged automatically by email. Your provider may reuse an existing session during verification.</p>
+
+    <h2>Cookies and security</h2>
+    <p>First-party HttpOnly cookies protect the sign-in process and keep you signed in. They use Secure over HTTPS and SameSite=Lax. Temporary sign-in state expires after one use or ten minutes. Sessions expire after 30 days. To limit abuse, we temporarily count requests by IP address.</p>
+
+    <h2>Cloud sync and optional backups</h2>
+    <p>For eligible Generation 1–7 runs you choose to sync, Cloudflare D1 stores tracker data including encounters, notes, field locks, defeated trainers, metadata and a hash of the accepted save file. Excluded runs and Generation 8–9 runs stay local.</p>
+    <p>Uploading the emulator file itself requires a separate choice for each synced run. Opening a verified current backup on another device enables updates there unless paused. A separate Cloudflare D1 database holds these files with a <strong>2 MiB per-account allowance</strong> after compression. Removing a backup leaves your tracker run and local file intact.</p>
+
+    <h2>Export, sign-out and deletion</h2>
+    <p>Use Manage account to export active cloud runs. Download emulator backups separately. Signing out revokes your active server-side session and clears that account’s cached runs and queued backups from this browser. You can cancel to avoid losing unsynced edits. Session expiry or remote sign-out can leave offline copies on other devices. Clear site data there to remove them.</p>
+    <p>Deleting a synced run starts a <strong>7-day recovery window</strong>. The run and associated backup still count toward storage until restored or permanently deleted. You can delete them permanently sooner. After the window closes, they are scheduled for removal.</p>
+    <p>Deleting your account in Manage account revokes access and removes sign-in links. Cloud runs, including those in recovery, and emulator backups are deleted without a recovery period. Cleanup may finish in the background. Local-only runs and emulator files remain on your devices.</p>
+
+    <h2>Hosting, images and feedback</h2>
+    <p>Cloudflare serves LockeLab and may collect site performance and traffic statistics through Web Analytics. We do not use advertising cookies. Your browser may fetch images from GitHub, Pokémon Showdown and Bulbagarden Archives. These services can receive request details such as your IP address and browser type.</p>
+    <p>Opening Feedback sends your game, active tab, progress, page URL, window size and browser information to Google Forms to prefill the form. You can edit or clear the context before submitting. Reports and included context may become public GitHub issues. Uploaded screenshots stay in Google Drive.</p>
+
+    <h2>Questions</h2>
+    <p>Contact the maintainer through the <a href="https://github.com/idinsmore1/lockelab/issues">LockeLab issue tracker</a>. Issues are public. Keep account identifiers, personal details and save files out of your post.</p>
+  </main>
+  <footer><a href="/">← Back to LockeLab</a><span>© 2026 LockeLab</span></footer>
+</body>
+</html>

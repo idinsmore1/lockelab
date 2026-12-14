@@ -4,7 +4,6 @@ import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
-import type { LegalSection } from "./components/LegalModal";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { MobileTabPill } from "./components/MobileTabPill";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
@@ -98,7 +97,7 @@ interface WorkspaceShellProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; activeRun: RunState;
   isLegalModalOpen: boolean; isNewRunOpen: boolean;
   onOpenNewRun: () => void; onImportRunFile: (file: File) => void;
-  onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: (s: LegalSection) => void;
+  onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: () => void;
 }
 
 function WorkspaceShell({
@@ -719,7 +718,7 @@ function AppContent(): ReactElement {
   const { catalog, catalogError, bundle, bundleError, setBundle } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
   const [isCreatingRun, setIsCreatingRun] = useState(false);
-  const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const undoToastRef = useRef<HTMLDivElement | null>(null);
   const statusToastRef = useRef<HTMLDivElement | null>(null);
@@ -778,9 +777,9 @@ function AppContent(): ReactElement {
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   useOverlayHistory(
-    legalSection !== null || (isNewRunOpen && !mustCreateRun),
+    creditsOpen || (isNewRunOpen && !mustCreateRun),
     useCallback(() => {
-      setLegalSection(null);
+      setCreditsOpen(false);
       setIsNewRunOpen(false);
     }, []),
   );
@@ -800,17 +799,17 @@ function AppContent(): ReactElement {
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} unifiedRunTab={settings.unifiedRunTab} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
-            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen}
-            onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection}
+            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={creditsOpen} isNewRunOpen={isNewRunOpen}
+            onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={() => setCreditsOpen(true)}
           />
         </TabProvider>
       ) : (
-        <div className="min-h-screen bg-slate-100 flex flex-col"><div className="flex flex-1 items-center justify-center p-6">{fallbackBody}</div><Footer onOpenLegal={setLegalSection} /></div>
+        <div className="min-h-screen bg-slate-100 flex flex-col"><div className="flex flex-1 items-center justify-center p-6">{fallbackBody}</div><Footer onOpenLegal={() => setCreditsOpen(true)} /></div>
       )}
 
       <Suspense fallback={null}>
         {catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
-        {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
+        {creditsOpen && <LegalModal onClose={() => setCreditsOpen(false)} />}
       </Suspense>
 
       {undoLabel && (

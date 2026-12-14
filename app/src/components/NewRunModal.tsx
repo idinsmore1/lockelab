@@ -1,3 +1,4 @@
+import { LegalLinks } from "./Footer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 import { Check, Upload } from "lucide-react";
 import { formatGameDisplayName, groupCatalogByGeneration } from "../data/catalog";
@@ -183,6 +184,7 @@ export function NewRunModal({
         </>
       }
     >
+      {!canClose && <div className="mb-3 flex justify-center gap-2 text-xs"><LegalLinks /></div>}
       <div>
         <div className="flex items-center justify-between gap-2">
           <span className="block text-xs font-medium text-slate-700">Game</span>
