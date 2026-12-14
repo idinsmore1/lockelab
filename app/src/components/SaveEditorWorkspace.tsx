@@ -2236,14 +2236,6 @@ export function SaveEditorWorkspace({
               </span>
             )}
 
-            <button
-              type="button"
-              onClick={() => void handleChooseFile()}
-              className={`rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer ${FOCUS_RING}`}
-            >
-              Switch File
-            </button>
-
             {diffLines.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-800 tabular-nums">
                 {diffLines.length} pending {diffLines.length === 1 ? "edit" : "edits"}
@@ -2302,7 +2294,7 @@ export function SaveEditorWorkspace({
           </p>
         )}
         {writable && (
-          <p role="note" className="border-t border-slate-200 px-3.5 py-2 text-[11px] text-slate-500 sm:px-4">
+          <p role="note" className="border-t border-slate-200 px-3.5 py-2 text-[11px] font-bold text-slate-700 sm:px-4">
             LockeLab keeps edits readable by the game but does not check legality. An edited save may not pass PKHeX’s legality check.
           </p>
         )}
@@ -2427,9 +2419,6 @@ export function SaveEditorWorkspace({
             );
           })}
         </div>
-        <span className="text-[11px] text-slate-500">
-          Surgical in-place patch mode · Unknown save bytes &amp; backup slots preserved
-        </span>
       </div>
 
       {/* SUB-TAB 1: PARTY & BOXES */}

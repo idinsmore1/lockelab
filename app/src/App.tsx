@@ -176,7 +176,7 @@ export function WorkspaceShell({
     writeLinkedSaveFile,
     clearLinkedSaveFile,
   } = useSaveFileHandle(activeRun.id);
-  const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab } = useTabStore();
+  const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab, closeClosableTabs } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
 
   const acceptedSave = useSyncExternalStore(
@@ -824,7 +824,7 @@ export function WorkspaceShell({
       case "roster":
         return <RosterView bundle={bundle} run={activeRun} selectedLocationId={selectedRosterLocationId} onSelectLocationId={setSelectedRosterLocationId} inspectorOpenRequest={rosterInspectorRequest} onConsumeInspectorRequest={handleConsumeRosterInspectorRequest} onOpenTab={openTab} onSetPokemonStatus={setPokemonStatus} onSwapPartyMember={swapPartyMember} onReorderParty={reorderParty} onEvolvePokemon={handleEvolve} onEditPokemonSet={openPokemonSetModal} onOpenEncounterModal={openEncounterModal} onOpenCalc={openCalc} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "new":
-        return omnisearchIndex ? <NewTabView gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={(k, s, l) => openTab(k, s, l)} /> : <ViewLoadingFallback />;
+        return omnisearchIndex ? <NewTabView key={activeTab.id} gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={(k, s, l) => openTab(k, s, l)} /> : <ViewLoadingFallback />;
       case "pokemon":
         return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onEditPokemonSet={openPokemonSetModal} />;
       case "location":
@@ -855,7 +855,7 @@ export function WorkspaceShell({
     isCompact,
     onToggleEnabled: saveMonitor.setEnabled,
     onCheckNow: () => void saveMonitor.checkNow(),
-    onReconnect: () => void saveMonitor.reconnect(),
+    onReconnect: () => saveMonitor.reconnect(),
     onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
     onOpenSaveImport: openSaveImportModal,
     onOpenManualImport: () => setOverlay({ kind: "saveImport", manualOnly: true }),
@@ -895,6 +895,7 @@ export function WorkspaceShell({
             activeTabId={activeTabId}
             onActivate={activateTab}
             onClose={closeTab}
+            onCloseClosableTabs={closeClosableTabs}
             onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }}
             rightSlot={<SaveMonitorPill {...saveMonitorProps} />}
           />

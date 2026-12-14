@@ -183,17 +183,6 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await click("Editor");
     await click("Trainer & Badges");
     await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Linked money");
-    await evaluate(`(() => {
-      window.manualPicks = 0;
-      document.addEventListener("click", e => {
-        if (e.target.matches('input[type="file"]')) { window.manualPicks++; e.preventDefault(); }
-      }, true);
-      window.showOpenFilePicker = async () => { throw new DOMException("Blocked", "SecurityError"); };
-    })()`);
-    await click("Switch File");
-    await waitFor('document.body.innerText.includes("Import a copy")', "Editor fallback");
-    assert.equal(await evaluate("window.manualPicks"), 0);
-    await waitFor(`document.body.innerText.includes('Watching "local.sav" locally')`, "Failed editor switch preserves previous link");
     // Real browser file writes -> monitor -> editor -> Worker -> independent session.
     const remote = '(async () => (await fetch("/api/runs/test-run")).json())()';
     assert.equal((await evaluate(remote)).revision, 1, "Linking must not edit the cloud run");

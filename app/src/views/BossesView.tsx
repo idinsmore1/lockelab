@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
   ArrowLeft, Award, Calculator, Check, ChevronLeft, ChevronRight,
-  Flag, MapPin, Shield, Skull, Trophy,
+  Flag, MapPin, Shield, Skull, Swords, Trophy,
 } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import {
@@ -96,6 +96,8 @@ function BossesViewImpl({
     [displayedBosses, run.beatenTrainers],
   );
   const defeatedShownCount = displayedBosses.length - upcomingBosses.length;
+  const defeatedPct = displayedBosses.length > 0 ? Math.round((defeatedShownCount / displayedBosses.length) * 100) : 0;
+  const allShownDefeated = displayedBosses.length > 0 && defeatedShownCount === displayedBosses.length;
 
   const highlightedBossId = useMemo(() => {
     const isE4 = (t: TrainerEntry) => t.boss_category === "elite_four" || t.trainer_class === "Elite Four";
@@ -226,17 +228,68 @@ function BossesViewImpl({
       ) : (
         <>
           {/* Filter & Progress Toolbar */}
-          <Card compact={isCompact} className={isCompact ? "!px-3.5 !py-2.5" : "!px-4 !py-3"}>
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill
-                  tone="indigo"
-                  size="sm"
-                  className={`tabular-nums ${isCompact ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-sm font-bold"}`}
-                >
-                  {defeatedShownCount} / {displayedBosses.length} defeated
-                </StatusPill>
-                {hasStarterPlaceholderRivals && (
+          <Card compact={isCompact} className={isCompact ? "!px-0 !py-2.5" : "!px-0 !py-3"}>
+            <div className={`grid grid-cols-1 items-center gap-y-2.5 md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)] ${isCompact ? "md:gap-x-3" : "md:gap-x-3.5 xl:gap-x-4"}`}>
+              <div className="flex items-center justify-center px-3.5 md:border-r md:border-slate-200/80">
+                <div className="w-full max-w-[260px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border shadow-2xs ${
+                          allShownDefeated
+                            ? "border-amber-300 bg-amber-50 text-amber-600"
+                            : "border-indigo-200/80 bg-indigo-50 text-indigo-600"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {allShownDefeated ? <Trophy className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
+                      </span>
+                      <div className="flex items-baseline gap-1 tabular-nums">
+                        <span className={`font-extrabold tracking-tight text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>
+                          {defeatedShownCount}
+                        </span>
+                        {" "}
+                        <span className="text-xs font-semibold text-slate-400">
+                          / {displayedBosses.length}
+                        </span>
+                        {" "}
+                        <span className="text-xs font-semibold text-slate-600">
+                          defeated
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className={`rounded-md border px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                        allShownDefeated
+                          ? "border-amber-200 bg-amber-50 text-amber-700"
+                          : "border-indigo-200/80 bg-indigo-50 text-indigo-700"
+                      }`}
+                    >
+                      {defeatedPct}%
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label="Bosses defeated"
+                    aria-valuenow={defeatedShownCount}
+                    aria-valuemin={0}
+                    aria-valuemax={displayedBosses.length}
+                    className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80"
+                  >
+                    <div
+                      style={{ width: `${defeatedPct}%` }}
+                      className={`h-full rounded-full transition-all duration-500 ease-out ${
+                        allShownDefeated
+                          ? "bg-gradient-to-r from-amber-500 to-amber-400"
+                          : "bg-gradient-to-r from-indigo-600 to-indigo-400"
+                      }`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-100 px-3.5 pt-2.5 md:border-t-0 md:pt-0 md:pl-0 md:pr-4">
+                {hasStarterPlaceholderRivals ? (
                   <span className="text-[11px] text-slate-500">
                     Log your starter on the{" "}
                     {onGoToEncounters ? (
@@ -246,28 +299,28 @@ function BossesViewImpl({
                     ) : "Encounters tab"}{" "}
                     to match your rival&apos;s exact team
                   </span>
-                )}
-              </div>
+                ) : <span aria-hidden="true" className="hidden md:block" />}
 
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-end">
-                {filterToggles.map((t) => (
-                  <label key={t.label} className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
-                    <input
-                      type="checkbox"
-                      checked={t.checked}
-                      onChange={(e) => t.onChange(e.target.checked)}
-                      className="h-3.5 w-3.5 cursor-pointer rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
-                    />
-                    {t.label}
-                  </label>
-                ))}
-                <SegmentedControl ariaLabel="Boss list filter" value={listFilter} onChange={setListFilter} options={LIST_FILTER_OPTIONS} />
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 w-full sm:w-auto sm:justify-end">
+                  {filterToggles.map((t) => (
+                    <label key={t.label} className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 select-none">
+                      <input
+                        type="checkbox"
+                        checked={t.checked}
+                        onChange={(e) => t.onChange(e.target.checked)}
+                        className="h-3.5 w-3.5 cursor-pointer rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                      />
+                      {t.label}
+                    </label>
+                  ))}
+                  <SegmentedControl ariaLabel="Boss list filter" value={listFilter} onChange={setListFilter} options={LIST_FILTER_OPTIONS} />
+                </div>
               </div>
             </div>
           </Card>
 
           {/* Concept B: Split Chronological Rail + Sticky Boss Prep Inspector */}
-          <div className={`grid grid-cols-1 md:grid-cols-[minmax(250px,0.78fr)_minmax(0,1.55fr)] md:items-start ${isCompact ? "gap-3" : "gap-3.5 xl:gap-4"}`}>
+          <div className={`grid grid-cols-1 md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)] md:items-start ${isCompact ? "gap-3" : "gap-3.5 xl:gap-4"}`}>
             {/* Left Pane: Strict Top-to-Bottom Gauntlet Rail with Trainer Sprites */}
             <div className={`${mobileDetailOpen ? "hidden md:block" : "block"} overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs`}>
               {visibleRailBosses.length === 0 ? (
@@ -299,8 +352,8 @@ function BossesViewImpl({
                         ref={(el) => { railRowRefs.current[boss.id] = el; }}
                         role="option"
                         aria-selected={isSelected}
-                        className={`group relative flex items-center gap-2.5 transition ${
-                          isCompact ? "px-2.5 py-2" : "px-3 py-2.5"
+                        className={`group relative flex items-center gap-2 lg:gap-2.5 transition ${
+                          isCompact ? "px-2.5 py-2" : "px-2.5 py-2.5 lg:px-3"
                         } ${
                           isSelected
                             ? "bg-indigo-50/85"
@@ -457,7 +510,7 @@ function BossGymBadge({ meta, badgeNumber, notes }: { meta: GameBundle["meta"]; 
   const iconUrl = badgeName ? getGymBadgeIconUrl(meta, badgeName) : null;
 
   if (!badgeName || !iconUrl || failedUrl === iconUrl) {
-    return <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{badgeNumber}</StatusPill>;
+    return <StatusPill tone="amber" size="xs" className="whitespace-nowrap"><Award className="h-3 w-3 shrink-0" />Badge #{badgeNumber}</StatusPill>;
   }
 
   const label = `${badgeName} (Badge #${badgeNumber})`;
@@ -512,51 +565,49 @@ function BossInspectorPane({
 
   return (
     <div className={isCompact ? "space-y-2" : "space-y-2.5"}>
-      <Card compact className="!px-3.5 !py-2.5">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-14 w-14 sm:h-16 sm:w-16" />
-            <div className="min-w-0 space-y-1">
-              <div>
-                <h2 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                  {displayName}
-                </h2>
+      <Card compact className={`@container !px-3.5 ${isCompact ? "!py-2.5" : "!py-3"}`}>
+        <div className="flex flex-col gap-3 @[45rem]:flex-row @[45rem]:items-center @[45rem]:justify-between @[45rem]:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-14 w-14 @sm:h-16 @sm:w-16" />
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-base leading-tight font-bold tracking-tight text-slate-900 @sm:text-lg">
+                {displayName}
+              </h2>
 
-                {(trainerLocation || locationSub) && (
-                  <div className="flex items-center gap-1 text-xs text-slate-500">
-                    <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
-                    {trainerLocation?.isNavigable ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
-                        className={`truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
-                      >
-                        {locationSub && locationSub !== trainerLocation.name ? `${locationSub} (${trainerLocation.name})` : trainerLocation.name}
-                      </button>
-                    ) : (
-                      <span className="truncate font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
-                    )}
-                  </div>
-                )}
-              </div>
+              {(trainerLocation || locationSub) && (
+                <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-slate-500">
+                  <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                  {trainerLocation?.isNavigable ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
+                      className={`min-w-0 truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
+                    >
+                      {locationSub && locationSub !== trainerLocation.name ? `${locationSub} (${trainerLocation.name})` : trainerLocation.name}
+                    </button>
+                  ) : (
+                    <span className="min-w-0 truncate font-medium text-slate-600">{locationSub ?? trainerLocation?.name}</span>
+                  )}
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {specialtyTypeSlug && specialtyTypeName ? (
                   <TypeBadge type={specialtyTypeSlug} onClick={() => onOpenTab("type", specialtyTypeSlug, specialtyTypeName)} />
                 ) : (
                   <span
                     style={{ backgroundColor: typeStyle.badgeBg, textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}
-                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase"
+                    className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase whitespace-nowrap"
                   >
                     {formatBossSpecialty(trainer)}
                   </span>
                 )}
-                {isNext && <StatusPill tone="indigo" size="xs"><Shield className="h-3 w-3" />Up Next</StatusPill>}
+                {isNext && <StatusPill tone="indigo" size="xs" className="whitespace-nowrap"><Shield className="h-3 w-3 shrink-0" />Up Next</StatusPill>}
                 {trainer.badge_number !== null && (
                   <BossGymBadge meta={bundle.meta} badgeNumber={trainer.badge_number} notes={trainer.notes} />
                 )}
                 {battleFormatLabel && (
-                  <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800">
+                  <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800 whitespace-nowrap">
                     {battleFormatLabel}
                   </span>
                 )}
@@ -564,14 +615,14 @@ function BossInspectorPane({
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 @[45rem]:shrink-0 @[45rem]:border-t-0 @[45rem]:pt-0">
             {onOpenCalcForTrainer && (
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className={`inline-flex h-8 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:flex-none ${FOCUS_RING}`}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}
               >
-                <Calculator className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                <Calculator className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
                 <span>Calc vs Boss</span>
               </button>
             )}
@@ -581,9 +632,9 @@ function BossInspectorPane({
                 type="button"
                 onClick={() => onWipedHere(trainerId)}
                 title={`Record whiteout against ${displayName}`}
-                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 ${FOCUS_RING}`}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border border-rose-200/90 bg-rose-50/60 px-2.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 @[26rem]:ml-auto @[45rem]:ml-0 ${FOCUS_RING}`}
               >
-                <Skull className="h-3.5 w-3.5" aria-hidden="true" />
+                <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Wiped here</span>
               </button>
             )}

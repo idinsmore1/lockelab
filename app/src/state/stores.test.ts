@@ -4,6 +4,7 @@ import {
   decodeTabHash,
   encodeTabHash,
   loadPersistedTabs,
+  makeUniqueNewTabId,
   tabReducer,
 } from "./tabStore.tsx";
 import {
@@ -805,6 +806,98 @@ describe("encodeTabHash / decodeTabHash and tabReducer", () => {
       scizorTab.id,
     ]);
     expect(state.activeTabId).toBe(roarkTab.id);
+  });
+
+  it("supports multiple open New Tabs and cleans up an empty New Tab when selecting an already-open tab", () => {
+    const newTab1: TabDescriptor = {
+      id: makeUniqueNewTabId(INITIAL_TAB_STATE.tabs),
+      kind: "new",
+      slug: "",
+      label: "New tab",
+    };
+    expect(newTab1.id).toBe("new");
+
+    let state = tabReducer(INITIAL_TAB_STATE, { type: "OPEN_TAB", tab: newTab1, replaceActive: false });
+    const newTab2: TabDescriptor = {
+      id: makeUniqueNewTabId(state.tabs),
+      kind: "new",
+      slug: "",
+      label: "New tab",
+    };
+    expect(newTab2.id).toBe("new:2");
+    expect(encodeTabHash("platinum", newTab2)).toBe("#/platinum/new");
+
+    state = tabReducer(state, { type: "OPEN_TAB", tab: newTab2, replaceActive: false });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+      "new",
+      "new:2",
+    ]);
+    expect(state.activeTabId).toBe("new:2");
+
+    // Selecting a new destination inside new:2 replaces only new:2 in place
+    const starlyTab: TabDescriptor = { id: makeTabId("pokemon", "starly"), kind: "pokemon", slug: "starly", label: "Starly" };
+    state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab, replaceActive: true });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+      "new",
+      starlyTab.id,
+    ]);
+    expect(state.activeTabId).toBe(starlyTab.id);
+
+    // Selecting an already-open destination from an empty New Tab focuses it and closes the empty New Tab
+    state = tabReducer(state, { type: "ACTIVATE_TAB", tabId: "new" });
+    state = tabReducer(state, { type: "OPEN_TAB", tab: starlyTab, replaceActive: true });
+    expect(state.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+      starlyTab.id,
+    ]);
+    expect(state.activeTabId).toBe(starlyTab.id);
+  });
+
+  it("closes all or other closable tabs atomically via CLOSE_CLOSABLE_TABS while keeping pinned tabs", () => {
+    const starlyTab: TabDescriptor = { id: makeTabId("pokemon", "starly"), kind: "pokemon", slug: "starly", label: "Starly" };
+    const roarkTab: TabDescriptor = { id: makeTabId("trainer", "leader-roark"), kind: "trainer", slug: "leader-roark", label: "Roark" };
+    const newTab: TabDescriptor = { id: "new", kind: "new", slug: "", label: "New tab" };
+
+    let state = tabReducer(INITIAL_TAB_STATE, { type: "OPEN_TAB", tab: starlyTab, replaceActive: false });
+    state = tabReducer(state, { type: "OPEN_TAB", tab: roarkTab, replaceActive: false });
+    state = tabReducer(state, { type: "OPEN_TAB", tab: newTab, replaceActive: false });
+
+    // Close other tabs keeping roarkTab active
+    const keepRoark = tabReducer(state, { type: "CLOSE_CLOSABLE_TABS", keepTabId: roarkTab.id });
+    expect(keepRoark.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+      roarkTab.id,
+    ]);
+    expect(keepRoark.activeTabId).toBe(roarkTab.id);
+
+    // Close all closable tabs when a closable tab is active -> falls back to Encounters
+    const clearAllFromClosable = tabReducer(state, { type: "CLOSE_CLOSABLE_TABS" });
+    expect(clearAllFromClosable.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+    ]);
+    expect(clearAllFromClosable.activeTabId).toBe(ENCOUNTERS_TAB.id);
+
+    // Close all closable tabs when a pinned tab (Bosses) is active -> stays on Bosses
+    const onBosses = tabReducer(state, { type: "ACTIVATE_TAB", tabId: BOSSES_TAB.id });
+    const clearAllFromBosses = tabReducer(onBosses, { type: "CLOSE_CLOSABLE_TABS" });
+    expect(clearAllFromBosses.tabs.map((t) => t.id)).toEqual([
+      ENCOUNTERS_TAB.id,
+      BOSSES_TAB.id,
+      ROSTER_TAB.id,
+    ]);
+    expect(clearAllFromBosses.activeTabId).toBe(BOSSES_TAB.id);
   });
 
   it("pins the Hall of Fame tab next to Roster only when Champion is defeated", () => {

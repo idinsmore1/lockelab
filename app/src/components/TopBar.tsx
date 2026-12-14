@@ -67,7 +67,6 @@ export function TopBar({
 
   const desktopHeightCls = isCompact ? "md:h-[30px]" : "md:h-[34px]";
   const chipCls = `items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${desktopHeightCls} md:py-0`;
-  const statBtnCls = `inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition hover:bg-[var(--ce-header-chip)] hover:text-[var(--ce-header-text)] hover:ring-1 hover:ring-[var(--ce-header-chip-border)] ${FOCUS_RING} ${desktopHeightCls} md:py-0`;
   const modeBtnCls = (mode: WorkspaceMode) =>
     `inline-flex h-full items-center gap-1.5 rounded-md px-2 lg:px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
       workspaceMode === mode ? "bg-[var(--ce-accent)] text-white shadow-xs" : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
@@ -270,35 +269,45 @@ export function TopBar({
         </div>
 
         <div className="hidden md:flex min-w-[80px] flex-1 justify-center px-1 lg:px-2">
-          <button type="button" onClick={onOpenSearch} className={`flex w-full max-w-xl items-center justify-between gap-2 lg:gap-3 rounded-lg bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${desktopHeightCls} ${isCompact ? "text-xs" : "text-sm"}`}>
-            <span className="flex min-w-0 items-center gap-2"><Search className="h-4 w-4 shrink-0 opacity-70" /><span className="truncate">Search Pokémon, trainers, routes, moves, items</span></span>
-            <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] lg:inline-block">⌘K</kbd>
-          </button>
+          <div className="@container w-full max-w-xl">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search Pokémon, trainers, routes, moves, items"
+              className={`flex w-full items-center justify-between gap-2 lg:gap-3 rounded-lg bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${desktopHeightCls} ${isCompact ? "text-xs" : "text-sm"}`}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Search className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
+                <span className="truncate">Search Pokémon, trainers, routes, moves, items</span>
+              </span>
+              <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] @[110px]:inline-block">⌘K</kbd>
+            </button>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--ce-header-muted)] sm:gap-2">
-          <div className="flex items-center gap-1.5 lg:hidden">
-            <button type="button" onClick={onGoToBossesTab ?? onGoToRunTab} title="Badges earned — view Bosses" aria-label={`Badges: ${badgesEarned} of ${totalBadges}`} className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-header-chip)] px-2 py-1 text-[11px] font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition active:scale-95 ${desktopHeightCls} md:py-0`}>
-              <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" /><span>{badgesEarned}/{totalBadges}</span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onGoToBossesTab ?? onGoToRunTab}
+              title="Badges earned — view Bosses"
+              aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+              className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition hover:bg-[var(--ce-header-chip-hover)] active:scale-95 ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
+            >
+              <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <span>{badgesEarned}/{totalBadges}</span>
             </button>
             {levelCap !== null && (
-              <button type="button" onClick={onGoToLevelCapTrainer} disabled={!onGoToLevelCapTrainer} title={levelCapTitle} className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 py-1 text-[11px] font-bold text-white tabular-nums shadow-xs transition active:scale-95 disabled:cursor-default ${desktopHeightCls} md:py-0`}>
-                <span className="opacity-85">Cap</span><span>{levelCap}</span>
+              <button
+                type="button"
+                onClick={onGoToLevelCapTrainer}
+                disabled={!onGoToLevelCapTrainer}
+                title={levelCapTitle}
+                className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold text-white tabular-nums shadow-xs transition hover:bg-[var(--ce-accent-hover)] active:scale-95 disabled:cursor-default disabled:hover:bg-[var(--ce-accent)] ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
+              >
+                <span className="opacity-85">Cap</span>
+                <span>{levelCap}</span>
               </button>
-            )}
-          </div>
-
-          <div className="hidden items-center gap-3 lg:flex">
-            <button type="button" onClick={onGoToBossesTab ?? onGoToRunTab} title="View Bosses" className={statBtnCls}>
-              <span>Badges</span><span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{badgesEarned}</span><span>of</span><span className="font-semibold text-[var(--ce-header-text)] tabular-nums">{totalBadges}</span>
-            </button>
-            {levelCap !== null && (
-              <>
-                <span className="h-3.5 w-px bg-[var(--ce-header-chip-border)]" />
-                <button type="button" onClick={onGoToLevelCapTrainer} disabled={!onGoToLevelCapTrainer} title={levelCapTitle} className={`${statBtnCls} disabled:cursor-default disabled:hover:bg-transparent disabled:hover:ring-0`}>
-                  <span>Level cap</span><span className="rounded bg-[var(--ce-accent)] px-1.5 py-0.5 font-semibold text-white tabular-nums">{levelCap}</span>
-                </button>
-              </>
             )}
           </div>
 

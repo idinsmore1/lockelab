@@ -46,6 +46,15 @@ const PINNED_BY_KIND: Partial<Record<TabKind, TabDescriptor>> = {
 
 const isValidTabKind = (v: string): v is TabKind => VALID_TAB_KINDS.has(v);
 
+/** Generates a unique tab ID for a newly opened "new" tab without colliding with open tabs. */
+export function makeUniqueNewTabId(tabs: ReadonlyArray<Pick<TabDescriptor, "id">>): string {
+  const existing = new Set(tabs.map((t) => t.id));
+  if (!existing.has("new")) return "new";
+  let n = 2;
+  while (existing.has(`new:${n}`)) n += 1;
+  return `new:${n}`;
+}
+
 /** Encodes a gameId and tab descriptor into a deterministic URL hash fragment. */
 export function encodeTabHash(gameId: string, tab: TabDescriptor): string {
   const g = encodeURIComponent(gameId);
@@ -82,6 +91,7 @@ export type TabAction =
   | { type: "OPEN_TAB"; tab: TabDescriptor; replaceActive?: boolean }
   | { type: "ACTIVATE_TAB"; tabId: string }
   | { type: "CLOSE_TAB"; tabId: string }
+  | { type: "CLOSE_CLOSABLE_TABS"; keepTabId?: string }
   | { type: "RESTORE_STATE"; state: TabWorkspaceState }
   | { type: "SYNC_PINNED_TABS"; pinHallOfFame: boolean; hallOfFameLabel?: string }
   | { type: "RESET" };
@@ -131,11 +141,15 @@ export function tabReducer(
       const idx = state.tabs.findIndex((t) => t.id === incoming.id);
       if (idx !== -1) {
         const labelChanged = state.tabs[idx].label !== incoming.label;
-        if (!labelChanged && state.activeTabId === incoming.id) return state;
-        return {
-          tabs: labelChanged ? state.tabs.map((t, i) => (i === idx ? { ...t, label: incoming.label } : t)) : state.tabs,
-          activeTabId: incoming.id,
-        };
+        const activeTab = state.tabs.find((t) => t.id === state.activeTabId);
+        const dropReplacedNewTab = Boolean(
+          action.replaceActive && activeTab?.kind === "new" && incoming.kind !== "new" && activeTab.id !== incoming.id,
+        );
+        if (!labelChanged && state.activeTabId === incoming.id && !dropReplacedNewTab) return state;
+        const nextTabs = state.tabs
+          .filter((t) => !dropReplacedNewTab || t.id !== activeTab!.id)
+          .map((t) => (t.id === incoming.id && labelChanged ? { ...t, label: incoming.label } : t));
+        return { tabs: nextTabs, activeTabId: incoming.id };
       }
       if (incoming.id === HALL_OF_FAME_TAB.id) {
         const rosterIdx = state.tabs.findIndex((t) => t.id === ROSTER_TAB.id);
@@ -168,6 +182,23 @@ export function tabReducer(
       const nextClosable = tabs[idx] && !isPinnedId(tabs[idx].id) ? tabs[idx] : null;
       const prevClosable = tabs[idx - 1] && !isPinnedId(tabs[idx - 1].id) ? tabs[idx - 1] : null;
       return { tabs, activeTabId: nextClosable?.id ?? prevClosable?.id ?? ENCOUNTERS_TAB.id };
+    }
+    case "CLOSE_CLOSABLE_TABS": {
+      const isPinnedId = (id: string) =>
+        id === ENCOUNTERS_TAB.id ||
+        id === BOSSES_TAB.id ||
+        id === ROSTER_TAB.id ||
+        (pinHallOfFame && id === HALL_OF_FAME_TAB.id);
+      const keepId = action.keepTabId;
+      const tabs = state.tabs.filter((t) => isPinnedId(t.id) || (keepId !== undefined && t.id === keepId));
+      if (tabs.length === state.tabs.length) return state;
+      const activeStillOpen = tabs.some((t) => t.id === state.activeTabId);
+      return {
+        tabs,
+        activeTabId: activeStillOpen
+          ? state.activeTabId
+          : (keepId && tabs.some((t) => t.id === keepId) ? keepId : ENCOUNTERS_TAB.id),
+      };
     }
     case "RESTORE_STATE":
       return normalizeWorkspaceState(action.state, pinHallOfFame, hallOfFameLabel);
@@ -246,12 +277,20 @@ function actionFromRoute(
   pinHallOfFame: boolean,
   resolveLabel?: (kind: TabKind, slug: string) => string | null,
   replaceActive = false,
+  currentWorkspace?: TabWorkspaceState,
 ): TabAction | null {
   const pinned = PINNED_BY_KIND[kind];
   if (pinned) return kind === "hallOfFame" && !pinHallOfFame ? null : { type: "ACTIVATE_TAB", tabId: pinned.id };
+  if (kind === "new" && currentWorkspace) {
+    const active = currentWorkspace.tabs.find((t) => t.id === currentWorkspace.activeTabId);
+    if (active?.kind === "new") return { type: "ACTIVATE_TAB", tabId: active.id };
+    const existingNew = currentWorkspace.tabs.find((t) => t.kind === "new");
+    if (existingNew) return { type: "ACTIVATE_TAB", tabId: existingNew.id };
+  }
+  const id = kind === "new" ? makeUniqueNewTabId(currentWorkspace?.tabs ?? []) : makeTabId(kind, slug);
   return {
     type: "OPEN_TAB",
-    tab: { id: makeTabId(kind, slug), kind, slug, label: resolveLabel?.(kind, slug) ?? slug },
+    tab: { id, kind, slug, label: resolveLabel?.(kind, slug) ?? slug },
     ...(replaceActive ? { replaceActive: true } : {}),
   };
 }
@@ -315,6 +354,7 @@ export interface TabStoreContextValue {
   openTab: (kind: TabKind, slug: string, label: string, options?: OpenTabOptions) => void;
   activateTab: (tabId: string) => void;
   closeTab: (tabId: string) => void;
+  closeClosableTabs: (keepTabId?: string) => void;
   openRunTab: () => void;
 }
 
@@ -369,7 +409,7 @@ export function TabProvider({
       else if (firstHashPairRef.current !== pairKey) initialHashRef.current = "";
       const decoded = initialHashRef.current ? decodeTabHash(initialHashRef.current) : null;
       if (decoded?.gameId === gameId) {
-        const routeAction = actionFromRoute(decoded.kind, decoded.slug, shouldPin, resolveLabelRef.current);
+        const routeAction = actionFromRoute(decoded.kind, decoded.slug, shouldPin, resolveLabelRef.current, false, restored);
         if (routeAction) restored = tabReducer(restored, routeAction, { pinHallOfFame: shouldPin, hallOfFameLabel: hofLabel });
       }
     }
@@ -417,7 +457,7 @@ export function TabProvider({
       if (!gameId) return;
       const decoded = decodeTabHash(window.location.hash);
       if (decoded?.gameId !== gameId) return;
-      const routeAction = actionFromRoute(decoded.kind, decoded.slug, pinHofRef.current, resolveLabelRef.current, true);
+      const routeAction = actionFromRoute(decoded.kind, decoded.slug, pinHofRef.current, resolveLabelRef.current, true, workspaceRef.current);
       if (routeAction) dispatch(routeAction);
     };
     window.addEventListener("popstate", handlePopState);
@@ -442,7 +482,12 @@ export function TabProvider({
     };
     return {
       openTab: (kind: TabKind, slug: string, label: string, options?: OpenTabOptions): void => {
-        const tab = PINNED_BY_KIND[kind] ?? { id: makeTabId(kind, slug), kind, slug, label };
+        const tab = PINNED_BY_KIND[kind] ?? {
+          id: kind === "new" ? makeUniqueNewTabId(workspaceRef.current.tabs) : makeTabId(kind, slug),
+          kind,
+          slug,
+          label,
+        };
         const triggeredByLongPress = longPressNewTabRef.current;
         longPressNewTabRef.current = false;
         const openInNewTab = Boolean(options?.newTab) || newTabModifierHeldRef.current || triggeredByLongPress;
@@ -456,6 +501,12 @@ export function TabProvider({
       activateTab,
       closeTab: (tabId: string): void => {
         const res = commit({ type: "CLOSE_TAB", tabId });
+        if (res && res[1].activeTabId !== res[0].activeTabId) {
+          syncTabHistory("replace", res[1].tabs.find((t) => t.id === res[1].activeTabId) ?? ENCOUNTERS_TAB, runId, gameId);
+        }
+      },
+      closeClosableTabs: (keepTabId?: string): void => {
+        const res = commit({ type: "CLOSE_CLOSABLE_TABS", keepTabId });
         if (res && res[1].activeTabId !== res[0].activeTabId) {
           syncTabHistory("replace", res[1].tabs.find((t) => t.id === res[1].activeTabId) ?? ENCOUNTERS_TAB, runId, gameId);
         }

@@ -76,6 +76,8 @@ export interface UseSaveMonitorParams {
   pollIntervalMs?: number;
 }
 
+export type SaveReconnectResult = "reconnected" | "cancelled" | "failed";
+
 export interface UseSaveMonitorResult {
   enabled: boolean;
   status: SaveMonitorStatus;
@@ -87,7 +89,7 @@ export interface UseSaveMonitorResult {
   pausedAfterActiveDownload: boolean;
   setEnabled: (next: boolean) => void;
   checkNow: () => Promise<void>;
-  reconnect: () => Promise<void>;
+  reconnect: () => Promise<SaveReconnectResult>;
   resumeWatchingCurrentHandle: () => void;
   pauseAfterActiveDownload: (downloadedFileName: string) => void;
   cancelPendingCandidate: () => void;
@@ -586,7 +588,7 @@ export function useSaveMonitor({
     await runCheck(true);
   }, [runCheck]);
 
-  const reconnect = useCallback(async (): Promise<void> => {
+  const reconnect = useCallback(async (): Promise<SaveReconnectResult> => {
     setErrorMessage(null);
     const revision = lifecycleStore.getRevision(run.id);
     const epoch = ++checkEpochRef.current;
@@ -605,14 +607,14 @@ export function useSaveMonitor({
     // Never follow a failed permission request with a second, unsolicited picker.
     if (!pausedAfterActiveDownload && storedHandleFileName && permissionStatus !== "denied") {
       const restored = await onReconnectStoredHandle();
-      if (latestRef.current.run.id !== run.id) return;
+      if (latestRef.current.run.id !== run.id) return "cancelled";
       if (restored) {
         resume(restored.name);
         void runCheck(true, restored);
-      } else {
-        setPermissionLostMessage("Access wasn’t granted. Reconnect to try again or import manually.");
+        return "reconnected";
       }
-      return;
+      setPermissionLostMessage("Access wasn’t granted. Reconnect to try again or import manually.");
+      return "failed";
     }
 
     let picked: StagedPickedSaveFile | null;
@@ -620,17 +622,17 @@ export function useSaveMonitor({
       picked = await onPickCandidateFile();
     } catch (err) {
       if (!stale()) setErrorMessage(pickerFailureMessage(err));
-      return;
+      return "failed";
     }
-    if (!picked || stale()) return;
+    if (!picked || stale()) return "cancelled";
     try {
       const mod = (saveModRef.current ??= await import("../data/save"));
-      if (stale()) return;
+      if (stale()) return "cancelled";
       const sizeError = mod.getSaveFileSizeError(picked.file.size, picked.fileName);
       if (sizeError) throw new Error(sizeError);
       const bytes = new Uint8Array(await picked.file.arrayBuffer());
       const sha256 = await computeSha256Hex(bytes);
-      if (stale()) return;
+      if (stale()) return "cancelled";
       const parsed = mod.parseSaveBuffer(toExactArrayBuffer(bytes), picked.fileName);
       const current = lifecycleStore.getAcceptedSave(run.id);
       const matches = (current?.sha256 ?? run.lastSave?.hash) === sha256 &&
@@ -643,7 +645,7 @@ export function useSaveMonitor({
             await computeSha256Hex(new Uint8Array(await fresh.arrayBuffer())) !== sha256) {
           throw new Error("The file changed while linking. Choose it again to review the latest save.");
         }
-        if (stale() || latestRef.current.hasEditorDraft) return;
+        if (stale() || latestRef.current.hasEditorDraft) return "cancelled";
         if (!current) {
           latestRef.current.onCommitAutoSync({
             fileName, bytes, sha256, parsed, handle, updatedRun: null, summaryLabel: null,
@@ -651,13 +653,15 @@ export function useSaveMonitor({
         }
         onCommitLinkedHandle(handle);
         resume(fileName);
-        return;
+        return "reconnected";
       }
       latestRef.current.onOpenImportWithCandidate({
         fileName, bytes, sha256, parsed, handle, baseRevision: revision,
       });
+      return "reconnected";
     } catch (err) {
       if (!stale()) setErrorMessage(err instanceof Error ? err.message : "Could not read this save.");
+      return "failed";
     }
   }, [
     lifecycleStore, linkedHandle, onCommitLinkedHandle, onPickCandidateFile, onReconnectStoredHandle,

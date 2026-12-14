@@ -972,10 +972,9 @@ describe("SaveEditorWorkspace linked write interactions", () => {
     const onWriteLinkedFile = vi.fn(() => writeDeferred.promise);
     const onCommitEditorSave = vi.fn();
 
-    const { openExportDialog } = await mountWorkspace({
-      onPickNativeCandidate,
-      onWriteLinkedFile,
-      onCommitEditorSave,
+    const baseProps: SaveEditorWorkspaceProps = {
+      bundle: yellowBundle,
+      dexIndex: yellowDex,
       run: {
         ...testRun,
         lastSave: {
@@ -992,19 +991,54 @@ describe("SaveEditorWorkspace linked write interactions", () => {
           pcBoxesComplete: true,
         },
       },
-    });
+      acceptedSave: null,
+      levelCap: null,
+      levelCapTrainerName: null,
+      canUseNativePicker: true,
+      canWriteLinkedFile: true,
+      linkedFileName: "yellow.sav",
+      onPickNativeCandidate,
+      onDropSaveCandidate: vi.fn(async () => null),
+      onReadLinkedFile: vi.fn(async () => null),
+      onWriteLinkedFile,
+      onCommitEditorSave,
+      onOpenTab: vi.fn(),
+    };
+
+    const renderWith = (nextProps: SaveEditorWorkspaceProps) => {
+      act(() => {
+        root.render(
+          <SettingsProvider>
+            <SaveEditorWorkspace {...nextProps} />
+          </SettingsProvider>,
+        );
+      });
+    };
+
+    renderWith(baseProps);
+    await flushAsync();
 
     act(() => {
-      findButton(container, "Switch File")?.click();
+      findButton(container, "Choose Save File")?.click();
     });
     expect(onPickNativeCandidate).toHaveBeenCalledTimes(1);
 
-    const dialog = openExportDialog();
+    renderWith({ ...baseProps, acceptedSave: makeAcceptedSave() });
+    await flushAsync();
+    expect(findButton(container, "Switch File")).toBeUndefined();
+
+    const exportBtn = findButton(container, "Export .sav");
+    expect(exportBtn).toBeDefined();
     act(() => {
-      findEmulatorCheckbox(dialog)?.click();
+      exportBtn?.click();
+    });
+    const dialog = document.body.querySelector<HTMLDivElement>('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    act(() => {
+      findEmulatorCheckbox(dialog!)?.click();
     });
     act(() => {
-      findButton(dialog, "Write to Linked File")?.click();
+      findButton(dialog!, "Write to Linked File")?.click();
     });
     expect(onWriteLinkedFile).toHaveBeenCalledTimes(1);
 

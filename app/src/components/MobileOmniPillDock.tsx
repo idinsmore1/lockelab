@@ -202,7 +202,7 @@ export function MobileOmniPillDock({
               disabled={!prevDestination}
               onClick={() => prevDestination && onNavigate(prevDestination, "prev")}
               aria-label={prevDestination ? `Previous: ${prevDestination.label}` : "No previous view"}
-              className="max-w-[54px] shrink-0 cursor-pointer truncate text-left text-[11px] font-medium text-slate-400 transition hover:text-slate-600 disabled:cursor-default disabled:opacity-0"
+              className="min-w-0 flex-1 cursor-pointer truncate text-left text-[11px] font-medium text-slate-400 transition hover:text-slate-600 disabled:cursor-default disabled:opacity-0"
             >
               {prevDestination?.label ?? ""}
             </button>
@@ -211,7 +211,7 @@ export function MobileOmniPillDock({
               type="button"
               onClick={onOpenGrid}
               aria-label={`Active view ${activeDestination.label}, ${activeIndex + 1} of ${destinations.length}. Tap or swipe up for tab deck`}
-              className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 pt-0.5 focus:outline-none"
+              className="flex min-w-0 max-w-[54%] shrink-0 cursor-pointer items-center justify-center gap-1.5 pt-0.5 focus:outline-none"
             >
               <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${getGroupToneClass(activeGroup)}`}>
                 {renderDestinationIcon(activeDestination, "h-3.5 w-3.5 shrink-0")}
@@ -220,24 +220,26 @@ export function MobileOmniPillDock({
             </button>
 
             {canCloseActive && activeDestination.kind === "tab" ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCloseTab(activeDestination.tab.id);
-                }}
-                aria-label={`Close ${activeDestination.label} tab`}
-                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <div className="flex min-w-0 flex-1 justify-end">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCloseTab(activeDestination.tab.id);
+                  }}
+                  aria-label={`Close ${activeDestination.label} tab`}
+                  className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 active:scale-95"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             ) : (
               <button
                 type="button"
                 disabled={!nextDestination}
                 onClick={() => nextDestination && onNavigate(nextDestination, "next")}
                 aria-label={nextDestination ? `Next: ${nextDestination.label}` : "No next view"}
-                className="max-w-[54px] shrink-0 cursor-pointer truncate text-right text-[11px] font-medium text-slate-400 transition hover:text-slate-600 disabled:cursor-default disabled:opacity-0"
+                className="min-w-0 flex-1 cursor-pointer truncate text-right text-[11px] font-medium text-slate-400 transition hover:text-slate-600 disabled:cursor-default disabled:opacity-0"
               >
                 {nextDestination?.label ?? ""}
               </button>
