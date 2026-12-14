@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
 import { useSettingsStore } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
@@ -10,9 +10,10 @@ export interface TabBarProps {
   onActivate: (tabId: string) => void;
   onClose: (tabId: string) => void;
   onOpenSearch: () => void;
+  rightSlot?: ReactNode;
 }
 
-export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }: TabBarProps): ReactElement {
+export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -32,13 +33,15 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
         return;
       }
       const cRect = container.getBoundingClientRect();
+      const navRect = navRef.current?.getBoundingClientRect();
       const tRect = activeEl.getBoundingClientRect();
       if (cRect.width === 0 || tRect.width === 0) {
         setActiveSpan(null);
         return;
       }
-      const left = Math.max(0, Math.min(cRect.width, tRect.left - cRect.left));
-      const right = Math.max(left, Math.min(cRect.width, tRect.right - cRect.left));
+      const maxRight = navRect ? Math.min(cRect.width, navRect.right - cRect.left) : cRect.width;
+      const left = Math.max(0, Math.min(maxRight, tRect.left - cRect.left));
+      const right = Math.max(left, Math.min(maxRight, tRect.right - cRect.left));
       setActiveSpan((prev) => (prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.right - right) < 0.5 ? prev : { left, right }));
     };
 
@@ -82,13 +85,14 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
       ) : (
         <div aria-hidden="true" className="ce-tabbar-elevated pointer-events-none absolute inset-0 border-b border-slate-300" />
       )}
-      <nav
-        ref={navRef}
-        aria-label="Workspace tabs"
-        className={`relative z-10 flex items-end gap-1 overflow-x-auto overscroll-x-contain no-scrollbar px-4 ${
-          isCompact ? "pt-1" : "pt-1.5"
-        }`}
-      >
+      <div className="relative z-10 flex items-end">
+        <nav
+          ref={navRef}
+          aria-label="Workspace tabs"
+          className={`flex min-w-0 flex-1 items-end gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar ${
+            rightSlot ? "pl-4 pr-2" : "px-4"
+          } ${isCompact ? "pt-1" : "pt-1.5"}`}
+        >
         {tabs.map((tab) => {
           const isActive = tab.id === activeTabId;
           const canClose = !isPinnedTab(tab.kind);
@@ -164,7 +168,18 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch }:
             <span>Close other tabs</span>
           </button>
         )}
-      </nav>
+        </nav>
+
+        {rightSlot && (
+          <div
+            className={`flex shrink-0 items-center border-l border-slate-300/60 pl-2.5 pr-4 ${
+              isCompact ? "py-1" : "py-1.5"
+            }`}
+          >
+            {rightSlot}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

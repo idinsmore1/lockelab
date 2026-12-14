@@ -7,7 +7,7 @@ import { SettingsProvider } from "../state/settingsStore";
 import type { RunState } from "../types/run";
 import { SaveEditorWorkspace } from "./SaveEditorWorkspace";
 import { SaveImportModal } from "./SaveImportModal";
-import { SaveMonitorBar } from "./SaveMonitorBar";
+import { isSaveMonitorAttentionStatus, SaveMonitorBar, SaveMonitorPill } from "./SaveMonitorBar";
 
 const platinumBundle = loadTestBundle("platinum");
 const platinumDex = buildDerivedDexIndex(platinumBundle);
@@ -190,5 +190,100 @@ describe("SaveMonitorBar and picker guide UI", () => {
     );
     expect(editorHtml).toContain("Choose Save File");
     expect(editorHtml).toContain("Where’s my save file?");
+  });
+
+  it("hides the Auto-sync toggle until a save file is linked and renders SaveMonitorPill", () => {
+    const unlinkedBarHtml = renderToStaticMarkup(
+      <SaveMonitorBar
+        enabled={false}
+        status="off"
+        statusDetail="Automatic save watching is off for this run."
+        canUseNativePicker
+        linkedFileName={null}
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(unlinkedBarHtml).toContain("Link Save File");
+    expect(unlinkedBarHtml).not.toContain('aria-label="Auto-sync"');
+
+    const linkedBarHtml = renderToStaticMarkup(
+      <SaveMonitorBar
+        enabled
+        status="watching"
+        statusDetail="Watching for changes."
+        canUseNativePicker
+        linkedFileName="platinum.sav"
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(linkedBarHtml).toContain('aria-label="Auto-sync"');
+    expect(linkedBarHtml).toContain("platinum.sav");
+
+    const unlinkedPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        enabled={false}
+        status="off"
+        statusDetail="Automatic save watching is off for this run."
+        canUseNativePicker
+        linkedFileName={null}
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(unlinkedPillHtml).toContain("Link Save File");
+
+    const watchingPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        enabled
+        status="watching"
+        statusDetail="Watching for changes."
+        canUseNativePicker
+        linkedFileName="platinum.sav"
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(watchingPillHtml).toContain("Watching");
+    expect(watchingPillHtml).toContain("platinum.sav");
+
+    expect(isSaveMonitorAttentionStatus("off")).toBe(false);
+    expect(isSaveMonitorAttentionStatus("watching")).toBe(false);
+    expect(isSaveMonitorAttentionStatus("paused_review")).toBe(true);
+    expect(isSaveMonitorAttentionStatus("paused_reconnect")).toBe(true);
+    expect(isSaveMonitorAttentionStatus("error")).toBe(true);
   });
 });

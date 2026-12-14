@@ -1,6 +1,7 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   AlertTriangle,
+  ChevronDown,
   Download,
   Eye,
   FileUp,
@@ -25,6 +26,7 @@ export interface SaveMonitorBarProps {
   pausedAfterActiveDownload: boolean;
   pendingCandidate: PendingMonitorCandidate | null;
   isCompact?: boolean;
+  className?: string;
   onToggleEnabled: (next: boolean) => void;
   onCheckNow: () => void;
   onReconnect: () => void;
@@ -35,6 +37,18 @@ export interface SaveMonitorBarProps {
   onCancelPending: () => void;
   onDownloadDraftCopy?: () => void;
   onDiscardDraftAndLoadIncoming?: () => void;
+}
+
+const ATTENTION_STATUSES = new Set<SaveMonitorStatus>([
+  "paused_review",
+  "paused_permission",
+  "paused_reconnect",
+  "paused_draft",
+  "error",
+]);
+
+export function isSaveMonitorAttentionStatus(status: SaveMonitorStatus): boolean {
+  return ATTENTION_STATUSES.has(status);
 }
 
 const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; label: string }> = {
@@ -95,48 +109,281 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
   },
 };
 
-export function SaveMonitorBar({
-  enabled,
-  status,
-  statusDetail,
-  canUseNativePicker,
-  linkedFileName,
-  pausedAfterActiveDownload,
-  pendingCandidate,
-  isCompact = false,
-  onToggleEnabled,
-  onCheckNow,
-  onReconnect,
-  onResumePreviousFile,
-  onOpenManualImport,
-  onUnlink,
-  onOpenPendingReview,
-  onCancelPending,
-  onDownloadDraftCopy,
-  onDiscardDraftAndLoadIncoming,
-}: SaveMonitorBarProps): ReactElement {
+function renderStatusIndicator(status: SaveMonitorStatus, dotClass: string): ReactNode {
+  if (status === "error") {
+    return <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-600" aria-hidden="true" />;
+  }
+  if (status === "paused_draft" || status === "paused_permission" || status === "paused_reconnect") {
+    return <PauseCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />;
+  }
+  if (status === "paused_review") {
+    return <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />;
+  }
+  return <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />;
+}
+
+function renderActionButtons(
+  props: SaveMonitorBarProps,
+  options?: { afterAction?: () => void; alwaysShowUnlinkLabel?: boolean },
+): ReactNode {
+  const {
+    status,
+    canUseNativePicker,
+    linkedFileName,
+    pausedAfterActiveDownload,
+    pendingCandidate,
+    onCheckNow,
+    onReconnect,
+    onResumePreviousFile,
+    onOpenManualImport,
+    onUnlink,
+    onOpenPendingReview,
+    onCancelPending,
+  } = props;
+  const wrap = (fn: () => void) => () => {
+    fn();
+    options?.afterAction?.();
+  };
+
+  return (
+    <>
+      {status === "paused_review" && pendingCandidate && (
+        <>
+          <button
+            type="button"
+            onClick={wrap(onOpenPendingReview)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+          >
+            <Eye className="h-3 w-3" aria-hidden="true" />
+            <span>Review Changes</span>
+          </button>
+          <button
+            type="button"
+            onClick={wrap(onCancelPending)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 ${FOCUS_RING}`}
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+            <span>Cancel</span>
+          </button>
+        </>
+      )}
+
+      {(status === "paused_permission" || status === "paused_reconnect") && canUseNativePicker && (
+        <>
+          <button
+            type="button"
+            onClick={wrap(onReconnect)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+          >
+            <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            <span>{pausedAfterActiveDownload ? "Link New Copy" : "Reconnect"}</span>
+          </button>
+          {pausedAfterActiveDownload && linkedFileName && (
+            <button
+              type="button"
+              onClick={wrap(onResumePreviousFile)}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-900 transition hover:bg-amber-50 ${FOCUS_RING}`}
+            >
+              <span>Follow {linkedFileName}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={wrap(onOpenManualImport)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 ${FOCUS_RING}`}
+          >
+            <FileUp className="h-3 w-3" aria-hidden="true" />
+            <span>Import Manually</span>
+          </button>
+        </>
+      )}
+
+      {canUseNativePicker && !linkedFileName && ["paused_no_file", "off", "error"].includes(status) && (
+        <button
+          type="button"
+          onClick={wrap(onReconnect)}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
+        >
+          <FileUp className="h-3 w-3" aria-hidden="true" />
+          <span>Link Save File</span>
+        </button>
+      )}
+
+      {(status === "watching" || status === "error") && linkedFileName && (
+        <button
+          type="button"
+          onClick={wrap(onCheckNow)}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white ${FOCUS_RING}`}
+        >
+          <RefreshCw className="h-3 w-3" aria-hidden="true" />
+          <span>Check Now</span>
+        </button>
+      )}
+
+      {status === "error" && (
+        <button
+          type="button"
+          onClick={wrap(onOpenManualImport)}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-medium text-red-800 transition hover:bg-red-50 ${FOCUS_RING}`}
+        >
+          <FileUp className="h-3 w-3" aria-hidden="true" />
+          <span>Import Manually</span>
+        </button>
+      )}
+
+      {linkedFileName && (
+        <button
+          type="button"
+          onClick={wrap(onUnlink)}
+          title={`Unlink ${linkedFileName} from this run`}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/80 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
+        >
+          <Link2Off className="h-3 w-3" aria-hidden="true" />
+          <span className={options?.alwaysShowUnlinkLabel ? "" : "hidden sm:inline"}>Unlink</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+function renderAutoSyncToggle(props: SaveMonitorBarProps): ReactNode {
+  const { enabled, status, canUseNativePicker, linkedFileName, onToggleEnabled, onReconnect, onCheckNow } = props;
+  if (!canUseNativePicker || !linkedFileName) return null;
+  const needsReconnect = status === "paused_permission" || status === "paused_reconnect";
+
+  return (
+    <label className="inline-flex items-center gap-1.5 pl-1 text-[11px] font-medium text-slate-700 select-none">
+      <span>Auto-sync</span>
+      <ToggleSwitch
+        ariaLabel="Auto-sync"
+        checked={enabled && !needsReconnect && status !== "error"}
+        onChange={(next) => {
+          if (next && needsReconnect) onReconnect();
+          else if (next && status === "error") onCheckNow();
+          else onToggleEnabled(next);
+        }}
+      />
+    </label>
+  );
+}
+
+export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
+  const { status, statusDetail, canUseNativePicker, linkedFileName } = props;
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const style = STATUS_STYLE[status];
-  const needsLink = !linkedFileName || status === "paused_permission" || status === "paused_reconnect";
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const pillLabel =
+    !linkedFileName && canUseNativePicker && (status === "off" || status === "paused_no_file")
+      ? "Link Save File"
+      : status === "watching"
+        ? "Watching"
+        : style.label;
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label="Local save file monitoring"
+        title={statusDetail ?? style.label}
+        className={`inline-flex h-7 max-w-[240px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition hover:brightness-95 ${style.badge} ${FOCUS_RING}`}
+      >
+        {renderStatusIndicator(status, style.dot)}
+        <span className="truncate">{pillLabel}</span>
+        {linkedFileName && (
+          <span className="max-w-[92px] truncate font-mono text-[10px] font-medium opacity-75">
+            {linkedFileName}
+          </span>
+        )}
+        <ChevronDown
+          className={`h-3 w-3 shrink-0 opacity-65 transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Save file monitoring controls"
+          className="absolute top-[calc(100%+6px)] right-0 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-lg"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">
+              {renderStatusIndicator(status, style.dot)}
+              <span className="truncate">{style.label}</span>
+            </span>
+            {renderAutoSyncToggle(props)}
+          </div>
+
+          {linkedFileName && (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <HardDrive className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <span className="truncate">{linkedFileName}</span>
+              </span>
+              <span className="shrink-0 font-sans text-[10px] font-medium text-slate-500">Linked</span>
+            </div>
+          )}
+
+          {statusDetail && (
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-600">{statusDetail}</p>
+          )}
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {renderActionButtons(props, { afterAction: () => setOpen(false), alwaysShowUnlinkLabel: true })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
+  const {
+    status,
+    statusDetail,
+    linkedFileName,
+    pendingCandidate,
+    isCompact = false,
+    className = "",
+    onCancelPending,
+    onDownloadDraftCopy,
+    onDiscardDraftAndLoadIncoming,
+  } = props;
+  const style = STATUS_STYLE[status];
 
   return (
     <section
       aria-label="Local save file monitoring"
       className={`rounded-xl border transition ${style.badge} ${
         isCompact ? "mb-3 px-3 py-2" : "mb-4 px-3.5 py-2.5"
-      }`}
+      } ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold">
-            {status === "error" ? (
-              <AlertTriangle className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
-            ) : status === "paused_draft" || status === "paused_permission" || status === "paused_reconnect" ? (
-              <PauseCircle className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-            ) : status === "paused_review" ? (
-              <ShieldAlert className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-            ) : (
-              <span className={`h-2 w-2 rounded-full ${style.dot}`} aria-hidden="true" />
-            )}
+            {renderStatusIndicator(status, style.dot)}
             <span>{style.label}</span>
           </span>
 
@@ -155,116 +402,8 @@ export function SaveMonitorBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {status === "paused_review" && pendingCandidate && (
-            <>
-              <button
-                type="button"
-                onClick={onOpenPendingReview}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-              >
-                <Eye className="h-3 w-3" aria-hidden="true" />
-                <span>Review Changes</span>
-              </button>
-              <button
-                type="button"
-                onClick={onCancelPending}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 ${FOCUS_RING}`}
-              >
-                <X className="h-3 w-3" aria-hidden="true" />
-                <span>Cancel</span>
-              </button>
-            </>
-          )}
-
-          {(status === "paused_permission" || status === "paused_reconnect") && canUseNativePicker && (
-            <>
-              <button
-                type="button"
-                onClick={onReconnect}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-              >
-                <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                <span>{pausedAfterActiveDownload ? "Link New Copy" : "Reconnect"}</span>
-              </button>
-              {pausedAfterActiveDownload && linkedFileName && (
-                <button
-                  type="button"
-                  onClick={onResumePreviousFile}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-900 transition hover:bg-amber-50 ${FOCUS_RING}`}
-                >
-                  <span>Follow {linkedFileName}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onOpenManualImport}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 ${FOCUS_RING}`}
-              >
-                <FileUp className="h-3 w-3" aria-hidden="true" />
-                <span>Import Manually</span>
-              </button>
-            </>
-          )}
-
-          {canUseNativePicker && !linkedFileName && ["paused_no_file", "off", "error"].includes(status) && (
-            <button
-              type="button"
-              onClick={onReconnect}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-            >
-              <FileUp className="h-3 w-3" aria-hidden="true" />
-              <span>Link Save File</span>
-            </button>
-          )}
-
-          {(status === "watching" || status === "error") && linkedFileName && (
-            <button
-              type="button"
-              onClick={onCheckNow}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white ${FOCUS_RING}`}
-            >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              <span>Check Now</span>
-            </button>
-          )}
-
-          {status === "error" && (
-            <button
-              type="button"
-              onClick={onOpenManualImport}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-medium text-red-800 transition hover:bg-red-50 ${FOCUS_RING}`}
-            >
-              <FileUp className="h-3 w-3" aria-hidden="true" />
-              <span>Import Manually</span>
-            </button>
-          )}
-
-          {linkedFileName && (
-            <button
-              type="button"
-              onClick={onUnlink}
-              title={`Unlink ${linkedFileName} from this run`}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/80 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
-            >
-              <Link2Off className="h-3 w-3" aria-hidden="true" />
-              <span className="hidden sm:inline">Unlink</span>
-            </button>
-          )}
-
-          {canUseNativePicker && (
-            <label className="inline-flex items-center gap-1.5 pl-1 text-[11px] font-medium text-slate-700 select-none">
-              <span>Auto-sync</span>
-              <ToggleSwitch
-                ariaLabel="Auto-sync"
-                checked={enabled && !needsLink && status !== "error"}
-                onChange={(next) => {
-                  if (next && needsLink) onReconnect();
-                  else if (next && status === "error") onCheckNow();
-                  else onToggleEnabled(next);
-                }}
-              />
-            </label>
-          )}
+          {renderActionButtons(props)}
+          {renderAutoSyncToggle(props)}
         </div>
       </div>
 

@@ -11,7 +11,7 @@ import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
 import type { EditorCommitPayload, EditorDraftController } from "./components/SaveEditorWorkspace";
 import type { AcceptedImportPayload, StagedImportCandidate } from "./components/SaveImportModal";
-import { SaveMonitorBar } from "./components/SaveMonitorBar";
+import { isSaveMonitorAttentionStatus, SaveMonitorBar, SaveMonitorPill } from "./components/SaveMonitorBar";
 import { TabBar } from "./components/TabBar";
 import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
@@ -708,6 +708,29 @@ function WorkspaceShell({
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
   const mainPad = `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
+  const showSaveMonitor = Boolean(
+    canUseNativePicker || saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate || saveMonitor.status !== "off",
+  );
+  const saveMonitorProps = {
+    enabled: saveMonitor.enabled,
+    status: saveMonitor.status,
+    statusDetail: saveMonitor.statusDetail,
+    canUseNativePicker,
+    linkedFileName,
+    pausedAfterActiveDownload: saveMonitor.pausedAfterActiveDownload,
+    pendingCandidate: saveMonitor.pendingCandidate,
+    isCompact,
+    onToggleEnabled: saveMonitor.setEnabled,
+    onCheckNow: () => void saveMonitor.checkNow(),
+    onReconnect: () => void saveMonitor.reconnect(),
+    onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
+    onOpenManualImport: () => setOverlay({ kind: "saveImport", manualOnly: true }),
+    onUnlink: clearLinkedSaveFile,
+    onOpenPendingReview: saveMonitor.openPendingReview,
+    onCancelPending: saveMonitor.cancelPendingCandidate,
+    onDownloadDraftCopy: handleDownloadDraftCopy,
+    onDiscardDraftAndLoadIncoming: handleDiscardDraftAndLoadIncoming,
+  };
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col">
@@ -727,7 +750,14 @@ function WorkspaceShell({
         />
 
         {workspaceMode === "tracker" && (
-          <TabBar tabs={tabs} activeTabId={activeTabId} onActivate={activateTab} onClose={closeTab} onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }} />
+          <TabBar
+            tabs={tabs}
+            activeTabId={activeTabId}
+            onActivate={activateTab}
+            onClose={closeTab}
+            onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }}
+            rightSlot={showSaveMonitor ? <SaveMonitorPill {...saveMonitorProps} /> : undefined}
+          />
         )}
       </div>
       <div aria-hidden="true" className="pt-safe shrink-0 border-b border-transparent md:hidden">
@@ -773,26 +803,10 @@ function WorkspaceShell({
                     linkedSaveFileName={linkedFileName}
                     onUpdateRules={setRules}
                   />
-                  {(canUseNativePicker || saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate || saveMonitor.status !== "off") && (
+                  {showSaveMonitor && (
                     <SaveMonitorBar
-                      enabled={saveMonitor.enabled}
-                      status={saveMonitor.status}
-                      statusDetail={saveMonitor.statusDetail}
-                      canUseNativePicker={canUseNativePicker}
-                      linkedFileName={linkedFileName}
-                      pausedAfterActiveDownload={saveMonitor.pausedAfterActiveDownload}
-                      pendingCandidate={saveMonitor.pendingCandidate}
-                      isCompact={isCompact}
-                      onToggleEnabled={saveMonitor.setEnabled}
-                      onCheckNow={() => void saveMonitor.checkNow()}
-                      onReconnect={() => void saveMonitor.reconnect()}
-                      onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
-                      onOpenManualImport={() => setOverlay({ kind: "saveImport", manualOnly: true })}
-                      onUnlink={clearLinkedSaveFile}
-                      onOpenPendingReview={saveMonitor.openPendingReview}
-                      onCancelPending={saveMonitor.cancelPendingCandidate}
-                      onDownloadDraftCopy={handleDownloadDraftCopy}
-                      onDiscardDraftAndLoadIncoming={handleDiscardDraftAndLoadIncoming}
+                      {...saveMonitorProps}
+                      className={isSaveMonitorAttentionStatus(saveMonitor.status) ? "" : "md:hidden"}
                     />
                   )}
                 </>
@@ -823,26 +837,7 @@ function WorkspaceShell({
               <ErrorBoundary name="save editor" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The save editor" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading save editor…" />}>
                 {(saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate) && (
-                  <SaveMonitorBar
-                    enabled={saveMonitor.enabled}
-                    status={saveMonitor.status}
-                    statusDetail={saveMonitor.statusDetail}
-                    canUseNativePicker={canUseNativePicker}
-                    linkedFileName={linkedFileName}
-                    pausedAfterActiveDownload={saveMonitor.pausedAfterActiveDownload}
-                    pendingCandidate={saveMonitor.pendingCandidate}
-                    isCompact={isCompact}
-                    onToggleEnabled={saveMonitor.setEnabled}
-                    onCheckNow={() => void saveMonitor.checkNow()}
-                    onReconnect={() => void saveMonitor.reconnect()}
-                    onResumePreviousFile={saveMonitor.resumeWatchingCurrentHandle}
-                    onOpenManualImport={() => setOverlay({ kind: "saveImport", manualOnly: true })}
-                    onUnlink={clearLinkedSaveFile}
-                    onOpenPendingReview={saveMonitor.openPendingReview}
-                    onCancelPending={saveMonitor.cancelPendingCandidate}
-                    onDownloadDraftCopy={handleDownloadDraftCopy}
-                    onDiscardDraftAndLoadIncoming={handleDiscardDraftAndLoadIncoming}
-                  />
+                  <SaveMonitorBar {...saveMonitorProps} />
                 )}
                 <SaveEditorWorkspace
                   bundle={bundle}
