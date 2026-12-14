@@ -140,7 +140,9 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     assert.equal(await evaluate(`${toggle}?.getAttribute("aria-checked")`), "true");
     await click("Unlink", controls + " button");
     await cdp.send("Page.reload", {}, sessionId);
-    await Bun.sleep(400);
+    // Wait for the restored status before opening its menu: a status change while
+    // the menu is open re-renders the pill and closes it.
+    await waitFor(`${pill}?.previousElementSibling?.title.includes("reconnect")`, "Reconnect status after reload");
     await openMonitor();
     await waitFor(`document.querySelector('${controls}')?.innerText.includes("reconnect")`, "Unlinked after reload");
     assert.equal(await evaluate(toggle), null);
