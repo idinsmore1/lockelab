@@ -13,6 +13,7 @@ export interface CloudState {
   conflicts: { id: string; remoteRevision?: number | null; local?: RunState | null; remote?: RunState | null }[];
   enable: (ids: string[]) => void;
   disable: (id: string) => void;
+  removeFromCloud?: (id: string) => Promise<boolean>;
   resolve: (id: string, choice: "local" | "remote" | "copy") => void;
   restore: (id: string) => void;
   purge: (id: string) => void;

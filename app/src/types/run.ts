@@ -103,6 +103,7 @@ export interface TrainerProgress {
   notes?: string;
   teamLocationIds?: string[];
   mvpLocationId?: string | null;
+  fallenLocationIds?: string[];
   beatenAt?: string;
 }
 
@@ -125,6 +126,36 @@ export interface HallOfFameRecord {
   team: HallOfFameMember[];
 }
 
+export type EndedRunOutcome = "whiteout" | "abandoned";
+export type EndedRunCauseType = "trainer" | "wild" | "abandoned";
+
+export interface EndedRunMember {
+  locationId: string;
+  pokemonSlug: string;
+  nickname: string;
+  level: number | null;
+  faintedInFinalBattle: boolean;
+  ability?: string | null;
+  nature?: string | null;
+  heldItem?: string | null;
+  moves?: string[];
+}
+
+export interface EndedRunRecord {
+  outcome: EndedRunOutcome;
+  endedAt: string;
+  causeType: EndedRunCauseType;
+  trainerId?: string | null;
+  trainerName?: string;
+  killerPokemon?: string;
+  killerMove?: string;
+  locationId?: string | null;
+  locationName?: string;
+  reason?: string;
+  notes?: string;
+  team: EndedRunMember[];
+}
+
 export interface CustomLocation {
   id: string;
   name: string;
@@ -135,6 +166,8 @@ export interface RunState {
   name: string;
   gameId: string;
   createdAt: string;
+  /** Attempt counter for this game (defaults to 1 when omitted). */
+  attemptNumber?: number;
   /** Schema version for in-place migrations (undefined / 1 = legacy, 2 = Phase 2 sync metadata). */
   schemaVersion?: number;
   rules: string[];
@@ -144,10 +177,22 @@ export interface RunState {
   customLocations?: CustomLocation[];
   partyOrder?: string[];
   hallOfFame?: HallOfFameRecord;
+  /** Archived outcome when a run ends via whiteout or manual abandonment. */
+  endedRun?: EndedRunRecord;
   /** Remembered player-confirmed save identity → encounter mappings, keyed by saveIdentity. */
   confirmedSaveMatches?: Record<string, ConfirmedSaveMatch>;
   /** Fingerprint and progress signals of the last accepted save file for this run. */
   lastSave?: AcceptedSaveFingerprint;
+}
+
+export function getRunAttemptNumber(run: Pick<RunState, "attemptNumber">): number {
+  return typeof run.attemptNumber === "number" && Number.isInteger(run.attemptNumber) && run.attemptNumber >= 1
+    ? run.attemptNumber
+    : 1;
+}
+
+export function isArchivedRun(run: Pick<RunState, "hallOfFame" | "endedRun">): boolean {
+  return Boolean(run.hallOfFame || run.endedRun);
 }
 
 export interface PersistedRunsV1 {

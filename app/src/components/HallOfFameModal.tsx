@@ -270,7 +270,7 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
             />
           </div>
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">Stats Export Options (<code className="font-mono text-[11px]">lockelab-winning-run/v1</code>)</div>
+            <div className="text-xs font-semibold text-slate-700">Stats Export Options (<code className="font-mono text-[11px]">lockelab-run-summary/v1</code>)</div>
             <div className="space-y-1.5 text-xs text-slate-600">
               {EXPORT_TOGGLES.map(({ key, label }) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2">

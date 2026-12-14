@@ -9430,7 +9430,8 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [partner-rival-chimchar]
-name = "PARTNER Rival (Chimchar)"
+name = "Barry (Chimchar) (Partner)"
+trainer_class = "Rival"
 
 [[partner-rival-chimchar.party]]
 pokemon_id = "munchlax"
@@ -9491,7 +9492,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 52, attack = 0, defense = 52, sp_atk = 124, sp_def = 52, speed = 164 }
 
 [partner-rival-piplup]
-name = "PARTNER Rival (Piplup)"
+name = "Barry (Piplup) (Partner)"
+trainer_class = "Rival"
 
 [[partner-rival-piplup.party]]
 pokemon_id = "munchlax"
@@ -9552,7 +9554,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 164, attack = 52, defense = 52, sp_atk = 52, sp_def = 124, speed = 0 }
 
 [partner-rival-turtwig]
-name = "PARTNER Rival (Turtwig)"
+name = "Barry (Turtwig) (Partner)"
+trainer_class = "Rival"
 
 [[partner-rival-turtwig.party]]
 pokemon_id = "munchlax"
@@ -11055,7 +11058,8 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [postgame-rival-2-chimchar]
-name = "Postgame Rival 2 (Chimchar)"
+name = "Barry (Chimchar) (Rematch 2)"
+trainer_class = "Rival"
 
 [[postgame-rival-2-chimchar.party]]
 pokemon_id = "staraptor"
@@ -11116,7 +11120,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 52, attack = 0, defense = 52, sp_atk = 188, sp_def = 52, speed = 164 }
 
 [postgame-rival-2-piplup]
-name = "Postgame Rival 2 (Piplup)"
+name = "Barry (Piplup) (Rematch 2)"
+trainer_class = "Rival"
 
 [[postgame-rival-2-piplup.party]]
 pokemon_id = "staraptor"
@@ -11177,7 +11182,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 164, attack = 116, defense = 52, sp_atk = 52, sp_def = 124, speed = 0 }
 
 [postgame-rival-2-turtwig]
-name = "Postgame Rival 2 (Turtwig)"
+name = "Barry (Turtwig) (Rematch 2)"
+trainer_class = "Rival"
 
 [[postgame-rival-2-turtwig.party]]
 pokemon_id = "staraptor"
@@ -11238,7 +11244,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 52, attack = 188, defense = 52, sp_atk = 0, sp_def = 52, speed = 164 }
 
 [postgame-rival-chimchar]
-name = "Postgame Rival (Chimchar)"
+name = "Barry (Chimchar) (Post-Game)"
+trainer_class = "Rival"
 
 [[postgame-rival-chimchar.party]]
 pokemon_id = "staraptor"
@@ -11299,7 +11306,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 52, attack = 0, defense = 52, sp_atk = 188, sp_def = 52, speed = 164 }
 
 [postgame-rival-piplup]
-name = "Postgame Rival (Piplup)"
+name = "Barry (Piplup) (Post-Game)"
+trainer_class = "Rival"
 
 [[postgame-rival-piplup.party]]
 pokemon_id = "staraptor"
@@ -11360,7 +11368,8 @@ ivs = { hp = 11, attack = 11, defense = 11, sp_atk = 11, sp_def = 11, speed = 11
 evs = { hp = 164, attack = 116, defense = 52, sp_atk = 52, sp_def = 124, speed = 0 }
 
 [postgame-rival-turtwig]
-name = "Postgame Rival (Turtwig)"
+name = "Barry (Turtwig) (Post-Game)"
+trainer_class = "Rival"
 
 [[postgame-rival-turtwig.party]]
 pokemon_id = "staraptor"

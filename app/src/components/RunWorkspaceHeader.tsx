@@ -1,5 +1,5 @@
 import { useMemo, type ReactElement } from "react";
-import { ChevronRight, FileUp, RefreshCw } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   formatTrainerDisplayName,
   type ActiveLevelCapInfo,
@@ -22,9 +22,6 @@ export interface RunWorkspaceHeaderProps {
   levelCapInfo: ActiveLevelCapInfo | null;
   isCompact: boolean;
   onOpenNextBoss: (trainerId: string, trainerName: string) => void;
-  onOpenSaveImport: () => void;
-  onQuickResyncSave?: () => void;
-  linkedSaveFileName?: string | null;
   onUpdateRules?: (rules: string[]) => void;
 }
 
@@ -38,9 +35,6 @@ export function RunWorkspaceHeader({
   levelCapInfo,
   isCompact,
   onOpenNextBoss,
-  onOpenSaveImport,
-  onQuickResyncSave,
-  linkedSaveFileName,
   onUpdateRules,
 }: RunWorkspaceHeaderProps): ReactElement {
   const counts = useMemo(() => {
@@ -137,47 +131,23 @@ export function RunWorkspaceHeader({
           <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {linkedSaveFileName && onQuickResyncSave && (
-            <button
-              type="button"
-              onClick={onQuickResyncSave}
-              title={`Re-read ${linkedSaveFileName} and review changes`}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Re-sync</span>
-            </button>
-          )}
-
+        {upNextTrainer && upNextTrainerId && (
           <button
             type="button"
-            onClick={onOpenSaveImport}
-            title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)"
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 ${FOCUS_RING}`}
+            onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
+            title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
+            className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
           >
-            <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sync Save</span>
+            <span className="text-slate-500">Next:</span>
+            <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
+            {upNextLevelLabel && (
+              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                {upNextLevelLabel}
+              </span>
+            )}
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           </button>
-
-          {upNextTrainer && upNextTrainerId && (
-            <button
-              type="button"
-              onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
-              title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
-              className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
-            >
-              <span className="text-slate-500">Next:</span>
-              <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
-              {upNextLevelLabel && (
-                <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-                  {upNextLevelLabel}
-                </span>
-              )}
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{subtitle}</p>

@@ -61,7 +61,7 @@ export function decodeTabHash(hash: string): { gameId: string; kind: TabKind; sl
   if (parts.length !== 2 && parts.length !== 3) return null;
   const [rawGame, rawKind, rawSlug] = parts;
   if (!rawGame || !rawKind) return null;
-  const kind = rawKind === "hall-of-fame" ? "hallOfFame" : rawKind;
+  const kind = rawKind === "hall-of-fame" || rawKind === "summary" ? "hallOfFame" : rawKind;
   try {
     const gameId = decodeURIComponent(rawGame);
     if (!gameId) return null;
@@ -77,13 +77,13 @@ export function decodeTabHash(hash: string): { gameId: string; kind: TabKind; sl
   }
 }
 
-export interface TabReducerOptions { pinHallOfFame?: boolean }
+export interface TabReducerOptions { pinHallOfFame?: boolean; hallOfFameLabel?: string }
 export type TabAction =
   | { type: "OPEN_TAB"; tab: TabDescriptor; replaceActive?: boolean }
   | { type: "ACTIVATE_TAB"; tabId: string }
   | { type: "CLOSE_TAB"; tabId: string }
   | { type: "RESTORE_STATE"; state: TabWorkspaceState }
-  | { type: "SYNC_PINNED_TABS"; pinHallOfFame: boolean }
+  | { type: "SYNC_PINNED_TABS"; pinHallOfFame: boolean; hallOfFameLabel?: string }
   | { type: "RESET" };
 
 const areWorkspacesEqual = (a: TabWorkspaceState, b: TabWorkspaceState): boolean =>
@@ -97,9 +97,11 @@ const areWorkspacesEqual = (a: TabWorkspaceState, b: TabWorkspaceState): boolean
 function normalizeWorkspaceState(
   candidate: TabWorkspaceState,
   pinHallOfFame = false,
+  hallOfFameLabel?: string,
 ): TabWorkspaceState {
   const basePinned = [ENCOUNTERS_TAB, BOSSES_TAB, ROSTER_TAB];
-  const pinned = pinHallOfFame ? [...basePinned, HALL_OF_FAME_TAB] : basePinned;
+  const summaryTab = hallOfFameLabel ? { ...HALL_OF_FAME_TAB, label: hallOfFameLabel } : HALL_OF_FAME_TAB;
+  const pinned = pinHallOfFame ? [...basePinned, summaryTab] : basePinned;
   const seen = new Set(pinned.map((t) => t.id));
   const extra: TabDescriptor[] = [];
   for (const tab of candidate.tabs) {
@@ -118,10 +120,14 @@ export function tabReducer(
   options: TabReducerOptions = {},
 ): TabWorkspaceState {
   const pinHallOfFame = Boolean(options.pinHallOfFame);
+  const hallOfFameLabel = options.hallOfFameLabel;
   switch (action.type) {
     case "OPEN_TAB": {
       const pinned = PINNED_BY_KIND[action.tab.kind];
-      const incoming = pinned ?? action.tab;
+      const incoming =
+        pinned && action.tab.kind === "hallOfFame"
+          ? { ...pinned, label: hallOfFameLabel ?? action.tab.label ?? pinned.label }
+          : (pinned ?? action.tab);
       const idx = state.tabs.findIndex((t) => t.id === incoming.id);
       if (idx !== -1) {
         const labelChanged = state.tabs[idx].label !== incoming.label;
@@ -163,13 +169,13 @@ export function tabReducer(
       return { tabs, activeTabId: state.activeTabId === action.tabId ? (tabs[idx - 1]?.id ?? ENCOUNTERS_TAB.id) : state.activeTabId };
     }
     case "RESTORE_STATE":
-      return normalizeWorkspaceState(action.state, pinHallOfFame);
+      return normalizeWorkspaceState(action.state, pinHallOfFame, hallOfFameLabel);
     case "SYNC_PINNED_TABS": {
-      const next = normalizeWorkspaceState(state, action.pinHallOfFame);
+      const next = normalizeWorkspaceState(state, action.pinHallOfFame, action.hallOfFameLabel ?? hallOfFameLabel);
       return areWorkspacesEqual(state, next) ? state : next;
     }
     case "RESET":
-      return normalizeWorkspaceState(INITIAL_TAB_STATE, pinHallOfFame);
+      return normalizeWorkspaceState(INITIAL_TAB_STATE, pinHallOfFame, hallOfFameLabel);
   }
 }
 
@@ -187,6 +193,7 @@ const isTabDescriptor = (v: unknown): v is TabDescriptor =>
 export function loadPersistedTabs(
   runId: string,
   pinHallOfFame = false,
+  hallOfFameLabel?: string,
 ): TabWorkspaceState | null {
   return loadJson(
     `${TAB_STORAGE_PREFIX}${runId}`,
@@ -198,6 +205,7 @@ export function loadPersistedTabs(
         return normalizeWorkspaceState(
           { tabs: parsed.tabs.filter(isTabDescriptor), activeTabId: parsed.activeTabId },
           pinHallOfFame,
+          hallOfFameLabel,
         );
       } catch {
         return null;
@@ -250,34 +258,39 @@ function actionFromRoute(
 interface InternalProviderState {
   ownerRunId: string | null;
   pinHallOfFame: boolean;
+  hallOfFameLabel?: string;
   workspace: TabWorkspaceState;
 }
 
 type InternalProviderAction =
   | TabAction
-  | { type: "HYDRATE_RUN"; runId: string | null; pinHallOfFame: boolean; workspace: TabWorkspaceState }
-  | { type: "SET_PINNED_CONFIG"; pinHallOfFame: boolean };
+  | { type: "HYDRATE_RUN"; runId: string | null; pinHallOfFame: boolean; hallOfFameLabel?: string; workspace: TabWorkspaceState }
+  | { type: "SET_PINNED_CONFIG"; pinHallOfFame: boolean; hallOfFameLabel?: string };
 
 function internalProviderReducer(state: InternalProviderState, action: InternalProviderAction): InternalProviderState {
   if (action.type === "HYDRATE_RUN") {
     return {
       ownerRunId: action.runId,
       pinHallOfFame: action.pinHallOfFame,
-      workspace: normalizeWorkspaceState(action.workspace, action.pinHallOfFame),
+      hallOfFameLabel: action.hallOfFameLabel,
+      workspace: normalizeWorkspaceState(action.workspace, action.pinHallOfFame, action.hallOfFameLabel),
     };
   }
   if (action.type === "SET_PINNED_CONFIG") {
     const workspace = tabReducer(state.workspace, {
       type: "SYNC_PINNED_TABS",
       pinHallOfFame: action.pinHallOfFame,
+      hallOfFameLabel: action.hallOfFameLabel,
     });
     return state.pinHallOfFame === action.pinHallOfFame &&
+      state.hallOfFameLabel === action.hallOfFameLabel &&
       workspace === state.workspace
       ? state
-      : { ownerRunId: state.ownerRunId, pinHallOfFame: action.pinHallOfFame, workspace };
+      : { ownerRunId: state.ownerRunId, pinHallOfFame: action.pinHallOfFame, hallOfFameLabel: action.hallOfFameLabel, workspace };
   }
   const workspace = tabReducer(state.workspace, action, {
     pinHallOfFame: state.pinHallOfFame,
+    hallOfFameLabel: state.hallOfFameLabel,
   });
   return workspace === state.workspace ? state : { ...state, workspace };
 }
@@ -286,6 +299,7 @@ export interface TabProviderProps {
   runId: string | null;
   gameId: string | null;
   pinHallOfFame?: boolean;
+  hallOfFameLabel?: string;
   resolveLabel?: (kind: TabKind, slug: string) => string | null;
   onLongPressNewTab?: (tab: TabDescriptor) => void;
   children: ReactNode;
@@ -309,6 +323,7 @@ export function TabProvider({
   runId,
   gameId,
   pinHallOfFame = false,
+  hallOfFameLabel,
   resolveLabel,
   onLongPressNewTab,
   children,
@@ -316,11 +331,14 @@ export function TabProvider({
   const [internalState, dispatch] = useReducer(internalProviderReducer, {
     ownerRunId: null,
     pinHallOfFame,
-    workspace: normalizeWorkspaceState(INITIAL_TAB_STATE, pinHallOfFame),
+    hallOfFameLabel,
+    workspace: normalizeWorkspaceState(INITIAL_TAB_STATE, pinHallOfFame, hallOfFameLabel),
   });
 
   const pinHofRef = useRef(pinHallOfFame);
   pinHofRef.current = pinHallOfFame;
+  const hofLabelRef = useRef(hallOfFameLabel);
+  hofLabelRef.current = hallOfFameLabel;
   const resolveLabelRef = useRef(resolveLabel);
   resolveLabelRef.current = resolveLabel;
   const onLongPressRef = useRef(onLongPressNewTab);
@@ -334,15 +352,16 @@ export function TabProvider({
 
   useEffect(() => {
     const shouldPin = pinHofRef.current;
+    const hofLabel = hofLabelRef.current;
     if (!runId) {
       if (firstHashPairRef.current !== null) initialHashRef.current = "";
-      const empty = normalizeWorkspaceState(INITIAL_TAB_STATE, shouldPin);
+      const empty = normalizeWorkspaceState(INITIAL_TAB_STATE, shouldPin, hofLabel);
       workspaceRef.current = empty;
-      dispatch({ type: "HYDRATE_RUN", runId: null, pinHallOfFame: shouldPin, workspace: empty });
+      dispatch({ type: "HYDRATE_RUN", runId: null, pinHallOfFame: shouldPin, hallOfFameLabel: hofLabel, workspace: empty });
       return;
     }
 
-    let restored = loadPersistedTabs(runId, shouldPin) ?? normalizeWorkspaceState(INITIAL_TAB_STATE, shouldPin);
+    let restored = loadPersistedTabs(runId, shouldPin, hofLabel) ?? normalizeWorkspaceState(INITIAL_TAB_STATE, shouldPin, hofLabel);
     if (gameId) {
       const pairKey = `${runId}::${gameId}`;
       if (firstHashPairRef.current === null) firstHashPairRef.current = pairKey;
@@ -350,27 +369,27 @@ export function TabProvider({
       const decoded = initialHashRef.current ? decodeTabHash(initialHashRef.current) : null;
       if (decoded?.gameId === gameId) {
         const routeAction = actionFromRoute(decoded.kind, decoded.slug, shouldPin, resolveLabelRef.current);
-        if (routeAction) restored = tabReducer(restored, routeAction, { pinHallOfFame: shouldPin });
+        if (routeAction) restored = tabReducer(restored, routeAction, { pinHallOfFame: shouldPin, hallOfFameLabel: hofLabel });
       }
     }
 
     workspaceRef.current = restored;
-    dispatch({ type: "HYDRATE_RUN", runId, pinHallOfFame: shouldPin, workspace: restored });
+    dispatch({ type: "HYDRATE_RUN", runId, pinHallOfFame: shouldPin, hallOfFameLabel: hofLabel, workspace: restored });
     const active = restored.tabs.find((t) => t.id === restored.activeTabId) ?? restored.tabs[0] ?? ENCOUNTERS_TAB;
     syncTabHistory("replace", active, runId, gameId);
   }, [runId, gameId]);
 
   useEffect(() => {
     const current = workspaceRef.current;
-    const next = tabReducer(current, { type: "SYNC_PINNED_TABS", pinHallOfFame });
+    const next = tabReducer(current, { type: "SYNC_PINNED_TABS", pinHallOfFame, hallOfFameLabel });
     if (next !== current) {
       workspaceRef.current = next;
       if (next.activeTabId !== current.activeTabId) {
         syncTabHistory("replace", next.tabs.find((t) => t.id === next.activeTabId) ?? ENCOUNTERS_TAB, runId, gameId);
       }
     }
-    dispatch({ type: "SET_PINNED_CONFIG", pinHallOfFame });
-  }, [pinHallOfFame, runId, gameId]);
+    dispatch({ type: "SET_PINNED_CONFIG", pinHallOfFame, hallOfFameLabel });
+  }, [pinHallOfFame, hallOfFameLabel, runId, gameId]);
 
   useEffect(() => {
     if (internalState.ownerRunId) {
@@ -407,7 +426,7 @@ export function TabProvider({
   const actions = useMemo(() => {
     const commit = (action: TabAction): [TabWorkspaceState, TabWorkspaceState] | null => {
       const current = workspaceRef.current;
-      const next = tabReducer(current, action, { pinHallOfFame: pinHofRef.current });
+      const next = tabReducer(current, action, { pinHallOfFame: pinHofRef.current, hallOfFameLabel: hofLabelRef.current });
       if (next === current) return null;
       workspaceRef.current = next;
       dispatch(action);

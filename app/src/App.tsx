@@ -2,11 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { flushSync } from "react-dom";
 import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
+import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
 import type { LegalSection } from "./components/LegalModal";
 import { MobileOmniPillDock } from "./components/MobileOmniPillDock";
+import type { NewRunPreset } from "./components/NewRunModal";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
 import type { EditorCommitPayload, EditorDraftController } from "./components/SaveEditorWorkspace";
@@ -28,13 +30,13 @@ import { authErrorMessage } from "./sync/authError";
 import { useCloudSave } from "./sync/useCloudSave";
 import { useCloud } from "./sync/context";
 import { SYNC_NOTICE_EVENT } from "./sync/useCloudRuns";
-import { isSyncEligible } from "./data/catalog";
+import { isSyncEligible, suggestNextRunName } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
 import { saveLifecycleStore } from "./data/save/lifecycle";
 import { deleteMonitorPref } from "./data/save/monitor";
 import type { OmnisearchIndex } from "./data/search";
-import type { WinningRunExportOptions } from "./data/winningRunExport";
+import { DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, type RunSummaryExportOptions } from "./data/winningRunExport";
 import { buildMobileSwipeDestinations, type MobileSwipeDestination } from "./hooks/swipeMath";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { useGameBundle } from "./hooks/useGameBundle";
@@ -54,7 +56,7 @@ import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { readWithLegacyMigration } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
-import { BOSSES_TAB, ENCOUNTERS_TAB, ROSTER_TAB, type RunState, type TabKind } from "./types/run";
+import { BOSSES_TAB, ENCOUNTERS_TAB, getRunAttemptNumber, ROSTER_TAB, type EndedRunOutcome, type EndedRunRecord, type RunState, type TabKind } from "./types/run";
 import { preloadWorkspaces } from "./utils/preloadWorkspaces";
 import { RunView } from "./views/RunView";
 
@@ -71,6 +73,7 @@ const EncounterModal = lazyNamed(() => import("./components/EncounterModal"), "E
 const PokemonSetModal = lazyNamed(() => import("./components/PokemonSetModal"), "PokemonSetModal");
 const BossVictoryModal = lazyNamed(() => import("./components/BossVictoryModal"), "BossVictoryModal");
 const HallOfFameModal = lazyNamed(() => import("./components/HallOfFameModal"), "HallOfFameModal");
+const EndRunModal = lazyNamed(() => import("./components/EndRunModal"), "EndRunModal");
 const AccountDrawer = lazyNamed(() => import("./sync/AccountDrawer"), "AccountDrawer");
 const CloudPrompts = lazyNamed(() => import("./sync/CloudPanel"), "CloudPrompts");
 const SettingsDrawer = lazyNamed(() => import("./components/SettingsDrawer"), "SettingsDrawer");
@@ -100,8 +103,33 @@ type WorkspaceOverlay =
       initialHandle?: FileSystemFileHandleLike | null;
       initialCandidate?: StagedImportCandidate | null;
     }
-  | { kind: "bossVictory"; trainerId: string; isEditing: boolean; pendingUpNext?: UpNextBossNotice | null }
-  | { kind: "hallOfFame"; championTrainerId: string | null };
+  | {
+      kind: "bossVictory";
+      trainerId: string;
+      isEditing: boolean;
+      pendingUpNext?: UpNextBossNotice | null;
+      queue?: string[];
+      queueIndex?: number;
+    }
+  | { kind: "hallOfFame"; championTrainerId: string | null }
+  | { kind: "endRun"; initialOutcome?: EndedRunOutcome; initialTrainerId?: string | null };
+
+function collectNewlyDefeatedBossIds(prevRun: RunState, updatedRun: RunState, bundle: GameBundle): string[] {
+  const orderOf = (t: GameBundle["trainers"][string]): number =>
+    t.story_order ?? (t.boss_order != null ? t.boss_order * 10 : 9999);
+  return Object.keys(updatedRun.beatenTrainers)
+    .filter((id) => {
+      if (prevRun.beatenTrainers[id]?.beaten || !updatedRun.beatenTrainers[id]?.beaten) return false;
+      const trainer = bundle.trainers[id];
+      return Boolean(trainer && isBossVictoryPromptEligible(trainer));
+    })
+    .sort((a, b) => {
+      const ta = bundle.trainers[a]!;
+      const tb = bundle.trainers[b]!;
+      const diff = orderOf(ta) - orderOf(tb);
+      return diff !== 0 ? diff : (ta.badge_number ?? 99) - (tb.badge_number ?? 99);
+    });
+}
 
 function resolveEntityLabel(b: GameBundle, kind: TabKind, slug: string): string | null {
   if (kind === "run") return "Encounters";
@@ -125,19 +153,22 @@ function downloadJsonFile(filename: string, json: string): void {
 export interface WorkspaceShellProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; activeRun: RunState;
   isLegalModalOpen: boolean; isNewRunOpen: boolean;
-  onOpenNewRun: () => void; onImportRunFile: (file: File) => void;
+  pendingEndRun?: boolean; onConsumePendingEndRun?: () => void;
+  onOpenEndRunForRunId?: (runId: string) => void;
+  onOpenNewRun: (preset?: NewRunPreset | null) => void; onImportRunFile: (file: File) => void;
   onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: (s: LegalSection) => void;
   onShowToast: (kind: ToastMessage["kind"], text: string) => void;
 }
 
 export function WorkspaceShell({
   bundle, dexIndex, activeRun, isLegalModalOpen, isNewRunOpen,
+  pendingEndRun, onConsumePendingEndRun, onOpenEndRunForRunId,
   onOpenNewRun, onImportRunFile, onExportRun, onExportAllRuns, onOpenLegal, onShowToast,
 }: WorkspaceShellProps): ReactElement {
   const {
-    runs, selectRun, renameRun, deleteRun, setRules, upsertEncounter, deleteEncounter,
+    runs, createRun, selectRun, renameRun, deleteRun, setRules, upsertEncounter, deleteEncounter,
     setPokemonStatus, swapPartyMember, reorderParty, evolveEncounter,
-    setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame,
+    setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame, setEndedRun, clearEndedRun, saveLocalArchiveCopy,
     addCustomLocation, removeCustomLocation, syncRunFromSave, importRunState,
   } = useRunStore();
   const {
@@ -441,6 +472,22 @@ export function WorkspaceShell({
   const nextBoss = useMemo(() => getNextBoss(dexIndex, activeRun.beatenTrainers), [dexIndex, activeRun.beatenTrainers]);
   const levelCapInfo = useMemo(() => getActiveLevelCapInfo(bundle, dexIndex, activeRun), [bundle, dexIndex, activeRun]);
 
+  const maybeQueueSyncedBossVictories = useCallback(
+    (prevRun: RunState, updatedRun: RunState) => {
+      if (!settings.promptBossVictoryTeam) return;
+      const newlyDefeated = collectNewlyDefeatedBossIds(prevRun, updatedRun, bundle);
+      if (newlyDefeated.length === 0) return;
+      setOverlay({
+        kind: "bossVictory",
+        trainerId: newlyDefeated[0],
+        isEditing: false,
+        queue: newlyDefeated,
+        queueIndex: 0,
+      });
+    },
+    [bundle, settings.promptBossVictoryTeam],
+  );
+
   const handleCommitAutoSync = useCallback(
     (payload: AutoSyncCommitPayload): number => {
       const record = saveLifecycleStore.acceptSave({
@@ -454,10 +501,11 @@ export function WorkspaceShell({
       });
       if (payload.updatedRun && payload.summaryLabel) {
         syncRunFromSave(payload.updatedRun, payload.summaryLabel);
+        maybeQueueSyncedBossVictories(activeRun, payload.updatedRun);
       }
       return record.revision;
     },
-    [activeRun.id, linkedHandle, syncRunFromSave],
+    [activeRun, linkedHandle, maybeQueueSyncedBossVictories, syncRunFromSave],
   );
 
   const handleOpenImportWithCandidate = useCallback((candidate: StagedImportCandidate) => {
@@ -502,11 +550,12 @@ export function WorkspaceShell({
       saveMonitor.notifyAcceptedAcrossTabs(activeRun.id, payload.sha256, record.revision, payload.fileName);
       if (payload.updatedRun) {
         syncRunFromSave(payload.updatedRun, payload.summaryLabel);
+        maybeQueueSyncedBossVictories(activeRun, payload.updatedRun);
       } else {
         onShowToast("info", payload.summaryLabel);
       }
     },
-    [activeRun.id, commitLinkedSaveFile, onShowToast, saveMonitor, syncRunFromSave],
+    [activeRun, commitLinkedSaveFile, maybeQueueSyncedBossVictories, onShowToast, saveMonitor, syncRunFromSave],
   );
 
   const handleCreateSeparateRunFromSave = useCallback(
@@ -649,18 +698,109 @@ export function WorkspaceShell({
     setWorkspaceMode("tracker");
   }, [openTab, overlay]);
 
-  const handleExportWinningRun = useCallback((options: WinningRunExportOptions, runOverride?: RunState) => {
+  const handleExportWinningRun = useCallback((options: RunSummaryExportOptions, runOverride?: RunState) => {
     const targetRun = runOverride ?? activeRun;
-    void import("./data/winningRunExport").then(({ serializeWinningRunExport, getWinningRunExportFilename }) => {
-      downloadJsonFile(getWinningRunExportFilename(bundle, targetRun), serializeWinningRunExport(bundle, dexIndex, targetRun, options));
+    void import("./data/winningRunExport").then(({ serializeRunSummaryExport, getRunSummaryExportFilename }) => {
+      downloadJsonFile(getRunSummaryExportFilename(bundle, targetRun), serializeRunSummaryExport(bundle, dexIndex, targetRun, options));
     });
   }, [activeRun, bundle, dexIndex]);
 
-  const handleOpenHallOfFameTab = useCallback(() => { setWorkspaceMode("tracker"); openTab("hallOfFame", "", "Hall of Fame", { newTab: true }); }, [openTab]);
+  const handleOpenHallOfFameTab = useCallback(() => {
+    setWorkspaceMode("tracker");
+    openTab("hallOfFame", "", activeRun.endedRun ? "Run Summary" : "Hall of Fame", { newTab: true });
+  }, [activeRun.endedRun, openTab]);
   const handleOpenHallOfFameModal = useCallback(() => {
     const champ = dexIndex.bosses.find(({ id, trainer }) => isChampionBoss(trainer) && Boolean(activeRun.beatenTrainers[id]?.beaten));
     setOverlay({ kind: "hallOfFame", championTrainerId: activeRun.hallOfFame?.championTrainerId ?? champ?.id ?? null });
   }, [activeRun.beatenTrainers, activeRun.hallOfFame?.championTrainerId, dexIndex.bosses]);
+  const handleOpenEndRunModal = useCallback((initialOutcome?: EndedRunOutcome, initialTrainerId?: string | null) => {
+    setOverlay({ kind: "endRun", initialOutcome, initialTrainerId: initialTrainerId ?? null });
+  }, []);
+  const handleStartNextAttempt = useCallback((attemptOverride?: number) => {
+    const currentAttempt = attemptOverride ?? getRunAttemptNumber(activeRun);
+    const nextAttempt = currentAttempt + 1;
+    const nextName = suggestNextRunName(bundle.meta.name, activeRun.gameId, runs, nextAttempt);
+    createRun(activeRun.gameId, nextName, [...activeRun.rules], nextAttempt);
+    onShowToast("info", `Started "${nextName}" (Attempt #${nextAttempt}) with the same rules.`);
+  }, [activeRun.gameId, activeRun.rules, bundle.meta.name, createRun, onShowToast, runs]);
+  const handleResumeEndedRun = useCallback(() => {
+    clearEndedRun();
+    setWorkspaceMode("tracker");
+    activateTab(ENCOUNTERS_TAB.id);
+    onShowToast("info", `Resumed "${activeRun.name}".`);
+  }, [activateTab, activeRun.name, clearEndedRun, onShowToast]);
+  const handleConfirmEndRun = useCallback(async (
+    record: EndedRunRecord,
+    attemptNumber: number,
+    cleanup: EndRunCleanupOptions,
+    nextAction: "summary" | "next-attempt",
+  ) => {
+    const finalizedRun: RunState = { ...activeRun, attemptNumber, endedRun: record };
+    delete finalizedRun.hallOfFame;
+
+    if (cleanup.unlinkLocalSave) {
+      clearLinkedSaveFile();
+    }
+    if (cleanup.wipeCloudBackup && cloud?.accountId && !cleanup.backupAlreadyWiped) {
+      try {
+        const [{ inspectBackup, transfer }, { removeBackup }, { cancelBackup }] = await Promise.all([
+          import("./sync/backupSession"),
+          import("./sync/backup"),
+          import("./sync/pendingBackup"),
+        ]);
+        await cancelBackup(cloud.accountId, activeRun.id);
+        const { info } = await inspectBackup(cloud.accountId, activeRun.id);
+        if (info) await removeBackup(activeRun.id, info.revision, transfer(cloud.accountId));
+      } catch {
+        onShowToast("error", "Ended run, but could not wipe the cloud backup. You can wipe it from Run Summary.");
+      }
+    }
+
+    if (cleanup.removeCloudRunJson && cloud?.removeFromCloud) {
+      saveLocalArchiveCopy(finalizedRun, { activate: nextAction === "summary" });
+      await cloud.removeFromCloud(activeRun.id);
+    } else {
+      setEndedRun(record, attemptNumber);
+    }
+
+    closeOverlay();
+    const outcomeLabel =
+      record.outcome === "whiteout"
+        ? record.trainerName
+          ? `Wiped vs. ${record.trainerName}`
+          : "Whiteout"
+        : "Abandoned";
+
+    if (nextAction === "next-attempt") {
+      const nextAttempt = attemptNumber + 1;
+      const nextName = suggestNextRunName(bundle.meta.name, activeRun.gameId, runs, nextAttempt);
+      createRun(activeRun.gameId, nextName, [...activeRun.rules], nextAttempt);
+      onShowToast("info", `Archived "${finalizedRun.name}" (${outcomeLabel}) and started "${nextName}" (Attempt #${nextAttempt}).`);
+      return;
+    }
+
+    handleOpenHallOfFameTab();
+    onShowToast("info", `Archived "${finalizedRun.name}" (${outcomeLabel}).`);
+  }, [
+    activeRun,
+    bundle.meta.name,
+    clearLinkedSaveFile,
+    closeOverlay,
+    cloud,
+    createRun,
+    handleOpenHallOfFameTab,
+    onShowToast,
+    runs,
+    saveLocalArchiveCopy,
+    setEndedRun,
+  ]);
+
+  useEffect(() => {
+    if (!pendingEndRun) return;
+    onConsumePendingEndRun?.();
+    setOverlay({ kind: "endRun" });
+  }, [onConsumePendingEndRun, pendingEndRun]);
+
   const handleEditBossTeam = useCallback((trainerId: string) => setOverlay({ kind: "bossVictory", trainerId, isEditing: true }), []);
 
   const handleToggleTrainerBeaten = useCallback((trainerId: string, beaten: boolean) => {
@@ -688,9 +828,9 @@ export function WorkspaceShell({
       case "run":
         return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
-        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(ENCOUNTERS_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} focusedBossRequest={focusedBossRequest} />;
+        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(ENCOUNTERS_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={(trainerId) => handleOpenEndRunModal("whiteout", trainerId)} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
-        return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
+        return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditEndedRun={() => handleOpenEndRunModal()} onResumeRun={handleResumeEndedRun} onStartNextAttempt={() => handleStartNextAttempt()} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
       case "roster":
         return <RosterView bundle={bundle} run={activeRun} selectedLocationId={selectedRosterLocationId} onSelectLocationId={setSelectedRosterLocationId} inspectorOpenRequest={rosterInspectorRequest} onConsumeInspectorRequest={handleConsumeRosterInspectorRequest} onOpenTab={openTab} onSetPokemonStatus={setPokemonStatus} onSwapPartyMember={swapPartyMember} onReorderParty={reorderParty} onEvolvePokemon={handleEvolve} onEditPokemonSet={openPokemonSetModal} onOpenEncounterModal={openEncounterModal} onOpenCalc={openCalc} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "new":
@@ -711,9 +851,9 @@ export function WorkspaceShell({
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
   const mainPad = `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
-  const showSaveMonitor = Boolean(
-    canUseNativePicker || saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate || saveMonitor.status !== "off",
-  );
+  const showAttentionSaveMonitor = isSaveMonitorAttentionStatus(saveMonitor.status);
+  const mobileUpNextTrainer = levelCapInfo?.trainer ?? nextBoss?.trainer ?? null;
+  const mobileUpNextTrainerId = levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
   const saveMonitorProps = {
     enabled: saveMonitor.enabled,
     status: saveMonitor.status,
@@ -727,6 +867,7 @@ export function WorkspaceShell({
     onCheckNow: () => void saveMonitor.checkNow(),
     onReconnect: () => void saveMonitor.reconnect(),
     onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
+    onOpenSaveImport: openSaveImportModal,
     onOpenManualImport: () => setOverlay({ kind: "saveImport", manualOnly: true }),
     onUnlink: clearLinkedSaveFile,
     onOpenPendingReview: saveMonitor.openPendingReview,
@@ -744,8 +885,14 @@ export function WorkspaceShell({
           workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
           onOpenAccount={kind => setOverlay({ kind })}
           onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
-          onSelectRun={selectRun} onRenameRun={renameRun} onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={onOpenNewRun}
-          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(BOSSES_TAB.id); }}
+          onSelectRun={selectRun} onRenameRun={renameRun}
+          onEndRun={(runId) => {
+            if (runId === activeRun.id) handleOpenEndRunModal();
+            else onOpenEndRunForRunId?.(runId);
+          }}
+          onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={() => onOpenNewRun(null)}
+          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(ENCOUNTERS_TAB.id); }}
+          onGoToBossesTab={() => { setWorkspaceMode("tracker"); activateTab(BOSSES_TAB.id); }}
           onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
           onExportRun={onExportRun}
           onExportAllRuns={onExportAllRuns}
@@ -759,12 +906,34 @@ export function WorkspaceShell({
             onActivate={activateTab}
             onClose={closeTab}
             onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }}
-            rightSlot={showSaveMonitor ? <SaveMonitorPill {...saveMonitorProps} /> : undefined}
+            rightSlot={<SaveMonitorPill {...saveMonitorProps} />}
           />
         )}
+
+        <div className="ce-chrome-no-select flex h-9 items-center justify-between gap-2 border-b border-slate-300 bg-[var(--ce-tabbar)] px-3 md:hidden">
+          {mobileUpNextTrainer && mobileUpNextTrainerId ? (
+            <button
+              type="button"
+              onClick={() => handleOpenBossInBossesTab(mobileUpNextTrainerId)}
+              title={`Jump to ${formatTrainerDisplayName(mobileUpNextTrainer)} in Bosses`}
+              className="inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-md py-0.5 text-xs transition hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span className="shrink-0 text-slate-500">Next:</span>
+              <span className="truncate font-semibold text-slate-800">{formatTrainerDisplayName(mobileUpNextTrainer)}</span>
+            </button>
+          ) : (
+            <span className="text-xs font-medium text-slate-500">
+              {workspaceMode === "calc" ? "Damage Calculator" : workspaceMode === "editor" ? "Save Editor" : "All bosses defeated"}
+            </span>
+          )}
+          <div className="shrink-0">
+            <SaveMonitorPill {...saveMonitorProps} />
+          </div>
+        </div>
       </div>
       <div aria-hidden="true" className="pt-safe shrink-0 border-b border-transparent md:hidden">
         <div className={isCompact ? "h-12" : "h-14"} />
+        <div className="h-9 border-b border-transparent" />
       </div>
 
       <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip">
@@ -801,16 +970,10 @@ export function WorkspaceShell({
                     levelCapInfo={levelCapInfo}
                     isCompact={isCompact}
                     onOpenNextBoss={handleOpenBossInBossesTab}
-                    onOpenSaveImport={openSaveImportModal}
-                    onQuickResyncSave={handleQuickResyncSave}
-                    linkedSaveFileName={linkedFileName}
                     onUpdateRules={setRules}
                   />
-                  {showSaveMonitor && (
-                    <SaveMonitorBar
-                      {...saveMonitorProps}
-                      className={isSaveMonitorAttentionStatus(saveMonitor.status) ? "" : "md:hidden"}
-                    />
+                  {showAttentionSaveMonitor && (
+                    <SaveMonitorBar {...saveMonitorProps} />
                   )}
                 </>
               )}
@@ -823,6 +986,12 @@ export function WorkspaceShell({
             <main className={`${workspaceMode === "calc" ? "block" : "hidden"} ${mainPad}`}>
               <ErrorBoundary name="damage calculator" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The damage calculator" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading damage calculator…" />}>
+                {(saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate) && (
+                  <SaveMonitorBar
+                    {...saveMonitorProps}
+                    className={showAttentionSaveMonitor ? "" : "hidden md:block"}
+                  />
+                )}
                 <DamageCalcWorkspace
                   bundle={bundle} dexIndex={dexIndex} run={activeRun} levelCap={levelCapInfo?.cap ?? null}
                   initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
@@ -840,7 +1009,10 @@ export function WorkspaceShell({
               <ErrorBoundary name="save editor" fallback={(p) => <ViewErrorFallback {...p} scopeLabel="The save editor" />}>
               <Suspense fallback={<ViewLoadingFallback label="Loading save editor…" />}>
                 {(saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate) && (
-                  <SaveMonitorBar {...saveMonitorProps} />
+                  <SaveMonitorBar
+                    {...saveMonitorProps}
+                    className={showAttentionSaveMonitor ? "" : "hidden md:block"}
+                  />
                 )}
                 <SaveEditorWorkspace
                   bundle={bundle}
@@ -990,13 +1162,62 @@ export function WorkspaceShell({
         {setModalRecord && (
           <PokemonSetModal key={setModalRecord.locationId} bundle={bundle} record={setModalRecord} onEvolve={handleEvolve} onSave={(u) => { upsertEncounter(u); closeOverlay(); }} onClose={closeOverlay} />
         )}
-        {overlay.kind === "bossVictory" && bundle.trainers[overlay.trainerId] && (
-          <BossVictoryModal
-            key={overlay.trainerId} bundle={bundle} run={activeRun} trainerId={overlay.trainerId} trainer={bundle.trainers[overlay.trainerId]} isEditing={overlay.isEditing}
-            onSave={(d) => { setTrainerVictoryDetails(overlay.trainerId, d); closeBossVictory(overlay.pendingUpNext); }}
-            onClose={() => closeBossVictory(overlay.pendingUpNext)}
-          />
-        )}
+        {overlay.kind === "bossVictory" && bundle.trainers[overlay.trainerId] && (() => {
+          const queue = overlay.queue;
+          const queueIndex = overlay.queueIndex ?? 0;
+          const advanceQueue = () => {
+            if (queue && queueIndex + 1 < queue.length) {
+              const nextIdx = queueIndex + 1;
+              setOverlay({
+                kind: "bossVictory",
+                trainerId: queue[nextIdx],
+                isEditing: false,
+                pendingUpNext: overlay.pendingUpNext,
+                queue,
+                queueIndex: nextIdx,
+              });
+            } else {
+              closeBossVictory(overlay.pendingUpNext);
+            }
+          };
+          const goBackQueue = () => {
+            if (queue && queueIndex > 0) {
+              const prevIdx = queueIndex - 1;
+              setOverlay({
+                kind: "bossVictory",
+                trainerId: queue[prevIdx],
+                isEditing: false,
+                pendingUpNext: overlay.pendingUpNext,
+                queue,
+                queueIndex: prevIdx,
+              });
+            }
+          };
+          const nextId = queue?.[queueIndex + 1];
+          const queueInfo =
+            queue && queue.length > 1
+              ? {
+                  current: queueIndex + 1,
+                  total: queue.length,
+                  nextTrainerName: nextId && bundle.trainers[nextId] ? formatTrainerDisplayName(bundle.trainers[nextId]) : null,
+                  onGoBack: queueIndex > 0 ? goBackQueue : undefined,
+                  onSkipAll: () => closeBossVictory(overlay.pendingUpNext),
+                }
+              : undefined;
+          return (
+            <BossVictoryModal
+              key={overlay.trainerId}
+              bundle={bundle}
+              run={activeRun}
+              trainerId={overlay.trainerId}
+              trainer={bundle.trainers[overlay.trainerId]}
+              isEditing={overlay.isEditing}
+              queue={queueInfo}
+              onSave={(d) => { setTrainerVictoryDetails(overlay.trainerId, d); advanceQueue(); }}
+              onClose={advanceQueue}
+            />
+          );
+        })()}
         {overlay.kind === "saveImport" && (
           <SaveImportModal
             isOpen
@@ -1015,14 +1236,20 @@ export function WorkspaceShell({
             hasDraft={hasEditorDraft}
             onDownloadDraft={handleDownloadDraftCopy}
             onDiscardDraft={() => editorDraftControllerRef.current?.discardDraftAndLoadLatest()}
-            onLinkMatchingFile={(handle) => {
-              commitLinkedSaveFile(handle);
-              saveMonitor.resumeWatchingCurrentHandle();
-              onShowToast("info", `Linked ${handle.name} on this device. Tracker unchanged.`);
-            }}
+            onLinkMatchingFile={
+              linkedHandle &&
+              saveMonitor.status !== "paused_permission" &&
+              saveMonitor.status !== "paused_reconnect"
+                ? undefined
+                : (handle) => {
+                    commitLinkedSaveFile(handle);
+                    saveMonitor.resumeWatchingCurrentHandle();
+                    onShowToast("info", `Linked ${handle.name} on this device. Tracker unchanged.`);
+                  }
+            }
             onAcceptSave={handleAcceptImportSave}
             onCreateSeparateRun={handleCreateSeparateRunFromSave}
-            onClose={closeOverlay}
+            onClose={() => setOverlay((p) => (p.kind === "saveImport" ? { kind: "none" } : p))}
           />
         )}
         {overlay.kind === "hallOfFame" && (
@@ -1034,6 +1261,24 @@ export function WorkspaceShell({
               closeOverlay();
               handleOpenHallOfFameTab();
             }}
+            onClose={closeOverlay}
+          />
+        )}
+        {overlay.kind === "endRun" && (
+          <EndRunModal
+            bundle={bundle}
+            dexIndex={dexIndex}
+            run={activeRun}
+            initialOutcome={overlay.initialOutcome}
+            initialTrainerId={overlay.initialTrainerId}
+            linkedSaveFileName={linkedFileName}
+            onExportDraft={(record, attemptNumber) => {
+              const draftRun: RunState = { ...activeRun, attemptNumber, endedRun: record };
+              delete draftRun.hallOfFame;
+              handleExportWinningRun(DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, draftRun);
+              onShowToast("info", `Exported "${activeRun.name}" summary JSON.`);
+            }}
+            onConfirmEnd={handleConfirmEndRun}
             onClose={closeOverlay}
           />
         )}
@@ -1093,6 +1338,8 @@ function AppContent(): ReactElement {
   const { runs, activeRun, saveFailed, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
   const { catalog, catalogError, bundle, bundleError, setBundle, retry: retryGameData } = useGameBundle(activeRun?.gameId ?? null);
   const [isNewRunOpen, setIsNewRunOpen] = useState(false);
+  const [newRunPreset, setNewRunPreset] = useState<NewRunPreset | null>(null);
+  const [pendingEndRunId, setPendingEndRunId] = useState<string | null>(null);
   const [returnToAccount, setReturnToAccount] = useState(false);
   const accountOpen = returnToAccount && !!cloud?.accountId && !cloud.prompt;
   const closeAccount = useCallback(() => setReturnToAccount(false), []);
@@ -1148,7 +1395,17 @@ function AppContent(): ReactElement {
   useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), toast.durationMs ?? 4000); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => { if (!undoLabel) return; const t = window.setTimeout(() => clearUndo(), 6000); return () => window.clearTimeout(t); }, [undoLabel, clearUndo]);
 
-  const handleCreateRun = useCallback((gameId: string, name: string, rules: string[]) => {
+  const handleOpenNewRun = useCallback((preset?: NewRunPreset | null) => {
+    if (preset === null && isNewRunOpen) {
+      setIsNewRunOpen(false);
+      setNewRunPreset(null);
+      return;
+    }
+    setNewRunPreset(preset ?? null);
+    setIsNewRunOpen(true);
+  }, [isNewRunOpen]);
+
+  const handleCreateRun = useCallback((gameId: string, name: string, rules: string[], attemptNumber?: number) => {
     if (!catalog || isCreatingRun) return;
     if (!isSyncEligible(gameId, catalog.games)) {
       showToast("error", "New runs are limited to Generations 1–7 and supported ROM hacks.");
@@ -1158,7 +1415,7 @@ function AppContent(): ReactElement {
     if (!entry) { showToast("error", `Game '${gameId}' not found.`); return; }
     setIsCreatingRun(true);
     fetchGameBundle(entry.bundle_file)
-      .then((loaded) => { createRun(gameId, name, rules); setBundle(loaded); setIsNewRunOpen(false); showToast("info", `Started "${name}".`); })
+      .then((loaded) => { createRun(gameId, name, rules, attemptNumber); setBundle(loaded); setIsNewRunOpen(false); setNewRunPreset(null); showToast("info", `Started "${name}".`); })
       .catch((err: unknown) => showToast("error", `Could not start "${name}": ${err instanceof Error ? err.message : "Failed to load game bundle."}`))
       .finally(() => setIsCreatingRun(false));
   }, [catalog, createRun, isCreatingRun, setBundle, showToast]);
@@ -1196,6 +1453,8 @@ function AppContent(): ReactElement {
   const resolveLabel = useCallback((kind: TabKind, slug: string) => (bundle ? resolveEntityLabel(bundle, kind, slug) : null), [bundle]);
   const dexIndex = useMemo(() => (bundle ? buildDerivedDexIndex(bundle) : null), [bundle]);
   const championDefeated = useMemo(() => Boolean(activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && hasDefeatedChampion(bundle, dexIndex, activeRun)), [activeRun, bundle, dexIndex]);
+  const pinSummaryTab = Boolean(activeRun?.endedRun || activeRun?.hallOfFame || championDefeated);
+  const summaryTabLabel = activeRun?.endedRun ? "Run Summary" : "Hall of Fame";
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   useOverlayHistory(
@@ -1248,10 +1507,13 @@ function AppContent(): ReactElement {
       )}
       {!mustCreateRun && <div className="sticky top-0 z-[60]">{storageNotice}</div>}
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
-        <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
+        <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={pinSummaryTab} hallOfFameLabel={summaryTabLabel} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
             key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen || accountOpen}
-            onOpenNewRun={() => setIsNewRunOpen(true)} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
+            pendingEndRun={pendingEndRunId === activeRun.id}
+            onConsumePendingEndRun={() => setPendingEndRunId(null)}
+            onOpenEndRunForRunId={(runId) => { setPendingEndRunId(runId); selectRun(runId); }}
+            onOpenNewRun={handleOpenNewRun} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
           />
         </TabProvider>
       ) : (
@@ -1261,7 +1523,7 @@ function AppContent(): ReactElement {
       <Suspense fallback={null}>
         {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPrompts />}
         {accountOpen && <AccountDrawer onClose={closeAccount} />}
-        {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen storageNotice={mustCreateRun ? storageNotice : null} catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
+        {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen storageNotice={mustCreateRun ? storageNotice : null} catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} initialPreset={newRunPreset} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => { setIsNewRunOpen(false); setNewRunPreset(null); }} />}
         {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
       </Suspense>
 

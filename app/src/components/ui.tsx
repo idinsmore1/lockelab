@@ -1,4 +1,5 @@
-import { useId, useState, type KeyboardEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type MouseEventHandler, type ReactElement, type ReactNode, type RefObject, type TouchEvent } from "react";
+import { createPortal } from "react-dom";
 import { Lock, Search, Unlock, X } from "lucide-react";
 import { clampInt, STAT_KEYS, STAT_LABELS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import type { PokemonEntry, StatSpread } from "../types/bundle";
@@ -92,7 +93,7 @@ export function PokemonChip({
       type="button" onClick={onClick} title={title}
       className={`inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition ${FOCUS_RING} ${active ? activeClass : idleClass} ${className}`}
     >
-      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="h-7 w-8 -my-1 -translate-y-0.5 shrink-0" />}
+      {pokemon && <PokemonBoxIcon pokemon={pokemon} className="h-7 w-8 -my-1 shrink-0" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{label}</span>
         {sublabel && <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">{sublabel}</span>}
@@ -399,4 +400,172 @@ export function FieldLockButton({
       <span>Locked</span>
     </button>
   );
+}
+
+export function NatureIcon({ className = "h-3 w-3" }: { className?: string }): ReactElement {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12,22q-1.82-0.23-3.63-0.99q-1.8-0.76-3.21-2.19t-2.29-3.6T2,10V9H3Q4.28,9 5.63,9.32T8.15,10.3q0.3-2.15 1.36-4.41T12,2q1.43,1.63 2.49,3.89t1.36,4.41q1.18-0.65 2.52-0.97Q19.73,9 21,9h1v1q0,3.05-0.88,5.23t-2.29,3.6t-3.2,2.19T12,22Zm-0.05-2.05q-0.28-4.15-2.46-6.28T4.05,11.05q0.28,4.28 2.54,6.38q2.26,2.1 5.36,2.52ZM12,13.6q0.38-0.55 0.91-1.14q0.54-0.59 1.04-1.01q-0.05-1.43-0.56-2.97T12,5.45q-0.88,1.48-1.39,3.03t-0.56,2.97q0.5,0.43 1.05,1.01T12,13.6Zm1.95,5.9q0.92-0.3 1.92-0.88t1.86-1.56t1.48-2.46t0.74-3.55q-2.35,0.35-4.13,1.56T13.1,15.7q0.3,0.8 0.51,1.75t0.34,2.05ZM12,13.6Zm1.95,5.9Zm-2,0.45ZM13.1,15.7ZM12,22Z" />
+    </svg>
+  );
+}
+
+export function HoverTooltip({
+  heading,
+  text,
+  children,
+  className = "",
+}: {
+  heading?: string;
+  text?: string | null;
+  children: ReactNode;
+  className?: string;
+}): ReactElement {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const openedByTouchRef = useRef(false);
+  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const trimmed = text?.trim() ?? "";
+
+  const clearLongPressTimer = (): void => {
+    if (longPressTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearLongPressTimer, []);
+
+  useEffect(() => {
+    if (!pos || !openedByTouchRef.current) return;
+    const dismiss = (): void => {
+      openedByTouchRef.current = false;
+      setPos(null);
+    };
+    window.addEventListener("pointerdown", dismiss, true);
+    window.addEventListener("scroll", dismiss, true);
+    return () => {
+      window.removeEventListener("pointerdown", dismiss, true);
+      window.removeEventListener("scroll", dismiss, true);
+    };
+  }, [pos]);
+
+  if (!trimmed) return <>{children}</>;
+
+  const show = (): void => {
+    const el = anchorRef.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const halfWidth = 136;
+    const left = Math.min(Math.max(rect.left + rect.width / 2, halfWidth), Math.max(halfWidth, window.innerWidth - halfWidth));
+    const below = rect.top < 96;
+    setPos({ left, top: below ? rect.bottom + 6 : rect.top - 6, below });
+  };
+  const hide = (): void => {
+    openedByTouchRef.current = false;
+    setPos(null);
+  };
+
+  const handleFocus = (e: FocusEvent<HTMLSpanElement>): void => {
+    try {
+      if (e.target.matches(":focus-visible")) show();
+    } catch {
+      show();
+    }
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLSpanElement>): void => {
+    if (e.touches.length !== 1 || typeof window === "undefined") return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    suppressClickRef.current = false;
+    clearLongPressTimer();
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTimerRef.current = null;
+      suppressClickRef.current = true;
+      openedByTouchRef.current = true;
+      show();
+    }, 380);
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLSpanElement>): void => {
+    if (!touchStartRef.current || longPressTimerRef.current === null || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    if (Math.hypot(touch.clientX - touchStartRef.current.x, touch.clientY - touchStartRef.current.y) > 10) {
+      clearLongPressTimer();
+    }
+  };
+
+  const handleTouchEnd = (): void => {
+    clearLongPressTimer();
+    touchStartRef.current = null;
+    if (suppressClickRef.current && typeof window !== "undefined") {
+      window.setTimeout(() => { suppressClickRef.current = false; }, 400);
+    }
+  };
+
+  const handleClickCapture = (e: MouseEvent<HTMLSpanElement>): void => {
+    if (suppressClickRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClickRef.current = false;
+    }
+  };
+
+  const handleContextMenu = (e: MouseEvent<HTMLSpanElement>): void => {
+    if (openedByTouchRef.current || longPressTimerRef.current !== null) {
+      e.preventDefault();
+    }
+  };
+
+  return (
+    <span
+      ref={anchorRef}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={handleFocus}
+      onBlur={hide}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      onClickCapture={handleClickCapture}
+      onContextMenu={handleContextMenu}
+      className={`inline-flex max-w-full [-webkit-touch-callout:none] ${className}`}
+    >
+      {children}
+      {pos && typeof document !== "undefined" && createPortal(
+        <div
+          role="tooltip"
+          style={{ left: pos.left, top: pos.top }}
+          className={`pointer-events-none fixed z-50 w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 shadow-lg ${pos.below ? "" : "-translate-y-full"}`}
+        >
+          {heading && <div className="mb-0.5 font-bold text-slate-900">{heading}</div>}
+          <div>{trimmed}</div>
+        </div>,
+        document.body,
+      )}
+    </span>
+  );
+}
+
+export function formatMoveTooltip(
+  moveName: string,
+  move?: { power?: number | null; accuracy?: number | null; pp?: number | null; priority?: number | null; short_effect?: string | null },
+): { heading: string; text: string | null } {
+  const stats = move
+    ? [
+        move.power != null ? `Pow ${move.power}` : null,
+        move.accuracy != null ? `Acc ${move.accuracy}%` : "Acc —",
+        move.pp != null ? `PP ${move.pp}` : null,
+        move.priority != null && move.priority !== 0 ? `${move.priority > 0 ? "+" : ""}${move.priority} prio` : null,
+      ].filter(Boolean).join(" · ")
+    : "";
+  const shortEffect = move?.short_effect?.trim() || "";
+  return {
+    heading: shortEffect && stats ? `${moveName} · ${stats}` : moveName,
+    text: shortEffect || stats || null,
+  };
 }

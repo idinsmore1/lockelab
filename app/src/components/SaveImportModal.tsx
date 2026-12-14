@@ -8,6 +8,7 @@ import type {
 } from "../data/save";
 import { computeSha256Hex, toExactArrayBuffer } from "../data/save/hash";
 import type { AcceptedSaveRecord } from "../data/save/lifecycle";
+import { resolveGraveBoxIndex, saveMonitorPref } from "../data/save/monitor";
 import { pickerFailureMessage, type FileSystemFileHandleLike, type StagedPickedSaveFile } from "../hooks/useSaveFileHandle";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
@@ -132,10 +133,7 @@ export function SaveImportModal({
       setPickerError(null);
       setStaged(candidate);
       setError(null);
-      const grave = candidate.parsed.boxMeta.find((b) =>
-        /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
-      );
-      setGraveBoxIndex(grave ? grave.index : null);
+      setGraveBoxIndex(resolveGraveBoxIndex(candidate.runId, candidate.parsed));
     },
     [],
   );
@@ -291,6 +289,7 @@ export function SaveImportModal({
       (syncPlan.addedCount > 0 ||
         syncPlan.updatedCount > 0 ||
         syncPlan.badgesToMark.length > 0 ||
+        syncPlan.badgesToUnmark.length > 0 ||
         syncPlan.storyBossesToMark.length > 0 ||
         syncPlan.ambiguousMatches.length > 0 ||
         syncPlan.missingPokemon.length > 0),
@@ -653,7 +652,7 @@ export function SaveImportModal({
 
           <div className="grid gap-2.5 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-3">
             {[
-              { checked: syncBadges, set: setSyncBadges, label: `Sync Badges & Prior Bosses (${parsed.badgeCount})` },
+              { checked: syncBadges, set: setSyncBadges, label: `Sync Badges (${parsed.badgeCount})` },
               { checked: includeBoxes, set: setIncludeBoxes, label: `Include PC Boxes (${parsed.boxes.length})` },
             ].map((opt) => (
               <label key={opt.label} className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
@@ -671,7 +670,11 @@ export function SaveImportModal({
               <select
                 aria-label="Grave Box"
                 value={graveBoxIndex === null ? "" : String(graveBoxIndex)}
-                onChange={(e) => setGraveBoxIndex(e.target.value === "" ? null : Number(e.target.value))}
+                onChange={(e) => {
+                  const next = e.target.value === "" ? null : Number(e.target.value);
+                  setGraveBoxIndex(next);
+                  saveMonitorPref(run.id, { graveBoxIndex: next });
+                }}
                 className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="">Grave Box: None</option>

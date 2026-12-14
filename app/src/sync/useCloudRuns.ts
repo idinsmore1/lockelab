@@ -670,6 +670,19 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       publish(latest.current.runs.filter(r => owned.current.has(r.id)));
       notifyTabs(id);
     }),
+    removeFromCloud: async (key: string): Promise<boolean> => {
+      if (!owned.current.has(key) || !account.current || pending.current) return false;
+      let removed = false;
+      await refresh(async (engine, id) => {
+        await cancelBackup(id, key);
+        await engine.deleteSynced(id, key, controller.current?.signal);
+        if (account.current !== id) return;
+        removed = true;
+        publish(latest.current.runs.filter(r => owned.current.has(r.id) && r.id !== key));
+        notifyTabs(id);
+      });
+      return removed;
+    },
     resolve: (key, choice) => void refresh(async (engine, id) => {
       const conflict = result.conflicts.find(c => c.runId === key);
       if (!conflict) return;

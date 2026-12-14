@@ -4,14 +4,14 @@ import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Lock, Pencil, Skull
 import { getLocationDisplayName } from "../data/dex";
 import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
-import { STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { formatNatureLabel, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import { getLockedFieldsList, useOptionalRunStore } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import type { EncounterRecord, LockableEncounterField, PokemonStatus, RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
-import { FieldLockButton, LOCKABLE_FIELD_LABELS } from "./ui";
+import { FieldLockButton, HoverTooltip, LOCKABLE_FIELD_LABELS } from "./ui";
 
 export interface CaughtPokemonItem {
   locationId: string; locationName: string; pokemonSlug: string; pokemon: PokemonEntry; record: EncounterRecord;
@@ -158,9 +158,18 @@ export function RosterInspectorCard({
   const { pokemon: activePokemon, record: activeRecord } = activeMon;
   const displayName = activeRecord.nickname.trim() || activePokemon.display_name;
   const lbl = (slug: string | null | undefined, map: Record<string, { name: string }>, fb: string) => (slug ? map[slug]?.name ?? titleCaseSlug(slug, /[-_\s]+/) : fb);
+  const natureEntry = activeRecord.nature ? bundle.natures[activeRecord.nature] : undefined;
+  const natureDisplay = natureEntry
+    ? formatNatureLabel(natureEntry, STAT_SHORT_LABELS)
+    : activeRecord.nature
+      ? titleCaseSlug(activeRecord.nature, /[-_\s]+/)
+      : "Not set";
+  const abilitySlug = activeRecord.ability ?? null;
+  const abilityDisplay = lbl(abilitySlug, bundle.abilities, "—");
+  const abilityEffect = abilitySlug ? bundle.abilities[abilitySlug]?.short_effect : undefined;
   const metaRows: Array<{ label: string; value: string; field: LockableEncounterField }> = [
-    { label: "Nature", value: lbl(activeRecord.nature, bundle.natures, "Not set"), field: "nature" },
-    { label: "Ability", value: lbl(activeRecord.ability, bundle.abilities, "—"), field: "ability" },
+    { label: "Nature", value: natureDisplay, field: "nature" },
+    { label: "Ability", value: abilityDisplay, field: "ability" },
     { label: "Held Item", value: lbl(activeRecord.heldItem, bundle.items, "None"), field: "heldItem" },
   ];
   const lockedFields = getLockedFieldsList(activeRecord);
@@ -285,7 +294,20 @@ export function RosterInspectorCard({
                 />
               )}
             </span>
-            <span className="truncate font-semibold text-slate-900">{row.value}</span>
+            {row.field === "ability" && abilitySlug ? (
+              <HoverTooltip heading={abilityDisplay} text={abilityEffect} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => runAct(() => onOpenTab("ability", abilitySlug, abilityDisplay))}
+                  className="flex min-w-0 cursor-pointer items-center gap-1 truncate font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  <span className="truncate">{abilityDisplay}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </button>
+              </HoverTooltip>
+            ) : (
+              <span className="truncate font-semibold text-slate-900">{row.value}</span>
+            )}
           </div>
         ))}
       </div>

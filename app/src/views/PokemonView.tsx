@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { Card, NotFoundCard, StatBar } from "../components/ui";
+import { Card, HoverTooltip, NotFoundCard, StatBar } from "../components/ui";
 import { formatGrowthRate, formatMethodName, formatStatName, type DerivedDexIndex } from "../data/dex";
 import { buildEvolutionTree } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
@@ -120,12 +120,18 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                 {pokemon.abilities.length > 0 && (
                   <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-slate-600 sm:ml-1">
                     <span className="text-slate-500">{pokemon.abilities.length > 1 ? "Abilities:" : "Ability:"}</span>
-                    {pokemon.abilities.map((abSlug, idx) => (
-                      <span key={abSlug} className="inline-flex items-center">
-                        {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
-                        <button type="button" onClick={() => onOpenTab("ability", abSlug, bundle.abilities[abSlug]?.name ?? toTitle(abSlug))} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{bundle.abilities[abSlug]?.name ?? toTitle(abSlug)}</button>
-                      </span>
-                    ))}
+                    {pokemon.abilities.map((abSlug, idx) => {
+                      const abEntry = bundle.abilities[abSlug];
+                      const abName = abEntry?.name ?? toTitle(abSlug);
+                      return (
+                        <span key={abSlug} className="inline-flex items-center">
+                          {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
+                          <HoverTooltip heading={abName} text={abEntry?.short_effect}>
+                            <button type="button" onClick={() => onOpenTab("ability", abSlug, abName)} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{abName}</button>
+                          </HoverTooltip>
+                        </span>
+                      );
+                    })}
                   </div>
                 )}
               </div>

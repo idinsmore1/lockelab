@@ -250,13 +250,38 @@ describe("SaveMonitorBar and picker guide UI", () => {
         onCheckNow={noop}
         onReconnect={noop}
         onResumePreviousFile={noop}
+        onOpenSaveImport={noop}
         onOpenManualImport={noop}
         onUnlink={noop}
         onOpenPendingReview={noop}
         onCancelPending={noop}
       />,
     );
-    expect(unlinkedPillHtml).toContain("Link Save File");
+    expect(unlinkedPillHtml).toContain("Link Save");
+    expect(unlinkedPillHtml).not.toContain('aria-haspopup="dialog"');
+
+    const unsupportedPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        enabled={false}
+        status="unsupported"
+        statusDetail="This browser doesn't support persistent local save access. Use manual Sync Save."
+        canUseNativePicker={false}
+        linkedFileName={null}
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenSaveImport={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(unsupportedPillHtml).toContain("Link Save");
+    expect(unsupportedPillHtml).not.toContain('aria-haspopup="dialog"');
 
     const watchingPillHtml = renderToStaticMarkup(
       <SaveMonitorPill
@@ -271,6 +296,7 @@ describe("SaveMonitorBar and picker guide UI", () => {
         onCheckNow={noop}
         onReconnect={noop}
         onResumePreviousFile={noop}
+        onOpenSaveImport={noop}
         onOpenManualImport={noop}
         onUnlink={noop}
         onOpenPendingReview={noop}
@@ -278,12 +304,76 @@ describe("SaveMonitorBar and picker guide UI", () => {
       />,
     );
     expect(watchingPillHtml).toContain("Watching");
-    expect(watchingPillHtml).toContain("platinum.sav");
+    expect(watchingPillHtml).toContain("Sync platinum.sav now");
+    expect(watchingPillHtml).toContain('aria-haspopup="dialog"');
 
     expect(isSaveMonitorAttentionStatus("off")).toBe(false);
     expect(isSaveMonitorAttentionStatus("watching")).toBe(false);
     expect(isSaveMonitorAttentionStatus("paused_review")).toBe(true);
     expect(isSaveMonitorAttentionStatus("paused_reconnect")).toBe(true);
     expect(isSaveMonitorAttentionStatus("error")).toBe(true);
+  });
+
+  it("keeps SaveMonitorBar and SaveMonitorPill visually identical between watching and reading polls and uses theme-mapped chip classes", () => {
+    const commonProps = {
+      enabled: true,
+      canUseNativePicker: true,
+      linkedFileName: "platinum.sav",
+      pausedAfterActiveDownload: false,
+      pendingCandidate: null,
+      onToggleEnabled: noop,
+      onCheckNow: noop,
+      onReconnect: noop,
+      onResumePreviousFile: noop,
+      onOpenSaveImport: noop,
+      onOpenManualImport: noop,
+      onUnlink: noop,
+      onOpenPendingReview: noop,
+      onCancelPending: noop,
+    };
+
+    const watchingBarHtml = renderToStaticMarkup(
+      <SaveMonitorBar
+        {...commonProps}
+        status="watching"
+        statusDetail='Watching "platinum.sav" locally while LockeLab is open.'
+      />,
+    );
+    const readingBarHtml = renderToStaticMarkup(
+      <SaveMonitorBar
+        {...commonProps}
+        status="reading"
+        statusDetail='Checking "platinum.sav"…'
+      />,
+    );
+
+    expect(readingBarHtml).toBe(watchingBarHtml);
+    expect(readingBarHtml).toContain("Watching save");
+    expect(readingBarHtml).toContain("Check Now");
+    expect(readingBarHtml).toContain("bg-white/80");
+    expect(readingBarHtml).toContain("border-slate-200");
+    expect(readingBarHtml).not.toContain("bg-white/75");
+    expect(readingBarHtml).not.toContain("border-black/10");
+
+    const watchingPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        {...commonProps}
+        status="watching"
+        statusDetail='Watching "platinum.sav" locally while LockeLab is open.'
+      />,
+    );
+    const readingPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        {...commonProps}
+        status="reading"
+        statusDetail='Checking "platinum.sav"…'
+      />,
+    );
+
+    expect(readingPillHtml).toContain("animate-spin");
+    expect(watchingPillHtml).not.toContain("animate-spin");
+    expect(readingPillHtml.replace(" animate-spin", "")).toBe(watchingPillHtml);
+    expect(readingPillHtml).toContain("Watching");
+    expect(readingPillHtml).not.toContain("Checking save");
   });
 });

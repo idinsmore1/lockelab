@@ -192,7 +192,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
               const cp = bundle.pokemon[chip.slug];
               return (
                 <button key={chip.slug} type="button" onClick={() => selectSpecies(chip.slug, chip.minLevel)} className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition cursor-pointer ${pokemonSlug === chip.slug ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}`}>
-                  {cp && <PokemonBoxIcon pokemon={cp} className="h-8 w-9 -my-1 -translate-y-0.5" />}
+                  {cp && <PokemonBoxIcon pokemon={cp} className="h-8 w-9 -my-1" />}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{chip.displayName}</span>
                     <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">
@@ -264,7 +264,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
                     className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm transition ${isSel ? "bg-indigo-50 font-medium text-indigo-900" : isHl ? "bg-slate-100 text-slate-900" : "text-slate-800 hover:bg-slate-50"}`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <PokemonBoxIcon pokemon={entry} className="-my-1 h-7 w-8 shrink-0 -translate-y-0.5" />
+                      <PokemonBoxIcon pokemon={entry} className="-my-1 h-7 w-8 shrink-0" />
                       <div className="min-w-0 truncate"><span>{entry.display_name}</span>{entry.regional_dex !== null && <span className="ml-2 text-xs text-slate-400">#{String(entry.regional_dex).padStart(3, "0")}</span>}</div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">

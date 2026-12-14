@@ -5,6 +5,7 @@ import {
   loadMonitorPref,
   readStableSaveFile,
   rememberLinkedSave,
+  resolveGraveBoxIndex,
   saveMonitorPref,
   type SaveMonitorStatus,
 } from "../data/save/monitor";
@@ -94,13 +95,6 @@ export interface UseSaveMonitorResult {
   continuePendingAfterDraftDiscarded: () => Promise<void>;
   notifyAcceptedAcrossTabs: (runId: string, sha256: string, revision: number, fileName: string) => void;
   notifyEditorHandledAcrossTabs: (runId: string, sha256: string) => void;
-}
-
-function detectGraveBoxIndex(parsed: ParsedSaveFile): number | null {
-  const grave = parsed.boxMeta.find((b) =>
-    /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
-  );
-  return grave ? grave.index : null;
 }
 
 export function useSaveMonitor({
@@ -259,6 +253,8 @@ export function useSaveMonitor({
       lastModified: number;
       handle: FileSystemFileHandleLike | null;
       baseRevision: number;
+      manualTrigger?: boolean;
+      isSameAcceptedFile?: boolean;
     }, ignoreDraftCheck = false): Promise<void> => {
       const coord = coordinatorRef.current;
       const cur = latestRef.current;
@@ -286,7 +282,7 @@ export function useSaveMonitor({
 
       const activeRun = latestRef.current.run;
       const activeBundle = latestRef.current.bundle;
-      const graveBoxIndex = detectGraveBoxIndex(candidate.parsed);
+      const graveBoxIndex = resolveGraveBoxIndex(candidate.runId, candidate.parsed);
       const syncPlan = mod.buildSaveSyncPlan(candidate.parsed, activeBundle, activeRun, {
         syncBadges: true,
         includeBoxes: true,
@@ -305,13 +301,33 @@ export function useSaveMonitor({
       );
 
       if (evaluation.requiresReview || syncPlan.requiresReview) {
+        const reviewReasons = [...new Set([...evaluation.reasons, ...syncPlan.assessment.reasons])];
         coord?.refreshClaim(candidate.runId, candidate.sha256, "reviewing");
         setPendingCandidate({
           ...candidate,
           reason: "review",
-          reviewReasons: [...new Set([...evaluation.reasons, ...syncPlan.assessment.reasons])],
+          reviewReasons,
           detectedAt: Date.now(),
         });
+        if (candidate.manualTrigger) {
+          latestRef.current.onOpenImportWithCandidate({
+            fileName: candidate.fileName,
+            bytes: candidate.bytes,
+            sha256: candidate.sha256,
+            parsed: candidate.parsed,
+            handle: candidate.handle,
+            reviewReasons,
+            baseRevision: candidate.baseRevision,
+          });
+        }
+        return;
+      }
+
+      // Manual Check Now on an unchanged file with no conflicts and no tracker differences.
+      if (candidate.isSameAcceptedFile && !evaluation.hasTrackerChanges) {
+        setPendingCandidate(null);
+        setErrorMessage(null);
+        latestRef.current.onNotify?.("info", `"${candidate.fileName}" is already up to date.`);
         return;
       }
 
@@ -360,13 +376,13 @@ export function useSaveMonitor({
   );
 
   const runCheck = useCallback(
-    async (manualTrigger = false): Promise<void> => {
+    async (manualTrigger = false, handleOverride?: FileSystemFileHandleLike | null): Promise<void> => {
       const cur = latestRef.current;
       if (!canUseNativePicker) return;
       if (!manualTrigger && (!cur.enabled || cur.pausedAfterActiveDownload || cur.pendingCandidate)) {
         return;
       }
-      const handle = cur.linkedHandle;
+      const handle = handleOverride ?? cur.linkedHandle;
       if (!handle) return;
 
       if (inFlightRef.current) {
@@ -380,7 +396,7 @@ export function useSaveMonitor({
       const isStale = (): boolean =>
         epoch !== checkEpochRef.current ||
         latestRef.current.run.id !== runId ||
-        latestRef.current.linkedHandle !== handle ||
+        (!handleOverride && latestRef.current.linkedHandle !== handle) ||
         (!manualTrigger && !latestRef.current.enabled);
 
       setIsReading(true);
@@ -402,8 +418,8 @@ export function useSaveMonitor({
 
         const res = await readStableSaveFile({
           handle,
-          lastAcceptedSha256,
-          isEditorHandled: (sha) => lifecycleStore.isEditorHandled(runId, sha),
+          lastAcceptedSha256: manualTrigger ? null : lastAcceptedSha256,
+          isEditorHandled: (sha) => !manualTrigger && lifecycleStore.isEditorHandled(runId, sha),
           isDismissed: (sha) => !manualTrigger && lifecycleStore.isDismissedCandidate(runId, sha),
           parseBuffer: mod.parseSaveBuffer,
           isStale,
@@ -442,9 +458,11 @@ export function useSaveMonitor({
         // Verify revision didn't advance while we were reading.
         if (lifecycleStore.getRevision(runId) !== baseRevision) return;
 
+        const isSameAcceptedFile = lastAcceptedSha256 !== null && res.sha256 === lastAcceptedSha256;
+
         // Cross-tab coordination: ensure two tabs produce one review & one accepted revision.
         const coord = coordinatorRef.current;
-        if (coord) {
+        if (coord && !(manualTrigger && isSameAcceptedFile)) {
           const claimCandidate = () => coord.tryClaimCandidate(
             runId,
             res.sha256,
@@ -480,6 +498,8 @@ export function useSaveMonitor({
           lastModified: res.lastModified,
           handle,
           baseRevision,
+          manualTrigger,
+          isSameAcceptedFile,
         });
       } finally {
         inFlightRef.current = false;
@@ -586,8 +606,12 @@ export function useSaveMonitor({
     if (!pausedAfterActiveDownload && storedHandleFileName && permissionStatus !== "denied") {
       const restored = await onReconnectStoredHandle();
       if (latestRef.current.run.id !== run.id) return;
-      if (restored) resume(restored.name);
-      else setPermissionLostMessage("Access wasn’t granted. Reconnect to try again or import manually.");
+      if (restored) {
+        resume(restored.name);
+        void runCheck(true, restored);
+      } else {
+        setPermissionLostMessage("Access wasn’t granted. Reconnect to try again or import manually.");
+      }
       return;
     }
 
@@ -637,7 +661,7 @@ export function useSaveMonitor({
     }
   }, [
     lifecycleStore, linkedHandle, onCommitLinkedHandle, onPickCandidateFile, onReconnectStoredHandle,
-    pausedAfterActiveDownload, permissionStatus, run.id, run.lastSave?.hash, storedHandleFileName,
+    pausedAfterActiveDownload, permissionStatus, run.id, run.lastSave?.hash, runCheck, storedHandleFileName,
   ]);
 
   const resumeWatchingCurrentHandle = useCallback((): void => {

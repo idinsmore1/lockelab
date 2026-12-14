@@ -535,6 +535,12 @@ export function SaveSyncReviewPanel({
                 <span>+{plural(plan.badgesToMark.length, "badge")}</span>
               </span>
             )}
+            {plan.badgesToUnmark.length > 0 && decisions.rollbackAction === "accept-save" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">
+                <Award className="h-3 w-3" aria-hidden="true" />
+                <span>−{plural(plan.badgesToUnmark.length, "badge")}</span>
+              </span>
+            )}
             {plan.storyBossesToMark.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-amber-900">
                 <span>+{plural(plan.storyBossesToMark.length, "prior boss")}</span>

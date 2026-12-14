@@ -1,10 +1,11 @@
 import { memo, useState, type MouseEvent, type ReactElement } from "react";
-import { Award, Backpack, Calculator, ChevronDown, MapPin, Pencil, Shield, Sparkles, Star, Swords } from "lucide-react";
+import { Award, Backpack, Calculator, ChevronDown, MapPin, Shield, Sparkles, Star, Swords } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
-import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
+import { PokemonSprite } from "../components/PokemonSprite";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { Card, FOCUS_RING, NotFoundCard, StatusPill } from "../components/ui";
+import { WinningTeamStrip } from "../components/WinningTeamStrip";
+import { Card, FOCUS_RING, HoverTooltip, NatureIcon, NotFoundCard, StatusPill, formatMoveTooltip } from "../components/ui";
 import { formatTrainerDisplayName, getBossLevelBadge, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { formatNatureLabel as formatNatureEntry, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
@@ -78,8 +79,8 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
         <div className="flex items-center gap-2.5">
           {pokemon ? (
             <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)} aria-label={`Open ${displayName} details`}
-              className={`shrink-0 rounded-md border border-slate-200/80 bg-slate-50 p-0.5 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={44} />
+              className={`shrink-0 cursor-pointer rounded-md border border-slate-200/80 bg-slate-50 p-0.5 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
+              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={52} />
             </button>
           ) : (
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">
@@ -122,18 +123,25 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
 
         <div className={`flex flex-wrap items-center gap-1 ${hasMetaChips ? "" : "lg:hidden"}`}>
           {mon.ability && abilityLabel && (
-            <button type="button" onClick={() => onOpenTab("ability", mon.ability!, abilityLabel)}
-              className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
-              <Sparkles className="h-2.5 w-2.5 text-slate-400" /><span className="font-medium">{abilityLabel}</span>
-            </button>
+            <HoverTooltip heading={abilityLabel} text={bundle.abilities[mon.ability]?.short_effect}>
+              <button type="button" onClick={() => onOpenTab("ability", mon.ability!, abilityLabel)}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}>
+                <Sparkles className="h-2.5 w-2.5 text-slate-400" /><span className="font-medium">{abilityLabel}</span>
+              </button>
+            </HoverTooltip>
+          )}
+          {natureLabel && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700">
+              <NatureIcon className="h-2.5 w-2.5 shrink-0 text-emerald-600" />
+              <span>{natureLabel}</span>
+            </span>
           )}
           {mon.held_item && itemLabel && (
             <button type="button" onClick={() => onOpenTab("item", mon.held_item!, itemLabel)}
-              className={`inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 ${FOCUS_RING}`}>
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50/70 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 ${FOCUS_RING}`}>
               <Backpack className="h-2.5 w-2.5 text-amber-600" />{itemLabel}
             </button>
           )}
-          {natureLabel && <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] text-slate-700">{natureLabel}</span>}
           <button
             type="button"
             onClick={(e) => {
@@ -164,17 +172,19 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
                 const moveName = m?.name ?? titleCaseSlug(moveSlug);
                 const powerText = m?.power != null ? String(m.power) : "—";
                 const accText = m?.accuracy != null ? `${m.accuracy}%` : "—";
+                const moveTooltip = formatMoveTooltip(moveName, m);
                 return (
-                  <button key={`${moveSlug}-${idx}`} type="button" onClick={() => onOpenTab("move", moveSlug, moveName)}
-                    title={`${moveName} — Power ${powerText}, Accuracy ${accText}`}
-                    className={`flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200/90 bg-slate-50/60 px-2 py-1 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 ${FOCUS_RING}`}>
-                    <span className="min-w-0 flex-1 truncate text-xs leading-tight font-semibold text-slate-800">{moveName}</span>
-                    {m && <TypeBadge type={m.type} size="xs" />}
-                    {m && <CategoryBadge category={m.category} />}
-                    <span className="w-[3.75rem] shrink-0 text-right text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
-                      {powerText} / {accText}
-                    </span>
-                  </button>
+                  <HoverTooltip key={`${moveSlug}-${idx}`} heading={moveTooltip.heading} text={moveTooltip.text} className="w-full">
+                    <button type="button" onClick={() => onOpenTab("move", moveSlug, moveName)}
+                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-slate-200/90 bg-slate-50/60 px-2 py-1 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 ${FOCUS_RING}`}>
+                      <span className="min-w-0 flex-1 truncate text-xs leading-tight font-semibold text-slate-800">{moveName}</span>
+                      {m && <TypeBadge type={m.type} size="xs" />}
+                      {m && <CategoryBadge category={m.category} />}
+                      <span className="w-[3.75rem] shrink-0 text-right text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
+                        {powerText} / {accText}
+                      </span>
+                    </button>
+                  </HoverTooltip>
                 );
               })}
             </div>
@@ -210,9 +220,6 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
       })();
   const battleFormatLabel = trainer.battle_format === "doubles" ? "Doubles" : trainer.battle_format === "multi" ? "Multi Battle" : null;
   const progress = run.beatenTrainers[trainerId];
-  const loggedMembers = (progress?.teamLocationIds ?? [])
-    .map((locId) => ({ locId, rec: run.encounters[locId] }))
-    .filter((item): item is { locId: string; rec: NonNullable<typeof item.rec> } => Boolean(item.rec?.pokemonSlug));
 
   return (
     <div className={`mx-auto max-w-5xl ${isCompact ? "space-y-3" : "space-y-5"}`}>
@@ -273,27 +280,16 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
         {trainer.notes?.trim() && <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{trainer.notes.trim()}</p>}
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
-          <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Winning Team:</span>
-              {loggedMembers.length > 0 ? loggedMembers.map(({ locId, rec }) => {
-                const mon = bundle.pokemon[rec.pokemonSlug!];
-                const isMvp = progress?.mvpLocationId === locId;
-                const label = rec.nickname.trim() || mon?.display_name || titleCaseSlug(rec.pokemonSlug!);
-                return (
-                  <button key={locId} type="button" onClick={() => onOpenTab("pokemon", rec.pokemonSlug!, mon?.display_name ?? titleCaseSlug(rec.pokemonSlug!))}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition hover:border-indigo-300 ${isMvp ? "border-amber-300 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-700"} ${FOCUS_RING}`}>
-                    {mon && <PokemonBoxIcon pokemon={mon} />}<span>{label}</span>{isMvp && <Star className="h-3 w-3 fill-amber-400 text-amber-500" />}
-                  </button>
-                );
-              }) : <span className="text-xs text-slate-400">Not logged yet</span>}
-              {progress?.notes?.trim() && <span className="text-xs text-slate-500 italic">— {progress.notes.trim()}</span>}
-            </div>
-            <button type="button" onClick={() => onEditBossTeam(trainerId)}
-              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 self-start rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 sm:self-auto ${FOCUS_RING}`}>
-              <Pencil className="h-3 w-3" aria-hidden="true" /><span>{loggedMembers.length > 0 ? "Edit Team" : "Log Team"}</span>
-            </button>
-          </div>
+          <WinningTeamStrip
+            bundle={bundle}
+            run={run}
+            progress={progress}
+            variant="tiles"
+            showNotes
+            onOpenTab={onOpenTab}
+            onEditTeam={() => onEditBossTeam(trainerId)}
+            className="mt-3"
+          />
         )}
       </Card>
 

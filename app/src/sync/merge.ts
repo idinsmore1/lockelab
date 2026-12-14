@@ -4,6 +4,8 @@ import type {
   ConfirmedSaveMatch,
   CustomLocation,
   EncounterRecord,
+  EndedRunMember,
+  EndedRunRecord,
   HallOfFameMember,
   HallOfFameRecord,
   PlayerGender,
@@ -19,6 +21,8 @@ const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as co
 const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
 // Include "released" forward-compatibly for Phase 2 save-import release status.
 const VALID_STATUSES = new Set<string>(["party", "box", "dead", "released"]);
+const VALID_ENDED_OUTCOMES = new Set<string>(["whiteout", "abandoned"]);
+const VALID_ENDED_CAUSE_TYPES = new Set<string>(["trainer", "wild", "abandoned"]);
 
 const ENCOUNTER_KNOWN_KEYS = new Set<string>([
   "locationId",
@@ -46,6 +50,7 @@ const RUN_KNOWN_KEYS = new Set<string>([
   "name",
   "gameId",
   "createdAt",
+  "attemptNumber",
   "schemaVersion",
   "rules",
   "encounters",
@@ -54,6 +59,7 @@ const RUN_KNOWN_KEYS = new Set<string>([
   "customLocations",
   "partyOrder",
   "hallOfFame",
+  "endedRun",
   "confirmedSaveMatches",
   "lastSave",
   "acceptedSaveHash",
@@ -209,6 +215,39 @@ function isHallOfFameRecord(v: unknown): v is HallOfFameRecord {
   );
 }
 
+function isEndedRunMember(v: unknown): v is EndedRunMember {
+  return (
+    isPlainObject(v) &&
+    isSafeKey(v.locationId) &&
+    isSafeKey(v.pokemonSlug) &&
+    typeof v.nickname === "string" &&
+    (v.level === null || isFiniteNum(v.level)) &&
+    typeof v.faintedInFinalBattle === "boolean" &&
+    hasBuildFields(v)
+  );
+}
+
+function isEndedRunRecord(v: unknown): v is EndedRunRecord {
+  return (
+    isPlainObject(v) &&
+    typeof v.outcome === "string" &&
+    VALID_ENDED_OUTCOMES.has(v.outcome) &&
+    typeof v.endedAt === "string" &&
+    typeof v.causeType === "string" &&
+    VALID_ENDED_CAUSE_TYPES.has(v.causeType) &&
+    isOptNullStr(v.trainerId) &&
+    isOptStr(v.trainerName) &&
+    isOptStr(v.killerPokemon) &&
+    isOptStr(v.killerMove) &&
+    isOptNullStr(v.locationId) &&
+    isOptStr(v.locationName) &&
+    isOptStr(v.reason) &&
+    isOptStr(v.notes) &&
+    Array.isArray(v.team) &&
+    v.team.every(isEndedRunMember)
+  );
+}
+
 function isCustomLocation(v: unknown): v is CustomLocation {
   return (
     isPlainObject(v) &&
@@ -306,6 +345,20 @@ export function validateRunState(raw: unknown): RunValidationResult {
     hallOfFame = deepClone(raw.hallOfFame);
   }
 
+  let endedRun: EndedRunRecord | undefined;
+  if (raw.endedRun !== undefined) {
+    if (!isEndedRunRecord(raw.endedRun)) return { ok: false, error: "Invalid 'endedRun' record." };
+    endedRun = deepClone(raw.endedRun);
+  }
+
+  let attemptNumber: number | undefined;
+  if (raw.attemptNumber !== undefined) {
+    if (!isFiniteNum(raw.attemptNumber) || !Number.isInteger(raw.attemptNumber) || raw.attemptNumber < 1) {
+      return { ok: false, error: "Invalid 'attemptNumber' field." };
+    }
+    attemptNumber = raw.attemptNumber;
+  }
+
   let schemaVersion: number | undefined;
   if (raw.schemaVersion !== undefined) {
     if (!isFiniteNum(raw.schemaVersion)) return { ok: false, error: "Invalid 'schemaVersion' field." };
@@ -356,10 +409,12 @@ export function validateRunState(raw: unknown): RunValidationResult {
     rules: [...raw.rules],
     encounters,
     beatenTrainers,
+    ...(attemptNumber !== undefined ? { attemptNumber } : {}),
     ...(playerGender !== undefined ? { playerGender } : {}),
     ...(customLocations !== undefined ? { customLocations } : {}),
     ...(partyOrder !== undefined || finalPartyOrder.length > 0 ? { partyOrder: finalPartyOrder } : {}),
     ...(hallOfFame !== undefined ? { hallOfFame } : {}),
+    ...(endedRun !== undefined ? { endedRun } : {}),
     ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
     ...(lastSave !== undefined ? { lastSave } : {}),
   };
@@ -889,6 +944,25 @@ function mergeTrainer(
     });
   }
 
+  const fallenRes = mergeAtomic(
+    hasEntryBase,
+    b.fallenLocationIds,
+    local.fallenLocationIds,
+    remote.fallenLocationIds,
+  );
+  if (fallenRes.ok) {
+    if (fallenRes.value !== undefined) merged.fallenLocationIds = fallenRes.value;
+  } else {
+    conflicts.push({
+      path: `beatenTrainers.${trainerId}.fallenLocationIds`,
+      reason: hasRunBase ? "concurrent-edit" : "missing-base",
+      base: base?.fallenLocationIds ?? null,
+      local: local.fallenLocationIds ?? null,
+      remote: remote.fallenLocationIds ?? null,
+      message: `Trainer '${trainerId}' fallen Pokémon diverged.`,
+    });
+  }
+
   // `beatenAt`: if both devices marked the same trainer beaten concurrently, pick the earlier timestamp
   // so identical "beat trainer" actions merge once without spurious timestamp conflicts.
   const beatenAtRes = mergeAtomic(hasEntryBase, b.beatenAt, local.beatenAt, remote.beatenAt);
@@ -1292,7 +1366,9 @@ export function mergeRun(
   }
 
   // Scalar top-level fields.
-  const mergeTopScalar = <K extends "name" | "gameId" | "createdAt" | "playerGender" | "hallOfFame">(
+  const mergeTopScalar = <
+    K extends "name" | "gameId" | "createdAt" | "attemptNumber" | "playerGender" | "hallOfFame" | "endedRun",
+  >(
     key: K,
     label: string,
   ): RunState[K] => {
@@ -1312,8 +1388,10 @@ export function mergeRun(
   const name = mergeTopScalar("name", "Run name");
   const gameId = mergeTopScalar("gameId", "Game");
   const createdAt = mergeTopScalar("createdAt", "Creation timestamp");
+  const attemptNumber = mergeTopScalar("attemptNumber", "Attempt number");
   const playerGender = mergeTopScalar("playerGender", "Player gender");
   const hallOfFame = mergeTopScalar("hallOfFame", "Hall of Fame");
+  const endedRun = mergeTopScalar("endedRun", "Ended run record");
 
   // Schema version: take highest when migrating cleanly.
   const schemaVersion =
@@ -1543,10 +1621,12 @@ export function mergeRun(
     rules,
     encounters: mergedEncounters,
     beatenTrainers: mergedTrainers,
+    ...(attemptNumber !== undefined ? { attemptNumber } : {}),
     ...(playerGender !== undefined ? { playerGender } : {}),
     ...(customLocations !== undefined ? { customLocations } : {}),
     ...(partyOrder !== undefined ? { partyOrder } : {}),
     ...(hallOfFame !== undefined ? { hallOfFame } : {}),
+    ...(endedRun !== undefined ? { endedRun } : {}),
     ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
     ...(lastSave !== undefined ? { lastSave } : {}),
     ...extraRunFields,

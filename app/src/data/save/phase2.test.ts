@@ -775,6 +775,46 @@ describe("Phase 2 repeated files, wrong trainers, rollbacks, conflicting signals
     expect(conflictPlan.assessment.isPossibleRollback).toBe(true);
     expect(conflictPlan.requiresReview).toBe(true);
   });
+
+  it("unmarks extra manually beaten gym leaders when accepting an incoming save with fewer badges", () => {
+    const gymsByNumber = new Map(
+      Object.entries(platinumBundle.trainers)
+        .filter(([, t]) => t.badge_number !== null && t.badge_number >= 1)
+        .map(([id, t]) => [t.badge_number!, id]),
+    );
+    const gym7 = gymsByNumber.get(7)!;
+    const gym8 = gymsByNumber.get(8)!;
+    const beatenTrainers: Record<string, { beaten: boolean; beatenAt: string }> = {};
+    for (let n = 1; n <= 8; n += 1) {
+      beatenTrainers[gymsByNumber.get(n)!] = { beaten: true, beatenAt: "2026-01-01T00:00:00.000Z" };
+    }
+    const run = {
+      ...createNewRun("platinum", "Badge Rollback Test", []),
+      beatenTrainers,
+    };
+    const saveWith7Badges = makeSave({
+      badgeCount: 7,
+      badgeNumbers: [1, 2, 3, 4, 5, 6, 7],
+    });
+    const plan = buildSaveSyncPlan(saveWith7Badges, platinumBundle, run, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      fingerprint: { hash: "9".repeat(64), byteLength: 524410 },
+    });
+
+    expect(plan.badgesToUnmark.map((b) => b.trainerId)).toEqual([gym8]);
+    expect(plan.requiresReview).toBe(true);
+
+    const kept = applySaveSyncDecisions(run, plan, { rollbackAction: "keep-current" }, platinumBundle);
+    expect(kept.updatedRun.beatenTrainers[gym8]?.beaten).toBe(true);
+
+    const accepted = applySaveSyncDecisions(run, plan, { rollbackAction: "accept-save" }, platinumBundle);
+    expect(accepted.action).toBe("applied");
+    expect(accepted.updatedRun.beatenTrainers[gym7]?.beaten).toBe(true);
+    expect(accepted.updatedRun.beatenTrainers[gym8]?.beaten).toBe(false);
+    expect(accepted.summaryLabel).toContain("1 badge(s) unmarked");
+  });
 });
 
 describe("Gen 4 legacy trainer name and default nickname reconciliation", () => {

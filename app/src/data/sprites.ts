@@ -287,7 +287,14 @@ export function getPokemonBoxIconUrls(pokemon: Pick<PokemonEntry, "id"> & { slug
   const numericId = spriteNumericId(pokemon);
   const pokeApi = `${POKEAPI_SPRITE_BASE}/pokemon/${numericId}.png`;
   const slug = pokemon.slug?.trim().toLowerCase() || pokemon.species_slug?.trim().toLowerCase();
-  if (slug) return { primary: `https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/${slug}.png`, fallback: pokeApi };
+  if (slug) {
+    const dexNum = pokemon.species_id ?? numericId;
+    const isGen8Plus =
+      (dexNum > 809 && dexNum < 10000) ||
+      /(?:^|-)(?:galar|hisui|paldea|gmax)(?:-|$)/i.test(slug);
+    const set = isGen8Plus ? "pokemon-gen8" : "pokemon-gen7x";
+    return { primary: `https://raw.githubusercontent.com/msikma/pokesprite/master/${set}/regular/${slug}.png`, fallback: pokeApi };
+  }
   return { primary: numericId <= 807 ? `${POKEAPI_SPRITE_BASE}/pokemon/versions/generation-vii/icons/${numericId}.png` : pokeApi, fallback: pokeApi };
 }
 

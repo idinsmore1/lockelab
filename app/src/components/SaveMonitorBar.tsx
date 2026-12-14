@@ -31,6 +31,7 @@ export interface SaveMonitorBarProps {
   onCheckNow: () => void;
   onReconnect: () => void;
   onResumePreviousFile: () => void;
+  onOpenSaveImport?: () => void;
   onOpenManualImport: () => void;
   onUnlink: () => void;
   onOpenPendingReview: () => void;
@@ -93,9 +94,9 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
     label: "Watching save",
   },
   reading: {
-    badge: "border-indigo-200 bg-indigo-50/70 text-indigo-900",
-    dot: "bg-indigo-500 animate-pulse",
-    label: "Checking save…",
+    badge: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
+    dot: "bg-emerald-500",
+    label: "Watching save",
   },
   other_tab: {
     badge: "border-slate-200 bg-slate-50 text-slate-700",
@@ -108,6 +109,21 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
     label: "Read error",
   },
 };
+
+function resolveDisplayState(
+  status: SaveMonitorStatus,
+  statusDetail: string | null,
+  linkedFileName: string | null,
+): { status: SaveMonitorStatus; detail: string | null } {
+  if (status !== "reading") return { status, detail: statusDetail };
+  // Keep background polling visually steady so 3s reads don't flash colors,
+  // shift label/detail widths, or unmount Check Now.
+  const detail =
+    linkedFileName && (!statusDetail || statusDetail.startsWith("Checking "))
+      ? `Watching "${linkedFileName}" locally while LockeLab is open.`
+      : statusDetail;
+  return { status: "watching", detail };
+}
 
 function renderStatusIndicator(status: SaveMonitorStatus, dotClass: string): ReactNode {
   if (status === "error") {
@@ -124,7 +140,7 @@ function renderStatusIndicator(status: SaveMonitorStatus, dotClass: string): Rea
 
 function renderActionButtons(
   props: SaveMonitorBarProps,
-  options?: { afterAction?: () => void; alwaysShowUnlinkLabel?: boolean },
+  options?: { afterAction?: () => void; alwaysShowUnlinkLabel?: boolean; showSwitchFile?: boolean },
 ): ReactNode {
   const {
     status,
@@ -135,6 +151,7 @@ function renderActionButtons(
     onCheckNow,
     onReconnect,
     onResumePreviousFile,
+    onOpenSaveImport,
     onOpenManualImport,
     onUnlink,
     onOpenPendingReview,
@@ -209,16 +226,33 @@ function renderActionButtons(
         </button>
       )}
 
-      {(status === "watching" || status === "error") && linkedFileName && (
+      {(status === "watching" || status === "reading" || status === "off" || status === "error") && linkedFileName && (
         <button
           type="button"
           onClick={wrap(onCheckNow)}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/90 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white ${FOCUS_RING}`}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white ${FOCUS_RING}`}
         >
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           <span>Check Now</span>
         </button>
       )}
+
+      {options?.showSwitchFile &&
+        onOpenSaveImport &&
+        linkedFileName &&
+        status !== "paused_review" &&
+        status !== "paused_permission" &&
+        status !== "paused_reconnect" &&
+        status !== "error" && (
+          <button
+            type="button"
+            onClick={wrap(onOpenSaveImport)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white ${FOCUS_RING}`}
+          >
+            <FileUp className="h-3 w-3" aria-hidden="true" />
+            <span>Sync Another File</span>
+          </button>
+        )}
 
       {status === "error" && (
         <button
@@ -236,7 +270,7 @@ function renderActionButtons(
           type="button"
           onClick={wrap(onUnlink)}
           title={`Unlink ${linkedFileName} from this run`}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-black/10 bg-white/80 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
         >
           <Link2Off className="h-3 w-3" aria-hidden="true" />
           <span className={options?.alwaysShowUnlinkLabel ? "" : "hidden sm:inline"}>Unlink</span>
@@ -268,14 +302,19 @@ function renderAutoSyncToggle(props: SaveMonitorBarProps): ReactNode {
 }
 
 export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
-  const { status, statusDetail, canUseNativePicker, linkedFileName } = props;
+  const { linkedFileName, onOpenSaveImport, onOpenManualImport } = props;
+  const display = resolveDisplayState(props.status, props.statusDetail, linkedFileName);
+  const status = display.status;
+  const statusDetail = display.detail;
+  const effectiveProps = status === props.status ? props : { ...props, status, statusDetail };
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const style = STATUS_STYLE[status];
+  const isUnlinkedIdle = !linkedFileName && !isSaveMonitorAttentionStatus(status);
 
   useEffect(() => {
     if (!open) return;
-    const handlePointerDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
@@ -283,57 +322,94 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
-  const pillLabel =
-    !linkedFileName && canUseNativePicker && (status === "off" || status === "paused_no_file")
-      ? "Link Save File"
-      : status === "watching"
-        ? "Watching"
-        : style.label;
+  if (isUnlinkedIdle) {
+    return (
+      <button
+        type="button"
+        onClick={onOpenSaveImport ?? onOpenManualImport}
+        title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)"
+        className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-100 ${FOCUS_RING}`}
+      >
+        <FileUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>Link Save</span>
+      </button>
+    );
+  }
+
+  const pillLabel = status === "watching" ? "Watching" : style.label;
+  const canQuickSync = Boolean(linkedFileName) && (status === "watching" || status === "off" || status === "error");
+  const handlePrimaryClick = () => {
+    setOpen(false);
+    if (canQuickSync) {
+      props.onCheckNow();
+    } else if (status === "paused_review" && props.pendingCandidate) {
+      props.onOpenPendingReview();
+    } else if ((status === "paused_permission" || status === "paused_reconnect") && props.canUseNativePicker) {
+      props.onReconnect();
+    } else {
+      setOpen((prev) => !prev);
+    }
+  };
+  const primaryTitle = canQuickSync && linkedFileName
+    ? `Sync ${linkedFileName} now`
+    : statusDetail ?? style.label;
 
   return (
     <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label="Local save file monitoring"
-        title={statusDetail ?? style.label}
-        className={`inline-flex h-7 max-w-[240px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition hover:brightness-95 ${style.badge} ${FOCUS_RING}`}
+      <div
+        className={`inline-flex h-7 items-center overflow-hidden rounded-lg border text-[11px] font-semibold ${style.badge}`}
       >
-        {renderStatusIndicator(status, style.dot)}
-        <span className="truncate">{pillLabel}</span>
-        {linkedFileName && (
-          <span className="max-w-[92px] truncate font-mono text-[10px] font-medium opacity-75">
-            {linkedFileName}
-          </span>
-        )}
-        <ChevronDown
-          className={`h-3 w-3 shrink-0 opacity-65 transition-transform ${open ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
+        <button
+          type="button"
+          onClick={handlePrimaryClick}
+          title={primaryTitle}
+          className={`inline-flex h-full cursor-pointer items-center gap-1.5 px-2.5 transition hover:brightness-95 ${FOCUS_RING}`}
+        >
+          {renderStatusIndicator(status, style.dot)}
+          <span className="truncate">{pillLabel}</span>
+          {canQuickSync && (
+            <RefreshCw
+              className={`h-3 w-3 shrink-0 opacity-75 ${props.status === "reading" ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-label="Local save file monitoring"
+          title={linkedFileName ? `${linkedFileName} — monitoring options` : "Save monitoring options"}
+          className={`inline-flex h-full cursor-pointer items-center justify-center border-l border-current/20 px-1.5 transition hover:brightness-95 ${FOCUS_RING}`}
+        >
+          <ChevronDown
+            className={`h-3 w-3 shrink-0 opacity-70 transition-transform ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       {open && (
         <div
           role="dialog"
           aria-label="Save file monitoring controls"
-          className="absolute top-[calc(100%+6px)] right-0 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-lg"
+          className="absolute top-[calc(100%+6px)] right-0 z-30 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-lg"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">
               {renderStatusIndicator(status, style.dot)}
               <span className="truncate">{style.label}</span>
             </span>
-            {renderAutoSyncToggle(props)}
+            {renderAutoSyncToggle(effectiveProps)}
           </div>
 
           {linkedFileName && (
@@ -351,7 +427,11 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
           )}
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            {renderActionButtons(props, { afterAction: () => setOpen(false), alwaysShowUnlinkLabel: true })}
+            {renderActionButtons(effectiveProps, {
+              afterAction: () => setOpen(false),
+              alwaysShowUnlinkLabel: true,
+              showSwitchFile: true,
+            })}
           </div>
         </div>
       )}
@@ -361,8 +441,6 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
 
 export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
   const {
-    status,
-    statusDetail,
     linkedFileName,
     pendingCandidate,
     isCompact = false,
@@ -371,6 +449,10 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
     onDownloadDraftCopy,
     onDiscardDraftAndLoadIncoming,
   } = props;
+  const display = resolveDisplayState(props.status, props.statusDetail, linkedFileName);
+  const status = display.status;
+  const statusDetail = display.detail;
+  const effectiveProps = status === props.status ? props : { ...props, status, statusDetail };
   const style = STATUS_STYLE[status];
 
   return (
@@ -388,7 +470,7 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
           </span>
 
           {linkedFileName && (
-            <span className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-md border border-black/10 bg-white/75 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
+            <span className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-md border border-slate-200 bg-white/80 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
               <HardDrive className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
               <span className="truncate">{linkedFileName}</span>
             </span>
@@ -402,8 +484,8 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {renderActionButtons(props)}
-          {renderAutoSyncToggle(props)}
+          {renderActionButtons(effectiveProps)}
+          {renderAutoSyncToggle(effectiveProps)}
         </div>
       </div>
 

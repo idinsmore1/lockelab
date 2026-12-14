@@ -29,6 +29,8 @@ export interface SaveMonitorPref {
   disabledByUser?: boolean;
   lastLinkedFileName: string | null;
   pausedAfterActiveDownload?: boolean;
+  /** User-selected grave box index for this run (`null` = explicitly None, `undefined` = auto-detect). */
+  graveBoxIndex?: number | null;
   updatedAt: number;
 }
 
@@ -52,6 +54,9 @@ function loadAllMonitorPrefs(): PersistedMonitorPrefs {
             (v.disabledByUser === undefined && !v.enabled && Boolean(v.lastLinkedFileName)),
           lastLinkedFileName: typeof v.lastLinkedFileName === "string" ? v.lastLinkedFileName : null,
           pausedAfterActiveDownload: v.pausedAfterActiveDownload === true,
+          ...(v.graveBoxIndex === null || (typeof v.graveBoxIndex === "number" && Number.isInteger(v.graveBoxIndex) && v.graveBoxIndex >= 0)
+            ? { graveBoxIndex: v.graveBoxIndex }
+            : {}),
           updatedAt: typeof v.updatedAt === "number" ? v.updatedAt : 0,
         };
       }
@@ -107,6 +112,11 @@ export function saveMonitorPref(runId: string, patch: Partial<Omit<SaveMonitorPr
       patch.pausedAfterActiveDownload !== undefined
         ? patch.pausedAfterActiveDownload
         : prev.pausedAfterActiveDownload,
+    ...(patch.graveBoxIndex !== undefined
+      ? { graveBoxIndex: patch.graveBoxIndex }
+      : prev.graveBoxIndex !== undefined
+        ? { graveBoxIndex: prev.graveBoxIndex }
+        : {}),
     updatedAt: Date.now(),
   };
   all[runId] = next;
@@ -126,6 +136,15 @@ export function deleteMonitorPref(runId: string): void {
   if (!(runId in all)) return;
   delete all[runId];
   persistAllMonitorPrefs(all);
+}
+
+/** Resolves the grave box index for a run, preferring the saved user choice before name auto-detection. */
+export function resolveGraveBoxIndex(runId: string, parsed: Pick<ParsedSaveFile, "boxMeta">): number | null {
+  const saved = loadMonitorPref(runId).graveBoxIndex;
+  if (saved === null) return null;
+  if (typeof saved === "number" && parsed.boxMeta.some((b) => b.index === saved)) return saved;
+  const detected = parsed.boxMeta.find((b) => /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name));
+  return detected ? detected.index : null;
 }
 
 export type StableReadResult =

@@ -1,11 +1,12 @@
 import { useOverlayHistory } from "../hooks/useOverlayHistory";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
-import { Check, Upload } from "lucide-react";
+import { Check, Download, Upload } from "lucide-react";
 import {
   filterSyncEligibleCatalog,
   formatGameDisplayName,
   groupCatalogByGeneration,
   isSyncEligible,
+  suggestNextRunName,
 } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
 import { getGameLogoUrl } from "../data/sprites";
@@ -13,9 +14,23 @@ import { AccountDrawer } from "../sync/AccountDrawer";
 import { useCloud } from "../sync/context";
 import { NewRunCloudAccess } from "../sync/CloudPanel";
 import type { GameCatalogEntry } from "../types/bundle";
-import { KNOWN_RULES, type RunState } from "../types/run";
+import { getRunAttemptNumber, KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { FOCUS_RING, INPUT_CLASS } from "./ui";
+
+export interface NewRunPreset {
+  gameId: string;
+  rules: string[];
+  attemptNumber: number;
+  archivedNotice?: {
+    runName: string;
+    attemptNumber: number;
+    outcomeLabel: string;
+    cleanupSummary: string;
+    onExportArchived: () => void;
+    onViewArchivedSummary: () => void;
+  };
+}
 
 export interface NewRunModalProps {
   isOpen: boolean;
@@ -24,7 +39,8 @@ export interface NewRunModalProps {
   canClose: boolean;
   storageNotice?: ReactNode;
   isSubmitting?: boolean;
-  onCreateRun: (gameId: string, name: string, rules: string[]) => void;
+  initialPreset?: NewRunPreset | null;
+  onCreateRun: (gameId: string, name: string, rules: string[], attemptNumber?: number) => void;
   onImportRunFile: (file: File) => void;
   onClose: () => void;
 }
@@ -34,11 +50,19 @@ const DEFAULT_RUN_RULES = ["first-encounter", "dupes-clause", "level-caps", "nic
 
 function suggestRunName(game: GameCatalogEntry | undefined, existingRuns: RunState[]): string {
   if (!game) return "New run";
-  const shortName = formatGameDisplayName(game.name);
-  const existingNames = new Set(existingRuns.map((run) => run.name.trim().toLowerCase()));
-  let num = existingRuns.filter((run) => run.gameId === game.id).length + 1;
-  while (existingNames.has(`${shortName}, run ${num}`.toLowerCase())) num += 1;
-  return `${shortName}, run ${num}`;
+  return suggestNextRunName(game.name, game.id, existingRuns);
+}
+
+function suggestAttemptNumber(gameId: string | undefined, existingRuns: RunState[]): number {
+  if (!gameId) return 1;
+  let maxAttempt = 0;
+  let count = 0;
+  for (const r of existingRuns) {
+    if (r.gameId !== gameId) continue;
+    count += 1;
+    maxAttempt = Math.max(maxAttempt, getRunAttemptNumber(r));
+  }
+  return Math.max(maxAttempt, count) + 1;
 }
 
 export function NewRunModal({
@@ -48,6 +72,7 @@ export function NewRunModal({
   canClose,
   storageNotice,
   isSubmitting = false,
+  initialPreset = null,
   onCreateRun,
   onImportRunFile,
   onClose,
@@ -63,6 +88,7 @@ export function NewRunModal({
   const [activeGeneration, setActiveGeneration] = useState<number | null>(() => defaultInitialGame?.generation ?? null);
   const [selectedGameId, setSelectedGameId] = useState<string>(() => defaultInitialGame?.id ?? "");
   const [runName, setRunName] = useState<string>(() => suggestRunName(defaultInitialGame, existingRuns));
+  const [attemptNumber, setAttemptNumber] = useState<number>(() => suggestAttemptNumber(defaultInitialGame?.id, existingRuns));
   const [hasEditedName, setHasEditedName] = useState<boolean>(false);
   const [selectedRules, setSelectedRules] = useState<string[]>(() => DEFAULT_RUN_RULES);
 
@@ -73,13 +99,19 @@ export function NewRunModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const defaultGame = eligibleCatalog.find((e) => e.id === selectedGameId) ?? generationGroups[0]?.games[0] ?? eligibleCatalog[0];
+    const presetGame = initialPreset ? eligibleCatalog.find((e) => e.id === initialPreset.gameId) : undefined;
+    const defaultGame =
+      presetGame ??
+      eligibleCatalog.find((e) => e.id === selectedGameId) ??
+      generationGroups[0]?.games[0] ??
+      eligibleCatalog[0];
     setActiveGeneration(defaultGame?.generation ?? null);
     setSelectedGameId(defaultGame?.id ?? "");
     setRunName(defaultGame ? suggestRunName(defaultGame, existingRuns) : "New run");
+    setAttemptNumber(initialPreset?.attemptNumber ?? suggestAttemptNumber(defaultGame?.id, existingRuns));
     setHasEditedName(false);
-    setSelectedRules(DEFAULT_RUN_RULES);
-  }, [isOpen, eligibleCatalog, generationGroups]);
+    setSelectedRules(initialPreset ? [...initialPreset.rules] : DEFAULT_RUN_RULES);
+  }, [isOpen, eligibleCatalog, generationGroups, initialPreset]);
 
   const activeGroup = generationGroups.find((g) => g.generation === activeGeneration) ?? generationGroups[0] ?? null;
   const selectedGame = eligibleCatalogById.get(selectedGameId) ?? defaultInitialGame;
@@ -88,6 +120,7 @@ export function NewRunModal({
   const handleSelectGame = (entry: GameCatalogEntry): void => {
     setSelectedGameId(entry.id);
     setActiveGeneration(entry.generation);
+    setAttemptNumber(suggestAttemptNumber(entry.id, existingRuns));
     if (!hasEditedName || runName.trim() === "") setRunName(suggestRunName(entry, existingRuns));
   };
 
@@ -98,6 +131,7 @@ export function NewRunModal({
     if (!group.games.some((entry) => entry.id === selectedGameId)) {
       const nextGame = group.games[0];
       setSelectedGameId(nextGame.id);
+      setAttemptNumber(suggestAttemptNumber(nextGame.id, existingRuns));
       if (!hasEditedName || runName.trim() === "") setRunName(suggestRunName(nextGame, existingRuns));
     }
   };
@@ -120,7 +154,8 @@ export function NewRunModal({
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (!selectedGame || !isSyncEligible(selectedGame.id, catalog) || isSubmitting) return;
-    onCreateRun(selectedGame.id, runName.trim() || fallbackSuggestion, selectedRules);
+    const cleanAttempt = Number.isInteger(attemptNumber) && attemptNumber >= 1 ? attemptNumber : 1;
+    onCreateRun(selectedGame.id, runName.trim() || fallbackSuggestion, selectedRules, cleanAttempt);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -202,6 +237,33 @@ export function NewRunModal({
       }
     >
       {storageNotice}
+      {initialPreset?.archivedNotice && (
+        <div className="mx-4 mt-4 flex flex-col gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-0.5">
+            <div className="font-bold text-emerald-900">
+              Attempt #{initialPreset.archivedNotice.attemptNumber} archived ({initialPreset.archivedNotice.outcomeLabel})
+            </div>
+            <p className="text-[11px] text-emerald-800">{initialPreset.archivedNotice.cleanupSummary}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={initialPreset.archivedNotice.onExportArchived}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-emerald-900 transition hover:bg-emerald-50 ${FOCUS_RING}`}
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>Export Attempt #{initialPreset.archivedNotice.attemptNumber}</span>
+            </button>
+            <button
+              type="button"
+              onClick={initialPreset.archivedNotice.onViewArchivedSummary}
+              className={`cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-semibold text-emerald-800 hover:underline ${FOCUS_RING}`}
+            >
+              View Summary
+            </button>
+          </div>
+        </div>
+      )}
       {/* Keep OAuth and run creation as sibling forms in a single scroll area. */}
       {import.meta.env.VITE_CLOUD_ENABLED === "true" && (
         <>
@@ -318,16 +380,30 @@ export function NewRunModal({
           )}
         </div>
 
-        <div>
-          <label htmlFor="new-run-name" className="block text-xs font-medium text-slate-700">Run name</label>
-          <input
-            id="new-run-name"
-            type="text"
-            value={runName}
-            onChange={(e) => { setRunName(e.target.value); setHasEditedName(true); }}
-            placeholder={fallbackSuggestion}
-            className={`${INPUT_CLASS} mt-1.5 border-slate-200`}
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+          <div>
+            <label htmlFor="new-run-name" className="block text-xs font-medium text-slate-700">Run name</label>
+            <input
+              id="new-run-name"
+              type="text"
+              value={runName}
+              onChange={(e) => { setRunName(e.target.value); setHasEditedName(true); }}
+              placeholder={fallbackSuggestion}
+              className={`${INPUT_CLASS} mt-1.5 border-slate-200`}
+            />
+          </div>
+          <div>
+            <label htmlFor="new-run-attempt" className="block text-xs font-medium text-slate-700">Attempt #</label>
+            <input
+              id="new-run-attempt"
+              type="number"
+              min={1}
+              max={999}
+              value={attemptNumber}
+              onChange={(e) => setAttemptNumber(Math.max(1, parseInt(e.target.value, 10) || 1))}
+              className={`${INPUT_CLASS} mt-1.5 border-slate-200 tabular-nums`}
+            />
+          </div>
         </div>
 
         {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}

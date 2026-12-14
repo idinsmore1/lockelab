@@ -33,7 +33,7 @@ import { BeatenToggleButton } from "./BeatenToggleButton";
 import { CalcCompactFieldBar } from "./CalcCompactFieldBar";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, POKEMONDB_TYPE_COLORS, TypeBadge } from "./TypeBadge";
-import { BufferedNumberInput, SegmentedControl, StatSpreadEditor } from "./ui";
+import { BufferedNumberInput, HoverTooltip, SegmentedControl, StatSpreadEditor, formatMoveTooltip } from "./ui";
 
 export interface CalcTrainerQueue { title: string; trainerIds: string[] }
 
@@ -930,7 +930,7 @@ export function DamageCalcWorkspace({
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
-        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
+        <section aria-label="Your team selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.player.border} flex-col gap-2.5 lg:min-h-[266px] ${mobileSide === "player" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.player.text}`}>Your Team</span>
@@ -1033,7 +1033,7 @@ export function DamageCalcWorkspace({
                   )}
                 </div>
                 {filteredBoxCaught.length > 0 ? (
-                  <div className="grid max-h-[144px] grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3 sm-visible-scrollbar">
+                  <div className="grid max-h-[168px] grid-cols-2 gap-1.5 overflow-y-auto py-0.5 pr-1 sm:grid-cols-3 sm-visible-scrollbar">
                     {filteredBoxCaught.map(renderTeamSlotCard)}
                   </div>
                 ) : (
@@ -1085,7 +1085,7 @@ export function DamageCalcWorkspace({
           )}
         </section>
 
-        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} flex-col gap-2.5 ${mobileSide === "opponent" ? "flex" : "hidden lg:flex"}`}>
+        <section aria-label="Opponent trainer selector" className={`rounded-xl border bg-white p-3 shadow-xs ${THEME.opponent.border} flex-col gap-2.5 lg:min-h-[266px] ${mobileSide === "opponent" ? "flex" : "hidden lg:flex"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <span className={`text-[11px] font-semibold tracking-wide uppercase ${THEME.opponent.text}`}>Opponent Trainer</span>
@@ -1293,13 +1293,15 @@ export function DamageCalcWorkspace({
                       const sel = activeMoveSelection?.side === side && activeMoveSelection.index === idx;
                       const isStatus = move.category === "status";
                       const ko = isStatus ? "—" : move.koText;
+                      const moveEntry = bundle.moves[move.moveSlug];
+                      const moveTooltip = formatMoveTooltip(move.moveName, moveEntry);
                       return (
                         <div
                           key={`${side}-${move.moveSlug}-${move.slotIndex}`}
                           onClick={() => setSelectedMoveKey({ side, index: idx })}
                           className={`flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2 py-1 text-xs transition sm:flex-nowrap ${sel ? `${THEME[side].group} ring-1` : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300 hover:bg-slate-50"}`}
                         >
-                          <div className="flex min-w-0 flex-1 items-center gap-1">
+                          <HoverTooltip heading={moveTooltip.heading} text={moveTooltip.text} className="min-w-0 flex-1">
                             <button
                               type="button"
                               aria-pressed={sel}
@@ -1310,8 +1312,7 @@ export function DamageCalcWorkspace({
                               <span className="flex items-center justify-start"><TypeBadge type={move.moveType} size="xs" /></span>
                               <span className="flex items-center justify-center"><CategoryBadge category={move.category} /></span>
                             </button>
-                            {onOpenTab && <button type="button" title={`View ${move.moveName}`} onClick={(e) => { e.stopPropagation(); onOpenTab("move", move.moveSlug, move.moveName); }} className="shrink-0 cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-indigo-600"><ExternalLink className="h-3 w-3" /></button>}
-                          </div>
+                          </HoverTooltip>
                           <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:shrink-0">
                             <div className="flex w-10 shrink-0 items-center justify-center">
                               {isStatus ? <span className="select-none text-[11px] text-slate-400/50" aria-hidden="true">—</span> : (

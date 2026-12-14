@@ -42,6 +42,22 @@ export function formatGameDisplayName(name: string): string {
   return name.replace(/^Pok[eé]mon\s+/i, "").trim() || name;
 }
 
+export function suggestNextRunName(
+  gameName: string,
+  gameId: string,
+  existingRuns: ReadonlyArray<{ gameId: string; name: string }>,
+  preferredNumber?: number,
+): string {
+  const shortName = formatGameDisplayName(gameName);
+  const existingNames = new Set(existingRuns.map((run) => run.name.trim().toLowerCase()));
+  let num = Math.max(
+    preferredNumber ?? 1,
+    existingRuns.filter((run) => run.gameId === gameId).length + 1,
+  );
+  while (existingNames.has(`${shortName}, run ${num}`.toLowerCase())) num += 1;
+  return `${shortName}, run ${num}`;
+}
+
 export function getMechanicsGeneration(meta: {
   generation: number;
   mechanics_generation?: number | null;

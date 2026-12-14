@@ -7,9 +7,12 @@ import {
   isFinalChampionBoss,
 } from "./dex";
 import {
+  buildRunSummaryExport,
   buildWinningRunExport,
+  getRunSummaryExportFilename,
   getWinningRunExportFilename,
 } from "./winningRunExport";
+import { mergeRun, validateRunState } from "../sync/merge";
 import {
   createNewRun,
   exportRunToJson,
@@ -20,6 +23,7 @@ import { decodeTabHash, encodeTabHash } from "../state/tabStore";
 import {
   HALL_OF_FAME_TAB,
   type EncounterRecord,
+  type EndedRunRecord,
   type HallOfFameRecord,
   type PersistedRunsV1,
 } from "../types/run";
@@ -205,14 +209,14 @@ describe("Boss victory eligibility & final Champion detection", () => {
   });
 });
 
-describe("buildWinningRunExport", () => {
+describe("buildRunSummaryExport (lockelab-run-summary/v1)", () => {
   const dexIndex = buildDerivedDexIndex(MINI_BUNDLE);
 
-  it("produces a lockelab-winning-run/v1 payload honoring all export options", () => {
+  it("produces a lockelab-run-summary/v1 payload for Champion runs honoring all export options", () => {
     const run = createNewRun(MINI_BUNDLE.meta.id, "Kanto Attempt #4", [
       "first-encounter",
       "set-mode",
-    ]);
+    ], 4);
     run.encounters.starter = makeCaught("starter", "charmander", "Zuko", "party", 62);
     run.encounters["route-1"] = makeCaught("route-1", "golduck", "Splash", "dead", 40);
     run.beatenTrainers["elite-four-lance"] = {
@@ -247,14 +251,16 @@ describe("buildWinningRunExport", () => {
       stripNicknames: false,
     });
 
-    expect(full.schema).toBe("lockelab-winning-run/v1");
+    expect(full.schema).toBe("lockelab-run-summary/v1");
+    expect(full.outcome).toBe("champion");
+    expect(full.run.attemptNumber).toBe(4);
     expect(full.run.gameId).toBe(MINI_BUNDLE.meta.id);
-    expect(full.run.summary.gauntletSurvivors).toBe(1);
+    expect(full.run.summary.finalTeamSurvivors).toBe(1);
     expect(full.run.summary.totalDeaths).toBe(1);
-    expect(full.winningTeam[0]).toMatchObject({
+    expect(full.finalTeam[0]).toMatchObject({
       pokemonSlug: "charmander",
       nickname: "Zuko",
-      survivedGauntlet: true,
+      survivedFinalBattle: true,
       ability: "blaze",
       heldItem: "leftovers",
       moves: ["flamethrower"],
@@ -277,13 +283,93 @@ describe("buildWinningRunExport", () => {
       stripNicknames: true,
     });
 
-    expect(stripped.winningTeam[0].nickname).toBeUndefined();
-    expect(stripped.winningTeam[0].moves).toBeUndefined();
+    expect(stripped.finalTeam[0].nickname).toBeUndefined();
+    expect(stripped.finalTeam[0].moves).toBeUndefined();
     expect(stripped.bossBattles).toBeUndefined();
     expect(stripped.deaths).toBeUndefined();
 
     expect(getWinningRunExportFilename(MINI_BUNDLE, run)).toBe(
-      `${MINI_BUNDLE.meta.id}-kanto-attempt-4-hof.json`,
+      `${MINI_BUNDLE.meta.id}-kanto-attempt-4-attempt-4-summary.json`,
     );
+  });
+
+  it("exports whiteout and abandoned runs with endedBy details, attempt number, and final fainted team", () => {
+    const baseRun = createNewRun(MINI_BUNDLE.meta.id, "Kanto Run", ["level-caps"], 2);
+    let state: PersistedRunsV1 = { version: 1, activeRunId: baseRun.id, runs: [baseRun] };
+    state = runReducer(state, {
+      type: "UPSERT_ENCOUNTER",
+      record: makeCaught("starter", "charmander", "Zuko", "party", 48),
+    });
+
+    const endedRecord: EndedRunRecord = {
+      outcome: "whiteout",
+      endedAt: "2026-12-14T05:10:00.000Z",
+      causeType: "trainer",
+      trainerId: "elite-four-lance",
+      trainerName: "Elite Four Lance",
+      killerPokemon: "Dragonite (Lv. 50)",
+      killerMove: "Outrage (crit)",
+      locationId: "route-1",
+      locationName: "Indigo Plateau",
+      notes: "Missed Will-O-Wisp",
+      team: [
+        {
+          locationId: "starter",
+          pokemonSlug: "charmander",
+          nickname: "Zuko",
+          level: 48,
+          faintedInFinalBattle: true,
+        },
+      ],
+    };
+
+    state = runReducer(state, { type: "SET_ENDED_RUN", record: endedRecord, attemptNumber: 3 });
+    expect(state.runs[0].endedRun).toEqual(endedRecord);
+    expect(state.runs[0].attemptNumber).toBe(3);
+
+    // Round-trip through run export/import and sync merge validation
+    const rawJson = exportRunToJson(state.runs[0]);
+    const parsed = parseImportedRunJson(rawJson);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.run.endedRun).toEqual(endedRecord);
+    expect(parsed.run.attemptNumber).toBe(3);
+
+    const validated = validateRunState(state.runs[0]);
+    expect(validated.ok).toBe(true);
+
+    const merged = mergeRun(baseRun, state.runs[0], baseRun);
+    expect(merged.status).toBe("merged");
+    if (merged.status === "merged") {
+      expect(merged.merged.endedRun).toEqual(endedRecord);
+      expect(merged.merged.attemptNumber).toBe(3);
+    }
+
+    const summary = buildRunSummaryExport(MINI_BUNDLE, dexIndex, state.runs[0]);
+    expect(summary.schema).toBe("lockelab-run-summary/v1");
+    expect(summary.outcome).toBe("whiteout");
+    expect(summary.run.attemptNumber).toBe(3);
+    expect(summary.run.endedBy).toMatchObject({
+      type: "trainer",
+      trainerId: "elite-four-lance",
+      trainerName: "Elite Four Lance",
+      pokemon: "Dragonite (Lv. 50)",
+      move: "Outrage (crit)",
+    });
+    expect(summary.run.summary.totalDeaths).toBe(1);
+    expect(summary.run.summary.finalTeamSurvivors).toBe(0);
+    expect(summary.finalTeam[0].survivedFinalBattle).toBe(false);
+    expect(summary.deaths?.[0]).toMatchObject({
+      pokemonSlug: "charmander",
+      fallenAgainst: "Elite Four Lance",
+    });
+    expect(getRunSummaryExportFilename(MINI_BUNDLE, state.runs[0])).toBe(
+      `${MINI_BUNDLE.meta.id}-kanto-run-attempt-3-summary.json`,
+    );
+
+    // Resume run clears endedRun cleanly without mutating encounters
+    const resumed = runReducer(state, { type: "CLEAR_ENDED_RUN" });
+    expect(resumed.runs[0].endedRun).toBeUndefined();
+    expect(resumed.runs[0].encounters.starter?.status).toBe("party");
   });
 });

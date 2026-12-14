@@ -3,7 +3,7 @@ import type { FileSystemFileHandleLike } from "../../hooks/useSaveFileHandle";
 import { loadTestBundle } from "../testBundle";
 import type { RunState } from "../../types/run";
 import { computeSha256Hex } from "./hash";
-import { evaluateAutoSyncReview, readStableSaveFile, loadMonitorPref, rememberLinkedSave, saveMonitorPref } from "./monitor";
+import { evaluateAutoSyncReview, readStableSaveFile, loadMonitorPref, rememberLinkedSave, resolveGraveBoxIndex, saveMonitorPref } from "./monitor";
 import { buildSaveSyncPlan, type SaveSyncPlan } from "./reconcile";
 import type { ParsedSaveFile } from "./types";
 
@@ -31,6 +31,7 @@ function makeEmptyPlan(parsed: ParsedSaveFile, overrides: Partial<SaveSyncPlan> 
     parsed,
     items: [],
     badgesToMark: [],
+    badgesToUnmark: [],
     storyBossesToMark: [],
     partyOrder: [],
     warnings: [],
@@ -317,6 +318,40 @@ describe("evaluateAutoSyncReview", () => {
     expect(evalRes.reasons.some((r) => r.includes("missing from this save"))).toBe(true);
   });
 
+  it("flags manual Check Now conflict when tracker has more badges than unchanged save file", () => {
+    const parsed = makeParsedSave({ badgeCount: 7, trainerId: 13579, trainerName: "ASH" });
+    const plan = makeEmptyPlan(parsed, {
+      requiresReview: true,
+      assessment: {
+        isDuplicateFile: true,
+        isTrainerMismatch: false,
+        isGameMismatch: false,
+        isPossibleRollback: true,
+        hasConflictingSignals: false,
+        severity: "conflict",
+        reasons: ["Badge count decreased (8 → 7)."],
+        comparisons: [],
+      },
+    });
+
+    const evalRes = evaluateAutoSyncReview(parsed, plan, yellowBundle, makeMinimalRun(), 8, {
+      runId: "run-test-1",
+      revision: 1,
+      fileName: "yellow.sav",
+      sha256: "same-hash",
+      byteLength: 32768,
+      acceptedAt: 1000,
+      source: "manual-import",
+      generation: 1,
+      trainerName: "ASH",
+      trainerId: 13579,
+      badgeCount: 7,
+    });
+
+    expect(evalRes.requiresReview).toBe(true);
+    expect(evalRes.reasons.some((r) => r.includes("while your tracker records 8"))).toBe(true);
+  });
+
   it("treats a Gen 4 legacy-decoded trainer name as equal to the corrected name without triggering review", () => {
     const parsed = makeParsedSave({
       generation: 4,
@@ -450,6 +485,18 @@ it("starts monitoring supported links locally, respecting the device switch and 
     saveMonitorPref("download", { pausedAfterActiveDownload: true });
     expect(rememberLinkedSave("download", "old.sav", true).pausedAfterActiveDownload).toBe(true);
     expect([...storage.keys()]).toEqual(["lockelab:save-monitor-prefs:v1"]);
+
+    // Grave box preference persists custom box indices and explicit None (`null`), falling back to auto-detect only when unset.
+    const boxMeta = [
+      { index: 0, name: "BOX 1", count: 5 },
+      { index: 1, name: "6 FEET", count: 2 },
+      { index: 2, name: "GRAVE", count: 0 },
+    ];
+    expect(resolveGraveBoxIndex("grave-run", { boxMeta })).toBe(2);
+    saveMonitorPref("grave-run", { graveBoxIndex: 1 });
+    expect(resolveGraveBoxIndex("grave-run", { boxMeta })).toBe(1);
+    saveMonitorPref("grave-run", { graveBoxIndex: null });
+    expect(resolveGraveBoxIndex("grave-run", { boxMeta })).toBeNull();
   } finally {
     vi.unstubAllGlobals();
   }

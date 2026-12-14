@@ -132,7 +132,19 @@ describe("multi-generation trainer sprite resolution", () => {
     ).toBe("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/950.png");
   });
 
-  it("prefers form-specific PokéSprite URLs and provides PokeAPI fallbacks for alternate forms and Gen 9 Pokémon", () => {
+  it("prefers uniform gen7x PokéSprite URLs for Gen 1–7 forms and gen8/PokeAPI for Gen 8–9 Pokémon", () => {
+    expect(
+      getPokemonBoxIconUrls({
+        id: 476,
+        species_slug: "probopass",
+      }),
+    ).toEqual({
+      primary:
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/probopass.png",
+      fallback:
+        "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/476.png",
+    });
+
     expect(
       getPokemonBoxIconUrls({
         id: 10009,
@@ -141,7 +153,7 @@ describe("multi-generation trainer sprite resolution", () => {
       }),
     ).toEqual({
       primary:
-        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/rotom-wash.png",
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/rotom-wash.png",
       fallback:
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10009.png",
     });
@@ -154,7 +166,7 @@ describe("multi-generation trainer sprite resolution", () => {
       }),
     ).toEqual({
       primary:
-        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/raichu-alola.png",
+        "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/raichu-alola.png",
       fallback:
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10100.png",
     });

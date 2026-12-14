@@ -183,7 +183,7 @@ describe("starter-dependent rival trainer filtering", () => {
   it("formats clean trainer display names with trainer class and without starter qualifiers", () => {
     expect(
       formatTrainerDisplayName(platinumBundle.trainers["rival-2-chimchar-r203"]),
-    ).toBe("Rival");
+    ).toBe("Barry");
     expect(
       formatTrainerDisplayName({ name: "Michael", trainer_class: "Youngster" }),
     ).toBe("Youngster Michael");

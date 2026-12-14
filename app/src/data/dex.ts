@@ -270,6 +270,9 @@ export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "t
   }
   const suffix = keptParens.length > 0 ? ` ${keptParens.join(" ")}` : "";
   if (!cls) return cleaned ? `${cleaned}${suffix}` : trainer.name;
+  if (cls.toLowerCase() === "rival" && cleaned && cleaned.toLowerCase() !== "rival") {
+    return `${cleaned}${suffix}`;
+  }
   if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) return `${cleaned}${suffix}`;
   return `${cleaned ? `${cls} ${cleaned}` : cls}${suffix}`;
 }

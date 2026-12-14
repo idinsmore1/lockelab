@@ -12,6 +12,8 @@ import {
   type EncounterFieldLocks,
   type EncounterOutcome,
   type EncounterRecord,
+  type EndedRunMember,
+  type EndedRunRecord,
   type HallOfFameMember,
   type HallOfFameRecord,
   type LockableEncounterField,
@@ -38,6 +40,8 @@ const MAX_PARTY_SIZE = 6;
 const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as const;
 const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
 const VALID_STATUSES = new Set<string>(["party", "box", "dead", "released"]);
+const VALID_ENDED_OUTCOMES = new Set<string>(["whiteout", "abandoned"]);
+const VALID_ENDED_CAUSE_TYPES = new Set<string>(["trainer", "wild", "abandoned"]);
 const LOCKABLE_FIELD_SET = new Set<string>(LOCKABLE_ENCOUNTER_FIELDS);
 const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === "female";
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
@@ -176,6 +180,7 @@ const isTrainerProgress = (v: unknown): v is TrainerProgress =>
   isOptStr(v.notes) &&
   (v.teamLocationIds === undefined || isStrArr(v.teamLocationIds)) &&
   isOptNullStr(v.mvpLocationId) &&
+  (v.fallenLocationIds === undefined || isStrArr(v.fallenLocationIds)) &&
   isOptStr(v.beatenAt);
 
 const isHallOfFameMember = (v: unknown): v is HallOfFameMember =>
@@ -193,6 +198,30 @@ const isHallOfFameRecord = (v: unknown): v is HallOfFameRecord =>
   (v.championTrainerId === null || typeof v.championTrainerId === "string") &&
   isOptStr(v.notes) &&
   Array.isArray(v.team) && v.team.every(isHallOfFameMember);
+
+const isEndedRunMember = (v: unknown): v is EndedRunMember =>
+  isPlainObject(v) &&
+  isSafeKey(v.locationId) &&
+  isSafeKey(v.pokemonSlug) &&
+  typeof v.nickname === "string" &&
+  (v.level === null || isFiniteNum(v.level)) &&
+  typeof v.faintedInFinalBattle === "boolean" &&
+  hasBuildFields(v);
+
+const isEndedRunRecord = (v: unknown): v is EndedRunRecord =>
+  isPlainObject(v) &&
+  typeof v.outcome === "string" && VALID_ENDED_OUTCOMES.has(v.outcome) &&
+  typeof v.endedAt === "string" &&
+  typeof v.causeType === "string" && VALID_ENDED_CAUSE_TYPES.has(v.causeType) &&
+  isOptNullStr(v.trainerId) &&
+  isOptStr(v.trainerName) &&
+  isOptStr(v.killerPokemon) &&
+  isOptStr(v.killerMove) &&
+  isOptNullStr(v.locationId) &&
+  isOptStr(v.locationName) &&
+  isOptStr(v.reason) &&
+  isOptStr(v.notes) &&
+  Array.isArray(v.team) && v.team.every(isEndedRunMember);
 
 const isCustomLocation = (v: unknown): v is CustomLocation =>
   isPlainObject(v) && isSafeKey(v.id) && v.id.trim().length > 0 && typeof v.name === "string" && v.name.trim().length > 0;
@@ -214,8 +243,13 @@ const cloneAcceptedSaveFingerprint = (f: AcceptedSaveFingerprint): AcceptedSaveF
 const cloneTrainerProgress = (e: TrainerProgress): TrainerProgress => ({
   ...e,
   ...(e.teamLocationIds !== undefined ? { teamLocationIds: [...e.teamLocationIds] } : {}),
+  ...(e.fallenLocationIds !== undefined ? { fallenLocationIds: [...e.fallenLocationIds] } : {}),
 });
 const cloneHallOfFame = (r: HallOfFameRecord): HallOfFameRecord => ({
+  ...r,
+  team: r.team.map((m) => ({ ...m, ...(m.moves !== undefined ? { moves: [...m.moves] } : {}) })),
+});
+const cloneEndedRun = (r: EndedRunRecord): EndedRunRecord => ({
   ...r,
   team: r.team.map((m) => ({ ...m, ...(m.moves !== undefined ? { moves: [...m.moves] } : {}) })),
 });
@@ -285,6 +319,20 @@ function validateAndCloneRunFields(
     hallOfFame = cloneHallOfFame(raw.hallOfFame);
   }
 
+  let endedRun: EndedRunRecord | undefined;
+  if (raw.endedRun !== undefined) {
+    if (!isEndedRunRecord(raw.endedRun)) return { ok: false, error: "Invalid 'endedRun' record." };
+    endedRun = cloneEndedRun(raw.endedRun);
+  }
+
+  let attemptNumber: number | undefined;
+  if (raw.attemptNumber !== undefined) {
+    if (!isFiniteNum(raw.attemptNumber) || !Number.isInteger(raw.attemptNumber) || raw.attemptNumber < 1) {
+      return { ok: false, error: "Invalid 'attemptNumber' field." };
+    }
+    attemptNumber = raw.attemptNumber;
+  }
+
   let schemaVersion: number | undefined;
   if (raw.schemaVersion !== undefined) {
     if (!isFiniteNum(raw.schemaVersion)) return { ok: false, error: "Invalid 'schemaVersion' field." };
@@ -323,10 +371,12 @@ function validateAndCloneRunFields(
       rules: [...raw.rules],
       encounters,
       beatenTrainers: trRes.map,
+      ...(attemptNumber !== undefined ? { attemptNumber } : {}),
       ...(playerGender !== undefined ? { playerGender } : {}),
       ...(customLocations !== undefined ? { customLocations } : {}),
       ...(partyOrder !== undefined || normalizedPartyOrder.length > 0 ? { partyOrder: normalizedPartyOrder } : {}),
       ...(hallOfFame !== undefined ? { hallOfFame } : {}),
+      ...(endedRun !== undefined ? { endedRun } : {}),
       ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
       ...(lastSave !== undefined ? { lastSave } : {}),
       // Migration appends the version. Keep its position stable on the next reload.
@@ -464,12 +514,22 @@ function updateActiveRun(state: StoredRuns, updater: (run: RunState) => RunState
   return changed ? { ...state, runs } : state;
 }
 
-export function createNewRun(gameId: string, name: string, defaultRules: string[]): RunState {
+export function createNewRun(
+  gameId: string,
+  name: string,
+  defaultRules: string[],
+  attemptNumber?: number,
+): RunState {
+  const cleanAttempt =
+    typeof attemptNumber === "number" && Number.isInteger(attemptNumber) && attemptNumber >= 1
+      ? attemptNumber
+      : 1;
   return {
     id: generateRunId(),
     name,
     gameId,
     createdAt: new Date().toISOString(),
+    attemptNumber: cleanAttempt,
     schemaVersion: CURRENT_RUN_SCHEMA_VERSION,
     rules: [...defaultRules],
     encounters: {},
@@ -489,9 +549,13 @@ export type RunAction =
   | { type: "SET_ENCOUNTER_FIELD_LOCK"; locationId: string; field: LockableEncounterField; locked: boolean }
   | { type: "EVOLVE_ENCOUNTER"; locationId: string; newPokemonSlug: string; validAbilities?: string[] }
   | { type: "SET_TRAINER_BEATEN"; trainerId: string; beaten: boolean; notes?: string }
-  | { type: "SET_TRAINER_VICTORY_DETAILS"; trainerId: string; teamLocationIds?: string[]; mvpLocationId?: string | null; notes?: string }
+  | { type: "SET_TRAINER_VICTORY_DETAILS"; trainerId: string; teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }
   | { type: "SET_HALL_OF_FAME"; record: HallOfFameRecord }
   | { type: "CLEAR_HALL_OF_FAME" }
+  | { type: "SET_ENDED_RUN"; record: EndedRunRecord; attemptNumber?: number }
+  | { type: "CLEAR_ENDED_RUN" }
+  | { type: "SET_ATTEMPT_NUMBER"; attemptNumber: number }
+  | { type: "SAVE_LOCAL_ARCHIVE_COPY"; run: RunState; activate?: boolean }
   | { type: "ADD_CUSTOM_LOCATION"; location: CustomLocation }
   | { type: "REMOVE_CUSTOM_LOCATION"; locationId: string }
   | { type: "SWAP_PARTY_MEMBER"; incomingLocationId: string; outgoingLocationId: string }
@@ -632,6 +696,10 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
           ? Array.from(new Set(action.teamLocationIds))
           : ex?.teamLocationIds ? [...ex.teamLocationIds] : undefined;
         const mvp = action.type === "SET_TRAINER_VICTORY_DETAILS" && action.mvpLocationId !== undefined ? action.mvpLocationId : ex?.mvpLocationId;
+        const rawFallen = action.type === "SET_TRAINER_VICTORY_DETAILS" && action.fallenLocationIds !== undefined
+          ? Array.from(new Set(action.fallenLocationIds)).filter((id) => !team || team.includes(id))
+          : ex?.fallenLocationIds ? [...ex.fallenLocationIds] : undefined;
+        const fallen = rawFallen && rawFallen.length > 0 ? rawFallen : undefined;
         const beatenAt = beaten ? (ex?.beatenAt ?? new Date().toISOString()) : ex?.beatenAt;
         return {
           ...run,
@@ -642,6 +710,7 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
               ...(notes !== undefined ? { notes } : {}),
               ...(team !== undefined ? { teamLocationIds: team } : {}),
               ...(mvp !== undefined ? { mvpLocationId: mvp } : {}),
+              ...(fallen !== undefined ? { fallenLocationIds: fallen } : {}),
               ...(beatenAt !== undefined ? { beatenAt } : {}),
             },
           },
@@ -650,7 +719,11 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
     case "SET_HALL_OF_FAME":
       // A Hall of Fame entry needs at least one team member; ignore empty-team saves.
       if (action.record.team.length === 0) return state;
-      return updateActiveRun(state, (run) => ({ ...run, hallOfFame: cloneHallOfFame(action.record) }));
+      return updateActiveRun(state, (run) => {
+        const next: RunState = { ...run, hallOfFame: cloneHallOfFame(action.record) };
+        delete next.endedRun;
+        return next;
+      });
     case "CLEAR_HALL_OF_FAME":
       return updateActiveRun(state, (run) => {
         if (!run.hallOfFame) return run;
@@ -658,6 +731,43 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
         delete next.hallOfFame;
         return next;
       });
+    case "SET_ENDED_RUN":
+      return updateActiveRun(state, (run) => {
+        const cleanAttempt =
+          action.attemptNumber !== undefined && Number.isInteger(action.attemptNumber) && action.attemptNumber >= 1
+            ? action.attemptNumber
+            : run.attemptNumber;
+        const next: RunState = {
+          ...run,
+          ...(cleanAttempt !== undefined ? { attemptNumber: cleanAttempt } : {}),
+          endedRun: cloneEndedRun(action.record),
+        };
+        delete next.hallOfFame;
+        return next;
+      });
+    case "CLEAR_ENDED_RUN":
+      return updateActiveRun(state, (run) => {
+        if (!run.endedRun) return run;
+        const next = { ...run };
+        delete next.endedRun;
+        return next;
+      });
+    case "SET_ATTEMPT_NUMBER": {
+      if (!Number.isInteger(action.attemptNumber) || action.attemptNumber < 1) return state;
+      return updateActiveRun(state, (run) =>
+        run.attemptNumber === action.attemptNumber ? run : { ...run, attemptNumber: action.attemptNumber },
+      );
+    }
+    case "SAVE_LOCAL_ARCHIVE_COPY": {
+      const migrated = migrateRunState(action.run);
+      const exists = state.runs.some((r) => r.id === migrated.id);
+      const runs = exists ? state.runs.map((r) => (r.id === migrated.id ? migrated : r)) : [...state.runs, migrated];
+      return {
+        ...state,
+        activeRunId: action.activate ? migrated.id : state.activeRunId,
+        runs,
+      };
+    }
     case "ADD_CUSTOM_LOCATION":
       return updateActiveRun(state, (run) => {
         const existing = run.customLocations ?? [];
@@ -918,7 +1028,7 @@ export interface RunStoreValue {
   saveFailed: boolean;
   runs: RunState[];
   activeRun: RunState | null;
-  createRun: (gameId: string, name: string, defaultRules: string[]) => RunState;
+  createRun: (gameId: string, name: string, defaultRules: string[], attemptNumber?: number) => RunState;
   selectRun: (runId: string) => void;
   renameRun: (runId: string, name: string) => void;
   deleteRun: (runId: string) => void;
@@ -931,9 +1041,13 @@ export interface RunStoreValue {
   reorderParty: (locationId: string, toIndex: number) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => void;
   setTrainerBeaten: (trainerId: string, beaten: boolean, notes?: string) => void;
-  setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; notes?: string }) => void;
+  setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }) => void;
   setHallOfFame: (record: HallOfFameRecord) => void;
   clearHallOfFame: () => void;
+  setEndedRun: (record: EndedRunRecord, attemptNumber?: number) => void;
+  clearEndedRun: () => void;
+  setAttemptNumber: (attemptNumber: number) => void;
+  saveLocalArchiveCopy: (run: RunState, options?: { activate?: boolean }) => RunState;
   addCustomLocation: (location: CustomLocation) => void;
   removeCustomLocation: (locationId: string) => void;
   importRunJson: (raw: string) => { ok: true; run: RunState; runs: RunState[] } | { ok: false; error: string };
@@ -993,7 +1107,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);
 
   const actions = useMemo(() => ({
-    createRun: (gameId: string, name: string, defaultRules: string[]): RunState => { const run = createNewRun(gameId, name, defaultRules); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
+    createRun: (gameId: string, name: string, defaultRules: string[], attemptNumber?: number): RunState => { const run = createNewRun(gameId, name, defaultRules, attemptNumber); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
     removeUnreadable: (confirmed: UnreadableRun[]) => dispatch({ type: "REMOVE_UNREADABLE", confirmed }),
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
     renameRun: (runId: string, name: string) => dispatch({ type: "RENAME_RUN", runId, name }),
@@ -1007,9 +1121,17 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     reorderParty: (locationId: string, toIndex: number) => dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
     evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug, validAbilities }),
     setTrainerBeaten: (trainerId: string, beaten: boolean, notes?: string) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
-    setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; notes?: string }) => dispatch({ type: "SET_TRAINER_VICTORY_DETAILS", trainerId, ...details }),
+    setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }) => dispatch({ type: "SET_TRAINER_VICTORY_DETAILS", trainerId, ...details }),
     setHallOfFame: (record: HallOfFameRecord) => dispatch({ type: "SET_HALL_OF_FAME", record }),
     clearHallOfFame: () => dispatch({ type: "CLEAR_HALL_OF_FAME" }),
+    setEndedRun: (record: EndedRunRecord, attemptNumber?: number) => dispatch({ type: "SET_ENDED_RUN", record, attemptNumber }),
+    clearEndedRun: () => dispatch({ type: "CLEAR_ENDED_RUN" }),
+    setAttemptNumber: (attemptNumber: number) => dispatch({ type: "SET_ATTEMPT_NUMBER", attemptNumber }),
+    saveLocalArchiveCopy: (run: RunState, options?: { activate?: boolean }): RunState => {
+      const copy: RunState = { ...run, id: generateRunId() };
+      dispatch({ type: "SAVE_LOCAL_ARCHIVE_COPY", run: copy, activate: options?.activate });
+      return copy;
+    },
     addCustomLocation: (location: CustomLocation) => dispatch({ type: "ADD_CUSTOM_LOCATION", location }),
     removeCustomLocation: (locationId: string) => dispatch({ type: "REMOVE_CUSTOM_LOCATION", locationId }),
     importRunJson: (raw: string) => {

@@ -138,7 +138,7 @@ export function MobileTabSwitcherSheet({
                         isActive ? "bg-[var(--ce-accent)] text-white" : "bg-slate-100 text-slate-600"
                       }`}
                     >
-                      {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0")}
+                      {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0", tab.label)}
                     </span>
                     <span className="truncate text-xs font-bold text-slate-900">{tab.label}</span>
                   </div>
@@ -226,7 +226,7 @@ export function MobileTabSwitcherSheet({
                             isActive ? "bg-amber-500 text-white" : "bg-amber-50 text-amber-700"
                           }`}
                         >
-                          {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0")}
+                          {renderTabIcon(tab.kind, "h-3.5 w-3.5 shrink-0", tab.label)}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs font-bold text-slate-900">{tab.label}</span>

@@ -214,6 +214,7 @@ export interface SaveSyncPlan {
   parsed: ParsedSaveFile;
   items: SaveSyncDiffItem[];
   badgesToMark: SaveSyncBadgeItem[];
+  badgesToUnmark: SaveSyncBadgeItem[];
   storyBossesToMark: SaveSyncBossItem[];
   partyOrder: string[];
   /** Non-blocking warnings to show before syncing (e.g. save from a different game of the same generation). */
@@ -1316,15 +1317,26 @@ export function buildSaveSyncPlan(
   }
 
   const badgesToMark: SaveSyncBadgeItem[] = [];
+  const badgesToUnmark: SaveSyncBadgeItem[] = [];
   const storyBossesToMark: SaveSyncBossItem[] = [];
   const explicit = parsed.badgeNumbers ? new Set(parsed.badgeNumbers) : null;
-  if (options.syncBadges && (parsed.badgeCount > 0 || (explicit && explicit.size > 0))) {
-    const defeatedGyms = Object.entries(bundle.trainers)
-      .filter(([, t]) => t.badge_number !== null && t.badge_number >= 1 && (explicit ? explicit.has(t.badge_number) : t.badge_number <= parsed.badgeCount))
-      .sort(([, a], [, b]) => (a.badge_number ?? 99) - (b.badge_number ?? 99));
+  if (options.syncBadges) {
+    const defeatedGyms =
+      parsed.badgeCount > 0 || (explicit && explicit.size > 0)
+        ? Object.entries(bundle.trainers)
+            .filter(([, t]) => t.badge_number !== null && t.badge_number >= 1 && (explicit ? explicit.has(t.badge_number) : t.badge_number <= parsed.badgeCount))
+            .sort(([, a], [, b]) => (a.badge_number ?? 99) - (b.badge_number ?? 99))
+        : [];
+    const defeatedGymIds = new Set(defeatedGyms.map(([id]) => id));
 
     for (const [trainerId, t] of defeatedGyms) {
       if (!run.beatenTrainers[trainerId]?.beaten) badgesToMark.push({ trainerId, name: t.name, badgeNumber: t.badge_number! });
+    }
+
+    for (const [trainerId, t] of Object.entries(bundle.trainers)
+      .filter(([id, tr]) => tr.badge_number !== null && tr.badge_number >= 1 && run.beatenTrainers[id]?.beaten && !defeatedGymIds.has(id))
+      .sort(([, a], [, b]) => (a.badge_number ?? 99) - (b.badge_number ?? 99))) {
+      badgesToUnmark.push({ trainerId, name: t.name, badgeNumber: t.badge_number! });
     }
 
     const getBossProgressOrder = (t: { story_order?: number | null; boss_order?: number | null }): number | null =>
@@ -1417,6 +1429,7 @@ export function buildSaveSyncPlan(
     parsed,
     items,
     badgesToMark,
+    badgesToUnmark,
     storyBossesToMark,
     partyOrder,
     warnings: gameMismatch ? [gameMismatch] : [],
@@ -1449,10 +1462,14 @@ function isDecisionsArg(arg: Record<string, string> | SaveSyncDecisions | undefi
 export function formatSaveSyncSummaryLabel(
   plan: SaveSyncPlan,
   missingResolutions?: Record<string, MissingPokemonResolution>,
+  rollbackAction?: SaveSyncDecisions["rollbackAction"],
 ): string {
   const totalSynced = plan.addedCount + plan.updatedCount;
   const progressParts: string[] = [];
   if (plan.badgesToMark.length > 0) progressParts.push(`${plan.badgesToMark.length} badge(s)`);
+  if (rollbackAction === "accept-save" && plan.badgesToUnmark.length > 0) {
+    progressParts.push(`${plan.badgesToUnmark.length} badge(s) unmarked`);
+  }
   if (plan.storyBossesToMark.length > 0) progressParts.push(`${plan.storyBossesToMark.length} prior boss(es)`);
   if (missingResolutions) {
     const markedDead = Object.values(missingResolutions).filter((v) => v === "dead").length;
@@ -1517,7 +1534,7 @@ export function applySaveSyncDecisions(
   return {
     action: "applied",
     updatedRun,
-    summaryLabel: formatSaveSyncSummaryLabel(plan, decisions.missingChoices),
+    summaryLabel: formatSaveSyncSummaryLabel(plan, decisions.missingChoices, decisions.rollbackAction),
   };
 }
 
@@ -1672,6 +1689,14 @@ export function applySaveSyncPlan(
   for (const badge of plan.badgesToMark) {
     const prev = nextBeatenTrainers[badge.trainerId];
     nextBeatenTrainers[badge.trainerId] = { ...prev, beaten: true, beatenAt: prev?.beatenAt ?? nowIso };
+  }
+  if (decisions.rollbackAction === "accept-save") {
+    for (const badge of plan.badgesToUnmark) {
+      const prev = nextBeatenTrainers[badge.trainerId];
+      if (prev?.beaten) {
+        nextBeatenTrainers[badge.trainerId] = { ...prev, beaten: false };
+      }
+    }
   }
   for (const boss of plan.storyBossesToMark) {
     const prev = nextBeatenTrainers[boss.trainerId];
