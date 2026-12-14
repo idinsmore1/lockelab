@@ -315,6 +315,51 @@ export function getItemSpriteUrls(itemSlug: string): PokemonSpriteUrls {
   return { primary: `${POKEAPI_SPRITE_BASE}/items/${slug}.png`, fallback: `${POKEAPI_SPRITE_BASE}/items/dream-world/${slug}.png` };
 }
 
+const BULBAGARDEN_BADGE_PATHS: Record<string, string> = {
+  boulder: "d/dd/Boulder_Badge.png", cascade: "9/9c/Cascade_Badge.png", thunder: "a/a6/Thunder_Badge.png",
+  rainbow: "b/b5/Rainbow_Badge.png", soul: "7/7d/Soul_Badge.png", marsh: "6/6b/Marsh_Badge.png",
+  volcano: "1/12/Volcano_Badge.png", earth: "7/78/Earth_Badge.png",
+  zephyr: "4/4a/Zephyr_Badge.png", hive: "0/08/Hive_Badge.png", plain: "a/a7/Plain_Badge.png",
+  fog: "4/48/Fog_Badge.png", storm: "b/b9/Storm_Badge.png", mineral: "7/7b/Mineral_Badge.png",
+  glacier: "e/e6/Glacier_Badge.png", rising: "5/58/Rising_Badge.png",
+  stone: "6/63/Stone_Badge.png", knuckle: "9/97/Knuckle_Badge.png", dynamo: "3/34/Dynamo_Badge.png",
+  heat: "c/c4/Heat_Badge.png", balance: "6/63/Balance_Badge.png", feather: "6/62/Feather_Badge.png",
+  mind: "c/cc/Mind_Badge.png", rain: "9/9b/Rain_Badge.png",
+  coal: "0/0b/Coal_Badge.png", forest: "8/8c/Forest_Badge.png", cobble: "2/27/Cobble_Badge.png",
+  fen: "1/13/Fen_Badge.png", relic: "2/28/Relic_Badge.png", mine: "f/fe/Mine_Badge.png",
+  icicle: "0/09/Icicle_Badge.png", beacon: "0/0c/Beacon_Badge.png",
+  trio: "7/74/Trio_Badge.png", basic: "8/85/Basic_Badge.png", toxic: "3/3e/Toxic_Badge.png",
+  insect: "8/8a/Insect_Badge.png", bolt: "5/5b/Bolt_Badge.png", quake: "2/29/Quake_Badge.png",
+  jet: "9/9c/Jet_Badge.png", freeze: "a/ac/Freeze_Badge.png", legend: "c/c0/Legend_Badge.png",
+  wave: "0/00/Wave_Badge.png",
+  bug: "a/a5/Bug_Badge.png", cliff: "3/39/Cliff_Badge.png", rumble: "d/d4/Rumble_Badge.png",
+  plant: "7/7d/Plant_Badge.png", voltage: "f/fc/Voltage_Badge.png", fairy: "d/d1/Fairy_Badge.png",
+  psychic: "1/13/Psychic_Badge.png", iceberg: "8/84/Iceberg_Badge.png",
+  grass: "0/00/Grass_Badge.png", water: "7/7a/Water_Badge.png", fire: "c/cc/Fire_Badge.png",
+  fighting: "2/20/Fighting_Badge.png", ghost: "3/30/Ghost_Badge.png", rock: "3/3e/Rock_Badge.png",
+  ice: "4/43/Ice_Badge.png", dark: "4/4d/Dark_Badge.png", dragon: "2/27/Dragon_Badge.png",
+};
+
+const BULBAGARDEN_REGION_BADGE_OVERRIDES: Record<string, string> = {
+  "galar:fairy": "d/d7/Fairy_Badge_Galar.png",
+  "paldea:bug": "9/95/SVbadge_VictoryRoad_Bug.png",
+  "paldea:grass": "a/ac/SVbadge_VictoryRoad_Grass.png",
+  "paldea:electric": "f/ff/SVbadge_VictoryRoad_Electric.png",
+  "paldea:water": "4/4f/SVbadge_VictoryRoad_Water.png",
+  "paldea:normal": "d/d6/SVbadge_VictoryRoad_Normal.png",
+  "paldea:ghost": "4/4c/SVbadge_VictoryRoad_Ghost.png",
+  "paldea:psychic": "2/2d/SVbadge_VictoryRoad_Psychic.png",
+  "paldea:ice": "4/46/SVbadge_VictoryRoad_Ice.png",
+};
+
+export function getGymBadgeIconUrl(meta: Partial<Pick<GameMeta, "region">>, badgeName: string): string | null {
+  const slug = badgeName.trim().toLowerCase().replace(/\s+badge$/i, "").replace(/[^a-z0-9]/g, "");
+  if (!slug) return null;
+  const region = meta.region?.trim().toLowerCase();
+  const path = (region ? BULBAGARDEN_REGION_BADGE_OVERRIDES[`${region}:${slug}`] : undefined) ?? BULBAGARDEN_BADGE_PATHS[slug];
+  return bgUrl(path);
+}
+
 export function getGameLogoUrl(gameId: string, extendsId?: string | null): string | null {
   const path =
     BULBAGARDEN_GAME_LOGO_PATHS[gameId] ??

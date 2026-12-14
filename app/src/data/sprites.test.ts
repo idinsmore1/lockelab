@@ -5,6 +5,7 @@ import {
   getBossVsSpriteUrls,
   getDualTrainerSpriteUrls,
   getGameLogoUrl,
+  getGymBadgeIconUrl,
   getItemSpriteUrls,
   getPokemonBoxIconUrls,
   getPokemonSpriteUrls,
@@ -48,6 +49,12 @@ describe("content security policy", () => {
       for (const trainer of Object.values(bundle.trainers)) {
         add(getTrainerSpriteUrls(bundle.meta, trainer), getTrainerOverworldSpriteUrls(bundle.meta, trainer),
           getBossVsSpriteUrls(bundle.meta, trainer), ...(getDualTrainerSpriteUrls(bundle.meta, trainer) ?? []));
+        const badgeMatch = trainer.notes?.match(/[—–-]\s*([A-Za-z]+ Badge)/);
+        if (badgeMatch) {
+          const badgeUrl = getGymBadgeIconUrl(bundle.meta, badgeMatch[1]);
+          expect(badgeUrl, `${game} ${trainer.name} ${badgeMatch[1]}`).not.toBeNull();
+          add(badgeUrl);
+        }
       }
     }
     const remote = [...urls].filter(url => /^[a-z]+:/i.test(url));
@@ -262,6 +269,21 @@ describe("multi-generation trainer sprite resolution", () => {
 
     expect(getGameLogoUrl("platinum")).toBe(
       "https://archives.bulbagarden.net/media/upload/9/9f/Platinum-logo.png",
+    );
+  });
+
+  it("resolves gym badge icons including regional overrides", () => {
+    expect(getGymBadgeIconUrl({ region: "hoenn" }, "Stone Badge")).toBe(
+      "https://archives.bulbagarden.net/media/upload/6/63/Stone_Badge.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "kalos" }, "Fairy Badge")).toBe(
+      "https://archives.bulbagarden.net/media/upload/d/d1/Fairy_Badge.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "galar" }, "Fairy Badge")).toBe(
+      "https://archives.bulbagarden.net/media/upload/d/d7/Fairy_Badge_Galar.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "paldea" }, "Bug Badge")).toBe(
+      "https://archives.bulbagarden.net/media/upload/9/95/SVbadge_VictoryRoad_Bug.png",
     );
   });
 });

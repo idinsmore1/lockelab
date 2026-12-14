@@ -8,6 +8,7 @@ import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import { Card, FOCUS_RING, HoverTooltip, NatureIcon, NotFoundCard, StatusPill, formatMoveTooltip } from "../components/ui";
 import { formatTrainerDisplayName, getBossLevelBadge, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
+import { getGymBadgeIconUrl } from "../data/sprites";
 import { formatNatureLabel as formatNatureEntry, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, StatSpread, TrainerPokemon } from "../types/bundle";
@@ -28,6 +29,38 @@ const STAT_ABBR = STAT_KEYS.map((key) => ({ key, label: STAT_SHORT_LABELS[key] }
 const hasNonZero = (s: StatSpread | null): s is StatSpread => Boolean(s && STAT_ABBR.some(({ key }) => s[key] !== 0));
 const resolveName = (rec: Record<string, { name: string }>, slug: string | null): string | null =>
   slug ? (rec[slug]?.name ?? titleCaseSlug(slug)) : null;
+
+const BADGE_NOTE_RE = /^(.*?)\s*[—–-]\s*([A-Za-z]+ Badge)(?:\s+(.*))?$/;
+
+function TrainerHeaderNotes({ notes, meta }: { notes: string; meta: GameBundle["meta"] }): ReactElement {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const match = BADGE_NOTE_RE.exec(notes);
+  const badgeName = match?.[2] ?? null;
+  const iconUrl = badgeName ? getGymBadgeIconUrl(meta, badgeName) : null;
+
+  if (!match || !badgeName || !iconUrl || failedUrl === iconUrl) {
+    return <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{notes}</p>;
+  }
+
+  const prefix = match[1].trim();
+  const suffix = match[3]?.trim() ?? "";
+
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
+      {prefix && <span>{prefix}</span>}
+      <img
+        src={iconUrl}
+        alt={badgeName}
+        title={badgeName}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailedUrl(iconUrl)}
+        className="h-5 w-5 shrink-0 object-contain"
+      />
+      {suffix && <span>{suffix}</span>}
+    </p>
+  );
+}
 
 function formatNatureLabel(natureSlug: string, bundle: GameBundle): string {
   const entry = bundle.natures[natureSlug];
@@ -277,7 +310,7 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
           </div>
         </div>
 
-        {trainer.notes?.trim() && <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600 sm:text-sm">{trainer.notes.trim()}</p>}
+        {trainer.notes?.trim() && <TrainerHeaderNotes notes={trainer.notes.trim()} meta={bundle.meta} />}
 
         {isBeaten && isBossVictoryPromptEligible(trainer) && onEditBossTeam && (
           <WinningTeamStrip
