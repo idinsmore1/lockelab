@@ -8,6 +8,8 @@ No download or account required. Use it right in your browser, or install it as 
 
 Most Nuzlocke trackers only give you a checklist of routes and deaths, forcing you to juggle a dozen browser tabs across wikis, boss docs, and external damage calculators. **LockeLab** puts your whole run in one fast, local-first web app with full keyboard navigation, where every Pokémon, move, trainer, route, and damage calculation matches the exact game (or ROM hack) you're playing.
 
+![LockeLab Bosses overview showing Leader Volkner's team, movesets, abilities, items, and IVs](docs/media/bosses.png)
+
 ---
 
 ## Why LockeLab?
@@ -42,6 +44,10 @@ A typical Nuzlocke run means constantly bouncing between a tracker, Bulbapedia o
 - Choose **comfortable** or **compact** density and **12 built-in themes** (4 light, 8 dark) with customizable accents, or follow your system's light/dark setting.
 - **Built for mobile:** swipe between tabs, switch tabs from a slide-up sheet, and search from the bottom dock.
 
+![Instant game-specific Omnisearch opening Champion Cynthia's team card](docs/media/omnisearch.gif)
+
+![LockeLab on mobile showing synced Roster, Mobile Damage Calc, and Route 205 Dupe and New encounter badges](docs/media/mobile-showcase.png)
+
 ### Integrated Damage Calculator
 
 - Powered by [`@smogon/calc`](https://github.com/smogon/damage-calc) and inspired by [Kingler Calc](https://www.kinglercalc.com/).
@@ -49,12 +55,18 @@ A typical Nuzlocke run means constantly bouncing between a tracker, Bulbapedia o
 - **Route & League Trainer Queues:** launch a route's trainer list or the Elite Four and Champion gauntlet straight into the calc, step through opponents one by one, and mark trainers beaten without leaving the calculator.
 - Full field controls for weather, terrain, screens, hazards, stat boosts, status conditions, and crits.
 
+![Integrated Damage Calculator synced with your party against Champion Cynthia's gauntlet](docs/media/damage-calc.gif)
+
 ### Save File Import, Sync & Editor
 
 - **Import your emulator save** (`.sav`, `.srm`, `.dsv` for Gen 1–5; decrypted `main` saves for 3DS Gen 6–7) to populate your party, boxes, and progress without manual entry.
 - **Link a save file** in supported browsers so LockeLab picks up updates each time you save in-game. If a save appears older than your run, LockeLab pauses for your review instead of overwriting newer progress, and it never writes to a linked save automatically.
 - **Built-in save editor** (Gen 1–7; GBA ROM hacks with custom save layouts stay read-only to prevent corruption) for editing Pokémon (species, level, moves, nature, ability, held item, and IVs/EVs), moving Pokémon between your party and boxes, and updating bag items, money, and badges. LockeLab recalculates checksums automatically and keeps edits readable by the game, but it does not check legality, so an edited save may not pass PKHeX's legality check. For Gen 1–6, download the edited save or write it back to your linked file after LockeLab confirms the file hasn't changed since you loaded it. Gen 7 edits are copy-only. Keep your original save and open the `.lockelab-unsigned` copy in PKHeX, then export it again under the save's original file name (usually `main`) to re-sign it before playing.
 - **"Where's my save file?" guide** with step-by-step paths for popular emulators on Windows, macOS, Linux, iOS, and Android.
+
+![Importing a Pokémon Platinum save file to automatically populate encounters, party, and bosses](docs/media/save-sync.gif)
+
+![Built-in Save Editor showing Nuzlocke QoL quick-inject, evolving Onix to Steelix, and Verified Save Patch Preview](docs/media/save-editor.gif)
 
 ### Optional Cloud Sync (Beta)
 
