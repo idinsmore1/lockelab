@@ -47,12 +47,12 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
         await cdp.send("Page.reload", {}, sessionId);
         await Bun.sleep(300);
       }
-      await waitFor('document.body.innerText.includes("Sync Save")',"Cloud run");
+      await waitFor('document.body.innerText.includes("Link Save")',"Cloud run");
       await evaluate('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.trim()==="Skip tour")?.click()');
       const count = 'performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/backup")).length';
       assert.equal(await evaluate(count),0);
       if (!direct) {
-        await click("Sync Save");
+        await click("Link Save");
         await waitFor('document.body.innerText.includes("Cloud save loaded")',"Current cloud file");
       }
       await click(direct ? "Editor" : "Open in Editor");
@@ -94,21 +94,13 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
         return [{getFile: async () => { throw new DOMException("Denied", "NotAllowedError"); }}];
       };
     })()`);
-    await openMonitor();
-    await click("Link Save File", controls + " button");
-    await openMonitor();
-    await waitFor(`document.querySelector('${controls}')?.innerText.includes("blocked file access")`, "Denied link explained");
-    assert.equal(await evaluate(toggle), null);
-    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,0]);
-    await click("Import Manually", controls + " button");
-    await click("Choose Local Save");
-    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,1]);
-    await click("Cancel");
-    await click("Sync Save");
+    // An unlinked run shows one Link Save button in place of the monitor pill.
+    assert.equal(await evaluate(pill), null);
+    await click("Link Save");
     await waitFor('document.body.innerText.includes("Cloud save loaded")', "Matching cloud file");
     await click("Choose Local Save");
     await waitFor('document.body.innerText.includes("Import a copy")', "Explicit fallback");
-    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [2,1]);
+    assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,0]);
     const writeFile = `(async () => {
       const dir = await navigator.storage.getDirectory();
       const file = await dir.getFileHandle("local.sav", {create:true});
@@ -142,7 +134,7 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
       "Previous link cannot be accepted during selection");
     await evaluate("window.finishPick()");
     await click("Link Local File");
-    const watching = `${pill}?.title.includes('Watching "local.sav" locally')`;
+    const watching = `${pill}?.title.startsWith("local.sav") && ${pill}.previousElementSibling?.textContent.trim() === "Watching"`;
     await waitFor(watching, "Watching matching local file");
     await openMonitor();
     assert.equal(await evaluate(`${toggle}?.getAttribute("aria-checked")`), "true");
@@ -290,14 +282,14 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await waitFor('!!document.querySelector("input[name=code]")', "Signed out");
     await evaluate('document.documentElement.dataset.beforeReload = "true"');
     await cdp.send("Page.reload", {}, sessionId);
-    await waitFor('document.body && !document.documentElement.dataset.beforeReload && document.body.innerText.includes("Sync Save") && document.body.innerText.includes("Sparky")', "Local copy survives sign-out");
+    await waitFor('document.body && !document.documentElement.dataset.beforeReload && document.body.innerText.includes("Sparky")', "Local copy survives sign-out");
     const local = await evaluate('JSON.parse(localStorage.getItem("lockelab:runs:v1")).runs');
     assert.equal(local.length, 1);
     assert.equal(local[0].lastSave.hash, updatedHash);
     assert.deepEqual(browserErrors, []);
     console.log("Live save, backup, rollback pause, unenrollment and local retention passed.");
     console.log("Verified identical-file linking, stale-file rejection and local editor reload.");
-    console.log("Cloud save loaded through Sync Save and direct Editor after reload, once per page.");
+    console.log("Cloud save loaded through Link Save and direct Editor after reload, once per page.");
   } finally {
     cdp.close();
     chrome.proc.kill();

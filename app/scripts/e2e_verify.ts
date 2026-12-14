@@ -659,10 +659,10 @@ async function main() {
     await step("7. SaveImportModal opening", async () => {
       await openTabBar("Encounters");
       await waitFor(
-        `(document.body?.innerText || "").includes("Sync Save")`,
-        "RunView Sync Save button visible",
+        `(document.body?.innerText || "").includes("Link Save")`,
+        "RunView Link Save button visible",
       );
-      await clickButtonByText("Sync Save");
+      await clickButtonByText("Link Save");
       await waitFor(
         `(document.body?.innerText || "").includes("Sync Native Save File") && (document.body?.innerText || "").includes("Choose Save File")`,
         "SaveImportModal opened",
@@ -745,7 +745,7 @@ async function main() {
 
       await clickButtonByText("Inspect JSON", "main");
       await waitFor(
-        `Boolean(document.querySelector("main pre")) && (document.querySelector("main pre")?.textContent || "").includes("lockelab-winning-run/v1")`,
+        `Boolean(document.querySelector("main pre")) && (document.querySelector("main pre")?.textContent || "").includes("lockelab-run-summary/v1")`,
         "Winning run export JSON preview valid",
       );
 
@@ -753,7 +753,7 @@ async function main() {
         `document.querySelector("main pre")?.textContent || ""`,
       );
       const parsedExport = JSON.parse(exportedRaw);
-      assert(parsedExport.schema === "lockelab-winning-run/v1", "Export schema mismatch");
+      assert(parsedExport.schema === "lockelab-run-summary/v1", "Export schema mismatch");
       assert(parsedExport.run?.gameId === "platinum", "Export run.gameId mismatch");
     });
 
@@ -769,8 +769,8 @@ async function main() {
       await waitFor(bodyHas("Yellow regression"), "Yellow loaded");
       for (const money of [30, 42]) {
         const bytes = buildYellowSave({pikachuLevel:18, potionCount:money / 2, moneyHundreds:money});
-        await waitFor(bodyHas("Sync Save"), "Tracker active");
-        await clickButtonByText("Sync Save");
+        await waitFor(bodyHas("Link Save"), "Tracker active");
+        await clickButtonByText("Link Save");
         await waitFor(bodyHas("Choose Save File"), "Import dialog");
         await evalPage(`(() => {
           const input = document.querySelector('[role="dialog"] input[type=file]');
