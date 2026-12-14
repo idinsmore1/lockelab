@@ -3,13 +3,27 @@
   "name": "lockelab",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-11-30",
-  // Serve the guest build with a runtime for production secrets, without D1 or cron.
+  // Serve the guest build with a runtime for production secrets, with cloud features and cron disabled.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/api", "/api/*"],
     "not_found_handling": "single-page-application"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lockelab-db",
+      "database_id": "40a1f9af-ad31-474b-8533-d537c3301cbd",
+      "migrations_dir": "./migrations"
+    },
+    {
+      "binding": "BACKUPS",
+      "database_name": "lockelab-backups",
+      "database_id": "c3d3523e-16b1-4d48-afb1-4d7302d66aae",
+      "migrations_dir": "./backup-migrations"
+    }
+  ],
   "vars": {
     "APP_ORIGIN": "https://lockelab.app",
     "CLOUD_ENABLED": "false",

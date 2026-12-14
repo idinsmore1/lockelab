@@ -2644,7 +2644,10 @@ describe("Deployment isolation and static config guards", () => {
       APP_ORIGIN: "https://lockelab.app",
       CLOUD_ENABLED: "false", AUTH_ENABLED: "false", WRITES_ENABLED: "false", BACKUPS_ENABLED: "false",
     });
-    expect(config.d1_databases).toBeUndefined();
+    const production = JSON.parse(readFileSync(path.join(APP_ROOT, "wrangler.jsonc"), "utf8")
+      .replace(/^\s*\/\/.*$/gm, ""));
+    expect(config.d1_databases).toEqual(production.d1_databases);
+    for (const db of config.d1_databases) expect(db.database_id).toBeTruthy();
     expect(config.triggers).toBeUndefined();
   });
 
@@ -2723,6 +2726,9 @@ describe("Deployment isolation and static config guards", () => {
         const migration = job.indexOf(cli + "d1 migrations apply " + binding + " --remote" + target + " --force");
         expect(migration).toBeGreaterThan(0);
         expect(migration).toBeLessThan(start);
+        if (job === production) {
+          expect(migration).toBeLessThan(job.lastIndexOf('if [ "$VITE_CLOUD_ENABLED" = true ]'));
+        }
       }
     }
   });
