@@ -51,9 +51,9 @@ export function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
           </a>
         </div>
 
-        <p className="hidden min-w-0 flex-1 text-center text-[9.5px] leading-[1.25] text-slate-400 md:order-2 md:block">
+        <p className="hidden min-w-0 flex-1 text-center text-[9.5px] leading-[1.25] text-slate-400 xl:order-2 xl:block">
           Unofficial fan project, not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.{" "}
-          <span className="lg:whitespace-nowrap">Pokémon images &amp; names © 1995–2026 Nintendo / Creatures Inc. / GAME FREAK inc. TM</span>
+          <span className="2xl:whitespace-nowrap">Pokémon images &amp; names © 1995–2026 Nintendo / Creatures Inc. / GAME FREAK inc. TM</span>
         </p>
 
         <div className="order-2 flex shrink-0 items-center gap-x-1.5 text-slate-500 sm:gap-x-2 md:order-3">
