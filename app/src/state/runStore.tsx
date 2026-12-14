@@ -24,11 +24,11 @@ import {
 import type { StatSpread } from "../types/bundle";
 import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
 import { CALC_DRAFTS_STORAGE_PREFIX } from "./calcDrafts";
-import { listStorageKeys, loadJson, removeStorageKeys, saveJson, saveRaw } from "./storage";
+import { listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveJson, saveRaw } from "./storage";
 
 export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
 export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
-/** Raw `lockelab:runs:v1` payloads that failed (fully or partly) to load are copied here before being overwritten. */
+/** Raw payloads with an unreadable list are copied here before being overwritten. */
 export const RUNS_RECOVERY_KEY_PREFIX = "lockelab:runs:v1:recovery:";
 const MAX_RECOVERY_COPIES = 3;
 const TAB_PREFIX = "lockelab:tabs:v1:";
@@ -43,7 +43,14 @@ const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === 
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
 const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
 
-const emptyRuns = (): PersistedRunsV1 => ({ version: 1, activeRunId: null, runs: [] });
+// Guest-only metadata. On disk these values occupy their original slots in the single runs array.
+interface UnreadableRun { readableBefore: number; raw: unknown }
+interface StoredRuns extends PersistedRunsV1 {
+  unreadable?: UnreadableRun[];
+  recoveryFailed?: boolean;
+}
+
+const emptyRuns = (): StoredRuns => ({ version: 1, activeRunId: null, runs: [] });
 const generateRunId = (): string => `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 export const generateEncounterId = (): string => `enc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -280,7 +287,8 @@ function validateAndCloneRunFields(
 
   let schemaVersion: number | undefined;
   if (raw.schemaVersion !== undefined) {
-    if (!isFiniteNum(raw.schemaVersion) || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > CURRENT_RUN_SCHEMA_VERSION) {
+    if (!isFiniteNum(raw.schemaVersion)) return { ok: false, error: "Invalid 'schemaVersion' field." };
+    if (!Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > CURRENT_RUN_SCHEMA_VERSION) {
       return { ok: false, error: `Unsupported run 'schemaVersion': ${String(raw.schemaVersion)}.` };
     }
     schemaVersion = raw.schemaVersion;
@@ -444,7 +452,7 @@ const clampPartyStatus = (
 ): PokemonStatus =>
   outcome === "caught" && status === "party" && countPartyMembers(encounters, locationId) >= MAX_PARTY_SIZE ? "box" : status;
 
-function updateActiveRun(state: PersistedRunsV1, updater: (run: RunState) => RunState): PersistedRunsV1 {
+function updateActiveRun(state: StoredRuns, updater: (run: RunState) => RunState): StoredRuns {
   if (state.activeRunId === null) return state;
   let changed = false;
   const runs = state.runs.map((run) => {
@@ -493,7 +501,7 @@ export type RunAction =
   | { type: "SYNC_FROM_SAVE"; updatedRun: RunState; summaryLabel: string };
 
 /** Pure reducer managing all Nuzlocke runs and the active run's encounters/trainers. */
-export function runReducer(state: PersistedRunsV1, action: RunAction): PersistedRunsV1 {
+export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
   switch (action.type) {
     case "CREATE_RUN": {
       const migrated = migrateRunState(action.run);
@@ -506,8 +514,13 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
       return trimmed ? { ...state, runs: state.runs.map((r) => (r.id === action.runId ? { ...r, name: trimmed } : r)) } : state;
     }
     case "DELETE_RUN": {
+      const index = state.runs.findIndex((r) => r.id === action.runId);
+      if (index < 0) return state;
       const runs = state.runs.filter((r) => r.id !== action.runId);
-      return { ...state, activeRunId: state.activeRunId === action.runId ? (runs[0]?.id ?? null) : state.activeRunId, runs };
+      const unreadable = state.unreadable?.map((entry) =>
+        entry.readableBefore > index ? { ...entry, readableBefore: entry.readableBefore - 1 } : entry,
+      );
+      return { ...state, unreadable, activeRunId: state.activeRunId === action.runId ? (runs[0]?.id ?? null) : state.activeRunId, runs };
     }
     case "SET_RULES":
       return updateActiveRun(state, (run) => ({ ...run, rules: [...action.rules] }));
@@ -720,9 +733,9 @@ export function runReducer(state: PersistedRunsV1, action: RunAction): Persisted
   }
 }
 
-export interface UndoSnapshot { label: string; state: PersistedRunsV1 }
+export interface UndoSnapshot { label: string; state: StoredRuns }
 export interface RunStoreInternalState {
-  persisted: PersistedRunsV1;
+  persisted: StoredRuns;
   undoSnapshot: UndoSnapshot | null;
   /** True when `persisted` was just adopted from another browser tab's write and must not be written back. */
   fromExternalSync?: boolean;
@@ -732,7 +745,8 @@ export type RunStoreAction =
   | { type: "UNDO" }
   | { type: "CLEAR_UNDO" }
   | { type: "ACCOUNT_SYNC"; persisted: PersistedRunsV1 }
-  | { type: "EXTERNAL_SYNC"; persisted: PersistedRunsV1 };
+  | { type: "EXTERNAL_SYNC"; persisted: StoredRuns }
+  | { type: "REMOVE_UNREADABLE"; confirmed: UnreadableRun[] };
 
 const encLabel = (r: EncounterRecord): string => r.nickname.trim() || r.pokemonSlug || "encounter";
 
@@ -760,7 +774,16 @@ function getUndoLabel(prev: PersistedRunsV1, action: RunAction): string | null {
 export function runStoreReducer(state: RunStoreInternalState, action: RunStoreAction): RunStoreInternalState {
   if (action.type === "UNDO") return state.undoSnapshot ? { persisted: state.undoSnapshot.state, undoSnapshot: null } : state;
   if (action.type === "CLEAR_UNDO") return state.undoSnapshot ? { ...state, undoSnapshot: null } : state;
-  if (action.type === "ACCOUNT_SYNC") return { persisted: action.persisted, undoSnapshot: null };
+  if (action.type === "REMOVE_UNREADABLE") {
+    if (action.confirmed !== state.persisted.unreadable) return state;
+    return { persisted: { ...state.persisted, unreadable: undefined }, undoSnapshot: null };
+  }
+  // Account sync owns only the run list and selection. Its snapshot can be a render behind another tab's
+  // write, so guest-only fields (unreadable entries, a failed recovery copy) must stay as this store has them.
+  if (action.type === "ACCOUNT_SYNC") {
+    const { runs, activeRunId } = action.persisted;
+    return { persisted: { ...state.persisted, runs, activeRunId }, undoSnapshot: null };
+  }
   if (action.type === "EXTERNAL_SYNC") {
     // Another tab wrote runs: adopt them (keeping this tab's selected run when it still exists) and drop
     // the undo snapshot, which would otherwise restore a pre-sync copy over the other tab's changes.
@@ -781,45 +804,62 @@ export function runStoreReducer(state: RunStoreInternalState, action: RunStoreAc
   };
 }
 
-export function loadPersistedRuns(): PersistedRunsV1 {
+function recoverList(raw: string): StoredRuns {
+  const stamp = (key: string): number => Number(key.slice(RUNS_RECOVERY_KEY_PREFIX.length)) || 0;
+  const existing = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
+  // The unreadable text stays in storage until the next guest edit, so every reload lands here again.
+  // A second identical copy would only push an older, different copy out of the last three.
+  if (existing.length > 0 && readWithLegacyMigration(existing[existing.length - 1]) === raw) return emptyRuns();
+  if (!saveRaw(`${RUNS_RECOVERY_KEY_PREFIX}${Date.now()}`, raw)) return { ...emptyRuns(), recoveryFailed: true };
+  const copies = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
+  removeStorageKeys(...copies.slice(0, Math.max(0, copies.length - MAX_RECOVERY_COPIES)));
+  return emptyRuns();
+}
+
+export function loadPersistedRuns(): StoredRuns {
   return loadJson(
     RUNS_STORAGE_KEY,
     (raw) => {
-      if (!raw) return emptyRuns();
-      // Anything discarded here is overwritten by the next save, so keep the raw payload recoverable.
-      // Only the newest few copies are kept so recovery data can never crowd out the live save.
-      const backupRaw = (): void => {
-        saveRaw(`${RUNS_RECOVERY_KEY_PREFIX}${Date.now()}`, raw);
-        const stamp = (key: string): number => Number(key.slice(RUNS_RECOVERY_KEY_PREFIX.length)) || 0;
-        const copies = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
-        removeStorageKeys(...copies.slice(0, Math.max(0, copies.length - MAX_RECOVERY_COPIES)));
-      };
+      if (raw === null) return emptyRuns();
+      let parsed: unknown;
       try {
-        const parsed: unknown = JSON.parse(raw);
-        if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) { backupRaw(); return emptyRuns(); }
-        const runs: RunState[] = [];
-        const seenIds = new Set<string>();
-        for (const item of parsed.runs) {
-          const v = validateAndCloneRunFields(item);
-          if (v.ok && v.data.id && !seenIds.has(v.data.id)) {
-            seenIds.add(v.data.id);
-            runs.push(migrateRunState(toRunState(v.data, v.data.id)));
-          }
-        }
-        if (runs.length !== parsed.runs.length) backupRaw();
-        const activeRunId = typeof parsed.activeRunId === "string" && runs.some((r) => r.id === parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
-        return { version: 1, activeRunId, runs };
+        parsed = JSON.parse(raw);
       } catch {
-        backupRaw();
-        return emptyRuns();
+        return recoverList(raw);
       }
+      if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) return recoverList(raw);
+
+      const runs: RunState[] = [];
+      const unreadable: UnreadableRun[] = [];
+      const seenIds = new Set<string>();
+      for (const item of parsed.runs) {
+        const v = validateAndCloneRunFields(item);
+        if (v.ok && v.data.id && !seenIds.has(v.data.id)) {
+          seenIds.add(v.data.id);
+          runs.push(migrateRunState(toRunState(v.data, v.data.id)));
+        } else {
+          unreadable.push({ readableBefore: runs.length, raw: item });
+        }
+      }
+      const activeRunId = typeof parsed.activeRunId === "string" && seenIds.has(parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
+      return { version: 1, activeRunId, runs, unreadable };
     },
     LEGACY_RUNS_STORAGE_KEY,
   );
 }
 
-/** Returns false when the browser refused the write (storage full, blocked, or private mode). */
-export const savePersistedRuns = (state: PersistedRunsV1): boolean => saveJson(RUNS_STORAGE_KEY, state);
+/** Project only readable runs through account filtering. Keep guest metadata with the list. */
+function guestRuns(state: StoredRuns, owned: ReadonlySet<string>): StoredRuns {
+  return { ...state, ...guests(state, owned) };
+}
+
+export function savePersistedRuns(state: StoredRuns): boolean {
+  if (state.recoveryFailed) return false;
+  const runs: unknown[] = [...state.runs];
+  state.unreadable?.forEach(({ readableBefore, raw }, i) => runs.splice(readableBefore + i, 0, raw));
+  return saveJson(RUNS_STORAGE_KEY, { version: 1, activeRunId: state.activeRunId, runs });
+}
+
 export const exportRunToJson = (run: RunState): string => JSON.stringify({ format: "lockelab-run-v1", run }, null, 2);
 export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
   JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
@@ -872,7 +912,8 @@ export function parseImportedRunsJson(
 }
 
 export interface RunStoreValue {
-  state: PersistedRunsV1;
+  state: StoredRuns;
+  removeUnreadable: (confirmed: UnreadableRun[]) => void;
   /** True when the latest change could not be written to browser storage and would be lost on reload. */
   saveFailed: boolean;
   runs: RunState[];
@@ -921,12 +962,26 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const skipSave = storeState.fromExternalSync === true;
   // Writing back a state adopted from another tab would ping-pong between tabs with different active runs.
   const [saveFailed, setSaveFailed] = useState(false);
-  useEffect(() => { if (!skipSave) setSaveFailed(!savePersistedRuns(guests(state, owned.current))); }, [state, skipSave, owned]);
+  // Account-only changes must not rewrite a stale guest list before its storage event arrives.
+  const lastGuests = useRef<StoredRuns | null>(state);
+  useEffect(() => {
+    const local = guestRuns(state, owned.current);
+    // An adopted list is already what storage holds. Leave the banner alone: an earlier failed write still stands.
+    if (skipSave) { lastGuests.current = local; return; }
+    // Storage holds a list we could not back up. Nothing is written; `state.recoveryFailed` drives the banner.
+    if (local.recoveryFailed) return;
+    const previous = lastGuests.current;
+    if (previous && local.activeRunId === previous.activeRunId && local.unreadable === previous.unreadable &&
+        local.runs.length === previous.runs.length && local.runs.every((run, i) => run === previous.runs[i])) return;
+    const saved = savePersistedRuns(local);
+    lastGuests.current = saved ? local : null;
+    setSaveFailed(!saved);
+  }, [state, skipSave, owned]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent): void => {
       if (e.key !== RUNS_STORAGE_KEY || e.newValue === null) return;
-      const local = guests(loadPersistedRuns(), owned.current);
+      const local = guestRuns(loadPersistedRuns(), owned.current);
       const privateRuns = current.current.runs.filter(r => owned.current.has(r.id));
       dispatch({ type: "EXTERNAL_SYNC", persisted: { ...local, runs: [...local.runs, ...privateRuns] } });
     };
@@ -939,6 +994,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
 
   const actions = useMemo(() => ({
     createRun: (gameId: string, name: string, defaultRules: string[]): RunState => { const run = createNewRun(gameId, name, defaultRules); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
+    removeUnreadable: (confirmed: UnreadableRun[]) => dispatch({ type: "REMOVE_UNREADABLE", confirmed }),
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
     renameRun: (runId: string, name: string) => dispatch({ type: "RENAME_RUN", runId, name }),
     deleteRun: (runId: string) => { if (remove(runId)) return; removeStorageKeys(`${TAB_PREFIX}${runId}`, `${LEGACY_TAB_PREFIX}${runId}`, `${CALC_DRAFTS_STORAGE_PREFIX}${runId}`); dispatch({ type: "DELETE_RUN", runId }); },
@@ -991,7 +1047,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       exportAllRunsJson: () => exportAllRunsToJson(state),
       undoLabel: storeState.undoSnapshot?.label ?? null,
       partyCount,
-      saveFailed: saveFailed || failed,
+      saveFailed: saveFailed || failed || state.recoveryFailed === true,
     }),
     [state, activeRun, actions, storeState.undoSnapshot, partyCount, saveFailed, failed],
   );

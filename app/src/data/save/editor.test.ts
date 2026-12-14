@@ -17,15 +17,22 @@ import {
 } from "./editor";
 import {
   buildSaveWriteContext,
+  canPocketFitBagDraft,
+  clampEditableBagItemTotal,
   computeGen3PlusPartyStats,
+  countBagItemSlots,
+  countPocketSlotsUsed,
   encodeGen12String,
   encodeGen3String,
   encodeGen4String,
   encodeGen5String,
   encodeGen67String,
+  getMaxEditableBagItemTotal,
   getSlugToItemIdMap,
   packIvWord,
+  rebuildPocketSlots,
   SLUG_TO_MOVE_ID,
+  splitBagItemQuantity,
 } from "./editorHelpers";
 import { MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
 import { GEN6_ORAS_SIZE, GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
@@ -328,8 +335,16 @@ function buildGen4PlatinumDsv(boxed?: { species: number; exp: number }): ArrayBu
   }
   encodeGen4String(view, storageOff + 0x11ee4 + 1 * 40, "Dead", 20);
 
-  view.setUint16(0xcf2c - 2, crc16Ccitt(bytes, 0, 0xcf2c - 20), true);
-  view.setUint16(storageOff + 0x121e4 - 2, crc16Ccitt(bytes, storageOff, 0x121e4 - 20), true);
+  const genFooter = 0xcf2c - 20;
+  view.setUint32(genFooter + 0x08, 0xcf2c, true);
+  view.setUint32(genFooter + 0x0c, 0x20060623, true);
+  view.setUint8(genFooter + 0x10, 0);
+  view.setUint16(genFooter + 0x12, crc16Ccitt(bytes, 0, genFooter), true);
+  const storFooter = storageOff + 0x121e4 - 20;
+  view.setUint32(storFooter + 0x08, 0x121e4, true);
+  view.setUint32(storFooter + 0x0c, 0x20060623, true);
+  view.setUint8(storFooter + 0x10, 1);
+  view.setUint16(storFooter + 0x12, crc16Ccitt(bytes, storageOff, 0x121e4 - 20), true);
 
   const footerTag = new TextEncoder().encode("|-DESMUME SAVE-|");
   bytes.set(footerTag, bytes.length - footerTag.length);
@@ -374,6 +389,9 @@ function buildGen5BlackSaveWithMirrorTable(): ArrayBuffer {
     view.setUint16(off + len + 2, crc, true);
     view.setUint16(0x23f00 + idx * 2, crc, true);
   }
+  view.setUint32(0x23f8c + 0x00, 1, true); // save_count
+  view.setUint32(0x23f8c + 0x04, 0x23f9c, true); // BW data_size
+  view.setUint32(0x23f8c + 0x08, 0x31053527, true); // SAVE_MAGIC
   view.setUint16(0x23f00 + 0x8c + 0x0e, crc16Ccitt(bytes, 0x23f00, 0x8c), true); // table CRC @ 0x23F9A
   return bytes.buffer;
 }
@@ -939,7 +957,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
         money: 1234567,
         badges: [true, true, true, false],
       },
-    });
+    }, { allowUnsignedGen7Copy: true });
 
     const outView = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
     // Upper 12 metadata bits in Gen 7 Bag word MUST be preserved!
@@ -1044,8 +1062,16 @@ describe("bughunt regressions: save block offsets match real game layouts", () =
     bytes[0x83] = 0b00000111; // 3 Kanto badges
     bytes[0x86] = 0xff; // unrelated data that must not be treated as badges
     const genLen = 0xf628, storOff = 0xf700, storLen = 0x12310;
-    view.setUint16(genLen - 2, crc16Ccitt(bytes, 0, genLen - 16), true);
-    view.setUint16(storOff + storLen - 2, crc16Ccitt(bytes, storOff, storLen - 16), true);
+    const genFooter = genLen - 16;
+    view.setUint32(genFooter + 0x04, genLen, true);
+    view.setUint32(genFooter + 0x08, 0x20060623, true);
+    view.setUint16(genFooter + 0x0c, 0, true);
+    view.setUint16(genFooter + 0x0e, crc16Ccitt(bytes, 0, genFooter), true);
+    const storFooter = storOff + storLen - 16;
+    view.setUint32(storFooter + 0x04, storLen, true);
+    view.setUint32(storFooter + 0x08, 0x20060623, true);
+    view.setUint16(storFooter + 0x0c, 1, true);
+    view.setUint16(storFooter + 0x0e, crc16Ccitt(bytes, storOff, storLen - 16), true);
 
     const parsed = parseSaveBuffer(bytes.buffer, "heartgold.sav");
     expect(parsed.gameHint).toBe("heartgold");
@@ -1092,6 +1118,9 @@ describe("bughunt regressions: save block offsets match real game layouts", () =
       view.setUint16(off + len + 2, crc, true);
       view.setUint16(0x25f00 + idx * 2, crc, true);
     }
+    view.setUint32(0x25f94 + 0x00, 1, true); // save_count
+    view.setUint32(0x25f94 + 0x04, 0x25fa4, true); // B2W2 data_size
+    view.setUint32(0x25f94 + 0x08, 0x31053527, true); // SAVE_MAGIC
     view.setUint16(0x25fa2, crc16Ccitt(bytes, 0x25f00, 0x94), true);
     return bytes.buffer;
   }
@@ -1169,22 +1198,41 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     expect(parseSaveBuffer(toAb(out), "crystal.sav").trainerName).toBe("LYRA");
   });
 
-  it("Gen 2 Gold/Silver (INT): edits mirror the primary region into the five split backup regions (PKHeX SAV2) with a matching 0x7E6D checksum", () => {
+  it("Gen 2 Gold/Silver (INT): edits mirror the primary region into the five pokegold backup segments without touching Hall of Fame team 30", () => {
+    const sramToFile = (bank: number, addr: number) => bank * 0x2000 + (addr - 0xa000);
+    // Backup segments from pokegold.sym (sBackup* addresses and w*End - w* lengths),
+    // ordered as in pokegold's VerifyBackupChecksum.
+    const backupSegments = [
+      { primary: 0x288a, dest: sramToFile(0, 0xb0e8), len: 0x4df }, // sBackupPokemonData (0x10E8)
+      { primary: 0x23d9, dest: sramToFile(0, 0xac6b), len: 0x47d }, // sBackupPlayerData3 (0x0C6B)
+      { primary: 0x2009, dest: sramToFile(0, 0xb5c7), len: 0x226 }, // sBackupPlayerData1 (0x15C7)
+      { primary: 0x222f, dest: sramToFile(1, 0xbd96), len: 0x1aa }, // sBackupPlayerData2 (0x3D96)
+      { primary: 0x2856, dest: sramToFile(3, 0xbe39), len: 0x34 },  // sBackupCurMapData  (0x7E39)
+    ] as const;
+    const calcGameBackupChecksum = (buf: Uint8Array): number =>
+      backupSegments.reduce((acc, seg) => (acc + sumRange(buf, seg.dest, seg.dest + seg.len)) & 0xffff, 0);
+
     const bytes = new Uint8Array(0x8000);
     const view = new DataView(bytes.buffer);
     view.setUint16(0x2009, 31337, false);
     bytes.set(encodeGen12String("GOLD", 11), 0x200b);
-    for (let i = 0x2020; i < 0x2120; i += 1) bytes[i] = (i * 7) & 0xff; // non-blank trainer region
+    for (let i = 0x2020; i < 0x2120; i += 1) bytes[i] = (i * 7) & 0xff; // non-blank sPlayerData1
+    for (let i = 0x222f; i < 0x23d9; i += 1) bytes[i] = (i * 13 + 7) & 0xff; // non-trivial sPlayerData2
     bytes[0x23db] = 0x00; bytes[0x23dc] = 0x0b; bytes[0x23dd] = 0xb8; // ¥3000
     bytes[0x241f] = 0; bytes[0x2420] = 0xff; bytes[0x2464] = 0; bytes[0x2465] = 0xff;
+    for (let i = 0x2856; i < 0x288a; i += 1) bytes[i] = (i * 5 + 3) & 0xff; // non-trivial sCurMapData
     bytes[0x288a] = 0; bytes[0x288b] = 0xff; // empty party list
-    // Distinct stale backup content, so a missing mirror is detectable.
-    for (const [dest, len] of [[0x15c7, 0x226], [0x3d69, 0x1aa], [0x0c6b, 0x47d], [0x7e39, 0x34], [0x10e8, 0x4df]] as const) {
-      bytes.fill(0xaa, dest, dest + len);
+    for (let i = 0x2a4c; i < 0x2a6c; i += 1) bytes[i] = (i * 11 + 1) & 0xff; // non-trivial sPokemonData
+    // Fill Hall of Fame team 30 (sHallOfFame30 = 01:BD34 = 0x3D34 through 0x3D95, right before sBackupPlayerData2).
+    for (let i = 0x3d34; i < 0x3d96; i += 1) bytes[i] = 0x10 + ((i - 0x3d34) % 0x60);
+    const hofBefore = bytes.slice(0x3d34, 0x3d96);
+    // Distinct stale backup content at the real backup addresses so every segment must be mirrored.
+    for (const seg of backupSegments) {
+      bytes.fill(0xaa, seg.dest, seg.dest + seg.len);
     }
-    const sum = sumRange(bytes, 0x2009, 0x2d69);
-    view.setUint16(0x2d69, sum, true);
-    view.setUint16(0x7e6d, sum, true);
+    const initialPrimarySum = sumRange(bytes, 0x2009, 0x2d69);
+    view.setUint16(0x2d69, initialPrimarySum, true);
+    view.setUint16(0x7e6d, calcGameBackupChecksum(bytes), true);
     expect(parseSaveBuffer(bytes.buffer.slice(0), "gold.sav").gameHint).toBe("gold");
 
     const snap = inspectSaveBufferForEditor(bytes.buffer.slice(0), "gold.sav");
@@ -1193,18 +1241,29 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     expect([...res.bytes.slice(0x23db, 0x23de)]).toEqual([0x0f, 0x42, 0x3f]);
     const out = res.bytes;
     const outView = new DataView(out.buffer, out.byteOffset, out.byteLength);
-    const copies: Array<[number, number, number]> = [
-      [0x2009, 0x222f, 0x15c7], [0x222f, 0x23d9, 0x3d69], [0x23d9, 0x2856, 0x0c6b], [0x2856, 0x288a, 0x7e39], [0x288a, 0x2d69, 0x10e8],
-    ];
-    let backupSum = 0;
-    for (const [start, end, dest] of copies) {
-      expect(Array.from(out.subarray(dest, dest + (end - start)))).toEqual(Array.from(out.subarray(start, end)));
-      backupSum = (backupSum + sumRange(out, dest, dest + (end - start))) & 0xffff;
+
+    for (const seg of backupSegments) {
+      expect(Array.from(out.subarray(seg.dest, seg.dest + seg.len))).toEqual(
+        Array.from(out.subarray(seg.primary, seg.primary + seg.len)),
+      );
     }
     const primarySum = sumRange(out, 0x2009, 0x2d69);
+    const backupSum = calcGameBackupChecksum(out);
     expect(outView.getUint16(0x2d69, true)).toBe(primarySum);
     expect(outView.getUint16(0x7e6d, true)).toBe(backupSum);
     expect(backupSum).toBe(primarySum);
+    // Hall of Fame team 30 (0x3D34..0x3D95) must be byte-identical before and after the edit.
+    expect(Array.from(out.subarray(0x3d34, 0x3d96))).toEqual(Array.from(hofBefore));
+    // Nothing outside the primary region, the five real backup regions, and the two checksums changed.
+    const allowed: Array<[number, number]> = [
+      [0x2009, 0x2d69],
+      ...backupSegments.map((seg): [number, number] => [seg.dest, seg.dest + seg.len]),
+      [0x2d69, 0x2d6b],
+      [0x7e6d, 0x7e6f],
+    ];
+    for (let i = 0; i < bytes.length; i += 1) {
+      if (bytes[i] !== out[i]) expect(allowed.some(([a, b]) => i >= a && i < b)).toBe(true);
+    }
     expect(parseSaveBuffer(toAb(out), "gold.sav").trainerName).toBe("ETHAN");
   });
 
@@ -1411,6 +1470,2098 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     expect(stats).toContainEqual(expected);
     // Speed forme has far more Speed than Attack; the default (Normal) forme has them equal.
     expect(expected.speed).toBeGreaterThan(expected.attack);
+  });
+
+  describe("Gen 4 character encoding (exact 16-bit PKHeX TableINT codes)", () => {
+    const encodeWords = (str: string, maxChars = 11): number[] => {
+      const buf = new Uint8Array(maxChars * 2);
+      const view = new DataView(buf.buffer);
+      encodeGen4String(view, 0, str, maxChars);
+      return Array.from({ length: maxChars }, (_, i) => view.getUint16(i * 2, true));
+    };
+
+    const padTerminators = (codes: readonly number[], maxChars = 11): number[] => [
+      ...codes,
+      ...Array.from({ length: maxChars - codes.length }, () => 0xffff),
+    ];
+
+    it("encodes names with punctuation, gender symbols, and accented letters to exact in-game codes", () => {
+      expect(encodeWords("Ho-Oh")).toEqual(
+        padTerminators([0x0132, 0x0153, 0x01be, 0x0139, 0x014c]),
+      );
+      expect(encodeWords("Nidoran♂")).toEqual(
+        padTerminators([0x0138, 0x014d, 0x0148, 0x0153, 0x0156, 0x0145, 0x0152, 0x01bb]),
+      );
+      expect(encodeWords("Nidoran♀")).toEqual(
+        padTerminators([0x0138, 0x014d, 0x0148, 0x0153, 0x0156, 0x0145, 0x0152, 0x01bc]),
+      );
+      expect(encodeWords("Mr. Mime")).toEqual(
+        padTerminators([0x0137, 0x0156, 0x01ae, 0x01de, 0x0137, 0x014d, 0x0151, 0x0149]),
+      );
+      expect(encodeWords("Porygon-Z")).toEqual(
+        padTerminators([0x013a, 0x0153, 0x0156, 0x015d, 0x014b, 0x0153, 0x0152, 0x01be, 0x0144]),
+      );
+      expect(encodeWords("Flabébé")).toEqual(
+        padTerminators([0x0130, 0x0150, 0x0145, 0x0146, 0x0188, 0x0146, 0x0188]),
+      );
+      // NFD decomposed input ("e" + U+0301) normalizes to NFC and writes real Gen 4 "é" (0x0188)
+      expect(encodeWords("Flabe\u0301be\u0301")).toEqual(
+        padTerminators([0x0130, 0x0150, 0x0145, 0x0146, 0x0188, 0x0146, 0x0188]),
+      );
+      expect(encodeWords("(Q&A)")).toEqual(
+        padTerminators([0x01b9, 0x013b, 0x01c2, 0x012b, 0x01ba]),
+      );
+      // Curly apostrophe alias (used in bundle display names like "Farfetch’d") -> 0x01B3
+      expect(encodeWords("Farfetch’d")).toEqual(
+        padTerminators([0x0130, 0x0145, 0x0156, 0x014a, 0x0149, 0x0158, 0x0147, 0x014c, 0x01b3, 0x0148]),
+      );
+    });
+
+    it("encodes guillemets, German low quote, colon, semicolon, suits, and European letters at exact codes", () => {
+      expect(encodeWords("„«»():;", 8)).toEqual(
+        padTerminators([0x01b6, 0x01b7, 0x01b8, 0x01b9, 0x01ba, 0x01c4, 0x01c5], 8),
+      );
+      expect(encodeWords("+-*#=&~", 8)).toEqual(
+        padTerminators([0x01bd, 0x01be, 0x01bf, 0x01c0, 0x01c1, 0x01c2, 0x01c3], 8),
+      );
+      expect(encodeWords("ÉüñßŒ♠♪", 8)).toEqual(
+        padTerminators([0x0168, 0x019b, 0x0190, 0x017e, 0x019f, 0x01c6, 0x01d1], 8),
+      );
+      expect(encodeWords("$¡¿…·@%°_", 10)).toEqual(
+        padTerminators([0x01a8, 0x01a9, 0x01aa, 0x01af, 0x01b0, 0x01d0, 0x01d2, 0x01e8, 0x01e9], 10),
+      );
+    });
+
+    it("writes exact Gen 4 16-bit codes into decrypted PK4 nickname and Trainer1 bytes via applySaveEdits", () => {
+      const ctx = buildSaveWriteContext(platinumBundle);
+      const snap = inspectSaveBufferForEditor(buildGen4PlatinumDsv(), "platinum.dsv", ctx);
+      const res = applySaveEdits(
+        snap,
+        {
+          pokemonEdits: {
+            "party:0": { nickname: "Porygon-Z" },
+            "party:1": { nickname: "Flabébé" },
+          },
+          trainerEdit: { name: "Éléa:)" },
+        },
+        ctx,
+      );
+
+      // Inspect raw decrypted PK4 Block C bytes independently of decodeGen4String
+      const readRawNickWords = (partyOffset: number): number[] => {
+        const mon = res.bytes.slice(partyOffset, partyOffset + 236);
+        const mv = new DataView(mon.buffer);
+        const pid = mv.getUint32(0x00, true);
+        const csum = mv.getUint16(0x06, true);
+        cryptGen45Words(mv, 0x08, 0x80, csum);
+        const order = BLOCK_SHUFFLE_ORDERS[((pid >>> 13) & 0x1f) % 24];
+        const cOff = 0x08 + order.indexOf(2) * 32;
+        return Array.from({ length: 11 }, (_, i) => mv.getUint16(cOff + i * 2, true));
+      };
+
+      expect(readRawNickWords(0x00a0)).toEqual(
+        padTerminators([0x013a, 0x0153, 0x0156, 0x015d, 0x014b, 0x0153, 0x0152, 0x01be, 0x0144]),
+      );
+      expect(readRawNickWords(0x00a0 + 236)).toEqual(
+        padTerminators([0x0130, 0x0150, 0x0145, 0x0146, 0x0188, 0x0146, 0x0188]),
+      );
+
+      // Inspect raw Trainer1 name bytes at Platinum general + 0x0068
+      const sv = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
+      const trainerWords = Array.from({ length: 8 }, (_, i) => sv.getUint16(0x0068 + i * 2, true));
+      expect(trainerWords).toEqual(
+        padTerminators([0x0168, 0x0150, 0x0188, 0x0145, 0x01c4, 0x01ba], 8),
+      );
+
+      // App re-parses the exact edited names back cleanly
+      expect(res.reparsed.party[0].nickname).toBe("Porygon-Z");
+      expect(res.reparsed.party[1].nickname).toBe("Flabébé");
+      expect(res.reparsed.trainerName).toBe("Éléa:)");
+    });
+
+    it("rejects unrepresentable characters with SaveParseError instead of silently writing spaces", () => {
+      const sentinel = new Uint8Array(22).fill(0xaa);
+      const view = new DataView(sentinel.buffer);
+      expect(() => encodeGen4String(view, 0, "[Star]", 11)).toThrow(SaveParseError);
+      expect(() => encodeGen4String(view, 0, "Pika🔥", 11)).toThrow(/unsupported character "🔥"/);
+      // Buffer must remain completely untouched when validation fails
+      expect(Array.from(sentinel)).toEqual(Array(22).fill(0xaa));
+
+      const ctx = buildSaveWriteContext(platinumBundle);
+      const snap = inspectSaveBufferForEditor(buildGen4PlatinumDsv(), "platinum.dsv", ctx);
+      expect(() =>
+        applySaveEdits(snap, { pokemonEdits: { "party:0": { nickname: "Ho[Oh]" } } }, ctx),
+      ).toThrow(SaveParseError);
+      expect(() =>
+        applySaveEdits(snap, { trainerEdit: { name: "Dawn🔥" } }, ctx),
+      ).toThrow(SaveParseError);
+    });
+  });
+});
+
+describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", () => {
+  const GEN3_SECTION_LENGTHS = [
+    3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000,
+  ] as const;
+
+  function gen3SectionChecksum(view: DataView, secOff: number, sectionId: number): number {
+    let sum = 0;
+    for (let i = 0; i < GEN3_SECTION_LENGTHS[sectionId]; i += 4) {
+      sum = (sum + view.getUint32(secOff + i, true)) >>> 0;
+    }
+    return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
+  }
+
+  function gen1MainChecksum(bytes: Uint8Array): number {
+    let sum = 0;
+    for (let i = 0x2598; i < 0x3523; i += 1) sum = (sum + bytes[i]) & 0xff;
+    return (~sum) & 0xff;
+  }
+
+  function gen2CrystalChecksum(bytes: Uint8Array): number {
+    let sum = 0;
+    for (let i = 0x2009; i <= 0x2b82; i += 1) sum = (sum + bytes[i]) & 0xffff;
+    return sum;
+  }
+
+  function writeGen1BagDirectly(
+    baseBuf: ArrayBuffer,
+    slots: ReadonlyArray<readonly [number, number]>,
+  ): Uint8Array {
+    const bytes = new Uint8Array(baseBuf.slice(0));
+    const off = 0x25c9;
+    const cap = 20;
+    bytes[off] = slots.length;
+    for (let i = 0; i < cap; i += 1) {
+      const slotOff = off + 1 + i * 2;
+      if (i < slots.length) {
+        bytes[slotOff] = slots[i][0];
+        bytes[slotOff + 1] = slots[i][1];
+      } else if (i === slots.length) {
+        bytes[slotOff] = 0xff;
+        bytes[slotOff + 1] = 0x00;
+      } else {
+        bytes[slotOff] = 0x00;
+        bytes[slotOff + 1] = 0x00;
+      }
+    }
+    bytes[off + 1 + cap * 2] = slots.length === cap ? 0xff : 0x00;
+    bytes[0x3523] = gen1MainChecksum(bytes);
+    return bytes;
+  }
+
+  function readGen12RawPocket(bytes: Uint8Array, off: number, cap: number): {
+    count: number;
+    slots: Array<[number, number]>;
+    terminator: number;
+    trailingBytes: number[];
+  } {
+    const count = bytes[off];
+    const slots: Array<[number, number]> = [];
+    for (let i = 0; i < count; i += 1) {
+      slots.push([bytes[off + 1 + i * 2], bytes[off + 1 + i * 2 + 1]]);
+    }
+    const termOff = off + 1 + count * 2;
+    const terminator = bytes[termOff];
+    const endOff = off + 2 + cap * 2;
+    const trailingBytes = Array.from(bytes.subarray(termOff + 1, endOff));
+    return { count, slots, terminator, trailingBytes };
+  }
+
+  function expectOnlyRangesChanged(
+    before: Uint8Array,
+    after: Uint8Array,
+    allowed: ReadonlyArray<readonly [number, number]>,
+  ): void {
+    expect(after.length).toBe(before.length);
+    for (let i = 0; i < before.length; i += 1) {
+      if (before[i] !== after[i]) {
+        const inside = allowed.some(([start, end]) => i >= start && i < end);
+        expect(inside, `Unexpected byte change at 0x${i.toString(16)}: ${before[i]} -> ${after[i]}`).toBe(true);
+      }
+    }
+  }
+
+  function buildGen3VariantWithBag(opts: {
+    variant: "rs" | "emerald" | "frlg";
+    secKey?: number;
+    items: ReadonlyArray<readonly [number, number]>;
+    balls?: ReadonlyArray<readonly [number, number]>;
+    tms?: ReadonlyArray<readonly [number, number]>;
+    berries?: ReadonlyArray<readonly [number, number]>;
+  }): {
+    bytes: Uint8Array;
+    secKey16: number;
+    itemsOffset: number;
+    capacity: number;
+    pockets: Record<"items" | "balls" | "tms" | "berries", { offset: number; capacity: number }>;
+  } {
+    const isFrlg = opts.variant === "frlg";
+    const isRs = opts.variant === "rs";
+    const secKey = isRs ? 0 : (opts.secKey ?? 0x13579bdf);
+    const secKey16 = secKey & 0xffff;
+    const pockets: Record<"items" | "balls" | "tms" | "berries", { offset: number; capacity: number }> = isFrlg
+      ? {
+          items: { offset: 0x0310, capacity: 42 },
+          balls: { offset: 0x0430, capacity: 13 },
+          tms: { offset: 0x0464, capacity: 58 },
+          berries: { offset: 0x054c, capacity: 43 },
+        }
+      : isRs
+        ? {
+            items: { offset: 0x0560, capacity: 20 },
+            balls: { offset: 0x0600, capacity: 16 },
+            tms: { offset: 0x0640, capacity: 64 },
+            berries: { offset: 0x0740, capacity: 46 },
+          }
+        : {
+            items: { offset: 0x0560, capacity: 30 },
+            balls: { offset: 0x0650, capacity: 16 },
+            tms: { offset: 0x0690, capacity: 64 },
+            berries: { offset: 0x0790, capacity: 46 },
+          };
+    const itemsOffset = pockets.items.offset;
+    const capacity = pockets.items.capacity;
+    const partyCountOff = isFrlg ? 0x0034 : 0x0234;
+    const partyDataOff = isFrlg ? 0x0038 : 0x0238;
+    const moneyOff = isFrlg ? 0x0290 : 0x0490;
+    const coinsOff = isFrlg ? 0x0294 : 0x0494;
+
+    const bytes = new Uint8Array(0x20010);
+    const view = new DataView(bytes.buffer);
+    for (let i = 0; i < 16; i += 1) bytes[0x20000 + i] = (0xb0 + i) & 0xff;
+
+    const populateSlot = (slotOff: number, saveIdx: number, trainerName: string, writeItems: boolean) => {
+      bytes.set(encodeGen3String(trainerName, 8), slotOff + 0x0000);
+      view.setUint16(slotOff + 0x000a, 12345, true);
+      view.setUint16(slotOff + 0x000c, 54321, true);
+      if (isFrlg) {
+        view.setUint32(slotOff + 0x00ac, 1, true);
+        view.setUint32(slotOff + 0x0f20, secKey >>> 0, true);
+      } else if (!isRs) {
+        view.setUint32(slotOff + 0x00ac, secKey >>> 0, true);
+        view.setUint8(slotOff + 0x0891, 0xff);
+      }
+
+      const sec1 = slotOff + 0x1000;
+      view.setUint32(sec1 + partyCountOff, 1, true);
+      view.setUint32(sec1 + moneyOff, (15000 ^ secKey) >>> 0, true);
+      view.setUint16(sec1 + coinsOff, (250 ^ secKey16) & 0xffff, true);
+
+      // Write all bag pockets' empty slots XOR-encrypted with secKey16, matching pokeemerald/pokefirered.
+      for (const { offset: pOff, capacity: pCap } of Object.values(pockets)) {
+        for (let i = 0; i < pCap; i += 1) {
+          view.setUint16(sec1 + pOff + i * 4, 0, true);
+          view.setUint16(sec1 + pOff + i * 4 + 2, secKey16, true);
+        }
+      }
+      if (writeItems) {
+        const pocketSeeds: Array<[keyof typeof pockets, ReadonlyArray<readonly [number, number]> | undefined]> = [
+          ["items", opts.items],
+          ["balls", opts.balls],
+          ["tms", opts.tms],
+          ["berries", opts.berries],
+        ];
+        for (const [key, entries] of pocketSeeds) {
+          if (!entries) continue;
+          const pOff = pockets[key].offset;
+          for (let i = 0; i < entries.length; i += 1) {
+            const [itemId, qty] = entries[i];
+            view.setUint16(sec1 + pOff + i * 4, itemId, true);
+            view.setUint16(sec1 + pOff + i * 4 + 2, (qty ^ secKey16) & 0xffff, true);
+          }
+        }
+      }
+
+      // 1 valid party Pokémon (Treecko #252 -> internal 277)
+      const monOff = sec1 + partyDataOff;
+      const pid = 0x00000003;
+      const otid = ((54321 << 16) | 12345) >>> 0;
+      view.setUint32(monOff + 0x00, pid, true);
+      view.setUint32(monOff + 0x04, otid, true);
+      bytes.set(encodeGen3String("Gecko", 10), monOff + 0x08);
+      view.setUint8(monOff + 0x54, 12);
+      view.setUint16(monOff + 0x56, 34, true);
+      view.setUint16(monOff + 0x58, 34, true);
+      const plain = new Uint8Array(48);
+      const pView = new DataView(plain.buffer);
+      const order = BLOCK_SHUFFLE_ORDERS[pid % 24];
+      const physFor = (logical: number) => order.indexOf(logical) * 12;
+      pView.setUint16(physFor(0) + 0, 277, true);
+      pView.setUint32(physFor(0) + 4, 1000, true);
+      pView.setUint8(physFor(0) + 9, 70);
+      pView.setUint16(physFor(1) + 0, 1, true);
+      pView.setUint32(
+        physFor(3) + 4,
+        packIvWord({ hp: 10, attack: 12, defense: 14, speed: 16, sp_atk: 18, sp_def: 20 }, false, 0),
+        true,
+      );
+      view.setUint16(monOff + 0x1c, sumUint16Words(pView, 0, 48), true);
+      const key = (pid ^ otid) >>> 0;
+      for (let i = 0; i < 48; i += 4) {
+        view.setUint32(monOff + 0x20 + i, (pView.getUint32(i, true) ^ key) >>> 0, true);
+      }
+
+      for (let s = 0; s < 14; s += 1) {
+        const off = slotOff + s * 0x1000;
+        view.setUint16(off + 0xff4, s, true);
+        view.setUint16(off + 0xff6, gen3SectionChecksum(view, off, s), true);
+        view.setUint32(off + 0xff8, 0x08012025, true);
+        view.setUint32(off + 0xffc, saveIdx, true);
+      }
+    };
+
+    populateSlot(0x00000, 5, "May", true);
+    populateSlot(0x0e000, 4, "OldMay", false);
+    return { bytes, secKey16, itemsOffset, capacity, pockets };
+  }
+
+  function readGen3RawPocket(
+    bytes: Uint8Array,
+    itemsOffset: number,
+    capacity: number,
+    secKey16: number,
+  ): {
+    occupied: Array<[number, number]>;
+    emptyRawQtys: number[];
+    section1ChecksumValid: boolean;
+  } {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const sec1 = 0x1000;
+    const occupied: Array<[number, number]> = [];
+    const emptyRawQtys: number[] = [];
+    for (let i = 0; i < capacity; i += 1) {
+      const slotOff = sec1 + itemsOffset + i * 4;
+      const itemId = view.getUint16(slotOff, true);
+      const rawQty = view.getUint16(slotOff + 2, true);
+      if (itemId !== 0) {
+        occupied.push([itemId, (rawQty ^ secKey16) & 0xffff]);
+      } else {
+        emptyRawQtys.push(rawQty);
+      }
+    }
+    const section1ChecksumValid =
+      view.getUint16(sec1 + 0xff6, true) === gen3SectionChecksum(view, sec1, 1);
+    return { occupied, emptyRawQtys, section1ChecksumValid };
+  }
+
+  it("Gen 1: aggregates split stacks, rebuilds on raise/lower/zero, preserves neighbours and 0xFF/zero remainder, and enforces capacity", () => {
+    const POTION = 0x14;
+    const ANTIDOTE = 0x0b;
+    const SUPER_POTION = 0x13;
+    const raw = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), [
+      [POTION, 99],
+      [ANTIDOTE, 5],
+      [POTION, 51],
+    ]);
+    const snap = inspectSaveBufferForEditor(raw, "yellow.sav");
+    const pocket = snap.bag.pockets[0];
+    expect(pocket.allowMultiStack).toBe(true);
+    expect(pocket.items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 150, 2],
+      [ANTIDOTE, 5, 1],
+    ]);
+
+    // Lower 150 -> 60: single stack at first position, Antidote untouched at slot 1, remainder zeroed
+    const lowered = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 60 }],
+    });
+    const lowPocket = readGen12RawPocket(lowered.bytes, 0x25c9, 20);
+    expect(lowPocket.count).toBe(2);
+    expect(lowPocket.slots).toEqual([[POTION, 60], [ANTIDOTE, 5]]);
+    expect(lowPocket.terminator).toBe(0xff);
+    expect(lowPocket.trailingBytes.every((b) => b === 0)).toBe(true);
+    expect(Array.from(lowered.bytes.subarray(0x25f3, 0x25f6))).toEqual([0x00, 0x30, 0x00]); // money intact
+    expect(lowered.bytes[0x3523]).toBe(gen1MainChecksum(lowered.bytes));
+    expect(Array.from(lowered.bytes.subarray(0x8000))).toEqual(Array.from(raw.subarray(0x8000)));
+    expect(inspectSaveBufferForEditor(lowered.bytes, "yellow.sav").bag.pockets[0].items.map((i) => [i.itemId, i.count])).toEqual([
+      [POTION, 60],
+      [ANTIDOTE, 5],
+    ]);
+
+    // Raise 150 -> 250: 3 stacks [99, 99, 52], Antidote stays at slot 1
+    const raised = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 250 }],
+    });
+    const raisePocket = readGen12RawPocket(raised.bytes, 0x25c9, 20);
+    expect(raisePocket.count).toBe(4);
+    expect(raisePocket.slots).toEqual([[POTION, 99], [ANTIDOTE, 5], [POTION, 99], [POTION, 52]]);
+    expect(raisePocket.terminator).toBe(0xff);
+    expect(raisePocket.trailingBytes.every((b) => b === 0)).toBe(true);
+    expect(raised.bytes[0x3523]).toBe(gen1MainChecksum(raised.bytes));
+    expect(inspectSaveBufferForEditor(raised.bytes, "yellow.sav").bag.pockets[0].items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 250, 3],
+      [ANTIDOTE, 5, 1],
+    ]);
+
+    // Zero 150 -> 0: drops both Potion stacks, leaves Antidote cleanly compacted
+    const zeroed = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 0 }],
+    });
+    const zeroPocket = readGen12RawPocket(zeroed.bytes, 0x25c9, 20);
+    expect(zeroPocket.count).toBe(1);
+    expect(zeroPocket.slots).toEqual([[ANTIDOTE, 5]]);
+    expect(zeroPocket.terminator).toBe(0xff);
+    expect(zeroPocket.trailingBytes.every((b) => b === 0)).toBe(true);
+    expect(zeroed.bytes[0x3523]).toBe(gen1MainChecksum(zeroed.bytes));
+
+    // Unedited multi-stack item keeps exact slots/bytes when a neighbour is edited
+    const neighbourEdit = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: ANTIDOTE, count: 12 }],
+    });
+    expect(readGen12RawPocket(neighbourEdit.bytes, 0x25c9, 20).slots).toEqual([
+      [POTION, 99],
+      [ANTIDOTE, 12],
+      [POTION, 51],
+    ]);
+
+    // Exact capacity (19 stacks of 99 + 1 Antidote = 20/20) sets terminator at 0x25F2 without touching money,
+    // and lowering from full clears 0x25F2 back to 0x00.
+    const full = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 19 * 99 }],
+    });
+    expect(full.bytes[0x25c9]).toBe(20);
+    expect(full.bytes[0x25f2]).toBe(0xff);
+    expect(Array.from(full.bytes.subarray(0x25f3, 0x25f6))).toEqual([0x00, 0x30, 0x00]);
+    const fullSnap = inspectSaveBufferForEditor(full.bytes, "yellow.sav");
+    const unfull = applySaveEdits(fullSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 10 }],
+    });
+    expect(unfull.bytes[0x25f2]).toBe(0x00);
+
+    // Overflowing pocket throws SaveParseError and leaves snapshot bytes untouched
+    const snapCopyBefore = snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(snap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: 19 * 99 + 1 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(snap.rawBytes)).toEqual(Array.from(snapCopyBefore));
+
+    // Single-stack item behaves as before
+    const singleRaw = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), [[POTION, 5]]);
+    const singleSnap = inspectSaveBufferForEditor(singleRaw, "yellow.sav");
+    const singleRes = applySaveEdits(singleSnap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: 12 },
+        { pocketId: "items", itemId: SUPER_POTION, count: 3 },
+      ],
+    });
+    expect(readGen12RawPocket(singleRes.bytes, 0x25c9, 20).slots).toEqual([
+      [POTION, 12],
+      [SUPER_POTION, 3],
+    ]);
+  });
+
+  it("Gen 2 Crystal: aggregates and rebuilds split stacks in Items and Balls pockets with valid mirrored checksums", () => {
+    const gen2Items = getSlugToItemIdMap(2);
+    const POTION = gen2Items["potion"];
+    const ANTIDOTE = gen2Items["antidote"];
+    const POKE_BALL = gen2Items["poke-ball"];
+    const GREAT_BALL = gen2Items["great-ball"];
+
+    const bytes = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const view = new DataView(bytes.buffer);
+    // Items pocket @ 0x2420 (cap 20): Potion 99, Antidote 5, Potion 51
+    bytes.set([3, POTION, 99, ANTIDOTE, 5, POTION, 51, 0xff], 0x2420);
+    // Key item sentinel right after Items pocket @ 0x244A
+    bytes[0x244a] = 0x00;
+    bytes[0x244b] = 0xff;
+    // Balls pocket @ 0x2465 (cap 12): Poke Ball 99, Great Ball 7, Poke Ball 41
+    bytes.set([3, POKE_BALL, 99, GREAT_BALL, 7, POKE_BALL, 41, 0xff], 0x2465);
+    // PC items sentinel right after Balls pocket @ 0x247F
+    bytes[0x247f] = 0x5a;
+    const initSum = gen2CrystalChecksum(bytes);
+    view.setUint16(0x2d0d, initSum, true);
+    view.setUint16(0x1f0d, initSum, true);
+
+    const snap = inspectSaveBufferForEditor(bytes, "crystal.sav");
+    expect(snap.bag.pockets.find((p) => p.id === "items")?.items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 150, 2],
+      [ANTIDOTE, 5, 1],
+    ]);
+    expect(snap.bag.pockets.find((p) => p.id === "balls")?.items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POKE_BALL, 140, 2],
+      [GREAT_BALL, 7, 1],
+    ]);
+
+    // Lower Items (150 -> 60) and raise Balls (140 -> 230 = 99 + 99 + 32)
+    const edited = applySaveEdits(snap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: 60 },
+        { pocketId: "balls", itemId: POKE_BALL, count: 230 },
+      ],
+    });
+    const outView = new DataView(edited.bytes.buffer, edited.bytes.byteOffset, edited.bytes.byteLength);
+    const itemsAfter = readGen12RawPocket(edited.bytes, 0x2420, 20);
+    const ballsAfter = readGen12RawPocket(edited.bytes, 0x2465, 12);
+    expect(itemsAfter.slots).toEqual([[POTION, 60], [ANTIDOTE, 5]]);
+    expect(itemsAfter.terminator).toBe(0xff);
+    expect(itemsAfter.trailingBytes.every((b) => b === 0)).toBe(true);
+    expect(ballsAfter.slots).toEqual([[POKE_BALL, 99], [GREAT_BALL, 7], [POKE_BALL, 99], [POKE_BALL, 32]]);
+    expect(ballsAfter.terminator).toBe(0xff);
+    expect(ballsAfter.trailingBytes.every((b) => b === 0)).toBe(true);
+    expect(edited.bytes[0x244a]).toBe(0x00);
+    expect(edited.bytes[0x244b]).toBe(0xff);
+    expect(edited.bytes[0x247f]).toBe(0x5a);
+
+    // Primary and mirrored backup checksums & backup bytes must match
+    const expectedSum = gen2CrystalChecksum(edited.bytes);
+    expect(outView.getUint16(0x2d0d, true)).toBe(expectedSum);
+    expect(outView.getUint16(0x1f0d, true)).toBe(expectedSum);
+    expect(Array.from(edited.bytes.subarray(0x1209, 0x1209 + 0xb7a))).toEqual(
+      Array.from(edited.bytes.subarray(0x2009, 0x2009 + 0xb7a)),
+    );
+
+    // Zero both split items
+    const zeroed = applySaveEdits(snap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: 0 },
+        { pocketId: "balls", itemId: POKE_BALL, count: 0 },
+      ],
+    });
+    expect(readGen12RawPocket(zeroed.bytes, 0x2420, 20).slots).toEqual([[ANTIDOTE, 5]]);
+    expect(readGen12RawPocket(zeroed.bytes, 0x2465, 12).slots).toEqual([[GREAT_BALL, 7]]);
+
+    // Unedited split stacks stay untouched when only a neighbour is edited
+    const neighOnly = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: ANTIDOTE, count: 11 }],
+    });
+    expect(readGen12RawPocket(neighOnly.bytes, 0x2420, 20).slots).toEqual([
+      [POTION, 99],
+      [ANTIDOTE, 11],
+      [POTION, 51],
+    ]);
+    expect(readGen12RawPocket(neighOnly.bytes, 0x2465, 12).slots).toEqual([
+      [POKE_BALL, 99],
+      [GREAT_BALL, 7],
+      [POKE_BALL, 41],
+    ]);
+
+    // Balls pocket overflow (11*99 + 1 = 1090 needs 12 + 1 Great Ball = 13 > 12) raises pocket-full and writes nothing
+    const rawBefore = snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(snap, {
+        bagEdits: [{ pocketId: "balls", itemId: POKE_BALL, count: 11 * 99 + 1 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(snap.rawBytes)).toEqual(Array.from(rawBefore));
+  });
+
+  it("Gen 3 Emerald: aggregates 99+51 Potions, rebuilds stacks with XOR encryption on items and empty slots, preserves neighbours/backup/footer", () => {
+    const POTION = 13;
+    const ANTIDOTE = 14;
+    const SUPER_POTION = 22;
+    const { bytes, secKey16, itemsOffset, capacity } = buildGen3VariantWithBag({
+      variant: "emerald",
+      secKey: 0x13579bdf,
+      items: [[POTION, 99], [ANTIDOTE, 5], [POTION, 51]],
+    });
+    const snap = inspectSaveBufferForEditor(bytes, "emerald.sav");
+    const itemsPocket = snap.bag.pockets.find((p) => p.id === "items")!;
+    expect(itemsPocket.allowMultiStack).toBe(true);
+    expect(itemsPocket.maxQty).toBe(99);
+    expect(itemsPocket.items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 150, 2],
+      [ANTIDOTE, 5, 1],
+    ]);
+
+    // Lower to 60 and 10 (audit reproducer targets)
+    for (const target of [60, 10]) {
+      const res = applySaveEdits(snap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: target }],
+      });
+      const rawPocket = readGen3RawPocket(res.bytes, itemsOffset, capacity, secKey16);
+      expect(rawPocket.occupied).toEqual([[POTION, target], [ANTIDOTE, 5]]);
+      expect(rawPocket.emptyRawQtys).toHaveLength(capacity - 2);
+      expect(rawPocket.emptyRawQtys.every((q) => q === secKey16)).toBe(true);
+      expect(rawPocket.section1ChecksumValid).toBe(true);
+      expect(Array.from(res.bytes.subarray(0x0e000, 0x1c000))).toEqual(Array.from(bytes.subarray(0x0e000, 0x1c000)));
+      expect(Array.from(res.bytes.subarray(0x20000))).toEqual(Array.from(bytes.subarray(0x20000)));
+      const after = inspectSaveBufferForEditor(res.bytes, "emerald.sav");
+      expect(after.bag.pockets.find((p) => p.id === "items")?.items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+        [POTION, target, 1],
+        [ANTIDOTE, 5, 1],
+      ]);
+    }
+
+    // Raise 150 -> 180 (2 stacks in-place) and 150 -> 250 (3 stacks, Antidote untouched at slot 1)
+    const r180 = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 180 }],
+    });
+    expect(readGen3RawPocket(r180.bytes, itemsOffset, capacity, secKey16).occupied).toEqual([
+      [POTION, 99],
+      [ANTIDOTE, 5],
+      [POTION, 81],
+    ]);
+    const r250 = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 250 }],
+    });
+    const raw250 = readGen3RawPocket(r250.bytes, itemsOffset, capacity, secKey16);
+    expect(raw250.occupied).toEqual([[POTION, 99], [ANTIDOTE, 5], [POTION, 99], [POTION, 52]]);
+    expect(raw250.emptyRawQtys).toHaveLength(capacity - 4);
+    expect(raw250.emptyRawQtys.every((q) => q === secKey16)).toBe(true);
+    expect(raw250.section1ChecksumValid).toBe(true);
+
+    // Zero 150 -> 0: drops both Potion stacks, leaves Antidote and XOR-encrypted empty slots
+    const zeroed = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 0 }],
+    });
+    const rawZero = readGen3RawPocket(zeroed.bytes, itemsOffset, capacity, secKey16);
+    expect(rawZero.occupied).toEqual([[ANTIDOTE, 5]]);
+    expect(rawZero.emptyRawQtys).toHaveLength(capacity - 1);
+    expect(rawZero.emptyRawQtys.every((q) => q === secKey16)).toBe(true);
+    expect(rawZero.section1ChecksumValid).toBe(true);
+
+    // Unedited Potion keeps exact slots & bytes when only Antidote is edited; no-op edit writes nothing
+    const neighbour = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: ANTIDOTE, count: 9 }],
+    });
+    expect(readGen3RawPocket(neighbour.bytes, itemsOffset, capacity, secKey16).occupied).toEqual([
+      [POTION, 99],
+      [ANTIDOTE, 9],
+      [POTION, 51],
+    ]);
+    const noop = applySaveEdits(snap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 150 }],
+    });
+    expect(Array.from(noop.bytes)).toEqual(Array.from(bytes));
+
+    // Pocket-full error when requested total exceeds capacity (29*99 + 1 = 2872 needs 30 + 1 Antidote = 31 > 30)
+    const rawBefore = snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(snap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: 29 * 99 + 1 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(snap.rawBytes)).toEqual(Array.from(rawBefore));
+
+    // Simultaneous drop + grow succeeds when final slot count fits capacity (30 * 99 Potions + 0 Antidotes = 30/30)
+    const swapFit = applySaveEdits(snap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: 30 * 99 },
+        { pocketId: "items", itemId: ANTIDOTE, count: 0 },
+      ],
+    });
+    const rawSwap = readGen3RawPocket(swapFit.bytes, itemsOffset, capacity, secKey16);
+    expect(rawSwap.occupied).toHaveLength(30);
+    expect(rawSwap.occupied.every(([id, q]) => id === POTION && q === 99)).toBe(true);
+    expect(rawSwap.section1ChecksumValid).toBe(true);
+
+    // Single-stack item behaves as before
+    const single = buildGen3VariantWithBag({ variant: "emerald", items: [[POTION, 5]] });
+    const singleSnap = inspectSaveBufferForEditor(single.bytes, "emerald.sav");
+    const singleRes = applySaveEdits(singleSnap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: 42 },
+        { pocketId: "items", itemId: SUPER_POTION, count: 7 },
+      ],
+    });
+    expect(readGen3RawPocket(singleRes.bytes, single.itemsOffset, single.capacity, single.secKey16).occupied).toEqual([
+      [POTION, 42],
+      [SUPER_POTION, 7],
+    ]);
+  });
+
+  it("Gen 3 Ruby/Sapphire (max 99, unencrypted) and FireRed (max 999, secKey @ 0xF20): handle multi-stack totals, encryption, and capacity", () => {
+    const POTION = 13;
+    const ANTIDOTE = 14;
+
+    // Ruby/Sapphire: cap 20, maxQty 99, secKey = 0
+    const rs = buildGen3VariantWithBag({
+      variant: "rs",
+      items: [[POTION, 99], [ANTIDOTE, 5], [POTION, 51]],
+    });
+    const rsSnap = inspectSaveBufferForEditor(rs.bytes, "ruby.sav");
+    expect(rsSnap.bag.pockets[0].items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 150, 2],
+      [ANTIDOTE, 5, 1],
+    ]);
+    const rsRaised = applySaveEdits(rsSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 250 }],
+    });
+    const rsRaw = readGen3RawPocket(rsRaised.bytes, rs.itemsOffset, rs.capacity, 0);
+    expect(rsRaw.occupied).toEqual([[POTION, 99], [ANTIDOTE, 5], [POTION, 99], [POTION, 52]]);
+    expect(rsRaw.emptyRawQtys.every((q) => q === 0)).toBe(true);
+    expect(rsRaw.section1ChecksumValid).toBe(true);
+    const rsZero = applySaveEdits(rsSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 0 }],
+    });
+    const rsZeroRaw = readGen3RawPocket(rsZero.bytes, rs.itemsOffset, rs.capacity, 0);
+    expect(rsZeroRaw.occupied).toEqual([[ANTIDOTE, 5]]);
+    expect(rsZeroRaw.emptyRawQtys.every((q) => q === 0)).toBe(true);
+    expect(rsZeroRaw.section1ChecksumValid).toBe(true);
+    expect(() =>
+      applySaveEdits(rsSnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: 19 * 99 + 1 }],
+      }),
+    ).toThrow(SaveParseError);
+
+    // FireRed: cap 42, maxQty 999, single stack per item across every pocket (pokefirered AddBagItem), secKey @ sec0+0xF20 = 0xCAFEBABE
+    const fr = buildGen3VariantWithBag({
+      variant: "frlg",
+      secKey: 0xcafebabe,
+      items: [[POTION, 100], [ANTIDOTE, 5]],
+    });
+    const frSnap = inspectSaveBufferForEditor(fr.bytes, "firered.sav");
+    expect(frSnap.bag.pockets.map((p) => [p.id, p.allowMultiStack, p.maxQty])).toEqual([
+      ["items", false, 999],
+      ["balls", false, 999],
+      ["tms", false, 999],
+      ["berries", false, 999],
+    ]);
+    expect(frSnap.bag.pockets[0].items.map((i) => [i.itemId, i.count, i.stackCount])).toEqual([
+      [POTION, 100, 1],
+      [ANTIDOTE, 5, 1],
+    ]);
+    const frRaised = applySaveEdits(frSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 600 }],
+    });
+    const frRaiseRaw = readGen3RawPocket(frRaised.bytes, fr.itemsOffset, fr.capacity, fr.secKey16);
+    expect(frRaiseRaw.occupied).toEqual([[POTION, 600], [ANTIDOTE, 5]]);
+    expect(frRaiseRaw.emptyRawQtys).toHaveLength(fr.capacity - 2);
+    expect(frRaiseRaw.emptyRawQtys.every((q) => q === fr.secKey16)).toBe(true);
+    expect(frRaiseRaw.section1ChecksumValid).toBe(true);
+
+    const frMax = applySaveEdits(frSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 999 }],
+    });
+    const frMaxRaw = readGen3RawPocket(frMax.bytes, fr.itemsOffset, fr.capacity, fr.secKey16);
+    expect(frMaxRaw.occupied).toEqual([[POTION, 999], [ANTIDOTE, 5]]);
+    expect(frMaxRaw.emptyRawQtys).toHaveLength(fr.capacity - 2);
+    expect(frMaxRaw.emptyRawQtys.every((q) => q === fr.secKey16)).toBe(true);
+    expect(frMaxRaw.section1ChecksumValid).toBe(true);
+
+    // FireRed never creates a second stack and rejects totals above 999 instead of silently clamping
+    const frBeforeOver = frSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(frSnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: 2500 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(frSnap.rawBytes)).toEqual(Array.from(frBeforeOver));
+
+    const frZero = applySaveEdits(frSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION, count: 0 }],
+    });
+    const frZeroRaw = readGen3RawPocket(frZero.bytes, fr.itemsOffset, fr.capacity, fr.secKey16);
+    expect(frZeroRaw.occupied).toEqual([[ANTIDOTE, 5]]);
+    expect(frZeroRaw.emptyRawQtys).toHaveLength(fr.capacity - 1);
+    expect(frZeroRaw.emptyRawQtys.every((q) => q === fr.secKey16)).toBe(true);
+    expect(frZeroRaw.section1ChecksumValid).toBe(true);
+
+    // FireRed pocket full (42 distinct items) rejects a 43rd distinct item without modifying input bytes
+    const frFull = buildGen3VariantWithBag({
+      variant: "frlg",
+      secKey: 0xcafebabe,
+      items: Array.from({ length: 42 }, (_, i): [number, number] => [13 + i, 1]),
+    });
+    const frFullSnap = inspectSaveBufferForEditor(frFull.bytes, "firered.sav");
+    const frFullBefore = frFullSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(frFullSnap, {
+        bagEdits: [{ pocketId: "items", itemId: 100, count: 1 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(frFullSnap.rawBytes)).toEqual(Array.from(frFullBefore));
+  });
+
+  it("Gen 3 stacking rules: FRLG never splits any pocket; RS/Emerald split only Items and Poké Balls, never TMs/HMs or Berries", () => {
+    const POTION = 13;
+    const POKE_BALL = 4;
+    const TM01 = 289;
+    const ORAN_BERRY = 139;
+
+    // FireRed/LeafGreen: every pocket keeps one stack capped at 999 (pokefirered src/item.c AddBagItem);
+    // writing 999 succeeds in one stack, while requesting 1000 throws SaveParseError (never silently clamps).
+    const fr = buildGen3VariantWithBag({
+      variant: "frlg",
+      secKey: 0x2468ace0,
+      items: [[POTION, 10]],
+      balls: [[POKE_BALL, 10]],
+      tms: [[TM01, 10]],
+      berries: [[ORAN_BERRY, 10]],
+    });
+    const frSnap = inspectSaveBufferForEditor(fr.bytes, "firered.sav");
+    for (const [pocketId, itemId] of [
+      ["items", POTION],
+      ["balls", POKE_BALL],
+      ["tms", TM01],
+      ["berries", ORAN_BERRY],
+    ] as const) {
+      const pInfo = fr.pockets[pocketId];
+      const before = frSnap.rawBytes.slice();
+      expect(() =>
+        applySaveEdits(frSnap, {
+          bagEdits: [{ pocketId, itemId, count: 1000 }],
+        }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(frSnap.rawBytes)).toEqual(Array.from(before));
+
+      const edited = applySaveEdits(frSnap, {
+        bagEdits: [{ pocketId, itemId, count: 999 }],
+      });
+      const raw = readGen3RawPocket(edited.bytes, pInfo.offset, pInfo.capacity, fr.secKey16);
+      expect(raw.occupied).toEqual([[itemId, 999]]);
+      expect(raw.emptyRawQtys).toHaveLength(pInfo.capacity - 1);
+      expect(raw.emptyRawQtys.every((q) => q === fr.secKey16)).toBe(true);
+      expect(raw.section1ChecksumValid).toBe(true);
+      expectOnlyRangesChanged(fr.bytes, edited.bytes, [
+        [0x1000 + pInfo.offset, 0x1000 + pInfo.offset + pInfo.capacity * 4],
+        [0x1000 + 0xff6, 0x1000 + 0xff8],
+      ]);
+    }
+
+    // Ruby/Sapphire & Emerald: Items and Poké Balls split at 99; TMs/HMs cap at single stack 99; Berries cap at single stack 999
+    for (const variant of ["rs", "emerald"] as const) {
+      const save = buildGen3VariantWithBag({
+        variant,
+        secKey: variant === "emerald" ? 0x13579bdf : 0,
+        items: [[POTION, 10]],
+        balls: [[POKE_BALL, 10]],
+        tms: [[TM01, 10]],
+        berries: [[ORAN_BERRY, 10]],
+      });
+      const fileName = variant === "rs" ? "ruby.sav" : "emerald.sav";
+      const snap = inspectSaveBufferForEditor(save.bytes, fileName);
+      expect(snap.bag.pockets.map((p) => [p.id, p.allowMultiStack, p.maxQty])).toEqual([
+        ["items", true, 99],
+        ["balls", true, 99],
+        ["tms", false, 99],
+        ["berries", false, 999],
+      ]);
+
+      // Items & Poké Balls overflow into a second stack (99 + 1)
+      for (const [pocketId, itemId] of [["items", POTION], ["balls", POKE_BALL]] as const) {
+        const pInfo = save.pockets[pocketId];
+        const edited = applySaveEdits(snap, {
+          bagEdits: [{ pocketId, itemId, count: 100 }],
+        });
+        const raw = readGen3RawPocket(edited.bytes, pInfo.offset, pInfo.capacity, save.secKey16);
+        expect(raw.occupied).toEqual([[itemId, 99], [itemId, 1]]);
+        expect(raw.emptyRawQtys).toHaveLength(pInfo.capacity - 2);
+        expect(raw.emptyRawQtys.every((q) => q === save.secKey16)).toBe(true);
+        expect(raw.section1ChecksumValid).toBe(true);
+        expectOnlyRangesChanged(save.bytes, edited.bytes, [
+          [0x1000 + pInfo.offset, 0x1000 + pInfo.offset + pInfo.capacity * 4],
+          [0x1000 + 0xff6, 0x1000 + 0xff8],
+        ]);
+      }
+
+      // TM/HM (cap 99) and Berries (cap 999) NEVER create a second stack and reject values above maxQty
+      for (const [pocketId, itemId, overCap, exactCap] of [
+        ["tms", TM01, 100, 99],
+        ["berries", ORAN_BERRY, 1000, 999],
+      ] as const) {
+        const pInfo = save.pockets[pocketId];
+        const before = snap.rawBytes.slice();
+        expect(() =>
+          applySaveEdits(snap, {
+            bagEdits: [{ pocketId, itemId, count: overCap }],
+          }),
+        ).toThrow(SaveParseError);
+        expect(Array.from(snap.rawBytes)).toEqual(Array.from(before));
+
+        const edited = applySaveEdits(snap, {
+          bagEdits: [{ pocketId, itemId, count: exactCap }],
+        });
+        const raw = readGen3RawPocket(edited.bytes, pInfo.offset, pInfo.capacity, save.secKey16);
+        expect(raw.occupied).toEqual([[itemId, exactCap]]);
+        expect(raw.emptyRawQtys).toHaveLength(pInfo.capacity - 1);
+        expect(raw.emptyRawQtys.every((q) => q === save.secKey16)).toBe(true);
+        expect(raw.section1ChecksumValid).toBe(true);
+        expectOnlyRangesChanged(save.bytes, edited.bytes, [
+          [0x1000 + pInfo.offset, 0x1000 + pInfo.offset + pInfo.capacity * 4],
+          [0x1000 + 0xff6, 0x1000 + 0xff8],
+        ]);
+      }
+    }
+  });
+
+  it("Gen 4 Platinum & Gen 5 Black: refuse editing single-stack pockets with duplicate item IDs, keep sibling pockets editable, and reject over-cap requests", () => {
+    const POTION = 17;
+    const ANTIDOTE = 18;
+    const SUPER_POTION = 26;
+
+    // --- Gen 4 Platinum: Medicine pocket at generalOffset(0) + 0x0630 + 0x051C (cap 40) ---
+    const ptBytes = new Uint8Array(buildGen4PlatinumDsv());
+    const ptView = new DataView(ptBytes.buffer);
+    const ptMedOff = 0x0630 + 0x051c;
+    const ptBallsOff = 0x0630 + 0x06bc;
+    const writeGen45Slots = (
+      view: DataView,
+      off: number,
+      slots: ReadonlyArray<readonly [number, number]>,
+    ) => {
+      slots.forEach(([id, qty], i) => {
+        view.setUint16(off + i * 4, id, true);
+        view.setUint16(off + i * 4 + 2, qty, true);
+      });
+    };
+    const readGen45Slots = (bytes: Uint8Array, off: number, cap: number): Array<[number, number]> => {
+      const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const out: Array<[number, number]> = [];
+      for (let i = 0; i < cap; i += 1) {
+        const id = v.getUint16(off + i * 4, true);
+        const qty = v.getUint16(off + i * 4 + 2, true);
+        if (id !== 0 || qty !== 0) out.push([id, qty]);
+      }
+      return out;
+    };
+
+    writeGen45Slots(ptView, ptMedOff, [
+      [POTION, 400],
+      [ANTIDOTE, 5],
+      [POTION, 300],
+      [SUPER_POTION, 10],
+    ]);
+    writeGen45Slots(ptView, ptBallsOff, [[4, 8]]);
+    ptView.setUint16(0xcf2c - 2, crc16Ccitt(ptBytes, 0, 0xcf2c - 20), true);
+
+    const ptSnap = inspectSaveBufferForEditor(ptBytes, "platinum.dsv");
+    const ptMed = ptSnap.bag.pockets.find((p) => p.id === "medicine")!;
+    const ptBalls = ptSnap.bag.pockets.find((p) => p.id === "balls")!;
+    expect(ptMed.allowMultiStack).toBe(false);
+    expect(ptMed.readOnlyReason).toMatch(/2 slots/);
+    expect(ptMed.canInsertNew).toBe(false);
+    expect(ptBalls.readOnlyReason).toBeUndefined();
+    expect(ptBalls.canInsertNew).toBe(true);
+    expect(ptMed.items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
+      [POTION, 700, 2, true],
+      [ANTIDOTE, 5, 1, false],
+      [SUPER_POTION, 10, 1, false],
+    ]);
+
+    // Refuses any edit to Medicine (duplicated Potion or neighbour) without mutating bytes
+    const ptBefore = ptSnap.rawBytes.slice();
+    for (const edit of [
+      { pocketId: "medicine", itemId: POTION, count: 250 },
+      { pocketId: "medicine", itemId: POTION, count: 900 },
+      { pocketId: "medicine", itemId: POTION, count: 0 },
+      { pocketId: "medicine", itemId: ANTIDOTE, count: 12 },
+    ]) {
+      expect(() => applySaveEdits(ptSnap, { bagEdits: [edit] })).toThrow(SaveParseError);
+      expect(Array.from(ptSnap.rawBytes)).toEqual(Array.from(ptBefore));
+    }
+
+    // Sibling Poké Balls pocket remains editable and leaves anomalous Medicine slots byte-identical
+    const ptBallsEdited = applySaveEdits(ptSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: 4, count: 20 }],
+    });
+    expect(readGen45Slots(ptBallsEdited.bytes, ptMedOff, 40)).toEqual([
+      [POTION, 400],
+      [ANTIDOTE, 5],
+      [POTION, 300],
+      [SUPER_POTION, 10],
+    ]);
+    expect(readGen45Slots(ptBallsEdited.bytes, ptBallsOff, 15)).toEqual([[4, 20]]);
+    const ptBallsView = new DataView(ptBallsEdited.bytes.buffer, ptBallsEdited.bytes.byteOffset, ptBallsEdited.bytes.byteLength);
+    expect(ptBallsView.getUint16(0xcf2c - 2, true)).toBe(crc16Ccitt(ptBallsEdited.bytes, 0, 0xcf2c - 20));
+    expectOnlyRangesChanged(ptBytes, ptBallsEdited.bytes, [
+      [ptBallsOff, ptBallsOff + 15 * 4],
+      [0xcf2c - 2, 0xcf2c],
+    ]);
+
+    // Gen 4 pocket full raises SaveParseError (Poké Balls cap 15 @ 0x0630 + 0x06BC)
+    const ptFullBytes = new Uint8Array(ptBytes);
+    const ptFullView = new DataView(ptFullBytes.buffer);
+    for (let i = 0; i < 15; i += 1) {
+      ptFullView.setUint16(ptBallsOff + i * 4, 1 + i, true);
+      ptFullView.setUint16(ptBallsOff + i * 4 + 2, 1, true);
+    }
+    ptFullView.setUint16(0xcf2c - 2, crc16Ccitt(ptFullBytes, 0, 0xcf2c - 20), true);
+    const ptFullSnap = inspectSaveBufferForEditor(ptFullBytes, "platinum.dsv");
+    expect(() =>
+      applySaveEdits(ptFullSnap, {
+        bagEdits: [{ pocketId: "balls", itemId: 16, count: 1 }],
+      }),
+    ).toThrow(SaveParseError);
+
+    // --- Gen 5 Black: Medicine pocket @ 0x18400 + 0x7D8 (cap 48) ---
+    const bwBytes = new Uint8Array(buildGen5BlackSaveWithMirrorTable());
+    const bwView = new DataView(bwBytes.buffer);
+    const bwMedOff = 0x18400 + 0x7d8;
+    writeGen45Slots(bwView, bwMedOff, [
+      [POTION, 400],
+      [ANTIDOTE, 5],
+      [POTION, 300],
+      [SUPER_POTION, 10],
+    ]);
+    const invCrc = crc16Ccitt(bwBytes, 0x18400, 0x09c0);
+    bwView.setUint16(0x18400 + 0x09c0 + 2, invCrc, true);
+    bwView.setUint16(0x23f00 + 25 * 2, invCrc, true);
+    bwView.setUint16(0x23f00 + 0x8c + 0x0e, crc16Ccitt(bwBytes, 0x23f00, 0x8c), true);
+
+    const bwSnap = inspectSaveBufferForEditor(bwBytes, "black.sav");
+    const bwMed = bwSnap.bag.pockets.find((p) => p.id === "medicine")!;
+    expect(bwMed.readOnlyReason).toMatch(/2 slots/);
+    expect(bwMed.canInsertNew).toBe(false);
+    expect(bwMed.items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
+      [POTION, 700, 2, true],
+      [ANTIDOTE, 5, 1, false],
+      [SUPER_POTION, 10, 1, false],
+    ]);
+
+    const bwBefore = bwSnap.rawBytes.slice();
+    for (const target of [250, 0]) {
+      expect(() =>
+        applySaveEdits(bwSnap, {
+          bagEdits: [{ pocketId: "medicine", itemId: POTION, count: target }],
+        }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(bwSnap.rawBytes)).toEqual(Array.from(bwBefore));
+    }
+
+    // Gen 5 TMs (maxQty=1): requesting 5 throws SaveParseError instead of silently clamping; 1 writes cleanly with valid CRCs
+    expect(() =>
+      applySaveEdits(bwSnap, {
+        bagEdits: [{ pocketId: "tms", itemId: 328, count: 5 }],
+      }),
+    ).toThrow(SaveParseError);
+    const bwTm = applySaveEdits(bwSnap, {
+      bagEdits: [{ pocketId: "tms", itemId: 328, count: 1 }],
+    });
+    expect(readGen45Slots(bwTm.bytes, 0x18400 + 0x624, 109)).toEqual([[328, 1]]);
+    // Anomalous Medicine slots remain byte-identical when sibling TMs pocket is edited
+    expect(readGen45Slots(bwTm.bytes, bwMedOff, 48)).toEqual([
+      [POTION, 400],
+      [ANTIDOTE, 5],
+      [POTION, 300],
+      [SUPER_POTION, 10],
+    ]);
+    const bwTmView = new DataView(bwTm.bytes.buffer, bwTm.bytes.byteOffset, bwTm.bytes.byteLength);
+    const newInvCrc = crc16Ccitt(bwTm.bytes, 0x18400, 0x09c0);
+    expect(bwTmView.getUint16(0x18400 + 0x09c0 + 2, true)).toBe(newInvCrc);
+    expect(bwTmView.getUint16(0x23f00 + 25 * 2, true)).toBe(newInvCrc);
+    expect(bwTmView.getUint16(0x23f00 + 0x8c + 0x0e, true)).toBe(crc16Ccitt(bwTm.bytes, 0x23f00, 0x8c));
+
+    // Gen 5 pocket full raises SaveParseError (Medicine cap 48)
+    const bwFullBytes = new Uint8Array(bwBytes);
+    const bwFullView = new DataView(bwFullBytes.buffer);
+    for (let i = 0; i < 48; i += 1) {
+      bwFullView.setUint16(bwMedOff + i * 4, 100 + i, true);
+      bwFullView.setUint16(bwMedOff + i * 4 + 2, 1, true);
+    }
+    const fullInvCrc = crc16Ccitt(bwFullBytes, 0x18400, 0x09c0);
+    bwFullView.setUint16(0x18400 + 0x09c0 + 2, fullInvCrc, true);
+    bwFullView.setUint16(0x23f00 + 25 * 2, fullInvCrc, true);
+    bwFullView.setUint16(0x23f00 + 0x8c + 0x0e, crc16Ccitt(bwFullBytes, 0x23f00, 0x8c), true);
+    const bwFullSnap = inspectSaveBufferForEditor(bwFullBytes, "black.sav");
+    expect(() =>
+      applySaveEdits(bwFullSnap, {
+        bagEdits: [{ pocketId: "medicine", itemId: 200, count: 1 }],
+      }),
+    ).toThrow(SaveParseError);
+  });
+
+  it("Gen 6 ORAS & Gen 7 Ultra Sun: refuse editing duplicated items without touching bytes or adjacent pouches, and allow ordinary neighbour edits in place", () => {
+    // --- Gen 6 ORAS ---
+    const g6 = new Uint8Array(GEN6_ORAS_SIZE);
+    const g6View = new DataView(g6.buffer);
+    const g6Bo = GEN6_ORAS_SIZE - 0x200;
+    const setG6Crc = (id: number, off: number, len: number) => {
+      g6View.setUint32(g6Bo + 0x14 + id * 8 + 0, len, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 4, id, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 6, crc16Ccitt(g6, off, len), true);
+    };
+    // Medicine pouch @ MyItem(0x400) + 0x970: Potion 50, Antidote 5, Potion 30, Super Potion 12
+    const medBase = 0x400 + 0x970;
+    const g6Slots: Array<[number, number]> = [[17, 50], [18, 5], [17, 30], [26, 12]];
+    g6Slots.forEach(([id, qty], i) => {
+      g6View.setUint16(medBase + i * 4, id, true);
+      g6View.setUint16(medBase + i * 4 + 2, qty, true);
+    });
+    // Key Item @ +0x640 (outside editableItemRanges) must stay untouched
+    g6View.setUint16(0x400 + 0x640, 445, true);
+    g6View.setUint16(0x400 + 0x640 + 2, 1, true);
+    g6View.setUint16(0x14000, 11111, true);
+    g6View.setUint16(0x14002, 22222, true);
+    g6[0x14004] = 26;
+    encodeGen67String(g6View, 0x14048, "Brendan", 12);
+    g6View.setUint32(0x04208, 1000, true);
+    setG6Crc(0, 0x0000, 0x2c8);
+    setG6Crc(1, 0x0400, 0xb90);
+    setG6Crc(11, 0x04200, 0x130);
+    setG6Crc(17, 0x14000, 0x170);
+    setG6Crc(18, 0x14200, 0x61c);
+
+    const g6Snap = inspectSaveBufferForEditor(g6, "main");
+    expect(g6Snap.bag.pockets[0].allowMultiStack).toBe(false);
+    expect(g6Snap.bag.pockets[0].items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
+      [17, 80, 2, true],
+      [18, 5, 1, false],
+      [26, 12, 1, false],
+    ]);
+
+    // Refuses to change duplicated Potion (lower, raise, zero, or combined with valid edit) and leaves snapshot untouched
+    const g6RawBefore = g6Snap.rawBytes.slice();
+    for (const target of [60, 500, 0]) {
+      expect(() =>
+        applySaveEdits(g6Snap, {
+          bagEdits: [
+            { pocketId: "bag", itemId: 18, count: 9 },
+            { pocketId: "bag", itemId: 17, count: target },
+          ],
+        }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(g6Snap.rawBytes)).toEqual(Array.from(g6RawBefore));
+    }
+
+    // No-op edit passing Potion's unchanged total succeeds and leaves every byte untouched
+    const g6Noop = applySaveEdits(g6Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 17, count: 80 }],
+    });
+    expect(Array.from(g6Noop.bytes)).toEqual(Array.from(g6));
+
+    // Ordinary single-slot neighbour edit (Antidote 5 -> 9) edits ONLY Antidote's qty and MyItem CRC
+    const g6Neigh = applySaveEdits(g6Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+    });
+    const g6NeighView = new DataView(g6Neigh.bytes.buffer, g6Neigh.bytes.byteOffset, g6Neigh.bytes.byteLength);
+    expect([
+      [g6NeighView.getUint16(medBase, true), g6NeighView.getUint16(medBase + 2, true)],
+      [g6NeighView.getUint16(medBase + 4, true), g6NeighView.getUint16(medBase + 6, true)],
+      [g6NeighView.getUint16(medBase + 8, true), g6NeighView.getUint16(medBase + 10, true)],
+      [g6NeighView.getUint16(medBase + 12, true), g6NeighView.getUint16(medBase + 14, true)],
+    ]).toEqual([[17, 50], [18, 9], [17, 30], [26, 12]]);
+    expect(g6NeighView.getUint16(0x400 + 0x640 + 2, true)).toBe(1);
+    expect(g6NeighView.getUint16(g6Bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(g6Neigh.bytes, 0x0400, 0xb90));
+    expectOnlyRangesChanged(g6, g6Neigh.bytes, [
+      [medBase + 6, medBase + 8],
+      [g6Bo + 0x14 + 1 * 8 + 6, g6Bo + 0x14 + 1 * 8 + 8],
+    ]);
+
+    // --- Gen 7 Ultra Sun: full Medicine pouch (0xB74..0xC64, 60 slots) immediately before Berry pouch (0xC64) ---
+    const g7 = new Uint8Array(GEN7_USUM_SIZE);
+    const g7View = new DataView(g7.buffer);
+    const g7Bo = GEN7_USUM_SIZE - 0x200;
+    const medStart = 0x0b74;
+    const berryStart = 0x0c64; // 60 * 4 = 0xF0 bytes after 0xB74
+    const flagsDup0 = 0xabc00000 >>> 0;
+    const flagsAntidote = 0x12300000 >>> 0;
+    const flagsDup1 = 0xdef00000 >>> 0;
+    const flagsBerry = 0x45600000 >>> 0;
+    // Fill all 60 Medicine slots: slot 0 Potion x50, slot 1 Antidote x5, slots 2..58 unique items, slot 59 duplicate Potion x30
+    g7View.setUint32(medStart + 0 * 4, (flagsDup0 | (50 << 10) | 17) >>> 0, true);
+    g7View.setUint32(medStart + 1 * 4, (flagsAntidote | (5 << 10) | 18) >>> 0, true);
+    for (let s = 2; s < 59; s += 1) {
+      g7View.setUint32(medStart + s * 4, ((1 << 10) | (200 + s)) >>> 0, true);
+    }
+    g7View.setUint32(medStart + 59 * 4, (flagsDup1 | (30 << 10) | 17) >>> 0, true);
+    // First Berry pouch slot immediately follows at 0xC64 (Cheri Berry #149 x12)
+    g7View.setUint32(berryStart, (flagsBerry | (12 << 10) | 149) >>> 0, true);
+
+    g7View.setUint32(g7Bo + 0x14 + 0 * 8 + 0, 0x0e28, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 4, 0, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 6, crc16Invert(g7, 0x00000, 0x0e28), true);
+    g7View.setUint16(0x01400, 33333, true);
+    g7View.setUint16(0x01402, 44444, true);
+    g7[0x01404] = 32;
+    encodeGen67String(g7View, 0x01438, "Elio", 12);
+    g7View.setUint32(0x04404, 42000, true);
+    g7View.setUint16(g7Bo + 0x14 + 3 * 8 + 6, crc16Invert(g7, 0x01400, 0xc0), true);
+    g7View.setUint16(g7Bo + 0x14 + 4 * 8 + 6, crc16Invert(g7, 0x01600, 0x61c), true);
+    g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
+
+    const g7Snap = inspectSaveBufferForEditor(g7, "main");
+    const g7Potion = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 17)!;
+    const g7Antidote = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 18)!;
+    const g7Berry = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 149)!;
+    expect([g7Potion.count, g7Potion.stackCount, Boolean(g7Potion.readOnlyReason)]).toEqual([80, 2, true]);
+    expect([g7Antidote.count, g7Antidote.stackCount, Boolean(g7Antidote.readOnlyReason)]).toEqual([5, 1, false]);
+    expect([g7Berry.count, g7Berry.stackCount, Boolean(g7Berry.readOnlyReason)]).toEqual([12, 1, false]);
+
+    // Refuses to edit duplicated Potion (which previously shifted the Berry at 0xC64 into Medicine!) and leaves buffer untouched
+    const g7RawBefore = g7Snap.rawBytes.slice();
+    for (const target of [10, 555, 0]) {
+      expect(() =>
+        applySaveEdits(g7Snap, {
+          bagEdits: [{ pocketId: "bag", itemId: 17, count: target }],
+        }, { allowUnsignedGen7Copy: true }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7RawBefore));
+    }
+
+    // No-op edit on duplicated Potion leaves every byte identical
+    const g7Noop = applySaveEdits(g7Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 17, count: 80 }],
+    }, { allowUnsignedGen7Copy: true });
+    expect(Array.from(g7Noop.bytes)).toEqual(Array.from(g7));
+
+    // Ordinary single-slot edit next to the duplicated Potion updates ONLY slot 1 (preserving upper metadata) and Block 0 CRC
+    const g7Neigh = applySaveEdits(g7Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+    }, { allowUnsignedGen7Copy: true });
+    const g7NeighView = new DataView(g7Neigh.bytes.buffer, g7Neigh.bytes.byteOffset, g7Neigh.bytes.byteLength);
+    expect(g7NeighView.getUint32(medStart + 0 * 4, true)).toBe((flagsDup0 | (50 << 10) | 17) >>> 0);
+    expect(g7NeighView.getUint32(medStart + 1 * 4, true)).toBe((flagsAntidote | (9 << 10) | 18) >>> 0);
+    expect(g7NeighView.getUint32(medStart + 59 * 4, true)).toBe((flagsDup1 | (30 << 10) | 17) >>> 0);
+    expect(g7NeighView.getUint32(berryStart, true)).toBe((flagsBerry | (12 << 10) | 149) >>> 0);
+    expect(g7NeighView.getUint16(g7Bo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Invert(g7Neigh.bytes, 0x00000, 0x0e28));
+    expectOnlyRangesChanged(g7, g7Neigh.bytes, [
+      [medStart + 4, medStart + 8],
+      [g7Bo + 0x14 + 0 * 8 + 6, g7Bo + 0x14 + 0 * 8 + 8],
+    ]);
+  });
+
+  it("Bag slot-capacity helpers compute live slot usage and maximum editable totals for multi-stack and single-stack pockets", () => {
+    const emeraldItemsPocket = {
+      capacity: 30,
+      maxQty: 99,
+      allowMultiStack: true,
+      items: [
+        // Non-canonical unedited split (e.g. 50 + 50 = 100 across 2 slots)
+        { itemId: 13, slug: "potion", count: 100, slotIndex: 0, stackCount: 2 },
+        { itemId: 14, slug: "antidote", count: 5, slotIndex: 1, stackCount: 1 },
+      ],
+    };
+    const draft = { 13: 100, 14: 5 };
+    expect(countBagItemSlots(emeraldItemsPocket, 13, 100)).toBe(2);
+    expect(countPocketSlotsUsed(emeraldItemsPocket, draft)).toBe(3);
+    // Potion can use all 29 slots not used by Antidote -> 29 * 99 = 2871
+    expect(getMaxEditableBagItemTotal(emeraldItemsPocket, draft, 13)).toBe(29 * 99);
+    // Antidote can use 28 slots not used by Potion's 2 stacks -> 28 * 99 = 2772
+    expect(getMaxEditableBagItemTotal(emeraldItemsPocket, draft, 14)).toBe(28 * 99);
+    // Raising Potion to 250 consumes 3 slots (total 4/30) and lowers Antidote's max to 27 * 99
+    const raisedDraft = { 13: 250, 14: 5 };
+    expect(countPocketSlotsUsed(emeraldItemsPocket, raisedDraft)).toBe(4);
+    expect(getMaxEditableBagItemTotal(emeraldItemsPocket, raisedDraft, 14)).toBe(27 * 99);
+    // When full (30/30), a new item's max is 0
+    const fullDraft = { 13: 29 * 99, 14: 5 };
+    expect(countPocketSlotsUsed(emeraldItemsPocket, fullDraft)).toBe(30);
+    expect(getMaxEditableBagItemTotal(emeraldItemsPocket, fullDraft, 22)).toBe(0);
+
+    // Single-stack pocket (Gen 4/5): max is maxQty (999) when >=1 slot is free, 0 when full
+    const gen4BallsPocket = {
+      capacity: 2,
+      maxQty: 999,
+      allowMultiStack: false,
+      items: [{ itemId: 4, slug: "poke-ball", count: 10, slotIndex: 0, stackCount: 1 }],
+    };
+    expect(getMaxEditableBagItemTotal(gen4BallsPocket, { 4: 10 }, 4)).toBe(999);
+    expect(getMaxEditableBagItemTotal(gen4BallsPocket, { 4: 10, 3: 5 }, 2)).toBe(0);
+  });
+
+  it("Gen 1 Red full bag (40 + 30 Potions): UI max and clamping agree with rebuildPocketSlots so 70 -> 69, add item, set back to 70 cannot admit a 21/20 state", () => {
+    const POTION = 0x14;
+    const NEW_ITEM = 0x0b; // Antidote
+    // 18 distinct filler items (1 slot each) + Potion 40 + Potion 30 = 20/20 slots
+    const fillerIds = [
+      0x01, 0x02, 0x03, 0x04, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+      0x11, 0x12, 0x13, 0x1d, 0x1e, 0x23, 0x24, 0x25, 0x26,
+    ];
+    const initialSlots: Array<[number, number]> = [
+      ...fillerIds.map((id): [number, number] => [id, 1]),
+      [POTION, 40],
+      [POTION, 30],
+    ];
+    expect(initialSlots).toHaveLength(20);
+
+    const raw = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), initialSlots);
+    const snap = inspectSaveBufferForEditor(raw, "red.sav");
+    const pocket = snap.bag.pockets[0];
+    expect(pocket.capacity).toBe(20);
+    expect(pocket.items.find((i) => i.itemId === POTION)).toMatchObject({ count: 70, stackCount: 2 });
+
+    const draft: Record<number, number> = Object.fromEntries(pocket.items.map((i) => [i.itemId, i.count]));
+    expect(countPocketSlotsUsed(pocket, draft)).toBe(20);
+    expect(canPocketFitBagDraft(pocket, draft)).toBe(true);
+    expect(getMaxEditableBagItemTotal(pocket, draft, NEW_ITEM)).toBe(0);
+
+    // Step 1: change Potion 70 -> 69 (now compacts to 1 slot, freeing 1 slot: 19/20)
+    const draftAfter69: Record<number, number> = {
+      ...draft,
+      [POTION]: clampEditableBagItemTotal(pocket, draft, POTION, 69, 0),
+    };
+    expect(draftAfter69[POTION]).toBe(69);
+    expect(countPocketSlotsUsed(pocket, draftAfter69)).toBe(19);
+    expect(getMaxEditableBagItemTotal(pocket, draftAfter69, NEW_ITEM)).toBe(99);
+
+    // Step 2: add Antidote x1 (now 20/20)
+    const draftAfterAdd: Record<number, number> = {
+      ...draftAfter69,
+      [NEW_ITEM]: clampEditableBagItemTotal(pocket, draftAfter69, NEW_ITEM, 1, 0),
+    };
+    expect(draftAfterAdd[NEW_ITEM]).toBe(1);
+    expect(countPocketSlotsUsed(pocket, draftAfterAdd)).toBe(20);
+    expect(canPocketFitBagDraft(pocket, draftAfterAdd)).toBe(true);
+
+    // Step 3: attempting to set Potion back to 70 would revert Potion to its unedited 2 slots (21/20)
+    expect(countPocketSlotsUsed(pocket, { ...draftAfterAdd, [POTION]: 70 })).toBe(21);
+    expect(canPocketFitBagDraft(pocket, { ...draftAfterAdd, [POTION]: 70 })).toBe(false);
+    expect(getMaxEditableBagItemTotal(pocket, draftAfterAdd, POTION)).toBe(69);
+    expect(clampEditableBagItemTotal(pocket, draftAfterAdd, POTION, 70, 0)).toBe(69);
+
+    // Exporting the UI-admitted state (Potion 69 + Antidote 1) succeeds byte-exactly with 20/20 slots
+    const exported = applySaveEdits(snap, {
+      bagEdits: [
+        { pocketId: "items", itemId: POTION, count: draftAfterAdd[POTION] },
+        { pocketId: "items", itemId: NEW_ITEM, count: draftAfterAdd[NEW_ITEM] },
+      ],
+    });
+    const outPocket = readGen12RawPocket(exported.bytes, 0x25c9, 20);
+    expect(outPocket.count).toBe(20);
+    expect(outPocket.slots).toEqual([
+      ...fillerIds.map((id): [number, number] => [id, 1]),
+      [POTION, 69],
+      [NEW_ITEM, 1],
+    ]);
+    expect(outPocket.terminator).toBe(0xff);
+    expect(exported.bytes[0x3523]).toBe(gen1MainChecksum(exported.bytes));
+    expectOnlyRangesChanged(raw, exported.bytes, [
+      [0x25c9, 0x25c9 + 2 + 20 * 2],
+      [0x3523, 0x3524],
+    ]);
+
+    // Writer rejects the 21/20 state (Potion unedited at 70 + Antidote 1) without mutating snapshot bytes
+    const rawBefore = snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(snap, {
+        bagEdits: [
+          { pocketId: "items", itemId: POTION, count: 70 },
+          { pocketId: "items", itemId: NEW_ITEM, count: 1 },
+        ],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(snap.rawBytes)).toEqual(Array.from(rawBefore));
+
+    // Downward variant: 70 -> 75, add Antidote 1 (20/20), then try lowering 75 -> 70: steps to 69 (never admits 70)
+    const draftAfter75: Record<number, number> = { ...draft, [POTION]: 75, [NEW_ITEM]: 1 };
+    expect(getMaxEditableBagItemTotal(pocket, draftAfter75, POTION)).toBe(99);
+    const clampedDown = clampEditableBagItemTotal(pocket, draftAfter75, POTION, 70, 0);
+    expect(clampedDown).toBe(69);
+    expect(canPocketFitBagDraft(pocket, { ...draftAfter75, [POTION]: clampedDown })).toBe(true);
+  });
+
+  it("Anomalous bag slots (zero quantity or unrepresentable entries): refuse editing that pocket without touching bytes, mark read-only, keep sibling pockets editable", () => {
+    // 1. Gen 1 Red: valid item ID with quantity 0 (and interior 0x00 before count)
+    const POTION_G1 = 0x14;
+    const ANTIDOTE_G1 = 0x0b;
+    const redZeroQty = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), [
+      [POTION_G1, 5],
+      [ANTIDOTE_G1, 0],
+    ]);
+    const redSnap = inspectSaveBufferForEditor(redZeroQty, "red.sav");
+    expect(redSnap.bag.supported).toBe(true);
+    expect(redSnap.bag.pockets[0].readOnlyReason).toBeTruthy();
+    expect(redSnap.bag.pockets[0].canInsertNew).toBe(false);
+    const redBefore = redSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(redSnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION_G1, count: 12 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(redSnap.rawBytes)).toEqual(Array.from(redBefore));
+
+    const redInteriorZero = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), [
+      [POTION_G1, 5],
+      [0x00, 1],
+      [ANTIDOTE_G1, 3],
+    ]);
+    const redInteriorSnap = inspectSaveBufferForEditor(redInteriorZero, "red.sav");
+    expect(redInteriorSnap.bag.pockets[0].readOnlyReason).toBeTruthy();
+    expect(() =>
+      applySaveEdits(redInteriorSnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION_G1, count: 12 }],
+      }),
+    ).toThrow(SaveParseError);
+
+    // 2. Gen 2 Crystal: zero-quantity slot in Items marks Items read-only, while Balls stays editable
+    const g2Items = getSlugToItemIdMap(2);
+    const POTION_G2 = g2Items["potion"];
+    const ANTIDOTE_G2 = g2Items["antidote"];
+    const POKE_BALL_G2 = g2Items["poke-ball"];
+    const crystal = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const crystalView = new DataView(crystal.buffer);
+    crystal.set([2, POTION_G2, 5, ANTIDOTE_G2, 0, 0xff], 0x2420);
+    crystal.set([1, POKE_BALL_G2, 3, 0xff], 0x2465);
+    // Mirror primary to backup so initial checksums match
+    crystal.copyWithin(0x1209, 0x2009, 0x2009 + 0xb7a);
+    const crystalSum = gen2CrystalChecksum(crystal);
+    crystalView.setUint16(0x2d0d, crystalSum, true);
+    crystalView.setUint16(0x1f0d, crystalSum, true);
+
+    const crystalSnap = inspectSaveBufferForEditor(crystal, "crystal.sav");
+    const crystalItemsPocket = crystalSnap.bag.pockets.find((p) => p.id === "items")!;
+    const crystalBallsPocket = crystalSnap.bag.pockets.find((p) => p.id === "balls")!;
+    expect(crystalItemsPocket.readOnlyReason).toBeTruthy();
+    expect(crystalItemsPocket.canInsertNew).toBe(false);
+    expect(crystalBallsPocket.readOnlyReason).toBeUndefined();
+    expect(crystalBallsPocket.canInsertNew).toBe(true);
+
+    const crystalBefore = crystalSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(crystalSnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION_G2, count: 10 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(crystalSnap.rawBytes)).toEqual(Array.from(crystalBefore));
+
+    // Editing the sibling Balls pocket succeeds and preserves the anomalous Items pocket bytes untouched
+    const crystalBallsEdited = applySaveEdits(crystalSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: POKE_BALL_G2, count: 12 }],
+    });
+    expect(Array.from(crystalBallsEdited.bytes.subarray(0x2420, 0x2426))).toEqual([
+      2, POTION_G2, 5, ANTIDOTE_G2, 0, 0xff,
+    ]);
+    expect(readGen12RawPocket(crystalBallsEdited.bytes, 0x2465, 12).slots).toEqual([[POKE_BALL_G2, 12]]);
+    const cOutView = new DataView(
+      crystalBallsEdited.bytes.buffer,
+      crystalBallsEdited.bytes.byteOffset,
+      crystalBallsEdited.bytes.byteLength,
+    );
+    const expectedCrystalSum = gen2CrystalChecksum(crystalBallsEdited.bytes);
+    expect(cOutView.getUint16(0x2d0d, true)).toBe(expectedCrystalSum);
+    expect(cOutView.getUint16(0x1f0d, true)).toBe(expectedCrystalSum);
+    expectOnlyRangesChanged(crystal, crystalBallsEdited.bytes, [
+      [0x2465, 0x2465 + 2 + 12 * 2],
+      [0x1209 + (0x2465 - 0x2009), 0x1209 + (0x2465 - 0x2009) + 2 + 12 * 2],
+      [0x2d0d, 0x2d0f],
+      [0x1f0d, 0x1f0f],
+    ]);
+
+    // 3. Gen 3 Emerald: zero-quantity slot in Items marks Items read-only; Poké Balls stays editable
+    const em = buildGen3VariantWithBag({
+      variant: "emerald",
+      secKey: 0x13579bdf,
+      items: [[13, 5], [14, 0]],
+      balls: [[4, 3]],
+    });
+    const emSnap = inspectSaveBufferForEditor(em.bytes, "emerald.sav");
+    expect(emSnap.bag.pockets.find((p) => p.id === "items")?.readOnlyReason).toBeTruthy();
+    expect(emSnap.bag.pockets.find((p) => p.id === "balls")?.readOnlyReason).toBeUndefined();
+    const emBefore = emSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(emSnap, { bagEdits: [{ pocketId: "items", itemId: 13, count: 10 }] }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(emSnap.rawBytes)).toEqual(Array.from(emBefore));
+
+    const emBallsEdited = applySaveEdits(emSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: 4, count: 15 }],
+    });
+    const emBallsRaw = readGen3RawPocket(
+      emBallsEdited.bytes,
+      em.pockets.balls.offset,
+      em.pockets.balls.capacity,
+      em.secKey16,
+    );
+    expect(emBallsRaw.occupied).toEqual([[4, 15]]);
+    expect(emBallsRaw.section1ChecksumValid).toBe(true);
+    expectOnlyRangesChanged(em.bytes, emBallsEdited.bytes, [
+      [0x1000 + em.pockets.balls.offset, 0x1000 + em.pockets.balls.offset + em.pockets.balls.capacity * 4],
+      [0x1000 + 0xff6, 0x1000 + 0xff8],
+    ]);
+
+    // 4. Gen 4 Platinum: zero-quantity item in Medicine and item #0 with qty 7 in Berries; Poké Balls stays editable
+    const pt = new Uint8Array(buildGen4PlatinumDsv());
+    const ptView = new DataView(pt.buffer);
+    const ptMedOff = 0x0630 + 0x051c;
+    const ptBerryOff = 0x0630 + 0x05bc;
+    const ptBallOff = 0x0630 + 0x06bc;
+    ptView.setUint16(ptMedOff, 17, true);
+    ptView.setUint16(ptMedOff + 2, 5, true);
+    ptView.setUint16(ptMedOff + 4, 18, true);
+    ptView.setUint16(ptMedOff + 6, 0, true); // anomalous qty 0
+    ptView.setUint16(ptBerryOff, 0, true);
+    ptView.setUint16(ptBerryOff + 2, 7, true); // anomalous item #0 with qty 7
+    ptView.setUint16(ptBallOff, 4, true);
+    ptView.setUint16(ptBallOff + 2, 3, true);
+    ptView.setUint16(0xcf2c - 2, crc16Ccitt(pt, 0, 0xcf2c - 20), true);
+
+    const ptSnap = inspectSaveBufferForEditor(pt, "platinum.dsv");
+    expect(ptSnap.bag.pockets.find((p) => p.id === "medicine")?.readOnlyReason).toBeTruthy();
+    expect(ptSnap.bag.pockets.find((p) => p.id === "berries")?.readOnlyReason).toBeTruthy();
+    expect(ptSnap.bag.pockets.find((p) => p.id === "balls")?.readOnlyReason).toBeUndefined();
+    const ptBefore = ptSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(ptSnap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 9 }] }),
+    ).toThrow(SaveParseError);
+    expect(() =>
+      applySaveEdits(ptSnap, { bagEdits: [{ pocketId: "berries", itemId: 149, count: 2 }] }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(ptSnap.rawBytes)).toEqual(Array.from(ptBefore));
+
+    const ptBallsEdited = applySaveEdits(ptSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: 4, count: 20 }],
+    });
+    const ptOutView = new DataView(
+      ptBallsEdited.bytes.buffer,
+      ptBallsEdited.bytes.byteOffset,
+      ptBallsEdited.bytes.byteLength,
+    );
+    expect(ptOutView.getUint16(ptBallOff + 2, true)).toBe(20);
+    expect(ptOutView.getUint16(0xcf2c - 2, true)).toBe(crc16Ccitt(ptBallsEdited.bytes, 0, 0xcf2c - 20));
+    expectOnlyRangesChanged(pt, ptBallsEdited.bytes, [
+      [ptBallOff, ptBallOff + 15 * 4],
+      [0xcf2c - 2, 0xcf2c],
+    ]);
+  });
+
+  it("Gen 1–2 no-op edits leave bytes untouched (including Crystal saves with valid diverging primary and backup copies)", () => {
+    const g2Items = getSlugToItemIdMap(2);
+    const POTION = g2Items["potion"];
+    const ANTIDOTE = g2Items["antidote"];
+
+    // Build Crystal save where primary (0x2009..0x2B82) and backup (0x1209..0x1D82) differ,
+    // each with its own valid 16-bit checksum (0x2D0D vs 0x1F0D).
+    const crystal = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const view = new DataView(crystal.buffer);
+    crystal.set([3, POTION, 99, ANTIDOTE, 5, POTION, 51, 0xff], 0x2420);
+    // Copy primary to backup, then give backup a different (older) money value so primary != backup
+    crystal.copyWithin(0x1209, 0x2009, 0x2009 + 0xb7a);
+    const backupMoneyOff = 0x1209 + (0x23dc - 0x2009);
+    crystal.set([0x00, 0x10, 0x00], backupMoneyOff); // backup holds ¥4096 while primary holds ¥12500
+
+    const sumBytes = (start: number, endExclusive: number) => {
+      let s = 0;
+      for (let i = start; i < endExclusive; i += 1) s = (s + crystal[i]) & 0xffff;
+      return s;
+    };
+    const primarySum = sumBytes(0x2009, 0x2009 + 0xb7a);
+    const backupSum = sumBytes(0x1209, 0x1209 + 0xb7a);
+    expect(backupSum).not.toBe(primarySum);
+    view.setUint16(0x2d0d, primarySum, true);
+    view.setUint16(0x1f0d, backupSum, true);
+
+    const snap = inspectSaveBufferForEditor(crystal, "crystal.sav");
+
+    // Empty patch, no-op bag edit (150 -> 150), and no-op trainer edit must leave EVERY byte untouched
+    for (const patch of [
+      {},
+      { bagEdits: [{ pocketId: "items", itemId: POTION, count: 150 }] },
+      { trainerEdit: { money: 12500, coins: 1000 } },
+    ]) {
+      const res = applySaveEdits(snap, patch);
+      expect(res.checksums).toEqual([]);
+      expect(Array.from(res.bytes)).toEqual(Array.from(crystal));
+      const outView = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
+      expect(outView.getUint16(0x2d0d, true)).toBe(primarySum);
+      expect(outView.getUint16(0x1f0d, true)).toBe(backupSum);
+      expect(Array.from(res.bytes.subarray(backupMoneyOff, backupMoneyOff + 3))).toEqual([0x00, 0x10, 0x00]);
+    }
+
+    // Gen 1 Yellow no-op bag edit leaves every byte untouched and emits no checksum changes
+    const g1 = writeGen1BagDirectly(buildGen1YellowSaveWithFooter(), [
+      [0x14, 99],
+      [0x0b, 5],
+      [0x14, 51],
+    ]);
+    const g1Snap = inspectSaveBufferForEditor(g1, "yellow.sav");
+    const g1Noop = applySaveEdits(g1Snap, {
+      bagEdits: [{ pocketId: "items", itemId: 0x14, count: 150 }],
+    });
+    expect(g1Noop.checksums).toEqual([]);
+    expect(Array.from(g1Noop.bytes)).toEqual(Array.from(g1));
+  });
+
+  it("Gen 1–2 count-0 bag pockets require 0xFF at offset+1: refuse anomalous [0, 18, 4, 255], keep sibling pocket editable, and allow stale bytes after a valid 0xFF", () => {
+    const g2Items = getSlugToItemIdMap(2);
+    const POTION_G2 = g2Items["potion"]; // 18
+    const POKE_BALL_G2 = g2Items["poke-ball"];
+    expect(POTION_G2).toBe(18);
+
+    // 1. Crystal: Items pocket = [0, 18, 4, 255] (count 0, but Potion x4 sits before 0xFF)
+    const crystal = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const cView = new DataView(crystal.buffer);
+    crystal.set([0, 18, 4, 255], 0x2420);
+    crystal.set([1, POKE_BALL_G2, 3, 0xff], 0x2465);
+    crystal.copyWithin(0x1209, 0x2009, 0x2009 + 0xb7a);
+    const initSum = gen2CrystalChecksum(crystal);
+    cView.setUint16(0x2d0d, initSum, true);
+    cView.setUint16(0x1f0d, initSum, true);
+
+    const crystalSnap = inspectSaveBufferForEditor(crystal, "crystal.sav");
+    const itemsPocket = crystalSnap.bag.pockets.find((p) => p.id === "items")!;
+    const ballsPocket = crystalSnap.bag.pockets.find((p) => p.id === "balls")!;
+    expect(itemsPocket.readOnlyReason).toMatch(/0xFF terminator/i);
+    expect(itemsPocket.canInsertNew).toBe(false);
+    expect(ballsPocket.readOnlyReason).toBeUndefined();
+    expect(ballsPocket.canInsertNew).toBe(true);
+
+    const rawBefore = crystalSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(crystalSnap, {
+        bagEdits: [{ pocketId: "items", itemId: g2Items["antidote"], count: 5 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(crystalSnap.rawBytes)).toEqual(Array.from(rawBefore));
+
+    // Sibling Balls pocket remains editable while anomalous Items bytes stay byte-identical
+    const ballsEdited = applySaveEdits(crystalSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: POKE_BALL_G2, count: 10 }],
+    });
+    expect(Array.from(ballsEdited.bytes.subarray(0x2420, 0x2424))).toEqual([0, 18, 4, 255]);
+    const ballsRaw = readGen12RawPocket(ballsEdited.bytes, 0x2465, 12);
+    expect(ballsRaw.count).toBe(1);
+    expect(ballsRaw.slots).toEqual([[POKE_BALL_G2, 10]]);
+    expect(ballsRaw.terminator).toBe(0xff);
+    expect(ballsRaw.trailingBytes.every((b) => b === 0)).toBe(true);
+    const outView = new DataView(ballsEdited.bytes.buffer, ballsEdited.bytes.byteOffset, ballsEdited.bytes.byteLength);
+    const expectedSum = gen2CrystalChecksum(ballsEdited.bytes);
+    expect(outView.getUint16(0x2d0d, true)).toBe(expectedSum);
+    expect(outView.getUint16(0x1f0d, true)).toBe(expectedSum);
+    expectOnlyRangesChanged(crystal, ballsEdited.bytes, [
+      [0x2465, 0x2465 + 2 + 12 * 2],
+      [0x1209 + (0x2465 - 0x2009), 0x1209 + (0x2465 - 0x2009) + 2 + 12 * 2],
+      [0x2d0d, 0x2d0f],
+      [0x1f0d, 0x1f0f],
+    ]);
+
+    // 2. Gen 1 Yellow: bag pocket = [0, 0x14, 4, 0xff] is also read-only and refused by writer
+    const yellow = new Uint8Array(buildGen1YellowSaveWithFooter());
+    yellow.fill(0, 0x25c9, 0x25c9 + 2 + 20 * 2);
+    yellow.set([0, 0x14, 4, 0xff], 0x25c9);
+    yellow[0x3523] = gen1MainChecksum(yellow);
+    const yellowSnap = inspectSaveBufferForEditor(yellow, "yellow.sav");
+    expect(yellowSnap.bag.pockets[0].readOnlyReason).toMatch(/0xFF terminator/i);
+    expect(yellowSnap.bag.pockets[0].canInsertNew).toBe(false);
+    const yellowBefore = yellowSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(yellowSnap, {
+        bagEdits: [{ pocketId: "items", itemId: 0x0b, count: 3 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(yellowSnap.rawBytes)).toEqual(Array.from(yellowBefore));
+
+    // 3. Healthy empty Crystal pocket [0, 0xff, 18, 4, 0xff] (stale bytes AFTER valid 0xFF) stays editable
+    const healthyStale = new Uint8Array(buildGen2CrystalSaveWithEgg());
+    const hsView = new DataView(healthyStale.buffer);
+    healthyStale.set([0, 0xff, 18, 4, 0xff], 0x2420);
+    healthyStale.copyWithin(0x1209, 0x2009, 0x2009 + 0xb7a);
+    const hsInitSum = gen2CrystalChecksum(healthyStale);
+    hsView.setUint16(0x2d0d, hsInitSum, true);
+    hsView.setUint16(0x1f0d, hsInitSum, true);
+
+    const hsSnap = inspectSaveBufferForEditor(healthyStale, "crystal.sav");
+    expect(hsSnap.bag.pockets.find((p) => p.id === "items")?.readOnlyReason).toBeUndefined();
+    expect(hsSnap.bag.pockets.find((p) => p.id === "items")?.canInsertNew).toBe(true);
+    const hsEdited = applySaveEdits(hsSnap, {
+      bagEdits: [{ pocketId: "items", itemId: POTION_G2, count: 7 }],
+    });
+    const hsItemsRaw = readGen12RawPocket(hsEdited.bytes, 0x2420, 20);
+    expect(hsItemsRaw.count).toBe(1);
+    expect(hsItemsRaw.slots).toEqual([[POTION_G2, 7]]);
+    expect(hsItemsRaw.terminator).toBe(0xff);
+    expect(hsItemsRaw.trailingBytes.every((b) => b === 0)).toBe(true);
+    const hsOutView = new DataView(hsEdited.bytes.buffer, hsEdited.bytes.byteOffset, hsEdited.bytes.byteLength);
+    const hsExpectedSum = gen2CrystalChecksum(hsEdited.bytes);
+    expect(hsOutView.getUint16(0x2d0d, true)).toBe(hsExpectedSum);
+    expect(hsOutView.getUint16(0x1f0d, true)).toBe(hsExpectedSum);
+    expectOnlyRangesChanged(healthyStale, hsEdited.bytes, [
+      [0x2420, 0x2420 + 2 + 20 * 2],
+      [0x1209 + (0x2420 - 0x2009), 0x1209 + (0x2420 - 0x2009) + 2 + 20 * 2],
+      [0x2d0d, 0x2d0f],
+      [0x1f0d, 0x1f0f],
+    ]);
+  });
+
+  it("Gen 6 ORAS: an item held in two positive stacks is read-only, but its neighbours stay editable in the UI helpers and the writer; fractional quantities are refused", () => {
+    // Medicine: Potion x50, Antidote x5, Potion x30 (positive duplicate), Rare Candy x3.
+    const g6 = new Uint8Array(GEN6_ORAS_SIZE);
+    const g6View = new DataView(g6.buffer);
+    const g6Bo = GEN6_ORAS_SIZE - 0x200;
+    const setG6Crc = (id: number, off: number, len: number) => {
+      g6View.setUint32(g6Bo + 0x14 + id * 8 + 0, len, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 4, id, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 6, crc16Ccitt(g6, off, len), true);
+    };
+    const medBase = 0x400 + 0x970;
+    const seed: Array<[number, number]> = [[17, 50], [18, 5], [17, 30], [50, 3]];
+    seed.forEach(([id, qty], i) => {
+      g6View.setUint16(medBase + i * 4, id, true);
+      g6View.setUint16(medBase + i * 4 + 2, qty, true);
+    });
+    g6View.setUint16(0x14000, 11111, true);
+    g6View.setUint16(0x14002, 22222, true);
+    g6[0x14004] = 26;
+    encodeGen67String(g6View, 0x14048, "Brendan", 12);
+    g6View.setUint32(0x04208, 1000, true);
+    setG6Crc(0, 0x0000, 0x2c8);
+    setG6Crc(1, 0x0400, 0xb90);
+    setG6Crc(11, 0x04200, 0x130);
+    setG6Crc(17, 0x14000, 0x170);
+    setG6Crc(18, 0x14200, 0x61c);
+
+    const snap = inspectSaveBufferForEditor(g6, "main");
+    const pocket = snap.bag.pockets[0];
+    expect(pocket.readOnlyReason).toBeUndefined();
+    expect(pocket.items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
+      [17, 80, true],
+      [18, 5, false],
+      [50, 3, false],
+    ]);
+
+    // The UI helpers must let the neighbours change (previously every control was pinned).
+    const draft = { 17: 80, 18: 5, 50: 3 };
+    expect(getMaxEditableBagItemTotal(pocket, draft, 18)).toBe(999);
+    expect(clampEditableBagItemTotal(pocket, draft, 18, 9, 1)).toBe(9);
+    expect(clampEditableBagItemTotal(pocket, draft, 50, 13, 1)).toBe(13);
+
+    // The writer changes only the neighbour's quantity word and the block checksum.
+    const out = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }] });
+    const outView = new DataView(out.bytes.buffer, out.bytes.byteOffset, out.bytes.byteLength);
+    expect(
+      [0, 1, 2, 3].map((i) => [
+        outView.getUint16(medBase + i * 4, true),
+        outView.getUint16(medBase + i * 4 + 2, true),
+      ]),
+    ).toEqual([[17, 50], [18, 9], [17, 30], [50, 3]]);
+    const crcOff = g6Bo + 0x14 + 1 * 8 + 6;
+    const changed: number[] = [];
+    for (let i = 0; i < g6.length; i += 1) if (out.bytes[i] !== g6[i]) changed.push(i);
+    expect(changed.every((i) => i === medBase + 6 || i === crcOff || i === crcOff + 1)).toBe(true);
+    expect(changed).toContain(medBase + 6);
+
+    // Fractional quantities are refused rather than rounded, leaving the input untouched.
+    const before = snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 18, count: 9.5 }] }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(snap.rawBytes)).toEqual(Array.from(before));
+  });
+
+  it("refuses a fractional bag quantity in a re-packed pocket instead of rounding it", () => {
+    expect(() =>
+      rebuildPocketSlots(
+        [{ itemId: 13, count: 10 }],
+        new Map([[13, 20.4]]),
+        { pocketLabel: "Items", capacity: 20, maxQty: 99, allowMultiStack: true },
+      ),
+    ).toThrow(SaveParseError);
+  });
+
+  it("Gen 6 ORAS & Gen 7 Ultra Sun: a zero-quantity duplicate slot marks the item read-only, refuses edits, keeps display unchanged, and allows single-slot neighbour edits in place", () => {
+    // 1. Gen 6 ORAS: Medicine has Potion x50, Antidote x5, Potion x0 (zero-qty duplicate), Super Potion x0 (lone zero-qty)
+    const g6 = new Uint8Array(GEN6_ORAS_SIZE);
+    const g6View = new DataView(g6.buffer);
+    const g6Bo = GEN6_ORAS_SIZE - 0x200;
+    const setG6Crc = (id: number, off: number, len: number) => {
+      g6View.setUint32(g6Bo + 0x14 + id * 8 + 0, len, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 4, id, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 6, crc16Ccitt(g6, off, len), true);
+    };
+    const medBase = 0x400 + 0x970;
+    const g6Seed: Array<[number, number]> = [[17, 50], [18, 5], [17, 0], [26, 0]];
+    g6Seed.forEach(([id, qty], i) => {
+      g6View.setUint16(medBase + i * 4, id, true);
+      g6View.setUint16(medBase + i * 4 + 2, qty, true);
+    });
+    g6View.setUint16(0x14000, 11111, true);
+    g6View.setUint16(0x14002, 22222, true);
+    g6[0x14004] = 26;
+    encodeGen67String(g6View, 0x14048, "Brendan", 12);
+    g6View.setUint32(0x04208, 1000, true);
+    setG6Crc(0, 0x0000, 0x2c8);
+    setG6Crc(1, 0x0400, 0xb90);
+    setG6Crc(11, 0x04200, 0x130);
+    setG6Crc(17, 0x14000, 0x170);
+    setG6Crc(18, 0x14200, 0x61c);
+
+    const g6Snap = inspectSaveBufferForEditor(g6, "main");
+    const g6Pocket = g6Snap.bag.pockets[0];
+    // Display unchanged: only positive-quantity slots appear (Super Potion x0 is NOT displayed)
+    expect(g6Pocket.items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
+      [17, 50, true],
+      [18, 5, false],
+    ]);
+    expect(g6Pocket.items[0].readOnlyReason).toMatch(/2 duplicate slots/);
+    // Neighbour Antidote remains editable in UI capacity helpers
+    expect(getMaxEditableBagItemTotal(g6Pocket, { 17: 50, 18: 5 }, 18)).toBe(999);
+
+    const g6Before = g6Snap.rawBytes.slice();
+    for (const target of [60, 10, 0]) {
+      expect(() =>
+        applySaveEdits(g6Snap, {
+          bagEdits: [
+            { pocketId: "bag", itemId: 18, count: 12 },
+            { pocketId: "bag", itemId: 17, count: target },
+          ],
+        }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(g6Snap.rawBytes)).toEqual(Array.from(g6Before));
+    }
+
+    const g6Noop = applySaveEdits(g6Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 17, count: 50 }],
+    });
+    expect(Array.from(g6Noop.bytes)).toEqual(Array.from(g6));
+
+    const g6Neigh = applySaveEdits(g6Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 18, count: 12 }],
+    });
+    const g6OutView = new DataView(g6Neigh.bytes.buffer, g6Neigh.bytes.byteOffset, g6Neigh.bytes.byteLength);
+    expect([
+      [g6OutView.getUint16(medBase + 0, true), g6OutView.getUint16(medBase + 2, true)],
+      [g6OutView.getUint16(medBase + 4, true), g6OutView.getUint16(medBase + 6, true)],
+      [g6OutView.getUint16(medBase + 8, true), g6OutView.getUint16(medBase + 10, true)],
+      [g6OutView.getUint16(medBase + 12, true), g6OutView.getUint16(medBase + 14, true)],
+    ]).toEqual([[17, 50], [18, 12], [17, 0], [26, 0]]);
+    expect(g6OutView.getUint16(g6Bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(g6Neigh.bytes, 0x0400, 0xb90));
+    expectOnlyRangesChanged(g6, g6Neigh.bytes, [
+      [medBase + 6, medBase + 8],
+      [g6Bo + 0x14 + 1 * 8 + 6, g6Bo + 0x14 + 1 * 8 + 8],
+    ]);
+
+    // 2. Gen 7 Ultra Sun: Potion x40 + Antidote x5 + Potion x0 (zero-qty duplicate) + Super Potion x0
+    const g7 = new Uint8Array(GEN7_USUM_SIZE);
+    const g7View = new DataView(g7.buffer);
+    const g7Bo = GEN7_USUM_SIZE - 0x200;
+    const medStart = 0x0b74;
+    const flagsDup0 = 0xabc00000 >>> 0;
+    const flagsAntidote = 0x12300000 >>> 0;
+    const flagsDupZero = 0xdef00000 >>> 0;
+    g7View.setUint32(medStart + 0 * 4, (flagsDup0 | (40 << 10) | 17) >>> 0, true);
+    g7View.setUint32(medStart + 1 * 4, (flagsAntidote | (5 << 10) | 18) >>> 0, true);
+    g7View.setUint32(medStart + 2 * 4, (flagsDupZero | (0 << 10) | 17) >>> 0, true);
+    g7View.setUint32(medStart + 3 * 4, ((0 << 10) | 26) >>> 0, true);
+    g7View.setUint32(g7Bo + 0x14 + 0 * 8 + 0, 0x0e28, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 4, 0, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 6, crc16Invert(g7, 0x00000, 0x0e28), true);
+    g7View.setUint16(0x01400, 33333, true);
+    g7View.setUint16(0x01402, 44444, true);
+    g7[0x01404] = 32;
+    encodeGen67String(g7View, 0x01438, "Elio", 12);
+    g7View.setUint32(0x04404, 42000, true);
+    g7View.setUint16(g7Bo + 0x14 + 3 * 8 + 6, crc16Invert(g7, 0x01400, 0xc0), true);
+    g7View.setUint16(g7Bo + 0x14 + 4 * 8 + 6, crc16Invert(g7, 0x01600, 0x61c), true);
+    g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
+
+    const g7Snap = inspectSaveBufferForEditor(g7, "main");
+    expect(g7Snap.bag.pockets[0].items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
+      [17, 40, true],
+      [18, 5, false],
+    ]);
+
+    const g7Before = g7Snap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(g7Snap, {
+        bagEdits: [{ pocketId: "bag", itemId: 17, count: 45 }],
+      }, { allowUnsignedGen7Copy: true }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7Before));
+
+    const g7Neigh = applySaveEdits(g7Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+    }, { allowUnsignedGen7Copy: true });
+    const g7OutView = new DataView(g7Neigh.bytes.buffer, g7Neigh.bytes.byteOffset, g7Neigh.bytes.byteLength);
+    expect(g7OutView.getUint32(medStart + 0 * 4, true)).toBe((flagsDup0 | (40 << 10) | 17) >>> 0);
+    expect(g7OutView.getUint32(medStart + 1 * 4, true)).toBe((flagsAntidote | (9 << 10) | 18) >>> 0);
+    expect(g7OutView.getUint32(medStart + 2 * 4, true)).toBe((flagsDupZero | (0 << 10) | 17) >>> 0);
+    expect(g7OutView.getUint32(medStart + 3 * 4, true)).toBe(26);
+    expect(g7OutView.getUint16(g7Bo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Invert(g7Neigh.bytes, 0x00000, 0x0e28));
+    expectOnlyRangesChanged(g7, g7Neigh.bytes, [
+      [medStart + 4, medStart + 8],
+      [g7Bo + 0x14 + 0 * 8 + 6, g7Bo + 0x14 + 0 * 8 + 8],
+    ]);
+  });
+
+  it("Single-stack pockets holding duplicate stacks (e.g. FireRed 600 + 600) are read-only and never collapse silently; over-cap requests throw SaveParseError across writers", () => {
+    const POTION = 13;
+    const ANTIDOTE = 14;
+    const POKE_BALL = 4;
+
+    // 1. Exact FireRed reproducer: single-stack pocket (cap 999) holding Potion twice as 600 + 600
+    const frDup = buildGen3VariantWithBag({
+      variant: "frlg",
+      secKey: 0xcafebabe,
+      items: [[POTION, 600], [ANTIDOTE, 5], [POTION, 600]],
+      balls: [[POKE_BALL, 3]],
+    });
+    const frDupSnap = inspectSaveBufferForEditor(frDup.bytes, "firered.sav");
+    const frItemsPocket = frDupSnap.bag.pockets.find((p) => p.id === "items")!;
+    const frBallsPocket = frDupSnap.bag.pockets.find((p) => p.id === "balls")!;
+    expect(frItemsPocket.allowMultiStack).toBe(false);
+    expect(frItemsPocket.readOnlyReason).toMatch(/2 slots.*one stack per item/i);
+    expect(frItemsPocket.canInsertNew).toBe(false);
+    expect(frItemsPocket.items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
+      [POTION, 1200, 2, true],
+      [ANTIDOTE, 5, 1, false],
+    ]);
+    expect(frBallsPocket.readOnlyReason).toBeUndefined();
+    expect(frBallsPocket.canInsertNew).toBe(true);
+
+    // Planner agrees with writer: any draft change on the read-only duplicate pocket does not fit
+    expect(canPocketFitBagDraft(frItemsPocket, { [POTION]: 1199, [ANTIDOTE]: 5 })).toBe(false);
+    expect(canPocketFitBagDraft(frItemsPocket, { [POTION]: 600, [ANTIDOTE]: 5 })).toBe(false);
+
+    // Writer refuses asking for 1199 (previously silently dropped 201 items to write 999!), 600, 0, or neighbour edits
+    const frBefore = frDupSnap.rawBytes.slice();
+    for (const edit of [
+      { pocketId: "items", itemId: POTION, count: 1199 },
+      { pocketId: "items", itemId: POTION, count: 600 },
+      { pocketId: "items", itemId: POTION, count: 0 },
+      { pocketId: "items", itemId: ANTIDOTE, count: 12 },
+    ]) {
+      expect(() => applySaveEdits(frDupSnap, { bagEdits: [edit] })).toThrow(SaveParseError);
+      expect(Array.from(frDupSnap.rawBytes)).toEqual(Array.from(frBefore));
+    }
+
+    // Sibling Poké Balls pocket remains editable and leaves duplicate Items slots + backup + footer byte-identical
+    const frBallsEdited = applySaveEdits(frDupSnap, {
+      bagEdits: [{ pocketId: "balls", itemId: POKE_BALL, count: 25 }],
+    });
+    const frItemsAfter = readGen3RawPocket(
+      frBallsEdited.bytes,
+      frDup.pockets.items.offset,
+      frDup.pockets.items.capacity,
+      frDup.secKey16,
+    );
+    const frBallsAfter = readGen3RawPocket(
+      frBallsEdited.bytes,
+      frDup.pockets.balls.offset,
+      frDup.pockets.balls.capacity,
+      frDup.secKey16,
+    );
+    expect(frItemsAfter.occupied).toEqual([[POTION, 600], [ANTIDOTE, 5], [POTION, 600]]);
+    expect(frBallsAfter.occupied).toEqual([[POKE_BALL, 25]]);
+    expect(frBallsAfter.emptyRawQtys).toHaveLength(frDup.pockets.balls.capacity - 1);
+    expect(frBallsAfter.emptyRawQtys.every((q) => q === frDup.secKey16)).toBe(true);
+    expect(frBallsAfter.section1ChecksumValid).toBe(true);
+    expectOnlyRangesChanged(frDup.bytes, frBallsEdited.bytes, [
+      [0x1000 + frDup.pockets.balls.offset, 0x1000 + frDup.pockets.balls.offset + frDup.pockets.balls.capacity * 4],
+      [0x1000 + 0xff6, 0x1000 + 0xff8],
+    ]);
+
+    // 2. Direct planner/splitter and writer cap rejection (never silently clamps above maxQty)
+    expect(() =>
+      rebuildPocketSlots([{ itemId: POTION, count: 600 }, { itemId: POTION, count: 600 }], new Map([[POTION, 1199]]), {
+        pocketLabel: "Items",
+        capacity: 42,
+        maxQty: 999,
+        allowMultiStack: false,
+      }),
+    ).toThrow(SaveParseError);
+    expect(() =>
+      rebuildPocketSlots([{ itemId: POTION, count: 999 }], new Map([[POTION, 1000]]), {
+        pocketLabel: "Items",
+        capacity: 42,
+        maxQty: 999,
+        allowMultiStack: false,
+      }),
+    ).toThrow(SaveParseError);
+    expect(() => splitBagItemQuantity(1000, 999, false)).toThrow(SaveParseError);
+
+    // Healthy single-stack FireRed pocket: UI clamps 1000 -> 999, canPocketFitBagDraft(1000) is false, writer rejects 1000
+    const frHealthy = buildGen3VariantWithBag({
+      variant: "frlg",
+      secKey: 0x2468ace0,
+      items: [[POTION, 10]],
+    });
+    const frHealthySnap = inspectSaveBufferForEditor(frHealthy.bytes, "firered.sav");
+    const frHealthyItems = frHealthySnap.bag.pockets[0];
+    expect(canPocketFitBagDraft(frHealthyItems, { [POTION]: 1000 })).toBe(false);
+    expect(clampEditableBagItemTotal(frHealthyItems, { [POTION]: 10 }, POTION, 1000, 0)).toBe(999);
+    const frHealthyBefore = frHealthySnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(frHealthySnap, {
+        bagEdits: [{ pocketId: "items", itemId: POTION, count: 1000 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(frHealthySnap.rawBytes)).toEqual(Array.from(frHealthyBefore));
+
+    // Gen 4 Platinum TMs (maxQty 99): rejects 100, accepts 99 with exact CRC
+    const pt = new Uint8Array(buildGen4PlatinumDsv());
+    const ptView = new DataView(pt.buffer);
+    const ptTmOff = 0x0630 + 0x035c;
+    ptView.setUint16(ptTmOff, 328, true);
+    ptView.setUint16(ptTmOff + 2, 10, true);
+    ptView.setUint16(0xcf2c - 2, crc16Ccitt(pt, 0, 0xcf2c - 20), true);
+    const ptSnap = inspectSaveBufferForEditor(pt, "platinum.dsv");
+    const ptBefore = ptSnap.rawBytes.slice();
+    expect(() =>
+      applySaveEdits(ptSnap, {
+        bagEdits: [{ pocketId: "tms", itemId: 328, count: 100 }],
+      }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(ptSnap.rawBytes)).toEqual(Array.from(ptBefore));
+    const ptTmOk = applySaveEdits(ptSnap, {
+      bagEdits: [{ pocketId: "tms", itemId: 328, count: 99 }],
+    });
+    const ptTmView = new DataView(ptTmOk.bytes.buffer, ptTmOk.bytes.byteOffset, ptTmOk.bytes.byteLength);
+    expect(ptTmView.getUint16(ptTmOff + 2, true)).toBe(99);
+    expect(ptTmView.getUint16(0xcf2c - 2, true)).toBe(crc16Ccitt(ptTmOk.bytes, 0, 0xcf2c - 20));
+    expectOnlyRangesChanged(pt, ptTmOk.bytes, [
+      [ptTmOff, ptTmOff + 100 * 4],
+      [0xcf2c - 2, 0xcf2c],
+    ]);
+
+    // Gen 6 ORAS & Gen 7 Ultra Sun: reject quantities > 999 (and < 1) instead of silently clamping
+    const g6 = new Uint8Array(GEN6_ORAS_SIZE);
+    const g6View = new DataView(g6.buffer);
+    const g6Bo = GEN6_ORAS_SIZE - 0x200;
+    const setG6Crc = (id: number, off: number, len: number) => {
+      g6View.setUint32(g6Bo + 0x14 + id * 8 + 0, len, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 4, id, true);
+      g6View.setUint16(g6Bo + 0x14 + id * 8 + 6, crc16Ccitt(g6, off, len), true);
+    };
+    const g6MedOff = 0x400 + 0x970;
+    g6View.setUint16(g6MedOff, 17, true);
+    g6View.setUint16(g6MedOff + 2, 5, true);
+    g6View.setUint16(0x14000, 11111, true);
+    g6View.setUint16(0x14002, 22222, true);
+    g6[0x14004] = 26;
+    encodeGen67String(g6View, 0x14048, "Brendan", 12);
+    g6View.setUint32(0x04208, 1000, true);
+    setG6Crc(0, 0x0000, 0x2c8);
+    setG6Crc(1, 0x0400, 0xb90);
+    setG6Crc(11, 0x04200, 0x130);
+    setG6Crc(17, 0x14000, 0x170);
+    setG6Crc(18, 0x14200, 0x61c);
+
+    const g6Snap = inspectSaveBufferForEditor(g6, "main");
+    const g6Before = g6Snap.rawBytes.slice();
+    for (const badQty of [1000, 0]) {
+      expect(() =>
+        applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: badQty }] }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(g6Snap.rawBytes)).toEqual(Array.from(g6Before));
+    }
+    const g6Ok = applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 999 }] });
+    const g6OkView = new DataView(g6Ok.bytes.buffer, g6Ok.bytes.byteOffset, g6Ok.bytes.byteLength);
+    expect(g6OkView.getUint16(g6MedOff + 2, true)).toBe(999);
+    expect(g6OkView.getUint16(g6Bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(g6Ok.bytes, 0x0400, 0xb90));
+    expectOnlyRangesChanged(g6, g6Ok.bytes, [
+      [g6MedOff + 2, g6MedOff + 4],
+      [g6Bo + 0x14 + 1 * 8 + 6, g6Bo + 0x14 + 1 * 8 + 8],
+    ]);
+
+    const g7 = new Uint8Array(GEN7_USUM_SIZE);
+    const g7View = new DataView(g7.buffer);
+    const g7Bo = GEN7_USUM_SIZE - 0x200;
+    const g7MedOff = 0x0b74;
+    const g7Flags = 0x12300000 >>> 0;
+    g7View.setUint32(g7MedOff, (g7Flags | (5 << 10) | 17) >>> 0, true);
+    g7View.setUint32(g7Bo + 0x14 + 0 * 8 + 0, 0x0e28, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 4, 0, true);
+    g7View.setUint16(g7Bo + 0x14 + 0 * 8 + 6, crc16Invert(g7, 0x00000, 0x0e28), true);
+    g7View.setUint16(0x01400, 33333, true);
+    g7View.setUint16(0x01402, 44444, true);
+    g7[0x01404] = 32;
+    encodeGen67String(g7View, 0x01438, "Elio", 12);
+    g7View.setUint32(0x04404, 42000, true);
+    g7View.setUint16(g7Bo + 0x14 + 3 * 8 + 6, crc16Invert(g7, 0x01400, 0xc0), true);
+    g7View.setUint16(g7Bo + 0x14 + 4 * 8 + 6, crc16Invert(g7, 0x01600, 0x61c), true);
+    g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
+    const g7Snap = inspectSaveBufferForEditor(g7, "main");
+    const g7Before = g7Snap.rawBytes.slice();
+    for (const badQty of [1000, 0]) {
+      expect(() =>
+        applySaveEdits(g7Snap, {
+          bagEdits: [{ pocketId: "bag", itemId: 17, count: badQty }],
+        }, { allowUnsignedGen7Copy: true }),
+      ).toThrow(SaveParseError);
+      expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7Before));
+    }
+    const g7Ok = applySaveEdits(g7Snap, {
+      bagEdits: [{ pocketId: "bag", itemId: 17, count: 999 }],
+    }, { allowUnsignedGen7Copy: true });
+    const g7OkView = new DataView(g7Ok.bytes.buffer, g7Ok.bytes.byteOffset, g7Ok.bytes.byteLength);
+    expect(g7OkView.getUint32(g7MedOff, true)).toBe((g7Flags | (999 << 10) | 17) >>> 0);
+    expect(g7OkView.getUint16(g7Bo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Invert(g7Ok.bytes, 0x00000, 0x0e28));
+    expectOnlyRangesChanged(g7, g7Ok.bytes, [
+      [g7MedOff, g7MedOff + 4],
+      [g7Bo + 0x14 + 0 * 8 + 6, g7Bo + 0x14 + 0 * 8 + 8],
+    ]);
   });
 });
 

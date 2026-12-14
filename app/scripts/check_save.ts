@@ -32,13 +32,17 @@ export async function verifySaveBytes(game: string, bytes: Uint8Array, name: str
   let editor = "read-only";
   if (snap.writable && snap.trainer.money !== null) {
     const money = snap.trainer.money === 0 ? 1 : snap.trainer.money - 1;
-    const edited = applySaveEdits(snap, { trainerEdit: { money } }, ctx);
+    const edited = applySaveEdits(snap, { trainerEdit: { money } },
+      snap.parsed.generation === 7 ? { ...ctx, allowUnsignedGen7Copy: true } : ctx);
+    if (edited.unsignedGen7Copy !== (snap.parsed.generation === 7)) {
+      throw new Error("Incorrect unsigned copy flag");
+    }
     const reopened = inspectSaveBufferForEditor(edited.bytes, name, ctx);
     if (reopened.trainer.money !== money || !bytesEqual(snap.footerBytes, reopened.footerBytes) ||
         JSON.stringify(snap.pokemon) !== JSON.stringify(reopened.pokemon)) {
       throw new Error("Money edit failed or changed unrelated data");
     }
-    editor = "money edit and reopen passed";
+    editor = (edited.unsignedGen7Copy ? "unsigned copy, " : "") + "money edit and reopen passed";
   }
   console.log("Sample %d (%s) %d → %d bytes, %s, byte-exact restore, %s", index, game,
     bytes.length, prepared.storedBytes, prepared.encoding, editor);

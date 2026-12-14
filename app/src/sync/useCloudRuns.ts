@@ -14,10 +14,194 @@ import { guests, replaceAccount, separateGuests } from "./projection";
 
 type Engine = typeof import("./engine");
 type SyncResult = Awaited<ReturnType<Engine["syncRuns"]>>;
+type SaveEditsResult = Awaited<ReturnType<Engine["saveEdits"]>>;
+type DisplacedEdit = SaveEditsResult["displaced"][number];
 type Session = { accountId: string | null; providers: string[]; freshUntil?: number };
 const guest: Session = { accountId: null, providers: [] };
 const preference = (id: string, key: string) => `lockelab:cloud:${id}:${key}`;
 const emptyResult: SyncResult = { runs: [], conflicts: [], deleted: [] };
+export const SYNC_RUNS_CHANNEL = "lockelab-sync";
+export const SYNC_NOTICE_EVENT = "lockelab-sync-notice";
+export const DISPLACED_NOTICE_DURATION_MS = 12_000;
+
+export interface SyncNoticeDetail {
+  message: string;
+  durationMs?: number;
+}
+
+export interface SyncBroadcastMessage {
+  accountId: string;
+  /** Run IDs whose conflicts were resolved, restored, or purged by the broadcasting tab. */
+  resolvedRunIds?: string[];
+}
+
+/** Drop any displayed conflicts whose runId appears in `resolvedRunIds`. */
+export function dropResolvedConflicts<T extends { runId: string }>(
+  conflicts: readonly T[],
+  resolvedRunIds: readonly string[],
+): T[] {
+  if (!conflicts.length || !resolvedRunIds.length) return conflicts as T[];
+  const dropped = new Set(resolvedRunIds);
+  const next = conflicts.filter(c => !dropped.has(c.runId));
+  return next.length === conflicts.length ? (conflicts as T[]) : next;
+}
+
+/** Compare two enrolled run lists by ID and structure, ignoring array order. */
+export function sameRunSets(
+  a: readonly RunState[],
+  b: readonly RunState[],
+  equal: (x: unknown, y: unknown) => boolean,
+): boolean {
+  if (a.length !== b.length) return false;
+  const byId = new Map(a.map(r => [r.id, r]));
+  for (const run of b) {
+    const prev = byId.get(run.id);
+    if (!prev || !equal(prev, run)) return false;
+  }
+  return true;
+}
+
+/** Append enrolled copies once, retaining the active run. */
+function appendCopiesToState(state: PersistedRunsV1, copies: readonly RunState[]): PersistedRunsV1 {
+  if (!copies.length) return state;
+  const ids = new Set(state.runs.map(r => r.id));
+  const fresh = copies.filter(copy => {
+    if (ids.has(copy.id)) return false;
+    ids.add(copy.id);
+    return true;
+  });
+  return fresh.length
+    ? { ...state, activeRunId: state.activeRunId ?? fresh[0].id, runs: [...state.runs, ...fresh] }
+    : state;
+}
+
+/** Adopt stored snapshots only if both the queue and the screen still show the saved edit. */
+export function reconcileSaveEdits({
+  state, changes, saved, queue, committed,
+}: {
+  state: PersistedRunsV1;
+  changes: readonly RunState[];
+  saved: Pick<SaveEditsResult, "rebased" | "displaced">;
+  queue: Map<string, RunState>;
+  committed: Map<string, RunState>;
+}) {
+  const replacements = new Map(saved.rebased.map(r => [r.id, r]));
+  for (const { runId, kept } of saved.displaced) replacements.set(runId, kept);
+  const expected = new Map(changes.map(r => [r.id, r]));
+  const adopted = new Map<string, RunState>();
+  const runs = state.runs.map(run => {
+    const target = replacements.get(run.id);
+    if (!target || expected.get(run.id) !== run || queue.get(run.id) !== run) return run;
+    adopted.set(run.id, target);
+    return target;
+  });
+  for (const run of changes) {
+    // Newer typing must rebase from the edit that was just saved.
+    committed.set(run.id, adopted.get(run.id) ?? run);
+    if (queue.get(run.id) === run) queue.delete(run.id);
+  }
+  const replaced = adopted.size ? { ...state, runs } : state;
+  return { next: appendCopiesToState(replaced, saved.displaced.map(d => d.copy)), adopted };
+}
+
+export interface EnableRunUpdate {
+  /** Exact on-screen snapshot passed to `enroll` / `saveEdits`. */
+  expected: RunState;
+  /** Snapshot to adopt on screen if the run is still `expected`. */
+  target: RunState;
+  /** Base to record in `committed` if the player edited the run before adoption. */
+  committedBase: RunState;
+}
+
+/** A differing enrollment has no shared base. Let saveEdits preserve it under the DB lock. */
+export function planPostEnroll(
+  run: RunState,
+  stored: RunState,
+  current: RunState,
+  equal: (a: unknown, b: unknown) => boolean,
+) {
+  const diverged = !equal(stored, run);
+  return diverged || current !== run
+    ? { kind: "save-edited" as const, current, base: diverged ? null : run }
+    : { kind: "adopted" as const, update: { expected: run, target: stored, committedBase: stored } };
+}
+
+export function applyEnabledRuns(
+  state: PersistedRunsV1,
+  updates: ReadonlyMap<string, EnableRunUpdate>,
+  copies: readonly RunState[],
+): {
+  next: PersistedRunsV1;
+  adopted: Map<string, RunState>;
+  deferred: Map<string, { live: RunState; base: RunState }>;
+} {
+  const adopted = new Map<string, RunState>();
+  const deferred = new Map<string, { live: RunState; base: RunState }>();
+  let changed = false;
+  const runs = state.runs.map(run => {
+    const update = updates.get(run.id);
+    if (!update) return run;
+    if (run !== update.expected) {
+      deferred.set(run.id, { live: run, base: update.committedBase });
+      return run;
+    }
+    adopted.set(run.id, update.target);
+    if (update.target !== run) changed = true;
+    return update.target;
+  });
+  const replaced = changed ? { ...state, runs } : state;
+  return {
+    next: appendCopiesToState(replaced, copies),
+    adopted,
+    deferred,
+  };
+}
+
+/**
+ * Format a plain player-facing notice when clashing edits were saved as separate copies.
+ * Wording distinguishes whether the stored version was put on screen (`adoptedRunIds`)
+ * or the player typed again so the screen was left alone.
+ */
+export function formatDisplacedNotice(
+  displaced: readonly DisplacedEdit[],
+  options: { adoptedRunIds: ReadonlySet<string> },
+): string {
+  if (displaced.length === 1) {
+    const name = displaced[0].copy.name;
+    const adopted = options.adoptedRunIds.has(displaced[0].runId);
+    if (adopted) {
+      return `This run was changed elsewhere at the same time. The other version is now on screen, and this tab's version was saved as a separate run named "${name}".`;
+    }
+    return `This run was changed elsewhere at the same time. Your newer edits were left on screen, and this tab's earlier version was saved as a separate run named "${name}".`;
+  }
+  const names = displaced.map(d => `"${d.copy.name}"`).join(", ");
+  const adoptedCount = displaced.filter(d => options.adoptedRunIds.has(d.runId)).length;
+  if (adoptedCount === displaced.length) {
+    return `Some runs were changed elsewhere at the same time. The other versions are now on screen, and this tab's versions were saved as separate runs: ${names}.`;
+  }
+  if (adoptedCount === 0) {
+    return `Some runs were changed elsewhere at the same time. Your newer edits were left on screen, and this tab's earlier versions were saved as separate runs: ${names}.`;
+  }
+  return `Some runs were changed elsewhere at the same time. Runs you were still editing were left on screen, and this tab's conflicting versions were saved as separate runs: ${names}.`;
+}
+
+function announceSyncNotice(message: string, durationMs?: number): void {
+  if (typeof window === "undefined") return;
+  const detail: SyncNoticeDetail = durationMs !== undefined ? { message, durationMs } : { message };
+  window.dispatchEvent(new CustomEvent<SyncNoticeDetail>(SYNC_NOTICE_EVENT, { detail }));
+}
+
+function invalidateChangedSaves(previous: readonly RunState[], incoming: ReadonlyMap<string, RunState>) {
+  for (const run of previous) {
+    const next = incoming.get(run.id);
+    if (!next || run.lastSave?.hash === next.lastSave?.hash) continue;
+    const active = saveLifecycleStore.getAcceptedSummary(run.id);
+    if (active && active.sha256 !== next.lastSave?.hash) {
+      saveLifecycleStore.deleteRun(run.id);
+      saveLifecycleStore.markDismissedCandidate(run.id, active.sha256);
+    }
+  }
+}
 
 export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRunsV1) => void) {
   const latest = useRef(state);
@@ -26,6 +210,8 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
   const account = useRef<string | null>(null);
   const [session, setSession] = useState<Session>(guest);
   const [result, setResult] = useState(emptyResult);
+  const conflictsRef = useRef(result.conflicts);
+  conflictsRef.current = result.conflicts;
   const [status, setStatus] = useState("Local only");
   const [busy, setBusy] = useState(false);
   const [prompt, setPrompt] = useState<RunState[] | null>(null);
@@ -36,10 +222,23 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
   const delay = useRef(2000);
   const lastCheck = useRef(0);
   const baseline = useRef<RunState[]>([]);
+  // Snapshot per enrolled run last adopted from IndexedDB or committed via saveEdits.
+  const committed = useRef(new Map<string, RunState>());
   const dirty = useRef(new Map<string, RunState>());
   const writes = useRef(Promise.resolve());
   const [failed, setFailed] = useState(false);
   const channel = useRef<BroadcastChannel | null>(null);
+  const syncChannel = useRef<BroadcastChannel | null>(null);
+  const reloadPending = useRef(false);
+
+  const notifyTabs = useCallback((accountId: string, resolvedRunIds?: string[]) => {
+    try {
+      const message: SyncBroadcastMessage = resolvedRunIds?.length
+        ? { accountId, resolvedRunIds }
+        : { accountId };
+      syncChannel.current?.postMessage(message);
+    } catch { /* BroadcastChannel may already be closed during unmount. */ }
+  }, []);
 
   const publish = useCallback((runs: RunState[]) => {
     const incoming = new Set(runs.map(r => r.id));
@@ -55,34 +254,69 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         saveLifecycleStore.deleteRun(key);
       }
     }
-    const current = new Map(latest.current.runs.map(r => [r.id, r]));
-    for (const run of runs) {
-      const previous = current.get(run.id);
-      if (!previous || previous.lastSave?.hash === run.lastSave?.hash) continue;
-      const active = saveLifecycleStore.getAcceptedSummary(run.id);
-      if (active && active.sha256 !== run.lastSave?.hash) {
-        saveLifecycleStore.deleteRun(run.id);
-        saveLifecycleStore.markDismissedCandidate(run.id, active.sha256);
-      }
-    }
+    const snapshots = new Map(runs.map(r => [r.id, r]));
+    invalidateChangedSaves(latest.current.runs, snapshots);
     const next = replaceAccount(latest.current, owned.current, runs);
-    const ids = new Set(runs.map(r => r.id));
     for (const key of owned.current) {
-      if (ids.has(key)) continue;
+      if (incoming.has(key)) continue;
       clearLinkedSaveFileForRun(key);
       saveLifecycleStore.deleteRun(key);
     }
-    owned.current = ids;
+    owned.current = incoming;
     baseline.current = runs;
+    committed.current = snapshots;
     latest.current = next;
     adopt(next);
   }, [adopt]);
+
+  const applyPendingReload = useCallback(async (id: string, engine: Engine) => {
+    if (account.current !== id) return;
+    if (dirty.current.size) {
+      reloadPending.current = true;
+      return;
+    }
+    reloadPending.current = false;
+    const start = latest.current.runs;
+    const cached = await engine.loadEnrolled(id);
+    const displayedConflicts = conflictsRef.current;
+    const liveConflicts = displayedConflicts.length
+      ? await engine.filterLiveConflicts(id, displayedConflicts)
+      : displayedConflicts;
+    if (account.current !== id) return;
+    // Never overwrite edits started in this tab while reloading IndexedDB.
+    if (latest.current.runs !== start || dirty.current.size) {
+      reloadPending.current = true;
+      return;
+    }
+    const currentOwned = latest.current.runs.filter(r => owned.current.has(r.id));
+    if (!sameRunSets(currentOwned, cached, engine.deepEqual)) {
+      try {
+        publish(cached);
+      } catch {
+        return;
+      }
+    }
+    const liveConflictIds = new Set(liveConflicts.map(c => c.id));
+    const staleIds = new Set(
+      displayedConflicts.filter(c => !liveConflictIds.has(c.id)).map(c => c.id),
+    );
+    setResult(prev => {
+      if (!staleIds.size) return { ...prev, runs: cached };
+      const conflicts = prev.conflicts.filter(c => !staleIds.has(c.id));
+      return {
+        ...prev,
+        runs: cached,
+        conflicts: conflicts.length === prev.conflicts.length ? prev.conflicts : conflicts,
+      };
+    });
+  }, [publish]);
 
   const reset = useCallback(() => {
     controller.current?.abort();
     window.clearTimeout(timer.current);
     account.current = null;
     dirty.current.clear();
+    reloadPending.current = false;
     pending.current = false;
     publish([]);
     setSession(guest);
@@ -143,16 +377,21 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       if (action) await action(engine, id);
       if (signal.aborted) return;
       const start = latest.current.runs;
+      const startOwned = baseline.current;
       // saveEdits already committed this tab's changes. Re-submitting an older
       // snapshot here would undo another tab's edits while waiting for its lock.
       lastCheck.current = Date.now();
       const updated = await engine.syncRuns(id, [], signal);
       if (signal.aborted) return;
+      if (!sameRunSets(startOwned, updated.runs, engine.deepEqual)) {
+        notifyTabs(id);
+      }
       // An in-flight response must never replace edits made after this request started.
       if (latest.current.runs !== start || dirty.current.size) {
         schedule(1000);
         return;
       }
+      reloadPending.current = false;
       publish(updated.runs);
       setResult(updated);
       delay.current = 2000;
@@ -188,7 +427,7 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         setBusy(false);
       }
     }
-  }, [publish, expire, schedule]);
+  }, [publish, expire, schedule, notifyTabs]);
   refreshRef.current = refresh;
 
   useEffect(() => {
@@ -217,6 +456,33 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
         }
       } catch { /* The next pinned request also checks the account. */ }
     };
+    const syncEvents = typeof BroadcastChannel === "function" ? new BroadcastChannel(SYNC_RUNS_CHANNEL) : null;
+    syncChannel.current = syncEvents;
+    if (syncEvents) syncEvents.onmessage = ({ data }) => {
+      if (!data || typeof data !== "object") return;
+      const msg = data as Partial<SyncBroadcastMessage>;
+      const id = account.current;
+      if (!id || msg.accountId !== id) return;
+      if (Array.isArray(msg.resolvedRunIds) && msg.resolvedRunIds.length > 0) {
+        const resolvedIds = msg.resolvedRunIds.filter((r): r is string => typeof r === "string");
+        if (resolvedIds.length > 0) {
+          setResult(prev => {
+            const conflicts = dropResolvedConflicts(prev.conflicts, resolvedIds);
+            return conflicts === prev.conflicts ? prev : { ...prev, conflicts };
+          });
+        }
+      }
+      if (dirty.current.size) {
+        reloadPending.current = true;
+        return;
+      }
+      // Serialize cross-tab reloads with local saves so back-to-back broadcasts
+      // never trip each other's in-flight edit guard.
+      writes.current = writes.current.then(async () => {
+        if (syncEvents !== syncChannel.current || account.current !== id) return;
+        await applyPendingReload(id, await import("./engine"));
+      }).catch(() => { /* Keep the write queue usable if a background reload fails. */ });
+    };
     window.addEventListener("lockelab-session-expired", expire);
     window.addEventListener("online", resume);
     window.addEventListener("focus", resume);
@@ -227,13 +493,78 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       window.removeEventListener("focus", resume);
       channel.current = null;
       events?.close();
+      syncChannel.current = null;
+      syncEvents?.close();
+      reloadPending.current = false;
       controller.current?.abort();
       pending.current = false;
       window.clearTimeout(timer.current);
     };
-  }, [refresh, reset, expire, schedule]);
+  }, [refresh, reset, expire, schedule, applyPendingReload]);
   const statusRef = useRef(false);
   statusRef.current = status.startsWith("Sync paused");
+
+  const adoptSaved = useCallback((
+    next: PersistedRunsV1, adopted: Map<string, RunState>, displaced: readonly DisplacedEdit[],
+  ) => {
+    invalidateChangedSaves(latest.current.runs, adopted);
+    for (const { copy } of displaced) {
+      owned.current.add(copy.id);
+      committed.current.set(copy.id, copy);
+    }
+    baseline.current = next.runs.filter(r => owned.current.has(r.id));
+    if (next !== latest.current) {
+      latest.current = next;
+      adopt(next);
+    }
+    if (displaced.length) {
+      const notice = formatDisplacedNotice(displaced, { adoptedRunIds: new Set(adopted.keys()) });
+      setStatus(notice);
+      announceSyncNotice(notice, DISPLACED_NOTICE_DURATION_MS);
+    }
+  }, [adopt]);
+
+  const flushDirtyWrites = useCallback((id: string) => {
+    const queue = dirty.current;
+    writes.current = writes.current.then(async () => {
+      if (!queue.size || account.current !== id) return;
+      const changes = [...queue.values()];
+      // Always supply a base (null if somehow missing) so the hook never blindly overwrites.
+      const bases = new Map<string, RunState | null>();
+      for (const run of changes) {
+        bases.set(run.id, committed.current.get(run.id) ?? null);
+      }
+      const engine = await import("./engine");
+      const saved = await engine.saveEdits(id, changes, bases);
+      if (saved.changed) notifyTabs(id);
+      if (account.current !== id) return;
+
+      const rebasedById = new Map(saved.rebased.map(r => [r.id, r]));
+      const displacedIds = new Set(saved.displaced.map(d => d.runId));
+
+      for (const run of changes) {
+        if (account.current !== id) return;
+        if (displacedIds.has(run.id)) continue;
+        const effective = rebasedById.get(run.id) ?? run;
+        try {
+          if (bases.get(run.id)?.lastSave?.hash !== effective.lastSave?.hash) await queueBackup(id, effective);
+        } catch {
+          setStatus("Could not store this backup locally. Keep your original file.");
+        }
+      }
+      if (account.current !== id) return;
+      const { next, adopted } = reconcileSaveEdits({
+        state: latest.current, changes, saved, queue, committed: committed.current,
+      });
+      adoptSaved(next, adopted, saved.displaced);
+      setFailed(false);
+
+      if (account.current === id && queue.size === 0 && reloadPending.current) {
+        await applyPendingReload(id, engine);
+      }
+      if (account.current === id) schedule(1500);
+    }).catch(() => { setFailed(true); setStatus("Local storage failed. Export your runs now."); });
+  }, [schedule, adoptSaved, notifyTabs, applyPendingReload]);
 
   useEffect(() => {
     const id = account.current;
@@ -245,21 +576,8 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     if (!dirty.current.size) return;
     setStatus("Pending");
     // Coalesce rapid edits. Queue only a reference to the newest snapshot per run.
-    const queue = dirty.current;
-    writes.current = writes.current.then(async () => {
-      if (!queue.size || account.current !== id) return;
-      const changes = [...queue.values()];
-      await (await import("./engine")).saveEdits(id, changes);
-      for (const run of changes) {
-        if (account.current !== id) return;
-        try { if (previous.get(run.id)?.lastSave?.hash !== run.lastSave?.hash) await queueBackup(id, run); }
-        catch { setStatus("Could not store this backup locally. Keep your original file."); }
-      }
-      for (const run of changes) if (queue.get(run.id) === run) queue.delete(run.id);
-      setFailed(false);
-      if (account.current === id) schedule(1500);
-    }).catch(() => { setFailed(true); setStatus("Local storage failed. Export your runs now."); });
-  }, [state.runs, schedule]);
+    flushDirtyWrites(id);
+  }, [state.runs, flushDirtyWrites]);
 
   const created = useCallback((run: RunState) => {
     const id = account.current;
@@ -274,11 +592,14 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     if (window.confirm("Delete this run on all devices? You can restore it for seven days.")) {
       void refresh(async (engine, id) => {
         await engine.deleteSynced(id, runId, controller.current?.signal);
-        if (account.current === id) publish(latest.current.runs.filter(r => owned.current.has(r.id) && r.id !== runId));
+        if (account.current === id) {
+          publish(latest.current.runs.filter(r => owned.current.has(r.id) && r.id !== runId));
+          notifyTabs(id);
+        }
       });
     }
     return true;
-  }, [publish, refresh]);
+  }, [publish, refresh, notifyTabs]);
   function dismiss(suppress: boolean) {
     const id = account.current;
     if (id && first) saveRaw(preference(id, "asked"), "1");
@@ -292,16 +613,53 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
     enable: ids => {
       dismiss(false);
       void refresh(async (engine, id) => {
+        const updates = new Map<string, EnableRunUpdate>();
+        const allDisplaced: DisplacedEdit[] = [];
         for (const key of new Set(ids)) {
           const run = latest.current.runs.find(r => r.id === key);
           if (!run || owned.current.has(key) || !isSyncEligible(run.gameId)) continue;
-          await engine.enroll(id, run);
+          const stored = await engine.enroll(id, run);
           if (account.current !== id) return;
-          owned.current.add(key);
           const current = latest.current.runs.find(r => r.id === key);
-          if (current && current !== run) await engine.saveEdits(id, [current]);
+          if (!current) continue;
+          const plan = planPostEnroll(run, stored, current, engine.deepEqual);
+          if (plan.kind === "save-edited") {
+            const saved = await engine.saveEdits(id, [plan.current], new Map([[key, plan.base]]));
+            if (account.current !== id) return;
+            allDisplaced.push(...saved.displaced);
+            const displaced = saved.displaced.find(d => d.runId === key);
+            const rebased = saved.rebased.find(r => r.id === key);
+            updates.set(key, {
+              expected: plan.current,
+              target: displaced ? displaced.kept : (rebased ?? plan.current),
+              committedBase: plan.current,
+            });
+          } else {
+            updates.set(key, plan.update);
+          }
         }
-        publish(latest.current.runs.filter(r => owned.current.has(r.id)));
+        if (!updates.size) return;
+
+        const { next, adopted, deferred } = applyEnabledRuns(
+          latest.current,
+          updates,
+          allDisplaced.map(d => d.copy),
+        );
+        for (const [key, nextRun] of adopted) {
+          owned.current.add(key);
+          committed.current.set(key, nextRun);
+        }
+        for (const [key, { live, base }] of deferred) {
+          owned.current.add(key);
+          committed.current.set(key, base);
+          dirty.current.set(key, live);
+        }
+        adoptSaved(next === latest.current ? { ...next } : next, adopted, allDisplaced);
+        if (deferred.size > 0) {
+          flushDirtyWrites(id);
+          await writes.current;
+        }
+        window.setTimeout(() => { if (account.current === id) notifyTabs(id); }, 0);
       });
     },
     disable: key => void refresh(async (engine, id) => {
@@ -310,19 +668,33 @@ export function useCloudRuns(state: PersistedRunsV1, adopt: (state: PersistedRun
       if (account.current !== id) return;
       owned.current.delete(key);
       publish(latest.current.runs.filter(r => owned.current.has(r.id)));
+      notifyTabs(id);
     }),
     resolve: (key, choice) => void refresh(async (engine, id) => {
       const conflict = result.conflicts.find(c => c.runId === key);
       if (!conflict) return;
       const resolution = await engine.resolveConflict(id, conflict, choice);
-      if (resolution.status === "resolved" && resolution.copyRun && account.current === id) {
-        const copy = resolution.copyRun;
-        latest.current = {...latest.current, runs: [...latest.current.runs, copy], activeRunId: copy.id};
-        adopt(latest.current);
+      if (account.current !== id) return;
+      if (resolution.status === "stale") {
+        await applyPendingReload(id, engine);
+      } else if (resolution.status === "resolved") {
+        if (resolution.copyRun) {
+          const copy = resolution.copyRun;
+          latest.current = {...latest.current, runs: [...latest.current.runs, copy], activeRunId: copy.id};
+          adopt(latest.current);
+        }
+        notifyTabs(id, [key]);
       }
     }),
-    restore: key => void refresh(async (engine, id) => { await engine.restoreSynced(id, key); }),
-    purge: key => void refresh(async (engine, id) => { await engine.purgeSynced(id, key); await cancelBackup(id, key); }),
+    restore: key => void refresh(async (engine, id) => {
+      await engine.restoreSynced(id, key);
+      if (account.current === id) notifyTabs(id, [key]);
+    }),
+    purge: key => void refresh(async (engine, id) => {
+      await engine.purgeSynced(id, key);
+      await cancelBackup(id, key);
+      if (account.current === id) notifyTabs(id, [key]);
+    }),
     deleteAccount: async () => {
       const id = account.current;
       if (!id || pending.current) throw new Error("Sync in progress");

@@ -26,7 +26,7 @@ import {
 import { isRomHackWriteGuarded } from "./editorHelpers";
 import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
 import * as idTables from "./tables/idTables";
-import { levelFromExp, NATURE_INDEX_TO_SLUG } from "./tables/text";
+import { isLegacyGen4Decoding, levelFromExp, NATURE_INDEX_TO_SLUG } from "./tables/text";
 import type {
   AmbiguousMatchCandidate,
   AmbiguousSaveMatch,
@@ -87,7 +87,7 @@ export const SAVE_PROGRESS_SIGNALS_BY_GEN: Readonly<Record<SupportedSaveGenerati
     badges: true,
     pcBoxesComplete: "bank-check",
     identityCollisionRisk: "high-no-pid",
-    notes: "Playtime read at 0x2053 (INT). No PID/save counter; Pokémon sharing OTID+DVs+OT hash trigger collision review.",
+    notes: "Playtime read at 0x2052 (Crystal INT) / 0x2053 (G/S INT). No PID/save counter; Pokémon sharing OTID+DVs+OT hash trigger collision review.",
   },
   3: {
     generation: 3,
@@ -440,6 +440,118 @@ export function getSaveGameMismatchWarning(parsed: ParsedSaveFile, bundle: GameB
   return `This save looks like ${parsed.gameHintLabel.replace(/^Gen \d+ · /, "")}, but your active run is ${meta.name}${hackNote}, which uses ${SAVE_FAMILY_LABEL[runFamily]} saves. Locations, trainers and badges may not line up — make sure you picked the right save file before syncing.`;
 }
 
+export interface SaveIdentityMismatchAssessment {
+  isGameMismatch: boolean;
+  isTrainerMismatch: boolean;
+  hasMismatch: boolean;
+  gameMismatchWarning: string | null;
+  reasons: string[];
+  comparisons: SaveProgressComparison[];
+}
+
+/**
+ * Shared game, generation, and trainer identity check used by both Sync Save and the Save Editor.
+ */
+export function assessSaveIdentityMismatch(
+  parsed: ParsedSaveFile,
+  bundle: GameBundle,
+  lastSave: AcceptedSaveFingerprint | undefined,
+  options?: {
+    source?: SaveSyncSource;
+    gameMismatchWarning?: string | null;
+    /** Editor-only: treat a last accepted save from a different generation as a game mismatch. */
+    checkLastSaveGenerationMismatch?: boolean;
+  },
+): SaveIdentityMismatchAssessment {
+  const source = options?.source ?? "manual";
+  const gameMismatchWarning =
+    options?.gameMismatchWarning !== undefined
+      ? options.gameMismatchWarning
+      : getSaveGameMismatchWarning(parsed, bundle);
+  const comparisons: SaveProgressComparison[] = [];
+  const reasons: string[] = [];
+
+  // 1. Game / Generation comparison
+  const genMismatch = parsed.generation !== bundle.meta.generation;
+  const lastGenMismatch = Boolean(
+    options?.checkLastSaveGenerationMismatch &&
+      lastSave &&
+      lastSave.generation !== parsed.generation,
+  );
+  let lastGameHintMismatch = false;
+  if (lastSave && parsed.generation !== 1 && lastSave.generation === parsed.generation && lastSave.gameHint !== parsed.gameHint) {
+    const prevFam = VERSION_TO_SAVE_FAMILY[lastSave.gameHint];
+    const nextFam = VERSION_TO_SAVE_FAMILY[parsed.gameHint];
+    const isRsEmeraldAmbig = parsed.generation === 3 && ((prevFam === "rs" && nextFam === "emerald") || (prevFam === "emerald" && nextFam === "rs"));
+    if (prevFam && nextFam && prevFam !== nextFam && !isRsEmeraldAmbig) {
+      lastGameHintMismatch = true;
+    }
+  }
+  const isGameMismatch = Boolean(genMismatch || gameMismatchWarning || lastGenMismatch || lastGameHintMismatch);
+  comparisons.push({
+    signal: "game",
+    label: "Game",
+    previous: lastSave?.gameHintLabel ?? `${bundle.meta.name} (Gen ${bundle.meta.generation})`,
+    incoming: parsed.gameHintLabel,
+    status: isGameMismatch ? "mismatch" : "same",
+    ...(genMismatch
+      ? { detail: `Save is Gen ${parsed.generation}, active run is Gen ${bundle.meta.generation}.` }
+      : gameMismatchWarning
+        ? { detail: gameMismatchWarning }
+        : lastGenMismatch || lastGameHintMismatch
+          ? { detail: `Last accepted save was ${lastSave!.gameHintLabel}, incoming save is ${parsed.gameHintLabel}.` }
+          : {}),
+  });
+  if (genMismatch) {
+    reasons.push(`Save is Gen ${parsed.generation} (${parsed.gameHintLabel}), but active run is ${bundle.meta.name} (Gen ${bundle.meta.generation}).`);
+  } else if (gameMismatchWarning) {
+    reasons.push(gameMismatchWarning);
+  } else if (lastGenMismatch || lastGameHintMismatch) {
+    reasons.push(`Save game changed from ${lastSave!.gameHintLabel} to ${parsed.gameHintLabel}.`);
+  }
+
+  // 2. Trainer comparison
+  let isTrainerMismatch = false;
+  const formatTrainer = (name: string, tid: number, sid?: number | null) =>
+    `${name || "Unknown"} (ID ${String(tid).padStart(5, "0")}${sid != null ? ` / SID ${String(sid).padStart(5, "0")}` : ""})`;
+  if (lastSave && Number.isInteger(lastSave.trainerId)) {
+    const tidDiff = lastSave.trainerId !== parsed.trainerId;
+    const sidDiff = lastSave.secretId != null && parsed.secretId != null && lastSave.secretId !== parsed.secretId;
+    const nameDiff = source !== "editor" && isTrainerNameMismatch(lastSave.trainerName, parsed.trainerName, parsed.generation);
+    isTrainerMismatch = tidDiff || sidDiff || nameDiff;
+    comparisons.push({
+      signal: "trainer",
+      label: "Trainer",
+      previous: formatTrainer(lastSave.trainerName, lastSave.trainerId, lastSave.secretId),
+      incoming: formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId),
+      status: isTrainerMismatch ? "mismatch" : "same",
+      ...(isTrainerMismatch ? { detail: "Trainer ID or name does not match the last accepted save." } : {}),
+    });
+    if (isTrainerMismatch) {
+      reasons.push(
+        `Different trainer detected: incoming save is ${formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId)}, previous was ${formatTrainer(lastSave.trainerName, lastSave.trainerId, lastSave.secretId)}.`,
+      );
+    }
+  } else {
+    comparisons.push({
+      signal: "trainer",
+      label: "Trainer",
+      previous: null,
+      incoming: formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId),
+      status: "unavailable",
+    });
+  }
+
+  return {
+    isGameMismatch,
+    isTrainerMismatch,
+    hasMismatch: isGameMismatch || isTrainerMismatch,
+    gameMismatchWarning,
+    reasons,
+    comparisons,
+  };
+}
+
 function computeSaveStatsSummary(
   parsed: ParsedSaveFile,
   bundle: GameBundle,
@@ -498,6 +610,38 @@ export function buildAcceptedSaveFingerprint(
   };
 }
 
+/**
+ * Returns true when a stored trainer name and an incoming parsed trainer name
+ * are both non-empty and disagree, allowing pre-fix Gen 4 legacy decodings to
+ * match the corrected Gen 4 name.
+ */
+export function isTrainerNameMismatch(
+  storedName: unknown,
+  incomingName: string,
+  incomingGeneration: SupportedSaveGeneration,
+): boolean {
+  const prev = typeof storedName === "string" ? storedName.trim() : "";
+  const next = incomingName.trim();
+  if (!prev || !next) return false;
+  if (prev.toLowerCase() === next.toLowerCase()) return false;
+  if (incomingGeneration === 4 && isLegacyGen4Decoding(prev, next)) return false;
+  return true;
+}
+
+function isLegacyGen4DefaultNickname(
+  generation: SupportedSaveGeneration,
+  incomingNick: string,
+  rawIncomingNick: string,
+  existingNick: string | undefined,
+): boolean {
+  if (generation !== 4 || incomingNick) return false;
+  const rawTrimmed = rawIncomingNick.trim();
+  const existingTrimmed = existingNick?.trim() ?? "";
+  if (!rawTrimmed || !existingTrimmed) return false;
+  if (existingTrimmed.toLowerCase() === rawTrimmed.toLowerCase()) return false;
+  return isLegacyGen4Decoding(existingTrimmed, rawTrimmed);
+}
+
 /** Reconciles one incoming `ParsedSavePokemon` against an optional existing `EncounterRecord`, honoring field locks. */
 function buildReconciledRecord(params: {
   parsed: ParsedSaveFile;
@@ -537,7 +681,8 @@ function buildReconciledRecord(params: {
     ? (matched.pokemonSlug !== pokemonSlug && lockedFieldsPreserved.push("pokemonSlug"), matched.pokemonSlug)
     : pokemonSlug;
 
-  const mergedNick = incomingNick || matched?.nickname || "";
+  const clearLegacyNick = isLegacyGen4DefaultNickname(parsed.generation, incomingNick, mon.nickname, matched?.nickname);
+  const mergedNick = incomingNick || (clearLegacyNick ? "" : matched?.nickname) || "";
   const finalNickname = matched && locks?.nickname
     ? (matched.nickname.trim() !== mergedNick.trim() && lockedFieldsPreserved.push("nickname"), matched.nickname)
     : mergedNick;
@@ -615,73 +760,14 @@ function assessSaveProgress(params: {
     reasons.push("This save file is identical to the last accepted save for this run.");
   }
 
-  // 1. Game / Generation comparison
-  const genMismatch = parsed.generation !== bundle.meta.generation;
-  let lastGameHintMismatch = false;
-  if (last && parsed.generation !== 1 && last.generation === parsed.generation && last.gameHint !== parsed.gameHint) {
-    const prevFam = VERSION_TO_SAVE_FAMILY[last.gameHint];
-    const nextFam = VERSION_TO_SAVE_FAMILY[parsed.gameHint];
-    const isRsEmeraldAmbig = parsed.generation === 3 && ((prevFam === "rs" && nextFam === "emerald") || (prevFam === "emerald" && nextFam === "rs"));
-    if (prevFam && nextFam && prevFam !== nextFam && !isRsEmeraldAmbig) {
-      lastGameHintMismatch = true;
-    }
-  }
-  const isGameMismatch = Boolean(genMismatch || gameMismatchWarning || lastGameHintMismatch);
-  comparisons.push({
-    signal: "game",
-    label: "Game",
-    previous: last?.gameHintLabel ?? `${bundle.meta.name} (Gen ${bundle.meta.generation})`,
-    incoming: parsed.gameHintLabel,
-    status: isGameMismatch ? "mismatch" : "same",
-    ...(genMismatch
-      ? { detail: `Save is Gen ${parsed.generation}, active run is Gen ${bundle.meta.generation}.` }
-      : gameMismatchWarning
-        ? { detail: gameMismatchWarning }
-        : lastGameHintMismatch
-          ? { detail: `Last accepted save was ${last!.gameHintLabel}, incoming save is ${parsed.gameHintLabel}.` }
-          : {}),
+  // 1–2. Game / Generation & Trainer comparison (shared with Save Editor)
+  const identity = assessSaveIdentityMismatch(parsed, bundle, last, {
+    source,
+    gameMismatchWarning,
   });
-  if (genMismatch) {
-    reasons.push(`Save is Gen ${parsed.generation} (${parsed.gameHintLabel}), but active run is ${bundle.meta.name} (Gen ${bundle.meta.generation}).`);
-  } else if (gameMismatchWarning) {
-    reasons.push(gameMismatchWarning);
-  } else if (lastGameHintMismatch) {
-    reasons.push(`Save game changed from ${last!.gameHintLabel} to ${parsed.gameHintLabel}.`);
-  }
-
-  // 2. Trainer comparison
-  let isTrainerMismatch = false;
-  const formatTrainer = (name: string, tid: number, sid?: number | null) =>
-    `${name || "Unknown"} (ID ${String(tid).padStart(5, "0")}${sid != null ? ` / SID ${String(sid).padStart(5, "0")}` : ""})`;
-  if (last && Number.isInteger(last.trainerId)) {
-    const tidDiff = last.trainerId !== parsed.trainerId;
-    const sidDiff = last.secretId != null && parsed.secretId != null && last.secretId !== parsed.secretId;
-    const prevName = typeof last.trainerName === "string" ? last.trainerName.trim().toLowerCase() : "";
-    const nextName = parsed.trainerName.trim().toLowerCase();
-    const nameDiff = source !== "editor" && prevName.length > 0 && nextName.length > 0 && prevName !== nextName;
-    isTrainerMismatch = tidDiff || sidDiff || nameDiff;
-    comparisons.push({
-      signal: "trainer",
-      label: "Trainer",
-      previous: formatTrainer(last.trainerName, last.trainerId, last.secretId),
-      incoming: formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId),
-      status: isTrainerMismatch ? "mismatch" : "same",
-      ...(isTrainerMismatch ? { detail: "Trainer ID or name does not match the last accepted save." } : {}),
-    });
-    if (isTrainerMismatch) {
-      reasons.push(
-        `Different trainer detected: incoming save is ${formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId)}, previous was ${formatTrainer(last.trainerName, last.trainerId, last.secretId)}.`,
-      );
-    }
-  } else {
-    comparisons.push({
-      signal: "trainer",
-      label: "Trainer",
-      previous: null,
-      incoming: formatTrainer(parsed.trainerName, parsed.trainerId, parsed.secretId),
-      status: "unavailable",
-    });
-  }
+  comparisons.push(...identity.comparisons);
+  reasons.push(...identity.reasons);
+  const { isGameMismatch, isTrainerMismatch } = identity;
 
   let hasNewerSignal = false;
   let hasOlderSignal = false;
@@ -1490,10 +1576,20 @@ export function applySaveSyncPlan(
             nowIso,
           }).record;
         } else {
-          reconciled = mergeRespectingLocks(targetWithId, item.record, chosenMatch);
+          reconciled = mergeRespectingLocks(
+            targetWithId,
+            item.record,
+            chosenMatch,
+            isLegacyGen4DefaultNickname(plan.parsed.generation, item.record.nickname, item.source.nickname, targetWithId.nickname),
+          );
         }
       } else {
-        reconciled = mergeRespectingLocks(targetWithId, item.record, chosenMatch);
+        reconciled = mergeRespectingLocks(
+          targetWithId,
+          item.record,
+          chosenMatch,
+          isLegacyGen4DefaultNickname(plan.parsed.generation, item.record.nickname, item.source.nickname, targetWithId.nickname),
+        );
       }
 
       nextEncounters[chosenMatch] = reconciled;
@@ -1523,6 +1619,7 @@ export function applySaveSyncPlan(
           { ...mergedInto, encounterId: mergedInto.encounterId ?? makeLegacyEncounterId(finalLocationId) },
           item.record,
           finalLocationId,
+          isLegacyGen4DefaultNickname(plan.parsed.generation, item.record.nickname, item.source.nickname, mergedInto.nickname),
         )
       : {
           ...item.record,
@@ -1624,6 +1721,7 @@ function mergeRespectingLocks(
   existing: EncounterRecord,
   incoming: EncounterRecord,
   finalLocationId: string,
+  clearLegacyNickname = false,
 ): EncounterRecord {
   const locks = existing.lockedFields;
   const cleanLocks = normalizeFieldLocks(locks);
@@ -1634,7 +1732,7 @@ function mergeRespectingLocks(
     caughtAt: existing.caughtAt,
     deathNote: existing.deathNote,
     pokemonSlug: locks?.pokemonSlug ? existing.pokemonSlug : incoming.pokemonSlug,
-    nickname: locks?.nickname ? existing.nickname : (incoming.nickname || existing.nickname),
+    nickname: locks?.nickname ? existing.nickname : (incoming.nickname || (clearLegacyNickname ? "" : existing.nickname)),
     level: locks?.level ? existing.level : incoming.level,
     ability: locks?.ability ? existing.ability : incoming.ability,
     nature: locks?.nature ? existing.nature : incoming.nature,

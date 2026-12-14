@@ -19,6 +19,7 @@ import {
   parseImportedRunsJson,
   runReducer,
   runStoreReducer,
+  savePersistedRuns,
   type RunStoreInternalState,
 } from "./runStore.tsx";
 import {
@@ -1128,7 +1129,7 @@ describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () 
     expect(Object.getPrototypeOf({})).toBe(Object.prototype);
   });
 
-  it("backs up the raw runs payload when loadPersistedRuns discards an invalid or unknown-version run", () => {
+  it("preserves invalid entries in place and backs up only an unreadable list", () => {
     withMockLocalStorage((storage) => {
       const good = createNewRun("platinum", "Good", []);
       const bad = { ...createNewRun("platinum", "Bad", []), encounters: { "route-1": { ...makeEncounter("route-1", "starly"), level: "5" } } };
@@ -1136,9 +1137,10 @@ describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () 
       storage.setItem(RUNS_STORAGE_KEY, raw);
       const loaded = loadPersistedRuns();
       expect(loaded.runs.map((r) => r.id)).toEqual([good.id]);
-      const backupKeys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) ?? false);
-      expect(backupKeys).toHaveLength(1);
-      expect(storage.getItem(backupKeys[0])).toBe(raw);
+      expect(loaded.activeRunId).toBe(good.id);
+      expect(savePersistedRuns(loaded)).toBe(true);
+      expect(storage.length).toBe(1);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!)).toEqual({ version: 1, activeRunId: good.id, runs: [good, bad] });
     });
     withMockLocalStorage((storage) => {
       const raw = JSON.stringify({ version: 2, runs: [] });
@@ -1155,13 +1157,38 @@ describe("bughunt regressions: untrusted ids, recovery, and cross-tab sync", () 
     });
   });
 
-  it("drops duplicate run ids on load so one run's edits/deletes cannot hit its twin", () => {
+  it("preserves raw values in their slots across readable reordering and account projection", () => {
+    withMockLocalStorage((storage) => {
+      const a = createNewRun("platinum", "A", []);
+      const b = createNewRun("emerald", "B", []);
+      const badStatus = { ...createNewRun("platinum", "Unknown", []), encounters: { lake: { ...makeEncounter("lake", "starly"), status: "resting" } } };
+      const noId: Partial<RunState> = { ...a, name: "Missing ID" };
+      delete noId.id;
+      const invalidVersion = { ...a, schemaVersion: { toString: null } };
+      const raw = ["old", a, 42, null, noId, b, badStatus, invalidVersion];
+      storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: a.id, runs: raw }));
+      const loaded = loadPersistedRuns();
+      expect(loaded.runs).toEqual([a, b]);
+      const reordered = runStoreReducer({ persisted: loaded, undoSnapshot: null }, {
+        type: "ACCOUNT_SYNC", persisted: { version: 1, activeRunId: b.id, runs: [b, a] },
+      });
+      expect(savePersistedRuns(reordered.persisted)).toBe(true);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!)).toStrictEqual({
+        version: 1, activeRunId: b.id, runs: ["old", b, 42, null, noId, a, badStatus, invalidVersion],
+      });
+      expect(JSON.parse(exportAllRunsToJson(reordered.persisted)).runs).toEqual([b, a]);
+    });
+  });
+
+  it("keeps duplicate run ids out of the editable list so edits cannot hit a twin", () => {
     withMockLocalStorage((storage) => {
       const run = createNewRun("platinum", "Twin", []);
       storage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: run.id, runs: [run, { ...run, name: "Twin copy" }] }));
       const loaded = loadPersistedRuns();
       expect(loaded.runs).toHaveLength(1);
       expect(loaded.runs[0].name).toBe("Twin");
+      savePersistedRuns(runReducer(loaded, { type: "RENAME_RUN", runId: run.id, name: "Renamed" }));
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!).runs).toEqual([{ ...run, name: "Renamed" }, { ...run, name: "Twin copy" }]);
     });
   });
 
@@ -1294,8 +1321,9 @@ describe("Phase 2 run migration, stable encounter IDs, field locks, and recovery
       storage.setItem(RUNS_STORAGE_KEY, futureRaw);
       const loaded = loadPersistedRuns();
       expect(loaded.runs).toHaveLength(0);
-      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
-      expect(keys.some((k) => k?.startsWith(RUNS_RECOVERY_KEY_PREFIX) && storage.getItem(k) === futureRaw)).toBe(true);
+      expect(savePersistedRuns(loaded)).toBe(true);
+      expect(JSON.parse(storage.getItem(RUNS_STORAGE_KEY)!).runs).toEqual(JSON.parse(futureRaw).runs);
+      expect(storage.length).toBe(1);
     });
 
     // Reject invalid lockedFields keys or non-true values

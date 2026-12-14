@@ -16,6 +16,7 @@ import {
 } from "./merge";
 
 export type { ConflictField, ConflictReason } from "./merge";
+export { deepEqual } from "./merge";
 export type { PendingOpKind, PendingRequest, SyncDb, SyncedRunLifecycleState, SyncedRunRecord } from "./db";
 export { SyncStorageError } from "./db";
 
@@ -46,7 +47,8 @@ export interface Conflict {
   deletedAt: number | null;
   /** Field-level / constraint-level differences for UI review. */
   fields: ConflictField[];
-  /** Local edit sequence number when the conflict was detected (stale guard). */
+  /** Lifecycle and edit sequence when the dialog was built. */
+  localState: SyncedRunRecord["state"];
   localEditSeq: number;
   /** Remote accepted save hash if known. */
   remoteAcceptedHash: string | null;
@@ -63,7 +65,25 @@ export interface SyncResult {
   deleted: RemoteMeta[];
 }
 
+export interface DisplacedEdit {
+  runId: string;
+  /** Clone of the stored snapshot that was kept intact in IndexedDB. */
+  kept: RunState;
+  /** The caller's clashing edit packaged as a separate enrolled run. */
+  copy: RunState;
+}
+
+export interface SaveEditsResult {
+  /** Runs whose saved snapshot includes newer stored changes the caller did not have. */
+  rebased: RunState[];
+  /** Clashing edits preserved as separate enrolled runs without touching the originals. */
+  displaced: DisplacedEdit[];
+  /** True when at least one IndexedDB record was updated. */
+  changed: boolean;
+}
+
 export type ResolveConflictResult =
+  | { status: "stale"; run: RunState | null }
   | {
       status: "resolved";
       /** Updated synced run for `conflict.runId`, or `null` if the run is now deleted. */
@@ -171,9 +191,24 @@ function generateFreshRunId(): string {
   return `run-${Date.now()}-${suffix}`;
 }
 
+export const DISPLACED_COPY_SUFFIX = "(conflicting edits from another tab)";
+
 function makeCopyRunName(name: string): string {
   const trimmed = name.trim() || "Run";
   return `${trimmed} (Copy)`;
+}
+
+function makeDisplacedCopyRunName(name: string): string {
+  const trimmed = name.trim() || "Run";
+  return `${trimmed} ${DISPLACED_COPY_SUFFIX}`;
+}
+
+export function makeDisplacedCopy(source: RunState): RunState {
+  return {
+    ...deepClone(source),
+    id: generateFreshRunId(),
+    name: makeDisplacedCopyRunName(source.name),
+  };
 }
 
 function requireValidRun(raw: unknown, context: string): RunState {
@@ -184,18 +219,7 @@ function requireValidRun(raw: unknown, context: string): RunState {
   return res.run;
 }
 
-function makeConflict(params: {
-  runId: string;
-  reason: ConflictReason;
-  base: RunState | null;
-  local: RunState;
-  remote: RunState | null;
-  remoteRevision: number | null;
-  deletedAt: number | null;
-  fields: ConflictField[];
-  localEditSeq: number;
-  remoteAcceptedHash: string | null;
-}): Conflict {
+function makeConflict(params: Omit<Conflict, "id">): Conflict {
   return {
     id: `${params.runId}:${params.remoteRevision ?? "missing"}:${params.localEditSeq}`,
     ...params,
@@ -579,12 +603,82 @@ async function ensurePendingRequest(
   });
 }
 
+async function prepareLiveUploadRequest(
+  db: SyncDb,
+  accountId: string,
+  runId: string,
+  expectedState: "pending-create" | "synced",
+  baseRevision: number,
+  signal?: AbortSignal,
+): Promise<{ request: PendingRequest; uploaded: RunState; editSeq: number } | null> {
+  return withAccountDbLock(accountId, signal, async () => {
+    const live = await db.get(accountId, runId);
+    if (!isActivelyEnrolled(live) || live.state !== expectedState) return null;
+    if (expectedState === "synced" && (live.serverRevision !== baseRevision || !live.dirty)) {
+      return null;
+    }
+    const op: PendingRequest["op"] = expectedState === "pending-create" ? "create" : "update";
+    const payload = live.localSnapshot as RunState;
+    const existing = live.pendingRequest;
+    if (
+      existing &&
+      existing.op === op &&
+      existing.baseRevision === baseRevision &&
+      deepEqual(existing.run, payload)
+    ) {
+      return {
+        request: deepClone(existing),
+        uploaded: deepClone(payload),
+        editSeq: live.localEditSeq,
+      };
+    }
+    const next: PendingRequest = {
+      requestId: generateRequestId(),
+      op,
+      baseRevision,
+      run: deepClone(payload),
+      createdAt: Date.now(),
+    };
+    await db.put({ ...live, pendingRequest: next, updatedAt: Date.now() });
+    return {
+      request: deepClone(next),
+      uploaded: deepClone(payload),
+      editSeq: live.localEditSeq,
+    };
+  });
+}
+
+function newEnrollment(accountId: string, run: RunState): SyncedRunRecord {
+  return {
+    accountId,
+    runId: run.id,
+    state: "pending-create",
+    serverRevision: 0,
+    baseSnapshot: null,
+    localSnapshot: run,
+    dirty: true,
+    localEditSeq: 1,
+    pendingRequest: null,
+    deletedAt: null,
+    acceptedHash: null,
+    updatedAt: Date.now(),
+  };
+}
+
+interface ApplyEditsResult {
+  byId: Map<string, SyncedRunRecord>;
+  rebased: RunState[];
+  displaced: DisplacedEdit[];
+  changed: boolean;
+}
+
 async function applyLocalEditsToEnrolledLocked(
   db: SyncDb,
   accountId: string,
   runs: RunState[],
   editsOnly = false,
-): Promise<Map<string, SyncedRunRecord>> {
+  bases?: ReadonlyMap<string, RunState | null>,
+): Promise<ApplyEditsResult> {
   const existing: SyncedRunRecord[] = [];
   if (editsOnly) {
     for (const id of new Set(runs.map(r => r.id))) {
@@ -595,40 +689,96 @@ async function applyLocalEditsToEnrolledLocked(
     existing.push(...await db.getAllForAccount(accountId));
   }
   const byId = new Map(existing.map((r) => [r.runId, r]));
-  const toSave: SyncedRunRecord[] = [];
+  const toSave = new Map<string, SyncedRunRecord>();
+  const rebased: RunState[] = [];
+  const displaced: DisplacedEdit[] = [];
+  let accountRecords: SyncedRunRecord[] | undefined;
   const now = Date.now();
 
-  for (const rawRun of runs) {
-    const rec = byId.get(rawRun.id);
-    if (!isActivelyEnrolled(rec)) continue;
-    const cloned = requireValidRun(rawRun, `Local run '${rawRun.id}'`);
-    if (deepEqual(cloned, rec.localSnapshot)) continue;
-
+  const writeSnapshot = (rec: SyncedRunRecord, nextSnapshot: RunState): void => {
     const dirty =
       rec.state === "pending-create" ||
       rec.baseSnapshot === null ||
-      !deepEqual(cloned, rec.baseSnapshot);
+      !deepEqual(nextSnapshot, rec.baseSnapshot);
+    // Keep pendingRequest only while its payload still matches the new snapshot.
     const pendingStillMatches =
       rec.pendingRequest !== null &&
       (rec.pendingRequest.op === "create" || rec.pendingRequest.op === "update") &&
-      deepEqual(rec.pendingRequest.run, cloned);
-
+      deepEqual(rec.pendingRequest.run, nextSnapshot);
     const updated: SyncedRunRecord = {
       ...rec,
-      localSnapshot: cloned,
+      localSnapshot: nextSnapshot,
       dirty,
       localEditSeq: rec.localEditSeq + 1,
       pendingRequest: pendingStillMatches ? rec.pendingRequest : null,
       updatedAt: now,
     };
-    byId.set(rawRun.id, updated);
-    toSave.push(updated);
+    byId.set(rec.runId, updated);
+    toSave.set(rec.runId, updated);
+  };
+
+  for (const rawRun of runs) {
+    const rec = byId.get(rawRun.id);
+    if (!isActivelyEnrolled(rec)) continue;
+    const cloned = requireValidRun(rawRun, `Local run '${rawRun.id}'`);
+    const stored = rec.localSnapshot as RunState;
+
+    if (deepEqual(cloned, stored)) continue;
+
+    if (!bases || !bases.has(rawRun.id)) {
+      writeSnapshot(rec, cloned);
+      continue;
+    }
+
+    const rawBase = bases.get(rawRun.id) ?? null;
+    const adoptedBase =
+      rawBase === null ? null : requireValidRun(rawBase, `Base run '${rawRun.id}'`);
+    if (adoptedBase !== null && adoptedBase.id !== rawRun.id) {
+      throw new SyncValidationError(
+        `Base run id mismatch: expected '${rawRun.id}', got '${adoptedBase.id}'.`,
+      );
+    }
+
+    if (adoptedBase !== null && deepEqual(adoptedBase, stored)) {
+      writeSnapshot(rec, cloned);
+      continue;
+    }
+
+    const mergeRes = mergeRun(adoptedBase, cloned, stored);
+    if (mergeRes.status === "merged") {
+      if (!deepEqual(mergeRes.merged, stored)) {
+        writeSnapshot(rec, mergeRes.merged);
+      }
+      if (!deepEqual(mergeRes.merged, cloned)) {
+        rebased.push(deepClone(mergeRes.merged));
+      }
+      continue;
+    }
+
+    // Only clashes need an account scan. Reuse an unchanged copy on retry,
+    // even if another tab has already uploaded it.
+    accountRecords ??= await db.getAllForAccount(accountId);
+    const candidate = makeDisplacedCopy(cloned);
+    const existingCopy = accountRecords.find(r =>
+      r.displacedFrom === rec.runId && isActivelyEnrolled(r) &&
+      deepEqual(r.localSnapshot, { ...candidate, id: r.runId }),
+    );
+    const copy = existingCopy?.localSnapshot ?? candidate;
+    if (!existingCopy) {
+      if (accountRecords.some(r => r.runId === copy.id)) {
+        throw new SyncValidationError("Conflict copy ID already in use.");
+      }
+      const record = { ...newEnrollment(accountId, copy), displacedFrom: rec.runId };
+      accountRecords.push(record);
+      toSave.set(copy.id, record);
+    }
+    displaced.push({ runId: rec.runId, kept: deepClone(stored), copy });
   }
 
-  if (toSave.length > 0) {
-    await db.putMany(toSave);
+  if (toSave.size > 0) {
+    await db.putMany(Array.from(toSave.values()));
   }
-  return byId;
+  return { byId, rebased, displaced, changed: toSave.size > 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -649,21 +799,7 @@ export async function enroll(accountId: string, run: RunState): Promise<RunState
     const now = Date.now();
 
     if (!existing) {
-      const record: SyncedRunRecord = {
-        accountId,
-        runId: valid.id,
-        state: "pending-create",
-        serverRevision: 0,
-        baseSnapshot: null,
-        localSnapshot: valid,
-        dirty: true,
-        localEditSeq: 1,
-        pendingRequest: null,
-        deletedAt: null,
-        acceptedHash: null,
-        updatedAt: now,
-      };
-      await db.put(record);
+      await db.put(newEnrollment(accountId, valid));
       return deepClone(valid);
     }
 
@@ -700,24 +836,18 @@ export async function enroll(accountId: string, run: RunState): Promise<RunState
       return deepClone(valid);
     }
 
-    // Already actively enrolled: update snapshot if changed.
-    if (!deepEqual(existing.localSnapshot, valid)) {
-      const dirty =
-        existing.state === "pending-create" ||
-        existing.baseSnapshot === null ||
-        !deepEqual(valid, existing.baseSnapshot);
-      const keepPending =
-        existing.pendingRequest !== null &&
-        deepEqual(existing.pendingRequest.run, valid);
-      await db.put({
-        ...existing,
-        localSnapshot: valid,
-        dirty,
-        localEditSeq: existing.localEditSeq + 1,
-        pendingRequest: keepPending ? existing.pendingRequest : null,
-        updatedAt: now,
-      });
+    // Already actively enrolled: never let a stale tab overwrite the stored snapshot.
+    if (existing.localSnapshot !== null) {
+      return deepClone(existing.localSnapshot);
     }
+    await db.put({
+      ...existing,
+      localSnapshot: valid,
+      dirty: true,
+      localEditSeq: existing.localEditSeq + 1,
+      pendingRequest: null,
+      updatedAt: now,
+    });
     return deepClone(valid);
   });
 }
@@ -762,12 +892,27 @@ export async function loadEnrolled(accountId: string): Promise<RunState[]> {
 /**
  * Persist local edits to account-scoped IndexedDB for ONLY currently enrolled runs.
  * Non-enrolled runs in `runs` are ignored and never enrolled or persisted.
+ *
+ * When `bases` supplies the snapshot the caller last adopted for a run, edits are
+ * three-way rebased onto the stored snapshot; clashing edits leave the stored
+ * record untouched and are returned in `displaced` as new enrollments in the same transaction.
  */
-export async function saveEdits(accountId: string, runs: RunState[]): Promise<void> {
+export async function saveEdits(
+  accountId: string,
+  runs: RunState[],
+  bases?: ReadonlyMap<string, RunState | null>,
+): Promise<SaveEditsResult> {
   assertAccountId(accountId);
   const db = getDb();
-  await withAccountDbLock(accountId, undefined, async () => {
-    await applyLocalEditsToEnrolledLocked(db, accountId, runs, true);
+  return withAccountDbLock(accountId, undefined, async () => {
+    const { rebased, displaced, changed } = await applyLocalEditsToEnrolledLocked(
+      db,
+      accountId,
+      runs,
+      true,
+      bases,
+    );
+    return { rebased, displaced, changed };
   });
 }
 
@@ -795,6 +940,7 @@ async function pullAndMergeRun(
           conflicts.push(
             makeConflict({
               runId: id,
+              localState: live.state,
               reason: "deleted-remotely",
               base: live.baseSnapshot,
               local: live.localSnapshot as RunState,
@@ -893,6 +1039,7 @@ async function pullAndMergeRun(
           action: "conflict" as const,
           conflict: makeConflict({
             runId: id,
+            localState: live.state,
             reason: mergeRes.reason,
             base: live.baseSnapshot,
             local: localRun,
@@ -944,6 +1091,9 @@ async function pullAndMergeRun(
         state: "synced",
         serverRevision: remoteRev,
         baseSnapshot: deepClone(remoteRun),
+        // Persist the merged snapshot immediately so concurrent edits during the PUT rebase onto it.
+        localSnapshot: deepClone(mergeRes.merged),
+        dirty: true,
         pendingRequest: nextReq,
         acceptedHash: effectiveHash,
         conflictRemoteRevision: null,
@@ -996,13 +1146,15 @@ async function pullAndMergeRun(
         const live = await db.get(accountId, id);
         if (!isActivelyEnrolled(live)) return;
         const stale = live.localEditSeq !== decision.startSeq;
+        const nextLocal =
+          stale && live.localSnapshot ? live.localSnapshot : deepClone(decision.merged);
         await db.put({
           ...live,
           state: "synced",
           serverRevision: putRes.revision,
           baseSnapshot: deepClone(decision.merged),
-          localSnapshot: stale ? live.localSnapshot : deepClone(decision.merged),
-          dirty: stale,
+          localSnapshot: nextLocal,
+          dirty: stale && !deepEqual(nextLocal, decision.merged),
           pendingRequest: null,
           deletedAt: null,
           acceptedHash: effectiveHash,
@@ -1022,6 +1174,7 @@ async function pullAndMergeRun(
           conflicts.push(
             makeConflict({
               runId: id,
+              localState: live.state,
               reason: "deleted-remotely",
               base: live.baseSnapshot,
               local: live.localSnapshot as RunState,
@@ -1072,7 +1225,7 @@ export async function syncRuns(
     throwIfAborted(signal);
 
     // 1. Persist edits for currently enrolled runs only, and snapshot local DB state.
-    const localRecords = await withAccountDbLock(accountId, signal, async () =>
+    const { byId: localRecords } = await withAccountDbLock(accountId, signal, async () =>
       applyLocalEditsToEnrolledLocked(db, accountId, runs),
     );
 
@@ -1164,6 +1317,7 @@ export async function syncRuns(
             conflicts.push(
               makeConflict({
                 runId: id,
+                localState: "synced",
                 reason: "missing-base",
                 base: null,
                 local: validLocal,
@@ -1206,13 +1360,12 @@ export async function syncRuns(
       // Case 3: Explicitly enrolled locally, never created on server (`pending-create`).
       if (rec.state === "pending-create" && rec.localSnapshot) {
         if (!remoteMeta) {
-          const reqInfo = await ensurePendingRequest(
+          const reqInfo = await prepareLiveUploadRequest(
             db,
             accountId,
             id,
-            "create",
+            "pending-create",
             0,
-            rec.localSnapshot,
             signal,
           );
           if (!reqInfo) continue;
@@ -1222,7 +1375,7 @@ export async function syncRuns(
               accountId,
               id,
               {
-                run: reqInfo.request.run ?? rec.localSnapshot,
+                run: reqInfo.uploaded,
                 revision: 0,
                 requestId: reqInfo.request.requestId,
               },
@@ -1232,14 +1385,15 @@ export async function syncRuns(
               const live = await db.get(accountId, id);
               if (!isActivelyEnrolled(live)) return;
               const stale = live.localEditSeq !== reqInfo.editSeq;
-              const uploaded = reqInfo.request.run ?? rec.localSnapshot!;
+              const nextLocal =
+                stale && live.localSnapshot ? live.localSnapshot : deepClone(reqInfo.uploaded);
               await db.put({
                 ...live,
                 state: "synced",
                 serverRevision: putRes.revision,
-                baseSnapshot: deepClone(uploaded),
-                localSnapshot: stale ? live.localSnapshot : deepClone(uploaded),
-                dirty: stale,
+                baseSnapshot: deepClone(reqInfo.uploaded),
+                localSnapshot: nextLocal,
+                dirty: stale && !deepEqual(nextLocal, reqInfo.uploaded),
                 pendingRequest: null,
                 deletedAt: null,
                 updatedAt: Date.now(),
@@ -1258,13 +1412,17 @@ export async function syncRuns(
 
         if (remoteMeta.deletedAt !== null) {
           deleted.push(remoteMeta);
+          const live = await db.get(accountId, id);
+          if (!isActivelyEnrolled(live)) continue;
+          const liveLocal = live.localSnapshot as RunState;
           deletedConflictRunIds.add(id);
           conflicts.push(
             makeConflict({
               runId: id,
+              localState: live.state,
               reason: "deleted-remotely",
               base: null,
-              local: rec.localSnapshot,
+              local: liveLocal,
               remote: null,
               remoteRevision: remoteMeta.revision,
               deletedAt: remoteMeta.deletedAt,
@@ -1273,12 +1431,12 @@ export async function syncRuns(
                   path: "",
                   reason: "deleted-remotely",
                   base: null,
-                  local: rec.localSnapshot,
+                  local: liveLocal,
                   remote: null,
                   message: "A deleted cloud run with this ID already exists.",
                 },
               ],
-              localEditSeq: rec.localEditSeq,
+              localEditSeq: live.localEditSeq,
               remoteAcceptedHash: remoteMeta.acceptedHash,
             }),
           );
@@ -1324,6 +1482,7 @@ export async function syncRuns(
             conflicts.push(
               makeConflict({
                 runId: id,
+                localState: liveAfterCheck.state,
                 reason: "deleted-remotely",
                 base: liveAfterCheck.baseSnapshot,
                 local: liveAfterCheck.localSnapshot,
@@ -1382,6 +1541,7 @@ export async function syncRuns(
             conflicts.push(
               makeConflict({
                 runId: id,
+                localState: dirtyConflictRec.state,
                 reason: "deleted-remotely",
                 base: dirtyConflictRec.baseSnapshot,
                 local: dirtyConflictRec.localSnapshot,
@@ -1423,24 +1583,22 @@ export async function syncRuns(
 
         // Server at same revision, local has dirty edits -> push conditional PUT!
         if (remoteMeta.revision === rec.serverRevision && rec.dirty) {
-          const reqInfo = await ensurePendingRequest(
+          const reqInfo = await prepareLiveUploadRequest(
             db,
             accountId,
             id,
-            "update",
+            "synced",
             rec.serverRevision,
-            rec.localSnapshot,
             signal,
           );
           if (!reqInfo) continue;
 
           try {
-            const uploaded = reqInfo.request.run ?? rec.localSnapshot;
             const putRes = await apiPutRun(
               accountId,
               id,
               {
-                run: uploaded,
+                run: reqInfo.uploaded,
                 revision: rec.serverRevision,
                 requestId: reqInfo.request.requestId,
               },
@@ -1450,12 +1608,14 @@ export async function syncRuns(
               const live = await db.get(accountId, id);
               if (!isActivelyEnrolled(live)) return;
               const stale = live.localEditSeq !== reqInfo.editSeq;
+              const nextLocal =
+                stale && live.localSnapshot ? live.localSnapshot : deepClone(reqInfo.uploaded);
               await db.put({
                 ...live,
                 serverRevision: putRes.revision,
-                baseSnapshot: deepClone(uploaded),
-                localSnapshot: stale ? live.localSnapshot : deepClone(uploaded),
-                dirty: stale,
+                baseSnapshot: deepClone(reqInfo.uploaded),
+                localSnapshot: nextLocal,
+                dirty: stale && !deepEqual(nextLocal, reqInfo.uploaded),
                 pendingRequest: null,
                 deletedAt: null,
                 acceptedHash: remoteMeta.acceptedHash,
@@ -1471,36 +1631,41 @@ export async function syncRuns(
               continue;
             }
             if (err instanceof SyncHttpError && (err.status === 404 || err.status === 410)) {
-              deletedConflictRunIds.add(id);
-              deleted.push({
-                id,
-                revision: err.revision ?? rec.serverRevision,
-                deletedAt: err.deletedAt ?? null,
-                acceptedHash: remoteMeta.acceptedHash,
-              });
-              conflicts.push(
-                makeConflict({
-                  runId: id,
-                  reason: "deleted-remotely",
-                  base: rec.baseSnapshot,
-                  local: rec.localSnapshot,
-                  remote: null,
-                  remoteRevision: err.revision ?? null,
+              const live = await db.get(accountId, id);
+              if (isActivelyEnrolled(live)) {
+                const liveLocal = live.localSnapshot as RunState;
+                deletedConflictRunIds.add(id);
+                deleted.push({
+                  id,
+                  revision: err.revision ?? live.serverRevision,
                   deletedAt: err.deletedAt ?? null,
-                  fields: [
-                    {
-                      path: "",
-                      reason: "deleted-remotely",
-                      base: rec.baseSnapshot,
-                      local: rec.localSnapshot,
-                      remote: null,
-                      message: "Run was deleted on the server while uploading local edits.",
-                    },
-                  ],
-                  localEditSeq: rec.localEditSeq,
-                  remoteAcceptedHash: remoteMeta.acceptedHash,
-                }),
-              );
+                  acceptedHash: remoteMeta.acceptedHash,
+                });
+                conflicts.push(
+                  makeConflict({
+                    runId: id,
+                    localState: live.state,
+                    reason: "deleted-remotely",
+                    base: live.baseSnapshot,
+                    local: liveLocal,
+                    remote: null,
+                    remoteRevision: err.revision ?? null,
+                    deletedAt: err.deletedAt ?? null,
+                    fields: [
+                      {
+                        path: "",
+                        reason: "deleted-remotely",
+                        base: live.baseSnapshot,
+                        local: liveLocal,
+                        remote: null,
+                        message: "Run was deleted on the server while uploading local edits.",
+                      },
+                    ],
+                    localEditSeq: live.localEditSeq,
+                    remoteAcceptedHash: remoteMeta.acceptedHash,
+                  }),
+                );
+              }
               continue;
             }
             throw err;
@@ -1586,6 +1751,7 @@ export async function syncRuns(
             conflicts.push(
               makeConflict({
                 runId: id,
+                localState: rec.state,
                 reason: "deleted-locally-edited-remotely",
                 base: rec.baseSnapshot,
                 local: rec.localSnapshot,
@@ -1656,16 +1822,55 @@ export async function syncRuns(
       }
     }
 
-    // 3. Collect updated actively enrolled runs ONLY.
-    const finalRecords = await withAccountDbLock(accountId, signal, () =>
-      db.getAllForAccount(accountId),
-    );
+    // Deletions can conflict at the same revision as the last shared snapshot.
+    // Remember the remote under review separately, including a purged remote.
+    const finalRecords = await withAccountDbLock(accountId, signal, async () => {
+      const records = await db.getAllForAccount(accountId);
+      const byId = new Map(conflicts.map(c => [c.runId, c]));
+      const changed: SyncedRunRecord[] = [];
+      for (const record of records) {
+        const conflict = byId.get(record.runId);
+        const revision = conflict ? conflict.remoteRevision ?? "missing" : null;
+        if ((record.conflictRemoteRevision ?? null) !== revision) {
+          changed.push({ ...record, conflictRemoteRevision: revision });
+        }
+      }
+      if (changed.length) await db.putMany(changed);
+      return records;
+    });
     const updatedRuns = finalRecords
       .filter((r) => isActivelyEnrolled(r) && !deletedConflictRunIds.has(r.runId))
       .map((r) => deepClone(r.localSnapshot as RunState));
 
     return { runs: updatedRuns, conflicts, deleted };
   });
+}
+
+function isConflictStale(live: SyncedRunRecord | null, conflict: Conflict): boolean {
+  return !live || live.state !== conflict.localState ||
+    (live.state === "deleted" && live.pendingRequest?.op !== "delete") ||
+    !deepEqual(live.localSnapshot, conflict.local) ||
+    live.conflictRemoteRevision !== (conflict.remoteRevision ?? "missing");
+}
+
+function staleResolveResult(live: SyncedRunRecord | null): ResolveConflictResult {
+  return { status: "stale", run: isActivelyEnrolled(live) ? live.localSnapshot : null };
+}
+
+/** Filter displayed conflicts down to those whose stored record still matches. */
+export async function filterLiveConflicts(
+  accountId: string,
+  conflicts: readonly Conflict[],
+): Promise<Conflict[]> {
+  if (conflicts.length === 0) return [];
+  assertAccountId(accountId);
+  const db = getDb();
+  const kept: Conflict[] = [];
+  for (const conflict of conflicts) {
+    const live = await db.get(accountId, conflict.runId);
+    if (!isConflictStale(live, conflict)) kept.push(conflict);
+  }
+  return kept;
 }
 
 /**
@@ -1687,6 +1892,19 @@ export async function resolveConflict(
     throwIfAborted(signal);
     const id = conflict.runId;
 
+    const initial = await withAccountDbLock(accountId, signal, () => db.get(accountId, id));
+    if (isConflictStale(initial, conflict)) return staleResolveResult(initial);
+
+    // A re-prompt replaces the remote under review. Invalidate the previous dialog
+    // without touching an edit made while the response was in flight.
+    const refreshConflict = (params: Omit<Conflict, "id" | "localState">) =>
+      withAccountDbLock(accountId, signal, async (): Promise<ResolveConflictResult> => {
+        const live = await db.get(accountId, id);
+        if (!live || isConflictStale(live, conflict)) return staleResolveResult(live);
+        await db.put({ ...live, conflictRemoteRevision: params.remoteRevision ?? "missing" });
+        return { status: "conflict", conflict: makeConflict({ ...params, localState: live.state }) };
+      });
+
     // Helper to build a fresh copy run with a new unique ID (never auto-enrolled).
     const buildCopyRun = (source: RunState): RunState => ({
       ...deepClone(source),
@@ -1696,68 +1914,42 @@ export async function resolveConflict(
 
     // Special case: conflict against a run deleted/purged remotely.
     if (conflict.reason === "deleted-remotely") {
+      if (choice === "remote" || choice === "copy") {
+        return withAccountDbLock(accountId, signal, async () => {
+          const cur = await db.get(accountId, id);
+          if (isConflictStale(cur, conflict)) return staleResolveResult(cur);
+          const curLocal = cur?.localSnapshot ?? conflict.local;
+          const copyRun = choice === "copy" ? buildCopyRun(curLocal) : undefined;
+          if (conflict.deletedAt !== null && conflict.remoteRevision !== null) {
+            await db.put({
+              accountId,
+              runId: id,
+              state: "deleted",
+              serverRevision: conflict.remoteRevision,
+              baseSnapshot: cur?.baseSnapshot ?? conflict.base,
+              localSnapshot: curLocal,
+              dirty: false,
+              localEditSeq: (cur?.localEditSeq ?? conflict.localEditSeq) + 1,
+              pendingRequest: null,
+              deletedAt: conflict.deletedAt,
+              acceptedHash: conflict.remoteAcceptedHash,
+              updatedAt: Date.now(),
+            });
+          } else {
+            await db.delete(accountId, id);
+          }
+          return {
+            status: "resolved",
+            run: null,
+            ...(copyRun ? { copyRun } : {}),
+            revision: conflict.remoteRevision,
+            deleted: true,
+          };
+        });
+      }
+
       const live = await db.get(accountId, id);
       const latestLocal = live?.localSnapshot ?? conflict.local;
-
-      if (choice === "remote") {
-        await withAccountDbLock(accountId, signal, async () => {
-          if (conflict.deletedAt !== null && conflict.remoteRevision !== null) {
-            await db.put({
-              accountId,
-              runId: id,
-              state: "deleted",
-              serverRevision: conflict.remoteRevision,
-              baseSnapshot: live?.baseSnapshot ?? conflict.base,
-              localSnapshot: latestLocal,
-              dirty: false,
-              localEditSeq: (live?.localEditSeq ?? conflict.localEditSeq) + 1,
-              pendingRequest: null,
-              deletedAt: conflict.deletedAt,
-              acceptedHash: conflict.remoteAcceptedHash,
-              updatedAt: Date.now(),
-            });
-          } else {
-            await db.delete(accountId, id);
-          }
-        });
-        return {
-          status: "resolved",
-          run: null,
-          revision: conflict.remoteRevision,
-          deleted: true,
-        };
-      }
-
-      if (choice === "copy") {
-        const copyRun = buildCopyRun(latestLocal);
-        await withAccountDbLock(accountId, signal, async () => {
-          if (conflict.deletedAt !== null && conflict.remoteRevision !== null) {
-            await db.put({
-              accountId,
-              runId: id,
-              state: "deleted",
-              serverRevision: conflict.remoteRevision,
-              baseSnapshot: live?.baseSnapshot ?? conflict.base,
-              localSnapshot: latestLocal,
-              dirty: false,
-              localEditSeq: (live?.localEditSeq ?? conflict.localEditSeq) + 1,
-              pendingRequest: null,
-              deletedAt: conflict.deletedAt,
-              acceptedHash: conflict.remoteAcceptedHash,
-              updatedAt: Date.now(),
-            });
-          } else {
-            await db.delete(accountId, id);
-          }
-        });
-        return {
-          status: "resolved",
-          run: null,
-          copyRun,
-          revision: conflict.remoteRevision,
-          deleted: true,
-        };
-      }
 
       // choice === "local" on deleted-remotely:
       if (conflict.deletedAt === null || conflict.remoteRevision === null) {
@@ -1778,30 +1970,27 @@ export async function resolveConflict(
         restoredRev = restoreRes.revision;
       } catch (err) {
         if (err instanceof SyncHttpError && (err.status === 404 || err.status === 410)) {
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: "deleted-remotely",
-              base: conflict.base,
-              local: latestLocal,
-              remote: null,
-              remoteRevision: null,
-              deletedAt: null,
-              fields: [
-                {
-                  path: "",
-                  reason: "deleted-remotely",
-                  base: conflict.base,
-                  local: latestLocal,
-                  remote: null,
-                  message: "The deleted run expired before it could be restored.",
-                },
-              ],
-              localEditSeq: live?.localEditSeq ?? conflict.localEditSeq,
-              remoteAcceptedHash: null,
-            }),
-          };
+          return refreshConflict({
+            runId: id,
+            reason: "deleted-remotely",
+            base: conflict.base,
+            local: latestLocal,
+            remote: null,
+            remoteRevision: null,
+            deletedAt: null,
+            fields: [
+              {
+                path: "",
+                reason: "deleted-remotely",
+                base: conflict.base,
+                local: latestLocal,
+                remote: null,
+                message: "The deleted run expired before it could be restored.",
+              },
+            ],
+            localEditSeq: live?.localEditSeq ?? conflict.localEditSeq,
+            remoteAcceptedHash: null,
+          });
         }
         throw err;
       }
@@ -1872,30 +2061,27 @@ export async function resolveConflict(
       } catch (err) {
         if (err instanceof SyncHttpError && err.status === 409) {
           const latestRemote = await apiGetRun(accountId, id, signal);
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: "deleted-locally-edited-remotely",
-              base: conflict.base,
-              local: conflict.local,
-              remote: latestRemote.run,
-              remoteRevision: latestRemote.revision,
-              deletedAt: null,
-              fields: [
-                {
-                  path: "",
-                  reason: "deleted-locally-edited-remotely",
-                  base: conflict.base,
-                  local: conflict.local,
-                  remote: latestRemote.run,
-                  message: "The server run was updated again while you were reviewing deletion.",
-                },
-              ],
-              localEditSeq: conflict.localEditSeq,
-              remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
-            }),
-          };
+          return refreshConflict({
+            runId: id,
+            reason: "deleted-locally-edited-remotely",
+            base: conflict.base,
+            local: conflict.local,
+            remote: latestRemote.run,
+            remoteRevision: latestRemote.revision,
+            deletedAt: null,
+            fields: [
+              {
+                path: "",
+                reason: "deleted-locally-edited-remotely",
+                base: conflict.base,
+                local: conflict.local,
+                remote: latestRemote.run,
+                message: "The server run was updated again while you were reviewing deletion.",
+              },
+            ],
+            localEditSeq: conflict.localEditSeq,
+            remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
+          });
         }
         throw err;
       }
@@ -1958,30 +2144,27 @@ export async function resolveConflict(
             latestRemote = await apiGetRun(accountId, id, signal);
           } catch (getErr) {
             if (getErr instanceof SyncHttpError && (getErr.status === 404 || getErr.status === 410)) {
-              return {
-                status: "conflict",
-                conflict: makeConflict({
-                  runId: id,
-                  reason: "deleted-remotely",
-                  base: conflict.base,
-                  local: localRun,
-                  remote: null,
-                  remoteRevision: getErr.revision ?? null,
-                  deletedAt: getErr.deletedAt ?? null,
-                  fields: [
-                    {
-                      path: "",
-                      reason: "deleted-remotely",
-                      base: conflict.base,
-                      local: localRun,
-                      remote: null,
-                      message: "Run was deleted on the server during conflict review.",
-                    },
-                  ],
-                  localEditSeq: startSeq,
-                  remoteAcceptedHash: null,
-                }),
-              };
+              return refreshConflict({
+                runId: id,
+                reason: "deleted-remotely",
+                base: conflict.base,
+                local: localRun,
+                remote: null,
+                remoteRevision: getErr.revision ?? null,
+                deletedAt: getErr.deletedAt ?? null,
+                fields: [
+                  {
+                    path: "",
+                    reason: "deleted-remotely",
+                    base: conflict.base,
+                    local: localRun,
+                    remote: null,
+                    message: "Run was deleted on the server during conflict review.",
+                  },
+                ],
+                localEditSeq: startSeq,
+                remoteAcceptedHash: null,
+              });
             }
             throw getErr;
           }
@@ -2051,47 +2234,41 @@ export async function resolveConflict(
           }
 
           // Still conflicts against newer server revision -> return refreshed conflict!
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: remerge.reason,
-              base: conflict.base,
-              local: localRun,
-              remote: latestRemote.run,
-              remoteRevision: latestRemote.revision,
-              deletedAt: null,
-              fields: remerge.conflicts,
-              localEditSeq: startSeq,
-              remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
-            }),
-          };
+          return refreshConflict({
+            runId: id,
+            reason: remerge.reason,
+            base: conflict.base,
+            local: localRun,
+            remote: latestRemote.run,
+            remoteRevision: latestRemote.revision,
+            deletedAt: null,
+            fields: remerge.conflicts,
+            localEditSeq: startSeq,
+            remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
+          });
         }
         if (err instanceof SyncHttpError && (err.status === 404 || err.status === 410)) {
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: "deleted-remotely",
-              base: conflict.base,
-              local: localRun,
-              remote: null,
-              remoteRevision: err.revision ?? null,
-              deletedAt: err.deletedAt ?? null,
-              fields: [
-                {
-                  path: "",
-                  reason: "deleted-remotely",
-                  base: conflict.base,
-                  local: localRun,
-                  remote: null,
-                  message: "Run was deleted on the server during conflict review.",
-                },
-              ],
-              localEditSeq: startSeq,
-              remoteAcceptedHash: null,
-            }),
-          };
+          return refreshConflict({
+            runId: id,
+            reason: "deleted-remotely",
+            base: conflict.base,
+            local: localRun,
+            remote: null,
+            remoteRevision: err.revision ?? null,
+            deletedAt: err.deletedAt ?? null,
+            fields: [
+              {
+                path: "",
+                reason: "deleted-remotely",
+                base: conflict.base,
+                local: localRun,
+                remote: null,
+                message: "Run was deleted on the server during conflict review.",
+              },
+            ],
+            localEditSeq: startSeq,
+            remoteAcceptedHash: null,
+          });
         }
         throw err;
       }
@@ -2107,40 +2284,41 @@ export async function resolveConflict(
         const live = await db.get(accountId, id);
         const latestLocal = live?.localSnapshot ?? conflict.local;
         if (choice === "copy") {
-          const copyRun = buildCopyRun(latestLocal);
-          await withAccountDbLock(accountId, signal, () => db.delete(accountId, id));
-          return {
-            status: "resolved",
-            run: null,
-            copyRun,
-            revision: err.revision ?? null,
-            deleted: true,
-          };
+          return withAccountDbLock(accountId, signal, async () => {
+            const cur = await db.get(accountId, id);
+            if (isConflictStale(cur, conflict)) return staleResolveResult(cur);
+            const copyRun = buildCopyRun(cur?.localSnapshot ?? conflict.local);
+            await db.delete(accountId, id);
+            return {
+              status: "resolved",
+              run: null,
+              copyRun,
+              revision: err.revision ?? null,
+              deleted: true,
+            };
+          });
         }
-        return {
-          status: "conflict",
-          conflict: makeConflict({
-            runId: id,
-            reason: "deleted-remotely",
-            base: conflict.base,
-            local: latestLocal,
-            remote: null,
-            remoteRevision: err.revision ?? null,
-            deletedAt: err.deletedAt ?? null,
-            fields: [
-              {
-                path: "",
-                reason: "deleted-remotely",
-                base: conflict.base,
-                local: latestLocal,
-                remote: null,
-                message: "Run was deleted on the server during conflict review.",
-              },
-            ],
-            localEditSeq: live?.localEditSeq ?? conflict.localEditSeq,
-            remoteAcceptedHash: null,
-          }),
-        };
+        return refreshConflict({
+          runId: id,
+          reason: "deleted-remotely",
+          base: conflict.base,
+          local: latestLocal,
+          remote: null,
+          remoteRevision: err.revision ?? null,
+          deletedAt: err.deletedAt ?? null,
+          fields: [
+            {
+              path: "",
+              reason: "deleted-remotely",
+              base: conflict.base,
+              local: latestLocal,
+              remote: null,
+              message: "Run was deleted on the server during conflict review.",
+            },
+          ],
+          localEditSeq: live?.localEditSeq ?? conflict.localEditSeq,
+          remoteAcceptedHash: null,
+        });
       }
       throw err;
     }
@@ -2158,48 +2336,24 @@ export async function resolveConflict(
       ) {
         const remerge = mergeRun(conflict.base, latestLocal, latestRemote.run);
         if (remerge.status === "conflict") {
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: remerge.reason,
-              base: conflict.base,
-              local: latestLocal,
-              remote: latestRemote.run,
-              remoteRevision: latestRemote.revision,
-              deletedAt: null,
-              fields: remerge.conflicts,
-              localEditSeq: latestSeq,
-              remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
-            }),
-          };
+          return refreshConflict({
+            runId: id,
+            reason: remerge.reason,
+            base: conflict.base,
+            local: latestLocal,
+            remote: latestRemote.run,
+            remoteRevision: latestRemote.revision,
+            deletedAt: null,
+            fields: remerge.conflicts,
+            localEditSeq: latestSeq,
+            remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
+          });
         }
       }
 
-      // Guard against newer local edits made while the review dialog was open.
-      if (latestSeq > conflict.localEditSeq && !deepEqual(latestLocal, conflict.local)) {
-        const remerge = mergeRun(conflict.base, latestLocal, latestRemote.run);
-        if (remerge.status === "conflict") {
-          return {
-            status: "conflict",
-            conflict: makeConflict({
-              runId: id,
-              reason: remerge.reason,
-              base: conflict.base,
-              local: latestLocal,
-              remote: latestRemote.run,
-              remoteRevision: latestRemote.revision,
-              deletedAt: null,
-              fields: remerge.conflicts,
-              localEditSeq: latestSeq,
-              remoteAcceptedHash: latestRemote.acceptedHash ?? conflict.remoteAcceptedHash,
-            }),
-          };
-        }
-      }
-
-      await withAccountDbLock(accountId, signal, async () => {
+      return withAccountDbLock(accountId, signal, async () => {
         const cur = await db.get(accountId, id);
+        if (isConflictStale(cur, conflict)) return staleResolveResult(cur);
         await db.put({
           accountId,
           runId: id,
@@ -2215,19 +2369,19 @@ export async function resolveConflict(
           conflictRemoteRevision: null,
           updatedAt: Date.now(),
         });
+        return {
+          status: "resolved",
+          run: deepClone(latestRemote!.run),
+          revision: latestRemote!.revision,
+        };
       });
-
-      return {
-        status: "resolved",
-        run: deepClone(latestRemote.run),
-        revision: latestRemote.revision,
-      };
     }
 
     // choice === "copy": preserve all local work in a fresh local run, adopt latest remote for the synced slot.
-    const copyRun = buildCopyRun(latestLocal);
-    await withAccountDbLock(accountId, signal, async () => {
+    return withAccountDbLock(accountId, signal, async () => {
       const cur = await db.get(accountId, id);
+      if (isConflictStale(cur, conflict)) return staleResolveResult(cur);
+      const copyRun = buildCopyRun(cur?.localSnapshot ?? conflict.local);
       await db.put({
         accountId,
         runId: id,
@@ -2243,14 +2397,13 @@ export async function resolveConflict(
         conflictRemoteRevision: null,
         updatedAt: Date.now(),
       });
+      return {
+        status: "resolved",
+        run: deepClone(latestRemote!.run),
+        copyRun,
+        revision: latestRemote!.revision,
+      };
     });
-
-    return {
-      status: "resolved",
-      run: deepClone(latestRemote.run),
-      copyRun,
-      revision: latestRemote.revision,
-    };
   });
 }
 

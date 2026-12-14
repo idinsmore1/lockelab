@@ -9,6 +9,8 @@ export function parseGenderByte(byte: number | undefined): PlayerGender | undefi
 
 export type SupportedSaveGeneration = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
+export type Gen67Variant = "xy" | "oras" | "sm" | "usum";
+
 export type SaveLocationTable =
   | "none" | "gen2" | "gen3" | "gen4" | "gen5" | "gen6" | "gen7" | "gen8swsh" | "gen8bdsp" | "gen9";
 
@@ -39,8 +41,35 @@ export interface ParsedSaveBox {
   name: string;
 }
 
+export type NonVanillaSaveSlotReason = "invalid-checksum" | "unsupported-species";
+
+export interface NonVanillaSaveSlot {
+  isParty: boolean;
+  partySlot?: number;
+  boxIndex?: number;
+  boxSlot?: number;
+  reason: NonVanillaSaveSlotReason;
+  /** Raw internal species ID when `reason === "unsupported-species"`. */
+  rawId?: number;
+  /** Decoded nickname when the slot framing/checksum was readable. */
+  nickname?: string;
+}
+
+export interface NonVanillaSaveLayout {
+  /** Short, specific summary explaining why editing is disabled for this save. */
+  reason: string;
+  /** True when evidence includes an out-of-range species, move, or item ID. */
+  hasOutOfRangeIds: boolean;
+  /** Distinct structural or data anomalies detected while parsing the save. */
+  signals: string[];
+  /** Occupied party/box slots that could not be represented in party/boxes. */
+  unrepresentedSlots: NonVanillaSaveSlot[];
+}
+
 export interface ParsedSaveFile {
   generation: SupportedSaveGeneration;
+  /** Detected 3DS save layout variant when `generation` is 6 or 7. */
+  gen67Variant?: Gen67Variant;
   gameHint: string;
   gameHintLabel: string;
   locationTable?: SaveLocationTable;
@@ -57,6 +86,17 @@ export interface ParsedSaveFile {
   playtimeSeconds?: number | null;
   /** True when all PC boxes in the save were readable; false for partial or unverified PC reads. */
   pcBoxesComplete?: boolean;
+  /**
+   * Populated when raw save bytes contain structures or Pokémon outside the vanilla layout
+   * (e.g. expanded species/moves/items, failing Pokémon checksums, or non-zero sector padding).
+   * Forces read-only mode in the Save Editor regardless of the active run's game.
+   */
+  nonVanillaLayout?: NonVanillaSaveLayout;
+  /**
+   * Total occupied party + box Pokémon slots observed in raw save bytes (including Eggs and any
+   * slots that could not be represented under vanilla rules), when counted by the parser.
+   */
+  occupiedPokemonSlots?: number;
   party: ParsedSavePokemon[];
   boxes: ParsedSavePokemon[];
   boxMeta: ParsedSaveBox[];

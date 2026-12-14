@@ -29,6 +29,8 @@ export interface SyncedRunRecord {
   accountId: string;
   runId: string;
   state: SyncedRunLifecycleState;
+  /** Original account run for a conflict copy, used to recognize identical save retries. */
+  displacedFrom?: string;
   /** Last server revision known for this run (0 if never created remotely). */
   serverRevision: number;
   /** Last shared snapshot agreed upon with the server (3-way merge base). */
@@ -46,7 +48,7 @@ export interface SyncedRunRecord {
   /** Remote accepted save hash from server metadata, if present. */
   acceptedHash: string | null;
   /** Last server revision that produced an unresolved conflict, if any. */
-  conflictRemoteRevision?: number | null;
+  conflictRemoteRevision?: number | "missing" | null;
   /** Epoch milliseconds of the last local record update. */
   updatedAt: number;
 }
@@ -201,8 +203,12 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
       const db = await getDb();
       const tx = db.transaction(RUN_RECORDS_STORE, "readwrite");
       const store = tx.objectStore(RUN_RECORDS_STORE);
-      for (const record of records) {
-        store.put(cloneRecord(record));
+      try {
+        for (const record of records) store.put(cloneRecord(record));
+      } catch (error) {
+        // Synchronous put errors do not automatically roll back earlier requests.
+        tx.abort();
+        throw error;
       }
       await transactionDone(tx);
     },

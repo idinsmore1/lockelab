@@ -104,11 +104,17 @@ function makeGen4PlatinumDsv(options?: { lateGameEntropy?: boolean; bagSalt?: nu
     bytes[0x0640] = options.bagSalt & 0xff;
   }
 
-  const genCrc = crc16Ccitt(bytes, 0, 0xcf2c - 20);
-  view.setUint16(0xcf2c - 2, genCrc, true);
+  const genFooter = 0xcf2c - 20;
+  view.setUint32(genFooter + 0x08, 0xcf2c, true);
+  view.setUint32(genFooter + 0x0c, 0x20060623, true);
+  view.setUint8(genFooter + 0x10, 0);
+  view.setUint16(genFooter + 0x12, crc16Ccitt(bytes, 0, genFooter), true);
   const storageOff = 0xcf2c;
-  const storCrc = crc16Ccitt(bytes, storageOff, 0x121e4 - 20);
-  view.setUint16(storageOff + 0x121e4 - 2, storCrc, true);
+  const storFooter = storageOff + 0x121e4 - 20;
+  view.setUint32(storFooter + 0x08, 0x121e4, true);
+  view.setUint32(storFooter + 0x0c, 0x20060623, true);
+  view.setUint8(storFooter + 0x10, 1);
+  view.setUint16(storFooter + 0x12, crc16Ccitt(bytes, storageOff, 0x121e4 - 20), true);
 
   for (let i = 0x80000; i < bytes.length - 16; i += 1) {
     bytes[i] = (i * 3 + 1) & 0xff;
@@ -124,6 +130,13 @@ function makeGen5Black2Sav(): Uint8Array {
   view.setUint32(0x18e00 + 0x04, 0, true);
   const partyCrc = crc16Ccitt(bytes, 0x18e00, 0x534);
   view.setUint16(0x18e00 + 0x534 + 2, partyCrc, true);
+  view.setUint16(0x25f00 + 26 * 2, partyCrc, true);
+  const trainerCrc = crc16Ccitt(bytes, 0x19400, 0x00b0);
+  view.setUint16(0x19400 + 0x00b0 + 2, trainerCrc, true);
+  view.setUint16(0x25f00 + 27 * 2, trainerCrc, true);
+  view.setUint32(0x25f94 + 0x00, 1, true); // save_count
+  view.setUint32(0x25f94 + 0x04, 0x25fa4, true); // B2W2 data_size
+  view.setUint32(0x25f94 + 0x08, 0x31053527, true); // SAVE_MAGIC
   const infoCrc = crc16Ccitt(bytes, 0x25f00, 0x94);
   view.setUint16(0x25f00 + 0x94 + 0x0e, infoCrc, true);
   return bytes;

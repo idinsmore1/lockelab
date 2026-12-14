@@ -182,7 +182,7 @@ describe("SaveMonitorBar and picker guide UI", () => {
           onPickNativeCandidate={vi.fn(async () => null)}
           onDropSaveCandidate={vi.fn(async () => null)}
           onReadLinkedFile={vi.fn(async () => null)}
-          onWriteLinkedFile={vi.fn(async () => false)}
+          onWriteLinkedFile={vi.fn(async () => ({ ok: false as const, reason: "no-handle" as const }))}
           onCommitEditorSave={noop}
           onOpenTab={noop}
         />

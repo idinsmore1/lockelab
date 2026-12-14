@@ -38,10 +38,11 @@ export function inspectSaveBufferForEditor(
   fileName: string,
   ctx?: SaveWriteContext,
 ): SaveEditorSnapshot {
-  const rawBytes = input instanceof Uint8Array ? input.slice() : new Uint8Array(input.slice(0));
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const rawBytes = new Uint8Array(input instanceof Uint8Array ? input : input.slice(0));
   const parsed = parseSaveBuffer(toExactArrayBuffer(rawBytes), fileName);
   const { payload, footer } = splitEmulatorFooter(rawBytes);
-  const readOnlyReason = isRomHackWriteGuarded(parsed.generation, ctx);
+  const readOnlyReason = isRomHackWriteGuarded(parsed, ctx);
   const writable = readOnlyReason === null;
 
   let details: Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer">;
@@ -102,7 +103,7 @@ export function applySaveEdits(
 ): SaveWriteResult {
   const guardReason = !snapshot.writable
     ? (snapshot.readOnlyReason ?? "This save file is locked to read-only mode.")
-    : isRomHackWriteGuarded(snapshot.parsed.generation, ctx);
+    : isRomHackWriteGuarded(snapshot.parsed, ctx);
   if (guardReason) {
     throw new SaveParseError(guardReason);
   }
@@ -141,6 +142,21 @@ export function applySaveEdits(
 
   const reparsed = parseSaveBuffer(toExactArrayBuffer(fullBytes), snapshot.parsed.fileName);
 
+  if (reparsed.nonVanillaLayout) {
+    throw new SaveParseError(
+      `Save integrity check failed: patched save contains data LockeLab cannot verify (${reparsed.nonVanillaLayout.reason}). Write aborted to protect your save.`,
+    );
+  }
+  if (
+    snapshot.parsed.occupiedPokemonSlots !== undefined &&
+    reparsed.occupiedPokemonSlots !== undefined &&
+    reparsed.occupiedPokemonSlots !== snapshot.parsed.occupiedPokemonSlots
+  ) {
+    throw new SaveParseError(
+      `Save integrity check failed: expected ${snapshot.parsed.occupiedPokemonSlots} occupied Pokémon slots after patching, but re-parse found ${reparsed.occupiedPokemonSlots}. Write aborted to protect your save.`,
+    );
+  }
+
   const originalTotalMons = snapshot.parsed.party.length + snapshot.parsed.boxes.length;
   const reparsedTotalMons = reparsed.party.length + reparsed.boxes.length;
   if (reparsedTotalMons !== originalTotalMons) {
@@ -156,6 +172,7 @@ export function applySaveEdits(
 
   return {
     bytes: fullBytes,
+    unsignedGen7Copy: gen === 7,
     reparsed,
     checksums: patched.checksums,
     identityRemap: patched.identityRemap,
@@ -168,6 +185,9 @@ export function syncEditedSaveToRun(
   bundle: GameBundle,
   options?: Partial<SaveSyncOptions>,
 ): { updatedRun: RunState; plan: SaveSyncPlan; baseRun: RunState } {
+  if (writeResult.unsignedGen7Copy !== false) {
+    throw new SaveParseError("An unsigned Gen 7 copy cannot be synced to a run.");
+  }
   const remapEntries = Object.entries(writeResult.identityRemap);
   let baseRun = run;
   if (remapEntries.length > 0) {

@@ -7,21 +7,30 @@ import {
   unshuffleBlocks,
 } from "./crypto";
 import {
+  aggregateBagItems,
+  applySingleStackDuplicateGuards,
+  collectRequestedBagTotals,
   computeGen3PlusPartyStats,
   encodeGen3String,
+  encodeTrainerName,
   expForLevel,
+  findSingleStackDuplicateReason,
+  getBagPocketStackRule,
   getItemIdToSlugMap,
   isPidShiny,
   makeSlotKey,
   packIvWord,
+  rebuildPocketSlots,
   solvePidForNatureAndShiny,
   toHex16,
+  type BagStackRuleVariant,
+  type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
+  BagItemSaveEdit,
   EditableSavePokemon,
   PokemonSaveEdit,
   PokemonSlotTarget,
-  SaveBagItemEntry,
   SaveBagPocket,
   SaveBagSnapshot,
   SaveChecksumChange,
@@ -30,7 +39,7 @@ import type {
   SaveTrainerSnapshot,
   SaveWriteContext,
 } from "./editorTypes";
-import { detectGen3Variant, gen3LargeBlockByteOffset } from "./gen3";
+import { detectGen3Variant, gen3LargeBlockByteOffset, isEmptyGen3PokemonSlot } from "./gen3";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -56,12 +65,17 @@ const SECTION_DATA_LENGTHS = [
 
 type Gen3Variant = "rs" | "emerald" | "frlg";
 
+function gen3StackRuleVariant(variant: Gen3Variant): BagStackRuleVariant {
+  if (variant === "rs") return "gen3-rs";
+  if (variant === "emerald") return "gen3-emerald";
+  return "gen3-frlg";
+}
+
 interface Gen3PocketDef {
   id: string;
   label: string;
   offset: number;
   capacity: number;
-  maxQty: number;
 }
 
 interface Gen3VariantConfig {
@@ -83,10 +97,10 @@ const VARIANT_CONFIG: Record<Gen3Variant, Gen3VariantConfig> = {
     flags: 0x1220,
     badgeFlag: 0x807,
     pockets: [
-      { id: "items", label: "Items", offset: 0x0560, capacity: 20, maxQty: 99 },
-      { id: "balls", label: "Poké Balls", offset: 0x0600, capacity: 16, maxQty: 99 },
-      { id: "tms", label: "TMs & HMs", offset: 0x0640, capacity: 64, maxQty: 99 },
-      { id: "berries", label: "Berries", offset: 0x0740, capacity: 46, maxQty: 999 },
+      { id: "items", label: "Items", offset: 0x0560, capacity: 20 },
+      { id: "balls", label: "Poké Balls", offset: 0x0600, capacity: 16 },
+      { id: "tms", label: "TMs & HMs", offset: 0x0640, capacity: 64 },
+      { id: "berries", label: "Berries", offset: 0x0740, capacity: 46 },
     ],
   },
   emerald: {
@@ -97,10 +111,10 @@ const VARIANT_CONFIG: Record<Gen3Variant, Gen3VariantConfig> = {
     flags: 0x1270,
     badgeFlag: 0x867,
     pockets: [
-      { id: "items", label: "Items", offset: 0x0560, capacity: 30, maxQty: 99 },
-      { id: "balls", label: "Poké Balls", offset: 0x0650, capacity: 16, maxQty: 99 },
-      { id: "tms", label: "TMs & HMs", offset: 0x0690, capacity: 64, maxQty: 99 },
-      { id: "berries", label: "Berries", offset: 0x0790, capacity: 46, maxQty: 999 },
+      { id: "items", label: "Items", offset: 0x0560, capacity: 30 },
+      { id: "balls", label: "Poké Balls", offset: 0x0650, capacity: 16 },
+      { id: "tms", label: "TMs & HMs", offset: 0x0690, capacity: 64 },
+      { id: "berries", label: "Berries", offset: 0x0790, capacity: 46 },
     ],
   },
   frlg: {
@@ -111,10 +125,10 @@ const VARIANT_CONFIG: Record<Gen3Variant, Gen3VariantConfig> = {
     flags: 0x0ee0,
     badgeFlag: 0x820,
     pockets: [
-      { id: "items", label: "Items", offset: 0x0310, capacity: 42, maxQty: 999 },
-      { id: "balls", label: "Poké Balls", offset: 0x0430, capacity: 13, maxQty: 999 },
-      { id: "tms", label: "TMs & HMs", offset: 0x0464, capacity: 58, maxQty: 999 },
-      { id: "berries", label: "Berries", offset: 0x054c, capacity: 43, maxQty: 999 },
+      { id: "items", label: "Items", offset: 0x0310, capacity: 42 },
+      { id: "balls", label: "Poké Balls", offset: 0x0430, capacity: 13 },
+      { id: "tms", label: "TMs & HMs", offset: 0x0464, capacity: 58 },
+      { id: "berries", label: "Berries", offset: 0x054c, capacity: 43 },
     ],
   },
 };
@@ -237,8 +251,7 @@ function boxSlotOffset(boxIndex: number, boxSlot: number): number {
 }
 
 function isBlankGen3Slot(bytes: Uint8Array, offset: number): boolean {
-  const view = new DataView(bytes.buffer, bytes.byteOffset + offset, 80);
-  return view.getUint32(0x00, true) === 0 && view.getUint32(0x04, true) === 0;
+  return isEmptyGen3PokemonSlot(bytes, offset);
 }
 
 function inspectSingleGen3Pokemon(
@@ -272,40 +285,64 @@ function inspectSingleGen3Pokemon(
   };
 }
 
+interface ReadGen3PocketResult {
+  slots: RawBagSlotEntry[];
+  readOnlyReason?: string;
+}
+
+function readRawGen3PocketSlots(
+  view: DataView,
+  layout: ResolvedGen3Layout,
+  def: Gen3PocketDef,
+): ReadGen3PocketResult | null {
+  const slots: RawBagSlotEntry[] = [];
+  let readOnlyReason: string | undefined;
+  for (let slotIndex = 0; slotIndex < def.capacity; slotIndex += 1) {
+    const slotOff = layout.sec1 + def.offset + slotIndex * 4;
+    const itemId = view.getUint16(slotOff, true);
+    if (itemId === 0) continue;
+    const count = (view.getUint16(slotOff + 2, true) ^ layout.secKey16) & 0xffff;
+    if (count > 999) return null;
+    if (count === 0) {
+      readOnlyReason ??= `Slot ${slotIndex + 1} holds item #${itemId} with quantity 0.`;
+      continue;
+    }
+    slots.push({ itemId, count, slotIndex });
+  }
+  return readOnlyReason ? { slots, readOnlyReason } : { slots };
+}
+
 function inspectGen3Bag(
   view: DataView,
   layout: ResolvedGen3Layout,
 ): SaveBagSnapshot {
   const itemSlugMap = getItemIdToSlugMap(3);
+  const stackVariant = gen3StackRuleVariant(layout.variant);
   const pockets: SaveBagPocket[] = [];
 
   for (const def of layout.cfg.pockets) {
-    const items: SaveBagItemEntry[] = [];
-    for (let slotIndex = 0; slotIndex < def.capacity; slotIndex += 1) {
-      const slotOff = layout.sec1 + def.offset + slotIndex * 4;
-      const itemId = view.getUint16(slotOff, true);
-      if (itemId === 0) continue;
-      const count = (view.getUint16(slotOff + 2, true) ^ layout.secKey16) & 0xffff;
-      if (count > 999) {
-        return {
-          supported: false,
-          reason: "Could not verify Gen 3 bag security key.",
-          pockets: [],
-        };
-      }
-      items.push({
-        itemId,
-        slug: itemSlugMap[itemId] ?? null,
-        count,
-        slotIndex,
-      });
+    const pocketRead = readRawGen3PocketSlots(view, layout, def);
+    if (!pocketRead) {
+      return {
+        supported: false,
+        reason: "Could not verify Gen 3 bag security key.",
+        pockets: [],
+      };
     }
+    const rule = getBagPocketStackRule(stackVariant, def.id);
+    const { items, pocketReadOnlyReason: dupReadOnlyReason } = applySingleStackDuplicateGuards(
+      aggregateBagItems(pocketRead.slots, itemSlugMap),
+      rule.allowMultiStack,
+    );
+    const readOnlyReason = pocketRead.readOnlyReason ?? dupReadOnlyReason;
     pockets.push({
       id: def.id,
       label: def.label,
       capacity: def.capacity,
-      maxQty: def.maxQty,
-      canInsertNew: true,
+      maxQty: rule.maxQty,
+      allowMultiStack: rule.allowMultiStack,
+      canInsertNew: !readOnlyReason,
+      ...(readOnlyReason ? { readOnlyReason } : {}),
       items,
     });
   }
@@ -460,6 +497,9 @@ function patchGen3PokemonStruct(
   const mView = new DataView(blockM.buffer);
 
   const internalSpecies = gView.getUint16(0, true);
+  if (internalSpecies === 0) {
+    throw new SaveParseError("Cannot edit an empty Gen 3 Pokémon slot.");
+  }
   let speciesNationalId = GEN3_SPECIES_TO_NATIONAL_ID[internalSpecies] ?? internalSpecies;
   let speciesChanged = false;
   if (edit.speciesId !== undefined) {
@@ -764,7 +804,7 @@ function applyPokemonEdits(
   const entries = Object.entries(pokemonEdits);
   if (entries.length === 0) return;
 
-  let partyCount = Math.min(6, view.getUint32(layout.sec1 + layout.cfg.partyCount, true));
+  let partyCount = Math.min(6, view.getUint8(layout.sec1 + layout.cfg.partyCount));
   const partySlots: Uint8Array[] = [];
   for (let i = 0; i < partyCount; i += 1) {
     const off = layout.sec1 + layout.cfg.partyData + i * 100;
@@ -889,7 +929,7 @@ function applyPokemonEdits(
   if (partyCount < 1) {
     throw new SaveParseError("Cannot remove the last Pokémon from your party.");
   }
-  view.setUint32(layout.sec1 + layout.cfg.partyCount, partyCount, true);
+  view.setUint8(layout.sec1 + layout.cfg.partyCount, partyCount);
   for (let i = 0; i < 6; i += 1) {
     const slotOff = layout.sec1 + layout.cfg.partyData + i * 100;
     if (i < partyCount) {
@@ -907,67 +947,45 @@ function applyGen3BagEdits(
 ): void {
   if (bagEdits.length === 0) return;
 
-  const editsByPocket = new Map<string, Map<number, number>>();
+  const editsByPocket = new Map<string, BagItemSaveEdit[]>();
   for (const edit of bagEdits) {
-    if (edit.itemId <= 0) continue;
-    let map = editsByPocket.get(edit.pocketId);
-    if (!map) {
-      map = new Map<number, number>();
-      editsByPocket.set(edit.pocketId, map);
-    }
-    map.set(edit.itemId, edit.count);
+    const list = editsByPocket.get(edit.pocketId);
+    if (list) list.push(edit);
+    else editsByPocket.set(edit.pocketId, [edit]);
   }
 
   for (const def of layout.cfg.pockets) {
     const pocketEdits = editsByPocket.get(def.id);
-    if (!pocketEdits || pocketEdits.size === 0) continue;
+    if (!pocketEdits || pocketEdits.length === 0) continue;
 
-    // Read existing pocket entries
-    const currentItems: Array<{ itemId: number; count: number }> = [];
+    const requestedTotals = collectRequestedBagTotals(pocketEdits, 0xffff);
+    if (requestedTotals.size === 0) continue;
+
+    const pocketRead = readRawGen3PocketSlots(view, layout, def);
+    if (!pocketRead) {
+      throw new SaveParseError("Could not verify Gen 3 bag security key; refusing to modify bag.");
+    }
+    const rule = getBagPocketStackRule(gen3StackRuleVariant(layout.variant), def.id);
+    const readOnlyReason =
+      pocketRead.readOnlyReason ??
+      findSingleStackDuplicateReason(pocketRead.slots, rule.allowMultiStack);
+    if (readOnlyReason) {
+      throw new SaveParseError(`Cannot edit bag pocket "${def.label}": ${readOnlyReason}`);
+    }
+
+    const { slots: nextSlots, changed } = rebuildPocketSlots(pocketRead.slots, requestedTotals, {
+      pocketLabel: def.label,
+      capacity: def.capacity,
+      maxQty: rule.maxQty,
+      allowMultiStack: rule.allowMultiStack,
+    });
+    if (!changed) continue;
+
+    // Write compacted items and zero remaining slots (still XOR-encrypted with secKey16).
     for (let i = 0; i < def.capacity; i += 1) {
       const slotOff = layout.sec1 + def.offset + i * 4;
-      const itemId = view.getUint16(slotOff, true);
-      if (itemId === 0) continue;
-      const count = (view.getUint16(slotOff + 2, true) ^ layout.secKey16) & 0xffff;
-      if (count > 999) {
-        throw new SaveParseError("Could not verify Gen 3 bag security key; refusing to modify bag.");
-      }
-      currentItems.push({ itemId, count });
-    }
-
-    const handledItemIds = new Set<number>();
-    const nextItems: Array<{ itemId: number; count: number }> = [];
-
-    for (const entry of currentItems) {
-      if (pocketEdits.has(entry.itemId)) {
-        handledItemIds.add(entry.itemId);
-        const requested = Math.round(pocketEdits.get(entry.itemId)!);
-        if (requested > 0) {
-          nextItems.push({
-            itemId: entry.itemId,
-            count: Math.min(def.maxQty, requested),
-          });
-        }
-      } else if (entry.count > 0) {
-        nextItems.push(entry);
-      }
-    }
-
-    for (const [itemId, rawCount] of pocketEdits.entries()) {
-      if (handledItemIds.has(itemId)) continue;
-      const count = Math.min(def.maxQty, Math.round(rawCount));
-      if (count <= 0) continue;
-      if (nextItems.length >= def.capacity) {
-        throw new SaveParseError(`Gen 3 "${def.label}" pocket is full (capacity ${def.capacity}).`);
-      }
-      nextItems.push({ itemId, count });
-    }
-
-    // Write compacted items and zero remaining slots
-    for (let i = 0; i < def.capacity; i += 1) {
-      const slotOff = layout.sec1 + def.offset + i * 4;
-      if (i < nextItems.length) {
-        const entry = nextItems[i];
+      if (i < nextSlots.length) {
+        const entry = nextSlots[i];
         view.setUint16(slotOff, entry.itemId & 0xffff, true);
         view.setUint16(slotOff + 2, ((entry.count & 0xffff) ^ layout.secKey16) & 0xffff, true);
       } else {
@@ -984,13 +1002,6 @@ function applyGen3TrainerEdit(
   layout: ResolvedGen3Layout,
   trainerEdit: NonNullable<SaveEditPatch["trainerEdit"]>,
 ): void {
-  if (trainerEdit.name !== undefined) {
-    const trimmed = trainerEdit.name.slice(0, 7);
-    const encoded = encodeGen3String(trimmed, 8);
-    encoded[7] = 0xff;
-    out.set(encoded, layout.sec0 + 0x0000);
-  }
-
   if (trainerEdit.money !== undefined) {
     const clampedMoney = Math.max(0, Math.min(999999, Math.floor(trainerEdit.money))) >>> 0;
     view.setUint32(
@@ -1024,6 +1035,41 @@ function applyGen3TrainerEdit(
   }
 }
 
+function renameGen3Trainer(
+  out: Uint8Array,
+  view: DataView,
+  pc: Uint8Array,
+  layout: ResolvedGen3Layout,
+  name: Uint8Array,
+): void {
+  const { sec0, sec1, cfg, variant, slot } = layout;
+  const id = view.getUint32(sec0 + 10, true);
+  // pret/pokeruby pokemon_3.c, pokeemerald & pokefirered pokemon.c: IsOtherTrainer
+  // checks the full ID, then compares up to the OT's EOS (even a shorter prefix).
+  // These seven bytes are outside the encrypted, checksummed substructures.
+  const rename = (bytes: Uint8Array, off: number) => {
+    const mon = new DataView(bytes.buffer, bytes.byteOffset + off, 80);
+    if (mon.getUint32(4, true) !== id || isBlankGen3Slot(bytes, off)) return;
+    for (let i = 0; i < 7 && bytes[off + 20 + i] !== 0xff; i++) {
+      if (bytes[off + 20 + i] !== out[sec0 + i]) return;
+    }
+    bytes.set(name.subarray(0, 7), off + 20);
+  };
+  for (let i = 0; i < Math.min(6, out[sec1 + cfg.partyCount]); i++) {
+    rename(out, sec1 + cfg.partyData + 100 * i);
+  }
+  for (let b = 0; b < GEN3_BOX_COUNT; b++) {
+    for (let i = 0; i < GEN3_BOX_SLOTS; i++) rename(pc, boxSlotOffset(b, i));
+  }
+  // pret include/global.h SaveBlock1: RS stores both BoxPokemon consecutively,
+  // Emerald/FRLG interleave mail and steps. FRLG also has route5DayCareMon.
+  const daycare = { rs: 0x2f9c, emerald: 0x3030, frlg: 0x2f80 }[variant];
+  const offsets = [daycare, daycare + (variant === "rs" ? 80 : 140)];
+  if (variant === "frlg") offsets.push(0x3c98);
+  for (const off of offsets) rename(out, gen3LargeBlockByteOffset(slot.sections, off)!);
+  out.set(name, sec0);
+}
+
 export function patchGen3Save(
   payload: Uint8Array,
   _parsed: ParsedSaveFile,
@@ -1034,14 +1080,23 @@ export function patchGen3Save(
   checksums: SaveChecksumChange[];
   identityRemap: Record<string, string>;
 } {
-  const out = payload.slice();
+  // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   const layout = resolveActiveGen3Layout(view);
+  const name = patch.trainerEdit?.name;
+  const encoded = name === undefined ? null : encodeTrainerName(3, name);
   const pcBuffer = assemblePcBuffer(out, layout.slot.sections);
   const identityRemap: Record<string, string> = {};
 
-  if (patch.pokemonEdits && Object.keys(patch.pokemonEdits).length > 0) {
-    applyPokemonEdits(out, view, pcBuffer, layout, patch.pokemonEdits, ctx, identityRemap);
+  const edits = patch.pokemonEdits;
+  const hasEdits = edits && Object.keys(edits).length > 0;
+  const renamed = encoded && encoded.some((b, i) => b !== out[layout.sec0 + i]);
+  if (hasEdits) {
+    applyPokemonEdits(out, view, pcBuffer, layout, edits, ctx, identityRemap);
+  }
+  if (renamed) renameGen3Trainer(out, view, pcBuffer, layout, encoded);
+  if (renamed || hasEdits) {
     writePcBufferToSections(out, layout.slot.sections, pcBuffer);
   }
 

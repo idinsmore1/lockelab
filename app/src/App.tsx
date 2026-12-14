@@ -16,7 +16,7 @@ import { TabBar } from "./components/TabBar";
 import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import type { UpNextBossNotice } from "./components/UpNextBossToast";
-import { ViewLoadingFallback } from "./components/ui";
+import { FOCUS_RING, ViewLoadingFallback } from "./components/ui";
 import {
   buildDerivedDexIndex, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned,
   getNextBoss, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
@@ -27,6 +27,7 @@ import { forgetProvider, lastProvider, providerLabel, rememberProvider } from ".
 import { authErrorMessage } from "./sync/authError";
 import { useCloudSave } from "./sync/useCloudSave";
 import { useCloud } from "./sync/context";
+import { SYNC_NOTICE_EVENT } from "./sync/useCloudRuns";
 import { isSyncEligible } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
@@ -47,6 +48,7 @@ import {
 import { useSaveMonitor, type AutoSyncCommitPayload } from "./hooks/useSaveMonitor";
 import { useTabSwipeNavigation } from "./hooks/useTabSwipeNavigation";
 import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
+import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
 import { readWithLegacyMigration } from "./state/storage";
@@ -87,7 +89,7 @@ const HallOfFameView = lazyNamed(() => import("./views/HallOfFameView"), "HallOf
 const NewTabView = lazyNamed(() => import("./views/NewTabView"), "NewTabView");
 const REFERENCE_VIEWS = { move: lazyNamed(R, "MoveView"), type: lazyNamed(R, "TypeView"), item: lazyNamed(R, "ItemView"), ability: lazyNamed(R, "AbilityView") } as const;
 
-interface ToastMessage { kind: "info" | "error"; text: string }
+interface ToastMessage { kind: "info" | "error"; text: string; durationMs?: number }
 type WorkspaceOverlay =
   | { kind: "none" } | { kind: "account" | "backups" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
@@ -120,7 +122,7 @@ function downloadJsonFile(filename: string, json: string): void {
   URL.revokeObjectURL(url);
 }
 
-interface WorkspaceShellProps {
+export interface WorkspaceShellProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; activeRun: RunState;
   isLegalModalOpen: boolean; isNewRunOpen: boolean;
   onOpenNewRun: () => void; onImportRunFile: (file: File) => void;
@@ -128,7 +130,7 @@ interface WorkspaceShellProps {
   onShowToast: (kind: ToastMessage["kind"], text: string) => void;
 }
 
-function WorkspaceShell({
+export function WorkspaceShell({
   bundle, dexIndex, activeRun, isLegalModalOpen, isNewRunOpen,
   onOpenNewRun, onImportRunFile, onExportRun, onExportAllRuns, onOpenLegal, onShowToast,
 }: WorkspaceShellProps): ReactElement {
@@ -174,6 +176,7 @@ function WorkspaceShell({
   useEffect(() => preloadWorkspaces([loadRoster, loadCalc]), []);
 
   const [hasEditorDraft, setHasEditorDraft] = useState(false);
+  const [isEditorExportOpen, setIsEditorExportOpen] = useState(false);
   useEffect(() => {
     if (!hasEditorDraft) return;
     // Provider sign-in navigates away from the app, including when linking.
@@ -353,7 +356,7 @@ function WorkspaceShell({
   const handleEvolve = useCallback((locId: string, slug: string, validAbilities?: string[]) => evolveEncounter(locId, slug, validAbilities ?? bundle.pokemon[slug]?.abilities), [evolveEncounter, bundle.pokemon]);
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => setWalkthroughTrigger((p) => ({ action, seq: (p?.seq ?? 0) + 1 })), []);
 
-  const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen;
+  const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen || isEditorExportOpen;
   const anyOverlayOpenRef = useRef(anyOverlayOpen);
   anyOverlayOpenRef.current = anyOverlayOpen;
 
@@ -599,7 +602,7 @@ function WorkspaceShell({
 
   useAppShortcuts({
     tabs, activeTabId, workspaceMode, anyOverlayOpen,
-    isSearchOpen: overlay.kind === "search" && !isLegalModalOpen && !isNewRunOpen,
+    isSearchOpen: overlay.kind === "search" && !isLegalModalOpen && !isNewRunOpen && !isEditorExportOpen,
     isWalkthroughOpen, walkthroughStepAction,
     onSetWorkspaceMode: setWorkspaceMode, onActivateTab: activateTab, onOpenTab: openTab, onCloseTab: closeTab,
     onToggleSearch: () => setOverlay((p) => (p.kind === "search" ? { kind: "none" } : (notifyWalkthrough("search"), { kind: "search", openNewTab: true }))),
@@ -856,6 +859,7 @@ function WorkspaceShell({
                   onWriteLinkedFile={writeLinkedSaveFile}
                   onCommitEditorSave={handleCommitEditorSave}
                   onDraftStateChange={setHasEditorDraft}
+                  onExportDialogOpenChange={setIsEditorExportOpen}
                   draftControllerRef={editorDraftControllerRef}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
@@ -1049,6 +1053,41 @@ function ShellErrorCard({ title, message, footer }: { title: string; message: st
   );
 }
 
+function UnreadableRunsNotice(): ReactElement | null {
+  const { state: { unreadable }, removeUnreadable } = useRunStore();
+  const [dismissed, setDismissed] = useState<typeof unreadable>();
+  if (!unreadable?.length || unreadable === dismissed) return null;
+
+  const count = `${unreadable.length} ${unreadable.length === 1 ? "run" : "runs"}`;
+  const names = unreadable.map(({ raw }, i) =>
+    isPlainObject(raw) && typeof raw.name === "string" && raw.name.trim() ? `“${raw.name}”` : `Unnamed run #${i + 1}`,
+  ).join(", ");
+  const download = () => downloadJsonFile(
+    `lockelab-unreadable-runs-${new Date().toISOString().slice(0, 10)}.json`,
+    JSON.stringify(unreadable.map(({ raw }) => raw), null, 2),
+  );
+  const remove = () => {
+    if (window.confirm(`Permanently remove ${count} from this browser?\n\n${names}\n\nThis cannot be undone.`)) {
+      removeUnreadable(unreadable);
+    }
+  };
+  const button = `min-h-10 cursor-pointer rounded-md bg-white px-2.5 font-semibold hover:bg-slate-50 sm:min-h-8 ${FOCUS_RING}`;
+  return (
+    <div role="alert" className="border-b border-amber-200 bg-white text-center text-xs text-amber-900">
+      <div className="flex flex-wrap items-center justify-center gap-2 bg-amber-100 px-3 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+        <p className="min-w-0 max-w-2xl text-pretty">
+          <strong>This version of LockeLab can’t read {count}.</strong>{" "}
+          We’ve kept the data untouched. Updating or reloading LockeLab may make it readable.
+          <span className="block max-h-[15dvh] overflow-y-auto overscroll-contain font-medium wrap-anywhere">{names}</span>
+        </p>
+        <button type="button" className={button} onClick={download}>Download JSON</button>
+        <button type="button" className={`${button} text-red-700`} onClick={remove}>Remove</button>
+        <button type="button" className={button} onClick={() => setDismissed(unreadable)}>Dismiss</button>
+      </div>
+    </div>
+  );
+}
+
 function AppContent(): ReactElement {
   const cloud = useCloud();
   const { runs, activeRun, saveFailed, selectRun, createRun, importRunJson, exportActiveRunJson, exportAllRunsJson, undo, undoLabel, clearUndo } = useRunStore();
@@ -1063,7 +1102,20 @@ function AppContent(): ReactElement {
   const undoToastRef = useRef<HTMLDivElement | null>(null);
   const statusToastRef = useRef<HTMLDivElement | null>(null);
 
-  const showToast = useCallback((kind: ToastMessage["kind"], text: string) => setToast({ kind, text }), []);
+  const showToast = useCallback((kind: ToastMessage["kind"], text: string, durationMs?: number) => setToast({ kind, text, durationMs }), []);
+  useEffect(() => {
+    const onSyncNotice = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (typeof detail === "string" && detail) {
+        showToast("info", detail);
+      } else if (detail && typeof detail === "object" && typeof (detail as { message?: unknown }).message === "string") {
+        const { message, durationMs } = detail as { message: string; durationMs?: number };
+        if (message) showToast("info", message, durationMs);
+      }
+    };
+    window.addEventListener(SYNC_NOTICE_EVENT, onSyncNotice);
+    return () => window.removeEventListener(SYNC_NOTICE_EVENT, onSyncNotice);
+  }, [showToast]);
   useEffect(() => {
     const url = new URL(window.location.href);
     const error = url.searchParams.get("auth_error");
@@ -1093,7 +1145,7 @@ function AppContent(): ReactElement {
   const dismissToast = useCallback(() => setToast(null), []);
   useToastSwipeDismiss({ toastRef: undoToastRef, axis: "down-or-x", enabled: Boolean(undoLabel), onDismiss: clearUndo });
   useToastSwipeDismiss({ toastRef: statusToastRef, axis: "down-or-x", enabled: Boolean(toast), onDismiss: dismissToast });
-  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), 4000); return () => window.clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!toast) return; const t = window.setTimeout(() => setToast(null), toast.durationMs ?? 4000); return () => window.clearTimeout(t); }, [toast]);
   useEffect(() => { if (!undoLabel) return; const t = window.setTimeout(() => clearUndo(), 6000); return () => window.clearTimeout(t); }, [undoLabel, clearUndo]);
 
   const handleCreateRun = useCallback((gameId: string, name: string, rules: string[]) => {
@@ -1155,6 +1207,19 @@ function AppContent(): ReactElement {
     }, []),
   );
 
+  // With no readable run, the mandatory new-run dialog owns keyboard focus.
+  const storageNotice = (
+    <>
+      {saveFailed && (
+        <div role="alert" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-600 px-4 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-xs font-medium text-white">
+          <span>Your changes are not being saved: this browser's storage is full or blocked. Back up now or progress will be lost when the app closes.</span>
+          <button type="button" onClick={handleExportAllRuns} className="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Back up all runs</button>
+        </div>
+      )}
+      <UnreadableRunsNotice />
+    </>
+  );
+
   const fallbackBody = catalogError ? (
     <ShellErrorCard title="Failed to load game catalog" message={catalogError} footer={<><p className="mt-3 text-xs text-slate-500">Check your connection and try again. (Developers: make sure you have compiled the bundles with <code className="rounded bg-slate-100 px-1.5 py-0.5">uv run lockelab build --all</code>.)</p><button type="button" onClick={retryGameData} className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Try again</button></>} />
   ) : !catalog ? (
@@ -1181,12 +1246,7 @@ function AppContent(): ReactElement {
       {!cloud?.accountId && cloud?.status.startsWith("Sign in again") && (
         <div role="alert" className="sticky top-0 z-[60] bg-amber-100 p-2 text-center text-xs text-amber-900">{cloud.status}</div>
       )}
-      {saveFailed && (
-        <div role="alert" className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-red-600 px-4 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-xs font-medium text-white">
-          <span>Your changes are not being saved: this browser's storage is full or blocked. Back up now or progress will be lost when the app closes.</span>
-          <button type="button" onClick={handleExportAllRuns} className="cursor-pointer rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Back up all runs</button>
-        </div>
-      )}
+      {!mustCreateRun && <div className="sticky top-0 z-[60]">{storageNotice}</div>}
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={championDefeated} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
@@ -1201,7 +1261,7 @@ function AppContent(): ReactElement {
       <Suspense fallback={null}>
         {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPrompts />}
         {accountOpen && <AccountDrawer onClose={closeAccount} />}
-        {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
+        {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen storageNotice={mustCreateRun ? storageNotice : null} catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => setIsNewRunOpen(false)} />}
         {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
       </Suspense>
 
@@ -1216,7 +1276,7 @@ function AppContent(): ReactElement {
       )}
 
       {toast && (
-        <div ref={statusToastRef} role="status" className={`fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
+        <div ref={statusToastRef} role="status" className={`fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:max-w-md md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
       )}
       <PwaUpdateToast />
     </>

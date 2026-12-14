@@ -924,8 +924,16 @@ describe("worker/backup.ts (Phase 8 D1 backup handler)", () => {
     view.setUint16(0x0078, 54321, true);
     view.setUint8(0x0082, 0x0f);
     view.setUint32(0x009c, 0, true);
-    view.setUint16(0xcf2c - 2, crc16Ccitt(dsv, 0, 0xcf2c - 20), true);
-    view.setUint16(0xcf2c + 0x121e4 - 2, crc16Ccitt(dsv, 0xcf2c, 0x121e4 - 20), true);
+    const genFooter = 0xcf2c - 20;
+    view.setUint32(genFooter + 0x08, 0xcf2c, true);
+    view.setUint32(genFooter + 0x0c, 0x20060623, true);
+    view.setUint8(genFooter + 0x10, 0);
+    view.setUint16(genFooter + 0x12, crc16Ccitt(dsv, 0, genFooter), true);
+    const storFooter = 0xcf2c + 0x121e4 - 20;
+    view.setUint32(storFooter + 0x08, 0x121e4, true);
+    view.setUint32(storFooter + 0x0c, 0x20060623, true);
+    view.setUint8(storFooter + 0x10, 1);
+    view.setUint16(storFooter + 0x12, crc16Ccitt(dsv, 0xcf2c, 0x121e4 - 20), true);
     for (let i = 0x80000; i < dsv.length - 16; i += 1) dsv[i] = (i * 5 + 7) & 0xff;
     dsv.set(new TextEncoder().encode("|-DESMUME SAVE-|"), dsv.length - 16);
 

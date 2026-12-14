@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { bytesEqual, toExactArrayBuffer } from "../data/save/hash";
 
 interface SaveFilePickerOptions {
   multiple?: boolean;
@@ -6,20 +7,60 @@ interface SaveFilePickerOptions {
   excludeAcceptAllOption?: boolean;
 }
 
-interface FileSystemWritableFileStreamLike {
+export interface FileSystemWritableFileStreamLike {
   write(data: Uint8Array | ArrayBuffer | Blob): Promise<void>;
   close(): Promise<void>;
+  abort?: (reason?: unknown) => Promise<void>;
 }
 
 export type FilePermissionState = "granted" | "denied" | "prompt";
+
+export interface FileSystemCreateWritableOptionsLike {
+  keepExistingData?: boolean;
+  mode?: "exclusive" | "siloed";
+}
 
 export interface FileSystemFileHandleLike {
   readonly kind?: "file" | "directory";
   readonly name: string;
   getFile(): Promise<File>;
-  createWritable?: () => Promise<FileSystemWritableFileStreamLike>;
+  createWritable?: (
+    options?: FileSystemCreateWritableOptionsLike,
+  ) => Promise<FileSystemWritableFileStreamLike>;
   queryPermission?: (descriptor?: { mode?: "read" | "readwrite" }) => Promise<FilePermissionState>;
   requestPermission?: (descriptor?: { mode?: "read" | "readwrite" }) => Promise<FilePermissionState>;
+}
+
+export type WriteLinkedSaveFileFailureReason =
+  | "no-handle"
+  | "unsupported"
+  | "permission-denied"
+  | "file-locked"
+  | "stale-save"
+  | "read-failed"
+  | "changed-before-write"
+  | "changed-during-write"
+  | "write-failed"
+  | "write-uncertain"
+  | "verification-unreadable"
+  | "verification-mismatch";
+
+export type WriteLinkedSaveFileResult =
+  | { ok: true; fileName: string }
+  | { ok: false; reason: WriteLinkedSaveFileFailureReason; fileName?: string; message?: string };
+
+export interface WriteLinkedSaveFileOptions {
+  /** Called right after disk bytes are verified equal to `expectedBytes` (under lock) and before `createWritable()`. */
+  onBeforeWrite?: (verifiedDiskBytes: Uint8Array) => void;
+  /**
+   * Optional synchronous predicate confirming the caller's draft/revision is still current.
+   * Evaluated under lock before writing and again immediately before `close()` with no intervening `await`.
+   */
+  isStillCurrent?: () => boolean;
+}
+
+export interface SaveWriteLockManager {
+  request<T>(name: string, callback: () => Promise<T> | T): Promise<T>;
 }
 
 export interface StagedPickedSaveFile {
@@ -281,6 +322,14 @@ export function downloadBinarySaveFile(fileName: string, bytes: Uint8Array): voi
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function makeSaveCopyFileName(fileName: string, unsignedGen7Copy: boolean, draft = false): string {
+  if (draft) {
+    const draftName = fileName.replace(/(\.[^.]+)$/, ".draft$1");
+    fileName = draftName === fileName ? `${fileName}.draft` : draftName;
+  }
+  return unsignedGen7Copy ? `${fileName}.lockelab-unsigned` : fileName;
+}
+
 export function makeBackupSaveFileName(fileName: string): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   return `${fileName}.${stamp}.bak`;
@@ -291,6 +340,327 @@ export function pickerFailureMessage(error: unknown): string {
   return reason === "NotAllowedError" || reason === "SecurityError"
     ? "This browser blocked file access. Allow access or import a copy without Auto-sync."
     : "Couldn’t open a persistent file link. Try again or import a copy without Auto-sync.";
+}
+
+export const LINKED_SAVE_WRITE_LOCK_NAME = "lockelab-save-write";
+
+function errorName(err: unknown): string {
+  if (err instanceof Error) return err.name;
+  if (typeof err === "object" && err !== null && "name" in err && typeof err.name === "string") {
+    return err.name;
+  }
+  return "";
+}
+
+function errorDetail(err: unknown): string | undefined {
+  if (err instanceof Error && err.message) return err.message;
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "message" in err &&
+    typeof err.message === "string" &&
+    err.message
+  ) {
+    return err.message;
+  }
+  return undefined;
+}
+
+function isPermissionError(err: unknown): boolean {
+  const name = errorName(err);
+  return name === "NotAllowedError" || name === "SecurityError";
+}
+
+async function readHandleBytesIfSameSize(
+  handle: FileSystemFileHandleLike,
+  expectedLength: number,
+): Promise<Uint8Array | null> {
+  const file = await handle.getFile();
+  if (typeof file.size === "number" && file.size !== expectedLength) {
+    return null;
+  }
+  return new Uint8Array(await file.arrayBuffer());
+}
+
+async function safeAbortWritable(writable: FileSystemWritableFileStreamLike): Promise<void> {
+  if (typeof writable.abort !== "function") return;
+  try {
+    await writable.abort();
+  } catch {
+    // Best-effort cleanup so abort failures never mask the primary failure reason.
+  }
+}
+
+/**
+ * Verifies and writes `newBytes` to a single `FileSystemFileHandleLike` only if
+ * the file on disk still equals `expectedBytes` byte-for-byte.
+ *
+ * Order of operations (all on one handle object):
+ * 1. Require `createWritable` and the Web Locks API (`navigator.locks`), refusing with `unsupported` otherwise.
+ * 2. Request `readwrite` permission first (still inside the user's click gesture).
+ * 3. Under one origin-wide Web Lock (`lockelab-save-write`):
+ *    a. Check handle and caller revision are still current, read the file via `handle.getFile()`,
+ *       and require exact equality with `expectedBytes`.
+ *    b. Run optional `onBeforeWrite(verifiedDiskBytes)` (e.g. `.bak` backup from verified bytes).
+ *    c. `createWritable({ mode: "exclusive" })` (with `keepExistingData` left at default `false`) and `write(newBytes)`.
+ *    d. Re-read via `handle.getFile()` immediately before `close()` and synchronously re-check
+ *       handle + revision currency with no `await` before `close()`; `abort()` if anything fails or changed.
+ *    e. `close()`: if `close()` rejects, re-read disk to distinguish committed (`ok: true`),
+ *       unchanged (`write-failed`), or altered/unreadable (`write-uncertain`).
+ *    f. After a clean `close()`, re-read via `handle.getFile()` and confirm disk contents equal `newBytes`.
+ */
+export async function writeVerifiedSaveFileHandle(
+  handle: FileSystemFileHandleLike | null | undefined,
+  expectedBytes: Uint8Array,
+  newBytes: Uint8Array,
+  options?: WriteLinkedSaveFileOptions & {
+    runId?: string | null;
+    locks?: SaveWriteLockManager | null;
+    isHandleCurrent?: () => boolean;
+  },
+): Promise<WriteLinkedSaveFileResult> {
+  if (!handle) {
+    return { ok: false, reason: "no-handle" };
+  }
+  const createWritable = handle.createWritable;
+  if (typeof createWritable !== "function") {
+    return { ok: false, reason: "unsupported", fileName: handle.name };
+  }
+  const locksApi =
+    options && "locks" in options
+      ? options.locks
+      : typeof globalThis !== "undefined"
+        ? globalThis.navigator?.locks
+        : undefined;
+  if (!locksApi || typeof locksApi.request !== "function") {
+    return { ok: false, reason: "unsupported", fileName: handle.name };
+  }
+
+  // 1. Request readwrite permission first while still inside the click gesture.
+  if (typeof handle.requestPermission === "function") {
+    try {
+      const perm = await handle.requestPermission({ mode: "readwrite" });
+      if (perm !== "granted") {
+        return { ok: false, reason: "permission-denied", fileName: handle.name };
+      }
+    } catch (err: unknown) {
+      if (isPermissionError(err) || errorName(err) === "AbortError") {
+        return {
+          ok: false,
+          reason: "permission-denied",
+          fileName: handle.name,
+          message: errorDetail(err),
+        };
+      }
+      return {
+        ok: false,
+        reason: "write-failed",
+        fileName: handle.name,
+        message: errorDetail(err),
+      };
+    }
+  }
+
+  const checkCurrent = (): WriteLinkedSaveFileResult | null => {
+    if (options?.isHandleCurrent && !options.isHandleCurrent()) {
+      return { ok: false, reason: "no-handle", fileName: handle.name };
+    }
+    if (options?.isStillCurrent && !options.isStillCurrent()) {
+      return { ok: false, reason: "stale-save", fileName: handle.name };
+    }
+    return null;
+  };
+
+  // 2–5. Serialize all linked-file writes origin-wide so two runs or tabs targeting the same file cannot race.
+  let callbackStarted = false;
+  try {
+    return await locksApi.request(LINKED_SAVE_WRITE_LOCK_NAME, async (): Promise<WriteLinkedSaveFileResult> => {
+      callbackStarted = true;
+      const initialStale = checkCurrent();
+      if (initialStale) return initialStale;
+
+      // 2. Read through the same handle and require exact equality with expectedBytes.
+      let diskBytes: Uint8Array | null;
+      try {
+        diskBytes = await readHandleBytesIfSameSize(handle, expectedBytes.byteLength);
+      } catch (err: unknown) {
+        return {
+          ok: false,
+          reason: isPermissionError(err) ? "permission-denied" : "read-failed",
+          fileName: handle.name,
+          message: errorDetail(err),
+        };
+      }
+      if (!diskBytes || !bytesEqual(diskBytes, expectedBytes)) {
+        return { ok: false, reason: "changed-before-write", fileName: handle.name };
+      }
+
+      const postReadStale = checkCurrent();
+      if (postReadStale) return postReadStale;
+
+      // Run optional pre-write hook (e.g. .bak download) with bytes just verified against disk.
+      options?.onBeforeWrite?.(diskBytes);
+
+      let writable: FileSystemWritableFileStreamLike | null = null;
+      let closeAttempted = false;
+      let aborted = false;
+
+      const abortIfNeeded = async (): Promise<void> => {
+        if (writable && !closeAttempted && !aborted) {
+          aborted = true;
+          await safeAbortWritable(writable);
+        }
+      };
+
+      // 3. Open an exclusive writable stream (keepExistingData remains at its default: false).
+      try {
+        writable = await createWritable.call(handle, { mode: "exclusive" });
+      } catch (err: unknown) {
+        if (isPermissionError(err)) {
+          return {
+            ok: false,
+            reason: "permission-denied",
+            fileName: handle.name,
+            message: errorDetail(err),
+          };
+        }
+        if (errorName(err) === "NoModificationAllowedError") {
+          return {
+            ok: false,
+            reason: "file-locked",
+            fileName: handle.name,
+            message: errorDetail(err),
+          };
+        }
+        return {
+          ok: false,
+          reason: "write-failed",
+          fileName: handle.name,
+          message: errorDetail(err),
+        };
+      }
+
+      // 3b–4. Write to temp file and verify disk + caller currency before committing.
+      try {
+        await writable.write(toExactArrayBuffer(newBytes));
+
+        const beforePreCloseReadStale = checkCurrent();
+        if (beforePreCloseReadStale) {
+          await abortIfNeeded();
+          return beforePreCloseReadStale;
+        }
+
+        let preCloseBytes: Uint8Array | null;
+        try {
+          preCloseBytes = await readHandleBytesIfSameSize(handle, expectedBytes.byteLength);
+        } catch (err: unknown) {
+          await abortIfNeeded();
+          return {
+            ok: false,
+            reason: isPermissionError(err) ? "permission-denied" : "read-failed",
+            fileName: handle.name,
+            message: errorDetail(err),
+          };
+        }
+        if (!preCloseBytes || !bytesEqual(preCloseBytes, expectedBytes)) {
+          await abortIfNeeded();
+          return { ok: false, reason: "changed-during-write", fileName: handle.name };
+        }
+
+        // Final synchronous currency checks immediately after the pre-close read,
+        // so there is no `await` between the last validation and `close()`.
+        const finalStale = checkCurrent();
+        if (finalStale) {
+          await abortIfNeeded();
+          return finalStale;
+        }
+
+        closeAttempted = true;
+      } catch (err: unknown) {
+        await abortIfNeeded();
+        return {
+          ok: false,
+          reason: "write-failed",
+          fileName: handle.name,
+          message: errorDetail(err),
+        };
+      }
+
+      // 5a. Commit the swap. Chromium can reject close() after replacing the target file,
+      // so inspect the actual file on disk before deciding whether the write failed cleanly.
+      try {
+        await writable.close();
+      } catch (closeErr: unknown) {
+        let diskAfterCloseError: Uint8Array | null = null;
+        let rereadErr: unknown = null;
+        try {
+          const file = await handle.getFile();
+          if (
+            typeof file.size !== "number" ||
+            file.size === newBytes.byteLength ||
+            file.size === expectedBytes.byteLength
+          ) {
+            diskAfterCloseError = new Uint8Array(await file.arrayBuffer());
+          }
+        } catch (err: unknown) {
+          rereadErr = err;
+        }
+
+        if (diskAfterCloseError && bytesEqual(diskAfterCloseError, newBytes)) {
+          return { ok: true, fileName: handle.name };
+        }
+        if (diskAfterCloseError && bytesEqual(diskAfterCloseError, expectedBytes)) {
+          return {
+            ok: false,
+            reason: "write-failed",
+            fileName: handle.name,
+            message: errorDetail(closeErr),
+          };
+        }
+        const closeDetail = errorDetail(closeErr);
+        const readDetail = errorDetail(rereadErr);
+        const message =
+          closeDetail && readDetail
+            ? `${closeDetail}; re-read failed: ${readDetail}`
+            : closeDetail ?? readDetail;
+        return {
+          ok: false,
+          reason: "write-uncertain",
+          fileName: handle.name,
+          ...(message ? { message } : {}),
+        };
+      }
+
+      // 5b. Re-read after close() and confirm the file on disk now equals newBytes.
+      try {
+        const postCloseBytes = await readHandleBytesIfSameSize(handle, newBytes.byteLength);
+        if (!postCloseBytes || !bytesEqual(postCloseBytes, newBytes)) {
+          return { ok: false, reason: "verification-mismatch", fileName: handle.name };
+        }
+      } catch (err: unknown) {
+        const detail = errorDetail(err);
+        return {
+          ok: false,
+          reason: "verification-unreadable",
+          fileName: handle.name,
+          ...(detail ? { message: detail } : {}),
+        };
+      }
+
+      return { ok: true, fileName: handle.name };
+    });
+  } catch (err: unknown) {
+    if (!callbackStarted) {
+      const name = errorName(err);
+      return {
+        ok: false,
+        reason: name === "SecurityError" || name === "NotSupportedError" ? "unsupported" : "write-failed",
+        fileName: handle.name,
+        message: errorDetail(err),
+      };
+    }
+    throw err;
+  }
 }
 
 export function supportsFileSystemAccess(
@@ -328,7 +698,11 @@ export interface UseSaveFileHandleResult {
   /** Legacy helper: drops and immediately links. Prefer `extractSaveFileCandidateFromDrop` + `commitLinkedSaveFile`. */
   linkSaveFileFromDrop: (dataTransfer: DataTransfer | null | undefined) => Promise<File | null>;
   readLinkedSaveFile: () => Promise<File | null>;
-  writeLinkedSaveFile: (bytes: Uint8Array) => Promise<boolean>;
+  writeLinkedSaveFile: (
+    expectedBytes: Uint8Array,
+    newBytes: Uint8Array,
+    options?: WriteLinkedSaveFileOptions,
+  ) => Promise<WriteLinkedSaveFileResult>;
   clearLinkedSaveFile: () => void;
 }
 
@@ -545,24 +919,21 @@ export function useSaveFileHandle(runId: string | null): UseSaveFileHandleResult
     }
   }, [runId]);
 
-  const writeLinkedSaveFile = useCallback(async (bytes: Uint8Array): Promise<boolean> => {
-    const handle = runId ? linkedHandles.get(runId) : undefined;
-    if (!handle?.createWritable) return false;
-    if (typeof handle.requestPermission === "function") {
-      try {
-        const perm = await handle.requestPermission({ mode: "readwrite" });
-        if (perm !== "granted") return false;
-      } catch {
-        // Proceed to createWritable which will surface any permission error
-      }
-    }
-    const writable = await handle.createWritable();
-    const copy = new ArrayBuffer(bytes.byteLength);
-    new Uint8Array(copy).set(bytes);
-    await writable.write(copy);
-    await writable.close();
-    return true;
-  }, [runId]);
+  const writeLinkedSaveFile = useCallback(
+    async (
+      expectedBytes: Uint8Array,
+      newBytes: Uint8Array,
+      options?: WriteLinkedSaveFileOptions,
+    ): Promise<WriteLinkedSaveFileResult> => {
+      const handle = runId ? linkedHandles.get(runId) : undefined;
+      return writeVerifiedSaveFileHandle(handle, expectedBytes, newBytes, {
+        ...options,
+        runId,
+        isHandleCurrent: runId ? () => linkedHandles.get(runId) === handle : undefined,
+      });
+    },
+    [runId],
+  );
 
   const clearLinkedSaveFile = useCallback((): void => {
     if (!runId) return;

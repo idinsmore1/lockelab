@@ -1,6 +1,13 @@
 import type { BaseStats, GameBundle, StatSpread } from "../../types/bundle";
+import { titleCaseSlug } from "../format";
 import { unpackGen12Dv16 } from "./crypto";
-import type { SaveWriteContext } from "./editorTypes";
+import type {
+  BagItemSaveEdit,
+  SaveBagItemEntry,
+  SaveBagPocket,
+  SaveWriteContext,
+} from "./editorTypes";
+import { GEN67_ID_LIMITS } from "./gen67";
 import {
   ABILITY_ID_TO_SLUG,
   GEN1_SPECIES_TO_NATIONAL_ID,
@@ -13,8 +20,13 @@ import {
   MOVE_ID_TO_SLUG,
   unpackSlugTable,
 } from "./tables/idTables";
-import { NATURE_INDEX_TO_SLUG, expForLevel } from "./tables/text";
-import type { SupportedSaveGeneration } from "./types";
+import { GEN4_CHAR_TO_CODE, NATURE_INDEX_TO_SLUG, expForLevel } from "./tables/text";
+import {
+  SaveParseError,
+  type Gen67Variant,
+  type ParsedSaveFile,
+  type SupportedSaveGeneration,
+} from "./types";
 
 export { expForLevel };
 
@@ -82,6 +94,91 @@ export function getSlugToItemIdMap(gen: SupportedSaveGeneration): Readonly<Recor
     SLUG_TO_ITEM_BY_GEN[key] = invertSlugMap(getItemIdToSlugMap(gen));
   }
   return SLUG_TO_ITEM_BY_GEN[key];
+}
+
+export interface SaveEditorCatalogEntry {
+  id: number;
+  slug: string;
+  name: string;
+}
+
+export interface SaveEditorCatalogs {
+  heldItems: SaveEditorCatalogEntry[];
+  moves: SaveEditorCatalogEntry[];
+  abilities: SaveEditorCatalogEntry[];
+}
+
+export interface SaveEditorCatalogBundleNames {
+  items?: Readonly<Record<string, { name: string }>>;
+  moves?: Readonly<Record<string, { name: string }>>;
+  abilities?: Readonly<Record<string, { name: string }>>;
+}
+
+export function getSaveEditorMaxSpeciesId(
+  gen: SupportedSaveGeneration,
+  gen67Variant?: Gen67Variant,
+): number {
+  if (gen === 6 || gen === 7) {
+    return GEN67_ID_LIMITS[gen67Variant ?? (gen === 6 ? "xy" : "sm")].maxSpeciesId;
+  }
+  if (gen === 1) return 151;
+  if (gen === 2) return 251;
+  if (gen === 3) return 386;
+  if (gen === 4) return 493;
+  if (gen === 5) return 649;
+  return 1025;
+}
+
+/**
+ * Build sorted Held Item, Move, and Ability option catalogs for the Save Editor.
+ * Gen 6–7 catalogs are capped by the active 3DS game pair's PKHeX limits (`GEN67_ID_LIMITS`);
+ * Gen 1–5 retain their existing per-generation tables.
+ */
+export function buildSaveEditorCatalogs(
+  gen: SupportedSaveGeneration,
+  bundleNames: SaveEditorCatalogBundleNames = {},
+  gen67Variant?: Gen67Variant,
+): SaveEditorCatalogs {
+  const gen67Limits =
+    gen === 6 || gen === 7
+      ? GEN67_ID_LIMITS[gen67Variant ?? (gen === 6 ? "xy" : "sm")]
+      : null;
+  const maxItemId = gen67Limits?.maxItemId ?? Infinity;
+  const maxMoveId =
+    gen67Limits?.maxMoveId ??
+    (gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
+  const maxAbilId =
+    gen67Limits?.maxAbilityId ??
+    (gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
+
+  const heldItems = Object.entries(getItemIdToSlugMap(gen))
+    .map(([idStr, slug]) => ({
+      id: Number(idStr),
+      slug,
+      name: bundleNames.items?.[slug]?.name ?? titleCaseSlug(slug),
+    }))
+    .filter((it) => it.id > 0 && it.id <= maxItemId && !/^hm0\d$/i.test(it.slug))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const moves = Object.entries(MOVE_ID_TO_SLUG)
+    .map(([idStr, slug]) => ({
+      id: Number(idStr),
+      slug,
+      name: bundleNames.moves?.[slug]?.name ?? titleCaseSlug(slug),
+    }))
+    .filter((mv) => mv.id >= 1 && mv.id <= maxMoveId && !mv.slug.includes("--"))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const abilities = Object.entries(ABILITY_ID_TO_SLUG)
+    .map(([idStr, slug]) => ({
+      id: Number(idStr),
+      slug,
+      name: bundleNames.abilities?.[slug]?.name ?? titleCaseSlug(slug),
+    }))
+    .filter((ab) => ab.id >= 1 && ab.id <= maxAbilId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return { heldItems, moves, abilities };
 }
 
 export function splitEmulatorFooter(raw: Uint8Array): { payload: Uint8Array; footer: Uint8Array } {
@@ -169,29 +266,27 @@ export function encodeGen3String(str: string, byteLen: number): Uint8Array {
   return out;
 }
 
-const GEN4_PUNCT_STR = "!?,.\u2026\0/\u2018'\u201c\u201d'()\u2642\u2640+-*#=&~:;" ;
-
 export function encodeGen4String(view: DataView, byteOffset: number, str: string, maxChars: number): void {
   const limit = Math.max(0, maxChars - 1);
-  const trimmed = str.slice(0, limit);
-  for (let i = 0; i < maxChars; i += 1) {
-    if (i < trimmed.length) {
-      const ch = trimmed[i];
-      const c = ch.charCodeAt(0);
-      let word = 0x01de;
-      if (c >= 48 && c <= 57) word = 0x0121 + (c - 48);
-      else if (c >= 65 && c <= 90) word = 0x012b + (c - 65);
-      else if (c >= 97 && c <= 122) word = 0x0145 + (c - 97);
-      else if (ch === "é") word = 0x01c6;
-      else if (ch === " ") word = 0x01de;
-      else {
-        const pIdx = GEN4_PUNCT_STR.indexOf(ch);
-        if (pIdx >= 0 && GEN4_PUNCT_STR[pIdx] !== "\0") word = 0x01ab + pIdx;
-      }
-      view.setUint16(byteOffset + i * 2, word, true);
+  const chars = Array.from(str.normalize("NFC")).slice(0, limit);
+  const codes: number[] = [];
+  const unsupported: string[] = [];
+  for (const ch of chars) {
+    const code = GEN4_CHAR_TO_CODE.get(ch);
+    if (code === undefined) {
+      if (!unsupported.includes(ch)) unsupported.push(ch);
     } else {
-      view.setUint16(byteOffset + i * 2, 0xffff, true);
+      codes.push(code);
     }
+  }
+  if (unsupported.length > 0) {
+    const formatted = unsupported.map((ch) => `"${ch}"`).join(", ");
+    throw new SaveParseError(
+      `Cannot write "${str}" to a Gen 4 save: unsupported character${unsupported.length > 1 ? "s" : ""} ${formatted}.`,
+    );
+  }
+  for (let i = 0; i < maxChars; i += 1) {
+    view.setUint16(byteOffset + i * 2, i < codes.length ? codes[i] : 0xffff, true);
   }
 }
 
@@ -221,6 +316,34 @@ export function encodeGen67String(view: DataView, byteOffset: number, str: strin
       view.setUint16(byteOffset + i * 2, 0x0000, true);
     }
   }
+}
+
+// Trainer and OT fields must receive exactly the same bytes. Unlike nickname edits,
+// a rename must never silently truncate or substitute a space for an unknown glyph.
+export function encodeTrainerName(
+  gen: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+  name: string,
+  words = gen >= 6 ? 13 : 8,
+): Uint8Array {
+  const text = gen === 4 ? name.normalize("NFC") : name;
+  if (text.length >= words) {
+    throw new SaveParseError(`Trainer names must fit in ${words - 1} characters.`);
+  }
+  if (gen <= 3) {
+    const encoded = gen === 3 ? encodeGen3String(text, words) : encodeGen12String(text, words);
+    const space = gen === 3 ? 0 : 0x7f;
+    if (encoded.some((b, i) => b === space && text[i] !== " ")) {
+      throw new SaveParseError(`Unsupported character in Gen ${gen} trainer name.`);
+    }
+    return encoded;
+  }
+  if (gen !== 4 && /[\u0000-\u001f\ud800-\udfff\ufffe\uffff]/.test(text)) {
+    throw new SaveParseError(`Unsupported character in Gen ${gen} trainer name.`);
+  }
+  const encoded = new Uint8Array(words * 2);
+  const encode = gen === 4 ? encodeGen4String : gen === 5 ? encodeGen5String : encodeGen67String;
+  encode(new DataView(encoded.buffer), 0, text, words);
+  return encoded;
 }
 
 export function packIvWord(ivs: StatSpread, isEgg: boolean, bit31: 0 | 1 | boolean): number {
@@ -476,11 +599,19 @@ const KNOWN_CUSTOM_SAVE_LAYOUT_HACKS = new Set([
 ]);
 
 export function isRomHackWriteGuarded(
-  parsedGeneration: SupportedSaveGeneration,
+  parsedOrGeneration: SupportedSaveGeneration | Pick<ParsedSaveFile, "generation" | "nonVanillaLayout">,
   ctx?: SaveWriteContext,
 ): string | null {
+  const parsedGeneration =
+    typeof parsedOrGeneration === "number" ? parsedOrGeneration : parsedOrGeneration.generation;
+  const nonVanilla =
+    typeof parsedOrGeneration === "number" ? undefined : parsedOrGeneration.nonVanillaLayout;
+
   if (parsedGeneration >= 8) {
     return `Generation ${parsedGeneration} saves are currently read-only in the Save Editor (write support covers Generations 1–7).`;
+  }
+  if (nonVanilla) {
+    return nonVanilla.reason;
   }
   if (ctx?.activeGameId && KNOWN_CUSTOM_SAVE_LAYOUT_HACKS.has(ctx.activeGameId)) {
     return `ROM Hack Save Guard: ${ctx.activeGameId} uses a custom expanded GBA save layout (CFRU / pokeemerald-expansion). Editing is locked to read-only so your save cannot be corrupted.`;
@@ -603,4 +734,610 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     typesByNationalId,
     movePpById,
   };
+}
+
+export type BagStackRuleVariant =
+  | "gen1"
+  | "gen2"
+  | "gen3-rs"
+  | "gen3-emerald"
+  | "gen3-frlg"
+  | "gen4-dp-pt"
+  | "gen4-hgss"
+  | "gen5"
+  | "gen6"
+  | "gen7";
+
+export interface BagPocketStackRule {
+  allowMultiStack: boolean;
+  maxQty: number;
+}
+
+/**
+ * Single source of truth for per-variant, per-pocket bag stacking rules and per-stack quantity
+ * caps across Generations 1–7, used identically by snapshot inspection and save writers.
+ *
+ * Verified against pret disassemblies and PKHeX:
+ * - Gen 1 (RBY): `pokered` `engine/items/inventory.asm` `AddItemToInventory_` — caps each slot
+ *   at 99 (`cp 100` / `sub 99`) and overflows the remainder into a new slot in the bag and PC.
+ * - Gen 2 (GSC): `pokecrystal` `engine/items/items.asm` `_ReceiveItem` -> `PutItemInPocket` —
+ *   caps each slot at `MAX_ITEM_STACK` (99) and spills into `.newstack` for Items and Balls.
+ * - Gen 3 Ruby/Sapphire: `pokeruby` `src/item.c` `AddBagItem` — `slotCapacity` is 99 for
+ *   Items/Balls/TMHM and 999 for Berries; overflows into new slots for Items and Poké Balls,
+ *   but returns `FALSE` without creating a second stack when `pocket == POCKET_TM_HM - 1 ||
+ *   pocket == POCKET_BERRIES - 1`.
+ * - Gen 3 Emerald: `pokeemerald` `src/item.c` `AddBagItem` — `MAX_BAG_ITEM_CAPACITY` (99) for
+ *   Items/Balls/TMHM and `MAX_BERRY_CAPACITY` (999) for Berries; overflows for Items and Poké
+ *   Balls, but refuses a second stack when `pocket == TMHM_POCKET || pocket == BERRIES_POCKET`.
+ * - Gen 3 FireRed/LeafGreen: `pokefirered` `src/item.c` `AddBagItem` — single stack per item
+ *   across every pocket (cap 999: `if (quantity + count <= 999) ... else return FALSE;`);
+ *   `CheckBagHasItem` and `RemoveBagItem` only inspect the first matching slot.
+ * - Gen 4 DP/Pt: `pokeplatinum` `src/bag.c` `Bag_FindSlotToAddItem` -> `Pocket_FindSlotToAddItem` —
+ *   single stack per item; `BAG_MAX_QUANTITY_ITEM` (999) for Items/Medicine/Berries/Balls and
+ *   `BAG_MAX_QUANTITY_TMHM` (99) for TMs & HMs.
+ * - Gen 4 HGSS: `pokeheartgold` `src/bag.c` `Bag_GetItemSlotForAdd` -> `Pocket_GetItemSlotForAdd` —
+ *   single stack per item; `BAG_SLOT_QUANTITY_MAX` (999) for editable pockets.
+ * - Gen 5 BW/B2W2: PKHeX `PlayerBag5BW` / `PlayerBag5B2W2` (`InventoryPouch4`) — single stack per
+ *   item; 999 for Items/Medicine/Berries, 1 for reusable TMs & HMs.
+ * - Gen 6 XY/ORAS: PKHeX `PlayerBag6XY` / `PlayerBag6AO` (`InventoryPouch4`) — single stack per
+ *   item, max 999 across the editable Items/Medicine/Berries pouches.
+ * - Gen 7 SM/USUM: PKHeX `PlayerBag7SM` / `PlayerBag7USUM` (`InventoryPouch7`) — single stack per
+ *   item, max 999 (in-place edits of existing stacks only).
+ */
+export const BAG_POCKET_STACK_RULES: Readonly<
+  Record<BagStackRuleVariant, Readonly<Record<string, BagPocketStackRule>>>
+> = {
+  gen1: {
+    items: { allowMultiStack: true, maxQty: 99 },
+  },
+  gen2: {
+    items: { allowMultiStack: true, maxQty: 99 },
+    balls: { allowMultiStack: true, maxQty: 99 },
+  },
+  "gen3-rs": {
+    items: { allowMultiStack: true, maxQty: 99 },
+    balls: { allowMultiStack: true, maxQty: 99 },
+    tms: { allowMultiStack: false, maxQty: 99 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+  },
+  "gen3-emerald": {
+    items: { allowMultiStack: true, maxQty: 99 },
+    balls: { allowMultiStack: true, maxQty: 99 },
+    tms: { allowMultiStack: false, maxQty: 99 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+  },
+  "gen3-frlg": {
+    items: { allowMultiStack: false, maxQty: 999 },
+    balls: { allowMultiStack: false, maxQty: 999 },
+    tms: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+  },
+  "gen4-dp-pt": {
+    items: { allowMultiStack: false, maxQty: 999 },
+    tms: { allowMultiStack: false, maxQty: 99 },
+    medicine: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+    balls: { allowMultiStack: false, maxQty: 999 },
+  },
+  "gen4-hgss": {
+    items: { allowMultiStack: false, maxQty: 999 },
+    medicine: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+    balls: { allowMultiStack: false, maxQty: 999 },
+  },
+  gen5: {
+    items: { allowMultiStack: false, maxQty: 999 },
+    tms: { allowMultiStack: false, maxQty: 1 },
+    medicine: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+  },
+  gen6: {
+    bag: { allowMultiStack: false, maxQty: 999 },
+  },
+  gen7: {
+    bag: { allowMultiStack: false, maxQty: 999 },
+  },
+};
+
+export function getBagPocketStackRule(
+  variant: BagStackRuleVariant,
+  pocketId: string,
+): BagPocketStackRule {
+  const rule = BAG_POCKET_STACK_RULES[variant][pocketId];
+  if (!rule) {
+    throw new SaveParseError(
+      `No bag stacking rule defined for variant "${variant}" pocket "${pocketId}".`,
+    );
+  }
+  return rule;
+}
+
+export interface RawBagSlot {
+  itemId: number;
+  count: number;
+}
+
+export interface RawBagSlotEntry extends RawBagSlot {
+  slotIndex: number;
+}
+
+export interface RebuildPocketOptions {
+  pocketLabel: string;
+  capacity: number;
+  maxQty: number;
+  allowMultiStack: boolean;
+}
+
+export interface RebuildPocketResult {
+  slots: RawBagSlot[];
+  changed: boolean;
+}
+
+export interface BagPocketItemSummary {
+  itemId: number;
+  count: number;
+  stackCount: number;
+}
+
+export interface BagPocketSlotPlan {
+  usedSlots: number;
+  fits: boolean;
+  changedItemIds: Set<number>;
+  targetTotals: Map<number, number>;
+  slotCountsByItem: Map<number, number>;
+  exceedsMaxQtyItemIds: Set<number>;
+}
+
+/**
+ * Detects whether a single-stack pocket (`allowMultiStack === false`) already holds multiple
+ * slots for the same item ID. Returns a clear read-only reason for the first duplicated item,
+ * or `undefined` when every item occupies at most one slot (or multi-stacking is allowed).
+ */
+export function findSingleStackDuplicateReason(
+  slots: readonly RawBagSlot[],
+  allowMultiStack: boolean,
+): string | undefined {
+  if (allowMultiStack) return undefined;
+  const counts = new Map<number, number>();
+  for (const slot of slots) {
+    if (slot.itemId <= 0 || slot.count <= 0) continue;
+    counts.set(slot.itemId, (counts.get(slot.itemId) ?? 0) + 1);
+  }
+  for (const [itemId, stackCount] of counts.entries()) {
+    if (stackCount > 1) {
+      return `Item #${itemId} occupies ${stackCount} slots in a pocket that allows one stack per item.`;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Marks duplicated entries in a single-stack pocket as read-only and returns the corresponding
+ * pocket-level `readOnlyReason` (since compacting writers cannot guarantee leaving duplicate slots
+ * byte-identical when neighbours are deleted or re-packed).
+ */
+export function applySingleStackDuplicateGuards(
+  items: SaveBagItemEntry[],
+  allowMultiStack: boolean,
+): { items: SaveBagItemEntry[]; pocketReadOnlyReason?: string } {
+  if (allowMultiStack) return { items };
+  let pocketReadOnlyReason: string | undefined;
+  const guardedItems = items.map((entry) => {
+    if (entry.stackCount <= 1) return entry;
+    pocketReadOnlyReason ??= `Item #${entry.itemId} occupies ${entry.stackCount} slots in a pocket that allows one stack per item.`;
+    return {
+      ...entry,
+      readOnlyReason: `Occupies ${entry.stackCount} slots in a pocket that allows one stack per item — read-only`,
+    };
+  });
+  return pocketReadOnlyReason ? { items: guardedItems, pocketReadOnlyReason } : { items };
+}
+
+/**
+ * Shared slot-accounting planner used by both `rebuildPocketSlots` (save writers) and the
+ * Save Editor UI helpers so live slot counts, maximums, and export capacity checks always agree.
+ */
+export function planBagPocketSlots(
+  existingItems: readonly BagPocketItemSummary[],
+  requestedTotals: ReadonlyMap<number, number>,
+  options: {
+    pocketLabel?: string;
+    capacity: number;
+    maxQty: number;
+    allowMultiStack: boolean;
+  },
+): BagPocketSlotPlan {
+  const { pocketLabel = "Bag", capacity, maxQty, allowMultiStack } = options;
+  const existingById = new Map<number, BagPocketItemSummary>();
+  const slotCountsByItem = new Map<number, number>();
+  let usedSlots = 0;
+  // Items held in several slots of a pocket that allows one stack per item can never be changed.
+  // Whether their neighbours may be is the pocket's call: writers that re-pack the pocket mark it
+  // read-only as a whole, while Gen 6–7 edit single slots in place and leave it editable.
+  const duplicatedItemIds = new Set<number>();
+
+  for (const entry of existingItems) {
+    existingById.set(entry.itemId, entry);
+    slotCountsByItem.set(entry.itemId, entry.stackCount);
+    usedSlots += entry.stackCount;
+    if (!allowMultiStack && entry.stackCount > 1) {
+      duplicatedItemIds.add(entry.itemId);
+    }
+  }
+
+  const changedItemIds = new Set<number>();
+  const targetTotals = new Map<number, number>();
+  const exceedsMaxQtyItemIds = new Set<number>();
+
+  for (const [itemId, rawRequested] of requestedTotals.entries()) {
+    if (itemId <= 0) continue;
+    if (!Number.isFinite(rawRequested)) {
+      throw new SaveParseError(`Invalid item quantity for item #${itemId} in "${pocketLabel}".`);
+    }
+    const existing = existingById.get(itemId);
+    const existingTotal = existing?.count ?? 0;
+    const existingStacks = existing?.stackCount ?? 0;
+    const requested = Math.max(0, Math.round(rawRequested));
+
+    if (requested === existingTotal) continue;
+
+    if (!allowMultiStack && requested > maxQty) {
+      exceedsMaxQtyItemIds.add(itemId);
+      changedItemIds.add(itemId);
+      targetTotals.set(itemId, requested);
+      slotCountsByItem.set(itemId, 1);
+      usedSlots += 1 - existingStacks;
+      continue;
+    }
+
+    const neededStacks =
+      requested === 0 ? 0 : allowMultiStack ? Math.ceil(requested / maxQty) : 1;
+
+    changedItemIds.add(itemId);
+    targetTotals.set(itemId, requested);
+    slotCountsByItem.set(itemId, neededStacks);
+    usedSlots += neededStacks - existingStacks;
+  }
+
+  return {
+    usedSlots,
+    fits:
+      usedSlots <= capacity &&
+      exceedsMaxQtyItemIds.size === 0 &&
+      ![...changedItemIds].some((itemId) => duplicatedItemIds.has(itemId)),
+    changedItemIds,
+    targetTotals,
+    slotCountsByItem,
+    exceedsMaxQtyItemIds,
+  };
+}
+
+/**
+ * Collapses raw bag pocket slots into one snapshot entry per distinct itemId,
+ * preserving first-seen order and summing quantities across split stacks.
+ */
+export function aggregateBagItems(
+  rawSlots: readonly RawBagSlotEntry[],
+  slugMap: Readonly<Record<number, string>>,
+): SaveBagItemEntry[] {
+  const byId = new Map<number, SaveBagItemEntry>();
+  const out: SaveBagItemEntry[] = [];
+  for (const slot of rawSlots) {
+    if (slot.itemId <= 0 || slot.count <= 0) continue;
+    const existing = byId.get(slot.itemId);
+    if (existing) {
+      existing.count += slot.count;
+      existing.stackCount += 1;
+    } else {
+      const entry: SaveBagItemEntry = {
+        itemId: slot.itemId,
+        slug: slugMap[slot.itemId] ?? null,
+        count: slot.count,
+        slotIndex: slot.slotIndex,
+        stackCount: 1,
+      };
+      byId.set(slot.itemId, entry);
+      out.push(entry);
+    }
+  }
+  return out;
+}
+
+/**
+ * Deduplicates bag edits for a single pocket into a map of itemId -> requested total
+ * (last edit wins), ignoring out-of-range item IDs.
+ */
+export function collectRequestedBagTotals(
+  edits: readonly BagItemSaveEdit[],
+  maxItemId = 0xffff,
+): Map<number, number> {
+  const totals = new Map<number, number>();
+  for (const edit of edits) {
+    if (!Number.isInteger(edit.itemId) || edit.itemId <= 0 || edit.itemId > maxItemId) continue;
+    totals.set(edit.itemId, edit.count);
+  }
+  return totals;
+}
+
+/**
+ * Splits a target item total into per-slot quantities capped at `maxQty`.
+ * Returns an empty array for total <= 0. When `allowMultiStack` is false, throws
+ * `SaveParseError` if `target > maxQty` instead of silently clamping.
+ */
+export function splitBagItemQuantity(
+  total: number,
+  maxQty: number,
+  allowMultiStack: boolean,
+): number[] {
+  const target = Math.max(0, Math.round(total));
+  if (target === 0) return [];
+  if (!allowMultiStack) {
+    if (target > maxQty) {
+      throw new SaveParseError(
+        `Quantity ${target} exceeds single-stack maximum (${maxQty}).`,
+      );
+    }
+    return [target];
+  }
+  const stacks: number[] = [];
+  let remaining = target;
+  while (remaining > 0) {
+    const qty = Math.min(maxQty, remaining);
+    stacks.push(qty);
+    remaining -= qty;
+  }
+  return stacks;
+}
+
+/**
+ * Rebuilds a bag pocket's raw slot array from requested per-item totals.
+ *
+ * - Items not edited, or whose requested total matches their current summed total, keep
+ *   their exact existing slot entries untouched.
+ * - Edited items whose total changed are split into stacks of up to `maxQty` (single stack
+ *   when `allowMultiStack` is false). Existing slot positions are reused in order so the item's
+ *   first stack stays where it was and unedited neighbours do not shift when stacks grow; excess
+ *   slots are dropped (or all slots when total is 0) and overflow/new stacks are appended.
+ * - Throws `SaveParseError` when a single-stack pocket already holds duplicate stacks, when a
+ *   requested total exceeds `maxQty` in a single-stack pocket, or when the final slot count
+ *   exceeds `capacity`.
+ */
+export function rebuildPocketSlots(
+  currentSlots: readonly RawBagSlot[],
+  requestedTotals: ReadonlyMap<number, number>,
+  options: RebuildPocketOptions,
+): RebuildPocketResult {
+  const { pocketLabel, capacity, maxQty, allowMultiStack } = options;
+
+  const existingById = new Map<number, BagPocketItemSummary>();
+  for (const slot of currentSlots) {
+    if (slot.itemId <= 0 || slot.count <= 0) {
+      throw new SaveParseError(
+        `Bag pocket "${pocketLabel}" contains an unrecognized slot (item #${slot.itemId}, qty ${slot.count}); refusing to modify pocket.`,
+      );
+    }
+    const entry = existingById.get(slot.itemId);
+    if (entry) {
+      entry.count += slot.count;
+      entry.stackCount += 1;
+    } else {
+      existingById.set(slot.itemId, { itemId: slot.itemId, count: slot.count, stackCount: 1 });
+    }
+  }
+
+  const duplicateReason = findSingleStackDuplicateReason(currentSlots, allowMultiStack);
+  if (duplicateReason) {
+    throw new SaveParseError(`Cannot edit bag pocket "${pocketLabel}": ${duplicateReason}`);
+  }
+  for (const [itemId, requested] of requestedTotals.entries()) {
+    if (!Number.isInteger(requested)) {
+      throw new SaveParseError(`Invalid item quantity for item #${itemId} in "${pocketLabel}".`);
+    }
+  }
+
+  const plan = planBagPocketSlots(Array.from(existingById.values()), requestedTotals, options);
+
+  if (plan.exceedsMaxQtyItemIds.size > 0) {
+    const firstItemId = plan.exceedsMaxQtyItemIds.values().next().value!;
+    const requested = plan.targetTotals.get(firstItemId)!;
+    throw new SaveParseError(
+      `Cannot set item #${firstItemId} to ${requested} in "${pocketLabel}": maximum quantity is ${maxQty} per single stack.`,
+    );
+  }
+
+  if (plan.changedItemIds.size === 0) {
+    return { slots: currentSlots.map((s) => ({ ...s })), changed: false };
+  }
+
+  if (!plan.fits) {
+    throw new SaveParseError(`Bag pocket "${pocketLabel}" is full (capacity ${capacity}).`);
+  }
+
+  const { changedItemIds, targetTotals } = plan;
+
+  const stackQueues = new Map<number, number[]>();
+  const stackCursors = new Map<number, number>();
+  for (const itemId of changedItemIds) {
+    stackQueues.set(itemId, splitBagItemQuantity(targetTotals.get(itemId)!, maxQty, allowMultiStack));
+    stackCursors.set(itemId, 0);
+  }
+
+  const nextSlots: RawBagSlot[] = [];
+  for (const slot of currentSlots) {
+    if (slot.itemId <= 0 || slot.count <= 0) continue;
+    if (!changedItemIds.has(slot.itemId)) {
+      nextSlots.push({ itemId: slot.itemId, count: slot.count });
+      continue;
+    }
+    const queue = stackQueues.get(slot.itemId)!;
+    const cursor = stackCursors.get(slot.itemId)!;
+    if (cursor < queue.length) {
+      nextSlots.push({ itemId: slot.itemId, count: queue[cursor] });
+      stackCursors.set(slot.itemId, cursor + 1);
+    }
+  }
+
+  for (const itemId of changedItemIds) {
+    const queue = stackQueues.get(itemId)!;
+    const cursor = stackCursors.get(itemId)!;
+    for (let i = cursor; i < queue.length; i += 1) {
+      nextSlots.push({ itemId, count: queue[i] });
+    }
+  }
+
+  return { slots: nextSlots, changed: true };
+}
+
+function buildDraftRequestedMap(
+  pocket: Pick<SaveBagPocket, "items">,
+  draftCounts: Readonly<Record<number, number>>,
+  override?: { itemId: number; count: number },
+): Map<number, number> {
+  const requested = new Map<number, number>();
+  for (const entry of pocket.items) {
+    requested.set(entry.itemId, draftCounts[entry.itemId] ?? 0);
+  }
+  for (const [idStr, qty] of Object.entries(draftCounts)) {
+    const id = Number(idStr);
+    if (Number.isInteger(id) && id > 0) {
+      requested.set(id, qty);
+    }
+  }
+  if (override) {
+    requested.set(override.itemId, override.count);
+  }
+  return requested;
+}
+
+/**
+ * Physical bag slots an item will occupy given its draft total.
+ * Delegates to `planBagPocketSlots` so unedited items preserve their exact original `stackCount`.
+ */
+export function countBagItemSlots(
+  pocket: Pick<SaveBagPocket, "maxQty" | "allowMultiStack" | "items">,
+  itemId: number,
+  draftCount: number,
+): number {
+  const plan = planBagPocketSlots(pocket.items, new Map([[itemId, draftCount]]), {
+    capacity: Number.POSITIVE_INFINITY,
+    maxQty: pocket.maxQty,
+    allowMultiStack: pocket.allowMultiStack,
+  });
+  return plan.slotCountsByItem.get(itemId) ?? 0;
+}
+
+/**
+ * Total physical slots currently used in a pocket across all draft item counts.
+ */
+export function countPocketSlotsUsed(
+  pocket: Pick<SaveBagPocket, "maxQty" | "allowMultiStack" | "items">,
+  draftCounts: Readonly<Record<number, number>>,
+  excludeItemId?: number,
+): number {
+  const requested = buildDraftRequestedMap(
+    pocket,
+    draftCounts,
+    excludeItemId !== undefined ? { itemId: excludeItemId, count: 0 } : undefined,
+  );
+  return planBagPocketSlots(pocket.items, requested, {
+    capacity: Number.POSITIVE_INFINITY,
+    maxQty: pocket.maxQty,
+    allowMultiStack: pocket.allowMultiStack,
+  }).usedSlots;
+}
+
+/**
+ * Whether the full set of draft counts fits `pocket.capacity` under `rebuildPocketSlots`.
+ */
+export function canPocketFitBagDraft(
+  pocket: Pick<SaveBagPocket, "capacity" | "maxQty" | "allowMultiStack" | "items">,
+  draftCounts: Readonly<Record<number, number>>,
+): boolean {
+  return planBagPocketSlots(pocket.items, buildDraftRequestedMap(pocket, draftCounts), {
+    capacity: pocket.capacity,
+    maxQty: pocket.maxQty,
+    allowMultiStack: pocket.allowMultiStack,
+  }).fits;
+}
+
+/**
+ * Hard maximum editable total for `itemId` in `pocket` given the current draft counts
+ * of all other items in the pocket:
+ * - Multi-stack pockets: `(capacity - otherSlotsUsed) * maxQty`
+ * - Single-stack pockets: `maxQty` if at least 1 slot is available, else `0`
+ *
+ * When returning `itemId` to its unedited original total would re-expand it to more slots than
+ * fit (e.g. an uncompacted 40 + 30 split across 2 slots when only 1 slot remains) and the draft
+ * is currently at or below that original total, caps the maximum below `original.count` so the
+ * UI maximum cannot admit a total `rebuildPocketSlots` will reject.
+ */
+export function getMaxEditableBagItemTotal(
+  pocket: Pick<SaveBagPocket, "capacity" | "maxQty" | "allowMultiStack" | "items">,
+  draftCounts: Readonly<Record<number, number>>,
+  itemId: number,
+): number {
+  const otherUsed = countPocketSlotsUsed(pocket, draftCounts, itemId);
+  const availableSlots = Math.max(0, pocket.capacity - otherUsed);
+  if (availableSlots === 0) return 0;
+  const rawMax = pocket.allowMultiStack ? availableSlots * pocket.maxQty : pocket.maxQty;
+
+  const original = pocket.items.find((entry) => entry.itemId === itemId);
+  if (original && original.count <= rawMax) {
+    const originalFits = planBagPocketSlots(
+      pocket.items,
+      buildDraftRequestedMap(pocket, draftCounts, { itemId, count: original.count }),
+      {
+        capacity: pocket.capacity,
+        maxQty: pocket.maxQty,
+        allowMultiStack: pocket.allowMultiStack,
+      },
+    ).fits;
+    if (!originalFits) {
+      const currentQty = Math.max(0, Math.round(draftCounts[itemId] ?? 0));
+      if (currentQty <= original.count) {
+        return Math.max(0, original.count - 1);
+      }
+    }
+  }
+  return rawMax;
+}
+
+/**
+ * Clamps a proposed quantity for `itemId` so the resulting whole-pocket draft is guaranteed to
+ * fit `rebuildPocketSlots` (never admitting an unedited multi-stack spike that overflows capacity).
+ */
+export function clampEditableBagItemTotal(
+  pocket: Pick<SaveBagPocket, "capacity" | "maxQty" | "allowMultiStack" | "items">,
+  draftCounts: Readonly<Record<number, number>>,
+  itemId: number,
+  rawNext: number,
+  minVal = 0,
+): number {
+  const prevQty = Math.max(0, Math.round(draftCounts[itemId] ?? 0));
+  const maxTotal = getMaxEditableBagItemTotal(pocket, draftCounts, itemId);
+  const fits = (candidate: number): boolean =>
+    planBagPocketSlots(
+      pocket.items,
+      buildDraftRequestedMap(pocket, draftCounts, { itemId, count: candidate }),
+      {
+        capacity: pocket.capacity,
+        maxQty: pocket.maxQty,
+        allowMultiStack: pocket.allowMultiStack,
+      },
+    ).fits;
+
+  const safeTarget = Number.isFinite(rawNext) ? Math.floor(rawNext) : minVal;
+  if (maxTotal < minVal) {
+    return fits(prevQty) ? prevQty : minVal;
+  }
+  const clamped = Math.max(minVal, Math.min(maxTotal, safeTarget));
+  if (fits(clamped)) return clamped;
+
+  const stepDir = clamped < prevQty ? -1 : 1;
+  for (const candidate of [clamped + stepDir, clamped - stepDir]) {
+    if (candidate >= minVal && candidate <= maxTotal && fits(candidate)) {
+      return candidate;
+    }
+  }
+  return fits(prevQty) ? prevQty : minVal;
 }

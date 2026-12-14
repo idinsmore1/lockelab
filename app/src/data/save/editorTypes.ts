@@ -15,6 +15,10 @@ export interface SaveBagItemEntry {
   slug: string | null;
   count: number;
   slotIndex: number;
+  /** Number of physical bag slots currently occupied by this item in the save. */
+  stackCount: number;
+  /** When set, this item's quantity cannot be safely edited (e.g. duplicate Gen 6–7 slots). */
+  readOnlyReason?: string;
 }
 
 export interface SaveBagPocket {
@@ -22,7 +26,11 @@ export interface SaveBagPocket {
   label: string;
   capacity: number;
   maxQty: number;
+  /** Whether quantities above `maxQty` split across multiple slots (Gen 1–2, RS/Emerald Items & Poké Balls). */
+  allowMultiStack: boolean;
   canInsertNew: boolean;
+  /** When set, this pocket contains anomalous/unrepresentable slots and cannot be safely edited. */
+  readOnlyReason?: string;
   items: SaveBagItemEntry[];
 }
 
@@ -99,6 +107,8 @@ export interface SaveEditPatch {
 }
 
 export interface SaveWriteContext {
+  /** Only for a separate download that will be re-signed outside LockeLab. */
+  allowUnsignedGen7Copy?: true;
   activeGameId?: string;
   /** Bundle `meta.version`: the base game (also set on ROM hacks), e.g. "firered" or "leafgreen". */
   baseVersion?: string;
@@ -128,6 +138,8 @@ export interface SaveChecksumChange {
 }
 
 export interface SaveWriteResult {
+  /** When true, restrict this output to a separate download. */
+  unsignedGen7Copy: boolean;
   bytes: Uint8Array;
   reparsed: ParsedSaveFile;
   checksums: SaveChecksumChange[];

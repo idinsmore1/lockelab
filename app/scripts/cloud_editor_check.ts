@@ -192,6 +192,15 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
       input.dispatchEvent(new Event("input", { bubbles:true }));
     })()`);
     await click("Export .sav");
+    await waitFor(
+      `[...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Write to Linked File" && b.disabled)`,
+      "Write to Linked File requires emulator-closed acknowledgement",
+    );
+    await evaluate(`(() => {
+      const box = [...document.querySelectorAll("label")].find(l => l.textContent.includes("I have closed the game in my emulator"))?.querySelector('input[type="checkbox"]');
+      if (!box) throw new Error("Missing emulator-closed checkbox");
+      box.click();
+    })()`);
     await click("Write to Linked File");
     // A File snapshot becomes unreadable if the editor replaces it between
     // getFile() and arrayBuffer(). Tracker publication follows the write.

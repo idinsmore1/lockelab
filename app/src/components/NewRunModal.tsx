@@ -1,5 +1,5 @@
 import { useOverlayHistory } from "../hooks/useOverlayHistory";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { Check, Upload } from "lucide-react";
 import {
   filterSyncEligibleCatalog,
@@ -22,6 +22,7 @@ export interface NewRunModalProps {
   catalog: GameCatalogEntry[];
   existingRuns: RunState[];
   canClose: boolean;
+  storageNotice?: ReactNode;
   isSubmitting?: boolean;
   onCreateRun: (gameId: string, name: string, rules: string[]) => void;
   onImportRunFile: (file: File) => void;
@@ -45,6 +46,7 @@ export function NewRunModal({
   catalog,
   existingRuns,
   canClose,
+  storageNotice,
   isSubmitting = false,
   onCreateRun,
   onImportRunFile,
@@ -199,6 +201,7 @@ export function NewRunModal({
         </>
       }
     >
+      {storageNotice}
       {/* Keep OAuth and run creation as sibling forms in a single scroll area. */}
       {import.meta.env.VITE_CLOUD_ENABLED === "true" && (
         <>

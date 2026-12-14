@@ -4,10 +4,11 @@ import { loadTestBundle } from "../testBundle";
 import type { RunState } from "../../types/run";
 import { computeSha256Hex } from "./hash";
 import { evaluateAutoSyncReview, readStableSaveFile, loadMonitorPref, rememberLinkedSave, saveMonitorPref } from "./monitor";
-import type { SaveSyncPlan } from "./reconcile";
+import { buildSaveSyncPlan, type SaveSyncPlan } from "./reconcile";
 import type { ParsedSaveFile } from "./types";
 
 const yellowBundle = loadTestBundle("yellow");
+const platinumBundle = loadTestBundle("platinum");
 
 function makeParsedSave(overrides: Partial<ParsedSaveFile> = {}): ParsedSaveFile {
   return {
@@ -314,6 +315,119 @@ describe("evaluateAutoSyncReview", () => {
     expect(evalRes.requiresReview).toBe(true);
     expect(evalRes.reasons.some((r) => r.includes("Save counter decreased"))).toBe(true);
     expect(evalRes.reasons.some((r) => r.includes("missing from this save"))).toBe(true);
+  });
+
+  it("treats a Gen 4 legacy-decoded trainer name as equal to the corrected name without triggering review", () => {
+    const parsed = makeParsedSave({
+      generation: 4,
+      gameHint: "platinum",
+      gameHintLabel: "Gen 4 · Platinum",
+      locationTable: "gen4",
+      trainerName: "Élea",
+      trainerId: 54321,
+      secretId: 12345,
+      badgeCount: 2,
+      saveCounter: 12,
+      playtimeSeconds: 4000,
+      fileName: "platinum.dsv",
+    });
+    const run = makeMinimalRun({
+      gameId: "platinum",
+      lastSave: {
+        hash: "old-hash",
+        fileName: "platinum.dsv",
+        byteLength: 524410,
+        acceptedAt: "2026-01-01T00:00:00.000Z",
+        generation: 4,
+        gameHint: "platinum",
+        gameHintLabel: "Gen 4 · Platinum",
+        trainerName: "lea",
+        trainerId: 54321,
+        secretId: 12345,
+        saveCounter: 10,
+        playtimeSeconds: 3600,
+        badgeCount: 2,
+        totalPokemonCount: 0,
+        maxLevel: null,
+        totalExp: null,
+        pcBoxesComplete: true,
+      },
+    });
+    const prevSummary = {
+      runId: "run-test-1",
+      revision: 1,
+      fileName: "platinum.dsv",
+      sha256: "old-hash",
+      byteLength: 524410,
+      acceptedAt: 1000,
+      source: "manual-import" as const,
+      generation: 4 as const,
+      trainerName: "lea",
+      trainerId: 54321,
+      badgeCount: 2,
+    };
+
+    // Isolate monitor.ts's own trainer-name comparison
+    const directEval = evaluateAutoSyncReview(parsed, makeEmptyPlan(parsed), platinumBundle, run, 2, prevSummary);
+    expect(directEval.requiresReview).toBe(false);
+    expect(directEval.reasons.some((r) => r.includes("Trainer name changed"))).toBe(false);
+
+    // End-to-end with buildSaveSyncPlan
+    const syncPlan = buildSaveSyncPlan(parsed, platinumBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const fullEval = evaluateAutoSyncReview(parsed, syncPlan, platinumBundle, run, 2, prevSummary);
+    expect(fullEval.requiresReview).toBe(false);
+    expect(fullEval.reasons).toEqual([]);
+  });
+
+  it("still flags a genuinely different Gen 4 name, a changed TID with legacy name, and non-Gen-4 legacy-looking pairs", () => {
+    const gen4PrevSummary = {
+      runId: "run-test-1",
+      revision: 1,
+      fileName: "platinum.dsv",
+      sha256: "old-hash",
+      byteLength: 524410,
+      acceptedAt: 1000,
+      source: "manual-import" as const,
+      generation: 4 as const,
+      trainerName: "lea",
+      trainerId: 54321,
+      badgeCount: 2,
+    };
+    const gen4Base = makeParsedSave({
+      generation: 4,
+      gameHint: "platinum",
+      gameHintLabel: "Gen 4 · Platinum",
+      trainerId: 54321,
+      badgeCount: 2,
+      fileName: "platinum.dsv",
+    });
+    const gen4Run = makeMinimalRun({ gameId: "platinum" });
+
+    const diffNameSave = { ...gen4Base, trainerName: "Lucas" };
+    const diffNameEval = evaluateAutoSyncReview(diffNameSave, makeEmptyPlan(diffNameSave), platinumBundle, gen4Run, 2, gen4PrevSummary);
+    expect(diffNameEval.requiresReview).toBe(true);
+    expect(diffNameEval.reasons.some((r) => r.includes("Trainer name changed"))).toBe(true);
+
+    const diffTidSave = { ...gen4Base, trainerName: "Élea", trainerId: 99999 };
+    const diffTidEval = evaluateAutoSyncReview(diffTidSave, makeEmptyPlan(diffTidSave), platinumBundle, gen4Run, 2, gen4PrevSummary);
+    expect(diffTidEval.requiresReview).toBe(true);
+    expect(diffTidEval.reasons.some((r) => r.includes("Trainer ID changed"))).toBe(true);
+
+    const g1Save = makeParsedSave({ generation: 1, trainerName: "Élea", trainerId: 13579, badgeCount: 2 });
+    const g1Eval = evaluateAutoSyncReview(g1Save, makeEmptyPlan(g1Save), yellowBundle, makeMinimalRun(), 2, {
+      ...gen4PrevSummary,
+      fileName: "yellow.sav",
+      byteLength: 32768,
+      generation: 1,
+      trainerName: "lea",
+      trainerId: 13579,
+    });
+    expect(g1Eval.requiresReview).toBe(true);
+    expect(g1Eval.reasons.some((r) => r.includes("Trainer name changed"))).toBe(true);
   });
 });
 

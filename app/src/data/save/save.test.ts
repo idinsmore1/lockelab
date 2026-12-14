@@ -10,10 +10,22 @@ import {
   sumUint16Words,
 } from "./crypto";
 import { parseSaveBuffer } from "./detect";
-import { expForLevel, levelFromExp } from "./tables/text";
+import {
+  decodeGen4String,
+  expForLevel,
+  GEN4_CHAR_TO_CODE,
+  GEN4_CODE_TO_CHAR,
+  isLegacyGen4Decoding,
+  levelFromExp,
+} from "./tables/text";
 import { detectGen3Variant } from "./gen3";
 import { GEN6_XY_SIZE, GEN7_USUM_SIZE } from "./gen67";
-import { applySaveSyncPlan, buildSaveSyncPlan, getSaveGameMismatchWarning } from "./reconcile";
+import {
+  applySaveSyncPlan,
+  buildSaveSyncPlan,
+  getSaveGameMismatchWarning,
+  isTrainerNameMismatch,
+} from "./reconcile";
 import {
   cryptSwishStaticXorpad,
   SCTypeCode,
@@ -273,11 +285,17 @@ function buildSyntheticPlatinumDsv(options?: {
   bytes.set(boxedStarly, storageOff + 4 + 1 * 30 * 136);
   encodeGen4Ascii(view, storageOff + 0x11ee4 + 1 * 40, "Dead", 20);
 
-  // Write CRC-16-CCITT footers for Platinum General & Storage blocks
-  const genCrc = crc16Ccitt(bytes, 0, 0xcf2c - 20);
-  view.setUint16(0xcf2c - 2, genCrc, true);
-  const storCrc = crc16Ccitt(bytes, storageOff, 0x121e4 - 20);
-  view.setUint16(storageOff + 0x121e4 - 2, storCrc, true);
+  // Write 20-byte Platinum SaveBlockFooters (size, signature 0x20060623, blockID, CRC-16-CCITT)
+  const genFooter = 0xcf2c - 20;
+  view.setUint32(genFooter + 0x08, 0xcf2c, true);
+  view.setUint32(genFooter + 0x0c, 0x20060623, true);
+  view.setUint8(genFooter + 0x10, 0);
+  view.setUint16(genFooter + 0x12, crc16Ccitt(bytes, 0, genFooter), true);
+  const storFooter = storageOff + 0x121e4 - 20;
+  view.setUint32(storFooter + 0x08, 0x121e4, true);
+  view.setUint32(storFooter + 0x0c, 0x20060623, true);
+  view.setUint8(storFooter + 0x10, 1);
+  view.setUint16(storFooter + 0x12, crc16Ccitt(bytes, storageOff, 0x121e4 - 20), true);
 
   // Append DeSmuME .dsv 122-byte footer ending with "|-DESMUME SAVE-|"
   const footerTag = new TextEncoder().encode("|-DESMUME SAVE-|");
@@ -315,6 +333,13 @@ function buildSyntheticGen5Black2Save(): ArrayBuffer {
 
   const partyCrc = crc16Ccitt(bytes, 0x18e00, 0x534);
   view.setUint16(0x18e00 + 0x534 + 2, partyCrc, true);
+  view.setUint16(0x25f00 + 26 * 2, partyCrc, true);
+  const trainerCrc = crc16Ccitt(bytes, 0x19400, 0x00b0);
+  view.setUint16(0x19400 + 0x00b0 + 2, trainerCrc, true);
+  view.setUint16(0x25f00 + 27 * 2, trainerCrc, true);
+  view.setUint32(0x25f94 + 0x00, 1, true); // save_count
+  view.setUint32(0x25f94 + 0x04, 0x25fa4, true); // B2W2 data_size
+  view.setUint32(0x25f94 + 0x08, 0x31053527, true); // SAVE_MAGIC
   const b2w2InfoCrc = crc16Ccitt(bytes, 0x25f00, 0x94);
   view.setUint16(0x25f00 + 0x94 + 0x0e, b2w2InfoCrc, true); // checksum table CRC @ 0x25FA2
 
@@ -804,6 +829,55 @@ describe("Gen 1–2 and Gen 6–9 binary save parsers", () => {
     expect(plan.items[0].record.nature).toBeNull();
   });
 
+  it("reads Gen 2 INT playtime at 0x2052 for Crystal and 0x2053 for Gold/Silver", () => {
+    const cases: ReadonlyArray<readonly [hours: number, minutes: number, seconds: number, frames: number]> = [
+      [5, 30, 15, 20],
+      [0, 42, 7, 33],
+      [300, 12, 59, 45],
+    ];
+
+    for (const [hours, minutes, seconds, frames] of cases) {
+      const expectedSeconds = hours * 3600 + minutes * 60 + seconds;
+
+      // Crystal (INT): pokecrystal.sym wPlayerData = 01:D47B (file 0x2009),
+      // wGameTimeHours = 01:D4C4 (BE u16 @ 0x2052), Minutes @ 0x2054, Seconds @ 0x2055, Frames @ 0x2056.
+      const crystalBytes = new Uint8Array(buildSyntheticGen2CrystalSave());
+      const crystalView = new DataView(crystalBytes.buffer);
+      crystalView.setUint16(0x2052, hours, false);
+      crystalBytes[0x2054] = minutes;
+      crystalBytes[0x2055] = seconds;
+      crystalBytes[0x2056] = frames;
+      let crystalSum = 0;
+      for (let i = 0x2009; i <= 0x2b82; i += 1) crystalSum = (crystalSum + crystalBytes[i]) & 0xffff;
+      crystalView.setUint16(0x2d0d, crystalSum, true);
+      crystalBytes.copyWithin(0x1209, 0x2009, 0x2b83);
+      crystalView.setUint16(0x1f0d, crystalSum, true);
+      const parsedCrystal = parseSaveBuffer(crystalBytes.buffer, "crystal.sav");
+      expect(parsedCrystal.gameHint).toBe("crystal");
+      expect(parsedCrystal.playtimeSeconds).toBe(expectedSeconds);
+
+      // Gold/Silver (INT): pokegold.sym wPlayerData = 01:D1A1 (file 0x2009),
+      // wGameTimeHours = 01:D1EB (BE u16 @ 0x2053), Minutes @ 0x2055, Seconds @ 0x2056, Frames @ 0x2057.
+      const gsBytes = new Uint8Array(0x8000);
+      const gsView = new DataView(gsBytes.buffer);
+      gsView.setUint16(0x2009, 31337, false);
+      gsBytes.set(encodeGen12Ascii("GOLD", 11), 0x200b);
+      for (let i = 0x2020; i < 0x2050; i += 1) gsBytes[i] = (i * 7) & 0xff; // non-blank trainer region
+      gsView.setUint16(0x2053, hours, false);
+      gsBytes[0x2055] = minutes;
+      gsBytes[0x2056] = seconds;
+      gsBytes[0x2057] = frames;
+      gsBytes[0x288a] = 0;
+      gsBytes[0x288b] = 0xff;
+      let gsSum = 0;
+      for (let i = 0x2009; i <= 0x2d68; i += 1) gsSum = (gsSum + gsBytes[i]) & 0xffff;
+      gsView.setUint16(0x2d69, gsSum, true);
+      const parsedGs = parseSaveBuffer(gsBytes.buffer, "gold.sav");
+      expect(parsedGs.gameHint).toBe("gold");
+      expect(parsedGs.playtimeSeconds).toBe(expectedSeconds);
+    }
+  });
+
   it("parses Gen 6 X decrypted 3DS main save", () => {
     const bytes = new Uint8Array(GEN6_XY_SIZE);
     const view = new DataView(bytes.buffer);
@@ -1269,5 +1343,103 @@ describe("Gen 3 game detection (PKHeX GetVersionG3SAV rule)", () => {
     bytes[0x088f] = 1;
     bytes[0x0f2c] = 1;
     expect(detectGen3Variant(bytes, 0)).toBe("rs");
+  });
+});
+
+describe("Gen 4 character table and decodeGen4String (PKHeX TableINT / pokeplatinum charmap)", () => {
+  const wordsToView = (words: readonly number[]): DataView => {
+    const buf = new Uint8Array(words.length * 2);
+    const view = new DataView(buf.buffer);
+    words.forEach((w, i) => view.setUint16(i * 2, w, true));
+    return view;
+  };
+
+  it("decodes hand-written 16-bit code arrays for real Gen 4 species and punctuation", () => {
+    const cases: readonly [string, readonly number[]][] = [
+      ["Ho-Oh", [0x0132, 0x0153, 0x01be, 0x0139, 0x014c, 0xffff]],
+      ["Nidoran♂", [0x0138, 0x014d, 0x0148, 0x0153, 0x0156, 0x0145, 0x0152, 0x01bb, 0xffff]],
+      ["Nidoran♀", [0x0138, 0x014d, 0x0148, 0x0153, 0x0156, 0x0145, 0x0152, 0x01bc, 0xffff]],
+      ["Mr. Mime", [0x0137, 0x0156, 0x01ae, 0x01de, 0x0137, 0x014d, 0x0151, 0x0149, 0xffff]],
+      ["Porygon-Z", [0x013a, 0x0153, 0x0156, 0x015d, 0x014b, 0x0153, 0x0152, 0x01be, 0x0144, 0xffff]],
+      ["Flabébé", [0x0130, 0x0150, 0x0145, 0x0146, 0x0188, 0x0146, 0x0188, 0xffff]],
+      ["(Q&A)", [0x01b9, 0x013b, 0x01c2, 0x012b, 0x01ba, 0xffff]],
+      ["Farfetch'd", [0x0130, 0x0145, 0x0156, 0x014a, 0x0149, 0x0158, 0x0147, 0x014c, 0x01b3, 0x0148, 0xffff]],
+    ];
+    for (const [expected, words] of cases) {
+      expect(decodeGen4String(wordsToView(words), 0, words.length)).toBe(expected);
+    }
+  });
+
+  it("decodes the entire 0x01AB..0x01C6 punctuation/symbol span at its exact Gen 4 codes", () => {
+    const expected: readonly [number, string][] = [
+      [0x01ab, "!"], [0x01ac, "?"], [0x01ad, ","], [0x01ae, "."], [0x01af, "…"],
+      [0x01b0, "･"], [0x01b1, "/"], [0x01b2, "‘"], [0x01b3, "'"], [0x01b4, "“"],
+      [0x01b5, "”"], [0x01b6, "„"], [0x01b7, "«"], [0x01b8, "»"], [0x01b9, "("],
+      [0x01ba, ")"], [0x01bb, "♂"], [0x01bc, "♀"], [0x01bd, "+"], [0x01be, "-"],
+      [0x01bf, "*"], [0x01c0, "#"], [0x01c1, "="], [0x01c2, "&"], [0x01c3, "~"],
+      [0x01c4, ":"], [0x01c5, ";"], [0x01c6, "♠"],
+    ];
+    for (const [code, glyph] of expected) {
+      expect(decodeGen4String(wordsToView([code, 0xffff]), 0, 2)).toBe(glyph);
+    }
+  });
+
+  it("decodes European accented letters and Western symbols from hand-written code arrays", () => {
+    // French "Évoli" (Eevee), German "Glühend", Spanish "¡Niño!", and extra symbols
+    expect(decodeGen4String(wordsToView([0x0168, 0x015a, 0x0153, 0x0150, 0x014d, 0xffff]), 0, 6)).toBe("Évoli");
+    expect(decodeGen4String(wordsToView([0x0131, 0x0150, 0x019b, 0x014c, 0x0149, 0x0152, 0x0148, 0xffff]), 0, 8)).toBe("Glühend");
+    expect(decodeGen4String(wordsToView([0x01a9, 0x0138, 0x014d, 0x0190, 0x0153, 0x01ab, 0xffff]), 0, 7)).toBe("¡Niño!");
+    expect(
+      decodeGen4String(
+        wordsToView([0x0163, 0x0175, 0x017b, 0x017e, 0x0186, 0x019f, 0x01a0, 0x01a8, 0x01d0, 0x01d1, 0x01d2, 0x01e8, 0x01e9, 0xffff]),
+        0,
+        14,
+      ),
+    ).toBe("ÄÖÜßçŒœ$@♪%°_");
+  });
+
+  it("stops at 0xFFFF and 0x0000 terminators and keeps decode/encode maps bijective over canonical codes", () => {
+    expect(decodeGen4String(wordsToView([0x0132, 0x014d, 0x0000, 0x01ab]), 0, 4)).toBe("Hi");
+    expect(decodeGen4String(wordsToView([0x0132, 0x014d, 0xffff, 0x01ab]), 0, 4)).toBe("Hi");
+    for (const [code, ch] of GEN4_CODE_TO_CHAR) {
+      expect(GEN4_CHAR_TO_CODE.get(ch)).toBe(code);
+    }
+  });
+});
+
+describe("isLegacyGen4Decoding", () => {
+  it("recognises strings produced by the pre-fix Gen 4 decoder for dropped accents and shifted punctuation", () => {
+    expect(isLegacyGen4Decoding("lea", "Élea")).toBe(true);
+    expect(isLegacyGen4Decoding("LEA", "Élea")).toBe(true);
+    expect(isLegacyGen4Decoding("lea", "E\u0301lea")).toBe(true); // NFD current input
+    expect(isLegacyGen4Decoding("HO#OH", "HO-OH")).toBe(true);
+    expect(isLegacyGen4Decoding("Porygon#Z", "Porygon-Z")).toBe(true);
+    expect(isLegacyGen4Decoding("Nidoran+", "Nidoran♂")).toBe(true);
+    expect(isLegacyGen4Decoding("Nidoran-", "Nidoran♀")).toBe(true);
+  });
+
+  it("matches codes the old decoder dropped (including the \\0 punct slot) or remapped", () => {
+    expect(isLegacyGen4Decoding("ab", "a･b")).toBe(true); // 0x01B0 was \0 in legacy table
+    expect(isLegacyGen4Decoding("Ash", "$Ash:♪")).toBe(true); // 0x01A8, 0x01C4, 0x01D1 dropped
+    expect(isLegacyGen4Decoding("", "É")).toBe(true); // all codes dropped -> trimmed empty
+    expect(isLegacyGen4Decoding("é", "♠")).toBe(true); // 0x01C6 decoded as é before fix
+  });
+
+  it("returns false for genuinely different names and unencodable inputs", () => {
+    expect(isLegacyGen4Decoding("Lucas", "Dawn")).toBe(false);
+    expect(isLegacyGen4Decoding("Élea", "lea")).toBe(false); // reversed direction must not match
+    expect(isLegacyGen4Decoding("Dawn", "Dawn😀")).toBe(false);
+    expect(isLegacyGen4Decoding("Ho[Oh]", "Ho[Oh]")).toBe(false);
+  });
+
+  it("handles identical strings according to the old decoder rule while trainer comparison never flags them", () => {
+    // Unshifted ASCII produced identical output under the old decoder; accented/shifted names did not.
+    expect(isLegacyGen4Decoding("Dawn", "Dawn")).toBe(true);
+    expect(isLegacyGen4Decoding("Élea", "Élea")).toBe(false);
+    expect(isLegacyGen4Decoding("HO-OH", "HO-OH")).toBe(false);
+
+    // Direct equality is checked first in trainer comparison, so identical names never mismatch.
+    expect(isTrainerNameMismatch("Dawn", "Dawn", 4)).toBe(false);
+    expect(isTrainerNameMismatch("Élea", "Élea", 4)).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import type { RunState } from "../../types/run";
 import { getSaveFileSizeError, parseSaveBuffer } from "./detect";
 import { computeSha256Hex, toExactArrayBuffer } from "./hash";
 import type { AcceptedSaveSummary } from "./lifecycle";
-import type { SaveSyncPlan } from "./reconcile";
+import { isTrainerNameMismatch, type SaveSyncPlan } from "./reconcile";
 import type { ParsedSaveFile } from "./types";
 
 export const SAVE_MONITOR_PREFS_STORAGE_KEY = "lockelab:save-monitor-prefs:v1";
@@ -416,11 +416,7 @@ export function evaluateAutoSyncReview(
     reasons.push(
       `Trainer ID changed (${prevTrainerId} → ${parsed.trainerId}). Confirm this save belongs to this run.`,
     );
-  } else if (
-    prevTrainerName &&
-    parsed.trainerName &&
-    prevTrainerName.trim().toLowerCase() !== parsed.trainerName.trim().toLowerCase()
-  ) {
+  } else if (isTrainerNameMismatch(prevTrainerName, parsed.trainerName, parsed.generation)) {
     reasons.push(
       `Trainer name changed ("${prevTrainerName}" → "${parsed.trainerName}"). Confirm this is the right save.`,
     );

@@ -152,15 +152,23 @@ function buildGen4PlatinumWithSignals(params: {
   view.setUint8(0x008c, params.minutes);
   view.setUint8(0x008d, params.seconds);
   view.setUint8(0x0082, 0b00000111); // 3 badges
-  // General block footer (size 0xCF2C, footer 20 bytes -> saveCounter at dataLen + 4)
+  // General block footer (size 0xCF2C, footer 20 bytes: global, blockCounter, size, signature, blockID, crc)
   const genDataLen = 0xcf2c - 20;
-  view.setUint32(genDataLen + 4, params.saveCounter, true);
+  view.setUint32(genDataLen + 0x00, params.saveCounter, true);
+  view.setUint32(genDataLen + 0x04, params.saveCounter, true);
+  view.setUint32(genDataLen + 0x08, 0xcf2c, true);
+  view.setUint32(genDataLen + 0x0c, 0x20060623, true);
+  view.setUint8(genDataLen + 0x10, 0);
   view.setUint16(0xcf2c - 2, crc16Ccitt(bytes, 0, genDataLen), true);
 
   // Storage block at 0xCF2C (size 0x121E4, footer 20 bytes)
   const storOff = 0xcf2c;
   const storDataLen = 0x121e4 - 20;
-  view.setUint32(storOff + storDataLen + 4, params.saveCounter, true);
+  view.setUint32(storOff + storDataLen + 0x00, params.saveCounter, true);
+  view.setUint32(storOff + storDataLen + 0x04, params.saveCounter, true);
+  view.setUint32(storOff + storDataLen + 0x08, 0x121e4, true);
+  view.setUint32(storOff + storDataLen + 0x0c, 0x20060623, true);
+  view.setUint8(storOff + storDataLen + 0x10, 1);
   view.setUint16(storOff + 0x121e4 - 2, crc16Ccitt(bytes, storOff, storDataLen), true);
   return bytes.buffer;
 }
@@ -766,5 +774,226 @@ describe("Phase 2 repeated files, wrong trainers, rollbacks, conflicting signals
     expect(conflictPlan.assessment.hasConflictingSignals).toBe(true);
     expect(conflictPlan.assessment.isPossibleRollback).toBe(true);
     expect(conflictPlan.requiresReview).toBe(true);
+  });
+});
+
+describe("Gen 4 legacy trainer name and default nickname reconciliation", () => {
+  function makeLegacyGen4Run(trainerName = "lea"): RunState {
+    const base = createNewRun("platinum", "Legacy Platinum", ["first-encounter"]);
+    const initialSave = makeSave({
+      trainerName,
+      trainerId: 54321,
+      secretId: 12345,
+      saveCounter: 20,
+      playtimeSeconds: 7200,
+      badgeCount: 4,
+      party: [makeMon({ saveIdentity: "g4:00000001:54321", speciesNationalId: 391, nickname: "Blaze", level: 24 })],
+    });
+    const fp = { hash: "1".repeat(64), byteLength: 524410, fileName: "platinum.dsv" };
+    const plan = buildSaveSyncPlan(initialSave, platinumBundle, base, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      fingerprint: fp,
+    });
+    return applySaveSyncPlan(base, plan, { fingerprint: fp }, platinumBundle);
+  }
+
+  it("accepts a Gen 4 save whose corrected trainer name matches the legacy stored decoding with same TID/SID", () => {
+    const run = makeLegacyGen4Run("lea");
+    const correctedSave = makeSave({
+      trainerName: "Élea",
+      trainerId: 54321,
+      secretId: 12345,
+      saveCounter: 22,
+      playtimeSeconds: 7800,
+      badgeCount: 4,
+      party: [makeMon({ saveIdentity: "g4:00000001:54321", speciesNationalId: 391, nickname: "Blaze", level: 25 })],
+    });
+    const plan = buildSaveSyncPlan(correctedSave, platinumBundle, run, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+      fingerprint: { hash: "2".repeat(64), byteLength: 524410 },
+    });
+    expect(plan.assessment.isTrainerMismatch).toBe(false);
+    expect(plan.assessment.comparisons.find((c) => c.signal === "trainer")?.status).toBe("same");
+    expect(plan.requiresReview).toBe(false);
+
+    // Identical accented name on subsequent sync must also stay clean
+    const afterSync = applySaveSyncPlan(run, plan, { fingerprint: { hash: "2".repeat(64), byteLength: 524410 } }, platinumBundle);
+    const repeatPlan = buildSaveSyncPlan(
+      { ...correctedSave, saveCounter: 23, playtimeSeconds: 8000 },
+      platinumBundle,
+      afterSync,
+      { syncBadges: true, includeBoxes: true, graveBoxIndex: null, fingerprint: { hash: "3".repeat(64), byteLength: 524410 } },
+    );
+    expect(repeatPlan.assessment.isTrainerMismatch).toBe(false);
+  });
+
+  it("still flags genuinely different names, changed TID/SID with legacy name, and non-Gen-4 legacy-looking pairs", () => {
+    const run = makeLegacyGen4Run("lea");
+    const baseNext = {
+      saveCounter: 22,
+      playtimeSeconds: 7800,
+      badgeCount: 4,
+      party: [makeMon({ saveIdentity: "g4:00000001:54321", speciesNationalId: 391, nickname: "Blaze", level: 25 })],
+    };
+
+    const diffName = buildSaveSyncPlan(
+      makeSave({ ...baseNext, trainerName: "Lucas", trainerId: 54321, secretId: 12345 }),
+      platinumBundle,
+      run,
+    );
+    expect(diffName.assessment.isTrainerMismatch).toBe(true);
+
+    const diffTid = buildSaveSyncPlan(
+      makeSave({ ...baseNext, trainerName: "Élea", trainerId: 99999, secretId: 12345 }),
+      platinumBundle,
+      run,
+    );
+    expect(diffTid.assessment.isTrainerMismatch).toBe(true);
+
+    const diffSid = buildSaveSyncPlan(
+      makeSave({ ...baseNext, trainerName: "Élea", trainerId: 54321, secretId: 99999 }),
+      platinumBundle,
+      run,
+    );
+    expect(diffSid.assessment.isTrainerMismatch).toBe(true);
+
+    // Same legacy-looking pair on a non-Gen-4 save must still be flagged as a mismatch
+    const g1Base = createNewRun("yellow", "Yellow Run", ["first-encounter"]);
+    const g1Initial = makeSave({
+      generation: 1,
+      gameHint: "yellow",
+      gameHintLabel: "Gen 1 · Yellow",
+      locationTable: "none",
+      trainerName: "lea",
+      trainerId: 13579,
+      secretId: undefined,
+      saveCounter: null,
+      playtimeSeconds: 3600,
+      badgeCount: 2,
+      fileName: "yellow.sav",
+    });
+    const g1Fp = { hash: "4".repeat(64), byteLength: 32768, fileName: "yellow.sav" };
+    const g1Run = applySaveSyncPlan(
+      g1Base,
+      buildSaveSyncPlan(g1Initial, yellowBundle, g1Base, { syncBadges: true, includeBoxes: true, graveBoxIndex: null, fingerprint: g1Fp }),
+      { fingerprint: g1Fp },
+      yellowBundle,
+    );
+    const g1Next = buildSaveSyncPlan(
+      { ...g1Initial, trainerName: "Élea", playtimeSeconds: 4000 },
+      yellowBundle,
+      g1Run,
+    );
+    expect(g1Next.assessment.isTrainerMismatch).toBe(true);
+  });
+
+  it("clears a legacy-corrupted Gen 4 default nickname (HO#OH) when incoming save decodes the default species name (HO-OH)", () => {
+    const run: RunState = {
+      ...createNewRun("platinum", "Ho-Oh Test", ["first-encounter"]),
+      encounters: {
+        "sinnoh-route-202": makeEncounter({
+          encounterId: "enc-ho-oh",
+          locationId: "sinnoh-route-202",
+          pokemonSlug: "ho-oh",
+          nickname: "HO#OH",
+          level: 45,
+          saveIdentity: "g4:00002500:54321",
+        }),
+      },
+    };
+    const save = makeSave({
+      party: [makeMon({ saveIdentity: "g4:00002500:54321", speciesNationalId: 250, nickname: "HO-OH", level: 46 })],
+    });
+    const plan = buildSaveSyncPlan(save, platinumBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.items[0].record.nickname).toBe("");
+    expect(plan.items[0].lockedFieldsPreserved).toEqual([]);
+    const applied = applySaveSyncPlan(run, plan, undefined, platinumBundle);
+    expect(applied.encounters["sinnoh-route-202"].nickname).toBe("");
+  });
+
+  it("preserves a locked legacy Gen 4 nickname and reports it in lockedFieldsPreserved", () => {
+    const run: RunState = {
+      ...createNewRun("platinum", "Ho-Oh Locked", ["first-encounter"]),
+      encounters: {
+        "sinnoh-route-202": makeEncounter({
+          encounterId: "enc-ho-oh",
+          locationId: "sinnoh-route-202",
+          pokemonSlug: "ho-oh",
+          nickname: "HO#OH",
+          level: 45,
+          saveIdentity: "g4:00002500:54321",
+          lockedFields: { nickname: true },
+        }),
+      },
+    };
+    const save = makeSave({
+      party: [makeMon({ saveIdentity: "g4:00002500:54321", speciesNationalId: 250, nickname: "HO-OH", level: 46 })],
+    });
+    const plan = buildSaveSyncPlan(save, platinumBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.items[0].record.nickname).toBe("HO#OH");
+    expect(plan.items[0].lockedFieldsPreserved).toEqual(["nickname"]);
+    expect(plan.lockedFieldsPreservedCount).toBe(1);
+    const applied = applySaveSyncPlan(run, plan, undefined, platinumBundle);
+    expect(applied.encounters["sinnoh-route-202"].nickname).toBe("HO#OH");
+  });
+
+  it("preserves a matched custom nickname unrelated to the legacy Gen 4 form and leaves non-Gen-4 nicknames untouched", () => {
+    const run: RunState = {
+      ...createNewRun("platinum", "Ho-Oh Custom", ["first-encounter"]),
+      encounters: {
+        "sinnoh-route-202": makeEncounter({
+          encounterId: "enc-ho-oh",
+          locationId: "sinnoh-route-202",
+          pokemonSlug: "ho-oh",
+          nickname: "Phoenix",
+          level: 45,
+          saveIdentity: "g4:00002500:54321",
+        }),
+      },
+    };
+    const save = makeSave({
+      party: [makeMon({ saveIdentity: "g4:00002500:54321", speciesNationalId: 250, nickname: "HO-OH", level: 46 })],
+    });
+    const plan = buildSaveSyncPlan(save, platinumBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.items[0].record.nickname).toBe("Phoenix");
+    const applied = applySaveSyncPlan(run, plan, undefined, platinumBundle);
+    expect(applied.encounters["sinnoh-route-202"].nickname).toBe("Phoenix");
+
+    // Non-Gen-4 save with a legacy-looking nickname pair keeps existing nickname unchanged
+    const g5Run: RunState = {
+      ...run,
+      encounters: {
+        "sinnoh-route-202": { ...run.encounters["sinnoh-route-202"], nickname: "HO#OH", saveIdentity: "g5:00002500:54321" },
+      },
+    };
+    const g5Save = makeSave({
+      generation: 5,
+      gameHint: "black",
+      gameHintLabel: "Gen 5 · Black",
+      locationTable: "gen5",
+      party: [makeMon({ saveIdentity: "g5:00002500:54321", speciesNationalId: 250, nickname: "HO-OH", level: 46 })],
+    });
+    const g5Plan = buildSaveSyncPlan(g5Save, platinumBundle, g5Run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(g5Plan.items[0].record.nickname).toBe("HO#OH");
   });
 });

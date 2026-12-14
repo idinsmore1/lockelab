@@ -135,6 +135,8 @@ export interface SaveSyncReviewPanelProps {
   plan: SaveSyncPlan;
   decisions: SaveSyncDecisions;
   onChangeDecisions: (next: SaveSyncDecisions) => void;
+  /** Disable all interactive review controls (e.g. while a linked save write is pending). */
+  disabled?: boolean;
   /** Optional custom validation message from parent. */
   validationError?: string | null;
   /** Hide the diff list if the host modal renders its own item list. */
@@ -152,6 +154,7 @@ export function SaveSyncReviewPanel({
   plan,
   decisions,
   onChangeDecisions,
+  disabled = false,
   validationError = null,
   showDiffList = true,
 }: SaveSyncReviewPanelProps): ReactElement {
@@ -188,10 +191,12 @@ export function SaveSyncReviewPanel({
   );
 
   const setRollbackAction = (next: SaveRollbackDecision) => {
+    if (disabled) return;
     onChangeDecisions({ ...decisions, rollbackAction: next });
   };
 
   const setMatchChoice = (saveItemId: string, target: string | "new") => {
+    if (disabled) return;
     onChangeDecisions({
       ...decisions,
       matchChoices: { ...(decisions.matchChoices ?? {}), [saveItemId]: target },
@@ -199,6 +204,7 @@ export function SaveSyncReviewPanel({
   };
 
   const setMissingChoice = (locationId: string, resolution: MissingPokemonResolution) => {
+    if (disabled) return;
     onChangeDecisions({
       ...decisions,
       missingChoices: { ...(decisions.missingChoices ?? {}), [locationId]: resolution },
@@ -206,6 +212,7 @@ export function SaveSyncReviewPanel({
   };
 
   const setLocationOverride = (itemId: string, locId: string) => {
+    if (disabled) return;
     onChangeDecisions({
       ...decisions,
       locationOverrides: { ...(decisions.locationOverrides ?? {}), [itemId]: locId },
@@ -313,8 +320,9 @@ export function SaveSyncReviewPanel({
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    disabled={disabled}
                     onClick={() => setRollbackAction(opt.value)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left transition ${FOCUS_RING} ${
+                    className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING} ${
                       active
                         ? "border-amber-600 bg-white ring-2 ring-amber-500/30"
                         : "border-amber-200 bg-white/70 hover:border-amber-400 hover:bg-white"
@@ -336,10 +344,13 @@ export function SaveSyncReviewPanel({
               <input
                 id="separate-run-name-input"
                 type="text"
+                disabled={disabled}
                 value={decisions.separateRunName ?? ""}
-                onChange={(e) => onChangeDecisions({ ...decisions, separateRunName: e.target.value })}
+                onChange={(e) => {
+                  if (!disabled) onChangeDecisions({ ...decisions, separateRunName: e.target.value });
+                }}
                 placeholder={`${run.name} (Copy)`}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           )}
@@ -395,9 +406,10 @@ export function SaveSyncReviewPanel({
 
                         <select
                           aria-label={`Match for ${amb.nickname || amb.displayName}`}
+                          disabled={disabled}
                           value={selectedTarget}
                           onChange={(e) => setMatchChoice(amb.saveItemId, e.target.value)}
-                          className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 sm:max-w-[260px] ${FOCUS_RING}`}
+                          className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-[260px] ${FOCUS_RING}`}
                         >
                           <option disabled value="">Choose a match</option>
                           <option value="new">Create as new encounter</option>
@@ -481,8 +493,9 @@ export function SaveSyncReviewPanel({
                               key={opt.value}
                               type="button"
                               aria-pressed={active}
+                              disabled={disabled}
                               onClick={() => setMissingChoice(missing.locationId, opt.value)}
-                              className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                              className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                                 active ? opt.activeCls : "text-slate-600 hover:text-slate-900"
                               }`}
                             >
@@ -585,9 +598,10 @@ export function SaveSyncReviewPanel({
                       {item.kind === "added" && !isMatchedViaReview ? (
                         <select
                           aria-label={`Location for ${item.record.nickname || pokemon.display_name}`}
+                          disabled={disabled}
                           value={currentLocId}
                           onChange={(e) => setLocationOverride(item.id, e.target.value)}
-                          className="max-w-[170px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 focus:border-indigo-500 focus:outline-none"
+                          className="max-w-[170px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {item.needsCustomLocation && (
                             <option value={item.record.locationId}>{item.customLocationName ?? "Custom location"}</option>

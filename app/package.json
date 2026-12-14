@@ -33,6 +33,7 @@
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^4.5.2",
     "esbuild": "0.25.12",
+    "happy-dom": "^21.0.4",
     "miniflare": "5.20261208.0",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3",

@@ -306,6 +306,11 @@ function buildGen5Save(cfg: Gen5Config): Uint8Array {
     view.setUint16(off + len + 2, crc, true);
     view.setUint16(layout.checksumTableOffset + idx * 2, crc, true);
   }
+  const footerOff = layout.checksumTableOffset + layout.checksumTableLength;
+  view.setUint32(footerOff + 0x00, 1, true); // save_count
+  view.setUint32(footerOff + 0x04, footerOff + 0x10, true); // data_size (0x23F9C BW / 0x25FA4 B2W2)
+  view.setUint32(footerOff + 0x08, 0x31053527, true); // SAVE_MAGIC
+  view.setUint16(footerOff + 0x0c, 0, true); // pad
   view.setUint16(
     gen5ChecksumTableCrcOffset(layout),
     crc16Ccitt(bytes, layout.checksumTableOffset, layout.checksumTableLength),

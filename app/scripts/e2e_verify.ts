@@ -813,7 +813,7 @@ async function main() {
       await evalPage("Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes('Money')).querySelector('button').click()");
       await waitFor("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Revert' && !b.disabled)", "Edited money");
       await clickButtonByText("Export .sav");
-      await waitFor(bodyHas("no updated Gen 7 signature"), "Signature warning");
+      await waitFor(`document.querySelector('[role=dialog]')?.innerText.includes("open the copy in PKHeX and export it again under the save's original file name to re-sign it")`, "Signature warning");
       const options = await evalPage<string>("document.querySelector('[role=dialog]').innerText");
       assert(options.includes("Download a copy") && !/Write to Linked File|use as active save|Also sync edits/.test(options),
         "Only a separate copy is available");
