@@ -623,7 +623,8 @@ async function handlePut(
       );
     }
 
-    if (msg.includes("ACCOUNT_QUOTA_EXCEEDED")) {
+    const tooManyFiles = msg.includes("BACKUP_FILE_LIMIT");
+    if (tooManyFiles || msg.includes("ACCOUNT_QUOTA_EXCEEDED")) {
       const state = await readCurrentState(env, ownerId, runId, acceptedHash);
       const headers = baseSecurityHeaders();
       headers.set("X-Backup-Usage-Bytes", String(state.usage.usedBytes));
@@ -632,7 +633,9 @@ async function handlePut(
         507,
         {
           error: "account_quota_exceeded",
-          message: "This backup would exceed your 2 MiB account backup allowance. Your previous backup was kept.",
+          message: tooManyFiles
+            ? "You have reached the 32-file backup limit. Remove a backup before adding another."
+            : "This backup would exceed your 2 MiB account backup allowance. Your previous backup was kept.",
           backup: state.backup,
           usage: state.usage,
         },

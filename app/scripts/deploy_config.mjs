@@ -29,6 +29,10 @@ if (!production) {
   // Wrangler preview reads previews, while d1 migrations apply reads env.preview.
   const databases = test ? config.env.test.d1_databases : preview;
   config.previews.d1_databases = config.env.preview.d1_databases = databases;
+  const offset = test ? 20 : 10;
+  config.previews.ratelimits = config.ratelimits.map(binding => ({
+    ...binding, namespace_id: String(Number(binding.namespace_id) + offset),
+  }));
   config.previews.vars = {
     CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled,
     BACKUPS_ENABLED: enabled, APP_ORIGIN: `https://${target}.lockelab.app`,

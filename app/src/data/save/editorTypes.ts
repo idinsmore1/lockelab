@@ -1,3 +1,4 @@
+import type { ItemGame } from "./itemRules";
 import type { BaseStats, StatSpread } from "../../types/bundle";
 import type { ParsedSaveFile, ParsedSavePokemon } from "./types";
 
@@ -19,9 +20,12 @@ export interface SaveBagItemEntry {
   stackCount: number;
   /** When set, this item's quantity cannot be safely edited (e.g. duplicate Gen 6–7 slots). */
   readOnlyReason?: string;
+  /** A stack the editor does not recognise for this pocket can still be taken out whole. */
+  removable?: boolean;
 }
 
 export interface SaveBagPocket {
+  itemGame?: ItemGame;
   id: string;
   label: string;
   capacity: number;
@@ -29,6 +33,7 @@ export interface SaveBagPocket {
   /** Whether quantities above `maxQty` split across multiple slots (Gen 1–2, RS/Emerald Items & Poké Balls). */
   allowMultiStack: boolean;
   canInsertNew: boolean;
+  insertDisabledReason?: string;
   /** When set, this pocket contains anomalous/unrepresentable slots and cannot be safely edited. */
   readOnlyReason?: string;
   items: SaveBagItemEntry[];

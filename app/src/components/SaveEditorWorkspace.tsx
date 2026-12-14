@@ -1,3 +1,5 @@
+import { detectGraveBoxIndex } from "../data/save/types";
+import { deepEqual } from "../sync/merge";
 import { cloudSaveMessages, type CloudSaveState } from "../sync/useCloudSave";
 import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
 import type { SaveSyncDecisions } from "../data/save";
@@ -54,6 +56,7 @@ import {
   countPocketSlotsUsed,
   getMaxEditableBagItemTotal,
 } from "../data/save/editorHelpers";
+import { belongsInPocket, isMail } from "../data/save/itemRules";
 import { computeSha256Hex } from "../data/save/hash";
 import type { AcceptedSaveRecord } from "../data/save/lifecycle";
 import { NATURE_INDEX_TO_SLUG, savedPokemonLevel } from "../data/save/tables/text";
@@ -472,7 +475,7 @@ export function formatLinkedWriteFailureMessage(
     case "file-locked":
       return `"${name}" is currently open for writing in another tab or app${detail}. Nothing was written — close other editors or your emulator, or use "Download a copy" instead.`;
     case "stale-save":
-      return `A newer save was accepted for this run while preparing to write "${name}". Nothing was written — download a draft copy or reload the incoming save first.`;
+      return `The tracker changed or a newer save was accepted while preparing to write "${name}". Nothing was written — download a draft copy or reload the incoming save first.`;
     case "read-failed":
       return `Could not read "${name}" to verify it before writing${detail}. Nothing was written — check that the file is accessible, or use "Download a copy" instead.`;
     case "changed-before-write":
@@ -503,7 +506,7 @@ export function formatLinkedWriteUnpublishedMessage(
     ? `Wrote and verified your edited save on disk ("${name}"), and a backup download ("${options.backupFileName}") was requested — check your downloads folder to make sure your browser saved it.`
     : `Wrote and verified your edited save on disk ("${name}").`;
   const trackerFact =
-    `However, LockeLab did not update your tracker because a newer save was accepted for this run while the write was finishing. Reload or sync "${name}" to bring your tracker in line with the file on disk.`;
+    `However, LockeLab did not update your tracker because the tracker changed or a newer save was accepted while the write was finishing. Reload or sync "${name}" to bring your tracker in line with the file on disk.`;
   return `${diskFact} ${trackerFact}`;
 }
 
@@ -577,8 +580,8 @@ export function SaveEditorWorkspace({
   const loadRequestIdRef = useRef(0);
   const runIdRef = useRef(run.id);
   runIdRef.current = run.id;
-  const runLastSaveRef = useRef(run.lastSave);
-  runLastSaveRef.current = run.lastSave;
+  const latestRunRef = useRef(run);
+  latestRunRef.current = run;
   const bundleRef = useRef(bundle);
   bundleRef.current = bundle;
   const acceptedSaveRef = useRef(acceptedSave);
@@ -607,7 +610,7 @@ export function SaveEditorWorkspace({
   const [graveBoxIndex, setGraveBoxIndex] = useState<number>(0);
   const [selectedSlotKey, setSelectedSlotKey] = useState<string | null>(null);
   const [activePocketId, setActivePocketId] = useState<string>("");
-  const [addItemSlug, setAddItemSlug] = useState<string>("");
+  const [addItemId, setAddItemId] = useState(0);
 
   // Pending surgical edits
   const [pokemonEdits, setPokemonEdits] = useState<Record<string, PokemonSaveEdit>>({});
@@ -666,12 +669,7 @@ export function SaveEditorWorkspace({
     setBagCounts(initialBag);
     setTrainerEdit({});
     setActivePocketId(snap.bag.pockets[0]?.id ?? "");
-    const detectedGrave = snap.parsed.boxMeta.find((b) =>
-      /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
-    );
-    setGraveBoxIndex(
-      detectedGrave?.index ?? -1,
-    );
+    setGraveBoxIndex(detectGraveBoxIndex(snap.parsed) ?? -1);
     setSelectedSlotKey(snap.pokemon[0]?.slotKey ?? null);
     setRosterFilter(snap.parsed.party.length > 0 ? "party" : "boxes");
   }, []);
@@ -766,7 +764,7 @@ export function SaveEditorWorkspace({
 
         // Re-read current run/accepted-save refs after all async boundaries before validating or committing.
         const latestBundle = bundleRef.current;
-        const latestLastSave = runLastSaveRef.current;
+        const latestLastSave = latestRunRef.current.lastSave;
         const latestAccepted =
           acceptedSaveRef.current?.runId === targetRunId ? acceptedSaveRef.current : null;
         const expectedHash = restore?.getExpectedHash?.();
@@ -805,7 +803,7 @@ export function SaveEditorWorkspace({
         }
         if (isStale()) return;
         const finalBundle = bundleRef.current;
-        const finalLastSave = runLastSaveRef.current;
+        const finalLastSave = latestRunRef.current.lastSave;
         const finalAccepted =
           acceptedSaveRef.current?.runId === targetRunId ? acceptedSaveRef.current : null;
         if (
@@ -990,7 +988,7 @@ export function SaveEditorWorkspace({
       (file) => {
         if (!isReadCancelled() && file) {
           void loadPickedSaveFile(file, { kind: "keep" }, {
-            getExpectedHash: () => runLastSaveRef.current?.hash,
+            getExpectedHash: () => latestRunRef.current.lastSave?.hash,
             cancelled: isReadCancelled,
           });
         }
@@ -1024,7 +1022,7 @@ export function SaveEditorWorkspace({
       (file) => {
         if (!isReadStale() && file) {
           void loadPickedSaveFile(file, { kind: "keep" }, {
-            getExpectedHash: () => runLastSaveRef.current?.hash,
+            getExpectedHash: () => latestRunRef.current.lastSave?.hash,
             cancelled: isReadStale,
           });
         }
@@ -1180,6 +1178,7 @@ export function SaveEditorWorkspace({
     const mod = saveModRef.current;
     if (!mod || !snapshot) {
       return {
+        bagItems: [] as Array<{ id: number; slug: string; name: string }>,
         heldItems: [] as Array<{ id: number; slug: string; name: string }>,
         moves: [] as Array<{ id: number; slug: string; name: string }>,
         abilities: [] as Array<{ id: number; slug: string; name: string }>,
@@ -1189,6 +1188,7 @@ export function SaveEditorWorkspace({
       gen,
       { items: bundle.items, moves: bundle.moves, abilities: bundle.abilities },
       snapshot.parsed.gen67Variant,
+      snapshot.parsed.gameHint,
     );
   }, [bundle.abilities, bundle.items, bundle.moves, gen, snapshot]);
 
@@ -1197,14 +1197,6 @@ export function SaveEditorWorkspace({
     if (!mod || !snapshot) return 1025;
     return mod.getSaveEditorMaxSpeciesId(gen, snapshot.parsed.gen67Variant);
   }, [gen, snapshot]);
-
-  useEffect(() => {
-    if (!addItemSlug && editorCatalogs.heldItems.length > 0) {
-      const preferred =
-        editorCatalogs.heldItems.find((i) => i.slug === "leftovers") ?? editorCatalogs.heldItems[0];
-      if (preferred) setAddItemSlug(preferred.slug);
-    }
-  }, [addItemSlug, editorCatalogs.heldItems]);
 
   // Build full SaveEditPatch and human-readable diff summary
   const { currentPatch, diffLines } = useMemo(() => {
@@ -1298,9 +1290,9 @@ export function SaveEditorWorkspace({
       const allIds = new Set<number>([...origById.keys(), ...Object.keys(curPocket).map(Number)]);
       for (const itemId of allIds) {
         const origEntry = origById.get(itemId);
-        if (origEntry?.readOnlyReason) continue;
         const before = origEntry?.count ?? 0;
         const after = curPocket[itemId] ?? 0;
+        if (origEntry?.readOnlyReason && !(origEntry.removable && after === 0)) continue;
         if (before !== after) {
           bagEdits.push({ pocketId: pocket.id, itemId, count: after });
           diffs.push(`Bag (${pocket.label}): ${getItemDisplayName(itemId)} ×${before} → ×${after}`);
@@ -1506,7 +1498,7 @@ export function SaveEditorWorkspace({
 
   // Smart Nuzlocke QoL Bag injector across Gen 1-7
   const injectBagSlugs = useCallback(
-    (slugs: readonly string[], delta: number, preferredPockets: string[]) => {
+    (slugs: readonly string[], delta: number) => {
       if (!snapshot || !writable || !snapshot.bag.supported || slugs.length === 0) return;
 
       const workingCounts: Record<string, Record<number, number>> = {};
@@ -1532,39 +1524,21 @@ export function SaveEditorWorkspace({
           firstError ??= `"${titleCaseSlug(slug)}" is not available in Generation ${snapshot.parsed.generation}.`;
           continue;
         }
-        // First check if item already exists in any pocket
-        let targetPocket = snapshot.bag.pockets.find(
-          (p) => (getPocketCounts(p.id)[itemId] ?? 0) > 0 || p.items.some((i) => i.itemId === itemId),
+        const targetPocket = snapshot.bag.pockets.find(p =>
+          p.id === "bag" ? p.items.some(item => item.itemId === itemId)
+            : p.itemGame && belongsInPocket(p.itemGame, p.id, itemId),
         );
-        if (targetPocket?.readOnlyReason) {
-          firstError ??= `"${targetPocket.label}" is read-only: ${targetPocket.readOnlyReason}`;
-          continue;
-        }
-        let blockedPreferredReason: string | null = null;
-        if (!targetPocket) {
-          for (const pref of preferredPockets) {
-            const found = snapshot.bag.pockets.find((p) => p.id === pref);
-            if (found?.readOnlyReason) {
-              blockedPreferredReason ??= `"${found.label}" is read-only: ${found.readOnlyReason}`;
-              break;
-            }
-            if (found && found.canInsertNew) {
-              targetPocket = found;
-              break;
-            }
-          }
-        }
-        if (!targetPocket && !blockedPreferredReason) {
-          targetPocket = snapshot.bag.pockets.find((p) => p.canInsertNew && !p.readOnlyReason);
-        }
-        if (!targetPocket) {
-          firstError ??=
-            blockedPreferredReason ??
-            `In Gen ${snapshot.parsed.generation} saves, "${titleCaseSlug(slug)}" must already have at least 1 stack in your bag to adjust its quantity.`;
+        if (!targetPocket || targetPocket.readOnlyReason) {
+          firstError ??= targetPocket?.readOnlyReason ??
+            `Obtain ${getItemDisplayName(itemId)} in-game before adjusting its quantity.`;
           continue;
         }
 
         const existingEntry = targetPocket.items.find((i) => i.itemId === itemId);
+        if (!existingEntry && targetPocket.insertDisabledReason) {
+          firstError ??= targetPocket.insertDisabledReason;
+          continue;
+        }
         if (existingEntry?.readOnlyReason) {
           firstError ??= `${getItemDisplayName(itemId)} cannot be edited: ${existingEntry.readOnlyReason}.`;
           continue;
@@ -1590,7 +1564,7 @@ export function SaveEditorWorkspace({
           pocketCounts,
           itemId,
           cur + delta,
-          targetPocket.canInsertNew ? 0 : 1,
+          targetPocket.id === "bag" ? 1 : 0,
         );
         if (next <= cur) {
           continue;
@@ -1648,8 +1622,8 @@ export function SaveEditorWorkspace({
   );
 
   const injectBagSlug = useCallback(
-    (slug: string, delta: number, preferredPockets: string[]) => {
-      injectBagSlugs([slug], delta, preferredPockets);
+    (slug: string, delta: number) => {
+      injectBagSlugs([slug], delta);
     },
     [injectBagSlugs],
   );
@@ -1880,6 +1854,9 @@ export function SaveEditorWorkspace({
     parsed: ParsedSaveFile,
   ) => (): boolean => {
     if (!mountedRef.current || runIdRef.current !== targetRunId) return false;
+    // Applying the reviewed save replaces the entire tracker snapshot. A
+    // cloud edit can change that snapshot without changing the accepted file.
+    if (review && !deepEqual(latestRunRef.current, run)) return false;
     const latestAccepted = acceptedSaveRef.current;
     const latestLoaded = loadedMetaRef.current;
     if (!latestAccepted && latestLoaded) return false;
@@ -1900,7 +1877,7 @@ export function SaveEditorWorkspace({
         return false;
       }
     }
-    return !assessSaveIdentityMismatch(parsed, bundleRef.current, runLastSaveRef.current, {
+    return !assessSaveIdentityMismatch(parsed, bundleRef.current, latestRunRef.current.lastSave, {
       checkLastSaveGenerationMismatch: true,
     }).hasMismatch;
   };
@@ -1960,7 +1937,7 @@ export function SaveEditorWorkspace({
     );
     if (!committed && mountedRef.current && runIdRef.current === targetRunId) {
       setError(
-        `Downloaded "${fileName}", but this run's active save changed in the meantime, so the download was not set as the active save and the tracker was not updated.`,
+        `Downloaded "${fileName}", but the tracker or active save changed in the meantime, so the download was not set as the active save and the tracker was not updated.`,
       );
     }
   };
@@ -2211,6 +2188,12 @@ export function SaveEditorWorkspace({
 
   const activePocket =
     snapshot.bag.pockets.find((p) => p.id === activePocketId) ?? snapshot.bag.pockets[0] ?? null;
+  const addOptions = activePocket?.canInsertNew && activePocket.itemGame
+    ? editorCatalogs.bagItems.filter(item => belongsInPocket(activePocket.itemGame!, activePocket.id, item.id))
+    : [];
+  // Derive the selection on every pocket change so a stale ID can never be submitted.
+  const selectedItem = addOptions.find(item => item.id === addItemId)
+    ?? addOptions.find(item => item.slug === "leftovers") ?? addOptions[0];
   const activeTrainerName = trainerEdit.name ?? snapshot.trainer.name;
   const activeTrainerMoney = trainerEdit.money ?? snapshot.trainer.money;
   const activeTrainerCoins = trainerEdit.coins ?? snapshot.trainer.coins;
@@ -2316,6 +2299,11 @@ export function SaveEditorWorkspace({
         {copyOnly && (
           <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
             {GEN7_COPY_WARNING}
+          </p>
+        )}
+        {writable && (
+          <p role="note" className="border-t border-slate-200 px-3.5 py-2 text-[11px] text-slate-500 sm:px-4">
+            LockeLab keeps edits readable by the game but does not check legality. An edited save may not pass PKHeX’s legality check.
           </p>
         )}
         {/* ROM Hack Save Guard / Read-Only Protection Banner */}
@@ -2678,7 +2666,7 @@ export function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlug("rare-candy", 99, ["medicine", "items", "bag"])}
+                onClick={() => injectBagSlug("rare-candy", 99)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="rare-candy" itemName="Rare Candy" size={24} className="mt-0.5" />
@@ -2693,7 +2681,7 @@ export function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlug("max-repel", 99, ["items", "bag"])}
+                onClick={() => injectBagSlug("max-repel", 99)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="max-repel" itemName="Max Repel" size={24} className="mt-0.5" />
@@ -2708,7 +2696,7 @@ export function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || gen <= 2 || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlug("heart-scale", 50, ["items", "bag"])}
+                onClick={() => injectBagSlug("heart-scale", 50)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="heart-scale" itemName="Heart Scale" size={24} className="mt-0.5" />
@@ -2723,7 +2711,7 @@ export function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || gen <= 2 || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlugs(EV_BERRIES, 50, ["berries", "bag"])}
+                onClick={() => injectBagSlugs(EV_BERRIES, 50)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="pomeg-berry" itemName="EV-Reducing Berries" size={24} className="mt-0.5" />
@@ -2768,12 +2756,13 @@ export function SaveEditorWorkspace({
                   {activePocket?.canInsertNew && !activePocket.readOnlyReason && writable && (
                     <div className="flex w-full items-center gap-1.5 sm:w-auto">
                       <select
-                        value={addItemSlug}
-                        onChange={(e) => setAddItemSlug(e.target.value)}
+                        aria-label={`Item to add to ${activePocket.label}`}
+                        value={selectedItem?.id ?? ""}
+                        onChange={(e) => setAddItemId(Number(e.target.value))}
                         className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 sm:max-w-[210px] sm:flex-none"
                       >
-                        {editorCatalogs.heldItems.map((it) => (
-                          <option key={it.id} value={it.slug}>
+                        {addOptions.map((it) => (
+                          <option key={it.id} value={it.id}>
                             {it.name}
                           </option>
                         ))}
@@ -2781,9 +2770,8 @@ export function SaveEditorWorkspace({
                       <button
                         type="button"
                         onClick={() => {
-                          if (!activePocket || !addItemSlug) return;
-                          const itemId = itemMaps.slugToId[addItemSlug];
-                          if (!itemId) return;
+                          if (!selectedItem) return;
+                          const itemId = selectedItem.id;
                           const curPocket = bagCounts[activePocket.id] ?? {};
                           const curQty = curPocket[itemId] ?? 0;
                           const maxTotal = getMaxEditableBagItemTotal(
@@ -2846,7 +2834,7 @@ export function SaveEditorWorkspace({
 
                 {activePocket && !activePocket.canInsertNew && !activePocket.readOnlyReason && (
                   <p className="text-[11px] text-slate-500">
-                    3DS Block 0 safe mode: edits quantities of item stacks already in your bag in-place (up to ×999). You can also assign any item directly as a Pokémon&apos;s Held Item.
+                    {activePocket.insertDisabledReason ?? "You can change quantities of existing stacks in this bag. Obtain new items in-game first."}
                   </p>
                 )}
 
@@ -2873,7 +2861,7 @@ export function SaveEditorWorkspace({
                             itemId,
                           );
                           const itemStacks = countBagItemSlots(activePocket, itemId, qty);
-                          const minVal = activePocket.canInsertNew ? 0 : 1;
+                          const minVal = activePocket.id === "bag" ? 1 : 0;
                           return (
                             <div
                               key={itemId}
@@ -2901,6 +2889,27 @@ export function SaveEditorWorkspace({
                                   ) : null}
                                 </div>
                               </div>
+                              {origEntry?.removable && !pocketReadOnlyReason ? (
+                                <div className="flex shrink-0 items-center gap-2">
+                                  <span className="font-semibold text-slate-900 tabular-nums">×{origEntry.count}</span>
+                                  <button
+                                    type="button"
+                                    disabled={!writable}
+                                    aria-pressed={qty === 0}
+                                    aria-label={`${qty === 0 ? "Keep" : "Remove"} ${itemName}`}
+                                    onClick={() => setBagCounts((prev) => ({
+                                      ...prev,
+                                      [activePocket.id]: {
+                                        ...prev[activePocket.id],
+                                        [itemId]: qty === 0 ? origEntry.count : 0,
+                                      },
+                                    }))}
+                                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800 disabled:opacity-60"
+                                  >
+                                    {qty === 0 ? "Keep" : "Remove"}
+                                  </button>
+                                </div>
+                              ) : (
                               <div className="flex shrink-0 items-center gap-1">
                                 <span className="text-slate-400">×</span>
                                 <input
@@ -2937,6 +2946,7 @@ export function SaveEditorWorkspace({
                                   className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-xs font-semibold text-slate-900 tabular-nums disabled:opacity-60"
                                 />
                               </div>
+                              )}
                             </div>
                           );
                         })}
@@ -3810,7 +3820,7 @@ function PokemonEditorPanel({
             />
           ) : (
             <select
-              disabled={!writable}
+              disabled={!writable || isMail(gen, eff.heldItemId)}
               value={eff.heldItemId}
               onChange={(e) =>
                 onUpdateEdit((prev) => ({ ...prev, heldItemId: Number(e.target.value) }))
@@ -3818,10 +3828,11 @@ function PokemonEditorPanel({
               className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
             >
               <option value={0}>None</option>
-              {eff.heldItemId > 0 &&
-                !catalogs.heldItems.some((i) => i.id === eff.heldItemId) && (
-                  <option value={eff.heldItemId}>
-                    {getItemDisplayName(eff.heldItemId)}
+              {/* Keep the save's own item selectable after trying another one. */}
+              {eff.mon.heldItemId > 0 &&
+                !catalogs.heldItems.some((i) => i.id === eff.mon.heldItemId) && (
+                  <option value={eff.mon.heldItemId}>
+                    {getItemDisplayName(eff.mon.heldItemId)}
                   </option>
                 )}
               {catalogs.heldItems.map((it) => (
@@ -3831,6 +3842,7 @@ function PokemonEditorPanel({
               ))}
             </select>
           )}
+          {isMail(gen, eff.heldItemId) && <span className="block">Take Mail in-game to change this item.</span>}
         </label>
       </div>
 

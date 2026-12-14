@@ -91,6 +91,10 @@ const GAME_PAIRS: readonly GamePairSpec[] = [
   },
 ];
 
+// PKHeX ItemStorage6XY/6AO/7SM/7USUM.GetAllHeld minus Unreleased.
+// Mega Glove (717) and Eon Flute (775) are not held items.
+const MAX_HELD = { xy: 711, oras: 770, sm: 920, usum: 959 };
+
 const TEST_EC = 0x12345678;
 const TEST_PID = 0x87654321;
 const TEST_OTID = ((22222 << 16) | 11111) >>> 0;
@@ -232,7 +236,7 @@ describe("Gen 6–7 per-game ID limits (PKHeX SAV6XY / SAV6AO / SAV7SM / SAV7USU
 
       const original = payload.slice();
       const ok = patchGen67Save(payload, parsed, {
-        pokemonEdits: { "party:0": { heldItemId: spec.limits.maxItemId } },
+        pokemonEdits: { "party:0": { heldItemId: MAX_HELD[spec.variant] } },
       }, ctx);
 
       const allowed = new Set([monOff + aOff + 0x02, monOff + aOff + 0x03, ...monCrcRange, ...blockCrcRange]);
@@ -240,7 +244,7 @@ describe("Gen 6–7 per-game ID limits (PKHeX SAV6XY / SAV6AO / SAV7SM / SAV7USU
       expect(diffs.length).toBeGreaterThan(0);
       expect(diffs.every((off) => allowed.has(off))).toBe(true);
       expect(parseSaveBuffer(toArrayBuffer(ok.payload), "main").party[0].heldItemId).toBe(
-        spec.limits.maxItemId,
+        MAX_HELD[spec.variant],
       );
 
       // max + 1 rejected before modifying any byte
@@ -399,6 +403,10 @@ describe("Gen 6–7 per-game ID limits (PKHeX SAV6XY / SAV6AO / SAV7SM / SAV7USU
     const unrelated = applySaveEdits(snap, {
       pokemonEdits: { "party:0": { nickname: "Froggy", level: 25 } },
     });
+    const repeated = applySaveEdits(snap, {
+      pokemonEdits: { "party:0": { nickname: "Froggy", level: 25, heldItemId: outOfRangeItem } },
+    });
+    expect(changedByteOffsets(unrelated.bytes, repeated.bytes)).toEqual([]);
     const beforeDec = decryptPk6789(payload, xySpec.party.offset, 0x104, 0xe8, 56)!;
     const afterDec = decryptPk6789(unrelated.bytes, xySpec.party.offset, 0x104, 0xe8, 56)!;
     const [aOff, bOff] = beforeDec.blockOffsets;
@@ -545,7 +553,7 @@ describe("buildSaveEditorCatalogs & getSaveEditorMaxSpeciesId", () => {
       const abilityIds = new Set(catalogs.abilities.map((a) => a.id));
 
       expect(Math.max(...itemIds)).toBeLessThanOrEqual(spec.limits.maxItemId);
-      expect(itemIds.has(spec.limits.maxItemId)).toBe(true);
+      expect(Math.max(...itemIds)).toBe(MAX_HELD[spec.variant]);
       expect(itemIds.has(spec.limits.maxItemId + 1)).toBe(false);
       expect(itemIds.has(1885)).toBe(false);
       expect(itemIds.has(2479)).toBe(false);
@@ -565,7 +573,7 @@ describe("buildSaveEditorCatalogs & getSaveEditorMaxSpeciesId", () => {
 
   it("falls back conservatively to X/Y for Gen 6 and Sun/Moon for Gen 7 when gen67Variant is omitted", () => {
     const gen6 = buildSaveEditorCatalogs(6);
-    expect(Math.max(...gen6.heldItems.map((i) => i.id))).toBe(717);
+    expect(Math.max(...gen6.heldItems.map((i) => i.id))).toBe(711);
     expect(Math.max(...gen6.moves.map((m) => m.id))).toBe(617);
     expect(Math.max(...gen6.abilities.map((a) => a.id))).toBe(188);
     expect(getSaveEditorMaxSpeciesId(6)).toBe(721);
@@ -577,18 +585,18 @@ describe("buildSaveEditorCatalogs & getSaveEditorMaxSpeciesId", () => {
     expect(getSaveEditorMaxSpeciesId(7)).toBe(802);
   });
 
-  it("preserves Gen 1–5 catalog bounds unchanged", () => {
-    expect(Math.max(...buildSaveEditorCatalogs(3).heldItems.map((i) => i.id))).toBe(376);
+  it("uses holdable items and preserves move, ability and species bounds in Gen 3–5", () => {
+    expect(Math.max(...buildSaveEditorCatalogs(3).heldItems.map((i) => i.id))).toBe(338);
     expect(Math.max(...buildSaveEditorCatalogs(3).moves.map((m) => m.id))).toBe(354);
     expect(Math.max(...buildSaveEditorCatalogs(3).abilities.map((a) => a.id))).toBe(77);
     expect(getSaveEditorMaxSpeciesId(3)).toBe(386);
 
-    expect(Math.max(...buildSaveEditorCatalogs(4).heldItems.map((i) => i.id))).toBe(536);
+    expect(Math.max(...buildSaveEditorCatalogs(4).heldItems.map((i) => i.id))).toBe(419);
     expect(Math.max(...buildSaveEditorCatalogs(4).moves.map((m) => m.id))).toBe(467);
     expect(Math.max(...buildSaveEditorCatalogs(4).abilities.map((a) => a.id))).toBe(123);
     expect(getSaveEditorMaxSpeciesId(4)).toBe(493);
 
-    expect(Math.max(...buildSaveEditorCatalogs(5).heldItems.map((i) => i.id))).toBe(638);
+    expect(Math.max(...buildSaveEditorCatalogs(5).heldItems.map((i) => i.id))).toBe(591);
     expect(Math.max(...buildSaveEditorCatalogs(5).moves.map((m) => m.id))).toBe(559);
     expect(Math.max(...buildSaveEditorCatalogs(5).abilities.map((a) => a.id))).toBe(164);
     expect(getSaveEditorMaxSpeciesId(5)).toBe(649);

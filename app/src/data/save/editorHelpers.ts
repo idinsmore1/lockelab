@@ -1,3 +1,4 @@
+import { canHoldItem, itemGame, itemQuantityLimit, validateBagItem, type ItemGame } from "./itemRules";
 import type { BaseStats, GameBundle, StatSpread } from "../../types/bundle";
 import { titleCaseSlug } from "../format";
 import { unpackGen12Dv16 } from "./crypto";
@@ -32,7 +33,7 @@ export { expForLevel };
 
 export const GEN1_ITEM_ID_TO_SLUG: Readonly<Record<number, string>> = {
   ...unpackSlugTable(
-    "1|masterD|ultraD|greatD|pokeD|town-map|bicycle|1:safariD|pokedex|moonE|antidote|burn-heal|ice-heal|awakening|paralyze-heal|full-restore|max-potion|hyper-potion|super-potion|potion|9:escape-rope|repel|old-amber|fireE|thunderE|waterE|hp-up|protein|iron|carbos|calcium|rareB|domeX|helixX|secret-key|1:bike-voucher|x-accuracy|leafE|card-key|nugget|pp-up|poke-doll|full-heal|revive|max-revive|guard-spec|super-repel|max-repel|dire-hit|1:fresh-water|soda-pop|lemonade|ss-ticket|gold-teeth|x-attack|x-defense|x-speed|x-special|coin-case|oaks-parcel|itemfinder|silph-scope|poke-flute|lift-key|exp-all|old-rod|good-rod|super-rod|pp-up|ether|max-ether|elixir|max-elixir",
+    "1|masterD|ultraD|greatD|pokeD|town-map|bicycle|1:safariD|pokedex|moonE|antidote|burn-heal|ice-heal|awakening|paralyze-heal|full-restore|max-potion|hyper-potion|super-potion|potion|8:escape-rope|repel|old-amber|fireE|thunderE|waterE|hp-up|protein|iron|carbos|calcium|rareB|domeX|helixX|secret-key|1:bike-voucher|x-accuracy|leafE|card-key|nugget|1:poke-doll|full-heal|revive|max-revive|guard-spec|super-repel|max-repel|dire-hit|1:fresh-water|soda-pop|lemonade|ss-ticket|gold-teeth|x-attack|x-defense|x-speed|x-special|coin-case|oaks-parcel|itemfinder|silph-scope|poke-flute|lift-key|exp-all|old-rod|good-rod|super-rod|pp-up|ether|max-ether|elixir|max-elixir",
   ),
   ...Object.fromEntries([
     ...Array.from({ length: 5 }, (_, i) => [0xc4 + i, `hm0${i + 1}`]),
@@ -103,6 +104,7 @@ export interface SaveEditorCatalogEntry {
 }
 
 export interface SaveEditorCatalogs {
+  bagItems: SaveEditorCatalogEntry[];
   heldItems: SaveEditorCatalogEntry[];
   moves: SaveEditorCatalogEntry[];
   abilities: SaveEditorCatalogEntry[];
@@ -132,18 +134,19 @@ export function getSaveEditorMaxSpeciesId(
 /**
  * Build sorted Held Item, Move, and Ability option catalogs for the Save Editor.
  * Gen 6–7 catalogs are capped by the active 3DS game pair's PKHeX limits (`GEN67_ID_LIMITS`);
- * Gen 1–5 retain their existing per-generation tables.
+ * held items must also be available to give in the detected game.
  */
 export function buildSaveEditorCatalogs(
   gen: SupportedSaveGeneration,
   bundleNames: SaveEditorCatalogBundleNames = {},
   gen67Variant?: Gen67Variant,
+  gameHint?: string,
 ): SaveEditorCatalogs {
   const gen67Limits =
     gen === 6 || gen === 7
       ? GEN67_ID_LIMITS[gen67Variant ?? (gen === 6 ? "xy" : "sm")]
       : null;
-  const maxItemId = gen67Limits?.maxItemId ?? Infinity;
+  const game = itemGame(gen, gen67Variant, gameHint);
   const maxMoveId =
     gen67Limits?.maxMoveId ??
     (gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
@@ -151,13 +154,12 @@ export function buildSaveEditorCatalogs(
     gen67Limits?.maxAbilityId ??
     (gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
 
-  const heldItems = Object.entries(getItemIdToSlugMap(gen))
+  const bagItems = Object.entries(getItemIdToSlugMap(gen))
     .map(([idStr, slug]) => ({
       id: Number(idStr),
       slug,
       name: bundleNames.items?.[slug]?.name ?? titleCaseSlug(slug),
     }))
-    .filter((it) => it.id > 0 && it.id <= maxItemId && !/^hm0\d$/i.test(it.slug))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const moves = Object.entries(MOVE_ID_TO_SLUG)
@@ -178,7 +180,8 @@ export function buildSaveEditorCatalogs(
     .filter((ab) => ab.id >= 1 && ab.id <= maxAbilId)
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  return { heldItems, moves, abilities };
+  const heldItems = bagItems.filter((it) => canHoldItem(gen, game, it.id));
+  return { bagItems, heldItems, moves, abilities };
 }
 
 export function splitEmulatorFooter(raw: Uint8Array): { payload: Uint8Array; footer: Uint8Array } {
@@ -862,6 +865,7 @@ export interface RawBagSlotEntry extends RawBagSlot {
 }
 
 export interface RebuildPocketOptions {
+  pocket?: { game: ItemGame; id: string };
   pocketLabel: string;
   capacity: number;
   maxQty: number;
@@ -1053,7 +1057,9 @@ export function collectRequestedBagTotals(
 ): Map<number, number> {
   const totals = new Map<number, number>();
   for (const edit of edits) {
-    if (!Number.isInteger(edit.itemId) || edit.itemId <= 0 || edit.itemId > maxItemId) continue;
+    if (!Number.isInteger(edit.itemId) || edit.itemId <= 0 || edit.itemId > maxItemId) {
+      throw new SaveParseError("Invalid bag item ID. Choose a listed item.");
+    }
     totals.set(edit.itemId, edit.count);
   }
   return totals;
@@ -1154,6 +1160,14 @@ export function rebuildPocketSlots(
   }
 
   const { changedItemIds, targetTotals } = plan;
+
+  if (options.pocket) {
+    for (const id of changedItemIds) {
+      // Taking a stack out is always safe, including one this editor does not recognise.
+      if (targetTotals.get(id) === 0) continue;
+      validateBagItem(options.pocket.game, options.pocket.id, id, targetTotals.get(id)!);
+    }
+  }
 
   const stackQueues = new Map<number, number[]>();
   const stackCursors = new Map<number, number>();
@@ -1272,14 +1286,17 @@ export function canPocketFitBagDraft(
  * UI maximum cannot admit a total `rebuildPocketSlots` will reject.
  */
 export function getMaxEditableBagItemTotal(
-  pocket: Pick<SaveBagPocket, "capacity" | "maxQty" | "allowMultiStack" | "items">,
+  pocket: Pick<SaveBagPocket, "itemGame" | "capacity" | "maxQty" | "allowMultiStack" | "items">,
   draftCounts: Readonly<Record<number, number>>,
   itemId: number,
 ): number {
   const otherUsed = countPocketSlotsUsed(pocket, draftCounts, itemId);
   const availableSlots = Math.max(0, pocket.capacity - otherUsed);
   if (availableSlots === 0) return 0;
-  const rawMax = pocket.allowMultiStack ? availableSlots * pocket.maxQty : pocket.maxQty;
+  const rawMax = Math.min(
+    pocket.allowMultiStack ? availableSlots * pocket.maxQty : pocket.maxQty,
+    itemQuantityLimit(pocket.itemGame, itemId),
+  );
 
   const original = pocket.items.find((entry) => entry.itemId === itemId);
   if (original && original.count <= rawMax) {
@@ -1307,7 +1324,7 @@ export function getMaxEditableBagItemTotal(
  * fit `rebuildPocketSlots` (never admitting an unedited multi-stack spike that overflows capacity).
  */
 export function clampEditableBagItemTotal(
-  pocket: Pick<SaveBagPocket, "capacity" | "maxQty" | "allowMultiStack" | "items">,
+  pocket: Pick<SaveBagPocket, "itemGame" | "capacity" | "maxQty" | "allowMultiStack" | "items">,
   draftCounts: Readonly<Record<number, number>>,
   itemId: number,
   rawNext: number,

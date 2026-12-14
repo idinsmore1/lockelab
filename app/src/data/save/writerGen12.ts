@@ -1,3 +1,4 @@
+import { isMail, monLabel, validateHeldItem } from "./itemRules";
 import { hashOtBytes } from "./crypto";
 import {
   GEN1_ITEM_ID_TO_SLUG,
@@ -346,6 +347,7 @@ function applyCountedPocketEdits(
   out: Uint8Array,
   offset: number,
   capacity: number,
+  game: "rby" | "gsc",
   stackRule: BagPocketStackRule,
   pocketLabel: string,
   edits: readonly BagItemSaveEdit[],
@@ -360,6 +362,7 @@ function applyCountedPocketEdits(
   }
 
   const { slots: nextSlots, changed } = rebuildPocketSlots(rawSlots, requestedTotals, {
+    pocket: { game, id: edits[0].pocketId },
     pocketLabel,
     capacity,
     maxQty: stackRule.maxQty,
@@ -1115,6 +1118,7 @@ export function patchGen12Save(
     const mon = monBySlotKey.get(slotKey);
     if (!mon) continue;
 
+    if (gen === 2) validateHeldItem(2, mon.heldItemId, edit);
     const listOffsets = resolveListOffsets(mon.isParty, mon.boxIndex);
     const capacity = mon.isParty ? 6 : boxCapacity;
     const slotIdx = mon.isParty ? (mon.partySlot ?? 0) : (mon.boxSlot ?? 0);
@@ -1150,6 +1154,15 @@ export function patchGen12Save(
     const mon = monBySlotKey.get(slotKey);
     if (!mon) continue;
     if (isSameContainer(mon, edit.moveTo)) continue;
+    // GSC moves sPartyMail along with the packed party (pret pokegold and
+    // pokecrystal engine/pokemon/move_mon.asm, RemoveMonFromPartyOrBox).
+    // Our list writer only moves Pokémon, so don't shift a later Mail holder.
+    const holder = gen === 2 && mon.isParty ? parsed.party.find(other =>
+      (other.partySlot ?? 0) > (mon.partySlot ?? 0) && isMail(2, other.heldItemId)) : undefined;
+    if (holder) {
+      throw new SaveParseError(
+        `Take Mail from ${monLabel(holder)} in-game before depositing ${monLabel(mon)}.`);
+    }
     pendingMoves.push({
       mon,
       sourceIsParty: mon.isParty,
@@ -1238,6 +1251,9 @@ export function patchGen12Save(
   // 3. Apply Bag Edits
   const bagEdits = patch.bagEdits ?? [];
   if (bagEdits.length > 0) {
+    if (bagEdits.some(e => e.pocketId !== "items" && !(gen === 2 && e.pocketId === "balls"))) {
+      throw new SaveParseError("Choose an editable bag pocket for this game.");
+    }
     if (gen === 1) {
       if (gen1Layout!.region === "int") {
         const itemEdits = bagEdits.filter((e) => e.pocketId === "items");
@@ -1245,6 +1261,7 @@ export function patchGen12Save(
           out,
           GEN1_INT_BAG_OFFSET,
           GEN1_INT_BAG_CAPACITY,
+          "rby",
           getBagPocketStackRule("gen1", "items"),
           "Bag Items",
           itemEdits,
@@ -1259,6 +1276,7 @@ export function patchGen12Save(
           out,
           intOffsets.itemPocketOffset,
           GEN2_ITEM_POCKET_CAPACITY,
+          "gsc",
           getBagPocketStackRule("gen2", "items"),
           "Items",
           itemEdits,
@@ -1267,6 +1285,7 @@ export function patchGen12Save(
           out,
           intOffsets.ballPocketOffset,
           GEN2_BALL_POCKET_CAPACITY,
+          "gsc",
           getBagPocketStackRule("gen2", "balls"),
           "Balls",
           ballEdits,

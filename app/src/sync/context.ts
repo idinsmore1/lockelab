@@ -5,7 +5,9 @@ export interface CloudState {
   accountId: string | null;
   providers: string[];
   freshUntil?: number;
-  deleteAccount?: () => Promise<"reauth" | "deleted">;
+  pendingRuns?: () => Promise<RunState[]>;
+  /** `pending` names the runs whose changes are not in the cloud yet. */
+  deleteAccount?: () => Promise<"reauth" | "deleted" | { pending: string[] }>;
   status: string;
   busy: boolean;
   enrolled: string[];

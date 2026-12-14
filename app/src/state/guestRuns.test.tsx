@@ -53,6 +53,38 @@ function adopt(raw: string) {
   act(() => { window.dispatchEvent(new StorageEvent("storage", { key: RUNS_STORAGE_KEY, newValue: raw })); });
 }
 
+it("merges edits before the other tab's storage event arrives", () => {
+  const b = createNewRun("emerald", "B", []);
+  seed([good, b]);
+  mountStore();
+  const changed = { ...good, name: "Other tab" };
+  seed([changed, future, b]);
+  act(() => store.renameRun(b.id, "Here"));
+  expect(saved().runs).toEqual([changed, future, { ...b, name: "Here" }]);
+  expect(store.runs).toEqual([changed, { ...b, name: "Here" }]);
+});
+
+it("keeps both versions of a guest run renamed in two tabs", () => {
+  seed([good]);
+  mountStore();
+  const changed = { ...good, name: "Other tab" };
+  seed([changed]);
+  act(() => store.renameRun(good.id, "Here"));
+  expect(saved().runs).toEqual([changed, expect.objectContaining({
+    id: expect.not.stringMatching(good.id), name: expect.stringContaining("Here"),
+  })]);
+  expect(store.runs).toEqual(saved().runs);
+});
+
+it("retains an edit racing a deletion without resurrecting the deleted ID", () => {
+  seed([good]);
+  mountStore();
+  seed([]);
+  act(() => store.renameRun(good.id, "Here"));
+  expect(saved().runs[0].id).not.toBe(good.id);
+  expect(saved().runs[0].name).toContain("Here");
+});
+
 it("keeps all three entries on mount, edit, cross-tab adoption and the next edit", () => {
   refuseRecovery();
   seed([future, good, badLock]);
@@ -147,6 +179,34 @@ it("blocks writes after failed recovery in a storage event until a readable list
   expect(store.saveFailed).toBe(false);
   act(() => store.renameRun(good.id, "Recovered"));
   expect(saved().runs).toEqual([future, { ...good, name: "Recovered" }]);
+});
+
+it("keeps every run when another tab stores a list this version cannot read", () => {
+  const b = createNewRun("emerald", "B", []);
+  seed([good, b]);
+  mountStore();
+  // A newer app version in another tab. Its storage event has not arrived here yet.
+  const newer = JSON.stringify({ version: 2, lists: [] });
+  localStorage.setItem(RUNS_STORAGE_KEY, newer);
+  act(() => store.renameRun(good.id, "Here"));
+  expect(saved().runs).toEqual([{ ...good, name: "Here" }, b]);
+  expect(store.runs.map(run => run.name)).toEqual(["Here", "B"]);
+  expect(store.saveFailed).toBe(false);
+  const copies = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!)
+    .filter(key => key.startsWith(RUNS_RECOVERY_KEY_PREFIX));
+  expect(copies.map(key => localStorage.getItem(key))).toEqual([newer]);
+});
+
+it("does not write over an unreadable list it could not copy, even before the storage event", () => {
+  refuseRecovery();
+  seed([good]);
+  mountStore();
+  localStorage.setItem(RUNS_STORAGE_KEY, "broken");
+  act(() => store.renameRun(good.id, "Unsaved"));
+  expect(localStorage.getItem(RUNS_STORAGE_KEY)).toBe("broken");
+  expect(store.saveFailed).toBe(true);
+  act(() => { store.createRun("yellow", "Also unsaved", []); });
+  expect(localStorage.getItem(RUNS_STORAGE_KEY)).toBe("broken");
 });
 
 it("keeps one recovery copy of an unreadable list across reloads so older copies survive", () => {

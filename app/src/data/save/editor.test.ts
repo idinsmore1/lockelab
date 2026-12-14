@@ -832,9 +832,9 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     const bo = GEN6_XY_SIZE - 0x200;
 
     // Block 1 (MyItem @ 0x00400, len 0xB88 per PKHeX SaveBlockAccessor6XY; Block 0 is Puff):
-    // Rare Candy (ID 50) x 3 in the first Items-pouch slot
-    view.setUint16(0x0400, 50, true);
-    view.setUint16(0x0402, 3, true);
+    // Rare Candy (ID 50) x 3 in the first Medicine slot (PlayerBag6XY)
+    view.setUint16(0x0400 + 0x968, 50, true);
+    view.setUint16(0x0402 + 0x968, 3, true);
     view.setUint32(bo + 0x14 + 1 * 8 + 0, 0xb88, true);
     view.setUint16(bo + 0x14 + 1 * 8 + 4, 1, true);
     view.setUint16(bo + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x00400, 0xb88), true);
@@ -907,12 +907,12 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     const view = new DataView(bytes.buffer);
     const bo = GEN7_USUM_SIZE - 0x200;
 
-    // Block 0 (Items @ 0x00000, len 0x89C): Rare Candy (ID 50), count 4, upper 12 flag bits = 0xABC
+    // Block 0 (Medicine @ +0xB74 per PlayerBag7USUM, len 0xE28): Rare Candy (ID 50), count 4, upper 12 flag bits = 0xABC
     const upperFlags = 0xabc00000 >>> 0;
-    view.setUint32(0x0000, (upperFlags | (4 << 10) | 50) >>> 0, true);
-    view.setUint32(bo + 0x14 + 0 * 8 + 0, 0x89c, true);
+    view.setUint32(0xb74, (upperFlags | (4 << 10) | 50) >>> 0, true);
+    view.setUint32(bo + 0x14 + 0 * 8 + 0, 0xe28, true);
     view.setUint16(bo + 0x14 + 0 * 8 + 4, 0, true);
-    view.setUint16(bo + 0x14 + 0 * 8 + 6, crc16Invert(bytes, 0x00000, 0x89c), true);
+    view.setUint16(bo + 0x14 + 0 * 8 + 6, crc16Invert(bytes, 0x00000, 0xe28), true);
 
     // MyStatus (block 3 @ 0x01400, len 0xC0)
     view.setUint16(0x01400, 33333, true);
@@ -961,7 +961,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
 
     const outView = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
     // Upper 12 metadata bits in Gen 7 Bag word MUST be preserved!
-    expect((outView.getUint32(0x0000, true) & 0xfff00000) >>> 0).toBe(upperFlags);
+    expect((outView.getUint32(0xb74, true) & 0xfff00000) >>> 0).toBe(upperFlags);
     // Unrelated low stamp bits at 0x04408 MUST be preserved!
     expect(outView.getUint32(0x04408, true) & 0x0f).toBe(0x05);
 

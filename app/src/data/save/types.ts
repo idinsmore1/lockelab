@@ -41,6 +41,13 @@ export interface ParsedSaveBox {
   name: string;
 }
 
+export function detectGraveBoxIndex(parsed: ParsedSaveFile): number | null {
+  const grave = parsed.boxMeta.find((b) =>
+    /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
+  );
+  return grave ? grave.index : null;
+}
+
 export type NonVanillaSaveSlotReason = "invalid-checksum" | "unsupported-species";
 
 export interface NonVanillaSaveSlot {

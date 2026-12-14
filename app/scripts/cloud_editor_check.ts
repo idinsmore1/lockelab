@@ -30,8 +30,8 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
       }
       throw new Error(label + ": " + await evaluate("document.querySelector(\"details\")?.textContent ?? document.body.innerText.slice(-1300)"));
     }
-    const click = (label:string) => waitFor(`(() => {
-      const b = [...document.querySelectorAll("button")].find(el => el.offsetWidth && el.textContent.trim()===${JSON.stringify(label)});
+    const click = (label:string, selector = "button") => waitFor(`(() => {
+      const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find(el => el.offsetWidth && el.textContent.trim()===${JSON.stringify(label)});
       if (!b || b.matches(":disabled")) return false;
       b.click(); return true;
     })()`,label);
@@ -73,7 +73,16 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     }
     // Use a real, persistable Chromium file handle. Only the OS picker is stubbed.
     await click("Tracker");
-    const toggle = `document.querySelector('[aria-label="Local save file monitoring"] [role="switch"]')`;
+    const pill = `document.querySelector('button[aria-label="Local save file monitoring"]')`;
+    const controls = '[role="dialog"][aria-label="Save file monitoring controls"]';
+    // Only a linked file has an Auto-sync switch. Actions close the pill's dialog.
+    const toggle = `document.querySelector('${controls} [role="switch"][aria-label="Auto-sync"]')`;
+    const openMonitor = async () => {
+      await waitFor(`${pill}?.offsetWidth > 0`, "Save monitor pill");
+      await evaluate(`${pill}.click()`);
+      await waitFor(`!!document.querySelector('${controls}')`, "Save monitor controls");
+    };
+
     await evaluate(`(() => {
       window.picks = 0;
       window.manualPicks = 0;
@@ -85,11 +94,13 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
         return [{getFile: async () => { throw new DOMException("Denied", "NotAllowedError"); }}];
       };
     })()`);
-    await click("Link Save File");
-    await waitFor('document.body.innerText.includes("blocked file access")', "Denied link explained");
-    assert.equal(await evaluate(`${toggle}.getAttribute("aria-checked")`), "false");
+    await openMonitor();
+    await click("Link Save File", controls + " button");
+    await openMonitor();
+    await waitFor(`document.querySelector('${controls}')?.innerText.includes("blocked file access")`, "Denied link explained");
+    assert.equal(await evaluate(toggle), null);
     assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,0]);
-    await click("Import Manually");
+    await click("Import Manually", controls + " button");
     await click("Choose Local Save");
     assert.deepEqual(await evaluate("[window.picks, window.manualPicks]"), [1,1]);
     await click("Cancel");
@@ -131,19 +142,23 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
       "Previous link cannot be accepted during selection");
     await evaluate("window.finishPick()");
     await click("Link Local File");
-    const watching = `document.body.innerText.includes('Watching "local.sav" locally')`;
+    const watching = `${pill}?.title.includes('Watching "local.sav" locally')`;
     await waitFor(watching, "Watching matching local file");
-    await click("Unlink");
+    await openMonitor();
+    assert.equal(await evaluate(`${toggle}?.getAttribute("aria-checked")`), "true");
+    await click("Unlink", controls + " button");
     await cdp.send("Page.reload", {}, sessionId);
     await Bun.sleep(400);
-    await waitFor(`${toggle}?.getAttribute("aria-checked") === "false"`, "Unlinked after reload");
+    await openMonitor();
+    await waitFor(`document.querySelector('${controls}')?.innerText.includes("reconnect")`, "Unlinked after reload");
+    assert.equal(await evaluate(toggle), null);
     assert.equal(await evaluate(writeFile), true);
     await evaluate(`(() => {
       const pick = window.showOpenFilePicker;
       window.picks = 0;
       window.showOpenFilePicker = () => { window.picks++; return pick(); };
-      ${toggle}.click();
     })()`);
+    await click("Reconnect", controls + " button");
     await waitFor(watching, "Direct local link from the synced fingerprint");
     assert.equal(await evaluate("window.picks"), 1);
     assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/backup")).length'), 0);
@@ -163,7 +178,7 @@ export async function verifyCloudEditor(host: string, code: string, bytes: Uint8
     await click("Switch File");
     await waitFor('document.body.innerText.includes("Import a copy")', "Editor fallback");
     assert.equal(await evaluate("window.manualPicks"), 0);
-    await waitFor(watching, "Failed editor switch preserves previous link");
+    await waitFor(`document.body.innerText.includes('Watching "local.sav" locally')`, "Failed editor switch preserves previous link");
     // Real browser file writes -> monitor -> editor -> Worker -> independent session.
     const remote = '(async () => (await fetch("/api/runs/test-run")).json())()';
     assert.equal((await evaluate(remote)).revision, 1, "Linking must not edit the cloud run");

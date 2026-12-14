@@ -1,3 +1,4 @@
+import { belongsInPocket, validateHeldItem, type ItemGame } from "./itemRules";
 import {
   BLOCK_SHUFFLE_ORDERS,
   crc16Ccitt,
@@ -281,9 +282,10 @@ function applyBagEditsToPockets(
   view: DataView,
   baseOffset: number,
   defs: readonly PocketDef[],
-  stackVariant: BagStackRuleVariant,
+  game: "dp" | "platinum" | "hgss" | "unova",
   edits: readonly BagItemSaveEdit[],
 ): boolean {
+  const stackVariant = game === "unova" ? "gen5" : getGen4StackRuleVariant(game);
   let touched = false;
   const editsByPocket = new Map<string, BagItemSaveEdit[]>();
   for (const edit of edits) {
@@ -311,12 +313,24 @@ function applyBagEditsToPockets(
     }
 
     const { slots: nextSlots, changed } = rebuildPocketSlots(pocketRead.slots, requestedTotals, {
+      pocket: { game, id: def.id },
       pocketLabel: def.label,
       capacity: def.capacity,
       maxQty: rule.maxQty,
       allowMultiStack: rule.allowMultiStack,
     });
     if (!changed) continue;
+
+    // Gen 4 sorts the Berry and TM/HM pockets by ID whenever an item is added
+    // (pokeplatinum src/bag.c Bag_TryAddItem, pokeheartgold src/bag.c Bag_AddItem).
+    // Sinnoh's Berry Tag screen relies on it: it browses by ID but moves the bag
+    // cursor one row at a time (pokeplatinum src/applications/berry_tag.c).
+    // Match the games on insertion. Never reorder unrecognized stacks.
+    if (game !== "unova" && (def.id === "berries" || def.id === "tms") &&
+        nextSlots.every(slot => belongsInPocket(game, def.id, slot.itemId)) &&
+        nextSlots.some(next => !pocketRead.slots.some(slot => slot.itemId === next.itemId))) {
+      nextSlots.sort((a, b) => a.itemId - b.itemId);
+    }
 
     // Write back compacted entries followed by zeroed slots
     for (let s = 0; s < def.capacity; s += 1) {
@@ -742,6 +756,7 @@ function isBoxSlotOccupied(bytes: Uint8Array, view: DataView, offset: number): b
 // ---------------------------------------------------------------------------
 
 interface StorageGeometry {
+  itemGame: ItemGame;
   gen: 4 | 5;
   partyCountOffset: number;
   partyDataOffset: number;
@@ -799,6 +814,8 @@ function applyPokemonEdits(
       : geom.boxSlotOffset(src.boxIndex, src.boxSlot);
 
     const decrypted = decryptPk45Struct(out, srcOffset, geom.gen, src.isParty);
+    const heldItem = decrypted.blockA[2] | (decrypted.blockA[3] << 8);
+    validateHeldItem(geom.gen, heldItem, edit, geom.itemGame);
     const moveTo = edit.moveTo && !isSameSlot(src, edit.moveTo) ? edit.moveTo : undefined;
 
     if (!moveTo) {
@@ -1155,6 +1172,7 @@ export function patchGen45Save(
         view,
         {
           gen: 4,
+          itemGame: layout.variant,
           partyCountOffset: generalOffset + layout.partyCountOffset,
           partyDataOffset: generalOffset + layout.partyDataOffset,
           partyMonSize: 236,
@@ -1177,7 +1195,7 @@ export function patchGen45Save(
     if (patch.bagEdits && patch.bagEdits.length > 0) {
       const bagBase = generalOffset + getGen4BagBase(layout.variant);
       const pocketDefs = getGen4PocketDefs(layout.variant);
-      if (applyBagEditsToPockets(view, bagBase, pocketDefs, getGen4StackRuleVariant(layout.variant), patch.bagEdits)) {
+      if (applyBagEditsToPockets(view, bagBase, pocketDefs, layout.variant, patch.bagEdits)) {
         generalTouched = true;
       }
     }
@@ -1276,6 +1294,7 @@ export function patchGen45Save(
         view,
         {
           gen: 5,
+          itemGame: "unova",
           partyCountOffset: GEN5_PARTY_OFFSET + 0x04,
           partyDataOffset: GEN5_PARTY_OFFSET + 0x08,
           partyMonSize: 220,
@@ -1295,7 +1314,7 @@ export function patchGen45Save(
       if (!isGen5InventorySupported(payload, new DataView(payload.buffer, payload.byteOffset, payload.byteLength), gen5Layout.inventoryLength)) {
         throw new SaveParseError("Gen 5 inventory block checksum could not be verified for writing.");
       }
-      if (applyBagEditsToPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, "gen5", patch.bagEdits)) {
+      if (applyBagEditsToPockets(view, GEN5_INVENTORY_OFFSET, GEN5_POCKETS, "unova", patch.bagEdits)) {
         inventoryTouched = true;
       }
     }

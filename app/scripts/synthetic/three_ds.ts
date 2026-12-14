@@ -798,9 +798,9 @@ const LAYOUTS: Readonly<Record<ThreeDSGame, ThreeDSLayoutSpec>> = {
   /**
    * Pokémon Ultra Sun (Gen 7, SaveBlockAccessor7USUM, fileSize = 0x6CC00)
    * GameVersion byte = 32 (Ultra Sun)
-   * MyItem pouches (32-bit bitpacked): Items 0x000..0x6B8, Key 0x6B8..0x998,
-   *                 TMs 0x998..0xB48, Medicine 0xB48..0xC48, Berries 0xC48..0xD68,
-   *                 Z-Crystals 0xD68..0xDF4, Rotom Powers 0xDF4..0xE28.
+   * PKHeX PlayerBag7USUM MyItem pouches (32-bit bitpacked): Items 0x000..0x6AC, Key 0x6AC..0x9C4,
+   *                 TMs 0x9C4..0xB74, Medicine 0xB74..0xC64, Berries 0xC64..0xD70,
+   *                 Z-Crystals 0xD70..0xDFC, Rotom Powers 0xDFC..0xE28.
    */
   "ultra-sun": {
     game: "ultra-sun",
@@ -831,9 +831,9 @@ const LAYOUTS: Readonly<Record<ThreeDSGame, ThreeDSLayoutSpec>> = {
     bagItems: [
       { pouchOffset: 0x000, itemId: 15, count: 7, gen7UpperFlags: 0x00300000 }, // Quick Ball x7
       { pouchOffset: 0x004, itemId: 13, count: 5 }, // Dusk Ball x5
-      { pouchOffset: 0xb48, itemId: 23, count: 3 }, // Full Restore x3 (Medicine)
-      { pouchOffset: 0xb4c, itemId: 50, count: 6, gen7UpperFlags: 0x40400000 }, // Rare Candy x6
-      { pouchOffset: 0xc48, itemId: 157, count: 4 }, // Lum Berry x4 (Berries)
+      { pouchOffset: 0xb74, itemId: 23, count: 3 }, // Full Restore x3 (Medicine)
+      { pouchOffset: 0xb78, itemId: 50, count: 6, gen7UpperFlags: 0x40400000 }, // Rare Candy x6
+      { pouchOffset: 0xc64, itemId: 157, count: 4 }, // Lum Berry x4 (Berries)
     ],
     partyMons: [
       {

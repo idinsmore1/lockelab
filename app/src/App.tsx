@@ -53,7 +53,7 @@ import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
-import { readWithLegacyMigration } from "./state/storage";
+import { downloadJsonFile, readWithLegacyMigration } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
 import { BOSSES_TAB, ENCOUNTERS_TAB, getRunAttemptNumber, ROSTER_TAB, type EndedRunOutcome, type EndedRunRecord, type RunState, type TabKind } from "./types/run";
@@ -139,15 +139,6 @@ function resolveEntityLabel(b: GameBundle, kind: TabKind, slug: string): string 
   if (kind === "new") return "New tab";
   if (kind === "trainer") return b.trainers[slug] ? formatTrainerDisplayName(b.trainers[slug]) : null;
   return { pokemon: b.pokemon[slug]?.display_name, location: b.locations[slug]?.name, move: b.moves[slug]?.name, type: b.types[slug]?.name, item: b.items[slug]?.name, ability: b.abilities[slug]?.name }[kind] ?? null;
-}
-
-function downloadJsonFile(filename: string, json: string): void {
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }
 
 export interface WorkspaceShellProps {

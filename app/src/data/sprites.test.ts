@@ -1,10 +1,62 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   getBossVsSpriteUrls,
+  getDualTrainerSpriteUrls,
   getGameLogoUrl,
+  getItemSpriteUrls,
   getPokemonBoxIconUrls,
+  getPokemonSpriteUrls,
+  getTrainerOverworldSpriteUrls,
   getTrainerSpriteUrls,
 } from "./sprites";
+import { loadTestBundle } from "./testBundle";
+
+describe("content security policy", () => {
+  it("allows every sprite the built game data can request, and no wider than a sprite directory", () => {
+    const policy = readFileSync(path.resolve(__dirname, "../../public/_headers"), "utf8")
+      .split("\n").find(line => line.includes("Content-Security-Policy:"))!;
+    const external = (directive: string) => policy.split(";")
+      .find(part => part.trim().startsWith(directive + " "))!.trim().split(/\s+/).filter(source => source.startsWith("http"));
+    const allowed = external("img-src");
+    // The service worker fetches the same files to cache them.
+    expect(external("connect-src")).toEqual(allowed);
+    for (const source of allowed) {
+      expect(source.startsWith("https://") && source.endsWith("/"), source).toBe(true);
+      expect(new URL(source).pathname.split("/").length, source).toBeGreaterThan(3);
+    }
+
+    const urls = new Set<string>();
+    const add = (...found: Array<{ primary: string; fallback: string } | string | null>) => {
+      for (const url of found) {
+        if (typeof url === "string") urls.add(url);
+        else if (url) urls.add(url.primary).add(url.fallback);
+      }
+    };
+    const games = readdirSync(path.resolve(__dirname, "../../../dist/games"))
+      .filter(file => file.endsWith(".json") && file !== "index.json").map(file => file.slice(0, -5));
+    expect(games.length).toBeGreaterThan(30);
+    for (const game of games) {
+      const bundle = loadTestBundle(game);
+      add(getGameLogoUrl(bundle.meta.id, bundle.meta.extends));
+      for (const [slug, pokemon] of Object.entries(bundle.pokemon)) {
+        add(getPokemonSpriteUrls(bundle.meta, pokemon), getPokemonBoxIconUrls(pokemon),
+          getPokemonBoxIconUrls({ ...pokemon, slug }), getPokemonBoxIconUrls({ id: pokemon.id, species_id: pokemon.species_id }));
+      }
+      for (const slug of Object.keys(bundle.items)) add(getItemSpriteUrls(slug));
+      for (const trainer of Object.values(bundle.trainers)) {
+        add(getTrainerSpriteUrls(bundle.meta, trainer), getTrainerOverworldSpriteUrls(bundle.meta, trainer),
+          getBossVsSpriteUrls(bundle.meta, trainer), ...(getDualTrainerSpriteUrls(bundle.meta, trainer) ?? []));
+      }
+    }
+    const remote = [...urls].filter(url => /^[a-z]+:/i.test(url));
+    expect(remote.length).toBeGreaterThan(1000);
+    expect(remote.filter(url => !allowed.some(source => url.startsWith(source)))).toEqual([]);
+    // A source nothing uses should not stay on the list.
+    expect(allowed.filter(source => !remote.some(url => url.startsWith(source)))).toEqual([]);
+  });
+});
 
 describe("multi-generation trainer sprite resolution", () => {
   it("resolves generation-suffixed Showdown boss sprites for Hoenn and Kanto", () => {

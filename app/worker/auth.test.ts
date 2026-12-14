@@ -450,7 +450,93 @@ async function runOAuthFlow(params: {
   return { startRes, callbackRes, authUrl };
 }
 
+async function signedInDevices() {
+  const db = new FakeD1Database();
+  const env = makeEnv(db);
+  const now = () => 1_770_000_000_000;
+  const { mockFetch, jwksCache } = await createMockProviderFetch({}, now);
+  const options = { fetch: mockFetch, now, jwksCache };
+  const caller = new CookieJar(), discord = new CookieJar(), github = new CookieJar(), other = new CookieJar();
+  const account = (jar: CookieJar) => authenticate(
+    new Request(ORIGIN, { headers: { Cookie: jar.header() } }), env, options,
+  );
+  await runOAuthFlow({ env, jar: caller, provider: "github", action: "login", options });
+  await runOAuthFlow({ env, jar: caller, provider: "discord", action: "link", options });
+  await runOAuthFlow({ env, jar: discord, provider: "discord", action: "login", options });
+  await runOAuthFlow({ env, jar: github, provider: "github", action: "login", options });
+  await runOAuthFlow({ env, jar: other, provider: "google", action: "login", options });
+  const accountId = (await account(caller))!;
+  expect(accountId).toBeTruthy();
+  expect(await account(discord)).toBe(accountId);
+  expect(await account(github)).toBe(accountId);
+  const otherId = await account(other);
+  expect(otherId).toBeTruthy();
+  expect(otherId).not.toBe(accountId);
+  return { db, env, options, caller, discord, github, other, account, accountId, otherId };
+}
+
 describe("Phase 6 worker authentication", () => {
+  it("requires the current account, same origin and recent sign-in to sign out elsewhere", async () => {
+    const { env, options, caller, discord, github, other, account, accountId, otherId } = await signedInDevices();
+    const logoutOthers = (headers: Record<string, string>, age = 0, method = "POST") => handleAuth(
+      new Request(ORIGIN + "/api/auth/logout-others", {
+        method, headers: { Origin: ORIGIN, Cookie: caller.header(), ...headers },
+      }), env, { ...options, now: () => options.now() + age },
+    );
+    const pinned = { "X-LockeLab-Account": accountId };
+    expect((await logoutOthers(pinned, 0, "GET")).status).toBe(405);
+    expect((await logoutOthers({})).status).toBe(400);
+    expect((await logoutOthers({ ...pinned, Origin: "https://other.example" })).status).toBe(403);
+    expect((await logoutOthers({ ...pinned, Cookie: "" })).status).toBe(401);
+    expect((await logoutOthers({ "X-LockeLab-Account": otherId! })).status).toBe(401);
+    const stale = await logoutOthers(pinned, FRESH_AUTH_WINDOW_MS + 1);
+    expect(stale.status).toBe(403);
+    expect(await stale.json()).toEqual({ error: "reauth_required" });
+    expect(await account(discord)).toBe(accountId);
+    expect(await account(github)).toBe(accountId);
+    expect(await (await logoutOthers(pinned)).json()).toEqual({ ok: true });
+    expect(await account(caller)).toBe(accountId);
+    expect(await account(discord)).toBeNull();
+    expect(await account(github)).toBeNull();
+    expect(await account(other)).toBe(otherId);
+  });
+
+  it("unlinks and revokes every other session of just this account in one transaction", async () => {
+    const { db, env, options, caller, discord, github, other, account, accountId, otherId } = await signedInDevices();
+    const unlink = () => handleAuth(new Request(ORIGIN + "/api/auth/discord/unlink", {
+      method: "POST", headers: { Origin: ORIGIN, Cookie: caller.header() },
+      body: new URLSearchParams({ accountId }),
+    }), env, options);
+
+    db.sqlite.exec(`CREATE TRIGGER fail_revoke BEFORE UPDATE OF revoked_at ON auth_sessions
+      BEGIN SELECT RAISE(ABORT, 'revocation failed'); END`);
+    await expect(unlink()).rejects.toThrow("revocation failed");
+    db.sqlite.exec("DROP TRIGGER fail_revoke");
+    expect((await unlink()).status).toBe(303);
+    expect(await account(caller)).toBe(accountId);
+    expect(await account(discord)).toBeNull();
+    expect(await account(github)).toBeNull();
+    expect(await account(other)).toBe(otherId);
+  });
+
+  it("signs nobody out when a concurrent unlink leaves this provider as the last one", async () => {
+    const { db, env, options, caller, discord, github, account, accountId } = await signedInDevices();
+    // Another request removes the other providers after this one passed its checks but before its batch.
+    const batch = db.batch.bind(db);
+    db.batch = async (statements: Parameters<typeof batch>[0]) => {
+      db.sqlite.prepare("DELETE FROM auth_identities WHERE account_id = ? AND provider <> 'discord'").run(accountId);
+      return batch(statements);
+    };
+    const response = await handleAuth(new Request(ORIGIN + "/api/auth/discord/unlink", {
+      method: "POST", headers: { Origin: ORIGIN, Cookie: caller.header(), Accept: "application/json" },
+      body: new URLSearchParams({ accountId }),
+    }), env, options);
+    expect(response.status).toBe(409);
+    expect(await account(caller)).toBe(accountId);
+    expect(await account(discord)).toBe(accountId);
+    expect(await account(github)).toBe(accountId);
+  });
+
   it("stays completely disabled when provider credentials are missing or auth is disabled", async () => {
     const db = new FakeD1Database();
     const noCredsEnv = makeEnv(db, {
@@ -1278,6 +1364,9 @@ describe("Phase 6 worker authentication", () => {
       "/\\evil.example.com",
       "/ok\r\nSet-Cookie: bad=1",
       `/${"a".repeat(600)}`,
+      `/${"é".repeat(201)}`, // Percent-encoding expands each character to six.
+      `/?q=${"é".repeat(85)}`,
+      `/#${"é".repeat(85)}x`,
     ]) {
       const res = await handleAuth(
         new Request(`${ORIGIN}/api/auth/google/login`, {

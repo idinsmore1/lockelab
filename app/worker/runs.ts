@@ -249,7 +249,9 @@ export async function putRun(
     return replay.matched ? jsonResponse(200, { revision: replay.resultRevision }) : replay.response;
   };
 
-  // The quota trigger atomically enforces both limits, including concurrent creates.
+  const cloudFull = () => errorResponse(413, "Cloud storage is full.", "CLOUD_STORAGE_FULL");
+
+  // The quota triggers atomically enforce all limits, including concurrent creates.
   if (revision === 0) {
     try {
       await env.DB.batch([
@@ -268,6 +270,7 @@ export async function putRun(
       return jsonResponse(200, body);
     } catch (err) {
       if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
+      if (String(err).includes("CLOUD_STORAGE_FULL")) return (await replayPut()) ?? cloudFull();
       const full = String(err).includes("TRACKER_CAPACITY");
       if (!full && !isConstraintError(err)) throw err;
       const replay = await replayPut();
@@ -329,6 +332,7 @@ export async function putRun(
     }
   } catch (err) {
     if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
+    if (String(err).includes("CLOUD_STORAGE_FULL")) return (await replayPut()) ?? cloudFull();
     if (String(err).includes("TRACKER_CAPACITY")) {
       return (await replayPut()) ?? errorResponse(413, "Tracker storage is full.", "TRACKER_CAPACITY");
     }

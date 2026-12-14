@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Rea
 import { Award, Calculator, Check, ChevronDown, ChevronRight, Download, FilePenLine, Flag, MessageSquarePlus, Notebook, Pencil, Plus, Search, Settings, Skull, Trash2, Trophy, Upload, X } from "lucide-react";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
+import { deepEqual } from "../sync/merge";
 import { getRunAttemptNumber, isArchivedRun, type RunState } from "../types/run";
 
 export type WorkspaceMode = "tracker" | "calc" | "editor";
@@ -32,7 +33,7 @@ export function TopBar({
   const [pastRunsOpen, setPastRunsOpen] = useState(true);
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
-  const [confirmDeleteRunId, setConfirmDeleteRunId] = useState<string | null>(null);
+  const [confirmDeleteRun, setConfirmDeleteRun] = useState<RunState | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -40,12 +41,12 @@ export function TopBar({
 
   useEscapeKey(dropdownOpen, () => {
     if (editingRunId) setEditingRunId(null);
-    else if (confirmDeleteRunId) setConfirmDeleteRunId(null);
+    else if (confirmDeleteRun) setConfirmDeleteRun(null);
     else { setDropdownOpen(false); triggerRef.current?.focus(); }
   }, { exclusive: true, preventDefault: true });
 
   useEffect(() => {
-    if (!dropdownOpen) { setEditingRunId(null); setConfirmDeleteRunId(null); return; }
+    if (!dropdownOpen) { setEditingRunId(null); setConfirmDeleteRun(null); return; }
     const onDown = (e: MouseEvent) => { if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setDropdownOpen(false); };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -92,13 +93,14 @@ export function TopBar({
         </form>
       );
     }
-    if (confirmDeleteRunId === run.id) {
+    // Background sync replaces run objects. Keep the question open while the run reads the same.
+    if (confirmDeleteRun?.id === run.id && deepEqual(confirmDeleteRun, run)) {
       return (
         <div key={run.id} className="flex items-center justify-between gap-2 bg-red-50/70 px-3 py-2 text-xs">
           <span className="min-w-0 truncate font-medium text-red-800">Delete &ldquo;{run.name}&rdquo;?</span>
           <div className="flex shrink-0 items-center gap-1">
-            <button type="button" onClick={() => { onDeleteRun?.(run.id); setConfirmDeleteRunId(null); if (runs.length <= 1) setDropdownOpen(false); }} className="cursor-pointer rounded-md bg-red-600 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-red-700">Confirm</button>
-            <button type="button" onClick={() => setConfirmDeleteRunId(null)} className="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={() => { onDeleteRun?.(run.id); setConfirmDeleteRun(null); if (runs.length <= 1) setDropdownOpen(false); }} className="cursor-pointer rounded-md bg-red-600 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-red-700">Confirm</button>
+            <button type="button" onClick={() => setConfirmDeleteRun(null)} className="cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50">Cancel</button>
           </div>
         </div>
       );
@@ -139,7 +141,7 @@ export function TopBar({
           </div>
           {outcomePill ?? (isActive && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-600" />)}
         </button>
-        {onRenameRun && <button type="button" onClick={(e) => { e.stopPropagation(); setConfirmDeleteRunId(null); setEditingRunId(run.id); setRenameDraft(run.name); }} aria-label={`Rename ${run.name}`} title="Rename run" className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><Pencil className="h-3.5 w-3.5" /></button>}
+        {onRenameRun && <button type="button" onClick={(e) => { e.stopPropagation(); setConfirmDeleteRun(null); setEditingRunId(run.id); setRenameDraft(run.name); }} aria-label={`Rename ${run.name}`} title="Rename run" className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-50 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><Pencil className="h-3.5 w-3.5" /></button>}
         {onEndRun && !archived && (
           <button
             type="button"
@@ -151,7 +153,7 @@ export function TopBar({
             <Flag className="h-3.5 w-3.5" />
           </button>
         )}
-        {onDeleteRun && <button type="button" onClick={(e) => { e.stopPropagation(); setEditingRunId(null); setConfirmDeleteRunId(run.id); }} aria-label={`Delete ${run.name}`} title="Delete run permanently" className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 className="h-3.5 w-3.5" /></button>}
+        {onDeleteRun && <button type="button" onClick={(e) => { e.stopPropagation(); setEditingRunId(null); setConfirmDeleteRun(run); }} aria-label={`Delete ${run.name}`} title="Delete run permanently" className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"><Trash2 className="h-3.5 w-3.5" /></button>}
       </div>
     );
   };

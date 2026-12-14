@@ -1,3 +1,4 @@
+import { physicalPocket, validateBagItem, validateHeldItem } from "./itemRules";
 import type { BaseStats } from "../../types/bundle";
 import {
   crc16Ccitt,
@@ -94,12 +95,6 @@ interface Gen67Layout {
    * Source: PKHeX SaveBlockAccessor6XY / 6AO / 7SM / 7USUM.
    */
   items: BlockSpec;
-  /**
-   * Byte ranges (relative to the items block) whose stacks may be edited. Gen 6 limits this to the
-   * Items / Medicine / Berries pouches (PKHeX PlayerBag6XY / PlayerBag6AO, max 999); Key Items and
-   * TMs/HMs (max 1) are not offered. null = scan the whole block (Gen 7 legacy behaviour).
-   */
-  editableItemRanges: ReadonlyArray<readonly [number, number]> | null;
 }
 
 const GEN67_LAYOUTS: readonly Gen67Layout[] = [
@@ -116,7 +111,6 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 53, offset: 0x22600, length: 0x34ad0 },
     items: { id: 1, offset: 0x00400, length: 0x00b88 },
-    editableItemRanges: [[0x000, 0x640], [0x968, 0xa68], [0xa68, 0xb88]],
   },
   {
     generation: 6,
@@ -131,7 +125,6 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     party: { id: 18, offset: 0x14200, length: 0x0061c },
     boxData: { id: 56, offset: 0x33000, length: 0x34ad0 },
     items: { id: 1, offset: 0x00400, length: 0x00b90 },
-    editableItemRanges: [[0x000, 0x640], [0x970, 0xa70], [0xa70, 0xb90]],
   },
   {
     generation: 7,
@@ -146,7 +139,6 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 },
     boxData: { id: 14, offset: 0x04e00, length: 0x36600 },
     items: { id: 0, offset: 0x00000, length: 0x00de0 },
-    editableItemRanges: null,
   },
   {
     generation: 7,
@@ -161,7 +153,6 @@ const GEN67_LAYOUTS: readonly Gen67Layout[] = [
     boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 },
     boxData: { id: 14, offset: 0x05200, length: 0x36600 },
     items: { id: 0, offset: 0x00000, length: 0x00e28 },
-    editableItemRanges: null,
   },
 ];
 
@@ -290,10 +281,6 @@ function inspectBagItemsBlock(
   const maxItemId = layout.generation === 6 ? 800 : 960;
   const rawSlots: RawBagSlotEntry[] = [];
   const slotCountByItemId = new Map<number, number>();
-  const isEditableOffset = (rel: number): boolean =>
-    layout.editableItemRanges === null ||
-    layout.editableItemRanges.some(([start, end]) => rel >= start && rel + 4 <= end);
-
   for (let rel = 0; rel <= spec.length - 4; rel += 4) {
     const pos = spec.offset + rel;
     let itemId = 0;
@@ -309,7 +296,7 @@ function inspectBagItemsBlock(
 
     if (itemId > 0 && itemId <= maxItemId) {
       slotCountByItemId.set(itemId, (slotCountByItemId.get(itemId) ?? 0) + 1);
-      if (isEditableOffset(rel) && count > 0 && count <= 999) {
+      if (physicalPocket(layout.variant, rel >>> 2) && count > 0 && count <= 999) {
         rawSlots.push({
           itemId,
           count,
@@ -510,14 +497,6 @@ function validateGen67PokemonEdit(edit: PokemonSaveEdit, layout: Gen67Layout): v
     }
   }
 
-  if (edit.heldItemId !== undefined) {
-    if (!Number.isInteger(edit.heldItemId) || edit.heldItemId < 0 || edit.heldItemId > limits.maxItemId) {
-      throw new SaveParseError(
-        `Held item ID ${edit.heldItemId} is out of range for ${gameLabel} (valid: 0–${limits.maxItemId}).`,
-      );
-    }
-  }
-
   if (edit.abilityId !== undefined && edit.abilityId !== null) {
     if (!Number.isInteger(edit.abilityId) || edit.abilityId < 1 || edit.abilityId > limits.maxAbilityId) {
       throw new SaveParseError(
@@ -624,6 +603,7 @@ function patchPk67Struct(
   const growthRate = ctx?.growthRateByNationalId?.[speciesId] ?? "medium";
 
   if (edit.heldItemId !== undefined) {
+    validateHeldItem(layout.generation, monView.getUint16(aOff + 2, true), edit, layout.variant);
     monView.setUint16(aOff + 0x02, edit.heldItemId, true);
   }
 
@@ -1112,10 +1092,10 @@ export function patchGen67Save(
     }
     const maxItemId = layout.generation === 6 ? 800 : 960;
     const bagRule = getBagPocketStackRule(layout.generation === 6 ? "gen6" : "gen7", "bag");
-    const requestedTotals = collectRequestedBagTotals(
-      patch.bagEdits.filter((edit) => !edit.pocketId || edit.pocketId === "bag"),
-      maxItemId,
-    );
+    if (patch.bagEdits.some(edit => edit.pocketId !== "bag")) {
+      throw new SaveParseError("Choose an existing stack in the bag.");
+    }
+    const requestedTotals = collectRequestedBagTotals(patch.bagEdits, maxItemId);
 
     const slotsByItemId = new Map<number, RawBagSlotEntry[]>();
     for (const slot of rawSlots) {
@@ -1144,6 +1124,9 @@ export function patchGen67Save(
             );
           }
         }
+        if (rawRequested !== 0) {
+          throw new SaveParseError(`Item #${itemId} has no editable stack. Obtain it in-game first.`);
+        }
         continue;
       }
       if (!Number.isInteger(rawRequested)) {
@@ -1161,6 +1144,7 @@ export function patchGen67Save(
         );
       }
 
+      validateBagItem(layout.variant, physicalPocket(layout.variant, matchingSlots[0].slotIndex), itemId, requested);
       if (requested > bagRule.maxQty) {
         throw new SaveParseError(
           `Cannot set item #${itemId} to ${requested} in Gen ${layout.generation} bag: maximum quantity is ${bagRule.maxQty}.`,

@@ -19,7 +19,7 @@ import {
   handleBackup,
 } from "./backup";
 import { runCleanupBatch } from "./cleanup";
-import { createWorker } from "./handler";
+import { createWorker, rateLimitIpKey } from "./handler";
 import {
   ACCOUNT_DELETION_TOMBSTONE_TTL_MS,
   type Env,
@@ -350,10 +350,140 @@ function createHarness(options: HarnessOptions = {}) {
   };
 }
 
+describe("Worker rate limits", () => {
+  it("limits the connecting IP before auth, including login starts", async () => {
+    const limit = vi.fn(async () => ({ success: false }));
+    const h = createHarness({ envOverrides: { API_IP_LIMIT: { limit } } });
+    for (const path of ["/api/auth/google/login", "/api/runs", "/api/usage"]) {
+      const res = await h.call(makeRequest(path, {
+        method: path.includes("login") ? "POST" : "GET",
+        headers: { "CF-Connecting-IP": "192.0.2.1", "X-Forwarded-For": "192.0.2.2" },
+      }));
+      expect(res.status).toBe(429);
+      expect(res.headers.get("Retry-After")).toBe("60");
+      expectNoStore(res);
+    }
+    expect(limit).toHaveBeenCalledWith({ key: "192.0.2.1" });
+    expect(h.mockAuth).not.toHaveBeenCalled();
+    expect(h.mockAuthenticate).not.toHaveBeenCalled();
+  });
+
+  it("shares one authenticated write limit across runs and backups, without blocking reads", async () => {
+    const limit = vi.fn(async ({ key }: { key: string }) => ({ success: key !== "alice" }));
+    const h = createHarness({ envOverrides: { ACCOUNT_WRITE_LIMIT: { limit } } });
+    for (const [method, suffix] of [["PUT", ""], ["DELETE", ""], ["POST", "/restore"],
+      ["POST", "/purge"], ["PUT", "/backup"], ["DELETE", "/backup"]]) {
+      const res = await h.call(makeRequest("/api/runs/r1" + suffix, { method, account: "alice" }));
+      expect(res.status).toBe(429);
+      expect(await res.json()).toMatchObject({ code: "RATE_LIMITED" });
+      expect(res.headers.get("Retry-After")).toBe("60");
+    }
+    expect((await h.call(makeRequest("/api/runs/r1", { account: "alice" }))).status).toBe(404);
+    expect(limit).toHaveBeenCalledTimes(6);
+    expect((await h.call(makeRequest("/api/runs/r1", { method: "DELETE", account: "bob", body: {} }))).status).toBe(400);
+    expect(limit).toHaveBeenLastCalledWith({ key: "bob" });
+  });
+
+  it("counts an IPv6 network as one client, however the address is written", async () => {
+    for (const [ip, key] of [
+      ["2001:db8:12:3400:1:2:3:4", "2001:db8:12:3400::/64"],
+      ["2001:0DB8:0012:3400:ffff:ffff:ffff:ffff", "2001:db8:12:3400::/64"],
+      ["2001:db8::1", "2001:db8:0:0::/64"],
+      ["2001:db8:0:0:1::", "2001:db8:0:0::/64"],
+      ["::1", "0:0:0:0::/64"],
+      ["::ffff:192.0.2.1", "192.0.2.1"],
+      ["::FFFF:192.0.2.1", "192.0.2.1"],
+      ["64:ff9b:1:2:3:4:192.0.2.1", "64:ff9b:1:2::/64"],
+      ["fe80::1%eth0", "fe80:0:0:0::/64"],
+      ["192.0.2.1", "192.0.2.1"],
+    ]) expect(rateLimitIpKey(ip), ip).toBe(key);
+
+    const limit = vi.fn(async () => ({ success: false }));
+    const h = createHarness({ envOverrides: { API_IP_LIMIT: { limit } } });
+    const res = await h.call(makeRequest("/api/runs", { headers: { "CF-Connecting-IP": "2001:db8:12:3400:1:2:3:4" } }));
+    expect(res.status).toBe(429);
+    expect(limit).toHaveBeenCalledWith({ key: "2001:db8:12:3400::/64" });
+  });
+
+  it("lets requests through when a limiter itself fails", async () => {
+    const limit = vi.fn(async () => { throw new Error("limiter unavailable"); });
+    const h = createHarness({ envOverrides: { API_IP_LIMIT: { limit }, ACCOUNT_WRITE_LIMIT: { limit } } });
+    const res = await h.call(makeRequest("/api/runs/r1", {
+      method: "DELETE", account: "alice", body: {}, headers: { "CF-Connecting-IP": "192.0.2.1" },
+    }));
+    expect(res.status).toBe(400);
+    expect(limit).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Hourly cleanup stays inside the D1 Free call limit", () => {
+  it("makes at most 50 D1 calls on a tick where every queue is full", async () => {
+    const start = 1_700_000_000_000;
+    const h = createHarness({ initialNow: start, useRealBackups: true });
+    // More expired runs than one tick may purge.
+    for (let i = 1; i <= 12; i += 1) {
+      await h.call(makeRequest(`/api/runs/r${i}`, {
+        method: "PUT", account: "acct-1", body: { run: makeRun(`r${i}`), revision: 0, requestId: `c-${i}` },
+      }));
+      await h.call(makeRequest(`/api/runs/r${i}`, {
+        method: "DELETE", account: "acct-1", body: { revision: 1, requestId: `d-${i}` },
+      }));
+    }
+    // Enough expired request records for all three pruning rounds.
+    const request = h.db.sqlite.prepare("INSERT INTO run_requests VALUES ('acct-2', ?, 'r', 'put', NULL, 0, 1, 1)");
+    for (let i = 0; i < 500; i += 1) request.run("old-" + i);
+    // More account deletions and expired tombstones than one tick may handle.
+    const deletion = h.db.sqlite.prepare("INSERT INTO account_deletions VALUES (?, ?, ?, ?)");
+    for (let i = 1; i <= 5; i += 1) {
+      deletion.run("pending-" + i, i, i, null);
+      deletion.run("done-" + i, i, i, i);
+    }
+    // A stored file, so the orphan sweep has a run to look up.
+    h.backupsDb.sqlite.prepare(`INSERT INTO run_backups VALUES
+      ('acct-3', 'gone', 1, 'red.sav', 'gen1-sav', 'identity', 1, 1, ?, 1, x'00')`).run("a".repeat(64));
+    h.setNow(start + RECOVERY_WINDOW_MS + REQUEST_ID_TTL_MS + 1000);
+
+    // D1 counts each batch as one call, and each statement run on its own as one.
+    let calls = 0;
+    const count = <T extends object, K extends keyof T>(target: T, method: K) => {
+      const original = target[method] as (...args: unknown[]) => unknown;
+      vi.spyOn(target, method as never).mockImplementation(function (this: unknown, ...args: unknown[]) {
+        calls += 1;
+        return original.apply(this, args);
+      } as never);
+    };
+    const statement = Object.getPrototypeOf(h.db.prepare("SELECT 1")) as { run: unknown; all: unknown; first: unknown };
+    count(statement, "run");
+    count(statement, "all");
+    count(statement, "first");
+    count(h.db, "batch");
+    count(h.backupsDb, "batch");
+    try {
+      await h.runCron();
+    } finally {
+      vi.restoreAllMocks();
+    }
+
+    // The tick did a full load of every kind of work. Failed steps never cost more calls than successful ones.
+    const rows = (db: typeof h.db, sql: string) => (db.sqlite.prepare(sql).get() as { n: number }).n;
+    expect(rows(h.db, "SELECT COUNT(*) AS n FROM runs")).toBe(4);
+    expect(rows(h.db, "SELECT COUNT(*) AS n FROM run_requests WHERE owner_id = 'acct-2'")).toBe(500 - 3 * 128);
+    expect(rows(h.db, "SELECT COUNT(*) AS n FROM account_deletions WHERE account_id LIKE 'pending-%' AND completed_at IS NOT NULL")).toBe(2);
+    expect(rows(h.db, "SELECT COUNT(*) AS n FROM account_deletions WHERE account_id LIKE 'done-%'")).toBe(3);
+    expect(rows(h.backupsDb, "SELECT COUNT(*) AS n FROM run_backups")).toBe(0);
+    expect(calls).toBeGreaterThan(40);
+    expect(calls).toBeLessThanOrEqual(50);
+  });
+});
+
 function expectNoStore(res: Response) {
   expect(res.headers.get("Cache-Control")).toBe("no-store");
   expect(res.headers.get("Pragma")).toBe("no-cache");
   expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  expect(res.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
+  expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+  expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+  expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
   const vary = (res.headers.get("Vary") ?? "").toLowerCase();
   expect(vary).toContain("cookie");
   expect(vary).toContain("origin");
@@ -802,6 +932,47 @@ describe("Tracker runs contract, concurrency, idempotency, validation, and isola
     expect(h.db.sqlite.prepare("SELECT runs FROM tracker_usage").get()).toEqual({ runs: 200 });
   });
 
+  it("backfills stored bytes and per-run overhead on an already populated tracker", () => {
+    const migration = readFileSync(path.join(APP_ROOT, "migrations/0007_tracker_headroom.sql"), "utf8");
+    const db = new SqliteD1Database(ALL_DB_MIGRATIONS_SQL.replace(migration, "")).sqlite;
+    db.exec(`INSERT INTO runs VALUES
+      ('a','r',1,'é',NULL,1,1,NULL,NULL,'a'),
+      ('b','r',1,CAST('gz1:000500abc' AS BLOB),NULL,1,1,1,NULL,'b')`);
+    const before = db.prepare("SELECT * FROM runs").all();
+    db.exec(migration);
+    expect(db.prepare("SELECT * FROM runs").all()).toEqual(before);
+    const bytes = () => db.prepare("SELECT total_bytes FROM tracker_global_usage").get()?.total_bytes;
+    expect(bytes()).toBe(8192 + 2 + 13);
+    db.exec("UPDATE runs SET run_json = 'abc' WHERE owner_id = 'a'");
+    expect(bytes()).toBe(8192 + 3 + 13);
+    db.exec("DELETE FROM runs");
+    expect(bytes()).toBe(0);
+  });
+
+  it("blocks growth across accounts at the global limit but permits shrink, delete and account removal", async () => {
+    const h = createHarness();
+    const put = (account: string, revision: number, note: string) => h.call(makeRequest("/api/runs/r1", {
+      account, method: "PUT", body: { run: makeRun("r1", { note }), revision, requestId: "put-" + revision },
+    }));
+    expect((await put("alice", 0, "hello")).status).toBe(200);
+    h.db.sqlite.exec("UPDATE tracker_global_usage SET total_bytes = 300000000");
+    for (const res of [await put("bob", 0, "hello"), await put("alice", 1, "longer")]) {
+      expect(res.status).toBe(413);
+      expect(await res.json()).toMatchObject({ code: "CLOUD_STORAGE_FULL", error: "Cloud storage is full." });
+    }
+    expect(h.db.sqlite.prepare("SELECT revision FROM runs").all()).toEqual([{ revision: 1 }]);
+    expect((await put("alice", 1, "hi")).status).toBe(200);
+    expect(h.db.sqlite.prepare("SELECT total_bytes FROM tracker_global_usage").get()).toEqual({ total_bytes: 299999997 });
+    h.db.sqlite.exec("UPDATE tracker_global_usage SET total_bytes = 300000000");
+    expect((await h.call(makeRequest("/api/runs/r1", {
+      method: "DELETE", account: "alice", body: { revision: 2, requestId: "del" },
+    }))).status).toBe(200);
+    expect((await h.call(makeRequest("/api/account/delete", {
+      method: "POST", account: "alice", headers: { "X-LockeLab-Account": "alice" }, body: { confirm: "DELETE" },
+    }))).status).toBe(200);
+    expect((await put("bob", 0, "hi")).status).toBe(200);
+  });
+
   it("charges original bytes for compressed runs and rolls back an over-budget update", async () => {
     const h = createHarness();
     const put = (id: string, revision: number, note: string) => h.call(makeRequest("/api/runs/" + id, {
@@ -1203,6 +1374,38 @@ describe("Phase 9: seven-day recovery, expiry enforcement, backup gating, purge,
     ).toBe(404);
   });
 
+  it("reclaims orphan uploads after failed compensation without touching recoverable or replaced files", async () => {
+    const h = createHarness({ useRealBackups: true });
+    const files = h.backupsDb.sqlite;
+    const seed = (id: string) => {
+      files.prepare(`INSERT INTO run_backups VALUES ('alice', ?, 1, 'save.sav', 'gen4', 'identity',
+        1024, 1024, ?, 1, zeroblob(1024))`).run(id, HASH_A);
+      files.prepare("INSERT INTO backup_revisions VALUES ('alice', ?, 1, 1)").run(id);
+    };
+    for (let i = 0; i < 16; i++) {
+      const id = "r" + i;
+      seed(id);
+      h.db.sqlite.prepare("INSERT INTO runs VALUES ('alice', ?, 1, '{}', NULL, 1, 1, ?, NULL, 'init')")
+        .run(id, i === 0 ? h.getNow() : null);
+    }
+    seed("orphan");
+    seed("replaced");
+    await h.runCron();
+    expect(await backupUsage(h.env, "alice")).toBe(18 * 1024);
+    const batch = h.backupsDb.batch.bind(h.backupsDb);
+    vi.spyOn(h.backupsDb, "batch").mockImplementationOnce(async statements => {
+      files.exec(`UPDATE run_backups SET revision = 2, uploaded_at = 2 WHERE run_id = 'replaced';
+        UPDATE backup_revisions SET last_revision = 2, updated_at = 2 WHERE run_id = 'replaced'`);
+      return batch(statements);
+    });
+    await h.runCron();
+    expect(await backupUsage(h.env, "alice")).toBe(17 * 1024);
+    expect(files.prepare("SELECT reserved FROM backup_overhead").get()).toEqual({ reserved: 17 * 4608 });
+    expect(files.prepare("SELECT * FROM backup_revisions WHERE run_id = 'orphan'").get()).toBeUndefined();
+    expect(files.prepare("SELECT revision FROM run_backups WHERE run_id = 'replaced'").get()).toEqual({ revision: 2 });
+    expect(files.prepare("SELECT last_row FROM backup_sweep").get()).toEqual({ last_row: 0 });
+  });
+
   it("permanently purges run and real backup, reclaiming backup quota exactly once even after partial failure", async () => {
     const start = 1_700_000_000_000;
     let failDeleteOnce = true;
@@ -1325,6 +1528,35 @@ describe("Phase 9: seven-day recovery, expiry enforcement, backup gating, purge,
     expect(await (await h.call(makeRequest("/api/usage", { method: "GET", account: "acct-1" }))).json()).toEqual({
       bytes: 0,
     });
+  });
+
+  it("drains indexed expiry queues in bounded rounds while writes are paused", async () => {
+    const h = createHarness({ envOverrides: { CLOUD_ENABLED: "false", WRITES_ENABLED: "false" } });
+    const db = h.db.sqlite;
+    const now = h.getNow();
+    db.exec("INSERT INTO accounts VALUES ('a')");
+    const session = db.prepare("INSERT INTO auth_sessions VALUES (?, 'a', 1, 1, 1, ?, NULL)");
+    const state = db.prepare(`INSERT INTO auth_oauth_states VALUES
+      (?, ?, 'github', 'login', NULL, ?, NULL, '/', 1, ?)`);
+    const request = db.prepare("INSERT INTO run_requests VALUES ('a', ?, 'r', 'put', NULL, 0, 1, ?)");
+    for (let i = 0; i <= 400; i++) {
+      const hash = String(i).padStart(64, "0");
+      if (i <= 180) session.run(hash, i === 180 ? now + 1 : now);
+      if (i <= 140) state.run(hash, hash, hash, i === 140 ? now + 1 : now);
+      request.run(hash, now - REQUEST_ID_TTL_MS + (i === 400 ? 1 : 0));
+    }
+    const counts = () => ["auth_sessions", "auth_oauth_states", "run_requests"].map(table =>
+      db.prepare("SELECT COUNT(*) AS n FROM " + table).get()?.n);
+    await h.runCron();
+    expect(counts()).toEqual([181, 141, 401]);
+    h.env.CLOUD_ENABLED = "true";
+    const batch = vi.spyOn(h.db, "batch");
+    await h.runCron();
+    expect(counts()).toEqual([13, 1, 17]);
+    expect(batch).toHaveBeenCalledTimes(3);
+    await h.runCron();
+    expect(counts()).toEqual([1, 1, 1]);
+    expect(batch).toHaveBeenCalledTimes(4);
   });
 
   it("runs bounded cleanup batches, retries failed backups, prunes old requests, and never deletes a restored run", async () => {
@@ -2369,6 +2601,26 @@ describe("Deployment isolation and static config guards", () => {
     }
   });
 
+  it("restricts external images and service worker fetches to the sprite directories", () => {
+    const headers = readFileSync(path.join(APP_ROOT, "public/_headers"), "utf8");
+    const policy = headers.split("\n").find(line => line.includes("Content-Security-Policy:"))!;
+    expect(policy.length).toBeLessThanOrEqual(2000);
+    const sprites = [
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/",
+      "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/",
+      "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/",
+      "https://play.pokemonshowdown.com/sprites/trainers/",
+      "https://archives.bulbagarden.net/media/upload/",
+    ];
+    for (const directive of ["img-src", "connect-src"]) {
+      const sources = policy.split(";").find(part => part.trim().startsWith(directive + " "));
+      expect(sources?.trim().split(/\s+/).slice(1).sort()).toEqual([
+        "'self'", ...(directive === "img-src" ? ["data:", "blob:"] : []), ...sprites,
+      ].sort());
+    }
+  });
+
   it("excludes /api/* from Workbox navigation fallback and response caching", () => {
     const viteConfig = readFileSync(path.join(APP_ROOT, "vite.config.ts"), "utf8");
     expect(viteConfig).toContain("/^\\/api(\\/|$)/");
@@ -2380,6 +2632,7 @@ describe("Deployment isolation and static config guards", () => {
     try {
       copyFileSync(path.join(APP_ROOT, "wrangler.jsonc"), path.join(cwd, "wrangler.jsonc"));
       const ids = new Set<string>();
+      const namespaces = new Set<string>();
       for (const branch of ["dev", "test"]) {
         for (const flag of ["false", "true"]) {
           execFileSync(process.execPath, [path.join(APP_ROOT, "scripts/deploy_config.mjs"), branch], {
@@ -2393,6 +2646,13 @@ describe("Deployment isolation and static config guards", () => {
             APP_ORIGIN: `https://${branch}.lockelab.app`,
             CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled, BACKUPS_ENABLED: enabled,
           });
+          for (const limits of [config.ratelimits, config.previews.ratelimits]) {
+            expect(limits).toMatchObject([
+              { name: "API_IP_LIMIT", simple: { limit: 300, period: 60 } },
+              { name: "ACCOUNT_WRITE_LIMIT", simple: { limit: 30, period: 60 } },
+            ]);
+            for (const binding of limits) namespaces.add(binding.namespace_id);
+          }
           const databases = config.previews.d1_databases;
           expect(databases).toEqual(config.env.preview.d1_databases);
           const suffix = branch === "dev" ? "preview" : "test";
@@ -2404,6 +2664,7 @@ describe("Deployment isolation and static config guards", () => {
         }
       }
       expect(ids.size).toBe(4);
+      expect(namespaces.size).toBe(6);
     } finally {
       rmSync(cwd, { recursive: true });
     }

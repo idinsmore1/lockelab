@@ -30,12 +30,49 @@ function methodNotAllowed(allow: string): Response {
   );
 }
 
+function rateLimited(): Response {
+  return jsonResponse(429, { error: "Too many requests. Try again in a minute.", code: "RATE_LIMITED" },
+    { "Retry-After": "60" });
+}
+
+// A limiter outage must not take sync down with it.
+async function overLimit(limiter: RateLimit | undefined, key: string): Promise<boolean> {
+  if (!limiter) return false;
+  try {
+    return !(await limiter.limit({ key })).success;
+  } catch {
+    return false;
+  }
+}
+
+// One IPv6 customer usually holds a whole /64, so count that network as one client.
+export function rateLimitIpKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  // An IPv4 client written as IPv6 must not share one bucket with every other IPv4 client.
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.toLowerCase().split("%")[0].split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(":") : [];
+    // A dotted IPv4 tail stands for two groups.
+    const size = rest.length + (rest.at(-1)?.includes(".") ? 1 : 0);
+    groups.push(...Array<string>(Math.max(0, 8 - groups.length - size)).fill("0"), ...rest);
+  }
+  return groups.slice(0, 4).map(group => group.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
 async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method.toUpperCase();
   const now = deps.now ? deps.now() : Date.now();
   const isAuthRoute = pathname === "/api/auth" || pathname.startsWith("/api/auth/");
+
+  // Local development and tests can omit the bindings. Fail open in that case.
+  // Shared networks need a much looser limit than individual accounts.
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip && await overLimit(env.API_IP_LIMIT, rateLimitIpKey(ip))) return rateLimited();
 
   // Enforce same-origin CSRF on ALL /api/* requests (including /api/auth/* and /api/runs/*).
   const csrfRejection = checkSameOriginCsrf(request, isAuthRoute);
@@ -129,6 +166,9 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
 
   // /api/runs/:id and sub-routes (/restore, /purge, /backup)
   if (pathname.startsWith("/api/runs/")) {
+    if (method !== "GET" && method !== "HEAD" && await overLimit(env.ACCOUNT_WRITE_LIMIT, ownerId)) {
+      return rateLimited();
+    }
     const suffix = pathname.slice("/api/runs/".length);
     const segments = suffix.split("/");
     if (segments.length === 0 || segments.length > 2 || segments.some((s) => s.length === 0)) {
@@ -260,12 +300,7 @@ export function createWorker(deps: WorkerDeps): ExportedHandler<Env> {
     },
 
     async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-      if (!env.DB || !isFlagEnabled(env.CLOUD_ENABLED) || !isFlagEnabled(env.WRITES_ENABLED)) return;
-      const now = deps.now ? deps.now() : Date.now();
-      ctx.waitUntil(env.DB.batch([
-        env.DB.prepare("DELETE FROM auth_oauth_states WHERE rowid IN (SELECT rowid FROM auth_oauth_states WHERE expires_at <= ? LIMIT 128)").bind(now),
-        env.DB.prepare("DELETE FROM auth_sessions WHERE rowid IN (SELECT rowid FROM auth_sessions WHERE expires_at <= ? LIMIT 128)").bind(now),
-      ]));
+      if (!env.DB || !isFlagEnabled(env.CLOUD_ENABLED)) return;
       ctx.waitUntil(
         runCleanupBatch(env, deps.deleteBackup, {
           now: deps.now ? deps.now() : Date.now(),

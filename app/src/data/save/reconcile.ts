@@ -1015,6 +1015,7 @@ export function buildSaveSyncPlan(
 
   const claimed = new Set<string>();
   const items: SaveSyncDiffItem[] = [];
+  const boxedDeaths: string[] = [];
   const ambiguousMatches: AmbiguousSaveMatch[] = [];
   const partyOrder: string[] = [];
   const levelRegressions: Array<{ name: string; prevLevel: number; incomingLevel: number }> = [];
@@ -1255,6 +1256,11 @@ export function buildSaveSyncPlan(
       });
     }
 
+    // Runs remember party vs. box, but not which PC box. A rename or decoder
+    // change can look like a deposit, so review deaths of already boxed Pokémon.
+    if (matched?.status === "box" && nextRecord.status === "dead") {
+      boxedDeaths.push(nextRecord.nickname || pokemonEntry.display_name);
+    }
     if (nextRecord.status === "party" && partyOrder.length < 6) partyOrder.push(targetLocationId);
     const changes = matched ? describeChanges(matched, nextRecord, bundle) : [`Lv. ${level}${mon.isParty ? " · Party" : ""}`];
 
@@ -1417,7 +1423,16 @@ export function buildSaveSyncPlan(
     levelRegressions,
   });
 
+  const warnings = gameMismatch ? [gameMismatch] : [];
+  if (boxedDeaths.length > 0) {
+    const box = parsed.boxMeta.find(b => b.index === options.graveBoxIndex);
+    warnings.push(
+      `The grave box “${box?.name ?? "Unknown"}” would mark previously boxed Pokémon as dead (${boxedDeaths.join(", ")}). Review these deaths or select Grave Box: None to keep them alive.`,
+    );
+  }
+
   const requiresReview =
+    boxedDeaths.length > 0 ||
     assessment.isPossibleRollback ||
     assessment.isTrainerMismatch ||
     assessment.isGameMismatch ||
@@ -1432,7 +1447,7 @@ export function buildSaveSyncPlan(
     badgesToUnmark,
     storyBossesToMark,
     partyOrder,
-    warnings: gameMismatch ? [gameMismatch] : [],
+    warnings,
     addedCount: items.filter((i) => i.kind === "added").length,
     updatedCount: items.filter((i) => i.kind === "updated").length,
     unchangedCount: items.filter((i) => i.kind === "unchanged").length,

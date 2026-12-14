@@ -501,7 +501,7 @@ function RecoveryList({
   onPurge: (id: string) => void;
   compact?: boolean;
 }): ReactElement {
-  const [confirmPurgeId, setConfirmPurgeId] = useState<string | null>(null);
+  const [confirmPurge, setConfirmPurge] = useState<CloudDeletedRun | null>(null);
 
   if (deleted.length === 0) {
     return (
@@ -515,7 +515,8 @@ function RecoveryList({
     <div className="space-y-2">
       {deleted.map((item) => {
         const expiry = formatRecoveryExpiry(item.deletedAt);
-        const confirming = confirmPurgeId === item.id;
+        // Background sync replaces these objects. Keep the question open for the same deletion.
+        const confirming = confirmPurge?.id === item.id && confirmPurge.deletedAt === item.deletedAt;
         return (
           <div
             key={item.id}
@@ -545,7 +546,7 @@ function RecoveryList({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => setConfirmPurgeId(item.id)}
+                    onClick={() => setConfirmPurge(item)}
                     className={`inline-flex min-h-[34px] sm:min-h-0 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" />
@@ -566,7 +567,7 @@ function RecoveryList({
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setConfirmPurgeId(null)}
+                    onClick={() => setConfirmPurge(null)}
                     className={`min-h-[32px] sm:min-h-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
                   >
                     Cancel
@@ -575,7 +576,7 @@ function RecoveryList({
                     type="button"
                     disabled={busy}
                     onClick={() => {
-                      setConfirmPurgeId(null);
+                      setConfirmPurge(null);
                       onPurge(item.id);
                     }}
                     className={`min-h-[32px] sm:min-h-0 rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
@@ -762,7 +763,7 @@ function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
 
 function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
   const { runs } = useRunStore();
-  const { guard, dialog, verifyDeletion } = useReauthentication();
+  const { guard, dialog, verify } = useReauthentication();
   const localTestLogin = isLocalTestLoginEnabled();
   const backupsEnabled = isBackupsEnabled();
   const providers = visibleProviders();
@@ -848,7 +849,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
             <h4 className="text-xs font-semibold text-slate-800">Linked Sign-In Methods</h4>
             <p className="text-[11px] text-slate-500">
               Link another provider while signed in to access the same runs
-              {backupsEnabled ? " and backup allowance" : ""}. At least one method must remain linked.
+              {backupsEnabled ? " and backup allowance" : ""}. At least one method must remain linked. Unlinking signs out other devices.
             </p>
           </div>
           <div
@@ -990,7 +991,7 @@ function CloudPanelBody({ cloud }: { cloud: CloudState }): ReactElement {
         <RecoveryList deleted={cloud.deleted} busy={cloud.busy} onRestore={cloud.restore} onPurge={cloud.purge} />
       </div>
 
-      <AccountDataControls verifyDeletion={verifyDeletion} />
+      <AccountDataControls verify={verify} />
       {dialog}
     </section>
   );

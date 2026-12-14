@@ -63,7 +63,7 @@ Store all client secrets and the session pepper as Cloudflare Worker secrets—n
 
 | Binding | Type | Required | Description |
 | --- | --- | --- | --- |
-| `DB` | D1 binding | Yes | Main D1 database. Apply all migrations through `0004_account_deletions.sql` before updating the Worker. |
+| `DB` | D1 binding | Yes | Main D1 database. Apply all migrations through `0007_tracker_headroom.sql` before updating the Worker. |
 | `CLOUD_ENABLED` | Var | Yes | Must be `"true"` in `wrangler.jsonc` / environment vars to enable `/api/*`. |
 | `AUTH_ENABLED` | Var | Optional | Set `"false"` to disable auth routes independently while keeping secrets stored. |
 | `APP_ORIGIN` | Var | Required on HTTPS unless allowlisted | Canonical trusted origin for this environment (e.g. `https://dev.lockelab.app`). |
@@ -127,17 +127,18 @@ bunx wrangler d1 migrations apply DB --remote --env preview
 ## Endpoint & Cookie Summary
 
 - `GET /api/auth/session` → `200 { accountId: string | null, providers: string[], freshUntil?: number }` (`Cache-Control: no-store`).
+- `POST /api/auth/logout-others` requires a matching `X-LockeLab-Account` header and authentication within ten minutes. It revokes all other sessions on this account. Tabs sharing the current cookie stay signed in. Other devices keep their offline data and must sign in again to sync.
 - `POST /api/auth/logout` → revokes active session in D1, clears cookies (`Max-Age=0`), returns `200 { ok: true }` (or `303` on browser form navigation).
 - `POST /api/auth/{google|github|discord}/login` → same-origin form `POST`, sets single-use browser-binding cookie (`__Host-lockelab_oauth` on HTTPS, `lockelab_oauth` on localhost HTTP), redirects `303` to provider authorize URL with PKCE `S256` (+ `nonce` for Google).
 - `POST /api/auth/{google|github|discord}/link` → requires active session authenticated within the last **10 minutes** (`FRESH_AUTH_WINDOW_MS`); redirects `303` to provider authorize URL.
-- `POST /api/auth/{google|github|discord}/unlink` → requires active session authenticated within the last **10 minutes** and atomically refuses to remove the account's last remaining sign-in method (`409 last_provider` / `auth_error=last_provider`).
+- `POST /api/auth/{google|github|discord}/unlink` → requires active session authenticated within the last **10 minutes** and atomically refuses to remove the account's last remaining sign-in method (`409 last_provider` / `auth_error=last_provider`). A successful unlink revokes all other sessions in the same transaction.
 - `GET /api/auth/{google|github|discord}/callback` → atomically consumes single-use state bound to browser cookie + provider, verifies callback + token + identity server-side, rotates any prior session token on login, sets revocable session cookie (`__Host-lockelab_session`, `Secure; HttpOnly; SameSite=Lax; Path=/`, 30-day TTL), and redirects `303` back to validated same-origin `returnTo`.
 
 ## Account management
 
-The client submits the current account ID with linking, unlinking, reauthentication and sign-out requests to prevent an old tab from changing a different account. The browser stores the last successful provider name locally for the sign-in hint.
+The client submits the current account ID with linking, unlinking, reauthentication and sign-out requests to prevent an old tab from changing a different account. The browser stores the last successful provider name locally for the sign-in hint. Signing out here clears this account’s offline data after warning about unsynced edits or queued backups. Expired and remotely revoked sessions keep their offline data.
 
-After ten minutes the client offers a connected method for verification. `POST /api/auth/{provider}/reauth` verifies the original session and account, rotates the session and optionally starts the requested `linkProvider` flow. Unlinking and account deletion require a separate confirmation after verification.
+After ten minutes the client offers a connected method for verification. `POST /api/auth/{provider}/reauth` verifies the original session and account, rotates the session and optionally starts the requested `linkProvider` flow. None of the three providers can be made to ask for credentials again: GitHub and Discord have no such option, and Google states that it "does not support Google Account reauth requests" (its `prompt` parameter accepts only `none`, `consent` and `select_account`, and the optional `auth_time` claim reports the last Google sign-in on that browser, which is unavailable by default). Verification therefore confirms the linked identity but not when the user last entered credentials. Unlinking, signing out other devices and account deletion require a separate confirmation after verification.
 
 **Export synced runs** downloads active server revisions as an importable JSON bundle, including runs paused on the current device. Pending edits and emulator files are excluded. Use the local run export and individual backup downloads for those.
 

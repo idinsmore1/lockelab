@@ -1,3 +1,4 @@
+import { belongsInPocket, isMail, itemGame, monLabel, physicalPocket } from "./itemRules";
 import type { GameBundle } from "../../types/bundle";
 import type { ConfirmedSaveMatch, RunState } from "../../types/run";
 import { parseSaveBuffer } from "./detect";
@@ -21,7 +22,7 @@ import {
   type SaveSyncOptions,
   type SaveSyncPlan,
 } from "./reconcile";
-import { SaveParseError } from "./types";
+import { detectGraveBoxIndex, SaveParseError } from "./types";
 import { inspectGen12Save, patchGen12Save } from "./writerGen12";
 import { inspectGen3Save, patchGen3Save } from "./writerGen3";
 import { inspectGen45Save, patchGen45Save } from "./writerGen45";
@@ -85,6 +86,23 @@ export function inspectSaveBufferForEditor(
     };
   }
 
+  const game = itemGame(parsed.generation, parsed.gen67Variant, parsed.gameHint);
+  if (game) {
+    for (const pocket of details.bag.pockets) {
+      pocket.itemGame = game;
+      for (const item of pocket.items) {
+        const id = parsed.gen67Variant ? physicalPocket(parsed.gen67Variant, item.slotIndex) : pocket.id;
+        if (!belongsInPocket(game, id, item.itemId)) {
+          // 3DS bags are edited in place, so their stacks cannot be taken out.
+          item.removable = !item.readOnlyReason && !pocket.readOnlyReason && !parsed.gen67Variant;
+          item.readOnlyReason ??= item.removable
+            ? "Unrecognized item for this pocket. Keep it as it is, or remove it."
+            : "Unrecognized item for this pocket. Original quantity preserved.";
+        }
+      }
+    }
+  }
+
   return {
     rawBytes,
     payloadLength: payload.length,
@@ -110,6 +128,17 @@ export function applySaveEdits(
 
   const basePayload = snapshot.rawBytes.slice(0, snapshot.payloadLength);
   const gen = snapshot.parsed.generation;
+
+  // Several Pokémon can change at once, so say which one holds the Mail.
+  // The writers repeat this check on the bytes they are about to change.
+  for (const mon of [...snapshot.parsed.party, ...snapshot.parsed.boxes]) {
+    const edit = patch.pokemonEdits?.[makeSlotKey(mon)];
+    if (!edit || !isMail(gen, mon.heldItemId)) continue;
+    if ((edit.heldItemId !== undefined && edit.heldItemId !== mon.heldItemId) || edit.moveTo?.isParty === false) {
+      throw new SaveParseError(
+        `Take Mail from ${monLabel(mon)} in-game before changing its item or depositing it.`);
+    }
+  }
 
   const patched =
     gen === 1 || gen === 2
@@ -226,9 +255,7 @@ export function syncEditedSaveToRun(
   const graveBox =
     options?.graveBoxIndex !== undefined
       ? options.graveBoxIndex
-      : (writeResult.reparsed.boxMeta.find((b) =>
-          /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
-        )?.index ?? null);
+      : detectGraveBoxIndex(writeResult.reparsed);
 
   const fingerprint = options?.fingerprint ?? {
     hash: sha256HexSync(writeResult.bytes),

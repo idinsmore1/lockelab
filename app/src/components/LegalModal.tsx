@@ -110,7 +110,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               <code className={CODE_CHIP}>HttpOnly</code> cookies (<code className={CODE_CHIP}>SameSite=Lax</code>,{" "}
               <code className={CODE_CHIP}>Secure</code> over HTTPS) solely to bind the sign-in flow and maintain your revocable session.
               LockeLab requests minimal identity permissions (<code className={CODE_CHIP}>openid</code> for Google,{" "}
-              <code className={CODE_CHIP}>identify</code> for Discord, and public user ID only for GitHub) and stores only each provider&apos;s stable user ID linked to your LockeLab account—never your email address, password, or provider access tokens. Accounts are never merged automatically by email address. To limit repeated sign-in attempts, the server temporarily counts requests by IP address in memory.
+              <code className={CODE_CHIP}>identify</code> for Discord, and public user ID only for GitHub) and stores only each provider&apos;s stable user ID linked to your LockeLab account—never your email address, password, or provider access tokens. Accounts are never merged automatically by email address. For account verification, Google, Discord and GitHub can reuse an existing session without asking for credentials again. To limit repeated sign-in attempts, the server temporarily counts requests by IP address in memory.
             </p>
           </section>
           <section>
@@ -152,7 +152,7 @@ export function LegalModal({ activeSection, onChangeSection, onClose }: LegalMod
               Manage account lets you export active cloud runs or permanently delete your LockeLab account. Account deletion revokes access and removes sign-in links, runs in recovery, active cloud runs and emulator backups without a recovery period. Local-only runs and emulator files stay on your devices. Offline copies can remain in other browsers until you clear their site data.
             </p>
             <p className="mt-2">
-              This browser remembers your last sign-in provider to help you choose it next time. Signing out revokes your active server-side session, clears your session cookie, stops cloud uploads, and separates account data from guest runs while keeping cached runs, pending offline edits and queued files scoped to their original account. This cache is not encrypted by LockeLab. On a shared computer, finish syncing and clear site data after signing out to remove local copies. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
+              This browser remembers your last sign-in provider to help you choose it next time. Signing out revokes your active server-side session and removes this account’s cached runs and queued backups from this browser. You can cancel before losing unsynced changes. Local-only runs and emulator files stay on your device. If your session expires or another device signs you out, your offline data stays in this browser until you sign in and sign out here. LockeLab does not encrypt this cache. Session records expire automatically after 30 days, and temporary sign-in state tokens expire after 10 minutes or upon first use.
             </p>
           </section>
           <section>

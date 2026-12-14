@@ -1,15 +1,17 @@
+import type { RunState } from "../types/run";
 import { accountFetch } from "./accountFetch";
 import { getDefaultSyncDb } from "./db";
-import { validateRunState } from "./merge";
+import { deepEqual, validateRunState } from "./merge";
 
 // Export the server's active revisions, including runs paused on this device.
 // Reuse exact cached revisions and fetch any missing snapshots one at a time.
-export async function exportCloudRuns(owner: string, signal: AbortSignal): Promise<Blob | null> {
+export async function exportCloudRuns(owner: string, signal: AbortSignal, offline: RunState[] = []): Promise<Blob | null> {
   const index = await accountFetch(owner, "/api/runs", { signal });
   if (!index.ok) throw new Error("Run list unavailable");
   const { runs } = await index.json();
   if (!Array.isArray(runs) || runs.length > 200) throw new Error("Invalid run list");
   const parts: BlobPart[] = [];
+  const pending = new Map(offline.map(run => [run.id, run]));
   let size = 0;
   for (const { id, revision, deletedAt } of runs) {
     signal.throwIfAborted();
@@ -25,11 +27,18 @@ export async function exportCloudRuns(owner: string, signal: AbortSignal): Promi
       run = detail.run;
     }
     if (run?.id !== id || !validateRunState(run).ok) throw new Error("Invalid cloud data");
+    if (deepEqual(run, pending.get(id))) pending.delete(id);
     const part = new Blob([JSON.stringify(run)]);
     size += part.size;
     if (size > 4 * 1024 * 1024) throw new Error("Tracker export exceeds account limit");
     if (parts.length) parts.push(",");
     parts.push(part);
+  }
+  // Preserve both versions on divergence. Import assigns each a fresh ID.
+  for (const run of pending.values()) {
+    if (!validateRunState(run).ok) throw new Error("Invalid offline run");
+    if (parts.length) parts.push(",");
+    parts.push(JSON.stringify(run));
   }
   signal.throwIfAborted();
   return parts.length ? new Blob(['{"format":"lockelab-runs-v1","exportedAt":', JSON.stringify(new Date().toISOString()),

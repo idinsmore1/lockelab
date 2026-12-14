@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Download, ShieldCheck } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
+import { accountFetch } from "./accountFetch";
 import { useCloud } from "./context";
 import { providerLabel, ProviderLogo, lastProvider } from "./ProviderBrand";
 
 const button = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer";
 
-type Intent = { action: "link" | "unlink" | "delete"; provider?: string };
+type Intent = { action: "link" | "unlink" | "delete" | "logout-others"; provider?: string };
 
 export function useReauthentication() {
   const cloud = useCloud();
@@ -34,6 +35,7 @@ export function useReauthentication() {
         <p>Verify this account with a connected sign-in method.</p>
         <p className="text-xs text-slate-600">{intent.action === "link"
           ? "You’ll continue to " + providerLabel(intent.provider!) + " to finish linking."
+          : intent.action === "logout-others" ? "After verification, return to Manage account to sign out other devices."
           : "After verification, return to Manage account to confirm " + (intent.action === "delete" ? "deletion." : "unlinking.")}</p>
         {providers.map(id => (
           <form key={id} method="post" action={'/api/auth/' + id + '/reauth'}>
@@ -47,10 +49,10 @@ export function useReauthentication() {
       </div>
     </ModalShell>
   ) : null;
-  return { guard, dialog, verifyDeletion: () => setIntent({ action: "delete" }) };
+  return { guard, dialog, verify: (action: "delete" | "logout-others") => setIntent({ action }) };
 }
 
-export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => void }) {
+export function AccountDataControls({ verify }: { verify: (action: "delete" | "logout-others") => void }) {
   const cloud = useCloud();
   const owner = cloud?.accountId;
   const [confirm, setConfirm] = useState(false);
@@ -70,6 +72,25 @@ export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => 
   }, [owner]);
   if (!cloud || !owner) return null;
   const disabled = working || cloud.busy;
+  async function logoutOthers(id: string) {
+    if ((cloud?.freshUntil ?? 0) <= Date.now() + 5000) return verify("logout-others");
+    const controller = new AbortController();
+    request.current = controller;
+    setWorking(true);
+    setMessage("");
+    try {
+      const response = await accountFetch(id, "/api/auth/logout-others", { method: "POST", signal: controller.signal });
+      const body = await response.json();
+      if (controller.signal.aborted) return;
+      if (response.status === 403 && body.error === "reauth_required") return verify("logout-others");
+      if (!response.ok || body.ok !== true) throw new Error();
+      setMessage("Signed out other devices. This browser is still signed in.");
+    } catch {
+      if (!controller.signal.aborted) setMessage("Couldn’t sign out other devices. Check your connection and try again.");
+    } finally {
+      if (!controller.signal.aborted) setWorking(false);
+    }
+  }
   async function download(id: string) {
     const controller = new AbortController();
     request.current?.abort();
@@ -79,7 +100,8 @@ export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => 
     setMessage("Preparing export…");
     try {
       const { exportCloudRuns } = await import("./accountData");
-      const blob = await exportCloudRuns(id, controller.signal);
+      const offline = await cloud?.pendingRuns?.();
+      const blob = await exportCloudRuns(id, controller.signal, offline);
       if (controller.signal.aborted) return;
       if (!blob) return setMessage("No active runs in the cloud.");
       const link = document.createElement("a");
@@ -99,12 +121,16 @@ export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => 
   return (
     <section className="space-y-2 border-t border-slate-200 pt-4 text-xs text-slate-600">
       <h4 className="font-semibold text-slate-800">Your cloud data</h4>
-      <p>Export the latest cloud copy of all active runs as JSON. Download emulator files separately under Emulator backup.</p>
-      {cloud.status !== "Synced" && <p className="font-semibold text-amber-800">This export excludes unsynced changes. Save a local copy of those runs before deleting your account.</p>}
+      <p>Export active cloud runs and unsynced changes on this device as JSON. If versions differ, the file includes both. Download emulator files separately under Emulator backup.</p>
       <button type="button" className={button} disabled={disabled} onClick={() => void download(owner)}>
         <Download size={14} aria-hidden="true" /> Export synced runs
       </button>
       {file && <a href={file.href} download={file.name} className="block font-semibold text-indigo-700 underline">Download JSON again</a>}
+      {cloud.providers.length > 0 && <div className="space-y-1 pt-2">
+        <button type="button" className={button} disabled={disabled || cloud.status === "Pending" || cloud.status.startsWith("Local storage failed")}
+          onClick={() => void logoutOthers(owner)}>Sign out other devices</button>
+        <p>This browser stays signed in. Other devices keep their offline data.</p>
+      </div>}
       {cloud.deleteAccount && cloud.providers.length > 0 && (confirm ? (
         <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-900">
           <p><strong>Permanently delete your LockeLab account?</strong> This removes linked sign-ins, synced runs, runs in recovery and cloud backups across all devices. There is no recovery period. Local-only runs and emulator files stay on your device.</p>
@@ -120,10 +146,15 @@ export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => 
                 setWorking(true);
                 setPhrase("");
                 try {
-                  if (await cloud.deleteAccount!() === "reauth") {
+                  const result = await cloud.deleteAccount!();
+                  if (typeof result === "object") {
+                    const names = result.pending.map(name => `“${name}”`).join(", ");
+                    setMessage(`Deletion paused. ${names || "Some runs"} ${result.pending.length === 1 ? "has" : "have"} changes that are not in the cloud yet. ` +
+                      "Sync now, finish any review, or turn off sync for those runs to keep them on this device. Then delete your account.");
+                  } else if (result === "reauth") {
                     setConfirm(false);
                     setMessage("Deletion paused. Verify your account and confirm again.");
-                    verifyDeletion();
+                    verify("delete");
                   }
                 } catch { setMessage("Couldn’t confirm deletion. Check your connection and account status before retrying."); }
                 finally { setWorking(false); }
@@ -133,7 +164,7 @@ export function AccountDataControls({ verifyDeletion }: { verifyDeletion: () => 
       ) : (
         <button type="button" className="block min-h-10 cursor-pointer font-semibold text-red-700 hover:underline"
           disabled={disabled} onClick={() => {
-            if ((cloud.freshUntil ?? 0) <= Date.now() + 5000) verifyDeletion();
+            if ((cloud.freshUntil ?? 0) <= Date.now() + 5000) verify("delete");
             else setConfirm(true);
           }}>Delete cloud account</button>
       ))}

@@ -1,9 +1,9 @@
-# Security headers for every response.
-# The CSP allows only same-origin code. Images may also come from the sprite/logo hosts
+# Security headers for static assets, including HTML served via ASSETS.fetch.
+# The CSP allows only same-origin code. Images may also come from the sprite/logo paths
 # used in src/data/sprites.ts; update img-src/connect-src if a new host is added.
 # 'unsafe-inline' is limited to styles (React style attributes); inline scripts stay blocked.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net; connect-src 'self' https://raw.githubusercontent.com https://play.pokemonshowdown.com https://archives.bulbagarden.net; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://discord.com https://github.com; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/ https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/ https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/ https://play.pokemonshowdown.com/sprites/trainers/ https://archives.bulbagarden.net/media/upload/; connect-src 'self' https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/ https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/ https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/ https://play.pokemonshowdown.com/sprites/trainers/ https://archives.bulbagarden.net/media/upload/; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://discord.com https://github.com; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

@@ -767,6 +767,201 @@ describe("Phase 7 offline sync engine", () => {
     expect((await loadEnrolled("acct-1"))[0].encounters["route-1"].nickname).toBe("RemoteWins");
   });
 
+  it("preserves an undo after losing the reply to an upload", async () => {
+    const base = makeRun("run-1", { name: "Original" });
+    const signal = new AbortController().signal;
+    await enroll("acct-1", base);
+    await syncRuns("acct-1", [], signal);
+    server.setDropResponseAfterCommit(true);
+    const edited = { ...base, name: "Temporary" };
+    await expect(syncRuns("acct-1", [edited], signal)).rejects.toThrow(TypeError);
+    expect(server.getRow("acct-1", base.id)?.run.name).toBe("Temporary");
+    await saveEdits("acct-1", [base]);
+    expect((await getDefaultSyncDb().get("acct-1", base.id))?.pendingRequest).toBeNull();
+    resetDefaultSyncDb();
+    const retry = await syncRuns("acct-1", [], signal);
+    expect(retry.runs[0].name).toBe("Original");
+    expect(retry.conflicts).toEqual([]);
+    expect(server.getRow("acct-1", base.id)?.run.name).toBe("Original");
+  });
+
+  it("clears undo uncertainty when a failed upload never reached the server", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    server.setOnBeforeRequest(({ method }) => {
+      if (method === "PUT") throw new TypeError("Offline");
+    });
+    await expect(syncRuns("acct-1", [{ ...run, name: "Temporary" }])).rejects.toThrow(TypeError);
+    server.setOnBeforeRequest(null);
+    await saveEdits("acct-1", [run]);
+    await syncRuns("acct-1", []);
+    server.seedRow("acct-1", { ...run, name: "Unrelated change" }, 3);
+    const result = await syncRuns("acct-1", []);
+    expect(result.conflicts).toEqual([]);
+    expect(result.runs[0].name).toBe("Unrelated change");
+  });
+
+  it("asks for review if another device edited a lost upload before the undo synced", async () => {
+    const base = makeRun("run-1", { name: "Original" });
+    const signal = new AbortController().signal;
+    await enroll("acct-1", base);
+    await syncRuns("acct-1", [], signal);
+    const edited = { ...base, name: "Temporary" };
+    server.setDropResponseAfterCommit(true);
+    await expect(syncRuns("acct-1", [edited], signal)).rejects.toThrow(TypeError);
+    await saveEdits("acct-1", [base]);
+    server.seedRow("acct-1", { ...edited, rules: ["dupes-clause"] }, 3);
+    const retry = await syncRuns("acct-1", [], signal);
+    expect(retry.conflicts[0]?.local.name).toBe("Original");
+    expect(retry.conflicts[0]?.remote?.rules).toEqual(["dupes-clause"]);
+  });
+
+  it("reopens review when a newer remote edit returns a field to its original value", async () => {
+    const base = makeRun("run-1", { name: "Original" });
+    const signal = new AbortController().signal;
+    await enroll("acct-1", base);
+    await syncRuns("acct-1", [], signal);
+    server.seedRow("acct-1", { ...base, name: "Cloud" }, 2);
+    const local = { ...base, name: "Here" };
+    const [dialog] = (await syncRuns("acct-1", [local], signal)).conflicts;
+    server.setOnBeforeRequest(({ method }) => {
+      if (method === "PUT") {
+        server.setOnBeforeRequest(null);
+        server.seedRow("acct-1", base, 3);
+      }
+    });
+    const result = await resolveConflict("acct-1", dialog, "local");
+    expect(result.status).toBe("conflict");
+    // The hook immediately syncs again after the choice.
+    const retry = await syncRuns("acct-1", [], signal);
+    expect(retry.conflicts[0]?.remoteRevision).toBe(3);
+    expect(retry.conflicts[0]?.local.name).toBe("Here");
+    expect(server.getRow("acct-1", base.id)?.run.name).toBe("Original");
+  });
+
+  it.each([["restore", restoreSynced], ["purge", purgeSynced]] as const)(
+    "keeps offline edits when %s targets an expired run", async (_, action) => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    const local = { ...run, name: "Offline progress" };
+    await saveEdits("acct-1", [local]);
+    server.seedRow("acct-1", run, 2, 1_700_000_000_000);
+    server.advanceTimeMs(8 * 24 * 60 * 60 * 1000);
+    const review = await syncRuns("acct-1", []);
+    expect(review.deleted[0].id).toBe(run.id);
+    const requests = server.requests.length;
+    const error = await action("acct-1", run.id).catch(error => error);
+    expect(await loadEnrolled("acct-1")).toEqual([local]);
+    expect(error).toBeInstanceOf(SyncConflictResolutionError);
+    expect(server.requests).toHaveLength(requests);
+    expect(await filterLiveConflicts("acct-1", review.conflicts)).toEqual(review.conflicts);
+  });
+
+  it("refuses an old deletion conflict after identical re-enrollment at edit sequence one", async () => {
+    const run = makeRun("run-1");
+    server.seedRow("acct-1", run, 2, 1_700_000_000_000);
+    await enroll("acct-1", run);
+    const [old] = (await syncRuns("acct-1", [])).conflicts;
+    await unenroll("acct-1", run.id);
+    await enroll("acct-1", run);
+    const [current] = (await syncRuns("acct-1", [])).conflicts;
+    expect(current.localEditSeq).toBe(1);
+    expect(old.localEditSeq).toBe(1);
+    const resolution = await resolveConflict("acct-1", old, "remote");
+    expect(await loadEnrolled("acct-1")).toEqual([run]);
+    expect(resolution.status).toBe("stale");
+    expect(await filterLiveConflicts("acct-1", [old, current])).toEqual([current]);
+  });
+
+  it("refuses a stale purge after the run was re-enrolled and synced", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    await deleteSynced("acct-1", run.id);
+    await purgeSynced("acct-1", run.id);
+    const replacement = { ...run, name: "New enrollment" };
+    await enroll("acct-1", replacement);
+    await syncRuns("acct-1", []);
+    const count = server.requests.length;
+    const error = await purgeSynced("acct-1", run.id).catch(error => error);
+    expect(await loadEnrolled("acct-1")).toEqual([replacement]);
+    expect(error).toBeInstanceOf(SyncConflictResolutionError);
+    expect(server.requests).toHaveLength(count);
+  });
+
+  it("does not finalize a reviewed delete over a replacement enrollment", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    server.setOffline(true);
+    await deleteSynced("acct-1", run.id);
+    server.setOffline(false);
+    server.seedRow("acct-1", { ...run, name: "Changed" }, 2);
+    const [dialog] = (await syncRuns("acct-1", [])).conflicts;
+    const replacement = { ...run, name: "Replacement" };
+    server.setOnBeforeRequest(async ({ method }) => {
+      if (method === "DELETE") await enroll("acct-1", replacement);
+    });
+    const result = await resolveConflict("acct-1", dialog, "local");
+    expect(await loadEnrolled("acct-1")).toEqual([replacement]);
+    expect(result.status).toBe("stale");
+  });
+
+  it("does not apply a delete reply to a replacement enrollment", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    const replacement = { ...run, name: "Replacement" };
+    server.setOnBeforeRequest(async ({ method }) => {
+      if (method === "DELETE") await enroll("acct-1", replacement);
+    });
+    await deleteSynced("acct-1", run.id);
+    expect(await loadEnrolled("acct-1")).toEqual([replacement]);
+  });
+
+  it("saves later edits after the server rejects a stale deletion", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    server.seedRow("acct-1", { ...run, rules: ["dupes-clause"] }, 2);
+    await expect(deleteSynced("acct-1", run.id)).rejects.toMatchObject({ status: 409 });
+    const local = { ...run, name: "After rejection" };
+    await saveEdits("acct-1", [local], new Map([[run.id, run]]));
+    expect(await loadEnrolled("acct-1")).toEqual([local]);
+    expect((await syncRuns("acct-1", [])).runs).toEqual([{ ...local, rules: ["dupes-clause"] }]);
+  });
+
+  it("keeps typing while a stale delete is awaiting rejection", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    server.seedRow("acct-1", { ...run, name: "Remote" }, 2);
+    const local = { ...run, name: "Typed before rejection" };
+    server.setOnBeforeRequest(async ({ method }) => {
+      if (method === "DELETE") await saveEdits("acct-1", [local], new Map([[run.id, run]]));
+    });
+    await expect(deleteSynced("acct-1", run.id)).rejects.toMatchObject({ status: 409 });
+    expect(await loadEnrolled("acct-1")).toEqual([local]);
+    expect((await syncRuns("acct-1", [])).conflicts[0]?.local.name).toBe(local.name);
+  });
+
+  it("keeps another tab's typing when an offline deletion finishes", async () => {
+    const run = makeRun("run-1");
+    await enroll("acct-1", run);
+    await syncRuns("acct-1", []);
+    server.setOffline(true);
+    await deleteSynced("acct-1", run.id);
+    server.setOffline(false);
+    const local = { ...run, name: "Other tab" };
+    server.setOnBeforeRequest(async ({ method }) => {
+      if (method === "DELETE") await saveEdits("acct-1", [local], new Map([[run.id, run]]));
+    });
+    await syncRuns("acct-1", []);
+    expect((await syncRuns("acct-1", [])).conflicts[0]?.local.name).toBe(local.name);
+  });
+
   it("recovers cleanly from an interrupted upload (network drops after server commit) with requestId deduplication", async () => {
     const run = makeRun("run-1", { name: "V1" });
     await enroll("acct-1", run);
@@ -790,7 +985,7 @@ describe("Phase 7 offline sync engine", () => {
     expect(server.getRow("acct-1", "run-1")?.revision).toBe(2);
   });
 
-  it("reuses the exact same requestId across transient retry failures until the payload changes", async () => {
+  it.each([503, 429])("reuses the exact same requestId across a transient %i failure", async (status) => {
     const run = makeRun("run-1", { name: "Initial" });
     await enroll("acct-1", run);
     await syncRuns("acct-1", [run], new AbortController().signal);
@@ -798,7 +993,7 @@ describe("Phase 7 offline sync engine", () => {
     const v2 = { ...run, name: "Edited" };
     await saveEdits("acct-1", [v2]);
 
-    // Fail the first PUT with 503.
+    // Fail the first PUT.
     let failFirstPut = true;
     const origFetch = server.fetchMock;
     vi.stubGlobal(
@@ -808,7 +1003,7 @@ describe("Phase 7 offline sync engine", () => {
           failFirstPut = false;
           // Still log request via server? Record directly via inspecting mock calls.
           return new Response(JSON.stringify({ error: "Service unavailable" }), {
-            status: 503,
+            status,
             headers: { "Content-Type": "application/json" },
           });
         }

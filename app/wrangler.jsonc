@@ -13,6 +13,11 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  // Account-wide namespace IDs. The deploy generator assigns separate preview IDs.
+  "ratelimits": [
+    { "name": "API_IP_LIMIT", "namespace_id": "705101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "ACCOUNT_WRITE_LIMIT", "namespace_id": "705102", "simple": { "limit": 30, "period": 60 } }
+  ],
   // Production cloud feature flags remain disabled until Phase 10 release checks pass.
   "vars": {
     "CLOUD_ENABLED": "false",

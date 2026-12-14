@@ -2,6 +2,8 @@ export interface Env {
   DB: D1Database;
   BACKUPS: D1Database;
   ASSETS: Fetcher;
+  API_IP_LIMIT?: RateLimit;
+  ACCOUNT_WRITE_LIMIT?: RateLimit;
 
   // Feature flags ("true" enables the feature; any other value keeps it disabled).
   CLOUD_ENABLED?: string;
@@ -99,7 +101,7 @@ export const ACCOUNT_DELETION_TOMBSTONE_TTL_MS = 60 * 60 * 1000; // 1 hour
 export const MAX_RUN_BODY_BYTES = 512 * 1024; // 512 KiB
 export const MAX_CONTROL_BODY_BYTES = 8 * 1024; // 8 KiB
 export const MAX_RUNS_PER_ACCOUNT = 200;
-export const DEFAULT_CLEANUP_BATCH_SIZE = 10;
+export const MAX_CLEANUP_BATCH_SIZE = 8;
 export const DEFAULT_ACCOUNT_DELETE_BATCH_SIZE = 50;
 export const DEFAULT_ACCOUNT_DELETE_MAX_ROUNDS = 10;
 

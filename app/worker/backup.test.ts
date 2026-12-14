@@ -406,6 +406,38 @@ describe("worker/backup.ts (Phase 8 D1 backup handler)", () => {
     expect(await backupUsage(env as never, "user-dsv")).toBe(3 * dsvSize);
   });
 
+  it("grandfathers larger collections when the file limit migration is applied", () => {
+    const migration = readFileSync(path.join(BACKUP_MIGRATIONS_DIR, "0003_backup_files.sql"), "utf8");
+    const db = new DatabaseSync(":memory:");
+    db.exec(MIGRATION_SQL.replace(migration, ""));
+    const insert = db.prepare(`INSERT INTO run_backups VALUES ('a', ?, 1, 's.sav', 'gen4', 'identity',
+      1, 1, ?, 1, zeroblob(1))`);
+    for (let i = 0; i < 33; i++) insert.run("r" + i, "a".repeat(64));
+    db.exec(migration);
+    expect(db.prepare("SELECT count(*) AS n FROM run_backups").get()).toEqual({ n: 33 });
+    expect(() => insert.run("another", "a".repeat(64))).toThrow("BACKUP_FILE_LIMIT");
+    db.exec("UPDATE run_backups SET revision = 2 WHERE run_id = 'r1'");
+    expect(db.prepare("SELECT used_bytes FROM backup_account_usage").get()).toEqual({ used_bytes: 33 });
+    db.close();
+  });
+
+  it("limits new files per account, preserving replacements, recovery and exact usage", async () => {
+    const { env, db } = createTestEnv();
+    const rawBytes = makePatternBytes(1024);
+    const put = async (owner: string, runId: string, revision = 1) =>
+      handleBackup(await makePutRequest({ rawBytes, revision }), env as never, owner, runId, null);
+    for (let i = 0; i < 32; i++) expect((await put("alice", "r" + i)).status).toBe(200);
+    const denied = await put("alice", "extra");
+    expect(denied.status).toBe(507);
+    expect(await denied.json()).toMatchObject({ error: "account_quota_exceeded", message: expect.stringContaining("32-file") });
+    expect(await backupUsage(env as never, "alice")).toBe(32768);
+    expect(db.sqlite.prepare("SELECT reserved FROM backup_overhead").get()).toEqual({ reserved: 32 * 4608 });
+    expect((await put("bob", "extra")).status).toBe(200);
+    expect((await put("alice", "r1", 2)).status).toBe(200);
+    await deleteBackup(env as never, "alice", "r1");
+    expect((await put("alice", "extra")).status).toBe(200);
+  });
+
   it("enforces global 400 MB capacity exhaustion and rolls back account usage atomically", async () => {
     const { env, db } = createTestEnv();
     // Seed global counter near 400 MB ceiling (50,000 bytes headroom)

@@ -22,7 +22,7 @@ import {
   type WriteLinkedSaveFileOptions,
   type WriteLinkedSaveFileResult,
 } from "../hooks/useSaveFileHandle";
-import { RunProvider } from "../state/runStore";
+import { RunProvider, runReducer } from "../state/runStore";
 import { SettingsProvider } from "../state/settingsStore";
 import { TabProvider } from "../state/tabStore";
 import type { RunState } from "../types/run";
@@ -882,6 +882,33 @@ describe("SaveEditorWorkspace linked write interactions", () => {
       (el) => el.textContent ?? "",
     );
     expect(alertTexts.some((t) => t.includes("newer save was accepted") && t.includes("Nothing was written"))).toBe(true);
+  });
+
+  it("does not revert a cloud rename while writing to a linked file", async () => {
+    const write = createDeferred<WriteLinkedSaveFileResult>();
+    const onWriteLinkedFile = vi.fn(() => write.promise);
+    const cloud = { ...testRun, name: "Cloud rename" };
+    let tracker = { version: 1 as const, activeRunId: testRun.id, runs: [cloud] };
+    const { openExportDialog, rerender } = await mountWorkspace({
+      onWriteLinkedFile,
+      onCommitEditorSave: ({ updatedRun, summaryLabel }) => {
+        if (!updatedRun || !summaryLabel) return;
+        const next = runReducer(tracker, { type: "SYNC_FROM_SAVE", updatedRun, summaryLabel });
+        tracker = { ...tracker, runs: next.runs };
+      },
+    });
+    const dialog = openExportDialog();
+    act(() => findEmulatorCheckbox(dialog)!.click());
+    act(() => findButton(dialog, "Write to Linked File")!.click());
+    expect(onWriteLinkedFile).toHaveBeenCalledOnce();
+    // The accepted file and its trainer are unchanged. Only the tracker changed.
+    rerender({ run: cloud });
+    await act(async () => {
+      write.resolve({ ok: true, fileName: "yellow.sav" });
+      await write.promise;
+    });
+    await flushAsync(6);
+    expect(tracker.runs[0].name).toBe("Cloud rename");
   });
 
   it("turns the isStillCurrent predicate false when the run's last save changes to a different trainer mid-write", async () => {

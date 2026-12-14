@@ -1,12 +1,13 @@
 // Local workerd integration, disposable D1 bindings and synthetic sessions.
-// Run from app with bun scripts/worker_smoke.mjs.
+// Run from app with node scripts/worker_smoke.mjs [built-assets-directory].
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
 import { migrateLocal } from "./migrate_local.mjs";
 import { createHmac, createHash } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 
@@ -139,7 +140,40 @@ function makeBackupHeaders(revision, bytes, digest, encoding = "gzip", fileName 
   };
 }
 
+// Release checks pass the fresh build. Exercise the generated test routing and
+// real ASSETS binding, with no remote D1 resources or preview credentials.
+async function checkTestHeaders(directory) {
+  if (process.versions.bun) throw new Error("Use Node for local Miniflare asset routing.");
+  copyFileSync("wrangler.jsonc", join(persistDir, "wrangler.jsonc"));
+  execFileSync(process.execPath, [resolve("scripts/deploy_config.mjs"), "test"], { cwd: persistDir });
+  const config = JSON.parse(readFileSync(join(persistDir, "wrangler.test.generated.json"), "utf8"));
+  const { binding, run_worker_first, not_found_handling } = config.assets;
+  assert.equal(run_worker_first, true);
+  const preview = new Miniflare(convertV4MiniflareOptions({
+    host: "127.0.0.1", modules: true, script: outputFiles[0].text,
+    compatibilityDate: config.compatibility_date, bindings: config.previews.vars,
+    assets: {
+      directory: resolve(directory), binding, run_worker_first,
+      routerConfig: { has_user_worker: true }, assetConfig: { not_found_handling },
+    },
+  }));
+  try {
+    // A rejected alias proves that the request actually went through our Worker.
+    const alias = await preview.dispatchFetch("https://alias.invalid/");
+    assert.equal(alias.status, 403, await alias.text());
+    const res = await preview.dispatchFetch(config.previews.vars.APP_ORIGIN + "/");
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("Content-Type"), /text\/html/);
+    assert.match(res.headers.get("Content-Security-Policy"), /script-src 'self'/);
+    await res.body?.cancel();
+    console.log("Test preview served HTML through the Worker with the static CSP.");
+  } finally {
+    await preview.dispose();
+  }
+}
+
 try {
+  if (process.argv[2]) await checkTestHeaders(process.argv[2]);
   await startWorker();
   await migrateLocal(db, files);
 
@@ -181,6 +215,7 @@ try {
   assert.equal(storage.format, "blob");
   assert.equal(storage.bytes, Buffer.byteLength(JSON.stringify(aliceRun)));
   assert.ok(storage.stored < storage.bytes);
+  assert.equal(await db.prepare("SELECT total_bytes FROM tracker_global_usage").first("total_bytes"), storage.stored + 4096);
   assert.deepEqual(await (await sendAs(alice, runPath)).json(), { run: aliceRun, revision: 1 });
   console.log("60-encounter tracker storage", storage);
   await expectErrorCode(
@@ -430,7 +465,7 @@ try {
   );
   assert.deepEqual(await (await sendAs(bob, "/api/usage")).json(), { bytes: ACCOUNT_QUOTA_BYTES });
 
-  // 5a. Paused writes switch (WRITES_ENABLED="false"): reads work, writes & scheduled cleanup pause.
+  // 5a. Paused writes switch (WRITES_ENABLED="false"): reads work, writes and run purges pause.
   await setSwitches({ WRITES_ENABLED: "false" });
   assert.equal((await (await sendAs(alice, "/api/auth/session", { pin: null })).json()).accountId, "alice");
   assert.equal((await (await sendAs(alice, "/api/runs")).json()).runs.length, 1);
@@ -471,11 +506,12 @@ try {
   );
   await expectErrorCode(alice, `${runPath}/backup?revision=1`, { method: "DELETE", expected: 503 }, "WRITES_DISABLED");
 
-  // Scheduled cleanup is also a no-op while writes are paused.
+  // A write pause preserves runs but still expires session data.
+  assert.ok(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(expiredAlice.token)).first());
   const pausedCron = await (await mf.getWorker()).scheduled({ cron: "0 * * * *" });
   assert.equal(pausedCron.outcome, "ok");
   assert.ok(await db.prepare("SELECT 1 FROM runs WHERE owner_id = 'bob' AND run_id = 'quota-1'").first());
-  assert.ok(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(expiredAlice.token)).first());
+  assert.equal(await db.prepare("SELECT 1 FROM auth_sessions WHERE token_hash = ?").bind(hashToken(expiredAlice.token)).first(), null);
 
   // Re-enable writes and run real scheduled() cleanup in workerd.
   await setSwitches({ WRITES_ENABLED: "true" });

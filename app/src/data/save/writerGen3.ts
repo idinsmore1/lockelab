@@ -1,3 +1,4 @@
+import { validateHeldItem } from "./itemRules";
 import type { StatSpread } from "../../types/bundle";
 import {
   BLOCK_SHUFFLE_ORDERS,
@@ -312,6 +313,24 @@ function readRawGen3PocketSlots(
   return readOnlyReason ? { slots, readOnlyReason } : { slots };
 }
 
+// pokefirered src/item.c AddBagItem increments existing stacks first. Inserting
+// a new one also grants the container (and sets FLAG_SYS_GOT_BERRY_POUCH for
+// berries). Leave story flags and key items to the game. SaveBlock1 offsets:
+// include/global.h, include/constants/global.h and include/constants/items.h.
+function missingContainer(view: DataView, layout: ResolvedGen3Layout, pocketId: string): string | undefined {
+  if (layout.variant !== "frlg" || (pocketId !== "tms" && pocketId !== "berries")) return;
+  const keyId = pocketId === "tms" ? 364 : 365;
+  for (let i = 0; i < 30; i++) {
+    const slot = layout.sec1 + 0x03b8 + 4 * i;
+    if (view.getUint16(slot, true) !== keyId) continue;
+    if ((view.getUint16(slot + 2, true) ^ layout.secKey16) >= 1) return;
+    break; // CheckBagHasItem uses the first matching slot.
+  }
+  return pocketId === "tms"
+    ? "Obtain the TM Case in-game before adding TMs or HMs."
+    : "Obtain the Berry Pouch in-game before adding berries.";
+}
+
 function inspectGen3Bag(
   view: DataView,
   layout: ResolvedGen3Layout,
@@ -335,13 +354,15 @@ function inspectGen3Bag(
       rule.allowMultiStack,
     );
     const readOnlyReason = pocketRead.readOnlyReason ?? dupReadOnlyReason;
+    const insertDisabledReason = missingContainer(view, layout, def.id);
     pockets.push({
       id: def.id,
       label: def.label,
       capacity: def.capacity,
       maxQty: rule.maxQty,
       allowMultiStack: rule.allowMultiStack,
-      canInsertNew: !readOnlyReason,
+      canInsertNew: !readOnlyReason && !insertDisabledReason,
+      insertDisabledReason,
       ...(readOnlyReason ? { readOnlyReason } : {}),
       items,
     });
@@ -492,6 +513,7 @@ function patchGen3PokemonStruct(
   const blockM = decBuf.slice(oldM, oldM + 12);
 
   const gView = new DataView(blockG.buffer);
+  validateHeldItem(3, gView.getUint16(2, true), edit);
   const aView = new DataView(blockA.buffer);
   const eView = new DataView(blockE.buffer);
   const mView = new DataView(blockM.buffer);
@@ -949,6 +971,9 @@ function applyGen3BagEdits(
 
   const editsByPocket = new Map<string, BagItemSaveEdit[]>();
   for (const edit of bagEdits) {
+    if (!layout.cfg.pockets.some(p => p.id === edit.pocketId)) {
+      throw new SaveParseError("Choose an editable bag pocket for this game.");
+    }
     const list = editsByPocket.get(edit.pocketId);
     if (list) list.push(edit);
     else editsByPocket.set(edit.pocketId, [edit]);
@@ -974,12 +999,18 @@ function applyGen3BagEdits(
     }
 
     const { slots: nextSlots, changed } = rebuildPocketSlots(pocketRead.slots, requestedTotals, {
+      pocket: { game: "gba", id: def.id },
       pocketLabel: def.label,
       capacity: def.capacity,
       maxQty: rule.maxQty,
       allowMultiStack: rule.allowMultiStack,
     });
     if (!changed) continue;
+
+    const reason = missingContainer(view, layout, def.id);
+    if (reason && nextSlots.some(next => !pocketRead.slots.some(slot => slot.itemId === next.itemId))) {
+      throw new SaveParseError(reason);
+    }
 
     // Write compacted items and zero remaining slots (still XOR-encrypted with secKey16).
     for (let i = 0; i < def.capacity; i += 1) {

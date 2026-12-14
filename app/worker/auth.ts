@@ -383,7 +383,9 @@ function validateReturnTo(raw: string | null, requestUrl: URL): string | null {
     if (resolved.origin !== requestUrl.origin) {
       return null;
     }
-    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    // Percent-encoding can expand a short path beyond the database limit.
+    const normalized = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    return normalized.length <= MAX_RETURN_TO_LENGTH ? normalized : null;
   } catch {
     return null;
   }
@@ -806,6 +808,17 @@ async function handleStartOAuth(
   });
 }
 
+function revokeOtherSessions(env: Env, session: SessionRecord, nowMs: number, unlinked?: AuthProvider) {
+  const revoke = `UPDATE auth_sessions SET revoked_at = ?
+     WHERE account_id = ? AND token_hash <> ? AND revoked_at IS NULL AND expires_at > ?`;
+  if (!unlinked) return env.DB.prepare(revoke).bind(nowMs, session.accountId, session.tokenHash, nowMs);
+  // In an unlink batch this runs after the guarded DELETE. If a concurrent unlink won the race and
+  // the last-provider guard kept this identity, the row still exists and nobody is signed out.
+  return env.DB.prepare(
+    `${revoke} AND NOT EXISTS (SELECT 1 FROM auth_identities WHERE account_id = ? AND provider = ?)`,
+  ).bind(nowMs, session.accountId, session.tokenHash, nowMs, session.accountId, unlinked);
+}
+
 async function handleUnlink(
   request: Request,
   env: Env,
@@ -851,14 +864,15 @@ async function handleUnlink(
   }
 
   // Atomic guard ensures concurrent unlink requests can never remove the last sign-in method.
-  const result = await env.DB.prepare(
-    `DELETE FROM auth_identities
-     WHERE account_id = ?
-       AND provider = ?
-       AND (SELECT COUNT(*) FROM auth_identities WHERE account_id = ?) > 1`,
-  )
-    .bind(session.accountId, provider, session.accountId)
-    .run();
+  const [result] = await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM auth_identities
+       WHERE account_id = ?
+         AND provider = ?
+         AND (SELECT COUNT(*) FROM auth_identities WHERE account_id = ?) > 1`,
+    ).bind(session.accountId, provider, session.accountId),
+    revokeOtherSessions(env, session, nowMs, provider),
+  ]);
 
   if (!result.meta || result.meta.changes < 1) {
     return respondActionError(request, requestUrl, 409, "last_provider", returnTo);
@@ -1377,7 +1391,9 @@ export async function authenticate(
 
 /**
  * Resolves the authenticated LockeLab account ID only when the session is active
- * and was interactively authenticated within FRESH_AUTH_WINDOW_MS.
+ * and completed a provider sign-in flow within FRESH_AUTH_WINDOW_MS. That proves the linked
+ * identity, not a fresh password entry: Google, GitHub and Discord can all reuse a browser's
+ * existing provider session, and none offers a documented way to force re-entry.
  * Returns null when unauthenticated, stale, revoked, expired, or auth is disabled.
  */
 export async function authenticateFresh(
@@ -1402,7 +1418,7 @@ export async function authenticateFresh(
 /**
  * Handles all /api/auth/* routes:
  * - GET  /api/auth/session
- * - POST /api/auth/logout
+ * - POST /api/auth/logout or /api/auth/logout-others
  * - POST /api/auth/{google|github|discord}/{login|link|reauth|unlink}
  * - GET  /api/auth/{google|github|discord}/callback
  */
@@ -1436,6 +1452,21 @@ async function routeAuth(
       return methodNotAllowed("GET");
     }
     return handleGetSession(request, env, requestUrl, nowMs);
+  }
+
+  if (pathname === "/api/auth/logout-others") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!isAuthEnabled(env)) return jsonResponse(503, { error: "auth_disabled" });
+    if (!isAllowedOrigin(requestUrl, env) || !validateSameOriginMutation(request, requestUrl)) {
+      return jsonResponse(403, { error: "forbidden_origin" });
+    }
+    const expected = request.headers.get("X-LockeLab-Account");
+    if (!expected) return jsonResponse(400, { error: "account_header_required" });
+    const session = await resolveActiveSession(request, env, requestUrl, nowMs, false);
+    if (!session || session.accountId !== expected) return jsonResponse(401, { error: "session_changed" });
+    if (!isFreshSession(session, nowMs)) return jsonResponse(403, { error: "reauth_required" });
+    await revokeOtherSessions(env, session, nowMs).run();
+    return jsonResponse(200, { ok: true });
   }
 
   if (pathname === "/api/auth/logout") {

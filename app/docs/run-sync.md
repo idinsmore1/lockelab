@@ -187,8 +187,8 @@ Phases 1–4 can ship locally. Phase 4 and the server setup in phase 5 can proce
 **Needs phase 5.** Register separate callback URLs for trusted environments. Keep provider secrets in Worker secrets. Use maintained authorization libraries, minimal identity permissions and the [OAuth security recommendations](https://www.rfc-editor.org/rfc/rfc9700.html).
 
 - Bind each sign-in attempt to the browser and provider. Verify the callback and provider identity server-side. Use short-lived, single-use state, PKCE where supported and nonce validation for OpenID Connect.
-- Issue revocable sessions with Secure, HttpOnly, SameSite cookies. Protect state-changing requests against cross-site submissions. Require fresh authentication for linking or unlinking providers. Keep at least one sign-in method.
-- On sign-out, stop uploads and isolate account data from guest runs and other accounts. Keep pending edits scoped to their original account. Update the privacy notice to explain cloud storage, retention and local access.
+- Issue revocable sessions with Secure, HttpOnly, SameSite cookies. Protect state-changing requests against cross-site submissions. Require fresh authentication for linking or unlinking providers. Keep at least one sign-in method. Google, GitHub and Discord can all reuse an existing browser session without asking for credentials again, so verification confirms the linked identity, not a fresh password entry. See [provider requirements](auth-setup.md).
+- On deliberate sign-out, warn before discarding unsynced edits or queued backups and clear only this account’s local data. Keep offline data on session expiry or remote revocation. Update the privacy notice to explain cloud storage, retention and local access.
 
 **Pass when** each provider works on a trusted preview, linking opens the same runs and signing out revokes access. Test cancelled and replayed callbacks, duplicate provider links, matching emails across unrelated accounts and account switching with offline edits.
 

@@ -9,6 +9,7 @@ import {
   cryptGen45Words,
   sumUint16Words,
 } from "./crypto";
+import { sha256HexSync } from "./hash";
 import { parseSaveBuffer } from "./detect";
 import {
   decodeGen4String,
@@ -32,7 +33,7 @@ import {
   SCXorShift32,
   SWISH_HASH_SIZE,
 } from "./swishCrypto";
-import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
+import { detectGraveBoxIndex, SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 const platinumBundle = loadTestBundle("platinum");
 const yellowBundle = loadTestBundle("yellow");
@@ -56,7 +57,7 @@ function encodeGen4Ascii(view: DataView, offset: number, str: string, maxChars: 
   for (let i = 0; i < maxChars; i += 1) {
     if (i < str.length) {
       const ch = str.charCodeAt(i);
-      let code = 0x01de;
+      let code = str[i] === "★" ? 0x01ca : 0x01de;
       if (ch >= 65 && ch <= 90) code = 0x012b + (ch - 65);
       else if (ch >= 97 && ch <= 122) code = 0x0145 + (ch - 97);
       else if (ch >= 48 && ch <= 57) code = 0x0121 + (ch - 48);
@@ -233,6 +234,8 @@ function buildGen45EncryptedMon(params: {
 }
 
 function buildSyntheticPlatinumDsv(options?: {
+  boxName?: string;
+  money?: number;
   chimcharSpecies?: number;
   chimcharLevel?: number;
   genderByte?: number;
@@ -245,6 +248,7 @@ function buildSyntheticPlatinumDsv(options?: {
   // Platinum General block (size 0xCF2C, footer 20 bytes)
   encodeGen4Ascii(view, 0x0068, "Dawn", 8);
   view.setUint16(0x0078, 54321, true);
+  view.setUint32(0x007c, options?.money ?? 0, true);
   view.setUint8(0x0080, options?.genderByte ?? 1); // 0 = male, 1 = female
   view.setUint8(0x0082, options?.badgeMask ?? 0b00001111); // default 4 badges
   view.setUint32(0x009c, 1, true); // 1 party mon
@@ -283,7 +287,8 @@ function buildSyntheticPlatinumDsv(options?: {
     metLocationId: 17, // sinnoh-route-202
   });
   bytes.set(boxedStarly, storageOff + 4 + 1 * 30 * 136);
-  encodeGen4Ascii(view, storageOff + 0x11ee4 + 1 * 40, "Dead", 20);
+  const boxName = options?.boxName ?? "Dead";
+  encodeGen4Ascii(view, storageOff + 0x11ee4 + 1 * 40, boxName, 20);
 
   // Write 20-byte Platinum SaveBlockFooters (size, signature 0x20060623, blockID, CRC-16-CCITT)
   const genFooter = 0xcf2c - 20;
@@ -399,6 +404,56 @@ describe("Gen 3–5 binary save parsers", () => {
 });
 
 describe("Nuzlocke-safe reconciler & undoable SYNC_FROM_SAVE", () => {
+  it.each([
+    ["legacy decoding", "NOT★DEAD", "NOT★DEAD"],
+    ["box rename", "Team", "Dead"],
+  ])("reviews a boxed death after %s", (_, previousName, name) => {
+    const read = (boxName: string, money: number) => {
+      const bytes = buildSyntheticPlatinumDsv({ boxName, money });
+      const parsed = parseSaveBuffer(bytes, "platinum.dsv");
+      const fingerprint = { hash: sha256HexSync(new Uint8Array(bytes)), byteLength: bytes.byteLength };
+      return { parsed, fingerprint };
+    };
+    const prior = read(previousName, 100);
+    // Simulate the name seen by the old decoder before a money-only save.
+    prior.parsed.boxMeta[1].name = previousName.replace("★", "");
+    const next = read(name, 200);
+    expect(next.parsed.boxMeta[1].name).toBe(name);
+    const run = createNewRun("platinum", "Grave review", []);
+    const options = { syncBadges: true, includeBoxes: true };
+    const initial = buildSaveSyncPlan(prior.parsed, platinumBundle, run, {
+      ...options, graveBoxIndex: detectGraveBoxIndex(prior.parsed), fingerprint: prior.fingerprint,
+    });
+    const before = applySaveSyncPlan(run, initial, {}, platinumBundle);
+    for (const source of ["auto", "manual"] as const) {
+      const plan = buildSaveSyncPlan(next.parsed, platinumBundle, before, {
+        ...options, source, graveBoxIndex: detectGraveBoxIndex(next.parsed), fingerprint: next.fingerprint,
+      });
+      expect(plan.requiresReview).toBe(true);
+      expect(plan.warnings.join(" ")).toContain(name);
+      expect(plan.warnings.join(" ")).toContain("Birb");
+      const accepted = applySaveSyncPlan(before, plan, {}, platinumBundle);
+      expect(accepted.encounters["sinnoh-route-202"].status).toBe("dead");
+      expect(buildSaveSyncPlan(next.parsed, platinumBundle, accepted, plan.options).requiresReview).toBe(false);
+    }
+  });
+
+  it("auto-syncs a party deposit into an existing grave but reviews a previously boxed Pokémon", () => {
+    const save = parseSaveBuffer(buildSyntheticPlatinumDsv(), "platinum.dsv");
+    const run = createNewRun("platinum", "Party deposit", []);
+    const options = { syncBadges: true, includeBoxes: true, graveBoxIndex: detectGraveBoxIndex(save), source: "auto" as const };
+    const starly = { ...save.boxes[0], isParty: true, partySlot: 1, boxIndex: undefined, boxSlot: undefined };
+    const prior = { ...save, party: [...save.party, starly], boxes: [] };
+    const before = applySaveSyncPlan(run, buildSaveSyncPlan(prior, platinumBundle, run, options));
+    const plan = buildSaveSyncPlan(save, platinumBundle, before, options);
+    expect(plan.requiresReview).toBe(false);
+    expect(applySaveSyncPlan(before, plan).encounters["sinnoh-route-202"].status).toBe("dead");
+
+    // With a regular PC deposit in between, the same incoming save needs review.
+    const boxed = applySaveSyncPlan(before, buildSaveSyncPlan(save, platinumBundle, before, { ...options, graveBoxIndex: null }));
+    expect(buildSaveSyncPlan(save, platinumBundle, boxed, options).requiresReview).toBe(true);
+  });
+
   it("keeps a level 21 Staravia at the same EXP when auto-sync moves it into a PC box", () => {
     const save = parseSaveBuffer(buildSyntheticPlatinumDsv(), "platinum.dsv");
     const staravia = { ...save.party[0], speciesNationalId: 397, nickname: "Fly", level: 21, exp: 6458 };

@@ -29,6 +29,8 @@ export interface SyncedRunRecord {
   accountId: string;
   runId: string;
   state: SyncedRunLifecycleState;
+  /** Distinguishes new enrollments even when the run ID, contents and edit count repeat. */
+  enrollmentId?: string;
   /** Original account run for a conflict copy, used to recognize identical save retries. */
   displacedFrom?: string;
   /** Last server revision known for this run (0 if never created remotely). */
@@ -43,6 +45,8 @@ export interface SyncedRunRecord {
   localEditSeq: number;
   /** In-flight/retryable idempotent request for deduplication across retries and reloads. */
   pendingRequest: PendingRequest | null;
+  /** A superseded PUT may have landed before its reply was lost. Never retry this payload. */
+  supersededUpload?: { revision: number; run: RunState };
   /** Remote soft-deletion timestamp (ms) when soft-deleted, otherwise null. */
   deletedAt: number | null;
   /** Remote accepted save hash from server metadata, if present. */

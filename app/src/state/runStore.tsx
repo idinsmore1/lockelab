@@ -1,6 +1,7 @@
 import { saveLifecycleStore } from "../data/save/lifecycle";
 import { CloudContext } from "../sync/context";
 import { useCloudRuns } from "../sync/useCloudRuns";
+import { deepEqual, mergeRun } from "../sync/merge";
 import { guests } from "../sync/projection";
 import { createContext, useCallback, useRef, useContext, useEffect, useMemo, useReducer, type ReactNode, useState } from "react";
 import {
@@ -26,7 +27,7 @@ import {
 import type { StatSpread } from "../types/bundle";
 import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
 import { CALC_DRAFTS_STORAGE_PREFIX } from "./calcDrafts";
-import { listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveJson, saveRaw } from "./storage";
+import { exportAllRunsToJson, listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveJson, saveRaw } from "./storage";
 
 export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
 export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
@@ -52,6 +53,8 @@ interface UnreadableRun { readableBefore: number; raw: unknown }
 interface StoredRuns extends PersistedRunsV1 {
   unreadable?: UnreadableRun[];
   recoveryFailed?: boolean;
+  /** Storage held text this version cannot read. It was copied to a recovery key and read as empty. */
+  recovered?: boolean;
 }
 
 const emptyRuns = (): StoredRuns => ({ version: 1, activeRunId: null, runs: [] });
@@ -919,11 +922,11 @@ function recoverList(raw: string): StoredRuns {
   const existing = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
   // The unreadable text stays in storage until the next guest edit, so every reload lands here again.
   // A second identical copy would only push an older, different copy out of the last three.
-  if (existing.length > 0 && readWithLegacyMigration(existing[existing.length - 1]) === raw) return emptyRuns();
+  if (existing.length > 0 && readWithLegacyMigration(existing[existing.length - 1]) === raw) return { ...emptyRuns(), recovered: true };
   if (!saveRaw(`${RUNS_RECOVERY_KEY_PREFIX}${Date.now()}`, raw)) return { ...emptyRuns(), recoveryFailed: true };
   const copies = listStorageKeys(RUNS_RECOVERY_KEY_PREFIX).sort((a, b) => stamp(a) - stamp(b));
   removeStorageKeys(...copies.slice(0, Math.max(0, copies.length - MAX_RECOVERY_COPIES)));
-  return emptyRuns();
+  return { ...emptyRuns(), recovered: true };
 }
 
 export function loadPersistedRuns(): StoredRuns {
@@ -963,6 +966,50 @@ function guestRuns(state: StoredRuns, owned: ReadonlySet<string>): StoredRuns {
   return { ...state, ...guests(state, owned) };
 }
 
+// Storage events can arrive after the next edit. Apply just this tab's changes
+// to the latest list, preserving the other tab's insertions and deletions.
+function mergeGuests(base: StoredRuns, local: StoredRuns, disk: StoredRuns): StoredRuns {
+  const sameUnreadable = deepEqual(base.unreadable ?? [], disk.unreadable ?? []);
+  if (sameUnreadable && deepEqual(base.runs, disk.runs)) return local;
+
+  const before = new Map(base.runs.map(run => [run.id, run]));
+  const here = new Map(local.runs.map(run => [run.id, run]));
+  const runs = new Map(disk.runs.map(run => [run.id, run]));
+  for (const run of base.runs) {
+    if (!here.has(run.id) && deepEqual(run, runs.get(run.id))) runs.delete(run.id);
+  }
+  let activeRunId = local.activeRunId;
+  for (const run of local.runs) {
+    const original = before.get(run.id);
+    const other = runs.get(run.id);
+    if (deepEqual(run, original) || deepEqual(run, other)) continue;
+    if (deepEqual(original, other)) {
+      runs.set(run.id, run);
+      continue;
+    }
+    const merged = other && mergeRun(original ?? null, run, other);
+    if (merged?.status === "merged") {
+      runs.set(run.id, merged.merged);
+    } else {
+      // Also give edits to a deleted run a new identity.
+      const copy = { ...run, id: generateRunId(), name: run.name + " (local copy)" };
+      runs.set(copy.id, copy);
+      if (activeRunId === run.id) activeRunId = copy.id;
+    }
+  }
+  if (!activeRunId || !runs.has(activeRunId)) activeRunId = runs.keys().next().value ?? null;
+  return { ...local, runs: [...runs.values()], activeRunId, unreadable: sameUnreadable ? local.unreadable : disk.unreadable };
+}
+
+function saveGuestCopy(copy: RunState, known: StoredRuns): RunState | null {
+  // An unreadable list reads as empty. Add to this tab's list, not to nothing.
+  const stored = loadPersistedRuns();
+  const disk = stored.recovered ? known : stored;
+  const run = migrateRunState(copy);
+  if (disk.runs.some(r => r.id === run.id)) return null;
+  return savePersistedRuns({ ...disk, runs: [...disk.runs, run], activeRunId: run.id }) ? run : null;
+}
+
 export function savePersistedRuns(state: StoredRuns): boolean {
   if (state.recoveryFailed) return false;
   const runs: unknown[] = [...state.runs];
@@ -971,8 +1018,7 @@ export function savePersistedRuns(state: StoredRuns): boolean {
 }
 
 export const exportRunToJson = (run: RunState): string => JSON.stringify({ format: "lockelab-run-v1", run }, null, 2);
-export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
-  JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
+export { exportAllRunsToJson };
 
 export function parseImportedRunJson(raw: string): { ok: true; run: RunState } | { ok: false; error: string } {
   let parsed: unknown;
@@ -1068,7 +1114,9 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => ({ persisted: loadPersistedRuns(), undoSnapshot: null }));
   const state = storeState.persisted;
   const adopt = useCallback((persisted: PersistedRunsV1) => dispatch({type: "ACCOUNT_SYNC", persisted}), []);
-  const { cloud, owned, created, remove, failed } = useCloudRuns(state, adopt);
+  const lastGuests = useRef(state);
+  const { cloud, owned, created, remove, failed } = useCloudRuns(state, adopt, copy =>
+    lastGuests.current.recoveryFailed ? null : saveGuestCopy(copy, lastGuests.current));
   const undoState = useRef(storeState.undoSnapshot);
   undoState.current = storeState.undoSnapshot;
   const current = useRef(state);
@@ -1077,31 +1125,46 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   // Writing back a state adopted from another tab would ping-pong between tabs with different active runs.
   const [saveFailed, setSaveFailed] = useState(false);
   // Account-only changes must not rewrite a stale guest list before its storage event arrives.
-  const lastGuests = useRef<StoredRuns | null>(state);
+  const adoptGuests = useCallback((local: StoredRuns) => {
+    const privateRuns = current.current.runs.filter(r => owned.current.has(r.id));
+    dispatch({ type: "EXTERNAL_SYNC", persisted: { ...local, runs: [...local.runs, ...privateRuns] } });
+  }, [owned]);
   useEffect(() => {
     const local = guestRuns(state, owned.current);
     // An adopted list is already what storage holds. Leave the banner alone: an earlier failed write still stands.
     if (skipSave) { lastGuests.current = local; return; }
     // Storage holds a list we could not back up. Nothing is written; `state.recoveryFailed` drives the banner.
-    if (local.recoveryFailed) return;
     const previous = lastGuests.current;
-    if (previous && local.activeRunId === previous.activeRunId && local.unreadable === previous.unreadable &&
+    if (local.recoveryFailed || previous.recoveryFailed) return;
+    if (local.activeRunId === previous.activeRunId && local.unreadable === previous.unreadable &&
         local.runs.length === previous.runs.length && local.runs.every((run, i) => run === previous.runs[i])) return;
-    const saved = savePersistedRuns(local);
-    lastGuests.current = saved ? local : null;
+    const disk = guestRuns(loadPersistedRuns(), owned.current);
+    if (disk.recoveryFailed) {
+      lastGuests.current = disk;
+      setSaveFailed(true);
+      return;
+    }
+    // localStorage has no atomic read-then-write. Two tabs that both read and then both
+    // write inside this effect still leave the later list; the merge only narrows that window.
+    // An unreadable list reads as empty, so merging with it would drop every run this tab did
+    // not just edit. Its text is already in a recovery key: write this tab's list as it is.
+    const merged = disk.recovered ? local : mergeGuests(previous, local, disk);
+    const saved = savePersistedRuns(merged);
+    if (saved) {
+      lastGuests.current = merged;
+      if (merged !== local) adoptGuests(merged);
+    }
     setSaveFailed(!saved);
-  }, [state, skipSave, owned]);
+  }, [state, skipSave, owned, adoptGuests]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent): void => {
       if (e.key !== RUNS_STORAGE_KEY || e.newValue === null) return;
-      const local = guestRuns(loadPersistedRuns(), owned.current);
-      const privateRuns = current.current.runs.filter(r => owned.current.has(r.id));
-      dispatch({ type: "EXTERNAL_SYNC", persisted: { ...local, runs: [...local.runs, ...privateRuns] } });
+      adoptGuests(guestRuns(loadPersistedRuns(), owned.current));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [adoptGuests, owned]);
 
   const activeRun = useMemo(() => state.runs.find((r) => r.id === state.activeRunId) ?? null, [state.runs, state.activeRunId]);
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);

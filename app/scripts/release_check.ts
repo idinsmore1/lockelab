@@ -12,9 +12,9 @@ if (!existsSync("../dist/games/index.json") ||
 const temp = mkdtempSync(join(tmpdir(), "lockelab-release-"));
 const passed: string[] = [];
 
-async function check(label: string, args: string[], env: Record<string, string> = {}) {
+async function check(label: string, args: string[], env: Record<string, string> = {}, runtime = process.execPath) {
   console.log("\n→ " + label);
-  const child = Bun.spawn([process.execPath, ...args], {
+  const child = Bun.spawn([runtime, ...args], {
     env: { ...process.env, ...env }, stdout: "inherit", stderr: "inherit",
   });
   if (await child.exited !== 0) throw new Error("Failed release check: " + label);
@@ -44,7 +44,8 @@ try {
     }
   }
   await check("Backup quota and allocation", ["scripts/backup_capacity.ts"]);
-  await check("Worker and two D1 databases", ["scripts/worker_smoke.mjs"]);
+  // Miniflare's dispatchFetch relies on Node's local request dispatcher.
+  await check("Test preview headers, Worker and two D1 databases", ["scripts/worker_smoke.mjs", join(temp, "cloud")], {}, "node");
   await check("Offline browser profiles", ["scripts/sync_devices.ts"]);
   await check("Live linked save and recovery", ["scripts/dev_cloud_smoke.mjs", "--editor"]);
   console.log("\nAll " + passed.length + " local checks passed. Live OAuth, emulator compatibility and hosted resource use still require verification.");
