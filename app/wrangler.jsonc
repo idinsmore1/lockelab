@@ -18,11 +18,16 @@
     { "name": "API_IP_LIMIT", "namespace_id": "705101", "simple": { "limit": 300, "period": 60 } },
     { "name": "ACCOUNT_WRITE_LIMIT", "namespace_id": "705102", "simple": { "limit": 30, "period": 60 } }
   ],
-  // Production cloud feature flags remain disabled until Phase 10 release checks pass.
+  // Production Worker flags. They take effect only when the GitHub variables
+  // LOCKELAB_CLOUD_ENABLED and LOCKELAB_BACKUPS_ENABLED select the cloud deploy;
+  // otherwise main deploys wrangler.static.jsonc and these are unused.
   "vars": {
-    "CLOUD_ENABLED": "false",
-    "WRITES_ENABLED": "false",
-    "BACKUPS_ENABLED": "false"
+    "CLOUD_ENABLED": "true",
+    "AUTH_ENABLED": "true",
+    "WRITES_ENABLED": "true",
+    "BACKUPS_ENABLED": "true",
+    "APP_ORIGIN": "https://lockelab.app",
+    "RESTRICT_TO_APP_ORIGIN": "true"
   },
   // Production D1 databases: separate storage and migrations for tracker data vs backups.
   "d1_databases": [

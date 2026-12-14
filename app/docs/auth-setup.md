@@ -5,7 +5,7 @@ This document explains how to configure OAuth 2.0 / OpenID Connect sign-in for L
 ## Security Defaults & Environment Isolation
 
 - **Disabled by default without credentials.** A provider is only active when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` Worker secrets are non-empty. If no provider credentials are configured, all sign-in, linking, unlinking, and callback endpoints fail closed (`503 auth_disabled`), `authenticate()` returns `null`, and `GET /api/auth/session` returns `{ "accountId": null, "providers": [] }`.
-- **Master feature flags.** The main Worker also gates `/api/*` behind `CLOUD_ENABLED = "true"` in `app/wrangler.jsonc` (set to `"false"` in production until Phase 10 passes). You can additionally set `AUTH_ENABLED = "false"` as an auth-only kill switch even while secrets remain stored.
+- **Master feature flags.** The main Worker also gates `/api/*` behind `CLOUD_ENABLED = "true"` in `app/wrangler.jsonc` (production turns it on only when the GitHub variables select the cloud deploy; see below). You can additionally set `AUTH_ENABLED = "false"` as an auth-only kill switch even while secrets remain stored.
 - **Separate apps and secrets per environment.** Never reuse production OAuth client secrets or callback URLs in local development or branch previews. Register separate OAuth applications (or separate preview credentials) for local dev, preview, and production, and bind each environment to its own D1 database (`lockelab-db-preview` vs `lockelab-db`).
 - **Minimal identity permissions & no email merging.** LockeLab never requests email or repository scopes and never stores email addresses, usernames, or provider access tokens. Accounts are keyed solely by each provider's stable user ID (`sub` for Google, numeric `id` for GitHub, snowflake `id` for Discord). Matching emails across unrelated accounts are never merged automatically.
 
@@ -20,7 +20,7 @@ Each provider requires an exact registered callback URL per trusted environment:
 | Local dev (`wrangler dev` / Vite proxy) | `http://localhost:8787` or `http://localhost:5173` | `http://localhost:8787/api/auth/{google\|github\|discord}/callback` (or `:5173` via Vite's `/api` proxy) |
 | Branch preview | `https://dev.lockelab.app` | `https://dev.lockelab.app/api/auth/{google\|github\|discord}/callback` |
 | Test preview | `https://test.lockelab.app` | `https://test.lockelab.app/api/auth/{google\|github\|discord}/callback` |
-| Production | `https://lockelab.<subdomain>.workers.dev` | `https://lockelab.<subdomain>.workers.dev/api/auth/{google\|github\|discord}/callback` |
+| Production | `https://lockelab.app` | `https://lockelab.app/api/auth/{google\|github\|discord}/callback` |
 
 Specifically, register these three paths on the matching host:
 
@@ -90,6 +90,20 @@ bunx wrangler preview secret put GITHUB_CLIENT_SECRET --name dev
 The `test` preview deploys with guest storage by default. Its Worker binds `lockelab-db-test` and `lockelab-backups-test` and applies migrations even in guest mode. To activate account features, first deploy the preview, then provision an independent `SESSION_SECRET` and all three pairs of OAuth credentials using the commands above with `--name test`. Use the test callbacks in the table. Set the GitHub Actions variable `LOCKELAB_TEST_CLOUD_ENABLED` to `true` and redeploy the `test` branch. The workflow checks the seven secret names before deploying the cloud build. Set the variable to `false` and redeploy to return to guest mode.
 
 For a GitHub-only rollout, build the client with `VITE_CLOUD_ENABLED=true VITE_AUTH_PROVIDERS=github` and run the built app checks with `bun scripts/e2e_verify.ts --cloud --github-only`. The comma-separated list controls visible buttons. Omitting it shows all three providers. Credentials belong exclusively in Worker secrets. Set the preview Worker origin to `APP_ORIGIN=https://dev.lockelab.app` and use the same hostname for the entire sign-in flow.
+
+### Production
+
+Production is the `lockelab` Worker on `https://lockelab.app`, bound to `lockelab-db` and `lockelab-backups`. Its flags live in the top-level `vars` of `app/wrangler.jsonc`, and it serves only `https://lockelab.app` (`RESTRICT_TO_APP_ORIGIN`). Use production-only OAuth apps with the production callbacks above and a new `SESSION_SECRET`. Production secrets have no `--name`:
+
+```bash
+cd app
+bunx wrangler secret list
+bunx wrangler secret put SESSION_SECRET
+bunx wrangler secret put GOOGLE_CLIENT_ID
+# ...and the other five
+```
+
+`main` deploys the guest build until the `production` GitHub environment sets both `LOCKELAB_CLOUD_ENABLED` and `LOCKELAB_BACKUPS_ENABLED` to `true`. Then the workflow checks the seven secret names, applies both databases' migrations and deploys the Worker. The production `CLOUDFLARE_API_TOKEN` needs D1 Edit as well as Workers Scripts Edit. Set both variables back to `false` and redeploy `main` to return to guest mode. Both databases stay bound and retain their data. Users must opt in to emulator save backups separately.
 
 ### Local Development (`.dev.vars`)
 

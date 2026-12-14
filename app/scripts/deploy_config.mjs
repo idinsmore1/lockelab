@@ -46,6 +46,7 @@ if (!production) {
   writeFileSync(`wrangler.${target}.generated.json`, JSON.stringify(config, null, 2));
 } else {
   ok(config.vars.CLOUD_ENABLED === "true" && config.vars.AUTH_ENABLED === "true" &&
+    config.vars.WRITES_ENABLED === "true" && config.vars.RESTRICT_TO_APP_ORIGIN === "true" &&
     config.vars.APP_ORIGIN === "https://lockelab.app" && config.vars.BACKUPS_ENABLED === process.env.VITE_BACKUPS_ENABLED,
     "Provision the production Worker and align its flags before enabling cloud deployment");
 }

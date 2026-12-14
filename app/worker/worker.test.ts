@@ -2556,7 +2556,7 @@ describe("Complete account deletion (POST /api/account/delete)", () => {
 });
 
 describe("Deployment isolation and static config guards", () => {
-  it("isolates preview D1 databases from production and keeps production cloud flags disabled", () => {
+  it("isolates preview D1 databases and restricts production cloud access to lockelab.app", () => {
     const raw = readFileSync(path.join(APP_ROOT, "wrangler.jsonc"), "utf8");
     const stripped = raw.replace(/^\s*\/\/.*$/gm, "");
     const config = JSON.parse(stripped) as {
@@ -2581,10 +2581,10 @@ describe("Deployment isolation and static config guards", () => {
     expect(config.assets?.run_worker_first).toContain("/api/*");
     expect(config.triggers?.crons?.length).toBeGreaterThan(0);
 
-    // Production stays off until Phase 10 passes.
-    expect(config.vars?.CLOUD_ENABLED).toBe("false");
-    expect(config.vars?.WRITES_ENABLED).toBe("false");
-    expect(config.vars?.BACKUPS_ENABLED).toBe("false");
+    expect(config.vars).toMatchObject({
+      APP_ORIGIN: "https://lockelab.app", RESTRICT_TO_APP_ORIGIN: "true",
+      CLOUD_ENABLED: "true", AUTH_ENABLED: "true", WRITES_ENABLED: "true", BACKUPS_ENABLED: "true",
+    });
 
     const prodDbs = config.d1_databases ?? [];
     expect(prodDbs.map((d) => d.binding).sort()).toEqual(["BACKUPS", "DB"]);
