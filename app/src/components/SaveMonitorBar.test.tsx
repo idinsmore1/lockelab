@@ -303,9 +303,32 @@ describe("SaveMonitorBar and picker guide UI", () => {
         onCancelPending={noop}
       />,
     );
-    expect(watchingPillHtml).toContain("Watching");
+    expect(watchingPillHtml).toContain('class="sr-only">Watching</span>');
     expect(watchingPillHtml).toContain("Sync platinum.sav now");
     expect(watchingPillHtml).toContain('aria-haspopup="dialog"');
+
+    const attentionPillHtml = renderToStaticMarkup(
+      <SaveMonitorPill
+        enabled
+        status="paused_permission"
+        statusDetail="Permission needed to watch platinum.sav."
+        canUseNativePicker
+        linkedFileName="platinum.sav"
+        pausedAfterActiveDownload={false}
+        pendingCandidate={null}
+        onToggleEnabled={noop}
+        onCheckNow={noop}
+        onReconnect={noop}
+        onResumePreviousFile={noop}
+        onOpenSaveImport={noop}
+        onOpenManualImport={noop}
+        onUnlink={noop}
+        onOpenPendingReview={noop}
+        onCancelPending={noop}
+      />,
+    );
+    expect(attentionPillHtml).toContain('class="sr-only">Paused · Access needed</span>');
+    expect(attentionPillHtml).toContain("lucide-circle-pause");
 
     expect(isSaveMonitorAttentionStatus("off")).toBe(false);
     expect(isSaveMonitorAttentionStatus("watching")).toBe(false);

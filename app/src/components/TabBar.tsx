@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X } from "lucide-react";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useSettingsStore } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
 import { isPinnedTab, renderTabIcon } from "./tabIcons";
@@ -9,16 +10,41 @@ export interface TabBarProps {
   activeTabId: string;
   onActivate: (tabId: string) => void;
   onClose: (tabId: string) => void;
+  onCloseClosableTabs?: (keepTabId?: string) => void;
   onOpenSearch: () => void;
   rightSlot?: ReactNode;
 }
 
-export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
+export function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosableTabs, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const menuWrapRef = useRef<HTMLDivElement | null>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [activeSpan, setActiveSpan] = useState<{ left: number; right: number } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
+  const activeIsClosable = closableTabs.some((tab) => tab.id === activeTabId);
+
+  useEscapeKey(menuOpen, () => {
+    setMenuOpen(false);
+    menuTriggerRef.current?.focus();
+  }, { exclusive: true, preventDefault: true });
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (closableTabs.length === 0 && menuOpen) setMenuOpen(false);
+  }, [closableTabs.length, menuOpen]);
 
   useEffect(() => {
     tabRefs.current[activeTabId]?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: "smooth" });
@@ -65,7 +91,17 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch, r
     };
   }, [activeTabId, tabs, isCompact]);
 
-  const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
+  const handleCloseAll = () => {
+    setMenuOpen(false);
+    if (onCloseClosableTabs) onCloseClosableTabs();
+    else closableTabs.forEach((t) => onClose(t.id));
+  };
+
+  const handleCloseOthers = () => {
+    setMenuOpen(false);
+    if (onCloseClosableTabs) onCloseClosableTabs(activeIsClosable ? activeTabId : undefined);
+    else closableTabs.forEach((t) => { if (t.id !== activeTabId) onClose(t.id); });
+  };
 
   return (
     <div ref={containerRef} className="ce-chrome-no-select relative z-0 hidden bg-[var(--ce-tabbar)] md:block">
@@ -90,7 +126,7 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch, r
           ref={navRef}
           aria-label="Workspace tabs"
           className={`flex min-w-0 flex-1 items-end gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar ${
-            rightSlot ? "pl-4 pr-2" : "px-4"
+            rightSlot || closableTabs.length > 0 ? "pl-4 pr-2" : "px-4"
           } ${isCompact ? "pt-1" : "pt-1.5"}`}
         >
         {tabs.map((tab) => {
@@ -156,19 +192,68 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onOpenSearch, r
         >
           <Plus className="h-4 w-4" />
         </button>
-
-        {closableTabs.length > 1 && (
-          <button
-            type="button"
-            onClick={() => closableTabs.forEach((t) => t.id !== activeTabId && onClose(t.id))}
-            title="Close all other tabs"
-            className="mb-1 ml-auto inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-          >
-            <X className="h-3 w-3" />
-            <span>Close other tabs</span>
-          </button>
-        )}
         </nav>
+
+        {closableTabs.length > 0 && (
+          <div
+            ref={menuWrapRef}
+            className={`relative flex shrink-0 items-center border-l border-slate-300/60 px-2 ${
+              isCompact ? "py-1" : "py-1.5"
+            }`}
+          >
+            <button
+              ref={menuTriggerRef}
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={`Clear tabs (${closableTabs.length} open)`}
+              className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                menuOpen
+                  ? "bg-slate-200/90 text-slate-900"
+                  : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+              }`}
+            >
+              <span>Clear</span>
+              <span className="inline-flex min-w-[18px] items-center justify-center rounded bg-slate-300/70 px-1 py-0.5 text-[10px] leading-none font-bold text-slate-700 tabular-nums">
+                {closableTabs.length}
+              </span>
+              <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label="Clear tabs"
+                className="absolute top-full right-2 z-50 mt-1 w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-lg ring-1 ring-slate-900/5"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleCloseAll}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Close all tabs</span>
+                  </span>
+                  <span className="text-[11px] font-medium tabular-nums opacity-80">{closableTabs.length}</span>
+                </button>
+                {activeIsClosable && closableTabs.length > 1 && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleCloseOthers}
+                    className="mt-0.5 flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    <span>Close other tabs</span>
+                    <span className="text-[11px] tabular-nums text-slate-500">{closableTabs.length - 1}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {rightSlot && (
           <div

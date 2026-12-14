@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import type { SaveMonitorStatus } from "../data/save/monitor";
-import type { PendingMonitorCandidate } from "../hooks/useSaveMonitor";
+import type { PendingMonitorCandidate, SaveReconnectResult } from "../hooks/useSaveMonitor";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
 
 export interface SaveMonitorBarProps {
@@ -29,7 +29,7 @@ export interface SaveMonitorBarProps {
   className?: string;
   onToggleEnabled: (next: boolean) => void;
   onCheckNow: () => void;
-  onReconnect: () => void;
+  onReconnect: () => void | Promise<SaveReconnectResult | void>;
   onResumePreviousFile: () => void;
   onOpenSaveImport?: () => void;
   onOpenManualImport: () => void;
@@ -346,14 +346,25 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
 
   const pillLabel = status === "watching" ? "Watching" : style.label;
   const canQuickSync = Boolean(linkedFileName) && (status === "watching" || status === "off" || status === "error");
+  const isCompactWatching = status === "watching" && canQuickSync;
+  const isCompactAttention = isSaveMonitorAttentionStatus(status);
+  const isCompactIconOnly = isCompactWatching || isCompactAttention;
+  const attentionPauseColor =
+    status === "error" ? "text-red-600" : status === "paused_review" ? "text-indigo-600" : "text-amber-600";
   const handlePrimaryClick = () => {
     setOpen(false);
-    if (canQuickSync) {
-      props.onCheckNow();
-    } else if (status === "paused_review" && props.pendingCandidate) {
+    if (status === "paused_review" && props.pendingCandidate) {
       props.onOpenPendingReview();
-    } else if ((status === "paused_permission" || status === "paused_reconnect") && props.canUseNativePicker) {
-      props.onReconnect();
+    } else if (status === "paused_permission" || status === "paused_reconnect" || status === "error") {
+      if (props.canUseNativePicker) {
+        void Promise.resolve(props.onReconnect()).then((result) => {
+          if (result === "failed") props.onOpenManualImport();
+        });
+      } else {
+        props.onOpenManualImport();
+      }
+    } else if (canQuickSync) {
+      props.onCheckNow();
     } else {
       setOpen((prev) => !prev);
     }
@@ -371,13 +382,19 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
           type="button"
           onClick={handlePrimaryClick}
           title={primaryTitle}
-          className={`inline-flex h-full cursor-pointer items-center gap-1.5 px-2.5 transition hover:brightness-95 ${FOCUS_RING}`}
+          className={`inline-flex h-full cursor-pointer items-center gap-1.5 transition hover:brightness-95 ${
+            isCompactIconOnly ? "px-2" : "px-2.5"
+          } ${FOCUS_RING}`}
         >
-          {renderStatusIndicator(status, style.dot)}
-          <span className="truncate">{pillLabel}</span>
-          {canQuickSync && (
+          {isCompactAttention ? (
+            <PauseCircle className={`h-3.5 w-3.5 shrink-0 ${attentionPauseColor}`} aria-hidden="true" />
+          ) : (
+            renderStatusIndicator(status, style.dot)
+          )}
+          <span className={isCompactIconOnly ? "sr-only" : "truncate"}>{pillLabel}</span>
+          {canQuickSync && !isCompactAttention && (
             <RefreshCw
-              className={`h-3 w-3 shrink-0 opacity-75 ${props.status === "reading" ? "animate-spin" : ""}`}
+              className={`${isCompactWatching ? "h-3.5 w-3.5" : "h-3 w-3"} shrink-0 opacity-80 ${props.status === "reading" ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
           )}

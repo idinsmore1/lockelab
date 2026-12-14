@@ -60,7 +60,7 @@ function EvolutionNodeCard({ meta, node, compact, onOpenTab }: { meta: GameMeta;
       <div className="flex items-center justify-center">
         <PokemonSprite meta={meta} pokemon={node.pokemon} size={compact ? 44 : 52} />
       </div>
-      <span className={`mt-0.5 max-w-[76px] truncate text-center text-[11px] font-semibold leading-tight ${node.isCurrent ? "text-indigo-900" : "text-slate-700"}`}>
+      <span className={`mt-0.5 max-w-[104px] truncate text-center text-[11px] font-semibold leading-tight ${node.isCurrent ? "text-indigo-900" : "text-slate-700"}`}>
         {node.pokemon.display_name}
       </span>
     </>

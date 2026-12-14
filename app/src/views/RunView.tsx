@@ -550,27 +550,24 @@ function RunViewImpl({
       )}
 
       <Card compact={isCompact}>
-        <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-          <h2 className={`font-bold text-slate-900 ${isCompact ? "text-sm" : "text-base"}`}>Encounters</h2>
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className={`flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
+          <div className="contents sm:flex sm:items-center sm:gap-2">
             <SearchFilterBar
               value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
               ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
-              inputClassName="transition sm:w-44 sm:focus:w-56"
+              inputClassName="transition sm:w-48 sm:focus:w-64"
             />
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button" onClick={() => setIsAddingLocation((p) => !p)}
-                  className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:min-h-0 ${FOCUS_RING} ${
-                    isAddingLocation ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add location
-                </button>
-                <SegmentedControl ariaLabel="Encounter filter" value={encounterFilter} onChange={setEncounterFilter} options={ENCOUNTER_FILTER_OPTIONS} />
-              </div>
-            </div>
+            <button
+              type="button" onClick={() => setIsAddingLocation((p) => !p)}
+              className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:min-h-0 ${FOCUS_RING} ${
+                isAddingLocation ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add location
+            </button>
           </div>
+          <SegmentedControl ariaLabel="Encounter filter" value={encounterFilter} onChange={setEncounterFilter} options={ENCOUNTER_FILTER_OPTIONS} />
+        </div>
 
           {isAddingLocation && (
             <AddLocationPanel

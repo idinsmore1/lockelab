@@ -108,7 +108,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
     <div className={`flex flex-col ${isCompact ? "gap-3" : "gap-4"}`}>
       <Card compact={isCompact}>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <div className="flex min-w-0 flex-row items-start gap-3 sm:gap-4">
+          <div className="flex min-w-0 flex-[1_1_15rem] flex-row items-start gap-3 sm:gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50/70 sm:h-24 sm:w-24"><PokemonSprite meta={bundle.meta} pokemon={pokemon} size={72} /></div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
