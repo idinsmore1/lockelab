@@ -1,4 +1,5 @@
-import { LegalLinks } from "./Footer";
+import { Footer } from "./Footer";
+import type { LegalSection } from "./LegalModal";
 import { useOverlayHistory } from "../hooks/useOverlayHistory";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { Check, Download, Upload } from "lucide-react";
@@ -43,6 +44,7 @@ export interface NewRunModalProps {
   initialPreset?: NewRunPreset | null;
   onCreateRun: (gameId: string, name: string, rules: string[], attemptNumber?: number) => void;
   onImportRunFile: (file: File) => void;
+  onOpenLegal?: (section?: LegalSection) => void;
   onClose: () => void;
 }
 
@@ -76,6 +78,7 @@ export function NewRunModal({
   initialPreset = null,
   onCreateRun,
   onImportRunFile,
+  onOpenLegal,
   onClose,
 }: NewRunModalProps): ReactElement | null {
   const cloud = useCloud();
@@ -204,12 +207,23 @@ export function NewRunModal({
       isOpen={isOpen}
       onClose={onClose}
       canClose={canClose}
+      swipeToDismiss={false}
+      backdropClassName="fixed inset-0 z-50 flex flex-col items-center justify-between bg-slate-900/50 p-0 backdrop-blur-[1px]"
+      panelClassName="ce-sheet-enter my-auto flex max-h-[calc(100dvh-4.25rem)] w-[calc(100%-1.5rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[calc(100dvh-5.5rem)] sm:w-[calc(100%-2rem)]"
       maxWidthClass="max-w-3xl"
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
       subtitle="Choose a game to start a local run."
       bodyClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-      footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4"
+      footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:px-6 sm:py-4"
+      afterPanel={
+        <div className="w-full shrink-0">
+          <Footer
+            onOpenLegal={(section) => onOpenLegal?.(section)}
+            className="border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] text-slate-500 backdrop-blur-md"
+          />
+        </div>
+      }
       footer={
         <>
           <div>
@@ -238,7 +252,6 @@ export function NewRunModal({
       }
     >
       {storageNotice}
-      {!canClose && <div className="mt-3 flex justify-center gap-2 text-xs"><LegalLinks /></div>}
       {initialPreset?.archivedNotice && (
         <div className="mx-4 mt-4 flex flex-col gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-0.5">
@@ -330,7 +343,7 @@ export function NewRunModal({
               </div>
 
               {activeGroup && (
-                <div id={`new-run-gen-panel-${activeGroup.generation}`} role="tabpanel" aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`} className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div id={`new-run-gen-panel-${activeGroup.generation}`} role="tabpanel" aria-labelledby={`new-run-gen-tab-${activeGroup.generation}`} className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
                   {activeGroup.games.map((entry) => {
                     const selected = entry.id === selectedGame?.id;
                     const displayName = formatGameDisplayName(entry.name);
@@ -340,7 +353,7 @@ export function NewRunModal({
                     const mechanicsLabel =
                       entry.mechanics_generation && entry.mechanics_generation !== entry.generation
                         ? `Gen ${entry.mechanics_generation} mechanics`
-                        : `Generation ${entry.generation}`;
+                        : `Gen ${entry.generation}`;
                     const logoUrl = getGameLogoUrl(entry.id, entry.extends);
                     return (
                       <button
@@ -348,28 +361,28 @@ export function NewRunModal({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => handleSelectGame(entry)}
-                        className={`relative flex items-center gap-3 rounded-xl border p-3 text-left transition cursor-pointer ${FOCUS_RING} ${
+                        className={`relative flex items-center gap-2 rounded-xl border p-2 text-left transition cursor-pointer sm:gap-2.5 sm:p-2.5 ${FOCUS_RING} ${
                           selected ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-600/15" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
                         }`}
                       >
                         {logoUrl && (
-                          <div className="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-1">
+                          <div className="flex h-9 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50/80 p-0.5 sm:h-10 sm:w-13 sm:p-1">
                             <img src={logoUrl} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.parentElement?.classList.add("hidden")} className="max-h-full max-w-full object-contain" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="flex w-full items-start justify-between gap-2">
-                            <span className="truncate text-sm font-semibold text-slate-900">{displayName}</span>
+                          <div className="flex w-full items-start justify-between gap-1.5">
+                            <span className="truncate text-xs font-semibold text-slate-900 sm:text-sm">{displayName}</span>
                             {selected && (
                               <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
                                 <Check className="h-2.5 w-2.5" />
                               </span>
                             )}
                           </div>
-                          <span className="mt-0.5 block text-xs text-slate-500">{mechanicsLabel} · {titleCaseSlug(entry.region)}</span>
+                          <span className="mt-0.5 block truncate text-[11px] text-slate-500">{mechanicsLabel} · {titleCaseSlug(entry.region)}</span>
                           {baseGame && (
-                            <span className="mt-1.5 inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                              ROM Hack (extends {baseGame})
+                            <span className="mt-1 inline-flex max-w-full items-center truncate rounded-md border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
+                              ROM Hack ({baseGame})
                             </span>
                           )}
                         </div>
@@ -382,7 +395,7 @@ export function NewRunModal({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2.5 sm:grid-cols-[minmax(0,1fr)_7rem] sm:gap-3">
           <div>
             <label htmlFor="new-run-name" className="block text-xs font-medium text-slate-700">Run name</label>
             <input
@@ -395,7 +408,7 @@ export function NewRunModal({
             />
           </div>
           <div>
-            <label htmlFor="new-run-attempt" className="block text-xs font-medium text-slate-700">Attempt #</label>
+            <label htmlFor="new-run-attempt" className="block text-xs font-medium text-slate-700">Attempt</label>
             <input
               id="new-run-attempt"
               type="number"
