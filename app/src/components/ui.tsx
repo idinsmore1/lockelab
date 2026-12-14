@@ -551,6 +551,8 @@ export function HoverTooltip({
   );
 }
 
+const NO_ADDITIONAL_EFFECT_RE = /^Inflicts regular damage with no additional effect\.?$/i;
+
 export function formatMoveTooltip(
   moveName: string,
   move?: { power?: number | null; accuracy?: number | null; pp?: number | null; priority?: number | null; short_effect?: string | null },
@@ -560,12 +562,18 @@ export function formatMoveTooltip(
         move.power != null ? `Pow ${move.power}` : null,
         move.accuracy != null ? `Acc ${move.accuracy}%` : "Acc —",
         move.pp != null ? `PP ${move.pp}` : null,
-        move.priority != null && move.priority !== 0 ? `${move.priority > 0 ? "+" : ""}${move.priority} prio` : null,
       ].filter(Boolean).join(" · ")
     : "";
-  const shortEffect = move?.short_effect?.trim() || "";
+  const priorityLabel = move?.priority != null && move.priority !== 0
+    ? `${move.priority > 0 ? "+" : ""}${move.priority} Priority`
+    : "";
+  const rawEffect = move?.short_effect?.trim() || "";
+  const secondaryEffect = priorityLabel && NO_ADDITIONAL_EFFECT_RE.test(rawEffect) ? "" : rawEffect;
+  const description = priorityLabel
+    ? (secondaryEffect ? `${priorityLabel}. ${secondaryEffect}` : priorityLabel)
+    : rawEffect;
   return {
-    heading: shortEffect && stats ? `${moveName} · ${stats}` : moveName,
-    text: shortEffect || stats || null,
+    heading: description && stats ? `${moveName} · ${stats}` : moveName,
+    text: description || stats || null,
   };
 }
