@@ -50,6 +50,9 @@ export default defineConfig({
     VitePWA({
       disable: process.env.LOCKELAB_DISPOSABLE_BUILD === "1",
       registerType: "prompt",
+      // Browsers fetch the manifest without cookies unless told otherwise, so
+      // Cloudflare Access on test and dev would redirect it to its login page.
+      useCredentials: true,
       includeAssets: ["icons/apple-touch-icon-180x180.png"],
       manifest: {
         name: "LockeLab",

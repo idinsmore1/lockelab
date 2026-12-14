@@ -2616,9 +2616,16 @@ describe("Deployment isolation and static config guards", () => {
     for (const directive of ["img-src", "connect-src"]) {
       const sources = policy.split(";").find(part => part.trim().startsWith(directive + " "));
       expect(sources?.trim().split(/\s+/).slice(1).sort()).toEqual([
-        "'self'", ...(directive === "img-src" ? ["data:", "blob:"] : []), ...sprites,
+        "'self'", ...(directive === "img-src" ? ["data:", "blob:"] : ["https://cloudflareinsights.com"]), ...sprites,
       ].sort());
     }
+  });
+
+  it("allows only Cloudflare Web Analytics beyond the app's own scripts", () => {
+    const headers = readFileSync(path.join(APP_ROOT, "public/_headers"), "utf8");
+    const policy = headers.split("\n").find(line => line.includes("Content-Security-Policy:"))!;
+    const scripts = policy.split(";").find(part => part.trim().startsWith("script-src "))!.trim().split(/\s+/).slice(1);
+    expect(scripts).toEqual(["'self'", "https://static.cloudflareinsights.com", expect.stringMatching(/^'sha256-[A-Za-z0-9+/]{43}='$/)]);
   });
 
   it("excludes /api/* from Workbox navigation fallback and response caching", () => {

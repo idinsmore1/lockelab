@@ -21,7 +21,7 @@ describe("content security policy", () => {
       .find(part => part.trim().startsWith(directive + " "))!.trim().split(/\s+/).filter(source => source.startsWith("http"));
     const allowed = external("img-src");
     // The service worker fetches the same files to cache them.
-    expect(external("connect-src")).toEqual(allowed);
+    expect(external("connect-src")).toEqual(["https://cloudflareinsights.com", ...allowed]);
     for (const source of allowed) {
       expect(source.startsWith("https://") && source.endsWith("/"), source).toBe(true);
       expect(new URL(source).pathname.split("/").length, source).toBeGreaterThan(3);
