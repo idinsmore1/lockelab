@@ -274,16 +274,19 @@ describe("multi-generation trainer sprite resolution", () => {
 
   it("resolves gym badge icons including regional overrides", () => {
     expect(getGymBadgeIconUrl({ region: "hoenn" }, "Stone Badge")).toBe(
-      "https://archives.bulbagarden.net/media/upload/6/63/Stone_Badge.png",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/17.png",
+    );
+    expect(getGymBadgeIconUrl({ region: "hoenn" }, "Knuckle Badge")).toBe(
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/18.png",
     );
     expect(getGymBadgeIconUrl({ region: "kalos" }, "Fairy Badge")).toBe(
-      "https://archives.bulbagarden.net/media/upload/d/d1/Fairy_Badge.png",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/48.png",
     );
     expect(getGymBadgeIconUrl({ region: "galar" }, "Fairy Badge")).toBe(
-      "https://archives.bulbagarden.net/media/upload/d/d7/Fairy_Badge_Galar.png",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/56.png",
     );
     expect(getGymBadgeIconUrl({ region: "paldea" }, "Bug Badge")).toBe(
-      "https://archives.bulbagarden.net/media/upload/9/95/SVbadge_VictoryRoad_Bug.png",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/70.png",
     );
   });
 });

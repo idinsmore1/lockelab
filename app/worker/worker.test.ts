@@ -2608,6 +2608,7 @@ describe("Deployment isolation and static config guards", () => {
     const sprites = [
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/",
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/",
+      "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/",
       "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen7x/regular/",
       "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/",
       "https://play.pokemonshowdown.com/sprites/trainers/",

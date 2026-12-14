@@ -6,7 +6,7 @@ import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import { Card, FOCUS_RING, HoverTooltip, NatureIcon, NotFoundCard, StatusPill, formatMoveTooltip } from "../components/ui";
-import { formatTrainerDisplayName, getBossLevelBadge, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
+import { formatTrainerDisplayName, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { getGymBadgeIconUrl } from "../data/sprites";
 import { formatNatureLabel as formatNatureEntry, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
@@ -243,7 +243,6 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
   const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
   const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
-  const levelBadge = (trainer.is_boss || trainer.boss_category !== null) ? getBossLevelBadge(trainer, run.rules, dexIndex) : null;
   const displayName = formatTrainerDisplayName(trainer);
   const trainerLocation = trainer.location_id
     ? { id: trainer.location_id, name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id), isNavigable: Boolean(bundle.locations[trainer.location_id]) }
@@ -276,16 +275,9 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
                 )}
               </div>
 
-              {((trainer.specialty_type && specialtyLabel) || levelBadge !== null) && (
+              {trainer.specialty_type && specialtyLabel && (
                 <div className="flex flex-wrap items-center gap-2.5">
-                  {trainer.specialty_type && specialtyLabel && (
-                    <TypeBadge type={trainer.specialty_type} onClick={() => onOpenTab("type", trainer.specialty_type!, specialtyLabel)} />
-                  )}
-                  {levelBadge !== null && (
-                    <span className={`inline-flex items-baseline gap-1 text-sm tabular-nums ${levelBadge.kind === "cap" ? "font-extrabold text-slate-800" : "font-bold text-slate-700"}`}>
-                      <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{levelBadge.kind === "cap" ? "Cap" : "Ace"}</span>Lv. {levelBadge.level}
-                    </span>
-                  )}
+                  <TypeBadge type={trainer.specialty_type} onClick={() => onOpenTab("type", trainer.specialty_type!, specialtyLabel)} />
                 </div>
               )}
 

@@ -17,6 +17,7 @@ import {
   type BossDisplayEntry, type DerivedDexIndex,
 } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
+import { extractBadgeName, getGymBadgeIconUrl } from "../data/sprites";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
@@ -431,7 +432,6 @@ function BossesViewImpl({
 
                 <BossInspectorPane
                   bundle={bundle}
-                  dexIndex={dexIndex}
                   run={run}
                   entry={activeBoss}
                   isNext={!run.beatenTrainers[activeBoss.id]?.beaten && highlightedBossId === activeBoss.id}
@@ -451,12 +451,34 @@ function BossesViewImpl({
   );
 }
 
+function BossGymBadge({ meta, badgeNumber, notes }: { meta: GameBundle["meta"]; badgeNumber: number; notes?: string | null }): ReactElement {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const badgeName = extractBadgeName(notes);
+  const iconUrl = badgeName ? getGymBadgeIconUrl(meta, badgeName) : null;
+
+  if (!badgeName || !iconUrl || failedUrl === iconUrl) {
+    return <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{badgeNumber}</StatusPill>;
+  }
+
+  const label = `${badgeName} (Badge #${badgeNumber})`;
+  return (
+    <img
+      src={iconUrl}
+      alt={label}
+      title={label}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedUrl(iconUrl)}
+      className="h-6 w-6 shrink-0 object-contain"
+    />
+  );
+}
+
 function BossInspectorPane({
-  bundle, dexIndex, run, entry, isNext, isCompact,
+  bundle, run, entry, isNext, isCompact,
   onOpenTab, onToggleTrainerBeaten, onOpenCalcForTrainer, onEditBossTeam, onWipedHere,
 }: {
   bundle: GameBundle;
-  dexIndex: DerivedDexIndex;
   run: RunState;
   entry: BossDisplayEntry;
   isNext: boolean;
@@ -475,7 +497,6 @@ function BossInspectorPane({
   const specialtyTypeSlug = trainer.specialty_type?.trim().toLowerCase() ?? null;
   const specialtyTypeName = specialtyTypeSlug ? (bundle.types[specialtyTypeSlug]?.name ?? titleCaseSlug(specialtyTypeSlug)) : null;
   const typeStyle = getBossTypeStyle(trainer);
-  const levelBadge = getBossLevelBadge(trainer, run.rules, dexIndex);
   const battleFormatLabel = trainer.battle_format === "doubles" ? "Doubles" : trainer.battle_format === "multi" ? "Multi Battle" : null;
 
   const progress = run.beatenTrainers[trainerId];
@@ -530,27 +551,10 @@ function BossInspectorPane({
                     {formatBossSpecialty(trainer)}
                   </span>
                 )}
-                {levelBadge && (
-                  <span
-                    title={
-                      levelBadge.kind === "cap"
-                        ? "Enforced by your run's level cap rules"
-                        : "Highest Pokémon level (not an enforced level cap)"
-                    }
-                    className={`inline-flex items-baseline gap-1 rounded-md border px-2 py-0.5 text-[11px] tabular-nums ${
-                      levelBadge.kind === "cap"
-                        ? "border-indigo-200 bg-indigo-50/70 font-extrabold text-indigo-950"
-                        : "border-slate-200 bg-slate-50 font-bold text-slate-700"
-                    }`}
-                  >
-                    <span className={`text-[10px] font-semibold tracking-wider uppercase ${levelBadge.kind === "cap" ? "text-indigo-600" : "text-slate-500"}`}>
-                      {levelBadge.kind === "cap" ? "Cap" : "Ace"}
-                    </span>
-                    Lv. {levelBadge.level}
-                  </span>
-                )}
                 {isNext && <StatusPill tone="indigo" size="xs"><Shield className="h-3 w-3" />Up Next</StatusPill>}
-                {trainer.badge_number !== null && <StatusPill tone="amber" size="xs"><Award className="h-3 w-3" />Badge #{trainer.badge_number}</StatusPill>}
+                {trainer.badge_number !== null && (
+                  <BossGymBadge meta={bundle.meta} badgeNumber={trainer.badge_number} notes={trainer.notes} />
+                )}
                 {battleFormatLabel && (
                   <span className="inline-flex items-center rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800">
                     {battleFormatLabel}
