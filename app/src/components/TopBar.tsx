@@ -162,8 +162,8 @@ export function TopBar({
     <header className="ce-chrome-top ce-chrome-no-select relative z-20 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 xl:shrink-0">
-          <button type="button" onClick={onGoToRunTab} title="LockeLab — Go to Encounters tab" aria-label="LockeLab — Go to Encounters tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-1 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-1 ${FOCUS_RING}`}>
-            <img src="/icons/pwa-192x192.png" alt="" aria-hidden="true" className={`shrink-0 rounded-md ring-1 ring-white/15 ${isCompact ? "h-6 w-6" : "h-7 w-7"}`} />
+          <button type="button" onClick={onGoToRunTab} title="LockeLab — Go to Encounters tab" aria-label="LockeLab — Go to Encounters tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-0.5 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-0.5 ${FOCUS_RING}`}>
+            <img src="/icons/pwa-192x192.png" alt="" aria-hidden="true" className={`h-[36px] w-[36px] shrink-0 rounded-md ring-1 ring-white/15 ${isCompact ? "md:h-[30px] md:w-[30px]" : "md:h-[34px] md:w-[34px]"}`} />
             <span className="hidden lg:inline">LockeLab</span>
           </button>
           <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
