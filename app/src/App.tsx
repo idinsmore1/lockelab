@@ -6,7 +6,6 @@ import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
-import type { LegalSection } from "./components/LegalModal";
 import { MobileOmniPillDock } from "./components/MobileOmniPillDock";
 import type { NewRunPreset } from "./components/NewRunModal";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
@@ -147,7 +146,7 @@ export interface WorkspaceShellProps {
   pendingEndRun?: boolean; onConsumePendingEndRun?: () => void;
   onOpenEndRunForRunId?: (runId: string) => void;
   onOpenNewRun: (preset?: NewRunPreset | null) => void; onImportRunFile: (file: File) => void;
-  onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: (s: LegalSection) => void;
+  onExportRun: () => void; onExportAllRuns: () => void; onOpenLegal: () => void;
   onShowToast: (kind: ToastMessage["kind"], text: string) => void;
 }
 
@@ -1335,7 +1334,7 @@ function AppContent(): ReactElement {
   const accountOpen = returnToAccount && !!cloud?.accountId && !cloud.prompt;
   const closeAccount = useCallback(() => setReturnToAccount(false), []);
   const [isCreatingRun, setIsCreatingRun] = useState(false);
-  const [legalSection, setLegalSection] = useState<LegalSection | null>(null);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const undoToastRef = useRef<HTMLDivElement | null>(null);
   const statusToastRef = useRef<HTMLDivElement | null>(null);
@@ -1449,9 +1448,9 @@ function AppContent(): ReactElement {
   const mustCreateRun = Boolean(catalog) && !activeRun;
 
   useOverlayHistory(
-    accountOpen || legalSection !== null || (isNewRunOpen && !mustCreateRun),
+    accountOpen || creditsOpen || (isNewRunOpen && !mustCreateRun),
     useCallback(() => {
-      setLegalSection(null);
+      setCreditsOpen(false);
       setReturnToAccount(false);
       setIsNewRunOpen(false);
     }, []),
@@ -1500,22 +1499,22 @@ function AppContent(): ReactElement {
       {activeRun && bundle && dexIndex && bundle.meta.id === activeRun.gameId && catalog && !catalogError ? (
         <TabProvider runId={activeRun.id} gameId={bundle.meta.id} pinHallOfFame={pinSummaryTab} hallOfFameLabel={summaryTabLabel} resolveLabel={resolveLabel} onLongPressNewTab={(tab) => showToast("info", `Opened ${tab.label} in new tab`)}>
           <WorkspaceShell
-            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={legalSection !== null} isNewRunOpen={isNewRunOpen || accountOpen}
+            key={activeRun.id} bundle={bundle} dexIndex={dexIndex} activeRun={activeRun} isLegalModalOpen={creditsOpen} isNewRunOpen={isNewRunOpen || accountOpen}
             pendingEndRun={pendingEndRunId === activeRun.id}
             onConsumePendingEndRun={() => setPendingEndRunId(null)}
             onOpenEndRunForRunId={(runId) => { setPendingEndRunId(runId); selectRun(runId); }}
-            onOpenNewRun={handleOpenNewRun} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={setLegalSection} onShowToast={showToast}
+            onOpenNewRun={handleOpenNewRun} onImportRunFile={handleImportRunFile} onExportRun={handleExportRun} onExportAllRuns={handleExportAllRuns} onOpenLegal={() => setCreditsOpen(true)} onShowToast={showToast}
           />
         </TabProvider>
       ) : (
-        <div className="min-h-screen bg-slate-100 flex flex-col"><div className="flex flex-1 items-center justify-center p-6">{fallbackBody}</div><Footer onOpenLegal={setLegalSection} /></div>
+        <div className="min-h-screen bg-slate-100 flex flex-col"><div className="flex flex-1 items-center justify-center p-6">{fallbackBody}</div><Footer onOpenLegal={() => setCreditsOpen(true)} /></div>
       )}
 
       <Suspense fallback={null}>
         {import.meta.env.VITE_CLOUD_ENABLED === "true" && <CloudPrompts />}
         {accountOpen && <AccountDrawer onClose={closeAccount} />}
         {!accountOpen && catalog && (mustCreateRun || isNewRunOpen) && <NewRunModal isOpen storageNotice={mustCreateRun ? storageNotice : null} catalog={catalog.games} existingRuns={runs} canClose={!mustCreateRun} isSubmitting={isCreatingRun} initialPreset={newRunPreset} onCreateRun={handleCreateRun} onImportRunFile={handleImportRunFile} onClose={() => { setIsNewRunOpen(false); setNewRunPreset(null); }} />}
-        {legalSection !== null && <LegalModal activeSection={legalSection} onChangeSection={setLegalSection} onClose={() => setLegalSection(null)} />}
+        {creditsOpen && <LegalModal onClose={() => setCreditsOpen(false)} />}
       </Suspense>
 
       {undoLabel && (

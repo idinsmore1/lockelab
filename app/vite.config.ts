@@ -99,7 +99,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/games\//, /^\/api(\/|$)/],
+        navigateFallbackDenylist: [/^\/(privacy|terms)(\.html)?(\/|\?|$)/, /^\/games\//, /^\/api(\/|$)/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname === "/api" || url.pathname.startsWith("/api/"),
@@ -125,6 +125,7 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
+      input: ["index.html", "privacy.html", "terms.html"],
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/") || id.includes("node_modules/scheduler/")) {

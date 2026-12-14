@@ -82,6 +82,7 @@ function startStaticServer(rootDir: string) {
         return new Response(null, { status: 404 });
       }
       let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      if (rel === "privacy" || rel === "terms") rel += ".html";
       if (!rel || rel.endsWith("/")) rel += "index.html";
       const target = path.resolve(rootDir, rel);
       if (!target.startsWith(rootDir + path.sep)) {

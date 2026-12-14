@@ -1,18 +1,15 @@
-import { createElement } from "react";
+import { readFileSync } from "node:fs";
+import { Footer } from "./Footer";
+import { NewRunModal } from "./NewRunModal";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LegalModal } from "./LegalModal";
 
-describe("LegalModal privacy notice", () => {
+describe("Public legal pages", () => {
   it("explains optional sign-in, cloud storage, 7-day retention, and local emulator access", () => {
-    const html = renderToStaticMarkup(
-      createElement(LegalModal, {
-        activeSection: "privacy",
-        onChangeSection: () => {},
-        onClose: () => {},
-      }),
-    );
-
+    const html = readFileSync(new URL("../../privacy.html", import.meta.url), "utf8");
+    expect(html).toContain("<h1>Privacy Policy</h1>");
+    expect(html).toContain("stable Google account identifier");
     // Optional sign-in, minimal scopes, strictly necessary cookies, no email merging
     expect(html).toContain("Sign-in is completely optional");
     expect(html).toContain("Google");
@@ -37,14 +34,22 @@ describe("LegalModal privacy notice", () => {
     expect(html).toContain("Signing out revokes your active server-side session");
   });
 
-  it("renders nothing when closed", () => {
-    const html = renderToStaticMarkup(
-      createElement(LegalModal, {
-        activeSection: null,
-        onChangeSection: () => {},
-        onClose: () => {},
-      }),
+  it("links to both documents before and after creating a run", () => {
+    const footer = renderToStaticMarkup(<Footer onOpenLegal={() => {}} />);
+    const firstRun = renderToStaticMarkup(
+      <NewRunModal isOpen canClose={false} catalog={[]} existingRuns={[]}
+        onCreateRun={() => {}} onImportRunFile={() => {}} onClose={() => {}} />,
     );
-    expect(html).toBe("");
+    for (const html of [footer, firstRun]) {
+      expect(html).toContain('href="/privacy"');
+      expect(html).toContain('href="/terms"');
+    }
+    const terms = readFileSync(new URL("../../terms.html", import.meta.url), "utf8");
+    expect(terms).toContain("<h1>Terms of Service</h1>");
+    expect(terms).toContain('href="/privacy"');
+  });
+
+  it("keeps credits accessible in the tracker", () => {
+    expect(renderToStaticMarkup(<LegalModal onClose={() => {}} />)).toContain("Credits &amp; Ownership");
   });
 });

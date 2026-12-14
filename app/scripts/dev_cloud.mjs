@@ -149,7 +149,7 @@ try {
         });
         return result;
       }
-      const name = path === "/" ? "index.html" : path.slice(1);
+      const name = path === "/" ? "index.html" : path.slice(1) + (["/privacy", "/terms"].includes(path) ? ".html" : "");
       if (!["GET","HEAD"].includes(req.method) || !paths.has(name)) return new Response(null,{status:404});
       const file = Bun.file(join(out, name));
       if (!await file.exists()) return new Response(null,{status:404});

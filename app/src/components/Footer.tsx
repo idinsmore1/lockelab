@@ -1,9 +1,8 @@
 import type { ReactElement } from "react";
 import { GITHUB_REPO_URL, KOFI_URL } from "../data/feedback";
-import type { LegalSection } from "./LegalModal";
 
 export interface FooterProps {
-  onOpenLegal: (section: LegalSection) => void;
+  onOpenLegal: () => void;
 }
 
 const LINK_CLS =
@@ -45,9 +44,9 @@ export function Footer({ onOpenLegal }: FooterProps): ReactElement {
             <span>© 2026 LockeLab</span>
             <div className="flex items-center gap-x-2">
               <span aria-hidden="true" className="hidden text-slate-300 sm:inline">·</span>
-              <button type="button" onClick={() => onOpenLegal("privacy")} className={`${LINK_CLS} cursor-pointer`}>Privacy</button>
+              <LegalLinks />
               <span aria-hidden="true" className="text-slate-300">·</span>
-              <button type="button" onClick={() => onOpenLegal("credits")} className={`${LINK_CLS} cursor-pointer`}>Credits</button>
+              <button type="button" onClick={onOpenLegal} className={`${LINK_CLS} cursor-pointer`}>Credits</button>
             </div>
           </div>
         </div>
@@ -57,5 +56,15 @@ export function Footer({ onOpenLegal }: FooterProps): ReactElement {
         </p>
       </div>
     </footer>
+  );
+}
+
+export function LegalLinks(): ReactElement {
+  return (
+    <>
+      <a href="/privacy" target="_blank" rel="noopener" className={LINK_CLS}>Privacy</a>
+      <span aria-hidden="true" className="text-slate-300">·</span>
+      <a href="/terms" target="_blank" rel="noopener" className={LINK_CLS}>Terms</a>
+    </>
   );
 }

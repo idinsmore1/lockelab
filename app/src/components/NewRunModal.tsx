@@ -1,3 +1,4 @@
+import { LegalLinks } from "./Footer";
 import { useOverlayHistory } from "../hooks/useOverlayHistory";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import { Check, Download, Upload } from "lucide-react";
@@ -237,6 +238,7 @@ export function NewRunModal({
       }
     >
       {storageNotice}
+      {!canClose && <div className="mt-3 flex justify-center gap-2 text-xs"><LegalLinks /></div>}
       {initialPreset?.archivedNotice && (
         <div className="mx-4 mt-4 flex flex-col gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs sm:mx-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-0.5">
