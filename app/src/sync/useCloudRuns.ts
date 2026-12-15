@@ -265,8 +265,9 @@ export function useCloudRuns(
     } catch { /* BroadcastChannel may already be closed during unmount. */ }
   }, []);
 
-  const publish = useCallback((runs: RunState[]) => {
+  const publish = useCallback((runs: RunState[], forceAdopt = false) => {
     const prevLatest = latest.current;
+    const prevOwned = owned.current;
     const prevById = new Map(prevLatest.runs.map(r => [r.id, r]));
     const canonical = runs.map(r => {
       const cur = prevById.get(r.id);
@@ -297,7 +298,12 @@ export function useCloudRuns(
     syncEnrolled(incoming);
     baseline.current = canonical;
     committed.current = snapshots;
+    const sameOwned =
+      prevOwned.size === incoming.size &&
+      [...prevOwned].every(id => incoming.has(id));
     const sameState =
+      !forceAdopt &&
+      sameOwned &&
       next.activeRunId === prevLatest.activeRunId &&
       next.runs.length === prevLatest.runs.length &&
       next.runs.every((r, i) => r === prevLatest.runs[i]);
@@ -765,7 +771,7 @@ export function useCloudRuns(
       await engine.unenroll(id, key);
       if (account.current !== id) return;
       owned.current.delete(key);
-      publish(latest.current.runs.filter(r => owned.current.has(r.id)));
+      publish(latest.current.runs.filter(r => owned.current.has(r.id)), true);
       notifyTabs(id);
     });
   }, [refresh, publish, notifyTabs]);
