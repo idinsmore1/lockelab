@@ -530,7 +530,10 @@ async function main() {
         await cdp.send("Emulation.clearDeviceMetricsOverride", {}, sessionId);
       }
       await evalPage(`document.querySelector('nav[aria-label="Workspace tabs"] button[title$="(E)"]').click()`);
-      await waitFor(bodyHas("Route 201"), "Returned to encounters");
+      await waitFor(
+        `${bodyHas("Route 201")} && !!document.querySelector("table tbody tr")`,
+        "Returned to encounters",
+      );
     });
 
     if (process.argv.includes("--cloud")) {
