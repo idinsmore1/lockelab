@@ -4,7 +4,8 @@ import { getBadgesEarned, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { buildDefaultHallOfFameTeam, DEFAULT_WINNING_RUN_EXPORT_OPTIONS, type WinningRunExportOptions } from "../data/winningRunExport";
 import type { GameBundle } from "../types/bundle";
-import { KNOWN_RULES, type HallOfFameMember, type HallOfFameRecord, type RunState } from "../types/run";
+import { formatRuleToken } from "../data/rulesets";
+import { type HallOfFameMember, type HallOfFameRecord, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
 import { TypeBadge } from "./TypeBadge";
@@ -123,7 +124,7 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {run.rules.slice(0, 5).map((ruleSlug) => (
                       <span key={ruleSlug} className="rounded-md border border-slate-200/90 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                        {KNOWN_RULES[ruleSlug]?.label ?? titleCaseSlug(ruleSlug)}
+                        {formatRuleToken(ruleSlug)?.label ?? titleCaseSlug(ruleSlug)}
                       </span>
                     ))}
                     {run.rules.length > 5 && (

@@ -224,7 +224,7 @@ export const ShortcutsWalkthrough: FC<ShortcutsWalkthroughProps> = ({
             <span className="text-xs text-slate-400">Interactive Tour</span>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleDismiss} className="text-xs text-slate-400 hover:text-slate-200 transition-colors underline underline-offset-2 cursor-pointer">
+            <button type="button" onClick={handleDismiss} className="text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
               Skip tour
             </button>
             <button type="button" onClick={handleDismiss} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors" title="Dismiss tour">

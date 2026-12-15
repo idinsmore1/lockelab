@@ -23,7 +23,7 @@ export function BackupNotice({ run, onOpen }: { run?: RunState; onOpen: () => vo
         type="button"
         aria-haspopup="dialog"
         onClick={onOpen}
-        className="cursor-pointer rounded-sm font-semibold text-indigo-700 underline underline-offset-2 focus-visible:outline-2"
+        className="cursor-pointer rounded-sm font-semibold text-indigo-700 hover:text-indigo-900 focus-visible:outline-2"
       >Runs &amp; Emulator Backups</button>.</span>
     </p>
   );

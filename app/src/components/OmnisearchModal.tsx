@@ -269,7 +269,7 @@ export function OmnisearchModal({
                           <button
                             type="button"
                             onClick={() => { setExpandedCategories((prev) => new Set(prev).add(group.category)); inputRef.current?.focus(); }}
-                            className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+                            className="min-h-[36px] sm:min-h-0 text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
                           >
                             {formatShowMoreLabel(group.category, group.hiddenCount)}
                           </button>

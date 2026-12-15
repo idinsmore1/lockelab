@@ -49,7 +49,14 @@ describe("Public legal pages", () => {
     expect(terms).toContain('href="/privacy"');
   });
 
-  it("keeps credits accessible in the tracker", () => {
+  it("keeps credits, privacy, and terms accessible in the legal modal", () => {
     expect(renderToStaticMarkup(<LegalModal onClose={() => {}} />)).toContain("Credits &amp; Ownership");
+    const privacyModal = renderToStaticMarkup(<LegalModal initialSection="privacy" onClose={() => {}} />);
+    expect(privacyModal).toContain("Privacy Policy");
+    expect(privacyModal).toContain("Sign-in is completely optional");
+    expect(privacyModal).toContain('href="/privacy"');
+    const termsModal = renderToStaticMarkup(<LegalModal initialSection="terms" onClose={() => {}} />);
+    expect(termsModal).toContain("Terms of Service");
+    expect(termsModal).toContain('href="/terms"');
   });
 });

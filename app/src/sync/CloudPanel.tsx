@@ -1260,7 +1260,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
                 <button
                   type="button"
                   onClick={() => setSelected(new Set(eligiblePromptRuns.map((r) => r.id)))}
-                  className="font-medium text-indigo-700 hover:underline cursor-pointer"
+                  className="font-medium text-indigo-700 hover:text-indigo-900 cursor-pointer"
                 >
                   Select all
                 </button>
@@ -1268,7 +1268,7 @@ function CloudPromptsBody({ cloud }: { cloud: CloudState }): ReactElement | null
                 <button
                   type="button"
                   onClick={() => setSelected(new Set())}
-                  className="font-medium text-slate-600 hover:underline cursor-pointer"
+                  className="font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   Deselect all
                 </button>

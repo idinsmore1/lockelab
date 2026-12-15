@@ -464,7 +464,7 @@ export function SaveImportModal({
       {pickerError && (
         <p role="alert" className="mb-3 text-sm text-amber-900">
           {pickerError}{" "}
-          <button type="button" className="font-semibold underline" onClick={() => fileInputRef.current?.click()}>
+          <button type="button" className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900" onClick={() => fileInputRef.current?.click()}>
             Import a copy
           </button>
         </p>

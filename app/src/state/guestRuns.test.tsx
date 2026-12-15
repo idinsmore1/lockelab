@@ -298,7 +298,7 @@ it("keeps the notice in the keyboard focus trap when no run is readable", async 
   expect(button("Dismiss").closest('[role="dialog"]')?.textContent).toContain("1 run");
   // happy-dom doesn't load the Tailwind "hidden" utility on the file picker.
   document.querySelector<HTMLInputElement>('input[type="file"]')!.style.display = "none";
-  button("Import JSON");
+  button("Credits");
   act(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true })); });
   expect(document.activeElement?.textContent).toBe("Download JSON");
 });

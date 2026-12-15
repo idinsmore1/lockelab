@@ -125,7 +125,7 @@ export function AccountDataControls({ verify }: { verify: (action: "delete" | "l
       <button type="button" className={button} disabled={disabled} onClick={() => void download(owner)}>
         <Download size={14} aria-hidden="true" /> Export synced runs
       </button>
-      {file && <a href={file.href} download={file.name} className="block font-semibold text-indigo-700 underline">Download JSON again</a>}
+      {file && <a href={file.href} download={file.name} className="block font-semibold text-indigo-700 hover:text-indigo-900">Download JSON again</a>}
       {cloud.providers.length > 0 && <div className="space-y-1 pt-2">
         <button type="button" className={button} disabled={disabled || cloud.status === "Pending" || cloud.status.startsWith("Local storage failed")}
           onClick={() => void logoutOthers(owner)}>Sign out other devices</button>
@@ -162,7 +162,7 @@ export function AccountDataControls({ verify }: { verify: (action: "delete" | "l
           </div>
         </div>
       ) : (
-        <button type="button" className="block min-h-10 cursor-pointer font-semibold text-red-700 hover:underline"
+        <button type="button" className="block min-h-10 cursor-pointer font-semibold text-red-700 hover:text-red-900"
           disabled={disabled} onClick={() => {
             if ((cloud.freshUntil ?? 0) <= Date.now() + 5000) verify("delete");
             else setConfirm(true);

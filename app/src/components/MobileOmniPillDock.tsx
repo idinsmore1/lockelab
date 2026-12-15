@@ -146,7 +146,7 @@ export function MobileOmniPillDock({
   return (
     <nav
       aria-label="Mobile navigation dock"
-      className="ce-chrome-bottom ce-chrome-no-select pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[var(--ce-bg)] via-[var(--ce-bg)]/90 to-transparent px-3 pt-5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:hidden"
+      className="ce-chrome-bottom ce-chrome-no-select pointer-events-none fixed inset-x-0 bottom-[calc(1.875rem+env(safe-area-inset-bottom))] z-30 bg-gradient-to-t from-[var(--ce-bg)] via-[var(--ce-bg)]/90 to-transparent px-3 pt-5 pb-2 md:hidden"
     >
       <div className="pointer-events-auto mx-auto flex max-w-lg flex-col items-center gap-1.5">
         {/* Live Spatial Segment Indicator Strip */}

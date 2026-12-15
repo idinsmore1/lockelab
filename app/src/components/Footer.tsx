@@ -1,12 +1,18 @@
-import type { ReactElement } from "react";
+import type { MouseEvent, ReactElement } from "react";
 import { GITHUB_REPO_URL, KOFI_URL } from "../data/feedback";
+import type { LegalSection } from "./LegalModal";
 
 export interface FooterProps {
-  onOpenLegal: () => void;
+  onOpenLegal: (section?: LegalSection) => void;
+  className?: string;
 }
 
 const LINK_CLS =
-  "inline-flex items-center gap-1 font-medium text-slate-600 underline-offset-2 transition hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+  "inline-flex items-center gap-1 font-medium text-slate-600 transition hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+
+function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+}
 
 function GitHubIcon(): ReactElement {
   return (
@@ -16,55 +22,63 @@ function GitHubIcon(): ReactElement {
   );
 }
 
-export function Footer({ onOpenLegal }: FooterProps): ReactElement {
+export function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
   return (
-    <footer className="border-t border-slate-200/90 bg-white/95 pb-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] text-slate-500 backdrop-blur-md md:sticky md:bottom-0 md:z-20 md:pb-0">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-3 py-2 text-[10px] leading-snug sm:gap-1 sm:px-6 sm:py-2.5 sm:text-[11px]">
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1 text-slate-500">
-          <div className="flex items-center justify-between gap-2 sm:justify-start">
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLS}>
-              <GitHubIcon />
-              <span>Maintained by idinsmore1</span>
-            </a>
-            <a
-              href={KOFI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center rounded transition opacity-90 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              aria-label="Support me on Ko-fi"
-            >
-              <img
-                src="/kofi-button.svg"
-                alt="Support me on Ko-fi"
-                className="h-5 w-auto"
-              />
-            </a>
-          </div>
-          <div className="flex items-center justify-between gap-x-2 sm:justify-end">
-            <span>© 2026 LockeLab</span>
-            <div className="flex items-center gap-x-2">
-              <span aria-hidden="true" className="hidden text-slate-300 sm:inline">·</span>
-              <LegalLinks />
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <button type="button" onClick={onOpenLegal} className={`${LINK_CLS} cursor-pointer`}>Credits</button>
-            </div>
-          </div>
+    <footer
+      className={
+        className ??
+        "fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] text-slate-500 backdrop-blur-md md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:pb-0"
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 text-[10px] leading-tight sm:px-5 sm:py-2 md:flex-nowrap md:gap-4 md:text-[11px]">
+        <div className="order-1 flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLS}>
+            <GitHubIcon />
+            <span><span className="hidden sm:inline">Maintained by </span>idinsmore1</span>
+          </a>
+          <a
+            href={KOFI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center rounded transition opacity-90 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            aria-label="Support me on Ko-fi"
+          >
+            <img
+              src="/kofi-button.svg"
+              alt="Support me on Ko-fi"
+              className="h-4 w-auto sm:h-5"
+            />
+          </a>
         </div>
-        <p className="text-[10px] leading-snug text-slate-400">
-          Unofficial fan project, not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.
-          Pokémon images &amp; names © 1995–2026 Nintendo / Creatures Inc. / GAME FREAK inc. TM
+
+        <p className="hidden min-w-0 flex-1 text-center text-[9.5px] leading-[1.25] text-slate-400 xl:order-2 xl:block">
+          Unofficial fan project, not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.{" "}
+          <span className="2xl:whitespace-nowrap">Pokémon images &amp; names © 1995–2026 Nintendo / Creatures Inc. / GAME FREAK inc. TM</span>
         </p>
+
+        <div className="order-2 flex shrink-0 items-center gap-x-1.5 text-slate-500 sm:gap-x-2 md:order-3">
+          <span className="hidden md:inline">© 2026 LockeLab</span>
+          <span aria-hidden="true" className="hidden text-slate-300 md:inline">·</span>
+          <LegalLinks onOpenLegal={onOpenLegal} />
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <button type="button" onClick={() => onOpenLegal("credits")} className={`${LINK_CLS} cursor-pointer`}>Credits</button>
+        </div>
       </div>
     </footer>
   );
 }
 
-export function LegalLinks(): ReactElement {
+export function LegalLinks({ onOpenLegal }: { onOpenLegal?: (section: LegalSection) => void }): ReactElement {
+  const handleLegalClick = (section: LegalSection) => (event: MouseEvent<HTMLAnchorElement>): void => {
+    if (!onOpenLegal || !isPlainLeftClick(event)) return;
+    event.preventDefault();
+    onOpenLegal(section);
+  };
   return (
     <>
-      <a href="/privacy" target="_blank" rel="noopener" className={LINK_CLS}>Privacy</a>
+      <a href="/privacy" target="_blank" rel="noopener" onClick={handleLegalClick("privacy")} className={LINK_CLS}>Privacy</a>
       <span aria-hidden="true" className="text-slate-300">·</span>
-      <a href="/terms" target="_blank" rel="noopener" className={LINK_CLS}>Terms</a>
+      <a href="/terms" target="_blank" rel="noopener" onClick={handleLegalClick("terms")} className={LINK_CLS}>Terms</a>
     </>
   );
 }

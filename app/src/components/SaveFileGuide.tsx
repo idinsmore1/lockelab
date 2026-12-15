@@ -201,7 +201,7 @@ export function SaveFileGuide({
               aria-expanded={showMore}
               aria-controls={moreId}
               onClick={() => setShowMore((prev) => !prev)}
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 transition hover:text-indigo-700 hover:underline cursor-pointer ${FOCUS_RING}`}
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 transition hover:text-indigo-700 cursor-pointer ${FOCUS_RING}`}
             >
               <ChevronRight
                 className={`h-3 w-3 shrink-0 transition-transform ${showMore ? "rotate-90" : ""}`}
@@ -258,7 +258,7 @@ export function SaveFileGuide({
                     <button
                       type="button"
                       onClick={() => setSelectedEmulatorId(FALLBACK_EMULATOR_ID)}
-                      className={`font-semibold text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer ${FOCUS_RING}`}
+                      className={`font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer ${FOCUS_RING}`}
                     >
                       Using an unlisted emulator? View general save locations
                     </button>

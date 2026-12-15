@@ -267,7 +267,7 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                     {trainerLocation.isNavigable ? (
                       <button type="button" onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
-                        className={`cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}>
+                        className={`cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`}>
                         {trainerLocation.name}
                       </button>
                     ) : <span className="font-medium text-slate-600">{trainerLocation.name}</span>}

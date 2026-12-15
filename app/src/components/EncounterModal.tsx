@@ -226,8 +226,8 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {outcome !== "caught" && <button type="button" onClick={() => setPokemonSlug(null)} className="text-xs font-medium text-slate-500 hover:text-slate-700 hover:underline cursor-pointer">Clear</button>}
-                <button type="button" onClick={() => { setPokemonSlug(null); setDropdownOpen(true); }} className="text-xs font-medium text-indigo-700 hover:text-indigo-900 hover:underline cursor-pointer">Change</button>
+                {outcome !== "caught" && <button type="button" onClick={() => setPokemonSlug(null)} className="text-xs font-medium text-slate-500 hover:text-slate-700 cursor-pointer">Clear</button>}
+                <button type="button" onClick={() => { setPokemonSlug(null); setDropdownOpen(true); }} className="text-xs font-medium text-indigo-700 hover:text-indigo-900 cursor-pointer">Change</button>
               </div>
             </div>
           )}
