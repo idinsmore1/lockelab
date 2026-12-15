@@ -1,26 +1,22 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Check, ChevronDown, Pencil, ShieldCheck } from "lucide-react";
+import {
+  applyRulesetPreset,
+  countCoreRules,
+  formatRuleToken,
+  getRunRulesetSummary,
+  isTypeRestrictionToken,
+  parseRunTypeRestriction,
+  RULESET_PRESETS,
+} from "../data/rulesets";
 import { KNOWN_RULES } from "../types/run";
+import { TypeBadge } from "./TypeBadge";
 import { FOCUS_RING } from "./ui";
 
 export interface RunRulesBadgeProps {
   rules: string[];
   isCompact?: boolean;
   onUpdateRules?: (rules: string[]) => void;
-}
-
-const STANDARD_PRESET = ["first-encounter", "dupes-clause", "nicknames"];
-const HARDCORE_PRESET = ["first-encounter", "dupes-clause", "level-caps", "nicknames", "set-mode", "no-items-in-battle"];
-
-function getRulesSummaryLabel(rules: string[]): string {
-  const count = rules.length;
-  if (count === 0) return "No rules";
-  const countText = `${count} ${count === 1 ? "rule" : "rules"}`;
-  const hasHardcoreCore =
-    rules.includes("level-caps") && rules.includes("set-mode") && rules.includes("no-items-in-battle");
-  if (hasHardcoreCore) return `Hardcore · ${countText}`;
-  if (rules.includes("first-encounter")) return `Nuzlocke · ${countText}`;
-  return countText;
 }
 
 export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRulesBadgeProps): ReactElement | null {
@@ -68,8 +64,10 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
   };
 
   const knownRuleIds = Object.keys(KNOWN_RULES);
-  const customRuleIds = draftRules.filter((id) => !(id in KNOWN_RULES));
+  const customRuleIds = draftRules.filter((id) => !(id in KNOWN_RULES) && !isTypeRestrictionToken(id));
   const editableRuleIds = [...knownRuleIds, ...customRuleIds];
+  const typeRestriction = parseRunTypeRestriction(rules);
+  const displayCoreRules = rules.filter((id) => !isTypeRestrictionToken(id));
 
   return (
     <div ref={containerRef} className="relative inline-flex">
@@ -90,7 +88,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         } ${isCompact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} ${FOCUS_RING}`}
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
-        <span>{getRulesSummaryLabel(rules)}</span>
+        <span>{getRunRulesetSummary(rules)}</span>
         <ChevronDown
           className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
@@ -108,28 +106,24 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
               {isEditing ? "Edit Run Rules" : "Active Run Rules"}
             </span>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
-              {isEditing ? draftRules.length : rules.length}
+              {countCoreRules(isEditing ? draftRules : rules)}
             </span>
           </div>
 
           {isEditing ? (
             <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-medium text-slate-500">Presets:</span>
-                <button
-                  type="button"
-                  onClick={() => setDraftRules([...STANDARD_PRESET])}
-                  className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Standard
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDraftRules([...HARDCORE_PRESET])}
-                  className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  Hardcore
-                </button>
+                {RULESET_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => setDraftRules((prev) => applyRulesetPreset(prev, preset.id))}
+                    className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
 
               <div className="max-h-64 space-y-1 overflow-y-auto overscroll-contain pr-1">
@@ -181,12 +175,29 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
             </div>
           ) : (
             <>
-              {rules.length === 0 ? (
+              {typeRestriction.mode !== "none" && (
+                <div className="mb-2.5 rounded-lg border border-indigo-100 bg-indigo-50/50 p-2 text-xs">
+                  <div className="font-semibold text-indigo-900">
+                    {typeRestriction.mode === "monolocke" ? "Monolocke" : "Apocalocke"}
+                  </div>
+                  {typeRestriction.types.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {typeRestriction.types.map((t) => (
+                        <TypeBadge key={t} type={t} size="xs" />
+                      ))}
+                    </div>
+                  )}
+                  {typeRestriction.allowFutureEvos && (
+                    <p className="mt-1 text-[11px] text-indigo-700">Pre-evolutions that evolve into an allowed type count.</p>
+                  )}
+                </div>
+              )}
+              {displayCoreRules.length === 0 && typeRestriction.mode === "none" ? (
                 <p className="py-1 text-xs text-slate-500">No rules enabled for this run.</p>
               ) : (
                 <ul className="space-y-1.5">
-                  {rules.map((ruleId) => {
-                    const info = KNOWN_RULES[ruleId];
+                  {displayCoreRules.map((ruleId) => {
+                    const info = formatRuleToken(ruleId);
                     return (
                       <li key={ruleId} className="flex items-start gap-2 text-xs">
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />

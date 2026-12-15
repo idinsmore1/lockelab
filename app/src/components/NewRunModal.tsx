@@ -2,7 +2,7 @@ import { Footer } from "./Footer";
 import type { LegalSection } from "./LegalModal";
 import { useOverlayHistory } from "../hooks/useOverlayHistory";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
-import { Check, Download, Upload } from "lucide-react";
+import { Check, ChevronDown, Dices, Download, Upload } from "lucide-react";
 import {
   filterSyncEligibleCatalog,
   formatGameDisplayName,
@@ -11,6 +11,21 @@ import {
   suggestNextRunName,
 } from "../data/catalog";
 import { titleCaseSlug } from "../data/format";
+import {
+  APOCALOCKE_DISASTERS,
+  applyRulesetPreset,
+  applyTypeRestrictionToRules,
+  countCoreRules,
+  detectRulesetPreset,
+  EGG_HATCH_RULE_ID,
+  formatPokemonTypeName,
+  getPresetLabel,
+  parseRunTypeRestriction,
+  pickRandomTypes,
+  POKEMON_TYPE_IDS,
+  RULESET_PRESETS,
+  type TypeRestrictionMode,
+} from "../data/rulesets";
 import { getGameLogoUrl } from "../data/sprites";
 import { AccountDrawer } from "../sync/AccountDrawer";
 import { useCloud } from "../sync/context";
@@ -18,6 +33,7 @@ import { NewRunCloudAccess } from "../sync/CloudPanel";
 import type { GameCatalogEntry } from "../types/bundle";
 import { getRunAttemptNumber, KNOWN_RULES, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
+import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { FOCUS_RING, INPUT_CLASS } from "./ui";
 
 export interface NewRunPreset {
@@ -95,6 +111,7 @@ export function NewRunModal({
   const [attemptNumber, setAttemptNumber] = useState<number>(() => suggestAttemptNumber(defaultInitialGame?.id, existingRuns));
   const [hasEditedName, setHasEditedName] = useState<boolean>(false);
   const [selectedRules, setSelectedRules] = useState<string[]>(() => DEFAULT_RUN_RULES);
+  const [showCustomRules, setShowCustomRules] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const genTabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
@@ -114,8 +131,62 @@ export function NewRunModal({
     setRunName(defaultGame ? suggestRunName(defaultGame, existingRuns) : "New run");
     setAttemptNumber(initialPreset?.attemptNumber ?? suggestAttemptNumber(defaultGame?.id, existingRuns));
     setHasEditedName(false);
-    setSelectedRules(initialPreset ? [...initialPreset.rules] : DEFAULT_RUN_RULES);
+    const nextRules = initialPreset ? [...initialPreset.rules] : DEFAULT_RUN_RULES;
+    setSelectedRules(nextRules);
+    setShowCustomRules(detectRulesetPreset(nextRules) === "custom");
   }, [isOpen, eligibleCatalog, generationGroups, initialPreset]);
+
+  const activePreset = useMemo(() => detectRulesetPreset(selectedRules), [selectedRules]);
+  const typeRestriction = useMemo(() => parseRunTypeRestriction(selectedRules), [selectedRules]);
+  const coreRuleCount = useMemo(() => countCoreRules(selectedRules), [selectedRules]);
+
+  const handleSetTypeMode = (mode: TypeRestrictionMode): void => {
+    if (mode === "none") {
+      setSelectedRules((prev) => applyTypeRestrictionToRules(prev, { mode: "none", types: [], allowFutureEvos: false }));
+      return;
+    }
+    if (mode === "monolocke") {
+      const nextTypes = typeRestriction.types.length > 0 ? [typeRestriction.types[0]] : ["water"];
+      const allowEvos = typeRestriction.mode === "none" ? true : typeRestriction.allowFutureEvos;
+      setSelectedRules((prev) => applyTypeRestrictionToRules(prev, { mode: "monolocke", types: nextTypes, allowFutureEvos: allowEvos }));
+      return;
+    }
+    const nextTypes = typeRestriction.types.length >= 2 ? typeRestriction.types : [...APOCALOCKE_DISASTERS[0].types];
+    const allowEvos = typeRestriction.mode === "none" ? true : typeRestriction.allowFutureEvos;
+    setSelectedRules((prev) => applyTypeRestrictionToRules(prev, { mode: "apocalocke", types: nextTypes, allowFutureEvos: allowEvos }));
+  };
+
+  const handleToggleType = (typeId: string): void => {
+    if (typeRestriction.mode === "monolocke") {
+      setSelectedRules((prev) =>
+        applyTypeRestrictionToRules(prev, { ...typeRestriction, types: [typeId] }),
+      );
+      return;
+    }
+    const exists = typeRestriction.types.includes(typeId);
+    const nextTypes = exists
+      ? typeRestriction.types.filter((t) => t !== typeId)
+      : [...typeRestriction.types, typeId];
+    setSelectedRules((prev) =>
+      applyTypeRestrictionToRules(prev, { mode: "apocalocke", types: nextTypes, allowFutureEvos: typeRestriction.allowFutureEvos }),
+    );
+  };
+
+  const handleApplyDisaster = (types: readonly string[]): void => {
+    setSelectedRules((prev) =>
+      applyTypeRestrictionToRules(prev, {
+        mode: "apocalocke",
+        types: [...types],
+        allowFutureEvos: typeRestriction.mode === "none" ? true : typeRestriction.allowFutureEvos,
+      }),
+    );
+  };
+
+  const handleToggleAllowFutureEvos = (): void => {
+    setSelectedRules((prev) =>
+      applyTypeRestrictionToRules(prev, { ...typeRestriction, allowFutureEvos: !typeRestriction.allowFutureEvos }),
+    );
+  };
 
   const activeGroup = generationGroups.find((g) => g.generation === activeGeneration) ?? generationGroups[0] ?? null;
   const selectedGame = eligibleCatalogById.get(selectedGameId) ?? defaultInitialGame;
@@ -272,7 +343,7 @@ export function NewRunModal({
             <button
               type="button"
               onClick={initialPreset.archivedNotice.onViewArchivedSummary}
-              className={`cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-semibold text-emerald-800 hover:underline ${FOCUS_RING}`}
+              className={`cursor-pointer rounded-lg px-2 py-1.5 text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 ${FOCUS_RING}`}
             >
               View Summary
             </button>
@@ -289,7 +360,7 @@ export function NewRunModal({
               {import.meta.env.VITE_BACKUPS_ENABLED === "true" && " Optional emulator backups share 2 MiB per account."}
             </p>
           )}
-          {cloud?.accountId && <button type="button" className="mx-4 min-h-10 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setManage(true)}>Manage account</button>}
+          {cloud?.accountId && <button type="button" className="mx-4 min-h-10 cursor-pointer text-xs font-semibold text-indigo-700 hover:text-indigo-900" onClick={() => setManage(true)}>Manage account</button>}
         </>
       )}
       <form id="new-run-form" onSubmit={handleSubmit} className="space-y-5 px-4 py-4 sm:px-6 sm:py-5">
@@ -421,8 +492,213 @@ export function NewRunModal({
           </div>
         </div>
 
-        {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
-        {renderRuleSection("Run rules", "Locked once the run starts.", "sm:grid-cols-2 lg:grid-cols-3", (id) => !LEVEL_CAP_RULE_IDS.has(id))}
+        {/* Ruleset Presets */}
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-700">Ruleset preset</span>
+            <span className="text-[11px] text-slate-400">
+              {coreRuleCount} {coreRuleCount === 1 ? "rule" : "rules"} active
+            </span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {RULESET_PRESETS.map((preset) => {
+              const isActive = activePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setSelectedRules((prev) => applyRulesetPreset(prev, preset.id))}
+                  className={`cursor-pointer rounded-xl border p-2.5 text-left transition ${FOCUS_RING} ${
+                    isActive
+                      ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600/20"
+                      : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-slate-900">{preset.label}</span>
+                    {isActive && (
+                      <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                  </div>
+                  <span className="mt-0.5 block truncate text-[11px] text-slate-500">{preset.shortDescription}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Type Restriction (Any / Monolocke / Apocalocke) */}
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-700">Type restriction</span>
+            <div role="radiogroup" aria-label="Type restriction mode" className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              {(
+                [
+                  { id: "none", label: "Any type" },
+                  { id: "monolocke", label: "Monolocke" },
+                  { id: "apocalocke", label: "Apocalocke" },
+                ] as const
+              ).map((opt) => {
+                const active = typeRestriction.mode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleSetTypeMode(opt.id)}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition ${FOCUS_RING} ${
+                      active ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {typeRestriction.mode !== "none" && (
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              {typeRestriction.mode === "monolocke" ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-700">Pick 1 type for your Monolocke</span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleType(pickRandomTypes(1)[0])}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 ${FOCUS_RING}`}
+                  >
+                    <Dices className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                    <span>Random type</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {APOCALOCKE_DISASTERS.map((disaster) => (
+                    <button
+                      key={disaster.id}
+                      type="button"
+                      onClick={() => handleApplyDisaster(disaster.types)}
+                      className={`cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+                    >
+                      {disaster.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => handleApplyDisaster(pickRandomTypes(5))}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+                  >
+                    <Dices className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                    <span>Random 5</span>
+                  </button>
+                  {typeRestriction.types.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedRules((prev) =>
+                          applyTypeRestrictionToRules(prev, { ...typeRestriction, types: [] }),
+                        )
+                      }
+                      className="ml-auto cursor-pointer text-[11px] font-medium text-slate-500 hover:text-slate-800"
+                    >
+                      Clear ({typeRestriction.types.length})
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+                {POKEMON_TYPE_IDS.map((typeId) => {
+                  const active = typeRestriction.types.includes(typeId);
+                  const isElectric = typeId === "electric";
+                  const bg = POKEMONDB_TYPE_COLORS[typeId];
+                  return (
+                    <button
+                      key={typeId}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleToggleType(typeId)}
+                      style={
+                        active
+                          ? {
+                              backgroundColor: bg,
+                              borderColor: bg,
+                              color: isElectric ? "#0f172a" : "#ffffff",
+                              ...(isElectric ? {} : { textShadow: "0 1px 2px rgba(0, 0, 0, 0.35)" }),
+                            }
+                          : undefined
+                      }
+                      className={`cursor-pointer rounded-lg border px-2 py-1 text-center text-[11px] font-semibold transition ${FOCUS_RING} ${
+                        active
+                          ? "shadow-xs ring-2 ring-indigo-600/20"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                      }`}
+                    >
+                      {formatPokemonTypeName(typeId)}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-[11px] text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={typeRestriction.allowFutureEvos}
+                  onChange={handleToggleAllowFutureEvos}
+                  className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+                />
+                <span>Allow pre-evolutions that gain an allowed type upon evolving</span>
+              </label>
+            </div>
+          )}
+        </div>
+
+        {/* Optional Egg Hatch Flag + Collapsible Individual Rules */}
+        <div className="space-y-2.5">
+          <label
+            className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs transition ${
+              selectedRules.includes(EGG_HATCH_RULE_ID)
+                ? "border-indigo-200 bg-indigo-50/50"
+                : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+            }`}
+          >
+            <span className="min-w-0">
+              <span className="font-semibold text-slate-900">{KNOWN_RULES[EGG_HATCH_RULE_ID].label}</span>
+              <span className="ml-1.5 text-[11px] text-slate-500">Optional · keeps your preset</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={selectedRules.includes(EGG_HATCH_RULE_ID)}
+              onChange={() => handleToggleRule(EGG_HATCH_RULE_ID)}
+              className="h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
+            />
+          </label>
+
+          <div className="overflow-hidden rounded-xl border border-slate-200">
+            <button
+              type="button"
+              aria-expanded={showCustomRules}
+              onClick={() => setShowCustomRules((prev) => !prev)}
+              className={`flex w-full cursor-pointer items-center justify-between bg-slate-50/70 px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100/70 ${FOCUS_RING}`}
+            >
+              <span>Customize individual rules ({getPresetLabel(activePreset)})</span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-500 transition-transform ${showCustomRules ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+            {showCustomRules && (
+              <div className="space-y-4 border-t border-slate-200 bg-white p-3.5">
+                {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
+                {renderRuleSection("Run rules", "Editable later from the header.", "sm:grid-cols-2", (id) => !LEVEL_CAP_RULE_IDS.has(id) && id !== EGG_HATCH_RULE_ID)}
+              </div>
+            )}
+          </div>
+        </div>
       </form>
     </ModalShell>
   );

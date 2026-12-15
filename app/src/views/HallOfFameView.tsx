@@ -43,7 +43,8 @@ import { inspectBackup, transfer } from "../sync/backupSession";
 import { useCloud } from "../sync/context";
 import { backupsEnabled, cancelBackup } from "../sync/pendingBackup";
 import type { GameBundle } from "../types/bundle";
-import { getRunAttemptNumber, KNOWN_RULES, type RunState, type TabKind } from "../types/run";
+import { formatRuleToken } from "../data/rulesets";
+import { getRunAttemptNumber, type RunState, type TabKind } from "../types/run";
 
 export interface HallOfFameViewProps {
   bundle: GameBundle;
@@ -553,7 +554,7 @@ function HallOfFameViewImpl({
                         key={slug}
                         className="rounded-md border border-slate-200 bg-white/85 px-2 py-0.5 text-[11px] font-medium text-slate-600"
                       >
-                        {KNOWN_RULES[slug]?.label ?? titleCaseSlug(slug)}
+                        {formatRuleToken(slug)?.label ?? titleCaseSlug(slug)}
                       </span>
                     ))}
                   </div>
@@ -738,7 +739,7 @@ function HallOfFameViewImpl({
                         <button
                           type="button"
                           onClick={() => onOpenTab("trainer", ended.trainerId!, ended.trainerName!)}
-                          className={`cursor-pointer truncate hover:underline ${FOCUS_RING}`}
+                          className={`cursor-pointer truncate hover:text-indigo-700 ${FOCUS_RING}`}
                         >
                           {ended.trainerName}
                         </button>
