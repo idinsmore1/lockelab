@@ -1,15 +1,25 @@
-import { useEffect, useState, type ReactElement, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type ReactElement, type SyntheticEvent } from "react";
 import { getPokemonBoxIconUrls, getPokemonSpriteUrls, type PokemonSpriteUrls } from "../data/sprites";
 import type { GameMeta, PokemonEntry } from "../types/bundle";
 
 type SpriteStage = "primary" | "fallback" | "error";
 
 function useSpriteStage(urls: PokemonSpriteUrls, resetKey: string): [SpriteStage, () => void] {
-  const [stage, setStage] = useState<SpriteStage>("primary");
-  useEffect(() => { setStage("primary"); }, [resetKey]);
+  const [state, setState] = useState<{ key: string; stage: SpriteStage }>({
+    key: resetKey,
+    stage: "primary",
+  });
+  const stage: SpriteStage = state.key === resetKey ? state.stage : "primary";
+
   const onError = (): void => {
-    setStage((prev) => (prev === "primary" && urls.fallback && urls.fallback !== urls.primary ? "fallback" : "error"));
+    setState((prev) => {
+      const current = prev.key === resetKey ? prev.stage : "primary";
+      const next: SpriteStage =
+        current === "primary" && urls.fallback && urls.fallback !== urls.primary ? "fallback" : "error";
+      return { key: resetKey, stage: next };
+    });
   };
+
   return [stage, onError];
 }
 
@@ -27,6 +37,108 @@ export interface TrimmedSpriteResult {
 
 const trimmedBoxIconCache = new Map<string, string>();
 const trimmedBattleSpriteCache = new Map<string, TrimmedSpriteResult>();
+
+let sharedReadCanvas: HTMLCanvasElement | null = null;
+let sharedReadCtx: CanvasRenderingContext2D | null = null;
+let sharedOutCanvas: HTMLCanvasElement | null = null;
+let sharedOutCtx: CanvasRenderingContext2D | null = null;
+
+function getSharedReadCanvas(w: number, h: number): CanvasRenderingContext2D | null {
+  if (typeof document === "undefined") return null;
+  if (!sharedReadCanvas) {
+    sharedReadCanvas = document.createElement("canvas");
+    sharedReadCtx = sharedReadCanvas.getContext("2d", { willReadFrequently: true });
+  }
+  if (!sharedReadCtx) return null;
+  if (sharedReadCanvas.width !== w) sharedReadCanvas.width = w;
+  if (sharedReadCanvas.height !== h) sharedReadCanvas.height = h;
+  sharedReadCtx.clearRect(0, 0, w, h);
+  return sharedReadCtx;
+}
+
+function getSharedOutCanvas(w: number, h: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+  if (typeof document === "undefined") return null;
+  if (!sharedOutCanvas) {
+    sharedOutCanvas = document.createElement("canvas");
+    sharedOutCtx = sharedOutCanvas.getContext("2d");
+  }
+  if (!sharedOutCtx) return null;
+  if (sharedOutCanvas.width !== w) sharedOutCanvas.width = w;
+  if (sharedOutCanvas.height !== h) sharedOutCanvas.height = h;
+  sharedOutCtx.clearRect(0, 0, w, h);
+  return { canvas: sharedOutCanvas, ctx: sharedOutCtx };
+}
+
+interface TrimJob {
+  img: HTMLImageElement;
+  compute: (img: HTMLImageElement) => unknown;
+  callbacks: Set<(result: unknown) => void>;
+}
+
+const MAX_TRIMS_PER_FRAME = 4;
+const inFlightTrims = new Map<string, TrimJob>();
+const trimQueue: string[] = [];
+let trimRafScheduled = false;
+
+function scheduleTrimDrain(): void {
+  if (trimRafScheduled || trimQueue.length === 0) return;
+  trimRafScheduled = true;
+  const run = (): void => {
+    trimRafScheduled = false;
+    let processed = 0;
+    while (processed < MAX_TRIMS_PER_FRAME && trimQueue.length > 0) {
+      const key = trimQueue.shift()!;
+      const job = inFlightTrims.get(key);
+      if (!job) continue;
+      inFlightTrims.delete(key);
+      if (job.callbacks.size === 0) continue;
+      const result = job.compute(job.img);
+      processed += 1;
+      for (const cb of Array.from(job.callbacks)) {
+        cb(result);
+      }
+    }
+    if (trimQueue.length > 0) {
+      scheduleTrimDrain();
+    }
+  };
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(run);
+  } else {
+    setTimeout(run, 0);
+  }
+}
+
+/**
+ * Deduplicates in-flight sprite trim requests by `cacheKey` and budgets canvas
+ * readback (`getImageData` + `toDataURL`) to at most 4 sprites per animation frame.
+ */
+export function enqueueSpriteTrim<T>(
+  cacheKey: string,
+  img: HTMLImageElement,
+  compute: (img: HTMLImageElement) => T,
+  onDone: (result: T) => void,
+): () => void {
+  const typedCb = onDone as (result: unknown) => void;
+  const existing = inFlightTrims.get(cacheKey);
+  if (existing) {
+    existing.callbacks.add(typedCb);
+    return () => {
+      existing.callbacks.delete(typedCb);
+    };
+  }
+  const job: TrimJob = {
+    img,
+    compute,
+    callbacks: new Set([typedCb]),
+  };
+  inFlightTrims.set(cacheKey, job);
+  trimQueue.push(cacheKey);
+  scheduleTrimDrain();
+  return () => {
+    job.callbacks.delete(typedCb);
+  };
+}
 
 export function trimAndCenterSquareSprite(img: HTMLImageElement, minRatio = 0.62): TrimmedSpriteResult | null {
   try {
@@ -46,12 +158,9 @@ function findOpaqueBounds(
 ): { minX: number; minY: number; cropW: number; cropH: number; w: number; h: number } | null {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (w <= 0 || h <= 0 || typeof document === "undefined") return null;
+  if (w <= 0 || h <= 0) return null;
 
-  const readCanvas = document.createElement("canvas");
-  readCanvas.width = w;
-  readCanvas.height = h;
-  const readCtx = readCanvas.getContext("2d", { willReadFrequently: true });
+  const readCtx = getSharedReadCanvas(w, h);
   if (!readCtx) return null;
 
   readCtx.drawImage(img, 0, 0);
@@ -82,17 +191,24 @@ function drawCenteredCrop(
   targetW: number,
   targetH: number,
 ): string | null {
-  const outCanvas = document.createElement("canvas");
-  outCanvas.width = targetW;
-  outCanvas.height = targetH;
-  const outCtx = outCanvas.getContext("2d");
-  if (!outCtx) return null;
+  const out = getSharedOutCanvas(targetW, targetH);
+  if (!out) return null;
 
   const offsetX = Math.floor((targetW - bounds.cropW) / 2);
   const offsetY = Math.floor((targetH - bounds.cropH) / 2);
-  outCtx.imageSmoothingEnabled = false;
-  outCtx.drawImage(img, bounds.minX, bounds.minY, bounds.cropW, bounds.cropH, offsetX, offsetY, bounds.cropW, bounds.cropH);
-  return outCanvas.toDataURL("image/png");
+  out.ctx.imageSmoothingEnabled = false;
+  out.ctx.drawImage(
+    img,
+    bounds.minX,
+    bounds.minY,
+    bounds.cropW,
+    bounds.cropH,
+    offsetX,
+    offsetY,
+    bounds.cropW,
+    bounds.cropH,
+  );
+  return out.canvas.toDataURL("image/png");
 }
 
 export interface PokemonSpriteProps {
@@ -106,11 +222,10 @@ export function PokemonSprite({ meta, pokemon, size = 48, className = "" }: Poke
   const urls = getPokemonSpriteUrls(meta, pokemon);
   const [stage, onError] = useSpriteStage(urls, `${pokemon.id}:${meta.id}`);
   const rawUrl = stage === "primary" ? urls.primary : urls.fallback;
-  const [trimmed, setTrimmed] = useState<TrimmedSpriteResult | null>(() => trimmedBattleSpriteCache.get(rawUrl) ?? null);
+  const [trimmedState, setTrimmedState] = useState<{ url: string; value: TrimmedSpriteResult } | null>(null);
+  const cancelTrimRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    setTrimmed(trimmedBattleSpriteCache.get(rawUrl) ?? null);
-  }, [rawUrl]);
+  useEffect(() => () => { cancelTrimRef.current?.(); }, []);
 
   if (stage === "error") {
     const fontSize = Math.max(10, Math.round(size * 0.3));
@@ -126,22 +241,37 @@ export function PokemonSprite({ meta, pokemon, size = 48, className = "" }: Poke
     );
   }
 
+  const cached = trimmedBattleSpriteCache.get(rawUrl) ?? null;
+  const trimmed = cached ?? (trimmedState?.url === rawUrl ? trimmedState.value : null);
   const displaySrc = trimmed?.src ?? rawUrl;
 
   const handleLoad = (e: SyntheticEvent<HTMLImageElement>): void => {
-    if (trimmedBattleSpriteCache.has(rawUrl)) {
-      const cached = trimmedBattleSpriteCache.get(rawUrl)!;
-      if (trimmed?.src !== cached.src) setTrimmed(cached);
+    if (displaySrc.startsWith("data:")) return;
+    const hit = trimmedBattleSpriteCache.get(rawUrl);
+    if (hit) {
+      if (trimmed?.src !== hit.src) setTrimmedState({ url: rawUrl, value: hit });
       return;
     }
     const img = e.currentTarget;
-    const result = trimAndCenterSquareSprite(img) ?? {
-      src: rawUrl,
-      width: img.naturalWidth || size,
-      height: img.naturalHeight || size,
-    };
-    trimmedBattleSpriteCache.set(rawUrl, result);
-    setTrimmed(result);
+    cancelTrimRef.current?.();
+    cancelTrimRef.current = enqueueSpriteTrim(
+      `battle:${rawUrl}`,
+      img,
+      (el) => {
+        const existing = trimmedBattleSpriteCache.get(rawUrl);
+        if (existing) return existing;
+        const result = trimAndCenterSquareSprite(el) ?? {
+          src: rawUrl,
+          width: el.naturalWidth || size,
+          height: el.naturalHeight || size,
+        };
+        trimmedBattleSpriteCache.set(rawUrl, result);
+        return result;
+      },
+      (result) => {
+        setTrimmedState({ url: rawUrl, value: result });
+      },
+    );
   };
 
   return (
@@ -156,6 +286,7 @@ export function PokemonSprite({ meta, pokemon, size = 48, className = "" }: Poke
       onLoad={handleLoad}
       onError={onError}
       loading="lazy"
+      decoding="async"
       className={`sprite-pixelated shrink-0 object-contain select-none ${className}`}
     />
   );
@@ -191,27 +322,42 @@ export function PokemonBoxIcon({ pokemon, className = "", fallback = null, showT
   const urls = getPokemonBoxIconUrls(pokemon);
   const [stage, onError] = useSpriteStage(urls, `${pokemon.id}:${pokemon.species_slug ?? ""}`);
   const rawUrl = stage === "primary" ? urls.primary : urls.fallback;
-  const [trimmedSrc, setTrimmedSrc] = useState<string | null>(() => trimmedBoxIconCache.get(rawUrl) ?? null);
+  const [trimmedState, setTrimmedState] = useState<{ url: string; src: string } | null>(null);
+  const cancelTrimRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    setTrimmedSrc(trimmedBoxIconCache.get(rawUrl) ?? null);
-  }, [rawUrl]);
+  useEffect(() => () => { cancelTrimRef.current?.(); }, []);
 
   if (stage === "error") return fallback;
 
   const hasCustomSize = /\b(?:h|w)-/.test(className);
   const sizeClass = hasCustomSize ? "" : "h-11 w-[52px] -my-1.5";
+  const cached = trimmedBoxIconCache.get(rawUrl) ?? null;
+  const trimmedSrc = cached ?? (trimmedState?.url === rawUrl ? trimmedState.src : null);
   const displaySrc = trimmedSrc ?? rawUrl;
 
   const handleLoad = (e: SyntheticEvent<HTMLImageElement>): void => {
-    if (trimmedBoxIconCache.has(rawUrl)) {
-      const cached = trimmedBoxIconCache.get(rawUrl)!;
-      if (trimmedSrc !== cached) setTrimmedSrc(cached);
+    if (displaySrc.startsWith("data:")) return;
+    const hit = trimmedBoxIconCache.get(rawUrl);
+    if (hit) {
+      if (trimmedSrc !== hit) setTrimmedState({ url: rawUrl, src: hit });
       return;
     }
-    const cropped = trimAndCenterBoxIcon(e.currentTarget) ?? rawUrl;
-    trimmedBoxIconCache.set(rawUrl, cropped);
-    setTrimmedSrc(cropped);
+    const img = e.currentTarget;
+    cancelTrimRef.current?.();
+    cancelTrimRef.current = enqueueSpriteTrim(
+      `box:${rawUrl}`,
+      img,
+      (el) => {
+        const existing = trimmedBoxIconCache.get(rawUrl);
+        if (existing) return existing;
+        const cropped = trimAndCenterBoxIcon(el) ?? rawUrl;
+        trimmedBoxIconCache.set(rawUrl, cropped);
+        return cropped;
+      },
+      (cropped) => {
+        setTrimmedState({ url: rawUrl, src: cropped });
+      },
+    );
   };
 
   return (
@@ -226,6 +372,7 @@ export function PokemonBoxIcon({ pokemon, className = "", fallback = null, showT
       onLoad={handleLoad}
       onError={onError}
       loading="lazy"
+      decoding="async"
       className={`sprite-pixelated shrink-0 object-contain object-center select-none ${sizeClass} ${className}`}
     />
   );

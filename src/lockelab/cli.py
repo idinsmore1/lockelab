@@ -8,7 +8,6 @@ from pathlib import Path
 
 from lockelab import builder as bld
 from lockelab.importers.kingler import import_kingler_file
-from lockelab.models.bundle import GameCatalogEntry
 from lockelab.pokeapi.extractor import _BATCH_LOADER
 from lockelab.pokeapi.loader import PokeApiCsvLoader
 from lockelab.toml_loader.merger import TomlInheritanceError, discover_game_ids
@@ -35,10 +34,7 @@ def _run_games(a: argparse.Namespace) -> int:
                   f"{len(b.locations)} locations, {len(b.trainers)} trainers "
                   f"-> {p} ({p.stat().st_size / 1024:.1f} KB)")
             if a.all:
-                entries.append(GameCatalogEntry(
-                    id=b.meta.id, name=b.meta.name, extends=b.meta.extends,
-                    generation=b.meta.generation, mechanics_generation=b.meta.mechanics_generation,
-                    region=b.meta.region, bundle_file=f"{b.meta.id}.json"))
+                entries.append(bld.catalog_entry_for(b))
         if is_b and a.all:
             print(f"Wrote catalog -> {bld.write_catalog(entries, od, pretty=a.pretty)}")
     finally:

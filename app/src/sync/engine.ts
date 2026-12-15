@@ -743,17 +743,17 @@ async function applyLocalEditsToEnrolledLocked(
     }
 
     const rawBase = bases.get(rawRun.id) ?? null;
+    if (rawBase !== null && deepEqual(rawBase, stored)) {
+      writeSnapshot(rec, cloned);
+      continue;
+    }
+
     const adoptedBase =
       rawBase === null ? null : requireValidRun(rawBase, `Base run '${rawRun.id}'`);
     if (adoptedBase !== null && adoptedBase.id !== rawRun.id) {
       throw new SyncValidationError(
         `Base run id mismatch: expected '${rawRun.id}', got '${adoptedBase.id}'.`,
       );
-    }
-
-    if (adoptedBase !== null && deepEqual(adoptedBase, stored)) {
-      writeSnapshot(rec, cloned);
-      continue;
     }
 
     const mergeRes = mergeRun(adoptedBase, cloned, stored);
@@ -1271,6 +1271,41 @@ async function pullAndMergeRun(
  * - Guards against stale writes with `localEditSeq`, `AbortSignal`, and `X-LockeLab-Account`.
  * - Returns updated actively enrolled runs ONLY, plus any conflicts and recoverable/purged deletions.
  */
+const COLD_PULL_CONCURRENCY = 3;
+
+type ColdPullOutcome =
+  | { ok: true; value: Awaited<ReturnType<typeof apiGetRun>> }
+  | { ok: false; error: unknown };
+
+async function prefetchColdRuns(
+  accountId: string,
+  ids: readonly string[],
+  signal?: AbortSignal,
+): Promise<Map<string, ColdPullOutcome>> {
+  const outcomes = new Map<string, ColdPullOutcome>();
+  let nextIdx = 0;
+  let stopped = false;
+  const worker = async (): Promise<void> => {
+    while (!stopped && !signal?.aborted) {
+      const idx = nextIdx;
+      if (idx >= ids.length) return;
+      nextIdx += 1;
+      const id = ids[idx];
+      try {
+        const value = await apiGetRun(accountId, id, signal);
+        outcomes.set(id, { ok: true, value });
+      } catch (error) {
+        outcomes.set(id, { ok: false, error });
+        stopped = true;
+        return;
+      }
+    }
+  };
+  const workers = Array.from({ length: Math.min(COLD_PULL_CONCURRENCY, ids.length) }, () => worker());
+  await Promise.all(workers);
+  return outcomes;
+}
+
 export async function syncRuns(
   accountId: string,
   runs: RunState[],
@@ -1278,15 +1313,30 @@ export async function syncRuns(
 ): Promise<SyncResult> {
   assertAccountId(accountId);
   throwIfAborted(signal);
-  const db = getDb();
+  const rawDb = getDb();
+  let dbMutated = false;
+  const db: SyncDb = {
+    get: (acc, id) => rawDb.get(acc, id),
+    getAllForAccount: (acc) => rawDb.getAllForAccount(acc),
+    put: (record) => { dbMutated = true; return rawDb.put(record); },
+    putMany: (records) => { if (records.length) dbMutated = true; return rawDb.putMany(records); },
+    delete: (acc, id) => { dbMutated = true; return rawDb.delete(acc, id); },
+    clearAccount: (acc) => { dbMutated = true; return rawDb.clearAccount(acc); },
+    close: () => rawDb.close(),
+  };
 
   return withAccountNetLock(accountId, signal, async () => {
     throwIfAborted(signal);
 
     // 1. Persist edits for currently enrolled runs only, and snapshot local DB state.
-    const { byId: localRecords } = await withAccountDbLock(accountId, signal, async () =>
-      applyLocalEditsToEnrolledLocked(db, accountId, runs),
-    );
+    const localRecords = await withAccountDbLock(accountId, signal, async () => {
+      if (runs.length === 0) {
+        return new Map((await db.getAllForAccount(accountId)).map((r) => [r.runId, r]));
+      }
+      return (await applyLocalEditsToEnrolledLocked(db, accountId, runs)).byId;
+    });
+    // `localRecords` already reflects Step 1; only mutations during reconciliation invalidate it.
+    dbMutated = false;
 
     const untrackedLocalById = new Map<string, RunState>();
     for (const r of runs) {
@@ -1304,6 +1354,13 @@ export async function syncRuns(
     const deletedConflictRunIds = new Set<string>();
 
     const allIds = Array.from(new Set([...remoteById.keys(), ...localRecords.keys()])).sort();
+    const coldPullIds = allIds.filter((id) => {
+      const remoteMeta = remoteById.get(id);
+      return !localRecords.has(id) && remoteMeta !== undefined && remoteMeta.deletedAt === null;
+    });
+    const coldPulls = coldPullIds.length > 1
+      ? await prefetchColdRuns(accountId, coldPullIds, signal)
+      : null;
 
     for (const id of allIds) {
       throwIfAborted(signal);
@@ -1346,7 +1403,14 @@ export async function syncRuns(
         }
 
         // Active remote run not yet on this device -> pull it!
-        const remoteRes = await apiGetRun(accountId, id, signal);
+        const prefetched = coldPulls?.get(id);
+        let remoteRes: Awaited<ReturnType<typeof apiGetRun>>;
+        if (prefetched) {
+          if (!prefetched.ok) throw prefetched.error;
+          remoteRes = prefetched.value;
+        } else {
+          remoteRes = await apiGetRun(accountId, id, signal);
+        }
         const untrackedLocal = untrackedLocalById.get(id);
 
         if (untrackedLocal) {
@@ -1895,20 +1959,25 @@ export async function syncRuns(
 
     // Deletions can conflict at the same revision as the last shared snapshot.
     // Remember the remote under review separately, including a purged remote.
-    const finalRecords = await withAccountDbLock(accountId, signal, async () => {
-      const records = await db.getAllForAccount(accountId);
-      const byId = new Map(conflicts.map(c => [c.runId, c]));
-      const changed: SyncedRunRecord[] = [];
-      for (const record of records) {
-        const conflict = byId.get(record.runId);
-        const revision = conflict ? conflict.remoteRevision ?? "missing" : null;
-        if ((record.conflictRemoteRevision ?? null) !== revision) {
-          changed.push({ ...record, conflictRemoteRevision: revision });
-        }
-      }
-      if (changed.length) await db.putMany(changed);
-      return records;
-    });
+    const needsConflictUpdate =
+      conflicts.length > 0 ||
+      Array.from(localRecords.values()).some((r) => (r.conflictRemoteRevision ?? null) !== null);
+    const finalRecords = !dbMutated && !needsConflictUpdate
+      ? Array.from(localRecords.values())
+      : await withAccountDbLock(accountId, signal, async () => {
+          const records = await db.getAllForAccount(accountId);
+          const byId = new Map(conflicts.map(c => [c.runId, c]));
+          const changed: SyncedRunRecord[] = [];
+          for (const record of records) {
+            const conflict = byId.get(record.runId);
+            const revision = conflict ? conflict.remoteRevision ?? "missing" : null;
+            if ((record.conflictRemoteRevision ?? null) !== revision) {
+              changed.push({ ...record, conflictRemoteRevision: revision });
+            }
+          }
+          if (changed.length) await db.putMany(changed);
+          return records;
+        });
     const updatedRuns = finalRecords
       .filter((r) => isActivelyEnrolled(r) && !deletedConflictRunIds.has(r.runId))
       .map((r) => deepClone(r.localSnapshot as RunState));

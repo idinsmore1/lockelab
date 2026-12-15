@@ -1,8 +1,8 @@
-import { useRef, type ReactElement, type TouchEvent as ReactTouchEvent } from "react";
-import { Calculator, FilePenLine, Layers, Search, X } from "lucide-react";
+import { memo, useRef, type ReactElement, type TouchEvent as ReactTouchEvent } from "react";
+import { Layers, Search, X } from "lucide-react";
 import { applyRubberBand, resolveAdjacentTab, type MobileSwipeDestination } from "../hooks/swipeMath";
 import { triggerLightHaptic } from "../utils/haptics";
-import { isPinnedTab, renderTabIcon } from "./tabIcons";
+import { isPinnedTab, renderDestinationIcon } from "./tabIcons";
 
 export interface MobileOmniPillDockProps {
   destinations: readonly MobileSwipeDestination[];
@@ -45,18 +45,12 @@ function getDotColorClass(group: "core" | "research" | "calc" | "editor"): strin
   }
 }
 
-function renderDestinationIcon(dest: MobileSwipeDestination, className = "h-3.5 w-3.5 shrink-0"): ReactElement {
-  if (dest.kind === "calc") return <Calculator className={className} aria-hidden="true" />;
-  if (dest.kind === "editor") return <FilePenLine className={className} aria-hidden="true" />;
-  return renderTabIcon(dest.tab.kind, className, dest.tab.label);
-}
-
 /**
  * Unified Safari/Arc-style floating bottom dock for mobile. Replaces stacked
  * bottom nav + tab pill with a single thumb-zone swipeable pill carousel,
  * spatial dot indicator strip, deck trigger, and Omnisearch button.
  */
-export function MobileOmniPillDock({
+export const MobileOmniPillDock = memo(function MobileOmniPillDock({
   destinations,
   activeDestinationId,
   onNavigate,
@@ -162,7 +156,7 @@ export function MobileOmniPillDock({
                 aria-selected={isActive}
                 aria-label={dest.label}
                 onClick={() => onNavigate(dest)}
-                className={`h-1.5 cursor-pointer rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
+                className={`h-1.5 cursor-pointer rounded-full transition-[width,background-color] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
                   isActive ? `w-5 ${getDotColorClass(group)}` : "w-1.5 bg-slate-300 hover:bg-slate-400"
                 }`}
               />
@@ -259,4 +253,4 @@ export function MobileOmniPillDock({
       </div>
     </nav>
   );
-}
+});

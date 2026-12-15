@@ -1,4 +1,4 @@
-import { countSetBits, isNonBlankRange, readBoxMeta } from "./crypto";
+import { countSetBits, isNonBlankRange, parsePlaytimeHms, readBoxMeta } from "./crypto";
 import { parseGen12List } from "./gen1";
 import { decodeGen12String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -67,9 +67,7 @@ export function parseGen2Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     const hours = view.getUint16(layout.playTimeOffset, false);
     const minutes = bytes[layout.playTimeOffset + 2];
     const seconds = bytes[layout.playTimeOffset + 3];
-    if (hours <= 999 && minutes < 60 && seconds < 60) {
-      playtimeSeconds = hours * 3600 + minutes * 60 + seconds;
-    }
+    playtimeSeconds = parsePlaytimeHms(hours, minutes, seconds, 999);
   }
 
   const isCrystal = layout.variant === "crystal";

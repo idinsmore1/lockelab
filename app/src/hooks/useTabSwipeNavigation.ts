@@ -4,6 +4,7 @@ import {
   applyRubberBand,
   classifySwipeAxis,
   isInEdgeDeadZone,
+  prefersReducedMotion,
   resolveAdjacentTab,
   shouldCommitTabSwipe,
   type MobileSwipeDestination,
@@ -102,6 +103,7 @@ export function useTabSwipeNavigation({
     let startTarget: EventTarget | null = null;
     let lastPreviewKey = "";
     let didHapticReady = false;
+    let cachedContainerWidth = 390;
     let cleanupTimer: number | null = null;
 
     const clearContentTransform = (animated: boolean): void => {
@@ -111,9 +113,10 @@ export function useTabSwipeNavigation({
         window.clearTimeout(cleanupTimer);
         cleanupTimer = null;
       }
-      if (!animated || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      if (!animated || prefersReducedMotion()) {
         content.style.transition = "";
         content.style.transform = "";
+        content.style.willChange = "";
         return;
       }
       content.style.transition = "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)";
@@ -122,6 +125,7 @@ export function useTabSwipeNavigation({
         cleanupTimer = null;
         content.style.transition = "";
         content.style.transform = "";
+        content.style.willChange = "";
       }, 210);
     };
 
@@ -134,12 +138,14 @@ export function useTabSwipeNavigation({
 
     const onTouchStart = (e: TouchEvent): void => {
       if (e.touches.length !== 1) return;
-      if (window.innerWidth >= maxViewportWidth) return;
+      const viewportWidth = window.innerWidth;
+      if (viewportWidth >= maxViewportWidth) return;
       if (destinationsRef.current.length <= 1) return;
       const touch = e.touches[0];
-      if (isInEdgeDeadZone(touch.clientX, window.innerWidth, 20)) return;
+      if (isInEdgeDeadZone(touch.clientX, viewportWidth, 20)) return;
       if (isInteractiveSwipeTarget(e.target)) return;
 
+      cachedContainerWidth = container.offsetWidth || viewportWidth || 390;
       startX = touch.clientX;
       startY = touch.clientY;
       lastX = touch.clientX;
@@ -179,6 +185,7 @@ export function useTabSwipeNavigation({
             window.clearTimeout(cleanupTimer);
             cleanupTimer = null;
           }
+          content.style.willChange = "transform";
           content.style.transition = "none";
         }
       }
@@ -197,7 +204,7 @@ export function useTabSwipeNavigation({
 
       if (e.cancelable) e.preventDefault();
 
-      const width = container.offsetWidth || window.innerWidth || 390;
+      const width = cachedContainerWidth;
       const content = contentRef?.current;
       if (content) {
         // True 1:1 follow when a neighbor exists (clamped cleanly to viewport width);
@@ -241,9 +248,8 @@ export function useTabSwipeNavigation({
 
       const direction: "prev" | "next" = currentDx > 0 ? "prev" : "next";
       const target = resolveAdjacentTab(destinationsRef.current, activeIdRef.current, direction);
-      const width = container.offsetWidth || window.innerWidth || 390;
       const shouldCommit =
-        !cancelled && Boolean(target) && shouldCommitTabSwipe(currentDx, velocityX, width);
+        !cancelled && Boolean(target) && shouldCommitTabSwipe(currentDx, velocityX, cachedContainerWidth);
 
       if (shouldCommit && target) {
         // Hand off directly to onSwitch while the page is still at currentVisualDx

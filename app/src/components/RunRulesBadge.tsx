@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useRef, useState, type ReactElement } from "react";
 import { Check, ChevronDown, Pencil, ShieldCheck } from "lucide-react";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import {
   applyRulesetPreset,
   countCoreRules,
@@ -25,27 +26,12 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
   const [draftRules, setDraftRules] = useState<string[]>(rules);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: MouseEvent): void => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false);
-        setIsEditing(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        setIsEditing(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+  const closePopover = useCallback(() => {
+    setOpen(false);
+    setIsEditing(false);
+  }, []);
+
+  usePopoverDismiss(open, containerRef, closePopover);
 
   if (rules.length === 0 && !onUpdateRules) return null;
 

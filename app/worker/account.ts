@@ -1,5 +1,5 @@
 import { deleteAccountBackupsBatch as defaultDeleteAccountBackupsBatch } from "./backup";
-import { errorResponse, jsonResponse, readBoundedJson } from "./http";
+import { buildClearAuthCookieHeaders, errorResponse, jsonResponse, readBoundedJson } from "./http";
 import {
   ACCOUNT_DELETION_TOMBSTONE_TTL_MS,
   type AccountDeleteResponse,
@@ -10,11 +10,6 @@ import {
   MAX_CONTROL_BODY_BYTES,
 } from "./types";
 import { validateAccountDeleteBody } from "./validate";
-
-const HTTPS_SESSION_COOKIE = "__Host-lockelab_session";
-const DEV_SESSION_COOKIE = "lockelab_session";
-const HTTPS_OAUTH_COOKIE = "__Host-lockelab_oauth";
-const DEV_OAUTH_COOKIE = "lockelab_oauth";
 
 const MAX_ROW_BATCH_SIZE = 100;
 const MAX_DELETE_ROUNDS = 10;
@@ -62,34 +57,6 @@ function clampRowBatchSize(batchSize?: number): number {
 
 function clampMaxRounds(maxRounds?: number): number {
   return Math.max(1, Math.min(Math.floor(maxRounds ?? DEFAULT_ACCOUNT_DELETE_MAX_ROUNDS), MAX_DELETE_ROUNDS));
-}
-
-function formatClearedCookie(name: string, isHttps: boolean): string {
-  const parts = [
-    `${name}=`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    "Max-Age=0",
-  ];
-  if (isHttps) {
-    parts.push("Secure");
-  }
-  return parts.join("; ");
-}
-
-function buildClearAuthCookieHeaders(requestUrl: URL): Headers {
-  const isHttps = requestUrl.protocol === "https:";
-  const headers = new Headers();
-  headers.append(
-    "Set-Cookie",
-    formatClearedCookie(isHttps ? HTTPS_SESSION_COOKIE : DEV_SESSION_COOKIE, isHttps),
-  );
-  headers.append(
-    "Set-Cookie",
-    formatClearedCookie(isHttps ? HTTPS_OAUTH_COOKIE : DEV_OAUTH_COOKIE, isHttps),
-  );
-  return headers;
 }
 
 /**

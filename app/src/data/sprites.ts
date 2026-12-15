@@ -196,7 +196,10 @@ export function getDualTrainerSpriteUrls(
   return pair ? [resolveNamedTrainerSpriteUrls(meta, pair[0]), resolveNamedTrainerSpriteUrls(meta, pair[1])] : null;
 }
 
-export function getTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
+const trainerSpriteCache = new WeakMap<TrainerMetaCtx, WeakMap<TrainerSpriteInput, PokemonSpriteUrls | null>>();
+const trainerOverworldCache = new WeakMap<TrainerMetaCtx, WeakMap<TrainerSpriteInput, PokemonSpriteUrls | null>>();
+
+function computeTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
   if (isFeaturedTrainer(trainer)) {
     const slug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
     return slug ? resolveNamedTrainerSpriteUrls(meta, slug) : null;
@@ -232,7 +235,19 @@ export function getTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSprit
   );
 }
 
-export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
+export function getTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
+  let byTrainer = trainerSpriteCache.get(meta);
+  if (byTrainer && byTrainer.has(trainer)) return byTrainer.get(trainer) ?? null;
+  const result = computeTrainerSpriteUrls(meta, trainer);
+  if (!byTrainer) {
+    byTrainer = new WeakMap<TrainerSpriteInput, PokemonSpriteUrls | null>();
+    trainerSpriteCache.set(meta, byTrainer);
+  }
+  byTrainer.set(trainer, result);
+  return result;
+}
+
+function computeTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
   const fallback = getTrainerSpriteUrls(meta, trainer)?.primary ?? null;
   const wrap = (primary: string | null): PokemonSpriteUrls | null =>
     primary ? { primary, fallback: fallback ?? primary } : fallback ? { primary: fallback, fallback } : null;
@@ -271,6 +286,18 @@ export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: Tra
     ? ""
     : toAlnumSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class).split(/\s+/)[0] ?? "");
   return wrap(pickGenderedClass(overworldKey, firstToken));
+}
+
+export function getTrainerOverworldSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
+  let byTrainer = trainerOverworldCache.get(meta);
+  if (byTrainer && byTrainer.has(trainer)) return byTrainer.get(trainer) ?? null;
+  const result = computeTrainerOverworldSpriteUrls(meta, trainer);
+  if (!byTrainer) {
+    byTrainer = new WeakMap<TrainerSpriteInput, PokemonSpriteUrls | null>();
+    trainerOverworldCache.set(meta, byTrainer);
+  }
+  byTrainer.set(trainer, result);
+  return result;
 }
 
 const spriteNumericId = (pokemon: { id: number; species_id?: number }): number =>

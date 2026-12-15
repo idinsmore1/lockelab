@@ -1,4 +1,4 @@
-import { countSetBits, crc16Ccitt, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
+import { countSetBits, crc16Ccitt, parsePlaytimeHms, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
 import { decodeGen5String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
@@ -109,10 +109,11 @@ export function parseGen5Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     (b, s) => readPk45Mon(bytes, 0x00400 + b * 0x1000 + s * 136, 5, false, { boxIndex: b, boxSlot: s }),
   );
 
-  const ptHours = view.getUint16(GEN5_TRAINER_BLOCK + 0x24, true);
-  const ptMinutes = view.getUint8(GEN5_TRAINER_BLOCK + 0x26);
-  const ptSeconds = view.getUint8(GEN5_TRAINER_BLOCK + 0x27);
-  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+  const playtimeSeconds = parsePlaytimeHms(
+    view.getUint16(GEN5_TRAINER_BLOCK + 0x24, true),
+    view.getUint8(GEN5_TRAINER_BLOCK + 0x26),
+    view.getUint8(GEN5_TRAINER_BLOCK + 0x27),
+  );
 
   return {
     generation: 5,

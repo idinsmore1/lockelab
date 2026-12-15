@@ -41,7 +41,7 @@ export interface ParsedSaveBox {
   name: string;
 }
 
-export function detectGraveBoxIndex(parsed: ParsedSaveFile): number | null {
+export function detectGraveBoxIndex(parsed: Pick<ParsedSaveFile, "boxMeta">): number | null {
   const grave = parsed.boxMeta.find((b) =>
     /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name),
   );

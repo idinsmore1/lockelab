@@ -1,4 +1,4 @@
-import { normalizeAlnum, normalizeSlug, titleCaseSlug } from "./format";
+import { normalizeAlnum, normalizeSlug, resolveBundleSlug, titleCaseSlug } from "./format";
 import type { DerivedDexIndex } from "./dex";
 import type { EvolutionStep, GameBundle, PokemonEntry } from "../types/bundle";
 
@@ -31,16 +31,25 @@ export interface NextEvolutionOption {
 
 const toTitleCase = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 
-function resolvePokemonSlug(bundle: GameBundle, speciesOrSlug: string): string | null {
-  if (speciesOrSlug in bundle.pokemon) return speciesOrSlug;
-  let fallback: string | null = null;
-  for (const [slug, entry] of Object.entries(bundle.pokemon)) {
-    if (entry.species_slug === speciesOrSlug) {
-      if (entry.is_default_form) return slug;
-      fallback ??= slug;
+const defaultPokemonBySpeciesCache = new WeakMap<GameBundle, Map<string, string>>();
+
+function getDefaultPokemonBySpecies(bundle: GameBundle): Map<string, string> {
+  let map = defaultPokemonBySpeciesCache.get(bundle);
+  if (map) return map;
+  map = new Map<string, string>();
+  for (const slug in bundle.pokemon) {
+    const entry = bundle.pokemon[slug];
+    if (!map.has(entry.species_slug) || entry.is_default_form) {
+      map.set(entry.species_slug, slug);
     }
   }
-  return fallback;
+  defaultPokemonBySpeciesCache.set(bundle, map);
+  return map;
+}
+
+function resolvePokemonSlug(bundle: GameBundle, speciesOrSlug: string): string | null {
+  if (speciesOrSlug in bundle.pokemon) return speciesOrSlug;
+  return getDefaultPokemonBySpecies(bundle).get(speciesOrSlug) ?? null;
 }
 
 export function resolveEvolutionItem(
@@ -51,11 +60,9 @@ export function resolveEvolutionItem(
   if (trimmed in bundle.items) {
     return { slug: trimmed, name: bundle.items[trimmed].name, inBundle: true };
   }
-  const targetNorm = normalizeAlnum(trimmed);
-  for (const [slug, item] of Object.entries(bundle.items)) {
-    if (normalizeAlnum(item.name) === targetNorm || normalizeAlnum(slug) === targetNorm) {
-      return { slug, name: item.name, inBundle: true };
-    }
+  const resolvedSlug = resolveBundleSlug(trimmed, bundle.items);
+  if (resolvedSlug) {
+    return { slug: resolvedSlug, name: bundle.items[resolvedSlug].name, inBundle: true };
   }
   return {
     slug: normalizeSlug(trimmed),
@@ -129,8 +136,21 @@ export function parseEvolutionCondition(bundle: GameBundle, step: EvolutionStep)
   }
 }
 
+const normalizedLocationNamesCache = new WeakMap<GameBundle, Set<string>>();
+
+function getNormalizedLocationNames(bundle: GameBundle): Set<string> {
+  let names = normalizedLocationNamesCache.get(bundle);
+  if (names) return names;
+  names = new Set<string>();
+  for (const locId in bundle.locations) {
+    names.add(normalizeAlnum(bundle.locations[locId].name));
+  }
+  normalizedLocationNamesCache.set(bundle, names);
+  return names;
+}
+
 function deduplicateEdgeConditions(bundle: GameBundle, raw: EvolutionConditionBadge[]): EvolutionConditionBadge[] {
-  const locNames = new Set(Object.values(bundle.locations).map((l) => normalizeAlnum(l.name)));
+  const locNames = getNormalizedLocationNames(bundle);
   const hasInGameLoc = raw.some((c) => c.locationName && locNames.has(normalizeAlnum(c.locationName)));
 
   const seen = new Set<string>();

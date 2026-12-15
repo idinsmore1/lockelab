@@ -135,6 +135,29 @@ def _create_pokemon(slug: str, patch: ts.PokemonPatchToml) -> b.PokemonEntry:
     return b.PokemonEntry.model_validate(over)
 
 
+def _merge_patch_table[M: BaseModel, P: BaseModel](
+    table: dict[str, M],
+    patches: dict[str, P],
+    *,
+    kind: str,
+    create_fn: Callable[[str, dict[str, Any]], M],
+    error_prefix: str | None = None,
+    game_id: str = "",
+) -> None:
+    for slug, patch in patches.items():
+        ov = patch.model_dump(exclude_none=True)
+        if slug in table:
+            table[slug] = _apply_patch(table[slug], kind, slug, ov)
+        elif error_prefix is not None:
+            try:
+                table[slug] = create_fn(slug, ov)
+            except Exception as exc:
+                msg = f"{error_prefix} '{slug}' in '{game_id}': {exc}"
+                raise BundleValidationError([msg]) from exc
+        else:
+            table[slug] = create_fn(slug, ov)
+
+
 def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.GameBundle:
     """Compile a game's TOML definition + PokeAPI baseline into a validated GameBundle."""
     cfg = load_game_toml(games_dir, game_id)
@@ -149,40 +172,38 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
     for slug in cfg.deleted_locations:
         locations.pop(slug, None)
     abilities, items, types = dict(base.abilities), dict(base.items), dict(base.types)
-    for slug, tp in cfg.types.items():
-        ov = tp.model_dump(exclude_none=True)
-        if slug in types:
-            types[slug] = _apply_patch(types[slug], "type", slug, ov)
-        else:
-            try:
-                types[slug] = b.TypeEntry.model_validate({"name": humanize_slug(slug), **ov})
-            except Exception as exc:
-                msg = f"Cannot create type '{slug}' in '{game_id}': {exc}"
-                raise BundleValidationError([msg]) from exc
-    for slug, ap in cfg.abilities.items():
-        ov = ap.model_dump(exclude_none=True)
-        if slug in abilities:
-            abilities[slug] = _apply_patch(abilities[slug], "ability", slug, ov)
-        else:
-            abilities[slug] = b.AbilityEntry.model_validate({"name": humanize_slug(slug), **ov})
-    for slug, ip in cfg.items.items():
-        ov = ip.model_dump(exclude_none=True)
-        if slug in items:
-            items[slug] = _apply_patch(items[slug], "item", slug, ov)
-        else:
-            items[slug] = b.ItemEntry.model_validate(
-                {"name": humanize_slug(slug), "category": "other", **ov}
-            )
-    for slug, mp in cfg.moves.items():
-        ov = mp.model_dump(exclude_none=True)
-        if slug in moves:
-            moves[slug] = _apply_patch(moves[slug], "move", slug, ov)
-        else:
-            try:
-                moves[slug] = b.MoveEntry.model_validate(ov)
-            except Exception as exc:
-                msg = f"Cannot patch unknown move '{slug}' in '{game_id}': {exc}"
-                raise BundleValidationError([msg]) from exc
+    _merge_patch_table(
+        types,
+        cfg.types,
+        kind="type",
+        create_fn=lambda slug, ov: b.TypeEntry.model_validate({"name": humanize_slug(slug), **ov}),
+        error_prefix="Cannot create type",
+        game_id=game_id,
+    )
+    _merge_patch_table(
+        abilities,
+        cfg.abilities,
+        kind="ability",
+        create_fn=lambda slug, ov: b.AbilityEntry.model_validate(
+            {"name": humanize_slug(slug), **ov}
+        ),
+    )
+    _merge_patch_table(
+        items,
+        cfg.items,
+        kind="item",
+        create_fn=lambda slug, ov: b.ItemEntry.model_validate(
+            {"name": humanize_slug(slug), "category": "other", **ov}
+        ),
+    )
+    _merge_patch_table(
+        moves,
+        cfg.moves,
+        kind="move",
+        create_fn=lambda _slug, ov: b.MoveEntry.model_validate(ov),
+        error_prefix="Cannot patch unknown move",
+        game_id=game_id,
+    )
     for slug, pp in cfg.pokemon.items():
         if slug in pokemon:
             pokemon[slug] = _apply_pokemon(slug, pokemon[slug], pp)
@@ -301,14 +322,26 @@ def write_game_bundle(bundle: b.GameBundle, output_dir: Path, *, pretty: bool = 
         serialize_v2_bundle(bundle), ensure_ascii=False,
         indent=2 if pretty else None, separators=None if pretty else (",", ":")))
 
+def catalog_entry_for(bundle: b.GameBundle) -> b.GameCatalogEntry:
+    m = bundle.meta
+    return b.GameCatalogEntry(
+        id=m.id,
+        name=m.name,
+        extends=m.extends,
+        generation=m.generation,
+        mechanics_generation=m.mechanics_generation,
+        region=m.region,
+        bundle_file=f"{m.id}.json",
+    )
+
+
 def write_catalog(
     bundles: Sequence[b.GameBundle | b.GameCatalogEntry], output_dir: Path, *, pretty: bool = False
 ) -> Path:
-    entries = [x if isinstance(x, b.GameCatalogEntry) else b.GameCatalogEntry(
-        id=x.meta.id, name=x.meta.name, extends=x.meta.extends,
-        generation=x.meta.generation, mechanics_generation=x.meta.mechanics_generation,
-        region=x.meta.region, bundle_file=f"{x.meta.id}.json")
-        for x in bundles]
+    entries = [
+        x if isinstance(x, b.GameCatalogEntry) else catalog_entry_for(x)
+        for x in bundles
+    ]
     return _write(output_dir / "index.json", b.GameCatalog(
         games=sorted(entries, key=lambda x: x.id)).model_dump_json(indent=2 if pretty else None))
 

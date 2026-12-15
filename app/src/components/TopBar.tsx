@@ -1,10 +1,11 @@
 import { AccountMenu } from "../sync/AccountMenu";
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
 import { Award, Calculator, Check, ChevronDown, ChevronRight, Download, FilePenLine, Flag, MessageSquarePlus, Notebook, Pencil, Plus, Search, Settings, Skull, Trash2, Trophy, Upload, X } from "lucide-react";
-import { useEscapeKey } from "../hooks/useEscapeKey";
-import { useSettingsStore } from "../state/settingsStore";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
+import { useIsCompact } from "../state/settingsStore";
 import { deepEqual } from "../sync/merge";
 import { getRunAttemptNumber, isArchivedRun, type RunState } from "../types/run";
+import { FOCUS_RING } from "./ui";
 
 export type WorkspaceMode = "tracker" | "calc" | "editor";
 
@@ -20,15 +21,13 @@ export interface TopBarProps {
   onExportRun?: () => void; onExportAllRuns?: () => void; onImportRunFile?: (file: File) => void;
 }
 
-const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]";
-
-export function TopBar({
+export const TopBar = memo(function TopBar({
   activeRun, runs, gameName, badgesEarned, totalBadges, levelCap, levelCapTrainerName,
   workspaceMode, feedbackUrl, onOpenAccount, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
   onSelectRun, onRenameRun, onEndRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToBossesTab, onGoToLevelCapTrainer,
   onExportRun, onExportAllRuns, onImportRunFile,
 }: TopBarProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [pastRunsOpen, setPastRunsOpen] = useState(true);
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
@@ -39,18 +38,13 @@ export function TopBar({
   const renameInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
-  useEscapeKey(dropdownOpen, () => {
-    if (editingRunId) setEditingRunId(null);
-    else if (confirmDeleteRun) setConfirmDeleteRun(null);
-    else { setDropdownOpen(false); triggerRef.current?.focus(); }
-  }, { exclusive: true, preventDefault: true });
+  const closeDropdown = useCallback(() => {
+    setDropdownOpen(false);
+    setEditingRunId(null);
+    setConfirmDeleteRun(null);
+  }, []);
 
-  useEffect(() => {
-    if (!dropdownOpen) { setEditingRunId(null); setConfirmDeleteRun(null); return; }
-    const onDown = (e: MouseEvent) => { if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setDropdownOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [dropdownOpen]);
+  usePopoverDismiss(dropdownOpen, dropdownRef, closeDropdown, triggerRef);
 
   useEffect(() => {
     if (!editingRunId) return;
@@ -74,8 +68,15 @@ export function TopBar({
 
   const activeLabel = activeRun ? activeRun.name : gameName || "Select run";
   const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
-  const activeRunsList = runs.filter((r) => !isArchivedRun(r));
-  const pastRunsList = runs.filter((r) => isArchivedRun(r));
+  const { activeRunsList, pastRunsList } = useMemo(() => {
+    const active: RunState[] = [];
+    const past: RunState[] = [];
+    for (const r of runs) {
+      if (isArchivedRun(r)) past.push(r);
+      else active.push(r);
+    }
+    return { activeRunsList: active, pastRunsList: past };
+  }, [runs]);
   const activeRunIsArchived = Boolean(activeRun && isArchivedRun(activeRun));
 
   const renderRunRow = (run: RunState) => {
@@ -321,4 +322,4 @@ export function TopBar({
       </div>
     </header>
   );
-}
+});

@@ -1,4 +1,14 @@
 import * as oauth from "oauth4webapi";
+import { readBoundedBody, sha256Hex, toHex } from "./binary";
+import {
+  DEV_OAUTH_COOKIE,
+  DEV_SESSION_COOKIE,
+  formatCookie as httpFormatCookie,
+  HTTPS_OAUTH_COOKIE,
+  HTTPS_SESSION_COOKIE,
+  jsonResponse as httpJsonResponse,
+  methodNotAllowed as httpMethodNotAllowed,
+} from "./http";
 import type { Env } from "./types";
 import {
   AUTH_PROVIDERS,
@@ -42,11 +52,6 @@ const MAX_OAUTH_CODE_LENGTH = 2048;
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/;
 const STATE_RE = /^[A-Za-z0-9_-]{22,256}$/;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
-
-const HTTPS_SESSION_COOKIE = "__Host-lockelab_session";
-const DEV_SESSION_COOKIE = "lockelab_session";
-const HTTPS_OAUTH_COOKIE = "__Host-lockelab_oauth";
-const DEV_OAUTH_COOKIE = "lockelab_oauth";
 
 export interface AuthRuntimeOptions {
   fetch?: typeof fetch;
@@ -103,23 +108,10 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-function toHex(bytes: Uint8Array): string {
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 1) {
-    out += bytes[i].toString(16).padStart(2, "0");
-  }
-  return out;
-}
-
 function randomBase64Url(byteLength = 32): string {
   const bytes = new Uint8Array(byteLength);
   crypto.getRandomValues(bytes);
   return toBase64Url(bytes);
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", textEncoder.encode(value));
-  return toHex(new Uint8Array(digest));
 }
 
 async function hashSessionToken(token: string, env: Env): Promise<string> {
@@ -169,17 +161,7 @@ function formatCookie(
   requestUrl: URL,
   maxAgeSeconds: number,
 ): string {
-  const parts = [
-    `${name}=${value}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`,
-  ];
-  if (isHttpsRequest(requestUrl)) {
-    parts.push("Secure");
-  }
-  return parts.join("; ");
+  return httpFormatCookie(name, value, isHttpsRequest(requestUrl), maxAgeSeconds);
 }
 
 function readCookie(request: Request, name: string): string | null {
@@ -212,9 +194,7 @@ function baseHeaders(extra?: Headers): Headers {
 }
 
 function jsonResponse(status: number, body: unknown, extraHeaders?: Headers): Response {
-  const headers = baseHeaders(extraHeaders);
-  headers.set("Content-Type", "application/json; charset=utf-8");
-  return new Response(JSON.stringify(body), { status, headers });
+  return httpJsonResponse(status, body, extraHeaders);
 }
 
 function redirectResponse(location: string, extraHeaders?: Headers): Response {
@@ -224,10 +204,7 @@ function redirectResponse(location: string, extraHeaders?: Headers): Response {
 }
 
 function methodNotAllowed(allow: string): Response {
-  const headers = baseHeaders();
-  headers.set("Allow", allow);
-  headers.set("Content-Type", "application/json; charset=utf-8");
-  return new Response(JSON.stringify({ error: "method_not_allowed" }), { status: 405, headers });
+  return httpMethodNotAllowed(allow, { error: "method_not_allowed" });
 }
 
 function isBrowserNavigation(request: Request): boolean {
@@ -423,29 +400,14 @@ async function readBoundedFormBody(
 
   let bytes: Uint8Array;
   if (request.body) {
-    const reader = request.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value || value.byteLength === 0) continue;
-        total += value.byteLength;
-        if (total > MAX_FORM_BODY_BYTES) {
-          await reader.cancel().catch(() => {});
-          return { ok: false, status: 413, error: "payload_too_large" };
-        }
-        chunks.push(value);
+    const result = await readBoundedBody(request.body, MAX_FORM_BODY_BYTES);
+    if (!result.ok) {
+      if (result.reason === "too_large") {
+        return { ok: false, status: 413, error: "payload_too_large" };
       }
-    } finally {
-      reader.releaseLock();
-    }
-    bytes = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
+      bytes = new Uint8Array(0);
+    } else {
+      bytes = result.bytes;
     }
   } else {
     bytes = new Uint8Array(0);

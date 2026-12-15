@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { Search, Sparkles, X } from "lucide-react";
-import { formatShowMoreLabel, useOmnisearchResults } from "../hooks/useOmnisearchResults";
-import type { OmnisearchIndex, SearchCategory, SearchResultItem } from "../data/search.ts";
+import { OmnisearchResultsList } from "../components/OmnisearchResultsList";
+import type { OmnisearchIndex } from "../data/search.ts";
+import { useOmnisearchController } from "../hooks/useOmnisearchController";
 import type { TabKind } from "../types/run.ts";
 
 const DEFAULT_CATEGORY_LIMIT = 5;
@@ -17,61 +18,30 @@ export interface NewTabViewProps {
 }
 
 export function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = true, onSelect }: NewTabViewProps): ReactElement {
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [expandedCategories, setExpandedCategories] = useState<Set<SearchCategory>>(() => new Set());
-  const baseId = useId();
-  const listboxId = `${baseId}-listbox`;
-  const getOptionId = (index: number): string => `${baseId}-option-${index}`;
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const shouldScrollRef = useRef(false);
-
-  useEffect(() => {
-    if (!autoFocus) return;
-    const id = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(id);
-  }, [autoFocus]);
-
-  const { visibleGroups, visibleItems } = useOmnisearchResults(omnisearchIndex, query, {
+  const {
+    query,
+    trimmedQuery,
+    safeActiveIndex,
+    visibleGroups,
+    visibleItems,
+    baseId,
+    listboxId,
+    getOptionId,
+    inputRef,
+    itemRefs,
+    handleQueryChange,
+    resetQuery,
+    expandCategory,
+    setHoveredIndex,
+    selectItem,
+    handleInputKeyDown,
+  } = useOmnisearchController({
+    omnisearchIndex,
     nextBossId,
     categoryLimit: DEFAULT_CATEGORY_LIMIT,
-    expandedCategories,
+    autoFocus,
+    onSelect,
   });
-  const safeActiveIndex = visibleItems.length > 0 ? Math.min(Math.max(activeIndex, 0), visibleItems.length - 1) : -1;
-
-  useEffect(() => {
-    if (safeActiveIndex < 0 || !shouldScrollRef.current) return;
-    shouldScrollRef.current = false;
-    itemRefs.current[safeActiveIndex]?.scrollIntoView?.({ block: "nearest" });
-  }, [safeActiveIndex]);
-
-  const selectItem = (item: SearchResultItem): void => onSelect(item.kind, item.slug, item.title);
-  const resetQuery = (focusInput = false): void => {
-    setQuery("");
-    setActiveIndex(0);
-    if (focusInput) inputRef.current?.focus();
-  };
-
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!visibleItems.length) return;
-      shouldScrollRef.current = true;
-      setActiveIndex((prev) => (prev + (event.key === "ArrowDown" ? 1 : -1) + visibleItems.length) % visibleItems.length);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      const selected = safeActiveIndex >= 0 ? visibleItems[safeActiveIndex] : undefined;
-      if (selected) selectItem(selected);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      if (query.trim()) resetQuery();
-      else inputRef.current?.blur();
-    }
-  };
-
-  const trimmedQuery = query.trim();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center pt-3 pb-6 sm:pt-14 sm:pb-12">
@@ -98,11 +68,7 @@ export function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = 
             aria-activedescendant={safeActiveIndex >= 0 ? getOptionId(safeActiveIndex) : undefined}
             enterKeyHint="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActiveIndex(0);
-              setExpandedCategories(new Set());
-            }}
+            onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="Type a Pokémon, trainer, route, move, item…"
             aria-label={`Search ${gameName} to open in this tab`}
@@ -116,62 +82,27 @@ export function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = 
         </div>
 
         <div className="max-h-[58dvh] overflow-y-auto overscroll-contain px-2 py-2 sm:max-h-[55vh]">
-          {visibleItems.length === 0 ? (
-            <div id={listboxId} role="listbox" aria-label={`Search results in ${gameName}`} className="px-4 py-10 text-center text-sm text-slate-500">
-              {trimmedQuery ? (
+          <OmnisearchResultsList
+            variant="page"
+            gameName={gameName}
+            baseId={baseId}
+            listboxId={listboxId}
+            getOptionId={getOptionId}
+            visibleGroups={visibleGroups}
+            visibleItems={visibleItems}
+            safeActiveIndex={safeActiveIndex}
+            itemRefs={itemRefs}
+            emptyState={
+              trimmedQuery ? (
                 <>No matches for <span className="font-semibold text-slate-700">&ldquo;{trimmedQuery}&rdquo;</span> in {gameName}.</>
               ) : (
                 `No entries indexed for ${gameName}.`
-              )}
-            </div>
-          ) : (
-            <div id={listboxId} role="listbox" aria-label={`Search results in ${gameName}`} className="space-y-3">
-              {visibleGroups.map((group) => {
-                const headingId = `${baseId}-group-${group.category}`;
-                return (
-                  <div key={group.category} role="group" aria-labelledby={headingId}>
-                    <div id={headingId} role="presentation" className="px-3 py-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      {group.label}
-                    </div>
-                    <div className="space-y-0.5">
-                      {group.items.map((item, idx) => {
-                        const flatIndex = group.startIndex + idx;
-                        const isActive = flatIndex === safeActiveIndex;
-                        return (
-                          <button
-                            key={`${item.kind}:${item.slug}`}
-                            id={getOptionId(flatIndex)}
-                            ref={(el) => { itemRefs.current[flatIndex] = el; }}
-                            type="button"
-                            role="option"
-                            aria-selected={isActive}
-                            onMouseEnter={() => { shouldScrollRef.current = false; setActiveIndex(flatIndex); }}
-                            onClick={() => selectItem(item)}
-                            className={`flex min-h-[44px] w-full cursor-pointer flex-col gap-0.5 rounded-xl px-3 py-2.5 text-left transition-colors sm:min-h-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-2 ${isActive ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}
-                          >
-                            <span className="flex min-w-0 items-center gap-2">
-                              <span className="truncate text-sm font-semibold text-slate-900">{item.title}</span>
-                              {item.badge && <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">{item.badge}</span>}
-                            </span>
-                            {item.subtitle && <span className="truncate text-xs text-slate-500 sm:max-w-[50%] sm:shrink-0 sm:text-right">{item.subtitle}</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {group.hiddenCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => { setExpandedCategories((prev) => new Set(prev).add(group.category)); inputRef.current?.focus(); }}
-                        className="mt-1 w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-medium text-indigo-600 transition hover:bg-indigo-50/70"
-                      >
-                        {formatShowMoreLabel(group.category, group.hiddenCount)}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+              )
+            }
+            onHoverItem={setHoveredIndex}
+            onSelectItem={selectItem}
+            onExpandCategory={expandCategory}
+          />
         </div>
 
         <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500 sm:flex">

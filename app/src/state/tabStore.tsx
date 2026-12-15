@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { isPinnedTabId } from "../components/tabIcons";
 import { useNewTabGesture } from "../hooks/useNewTabGesture";
 import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "../hooks/useOverlayHistory";
 import { isPlainObject, isSafeKey } from "./guards";
@@ -36,7 +37,8 @@ const VALID_TAB_KINDS = new Set<string>([
   "run", "bosses", "roster", "hallOfFame", "new", "pokemon", "location", "trainer", "move", "type", "item", "ability",
 ]);
 const SINGLETON_HASH_KINDS = new Set<string>(["run", "bosses", "roster", "hallOfFame", "new"]);
-const PINNED_IDS = new Set<string>([ENCOUNTERS_TAB.id, BOSSES_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
+const isPinnedTabForRun = (id: string, pinHallOfFame: boolean): boolean =>
+  isPinnedTabId(id) && (pinHallOfFame || id !== HALL_OF_FAME_TAB.id);
 const PINNED_BY_KIND: Partial<Record<TabKind, TabDescriptor>> = {
   run: ENCOUNTERS_TAB,
   bosses: BOSSES_TAB,
@@ -115,7 +117,7 @@ function normalizeWorkspaceState(
   const seen = new Set(pinned.map((t) => t.id));
   const extra: TabDescriptor[] = [];
   for (const tab of candidate.tabs) {
-    if (PINNED_IDS.has(tab.id) || tab.kind in PINNED_BY_KIND || seen.has(tab.id)) continue;
+    if (isPinnedTabId(tab.id) || tab.kind in PINNED_BY_KIND || seen.has(tab.id)) continue;
     seen.add(tab.id);
     extra.push(tab);
   }
@@ -156,7 +158,7 @@ export function tabReducer(
         const insertAt = rosterIdx !== -1 ? rosterIdx + 1 : state.tabs.length;
         return { tabs: [...state.tabs.slice(0, insertAt), incoming, ...state.tabs.slice(insertAt)], activeTabId: incoming.id };
       }
-      if (action.replaceActive && !PINNED_IDS.has(state.activeTabId)) {
+      if (action.replaceActive && !isPinnedTabId(state.activeTabId)) {
         const activeIdx = state.tabs.findIndex((t) => t.id === state.activeTabId);
         if (activeIdx !== -1) {
           return { tabs: state.tabs.map((t, i) => (i === activeIdx ? incoming : t)), activeTabId: incoming.id };
@@ -169,28 +171,18 @@ export function tabReducer(
         ? state
         : { ...state, activeTabId: action.tabId };
     case "CLOSE_TAB": {
-      const isPinnedId = (id: string) =>
-        id === ENCOUNTERS_TAB.id ||
-        id === BOSSES_TAB.id ||
-        id === ROSTER_TAB.id ||
-        (pinHallOfFame && id === HALL_OF_FAME_TAB.id);
-      if (isPinnedId(action.tabId)) return state;
+      if (isPinnedTabForRun(action.tabId, pinHallOfFame)) return state;
       const idx = state.tabs.findIndex((t) => t.id === action.tabId);
       if (idx === -1) return state;
       const tabs = state.tabs.filter((t) => t.id !== action.tabId);
       if (state.activeTabId !== action.tabId) return { tabs, activeTabId: state.activeTabId };
-      const nextClosable = tabs[idx] && !isPinnedId(tabs[idx].id) ? tabs[idx] : null;
-      const prevClosable = tabs[idx - 1] && !isPinnedId(tabs[idx - 1].id) ? tabs[idx - 1] : null;
+      const nextClosable = tabs[idx] && !isPinnedTabForRun(tabs[idx].id, pinHallOfFame) ? tabs[idx] : null;
+      const prevClosable = tabs[idx - 1] && !isPinnedTabForRun(tabs[idx - 1].id, pinHallOfFame) ? tabs[idx - 1] : null;
       return { tabs, activeTabId: nextClosable?.id ?? prevClosable?.id ?? ENCOUNTERS_TAB.id };
     }
     case "CLOSE_CLOSABLE_TABS": {
-      const isPinnedId = (id: string) =>
-        id === ENCOUNTERS_TAB.id ||
-        id === BOSSES_TAB.id ||
-        id === ROSTER_TAB.id ||
-        (pinHallOfFame && id === HALL_OF_FAME_TAB.id);
       const keepId = action.keepTabId;
-      const tabs = state.tabs.filter((t) => isPinnedId(t.id) || (keepId !== undefined && t.id === keepId));
+      const tabs = state.tabs.filter((t) => isPinnedTabForRun(t.id, pinHallOfFame) || (keepId !== undefined && t.id === keepId));
       if (tabs.length === state.tabs.length) return state;
       const activeStillOpen = tabs.some((t) => t.id === state.activeTabId);
       return {

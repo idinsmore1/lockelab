@@ -1,19 +1,20 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
   ArrowLeft, Award, Calculator, Check, ChevronLeft, ChevronRight,
-  Flag, MapPin, Shield, Skull, Swords, Trophy,
+  MapPin, Shield, Skull, Swords, Trophy,
 } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import {
   formatBossCardTitle, formatBossSpecialty, getBossLocationSubtitle, getBossTypeStyle,
 } from "../components/BossesSection";
+import { RunCompletionBanner } from "../components/RunCompletionBanner";
 import { TrainerSprite } from "../components/TrainerSprite";
 import { TypeBadge } from "../components/TypeBadge";
 import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import { Card, FOCUS_RING, SegmentedControl, StatusPill } from "../components/ui";
 import {
   formatTrainerDisplayName, getActiveLevelCapInfo, getBossLevelBadge, getDisplayedBossEntries,
-  getNextBoss, hasDefeatedChampion, isBossVictoryPromptEligible,
+  getNextBoss, isBossVictoryPromptEligible, resolveTrainerLocation,
   type BossDisplayEntry, type DerivedDexIndex,
 } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
@@ -42,18 +43,6 @@ const LIST_FILTER_OPTIONS = [
   { value: "all", label: "All", activeClass: "bg-indigo-600 text-white shadow-xs" },
   { value: "remaining", label: "Remaining", activeClass: "bg-indigo-600 text-white shadow-xs" },
 ] as const;
-
-function resolveTrainerLocation(bundle: GameBundle, trainerId: string, trainer: TrainerEntry) {
-  if (trainer.location_id) {
-    return {
-      id: trainer.location_id,
-      name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id),
-      isNavigable: Boolean(bundle.locations[trainer.location_id]),
-    };
-  }
-  const found = Object.entries(bundle.locations).find(([, loc]) => loc.trainer_ids.includes(trainerId));
-  return found ? { id: found[0], name: found[1].name, isNavigable: true } : null;
-}
 
 /** Dedicated Bosses tab (Concept B): chronological gauntlet rail with trainer sprites + sticky live Boss Prep Inspector. */
 function BossesViewImpl({
@@ -85,10 +74,15 @@ function BossesViewImpl({
 
   const displayedBosses = useMemo(
     () => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }),
-    [bundle, dexIndex, run, showAllBosses, showStoryBattles],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender, showAllBosses, showStoryBattles],
   );
 
-  const levelCapInfo = useMemo(() => getActiveLevelCapInfo(bundle, dexIndex, run), [bundle, dexIndex, run]);
+  const levelCapInfo = useMemo(
+    () => getActiveLevelCapInfo(bundle, dexIndex, run),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender, run.rules],
+  );
   const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
 
   const upcomingBosses = useMemo(
@@ -161,10 +155,6 @@ function BossesViewImpl({
     },
   ].filter((x): x is { label: string; checked: boolean; onChange: (next: boolean) => void } => Boolean(x));
 
-  const hofAction = run.hallOfFame && onOpenHallOfFame
-    ? { label: "Open Hall of Fame", onClick: onOpenHallOfFame }
-    : onOpenHallOfFameModal ? { label: "Record Hall of Fame", onClick: onOpenHallOfFameModal } : null;
-
   const activeIdxInRail = activeBoss ? visibleRailBosses.findIndex((b) => b.id === activeBoss.id) : -1;
   const prevRailBoss = activeIdxInRail > 0 ? visibleRailBosses[activeIdxInRail - 1] : null;
   const nextRailBoss = activeIdxInRail !== -1 && activeIdxInRail < visibleRailBosses.length - 1
@@ -178,48 +168,13 @@ function BossesViewImpl({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-5"}>
-      {run.endedRun ? (
-        <section className={`flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between ${run.endedRun.outcome === "whiteout" ? "border-rose-200/90 bg-rose-50/50" : "border-slate-300/90 bg-slate-100/70"}`}>
-          <div className="flex min-w-0 items-center gap-3">
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${run.endedRun.outcome === "whiteout" ? "border-rose-300/80 bg-rose-100 text-rose-700" : "border-slate-300 bg-slate-200/80 text-slate-700"}`}>
-              {run.endedRun.outcome === "whiteout" ? <Skull className="h-4 w-4" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-slate-900">
-                {run.endedRun.outcome === "whiteout"
-                  ? `Run Ended — Whiteout${run.endedRun.trainerName ? ` vs. ${run.endedRun.trainerName}` : ""}`
-                  : "Run Archived — Abandoned"}
-              </div>
-              <p className="truncate text-[11px] text-slate-600">
-                View your full run summary, export stats, or start your next attempt.
-              </p>
-            </div>
-          </div>
-          {onOpenHallOfFame && (
-            <button type="button" onClick={onOpenHallOfFame} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
-              {run.endedRun.outcome === "whiteout" ? <Skull className="h-3.5 w-3.5" aria-hidden="true" /> : <Flag className="h-3.5 w-3.5" aria-hidden="true" />}
-              <span>Open Run Summary</span>
-            </button>
-          )}
-        </section>
-      ) : hasDefeatedChampion(bundle, dexIndex, run) && (
-        <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600"><Trophy className="h-4 w-4" aria-hidden="true" /></div>
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-slate-900">{run.hallOfFame ? "Champion Run Cleared — Hall of Fame Ready" : "Champion Defeated!"}</div>
-              <p className="truncate text-[11px] text-slate-600">
-                {run.hallOfFame ? `${run.hallOfFame.team.length} Hall of Fame Pokémon recorded · Export your winning run for stats anytime.` : "Record your Final Gauntlet team and export your winning run."}
-              </p>
-            </div>
-          </div>
-          {hofAction && (
-            <button type="button" onClick={hofAction.onClick} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
-              <Trophy className="h-3.5 w-3.5" aria-hidden="true" /><span>{hofAction.label}</span>
-            </button>
-          )}
-        </section>
-      )}
+      <RunCompletionBanner
+        bundle={bundle}
+        dexIndex={dexIndex}
+        run={run}
+        onOpenHallOfFame={onOpenHallOfFame}
+        onOpenHallOfFameModal={onOpenHallOfFameModal}
+      />
 
       {displayedBosses.length === 0 ? (
         <Card compact={isCompact}>
@@ -278,7 +233,7 @@ function BossesViewImpl({
                   >
                     <div
                       style={{ width: `${defeatedPct}%` }}
-                      className={`h-full rounded-full transition-all duration-500 ease-out ${
+                      className={`h-full rounded-full transition-[width] duration-500 ease-out ${
                         allShownDefeated
                           ? "bg-gradient-to-r from-amber-500 to-amber-400"
                           : "bg-gradient-to-r from-indigo-600 to-indigo-400"
@@ -485,6 +440,7 @@ function BossesViewImpl({
 
                 <BossInspectorPane
                   bundle={bundle}
+                  dexIndex={dexIndex}
                   run={run}
                   entry={activeBoss}
                   isNext={!run.beatenTrainers[activeBoss.id]?.beaten && highlightedBossId === activeBoss.id}
@@ -528,10 +484,11 @@ function BossGymBadge({ meta, badgeNumber, notes }: { meta: GameBundle["meta"]; 
 }
 
 function BossInspectorPane({
-  bundle, run, entry, isNext, isCompact,
+  bundle, dexIndex, run, entry, isNext, isCompact,
   onOpenTab, onToggleTrainerBeaten, onOpenCalcForTrainer, onEditBossTeam, onWipedHere,
 }: {
   bundle: GameBundle;
+  dexIndex: DerivedDexIndex;
   run: RunState;
   entry: BossDisplayEntry;
   isNext: boolean;
@@ -546,7 +503,12 @@ function BossInspectorPane({
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
   const displayName = formatTrainerDisplayName(trainer);
   const locationSub = getBossLocationSubtitle(bundle, trainer);
-  const trainerLocation = resolveTrainerLocation(bundle, trainerId, trainer);
+  const resolvedLoc = resolveTrainerLocation(bundle, dexIndex, trainerId, trainer);
+  const trainerLocation = resolvedLoc.locationId && resolvedLoc.locationName
+    ? { id: resolvedLoc.locationId, name: resolvedLoc.locationName, isNavigable: true }
+    : trainer.location_id
+      ? { id: trainer.location_id, name: titleCaseSlug(trainer.location_id), isNavigable: false }
+      : null;
   const specialtyTypeSlug = trainer.specialty_type?.trim().toLowerCase() ?? null;
   const specialtyTypeName = specialtyTypeSlug ? (bundle.types[specialtyTypeSlug]?.name ?? titleCaseSlug(specialtyTypeSlug)) : null;
   const typeStyle = getBossTypeStyle(trainer);

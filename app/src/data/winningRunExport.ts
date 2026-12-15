@@ -112,44 +112,56 @@ export interface RunSummaryExportV1 {
   deaths?: RunSummaryDeathExportEntry[];
 }
 
-export function buildDefaultHallOfFameTeam(run: RunState): HallOfFameMember[] {
-  const members: HallOfFameMember[] = [];
+interface PartySnapshotBase {
+  locationId: string;
+  pokemonSlug: string;
+  nickname: string;
+  level: number | null;
+  ability: string | null;
+  nature: string | null;
+  heldItem: string | null;
+  moves: string[];
+}
+
+function buildPartySnapshot<T>(
+  run: RunState,
+  mapEntry: (base: PartySnapshotBase, isDead: boolean) => T,
+): T[] {
+  const members: T[] = [];
   for (const locationId of normalizePartyOrder(run.encounters, run.partyOrder)) {
     const rec = run.encounters[locationId];
     if (!rec || rec.outcome !== "caught" || !rec.pokemonSlug) continue;
-    members.push({
-      locationId,
-      pokemonSlug: rec.pokemonSlug,
-      nickname: rec.nickname,
-      level: rec.level,
-      survivedGauntlet: rec.status !== "dead",
-      ability: rec.ability ?? null,
-      nature: rec.nature ?? null,
-      heldItem: rec.heldItem ?? null,
-      moves: rec.moves ? [...rec.moves] : [],
-    });
+    members.push(
+      mapEntry(
+        {
+          locationId,
+          pokemonSlug: rec.pokemonSlug,
+          nickname: rec.nickname,
+          level: rec.level,
+          ability: rec.ability ?? null,
+          nature: rec.nature ?? null,
+          heldItem: rec.heldItem ?? null,
+          moves: rec.moves ? [...rec.moves] : [],
+        },
+        rec.status === "dead",
+      ),
+    );
   }
   return members;
 }
 
+export function buildDefaultHallOfFameTeam(run: RunState): HallOfFameMember[] {
+  return buildPartySnapshot(run, (base, isDead) => ({
+    ...base,
+    survivedGauntlet: !isDead,
+  }));
+}
+
 export function buildDefaultEndedRunTeam(run: RunState, defaultFainted = true): EndedRunMember[] {
-  const members: EndedRunMember[] = [];
-  for (const locationId of normalizePartyOrder(run.encounters, run.partyOrder)) {
-    const rec = run.encounters[locationId];
-    if (!rec || rec.outcome !== "caught" || !rec.pokemonSlug) continue;
-    members.push({
-      locationId,
-      pokemonSlug: rec.pokemonSlug,
-      nickname: rec.nickname,
-      level: rec.level,
-      faintedInFinalBattle: defaultFainted || rec.status === "dead",
-      ability: rec.ability ?? null,
-      nature: rec.nature ?? null,
-      heldItem: rec.heldItem ?? null,
-      moves: rec.moves ? [...rec.moves] : [],
-    });
-  }
-  return members;
+  return buildPartySnapshot(run, (base, isDead) => ({
+    ...base,
+    faintedInFinalBattle: defaultFainted || isDead,
+  }));
 }
 
 export function getRunSummaryOutcome(run: RunState): RunSummaryOutcome {

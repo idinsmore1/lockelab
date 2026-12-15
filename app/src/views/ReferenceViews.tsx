@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { ArrowRight, Backpack, Compass, MapPin, Shield, Sparkles, Swords, Tag } from "lucide-react";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import { Card, FOCUS_RING, NotFoundCard, SearchFilterBar, StatusPill, type StatusPillTone } from "../components/ui";
 import { filterTrainersForStarter, formatTrainerDisplayName, getDefensiveMatchups, type DerivedDexIndex, type PokemonMoveLearn } from "../data/dex";
-import { parseEvolutionCondition } from "../data/evolutions";
-import { normalizeAlnum, titleCaseSlug } from "../data/format";
+import { titleCaseSlug } from "../data/format";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useRunStore } from "../state/runStore";
-import { useSettingsStore } from "../state/settingsStore";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import type { PokemonStatus, TabKind } from "../types/run";
 
@@ -89,6 +89,11 @@ function ReferenceLayout({ icon, label, title, badges, isCompact, effectText, ef
   );
 }
 
+const MOBILE_ROW_CV_STYLE: CSSProperties = {
+  contentVisibility: "auto",
+  containIntrinsicSize: "auto 60px",
+};
+
 function ReferencePokemonGrid({
   title, emptyMessage, noMatchMessage = "No Pokémon match your filter criteria.", placeholder = "Filter Pokémon...",
   items: explicitItems, pokemonSlugs, bundle, filterKey, onOpenTab, detailHeader,
@@ -96,7 +101,8 @@ function ReferencePokemonGrid({
   title: string; emptyMessage: string; noMatchMessage?: string; placeholder?: string;
   items?: PokemonGridItem[]; pokemonSlugs?: string[]; bundle: GameBundle; filterKey: string; onOpenTab: ReferenceViewProps["onOpenTab"]; detailHeader?: string;
 }): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
+  const isDesktop = useMediaQuery("(min-width: 640px)");
   const { isMatchingRun, caughtMap } = useActiveRunCaughtMap(bundle);
   const [searchQuery, setSearchQuery] = useState("");
   const [inRunOnly, setInRunOnly] = useState(false);
@@ -143,12 +149,13 @@ function ReferencePokemonGrid({
       ) : filtered.length === 0 ? (
         <p className={`text-center text-sm text-slate-500 ${isTable ? "p-4 sm:p-5" : "py-4"}`}>{noMatchMessage}</p>
       ) : isTable ? (
-        <>
-          <div className="divide-y divide-slate-100 sm:hidden">
+        !isDesktop ? (
+          <div className="divide-y divide-slate-100">
             {filtered.map(({ slug: pSlug, pokemon, detail }) => {
               const info = caughtMap.get(pSlug);
               return (
                 <button key={`m-${pSlug}`} type="button" onClick={() => onOpenTab("pokemon", pSlug, pokemon.display_name)}
+                  style={filtered.length > 40 ? MOBILE_ROW_CV_STYLE : undefined}
                   className={`flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition active:bg-slate-50 ${info ? (info.status === "dead" ? "bg-rose-50/40" : "bg-indigo-50/50") : ""}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={32} />
@@ -162,7 +169,8 @@ function ReferencePokemonGrid({
               );
             })}
           </div>
-          <div className="hidden overflow-x-auto sm:block">
+        ) : (
+          <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase">
@@ -192,7 +200,7 @@ function ReferencePokemonGrid({
               </tbody>
             </table>
           </div>
-        </>
+        )
       ) : (
         <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${isCompact ? "gap-2" : "gap-2.5"}`}>
           {filtered.map(({ slug: pSlug, pokemon }) => {
@@ -202,6 +210,7 @@ function ReferencePokemonGrid({
               : "border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/50";
             return (
               <button key={pSlug} type="button" onClick={() => onOpenTab("pokemon", pSlug, pokemon.display_name)}
+                style={!isDesktop && filtered.length > 40 ? MOBILE_ROW_CV_STYLE : undefined}
                 className={`flex cursor-pointer items-center gap-3 rounded-lg border text-left transition ${FOCUS_RING} ${isCompact ? "p-2" : "p-2.5"} ${hl}`}>
                 <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={40} />
                 <div className="min-w-0 flex-1">
@@ -218,8 +227,8 @@ function ReferencePokemonGrid({
 }
 
 /** Game-specific move reference page showing stats, effect, and all Pokémon that learn the move. */
-export function MoveView({ bundle, dexIndex, slug, onOpenTab }: MoveViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+export const MoveView = memo(function MoveView({ bundle, dexIndex, slug, onOpenTab }: MoveViewProps): ReactElement {
+  const isCompact = useIsCompact();
   const move = bundle.moves[slug];
   const learners = useMemo<PokemonGridItem[]>(
     () => (dexIndex.pokemonByMove[slug] ?? [])
@@ -261,11 +270,11 @@ export function MoveView({ bundle, dexIndex, slug, onOpenTab }: MoveViewProps): 
       />
     </ReferenceLayout>
   );
-}
+});
 
 /** Type chart and Pokémon roster reference view for a single elemental type. */
-export function TypeView({ bundle, dexIndex, slug, onOpenTab }: TypeViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+export const TypeView = memo(function TypeView({ bundle, dexIndex, slug, onOpenTab }: TypeViewProps): ReactElement {
+  const isCompact = useIsCompact();
   const typeEntry = bundle.types[slug];
   if (!typeEntry) return <NotFoundCard entityLabel="Type" slug={slug} gameName={bundle.meta.name} />;
 
@@ -310,33 +319,26 @@ export function TypeView({ bundle, dexIndex, slug, onOpenTab }: TypeViewProps): 
       />
     </ReferenceLayout>
   );
-}
+});
 
 /** Held/bag item reference view listing item effect, evolutions using it, and trainers holding it. */
-export function ItemView({ bundle, dexIndex, slug, onOpenTab }: ItemViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+export const ItemView = memo(function ItemView({ bundle, dexIndex, slug, onOpenTab }: ItemViewProps): ReactElement {
+  const isCompact = useIsCompact();
   const { activeRun } = useRunStore();
   const item = bundle.items[slug];
 
   const itemEvolutions = useMemo(() => {
     if (!item) return [];
-    const defaultForm = new Map<string, string>();
-    for (const [pSlug, e] of Object.entries(bundle.pokemon)) if (!defaultForm.has(e.species_slug) || e.is_default_form) defaultForm.set(e.species_slug, pSlug);
-    const targetNorm = normalizeAlnum(item.name);
-    const seen = new Set<string>();
+    const usages = dexIndex.evolutionsByItem[slug] ?? [];
     const results: Array<{ fromSlug: string; fromPokemon: PokemonEntry; toSlug: string; toPokemon: PokemonEntry; detail: string }> = [];
-    for (const [fromSlug, fromPokemon] of Object.entries(bundle.pokemon)) {
-      for (const step of fromPokemon.evolutions) {
-        const badge = parseEvolutionCondition(bundle, step);
-        if (badge.itemSlug !== slug && (badge.itemName === null || normalizeAlnum(badge.itemName) !== targetNorm)) continue;
-        const toSlug = step.to_species in bundle.pokemon ? step.to_species : defaultForm.get(step.to_species);
-        if (!toSlug || !(toSlug in bundle.pokemon) || seen.has(`${fromSlug}->${toSlug}`)) continue;
-        seen.add(`${fromSlug}->${toSlug}`);
-        results.push({ fromSlug, fromPokemon, toSlug, toPokemon: bundle.pokemon[toSlug], detail: badge.sublabel ?? (step.trigger === "use-item" ? "Use item" : titleCaseSlug(step.trigger)) });
-      }
+    for (const u of usages) {
+      const fromPokemon = bundle.pokemon[u.fromSlug];
+      const toPokemon = bundle.pokemon[u.toSlug];
+      if (!fromPokemon || !toPokemon) continue;
+      results.push({ fromSlug: u.fromSlug, fromPokemon, toSlug: u.toSlug, toPokemon, detail: u.conditionText });
     }
     return results.sort((a, b) => comparePokemon(a.fromPokemon, b.fromPokemon));
-  }, [bundle, item, slug]);
+  }, [bundle.pokemon, dexIndex.evolutionsByItem, item, slug]);
 
   if (!item) return <NotFoundCard entityLabel="Item" slug={slug} gameName={bundle.meta.name} />;
 
@@ -392,11 +394,11 @@ export function ItemView({ bundle, dexIndex, slug, onOpenTab }: ItemViewProps): 
       </Card>
     </ReferenceLayout>
   );
-}
+});
 
 /** Ability reference view showing effect text and every Pokémon with the ability. */
-export function AbilityView({ bundle, dexIndex, slug, onOpenTab }: AbilityViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+export const AbilityView = memo(function AbilityView({ bundle, dexIndex, slug, onOpenTab }: AbilityViewProps): ReactElement {
+  const isCompact = useIsCompact();
   const ability = bundle.abilities[slug];
   if (!ability) return <NotFoundCard entityLabel="Ability" slug={slug} gameName={bundle.meta.name} />;
 
@@ -408,4 +410,4 @@ export function AbilityView({ bundle, dexIndex, slug, onOpenTab }: AbilityViewPr
       />
     </ReferenceLayout>
   );
-}
+});

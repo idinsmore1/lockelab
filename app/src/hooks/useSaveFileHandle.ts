@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { bytesEqual, toExactArrayBuffer } from "../data/save/hash";
+import { bytesEqual, toArrayBuffer } from "../data/save/hash";
 
 interface SaveFilePickerOptions {
   multiple?: boolean;
@@ -100,102 +100,142 @@ function setBoundedHandle(map: Map<string, FileSystemFileHandleLike>, runId: str
   }
 }
 
-function openHandleDb(): Promise<IDBDatabase | null> {
-  return new Promise((resolve) => {
+let cachedHandleDbPromise: Promise<IDBDatabase | null> | null = null;
+let cachedHandleDbInstance: IDBDatabase | null = null;
+let cachedHandleIdbRef: IDBFactory | undefined;
+
+function resetCachedHandleDb(): void {
+  const db = cachedHandleDbInstance;
+  cachedHandleDbInstance = null;
+  cachedHandleDbPromise = null;
+  if (db) {
     try {
-      if (typeof indexedDB === "undefined") {
-        resolve(null);
-        return;
-      }
-      const request = indexedDB.open(HANDLE_DB_NAME, 1);
+      db.close();
+    } catch {
+      // Ignore close errors during teardown
+    }
+  }
+}
+
+function openHandleDb(): Promise<IDBDatabase | null> {
+  const idb = typeof indexedDB !== "undefined" ? indexedDB : undefined;
+  if (!idb) {
+    resetCachedHandleDb();
+    cachedHandleIdbRef = undefined;
+    return Promise.resolve(null);
+  }
+  if (cachedHandleIdbRef !== idb) {
+    resetCachedHandleDb();
+    cachedHandleIdbRef = idb;
+  }
+  if (cachedHandleDbPromise) return cachedHandleDbPromise;
+
+  const promise = new Promise<IDBDatabase | null>((resolve) => {
+    try {
+      const request = idb.open(HANDLE_DB_NAME, 1);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains(HANDLE_STORE_NAME)) {
           db.createObjectStore(HANDLE_STORE_NAME);
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
+      request.onsuccess = () => {
+        const db = request.result;
+        if (cachedHandleDbPromise !== promise) {
+          try {
+            db.close();
+          } catch {
+            // Ignore
+          }
+          resolve(null);
+          return;
+        }
+        cachedHandleDbInstance = db;
+        db.onversionchange = () => {
+          if (cachedHandleDbInstance === db) resetCachedHandleDb();
+        };
+        db.onclose = () => {
+          if (cachedHandleDbInstance === db) {
+            cachedHandleDbInstance = null;
+            cachedHandleDbPromise = null;
+          }
+        };
+        resolve(db);
+      };
+      request.onerror = () => {
+        if (cachedHandleDbPromise === promise) cachedHandleDbPromise = null;
+        resolve(null);
+      };
     } catch {
+      if (cachedHandleDbPromise === promise) cachedHandleDbPromise = null;
       resolve(null);
+    }
+  });
+  cachedHandleDbPromise = promise;
+  return promise;
+}
+
+async function withHandleStore<T>(
+  mode: IDBTransactionMode,
+  fn: (store: IDBObjectStore) => IDBRequest<T> | void,
+  fallback: T,
+): Promise<T> {
+  const db = await openHandleDb();
+  if (!db) return fallback;
+  return new Promise<T>((resolve) => {
+    let settled = false;
+    const finish = (value: T): void => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    try {
+      const tx = db.transaction(HANDLE_STORE_NAME, mode);
+      const req = fn(tx.objectStore(HANDLE_STORE_NAME));
+      let reqResult: T = fallback;
+      if (req) {
+        req.onsuccess = () => {
+          reqResult = req.result;
+        };
+        req.onerror = () => finish(fallback);
+      }
+      tx.oncomplete = () => finish(req ? reqResult : fallback);
+      tx.onerror = () => finish(fallback);
+      tx.onabort = () => finish(fallback);
+    } catch {
+      if (cachedHandleDbInstance === db) resetCachedHandleDb();
+      finish(fallback);
     }
   });
 }
 
 async function readPersistedHandle(runId: string): Promise<FileSystemFileHandleLike | null> {
-  const db = await openHandleDb();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(HANDLE_STORE_NAME, "readonly");
-      const req = tx.objectStore(HANDLE_STORE_NAME).get(runId);
-      req.onsuccess = () => {
-        const val = req.result as FileSystemFileHandleLike | undefined;
-        resolve(val && typeof val.getFile === "function" ? val : null);
-      };
-      req.onerror = () => resolve(null);
-      tx.oncomplete = () => db.close();
-      tx.onabort = () => {
-        db.close();
-        resolve(null);
-      };
-    } catch {
-      db.close();
-      resolve(null);
-    }
-  });
+  const val = await withHandleStore<FileSystemFileHandleLike | undefined>(
+    "readonly",
+    (store) => store.get(runId) as IDBRequest<FileSystemFileHandleLike | undefined>,
+    undefined,
+  );
+  return val && typeof val.getFile === "function" ? val : null;
 }
 
 async function writePersistedHandle(runId: string, handle: FileSystemFileHandleLike): Promise<void> {
-  const db = await openHandleDb();
-  if (!db) return;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(HANDLE_STORE_NAME, "readwrite");
-      tx.objectStore(HANDLE_STORE_NAME).put(handle, runId);
-      tx.oncomplete = () => {
-        db.close();
-        resolve();
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve();
-      };
-      tx.onabort = () => {
-        db.close();
-        resolve();
-      };
-    } catch {
-      db.close();
-      resolve();
-    }
-  });
+  await withHandleStore<void>(
+    "readwrite",
+    (store) => {
+      store.put(handle, runId);
+    },
+    undefined,
+  );
 }
 
 async function deletePersistedHandle(runId: string): Promise<void> {
-  const db = await openHandleDb();
-  if (!db) return;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(HANDLE_STORE_NAME, "readwrite");
-      tx.objectStore(HANDLE_STORE_NAME).delete(runId);
-      tx.oncomplete = () => {
-        db.close();
-        resolve();
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve();
-      };
-      tx.onabort = () => {
-        db.close();
-        resolve();
-      };
-    } catch {
-      db.close();
-      resolve();
-    }
-  });
+  await withHandleStore<void>(
+    "readwrite",
+    (store) => {
+      store.delete(runId);
+    },
+    undefined,
+  );
 }
 
 /**
@@ -211,6 +251,7 @@ export function clearLinkedSaveFileForRun(runId: string): void {
 export function resetInMemorySaveHandlesForTests(): void {
   linkedHandles.clear();
   restorableHandles.clear();
+  resetCachedHandleDb();
 }
 
 /**
@@ -311,9 +352,7 @@ export async function extractSaveFileCandidateFromDropData(
 }
 
 export function downloadBinarySaveFile(fileName: string, bytes: Uint8Array): void {
-  const copy = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(copy).set(bytes);
-  const blob = new Blob([copy], { type: "application/octet-stream" });
+  const blob = new Blob([toArrayBuffer(bytes)], { type: "application/octet-stream" });
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
   document.body.appendChild(link);
@@ -542,7 +581,7 @@ export async function writeVerifiedSaveFileHandle(
 
       // 3b–4. Write to temp file and verify disk + caller currency before committing.
       try {
-        await writable.write(toExactArrayBuffer(newBytes));
+        await writable.write(toArrayBuffer(newBytes));
 
         const beforePreCloseReadStale = checkCurrent();
         if (beforePreCloseReadStale) {

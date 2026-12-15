@@ -2,7 +2,7 @@ import { belongsInPocket, isMail, itemGame, monLabel, physicalPocket } from "./i
 import type { GameBundle } from "../../types/bundle";
 import type { ConfirmedSaveMatch, RunState } from "../../types/run";
 import { parseSaveBuffer } from "./detect";
-import { sha256HexSync } from "./hash";
+import { sha256HexSync, toArrayBuffer } from "./hash";
 import {
   isRomHackWriteGuarded,
   makeSlotKey,
@@ -22,26 +22,21 @@ import {
   type SaveSyncOptions,
   type SaveSyncPlan,
 } from "./reconcile";
-import { detectGraveBoxIndex, SaveParseError } from "./types";
+import { detectGraveBoxIndex, SaveParseError, type ParsedSaveFile } from "./types";
 import { inspectGen12Save, patchGen12Save } from "./writerGen12";
 import { inspectGen3Save, patchGen3Save } from "./writerGen3";
 import { inspectGen45Save, patchGen45Save } from "./writerGen45";
 import { inspectGen67Save, patchGen67Save } from "./writerGen67";
 
-function toExactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  const ab = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(ab).set(bytes);
-  return ab;
-}
-
 export function inspectSaveBufferForEditor(
   input: ArrayBuffer | Uint8Array,
   fileName: string,
   ctx?: SaveWriteContext,
+  preParsed?: ParsedSaveFile,
 ): SaveEditorSnapshot {
   // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
   const rawBytes = new Uint8Array(input instanceof Uint8Array ? input : input.slice(0));
-  const parsed = parseSaveBuffer(toExactArrayBuffer(rawBytes), fileName);
+  const parsed = preParsed ?? parseSaveBuffer(toArrayBuffer(rawBytes), fileName);
   const { payload, footer } = splitEmulatorFooter(rawBytes);
   const readOnlyReason = isRomHackWriteGuarded(parsed, ctx);
   const writable = readOnlyReason === null;
@@ -169,7 +164,7 @@ export function applySaveEdits(
     }
   }
 
-  const reparsed = parseSaveBuffer(toExactArrayBuffer(fullBytes), snapshot.parsed.fileName);
+  const reparsed = parseSaveBuffer(toArrayBuffer(fullBytes), snapshot.parsed.fileName);
 
   if (reparsed.nonVanillaLayout) {
     throw new SaveParseError(

@@ -31,6 +31,52 @@ export interface TrainerRouteQueue {
   trainerIds: string[];
 }
 
+export interface RunCountsSummary {
+  partyCount: number;
+  boxCount: number;
+  deadCount: number;
+  aliveCount: number;
+  caughtCount: number;
+}
+
+const EMPTY_RUN_COUNTS: RunCountsSummary = Object.freeze({
+  partyCount: 0,
+  boxCount: 0,
+  deadCount: 0,
+  aliveCount: 0,
+  caughtCount: 0,
+});
+
+const runCountsCache = new WeakMap<RunState, RunCountsSummary>();
+
+export function summarizeRunCounts(run: RunState | null | undefined): RunCountsSummary {
+  if (!run) return EMPTY_RUN_COUNTS;
+  const cached = runCountsCache.get(run);
+  if (cached) return cached;
+
+  let partyCount = 0;
+  let boxCount = 0;
+  let deadCount = 0;
+  let caughtCount = 0;
+  for (const key in run.encounters) {
+    const rec = run.encounters[key];
+    if (rec.outcome !== "caught") continue;
+    caughtCount += 1;
+    if (rec.status === "party") partyCount += 1;
+    else if (rec.status === "box") boxCount += 1;
+    else if (rec.status === "dead") deadCount += 1;
+  }
+  const summary: RunCountsSummary = {
+    partyCount,
+    boxCount,
+    deadCount,
+    aliveCount: partyCount + boxCount,
+    caughtCount,
+  };
+  runCountsCache.set(run, summary);
+  return summary;
+}
+
 const getTrainerAceLevel = (trainer: TrainerEntry): number | null =>
   trainer.party.length > 0
     ? Math.max(...trainer.party.map((m) => m.level))
@@ -337,14 +383,28 @@ export function findDupeEncounter(
   return null;
 }
 
+const starterRootByIndexCache = new WeakMap<DerivedDexIndex, WeakMap<object, string | null>>();
+
 export function getRunStarterRootSlug(
   index: DerivedDexIndex,
   run: Pick<RunState, "encounters">,
 ): string | null {
+  let byEncounters = starterRootByIndexCache.get(index);
+  if (byEncounters && byEncounters.has(run.encounters)) {
+    return byEncounters.get(run.encounters) ?? null;
+  }
   const rec =
     run.encounters[BUNDLE_STARTER_LOCATION_ID] ?? run.encounters[STARTER_LOCATION_ID] ?? null;
-  if (!rec || rec.outcome !== "caught" || !rec.pokemonSlug) return null;
-  return index.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug;
+  const result =
+    !rec || rec.outcome !== "caught" || !rec.pokemonSlug
+      ? null
+      : (index.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug);
+  if (!byEncounters) {
+    byEncounters = new WeakMap<object, string | null>();
+    starterRootByIndexCache.set(index, byEncounters);
+  }
+  byEncounters.set(run.encounters, result);
+  return result;
 }
 
 const STARTER_ELEMENTAL_TYPES = new Set(["grass", "fire", "water"]);
@@ -486,6 +546,8 @@ function getBundleRivalCounterpartMeta(bundle: GameBundle): BundleRivalCounterpa
  * - Otherwise falls back to `playerGender` (e.g. detected from a synced `.sav` file):
  *   a male protagonist fights the female rival (`dawn` / `may` / `serena`), and vice versa.
  */
+const excludedRivalsByBundleCache = new WeakMap<GameBundle, WeakMap<object, ReadonlySet<string>>>();
+
 export function getExcludedRivalCounterparts(
   bundle: GameBundle,
   context: {
@@ -493,8 +555,22 @@ export function getExcludedRivalCounterparts(
     playerGender?: PlayerGender;
   },
 ): ReadonlySet<string> {
+  let byContext = excludedRivalsByBundleCache.get(bundle);
+  if (byContext) {
+    const cached = byContext.get(context);
+    if (cached) return cached;
+  }
+
   const meta = getBundleRivalCounterpartMeta(bundle);
-  if (meta.activePairs.length === 0) return new Set<string>();
+  if (meta.activePairs.length === 0) {
+    const empty = new Set<string>();
+    if (!byContext) {
+      byContext = new WeakMap<object, ReadonlySet<string>>();
+      excludedRivalsByBundleCache.set(bundle, byContext);
+    }
+    byContext.set(context, empty);
+    return empty;
+  }
 
   const beatenSidesByPair = new Map<OppositeGenderRivalPair, Set<string>>();
   if (context.beatenTrainers) {
@@ -533,6 +609,11 @@ export function getExcludedRivalCounterparts(
       excluded.add(pair.malePlayerRival);
     }
   }
+  if (!byContext) {
+    byContext = new WeakMap<object, ReadonlySet<string>>();
+    excludedRivalsByBundleCache.set(bundle, byContext);
+  }
+  byContext.set(context, excluded);
   return excluded;
 }
 
@@ -705,8 +786,9 @@ export function getTrainerRouteQueue(
     }
   }
 
+  const resolvedLocId = trainer.location_id ?? dexIndex.locationByTrainerId[trainerId];
   const location =
-    (trainer.location_id ? bundle.locations[trainer.location_id] : undefined) ??
+    (resolvedLocId ? bundle.locations[resolvedLocId] : undefined) ??
     Object.values(bundle.locations).find((loc) => loc.trainer_ids.includes(trainerId));
   if (!location || location.trainer_ids.length === 0) return null;
 
@@ -718,15 +800,33 @@ export function getTrainerRouteQueue(
   };
 }
 
+const customLocationNameByIdCache = new WeakMap<object, Map<string, string>>();
+
+function getCustomLocationNameMap(
+  customLocations: NonNullable<RunState["customLocations"]>,
+): Map<string, string> {
+  let map = customLocationNameByIdCache.get(customLocations);
+  if (map) return map;
+  map = new Map<string, string>();
+  for (let i = 0; i < customLocations.length; i += 1) {
+    const loc = customLocations[i];
+    if (!map.has(loc.id)) map.set(loc.id, loc.name);
+  }
+  customLocationNameByIdCache.set(customLocations, map);
+  return map;
+}
+
 export function getLocationDisplayName(
   bundle: GameBundle,
   run: Pick<RunState, "customLocations">,
   locationId: string,
 ): string {
   if (isStarterLocationId(locationId)) return "Starter";
-  return (
-    bundle.locations[locationId]?.name ??
-    run.customLocations?.find((l) => l.id === locationId)?.name ??
-    locationId
-  );
+  const bundleLoc = bundle.locations[locationId];
+  if (bundleLoc) return bundleLoc.name;
+  if (run.customLocations?.length) {
+    const customName = getCustomLocationNameMap(run.customLocations).get(locationId);
+    if (customName !== undefined) return customName;
+  }
+  return locationId;
 }

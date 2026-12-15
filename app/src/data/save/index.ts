@@ -9,15 +9,24 @@ import type {
   SaveWriteContext,
   SaveWriteResult,
 } from "./editorTypes";
+import type { ParsedSaveFile } from "./types";
 
 export { getSaveFileSizeError, MAX_SAVE_FILE_BYTES, parseSaveBuffer } from "./detect";
 export { GEN67_ID_LIMITS, type Gen67IdLimits } from "./gen67";
+export {
+  evaluateAutoSyncReview,
+  readStableSaveFile,
+  type AutoSyncReviewEvaluation,
+  type StableReadOptions,
+  type StableReadResult,
+} from "./monitor";
 
 /** Public editor entrypoint: requires `ctx` so run-level ROM hack guards cannot be omitted accidentally. */
 export const inspectSaveBufferForEditor: (
   input: ArrayBuffer | Uint8Array,
   fileName: string,
   ctx: SaveWriteContext,
+  preParsed?: ParsedSaveFile,
 ) => SaveEditorSnapshot = inspectSaveBufferForEditorInternal;
 
 /** Public editor entrypoint: requires `ctx` so run-level ROM hack guards cannot be omitted accidentally. */
@@ -75,11 +84,15 @@ export {
   assessSaveIdentityMismatch,
   buildAcceptedSaveFingerprint,
   buildSaveSyncPlan,
+  createInitialSaveSyncDecisions,
   formatPlaytimeSeconds,
   formatSaveSyncSummaryLabel,
   getBaseSaveIdentity,
   getSaveGameMismatchWarning,
+  needsRollbackChoice,
+  planHasTrackerChanges,
   SAVE_PROGRESS_SIGNALS_BY_GEN,
+  validateSaveSyncDecisions,
   type ApplySaveSyncResult,
   type GenerationSaveSignalSpec,
   type SaveIdentityMismatchAssessment,

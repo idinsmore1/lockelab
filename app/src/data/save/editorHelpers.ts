@@ -2,8 +2,10 @@ import { canHoldItem, itemGame, itemQuantityLimit, validateBagItem, type ItemGam
 import type { BaseStats, GameBundle, StatSpread } from "../../types/bundle";
 import { titleCaseSlug } from "../format";
 import { unpackGen12Dv16 } from "./crypto";
+import { inspectSaveContainer } from "./detect";
 import type {
   BagItemSaveEdit,
+  PokemonSlotTarget,
   SaveBagItemEntry,
   SaveBagPocket,
   SaveWriteContext,
@@ -18,6 +20,7 @@ import {
   GEN4_ITEM_ID_TO_SLUG,
   GEN5_ITEM_ID_TO_SLUG,
   GEN6_PLUS_ITEM_ID_TO_SLUG,
+  lazyRecord,
   MOVE_ID_TO_SLUG,
   unpackSlugTable,
 } from "./tables/idTables";
@@ -31,7 +34,7 @@ import {
 
 export { expForLevel };
 
-export const GEN1_ITEM_ID_TO_SLUG: Readonly<Record<number, string>> = {
+export const GEN1_ITEM_ID_TO_SLUG: Readonly<Record<number, string>> = lazyRecord(() => ({
   ...unpackSlugTable(
     "1|masterD|ultraD|greatD|pokeD|town-map|bicycle|1:safariD|pokedex|moonE|antidote|burn-heal|ice-heal|awakening|paralyze-heal|full-restore|max-potion|hyper-potion|super-potion|potion|8:escape-rope|repel|old-amber|fireE|thunderE|waterE|hp-up|protein|iron|carbos|calcium|rareB|domeX|helixX|secret-key|1:bike-voucher|x-accuracy|leafE|card-key|nugget|1:poke-doll|full-heal|revive|max-revive|guard-spec|super-repel|max-repel|dire-hit|1:fresh-water|soda-pop|lemonade|ss-ticket|gold-teeth|x-attack|x-defense|x-speed|x-special|coin-case|oaks-parcel|itemfinder|silph-scope|poke-flute|lift-key|exp-all|old-rod|good-rod|super-rod|pp-up|ether|max-ether|elixir|max-elixir",
   ),
@@ -39,7 +42,7 @@ export const GEN1_ITEM_ID_TO_SLUG: Readonly<Record<number, string>> = {
     ...Array.from({ length: 5 }, (_, i) => [0xc4 + i, `hm0${i + 1}`]),
     ...Array.from({ length: 50 }, (_, i) => [0xc9 + i, `tm${String(i + 1).padStart(2, "0")}`]),
   ]),
-};
+}));
 
 function invertNumMap(forward: Readonly<Record<number, number>>): Record<number, number> {
   const out: Record<number, number> = {};
@@ -59,24 +62,31 @@ function invertSlugMap(forward: Readonly<Record<number, string>>): Record<string
   return out;
 }
 
-export const NATIONAL_ID_TO_GEN1_SPECIES: Readonly<Record<number, number>> = invertNumMap(
-  GEN1_SPECIES_TO_NATIONAL_ID,
+export const NATIONAL_ID_TO_GEN1_SPECIES: Readonly<Record<number, number>> = lazyRecord(() =>
+  invertNumMap(GEN1_SPECIES_TO_NATIONAL_ID),
 );
 
-export const NATIONAL_ID_TO_GEN3_SPECIES: Readonly<Record<number, number>> = invertNumMap(
-  GEN3_SPECIES_TO_NATIONAL_ID,
+export const NATIONAL_ID_TO_GEN3_SPECIES: Readonly<Record<number, number>> = lazyRecord(() =>
+  invertNumMap(GEN3_SPECIES_TO_NATIONAL_ID),
 );
 
-export const SLUG_TO_MOVE_ID: Readonly<Record<string, number>> = invertSlugMap(MOVE_ID_TO_SLUG);
-export const SLUG_TO_ABILITY_ID: Readonly<Record<string, number>> = invertSlugMap(ABILITY_ID_TO_SLUG);
-export const SLUG_TO_NATURE_INDEX: Readonly<Record<string, number>> = Object.fromEntries(
-  NATURE_INDEX_TO_SLUG.map((slug, idx) => [slug, idx]),
+export const SLUG_TO_MOVE_ID: Readonly<Record<string, number>> = lazyRecord(() =>
+  invertSlugMap(MOVE_ID_TO_SLUG),
+);
+export const SLUG_TO_ABILITY_ID: Readonly<Record<string, number>> = lazyRecord(() =>
+  invertSlugMap(ABILITY_ID_TO_SLUG),
+);
+export const SLUG_TO_NATURE_INDEX: Readonly<Record<string, number>> = lazyRecord(() =>
+  Object.fromEntries(NATURE_INDEX_TO_SLUG.map((slug, idx) => [slug, idx])),
 );
 
-const GEN67_MERGED_ITEMS: Readonly<Record<number, string>> = {
-  ...GEN5_ITEM_ID_TO_SLUG,
-  ...GEN6_PLUS_ITEM_ID_TO_SLUG,
-};
+let gen67MergedItemsCache: Readonly<Record<number, string>> | null = null;
+function getGen67MergedItems(): Readonly<Record<number, string>> {
+  return (gen67MergedItemsCache ??= {
+    ...GEN5_ITEM_ID_TO_SLUG,
+    ...GEN6_PLUS_ITEM_ID_TO_SLUG,
+  });
+}
 
 const SLUG_TO_ITEM_BY_GEN: Record<number, Readonly<Record<string, number>>> = {};
 
@@ -86,7 +96,7 @@ export function getItemIdToSlugMap(gen: SupportedSaveGeneration): Readonly<Recor
   if (gen === 3) return GEN3_ITEM_ID_TO_SLUG;
   if (gen === 4) return GEN4_ITEM_ID_TO_SLUG;
   if (gen === 5) return GEN5_ITEM_ID_TO_SLUG;
-  return GEN67_MERGED_ITEMS;
+  return getGen67MergedItems();
 }
 
 export function getSlugToItemIdMap(gen: SupportedSaveGeneration): Readonly<Record<string, number>> {
@@ -185,20 +195,10 @@ export function buildSaveEditorCatalogs(
 }
 
 export function splitEmulatorFooter(raw: Uint8Array): { payload: Uint8Array; footer: Uint8Array } {
-  let payloadLen = raw.length;
-  if (raw.length >= 0x80000 + 122) {
-    const tail = new TextDecoder("ascii").decode(raw.subarray(raw.length - 16));
-    if (tail === "|-DESMUME SAVE-|") payloadLen = 0x80000;
-  } else if (raw.length === 0x20010) {
-    payloadLen = 0x20000;
-  } else if (raw.length === 0x802c || raw.length === 0x8030) {
-    payloadLen = 0x8000;
-  } else if (raw.length === 0x1002c || raw.length === 0x10030) {
-    payloadLen = 0x10000;
-  }
+  const { payload, footer } = inspectSaveContainer(raw);
   return {
-    payload: raw.slice(0, payloadLen),
-    footer: raw.slice(payloadLen),
+    payload: payload.slice(),
+    footer: footer.slice(),
   };
 }
 
@@ -217,6 +217,68 @@ export function makeSlotKey(slot: {
   boxSlot?: number;
 }): string {
   return slot.isParty ? `party:${slot.partySlot ?? 0}` : `box:${slot.boxIndex ?? 0}:${slot.boxSlot ?? 0}`;
+}
+
+export function parseSlotKey(
+  slotKey: string,
+  maxBoxes: number,
+  maxBoxSlots = 30,
+): PokemonSlotTarget | null {
+  const parts = slotKey.split(":");
+  if (parts[0] === "party" && parts.length === 2) {
+    const slot = Number(parts[1]);
+    if (Number.isInteger(slot) && slot >= 0 && slot < 6) {
+      return { isParty: true, partySlot: slot };
+    }
+    return null;
+  }
+  if (parts[0] === "box" && parts.length === 3) {
+    const boxIndex = Number(parts[1]);
+    const boxSlot = Number(parts[2]);
+    if (
+      Number.isInteger(boxIndex) &&
+      boxIndex >= 0 &&
+      boxIndex < maxBoxes &&
+      Number.isInteger(boxSlot) &&
+      boxSlot >= 0 &&
+      boxSlot < maxBoxSlots
+    ) {
+      return { isParty: false, boxIndex, boxSlot };
+    }
+  }
+  return null;
+}
+
+export function isSameSlotTarget(a: PokemonSlotTarget, b: PokemonSlotTarget): boolean {
+  if (a.isParty && b.isParty) return a.partySlot === b.partySlot;
+  if (!a.isParty && !b.isParty) return a.boxIndex === b.boxIndex && a.boxSlot === b.boxSlot;
+  return false;
+}
+
+export function unpackBadgesByte(byte: number, count = 8): boolean[] {
+  return Array.from({ length: count }, (_, i) => ((byte >>> i) & 1) === 1);
+}
+
+export function packBadgesByte(badges: readonly boolean[], fallbackByte = 0, count = 8): number {
+  let byte = fallbackByte & 0xff;
+  const limit = Math.min(count, badges.length);
+  for (let i = 0; i < limit; i += 1) {
+    if (badges[i]) byte |= 1 << i;
+    else byte &= ~(1 << i);
+  }
+  return byte & 0xff;
+}
+
+export function reconcileEditedCurrentHp(
+  prevCurHp: number,
+  prevMaxHp: number,
+  nextMaxHp: number,
+  wasParty = true,
+): number {
+  if (!wasParty || prevMaxHp <= 0) return nextMaxHp;
+  if (prevCurHp === 0) return 0;
+  if (prevCurHp >= prevMaxHp) return nextMaxHp;
+  return Math.max(1, Math.min(nextMaxHp, prevCurHp + Math.max(0, nextMaxHp - prevMaxHp)));
 }
 
 export function toHex16(val: number): string {
@@ -695,7 +757,11 @@ export function resolvePartyBaseStats(
   return { stats: ctx?.baseStatsByNationalId?.[speciesNationalId], formUnresolved: false };
 }
 
+const saveWriteContextCache = new WeakMap<GameBundle, SaveWriteContext>();
+
 export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
+  const cached = saveWriteContextCache.get(bundle);
+  if (cached) return cached;
   const baseStatsByNationalId: Record<number, BaseStats> = {};
   const growthRateByNationalId: Record<number, string> = {};
   const typesByNationalId: Record<number, readonly string[]> = {};
@@ -725,7 +791,7 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     const id = SLUG_TO_MOVE_ID[slug];
     if (id !== undefined) movePpById[id] = move.pp;
   }
-  return {
+  const ctx: SaveWriteContext = {
     activeGameId: bundle.meta.id,
     baseVersion: bundle.meta.version,
     baseGeneration: bundle.meta.generation,
@@ -737,6 +803,8 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     typesByNationalId,
     movePpById,
   };
+  saveWriteContextCache.set(bundle, ctx);
+  return ctx;
 }
 
 export type BagStackRuleVariant =

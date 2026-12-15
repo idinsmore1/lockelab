@@ -3,6 +3,7 @@ import {
   countSetBits,
   hashOtBytes,
   isNonBlankRange,
+  parsePlaytimeHms,
   readBoxMeta,
   statExpToEv,
   unpackGen12Dv16,
@@ -147,9 +148,7 @@ export function parseGen1Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     const hours = bytes[layout.playTimeOffset];
     const minutes = bytes[layout.playTimeOffset + 2];
     const seconds = bytes[layout.playTimeOffset + 3];
-    if (minutes < 60 && seconds < 60) {
-      playtimeSeconds = hours * 3600 + minutes * 60 + seconds;
-    }
+    playtimeSeconds = parsePlaytimeHms(hours, minutes, seconds);
   }
 
   return {

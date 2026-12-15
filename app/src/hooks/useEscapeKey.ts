@@ -14,7 +14,7 @@ export function useEscapeKey(
   useEffect(() => {
     if (!active) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       if (preventDefault || exclusive) event.preventDefault();
       if (exclusive) event.stopPropagation();
       onEscape();

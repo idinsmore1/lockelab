@@ -43,8 +43,8 @@ export const GEN67_ID_LIMITS: Readonly<Record<Gen67Variant, Gen67IdLimits>> = {
   usum: { maxSpeciesId: 807, maxItemId: 959, maxMoveId: 728, maxAbilityId: 233 },
 };
 
-const PK67_STORED_SIZE = 0xe8;
-const PK67_PARTY_SIZE = 0x104;
+export const PK67_STORED_SIZE = 0xe8;
+export const PK67_PARTY_SIZE = 0x104;
 const BOX_NAME_STRIDE = 0x22;
 
 export const GEN6_XY_SIZE = 0x65600;
@@ -52,27 +52,33 @@ export const GEN6_ORAS_SIZE = 0x76000;
 export const GEN7_SM_SIZE = 0x6be00;
 export const GEN7_USUM_SIZE = 0x6cc00;
 
-interface BlockSpec { id: number; offset: number; length: number }
+export interface Gen67BlockSpec { id: number; offset: number; length: number }
 
-interface Gen67Layout {
+export interface Gen67Layout {
   generation: 6 | 7;
   variant: Gen67Variant;
   fileSize: number;
   maxSpeciesId: number;
   boxCount: number;
   statusOtOffset: number;
-  myStatus: BlockSpec;
-  party: BlockSpec;
-  misc: BlockSpec;
-  boxLayout: BlockSpec;
-  boxData: BlockSpec;
+  myStatus: Gen67BlockSpec;
+  party: Gen67BlockSpec;
+  misc: Gen67BlockSpec;
+  boxLayout: Gen67BlockSpec;
+  boxData: Gen67BlockSpec;
+  /**
+   * MyItem (bag) block. Gen 6: block 1 @ 0x400 (XY len 0xB88, ORAS len 0xB90) — block 0 is Puff.
+   * Gen 7: block 0 @ 0x0 (length taken from the verified BEEF descriptor).
+   * Source: PKHeX SaveBlockAccessor6XY / 6AO / 7SM / 7USUM.
+   */
+  items: Gen67BlockSpec;
 }
 
-const GEN67_LAYOUTS: readonly Gen67Layout[] = [
-  { generation: 6, variant: "xy", fileSize: GEN6_XY_SIZE, maxSpeciesId: GEN67_ID_LIMITS.xy.maxSpeciesId, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00140 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 53, offset: 0x22600, length: 0x34ad0 } },
-  { generation: 6, variant: "oras", fileSize: GEN6_ORAS_SIZE, maxSpeciesId: GEN67_ID_LIMITS.oras.maxSpeciesId, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00130 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 56, offset: 0x33000, length: 0x34ad0 } },
-  { generation: 7, variant: "sm", fileSize: GEN7_SM_SIZE, maxSpeciesId: GEN67_ID_LIMITS.sm.maxSpeciesId, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01200, length: 0x000c0 }, party: { id: 4, offset: 0x01400, length: 0x0061c }, misc: { id: 9, offset: 0x04000, length: 0x00200 }, boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 }, boxData: { id: 14, offset: 0x04e00, length: 0x36600 } },
-  { generation: 7, variant: "usum", fileSize: GEN7_USUM_SIZE, maxSpeciesId: GEN67_ID_LIMITS.usum.maxSpeciesId, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01400, length: 0x000c0 }, party: { id: 4, offset: 0x01600, length: 0x0061c }, misc: { id: 9, offset: 0x04400, length: 0x001fc }, boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 }, boxData: { id: 14, offset: 0x05200, length: 0x36600 } },
+export const GEN67_LAYOUTS: readonly Gen67Layout[] = [
+  { generation: 6, variant: "xy", fileSize: GEN6_XY_SIZE, maxSpeciesId: GEN67_ID_LIMITS.xy.maxSpeciesId, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00140 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 53, offset: 0x22600, length: 0x34ad0 }, items: { id: 1, offset: 0x00400, length: 0x00b88 } },
+  { generation: 6, variant: "oras", fileSize: GEN6_ORAS_SIZE, maxSpeciesId: GEN67_ID_LIMITS.oras.maxSpeciesId, boxCount: 31, statusOtOffset: 0x48, misc: { id: 11, offset: 0x04200, length: 0x00130 }, boxLayout: { id: 12, offset: 0x04400, length: 0x00440 }, myStatus: { id: 17, offset: 0x14000, length: 0x00170 }, party: { id: 18, offset: 0x14200, length: 0x0061c }, boxData: { id: 56, offset: 0x33000, length: 0x34ad0 }, items: { id: 1, offset: 0x00400, length: 0x00b90 } },
+  { generation: 7, variant: "sm", fileSize: GEN7_SM_SIZE, maxSpeciesId: GEN67_ID_LIMITS.sm.maxSpeciesId, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01200, length: 0x000c0 }, party: { id: 4, offset: 0x01400, length: 0x0061c }, misc: { id: 9, offset: 0x04000, length: 0x00200 }, boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 }, boxData: { id: 14, offset: 0x04e00, length: 0x36600 }, items: { id: 0, offset: 0x00000, length: 0x00de0 } },
+  { generation: 7, variant: "usum", fileSize: GEN7_USUM_SIZE, maxSpeciesId: GEN67_ID_LIMITS.usum.maxSpeciesId, boxCount: 32, statusOtOffset: 0x38, myStatus: { id: 3, offset: 0x01400, length: 0x000c0 }, party: { id: 4, offset: 0x01600, length: 0x0061c }, misc: { id: 9, offset: 0x04400, length: 0x001fc }, boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 }, boxData: { id: 14, offset: 0x05200, length: 0x36600 }, items: { id: 0, offset: 0x00000, length: 0x00e28 } },
 ];
 
 const GAME_HINTS: Record<Gen67Layout["variant"], { fallback: [string, string]; byByte: Record<number, [string, string]> }> = {
@@ -82,18 +88,27 @@ const GAME_HINTS: Record<Gen67Layout["variant"], { fallback: [string, string]; b
   usum: { fallback: ["ultra-sun", "Gen 7 · Ultra Sun / Ultra Moon"], byByte: { 32: ["ultra-sun", "Gen 7 · Ultra Sun"], 33: ["ultra-moon", "Gen 7 · Ultra Moon"] } },
 };
 
-function validateBlockChecksum(bytes: Uint8Array, view: DataView, layout: Gen67Layout, block: BlockSpec): boolean {
-  const crcOff = layout.fileSize - 0x200 + 0x14 + block.id * 8 + 6;
+export function gen67BlockDescriptorOffset(layout: Gen67Layout, blockId: number): number {
+  return layout.fileSize - 0x200 + 0x14 + blockId * 8;
+}
+
+export function computeGen67BlockCrc(bytes: Uint8Array, layout: Gen67Layout, block: Gen67BlockSpec): number {
+  return layout.generation === 6
+    ? crc16Ccitt(bytes, block.offset, block.length)
+    : crc16Invert(bytes, block.offset, block.length);
+}
+
+export function validateGen67BlockChecksum(bytes: Uint8Array, view: DataView, layout: Gen67Layout, block: Gen67BlockSpec): boolean {
+  const crcOff = gen67BlockDescriptorOffset(layout, block.id) + 6;
   if (crcOff + 2 > bytes.length || block.offset + block.length > bytes.length) return false;
-  const crc = layout.generation === 6 ? crc16Ccitt(bytes, block.offset, block.length) : crc16Invert(bytes, block.offset, block.length);
-  return view.getUint16(crcOff, true) === crc;
+  return view.getUint16(crcOff, true) === computeGen67BlockCrc(bytes, layout, block);
 }
 
 export function detectGen67Layout(bytes: Uint8Array): Gen67Layout | null {
   const layout = GEN67_LAYOUTS.find((l) => l.fileSize === bytes.length);
   if (!layout) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return validateBlockChecksum(bytes, view, layout, layout.party) && validateBlockChecksum(bytes, view, layout, layout.myStatus) ? layout : null;
+  return validateGen67BlockChecksum(bytes, view, layout, layout.party) && validateGen67BlockChecksum(bytes, view, layout, layout.myStatus) ? layout : null;
 }
 
 export function parseGen67Save(bytes: Uint8Array, fileName: string): ParsedSaveFile {
@@ -139,7 +154,7 @@ export function parseGen67Save(bytes: Uint8Array, fileName: string): ParsedSaveF
     badgeNumbers,
     saveCounter: null,
     playtimeSeconds: null,
-    pcBoxesComplete: validateBlockChecksum(bytes, view, layout, layout.boxData),
+    pcBoxesComplete: validateGen67BlockChecksum(bytes, view, layout, layout.boxData),
     party,
     boxes,
     boxMeta: readBoxMeta(layout.boxCount, (i) => decodeGen5String(view, layout.boxLayout.offset + i * BOX_NAME_STRIDE, 16)),

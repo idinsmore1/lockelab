@@ -1,4 +1,11 @@
-import { formatGrowthRate, stripLeadingTrainerClass, titleCaseSlug } from "./format";
+import {
+  defineLazy,
+  formatGrowthRate,
+  normalizeSlug,
+  resolveBundleSlug,
+  stripLeadingTrainerClass,
+  titleCaseSlug,
+} from "./format";
 import { STAT_LABELS, type StatKey } from "./stats";
 import type {
   EvolutionStep, GameBundle, LocationAreaEntry, LocationEntry, PokemonEntry, TrainerEntry,
@@ -9,6 +16,7 @@ export interface PokemonLocationAppearance {
   methods: string[]; minLevel: number; maxLevel: number;
 }
 export interface PokemonMoveLearn { pokemonSlug: string; methods: string[]; level?: number; }
+export interface ItemEvolutionUsage { fromSlug: string; toSlug: string; conditionText: string; }
 export interface DerivedDexIndex {
   pokemonLocations: Record<string, PokemonLocationAppearance[]>;
   familyRootByPokemon: Record<string, string>;
@@ -22,23 +30,14 @@ export interface DerivedDexIndex {
   pokemonByAbility: Record<string, string[]>;
   pokemonByMove: Record<string, PokemonMoveLearn[]>;
   trainersByHeldItem: Record<string, string[]>;
+  locationByTrainerId: Record<string, string>;
+  evolutionsByItem: Record<string, ItemEvolutionUsage[]>;
 }
 
 const METHOD_DISPLAY_NAMES: Record<string, string> = {
   walk: "Grass", surf: "Surf", "old-rod": "Old Rod",
   "good-rod": "Good Rod", "super-rod": "Super Rod", "rock-smash": "Rock Smash",
 };
-
-function defineLazy<T extends object, K extends keyof T>(obj: T, key: K, compute: () => T[K]): void {
-  Object.defineProperty(obj, key, {
-    enumerable: true, configurable: true,
-    get() {
-      const value = compute();
-      Object.defineProperty(this, key, { value, enumerable: true, configurable: true, writable: true });
-      return value;
-    },
-  });
-}
 
 export function getLocationEncounterAreas(location: LocationEntry): LocationAreaEntry[] {
   if (location.areas?.length) return location.areas;
@@ -122,36 +121,74 @@ function buildEvolutionIndices(bundle: GameBundle) {
     familyRootByPokemon[slug] = cur;
     (familyMembersByRoot[cur] ??= []).push(slug);
   }
-  return { familyRootByPokemon, familyMembersByRoot, preEvolutionByPokemon };
+  return { defaultBySpecies, familyRootByPokemon, familyMembersByRoot, preEvolutionByPokemon };
 }
 
 function groupPokemonByField(bundle: GameBundle, pick: (p: PokemonEntry) => string[]): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [slug, p] of Object.entries(bundle.pokemon)) {
-    for (const key of new Set(pick(p))) (out[key] ??= []).push(slug);
+    const items = pick(p);
+    if (items.length === 1) {
+      (out[items[0]] ??= []).push(slug);
+    } else if (items.length === 2) {
+      (out[items[0]] ??= []).push(slug);
+      if (items[1] !== items[0]) (out[items[1]] ??= []).push(slug);
+    } else if (items.length > 2) {
+      for (const key of new Set(items)) (out[key] ??= []).push(slug);
+    }
   }
   return out;
 }
 
+const LEARN_LEVEL_UP = 1;
+const LEARN_MACHINE = 2;
+const LEARN_TUTOR = 4;
+const LEARN_EGG = 8;
+
 function buildPokemonByMove(bundle: GameBundle): Record<string, PokemonMoveLearn[]> {
   const out: Record<string, PokemonMoveLearn[]> = {};
-  for (const [slug, p] of Object.entries(bundle.pokemon)) {
-    const byMove = new Map<string, { methods: Set<string>; level?: number }>();
-    const add = (move: string, method: string, level?: number) => {
-      let info = byMove.get(move);
-      if (!info) byMove.set(move, (info = { methods: new Set() }));
-      info.methods.add(method);
-      if (level !== undefined) info.level = info.level === undefined ? level : Math.min(info.level, level);
-    };
-    for (const m of p.learnset.level_up) add(m.move, "level-up", m.level);
-    for (const m of p.learnset.machine) add(m, "machine");
-    for (const m of p.learnset.tutor) add(m, "tutor");
-    for (const m of p.learnset.egg) add(m, "egg");
-    for (const [move, info] of byMove.entries()) {
-      (out[move] ??= []).push({
-        pokemonSlug: slug, methods: Array.from(info.methods),
-        ...(info.level !== undefined ? { level: info.level } : {}),
-      });
+  const maskByMove = new Map<string, number>();
+  const levelByMove = new Map<string, number>();
+
+  for (const slug in bundle.pokemon) {
+    const p = bundle.pokemon[slug];
+    const ls = p.learnset;
+    maskByMove.clear();
+    levelByMove.clear();
+
+    const lu = ls.level_up;
+    for (let i = 0; i < lu.length; i += 1) {
+      const m = lu[i];
+      maskByMove.set(m.move, (maskByMove.get(m.move) ?? 0) | LEARN_LEVEL_UP);
+      const prev = levelByMove.get(m.move);
+      if (prev === undefined || m.level < prev) levelByMove.set(m.move, m.level);
+    }
+    const ma = ls.machine;
+    for (let i = 0; i < ma.length; i += 1) {
+      const move = ma[i];
+      maskByMove.set(move, (maskByMove.get(move) ?? 0) | LEARN_MACHINE);
+    }
+    const tu = ls.tutor;
+    for (let i = 0; i < tu.length; i += 1) {
+      const move = tu[i];
+      maskByMove.set(move, (maskByMove.get(move) ?? 0) | LEARN_TUTOR);
+    }
+    const eg = ls.egg;
+    for (let i = 0; i < eg.length; i += 1) {
+      const move = eg[i];
+      maskByMove.set(move, (maskByMove.get(move) ?? 0) | LEARN_EGG);
+    }
+
+    for (const [move, mask] of maskByMove.entries()) {
+      const methods: string[] = [];
+      if (mask & LEARN_LEVEL_UP) methods.push("level-up");
+      if (mask & LEARN_MACHINE) methods.push("machine");
+      if (mask & LEARN_TUTOR) methods.push("tutor");
+      if (mask & LEARN_EGG) methods.push("egg");
+      const level = levelByMove.get(move);
+      (out[move] ??= []).push(
+        level !== undefined ? { pokemonSlug: slug, methods, level } : { pokemonSlug: slug, methods },
+      );
     }
   }
   return out;
@@ -167,12 +204,74 @@ function buildTrainersByHeldItem(bundle: GameBundle): Record<string, string[]> {
   return out;
 }
 
+function buildLocationByTrainerId(bundle: GameBundle): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [locId, loc] of Object.entries(bundle.locations)) {
+    for (const tid of loc.trainer_ids) {
+      if (!(tid in out)) out[tid] = locId;
+    }
+  }
+  for (const [tid, trainer] of Object.entries(bundle.trainers)) {
+    if (trainer.location_id && trainer.location_id in bundle.locations && !(tid in out)) {
+      out[tid] = trainer.location_id;
+    }
+  }
+  return out;
+}
+
+const HOLDING_PART_RE = /^holding\s+(.+)$/i;
+
+function buildEvolutionsByItem(
+  bundle: GameBundle,
+  defaultBySpecies: Record<string, string>,
+): Record<string, ItemEvolutionUsage[]> {
+  const out: Record<string, ItemEvolutionUsage[]> = {};
+  const seenPerItem = new Map<string, Set<string>>();
+
+  for (const [fromSlug, p] of Object.entries(bundle.pokemon)) {
+    for (const step of p.evolutions) {
+      let rawItem = step.item;
+      if (!rawItem && step.condition_text) {
+        for (const rawPart of step.condition_text.split(",")) {
+          const match = HOLDING_PART_RE.exec(rawPart.trim());
+          if (match) {
+            rawItem = match[1].trim();
+            break;
+          }
+        }
+      }
+      if (!rawItem) continue;
+      const itemSlug = resolveBundleSlug(rawItem, bundle.items) ?? normalizeSlug(rawItem);
+      if (!itemSlug) continue;
+      const toSlug = step.to_species in bundle.pokemon ? step.to_species : defaultBySpecies[step.to_species];
+      if (!toSlug || !(toSlug in bundle.pokemon)) continue;
+
+      let seen = seenPerItem.get(itemSlug);
+      if (!seen) seenPerItem.set(itemSlug, (seen = new Set()));
+      const dedupeKey = `${fromSlug}|${toSlug}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const conditionText =
+        step.condition_text?.trim() ||
+        (step.min_level !== null ? `Lv. ${step.min_level}` : titleCaseSlug(step.trigger));
+      (out[itemSlug] ??= []).push({ fromSlug, toSlug, conditionText });
+    }
+  }
+  return out;
+}
+
 export function isMajorStoryBattle(trainer: Pick<TrainerEntry, "boss_category">): boolean {
   return trainer.boss_category === "rival" || trainer.boss_category === "evil_team" || trainer.boss_category === "story";
 }
 
+const derivedDexIndexCache = new WeakMap<GameBundle, DerivedDexIndex>();
+
 export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
-  const evo = buildEvolutionIndices(bundle);
+  const cached = derivedDexIndexCache.get(bundle);
+  if (cached) return cached;
+
+  const { defaultBySpecies, ...evo } = buildEvolutionIndices(bundle);
   const trainers = Object.entries(bundle.trainers).map(([id, trainer]) => ({ id, trainer }));
   const bosses = trainers
     .filter(({ trainer }) => trainer.is_boss)
@@ -194,7 +293,35 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
   defineLazy(index, "pokemonByAbility", () => groupPokemonByField(bundle, (p) => p.abilities));
   defineLazy(index, "pokemonByMove", () => buildPokemonByMove(bundle));
   defineLazy(index, "trainersByHeldItem", () => buildTrainersByHeldItem(bundle));
+  defineLazy(index, "locationByTrainerId", () => buildLocationByTrainerId(bundle));
+  defineLazy(index, "evolutionsByItem", () => buildEvolutionsByItem(bundle, defaultBySpecies));
+  derivedDexIndexCache.set(bundle, index);
   return index;
+}
+
+export function resolveTrainerLocation(
+  bundle: GameBundle,
+  dexIndex: DerivedDexIndex | null | undefined,
+  trainerId: string,
+  trainer?: { location?: string | null; location_id?: string | null },
+): { locationId: string | null; locationName: string | null } {
+  const entry = bundle.trainers[trainerId];
+  const directId = trainer?.location_id ?? trainer?.location ?? entry?.location_id ?? null;
+  if (directId && bundle.locations[directId]) {
+    return { locationId: directId, locationName: bundle.locations[directId].name };
+  }
+  const indexedId = dexIndex?.locationByTrainerId[trainerId];
+  if (indexedId && bundle.locations[indexedId]) {
+    return { locationId: indexedId, locationName: bundle.locations[indexedId].name };
+  }
+  if (!dexIndex) {
+    for (const [locId, loc] of Object.entries(bundle.locations)) {
+      if (loc.trainer_ids.includes(trainerId)) {
+        return { locationId: locId, locationName: loc.name };
+      }
+    }
+  }
+  return { locationId: null, locationName: null };
 }
 
 export function getTypeEffectiveness(bundle: GameBundle, attackType: string, defenderTypes: string[]): number {
@@ -203,8 +330,8 @@ export function getTypeEffectiveness(bundle: GameBundle, attackType: string, def
   const { double_damage_to, half_damage_to, no_damage_to } = entry.damage_relations;
   let mult = 1;
   for (const def of defenderTypes) {
-    if (no_damage_to.includes(def)) mult *= 0;
-    else if (double_damage_to.includes(def)) mult *= 2;
+    if (no_damage_to.includes(def)) return 0;
+    if (double_damage_to.includes(def)) mult *= 2;
     else if (half_damage_to.includes(def)) mult *= 0.5;
   }
   return mult;
@@ -221,8 +348,8 @@ export {
   getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getExcludedRivalCounterparts,
   getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTrainerRouteQueue,
   getUpNextBossAfterDefeat, hasDefeatedChampion, isBossVictoryPromptEligible, isChampionBoss,
-  isFinalChampionBoss, isTrainerExcludedByRivalCounterpart,
-  type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type TrainerRouteQueue,
+  isFinalChampionBoss, isTrainerExcludedByRivalCounterpart, summarizeRunCounts,
+  type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type RunCountsSummary, type TrainerRouteQueue,
 } from "../state/runQueries";
 
 export function getGameStarterSlugs(bundle: GameBundle): string[] {
@@ -248,7 +375,12 @@ export function getTrainerStarterVariant(trainerId: string, trainer: TrainerEntr
 const DISAMBIGUATOR_PAREN_RE =
   /^(?:.*?\bteam(?:\s+\d+)?\b|doubles|multi|rematch(?:\s+\d+)?|post-game|battleground|partner|round\s+\d+|tier\s+\d+|.*?\bevs?(?:\s+\d+)?\b|exp\b.*)$/i;
 
+const trainerDisplayNameCache = new WeakMap<Pick<TrainerEntry, "name" | "trainer_class">, string>();
+
 export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "trainer_class">): string {
+  const cached = trainerDisplayNameCache.get(trainer);
+  if (cached !== undefined) return cached;
+
   const keptParens: string[] = [];
   let cleaned = trainer.name
     .replace(/\s*\(([^)]*)\)/g, (_, inner: string) => {
@@ -269,12 +401,18 @@ export function formatTrainerDisplayName(trainer: Pick<TrainerEntry, "name" | "t
     if (!cls) cls = "Galactic Boss";
   }
   const suffix = keptParens.length > 0 ? ` ${keptParens.join(" ")}` : "";
-  if (!cls) return cleaned ? `${cleaned}${suffix}` : trainer.name;
-  if (cls.toLowerCase() === "rival" && cleaned && cleaned.toLowerCase() !== "rival") {
-    return `${cleaned}${suffix}`;
+  let result: string;
+  if (!cls) {
+    result = cleaned ? `${cleaned}${suffix}` : trainer.name;
+  } else if (cls.toLowerCase() === "rival" && cleaned && cleaned.toLowerCase() !== "rival") {
+    result = `${cleaned}${suffix}`;
+  } else if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) {
+    result = `${cleaned}${suffix}`;
+  } else {
+    result = `${cleaned ? `${cls} ${cleaned}` : cls}${suffix}`;
   }
-  if (cleaned.toLowerCase().startsWith(cls.toLowerCase())) return `${cleaned}${suffix}`;
-  return `${cleaned ? `${cls} ${cleaned}` : cls}${suffix}`;
+  trainerDisplayNameCache.set(trainer, result);
+  return result;
 }
 
 export function isGenericRivalName(trainer: Pick<TrainerEntry, "name" | "trainer_class">): boolean {
@@ -282,6 +420,22 @@ export function isGenericRivalName(trainer: Pick<TrainerEntry, "name" | "trainer
   const withoutParens = display.replace(/\s*\([^)]*\)/g, "").trim();
   const base = stripLeadingTrainerClass(withoutParens, trainer.trainer_class);
   return base === "" || /^rival(?:\s+\d+)?$/i.test(base);
+}
+
+export function formatRivalDisplayName(
+  bundle: GameBundle,
+  trainer: { name: string; trainer_class?: string | null },
+  displayName?: string,
+): string {
+  const normalized = { name: trainer.name, trainer_class: trainer.trainer_class ?? "" };
+  const resolvedDisplay = displayName ?? formatTrainerDisplayName(normalized);
+  if (bundle.meta.generation === 4 && isGenericRivalName(normalized)) {
+    if (bundle.meta.region === "sinnoh") return "Barry";
+    if (bundle.meta.region === "johto" || bundle.meta.id === "heartgold" || bundle.meta.id === "soulsilver") {
+      return "Silver";
+    }
+  }
+  return resolvedDisplay;
 }
 
 export const formatMethodName = (method: string): string => METHOD_DISPLAY_NAMES[method] ?? titleCaseSlug(method);

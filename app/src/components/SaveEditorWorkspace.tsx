@@ -4,13 +4,13 @@ import { cloudSaveMessages, type CloudSaveState } from "../sync/useCloudSave";
 import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDecisions } from "./SaveSyncReviewModal";
 import type { SaveSyncDecisions } from "../data/save";
 import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
-  type DragEvent,
   type MutableRefObject,
   type ReactElement,
   type Ref,
@@ -21,7 +21,6 @@ import {
   Backpack,
   Check,
   Download,
-  FileUp,
   HardDrive,
   RefreshCw,
   RotateCcw,
@@ -30,7 +29,6 @@ import {
   ShieldCheck,
   Skull,
   Sparkles,
-  Upload,
   User,
 } from "lucide-react";
 import type { DerivedDexIndex } from "../data/dex";
@@ -55,6 +53,7 @@ import {
   countBagItemSlots,
   countPocketSlotsUsed,
   getMaxEditableBagItemTotal,
+  SLUG_TO_ABILITY_ID,
 } from "../data/save/editorHelpers";
 import { belongsInPocket, isMail } from "../data/save/itemRules";
 import { computeSha256Hex } from "../data/save/hash";
@@ -75,13 +74,14 @@ import {
   type WriteLinkedSaveFileOptions,
   type WriteLinkedSaveFileResult,
 } from "../hooks/useSaveFileHandle";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
-import { SaveFileGuide } from "./SaveFileGuide";
+import { SaveFileDropzone } from "./SaveFileGuide";
 import { TypeBadge } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
 
@@ -132,6 +132,8 @@ export interface SaveEditorWorkspaceProps {
   onExportDialogOpenChange?: (isOpen: boolean) => void;
   draftControllerRef?: MutableRefObject<EditorDraftController | null>;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  /** Whether the Save Editor tab is currently visible. Defaults to `true`. */
+  isActive?: boolean;
 }
 
 type EditorSubTab = "pokemon" | "bag" | "trainer";
@@ -158,13 +160,133 @@ const EV_BERRIES = [
   "tamato-berry",
 ] as const;
 
-const SLUG_TO_ABILITY_ID: Readonly<Record<string, number>> = (() => {
-  const out: Record<string, number> = {};
-  for (const [idStr, slug] of Object.entries(ABILITY_ID_TO_SLUG)) {
-    if (out[slug] === undefined) out[slug] = Number(idStr);
-  }
-  return out;
-})();
+interface PendingIncomingSaveBannerProps {
+  fileName: string;
+  disabled?: boolean;
+  onDownloadDraft: () => void;
+  onDiscardAndLoad: () => void;
+  onDismiss: () => void;
+}
+
+function PendingIncomingSaveBanner({
+  fileName,
+  disabled = false,
+  onDownloadDraft,
+  onDiscardAndLoad,
+  onDismiss,
+}: PendingIncomingSaveBannerProps): ReactElement {
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+    >
+      <div className="flex items-start gap-2 min-w-0">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <div className="min-w-0">
+          <div className="font-semibold">
+            Newer active save accepted ({fileName}) while you have unsaved edits
+          </div>
+          <p className="mt-0.5 text-[11px] text-amber-900">
+            Your draft is preserved and direct linked writes are blocked until you load the incoming save.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onDownloadDraft}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+        >
+          <Download className="h-3 w-3" aria-hidden="true" />
+          <span>Download draft copy</span>
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onDiscardAndLoad}
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+        >
+          <span>Discard edits &amp; load incoming</span>
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onDismiss}
+          className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+        >
+          Keep editing draft
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface BufferedRangeSliderProps {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  disabled?: boolean;
+  className?: string;
+  onCommit: (next: number) => void;
+  onPreview?: (next: number | null) => void;
+}
+
+function BufferedRangeSlider({
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  className,
+  onCommit,
+  onPreview,
+}: BufferedRangeSliderProps): ReactElement {
+  const [draft, setDraft] = useState<number | null>(null);
+  const draftRef = useRef<number | null>(null);
+  const draggingRef = useRef(false);
+
+  const commitDraft = (): void => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    const pending = draftRef.current;
+    draftRef.current = null;
+    setDraft(null);
+    onPreview?.(null);
+    if (pending !== null && pending !== value) {
+      onCommit(pending);
+    }
+  };
+
+  return (
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      value={draft ?? value}
+      onPointerDown={() => {
+        draggingRef.current = true;
+      }}
+      onChange={(e) => {
+        const next = Number(e.target.value);
+        if (draggingRef.current) {
+          draftRef.current = next;
+          setDraft(next);
+          onPreview?.(next);
+        } else {
+          onCommit(next);
+        }
+      }}
+      onPointerUp={commitDraft}
+      onPointerCancel={commitDraft}
+      onBlur={commitDraft}
+      className={className}
+    />
+  );
+}
 
 function getNatureStatSummary(natureIdx: number): {
   label: string;
@@ -552,7 +674,7 @@ export function EmulatorCloseConfirmation({
   );
 }
 
-export function SaveEditorWorkspace({
+export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
   bundle,
   dexIndex,
   run,
@@ -572,6 +694,7 @@ export function SaveEditorWorkspace({
   onExportDialogOpenChange,
   draftControllerRef,
   onOpenTab,
+  isActive = true,
 }: SaveEditorWorkspaceProps): ReactElement {
   const { isCompact } = useSettingsStore();
   const saveModRef = useRef<typeof import("../data/save") | null>(null);
@@ -602,7 +725,6 @@ export function SaveEditorWorkspace({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
 
   const [subTab, setSubTab] = useState<EditorSubTab>("pokemon");
   const [rosterFilter, setRosterFilter] = useState<RosterFilter>("party");
@@ -1066,9 +1188,7 @@ export function SaveEditorWorkspace({
     fileInputRef.current?.click();
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
-    e.preventDefault();
-    setIsDragging(false);
+  const handleDropDataTransfer = (dataTransfer: DataTransfer): void => {
     if (
       diffLines.length > 0 &&
       !window.confirm("Discard your pending save edits and open the dropped file?")
@@ -1076,7 +1196,7 @@ export function SaveEditorWorkspace({
       return;
     }
     const targetRunId = runIdRef.current;
-    void onDropSaveCandidate(e.dataTransfer).then((picked) => {
+    void onDropSaveCandidate(dataTransfer).then((picked) => {
       if (picked && mountedRef.current && runIdRef.current === targetRunId) {
         void loadPickedSaveFile(
           picked.file,
@@ -1176,7 +1296,7 @@ export function SaveEditorWorkspace({
   // Build sorted option catalogs for Held Items, Moves, and Abilities valid in this save game
   const editorCatalogs = useMemo(() => {
     const mod = saveModRef.current;
-    if (!mod || !snapshot) {
+    if (!isActive || !mod || !snapshot) {
       return {
         bagItems: [] as Array<{ id: number; slug: string; name: string }>,
         heldItems: [] as Array<{ id: number; slug: string; name: string }>,
@@ -1190,7 +1310,7 @@ export function SaveEditorWorkspace({
       snapshot.parsed.gen67Variant,
       snapshot.parsed.gameHint,
     );
-  }, [bundle.abilities, bundle.items, bundle.moves, gen, snapshot]);
+  }, [bundle.abilities, bundle.items, bundle.moves, gen, isActive, snapshot]);
 
   const maxSpeciesId = useMemo(() => {
     const mod = saveModRef.current;
@@ -1204,7 +1324,7 @@ export function SaveEditorWorkspace({
     const diffs: string[] = [];
     const cleanedMonEdits: Record<string, PokemonSaveEdit> = {};
 
-    for (const eff of effectivePokemon) {
+    if (Object.keys(pokemonEdits).length > 0) for (const eff of effectivePokemon) {
       const { mon, edit } = eff;
       if (!edit || Object.keys(edit).length === 0) continue;
       const origLv = savedPokemonLevel(mon, eff.speciesEntry);
@@ -1809,6 +1929,7 @@ export function SaveEditorWorkspace({
         result.bytes,
         snapshot.parsed.fileName,
         ctx,
+        result.reparsed,
       );
       const nextLoadedMeta = {
         runId: run.id,
@@ -2076,46 +2197,27 @@ export function SaveEditorWorkspace({
         {fileInputEl}
         {cloudSave && <p role="status" className="text-sm text-slate-700">{cloudSaveMessages[cloudSave]}</p>}
         <Card compact={isCompact} className="space-y-4">
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${
-              isDragging
-                ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)]"
-                : "border-slate-300 bg-slate-50/70 hover:border-slate-400"
-            }`}
-          >
-            <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ce-accent-soft)] text-[var(--ce-accent)]">
-              {isLoading ? (
-                <RefreshCw className="h-6 w-6 animate-spin" aria-hidden="true" />
-              ) : (
-                <FileUp className="h-6 w-6" aria-hidden="true" />
-              )}
-            </div>
-            <h1 className="text-base font-bold text-slate-900">
-              {isLoading ? "Validating save checksums…" : "Open a Save File in the Save Editor"}
-            </h1>
-            <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-slate-500">
-              Surgically edit Party &amp; PC Box Pokémon, Rare Candies, Bag items, EVs/IVs, movesets, and badges across{" "}
-              <strong className="font-semibold text-slate-700">Generations 1–7</strong> (RBY, GSC, GBA, DS/Drayano hacks, and decrypted 3DS{" "}
-              <code className="rounded bg-slate-200/70 px-1 py-0.5">main</code> saves). All edits run 100% locally with pre-write checksum &amp; re-parse verification.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={() => void handleChooseFile()}
-                className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Choose Save File</span>
-              </button>
-              <SaveFileGuide game={bundle} />
-              {linkedFileName && (
+          <SaveFileDropzone
+            game={bundle}
+            isBusy={isLoading}
+            paddingClass="py-12"
+            title={
+              <h1 className="text-base font-bold text-slate-900">
+                {isLoading ? "Validating save checksums…" : "Open a Save File in the Save Editor"}
+              </h1>
+            }
+            description={
+              <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-slate-500">
+                Surgically edit Party &amp; PC Box Pokémon, Rare Candies, Bag items, EVs/IVs, movesets, and badges across{" "}
+                <strong className="font-semibold text-slate-700">Generations 1–7</strong> (RBY, GSC, GBA, DS/Drayano hacks, and decrypted 3DS{" "}
+                <code className="rounded bg-slate-200/70 px-1 py-0.5">main</code> saves). All edits run 100% locally with pre-write checksum &amp; re-parse verification.
+              </p>
+            }
+            chooseLabel="Choose Save File"
+            onChooseFile={() => void handleChooseFile()}
+            onDropFile={handleDropDataTransfer}
+            afterGuideAction={
+              linkedFileName ? (
                 <button
                   type="button"
                   disabled={isLoading}
@@ -2125,52 +2227,18 @@ export function SaveEditorWorkspace({
                   <HardDrive className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
                   <span>Load Linked ({linkedFileName})</span>
                 </button>
-              )}
-            </div>
-          </div>
+              ) : undefined
+            }
+          />
 
           {pendingIncomingSave && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
-        >
-          <div className="flex items-start gap-2 min-w-0">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="font-semibold">
-                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
-              </div>
-              <p className="mt-0.5 text-[11px] text-amber-900">
-                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleDownloadDraftCopy()}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 ${FOCUS_RING}`}
-            >
-              <Download className="h-3 w-3" aria-hidden="true" />
-              <span>Download draft copy</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDiscardDraftAndLoadLatest}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-            >
-              <span>Discard edits &amp; load incoming</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPendingIncomingSave(null)}
-              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
-            >
-              Keep editing draft
-            </button>
-          </div>
-        </div>
-      )}
+            <PendingIncomingSaveBanner
+              fileName={pendingIncomingSave.fileName}
+              onDownloadDraft={() => handleDownloadDraftCopy()}
+              onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
+              onDismiss={() => setPendingIncomingSave(null)}
+            />
+          )}
 
       {error && (
             <div
@@ -2320,46 +2388,12 @@ export function SaveEditorWorkspace({
       </div>
 
       {pendingIncomingSave && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
-        >
-          <div className="flex items-start gap-2 min-w-0">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="font-semibold">
-                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
-              </div>
-              <p className="mt-0.5 text-[11px] text-amber-900">
-                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleDownloadDraftCopy()}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 ${FOCUS_RING}`}
-            >
-              <Download className="h-3 w-3" aria-hidden="true" />
-              <span>Download draft copy</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDiscardDraftAndLoadLatest}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] ${FOCUS_RING}`}
-            >
-              <span>Discard edits &amp; load incoming</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setPendingIncomingSave(null)}
-              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
-            >
-              Keep editing draft
-            </button>
-          </div>
-        </div>
+        <PendingIncomingSaveBanner
+          fileName={pendingIncomingSave.fileName}
+          onDownloadDraft={() => handleDownloadDraftCopy()}
+          onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
+          onDismiss={() => setPendingIncomingSave(null)}
+        />
       )}
 
       {error && (
@@ -2544,6 +2578,7 @@ export function SaveEditorWorkspace({
                         key={eff.mon.slotKey}
                         type="button"
                         onClick={() => setSelectedSlotKey(eff.mon.slotKey)}
+                        style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
                         className={`flex w-full items-center gap-2.5 rounded-xl border p-2 text-left transition cursor-pointer ${FOCUS_RING} ${
                           active
                             ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600/20"
@@ -3210,50 +3245,14 @@ export function SaveEditorWorkspace({
               </div>
             )}
             {pendingIncomingSave && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
-        >
-          <div className="flex items-start gap-2 min-w-0">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="font-semibold">
-                Newer active save accepted ({pendingIncomingSave.fileName}) while you have unsaved edits
-              </div>
-              <p className="mt-0.5 text-[11px] text-amber-900">
-                Your draft is preserved and direct linked writes are blocked until you load the incoming save.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              disabled={isWritingDisk}
-              onClick={() => handleDownloadDraftCopy()}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
-            >
-              <Download className="h-3 w-3" aria-hidden="true" />
-              <span>Download draft copy</span>
-            </button>
-            <button
-              type="button"
-              disabled={isWritingDisk}
-              onClick={handleDiscardDraftAndLoadLatest}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
-            >
-              <span>Discard edits &amp; load incoming</span>
-            </button>
-            <button
-              type="button"
-              disabled={isWritingDisk}
-              onClick={() => setPendingIncomingSave(null)}
-              className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
-            >
-              Keep editing draft
-            </button>
-          </div>
-        </div>
-      )}
+              <PendingIncomingSaveBanner
+                fileName={pendingIncomingSave.fileName}
+                disabled={isWritingDisk}
+                onDownloadDraft={() => handleDownloadDraftCopy()}
+                onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
+                onDismiss={() => setPendingIncomingSave(null)}
+              />
+            )}
 
       {error && (
               <div
@@ -3336,7 +3335,7 @@ export function SaveEditorWorkspace({
       </ModalShell>
     </div>
   );
-}
+});
 
 interface PokemonEditorPanelProps {
   bundle: GameBundle;
@@ -3440,6 +3439,65 @@ function PokemonEditorPanel({
     [eff.speciesEntry],
   );
 
+  const natureOptions = useMemo(
+    () =>
+      NATURE_INDEX_TO_SLUG.map((_, idx) => (
+        <option key={idx} value={idx}>
+          {getNatureStatSummary(idx).label}
+        </option>
+      )),
+    [],
+  );
+
+  const heldItemOptions = useMemo(
+    () =>
+      catalogs.heldItems.map((it) => (
+        <option key={it.id} value={it.id}>
+          {it.name}
+        </option>
+      )),
+    [catalogs.heldItems],
+  );
+
+  const { speciesAbilityOptions, otherAbilityOptions } = useMemo(() => {
+    const species: ReactElement[] = [];
+    const other: ReactElement[] = [];
+    for (const a of catalogs.abilities) {
+      const opt = (
+        <option key={a.id} value={a.id}>
+          {a.name}
+        </option>
+      );
+      if (speciesAbilitySlugs.has(a.slug)) species.push(opt);
+      else other.push(opt);
+    }
+    return { speciesAbilityOptions: species, otherAbilityOptions: other };
+  }, [catalogs.abilities, speciesAbilitySlugs]);
+
+  const learnsetMoveOptions = useMemo(
+    () =>
+      learnsetMoves.map((m) => (
+        <option key={m.id} value={m.id}>
+          {m.name}
+        </option>
+      )),
+    [learnsetMoves],
+  );
+
+  const otherMoveOptions = useMemo(
+    () =>
+      otherMoves.map((m) => (
+        <option key={m.id} value={m.id}>
+          {m.name}
+        </option>
+      )),
+    [otherMoves],
+  );
+
+  const [previewLevel, setPreviewLevel] = useState<number | null>(null);
+  const [previewFriendship, setPreviewFriendship] = useState<number | null>(null);
+  const [previewEvs, setPreviewEvs] = useState<Partial<Record<StatKey, number>>>({});
+
   const handleIvChange = (stat: StatKey, rawVal: number): void => {
     const maxIv = gen <= 2 ? 30 : 31;
     const stepVal = gen <= 2 ? Math.floor(Math.max(0, Math.min(maxIv, rawVal)) / 2) * 2 : Math.max(0, Math.min(31, Math.round(rawVal)));
@@ -3486,16 +3544,7 @@ function PokemonEditorPanel({
     setEvolveMenuOpen(false);
   }, [eff.mon.slotKey, eff.speciesNationalId]);
 
-  useEffect(() => {
-    if (!evolveMenuOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (evolveMenuRef.current && !evolveMenuRef.current.contains(e.target as Node)) {
-        setEvolveMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [evolveMenuOpen]);
+  usePopoverDismiss(evolveMenuOpen, evolveMenuRef, () => setEvolveMenuOpen(false));
 
   const availableEvolutions = useMemo(() => {
     if (!eff.speciesSlug) return [];
@@ -3748,7 +3797,7 @@ function PokemonEditorPanel({
               min={1}
               max={100}
               disabled={!writable}
-              value={eff.level}
+              value={previewLevel ?? eff.level}
               onChange={(e) =>
                 onUpdateEdit((prev) => ({
                   ...prev,
@@ -3758,15 +3807,13 @@ function PokemonEditorPanel({
               className="w-14 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-right text-xs font-bold text-slate-900 tabular-nums"
             />
           </div>
-          <input
-            type="range"
+          <BufferedRangeSlider
             min={1}
             max={100}
             disabled={!writable}
             value={eff.level}
-            onChange={(e) =>
-              onUpdateEdit((prev) => ({ ...prev, level: Number(e.target.value) }))
-            }
+            onPreview={setPreviewLevel}
+            onCommit={(next) => onUpdateEdit((prev) => ({ ...prev, level: next }))}
             className="w-full accent-indigo-600"
           />
         </div>
@@ -3789,11 +3836,7 @@ function PokemonEditorPanel({
               }
               className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
             >
-              {NATURE_INDEX_TO_SLUG.map((_, idx) => (
-                <option key={idx} value={idx}>
-                  {getNatureStatSummary(idx).label}
-                </option>
-              ))}
+              {natureOptions}
             </select>
           )}
         </label>
@@ -3824,11 +3867,7 @@ function PokemonEditorPanel({
                     {getItemDisplayName(eff.mon.heldItemId)}
                   </option>
                 )}
-              {catalogs.heldItems.map((it) => (
-                <option key={it.id} value={it.id}>
-                  {it.name}
-                </option>
-              ))}
+              {heldItemOptions}
             </select>
           )}
           {isMail(gen, eff.heldItemId) && <span className="block">Take Mail in-game to change this item.</span>}
@@ -3893,26 +3932,10 @@ function PokemonEditorPanel({
                         : `Ability #${eff.abilityId}`}
                     </option>
                   )}
-                {speciesAbilitySlugs.size > 0 && (
-                  <optgroup label="Species Abilities">
-                    {catalogs.abilities
-                      .filter((a) => speciesAbilitySlugs.has(a.slug))
-                      .map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name}
-                        </option>
-                      ))}
-                  </optgroup>
+                {speciesAbilityOptions.length > 0 && (
+                  <optgroup label="Species Abilities">{speciesAbilityOptions}</optgroup>
                 )}
-                <optgroup label="All Abilities">
-                  {catalogs.abilities
-                    .filter((a) => !speciesAbilitySlugs.has(a.slug))
-                    .map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                </optgroup>
+                <optgroup label="All Abilities">{otherAbilityOptions}</optgroup>
               </select>
             )}
           </label>
@@ -3922,18 +3945,16 @@ function PokemonEditorPanel({
               <div className="flex items-center justify-between">
                 <span className="font-medium text-slate-600">Friendship</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
-                  {eff.friendship} / 255
+                  {previewFriendship ?? eff.friendship} / 255
                 </span>
               </div>
-              <input
-                type="range"
+              <BufferedRangeSlider
                 min={0}
                 max={255}
                 disabled={!writable}
                 value={eff.friendship}
-                onChange={(e) =>
-                  onUpdateEdit((prev) => ({ ...prev, friendship: Number(e.target.value) }))
-                }
+                onPreview={setPreviewFriendship}
+                onCommit={(next) => onUpdateEdit((prev) => ({ ...prev, friendship: next }))}
                 className="w-full accent-indigo-600"
               />
             </div>
@@ -3967,22 +3988,10 @@ function PokemonEditorPanel({
                         : `Move #${curMoveId}`}
                     </option>
                   )}
-                  {learnsetMoves.length > 0 && (
-                    <optgroup label="Species Learnset">
-                      {learnsetMoves.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </optgroup>
+                  {learnsetMoveOptions.length > 0 && (
+                    <optgroup label="Species Learnset">{learnsetMoveOptions}</optgroup>
                   )}
-                  <optgroup label="All Moves">
-                    {otherMoves.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </optgroup>
+                  <optgroup label="All Moves">{otherMoveOptions}</optgroup>
                 </select>
               );
             })}
@@ -4166,14 +4175,24 @@ function PokemonEditorPanel({
                     </td>
                     <td className="py-1.5 px-2">
                       <div className="flex items-center gap-2">
-                        <input
-                          type="range"
+                        <BufferedRangeSlider
                           min={0}
                           max={252}
                           step={4}
                           disabled={!writable}
                           value={eff.evs[stat]}
-                          onChange={(e) => handleEvChange(stat, Number(e.target.value))}
+                          onPreview={(next) =>
+                            setPreviewEvs((prev) => {
+                              if (next === null) {
+                                if (!(stat in prev)) return prev;
+                                const copy = { ...prev };
+                                delete copy[stat];
+                                return copy;
+                              }
+                              return { ...prev, [stat]: next };
+                            })
+                          }
+                          onCommit={(next) => handleEvChange(stat, next)}
                           className="w-24 sm:w-32 accent-indigo-600"
                         />
                         <input
@@ -4181,7 +4200,7 @@ function PokemonEditorPanel({
                           min={0}
                           max={252}
                           disabled={!writable}
-                          value={eff.evs[stat]}
+                          value={previewEvs[stat] ?? eff.evs[stat]}
                           onChange={(e) => handleEvChange(stat, Number(e.target.value))}
                           className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
                         />

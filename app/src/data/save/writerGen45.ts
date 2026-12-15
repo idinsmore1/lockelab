@@ -5,7 +5,6 @@ import {
   cryptGen45Words,
   encryptStoredPokemon,
   makeSaveIdentity,
-  readPk45Mon,
   sumUint16Words,
   unpackIvWord,
   unshuffleBlocks,
@@ -24,11 +23,16 @@ import {
   getBagPocketStackRule,
   getItemIdToSlugMap,
   isPidShiny,
+  isSameSlotTarget,
   makeSlotKey,
+  packBadgesByte,
   packIvWord,
+  parseSlotKey as parseGenericSlotKey,
   rebuildPocketSlots,
+  reconcileEditedCurrentHp,
   solvePidForNatureAndShiny,
   toHex16,
+  unpackBadgesByte,
   type BagStackRuleVariant,
   type RawBagSlotEntry,
 } from "./editorHelpers";
@@ -50,7 +54,7 @@ import { detectGen4Layout } from "./gen4";
 import { detectGen5Variant, GEN5_LAYOUTS, GEN5_MISC_BLOCK_INDEX, gen5ChecksumTableCrcOffset } from "./gen5";
 import { decodeGen4String, decodeGen5String, levelFromExp } from "./tables/text";
 import { hasFusedPokemon, renameEncryptedTrainer, type RenameOt } from "./trainerRename";
-import { SaveParseError, type ParsedSaveFile } from "./types";
+import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
 // ---------------------------------------------------------------------------
 // Bag Pocket Definitions
@@ -110,22 +114,6 @@ function getGen4StackRuleVariant(variant: "dp" | "platinum" | "hgss"): BagStackR
 // ---------------------------------------------------------------------------
 // Badge & Bit Helpers
 // ---------------------------------------------------------------------------
-
-function unpackBadgesByte(byte: number): boolean[] {
-  const out: boolean[] = [];
-  for (let i = 0; i < 8; i += 1) {
-    out.push(((byte >>> i) & 1) === 1);
-  }
-  return out;
-}
-
-function packBadgesByte(badges: readonly boolean[]): number {
-  let byte = 0;
-  for (let i = 0; i < 8; i += 1) {
-    if (badges[i]) byte |= 1 << i;
-  }
-  return byte & 0xff;
-}
 
 function isRangeAllZero(bytes: Uint8Array, offset: number, length: number): boolean {
   const end = Math.min(bytes.length, offset + length);
@@ -357,36 +345,27 @@ type SlotLocation =
   | { isParty: true; partySlot: number }
   | { isParty: false; boxIndex: number; boxSlot: number };
 
-function inspectPk45Mon(
+function inspectPk45Details(
   bytes: Uint8Array,
   offset: number,
   gen: 4 | 5,
-  loc: SlotLocation,
-): EditableSavePokemon | null {
-  const parsedMon = readPk45Mon(
-    bytes,
-    offset,
-    gen,
-    loc.isParty,
-    loc.isParty ? { partySlot: loc.partySlot } : { boxIndex: loc.boxIndex, boxSlot: loc.boxSlot },
-  );
-  if (!parsedMon || parsedMon.isEgg) return null;
-
-  const size = loc.isParty ? (gen === 4 ? 236 : 220) : 136;
+  parsedMon: ParsedSavePokemon,
+): EditableSavePokemon {
+  const size = parsedMon.isParty ? (gen === 4 ? 236 : 220) : 136;
   const monBuf = bytes.slice(offset, offset + size);
   const view = new DataView(monBuf.buffer, monBuf.byteOffset, monBuf.byteLength);
   const pid = view.getUint32(0x00, true);
   const storedCrc = view.getUint16(0x06, true);
 
   cryptGen45Words(view, 0x08, 0x80, storedCrc);
-  if (loc.isParty) {
+  if (parsedMon.isParty) {
     cryptGen45Words(view, 0x88, size - 0x88, pid);
   }
 
   const [aOff] = unshuffleBlocks(((pid >>> 13) & 0x1f) % 24, 0x08, 32);
   const otid = view.getUint32(aOff + 0x04, true);
   const friendship = view.getUint8(aOff + 0x0c);
-  const currentHp = loc.isParty ? view.getUint16(0x8e, true) : null;
+  const currentHp = parsedMon.isParty ? view.getUint16(0x8e, true) : null;
 
   return {
     ...parsedMon,
@@ -675,18 +654,7 @@ function applyEditsAndSerializePk45(
     );
 
     if (computed) {
-      let nextCurHp: number;
-      if (!dec.partyTail || oldMaxHp === 0) {
-        nextCurHp = computed.maxHp;
-      } else if (oldCurHp >= oldMaxHp) {
-        nextCurHp = computed.maxHp;
-      } else {
-        const delta = computed.maxHp - oldMaxHp;
-        nextCurHp = Math.max(
-          oldCurHp > 0 ? 1 : 0,
-          Math.min(computed.maxHp, oldCurHp + Math.max(0, delta)),
-        );
-      }
+      const nextCurHp = reconcileEditedCurrentHp(oldCurHp, oldMaxHp, computed.maxHp, Boolean(dec.partyTail));
       monView.setUint16(0x8e, nextCurHp, true);
       monView.setUint16(0x90, computed.maxHp, true);
       monView.setUint16(0x92, computed.attack, true);
@@ -716,32 +684,13 @@ function applyEditsAndSerializePk45(
 // ---------------------------------------------------------------------------
 
 function parseSlotKey(slotKey: string): SlotLocation {
-  const parts = slotKey.split(":");
-  if (parts[0] === "party" && parts.length === 2) {
-    const partySlot = Number(parts[1]);
-    if (Number.isInteger(partySlot) && partySlot >= 0 && partySlot < 6) {
-      return { isParty: true, partySlot };
-    }
-  } else if (parts[0] === "box" && parts.length === 3) {
-    const boxIndex = Number(parts[1]);
-    const boxSlot = Number(parts[2]);
-    if (
-      Number.isInteger(boxIndex) &&
-      boxIndex >= 0 &&
-      Number.isInteger(boxSlot) &&
-      boxSlot >= 0 &&
-      boxSlot < 30
-    ) {
-      return { isParty: false, boxIndex, boxSlot };
-    }
-  }
-  throw new SaveParseError(`Invalid Pokémon slot key "${slotKey}".`);
+  const parsed = parseGenericSlotKey(slotKey, Number.MAX_SAFE_INTEGER, 30);
+  if (!parsed) throw new SaveParseError(`Invalid Pokémon slot key "${slotKey}".`);
+  return parsed;
 }
 
 function isSameSlot(a: SlotLocation, b: PokemonSlotTarget): boolean {
-  if (a.isParty && b.isParty) return a.partySlot === b.partySlot;
-  if (!a.isParty && !b.isParty) return a.boxIndex === b.boxIndex && a.boxSlot === b.boxSlot;
-  return false;
+  return isSameSlotTarget(a, b);
 }
 
 function isBoxSlotOccupied(bytes: Uint8Array, view: DataView, offset: number): boolean {
@@ -979,28 +928,19 @@ export function inspectGen45Save(
     const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
 
     // Pokemon
-    const pokemon: EditableSavePokemon[] = [];
-    const partyCount = Math.min(6, view.getUint32(generalOffset + layout.partyCountOffset, true));
-    for (let i = 0; i < partyCount; i += 1) {
-      const mon = inspectPk45Mon(
-        payload,
-        generalOffset + layout.partyDataOffset + i * 236,
-        4,
-        { isParty: true, partySlot: i },
-      );
-      if (mon) pokemon.push(mon);
-    }
-    for (let b = 0; b < 18; b += 1) {
-      for (let s = 0; s < 30; s += 1) {
-        const mon = inspectPk45Mon(
+    const pokemon: EditableSavePokemon[] = [
+      ...parsed.party.map((mon) =>
+        inspectPk45Details(payload, generalOffset + layout.partyDataOffset + (mon.partySlot ?? 0) * 236, 4, mon),
+      ),
+      ...parsed.boxes.map((mon) =>
+        inspectPk45Details(
           payload,
-          storageOffset + layout.boxDataOffset + b * layout.boxStride + s * 136,
+          storageOffset + layout.boxDataOffset + (mon.boxIndex ?? 0) * layout.boxStride + (mon.boxSlot ?? 0) * 136,
           4,
-          { isParty: false, boxIndex: b, boxSlot: s },
-        );
-        if (mon) pokemon.push(mon);
-      }
-    }
+          mon,
+        ),
+      ),
+    ];
 
     // Bag
     const bagBase = generalOffset + getGen4BagBase(layout.variant);
@@ -1038,25 +978,19 @@ export function inspectGen45Save(
     const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
 
     // Pokemon
-    const pokemon: EditableSavePokemon[] = [];
-    const partyCount = Math.min(6, view.getUint32(GEN5_PARTY_OFFSET + 0x04, true));
-    for (let i = 0; i < partyCount; i += 1) {
-      const mon = inspectPk45Mon(payload, GEN5_PARTY_OFFSET + 0x08 + i * 220, 5, {
-        isParty: true,
-        partySlot: i,
-      });
-      if (mon) pokemon.push(mon);
-    }
-    for (let b = 0; b < 24; b += 1) {
-      for (let s = 0; s < 30; s += 1) {
-        const mon = inspectPk45Mon(payload, 0x00400 + b * 0x1000 + s * 136, 5, {
-          isParty: false,
-          boxIndex: b,
-          boxSlot: s,
-        });
-        if (mon) pokemon.push(mon);
-      }
-    }
+    const pokemon: EditableSavePokemon[] = [
+      ...parsed.party.map((mon) =>
+        inspectPk45Details(payload, GEN5_PARTY_OFFSET + 0x08 + (mon.partySlot ?? 0) * 220, 5, mon),
+      ),
+      ...parsed.boxes.map((mon) =>
+        inspectPk45Details(
+          payload,
+          0x00400 + (mon.boxIndex ?? 0) * 0x1000 + (mon.boxSlot ?? 0) * 136,
+          5,
+          mon,
+        ),
+      ),
+    ];
 
     // Bag
     const bagSupported = isGen5InventorySupported(payload, view, GEN5_LAYOUTS[variant].inventoryLength);

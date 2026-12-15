@@ -1,28 +1,23 @@
+import { STAT_KEYS } from "../data/stats";
 import type { StatSpread } from "../types/bundle";
 import type {
   AcceptedSaveFingerprint,
   ConfirmedSaveMatch,
   CustomLocation,
   EncounterRecord,
-  EndedRunMember,
-  EndedRunRecord,
-  HallOfFameMember,
-  HallOfFameRecord,
-  PlayerGender,
   RunState,
   TrainerProgress,
 } from "../types/run";
-import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "../state/guards";
-import { normalizePartyOrder } from "../state/runStore";
+import { isPlainObject, isSafeKey } from "../state/guards";
+import {
+  MAX_PARTY_SIZE,
+  RUN_KNOWN_KEYS,
+  deepClone,
+  normalizePartyOrder,
+  validateRunData,
+} from "../state/runValidation";
 
-export const MAX_PARTY_SIZE = 6;
-
-const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as const;
-const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
-// Include "released" forward-compatibly for Phase 2 save-import release status.
-const VALID_STATUSES = new Set<string>(["party", "box", "dead", "released"]);
-const VALID_ENDED_OUTCOMES = new Set<string>(["whiteout", "abandoned"]);
-const VALID_ENDED_CAUSE_TYPES = new Set<string>(["trainer", "wild", "abandoned"]);
+export { MAX_PARTY_SIZE, deepClone };
 
 const ENCOUNTER_KNOWN_KEYS = new Set<string>([
   "locationId",
@@ -43,27 +38,6 @@ const ENCOUNTER_KNOWN_KEYS = new Set<string>([
   "encounterId",
   "fieldLocks",
   "lockedFields",
-]);
-
-const RUN_KNOWN_KEYS = new Set<string>([
-  "id",
-  "name",
-  "gameId",
-  "createdAt",
-  "attemptNumber",
-  "schemaVersion",
-  "rules",
-  "encounters",
-  "beatenTrainers",
-  "playerGender",
-  "customLocations",
-  "partyOrder",
-  "hallOfFame",
-  "endedRun",
-  "confirmedSaveMatches",
-  "lastSave",
-  "acceptedSaveHash",
-  "acceptedSaveFingerprint",
 ]);
 
 const LOCK_MAP_KEYS = ["lockedFields", "fieldLocks"] as const;
@@ -119,316 +93,12 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-/** Safe deep clone that drops unsafe prototype keys. */
-export function deepClone<T>(value: T): T {
-  if (value === null || typeof value !== "object") return value;
-  if (Array.isArray(value)) return value.map((item) => deepClone(item)) as unknown as T;
-  if (isPlainObject(value)) {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      if (isSafeKey(k) && v !== undefined) {
-        out[k] = deepClone(v);
-      }
-    }
-    return out as T;
-  }
-  return value;
-}
-
-const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === "female";
-const isStatSpread = (v: unknown): v is StatSpread =>
-  isPlainObject(v) && STAT_KEYS.every((k) => isFiniteNum(v[k]));
-const isOptNullSafeKey = (v: unknown): boolean => v === undefined || v === null || isSafeKey(v);
-
-function hasBuildFields(v: Record<string, unknown>): boolean {
-  return (
-    isOptNullSafeKey(v.ability) &&
-    isOptNullSafeKey(v.nature) &&
-    isOptNullSafeKey(v.heldItem) &&
-    (v.moves === undefined || (Array.isArray(v.moves) && v.moves.every(isSafeKey)))
-  );
-}
-
-function isValidLockMap(v: unknown): boolean {
-  if (v === undefined) return true;
-  if (Array.isArray(v)) return v.every(isSafeKey);
-  if (isPlainObject(v)) {
-    return Object.entries(v).every(([k, val]) => isSafeKey(k) && typeof val === "boolean");
-  }
-  return false;
-}
-
-function isEncounterRecord(v: unknown): v is EncounterRecord {
-  if (!isPlainObject(v)) return false;
-  if (!isSafeKey(v.locationId)) return false;
-  if (typeof v.outcome !== "string" || !VALID_OUTCOMES.has(v.outcome)) return false;
-  if (v.pokemonSlug !== null && !isSafeKey(v.pokemonSlug)) return false;
-  if (typeof v.nickname !== "string") return false;
-  if (v.level !== null && !isFiniteNum(v.level)) return false;
-  if (typeof v.status !== "string" || !VALID_STATUSES.has(v.status)) return false;
-  if (typeof v.deathNote !== "string") return false;
-  if (typeof v.caughtAt !== "string") return false;
-  if (!hasBuildFields(v)) return false;
-  if (v.ivs !== undefined && !isStatSpread(v.ivs)) return false;
-  if (v.evs !== undefined && !isStatSpread(v.evs)) return false;
-  if (!isOptStr(v.saveIdentity)) return false;
-  if (!isOptStr(v.encounterId)) return false;
-  if (!isValidLockMap(v.fieldLocks) || !isValidLockMap(v.lockedFields)) return false;
-  for (const key of Object.keys(v)) {
-    if (!isSafeKey(key)) return false;
-  }
-  return true;
-}
-
-function isTrainerProgress(v: unknown): v is TrainerProgress {
-  if (!isPlainObject(v)) return false;
-  return (
-    typeof v.beaten === "boolean" &&
-    isOptStr(v.notes) &&
-    (v.teamLocationIds === undefined || isStrArr(v.teamLocationIds)) &&
-    isOptNullStr(v.mvpLocationId) &&
-    isOptStr(v.beatenAt) &&
-    Object.keys(v).every(isSafeKey)
-  );
-}
-
-function isHallOfFameMember(v: unknown): v is HallOfFameMember {
-  return (
-    isPlainObject(v) &&
-    isSafeKey(v.locationId) &&
-    isSafeKey(v.pokemonSlug) &&
-    typeof v.nickname === "string" &&
-    (v.level === null || isFiniteNum(v.level)) &&
-    typeof v.survivedGauntlet === "boolean" &&
-    hasBuildFields(v)
-  );
-}
-
-function isHallOfFameRecord(v: unknown): v is HallOfFameRecord {
-  return (
-    isPlainObject(v) &&
-    typeof v.completedAt === "string" &&
-    (v.championTrainerId === null || typeof v.championTrainerId === "string") &&
-    isOptStr(v.notes) &&
-    Array.isArray(v.team) &&
-    v.team.every(isHallOfFameMember)
-  );
-}
-
-function isEndedRunMember(v: unknown): v is EndedRunMember {
-  return (
-    isPlainObject(v) &&
-    isSafeKey(v.locationId) &&
-    isSafeKey(v.pokemonSlug) &&
-    typeof v.nickname === "string" &&
-    (v.level === null || isFiniteNum(v.level)) &&
-    typeof v.faintedInFinalBattle === "boolean" &&
-    hasBuildFields(v)
-  );
-}
-
-function isEndedRunRecord(v: unknown): v is EndedRunRecord {
-  return (
-    isPlainObject(v) &&
-    typeof v.outcome === "string" &&
-    VALID_ENDED_OUTCOMES.has(v.outcome) &&
-    typeof v.endedAt === "string" &&
-    typeof v.causeType === "string" &&
-    VALID_ENDED_CAUSE_TYPES.has(v.causeType) &&
-    isOptNullStr(v.trainerId) &&
-    isOptStr(v.trainerName) &&
-    isOptStr(v.killerPokemon) &&
-    isOptStr(v.killerMove) &&
-    isOptNullStr(v.locationId) &&
-    isOptStr(v.locationName) &&
-    isOptStr(v.reason) &&
-    isOptStr(v.notes) &&
-    Array.isArray(v.team) &&
-    v.team.every(isEndedRunMember)
-  );
-}
-
-function isCustomLocation(v: unknown): v is CustomLocation {
-  return (
-    isPlainObject(v) &&
-    isSafeKey(v.id) &&
-    v.id.trim().length > 0 &&
-    typeof v.name === "string" &&
-    v.name.trim().length > 0
-  );
-}
-
 /**
  * Validate and clone a `RunState` without regenerating `id` or `createdAt`.
  * Mirrors `runStore.tsx` validation rules and preserves safe forward-compatible fields.
  */
 export function validateRunState(raw: unknown): RunValidationResult {
-  if (!isPlainObject(raw)) return { ok: false, error: "Run data must be a JSON object." };
-  for (const k of Object.keys(raw)) {
-    if (!isSafeKey(k)) return { ok: false, error: `Unsafe key '${k}' in run data.` };
-  }
-  if (typeof raw.id !== "string" || !raw.id.trim() || !isSafeKey(raw.id)) {
-    return { ok: false, error: "Missing or invalid 'id' field." };
-  }
-  if (typeof raw.createdAt !== "string" || !raw.createdAt.trim()) {
-    return { ok: false, error: "Missing or invalid 'createdAt' field." };
-  }
-  if (typeof raw.gameId !== "string" || !raw.gameId.trim()) {
-    return { ok: false, error: "Missing or invalid 'gameId' field." };
-  }
-  if (typeof raw.name !== "string" || !raw.name.trim()) {
-    return { ok: false, error: "Missing or invalid 'name' field." };
-  }
-  if (!isStrArr(raw.rules)) return { ok: false, error: "Missing or invalid 'rules' array." };
-
-  if (!isPlainObject(raw.encounters)) {
-    return { ok: false, error: "Missing or invalid 'encounters' object." };
-  }
-  const encounters: Record<string, EncounterRecord> = {};
-  for (const [key, entry] of Object.entries(raw.encounters)) {
-    if (!isSafeKey(key) || !isEncounterRecord(entry)) {
-      return { ok: false, error: `Invalid encounter record for location '${key}'.` };
-    }
-    encounters[key] = deepClone(entry);
-  }
-
-  if (!isPlainObject(raw.beatenTrainers)) {
-    return { ok: false, error: "Missing or invalid 'beatenTrainers' object." };
-  }
-  const beatenTrainers: Record<string, TrainerProgress> = {};
-  for (const [key, entry] of Object.entries(raw.beatenTrainers)) {
-    if (!isSafeKey(key) || !isTrainerProgress(entry)) {
-      return { ok: false, error: `Invalid trainer progress for trainer '${key}'.` };
-    }
-    beatenTrainers[key] = deepClone(entry);
-  }
-
-  let customLocations: CustomLocation[] | undefined;
-  if (raw.customLocations !== undefined) {
-    if (!Array.isArray(raw.customLocations)) {
-      return { ok: false, error: "Invalid 'customLocations' array." };
-    }
-    const seen = new Set<string>();
-    customLocations = [];
-    for (const item of raw.customLocations) {
-      if (!isCustomLocation(item)) return { ok: false, error: "Invalid entry in 'customLocations'." };
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        customLocations.push({ id: item.id, name: item.name.trim() });
-      }
-    }
-  }
-
-  let partyOrder: string[] | undefined;
-  if (raw.partyOrder !== undefined) {
-    if (!isStrArr(raw.partyOrder)) return { ok: false, error: "Invalid 'partyOrder' array." };
-    partyOrder = Array.from(new Set(raw.partyOrder.filter((id) => id.trim().length > 0)));
-  }
-
-  const normalizedPartyOrder = normalizePartyOrder(encounters, partyOrder);
-  for (const overflowId of normalizedPartyOrder.slice(MAX_PARTY_SIZE)) {
-    if (encounters[overflowId]) {
-      encounters[overflowId] = { ...encounters[overflowId], status: "box" };
-    }
-  }
-  const finalPartyOrder = normalizePartyOrder(encounters, partyOrder);
-
-  let playerGender: PlayerGender | undefined;
-  if (raw.playerGender !== undefined) {
-    if (!isPlayerGender(raw.playerGender)) return { ok: false, error: "Invalid 'playerGender' field." };
-    playerGender = raw.playerGender;
-  }
-
-  let hallOfFame: HallOfFameRecord | undefined;
-  if (raw.hallOfFame !== undefined) {
-    if (!isHallOfFameRecord(raw.hallOfFame)) return { ok: false, error: "Invalid 'hallOfFame' record." };
-    hallOfFame = deepClone(raw.hallOfFame);
-  }
-
-  let endedRun: EndedRunRecord | undefined;
-  if (raw.endedRun !== undefined) {
-    if (!isEndedRunRecord(raw.endedRun)) return { ok: false, error: "Invalid 'endedRun' record." };
-    endedRun = deepClone(raw.endedRun);
-  }
-
-  let attemptNumber: number | undefined;
-  if (raw.attemptNumber !== undefined) {
-    if (!isFiniteNum(raw.attemptNumber) || !Number.isInteger(raw.attemptNumber) || raw.attemptNumber < 1) {
-      return { ok: false, error: "Invalid 'attemptNumber' field." };
-    }
-    attemptNumber = raw.attemptNumber;
-  }
-
-  let schemaVersion: number | undefined;
-  if (raw.schemaVersion !== undefined) {
-    if (!isFiniteNum(raw.schemaVersion)) return { ok: false, error: "Invalid 'schemaVersion' field." };
-    schemaVersion = raw.schemaVersion;
-  }
-
-  let confirmedSaveMatches: Record<string, ConfirmedSaveMatch> | undefined;
-  if (raw.confirmedSaveMatches !== undefined) {
-    if (!isPlainObject(raw.confirmedSaveMatches)) {
-      return { ok: false, error: "Invalid 'confirmedSaveMatches' object." };
-    }
-    confirmedSaveMatches = {};
-    for (const [k, entry] of Object.entries(raw.confirmedSaveMatches)) {
-      if (
-        !isSafeKey(k) ||
-        !isPlainObject(entry) ||
-        typeof entry.saveIdentity !== "string" ||
-        typeof entry.encounterId !== "string" ||
-        typeof entry.confirmedAt !== "string" ||
-        !isOptStr(entry.pokemonSlug)
-      ) {
-        return { ok: false, error: `Invalid confirmedSaveMatches entry '${k}'.` };
-      }
-      confirmedSaveMatches[k] = deepClone(entry as unknown as ConfirmedSaveMatch);
-    }
-  }
-
-  let lastSave: AcceptedSaveFingerprint | undefined;
-  if (raw.lastSave !== undefined) {
-    if (
-      !isPlainObject(raw.lastSave) ||
-      typeof raw.lastSave.hash !== "string" ||
-      typeof raw.lastSave.fileName !== "string" ||
-      !isFiniteNum(raw.lastSave.byteLength) ||
-      typeof raw.lastSave.acceptedAt !== "string"
-    ) {
-      return { ok: false, error: "Invalid 'lastSave' fingerprint." };
-    }
-    lastSave = deepClone(raw.lastSave as unknown as AcceptedSaveFingerprint);
-  }
-
-  const run: RunState & Record<string, unknown> = {
-    id: raw.id,
-    name: raw.name,
-    gameId: raw.gameId,
-    createdAt: raw.createdAt,
-    ...(schemaVersion !== undefined ? { schemaVersion } : {}),
-    rules: [...raw.rules],
-    encounters,
-    beatenTrainers,
-    ...(attemptNumber !== undefined ? { attemptNumber } : {}),
-    ...(playerGender !== undefined ? { playerGender } : {}),
-    ...(customLocations !== undefined ? { customLocations } : {}),
-    ...(partyOrder !== undefined || finalPartyOrder.length > 0 ? { partyOrder: finalPartyOrder } : {}),
-    ...(hallOfFame !== undefined ? { hallOfFame } : {}),
-    ...(endedRun !== undefined ? { endedRun } : {}),
-    ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
-    ...(lastSave !== undefined ? { lastSave } : {}),
-  };
-
-  // Preserve safe forward-compatible Phase 2 properties (e.g. acceptedSaveHash, confirmedMatches).
-  for (const [k, v] of Object.entries(raw)) {
-    if (!RUN_KNOWN_KEYS.has(k) && v !== undefined) {
-      run[k] = deepClone(v);
-    } else if ((k === "acceptedSaveHash" || k === "acceptedSaveFingerprint") && v !== undefined) {
-      run[k] = deepClone(v);
-    }
-  }
-
-  return { ok: true, run };
+  return validateRunData(raw, "forward-sync");
 }
 
 type FieldMergeOutcome<T> =

@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { SaveMonitorStatus } from "../data/save/monitor";
+import type { SaveMonitorStatus } from "../data/save/monitorPrefs";
 import type { PendingMonitorCandidate, SaveReconnectResult } from "../hooks/useSaveMonitor";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
 
