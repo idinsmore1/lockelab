@@ -405,7 +405,7 @@ export function WorkspaceShell({
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.documentElement.style.setProperty("--ce-mobile-bottom-offset", "5.5rem");
+    document.documentElement.style.setProperty("--ce-mobile-bottom-offset", "7.5rem");
     return () => {
       document.documentElement.style.removeProperty("--ce-mobile-bottom-offset");
     };
@@ -932,7 +932,7 @@ export function WorkspaceShell({
         <div
           ref={workspaceSwipeContentRef}
           onAnimationEnd={() => setTabTransition(null)}
-          className={`flex flex-1 flex-col will-change-transform ${
+          className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,7.5rem)+env(safe-area-inset-bottom))] will-change-transform md:pb-0 ${
             tabTransition ? (tabTransition.dir === "next" ? "ce-tab-enter-from-right" : "ce-tab-enter-from-left") : ""
           }`}
         >

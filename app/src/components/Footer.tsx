@@ -27,7 +27,7 @@ export function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
     <footer
       className={
         className ??
-        "border-t border-slate-200/90 bg-white/95 pb-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] text-slate-500 backdrop-blur-md md:sticky md:bottom-0 md:z-20 md:pb-0"
+        "fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] text-slate-500 backdrop-blur-md md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:pb-0"
       }
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 text-[10px] leading-tight sm:px-5 sm:py-2 md:flex-nowrap md:gap-4 md:text-[11px]">
