@@ -1,10 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
 import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { calculateMatchup, computeCalcStats } from "../data/calc";
 import {
-  buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon, calculateMatchup, computeCalcStats,
-  DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
-  type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MoveCalcResult,
-} from "../data/calc";
+  buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon,
+  DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, getDefaultPokemonSlug, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
+  type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcTerrain, type CalcWeather, type MatchupCalcResult, type MoveCalcResult,
+} from "../data/calcState";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import {
   formatTrainerDisplayName,
   getExcludedRivalCounterparts,
@@ -39,6 +41,7 @@ export interface CalcTrainerQueue { title: string; trainerIds: string[] }
 
 export interface DamageCalcWorkspaceProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState;
+  isActive?: boolean;
   levelCap?: number | null;
   initialTrainerId?: string | null; initialPartyIndex?: number;
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
@@ -51,7 +54,20 @@ type SideKey = "playerSide" | "opponentSide";
 type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
 type FieldTab = "screens" | "hazards" | "more";
 type TeamPickerTab = "party" | "box" | "custom";
-interface ComboboxOption { value: string; label: string; meta?: string; group?: string; searchText?: string }
+interface ComboboxOption { value: string; label: string; meta?: string; group?: string; searchText?: string; normLabel?: string; normSearch?: string }
+
+const EMPTY_COMBO_OPTIONS: ReadonlyArray<ComboboxOption> = [];
+const EMPTY_ALIVE_CAUGHT: ReturnType<typeof getAliveCaughtEncounters> = [];
+const EMPTY_STRING_SET: ReadonlySet<string> = new Set();
+const EMPTY_MATCHUP: MatchupCalcResult = {
+  playerMoves: [],
+  opponentMoves: [],
+  playerSpeed: 0,
+  opponentSpeed: 0,
+  fasterSide: "tie",
+  playerMaxHp: 0,
+  opponentMaxHp: 0,
+};
 
 const THEME: Record<Side, { border: string; badge: string; text: string; tab: string; chipActive: string; chipIdle: string; group: string; toggleOn: string }> = {
   player: {
@@ -101,21 +117,45 @@ const gameTypeOf = (t: TrainerEntry): "Doubles" | "Singles" => (t.battle_format 
 const byLabel = <T,>(k: (x: T) => string) => (a: T, b: T) => k(a).localeCompare(k(b));
 const normFilter = (r: string) => r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const getKoBadgeCls = (ko: string, side: Side) => (/OHKO|2HKO/i.test(ko) ? (side === "player" ? "border-emerald-200 bg-emerald-100 text-emerald-800" : THEME.opponent.badge) : "border-slate-200 bg-slate-100 text-slate-600");
-const getFallbackSlug = (b: GameBundle) => Object.entries(b.pokemon).sort(([, a], [, c]) => a.id - c.id || a.display_name.localeCompare(c.display_name))[0]?.[0] ?? "";
 function resolveTrainer(b: GameBundle, dex: DerivedDexIndex, r: RunState, initId?: string | null, initIdx?: number) {
   const trainerId = initId && b.trainers[initId] ? initId : (getNextBoss(dex, r.beatenTrainers, { bundle: b, run: r })?.id ?? Object.keys(b.trainers)[0] ?? null);
   const t = trainerId ? b.trainers[trainerId] : undefined;
   if (t?.party.length) { const partyIndex = clampInt(initIdx ?? 0, 0, t.party.length - 1); return { trainerId, partyIndex, state: buildCalcStateFromTrainerPokemon(b, t.party[partyIndex]) }; }
-  return { trainerId, partyIndex: 0, state: buildCalcStateFromPokemon(b, getFallbackSlug(b), 50) };
+  return { trainerId, partyIndex: 0, state: buildCalcStateFromPokemon(b, getDefaultPokemonSlug(b), 50) };
 }
 function buildCatalog(b: GameBundle) {
   const named = <T extends { name: string }>(rec: Record<string, T>) => Object.entries(rec).map(([slug, e]) => ({ slug, name: e.name })).sort(byLabel((x) => x.name));
+  const sortedPokemon = Object.entries(b.pokemon).map(([slug, entry]) => ({ slug, entry })).sort((a, c) => a.entry.id - c.entry.id || a.entry.display_name.localeCompare(c.entry.display_name));
+  const sortedMoves = Object.entries(b.moves).map(([slug, entry]) => {
+    const meta = `${titleCaseSlug(entry.type, "-")}${entry.power ? ` · ${entry.power}` : ""}`;
+    const searchText = `${entry.name} ${entry.type} ${slug}`;
+    return { slug, entry, meta, searchText, normLabel: normFilter(entry.name), normSearch: normFilter(searchText) };
+  }).sort(byLabel((x) => x.entry.name));
+  const sortedAbilities = named(b.abilities).map((a) => {
+    const searchText = `${a.name} ${a.slug}`;
+    return { ...a, searchText, normLabel: normFilter(a.name), normSearch: normFilter(searchText) };
+  });
+  const sortedNatures = Object.entries(b.natures).map(([slug, e]) => ({ slug, label: formatNatureLabel(e, STAT_SHORT_LABELS) })).sort(byLabel((x) => x.label));
+  const sortedItems = named(b.items);
+  const itemComboOptions: ComboboxOption[] = sortedItems.map((i) => {
+    const searchText = `${i.name} ${i.slug}`;
+    return { value: i.slug, label: i.name, searchText, normLabel: normFilter(i.name), normSearch: normFilter(searchText) };
+  });
+  const pokemonComboOptions: ComboboxOption[] = sortedPokemon.map(({ slug, entry }) => {
+    const meta = `#${entry.regional_dex ?? entry.id}`;
+    const searchText = `${entry.display_name} ${entry.name} ${slug} ${entry.aliases.join(" ")} ${meta}`;
+    return { value: slug, label: entry.display_name, meta, searchText, normLabel: normFilter(entry.display_name), normSearch: normFilter(searchText) };
+  });
+  const natureOptions = sortedNatures.map((n) => <option key={n.slug} value={n.slug}>{n.label}</option>);
   return {
-    sortedPokemon: Object.entries(b.pokemon).map(([slug, entry]) => ({ slug, entry })).sort((a, c) => a.entry.id - c.entry.id || a.entry.display_name.localeCompare(c.entry.display_name)),
-    sortedMoves: Object.entries(b.moves).map(([slug, entry]) => ({ slug, entry })).sort(byLabel((x) => x.entry.name)),
-    sortedAbilities: named(b.abilities),
-    sortedNatures: Object.entries(b.natures).map(([slug, e]) => ({ slug, label: formatNatureLabel(e, STAT_SHORT_LABELS) })).sort(byLabel((x) => x.label)),
-    sortedItems: named(b.items),
+    sortedPokemon,
+    sortedMoves,
+    sortedAbilities,
+    sortedNatures,
+    sortedItems,
+    itemComboOptions,
+    pokemonComboOptions,
+    natureOptions,
     sortedAllTrainers: Object.entries(b.trainers).map(([id, trainer]) => ({ id, trainer })).sort(byLabel((x) => formatTrainerDisplayName(x.trainer))),
   };
 }
@@ -213,27 +253,37 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
-  const indexed = useMemo(() => options.map((o) => ({ ...o, normLabel: normFilter(o.label), normSearch: normFilter(o.searchText ?? `${o.label} ${o.meta ?? ""}`) })), [options]);
   const selected = useMemo(() => options.find((o) => o.value === value), [options, value]);
-  const normQuery = normFilter(query);
-  const filtered = useMemo<ComboboxOption[]>(() => {
+  const normQuery = isOpen ? normFilter(query) : "";
+  const filtered = useMemo<ReadonlyArray<ComboboxOption>>(() => {
+    if (!isOpen) return EMPTY_COMBO_OPTIONS;
     const clearItem: ComboboxOption[] = allowClear && (!normQuery || normFilter(emptyLabel).includes(normQuery)) ? [{ value: "", label: emptyLabel }] : [];
-    if (!normQuery) return [...clearItem, ...indexed];
+    if (!normQuery) return clearItem.length > 0 ? [...clearItem, ...options] : options;
     const tokens = normQuery.split(/\s+/).filter(Boolean);
     const pfx: ComboboxOption[] = []; const rest: ComboboxOption[] = [];
-    for (const o of indexed) if (tokens.every((t) => o.normSearch.includes(t))) (o.normLabel.startsWith(normQuery) ? pfx : rest).push(o);
+    for (const o of options) {
+      const nSearch = o.normSearch ?? normFilter(o.searchText ?? `${o.label} ${o.meta ?? ""}`);
+      if (tokens.every((t) => nSearch.includes(t))) {
+        const nLabel = o.normLabel ?? normFilter(o.label);
+        (nLabel.startsWith(normQuery) ? pfx : rest).push(o);
+      }
+    }
     return [...clearItem, ...pfx, ...rest];
-  }, [allowClear, emptyLabel, indexed, normQuery]);
+  }, [allowClear, emptyLabel, isOpen, normQuery, options]);
 
-  const close = () => { setIsOpen(false); setQuery(""); };
-  const open = () => { setIsOpen(true); setQuery(""); const i = filtered.findIndex((o) => o.value === value); setActiveIndex(i >= 0 ? i : 0); };
+  const close = useCallback(() => { setIsOpen(false); setQuery(""); }, []);
+  const open = () => {
+    setIsOpen(true);
+    setQuery("");
+    if (allowClear && value === "") {
+      setActiveIndex(0);
+    } else {
+      const idx = options.findIndex((o) => o.value === value);
+      setActiveIndex(idx >= 0 ? idx + (allowClear ? 1 : 0) : 0);
+    }
+  };
   const commit = (v: string) => { onChange(v); close(); inputRef.current?.blur(); };
-  useEffect(() => {
-    if (!isOpen) return;
-    const onDown = (e: MouseEvent) => { if (containerRef.current && !containerRef.current.contains(e.target as Node)) close(); };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [isOpen]);
+  usePopoverDismiss(isOpen, containerRef, close);
   useEffect(() => { if (isOpen) listRef.current?.querySelector<HTMLElement>(`[data-combo-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" }); }, [activeIndex, isOpen]);
   let lastGroup: string | undefined;
 
@@ -298,15 +348,9 @@ function CalcEvolveButton({
 }): ReactElement | null {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [open]);
+  usePopoverDismiss(open, containerRef, closeMenu);
 
   if (options.length === 0) return null;
 
@@ -355,21 +399,39 @@ function CalcSidePanel({
   const set = (patch: Partial<CalcPokemonState>) => onChange({ ...state, ...patch });
   const aria = (what: string) => `${side} ${what}`;
 
-  const { moveComboOptions, abilityComboOptions, itemComboOptions, natureOptions } = useMemo(() => {
+  const { moveComboOptions, abilityComboOptions } = useMemo(() => {
     const learnset = getLearnsetMoveSlugs(pokemon, bundle.moves);
     const learnSet = new Set(learnset);
     const species = [...new Set(pokemon?.abilities ?? [])].map((slug) => ({ slug, name: bundle.abilities[slug]?.name ?? fmtFallback(slug) }));
     const speciesSet = new Set(species.map((a) => a.slug));
-    const toMove = (slug: string, entry: MoveEntry, group: string): ComboboxOption => ({
-      value: slug, label: entry.name, meta: `${titleCaseSlug(entry.type, "-")}${entry.power ? ` · ${entry.power}` : ""}`, group, searchText: `${entry.name} ${entry.type} ${slug}`,
-    });
-    return {
-      moveComboOptions: [...learnset.map((s) => toMove(s, bundle.moves[s], "Learnset")), ...catalog.sortedMoves.filter(({ slug }) => !learnSet.has(slug)).map(({ slug, entry }) => toMove(slug, entry, "All Moves"))],
-      abilityComboOptions: [...species.map((a) => ({ value: a.slug, label: a.name, group: "Species Abilities", searchText: `${a.name} ${a.slug}` })), ...catalog.sortedAbilities.filter((a) => !speciesSet.has(a.slug)).map((a) => ({ value: a.slug, label: a.name, group: "All Abilities", searchText: `${a.name} ${a.slug}` }))],
-      itemComboOptions: catalog.sortedItems.map((i) => ({ value: i.slug, label: i.name, searchText: `${i.name} ${i.slug}` })),
-      natureOptions: catalog.sortedNatures.map((n) => <option key={n.slug} value={n.slug}>{n.label}</option>),
+    const toMove = (slug: string, entry: MoveEntry, group: string, meta?: string, searchText?: string, normLabel?: string, normSearch?: string): ComboboxOption => {
+      const m = meta ?? `${titleCaseSlug(entry.type, "-")}${entry.power ? ` · ${entry.power}` : ""}`;
+      const st = searchText ?? `${entry.name} ${entry.type} ${slug}`;
+      return {
+        value: slug,
+        label: entry.name,
+        meta: m,
+        group,
+        searchText: st,
+        normLabel: normLabel ?? normFilter(entry.name),
+        normSearch: normSearch ?? normFilter(st),
+      };
     };
-  }, [pokemon, bundle.moves, bundle.abilities, catalog]);
+    return {
+      moveComboOptions: [
+        ...learnset.map((s) => toMove(s, bundle.moves[s], "Learnset")),
+        ...catalog.sortedMoves.filter(({ slug }) => !learnSet.has(slug)).map(({ slug, entry, meta, searchText, normLabel, normSearch }) => toMove(slug, entry, "All Moves", meta, searchText, normLabel, normSearch)),
+      ],
+      abilityComboOptions: [
+        ...species.map((a) => {
+          const searchText = `${a.name} ${a.slug}`;
+          return { value: a.slug, label: a.name, group: "Species Abilities", searchText, normLabel: normFilter(a.name), normSearch: normFilter(searchText) };
+        }),
+        ...catalog.sortedAbilities.filter((a) => !speciesSet.has(a.slug)).map((a) => ({ value: a.slug, label: a.name, group: "All Abilities", searchText: a.searchText, normLabel: a.normLabel, normSearch: a.normSearch })),
+      ],
+    };
+  }, [pokemon, bundle.moves, bundle.abilities, catalog.sortedMoves, catalog.sortedAbilities]);
+  const { itemComboOptions, natureOptions } = catalog;
 
   const natureEntry = state.nature ? bundle.natures[state.nature] : undefined;
   // Gen 1-2 have DVs, stat experience and no natures: use the damage engine's own stat computation there.
@@ -581,12 +643,15 @@ function CalcSidePanel({
   );
 }
 
-export function DamageCalcWorkspace({
-  bundle, dexIndex, run, levelCap = null, initialTrainerId, initialPartyIndex, onOpenTab,
+export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
+  bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex, onOpenTab,
   trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
-  const aliveCaught = useMemo(() => getAliveCaughtEncounters(bundle, run), [bundle, run]);
+  const aliveCaught = useMemo(
+    () => (isActive ? getAliveCaughtEncounters(bundle, run) : EMPTY_ALIVE_CAUGHT),
+    [isActive, bundle, run],
+  );
   const partyCaught = useMemo(() => aliveCaught.filter((e) => e.status === "party"), [aliveCaught]);
   const boxCaught = useMemo(() => aliveCaught.filter((e) => e.status !== "party"), [aliveCaught]);
   /* eslint-disable react-hooks/exhaustive-deps */
@@ -618,6 +683,43 @@ export function DamageCalcWorkspace({
   const splitRailRef = useRef<HTMLDivElement>(null);
   const queuePopoverRef = useRef<HTMLDivElement>(null);
   const [queuePopoverOpen, setQueuePopoverOpen] = useState(false);
+  const closeQueuePopover = useCallback(() => setQueuePopoverOpen(false), []);
+  const pendingDraftSaveRef = useRef<{ runId: string; payload: Parameters<typeof saveCalcDrafts>[1] } | null>(null);
+  const draftSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flushPendingDraftSave = useCallback(() => {
+    if (draftSaveTimerRef.current !== null) {
+      clearTimeout(draftSaveTimerRef.current);
+      draftSaveTimerRef.current = null;
+    }
+    const pending = pendingDraftSaveRef.current;
+    if (!pending) return;
+    pendingDraftSaveRef.current = null;
+    saveCalcDrafts(pending.runId, pending.payload);
+  }, []);
+
+  const cancelPendingDraftSave = useCallback(() => {
+    if (draftSaveTimerRef.current !== null) {
+      clearTimeout(draftSaveTimerRef.current);
+      draftSaveTimerRef.current = null;
+    }
+    pendingDraftSaveRef.current = null;
+  }, []);
+
+  const scheduleDraftSave = useCallback((runId: string, payload: Parameters<typeof saveCalcDrafts>[1]) => {
+    pendingDraftSaveRef.current = { runId, payload };
+    if (draftSaveTimerRef.current !== null) clearTimeout(draftSaveTimerRef.current);
+    draftSaveTimerRef.current = setTimeout(flushPendingDraftSave, 150);
+  }, [flushPendingDraftSave]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return flushPendingDraftSave;
+    window.addEventListener("pagehide", flushPendingDraftSave);
+    return () => {
+      window.removeEventListener("pagehide", flushPendingDraftSave);
+      flushPendingDraftSave();
+    };
+  }, [flushPendingDraftSave]);
   const [fieldState, setFieldState] = useState<CalcFieldState>(() => {
     const t = initialOpp.trainerId ? bundle.trainers[initialOpp.trainerId] : undefined;
     return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
@@ -643,6 +745,7 @@ export function DamageCalcWorkspace({
   useEffect(() => {
     const nextKey = `${bundle.meta.id}:${run.id}`;
     if (loadedRunKeyRef.current === nextKey) return;
+    flushPendingDraftSave();
     loadedRunKeyRef.current = nextKey;
     const persisted = loadCalcDrafts(run.id);
     const resolved = resolveInitialCalcPlayer(bundle, run, persisted, levelCap ?? 50);
@@ -667,10 +770,10 @@ export function DamageCalcWorkspace({
     if (selectedLocId) {
       const nextDrafts = { ...calcDrafts, [selectedLocId]: next };
       setCalcDrafts(nextDrafts);
-      saveCalcDrafts(run.id, { drafts: nextDrafts, selectedLocId, customPlayerState });
+      scheduleDraftSave(run.id, { drafts: nextDrafts, selectedLocId, customPlayerState });
     } else {
       setCustomPlayerState(next);
-      saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: next });
+      scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: next });
     }
   };
 
@@ -682,7 +785,7 @@ export function DamageCalcWorkspace({
     setSelectedLocId(locationId);
     setPlayerState(nextState);
     patchField({ playerCrits: [...NO_CRITS] });
-    saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState });
+    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState });
   };
 
   const handleSelectCustomSpecies = (slug: string) => {
@@ -693,10 +796,11 @@ export function DamageCalcWorkspace({
     setCustomPlayerState(nextState);
     setRecentCustomSlugs((prev) => [slug, ...prev.filter((s) => s !== slug)].slice(0, 6));
     patchField({ playerCrits: [...NO_CRITS] });
-    saveCalcDrafts(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState });
+    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState });
   };
 
   const handleResyncWithSave = () => {
+    cancelPendingDraftSave();
     clearCalcDrafts(run.id);
     setCalcDrafts({});
     setCustomPlayerState(null);
@@ -729,10 +833,13 @@ export function DamageCalcWorkspace({
   const validQueueIds = useMemo(() => (effectiveQueue?.trainerIds ?? []).filter((id) => Boolean(bundle.trainers[id])), [effectiveQueue, bundle.trainers]);
   const activeQueueIndex = selectedTrainerId ? validQueueIds.indexOf(selectedTrainerId) : -1;
   const isBeaten = (id: string) => Boolean(run.beatenTrainers[id]?.beaten);
-  const matchup = useMemo(() => calculateMatchup(bundle, playerState, opponentState, fieldState), [bundle, playerState, opponentState, fieldState]);
+  const matchup = useMemo(
+    () => (isActive ? calculateMatchup(bundle, playerState, opponentState, fieldState) : EMPTY_MATCHUP),
+    [isActive, bundle, playerState, opponentState, fieldState],
+  );
 
   useEffect(() => {
-    if (!selectedTrainerId || validQueueIds.length <= 1) return;
+    if (!isActive || !selectedTrainerId || validQueueIds.length <= 1) return;
     const rail = splitRailRef.current;
     const activeEl = rail?.querySelector<HTMLElement>("[aria-current='true']");
     if (!rail || !activeEl) return;
@@ -745,18 +852,9 @@ export function DamageCalcWorkspace({
       0,
       rail.scrollLeft + (elRect.left - railRect.left) - (railRect.width - elRect.width) / 2,
     );
-  }, [selectedTrainerId, validQueueIds.length]);
+  }, [isActive, selectedTrainerId, validQueueIds.length]);
 
-  useEffect(() => {
-    if (!queuePopoverOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (queuePopoverRef.current && !queuePopoverRef.current.contains(e.target as Node)) setQueuePopoverOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setQueuePopoverOpen(false); };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
-  }, [queuePopoverOpen]);
+  usePopoverDismiss(queuePopoverOpen, queuePopoverRef, closeQueuePopover);
 
   const activeMoveSelection = useMemo<{ side: Side; index: number; result: MoveCalcResult } | null>(() => {
     const picked = selectedMoveKey && matchup[selectedMoveKey.side === "player" ? "playerMoves" : "opponentMoves"][selectedMoveKey.index];
@@ -769,11 +867,9 @@ export function DamageCalcWorkspace({
     return matchup.opponentMoves.length > 0 ? { side: "opponent", index: 0, result: matchup.opponentMoves[0] } : null;
   }, [selectedMoveKey, matchup]);
 
-  const pokemonComboOptions = useMemo<ComboboxOption[]>(
-    () => catalog.sortedPokemon.map(({ slug, entry }) => ({ value: slug, label: entry.display_name, meta: `#${entry.regional_dex ?? entry.id}`, searchText: `${entry.display_name} ${entry.name} ${slug} ${entry.aliases.join(" ")} #${entry.regional_dex ?? entry.id}` })),
-    [catalog.sortedPokemon],
-  );
-  const trainerComboOptions = useMemo<ComboboxOption[]>(() => {
+  const { pokemonComboOptions } = catalog;
+  const trainerComboOptions = useMemo<ReadonlyArray<ComboboxOption>>(() => {
+    if (!isActive) return EMPTY_COMBO_OPTIONS;
     const excludedRivals = getExcludedRivalCounterparts(bundle, run);
     const keepCounterpart = (item: { id: string; trainer: TrainerEntry }) =>
       item.id === selectedTrainerId ||
@@ -785,12 +881,16 @@ export function DamageCalcWorkspace({
       const display = formatTrainerDisplayName(trainer);
       const loc = locationName(trainer);
       const capLabel = trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : "";
+      const label = `${display}${capLabel}`;
+      const searchText = `${display} ${trainer.name} ${trainer.trainer_class} ${loc ?? ""} ${trainer.level_cap !== null ? `cap ${trainer.level_cap}` : ""} ${id}`;
       return {
         value: id,
-        label: `${display}${capLabel}`,
+        label,
         meta: loc,
         group,
-        searchText: `${display} ${trainer.name} ${trainer.trainer_class} ${loc ?? ""} ${trainer.level_cap !== null ? `cap ${trainer.level_cap}` : ""} ${id}`,
+        searchText,
+        normLabel: normFilter(label),
+        normSearch: normFilter(searchText),
       };
     };
     const opts: ComboboxOption[] = bosses.map(({ id, trainer }) => toOption(id, trainer, "Bosses (Gyms & E4)"));
@@ -799,18 +899,18 @@ export function DamageCalcWorkspace({
     }
     return opts;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId]);
+  }, [isActive, bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId]);
 
   const mismatchedLocIds = useMemo(
-    () => getMismatchedCalcLocationIds(bundle, run, calcDrafts, { locationId: selectedLocId, state: playerState }),
-    [bundle, run, calcDrafts, selectedLocId, playerState],
+    () => (isActive ? getMismatchedCalcLocationIds(bundle, run, calcDrafts, { locationId: selectedLocId, state: playerState }) : EMPTY_STRING_SET),
+    [isActive, bundle, run, calcDrafts, selectedLocId, playerState],
   );
   const hasCalcMismatch = mismatchedLocIds.size > 0;
 
   const handleSelectTrainer = (trainerId: string, opts?: { syncQueue?: boolean }) => {
     const t = bundle.trainers[trainerId];
     setSelectedTrainerId(trainerId); setSelectedPartyIdx(0); setSelectedMoveKey(null);
-    setOpponentState(t?.party.length ? buildCalcStateFromTrainerPokemon(bundle, t.party[0]) : buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), 50));
+    setOpponentState(t?.party.length ? buildCalcStateFromTrainerPokemon(bundle, t.party[0]) : buildCalcStateFromPokemon(bundle, getDefaultPokemonSlug(bundle), 50));
     patchField({ ...(t ? { gameType: gameTypeOf(t) } : {}), opponentCrits: [...NO_CRITS] });
     if (opts?.syncQueue) {
       const q = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
@@ -1403,4 +1503,4 @@ export function DamageCalcWorkspace({
       </div>
     </div>
   );
-}
+});

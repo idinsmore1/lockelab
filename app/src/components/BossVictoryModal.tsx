@@ -6,10 +6,10 @@ import { normalizePartyOrder } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState } from "../types/run";
+import { formatBossSpecialty, getBossTypeStyle } from "./BossesSection";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
 import { TrainerSprite } from "./TrainerSprite";
-import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { FOCUS_RING } from "./ui";
 
 export interface BossVictoryQueueInfo {
@@ -43,15 +43,6 @@ interface SelectablePokemon {
   record: EncounterRecord;
   speciesName: string;
   displayLabel: string;
-}
-
-function getSpecialtyPill(trainer: TrainerEntry): { label: string; color: string } {
-  const spec = trainer.specialty_type?.trim().toLowerCase();
-  if (spec && POKEMONDB_TYPE_COLORS[spec]) return { label: spec.charAt(0).toUpperCase() + spec.slice(1), color: POKEMONDB_TYPE_COLORS[spec] };
-  if (trainer.boss_category === "rival") return { label: "Rival", color: "#0284c7" };
-  if (trainer.boss_category === "evil_team") return { label: "Evil Team", color: "#be123c" };
-  if (trainer.boss_category === "story") return { label: "Story", color: "#6d28d9" };
-  return { label: trainer.trainer_class || "Boss", color: "#4f46e5" };
 }
 
 export function BossVictoryModal({
@@ -131,7 +122,7 @@ export function BossVictoryModal({
 
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
   const fallenSet = useMemo(() => new Set(fallenIds), [fallenIds]);
-  const specialtyPill = getSpecialtyPill(trainer);
+  const specialtyPill = { label: formatBossSpecialty(trainer) || "Boss", color: getBossTypeStyle(trainer).badgeBg };
   const locationName = trainer.location_id ? (bundle.locations[trainer.location_id]?.name ?? null) : null;
 
   const toggleMember = (locationId: string): void => {

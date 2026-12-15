@@ -1,55 +1,45 @@
+import { getTypeEffectiveness } from "./dex";
 import { titleCaseSlug } from "./format";
 import {
   calculate, Field, Generations, Move, Pokemon, Side, Stats, toID,
   type GenerationNum, type State, type StatsTable,
 } from "@smogon/calc";
-import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry, StatSpread, TrainerPokemon } from "../types/bundle";
-import type { EncounterRecord } from "../types/run";
-import { clampInt, MAX_IV_SPREAD, ZERO_SPREAD } from "./stats";
+import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry, StatSpread } from "../types/bundle";
+import { clampInt } from "./stats";
+import {
+  DEFAULT_FIELD_STATE,
+  type CalcFieldState,
+  type CalcPokemonState,
+  type CalcSideField,
+  type CalcTerrain,
+  type CalcWeather,
+  type MatchupCalcResult,
+  type MoveCalcResult,
+  type MoveCritTuple,
+} from "./calcState";
 
-export type CalcStatus = "" | "brn" | "par" | "psn" | "tox" | "slp" | "fbt";
-export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail" | "Snow";
-export type CalcTerrain = "None" | "Electric" | "Grassy" | "Misty" | "Psychic";
-export interface CalcBoosts { attack: number; defense: number; sp_atk: number; sp_def: number; speed: number; }
-export const ZERO_BOOSTS: CalcBoosts = { attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 };
-
-export interface CalcPokemonState {
-  pokemonSlug: string; label: string; level: number; ability: string | null; nature: string | null;
-  heldItem: string | null; moves: string[]; ivs: StatSpread; evs: StatSpread; boosts: CalcBoosts;
-  status: CalcStatus; curHpPercent: number; abilityOn?: boolean; useZ?: boolean;
-}
-export interface CalcSideField {
-  isReflect: boolean; isLightScreen: boolean; isAuroraVeil: boolean; isHelpingHand: boolean;
-  isTailwind: boolean; isSR: boolean; spikes: 0 | 1 | 2 | 3;
-  isProtected: boolean; isSeeded: boolean; isForesight: boolean;
-}
-export const DEFAULT_SIDE_FIELD: CalcSideField = {
-  isReflect: false, isLightScreen: false, isAuroraVeil: false, isHelpingHand: false, isTailwind: false,
-  isSR: false, spikes: 0, isProtected: false, isSeeded: false, isForesight: false,
-};
-export type MoveCritTuple = [boolean, boolean, boolean, boolean];
-export const NO_CRITS: MoveCritTuple = [false, false, false, false];
-export interface CalcFieldState {
-  gameType: "Singles" | "Doubles"; weather: CalcWeather; terrain: CalcTerrain;
-  isGravity: boolean; isCrit: boolean; playerCrits: MoveCritTuple; opponentCrits: MoveCritTuple;
-  playerSide: CalcSideField; opponentSide: CalcSideField;
-}
-export const DEFAULT_FIELD_STATE: CalcFieldState = {
-  gameType: "Singles", weather: "", terrain: "None", isGravity: false, isCrit: false,
-  playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS],
-  playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD },
-};
-export interface MoveCalcResult {
-  slotIndex: number; moveSlug: string; moveName: string; moveType: string; category: MoveCategory;
-  isCrit: boolean; minDamage: number; maxDamage: number; minPercent: number; maxPercent: number;
-  defenderMaxHp: number; rolls: number[]; koText: string; fullDesc: string;
-  recoilText?: string; recoveryText?: string; hits?: number;
-}
-export interface MatchupCalcResult {
-  playerMoves: MoveCalcResult[]; opponentMoves: MoveCalcResult[];
-  playerSpeed: number; opponentSpeed: number; fasterSide: "player" | "opponent" | "tie";
-  playerMaxHp: number; opponentMaxHp: number;
-}
+export {
+  buildCalcStateFromEncounter,
+  buildCalcStateFromPokemon,
+  buildCalcStateFromTrainerPokemon,
+  DEFAULT_FIELD_STATE,
+  DEFAULT_SIDE_FIELD,
+  getDefaultPokemonSlug,
+  getLevelUpMovesAtOrBelow,
+  NO_CRITS,
+  resolveHeldItemTransformation,
+  ZERO_BOOSTS,
+  type CalcBoosts,
+  type CalcFieldState,
+  type CalcPokemonState,
+  type CalcSideField,
+  type CalcStatus,
+  type CalcTerrain,
+  type CalcWeather,
+  type MatchupCalcResult,
+  type MoveCalcResult,
+  type MoveCritTuple,
+} from "./calcState";
 
 type SmogonGeneration = ReturnType<typeof Generations.get>;
 type SmogonTypeName = NonNullable<State.Pokemon["teraType"]>;
@@ -73,103 +63,6 @@ function toSmogonType(raw: string): SmogonTypeName {
 }
 const toSmogonTypes = (types: string[]): [SmogonTypeName] | [SmogonTypeName, SmogonTypeName] =>
   types.length >= 2 ? [toSmogonType(types[0]), toSmogonType(types[1])] : [types.length === 1 ? toSmogonType(types[0]) : "Normal"];
-
-function getLevelUpMovesAtOrBelow(pokemon: PokemonEntry | undefined, level: number, mode: "first" | "latest"): string[] {
-  if (!pokemon) return [];
-  const seen = new Set<string>();
-  const deduped: string[] = [];
-  for (const e of [...pokemon.learnset.level_up].filter((x) => x.level <= level).sort((a, b) => a.level - b.level)) {
-    if (!seen.has(e.move)) { seen.add(e.move); deduped.push(e.move); }
-  }
-  return mode === "first" ? deduped.slice(0, 4) : deduped.slice(-4);
-}
-
-function buildBaseCalcState(
-  bundle: GameBundle,
-  opts: {
-    pokemonSlug: string; level?: number | null; label?: string | null; ability?: string | null;
-    nature?: string | null; heldItem?: string | null; moves?: string[] | null;
-    ivs?: StatSpread | null; evs?: StatSpread | null; moveMode: "first" | "latest";
-  },
-): CalcPokemonState {
-  const pokemon = opts.pokemonSlug ? bundle.pokemon[opts.pokemonSlug] : undefined;
-  const level = clampInt(opts.level ?? 50, 1, 100);
-  const configured = (opts.moves ?? []).filter((s) => s.trim().length > 0).slice(0, 4);
-  return {
-    pokemonSlug: opts.pokemonSlug,
-    label: opts.label?.trim() || pokemon?.display_name || (opts.pokemonSlug ? slugTitle(opts.pokemonSlug) : "") || "Unknown",
-    level, ability: opts.ability ?? pokemon?.abilities[0] ?? null, nature: opts.nature ?? "hardy", heldItem: opts.heldItem ?? null,
-    moves: configured.length > 0 ? configured : getLevelUpMovesAtOrBelow(pokemon, level, opts.moveMode),
-    ivs: opts.ivs ? { ...opts.ivs } : { ...ZERO_SPREAD }, evs: opts.evs ? { ...opts.evs } : { ...ZERO_SPREAD },
-    boosts: { ...ZERO_BOOSTS }, status: "", curHpPercent: 100,
-  };
-}
-
-const EXPLICIT_ITEM_TRANSFORMATIONS: Record<string, Record<string, string>> = {
-  "blue-orb": { kyogre: "kyogre-primal" },
-  "red-orb": { groudon: "groudon-primal" },
-  "adamant-orb": { dialga: "dialga-primal" },
-  "eternamax-orb": { eternatus: "eternatus-eternamax" },
-  "necrozium-z": {
-    "necrozma-dusk": "necrozma-ultra",
-    "necrozma-dawn": "necrozma-ultra",
-    "necrozma-dusk-mane": "necrozma-ultra",
-    "necrozma-dawn-wings": "necrozma-ultra",
-  },
-  "rusted-sword": { zacian: "zacian-crowned" },
-  "rusted-shield": { zamazenta: "zamazenta-crowned" },
-  "charizardite-x": { charizard: "charizard-mega-x" },
-  "charizardite-y": { charizard: "charizard-mega-y" },
-  "mewtwonite-x": { mewtwo: "mewtwo-mega-x" },
-  "mewtwonite-y": { mewtwo: "mewtwo-mega-y" },
-  applite: { flapple: "flapple-mega", appletun: "appletun-mega" },
-  centiskite: { centiskorch: "centiskorch-mega", "centiskorch-sevii": "centiskorch-sevii-mega" },
-  toxtricitite: {
-    "toxtricity-amped": "toxtricity-mega",
-    "toxtricity-low-key": "toxtricity-mega",
-    toxtricity: "toxtricity-mega",
-  },
-};
-
-export function resolveHeldItemTransformation(
-  bundle: GameBundle,
-  pokemonSlug: string,
-  heldItem: string | null,
-): string | null {
-  if (!pokemonSlug || !heldItem) return null;
-  if (heldItem in EXPLICIT_ITEM_TRANSFORMATIONS) {
-    const target = EXPLICIT_ITEM_TRANSFORMATIONS[heldItem][pokemonSlug];
-    return target && target in bundle.pokemon && target !== pokemonSlug ? target : null;
-  }
-  if (bundle.items[heldItem]?.category === "mega-stones") {
-    const candidates = [`${pokemonSlug}-mega`, `${bundle.pokemon[pokemonSlug]?.species_slug ?? ""}-mega`];
-    for (const candidate of candidates) {
-      if (candidate !== "-mega" && candidate in bundle.pokemon && candidate !== pokemonSlug) return candidate;
-    }
-  }
-  return null;
-}
-
-export const buildCalcStateFromPokemon = (bundle: GameBundle, pokemonSlug: string, level = 50): CalcPokemonState =>
-  buildBaseCalcState(bundle, { pokemonSlug, level, moveMode: "first" });
-
-export const buildCalcStateFromEncounter = (bundle: GameBundle, record: EncounterRecord): CalcPokemonState =>
-  buildBaseCalcState(bundle, {
-    pokemonSlug: record.pokemonSlug ?? "", level: record.level, label: record.nickname,
-    ability: record.ability, nature: record.nature, heldItem: record.heldItem,
-    moves: record.moves, ivs: record.ivs, evs: record.evs, moveMode: "latest",
-  });
-
-export const buildCalcStateFromTrainerPokemon = (bundle: GameBundle, mon: TrainerPokemon): CalcPokemonState => {
-  const transformedSlug = resolveHeldItemTransformation(bundle, mon.pokemon_id, mon.held_item);
-  const pokemonSlug = transformedSlug ?? mon.pokemon_id;
-  const ability = transformedSlug ? (bundle.pokemon[transformedSlug]?.abilities[0] ?? mon.ability) : mon.ability;
-  const ivs = mon.ivs ?? (bundle.meta.id === "run-and-bun" ? MAX_IV_SPREAD : null);
-  return buildBaseCalcState(bundle, {
-    pokemonSlug, level: mon.level, ability, nature: mon.nature,
-    heldItem: mon.held_item, moves: mon.moves, ivs, evs: mon.evs, moveMode: "latest",
-  });
-};
 
 const SMOGON_SPECIES_ALIASES: Record<string, string> = {
   "ogerpon-hearthflame-mask": "Ogerpon-Hearthflame",
@@ -196,7 +89,20 @@ const CUSTOM_WEIGHTS_KG: Record<string, number> = {
   "centiskorch-mega": 120.0,
 };
 
-function resolveSmogonSpecies(gen: SmogonGeneration, slug: string, pokemon: PokemonEntry | undefined) {
+const smogonSpeciesCacheByBundle = new WeakMap<GameBundle, Map<string, { speciesName: string; matchedInGen: boolean }>>();
+
+function resolveSmogonSpecies(
+  gen: SmogonGeneration,
+  bundle: GameBundle,
+  slug: string,
+  pokemon: PokemonEntry | undefined,
+) {
+  let cache = smogonSpeciesCacheByBundle.get(bundle);
+  const key = `${gen.num}:${slug}`;
+  if (cache) {
+    const cached = cache.get(key);
+    if (cached) return cached;
+  }
   const candidates: string[] = [];
   if (slug) {
     if (slug in SMOGON_SPECIES_ALIASES) candidates.push(SMOGON_SPECIES_ALIASES[slug]);
@@ -205,11 +111,23 @@ function resolveSmogonSpecies(gen: SmogonGeneration, slug: string, pokemon: Poke
     if (stripped !== slug) candidates.push(stripped);
   }
   if (pokemon) candidates.push(pokemon.name, pokemon.display_name, pokemon.species_slug, ...pokemon.aliases);
+  let resolved: { speciesName: string; matchedInGen: boolean } | null = null;
   for (const c of candidates) {
     const found = toID(c) ? gen.species.get(toID(c)) : undefined;
-    if (found) return { speciesName: found.name, matchedInGen: true };
+    if (found) {
+      resolved = { speciesName: found.name, matchedInGen: true };
+      break;
+    }
   }
-  return { speciesName: gen.species.get(toID("bulbasaur"))?.name ?? "Bulbasaur", matchedInGen: false };
+  if (!resolved) {
+    resolved = { speciesName: gen.species.get(toID("bulbasaur"))?.name ?? "Bulbasaur", matchedInGen: false };
+  }
+  if (!cache) {
+    cache = new Map();
+    smogonSpeciesCacheByBundle.set(bundle, cache);
+  }
+  cache.set(key, resolved);
+  return resolved;
 }
 
 const SMOGON_NAME_EQUIVALENTS: Record<string, string> = {
@@ -265,18 +183,6 @@ function getBestQPStat(mon: Pokemon): SmogonStatName {
     }
   }
   return best;
-}
-
-function computeTypeEffectiveness(bundle: GameBundle, moveType: string, defenderTypes: string[]): number {
-  const rel = bundle.types[moveType]?.damage_relations;
-  if (!rel) return 1;
-  let mult = 1;
-  for (const dt of defenderTypes) {
-    if (rel.no_damage_to.includes(dt)) return 0;
-    if (rel.double_damage_to.includes(dt)) mult *= 2;
-    else if (rel.half_damage_to.includes(dt)) mult *= 0.5;
-  }
-  return mult;
 }
 
 function computeScaledKoText(rolls: number[], defenderHp: number): string {
@@ -455,7 +361,7 @@ function buildSmogonPokemon(
   activeWeather: CalcWeather, terrain: CalcTerrain,
 ): Pokemon {
   const entry = bundle.pokemon[state.pokemonSlug];
-  const resolved = resolveSmogonSpecies(gen, state.pokemonSlug, entry);
+  const resolved = resolveSmogonSpecies(gen, bundle, state.pokemonSlug, entry);
   const overrideTypes = entry ? toSmogonTypes(entry.types) : undefined;
   const natureEntry = state.nature ? bundle.natures[state.nature] : undefined;
   const nature =
@@ -545,7 +451,14 @@ function buildSmogonPokemon(
   return mon;
 }
 
+const bundleTypeChartGenCache = new WeakMap<GameBundle, Map<GenerationNum, SmogonGeneration>>();
+
 function buildBundleTypeChartGen(gen: SmogonGeneration, bundle: GameBundle): SmogonGeneration {
+  let byGen = bundleTypeChartGenCache.get(bundle);
+  if (byGen) {
+    const cached = byGen.get(gen.num);
+    if (cached) return cached;
+  }
   const g6 = Generations.get(6);
   const typeNames = [...VALID_SMOGON_TYPES].filter((t) => t !== "Stellar");
   const cache = new Map<string, ReturnType<SmogonGeneration["types"]["get"]>>();
@@ -568,14 +481,26 @@ function buildBundleTypeChartGen(gen: SmogonGeneration, bundle: GameBundle): Smo
     cache.set(id, out);
     return out;
   };
-  return Object.create(gen, { types: { value: wrappedTypes } }) as SmogonGeneration;
+  const wrapped = Object.create(gen, { types: { value: wrappedTypes } }) as SmogonGeneration;
+  if (!byGen) {
+    byGen = new Map();
+    bundleTypeChartGenCache.set(bundle, byGen);
+  }
+  byGen.set(gen.num, wrapped);
+  return wrapped;
 }
 
+const moveGenWithG9FallbackCache = new WeakMap<SmogonGeneration, SmogonGeneration>();
+
 function buildMoveGenWithG9Fallback(gen: SmogonGeneration): SmogonGeneration {
+  const cached = moveGenWithG9FallbackCache.get(gen);
+  if (cached) return cached;
   const g9 = Generations.get(9);
   const wrappedMoves = Object.create(gen.moves) as SmogonGeneration["moves"];
   wrappedMoves.get = (id) => gen.moves.get(id) ?? g9.moves.get(id);
-  return Object.create(gen, { moves: { value: wrappedMoves } }) as SmogonGeneration;
+  const wrapped = Object.create(gen, { moves: { value: wrappedMoves } }) as SmogonGeneration;
+  moveGenWithG9FallbackCache.set(gen, wrapped);
+  return wrapped;
 }
 
 function resolveSmogonMove(
@@ -769,7 +694,7 @@ function calculateSingleMove(
         preMoveType === "normal" &&
         (atkAbility === "scrappy" || atkAbility === "minds-eye" || smogonField.defenderSide.isForesight);
       const checkedTypes = bypassesGhost ? defenderTypes.filter((t) => t !== "ghost") : defenderTypes;
-      const eff = computeTypeEffectiveness(bundle, preMoveType, checkedTypes);
+      const eff = getTypeEffectiveness(bundle, preMoveType, checkedTypes);
       if (eff === 0) {
         return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
           `${attacker.name} ${moveName} vs. ${defender.name}: 0-0 (0 - 0%) -- no effect`);
@@ -791,7 +716,7 @@ function calculateSingleMove(
         `${attacker.name} ${moveName} vs. ${defender.name}: 0-0 (0 - 0%) -- immune (Mountaineer)`);
     }
 
-    const typeEff = computeTypeEffectiveness(bundle, preMoveType, defenderTypes);
+    const typeEff = getTypeEffectiveness(bundle, preMoveType, defenderTypes);
     let calcAttacker = attacker;
     let calcDefender = defender;
     let keptBoneTypes: string[] | null = null;
@@ -802,7 +727,7 @@ function calculateSingleMove(
 
     // Bone Zone: bone moves ignore type immunities, resistances, and Levitate while keeping weaknesses.
     if (isBoneZone && (typeEff < 1 || defAbility === "levitate")) {
-      const kept = defenderTypes.filter((dt) => computeTypeEffectiveness(bundle, preMoveType, [dt]) >= 1);
+      const kept = defenderTypes.filter((dt) => getTypeEffectiveness(bundle, preMoveType, [dt]) >= 1);
       keptBoneTypes = kept;
       defenderPatch.types = kept.length > 0
         ? toSmogonTypes(kept)
@@ -869,10 +794,10 @@ function calculateSingleMove(
     let result = calculate(calcGen, calcAttacker, calcDefender, smogonMove, calcField);
     let effectiveMoveType = result.move.type && result.move.type !== "???" ? result.move.type.toLowerCase() : preMoveType;
     const typeEffAgainstDefender = (moveType: string): number => keptBoneTypes
-      ? (keptBoneTypes.length > 0 ? computeTypeEffectiveness(bundle, moveType, keptBoneTypes) : 1)
+      ? (keptBoneTypes.length > 0 ? getTypeEffectiveness(bundle, moveType, keptBoneTypes) : 1)
       : dracoNoFairyTypes
-        ? computeTypeEffectiveness(bundle, moveType, dracoNoFairyTypes)
-        : computeTypeEffectiveness(bundle, moveType, defenderTypes);
+        ? getTypeEffectiveness(bundle, moveType, dracoNoFairyTypes)
+        : getTypeEffectiveness(bundle, moveType, defenderTypes);
     let effectiveTypeEff = typeEffAgainstDefender(effectiveMoveType);
 
     // Radical Red custom abilities that map exactly onto a native engine modifier are re-run through the
@@ -1072,94 +997,129 @@ function chainMods(mods: number[], lowerBound: number, upperBound: number): numb
   return Math.max(Math.min(m, upperBound), lowerBound);
 }
 
+interface SpeedConditions {
+  hasWeatherBoost: boolean;
+  hasSurgeSurfer: boolean;
+  hasQuickFeet: boolean;
+  quickFeetActive: boolean;
+  unburdenActive: boolean;
+  slowStartActive: boolean;
+  qpSpeedBoost: boolean;
+  hasRush: boolean;
+  hasChoiceScarf: boolean;
+  hasHalvingItem: boolean;
+  hasQuickPowder: boolean;
+  hasRRLeek: boolean;
+  hasRRUpGrade: boolean;
+}
+
+function evaluateSpeedConditions(
+  mon: Pokemon,
+  state: CalcPokemonState,
+  weather: CalcWeather,
+  terrain: CalcTerrain,
+  isRR: boolean,
+): SpeedConditions {
+  const hasWeatherBoost = WEATHER_SPEED_ABILITIES.some(
+    ([w, n, s]) => weather === w && (mon.hasAbility(n) || state.ability === s),
+  );
+  const hasSurgeSurfer =
+    terrain === "Electric" && (mon.hasAbility("Surge Surfer") || state.ability === "surge-surfer");
+  const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
+  const quickFeetActive = hasQuickFeet && state.status !== "";
+  const unburdenActive = state.ability === "unburden" && Boolean(state.abilityOn);
+  const slowStartActive = state.ability === "slow-start" && Boolean(state.abilityOn);
+  const qpEnvOrOn =
+    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
+    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn));
+  const { atk, def, spa, spd, spe } = mon.rawStats;
+  const qpSpeedBoost = Boolean(qpEnvOrOn) && spe > atk && spe > def && spe > spa && spe > spd;
+  const hasRush = state.ability === "bull-rush" || state.ability === "quill-rush";
+  const hasChoiceScarf = mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf";
+  const hasHalvingItem =
+    mon.hasItem(...HALVING_SPEED_ITEM_NAMES) ||
+    (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem));
+  const hasQuickPowder =
+    (mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") &&
+    (mon.named("Ditto") || state.pokemonSlug === "ditto");
+  const hasRRLeek =
+    isRR && state.heldItem === "leek" && (state.pokemonSlug === "farfetchd" || state.pokemonSlug === "farfetchd-galar");
+  const hasRRUpGrade = isRR && state.heldItem === "up-grade" && state.pokemonSlug === "porygon-z";
+  return {
+    hasWeatherBoost, hasSurgeSurfer, hasQuickFeet, quickFeetActive, unburdenActive, slowStartActive,
+    qpSpeedBoost, hasRush, hasChoiceScarf, hasHalvingItem, hasQuickPowder, hasRRLeek, hasRRUpGrade,
+  };
+}
+
 /**
  * Gen 5+ speed: the stat-stage result is multiplied once by the chained (4096ths) speed modifiers
  * (Tailwind, then the ability modifier, then the item modifier) and rounded with pokeRound; paralysis is
  * applied afterwards. Mirrors @smogon/calc's getFinalSpeed, plus the ROM-hack modifiers it does not know.
  */
 function computeChainedSpeed(
-  mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number, isRR: boolean,
+  mon: Pokemon, state: CalcPokemonState, cond: SpeedConditions, isTailwind: boolean, genNum: number,
 ): number {
   const speed = getModifiedStat(mon.stats.spe, state.boosts.speed);
   const mods: number[] = [];
   if (isTailwind) mods.push(8192);
 
-  const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
-  const unburdenActive = state.ability === "unburden" && Boolean(state.abilityOn);
-  const qpSpeedActive =
-    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
-    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn));
-  const qpBoostsSpeed = (() => {
-    const { atk, def, spa, spd, spe } = mon.rawStats;
-    return spe > atk && spe > def && spe > spa && spe > spd;
-  })();
-  if (
-    unburdenActive ||
-    WEATHER_SPEED_ABILITIES.some(([w, n, s]) => weather === w && (mon.hasAbility(n) || state.ability === s)) ||
-    (terrain === "Electric" && (mon.hasAbility("Surge Surfer") || state.ability === "surge-surfer"))
-  ) {
+  if (cond.unburdenActive || cond.hasWeatherBoost || cond.hasSurgeSurfer) {
     mods.push(8192);
-  } else if (hasQuickFeet && state.status !== "") {
+  } else if (cond.quickFeetActive) {
     mods.push(6144);
-  } else if (state.ability === "slow-start" && state.abilityOn) {
+  } else if (cond.slowStartActive) {
     mods.push(2048);
-  } else if (qpSpeedActive && qpBoostsSpeed) {
+  } else if (cond.qpSpeedBoost) {
     mods.push(6144);
-  } else if (state.ability === "bull-rush" || state.ability === "quill-rush") {
+  } else if (cond.hasRush) {
     mods.push(6144);
   }
 
   // An active Unburden means the item has been consumed, so no item speed modifier applies.
-  if (!unburdenActive) {
-    if (mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf") {
+  if (!cond.unburdenActive) {
+    if (cond.hasChoiceScarf) {
       mods.push(6144);
-    } else if (mon.hasItem(...HALVING_SPEED_ITEM_NAMES) || (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem))) {
+    } else if (cond.hasHalvingItem) {
       mods.push(2048);
-    } else if ((mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") && (mon.named("Ditto") || state.pokemonSlug === "ditto")) {
+    } else if (cond.hasQuickPowder) {
       mods.push(8192);
-    } else if (isRR && state.heldItem === "leek" && (state.pokemonSlug === "farfetchd" || state.pokemonSlug === "farfetchd-galar")) {
+    } else if (cond.hasRRLeek) {
       mods.push(6144);
-    } else if (isRR && state.heldItem === "up-grade" && state.pokemonSlug === "porygon-z") {
+    } else if (cond.hasRRUpGrade) {
       mods.push(6144);
     }
   }
 
   let out = pokeRound((speed * chainMods(mods, 410, 131172)) / 4096);
-  if (state.status === "par" && !hasQuickFeet) out = Math.floor((out * (genNum >= 7 ? 50 : 25)) / 100);
+  if (state.status === "par" && !cond.hasQuickFeet) out = Math.floor((out * (genNum >= 7 ? 50 : 25)) / 100);
   return Math.max(0, Math.min(10000, out));
 }
 
 function computeEffectiveSpeed(
   mon: Pokemon, state: CalcPokemonState, weather: CalcWeather, terrain: CalcTerrain, isTailwind: boolean, genNum: number, isRR: boolean,
 ): number {
-  if (genNum >= 5) return computeChainedSpeed(mon, state, weather, terrain, isTailwind, genNum, isRR);
+  const cond = evaluateSpeedConditions(mon, state, weather, terrain, isRR);
+  if (genNum >= 5) return computeChainedSpeed(mon, state, cond, isTailwind, genNum);
   let speed = mon.stats.spe;
   const boost = clampInt(state.boosts.speed, -6, 6);
   if (genNum <= 2 && boost < 0) speed = Math.max(1, Math.floor((speed * GEN12_DROP_NUMERATORS[-boost]) / 100));
   else if (boost > 0) speed = Math.floor((speed * (2 + boost)) / 2);
   else if (boost < 0) speed = Math.floor((speed * 2) / (2 - boost));
 
-  if (WEATHER_SPEED_ABILITIES.some(([w, n, s]) => weather === w && (mon.hasAbility(n) || state.ability === s))) speed *= 2;
-  if (terrain === "Electric" && (mon.hasAbility("Surge Surfer") || state.ability === "surge-surfer")) speed *= 2;
-  const hasQuickFeet = mon.hasAbility("Quick Feet") || state.ability === "quick-feet";
-  if (hasQuickFeet && state.status !== "") speed = Math.floor(speed * 1.5);
-  if (state.ability === "bull-rush" || state.ability === "quill-rush") speed = Math.floor(speed * 1.5);
-  if (state.ability === "unburden" && state.abilityOn) speed *= 2;
-  if (state.ability === "slow-start" && state.abilityOn) speed = Math.floor(speed * 0.5);
-  if (
-    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
-    (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn))
-  ) {
-    const { atk, def, spa, spd, spe } = mon.rawStats;
-    if (spe > atk && spe > def && spe > spa && spe > spd) speed = Math.floor(speed * 1.5);
-  }
-  if (isRR && state.heldItem === "leek" && (state.pokemonSlug === "farfetchd" || state.pokemonSlug === "farfetchd-galar")) speed = Math.floor(speed * 1.5);
-  if (isRR && state.heldItem === "up-grade" && state.pokemonSlug === "porygon-z") speed = Math.floor(speed * 1.5);
-  if (mon.hasItem("Choice Scarf") || state.heldItem === "choice-scarf") speed = Math.floor(speed * 1.5);
-  if ((mon.hasItem("Quick Powder") || state.heldItem === "quick-powder") && (mon.named("Ditto") || state.pokemonSlug === "ditto")) speed *= 2;
-  if (mon.hasItem(...HALVING_SPEED_ITEM_NAMES) || (state.heldItem !== null && HALVING_SPEED_ITEMS.has(state.heldItem))) speed = Math.floor(speed * 0.5);
+  if (cond.hasWeatherBoost) speed *= 2;
+  if (cond.hasSurgeSurfer) speed *= 2;
+  if (cond.quickFeetActive) speed = Math.floor(speed * 1.5);
+  if (cond.hasRush) speed = Math.floor(speed * 1.5);
+  if (cond.unburdenActive) speed *= 2;
+  if (cond.slowStartActive) speed = Math.floor(speed * 0.5);
+  if (cond.qpSpeedBoost) speed = Math.floor(speed * 1.5);
+  if (cond.hasRRLeek) speed = Math.floor(speed * 1.5);
+  if (cond.hasRRUpGrade) speed = Math.floor(speed * 1.5);
+  if (cond.hasChoiceScarf) speed = Math.floor(speed * 1.5);
+  if (cond.hasQuickPowder) speed *= 2;
+  if (cond.hasHalvingItem) speed = Math.floor(speed * 0.5);
   if (isTailwind) speed *= 2;
-  if (state.status === "par" && !hasQuickFeet) speed = Math.floor(speed * (genNum <= 6 ? 0.25 : 0.5));
+  if (state.status === "par" && !cond.hasQuickFeet) speed = Math.floor(speed * (genNum <= 6 ? 0.25 : 0.5));
   return Math.max(0, speed);
 }
 
@@ -1176,9 +1136,23 @@ export function computeCalcStats(bundle: GameBundle, state: CalcPokemonState): S
   return { hp: s.hp, attack: s.atk, defense: s.def, sp_atk: s.spa, sp_def: s.spd, speed: s.spe };
 }
 
+const MATCHUP_CACHE_LIMIT = 64;
+const matchupCacheByBundle = new WeakMap<GameBundle, Map<string, MatchupCalcResult>>();
+
 export function calculateMatchup(
   bundle: GameBundle, player: CalcPokemonState, opponent: CalcPokemonState, field: CalcFieldState = DEFAULT_FIELD_STATE,
 ): MatchupCalcResult {
+  let cache = matchupCacheByBundle.get(bundle);
+  const cacheKey = JSON.stringify([player, opponent, field]);
+  if (cache) {
+    const hit = cache.get(cacheKey);
+    if (hit) {
+      cache.delete(cacheKey);
+      cache.set(cacheKey, hit);
+      return hit;
+    }
+  }
+
   const genNum = clampInt(bundle.meta.mechanics_generation ?? bundle.meta.generation, 1, 9) as GenerationNum;
   // Pre-Gen 6 games with an added Fairy type (e.g. Renegade Platinum) keep their own generation's damage
   // formula; only the type chart is taken from the bundle so Fairy matchups resolve.
@@ -1215,11 +1189,21 @@ export function calculateMatchup(
     return results;
   };
 
-  return {
+  const result: MatchupCalcResult = {
     playerMoves: calcSideMoves(playerMon, opponentMon, player, opponent, field.playerSide, field.opponentSide, field.playerCrits, playerSpeed, opponentSpeed),
     opponentMoves: calcSideMoves(opponentMon, playerMon, opponent, player, field.opponentSide, field.playerSide, field.opponentCrits, opponentSpeed, playerSpeed),
     playerSpeed, opponentSpeed,
     fasterSide: playerSpeed > opponentSpeed ? "player" : opponentSpeed > playerSpeed ? "opponent" : "tie",
     playerMaxHp: playerMon.maxHP(), opponentMaxHp: opponentMon.maxHP(),
   };
+
+  if (!cache) {
+    cache = new Map();
+    matchupCacheByBundle.set(bundle, cache);
+  } else if (cache.size >= MATCHUP_CACHE_LIMIT) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(cacheKey, result);
+  return result;
 }

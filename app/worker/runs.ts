@@ -1,3 +1,4 @@
+import { sha256Hex } from "./binary";
 import { readTrackerJson, storeTrackerJson } from "./trackerStorage";
 import { errorResponse, jsonResponse, readBoundedJson } from "./http";
 import {
@@ -236,8 +237,7 @@ export async function putRun(
   if (!validated.ok) return errorResponse(400, validated.error, "INVALID_RUN_PAYLOAD");
 
   const { revision, requestId, runJson, runBytes, acceptedHash } = validated;
-  const hashBytes = await crypto.subtle.digest("SHA-256", runBytes);
-  const digest = Array.from(new Uint8Array(hashBytes), b => b.toString(16).padStart(2, "0")).join("");
+  const digest = await sha256Hex(runBytes);
 
   // D1 batches are atomic. The unique request key rolls back any colliding
   // mutation. Only fetch the replay record on a collision or failed condition.
@@ -357,12 +357,18 @@ export async function putRun(
   });
 }
 
-export async function deleteRun(
+async function runConditionalControlMutation(
   request: Request,
   env: Env,
   ownerId: string,
   runId: string,
   now: number,
+  config: {
+    op: "delete" | "restore";
+    buildUpdateStatement: (params: { revision: number; nextRevision: number; requestId: string }) => D1PreparedStatement;
+    notFoundMessage: string;
+    onWrongDeletedState: (existing: RunMetaRow) => Response;
+  },
 ): Promise<Response> {
   const parsed = await readBoundedJson(request, MAX_CONTROL_BODY_BYTES);
   if (!parsed.ok) return parsed.response;
@@ -371,23 +377,18 @@ export async function deleteRun(
   if (!validated.ok) return errorResponse(400, validated.error, "INVALID_REQUEST");
 
   const { revision, requestId } = validated;
-
   const nextRevision = revision + 1;
+
   try {
     const results = await env.DB.batch([
-      env.DB.prepare(
-        `UPDATE runs
-         SET deleted_at = ?, revision = ?, updated_at = ?, last_request_id = ?
-         WHERE owner_id = ? AND run_id = ? AND revision = ?
-           AND deleted_at IS NULL AND purging_at IS NULL`,
-      ).bind(now, nextRevision, now, requestId, ownerId, runId, revision),
+      config.buildUpdateStatement({ revision, nextRevision, requestId }),
       env.DB.prepare(
         `INSERT INTO run_requests
           (owner_id, request_id, run_id, op, expected_revision, result_revision, created_at)
-         SELECT owner_id, ?, run_id, 'delete', ?, ?, ?
+         SELECT owner_id, ?, run_id, ?, ?, ?, ?
          FROM runs
          WHERE owner_id = ? AND run_id = ? AND revision = ? AND last_request_id = ?`,
-      ).bind(requestId, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
+      ).bind(requestId, config.op, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
     ]);
 
     if ((results[0]?.meta?.changes ?? 0) > 0) {
@@ -401,7 +402,7 @@ export async function deleteRun(
 
   const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
   if (racedRequest) {
-    const replay = checkIdempotentReplay(racedRequest, runId, "delete", revision);
+    const replay = checkIdempotentReplay(racedRequest, runId, config.op, revision);
     if (!replay.matched) return replay.response;
     const body: RunWriteResponse = { revision: replay.resultRevision };
     return jsonResponse(200, body);
@@ -409,16 +410,40 @@ export async function deleteRun(
 
   const existing = await lookupRunMeta(env, ownerId, runId);
   if (!existing || existing.purging_at !== null || isExpired(existing.deleted_at, now)) {
-    return errorResponse(404, "Run not found.", "RUN_NOT_FOUND");
+    return errorResponse(404, config.notFoundMessage, "RUN_NOT_FOUND");
   }
-  if (existing.deleted_at !== null) {
-    return errorResponse(409, "Run is already deleted.", "RUN_DELETED", {
-      revision: Number(existing.revision),
-      deletedAt: Number(existing.deleted_at),
-    });
-  }
-  return errorResponse(409, "Revision conflict.", "REVISION_CONFLICT", {
-    revision: Number(existing.revision),
+  const wrongStateResponse = config.onWrongDeletedState(existing);
+  return wrongStateResponse;
+}
+
+export async function deleteRun(
+  request: Request,
+  env: Env,
+  ownerId: string,
+  runId: string,
+  now: number,
+): Promise<Response> {
+  return runConditionalControlMutation(request, env, ownerId, runId, now, {
+    op: "delete",
+    buildUpdateStatement: ({ revision, nextRevision, requestId }) =>
+      env.DB.prepare(
+        `UPDATE runs
+         SET deleted_at = ?, revision = ?, updated_at = ?, last_request_id = ?
+         WHERE owner_id = ? AND run_id = ? AND revision = ?
+           AND deleted_at IS NULL AND purging_at IS NULL`,
+      ).bind(now, nextRevision, now, requestId, ownerId, runId, revision),
+    notFoundMessage: "Run not found.",
+    onWrongDeletedState: (existing) => {
+      if (existing.deleted_at !== null) {
+        return errorResponse(409, "Run is already deleted.", "RUN_DELETED", {
+          revision: Number(existing.revision),
+          deletedAt: Number(existing.deleted_at),
+        });
+      }
+      return errorResponse(409, "Revision conflict.", "REVISION_CONFLICT", {
+        revision: Number(existing.revision),
+      });
+    },
   });
 }
 
@@ -429,18 +454,10 @@ export async function restoreRun(
   runId: string,
   now: number,
 ): Promise<Response> {
-  const parsed = await readBoundedJson(request, MAX_CONTROL_BODY_BYTES);
-  if (!parsed.ok) return parsed.response;
-
-  const validated = validateControlBody(parsed.value);
-  if (!validated.ok) return errorResponse(400, validated.error, "INVALID_REQUEST");
-
-  const { revision, requestId } = validated;
-
   const cutoff = now - RECOVERY_WINDOW_MS;
-  const nextRevision = revision + 1;
-  try {
-    const results = await env.DB.batch([
+  return runConditionalControlMutation(request, env, ownerId, runId, now, {
+    op: "restore",
+    buildUpdateStatement: ({ revision, nextRevision, requestId }) =>
       env.DB.prepare(
         `UPDATE runs
          SET deleted_at = NULL, revision = ?, updated_at = ?, last_request_id = ?
@@ -448,43 +465,17 @@ export async function restoreRun(
            AND deleted_at IS NOT NULL AND deleted_at > ?
            AND purging_at IS NULL`,
       ).bind(nextRevision, now, requestId, ownerId, runId, revision, cutoff),
-      env.DB.prepare(
-        `INSERT INTO run_requests
-          (owner_id, request_id, run_id, op, expected_revision, result_revision, created_at)
-         SELECT owner_id, ?, run_id, 'restore', ?, ?, ?
-         FROM runs
-         WHERE owner_id = ? AND run_id = ? AND revision = ? AND last_request_id = ?`,
-      ).bind(requestId, revision, nextRevision, now, ownerId, runId, nextRevision, requestId),
-    ]);
-
-    if ((results[0]?.meta?.changes ?? 0) > 0) {
-      const body: RunWriteResponse = { revision: nextRevision };
-      return jsonResponse(200, body);
-    }
-  } catch (err) {
-    if (isAccountDeletedError(err)) return errorResponse(401, "Account has been deleted.", "ACCOUNT_DELETED");
-    if (!isConstraintError(err)) throw err;
-  }
-
-  const racedRequest = await lookupRequestRecord(env, ownerId, requestId);
-  if (racedRequest) {
-    const replay = checkIdempotentReplay(racedRequest, runId, "restore", revision);
-    if (!replay.matched) return replay.response;
-    const body: RunWriteResponse = { revision: replay.resultRevision };
-    return jsonResponse(200, body);
-  }
-
-  const existing = await lookupRunMeta(env, ownerId, runId);
-  if (!existing || existing.purging_at !== null || isExpired(existing.deleted_at, now)) {
-    return errorResponse(404, "Run not found or recovery window expired.", "RUN_NOT_FOUND");
-  }
-  if (existing.deleted_at === null) {
-    return errorResponse(409, "Run is not deleted.", "RUN_NOT_DELETED", {
-      revision: Number(existing.revision),
-    });
-  }
-  return errorResponse(409, "Revision conflict.", "REVISION_CONFLICT", {
-    revision: Number(existing.revision),
+    notFoundMessage: "Run not found or recovery window expired.",
+    onWrongDeletedState: (existing) => {
+      if (existing.deleted_at === null) {
+        return errorResponse(409, "Run is not deleted.", "RUN_NOT_DELETED", {
+          revision: Number(existing.revision),
+        });
+      }
+      return errorResponse(409, "Revision conflict.", "REVISION_CONFLICT", {
+        revision: Number(existing.revision),
+      });
+    },
   });
 }
 

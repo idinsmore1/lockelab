@@ -1,4 +1,32 @@
 const STREAM_CHUNK_BYTES = 4096;
+const textEncoder = new TextEncoder();
+
+export function toHex(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    out += bytes[i].toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+export function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  if (
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteOffset === 0 &&
+    bytes.byteLength === bytes.buffer.byteLength
+  ) {
+    return bytes.buffer;
+  }
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+export async function sha256Hex(input: Uint8Array | string): Promise<string> {
+  const bytes = typeof input === "string" ? textEncoder.encode(input) : input;
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes));
+  return toHex(new Uint8Array(digest));
+}
 
 export class DecompressionBoundsError extends Error {
   constructor(message: string) {

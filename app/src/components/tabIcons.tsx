@@ -1,8 +1,10 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   Backpack,
   Boxes,
+  Calculator,
   Compass,
+  FilePenLine,
   ListChecks,
   MapPin,
   Search,
@@ -13,7 +15,14 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import type { TabKind } from "../types/run";
+import type { GameBundle } from "../types/bundle";
+import {
+  BOSSES_TAB,
+  ENCOUNTERS_TAB,
+  HALL_OF_FAME_TAB,
+  ROSTER_TAB,
+  type TabKind,
+} from "../types/run";
 
 export function PokeBallIcon({ className }: { className?: string }): ReactElement {
   return (
@@ -81,6 +90,16 @@ export const TAB_KIND_LABELS: Record<TabKind, string> = {
   ability: "Ability",
 };
 
+export const PINNED_TAB_IDS: ReadonlySet<string> = new Set([
+  ENCOUNTERS_TAB.id,
+  BOSSES_TAB.id,
+  ROSTER_TAB.id,
+  HALL_OF_FAME_TAB.id,
+]);
+
+export const isPinnedTabId = (id: string): boolean => PINNED_TAB_IDS.has(id);
+export const isPinnedId = isPinnedTabId;
+
 export function renderTabIcon(kind: TabKind, className = "h-3.5 w-3.5 shrink-0", label?: string): ReactElement {
   if (kind === "hallOfFame") {
     return label === "Run Summary"
@@ -91,6 +110,21 @@ export function renderTabIcon(kind: TabKind, className = "h-3.5 w-3.5 shrink-0",
   if (kind === "pokemon") return <PokeBallIcon className={`${className} opacity-75`} />;
   const Icon = TAB_ICONS[kind] ?? Search;
   return <Icon className={`${className} opacity-75`} aria-hidden="true" />;
+}
+
+export type DestinationIconTarget =
+  | { kind: "tab"; tab: { kind: TabKind; label?: string } }
+  | { kind: "calc" }
+  | { kind: "editor" };
+
+export function renderDestinationIcon(
+  dest: DestinationIconTarget,
+  classNameOrBundle: string | GameBundle | null = "h-3.5 w-3.5 shrink-0",
+): ReactNode {
+  const className = typeof classNameOrBundle === "string" ? classNameOrBundle : "h-3.5 w-3.5 shrink-0";
+  if (dest.kind === "calc") return <Calculator className={className} aria-hidden="true" />;
+  if (dest.kind === "editor") return <FilePenLine className={className} aria-hidden="true" />;
+  return renderTabIcon(dest.tab.kind, className, dest.tab.label);
 }
 
 export const isPinnedTab = (kind: TabKind): boolean =>

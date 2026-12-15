@@ -675,12 +675,151 @@ export function CloudPanel(): ReactElement | null {
   return cloud.accountId ? <CloudPanelBody cloud={cloud} /> : <CloudPanelSignedOut cloud={cloud} />;
 }
 
-function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
+function SignInOptions({
+  disabled,
+  compact = false,
+  backupsEnabled = false,
+}: {
+  disabled: boolean;
+  compact?: boolean;
+  backupsEnabled?: boolean;
+}): ReactElement {
   const localTestLogin = isLocalTestLoginEnabled();
-  const backupsEnabled = isBackupsEnabled();
   const providers = visibleProviders();
   const remembered = lastProvider();
   const lastUsedProvider = providers.find((p) => p.id === remembered) ?? null;
+
+  if (localTestLogin) {
+    if (compact) {
+      return (
+        <div className="border-b border-amber-200/80 bg-amber-50/60 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-800">
+                <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+                <span className="font-semibold">Local test sign-in</span>
+                <StatusPill tone="amber" size="xs">
+                  Local test account
+                </StatusPill>
+              </div>
+              <p className="text-[11px] text-amber-900">
+                Disposable local shared test account — use the PIN printed by{" "}
+                <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
+                  bun run dev:cloud
+                </code>
+                .
+              </p>
+            </div>
+            <LocalTestLoginForm id="new-run-local-login-code" disabled={disabled} compact />
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+            <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+            <span>Sign in to local test account</span>
+          </div>
+          <StatusPill tone="amber" size="xs">
+            Local test account
+          </StatusPill>
+        </div>
+        <p className="text-[11px] leading-relaxed text-amber-900">
+          Disposable local shared test account for development. Use the PIN printed by{" "}
+          <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
+            bun run dev:cloud
+          </code>
+          .
+        </p>
+        <LocalTestLoginForm id="cloud-panel-local-login-code" disabled={disabled} />
+        <p className="text-[11px] leading-relaxed text-slate-500">
+          Only runs you opt in leave this device.
+          {backupsEnabled
+            ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
+            : ""}{" "}
+          Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
+        </p>
+      </div>
+    );
+  }
+
+  const providerButtons = (
+    <div
+      role="group"
+      aria-label="Sign-in providers"
+      className={compact ? "grid grid-cols-1 gap-2 sm:grid-flow-col sm:auto-cols-fr" : "grid grid-cols-1 gap-2"}
+    >
+      {providers.map(({ id, label }) => (
+        <ProviderSignInForm
+          key={id}
+          provider={id}
+          label={label}
+          action={authFormAction(id, "login")}
+          disabled={disabled}
+        />
+      ))}
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-slate-700">
+              <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span>Sign in to load your synced runs.</span>
+              <BetaLabel />
+            </div>
+            {lastUsedProvider && (
+              <StatusPill tone="slate" size="xs">
+                Last used: {lastUsedProvider.label}
+              </StatusPill>
+            )}
+          </div>
+          {providerButtons}
+          {providers.length > 1 && <p className="text-[11px] text-slate-600">Use your usual sign-in method to access the same account.</p>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+          <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
+          <span>Sign in to sync runs</span>
+        </div>
+        {lastUsedProvider && (
+          <StatusPill tone="slate" size="xs">
+            Last used: {lastUsedProvider.label}
+          </StatusPill>
+        )}
+      </div>
+      {providerButtons}
+      {providers.length > 1 && (
+        <p className="text-[11px] leading-relaxed text-slate-600">
+          Already have an account? Sign in with a linked provider—signing in with an unlinked provider creates a
+          separate account.
+        </p>
+      )}
+      <p className="text-[11px] leading-relaxed text-slate-500">
+        Only runs you opt in leave this device.
+        {backupsEnabled
+          ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
+          : ""}{" "}
+        Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
+      </p>
+    </div>
+  );
+}
+
+function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
+  const backupsEnabled = isBackupsEnabled();
 
   return (
     <section className="space-y-3 border-t border-slate-200 pt-5" aria-label="Cloud Sync">
@@ -690,73 +829,7 @@ function CloudPanelSignedOut({ cloud }: { cloud: CloudState }): ReactElement {
           Sign-in is optional. Keep tracking locally, or sign in to sync eligible Gen 1–7 runs across devices.
         </p>
       </div>
-
-      {localTestLogin ? (
-        <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-              <span>Sign in to local test account</span>
-            </div>
-            <StatusPill tone="amber" size="xs">
-              Local test account
-            </StatusPill>
-          </div>
-          <p className="text-[11px] leading-relaxed text-amber-900">
-            Disposable local shared test account for development. Use the PIN printed by{" "}
-            <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
-              bun run dev:cloud
-            </code>
-            .
-          </p>
-          <LocalTestLoginForm id="cloud-panel-local-login-code" disabled={cloud.busy} />
-          <p className="text-[11px] leading-relaxed text-slate-500">
-            Only runs you opt in leave this device.
-            {backupsEnabled
-              ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
-              : ""}{" "}
-            Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-              <Cloud className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-              <span>Sign in to sync runs</span>
-            </div>
-            {lastUsedProvider && (
-              <StatusPill tone="slate" size="xs">
-                Last used: {lastUsedProvider.label}
-              </StatusPill>
-            )}
-          </div>
-          <div role="group" aria-label="Sign-in providers" className="grid grid-cols-1 gap-2">
-            {providers.map(({ id, label }) => (
-              <ProviderSignInForm
-                key={id}
-                provider={id}
-                label={label}
-                action={authFormAction(id, "login")}
-                disabled={cloud.busy}
-              />
-            ))}
-          </div>
-          {providers.length > 1 && (
-            <p className="text-[11px] leading-relaxed text-slate-600">
-              Already have an account? Sign in with a linked provider—signing in with an unlinked provider creates a
-              separate account.
-            </p>
-          )}
-          <p className="text-[11px] leading-relaxed text-slate-500">
-            Only runs you opt in leave this device.
-            {backupsEnabled
-              ? " Emulator save backups require a separate opt-in (2 MiB allowance per account)."
-              : ""}{" "}
-            Deleted cloud runs remain recoverable for 7 days and local emulator files are never modified or deleted.
-          </p>
-        </div>
-      )}
+      <SignInOptions disabled={cloud.busy} backupsEnabled={backupsEnabled} />
     </section>
   );
 }
@@ -1013,70 +1086,7 @@ function NewRunCloudAccessBody({ cloud }: { cloud: CloudState }): ReactElement {
   const localTestLogin = isLocalTestLoginEnabled();
 
   if (!cloud.accountId) {
-    if (localTestLogin) {
-      return (
-        <div className="border-b border-amber-200/80 bg-amber-50/60 px-4 py-2.5 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-800">
-                <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
-                <span className="font-semibold">Local test sign-in</span>
-                <StatusPill tone="amber" size="xs">
-                  Local test account
-                </StatusPill>
-              </div>
-              <p className="text-[11px] text-amber-900">
-                Disposable local shared test account — use the PIN printed by{" "}
-                <code className="rounded bg-amber-100/80 px-1 py-0.5 font-mono text-[10px] text-slate-800">
-                  bun run dev:cloud
-                </code>
-                .
-              </p>
-            </div>
-            <LocalTestLoginForm id="new-run-local-login-code" disabled={cloud.busy} compact />
-          </div>
-        </div>
-      );
-    }
-
-    const providers = visibleProviders();
-    const remembered = lastProvider();
-    const lastUsedProvider = providers.find((p) => p.id === remembered) ?? null;
-
-    return (
-      <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6">
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-slate-700">
-              <Cloud className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
-              <span>Sign in to load your synced runs.</span>
-              <BetaLabel />
-            </div>
-            {lastUsedProvider && (
-              <StatusPill tone="slate" size="xs">
-                Last used: {lastUsedProvider.label}
-              </StatusPill>
-            )}
-          </div>
-          <div
-            role="group"
-            aria-label="Sign-in providers"
-            className="grid grid-cols-1 gap-2 sm:grid-flow-col sm:auto-cols-fr"
-          >
-            {providers.map(({ id, label }) => (
-              <ProviderSignInForm
-                key={id}
-                provider={id}
-                label={label}
-                action={authFormAction(id, "login")}
-                disabled={cloud.busy}
-              />
-            ))}
-          </div>
-          {providers.length > 1 && <p className="text-[11px] text-slate-600">Use your usual sign-in method to access the same account.</p>}
-        </div>
-      </div>
-    );
+    return <SignInOptions disabled={cloud.busy} compact />;
   }
 
   const badge = getAccountStatusBadge(cloud.status, cloud.busy, cloud.conflicts.length);

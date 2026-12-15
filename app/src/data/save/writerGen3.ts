@@ -20,8 +20,11 @@ import {
   getItemIdToSlugMap,
   isPidShiny,
   makeSlotKey,
+  NATIONAL_ID_TO_GEN3_SPECIES,
   packIvWord,
+  parseSlotKey as parseGenericSlotKey,
   rebuildPocketSlots,
+  reconcileEditedCurrentHp,
   solvePidForNatureAndShiny,
   toHex16,
   type BagStackRuleVariant,
@@ -40,29 +43,22 @@ import type {
   SaveTrainerSnapshot,
   SaveWriteContext,
 } from "./editorTypes";
-import { detectGen3Variant, gen3LargeBlockByteOffset, isEmptyGen3PokemonSlot } from "./gen3";
+import {
+  assembleGen3PcBuffer,
+  computeGen3SectionChecksum,
+  detectGen3Variant,
+  GEN3_BOX_COUNT,
+  GEN3_BOX_SLOTS,
+  gen3LargeBlockByteOffset,
+  isEmptyGen3PokemonSlot,
+  readGen3Slot as readRawGen3Slot,
+  SECTION_DATA_LENGTHS,
+  SECTIONS_PER_SLOT,
+  SLOT_SIZE,
+} from "./gen3";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
-
-const NATIONAL_ID_TO_GEN3_SPECIES: Readonly<Record<number, number>> = (() => {
-  const out: Record<number, number> = {};
-  for (const [internalStr, natId] of Object.entries(GEN3_SPECIES_TO_NATIONAL_ID)) {
-    if (out[natId] === undefined) out[natId] = Number(internalStr);
-  }
-  return out;
-})();
-
-const SECTION_SIZE = 0x1000;
-const SECTIONS_PER_SLOT = 14;
-const SLOT_SIZE = SECTION_SIZE * SECTIONS_PER_SLOT;
-const GEN3_SIGNATURE = 0x08012025;
-const PC_BUFFER_SIZE = 8 * 3968 + 2000;
-const GEN3_BOX_COUNT = 14;
-const GEN3_BOX_SLOTS = 30;
-const SECTION_DATA_LENGTHS = [
-  3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000,
-] as const;
 
 type Gen3Variant = "rs" | "emerald" | "frlg";
 
@@ -152,38 +148,13 @@ interface ResolvedGen3Layout {
   secKey16: number;
 }
 
-function computeSectionChecksum(view: DataView, secOff: number, sectionId: number): number {
-  let sum = 0;
-  const len = SECTION_DATA_LENGTHS[sectionId];
-  for (let j = 0; j < len; j += 4) {
-    sum = (sum + view.getUint32(secOff + j, true)) >>> 0;
-  }
-  return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
-}
-
 function readGen3Slot(
   view: DataView,
   slotOffset: number,
   slotName: "Slot A" | "Slot B",
 ): Gen3SlotInfo | null {
-  if (slotOffset + SLOT_SIZE > view.byteLength) return null;
-  const sections = new Map<number, number>();
-  let saveIndex = 0;
-
-  for (let i = 0; i < SECTIONS_PER_SLOT; i += 1) {
-    const secOff = slotOffset + i * SECTION_SIZE;
-    const id = view.getUint16(secOff + 0xff4, true);
-    const stored = view.getUint16(secOff + 0xff6, true);
-    if (view.getUint32(secOff + 0xff8, true) !== GEN3_SIGNATURE || id >= SECTIONS_PER_SLOT) {
-      return null;
-    }
-    if (stored !== computeSectionChecksum(view, secOff, id)) return null;
-    sections.set(id, secOff);
-    saveIndex = Math.max(saveIndex, view.getUint32(secOff + 0xffc, true));
-  }
-  return sections.size === SECTIONS_PER_SLOT
-    ? { slotName, slotOffset, saveIndex, sections }
-    : null;
+  const raw = readRawGen3Slot(view, slotOffset);
+  return raw ? { slotName, slotOffset, saveIndex: raw.saveIndex, sections: raw.sections } : null;
 }
 
 function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
@@ -221,17 +192,6 @@ function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
     secKey32,
     secKey16,
   };
-}
-
-function assemblePcBuffer(bytes: Uint8Array, sections: Map<number, number>): Uint8Array {
-  const pcBuffer = new Uint8Array(PC_BUFFER_SIZE);
-  for (let s = 5, writePos = 0; s <= 13; s += 1) {
-    const len = SECTION_DATA_LENGTHS[s];
-    const secOff = sections.get(s)!;
-    pcBuffer.set(bytes.subarray(secOff, secOff + len), writePos);
-    writePos += len;
-  }
-  return pcBuffer;
 }
 
 function writePcBufferToSections(
@@ -412,7 +372,7 @@ export function inspectGen3Save(
 ): Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer"> {
   const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
   const layout = resolveActiveGen3Layout(view);
-  const pcBuffer = assemblePcBuffer(payload, layout.slot.sections);
+  const pcBuffer = assembleGen3PcBuffer(payload, layout.slot.sections);
 
   const pokemon: EditableSavePokemon[] = [];
   for (const mon of parsed.party) {
@@ -434,34 +394,8 @@ export function inspectGen3Save(
   };
 }
 
-type ParsedSlotKey =
-  | { isParty: true; partySlot: number }
-  | { isParty: false; boxIndex: number; boxSlot: number };
-
-function parseSlotKey(slotKey: string): ParsedSlotKey | null {
-  if (slotKey.startsWith("party:")) {
-    const partySlot = Number(slotKey.slice("party:".length));
-    if (!Number.isInteger(partySlot) || partySlot < 0 || partySlot >= 6) return null;
-    return { isParty: true, partySlot };
-  }
-  if (slotKey.startsWith("box:")) {
-    const parts = slotKey.slice("box:".length).split(":");
-    if (parts.length !== 2) return null;
-    const boxIndex = Number(parts[0]);
-    const boxSlot = Number(parts[1]);
-    if (
-      !Number.isInteger(boxIndex) ||
-      !Number.isInteger(boxSlot) ||
-      boxIndex < 0 ||
-      boxIndex >= GEN3_BOX_COUNT ||
-      boxSlot < 0 ||
-      boxSlot >= GEN3_BOX_SLOTS
-    ) {
-      return null;
-    }
-    return { isParty: false, boxIndex, boxSlot };
-  }
-  return null;
+function parseSlotKey(slotKey: string): PokemonSlotTarget | null {
+  return parseGenericSlotKey(slotKey, GEN3_BOX_COUNT, GEN3_BOX_SLOTS);
 }
 
 function clampByte(v: number, min: number, max: number): number {
@@ -751,15 +685,7 @@ function finalizePartyMonBytes(
     );
 
     if (computed) {
-      let nextCurHp = computed.maxHp;
-      if (outcome.wasParty && oldMaxHp > 0) {
-        if (oldCurHp === 0) {
-          nextCurHp = 0;
-        } else if (oldCurHp < oldMaxHp) {
-          const hpDelta = computed.maxHp - oldMaxHp;
-          nextCurHp = Math.max(1, Math.min(computed.maxHp, oldCurHp + Math.max(0, hpDelta)));
-        }
-      }
+      const nextCurHp = reconcileEditedCurrentHp(oldCurHp, oldMaxHp, computed.maxHp, outcome.wasParty);
       pView.setUint16(0x56, nextCurHp, true);
       pView.setUint16(0x58, computed.maxHp, true);
       pView.setUint16(0x5a, computed.attack, true);
@@ -1117,7 +1043,7 @@ export function patchGen3Save(
   const layout = resolveActiveGen3Layout(view);
   const name = patch.trainerEdit?.name;
   const encoded = name === undefined ? null : encodeTrainerName(3, name);
-  const pcBuffer = assemblePcBuffer(out, layout.slot.sections);
+  const pcBuffer = assembleGen3PcBuffer(out, layout.slot.sections);
   const identityRemap: Record<string, string> = {};
 
   const edits = patch.pokemonEdits;
@@ -1143,7 +1069,7 @@ export function patchGen3Save(
   for (let sectionId = 0; sectionId < SECTIONS_PER_SLOT; sectionId += 1) {
     const secOff = layout.slot.sections.get(sectionId)!;
     const before = view.getUint16(secOff + 0xff6, true);
-    const after = computeSectionChecksum(view, secOff, sectionId);
+    const after = computeGen3SectionChecksum(view, secOff, sectionId);
     if (after !== before) {
       view.setUint16(secOff + 0xff6, after, true);
       checksums.push({

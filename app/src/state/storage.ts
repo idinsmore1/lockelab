@@ -96,11 +96,15 @@ export function listStorageKeys(prefix: string): string[] {
 export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
   JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
 
-export function downloadJsonFile(filename: string, json: string): void {
-  const url = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: filename });
+export function downloadBlob(fileName: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+export function downloadJsonFile(filename: string, json: string): void {
+  downloadBlob(filename, new Blob([json], { type: "application/json;charset=utf-8" }));
 }

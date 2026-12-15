@@ -1,6 +1,6 @@
 import { deleteAccount } from "./account";
 import { runCleanupBatch } from "./cleanup";
-import { checkSameOriginCsrf, enforceNoStore, errorResponse, jsonResponse } from "./http";
+import { checkSameOriginCsrf, enforceNoStore, errorResponse, jsonResponse, methodNotAllowed } from "./http";
 import {
   deleteRun,
   getActiveRunForBackup,
@@ -17,18 +17,6 @@ import {
   type WorkerDeps,
 } from "./types";
 import { validateRunId } from "./validate";
-
-function methodNotAllowed(allow: string): Response {
-  return enforceNoStore(
-    new Response(JSON.stringify({ error: "Method not allowed.", code: "METHOD_NOT_ALLOWED" }), {
-      status: 405,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        Allow: allow,
-      },
-    }),
-  );
-}
 
 function rateLimited(): Response {
   return jsonResponse(429, { error: "Too many requests. Try again in a minute.", code: "RATE_LIMITED" },

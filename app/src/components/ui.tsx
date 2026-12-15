@@ -196,16 +196,16 @@ export function SelectField({
   );
 }
 
-export function StatBar({ label, value, max = 180, colorClass, labelClassName = "text-slate-600" }: {
-  label: string; value: number; max?: number; colorClass?: string; labelClassName?: string;
+export function StatBar({ label, value, max = 180, colorClass, labelClassName = "text-slate-600", compact = false }: {
+  label: string; value: number; max?: number; colorClass?: string; labelClassName?: string; compact?: boolean;
 }): ReactElement {
   const color = colorClass ?? (value < 30 ? "bg-red-500" : value < 60 ? "bg-orange-500" : value < 90 ? "bg-amber-400" : value < 120 ? "bg-lime-500" : value < 150 ? "bg-emerald-500" : "bg-cyan-500");
-  const pct = Math.min(100, Math.max(2, Math.round((value / max) * 100)));
+  const pct = Math.min(100, Math.max(compact ? 3 : 2, Math.round((value / max) * 100)));
   return (
-    <div className="flex items-center gap-2 text-xs">
-      <span className={`w-20 shrink-0 font-medium ${labelClassName}`}>{label}</span>
-      <span className="w-8 shrink-0 text-right font-mono font-semibold text-slate-900 tabular-nums">{value}</span>
-      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+    <div className={compact ? "flex items-center gap-1.5 text-[11px] leading-none" : "flex items-center gap-2 text-xs"}>
+      <span className={`${compact ? "w-7" : "w-20"} shrink-0 font-medium ${labelClassName}`}>{label}</span>
+      <span className={`${compact ? "w-6" : "w-8"} shrink-0 text-right font-mono font-semibold text-slate-900 tabular-nums`}>{value}</span>
+      <div className={compact ? "h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/70" : "h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100"}>
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
     </div>

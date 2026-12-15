@@ -174,7 +174,7 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
         store.get([accountId, runId]),
       );
       await transactionDone(tx);
-      return result ? cloneRecord(result) : null;
+      return result ?? null;
     },
 
     async getAllForAccount(accountId: string): Promise<SyncedRunRecord[]> {
@@ -185,7 +185,7 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
       const index = store.index(ACCOUNT_INDEX);
       const results = await requestToPromise<SyncedRunRecord[]>(index.getAll(accountId));
       await transactionDone(tx);
-      return results.map(cloneRecord);
+      return results;
     },
 
     async put(record: SyncedRunRecord): Promise<void> {
@@ -194,7 +194,7 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
       const db = await getDb();
       const tx = db.transaction(RUN_RECORDS_STORE, "readwrite");
       const store = tx.objectStore(RUN_RECORDS_STORE);
-      store.put(cloneRecord(record));
+      store.put(record);
       await transactionDone(tx);
     },
 
@@ -208,7 +208,7 @@ function createIndexedDbAdapter(idb: IDBFactory, dbName = SYNC_DB_NAME): SyncDb 
       const tx = db.transaction(RUN_RECORDS_STORE, "readwrite");
       const store = tx.objectStore(RUN_RECORDS_STORE);
       try {
-        for (const record of records) store.put(cloneRecord(record));
+        for (const record of records) store.put(record);
       } catch (error) {
         // Synchronous put errors do not automatically roll back earlier requests.
         tx.abort();

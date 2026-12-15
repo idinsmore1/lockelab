@@ -1,11 +1,12 @@
 import {
   buildCalcStateFromEncounter,
   buildCalcStateFromPokemon,
+  getDefaultPokemonSlug,
   ZERO_BOOSTS,
   type CalcBoosts,
   type CalcPokemonState,
   type CalcStatus,
-} from "../data/calc";
+} from "../data/calcState";
 import { MAX_IV_SPREAD, STAT_KEYS, ZERO_SPREAD } from "../data/stats";
 import type { GameBundle, StatSpread } from "../types/bundle";
 import type { EncounterRecord, RunState } from "../types/run";
@@ -177,10 +178,6 @@ export function getAliveCaughtEncounters(bundle: GameBundle, run: RunState): Enc
     });
 }
 
-function getFallbackSlug(bundle: GameBundle): string {
-  return Object.entries(bundle.pokemon).sort(([, a], [, c]) => a.id - c.id || a.display_name.localeCompare(c.display_name))[0]?.[0] ?? "";
-}
-
 export function getDefaultCalcPlayer(
   bundle: GameBundle,
   run: RunState,
@@ -189,7 +186,7 @@ export function getDefaultCalcPlayer(
   const first = getAliveCaughtEncounters(bundle, run)[0];
   return first
     ? { locationId: first.locationId, state: buildCalcStateFromEncounter(bundle, first) }
-    : { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), defaultLevel) };
+    : { locationId: null, state: buildCalcStateFromPokemon(bundle, getDefaultPokemonSlug(bundle), defaultLevel) };
 }
 
 export function resolveInitialCalcPlayer(
@@ -219,7 +216,7 @@ export function resolveInitialCalcPlayer(
     }
     return { locationId: first.locationId, state: buildCalcStateFromEncounter(bundle, first) };
   }
-  return { locationId: null, state: buildCalcStateFromPokemon(bundle, getFallbackSlug(bundle), defaultLevel) };
+  return { locationId: null, state: buildCalcStateFromPokemon(bundle, getDefaultPokemonSlug(bundle), defaultLevel) };
 }
 
 /**

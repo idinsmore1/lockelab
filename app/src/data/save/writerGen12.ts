@@ -18,10 +18,13 @@ import {
   getBagPocketStackRule,
   isGen2ShinyDv16,
   makeSlotKey,
+  packBadgesByte,
   packGen12Dv16,
   rebuildPocketSlots,
+  reconcileEditedCurrentHp,
   toHex16,
   toHex8,
+  unpackBadgesByte,
   type BagPocketStackRule,
   type RawBagSlotEntry,
 } from "./editorHelpers";
@@ -387,23 +390,6 @@ function applyCountedPocketEdits(
   out[offset + 1 + capacity * 2] = nextSlots.length === capacity ? 0xff : 0x00;
 }
 
-function unpackBadgesByte(byte: number): boolean[] {
-  const out: boolean[] = [];
-  for (let bit = 0; bit < 8; bit += 1) {
-    out.push(((byte >>> bit) & 1) === 1);
-  }
-  return out;
-}
-
-function packBadgesByte(badges: readonly boolean[], fallbackByte: number): number {
-  let byte = fallbackByte & 0xff;
-  for (let bit = 0; bit < Math.min(8, badges.length); bit += 1) {
-    if (badges[bit]) byte |= 1 << bit;
-    else byte &= ~(1 << bit);
-  }
-  return byte & 0xff;
-}
-
 function inspectEditablePokemon(
   payload: Uint8Array,
   view: DataView,
@@ -660,12 +646,7 @@ function writePartyStatsToStruct(
 
   let nextCurHp = computed.maxHp;
   if (prevCurHp !== null && prevMaxHp !== null && prevMaxHp > 0) {
-    if (prevCurHp >= prevMaxHp) {
-      nextCurHp = computed.maxHp;
-    } else {
-      const delta = computed.maxHp - prevMaxHp;
-      nextCurHp = Math.max(0, Math.min(computed.maxHp, prevCurHp + Math.max(0, delta)));
-    }
+    nextCurHp = reconcileEditedCurrentHp(prevCurHp, prevMaxHp, computed.maxHp, true);
   } else if (prevCurHp !== null && prevCurHp > 0) {
     nextCurHp = Math.min(computed.maxHp, prevCurHp);
   }

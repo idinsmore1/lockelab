@@ -96,16 +96,30 @@ export function resolveCatalogBaseGeneration(
   return current.generation;
 }
 
+const catalogByIdCache = new WeakMap<readonly CatalogGenerationRef[], Map<string, CatalogGenerationRef>>();
+
+function getCatalogById(catalog: readonly CatalogGenerationRef[]): Map<string, CatalogGenerationRef> {
+  let map = catalogByIdCache.get(catalog);
+  if (map) return map;
+  map = new Map<string, CatalogGenerationRef>();
+  for (let i = 0; i < catalog.length; i += 1) {
+    const item = catalog[i];
+    map.set(item.id, item);
+  }
+  catalogByIdCache.set(catalog, map);
+  return map;
+}
+
 export function isCatalogEntrySyncEligible(
   entry: CatalogGenerationRef,
   catalog?: readonly CatalogGenerationRef[],
 ): boolean {
-  const catalogById = catalog ? new Map(catalog.map((item) => [item.id, item])) : undefined;
+  const catalogById = catalog ? getCatalogById(catalog) : undefined;
   return isBaseGenerationSyncEligible(resolveCatalogBaseGeneration(entry, catalogById));
 }
 
 export function filterSyncEligibleCatalog(catalog: readonly GameCatalogEntry[]): GameCatalogEntry[] {
-  const catalogById = new Map(catalog.map((item) => [item.id, item]));
+  const catalogById = getCatalogById(catalog);
   return catalog.filter((entry) =>
     isBaseGenerationSyncEligible(resolveCatalogBaseGeneration(entry, catalogById)),
   );
@@ -121,8 +135,9 @@ export function isSyncEligible(
 ): boolean {
   if (!gameId) return false;
   if (catalog) {
-    const entry = catalog.find((item) => item.id === gameId);
-    if (entry) return isCatalogEntrySyncEligible(entry, catalog);
+    const catalogById = getCatalogById(catalog);
+    const entry = catalogById.get(gameId);
+    if (entry) return isBaseGenerationSyncEligible(resolveCatalogBaseGeneration(entry, catalogById));
   }
   const knownGen = getKnownGameBaseGeneration(gameId);
   return knownGen !== null ? isBaseGenerationSyncEligible(knownGen) : false;

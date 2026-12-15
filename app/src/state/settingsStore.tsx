@@ -182,6 +182,7 @@ interface SettingsContextValue {
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
+const CompactDensityContext = createContext<boolean>(false);
 
 export function loadPersistedSettings(): UserSettingsV1 {
   return loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings, LEGACY_SETTINGS_STORAGE_KEY);
@@ -229,22 +230,31 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
     };
   }, []);
 
+  const isCompact = settings.density === "compact";
   const value = useMemo<SettingsContextValue>(
     () => ({
       settings,
       effectiveTheme,
       effectiveThemeDef,
-      isCompact: settings.density === "compact",
+      isCompact,
       ...actions,
     }),
-    [settings, effectiveTheme, effectiveThemeDef, actions],
+    [settings, effectiveTheme, effectiveThemeDef, isCompact, actions],
   );
 
-  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+  return (
+    <CompactDensityContext.Provider value={isCompact}>
+      <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
+    </CompactDensityContext.Provider>
+  );
 }
 
 export function useSettingsStore(): SettingsContextValue {
   const ctx = useContext(SettingsContext);
   if (!ctx) throw new Error("useSettingsStore must be used within a SettingsProvider");
   return ctx;
+}
+
+export function useIsCompact(): boolean {
+  return useContext(CompactDensityContext);
 }
