@@ -83,6 +83,34 @@ describe("multi-generation trainer sprite resolution", () => {
 
     expect(
       getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Roxanne", trainer_class: "Leader", is_boss: true, badge_number: 1 },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/roxanne-gen6.png");
+
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Bryn", trainer_class: "Expert", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/expert-gen6.png");
+
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Grunt 1 (Magma Hideout)", trainer_class: "Magma Grunt", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/magmagrunt.png");
+
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Grunt 1 (Aqua Hideout)", trainer_class: "Aqua Grunt", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe("https://play.pokemonshowdown.com/sprites/trainers/aquagrunt.png");
+
+    expect(
+      getTrainerSpriteUrls(
         { generation: 3 },
         { name: "Phoebe", trainer_class: "Elite Four", is_boss: true, badge_number: null },
       )?.primary,

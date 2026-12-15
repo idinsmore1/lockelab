@@ -438,13 +438,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "aquacorde-town"
 boss_category = "rival"
 story_order = 1
-notes = "Aquacorde Town — First Battle (vs Fennekin)"
+notes = "Aquacorde Town — First Battle (Player chose Chespin)"
 
 [[shauna-1-aquacorde-chespin.party]]
-pokemon_id = "chespin"
+pokemon_id = "froakie"
 level = 5
-ability = "overgrow"
-moves = ["tackle", "vine-whip", "growl"]
+ability = "torrent"
+moves = ["pound", "bubble", "growl"]
 
 [shauna-1-aquacorde-fennekin]
 name = "Shauna"
@@ -452,13 +452,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "aquacorde-town"
 boss_category = "rival"
 story_order = 1
-notes = "Aquacorde Town — First Battle (vs Froakie)"
+notes = "Aquacorde Town — First Battle (Player chose Fennekin)"
 
 [[shauna-1-aquacorde-fennekin.party]]
-pokemon_id = "fennekin"
+pokemon_id = "chespin"
 level = 5
-ability = "blaze"
-moves = ["scratch", "ember", "tail-whip"]
+ability = "overgrow"
+moves = ["tackle", "vine-whip", "growl"]
 
 [shauna-1-aquacorde-froakie]
 name = "Shauna"
@@ -466,13 +466,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "aquacorde-town"
 boss_category = "rival"
 story_order = 1
-notes = "Aquacorde Town — First Battle (vs Chespin)"
+notes = "Aquacorde Town — First Battle (Player chose Froakie)"
 
 [[shauna-1-aquacorde-froakie.party]]
-pokemon_id = "froakie"
+pokemon_id = "fennekin"
 level = 5
-ability = "torrent"
-moves = ["pound", "bubble", "growl"]
+ability = "blaze"
+moves = ["scratch", "ember", "tail-whip"]
 
 [sycamore-1-lumiose]
 name = "Professor Sycamore"
@@ -557,7 +557,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "tower-of-mastery"
 boss_category = "rival"
 story_order = 8
-notes = "Tower of Mastery — Rival Battle #1 (Chespin line)"
+notes = "Tower of Mastery — Rival Battle #1 (Player chose Chespin)"
 
 [[rival-1-chespin-tower.party]]
 pokemon_id = "meowstic-male"
@@ -572,10 +572,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-1-chespin-tower.party]]
-pokemon_id = "quilladin"
+pokemon_id = "braixen"
 level = 30
-ability = "overgrow"
-moves = ["needle-arm", "take-down", "bite", "rollout"]
+ability = "blaze"
+moves = ["psybeam", "flame-charge", "fire-spin", "light-screen"]
 
 [rival-1-fennekin-tower]
 name = "Calem / Serena"
@@ -583,7 +583,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "tower-of-mastery"
 boss_category = "rival"
 story_order = 8
-notes = "Tower of Mastery — Rival Battle #1 (Fennekin line)"
+notes = "Tower of Mastery — Rival Battle #1 (Player chose Fennekin)"
 
 [[rival-1-fennekin-tower.party]]
 pokemon_id = "meowstic-male"
@@ -598,10 +598,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-1-fennekin-tower.party]]
-pokemon_id = "braixen"
+pokemon_id = "frogadier"
 level = 30
-ability = "blaze"
-moves = ["psybeam", "flame-charge", "fire-spin", "light-screen"]
+ability = "torrent"
+moves = ["water-pulse", "round", "lick", "smokescreen"]
 
 [rival-1-froakie-tower]
 name = "Calem / Serena"
@@ -609,7 +609,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "tower-of-mastery"
 boss_category = "rival"
 story_order = 8
-notes = "Tower of Mastery — Rival Battle #1 (Froakie line)"
+notes = "Tower of Mastery — Rival Battle #1 (Player chose Froakie)"
 
 [[rival-1-froakie-tower.party]]
 pokemon_id = "meowstic-male"
@@ -624,10 +624,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-1-froakie-tower.party]]
-pokemon_id = "frogadier"
+pokemon_id = "quilladin"
 level = 30
-ability = "torrent"
-moves = ["water-pulse", "round", "lick", "smokescreen"]
+ability = "overgrow"
+moves = ["needle-arm", "take-down", "bite", "rollout"]
 
 [rival-2-chespin-coumarine]
 name = "Calem / Serena"
@@ -635,7 +635,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "coumarine-city"
 boss_category = "rival"
 story_order = 11
-notes = "Coumarine City — Rival Battle #2 (Chespin line)"
+notes = "Coumarine City — Rival Battle #2 (Player chose Chespin)"
 
 [[rival-2-chespin-coumarine.party]]
 pokemon_id = "meowstic-male"
@@ -650,10 +650,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-2-chespin-coumarine.party]]
-pokemon_id = "quilladin"
+pokemon_id = "braixen"
 level = 33
-ability = "overgrow"
-moves = ["seed-bomb", "take-down", "bite", "mud-shot"]
+ability = "blaze"
+moves = ["psybeam", "flame-charge", "psyshock", "light-screen"]
 
 [rival-2-fennekin-coumarine]
 name = "Calem / Serena"
@@ -661,7 +661,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "coumarine-city"
 boss_category = "rival"
 story_order = 11
-notes = "Coumarine City — Rival Battle #2 (Fennekin line)"
+notes = "Coumarine City — Rival Battle #2 (Player chose Fennekin)"
 
 [[rival-2-fennekin-coumarine.party]]
 pokemon_id = "meowstic-male"
@@ -676,10 +676,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-2-fennekin-coumarine.party]]
-pokemon_id = "braixen"
+pokemon_id = "frogadier"
 level = 33
-ability = "blaze"
-moves = ["psybeam", "flame-charge", "psyshock", "light-screen"]
+ability = "torrent"
+moves = ["water-pulse", "quick-attack", "fling", "smokescreen"]
 
 [rival-2-froakie-coumarine]
 name = "Calem / Serena"
@@ -687,7 +687,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "coumarine-city"
 boss_category = "rival"
 story_order = 11
-notes = "Coumarine City — Rival Battle #2 (Froakie line)"
+notes = "Coumarine City — Rival Battle #2 (Player chose Froakie)"
 
 [[rival-2-froakie-coumarine.party]]
 pokemon_id = "meowstic-male"
@@ -702,10 +702,10 @@ ability = "super-luck"
 moves = ["quick-attack", "bite", "swords-dance", "slash"]
 
 [[rival-2-froakie-coumarine.party]]
-pokemon_id = "frogadier"
+pokemon_id = "quilladin"
 level = 33
-ability = "torrent"
-moves = ["water-pulse", "quick-attack", "fling", "smokescreen"]
+ability = "overgrow"
+moves = ["seed-bomb", "take-down", "bite", "mud-shot"]
 
 [rival-3-chespin-r14]
 name = "Calem / Serena"
@@ -713,7 +713,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
 story_order = 13
-notes = "Route 14 — Rival Battle #3 (Chespin line)"
+notes = "Route 14 — Rival Battle #3 (Player chose Chespin)"
 
 [[rival-3-chespin-r14.party]]
 pokemon_id = "meowstic-male"
@@ -728,10 +728,10 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-3-chespin-r14.party]]
-pokemon_id = "chesnaught"
+pokemon_id = "delphox"
 level = 37
-ability = "overgrow"
-moves = ["seed-bomb", "spiky-shield", "brick-break", "leech-seed"]
+ability = "blaze"
+moves = ["mystical-fire", "psyshock", "will-o-wisp", "light-screen"]
 
 [rival-3-fennekin-r14]
 name = "Calem / Serena"
@@ -739,7 +739,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
 story_order = 13
-notes = "Route 14 — Rival Battle #3 (Fennekin line)"
+notes = "Route 14 — Rival Battle #3 (Player chose Fennekin)"
 
 [[rival-3-fennekin-r14.party]]
 pokemon_id = "meowstic-male"
@@ -754,10 +754,10 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-3-fennekin-r14.party]]
-pokemon_id = "delphox"
+pokemon_id = "greninja"
 level = 37
-ability = "blaze"
-moves = ["mystical-fire", "psyshock", "will-o-wisp", "light-screen"]
+ability = "torrent"
+moves = ["water-shuriken", "feint-attack", "quick-attack", "double-team"]
 
 [rival-3-froakie-r14]
 name = "Calem / Serena"
@@ -765,7 +765,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
 story_order = 13
-notes = "Route 14 — Rival Battle #3 (Froakie line)"
+notes = "Route 14 — Rival Battle #3 (Player chose Froakie)"
 
 [[rival-3-froakie-r14.party]]
 pokemon_id = "meowstic-male"
@@ -780,10 +780,10 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-3-froakie-r14.party]]
-pokemon_id = "greninja"
+pokemon_id = "chesnaught"
 level = 37
-ability = "torrent"
-moves = ["water-shuriken", "feint-attack", "quick-attack", "double-team"]
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "brick-break", "leech-seed"]
 
 [rival-4-chespin-anistar]
 name = "Calem / Serena"
@@ -791,7 +791,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
 story_order = 16
-notes = "Anistar City — Rival Battle #4 (Chespin line)"
+notes = "Anistar City — Rival Battle #4 (Player chose Chespin)"
 
 [[rival-4-chespin-anistar.party]]
 pokemon_id = "meowstic-male"
@@ -806,16 +806,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-4-chespin-anistar.party]]
-pokemon_id = "flareon"
+pokemon_id = "vaporeon"
 level = 44
-ability = "flash-fire"
-moves = ["quick-attack", "bite", "fire-fang", "lava-plume"]
+ability = "water-absorb"
+moves = ["quick-attack", "bite", "aurora-beam", "muddy-water"]
 
 [[rival-4-chespin-anistar.party]]
-pokemon_id = "chesnaught"
+pokemon_id = "delphox"
 level = 46
-ability = "overgrow"
-moves = ["seed-bomb", "spiky-shield", "hammer-arm", "brick-break"]
+ability = "blaze"
+moves = ["mystical-fire", "psychic", "will-o-wisp", "shadow-ball"]
 
 [rival-4-fennekin-anistar]
 name = "Calem / Serena"
@@ -823,7 +823,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
 story_order = 16
-notes = "Anistar City — Rival Battle #4 (Fennekin line)"
+notes = "Anistar City — Rival Battle #4 (Player chose Fennekin)"
 
 [[rival-4-fennekin-anistar.party]]
 pokemon_id = "meowstic-male"
@@ -838,16 +838,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-4-fennekin-anistar.party]]
-pokemon_id = "vaporeon"
+pokemon_id = "jolteon"
 level = 44
-ability = "water-absorb"
-moves = ["quick-attack", "bite", "aurora-beam", "muddy-water"]
+ability = "volt-absorb"
+moves = ["quick-attack", "thunder-fang", "pin-missile", "discharge"]
 
 [[rival-4-fennekin-anistar.party]]
-pokemon_id = "delphox"
+pokemon_id = "greninja"
 level = 46
-ability = "blaze"
-moves = ["mystical-fire", "psychic", "will-o-wisp", "shadow-ball"]
+ability = "torrent"
+moves = ["water-shuriken", "night-slash", "extrasensory", "double-team"]
 
 [rival-4-froakie-anistar]
 name = "Calem / Serena"
@@ -855,7 +855,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
 story_order = 16
-notes = "Anistar City — Rival Battle #4 (Froakie line)"
+notes = "Anistar City — Rival Battle #4 (Player chose Froakie)"
 
 [[rival-4-froakie-anistar.party]]
 pokemon_id = "meowstic-male"
@@ -870,16 +870,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
 
 [[rival-4-froakie-anistar.party]]
-pokemon_id = "jolteon"
+pokemon_id = "flareon"
 level = 44
-ability = "volt-absorb"
-moves = ["quick-attack", "thunder-fang", "pin-missile", "discharge"]
+ability = "flash-fire"
+moves = ["quick-attack", "bite", "fire-fang", "lava-plume"]
 
 [[rival-4-froakie-anistar.party]]
-pokemon_id = "greninja"
+pokemon_id = "chesnaught"
 level = 46
-ability = "torrent"
-moves = ["water-shuriken", "night-slash", "extrasensory", "double-team"]
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "hammer-arm", "brick-break"]
 
 [rival-5-chespin-victory-road]
 name = "Calem / Serena"
@@ -887,7 +887,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
 story_order = 23
-notes = "Victory Road — Rival Battle #5 (Chespin line)"
+notes = "Victory Road — Rival Battle #5 (Player chose Chespin)"
 
 [[rival-5-chespin-victory-road.party]]
 pokemon_id = "meowstic-male"
@@ -908,16 +908,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
 
 [[rival-5-chespin-victory-road.party]]
-pokemon_id = "flareon"
+pokemon_id = "vaporeon"
 level = 57
-ability = "flash-fire"
-moves = ["quick-attack", "fire-fang", "flare-blitz", "smog"]
+ability = "water-absorb"
+moves = ["quick-attack", "aurora-beam", "muddy-water", "hydro-pump"]
 
 [[rival-5-chespin-victory-road.party]]
-pokemon_id = "chesnaught"
+pokemon_id = "delphox"
 level = 59
-ability = "overgrow"
-moves = ["seed-bomb", "spiky-shield", "hammer-arm", "wood-hammer"]
+ability = "blaze"
+moves = ["mystical-fire", "psychic", "fire-blast", "shadow-ball"]
 
 [rival-5-fennekin-victory-road]
 name = "Calem / Serena"
@@ -925,7 +925,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
 story_order = 23
-notes = "Victory Road — Rival Battle #5 (Fennekin line)"
+notes = "Victory Road — Rival Battle #5 (Player chose Fennekin)"
 
 [[rival-5-fennekin-victory-road.party]]
 pokemon_id = "meowstic-male"
@@ -946,16 +946,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
 
 [[rival-5-fennekin-victory-road.party]]
-pokemon_id = "vaporeon"
+pokemon_id = "jolteon"
 level = 57
-ability = "water-absorb"
-moves = ["quick-attack", "aurora-beam", "muddy-water", "hydro-pump"]
+ability = "volt-absorb"
+moves = ["quick-attack", "thunder-fang", "discharge", "thunder"]
 
 [[rival-5-fennekin-victory-road.party]]
-pokemon_id = "delphox"
+pokemon_id = "greninja"
 level = 59
-ability = "blaze"
-moves = ["mystical-fire", "psychic", "fire-blast", "shadow-ball"]
+ability = "torrent"
+moves = ["water-shuriken", "night-slash", "extrasensory", "hydro-pump"]
 
 [rival-5-froakie-victory-road]
 name = "Calem / Serena"
@@ -963,7 +963,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
 story_order = 23
-notes = "Victory Road — Rival Battle #5 (Froakie line)"
+notes = "Victory Road — Rival Battle #5 (Player chose Froakie)"
 
 [[rival-5-froakie-victory-road.party]]
 pokemon_id = "meowstic-male"
@@ -984,16 +984,16 @@ ability = "super-luck"
 moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
 
 [[rival-5-froakie-victory-road.party]]
-pokemon_id = "jolteon"
+pokemon_id = "flareon"
 level = 57
-ability = "volt-absorb"
-moves = ["quick-attack", "thunder-fang", "discharge", "thunder"]
+ability = "flash-fire"
+moves = ["quick-attack", "fire-fang", "flare-blitz", "smog"]
 
 [[rival-5-froakie-victory-road.party]]
-pokemon_id = "greninja"
+pokemon_id = "chesnaught"
 level = 59
-ability = "torrent"
-moves = ["water-shuriken", "night-slash", "extrasensory", "hydro-pump"]
+ability = "overgrow"
+moves = ["seed-bomb", "spiky-shield", "hammer-arm", "wood-hammer"]
 
 # --- Major Story Battles: Team Flare (Lysandre) & Endgame ---
 

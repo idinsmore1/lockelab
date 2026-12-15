@@ -25,7 +25,7 @@ export interface LocationFilterOption { value: string; label: string; }
 const HIDDEN_CONDITIONS = new Set(["radar-off", "swarm-no", "slot2-none"]);
 const DEFAULT_BADGE_CLASS = "border-slate-200 bg-slate-100 text-slate-700";
 const METHOD_ORDER = [
-  "grass", "walk", "dark-grass", "cave", "surf", "old-rod", "good-rod", "super-rod",
+  "grass", "walk", "dark-grass", "cave", "horde", "surf", "seaweed", "old-rod", "good-rod", "super-rod",
   "rock-smash", "headbutt", "swarm", "poke-radar", "gift", "gift-egg", "only-one", "roaming-grass", "roaming-water",
 ];
 
@@ -39,7 +39,9 @@ const METHOD_STYLES: Record<string, MethodStyle> = {
   grass: GRASS_STYLE, walk: GRASS_STYLE,
   "dark-grass": { groupKey: "grass", label: "Grass", annotation: "Dark Grass", badgeClass: "border-emerald-300 bg-emerald-100 text-emerald-900" },
   cave: { groupKey: "cave", label: "Cave", annotation: null, badgeClass: "border-stone-300 bg-stone-100 text-stone-700" },
+  horde: { groupKey: "horde", label: "Horde", annotation: null, badgeClass: "border-orange-200 bg-orange-50 text-orange-800" },
   surf: { groupKey: "surf", label: "Surf", annotation: null, badgeClass: "border-sky-200 bg-sky-50 text-sky-800" },
+  seaweed: { groupKey: "underwater", label: "Underwater", annotation: null, badgeClass: "border-cyan-200 bg-cyan-50 text-cyan-800" },
   "old-rod": { groupKey: "fishing", label: "Fishing", annotation: "Old Rod", badgeClass: FISHING_CLASS },
   "good-rod": { groupKey: "fishing", label: "Fishing", annotation: "Good Rod", badgeClass: FISHING_CLASS },
   "super-rod": { groupKey: "fishing", label: "Fishing", annotation: "Super Rod", badgeClass: FISHING_CLASS },

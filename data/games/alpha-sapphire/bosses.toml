@@ -475,13 +475,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 boss_category = "rival"
 story_order = 1
-notes = "Route 103 — Rival Battle #1 (Treecko)"
+notes = "Route 103 — Rival Battle #1 (Player chose Treecko)"
 
 [[rival-1-treecko-r103.party]]
-pokemon_id = "treecko"
+pokemon_id = "torchic"
 level = 5
-ability = "overgrow"
-moves = ["pound", "leer", "absorb"]
+ability = "blaze"
+moves = ["scratch", "growl", "ember"]
 
 [rival-1-torchic-r103]
 name = "May / Brendan"
@@ -489,13 +489,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 boss_category = "rival"
 story_order = 1
-notes = "Route 103 — Rival Battle #1 (Torchic)"
+notes = "Route 103 — Rival Battle #1 (Player chose Torchic)"
 
 [[rival-1-torchic-r103.party]]
-pokemon_id = "torchic"
+pokemon_id = "mudkip"
 level = 5
-ability = "blaze"
-moves = ["scratch", "growl", "ember"]
+ability = "torrent"
+moves = ["tackle", "growl", "water-gun"]
 
 [rival-1-mudkip-r103]
 name = "May / Brendan"
@@ -503,13 +503,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-103"
 boss_category = "rival"
 story_order = 1
-notes = "Route 103 — Rival Battle #1 (Mudkip)"
+notes = "Route 103 — Rival Battle #1 (Player chose Mudkip)"
 
 [[rival-1-mudkip-r103.party]]
-pokemon_id = "mudkip"
+pokemon_id = "treecko"
 level = 5
-ability = "torrent"
-moves = ["tackle", "growl", "water-gun"]
+ability = "overgrow"
+moves = ["pound", "leer", "absorb"]
 
 [rival-2-treecko-r110]
 name = "May / Brendan"
@@ -517,13 +517,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 boss_category = "rival"
 story_order = 4
-notes = "Route 110 — Rival Battle #2 (Treecko line)"
+notes = "Route 110 — Rival Battle #2 (Player chose Treecko)"
 
 [[rival-2-treecko-r110.party]]
-pokemon_id = "slugma"
+pokemon_id = "shroomish"
 level = 18
-ability = "magma-armor"
-moves = ["ember", "rock-throw", "incinerate"]
+ability = "effect-spore"
+moves = ["mega-drain", "headbutt", "stun-spore"]
 
 [[rival-2-treecko-r110.party]]
 pokemon_id = "wailmer"
@@ -532,10 +532,10 @@ ability = "water-veil"
 moves = ["water-pulse", "rollout", "astonish"]
 
 [[rival-2-treecko-r110.party]]
-pokemon_id = "grovyle"
+pokemon_id = "combusken"
 level = 20
-ability = "overgrow"
-moves = ["quick-attack", "pursuit", "leaf-blade", "mega-drain"]
+ability = "blaze"
+moves = ["double-kick", "flame-charge", "peck", "quick-attack"]
 
 [rival-2-torchic-r110]
 name = "May / Brendan"
@@ -543,7 +543,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 boss_category = "rival"
 story_order = 4
-notes = "Route 110 — Rival Battle #2 (Torchic line)"
+notes = "Route 110 — Rival Battle #2 (Player chose Torchic)"
 
 [[rival-2-torchic-r110.party]]
 pokemon_id = "shroomish"
@@ -552,16 +552,16 @@ ability = "effect-spore"
 moves = ["mega-drain", "headbutt", "stun-spore"]
 
 [[rival-2-torchic-r110.party]]
-pokemon_id = "wailmer"
+pokemon_id = "slugma"
 level = 18
-ability = "water-veil"
-moves = ["water-pulse", "rollout", "astonish"]
+ability = "magma-armor"
+moves = ["ember", "rock-throw", "incinerate"]
 
 [[rival-2-torchic-r110.party]]
-pokemon_id = "combusken"
+pokemon_id = "marshtomp"
 level = 20
-ability = "blaze"
-moves = ["double-kick", "flame-charge", "peck", "quick-attack"]
+ability = "torrent"
+moves = ["mud-shot", "water-gun", "rock-slide", "take-down"]
 
 [rival-2-mudkip-r110]
 name = "May / Brendan"
@@ -569,13 +569,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-110"
 boss_category = "rival"
 story_order = 4
-notes = "Route 110 — Rival Battle #2 (Mudkip line)"
-
-[[rival-2-mudkip-r110.party]]
-pokemon_id = "shroomish"
-level = 18
-ability = "effect-spore"
-moves = ["mega-drain", "headbutt", "stun-spore"]
+notes = "Route 110 — Rival Battle #2 (Player chose Mudkip)"
 
 [[rival-2-mudkip-r110.party]]
 pokemon_id = "slugma"
@@ -584,10 +578,16 @@ ability = "magma-armor"
 moves = ["ember", "rock-throw", "incinerate"]
 
 [[rival-2-mudkip-r110.party]]
-pokemon_id = "marshtomp"
+pokemon_id = "wailmer"
+level = 18
+ability = "water-veil"
+moves = ["water-pulse", "rollout", "astonish"]
+
+[[rival-2-mudkip-r110.party]]
+pokemon_id = "grovyle"
 level = 20
-ability = "torrent"
-moves = ["mud-shot", "water-gun", "rock-slide", "take-down"]
+ability = "overgrow"
+moves = ["quick-attack", "pursuit", "leaf-blade", "mega-drain"]
 
 [rival-3-treecko-r119]
 name = "May / Brendan"
@@ -595,13 +595,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 boss_category = "rival"
 story_order = 13
-notes = "Route 119 — Rival Battle #3 (Treecko line)"
+notes = "Route 119 — Rival Battle #3 (Player chose Treecko)"
 
 [[rival-3-treecko-r119.party]]
-pokemon_id = "slugma"
+pokemon_id = "breloom"
 level = 31
-ability = "magma-armor"
-moves = ["lava-plume", "yawn", "rock-slide"]
+ability = "effect-spore"
+moves = ["mach-punch", "seed-bomb", "feint", "stun-spore"]
 
 [[rival-3-treecko-r119.party]]
 pokemon_id = "wailmer"
@@ -610,10 +610,10 @@ ability = "water-veil"
 moves = ["brine", "rollout", "bounce"]
 
 [[rival-3-treecko-r119.party]]
-pokemon_id = "grovyle"
+pokemon_id = "combusken"
 level = 33
-ability = "overgrow"
-moves = ["leaf-blade", "x-scissor", "quick-attack", "detect"]
+ability = "blaze"
+moves = ["blaze-kick", "sky-uppercut", "quick-attack", "bulk-up"]
 
 [rival-3-torchic-r119]
 name = "May / Brendan"
@@ -621,7 +621,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 boss_category = "rival"
 story_order = 13
-notes = "Route 119 — Rival Battle #3 (Torchic line)"
+notes = "Route 119 — Rival Battle #3 (Player chose Torchic)"
 
 [[rival-3-torchic-r119.party]]
 pokemon_id = "breloom"
@@ -630,16 +630,16 @@ ability = "effect-spore"
 moves = ["mach-punch", "seed-bomb", "feint", "stun-spore"]
 
 [[rival-3-torchic-r119.party]]
-pokemon_id = "wailmer"
+pokemon_id = "slugma"
 level = 31
-ability = "water-veil"
-moves = ["brine", "rollout", "bounce"]
+ability = "magma-armor"
+moves = ["lava-plume", "yawn", "rock-slide"]
 
 [[rival-3-torchic-r119.party]]
-pokemon_id = "combusken"
+pokemon_id = "marshtomp"
 level = 33
-ability = "blaze"
-moves = ["blaze-kick", "sky-uppercut", "quick-attack", "bulk-up"]
+ability = "torrent"
+moves = ["muddy-water", "mud-bomb", "rock-slide", "take-down"]
 
 [rival-3-mudkip-r119]
 name = "May / Brendan"
@@ -647,13 +647,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "hoenn-route-119"
 boss_category = "rival"
 story_order = 13
-notes = "Route 119 — Rival Battle #3 (Mudkip line)"
-
-[[rival-3-mudkip-r119.party]]
-pokemon_id = "breloom"
-level = 31
-ability = "effect-spore"
-moves = ["mach-punch", "seed-bomb", "feint", "stun-spore"]
+notes = "Route 119 — Rival Battle #3 (Player chose Mudkip)"
 
 [[rival-3-mudkip-r119.party]]
 pokemon_id = "slugma"
@@ -662,10 +656,16 @@ ability = "magma-armor"
 moves = ["lava-plume", "yawn", "rock-slide"]
 
 [[rival-3-mudkip-r119.party]]
-pokemon_id = "marshtomp"
+pokemon_id = "wailmer"
+level = 31
+ability = "water-veil"
+moves = ["brine", "rollout", "bounce"]
+
+[[rival-3-mudkip-r119.party]]
+pokemon_id = "grovyle"
 level = 33
-ability = "torrent"
-moves = ["muddy-water", "mud-bomb", "rock-slide", "take-down"]
+ability = "overgrow"
+moves = ["leaf-blade", "x-scissor", "quick-attack", "detect"]
 
 [rival-4-treecko-lilycove]
 name = "May / Brendan"
@@ -673,7 +673,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 boss_category = "rival"
 story_order = 16
-notes = "Lilycove City — Rival Battle #4 (Treecko line)"
+notes = "Lilycove City — Rival Battle #4 (Player chose Treecko)"
 
 [[rival-4-treecko-lilycove.party]]
 pokemon_id = "swellow"
@@ -682,10 +682,10 @@ ability = "guts"
 moves = ["aerial-ace", "quick-attack", "double-team", "agility"]
 
 [[rival-4-treecko-lilycove.party]]
-pokemon_id = "magcargo"
+pokemon_id = "breloom"
 level = 37
-ability = "magma-armor"
-moves = ["lava-plume", "rock-slide", "yawn", "amnesia"]
+ability = "effect-spore"
+moves = ["mach-punch", "seed-bomb", "brick-break", "stun-spore"]
 
 [[rival-4-treecko-lilycove.party]]
 pokemon_id = "wailord"
@@ -694,10 +694,10 @@ ability = "water-veil"
 moves = ["brine", "bounce", "body-slam", "ice-beam"]
 
 [[rival-4-treecko-lilycove.party]]
-pokemon_id = "sceptile"
+pokemon_id = "blaziken"
 level = 39
-ability = "overgrow"
-moves = ["leaf-blade", "leaf-storm", "x-scissor", "detect"]
+ability = "blaze"
+moves = ["blaze-kick", "sky-uppercut", "brave-bird", "quick-attack"]
 
 [rival-4-torchic-lilycove]
 name = "May / Brendan"
@@ -705,7 +705,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 boss_category = "rival"
 story_order = 16
-notes = "Lilycove City — Rival Battle #4 (Torchic line)"
+notes = "Lilycove City — Rival Battle #4 (Player chose Torchic)"
 
 [[rival-4-torchic-lilycove.party]]
 pokemon_id = "swellow"
@@ -720,16 +720,16 @@ ability = "effect-spore"
 moves = ["mach-punch", "seed-bomb", "brick-break", "stun-spore"]
 
 [[rival-4-torchic-lilycove.party]]
-pokemon_id = "wailord"
+pokemon_id = "magcargo"
 level = 37
-ability = "water-veil"
-moves = ["brine", "bounce", "body-slam", "ice-beam"]
+ability = "magma-armor"
+moves = ["lava-plume", "rock-slide", "yawn", "amnesia"]
 
 [[rival-4-torchic-lilycove.party]]
-pokemon_id = "blaziken"
+pokemon_id = "swampert"
 level = 39
-ability = "blaze"
-moves = ["blaze-kick", "sky-uppercut", "brave-bird", "quick-attack"]
+ability = "torrent"
+moves = ["muddy-water", "hammer-arm", "rock-slide", "earthquake"]
 
 [rival-4-mudkip-lilycove]
 name = "May / Brendan"
@@ -737,19 +737,13 @@ trainer_class = "Pokémon Trainer"
 location_id = "lilycove-city"
 boss_category = "rival"
 story_order = 16
-notes = "Lilycove City — Rival Battle #4 (Mudkip line)"
+notes = "Lilycove City — Rival Battle #4 (Player chose Mudkip)"
 
 [[rival-4-mudkip-lilycove.party]]
 pokemon_id = "swellow"
 level = 37
 ability = "guts"
 moves = ["aerial-ace", "quick-attack", "double-team", "agility"]
-
-[[rival-4-mudkip-lilycove.party]]
-pokemon_id = "breloom"
-level = 37
-ability = "effect-spore"
-moves = ["mach-punch", "seed-bomb", "brick-break", "stun-spore"]
 
 [[rival-4-mudkip-lilycove.party]]
 pokemon_id = "magcargo"
@@ -758,10 +752,16 @@ ability = "magma-armor"
 moves = ["lava-plume", "rock-slide", "yawn", "amnesia"]
 
 [[rival-4-mudkip-lilycove.party]]
-pokemon_id = "swampert"
+pokemon_id = "wailord"
+level = 37
+ability = "water-veil"
+moves = ["brine", "bounce", "body-slam", "ice-beam"]
+
+[[rival-4-mudkip-lilycove.party]]
+pokemon_id = "sceptile"
 level = 39
-ability = "torrent"
-moves = ["muddy-water", "hammer-arm", "rock-slide", "earthquake"]
+ability = "overgrow"
+moves = ["leaf-blade", "leaf-storm", "x-scissor", "detect"]
 
 # --- Major Story Battles: Wally ---
 

@@ -948,19 +948,6 @@ nearby = [{ location_id = "poni-gauntlet", direction = "South" }]
 
 [poke-pelago]
 
-[kalos-route-12]
-is_encounter_area = false
-
-[new-mauville]
-is_encounter_area = false
-[jubilife-city]
-name = "Jubilife City"
-is_encounter_area = false
-
-[striaton-city]
-name = "Striaton City"
-is_encounter_area = false
-
 [alola-eevee-users]
 name = "Eevee Users (Post-Game)"
 is_encounter_area = false

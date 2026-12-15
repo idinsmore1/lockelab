@@ -1,6 +1,6 @@
 [a-grunt-1-aqua-hideout]
-name = "A Grunt 1 (Aqua Hideout)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-aqua-hideout.party]]
 pokemon_id = "mightyena"
@@ -11,8 +11,8 @@ moves = ["assurance", "scary-face", "embargo", "taunt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-1-mt-pyre]
-name = "A Grunt 1 (Mt Pyre)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Mt Pyre)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-mt-pyre.party]]
 pokemon_id = "grimer"
@@ -23,8 +23,8 @@ moves = ["sludge-bomb", "mud-bomb", "fling", "minimize"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-1-museum]
-name = "A Grunt 1 (Museum)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Museum)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-museum.party]]
 pokemon_id = "carvanha"
@@ -35,8 +35,8 @@ moves = ["assurance", "aqua-jet", "rage", "focus-energy"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-1-seafloor-cavern]
-name = "A Grunt 1 (Seafloor Cavern)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Seafloor Cavern)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-seafloor-cavern.party]]
 pokemon_id = "mightyena"
@@ -55,8 +55,8 @@ moves = ["mud-bomb", "fling", "sludge-bomb", "minimize"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-1-slateport-harbor]
-name = "A Grunt 1 (Slateport Harbor)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Slateport Harbor)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-slateport-harbor.party]]
 pokemon_id = "mightyena"
@@ -67,8 +67,8 @@ moves = ["assurance", "scary-face", "embargo", "taunt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-1-weather-institute]
-name = "A Grunt 1 (Weather Institute)"
-trainer_class = "A Grunt"
+name = "Grunt 1 (Weather Institute)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-1-weather-institute.party]]
 pokemon_id = "grimer"
@@ -79,8 +79,8 @@ moves = ["sludge-bomb", "mud-bomb", "fling", "minimize"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-2-aqua-hideout]
-name = "A Grunt 2 (Aqua Hideout)"
-trainer_class = "A Grunt"
+name = "Grunt 2 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-2-aqua-hideout.party]]
 pokemon_id = "carvanha"
@@ -91,8 +91,8 @@ moves = ["aqua-jet", "assurance", "screech", "swagger"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-2-mt-pyre]
-name = "A Grunt 2 (Mt Pyre)"
-trainer_class = "A Grunt"
+name = "Grunt 2 (Mt Pyre)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-2-mt-pyre.party]]
 pokemon_id = "carvanha"
@@ -111,8 +111,8 @@ moves = ["swagger", "assurance", "scary-face", "embargo"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-2-museum]
-name = "A Grunt 2 (Museum)"
-trainer_class = "A Grunt"
+name = "Grunt 2 (Museum)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-2-museum.party]]
 pokemon_id = "zubat"
@@ -131,8 +131,8 @@ moves = ["assurance", "aqua-jet", "rage", "focus-energy"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-2-slateport-harbor]
-name = "A Grunt 2 (Slateport Harbor)"
-trainer_class = "A Grunt"
+name = "Grunt 2 (Slateport Harbor)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-2-slateport-harbor.party]]
 pokemon_id = "carvanha"
@@ -151,8 +151,8 @@ moves = ["air-cutter", "swift", "poison-fang", "mean-look"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-2-weather-institute]
-name = "A Grunt 2 (Weather Institute)"
-trainer_class = "A Grunt"
+name = "Grunt 2 (Weather Institute)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-2-weather-institute.party]]
 pokemon_id = "carvanha"
@@ -171,8 +171,8 @@ moves = ["snarl", "swagger", "assurance", "scary-face"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-3-aqua-hideout]
-name = "A Grunt 3 (Aqua Hideout)"
-trainer_class = "A Grunt"
+name = "Grunt 3 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-3-aqua-hideout.party]]
 pokemon_id = "poochyena"
@@ -183,8 +183,8 @@ moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-3-mt-pyre]
-name = "A Grunt 3 (Mt Pyre)"
-trainer_class = "A Grunt"
+name = "Grunt 3 (Mt Pyre)"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-3-mt-pyre.party]]
 pokemon_id = "mightyena"
@@ -204,7 +204,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-mt-chimney]
 name = "(Mt Chimney)"
-trainer_class = "A Grunt"
+trainer_class = "Aqua Grunt"
 
 [[a-grunt-mt-chimney.party]]
 pokemon_id = "poochyena"
@@ -439,7 +439,8 @@ moves = ["spark", "rollout", "screech", "charge-beam"]
 ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
 
 [hideki]
-name = "HIDEKI"
+name = "Hideki"
+trainer_class = "Black Belt"
 
 [[hideki.party]]
 pokemon_id = "machop"
@@ -482,7 +483,8 @@ moves = ["overheat", "earth-power"]
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
 
 [poke-fan-isabel]
-name = "Poke Fan Isabel"
+name = "Isabel"
+trainer_class = "Poké Fan"
 
 [[poke-fan-isabel.party]]
 pokemon_id = "plusle"
@@ -501,7 +503,8 @@ moves = ["helping-hand", "spark", "encore", "switcheroo"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-maniac-steve]
-name = "Poke Maniac Steve"
+name = "Steve"
+trainer_class = "Poké Maniac"
 
 [[poke-maniac-steve.party]]
 pokemon_id = "aron"
@@ -524,7 +527,8 @@ moves = ["tackle", "rock-throw"]
 ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
 
 [shelly-1-meteor-falls-double]
-name = "Shelly 1 (Meteor Falls, Double)"
+name = "Shelly (Meteor Falls, Double)"
+trainer_class = "Aqua Admin"
 
 [[shelly-1-meteor-falls-double.party]]
 pokemon_id = "grimer"
@@ -551,7 +555,8 @@ moves = ["aqua-jet", "assurance", "screech", "swagger"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [shelly-2-mt-chimney]
-name = "Shelly 2 (Mt Chimney)"
+name = "Shelly (Mt Chimney)"
+trainer_class = "Aqua Admin"
 
 [[shelly-2-mt-chimney.party]]
 pokemon_id = "grimer"
@@ -570,7 +575,8 @@ moves = ["aqua-jet", "assurance", "screech", "swagger"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [wally-2-vr]
-name = "Wally 2 (VR)"
+name = "Wally (VR)"
+trainer_class = "Pokémon Trainer"
 
 [[wally-2-vr.party]]
 pokemon_id = "altaria"

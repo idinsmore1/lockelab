@@ -27,6 +27,19 @@ _OFF_CONDS = _fs("swarm-no,radar-off,slot2-none,radio-off,story-progress-none,ot
 _GEN2_SKIP = _fs("mega-stones,z-crystals,memories,plates,jewels,all-machines")
 _REL_PHYS = {"1": "Attack > Defense", "-1": "Attack < Defense", "0": "Attack == Defense"}
 _AREA_PAREN_RE, _FLOOR_RE = re.compile(r"\(([^()]+)\)\s*$"), re.compile(r"^b?\d+f$", re.I)
+# Upstream PokeAPI v2 encounters.csv has several static `only-one` rows tagged with wrong
+# version_id or wrong location_area_id (e.g. Unova Liberty Garden in Ruby, Johto Team Rocket HQ /
+# Union Cave / Sinjoh Ruins in Platinum, Kalos Team Flare HQ in Black/White, Hoenn New Mauville /
+# Kalos Route 12 in Sun/Moon, and Team Magma Hideout in Sapphire).
+_UPSTREAM_STATIC_LOCATION_LEAKS: dict[str, frozenset[str]] = {
+    "ruby": frozenset({"liberty-garden"}),
+    "sapphire": frozenset({"team-magma-hideout"}),
+    "platinum": frozenset({"team-rocket-hq", "union-cave", "sinjoh-ruins"}),
+    "black": frozenset({"team-flare-secret-hq"}),
+    "white": frozenset({"team-flare-secret-hq"}),
+    "sun": frozenset({"new-mauville", "kalos-route-12"}),
+    "moon": frozenset({"kalos-route-12"}),
+}
 
 class ExtractedPokeApiData(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -340,10 +353,12 @@ def extract_game_data(
             conds_by_enc[eid].append(cs)
     agg: dict[tuple[str, str, str, tuple[str, ...]], list[int]] = {}
     areas_by_loc: dict[str, set[str]] = defaultdict(set)
+    leaked_locs = _UPSTREAM_STATIC_LOCATION_LEAKS.get(binding.version, frozenset())
     for eid, vid, pid, aid, sid, min_s, max_s in rows("encounters.csv",
         "id,version_id,pokemon_id,location_area_id,encounter_slot_id,min_level,max_level"):
         if (vid == ver_id and (ps := pid_to_slug.get(pid)) and (area_r := areas.get(aid))
-                and (ls := loc_slug.get(area_r[0])) and (slot_r := slots.get(sid))):
+                and (ls := loc_slug.get(area_r[0])) and ls not in leaked_locs
+                and (slot_r := slots.get(sid))):
             m = "grass" if (rm := enc_methods.get(slot_r[0], "other")) == "walk" else rm
             rar, lo_lv, hi_lv = slot_r[1], int(min_s), int(max_s)
             key = (aid, m, ps, tuple(sorted(set(conds_by_enc.get(eid, ())))))

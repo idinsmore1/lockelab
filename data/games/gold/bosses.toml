@@ -745,12 +745,12 @@ location_id = "cherrygrove-city"
 is_boss = false
 boss_category = "rival"
 story_order = 1
-notes = "Cherrygrove City — Rival Battle #1 (if player chose Totodile)"
+notes = "Cherrygrove City — Rival Battle #1 (Player chose Chikorita)"
 
 [[rival-1-chikorita-cherrygrove.party]]
-pokemon_id = "chikorita"
+pokemon_id = "cyndaquil"
 level = 5
-moves = ["tackle", "growl"]
+moves = ["tackle", "leer"]
 
 [rival-1-cyndaquil-cherrygrove]
 name = "Silver"
@@ -759,12 +759,12 @@ location_id = "cherrygrove-city"
 is_boss = false
 boss_category = "rival"
 story_order = 1
-notes = "Cherrygrove City — Rival Battle #1 (if player chose Chikorita)"
+notes = "Cherrygrove City — Rival Battle #1 (Player chose Cyndaquil)"
 
 [[rival-1-cyndaquil-cherrygrove.party]]
-pokemon_id = "cyndaquil"
+pokemon_id = "totodile"
 level = 5
-moves = ["tackle", "leer"]
+moves = ["scratch", "leer"]
 
 [rival-1-totodile-cherrygrove]
 name = "Silver"
@@ -773,12 +773,12 @@ location_id = "cherrygrove-city"
 is_boss = false
 boss_category = "rival"
 story_order = 1
-notes = "Cherrygrove City — Rival Battle #1 (if player chose Cyndaquil)"
+notes = "Cherrygrove City — Rival Battle #1 (Player chose Totodile)"
 
 [[rival-1-totodile-cherrygrove.party]]
-pokemon_id = "totodile"
+pokemon_id = "chikorita"
 level = 5
-moves = ["scratch", "leer"]
+moves = ["tackle", "growl"]
 
 [rival-2-chikorita-azalea]
 name = "Silver"
@@ -787,7 +787,7 @@ location_id = "azalea-town"
 is_boss = false
 boss_category = "rival"
 story_order = 4
-notes = "Azalea Town — Rival Battle #2"
+notes = "Azalea Town — Rival Battle #2 (Player chose Chikorita)"
 
 [[rival-2-chikorita-azalea.party]]
 pokemon_id = "gastly"
@@ -800,9 +800,9 @@ level = 14
 moves = ["leech-life", "supersonic", "bite"]
 
 [[rival-2-chikorita-azalea.party]]
-pokemon_id = "bayleef"
+pokemon_id = "quilava"
 level = 16
-moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
+moves = ["tackle", "leer", "smokescreen", "ember"]
 
 [rival-2-cyndaquil-azalea]
 name = "Silver"
@@ -811,7 +811,7 @@ location_id = "azalea-town"
 is_boss = false
 boss_category = "rival"
 story_order = 4
-notes = "Azalea Town — Rival Battle #2"
+notes = "Azalea Town — Rival Battle #2 (Player chose Cyndaquil)"
 
 [[rival-2-cyndaquil-azalea.party]]
 pokemon_id = "gastly"
@@ -824,9 +824,9 @@ level = 14
 moves = ["leech-life", "supersonic", "bite"]
 
 [[rival-2-cyndaquil-azalea.party]]
-pokemon_id = "quilava"
+pokemon_id = "croconaw"
 level = 16
-moves = ["tackle", "leer", "smokescreen", "ember"]
+moves = ["scratch", "leer", "rage", "water-gun"]
 
 [rival-2-totodile-azalea]
 name = "Silver"
@@ -835,7 +835,7 @@ location_id = "azalea-town"
 is_boss = false
 boss_category = "rival"
 story_order = 4
-notes = "Azalea Town — Rival Battle #2"
+notes = "Azalea Town — Rival Battle #2 (Player chose Totodile)"
 
 [[rival-2-totodile-azalea.party]]
 pokemon_id = "gastly"
@@ -848,9 +848,9 @@ level = 14
 moves = ["leech-life", "supersonic", "bite"]
 
 [[rival-2-totodile-azalea.party]]
-pokemon_id = "croconaw"
+pokemon_id = "bayleef"
 level = 16
-moves = ["scratch", "leer", "rage", "water-gun"]
+moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
 
 [rival-3-chikorita-burned-tower]
 name = "Silver"
@@ -859,7 +859,7 @@ location_id = "burned-tower"
 is_boss = false
 boss_category = "rival"
 story_order = 6
-notes = "Burned Tower — Rival Battle #3"
+notes = "Burned Tower — Rival Battle #3 (Player chose Chikorita)"
 
 [[rival-3-chikorita-burned-tower.party]]
 pokemon_id = "haunter"
@@ -877,9 +877,9 @@ level = 20
 moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
 
 [[rival-3-chikorita-burned-tower.party]]
-pokemon_id = "bayleef"
+pokemon_id = "quilava"
 level = 22
-moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
+moves = ["leer", "smokescreen", "ember", "quick-attack"]
 
 [rival-3-cyndaquil-burned-tower]
 name = "Silver"
@@ -888,7 +888,7 @@ location_id = "burned-tower"
 is_boss = false
 boss_category = "rival"
 story_order = 6
-notes = "Burned Tower — Rival Battle #3"
+notes = "Burned Tower — Rival Battle #3 (Player chose Cyndaquil)"
 
 [[rival-3-cyndaquil-burned-tower.party]]
 pokemon_id = "haunter"
@@ -906,9 +906,9 @@ level = 20
 moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
 
 [[rival-3-cyndaquil-burned-tower.party]]
-pokemon_id = "quilava"
+pokemon_id = "croconaw"
 level = 22
-moves = ["leer", "smokescreen", "ember", "quick-attack"]
+moves = ["leer", "rage", "water-gun", "bite"]
 
 [rival-3-totodile-burned-tower]
 name = "Silver"
@@ -917,7 +917,7 @@ location_id = "burned-tower"
 is_boss = false
 boss_category = "rival"
 story_order = 6
-notes = "Burned Tower — Rival Battle #3"
+notes = "Burned Tower — Rival Battle #3 (Player chose Totodile)"
 
 [[rival-3-totodile-burned-tower.party]]
 pokemon_id = "haunter"
@@ -935,9 +935,9 @@ level = 20
 moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
 
 [[rival-3-totodile-burned-tower.party]]
-pokemon_id = "croconaw"
+pokemon_id = "bayleef"
 level = 22
-moves = ["leer", "rage", "water-gun", "bite"]
+moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
 
 [rival-4-chikorita-goldenrod]
 name = "Silver"
@@ -946,7 +946,7 @@ location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 14
-notes = "Goldenrod Tunnel — Rival Battle #4"
+notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Chikorita)"
 
 [[rival-4-chikorita-goldenrod.party]]
 pokemon_id = "golbat"
@@ -969,9 +969,9 @@ level = 32
 moves = ["leer", "quick-attack", "screech", "feint-attack"]
 
 [[rival-4-chikorita-goldenrod.party]]
-pokemon_id = "meganium"
+pokemon_id = "typhlosion"
 level = 32
-moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
 
 [rival-4-cyndaquil-goldenrod]
 name = "Silver"
@@ -980,7 +980,7 @@ location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 14
-notes = "Goldenrod Tunnel — Rival Battle #4"
+notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Cyndaquil)"
 
 [[rival-4-cyndaquil-goldenrod.party]]
 pokemon_id = "golbat"
@@ -1003,9 +1003,9 @@ level = 32
 moves = ["leer", "quick-attack", "screech", "feint-attack"]
 
 [[rival-4-cyndaquil-goldenrod.party]]
-pokemon_id = "typhlosion"
+pokemon_id = "feraligatr"
 level = 32
-moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
+moves = ["rage", "water-gun", "bite", "scary-face"]
 
 [rival-4-totodile-goldenrod]
 name = "Silver"
@@ -1014,7 +1014,7 @@ location_id = "goldenrod-underground-takeover"
 is_boss = false
 boss_category = "rival"
 story_order = 14
-notes = "Goldenrod Tunnel — Rival Battle #4"
+notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Totodile)"
 
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "golbat"
@@ -1037,9 +1037,9 @@ level = 32
 moves = ["leer", "quick-attack", "screech", "feint-attack"]
 
 [[rival-4-totodile-goldenrod.party]]
-pokemon_id = "feraligatr"
+pokemon_id = "meganium"
 level = 32
-moves = ["rage", "water-gun", "bite", "scary-face"]
+moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
 
 [rival-5-chikorita-victory-road]
 name = "Silver"
@@ -1048,7 +1048,7 @@ location_id = "kanto-victory-road-1"
 is_boss = false
 boss_category = "rival"
 story_order = 20
-notes = "Victory Road — Rival Battle #5"
+notes = "Victory Road — Rival Battle #5 (Player chose Chikorita)"
 
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "sneasel"
@@ -1076,9 +1076,9 @@ level = 35
 moves = ["disable", "psybeam", "recover", "future-sight"]
 
 [[rival-5-chikorita-victory-road.party]]
-pokemon_id = "meganium"
+pokemon_id = "typhlosion"
 level = 38
-moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
 
 [rival-5-cyndaquil-victory-road]
 name = "Silver"
@@ -1087,7 +1087,7 @@ location_id = "kanto-victory-road-1"
 is_boss = false
 boss_category = "rival"
 story_order = 20
-notes = "Victory Road — Rival Battle #5"
+notes = "Victory Road — Rival Battle #5 (Player chose Cyndaquil)"
 
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "sneasel"
@@ -1115,9 +1115,9 @@ level = 35
 moves = ["disable", "psybeam", "recover", "future-sight"]
 
 [[rival-5-cyndaquil-victory-road.party]]
-pokemon_id = "typhlosion"
+pokemon_id = "feraligatr"
 level = 38
-moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
+moves = ["water-gun", "bite", "scary-face", "slash"]
 
 [rival-5-totodile-victory-road]
 name = "Silver"
@@ -1126,7 +1126,7 @@ location_id = "kanto-victory-road-1"
 is_boss = false
 boss_category = "rival"
 story_order = 20
-notes = "Victory Road — Rival Battle #5"
+notes = "Victory Road — Rival Battle #5 (Player chose Totodile)"
 
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "sneasel"
@@ -1154,9 +1154,9 @@ level = 35
 moves = ["disable", "psybeam", "recover", "future-sight"]
 
 [[rival-5-totodile-victory-road.party]]
-pokemon_id = "feraligatr"
+pokemon_id = "meganium"
 level = 38
-moves = ["water-gun", "bite", "scary-face", "slash"]
+moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
 
 [rival-6-chikorita-mt-moon]
 name = "Silver"
@@ -1165,7 +1165,7 @@ location_id = "mt-moon"
 is_boss = false
 boss_category = "rival"
 story_order = 32
-notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Chikorita)"
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "sneasel"
@@ -1193,9 +1193,9 @@ level = 43
 moves = ["psybeam", "recover", "future-sight", "psychic"]
 
 [[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "meganium"
+pokemon_id = "typhlosion"
 level = 45
-moves = ["poison-powder", "synthesis", "body-slam", "light-screen"]
+moves = ["ember", "quick-attack", "flame-wheel", "swift"]
 
 [rival-6-cyndaquil-mt-moon]
 name = "Silver"
@@ -1204,7 +1204,7 @@ location_id = "mt-moon"
 is_boss = false
 boss_category = "rival"
 story_order = 32
-notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Cyndaquil)"
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "sneasel"
@@ -1232,9 +1232,9 @@ level = 43
 moves = ["psybeam", "recover", "future-sight", "psychic"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "typhlosion"
+pokemon_id = "feraligatr"
 level = 45
-moves = ["ember", "quick-attack", "flame-wheel", "swift"]
+moves = ["water-gun", "bite", "scary-face", "slash"]
 
 [rival-6-totodile-mt-moon]
 name = "Silver"
@@ -1243,7 +1243,7 @@ location_id = "mt-moon"
 is_boss = false
 boss_category = "rival"
 story_order = 32
-notes = "Mt. Moon — Rival Battle #6 (Post-Game)"
+notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Totodile)"
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "sneasel"
@@ -1271,9 +1271,9 @@ level = 43
 moves = ["psybeam", "recover", "future-sight", "psychic"]
 
 [[rival-6-totodile-mt-moon.party]]
-pokemon_id = "feraligatr"
+pokemon_id = "meganium"
 level = 45
-moves = ["water-gun", "bite", "scary-face", "slash"]
+moves = ["poison-powder", "synthesis", "body-slam", "light-screen"]
 
 # --- Major Story Battles: Evil Team (Team Rocket) ---
 
