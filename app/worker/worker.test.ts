@@ -2651,44 +2651,36 @@ describe("Deployment isolation and static config guards", () => {
     expect(config.triggers).toBeUndefined();
   });
 
-  it("keeps test and dev migrations and Worker bindings isolated across cloud rollouts", () => {
+  it("keeps dev preview migrations and Worker bindings isolated from production", () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "lockelab-preview-"));
     try {
       copyFileSync(path.join(APP_ROOT, "wrangler.jsonc"), path.join(cwd, "wrangler.jsonc"));
       const ids = new Set<string>();
       const namespaces = new Set<string>();
-      for (const branch of ["dev", "test"]) {
-        for (const flag of ["false", "true"]) {
-          execFileSync(process.execPath, [path.join(APP_ROOT, "scripts/deploy_config.mjs"), branch], {
-            cwd, env: { ...process.env, LOCKELAB_TEST_CLOUD_ENABLED: flag },
-          });
-          const config = JSON.parse(readFileSync(path.join(cwd, `wrangler.${branch}.generated.json`), "utf8"));
-          const enabled = branch === "dev" ? "true" : flag;
-          expect(config.assets.run_worker_first).toEqual(branch === "test" ? true : ["/api/*"]);
-          expect(config.previews.vars.RESTRICT_TO_APP_ORIGIN).toBe(branch === "test" ? "true" : undefined);
-          expect(config.previews.vars).toMatchObject({
-            APP_ORIGIN: `https://${branch}.lockelab.app`,
-            CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled, BACKUPS_ENABLED: enabled,
-          });
-          for (const limits of [config.ratelimits, config.previews.ratelimits]) {
-            expect(limits).toMatchObject([
-              { name: "API_IP_LIMIT", simple: { limit: 300, period: 60 } },
-              { name: "ACCOUNT_WRITE_LIMIT", simple: { limit: 30, period: 60 } },
-            ]);
-            for (const binding of limits) namespaces.add(binding.namespace_id);
-          }
-          const databases = config.previews.d1_databases;
-          expect(databases).toEqual(config.env.preview.d1_databases);
-          const suffix = branch === "dev" ? "preview" : "test";
-          expect(databases).toEqual(expect.arrayContaining([
-            expect.objectContaining({ binding: "DB", database_name: `lockelab-db-${suffix}` }),
-            expect.objectContaining({ binding: "BACKUPS", database_name: `lockelab-backups-${suffix}` }),
-          ]));
-          for (const db of databases) ids.add(db.database_id);
-        }
+      execFileSync(process.execPath, [path.join(APP_ROOT, "scripts/deploy_config.mjs"), "dev"], { cwd });
+      const config = JSON.parse(readFileSync(path.join(cwd, "wrangler.dev.generated.json"), "utf8"));
+      expect(config.assets.run_worker_first).toEqual(["/api/*"]);
+      expect(config.previews.vars.RESTRICT_TO_APP_ORIGIN).toBeUndefined();
+      expect(config.previews.vars).toMatchObject({
+        APP_ORIGIN: "https://dev.lockelab.app",
+        CLOUD_ENABLED: "true", AUTH_ENABLED: "true", WRITES_ENABLED: "true", BACKUPS_ENABLED: "true",
+      });
+      for (const limits of [config.ratelimits, config.previews.ratelimits]) {
+        expect(limits).toMatchObject([
+          { name: "API_IP_LIMIT", simple: { limit: 300, period: 60 } },
+          { name: "ACCOUNT_WRITE_LIMIT", simple: { limit: 30, period: 60 } },
+        ]);
+        for (const binding of limits) namespaces.add(binding.namespace_id);
       }
+      const databases = config.previews.d1_databases;
+      expect(databases).toEqual(config.env.preview.d1_databases);
+      expect(databases).toEqual(expect.arrayContaining([
+        expect.objectContaining({ binding: "DB", database_name: "lockelab-db-preview" }),
+        expect.objectContaining({ binding: "BACKUPS", database_name: "lockelab-backups-preview" }),
+      ]));
+      for (const db of [...databases, ...config.d1_databases]) ids.add(db.database_id);
       expect(ids.size).toBe(4);
-      expect(namespaces.size).toBe(6);
+      expect(namespaces.size).toBe(4);
     } finally {
       rmSync(cwd, { recursive: true });
     }
@@ -2705,8 +2697,8 @@ describe("Deployment isolation and static config guards", () => {
     expect(production).toContain("github.ref == 'refs/heads/main'");
     expect(preview).not.toContain("secrets.CLOUDFLARE_API_TOKEN");
     expect(production).not.toContain("CLOUDFLARE_PREVIEW_");
-    expect(workflow).toContain("push:\n    branches: [main, dev, test]");
-    expect(preview).toContain("github.ref == 'refs/heads/test'");
+    expect(workflow).toContain("push:\n    branches: [main, dev]");
+    expect(preview).not.toContain("refs/heads/test");
     expect(preview).toContain("github.event_name != 'pull_request'");
     expect(preview).toContain("PREVIEW_NAME: ${{ github.ref_name }}");
     expect(preview).toContain('node scripts/deploy_config.mjs "$PREVIEW_NAME"');

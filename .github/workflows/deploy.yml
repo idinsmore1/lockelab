@@ -1,6 +1,6 @@
 # Build and deploy LockeLab (static assets + same-origin Worker + D1) to Cloudflare:
 #   - push to main -> production (`environment: production`, additive D1 migrations, then `wrangler deploy`)
-#   - push to dev or test -> named Worker Preview with its own D1 pair
+#   - push to dev -> named Worker Preview (`dev`) with its own D1 pair
 #
 # Required GitHub Environment secrets (Settings -> Environments):
 #   production:
@@ -13,9 +13,9 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main, dev, test]
+    branches: [main, dev]
   pull_request:
-    branches: [main, dev, test]
+    branches: [main, dev]
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
 # Serialize deployments. Only superseded PR checks can be cancelled mid-run.
@@ -103,9 +103,7 @@ jobs:
 
       - name: Validate isolated preview deployment bindings
         working-directory: app
-        run: |
-          node scripts/deploy_config.mjs dev
-          node scripts/deploy_config.mjs test
+        run: node scripts/deploy_config.mjs dev
 
       - name: Verify synthetic saves, production UI, offline sync and local Worker
         timeout-minutes: 12
@@ -115,7 +113,7 @@ jobs:
         run: bun run test:release --integration-only
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
         with:
           name: verified-site
           path: ${{ runner.temp }}/release/
@@ -184,11 +182,10 @@ jobs:
 
   deploy-preview:
     needs: verify
-    if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test') && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
     environment: preview
     env:
       PREVIEW_NAME: ${{ github.ref_name }}
-      LOCKELAB_TEST_CLOUD_ENABLED: ${{ vars.LOCKELAB_TEST_CLOUD_ENABLED || 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
