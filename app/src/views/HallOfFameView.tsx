@@ -27,9 +27,10 @@ import {
   getBadgesEarned,
   getDisplayedBossEntries,
   getLocationDisplayName,
+  summarizeRunCounts,
   type DerivedDexIndex,
 } from "../data/dex";
-import { titleCaseSlug } from "../data/format";
+import { formatByteSize, formatPlaytime, titleCaseSlug } from "../data/format";
 import {
   buildDefaultEndedRunTeam,
   buildDefaultHallOfFameTeam,
@@ -37,7 +38,7 @@ import {
   serializeRunSummaryExport,
   type RunSummaryExportOptions,
 } from "../data/winningRunExport";
-import { useSettingsStore } from "../state/settingsStore";
+import { useIsCompact } from "../state/settingsStore";
 import { removeBackup, type BackupInfo } from "../sync/backup";
 import { inspectBackup, transfer } from "../sync/backupSession";
 import { useCloud } from "../sync/context";
@@ -101,12 +102,100 @@ function formatRunDuration(startedAt: string, endedAt: string, verb: string): st
   return `${verb} in ${d} ${d === 1 ? "day" : "days"}`;
 }
 
-function formatPlaytime(seconds: number | null | undefined): string | null {
+function formatPlaytimeLabel(seconds: number | null | undefined): string | null {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return null;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m playtime` : `${m}m playtime`;
+  return `${formatPlaytime(seconds, "hm")} playtime`;
 }
+
+const RunSummaryExportCard = memo(function RunSummaryExportCard({
+  bundle,
+  dexIndex,
+  run,
+  exportOptions,
+  onChangeExportOptions,
+  onExportWinningRun,
+}: {
+  bundle: GameBundle;
+  dexIndex: DerivedDexIndex;
+  run: RunState;
+  exportOptions: RunSummaryExportOptions;
+  onChangeExportOptions: (updater: (prev: RunSummaryExportOptions) => RunSummaryExportOptions) => void;
+  onExportWinningRun: (options: RunSummaryExportOptions) => void;
+}): ReactElement {
+  const [showJsonPreview, setShowJsonPreview] = useState(false);
+  const [copiedJson, setCopiedJson] = useState(false);
+
+  const serializedJson = useMemo(
+    () => (showJsonPreview ? serializeRunSummaryExport(bundle, dexIndex, run, exportOptions) : ""),
+    [bundle, dexIndex, exportOptions, run, showJsonPreview],
+  );
+
+  const handleCopyJson = (): void => {
+    navigator.clipboard?.writeText(serializeRunSummaryExport(bundle, dexIndex, run, exportOptions));
+    setCopiedJson(true);
+    window.setTimeout(() => setCopiedJson(false), 1800);
+  };
+
+  return (
+    <Card>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Code2 className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-slate-900">Export Run Summary for Statistics App</h2>
+            <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
+              lockelab-run-summary/v1
+            </span>
+          </div>
+          <p className="text-xs text-slate-500">
+            Exports canonical game, attempt, outcome, rule, Pokémon, move, item, and boss slugs ready for win-rate and team analytics.
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs text-slate-700">
+            {EXPORT_FLAGS.map(({ key, label }) => (
+              <label key={key} className="flex cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={exportOptions[key]}
+                  onChange={(e) => onChangeExportOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
+                  className="h-3.5 w-3.5 rounded accent-indigo-600"
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setShowJsonPreview((p) => !p)} className={BTN_OUTLINE}>
+            {showJsonPreview ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+            <span>{showJsonPreview ? "Hide JSON" : "Inspect JSON"}</span>
+          </button>
+          <button type="button" onClick={handleCopyJson} className={BTN_OUTLINE}>
+            {copiedJson ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                <span>Copy JSON</span>
+              </>
+            )}
+          </button>
+          <button type="button" onClick={() => onExportWinningRun(exportOptions)} className={BTN_PRIMARY}>
+            <Download className="h-3.5 w-3.5" />
+            <span>Download .json</span>
+          </button>
+        </div>
+      </div>
+      {showJsonPreview && (
+        <pre className="mt-4 max-h-96 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] leading-relaxed text-slate-700">
+          {serializedJson}
+        </pre>
+      )}
+    </Card>
+  );
+});
 
 function SummaryMemberCard({
   member,
@@ -282,11 +371,9 @@ function HallOfFameViewImpl({
   onEditBossTeam,
   onExportWinningRun,
 }: HallOfFameViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
   const cloud = useCloud();
   const [exportOptions, setExportOptions] = useState<RunSummaryExportOptions>(DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS);
-  const [showJsonPreview, setShowJsonPreview] = useState(false);
-  const [copiedJson, setCopiedJson] = useState(false);
 
   // Late backup wipe support on ended runs
   const accountId = cloud?.accountId ?? null;
@@ -393,8 +480,8 @@ function HallOfFameViewImpl({
     return null;
   }, [ended]);
 
-  const { badgesEarned, totalBadges, caughtCount, totalDeaths, survivorsCount, fallenList } = useMemo(() => {
-    let caught = 0;
+  const { caughtCount } = summarizeRunCounts(run);
+  const { badgesEarned, totalBadges, totalDeaths, survivorsCount, fallenList } = useMemo(() => {
     const fallen: Array<{
       locationId: string;
       pokemonSlug: string;
@@ -407,7 +494,6 @@ function HallOfFameViewImpl({
     const seenDead = new Set<string>();
     for (const [locationId, rec] of Object.entries(run.encounters)) {
       if (rec.outcome !== "caught" || !rec.pokemonSlug) continue;
-      caught += 1;
       if (rec.status === "dead") {
         seenDead.add(locationId);
         fallen.push({
@@ -441,22 +527,17 @@ function HallOfFameViewImpl({
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
       totalBadges: dexIndex.gymLeaders.length || 8,
-      caughtCount: caught,
       totalDeaths: fallen.length,
       survivorsCount: team.filter((m) => m.survivedFinalBattle).length,
       fallenList: fallen,
     };
   }, [bundle, dexIndex, finalCauseShort, isChampion, run, team]);
 
-  const serializedJson = useMemo(
-    () => (showJsonPreview ? serializeRunSummaryExport(bundle, dexIndex, run, exportOptions) : ""),
-    [bundle, dexIndex, exportOptions, run, showJsonPreview],
-  );
   const completedAt = ended?.endedAt ?? hof?.completedAt;
   const durationText = completedAt
     ? formatRunDuration(run.createdAt, completedAt, isChampion ? "Cleared" : "Ended")
     : null;
-  const playtimeText = formatPlaytime(run.lastSave?.playtimeSeconds);
+  const playtimeText = formatPlaytimeLabel(run.lastSave?.playtimeSeconds);
   const notesText = (ended ? ended.notes : hof?.notes)?.trim();
 
   const endedCauseLine = useMemo(() => {
@@ -477,12 +558,6 @@ function HallOfFameViewImpl({
     }
     return parts.join(" · ");
   }, [ended]);
-
-  const handleCopyJson = (): void => {
-    navigator.clipboard?.writeText(serializeRunSummaryExport(bundle, dexIndex, run, exportOptions));
-    setCopiedJson(true);
-    window.setTimeout(() => setCopiedJson(false), 1800);
-  };
 
   const heroBorderCls = isChampion
     ? "border-amber-200/90"
@@ -627,7 +702,7 @@ function HallOfFameViewImpl({
               <div>
                 <span className="font-bold">Old cloud emulator backup still stored</span>{" "}
                 <span className="text-amber-800">
-                  ({Math.max(1, Math.round(storedBackup.storedBytes / 1024))} KiB in your 2 MiB backup quota)
+                  ({formatByteSize(storedBackup.storedBytes)} in your 2 MiB backup quota)
                 </span>
               </div>
               <button
@@ -814,63 +889,14 @@ function HallOfFameViewImpl({
         </Card>
       </div>
 
-      <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Code2 className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-slate-900">Export Run Summary for Statistics App</h2>
-              <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
-                lockelab-run-summary/v1
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Exports canonical game, attempt, outcome, rule, Pokémon, move, item, and boss slugs ready for win-rate and team analytics.
-            </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs text-slate-700">
-              {EXPORT_FLAGS.map(({ key, label }) => (
-                <label key={key} className="flex cursor-pointer items-center gap-1.5">
-                  <input
-                    type="checkbox"
-                    checked={exportOptions[key]}
-                    onChange={(e) => setExportOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-indigo-600"
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setShowJsonPreview((p) => !p)} className={BTN_OUTLINE}>
-              {showJsonPreview ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              <span>{showJsonPreview ? "Hide JSON" : "Inspect JSON"}</span>
-            </button>
-            <button type="button" onClick={handleCopyJson} className={BTN_OUTLINE}>
-              {copiedJson ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Copy JSON</span>
-                </>
-              )}
-            </button>
-            <button type="button" onClick={() => onExportWinningRun(exportOptions)} className={BTN_PRIMARY}>
-              <Download className="h-3.5 w-3.5" />
-              <span>Download .json</span>
-            </button>
-          </div>
-        </div>
-        {showJsonPreview && (
-          <pre className="mt-4 max-h-96 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] leading-relaxed text-slate-700">
-            {serializedJson}
-          </pre>
-        )}
-      </Card>
+      <RunSummaryExportCard
+        bundle={bundle}
+        dexIndex={dexIndex}
+        run={run}
+        exportOptions={exportOptions}
+        onChangeExportOptions={setExportOptions}
+        onExportWinningRun={onExportWinningRun}
+      />
     </div>
   );
 }

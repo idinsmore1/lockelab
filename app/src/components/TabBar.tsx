@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
-import { useEscapeKey } from "../hooks/useEscapeKey";
-import { useSettingsStore } from "../state/settingsStore";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
+import { useIsCompact } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
 import { isPinnedTab, renderTabIcon } from "./tabIcons";
 
@@ -15,8 +15,8 @@ export interface TabBarProps {
   rightSlot?: ReactNode;
 }
 
-export function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosableTabs, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+export const TabBar = memo(function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosableTabs, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
+  const isCompact = useIsCompact();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -28,25 +28,16 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosable
   const closableTabs = tabs.filter((tab) => !isPinnedTab(tab.kind));
   const activeIsClosable = closableTabs.some((tab) => tab.id === activeTabId);
 
-  useEscapeKey(menuOpen, () => {
-    setMenuOpen(false);
-    menuTriggerRef.current?.focus();
-  }, { exclusive: true, preventDefault: true });
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [menuOpen]);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  usePopoverDismiss(menuOpen, menuWrapRef, closeMenu, menuTriggerRef);
 
   useEffect(() => {
     if (closableTabs.length === 0 && menuOpen) setMenuOpen(false);
   }, [closableTabs.length, menuOpen]);
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container || container.offsetParent === null) return;
     tabRefs.current[activeTabId]?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: "smooth" });
   }, [activeTabId, tabs.length]);
 
@@ -54,8 +45,8 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosable
     const measure = () => {
       const container = containerRef.current;
       const activeEl = tabRefs.current[activeTabId];
-      if (!container || !activeEl) {
-        setActiveSpan(null);
+      if (!container || container.offsetParent === null || !activeEl) {
+        setActiveSpan((prev) => (prev === null ? prev : null));
         return;
       }
       const cRect = container.getBoundingClientRect();
@@ -267,4 +258,4 @@ export function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosable
       </div>
     </div>
   );
-}
+});

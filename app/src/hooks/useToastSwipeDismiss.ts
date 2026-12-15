@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { triggerLightHaptic } from "../utils/haptics";
-import { applyRubberBand, shouldDismissToast } from "./swipeMath";
+import { applyRubberBand, prefersReducedMotion, shouldDismissToast } from "./swipeMath";
 
 export interface UseToastSwipeDismissOptions {
   toastRef: RefObject<HTMLElement | null>;
@@ -127,9 +127,7 @@ export function useToastSwipeDismiss({
       if (!dragging) return;
       dragging = false;
 
-      const reducedMotion = Boolean(
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-      );
+      const reducedMotion = prefersReducedMotion();
       const dismiss =
         !cancelled && shouldDismissToast(currentDx, currentDy, velocityX, velocityY, axis);
 

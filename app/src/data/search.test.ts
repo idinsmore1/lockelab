@@ -190,4 +190,31 @@ describe("searchOmnisearch", () => {
     expect(locationGroup).toBeDefined();
     expect(locationGroup!.items.length).toBeGreaterThan(0);
   });
+
+  it("caches buildOmnisearchIndex per GameBundle reference via WeakMap", () => {
+    const first = buildOmnisearchIndex(platinumBundle);
+    const second = buildOmnisearchIndex(platinumBundle);
+    expect(first).toBe(second);
+  });
+
+  it("handles long strings (>63 chars) in fuzzyScore without throwing and preserves ranking", () => {
+    const longTarget = "a".repeat(80) + "charizard";
+    const longQuery = "a".repeat(80) + "charizrd";
+    expect(fuzzyScore(longQuery, longTarget)).toBeGreaterThan(0);
+    expect(fuzzyScore("flamthrw", "Flamethrower")).toBeGreaterThan(0);
+    expect(fuzzyScore("garcho", "Garchomp")).toBeGreaterThan(0);
+  });
+
+  it("executes typical single- and multi-token queries quickly on a full bundle", () => {
+    const queries = ["gar", "garcho", "flamthrw", "choice scarf", "giratina origin", "rock"];
+    // Warm up JIT
+    for (const q of queries) searchOmnisearch(platinumIndex, q);
+    const t0 = performance.now();
+    for (const q of queries) {
+      const res = searchOmnisearch(platinumIndex, q);
+      expect(res.length).toBeGreaterThan(0);
+    }
+    const avgMs = (performance.now() - t0) / queries.length;
+    expect(avgMs).toBeLessThan(15);
+  });
 });

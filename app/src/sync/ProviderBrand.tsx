@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { FOCUS_RING } from "../components/ui";
+import { readWithLegacyMigration, removeStorageKeys, saveRaw } from "../state/storage";
 
 export const AUTH_PROVIDERS = [
   { id: "google", label: "Google" },
@@ -23,33 +24,18 @@ export function providerLabel(provider: string): string | null {
 }
 
 export function lastProvider(): string | null {
-  try {
-    if (typeof localStorage === "undefined" || typeof localStorage.getItem !== "function") {
-      return null;
-    }
-    const stored = localStorage.getItem(LAST_PROVIDER_STORAGE_KEY);
-    return stored ? normalizeProvider(stored) : null;
-  } catch {
-    return null;
-  }
+  const stored = readWithLegacyMigration(LAST_PROVIDER_STORAGE_KEY);
+  return stored ? normalizeProvider(stored) : null;
 }
 
 export function forgetProvider(): void {
-  try { localStorage.removeItem(LAST_PROVIDER_STORAGE_KEY); }
-  catch { /* Browser storage is optional. */ }
+  removeStorageKeys(LAST_PROVIDER_STORAGE_KEY);
 }
 
 export function rememberProvider(provider: string): void {
   const normalized = normalizeProvider(provider);
   if (!normalized) return;
-  try {
-    if (typeof localStorage === "undefined" || typeof localStorage.setItem !== "function") {
-      return;
-    }
-    localStorage.setItem(LAST_PROVIDER_STORAGE_KEY, normalized);
-  } catch {
-    // Unavailable browser storage must never break sign-in flows.
-  }
+  saveRaw(LAST_PROVIDER_STORAGE_KEY, normalized);
 }
 
 export function ProviderLogo({

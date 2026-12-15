@@ -310,3 +310,22 @@ it("surfaces the save-failure banner if the whole list cannot be backed up", asy
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("not being saved");
   expect(localStorage.getItem(RUNS_STORAGE_KEY)).toBe("broken");
 });
+
+it("skips re-parsing localStorage on single-tab guest edits via lastKnownDiskRawRef and falls back on external writes", () => {
+  seed([good]);
+  mountStore();
+  const parseSpy = vi.spyOn(JSON, "parse");
+  act(() => store.renameRun(good.id, "Edit 1"));
+  act(() => store.renameRun(good.id, "Edit 2"));
+  // Single-tab edits match lastKnownDiskRawRef and skip loadPersistedRuns() JSON.parse.
+  expect(parseSpy).not.toHaveBeenCalled();
+  expect(saved().runs[0].name).toBe("Edit 2");
+
+  // External write invalidates lastKnownDiskRawRef and triggers fallback parse + mergeGuests.
+  const other = { ...good, id: "other-tab-run", name: "Other Tab" };
+  seed([{ ...good, name: "Edit 2" }, other]);
+  parseSpy.mockClear();
+  act(() => store.renameRun(good.id, "Edit 3"));
+  expect(parseSpy).toHaveBeenCalledTimes(1);
+  expect(saved().runs.map((r: { name: string }) => r.name)).toEqual(["Edit 3", "Other Tab"]);
+});

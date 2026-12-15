@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import type { WalkthroughShortcutAction } from "../components/KeyboardShortcutsModal";
+import { isPinnedTabId } from "../components/tabIcons";
 import type { WorkspaceMode } from "../components/TopBar";
 import {
   BOSSES_TAB,
   ENCOUNTERS_TAB,
-  HALL_OF_FAME_TAB,
   ROSTER_TAB,
   type TabDescriptor,
   type TabKind,
@@ -29,11 +29,10 @@ export interface UseAppShortcutsOptions {
   onNotifyWalkthrough: (action: WalkthroughShortcutAction) => void;
 }
 
-const PINNED_TAB_IDS = new Set([ENCOUNTERS_TAB.id, BOSSES_TAB.id, ROSTER_TAB.id, HALL_OF_FAME_TAB.id]);
 const INPUT_TAGS = new Set(["input", "textarea", "select"]);
 
 export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
-  const { tabs, activeTabId, workspaceMode, anyOverlayOpen, isSearchOpen, isWalkthroughOpen, walkthroughStepAction } = opts;
+  const { activeTabId } = opts;
   const optsRef = useRef(opts);
   optsRef.current = opts;
   const lastActiveRef = useRef<string>(activeTabId);
@@ -51,12 +50,12 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
       const o = optsRef.current;
       const key = e.key.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && key === "k") {
-        if (e.defaultPrevented || (anyOverlayOpen && !isSearchOpen)) return;
+        if (e.defaultPrevented || (o.anyOverlayOpen && !o.isSearchOpen)) return;
         e.preventDefault();
         o.onToggleSearch();
         return;
       }
-      if (e.defaultPrevented || anyOverlayOpen) return;
+      if (e.defaultPrevented || o.anyOverlayOpen) return;
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && key === "c") {
         e.preventDefault();
         o.onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));
@@ -85,23 +84,23 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
       }
       if (isPlain && e.key >= "1" && e.key <= "9") {
         const digit = Number(e.key);
-        const targetTab = digit === 9 ? tabs[tabs.length - 1] : tabs[digit - 1];
+        const targetTab = digit === 9 ? o.tabs[o.tabs.length - 1] : o.tabs[digit - 1];
         if (targetTab) switchTab(targetTab.id, "jump-tab");
-        else if (isWalkthroughOpen && walkthroughStepAction === "jump-tab") fire("jump-tab");
+        else if (o.isWalkthroughOpen && o.walkthroughStepAction === "jump-tab") fire("jump-tab");
         return;
       }
       if (isPlain && (e.key === "[" || e.key === "]")) {
-        if (tabs.length > 1) {
-          const cur = Math.max(0, tabs.findIndex((t) => t.id === activeTabId));
-          const next = (cur + (e.key === "]" ? 1 : -1) + tabs.length) % tabs.length;
-          switchTab(tabs[next].id, "cycle-tab");
+        if (o.tabs.length > 1) {
+          const cur = Math.max(0, o.tabs.findIndex((t) => t.id === o.activeTabId));
+          const next = (cur + (e.key === "]" ? 1 : -1) + o.tabs.length) % o.tabs.length;
+          switchTab(o.tabs[next].id, "cycle-tab");
         }
         return;
       }
       if (isPlain && e.key === "`") {
         const prev = prevTabRef.current;
-        if (prev && prev !== activeTabId && tabs.some((t) => t.id === prev)) switchTab(prev, "flip-tab");
-        else if (isWalkthroughOpen && walkthroughStepAction === "flip-tab") fire("flip-tab");
+        if (prev && prev !== o.activeTabId && o.tabs.some((t) => t.id === prev)) switchTab(prev, "flip-tab");
+        else if (o.isWalkthroughOpen && o.walkthroughStepAction === "flip-tab") fire("flip-tab");
         return;
       }
       if (!isUnmodified) return;
@@ -127,14 +126,14 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
         case "s":
           return fire("editor", () => o.onSetWorkspaceMode("editor"));
         case "x":
-          if (workspaceMode === "tracker" && !PINNED_TAB_IDS.has(activeTabId)) {
-            fire("close-tab", () => o.onCloseTab(activeTabId));
-          } else if (isWalkthroughOpen && walkthroughStepAction === "close-tab") {
+          if (o.workspaceMode === "tracker" && !isPinnedTabId(o.activeTabId)) {
+            fire("close-tab", () => o.onCloseTab(o.activeTabId));
+          } else if (o.isWalkthroughOpen && o.walkthroughStepAction === "close-tab") {
             fire("close-tab");
           }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tabs, activeTabId, workspaceMode, anyOverlayOpen, isSearchOpen, isWalkthroughOpen, walkthroughStepAction]);
+  }, []);
 }

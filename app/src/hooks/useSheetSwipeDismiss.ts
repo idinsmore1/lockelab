@@ -1,6 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { triggerLightHaptic } from "../utils/haptics";
-import { applyRubberBand, classifySwipeAxis, shouldDismissSheet } from "./swipeMath";
+import {
+  applyRubberBand,
+  classifySwipeAxis,
+  prefersReducedMotion,
+  shouldDismissSheet,
+} from "./swipeMath";
 
 export interface UseSheetSwipeDismissOptions {
   panelRef: RefObject<HTMLElement | null>;
@@ -79,6 +84,7 @@ export function useSheetSwipeDismiss({
     let startedOnHandle = false;
     let startTarget: EventTarget | null = null;
     let didCrossThreshold = false;
+    let cachedPanelHeight = 400;
     let dismissTimer: number | null = null;
     let cleanupTimer: number | null = null;
 
@@ -111,6 +117,7 @@ export function useSheetSwipeDismiss({
       velocityY = 0;
       currentVisualY = Math.max(0, currentY - originY);
       didCrossThreshold = false;
+      cachedPanelHeight = panel.offsetHeight || 400;
       clearTimers();
       panel.style.animation = "none";
       panel.style.transition = "none";
@@ -207,7 +214,7 @@ export function useSheetSwipeDismiss({
       panel.style.transform = `translate3d(0, ${currentVisualY}px, 0)`;
 
       const backdrop = backdropRef?.current;
-      const panelHeight = panel.offsetHeight || 400;
+      const panelHeight = cachedPanelHeight;
       if (backdrop && allowClose && currentVisualY > 0) {
         const progress = Math.min(1, currentVisualY / panelHeight);
         backdrop.style.opacity = String(Math.max(0.15, 1 - progress * 0.85));
@@ -231,10 +238,8 @@ export function useSheetSwipeDismiss({
       phase = "idle";
       startTarget = null;
 
-      const panelHeight = panel.offsetHeight || 400;
-      const reducedMotion = Boolean(
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-      );
+      const panelHeight = cachedPanelHeight;
+      const reducedMotion = prefersReducedMotion();
       const shouldDismiss =
         !cancelled &&
         canCloseRef.current &&

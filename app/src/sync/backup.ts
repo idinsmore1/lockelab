@@ -58,11 +58,19 @@ export interface RemoveBackupResult {
   usage: BackupUsageInfo;
 }
 
+export interface VerifiedBackupMetadata {
+  generation: BackupSupportedGeneration;
+  gameHint: string;
+  sha256: string;
+}
+
 export interface BackupRequestOptions {
   signal?: AbortSignal;
   headers?: HeadersInit;
   fetch?: typeof fetch;
   baseUrl?: string;
+  /** Pre-verified save metadata from acceptance so upload skips re-parsing and re-hashing. */
+  verified?: VerifiedBackupMetadata;
 }
 
 export type BackupErrorCode =
@@ -385,12 +393,22 @@ function hasDesmumeFooter(bytes: Uint8Array): boolean {
   return tail === "|-DESMUME SAVE-|";
 }
 
-export function detectBackupSaveFormat(
-  bytes: Uint8Array,
-  fileName: string,
-): { generation: BackupSupportedGeneration; format: string; gameHint: string } {
-  const validName = validateFileName(fileName);
+function detectBackupContainer(bytes: Uint8Array, generation: BackupSupportedGeneration): string {
+  if (hasDesmumeFooter(bytes)) return "dsv";
+  if (bytes.byteLength === 0x20010) return "sav-footer";
+  if (
+    bytes.byteLength === 0x802c ||
+    bytes.byteLength === 0x8030 ||
+    bytes.byteLength === 0x1002c ||
+    bytes.byteLength === 0x10030
+  ) {
+    return "rtc";
+  }
+  if (generation === 6 || generation === 7) return "main";
+  return "sav";
+}
 
+function validateBackupBytes(bytes: Uint8Array, validName: string): void {
   if (bytes.byteLength === 0) {
     throw new BackupTransferError(
       "invalid_save",
@@ -403,6 +421,14 @@ export function detectBackupSaveFormat(
       `"${validName}" (${bytes.byteLength.toLocaleString()} bytes) exceeds the maximum backup save size (${MAX_BACKUP_RAW_BYTES.toLocaleString()} bytes).`,
     );
   }
+}
+
+export function detectBackupSaveFormat(
+  bytes: Uint8Array,
+  fileName: string,
+): { generation: BackupSupportedGeneration; format: string; gameHint: string } {
+  const validName = validateFileName(fileName);
+  validateBackupBytes(bytes, validName);
 
   let parsed;
   try {
@@ -426,38 +452,49 @@ export function detectBackupSaveFormat(
   }
 
   const generation = parsed.generation as BackupSupportedGeneration;
-  let container: string;
-  if (hasDesmumeFooter(bytes)) {
-    container = "dsv";
-  } else if (bytes.byteLength === 0x20010) {
-    container = "sav-footer";
-  } else if (
-    bytes.byteLength === 0x802c ||
-    bytes.byteLength === 0x8030 ||
-    bytes.byteLength === 0x1002c ||
-    bytes.byteLength === 0x10030
-  ) {
-    container = "rtc";
-  } else if (generation === 6 || generation === 7) {
-    container = "main";
-  } else {
-    container = "sav";
-  }
-
   return {
     generation,
-    format: `gen${generation}-${container}`,
+    format: `gen${generation}-${detectBackupContainer(bytes, generation)}`,
     gameHint: parsed.gameHint,
   };
+}
+
+function isUsableVerifiedMetadata(
+  verified: VerifiedBackupMetadata | undefined,
+): verified is VerifiedBackupMetadata {
+  return Boolean(
+    verified &&
+    Number.isInteger(verified.generation) &&
+    verified.generation >= 1 &&
+    verified.generation <= 7 &&
+    typeof verified.gameHint === "string" &&
+    verified.gameHint.length > 0 &&
+    typeof verified.sha256 === "string" &&
+    SHA256_RE.test(verified.sha256),
+  );
 }
 
 export async function prepareBackupPayload(
   bytes: Uint8Array,
   fileName: string,
+  verified?: VerifiedBackupMetadata,
 ): Promise<PreparedBackupPayload> {
   const validName = validateFileName(fileName);
-  const { generation, format, gameHint } = detectBackupSaveFormat(bytes, validName);
-  const sha256 = await sha256Hex(bytes);
+  let generation: BackupSupportedGeneration;
+  let format: string;
+  let gameHint: string;
+  let sha256: string;
+
+  if (isUsableVerifiedMetadata(verified)) {
+    validateBackupBytes(bytes, validName);
+    generation = verified.generation;
+    format = `gen${generation}-${detectBackupContainer(bytes, generation)}`;
+    gameHint = verified.gameHint;
+    sha256 = verified.sha256.toLowerCase();
+  } else {
+    ({ generation, format, gameHint } = detectBackupSaveFormat(bytes, validName));
+    sha256 = await sha256Hex(bytes);
+  }
 
   const compressed = await compressGzip(bytes);
   let encoding: BackupEncoding = "identity";
@@ -830,7 +867,7 @@ export async function uploadBackup(
 ): Promise<UploadBackupResult> {
   const runId = validateRunId(id);
   const validRevision = validateRevision(revision);
-  const prepared = await prepareBackupPayload(bytes, name);
+  const prepared = await prepareBackupPayload(bytes, name, options?.verified);
 
   const url = buildBackupUrl(runId, options?.baseUrl);
   const headers = mergeRequestHeaders(options?.headers, {

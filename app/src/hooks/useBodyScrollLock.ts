@@ -11,7 +11,8 @@ export function useBodyScrollLock(locked: boolean): void {
     if (!locked || typeof document === "undefined" || typeof window === "undefined") return;
     if (lockCount === 0) {
       const { body, documentElement } = document;
-      const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
+      const isCoarsePointer = Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+      const scrollbarWidth = isCoarsePointer ? 0 : window.innerWidth - documentElement.clientWidth;
       previousOverflow = body.style.overflow;
       previousPaddingRight = body.style.paddingRight;
       previousHtmlOverscroll = documentElement.style.overscrollBehavior;

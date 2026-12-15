@@ -1,8 +1,6 @@
 import { physicalPocket, validateBagItem, validateHeldItem } from "./itemRules";
 import type { BaseStats } from "../../types/bundle";
 import {
-  crc16Ccitt,
-  crc16Invert,
   cryptGen45Words,
   decryptPk6789,
   encryptStoredPokemon,
@@ -23,9 +21,14 @@ import {
   getBagPocketStackRule,
   getItemIdToSlugMap,
   isPidShiny,
+  isSameSlotTarget,
   makeSlotKey,
+  packBadgesByte,
   packIvWord,
+  parseSlotKey as parseGenericSlotKey,
+  reconcileEditedCurrentHp,
   toHex16,
+  unpackBadgesByte,
   type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
@@ -40,19 +43,21 @@ import type {
   SaveWriteContext,
 } from "./editorTypes";
 import {
+  computeGen67BlockCrc as computeBlockCrc,
   GEN67_ID_LIMITS,
-  GEN6_ORAS_SIZE,
-  GEN6_XY_SIZE,
-  GEN7_SM_SIZE,
-  GEN7_USUM_SIZE,
+  GEN67_LAYOUTS,
+  gen67BlockDescriptorOffset as blockDescriptorOffset,
+  PK67_PARTY_SIZE,
+  PK67_STORED_SIZE,
+  validateGen67BlockChecksum as validateExactBlockCrc,
+  type Gen67BlockSpec as BlockSpec,
+  type Gen67Layout,
   type Gen67Variant,
 } from "./gen67";
 import { decodeGen5String, levelFromExp } from "./tables/text";
 import { hasFusedPokemon, renameEncryptedTrainer, type RenameOt } from "./trainerRename";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
 
-const PK67_STORED_SIZE = 0xe8;
-const PK67_PARTY_SIZE = 0x104;
 const PK67_BLOCK_SIZE = 56;
 const PK67_ENCRYPTED_BODY_LEN = 0xe0;
 const PK67_PARTY_TAIL_LEN = 0x1c;
@@ -70,112 +75,6 @@ const FALLBACK_BASE_STATS: BaseStats = {
   speed: 80,
   bst: 480,
 };
-
-interface BlockSpec {
-  id: number;
-  offset: number;
-  length: number;
-}
-
-interface Gen67Layout {
-  generation: 6 | 7;
-  variant: Gen67Variant;
-  fileSize: number;
-  maxSpeciesId: number;
-  boxCount: number;
-  statusOtOffset: number;
-  myStatus: BlockSpec;
-  party: BlockSpec;
-  misc: BlockSpec;
-  boxLayout: BlockSpec;
-  boxData: BlockSpec;
-  /**
-   * MyItem (bag) block. Gen 6: block 1 @ 0x400 (XY len 0xB88, ORAS len 0xB90) — block 0 is Puff.
-   * Gen 7: block 0 @ 0x0 (length taken from the verified BEEF descriptor).
-   * Source: PKHeX SaveBlockAccessor6XY / 6AO / 7SM / 7USUM.
-   */
-  items: BlockSpec;
-}
-
-const GEN67_LAYOUTS: readonly Gen67Layout[] = [
-  {
-    generation: 6,
-    variant: "xy",
-    fileSize: GEN6_XY_SIZE,
-    maxSpeciesId: GEN67_ID_LIMITS.xy.maxSpeciesId,
-    boxCount: 31,
-    statusOtOffset: 0x48,
-    misc: { id: 11, offset: 0x04200, length: 0x00140 },
-    boxLayout: { id: 12, offset: 0x04400, length: 0x00440 },
-    myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
-    party: { id: 18, offset: 0x14200, length: 0x0061c },
-    boxData: { id: 53, offset: 0x22600, length: 0x34ad0 },
-    items: { id: 1, offset: 0x00400, length: 0x00b88 },
-  },
-  {
-    generation: 6,
-    variant: "oras",
-    fileSize: GEN6_ORAS_SIZE,
-    maxSpeciesId: GEN67_ID_LIMITS.oras.maxSpeciesId,
-    boxCount: 31,
-    statusOtOffset: 0x48,
-    misc: { id: 11, offset: 0x04200, length: 0x00130 },
-    boxLayout: { id: 12, offset: 0x04400, length: 0x00440 },
-    myStatus: { id: 17, offset: 0x14000, length: 0x00170 },
-    party: { id: 18, offset: 0x14200, length: 0x0061c },
-    boxData: { id: 56, offset: 0x33000, length: 0x34ad0 },
-    items: { id: 1, offset: 0x00400, length: 0x00b90 },
-  },
-  {
-    generation: 7,
-    variant: "sm",
-    fileSize: GEN7_SM_SIZE,
-    maxSpeciesId: GEN67_ID_LIMITS.sm.maxSpeciesId,
-    boxCount: 32,
-    statusOtOffset: 0x38,
-    myStatus: { id: 3, offset: 0x01200, length: 0x000c0 },
-    party: { id: 4, offset: 0x01400, length: 0x0061c },
-    misc: { id: 9, offset: 0x04000, length: 0x00200 },
-    boxLayout: { id: 13, offset: 0x04800, length: 0x005e6 },
-    boxData: { id: 14, offset: 0x04e00, length: 0x36600 },
-    items: { id: 0, offset: 0x00000, length: 0x00de0 },
-  },
-  {
-    generation: 7,
-    variant: "usum",
-    fileSize: GEN7_USUM_SIZE,
-    maxSpeciesId: GEN67_ID_LIMITS.usum.maxSpeciesId,
-    boxCount: 32,
-    statusOtOffset: 0x38,
-    myStatus: { id: 3, offset: 0x01400, length: 0x000c0 },
-    party: { id: 4, offset: 0x01600, length: 0x0061c },
-    misc: { id: 9, offset: 0x04400, length: 0x001fc },
-    boxLayout: { id: 13, offset: 0x04c00, length: 0x005e6 },
-    boxData: { id: 14, offset: 0x05200, length: 0x36600 },
-    items: { id: 0, offset: 0x00000, length: 0x00e28 },
-  },
-];
-
-function blockDescriptorOffset(layout: Gen67Layout, blockId: number): number {
-  return layout.fileSize - 0x200 + 0x14 + blockId * 8;
-}
-
-function computeBlockCrc(bytes: Uint8Array, layout: Gen67Layout, block: BlockSpec): number {
-  return layout.generation === 6
-    ? crc16Ccitt(bytes, block.offset, block.length)
-    : crc16Invert(bytes, block.offset, block.length);
-}
-
-function validateExactBlockCrc(
-  bytes: Uint8Array,
-  view: DataView,
-  layout: Gen67Layout,
-  block: BlockSpec,
-): boolean {
-  const crcOff = blockDescriptorOffset(layout, block.id) + 6;
-  if (crcOff + 2 > bytes.length || block.offset + block.length > bytes.length) return false;
-  return view.getUint16(crcOff, true) === computeBlockCrc(bytes, layout, block);
-}
 
 function preValidateBlock(
   bytes: Uint8Array,
@@ -397,8 +296,7 @@ function inspectTrainerBlock(
 
   let badges: boolean[];
   if (layout.generation === 6) {
-    const badgeByte = bytes[layout.misc.offset + 0x0c];
-    badges = Array.from({ length: 8 }, (_, i) => ((badgeByte >>> i) & 1) === 1);
+    badges = unpackBadgesByte(bytes[layout.misc.offset + 0x0c], 8);
   } else {
     const miscWord = view.getUint32(layout.misc.offset + 0x08, true);
     badges = Array.from({ length: 4 }, (_, i) => ((miscWord >>> (5 + i)) & 1) === 1);
@@ -436,42 +334,13 @@ export function inspectGen67Save(
 }
 
 function parseSlotKey(slotKey: string, layout: Gen67Layout): PokemonSlotTarget {
-  const parts = slotKey.split(":");
-  if (parts[0] === "party" && parts.length === 2) {
-    const partySlot = Number(parts[1]);
-    if (
-      !Number.isInteger(partySlot) ||
-      partySlot < 0 ||
-      partySlot >= MAX_PARTY_SLOTS
-    ) {
-      throw new SaveParseError(`Invalid party slot key: ${slotKey}`);
-    }
-    return { isParty: true, partySlot };
-  }
-  if (parts[0] === "box" && parts.length === 3) {
-    const boxIndex = Number(parts[1]);
-    const boxSlot = Number(parts[2]);
-    if (
-      !Number.isInteger(boxIndex) ||
-      !Number.isInteger(boxSlot) ||
-      boxIndex < 0 ||
-      boxIndex >= layout.boxCount ||
-      boxSlot < 0 ||
-      boxSlot >= BOX_SLOTS
-    ) {
-      throw new SaveParseError(`Invalid PC box slot key: ${slotKey}`);
-    }
-    return { isParty: false, boxIndex, boxSlot };
-  }
-  throw new SaveParseError(`Unrecognized Pokémon slot key: ${slotKey}`);
+  const parsed = parseGenericSlotKey(slotKey, layout.boxCount, BOX_SLOTS);
+  if (!parsed) throw new SaveParseError(`Invalid Pokémon slot key: ${slotKey}`);
+  return parsed;
 }
 
 function sameSlot(a: PokemonSlotTarget, b: PokemonSlotTarget): boolean {
-  if (a.isParty && b.isParty) return a.partySlot === b.partySlot;
-  if (!a.isParty && !b.isParty) {
-    return a.boxIndex === b.boxIndex && a.boxSlot === b.boxSlot;
-  }
-  return false;
+  return isSameSlotTarget(a, b);
 }
 
 function boxSlotByteOffset(layout: Gen67Layout, boxIndex: number, boxSlot: number): number {
@@ -737,17 +606,7 @@ function patchPk67Struct(
     if (stats) {
       const prevCurHp = wasParty ? monView.getUint16(0xf0, true) : 0;
       const prevMaxHp = wasParty ? monView.getUint16(0xf2, true) : 0;
-      let nextCurHp: number;
-      if (!wasParty || prevMaxHp === 0) {
-        nextCurHp = stats.maxHp;
-      } else if (prevCurHp === 0) {
-        nextCurHp = 0;
-      } else if (prevCurHp >= prevMaxHp) {
-        nextCurHp = stats.maxHp;
-      } else {
-        const hpDelta = Math.max(0, stats.maxHp - prevMaxHp);
-        nextCurHp = Math.min(stats.maxHp, Math.max(1, prevCurHp + hpDelta));
-      }
+      const nextCurHp = reconcileEditedCurrentHp(prevCurHp, prevMaxHp, stats.maxHp, wasParty);
 
       monView.setUint16(0xf0, nextCurHp, true);
       monView.setUint16(0xf2, stats.maxHp, true);
@@ -1193,13 +1052,7 @@ export function patchGen67Save(
     if (trainerEdit.badges !== undefined) {
       ensureMiscValid();
       if (layout.generation === 6) {
-        let mask = out[layout.misc.offset + 0x0c];
-        const len = Math.min(8, trainerEdit.badges.length);
-        for (let i = 0; i < len; i += 1) {
-          if (trainerEdit.badges[i]) mask |= 1 << i;
-          else mask &= ~(1 << i);
-        }
-        out[layout.misc.offset + 0x0c] = mask & 0xff;
+        out[layout.misc.offset + 0x0c] = packBadgesByte(trainerEdit.badges, out[layout.misc.offset + 0x0c], 8);
       } else {
         let word = view.getUint32(layout.misc.offset + 0x08, true);
         const len = Math.min(4, trainerEdit.badges.length);

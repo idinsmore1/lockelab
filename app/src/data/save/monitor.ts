@@ -1,151 +1,22 @@
 import type { FileSystemFileHandleLike } from "../../hooks/useSaveFileHandle";
-import { loadJson, saveJson } from "../../state/storage";
 import type { GameBundle } from "../../types/bundle";
 import type { RunState } from "../../types/run";
 import { getSaveFileSizeError, parseSaveBuffer } from "./detect";
-import { computeSha256Hex, toExactArrayBuffer } from "./hash";
+import { computeSha256Hex, toArrayBuffer } from "./hash";
 import type { AcceptedSaveSummary } from "./lifecycle";
-import { isTrainerNameMismatch, type SaveSyncPlan } from "./reconcile";
+import { isTrainerNameMismatch, planHasTrackerChanges, type SaveSyncPlan } from "./reconcile";
 import type { ParsedSaveFile } from "./types";
 
-export const SAVE_MONITOR_PREFS_STORAGE_KEY = "lockelab:save-monitor-prefs:v1";
-const MAX_MONITOR_PREF_ENTRIES = 64;
-
-export type SaveMonitorStatus =
-  | "unsupported"
-  | "off"
-  | "paused_no_file"
-  | "paused_reconnect"
-  | "paused_permission"
-  | "paused_draft"
-  | "paused_review"
-  | "watching"
-  | "reading"
-  | "other_tab"
-  | "error";
-
-export interface SaveMonitorPref {
-  enabled: boolean;
-  disabledByUser?: boolean;
-  lastLinkedFileName: string | null;
-  pausedAfterActiveDownload?: boolean;
-  /** User-selected grave box index for this run (`null` = explicitly None, `undefined` = auto-detect). */
-  graveBoxIndex?: number | null;
-  updatedAt: number;
-}
-
-type PersistedMonitorPrefs = Record<string, SaveMonitorPref>;
-
-function loadAllMonitorPrefs(): PersistedMonitorPrefs {
-  return loadJson<PersistedMonitorPrefs>(SAVE_MONITOR_PREFS_STORAGE_KEY, (raw) => {
-    if (!raw) return {};
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-      const out: PersistedMonitorPrefs = {};
-      for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
-        if (!val || typeof val !== "object") continue;
-        const v = val as Record<string, unknown>;
-        if (typeof v.enabled !== "boolean") continue;
-        out[key] = {
-          enabled: v.enabled,
-          // Old records did not distinguish a disabled switch from the default.
-          disabledByUser: v.disabledByUser === true ||
-            (v.disabledByUser === undefined && !v.enabled && Boolean(v.lastLinkedFileName)),
-          lastLinkedFileName: typeof v.lastLinkedFileName === "string" ? v.lastLinkedFileName : null,
-          pausedAfterActiveDownload: v.pausedAfterActiveDownload === true,
-          ...(v.graveBoxIndex === null || (typeof v.graveBoxIndex === "number" && Number.isInteger(v.graveBoxIndex) && v.graveBoxIndex >= 0)
-            ? { graveBoxIndex: v.graveBoxIndex }
-            : {}),
-          updatedAt: typeof v.updatedAt === "number" ? v.updatedAt : 0,
-        };
-      }
-      return out;
-    } catch {
-      return {};
-    }
-  });
-}
-
-function persistAllMonitorPrefs(prefs: PersistedMonitorPrefs, keepRunId?: string): void {
-  const entries = Object.entries(prefs);
-  if (entries.length > MAX_MONITOR_PREF_ENTRIES) {
-    entries.sort((a, b) => a[1].updatedAt - b[1].updatedAt);
-    const excess = entries.length - MAX_MONITOR_PREF_ENTRIES;
-    let removed = 0;
-    for (const [key] of entries) {
-      if (removed >= excess) break;
-      if (key === keepRunId) continue;
-      delete prefs[key];
-      removed += 1;
-    }
-  }
-  saveJson(SAVE_MONITOR_PREFS_STORAGE_KEY, prefs);
-}
-
-export function loadMonitorPref(runId: string): SaveMonitorPref {
-  const all = loadAllMonitorPrefs();
-  return (
-    all[runId] ?? {
-      enabled: false,
-      lastLinkedFileName: null,
-      pausedAfterActiveDownload: false,
-      updatedAt: 0,
-    }
-  );
-}
-
-export function saveMonitorPref(runId: string, patch: Partial<Omit<SaveMonitorPref, "updatedAt">>): SaveMonitorPref {
-  const all = loadAllMonitorPrefs();
-  const prev = all[runId] ?? {
-    enabled: false,
-    lastLinkedFileName: null,
-    pausedAfterActiveDownload: false,
-    updatedAt: 0,
-  };
-  const next: SaveMonitorPref = {
-    enabled: patch.enabled ?? prev.enabled,
-    disabledByUser: patch.enabled === undefined ? prev.disabledByUser === true : !patch.enabled,
-    lastLinkedFileName:
-      patch.lastLinkedFileName !== undefined ? patch.lastLinkedFileName : prev.lastLinkedFileName,
-    pausedAfterActiveDownload:
-      patch.pausedAfterActiveDownload !== undefined
-        ? patch.pausedAfterActiveDownload
-        : prev.pausedAfterActiveDownload,
-    ...(patch.graveBoxIndex !== undefined
-      ? { graveBoxIndex: patch.graveBoxIndex }
-      : prev.graveBoxIndex !== undefined
-        ? { graveBoxIndex: prev.graveBoxIndex }
-        : {}),
-    updatedAt: Date.now(),
-  };
-  all[runId] = next;
-  persistAllMonitorPrefs(all, runId);
-  return next;
-}
-
-/** Called only after a readable handle is committed, never on file selection. */
-export function rememberLinkedSave(runId: string, fileName: string, supported: boolean): SaveMonitorPref {
-  const prev = loadMonitorPref(runId);
-  const start = supported && !prev.disabledByUser && !prev.pausedAfterActiveDownload;
-  return saveMonitorPref(runId, { lastLinkedFileName: fileName, ...(start ? { enabled: true } : {}) });
-}
-
-export function deleteMonitorPref(runId: string): void {
-  const all = loadAllMonitorPrefs();
-  if (!(runId in all)) return;
-  delete all[runId];
-  persistAllMonitorPrefs(all);
-}
-
-/** Resolves the grave box index for a run, preferring the saved user choice before name auto-detection. */
-export function resolveGraveBoxIndex(runId: string, parsed: Pick<ParsedSaveFile, "boxMeta">): number | null {
-  const saved = loadMonitorPref(runId).graveBoxIndex;
-  if (saved === null) return null;
-  if (typeof saved === "number" && parsed.boxMeta.some((b) => b.index === saved)) return saved;
-  const detected = parsed.boxMeta.find((b) => /\b(dead|grave|graveyard|rip|fainted|fallen)\b/i.test(b.name));
-  return detected ? detected.index : null;
-}
+export {
+  deleteMonitorPref,
+  loadMonitorPref,
+  rememberLinkedSave,
+  resolveGraveBoxIndex,
+  SAVE_MONITOR_PREFS_STORAGE_KEY,
+  saveMonitorPref,
+  type SaveMonitorPref,
+  type SaveMonitorStatus,
+} from "./monitorPrefs";
 
 export type StableReadResult =
   | { kind: "unchanged"; sha256: string }
@@ -362,7 +233,7 @@ export async function readStableSaveFile(options: StableReadOptions): Promise<St
 
     // Validate save structure and checksums.
     try {
-      const parsed = parseBuffer(toExactArrayBuffer(bytes2), file2.name || fileName);
+      const parsed = parseBuffer(toArrayBuffer(bytes2), file2.name || fileName);
       return {
         kind: "ready",
         fileName: file2.name || fileName,
@@ -409,7 +280,7 @@ export function evaluateAutoSyncReview(
 ): AutoSyncReviewEvaluation {
   const reasons: string[] = [];
 
-  if (parsed.generation !== bundle.meta.generation) {
+  if (parsed.generation !== bundle.meta.generation && !syncPlan.assessment.isGameMismatch) {
     reasons.push(
       `Save looks like Gen ${parsed.generation}, while this run is ${bundle.meta.name} (Gen ${bundle.meta.generation}).`,
     );
@@ -419,62 +290,31 @@ export function evaluateAutoSyncReview(
     reasons.push(...syncPlan.warnings);
   }
 
-  // Detect trainer identity & progress regressions against persisted run.lastSave or in-memory summary.
-  const prevTrainerId = previousSummary?.trainerId ?? run.lastSave?.trainerId;
-  const prevTrainerName = previousSummary?.trainerName ?? run.lastSave?.trainerName;
-  const prevBadgeCount = previousSummary?.badgeCount ?? run.lastSave?.badgeCount;
-  const prevSaveCounter = run.lastSave?.saveCounter ?? null;
-  const prevPlaytimeSeconds = run.lastSave?.playtimeSeconds ?? null;
-
-  if (
-    prevTrainerId !== undefined &&
-    parsed.trainerId !== 0 &&
-    prevTrainerId !== 0 &&
-    prevTrainerId !== parsed.trainerId
-  ) {
-    reasons.push(
-      `Trainer ID changed (${prevTrainerId} → ${parsed.trainerId}). Confirm this save belongs to this run.`,
-    );
-  } else if (isTrainerNameMismatch(prevTrainerName, parsed.trainerName, parsed.generation)) {
-    reasons.push(
-      `Trainer name changed ("${prevTrainerName}" → "${parsed.trainerName}"). Confirm this is the right save.`,
-    );
-  }
-
-  if (
-    prevSaveCounter !== null &&
-    typeof parsed.saveCounter === "number" &&
-    parsed.saveCounter < prevSaveCounter
-  ) {
-    reasons.push(
-      `In-game save counter went backwards (${prevSaveCounter} → ${parsed.saveCounter}) — this may be an older save.`,
-    );
-  }
-
-  if (
-    prevPlaytimeSeconds !== null &&
-    typeof parsed.playtimeSeconds === "number" &&
-    parsed.playtimeSeconds < prevPlaytimeSeconds
-  ) {
-    reasons.push(
-      `In-game playtime is shorter than your last accepted save — this may be an older save.`,
-    );
-  }
-
-  if (prevBadgeCount !== undefined && parsed.badgeCount < prevBadgeCount) {
-    reasons.push(
-      `This save has fewer badges (${parsed.badgeCount}) than your last accepted save (${prevBadgeCount}) — it may be an older save.`,
-    );
-  }
-
-  if (currentBadgesEarned > 0 && parsed.badgeCount < currentBadgesEarned) {
-    const msg = `This save has ${parsed.badgeCount} badge(s), while your tracker records ${currentBadgesEarned} — it may be an older save.`;
-    if (!reasons.some((r) => r.includes("fewer badges"))) {
-      reasons.push(msg);
+  // Fallback identity & badge regression checks when `previousSummary` is available
+  // before `run.lastSave` has been persisted (otherwise covered by `syncPlan.assessment`).
+  if (!run.lastSave && previousSummary) {
+    if (
+      parsed.trainerId !== 0 &&
+      previousSummary.trainerId !== 0 &&
+      previousSummary.trainerId !== parsed.trainerId
+    ) {
+      reasons.push(
+        `Trainer ID changed (${previousSummary.trainerId} → ${parsed.trainerId}). Confirm this save belongs to this run.`,
+      );
+    } else if (isTrainerNameMismatch(previousSummary.trainerName, parsed.trainerName, parsed.generation)) {
+      reasons.push(
+        `Trainer name changed ("${previousSummary.trainerName}" → "${parsed.trainerName}"). Confirm this is the right save.`,
+      );
+    }
+    if (previousSummary.badgeCount !== undefined && parsed.badgeCount < previousSummary.badgeCount) {
+      reasons.push(
+        `This save has fewer badges (${parsed.badgeCount}) than your last accepted save (${previousSummary.badgeCount}) — it may be an older save.`,
+      );
     }
   }
 
-  // Integrate Phase 2 SaveSyncPlan review signals directly.
+  // Integrate Phase 2 SaveSyncPlan assessment (covers game/gen mismatch, trainer mismatch,
+  // save counter, playtime, badge drops, level drops, and conflicting signals).
   const { assessment, ambiguousMatches, missingPokemon } = syncPlan;
 
   if (
@@ -492,6 +332,17 @@ export function evaluateAutoSyncReview(
     }
   }
 
+  // Also check explicit `currentBadgesEarned` caller override if higher than `run.beatenTrainers`.
+  if (
+    currentBadgesEarned > 0 &&
+    parsed.badgeCount < currentBadgesEarned &&
+    !reasons.some((r) => r.includes("fewer badges"))
+  ) {
+    reasons.push(
+      `This save has ${parsed.badgeCount} badge(s), while your tracker records ${currentBadgesEarned} — it may be an older save.`,
+    );
+  }
+
   if (ambiguousMatches.length > 0) {
     reasons.push(
       `${ambiguousMatches.length} Pokémon match${ambiguousMatches.length === 1 ? "" : "es"} need confirmation.`,
@@ -507,20 +358,8 @@ export function evaluateAutoSyncReview(
   }
 
   // Also check if new Pokémon need manual custom location assignment.
-  const needsLocationReview = syncPlan.items.some((item) => item.kind === "added" && item.needsCustomLocation);
-  if (needsLocationReview) {
+  if (syncPlan.items.some((item) => item.kind === "added" && item.needsCustomLocation)) {
     reasons.push("New Pokémon found with an unrecognized met location — review before adding.");
-  }
-
-  // Also check if any existing caught non-dead Pokémon dropped in level (sign of possible older save).
-  const levelDrop = syncPlan.items.some((item) => {
-    if (item.kind !== "updated" || !item.previousRecord) return false;
-    const prevLv = item.previousRecord.level;
-    const nextLv = item.record.level;
-    return prevLv !== null && nextLv !== null && nextLv < prevLv;
-  });
-  if (levelDrop) {
-    reasons.push("One or more Pokémon have a lower level than your current tracker — this may be an older save.");
   }
 
   // Check if run has encounters and this save has zero Pokémon (suspicious empty/new save).
@@ -531,19 +370,11 @@ export function evaluateAutoSyncReview(
     reasons.push("This save has no Pokémon while your tracker already has caught encounters.");
   }
 
-  const hasTrackerChanges =
-    syncPlan.addedCount > 0 ||
-    syncPlan.updatedCount > 0 ||
-    syncPlan.badgesToMark.length > 0 ||
-    syncPlan.storyBossesToMark.length > 0 ||
-    ambiguousMatches.length > 0 ||
-    missingPokemon.length > 0;
-
   // Deduplicate reasons while preserving order.
   const uniqueReasons = Array.from(new Set(reasons));
   return {
     requiresReview: uniqueReasons.length > 0,
     reasons: uniqueReasons,
-    hasTrackerChanges,
+    hasTrackerChanges: planHasTrackerChanges(syncPlan),
   };
 }

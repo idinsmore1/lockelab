@@ -8,7 +8,8 @@ import { formatGrowthRate, formatMethodName, formatStatName, type DerivedDexInde
 import { buildEvolutionTree } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_LABELS } from "../data/stats";
-import { useSettingsStore } from "../state/settingsStore";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 
@@ -61,7 +62,8 @@ function MetaGrid({ items, colsClass, valueClass }: { items: Array<{ label: stri
 }
 
 function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEditPokemonSet }: PokemonViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
+  const isDesktop = useMediaQuery("(min-width: 640px)");
   const pokemon = bundle.pokemon[pokemonSlug];
   const [activeMoveTab, setActiveMoveTab] = useState<MoveTabKey>("level_up");
   const [selectedMoveKey, setSelectedMoveKey] = useState<string | null>(null);
@@ -214,76 +216,74 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
 
         {activeMoveRows.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">No moves in this learnset category for {bundle.meta.name}.</p>
+        ) : !isDesktop ? (
+          <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+            {activeMoveRows.map((row) => {
+              const { move, moveName } = row, isExpanded = expandedMobileMoveKey === row.key;
+              return (
+                <div key={`mobile-${row.key}`} className={isExpanded ? "bg-indigo-50/40" : ""}>
+                  <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedMobileMoveKey((p) => (p === row.key ? null : row.key))} className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {activeMoveTab === "level_up" && row.level !== null && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">Lv.{row.level}</span>}
+                        <span className="truncate text-sm font-semibold text-slate-900">{moveName}</span>
+                        {move && <TypeBadge type={move.type} size="xs" />}
+                        {move && <CategoryBadge category={move.category} />}
+                      </div>
+                      <div className="text-[11px] text-slate-500 tabular-nums">Pow {move?.power ?? "—"} · Acc {move?.accuracy != null ? `${move.accuracy}%` : "—"} · PP {move?.pp ?? "—"}</div>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isExpanded ? "rotate-180 text-indigo-600" : ""}`} />
+                  </button>
+                  {isExpanded && (
+                    <div className="space-y-2.5 border-t border-slate-200/70 bg-white/80 px-3 py-3 text-xs">
+                      {move ? (
+                        <>
+                          <p className="leading-relaxed text-slate-600">{move.short_effect || "No description available."}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span className="text-[11px] text-slate-500">Priority: <strong className="text-slate-700">{move.priority > 0 ? `+${move.priority}` : move.priority}</strong> · {learnMethodText(row)}</span>
+                            <button type="button" onClick={() => onOpenTab("move", row.moveSlug, move.name)} className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900">View all learners →</button>
+                          </div>
+                        </>
+                      ) : <p className="text-slate-500">Move details are unavailable in {bundle.meta.name}. ({learnMethodText(row)})</p>}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         ) : (
-          <>
-            <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 sm:hidden">
-              {activeMoveRows.map((row) => {
-                const { move, moveName } = row, isExpanded = expandedMobileMoveKey === row.key;
-                return (
-                  <div key={`mobile-${row.key}`} className={isExpanded ? "bg-indigo-50/40" : ""}>
-                    <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedMobileMoveKey((p) => (p === row.key ? null : row.key))} className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {activeMoveTab === "level_up" && row.level !== null && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">Lv.{row.level}</span>}
-                          <span className="truncate text-sm font-semibold text-slate-900">{moveName}</span>
-                          {move && <TypeBadge type={move.type} size="xs" />}
-                          {move && <CategoryBadge category={move.category} />}
-                        </div>
-                        <div className="text-[11px] text-slate-500 tabular-nums">Pow {move?.power ?? "—"} · Acc {move?.accuracy != null ? `${move.accuracy}%` : "—"} · PP {move?.pp ?? "—"}</div>
-                      </div>
-                      <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isExpanded ? "rotate-180 text-indigo-600" : ""}`} />
-                    </button>
-                    {isExpanded && (
-                      <div className="space-y-2.5 border-t border-slate-200/70 bg-white/80 px-3 py-3 text-xs">
-                        {move ? (
-                          <>
-                            <p className="leading-relaxed text-slate-600">{move.short_effect || "No description available."}</p>
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <span className="text-[11px] text-slate-500">Priority: <strong className="text-slate-700">{move.priority > 0 ? `+${move.priority}` : move.priority}</strong> · {learnMethodText(row)}</span>
-                              <button type="button" onClick={() => onOpenTab("move", row.moveSlug, move.name)} className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900">View all learners →</button>
-                            </div>
-                          </>
-                        ) : <p className="text-slate-500">Move details are unavailable in {bundle.meta.name}. ({learnMethodText(row)})</p>}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
+            <div className="max-h-[460px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 lg:col-span-2">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="sticky top-0 z-10 border-b border-slate-200 bg-white text-xs font-medium text-slate-500">
+                  <tr>{activeMoveTab === "level_up" && <th className="w-12 px-3 py-2.5 font-medium">Lv.</th>}<th className="px-3 py-2.5 font-medium">Move</th><th className="px-3 py-2.5 font-medium">Type</th><th className="px-3 py-2.5 font-medium">Category</th><th className="px-3 py-2.5 text-left font-medium">Power</th><th className="px-3 py-2.5 text-left font-medium">Acc.</th><th className="px-3 py-2.5 text-right font-medium">PP</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {activeMoveRows.map((row) => (
+                    <tr key={row.key} onClick={() => setSelectedMoveKey(row.key)} className={`cursor-pointer transition-colors ${selectedRow?.key === row.key ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}>
+                      {activeMoveTab === "level_up" && <td className="px-3 py-2.5 text-slate-600 tabular-nums">{row.level}</td>}
+                      <td className="px-3 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); setSelectedMoveKey(row.key); onOpenTab("move", row.moveSlug, row.moveName); }} className="cursor-pointer text-left font-semibold text-slate-900 hover:text-indigo-700">{row.moveName}</button></td>
+                      <td className={cell}>{row.move ? <TypeBadge type={row.move.type} size="xs" /> : <span className="text-xs text-slate-400">—</span>}</td>
+                      <td className={cell}>{row.move ? <CategoryBadge category={row.move.category} /> : <span className="text-xs text-slate-400">—</span>}</td>
+                      <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.power ?? "—"}</td>
+                      <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.accuracy ?? "—"}</td>
+                      <td className={`${cell} text-right text-slate-800 tabular-nums`}>{row.move?.pp ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            <div className="hidden grid-cols-1 items-start gap-5 sm:grid lg:grid-cols-3">
-              <div className="max-h-[460px] overflow-x-auto overflow-y-auto rounded-lg border border-slate-200 lg:col-span-2">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-white text-xs font-medium text-slate-500">
-                    <tr>{activeMoveTab === "level_up" && <th className="w-12 px-3 py-2.5 font-medium">Lv.</th>}<th className="px-3 py-2.5 font-medium">Move</th><th className="px-3 py-2.5 font-medium">Type</th><th className="px-3 py-2.5 font-medium">Category</th><th className="px-3 py-2.5 text-left font-medium">Power</th><th className="px-3 py-2.5 text-left font-medium">Acc.</th><th className="px-3 py-2.5 text-right font-medium">PP</th></tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {activeMoveRows.map((row) => (
-                      <tr key={row.key} onClick={() => setSelectedMoveKey(row.key)} className={`cursor-pointer transition-colors ${selectedRow?.key === row.key ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}>
-                        {activeMoveTab === "level_up" && <td className="px-3 py-2.5 text-slate-600 tabular-nums">{row.level}</td>}
-                        <td className="px-3 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); setSelectedMoveKey(row.key); onOpenTab("move", row.moveSlug, row.moveName); }} className="cursor-pointer text-left font-semibold text-slate-900 hover:text-indigo-700">{row.moveName}</button></td>
-                        <td className={cell}>{row.move ? <TypeBadge type={row.move.type} size="xs" /> : <span className="text-xs text-slate-400">—</span>}</td>
-                        <td className={cell}>{row.move ? <CategoryBadge category={row.move.category} /> : <span className="text-xs text-slate-400">—</span>}</td>
-                        <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.power ?? "—"}</td>
-                        <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.accuracy ?? "—"}</td>
-                        <td className={`${cell} text-right text-slate-800 tabular-nums`}>{row.move?.pp ?? "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="order-first lg:sticky lg:top-[6.75rem] lg:order-last lg:col-span-1">
-                {selectedRow && selectedMove ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                    <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{selectedMove.short_effect || "No description available."}</p>
-                    <div className="mt-4 border-t border-slate-200/80 pt-3.5"><MetaGrid items={moveMeta} colsClass="grid-cols-2 gap-x-4 gap-y-3" valueClass="text-sm" /></div>
-                    <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900">View all learners →</button></div>
-                  </div>
-                ) : <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Select a move from the table to inspect its details.</div>}
-              </div>
+            <div className="order-first lg:sticky lg:top-[6.75rem] lg:order-last lg:col-span-1">
+              {selectedRow && selectedMove ? (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{selectedMove.short_effect || "No description available."}</p>
+                  <div className="mt-4 border-t border-slate-200/80 pt-3.5"><MetaGrid items={moveMeta} colsClass="grid-cols-2 gap-x-4 gap-y-3" valueClass="text-sm" /></div>
+                  <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900">View all learners →</button></div>
+                </div>
+              ) : <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Select a move from the table to inspect its details.</div>}
             </div>
-          </>
+          </div>
         )}
       </Card>
     </div>

@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
-import { ChevronDown, ChevronRight, FolderSearch, HelpCircle, Info, X } from "lucide-react";
+import { useEffect, useId, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, FileUp, FolderSearch, HelpCircle, Info, RefreshCw, Upload, X } from "lucide-react";
 import {
   FALLBACK_EMULATOR_ID,
   GUIDE_OS_OPTIONS,
@@ -269,6 +269,83 @@ export function SaveFileGuide({
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+export interface SaveFileDropzoneProps {
+  game: SaveFileGuideGame;
+  isBusy: boolean;
+  title: ReactNode;
+  description: ReactNode;
+  chooseLabel: string;
+  onChooseFile: () => void;
+  onDropFile: (dataTransfer: DataTransfer) => void;
+  beforeChooseAction?: ReactNode;
+  afterGuideAction?: ReactNode;
+  footnote?: ReactNode;
+  paddingClass?: string;
+}
+
+export function SaveFileDropzone({
+  game,
+  isBusy,
+  title,
+  description,
+  chooseLabel,
+  onChooseFile,
+  onDropFile,
+  beforeChooseAction,
+  afterGuideAction,
+  footnote,
+  paddingClass = "py-10",
+}: SaveFileDropzoneProps): ReactElement {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    setIsDragging(false);
+    onDropFile(e.dataTransfer);
+  };
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={() => setIsDragging(false)}
+      onDrop={handleDrop}
+      className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 ${paddingClass} text-center transition ${
+        isDragging
+          ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)]"
+          : "border-slate-300 bg-slate-50/70 hover:border-slate-400"
+      }`}
+    >
+      <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ce-accent-soft)] text-[var(--ce-accent)]">
+        {isBusy ? (
+          <RefreshCw className="h-6 w-6 animate-spin" aria-hidden="true" />
+        ) : (
+          <FileUp className="h-6 w-6" aria-hidden="true" />
+        )}
+      </div>
+      {title}
+      {description}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        {beforeChooseAction}
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={onChooseFile}
+          className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
+        >
+          <Upload className="h-4 w-4" aria-hidden="true" />
+          <span>{chooseLabel}</span>
+        </button>
+        <SaveFileGuide game={game} />
+        {afterGuideAction}
+      </div>
+      {footnote}
     </div>
   );
 }

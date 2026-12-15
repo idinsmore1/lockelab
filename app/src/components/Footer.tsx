@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactElement } from "react";
+import { memo, type MouseEvent, type ReactElement } from "react";
 import { GITHUB_REPO_URL, KOFI_URL } from "../data/feedback";
 import type { LegalSection } from "./LegalModal";
 
@@ -22,7 +22,7 @@ function GitHubIcon(): ReactElement {
   );
 }
 
-export function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
+export const Footer = memo(function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
   return (
     <footer
       className={
@@ -66,7 +66,7 @@ export function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
       </div>
     </footer>
   );
-}
+});
 
 export function LegalLinks({ onOpenLegal }: { onOpenLegal?: (section: LegalSection) => void }): ReactElement {
   const handleLegalClick = (section: LegalSection) => (event: MouseEvent<HTMLAnchorElement>): void => {

@@ -1,3 +1,4 @@
+import { defineLazy } from "./format";
 import type {
   BaseStats, EncounterEntry, GameBundle, GameBundleV2, GameCatalog, Learnset,
   MoveCategory, PokemonEntry, StatSpread, StatTuple6, V2EncTuple,
@@ -64,14 +65,7 @@ export function decodeGameBundle(raw: unknown): GameBundle {
         ? p.evo.map((e) => ({ to_species: e[0], trigger: e[1], min_level: e[2] ?? null, item: e[3] ?? null, condition_text: e[4] ?? null }))
         : EMPTY_ARR,
     } as PokemonEntry;
-    Object.defineProperty(entry, "learnset", {
-      enumerable: true, configurable: true,
-      get() {
-        const value = decodeLearnset(mIds, p.lu, p.tm, p.tu, p.eg);
-        Object.defineProperty(this, "learnset", { value, enumerable: true, configurable: true, writable: true });
-        return value;
-      },
-    });
+    defineLazy(entry, "learnset", () => decodeLearnset(mIds, p.lu, p.tm, p.tu, p.eg));
     return entry;
   });
 

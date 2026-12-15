@@ -1,14 +1,14 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
-import { Dna, Flag, Pencil, Plus, Skull, SlidersHorizontal, Trophy, X } from "lucide-react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
+import { Dna, Pencil, Plus, Skull, SlidersHorizontal, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
+import { RunCompletionBanner } from "../components/RunCompletionBanner";
 import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
-import {
-  hasDefeatedChampion, type DerivedDexIndex,
-} from "../data/dex";
+import { type DerivedDexIndex } from "../data/dex";
 import { getNextEvolutions } from "../data/evolutions";
 import { normalizeSlug } from "../data/format";
-import { useRunStore } from "../state/runStore";
-import { useSettingsStore } from "../state/settingsStore";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useRunActions } from "../state/runStore";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
@@ -75,6 +75,19 @@ function clampColWidths(raw: Partial<EncounterColWidths> | null | undefined): En
   const encounter = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - location - MIN_STATUS_PCT, enc));
   return { location: Math.round(location * 10) / 10, encounter: Math.round(encounter * 10) / 10 };
 }
+
+function persistColWidths(widths: EncounterColWidths): void {
+  try {
+    window.localStorage.setItem(COL_WIDTHS_STORAGE_KEY, JSON.stringify(widths));
+  } catch {
+    // ignore storage write errors
+  }
+}
+
+const MOBILE_CARD_CV_STYLE: CSSProperties = {
+  contentVisibility: "auto",
+  containIntrinsicSize: "auto 72px",
+};
 
 function loadColWidths(): EncounterColWidths {
   try {
@@ -261,7 +274,7 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
   );
 }
 
-function EncounterRow({ view, variant, isCompact, callbacks }: { view: EncounterRowView; variant: "mobile" | "desktop"; isCompact: boolean; callbacks: EncounterRowCallbacks }): ReactElement {
+const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, callbacks, deferPaint = false }: { view: EncounterRowView; variant: "mobile" | "desktop"; isCompact: boolean; callbacks: EncounterRowCallbacks; deferPaint?: boolean }): ReactElement {
   const { row, record, pokemon, canEvolve, speciesDisplay, trimmedNickname } = view;
   const isMobile = variant === "mobile";
   const actions = record && <EncounterRowActions locationId={row.locationId} record={record} canEvolve={canEvolve} callbacks={callbacks} isMobile={isMobile} />;
@@ -269,7 +282,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
   if (isMobile) {
     if (!record) {
       return (
-        <div className="flex items-center justify-between gap-2.5 py-2.5">
+        <div style={deferPaint ? MOBILE_CARD_CV_STYLE : undefined} className="flex items-center justify-between gap-2.5 py-2.5">
           <div className="min-w-0 flex-1"><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile /></div>
           <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" onClick={() => callbacks.onOpenEncounterModal(row.locationId)} className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 active:scale-95">Log</button>
@@ -286,7 +299,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
           : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
             : (["slate", "font-medium", `Box${lv}`] as const);
     return (
-      <div className="space-y-2 py-3">
+      <div style={deferPaint ? MOBILE_CARD_CV_STYLE : undefined} className="space-y-2 py-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1"><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile /></div>
           <StatusPill tone={tone} size="xs" className={`shrink-0 ${cls}`}>{text}</StatusPill>
@@ -337,7 +350,7 @@ function EncounterRow({ view, variant, isCompact, callbacks }: { view: Encounter
       </td>
     </tr>
   );
-}
+});
 
 function AddLocationPanel({
   bundle, encounterRows, customLocations, onAddCustomLocation, onOpenEncounterModal, onClose,
@@ -424,8 +437,9 @@ function RunViewImpl({
   bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
 }: RunViewProps): ReactElement {
-  const { evolveEncounter, upsertEncounter } = useRunStore();
-  const { isCompact } = useSettingsStore();
+  const { evolveEncounter, upsertEncounter } = useRunActions();
+  const isCompact = useIsCompact();
+  const isDesktop = useMediaQuery("(min-width: 640px)");
 
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
   const [locationSearch, setLocationSearch] = useState("");
@@ -435,15 +449,11 @@ function RunViewImpl({
   const [colWidths, setColWidths] = useState<EncounterColWidths>(loadColWidths);
   const [resizingCol, setResizingCol] = useState<"location" | "encounter" | null>(null);
   const tableRef = useRef<HTMLTableElement | null>(null);
+  const locationColRef = useRef<HTMLTableColElement | null>(null);
+  const encounterColRef = useRef<HTMLTableColElement | null>(null);
+  const colWidthsRef = useRef<EncounterColWidths>(colWidths);
+  colWidthsRef.current = colWidths;
   const dragCleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(COL_WIDTHS_STORAGE_KEY, JSON.stringify(colWidths));
-    } catch {
-      // ignore storage write errors
-    }
-  }, [colWidths]);
 
   useEffect(() => () => { dragCleanupRef.current?.(); }, []);
 
@@ -453,23 +463,38 @@ function RunViewImpl({
     if (tableWidth <= 0) return;
 
     const startX = e.clientX;
-    const startWidths = colWidths;
+    const startWidths = colWidthsRef.current;
+    let latestWidths = startWidths;
+    let rafId: number | null = null;
     setResizingCol(col);
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
+
+    const applyDomWidths = () => {
+      rafId = null;
+      if (locationColRef.current) locationColRef.current.style.width = `${latestWidths.location}%`;
+      if (encounterColRef.current) encounterColRef.current.style.width = `${latestWidths.encounter}%`;
+    };
 
     const onMove = (ev: PointerEvent) => {
       const deltaPct = ((ev.clientX - startX) / tableWidth) * 100;
       if (col === "location") {
         const nextLoc = Math.max(MIN_LOCATION_PCT, Math.min(100 - startWidths.encounter - MIN_STATUS_PCT, startWidths.location + deltaPct));
-        setColWidths({ location: Math.round(nextLoc * 10) / 10, encounter: startWidths.encounter });
+        latestWidths = { location: Math.round(nextLoc * 10) / 10, encounter: startWidths.encounter };
       } else {
         const nextEnc = Math.max(MIN_ENCOUNTER_PCT, Math.min(100 - startWidths.location - MIN_STATUS_PCT, startWidths.encounter + deltaPct));
-        setColWidths({ location: startWidths.location, encounter: Math.round(nextEnc * 10) / 10 });
+        latestWidths = { location: startWidths.location, encounter: Math.round(nextEnc * 10) / 10 };
+      }
+      if (rafId === null) {
+        rafId = typeof requestAnimationFrame === "function" ? requestAnimationFrame(applyDomWidths) : (applyDomWidths(), null);
       }
     };
 
     const cleanup = () => {
+      if (rafId !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", cleanup);
       window.removeEventListener("pointercancel", cleanup);
@@ -477,6 +502,9 @@ function RunViewImpl({
       document.body.style.userSelect = "";
       setResizingCol(null);
       dragCleanupRef.current = null;
+      colWidthsRef.current = latestWidths;
+      setColWidths(latestWidths);
+      persistColWidths(latestWidths);
     };
 
     dragCleanupRef.current?.();
@@ -484,18 +512,28 @@ function RunViewImpl({
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", cleanup);
     window.addEventListener("pointercancel", cleanup);
-  }, [colWidths]);
+  }, []);
 
   const handleColResizeKeyDown = useCallback((col: "location" | "encounter", e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Home") {
       e.preventDefault();
       setColWidths(DEFAULT_COL_WIDTHS);
+      persistColWidths(DEFAULT_COL_WIDTHS);
       return;
     }
     const step = e.key === "ArrowLeft" ? -2 : e.key === "ArrowRight" ? 2 : 0;
     if (!step) return;
     e.preventDefault();
-    setColWidths((prev) => clampColWidths({ ...prev, [col]: prev[col] + step }));
+    setColWidths((prev) => {
+      const next = clampColWidths({ ...prev, [col]: prev[col] + step });
+      persistColWidths(next);
+      return next;
+    });
+  }, []);
+
+  const handleResetColWidths = useCallback(() => {
+    setColWidths(DEFAULT_COL_WIDTHS);
+    persistColWidths(DEFAULT_COL_WIDTHS);
   }, []);
 
   useEffect(() => {
@@ -544,24 +582,27 @@ function RunViewImpl({
     return rows;
   }, [bundle.locations, customLocations, dexIndex.storyLocations, run.encounters]);
 
+  const encounterRowViews = useMemo<EncounterRowView[]>(() => {
+    return encounterRows.map((row) => {
+      const record = row.record;
+      const pokemon = record?.pokemonSlug != null ? bundle.pokemon[record.pokemonSlug] : undefined;
+      const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.status !== "released" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
+      return { row, record, pokemon, canEvolve, speciesDisplay: pokemon?.display_name ?? record?.pokemonSlug ?? "", trimmedNickname: record?.nickname.trim() ?? "" };
+    });
+  }, [bundle, encounterRows]);
+
   const displayedRowViews = useMemo<EncounterRowView[]>(() => {
     const query = locationSearch.trim().toLowerCase();
-    return encounterRows
-      .filter((row) => {
-        if (encounterFilter === "open" && row.record) return false;
-        if (!query || row.locationName.toLowerCase().includes(query)) return true;
-        const r = row.record;
-        if (!r) return false;
-        if (r.nickname.trim().toLowerCase().includes(query)) return true;
-        return r.pokemonSlug ? (bundle.pokemon[r.pokemonSlug]?.display_name ?? r.pokemonSlug).toLowerCase().includes(query) : false;
-      })
-      .map((row) => {
-        const record = row.record;
-        const pokemon = record?.pokemonSlug != null ? bundle.pokemon[record.pokemonSlug] : undefined;
-        const canEvolve = record?.outcome === "caught" && record.status !== "dead" && record.status !== "released" && record.pokemonSlug != null && getNextEvolutions(bundle, record.pokemonSlug).length > 0;
-        return { row, record, pokemon, canEvolve, speciesDisplay: pokemon?.display_name ?? record?.pokemonSlug ?? "", trimmedNickname: record?.nickname.trim() ?? "" };
-      });
-  }, [bundle.pokemon, encounterFilter, encounterRows, locationSearch]);
+    if (encounterFilter === "story" && !query) return encounterRowViews;
+    return encounterRowViews.filter((view) => {
+      const { row, record, speciesDisplay, trimmedNickname } = view;
+      if (encounterFilter === "open" && record) return false;
+      if (!query || row.locationName.toLowerCase().includes(query)) return true;
+      if (!record) return false;
+      if (trimmedNickname.toLowerCase().includes(query)) return true;
+      return speciesDisplay ? speciesDisplay.toLowerCase().includes(query) : false;
+    });
+  }, [encounterFilter, encounterRowViews, locationSearch]);
 
   const evolveTarget = useMemo(() => {
     if (!evolveLocationId) return null;
@@ -573,59 +614,22 @@ function RunViewImpl({
       : null;
   }, [bundle, evolveLocationId, run.encounters]);
 
-  const rowCallbacks: EncounterRowCallbacks = {
+  const rowCallbacks = useMemo<EncounterRowCallbacks>(() => ({
     onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
     onOpenEvolveModal: setEvolveLocationId, onOpenSetModal: setSetModalLocationId,
-  };
+  }), [onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus]);
   const emptyMessage = locationSearch.trim() ? `No encounters matching "${locationSearch.trim()}".` : "All story encounters have been logged.";
-  const hofAction = run.hallOfFame && onOpenHallOfFame
-    ? { label: "Open Hall of Fame", onClick: onOpenHallOfFame }
-    : onOpenHallOfFameModal ? { label: "Record Hall of Fame", onClick: onOpenHallOfFameModal } : null;
+  const deferMobileCardPaint = displayedRowViews.length > 40;
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
-      {run.endedRun ? (
-        <section className={`flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between ${run.endedRun.outcome === "whiteout" ? "border-rose-200/90 bg-rose-50/50" : "border-slate-300/90 bg-slate-100/70"}`}>
-          <div className="flex min-w-0 items-center gap-3">
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${run.endedRun.outcome === "whiteout" ? "border-rose-300/80 bg-rose-100 text-rose-700" : "border-slate-300 bg-slate-200/80 text-slate-700"}`}>
-              {run.endedRun.outcome === "whiteout" ? <Skull className="h-4 w-4" aria-hidden="true" /> : <Flag className="h-4 w-4" aria-hidden="true" />}
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-slate-900">
-                {run.endedRun.outcome === "whiteout"
-                  ? `Run Ended — Whiteout${run.endedRun.trainerName ? ` vs. ${run.endedRun.trainerName}` : ""}`
-                  : "Run Archived — Abandoned"}
-              </div>
-              <p className="truncate text-[11px] text-slate-600">
-                View your full run summary, export stats, or start your next attempt.
-              </p>
-            </div>
-          </div>
-          {onOpenHallOfFame && (
-            <button type="button" onClick={onOpenHallOfFame} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
-              {run.endedRun.outcome === "whiteout" ? <Skull className="h-3.5 w-3.5" aria-hidden="true" /> : <Flag className="h-3.5 w-3.5" aria-hidden="true" />}
-              <span>Open Run Summary</span>
-            </button>
-          )}
-        </section>
-      ) : hasDefeatedChampion(bundle, dexIndex, run) && (
-        <section className="flex flex-col gap-3 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-indigo-50/35 to-emerald-50/35 px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-600"><Trophy className="h-4 w-4" aria-hidden="true" /></div>
-            <div className="min-w-0">
-              <div className="text-xs font-extrabold text-slate-900">{run.hallOfFame ? "Champion Run Cleared — Hall of Fame Ready" : "Champion Defeated!"}</div>
-              <p className="truncate text-[11px] text-slate-600">
-                {run.hallOfFame ? `${run.hallOfFame.team.length} Hall of Fame Pokémon recorded · Export your winning run for stats anytime.` : "Record your Final Gauntlet team and export your winning run."}
-              </p>
-            </div>
-          </div>
-          {hofAction && (
-            <button type="button" onClick={hofAction.onClick} className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}>
-              <Trophy className="h-3.5 w-3.5" aria-hidden="true" /><span>{hofAction.label}</span>
-            </button>
-          )}
-        </section>
-      )}
+      <RunCompletionBanner
+        bundle={bundle}
+        dexIndex={dexIndex}
+        run={run}
+        onOpenHallOfFame={onOpenHallOfFame}
+        onOpenHallOfFameModal={onOpenHallOfFameModal}
+      />
 
       <Card compact={isCompact}>
         <div className={`flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
@@ -654,66 +658,68 @@ function RunViewImpl({
             />
           )}
 
-          <div className="divide-y divide-slate-100 sm:hidden">
-            {displayedRowViews.length === 0 ? <div className="py-8 text-center text-sm text-slate-500">{emptyMessage}</div>
-              : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} callbacks={rowCallbacks} />)}
-          </div>
-
-          <div className="hidden overflow-hidden sm:block">
-            <table ref={tableRef} className="w-full table-fixed border-collapse text-left text-sm">
-              <colgroup>
-                <col style={{ width: `${colWidths.location}%` }} />
-                <col style={{ width: `${colWidths.encounter}%` }} />
-                <col />
-              </colgroup>
-              <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="relative py-2.5 pr-4 font-medium select-none">
-                    <span className="block truncate">Location</span>
-                    <div
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label="Resize Location column"
-                      aria-valuenow={Math.round(colWidths.location)}
-                      tabIndex={0}
-                      title="Drag to resize · Double-click to reset"
-                      onPointerDown={(e) => handleStartColResize("location", e)}
-                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
-                      onKeyDown={(e) => handleColResizeKeyDown("location", e)}
-                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                    >
-                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
-                    </div>
-                  </th>
-                  <th className="relative py-2.5 pr-4 font-medium select-none">
-                    <span className="block truncate">Encounter</span>
-                    <div
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label="Resize Encounter column"
-                      aria-valuenow={Math.round(colWidths.encounter)}
-                      tabIndex={0}
-                      title="Drag to resize · Double-click to reset"
-                      onPointerDown={(e) => handleStartColResize("encounter", e)}
-                      onDoubleClick={() => setColWidths(DEFAULT_COL_WIDTHS)}
-                      onKeyDown={(e) => handleColResizeKeyDown("encounter", e)}
-                      className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                    >
-                      <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
-                    </div>
-                  </th>
-                  <th className="py-2.5 font-medium select-none"><span className="block truncate">Status</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {displayedRowViews.length === 0 ? (
-                  <tr><td colSpan={3} className="py-8 text-center text-sm text-slate-500">{emptyMessage}</td></tr>
-                ) : displayedRowViews.map((v) => (
-                  <EncounterRow key={v.row.locationId} view={v} variant="desktop" isCompact={isCompact} callbacks={rowCallbacks} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {!isDesktop ? (
+            <div className="divide-y divide-slate-100">
+              {displayedRowViews.length === 0 ? <div className="py-8 text-center text-sm text-slate-500">{emptyMessage}</div>
+                : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} callbacks={rowCallbacks} deferPaint={deferMobileCardPaint} />)}
+            </div>
+          ) : (
+            <div className="overflow-hidden">
+              <table ref={tableRef} className="w-full table-fixed border-collapse text-left text-sm">
+                <colgroup>
+                  <col ref={locationColRef} style={{ width: `${colWidths.location}%` }} />
+                  <col ref={encounterColRef} style={{ width: `${colWidths.encounter}%` }} />
+                  <col />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                    <th className="relative py-2.5 pr-4 font-medium select-none">
+                      <span className="block truncate">Location</span>
+                      <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label="Resize Location column"
+                        aria-valuenow={Math.round(colWidths.location)}
+                        tabIndex={0}
+                        title="Drag to resize · Double-click to reset"
+                        onPointerDown={(e) => handleStartColResize("location", e)}
+                        onDoubleClick={handleResetColWidths}
+                        onKeyDown={(e) => handleColResizeKeyDown("location", e)}
+                        className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                      </div>
+                    </th>
+                    <th className="relative py-2.5 pr-4 font-medium select-none">
+                      <span className="block truncate">Encounter</span>
+                      <div
+                        role="separator"
+                        aria-orientation="vertical"
+                        aria-label="Resize Encounter column"
+                        aria-valuenow={Math.round(colWidths.encounter)}
+                        tabIndex={0}
+                        title="Drag to resize · Double-click to reset"
+                        onPointerDown={(e) => handleStartColResize("encounter", e)}
+                        onDoubleClick={handleResetColWidths}
+                        onKeyDown={(e) => handleColResizeKeyDown("encounter", e)}
+                        className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      >
+                        <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
+                      </div>
+                    </th>
+                    <th className="py-2.5 font-medium select-none"><span className="block truncate">Status</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {displayedRowViews.length === 0 ? (
+                    <tr><td colSpan={3} className="py-8 text-center text-sm text-slate-500">{emptyMessage}</td></tr>
+                  ) : displayedRowViews.map((v) => (
+                    <EncounterRow key={v.row.locationId} view={v} variant="desktop" isCompact={isCompact} callbacks={rowCallbacks} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
       </Card>
 
       {(evolveTarget || (setModalLocationId && run.encounters[setModalLocationId])) && (

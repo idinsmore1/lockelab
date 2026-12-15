@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { computeSha256Hex, toExactArrayBuffer } from "../data/save/hash";
+import { computeSha256Hex, toArrayBuffer } from "../data/save/hash";
 import {
-  evaluateAutoSyncReview,
   loadMonitorPref,
-  readStableSaveFile,
   rememberLinkedSave,
   resolveGraveBoxIndex,
   saveMonitorPref,
+  type SaveMonitorPref,
   type SaveMonitorStatus,
-} from "../data/save/monitor";
+} from "../data/save/monitorPrefs";
 import { saveLifecycleStore, type SaveLifecycleStore } from "../data/save/lifecycle";
 import { createSaveTabCoordinator, type SaveTabCoordinator } from "../data/save/tabCoordinator";
 import type { ParsedSaveFile } from "../data/save/types";
@@ -118,27 +117,33 @@ export function useSaveMonitor({
   lifecycleStore = saveLifecycleStore,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
 }: UseSaveMonitorParams): UseSaveMonitorResult {
-  const initialPref = loadMonitorPref(run.id);
-  const [enabled, setEnabledState] = useState<boolean>(initialPref.enabled);
+  const initialPrefRef = useRef<SaveMonitorPref | null>(null);
+  if (initialPrefRef.current === null) {
+    initialPrefRef.current = loadMonitorPref(run.id);
+  }
+  const [enabled, setEnabledState] = useState<boolean>(() => initialPrefRef.current!.enabled);
   const [lastLinkedFileName, setLastLinkedFileName] = useState<string | null>(
-    initialPref.lastLinkedFileName,
+    () => initialPrefRef.current!.lastLinkedFileName,
   );
-  const [pausedAfterActiveDownload, setPausedAfterActiveDownload] = useState<boolean>(
-    Boolean(initialPref.pausedAfterActiveDownload),
+  const [pausedAfterActiveDownload, setPausedAfterActiveDownload] = useState<boolean>(() =>
+    Boolean(initialPrefRef.current!.pausedAfterActiveDownload),
   );
   const [isReading, setIsReading] = useState(false);
   const [otherTabSyncing, setOtherTabSyncing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [permissionLostMessage, setPermissionLostMessage] = useState<string | null>(null);
   const [fileMissingMessage, setFileMissingMessage] = useState<string | null>(null);
-  const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null);
+  const lastCheckedAtRef = useRef<number | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [pendingCandidate, setPendingCandidate] = useState<PendingMonitorCandidate | null>(null);
 
   const coordinatorRef = useRef<SaveTabCoordinator | null>(null);
-  if (!coordinatorRef.current) {
-    coordinatorRef.current = createSaveTabCoordinator();
-  }
+  const ensureCoordinator = useCallback((): SaveTabCoordinator => {
+    if (!coordinatorRef.current) {
+      coordinatorRef.current = createSaveTabCoordinator();
+    }
+    return coordinatorRef.current;
+  }, []);
 
   const checkEpochRef = useRef(0);
   const inFlightRef = useRef(false);
@@ -175,10 +180,10 @@ export function useSaveMonitor({
 
   // Dispose coordinator on unmount
   useEffect(() => {
-    const coord = coordinatorRef.current;
     return () => {
       checkEpochRef.current += 1;
-      coord?.dispose();
+      coordinatorRef.current?.dispose();
+      coordinatorRef.current = null;
     };
   }, []);
 
@@ -210,10 +215,10 @@ export function useSaveMonitor({
     setEnabledState(pref.enabled);
   }, [canUseNativePicker, linkedHandle, linkedFileName, run.id]);
 
-  // Subscribe to cross-tab save events for this run.
+  // Subscribe to cross-tab save events for this run (skipped on mobile/unsupported browsers until needed).
   useEffect(() => {
-    const coord = coordinatorRef.current;
-    if (!coord) return;
+    if (!canUseNativePicker) return;
+    const coord = ensureCoordinator();
     return coord.subscribe((ev) => {
       if (ev.runId !== latestRef.current.run.id) return;
       if (ev.type === "accepted") {
@@ -230,7 +235,7 @@ export function useSaveMonitor({
         setOtherTabSyncing(false);
       }
     });
-  }, [lifecycleStore]);
+  }, [canUseNativePicker, ensureCoordinator, lifecycleStore]);
 
   // Keep cross-tab review claim alive while a pending candidate is waiting on the player.
   useEffect(() => {
@@ -293,7 +298,7 @@ export function useSaveMonitor({
         fingerprint: {hash: candidate.sha256, fileName: candidate.fileName, byteLength: candidate.bytes.byteLength},
       });
 
-      const evaluation = evaluateAutoSyncReview(
+      const evaluation = mod.evaluateAutoSyncReview(
         candidate.parsed,
         syncPlan,
         activeBundle,
@@ -401,8 +406,8 @@ export function useSaveMonitor({
         (!handleOverride && latestRef.current.linkedHandle !== handle) ||
         (!manualTrigger && !latestRef.current.enabled);
 
-      setIsReading(true);
       if (manualTrigger) {
+        setIsReading(true);
         lifecycleStore.clearDismissedCandidates(runId);
         setErrorMessage(null);
       }
@@ -418,7 +423,7 @@ export function useSaveMonitor({
         const mod = (saveModRef.current ??= await import("../data/save"));
         if (isStale()) return;
 
-        const res = await readStableSaveFile({
+        const res = await mod.readStableSaveFile({
           handle,
           lastAcceptedSha256: manualTrigger ? null : lastAcceptedSha256,
           isEditorHandled: (sha) => !manualTrigger && lifecycleStore.isEditorHandled(runId, sha),
@@ -428,7 +433,7 @@ export function useSaveMonitor({
         });
 
         if (isStale() || res.kind === "aborted") return;
-        setLastCheckedAt(Date.now());
+        lastCheckedAtRef.current = Date.now();
 
         if (res.kind === "unchanged" || res.kind === "editor-handled" || res.kind === "dismissed") {
           setErrorMessage(null);
@@ -505,7 +510,9 @@ export function useSaveMonitor({
         });
       } finally {
         inFlightRef.current = false;
-        setIsReading(false);
+        if (manualTrigger) {
+          setIsReading(false);
+        }
         if (recheckQueuedRef.current) {
           recheckQueuedRef.current = false;
           if (!isStale()) {
@@ -633,7 +640,7 @@ export function useSaveMonitor({
       const bytes = new Uint8Array(await picked.file.arrayBuffer());
       const sha256 = await computeSha256Hex(bytes);
       if (stale()) return "cancelled";
-      const parsed = mod.parseSaveBuffer(toExactArrayBuffer(bytes), picked.fileName);
+      const parsed = mod.parseSaveBuffer(toArrayBuffer(bytes), picked.fileName);
       const current = lifecycleStore.getAcceptedSave(run.id);
       const matches = (current?.sha256 ?? run.lastSave?.hash) === sha256 &&
         (!run.lastSave || run.lastSave.hash === sha256);
@@ -812,7 +819,7 @@ export function useSaveMonitor({
     status,
     statusDetail,
     lastLinkedFileName,
-    lastCheckedAt,
+    lastCheckedAt: lastCheckedAtRef.current,
     lastSyncedAt,
     pendingCandidate,
     pausedAfterActiveDownload,

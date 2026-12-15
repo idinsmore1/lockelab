@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, RotateCcw, SlidersHorizontal, X, Zap } from "lucide-react";
-import type { CalcFieldState, CalcSideField, CalcTerrain, CalcWeather } from "../data/calc";
+import type { CalcFieldState, CalcSideField, CalcTerrain, CalcWeather } from "../data/calcState";
 import { SegmentedControl } from "./ui";
 
 type Side = "player" | "opponent";

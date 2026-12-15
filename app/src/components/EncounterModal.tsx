@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { Search, Trash2 } from "lucide-react";
-import { findDupeEncounter, getLocationDisplayName, getLocationEncounterAreas, type DerivedDexIndex } from "../data/dex";
+import { getLocationDisplayName, getLocationEncounterAreas, type DerivedDexIndex } from "../data/dex";
 import { getPokemonSpriteUrls } from "../data/sprites";
-import { useEscapeKey } from "../hooks/useEscapeKey";
-import { countPartyMembers, normalizeFieldLocks } from "../state/runStore";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
+import { normalizeFieldLocks } from "../state/runStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID, type EncounterFieldLocks, type EncounterOutcome, type EncounterRecord, type LockableEncounterField, type PokemonStatus, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
-import { FieldLockButton, SegmentedControl, type SegmentedOption } from "./ui";
+import { FieldLockButton, PokemonChip, SegmentedControl, type SegmentedOption } from "./ui";
 
 export interface EncounterModalProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; locationId: string;
@@ -51,8 +51,18 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
   const location = locationId === STARTER_LOCATION_ID ? (bundle.locations[BUNDLE_STARTER_LOCATION_ID] ?? null) : (bundle.locations[locationId] ?? null);
   const locationName = getLocationDisplayName(bundle, run, locationId);
 
-  const otherEncounters = useMemo(() => Object.fromEntries(Object.entries(run.encounters).filter(([id]) => id !== locationId)), [run.encounters, locationId]);
-  const otherPartyCount = useMemo(() => countPartyMembers(otherEncounters), [otherEncounters]);
+  const { caughtFamilyRoots, otherPartyCount } = useMemo(() => {
+    const roots = new Map<string, EncounterRecord>();
+    let party = 0;
+    for (const [id, rec] of Object.entries(run.encounters)) {
+      if (id === locationId || rec.outcome !== "caught") continue;
+      if (rec.status === "party") party += 1;
+      if (!rec.pokemonSlug) continue;
+      const root = dexIndex.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug;
+      if (!roots.has(root)) roots.set(root, rec);
+    }
+    return { caughtFamilyRoots: roots, otherPartyCount: party };
+  }, [dexIndex, run.encounters, locationId]);
 
   const [outcome, setOutcome] = useState<EncounterOutcome>(existing?.outcome ?? "caught");
   const [pokemonSlug, setPokemonSlug] = useState<string | null>(existing?.pokemonSlug ?? null);
@@ -82,13 +92,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
     setLocks((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
   };
 
-  useEscapeKey(dropdownOpen, () => setDropdownOpen(false));
-  useEffect(() => {
-    if (!dropdownOpen) return;
-    const onOut = (e: MouseEvent) => { if (searchRef.current && !searchRef.current.contains(e.target as Node)) setDropdownOpen(false); };
-    document.addEventListener("mousedown", onOut);
-    return () => document.removeEventListener("mousedown", onOut);
-  }, [dropdownOpen]);
+  usePopoverDismiss(dropdownOpen, searchRef, () => setDropdownOpen(false));
 
   const wildChips = useMemo(() => {
     if (!location) return [];
@@ -103,13 +107,13 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
       }
     }
     return Array.from(bySlug.entries()).map(([slug, r]) => {
-      const dupe = findDupeEncounter(dexIndex, otherEncounters, slug);
+      const dupe = caughtFamilyRoots.get(dexIndex.familyRootByPokemon[slug] ?? slug) ?? null;
       return {
         slug, displayName: bundle.pokemon[slug]?.display_name ?? slug, minLevel: r.min, maxLevel: r.max, isDupe: dupe !== null,
         dupeLabel: dupe ? dupe.nickname.trim() || bundle.pokemon[dupe.pokemonSlug ?? ""]?.display_name || dupe.pokemonSlug : null,
       };
     });
-  }, [location, bundle.pokemon, dexIndex, otherEncounters]);
+  }, [location, bundle.pokemon, dexIndex, caughtFamilyRoots]);
 
   const allSorted = useMemo(() => Object.entries(bundle.pokemon).filter(([, e]) => !e.is_mega && !e.is_battle_only).sort(([, a], [, b]) => cmpDex(a, b)), [bundle.pokemon]);
   const filteredPokemon = useMemo(() => {
@@ -120,7 +124,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
   }, [allSorted, searchQuery]);
 
   const selectedPokemon = pokemonSlug ? bundle.pokemon[pokemonSlug] : undefined;
-  const selectedDupe = pokemonSlug ? findDupeEncounter(dexIndex, otherEncounters, pokemonSlug) : null;
+  const selectedDupe = pokemonSlug ? (caughtFamilyRoots.get(dexIndex.familyRootByPokemon[pokemonSlug] ?? pokemonSlug) ?? null) : null;
   const selectedUrls = selectedPokemon ? getPokemonSpriteUrls(bundle.meta, selectedPokemon) : null;
 
   const selectSpecies = (slug: string, minLevel?: number) => {
@@ -191,16 +195,19 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
             {wildChips.map((chip) => {
               const cp = bundle.pokemon[chip.slug];
               return (
-                <button key={chip.slug} type="button" onClick={() => selectSpecies(chip.slug, chip.minLevel)} className={`flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition cursor-pointer ${pokemonSlug === chip.slug ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}`}>
-                  {cp && <PokemonBoxIcon pokemon={cp} className="h-8 w-9 -my-1" />}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{chip.displayName}</span>
-                    <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">
+                <PokemonChip
+                  key={chip.slug}
+                  pokemon={cp}
+                  label={chip.displayName}
+                  active={pokemonSlug === chip.slug}
+                  onClick={() => selectSpecies(chip.slug, chip.minLevel)}
+                  sublabel={
+                    <>
                       <span>Lv.{chip.minLevel}{chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}</span>
                       {!isStarter && chip.isDupe && <span title={chip.dupeLabel ? `Dupe of ${chip.dupeLabel}` : "Already caught in this family"} className="rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-800">Dupe</span>}
-                    </span>
-                  </span>
-                </button>
+                    </>
+                  }
+                />
               );
             })}
           </div>
@@ -255,7 +262,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
           {dropdownOpen && (
             <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
               {filteredPokemon.length === 0 ? <p className="px-3 py-2 text-xs text-slate-500">No Pokémon matching "{searchQuery}".</p> : filteredPokemon.map(({ slug, entry }, idx) => {
-                const isDupe = findDupeEncounter(dexIndex, otherEncounters, slug) !== null;
+                const isDupe = caughtFamilyRoots.has(dexIndex.familyRootByPokemon[slug] ?? slug);
                 const isSel = slug === pokemonSlug; const isHl = idx === (hlIdx < filteredPokemon.length ? hlIdx : 0);
                 return (
                   <button

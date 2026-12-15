@@ -1,4 +1,4 @@
-import { countSetBits, crc16Ccitt, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
+import { countSetBits, crc16Ccitt, parsePlaytimeHms, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
 import { decodeGen4String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
@@ -312,10 +312,11 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   );
 
   const ptOff = generalOffset + layout.trainerIdOffset + 0x12;
-  const ptHours = view.getUint16(ptOff, true);
-  const ptMinutes = view.getUint8(ptOff + 2);
-  const ptSeconds = view.getUint8(ptOff + 3);
-  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+  const playtimeSeconds = parsePlaytimeHms(
+    view.getUint16(ptOff, true),
+    view.getUint8(ptOff + 2),
+    view.getUint8(ptOff + 3),
+  );
 
   return {
     generation: 4,

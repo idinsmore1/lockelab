@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactElement, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement, type SyntheticEvent } from "react";
 import {
   getBossVsSpriteUrls,
   getDualTrainerSpriteUrls,
@@ -7,7 +7,7 @@ import {
   type PokemonSpriteUrls,
 } from "../data/sprites";
 import type { GameMeta, TrainerEntry } from "../types/bundle";
-import { trimAndCenterSquareSprite, type TrimmedSpriteResult } from "./PokemonSprite";
+import { enqueueSpriteTrim, trimAndCenterSquareSprite, type TrimmedSpriteResult } from "./PokemonSprite";
 
 type SpriteGameMeta = Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>;
 
@@ -39,6 +39,23 @@ function getHost(url: string): string | null {
   try { return new URL(url).host; } catch { return null; }
 }
 
+interface TrainerImgState {
+  key: string;
+  rawUrl: string;
+  useCors: boolean;
+  failed: boolean;
+}
+
+function initialTrainerImgState(key: string, primary: string, cropToCenter: boolean): TrainerImgState {
+  const host = getHost(primary);
+  return {
+    key,
+    rawUrl: primary,
+    useCors: cropToCenter && (!host || !noCorsHosts.has(host)),
+    failed: false,
+  };
+}
+
 function SpriteImg({
   urls,
   alt = "",
@@ -58,61 +75,74 @@ function SpriteImg({
   className: string;
   style?: CSSProperties;
 }): ReactElement | null {
-  const [rawUrl, setRawUrl] = useState(urls.primary);
-  const [useCors, setUseCors] = useState(() => {
-    if (!cropToCenter) return false;
-    const host = getHost(urls.primary);
-    return !host || !noCorsHosts.has(host);
-  });
-  const [trimmed, setTrimmed] = useState<TrimmedSpriteResult | null>(
-    () => (cropToCenter ? trimmedTrainerSpriteCache.get(urls.primary) ?? null : null),
+  const resetKey = `${urls.primary}|${cropToCenter ? "1" : "0"}`;
+  const [imgState, setImgState] = useState<TrainerImgState>(() =>
+    initialTrainerImgState(resetKey, urls.primary, cropToCenter),
   );
-  const [failed, setFailed] = useState(false);
+  const [trimmedState, setTrimmedState] = useState<{ url: string; value: TrimmedSpriteResult } | null>(null);
+  const cancelTrimRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    setRawUrl(urls.primary);
-    const host = getHost(urls.primary);
-    setUseCors(cropToCenter && (!host || !noCorsHosts.has(host)));
-    setTrimmed(cropToCenter ? trimmedTrainerSpriteCache.get(urls.primary) ?? null : null);
-    setFailed(false);
-  }, [urls.primary, cropToCenter]);
+  useEffect(() => () => { cancelTrimRef.current?.(); }, []);
 
-  if (failed) return null;
+  const current =
+    imgState.key === resetKey ? imgState : initialTrainerImgState(resetKey, urls.primary, cropToCenter);
 
+  if (current.failed) return null;
+
+  const { rawUrl, useCors } = current;
+  const cached = cropToCenter ? trimmedTrainerSpriteCache.get(rawUrl) ?? null : null;
+  const trimmed = cropToCenter
+    ? (cached ?? (trimmedState?.url === rawUrl ? trimmedState.value : null))
+    : null;
   const displaySrc = trimmed?.src ?? rawUrl;
 
   const handleLoad = (e: SyntheticEvent<HTMLImageElement>): void => {
     if (!cropToCenter || !useCors || displaySrc.startsWith("data:")) return;
-    if (trimmedTrainerSpriteCache.has(rawUrl)) {
-      const cached = trimmedTrainerSpriteCache.get(rawUrl)!;
-      if (trimmed?.src !== cached.src) setTrimmed(cached);
+    const hit = trimmedTrainerSpriteCache.get(rawUrl);
+    if (hit) {
+      if (trimmed?.src !== hit.src) setTrimmedState({ url: rawUrl, value: hit });
       return;
     }
     const img = e.currentTarget;
-    const result = trimAndCenterSquareSprite(img, 0.7) ?? {
-      src: rawUrl,
-      width: img.naturalWidth || 80,
-      height: img.naturalHeight || 80,
-    };
-    trimmedTrainerSpriteCache.set(rawUrl, result);
-    setTrimmed(result);
+    cancelTrimRef.current?.();
+    cancelTrimRef.current = enqueueSpriteTrim(
+      `trainer:${rawUrl}`,
+      img,
+      (el) => {
+        const existing = trimmedTrainerSpriteCache.get(rawUrl);
+        if (existing) return existing;
+        const result = trimAndCenterSquareSprite(el, 0.7) ?? {
+          src: rawUrl,
+          width: el.naturalWidth || 80,
+          height: el.naturalHeight || 80,
+        };
+        trimmedTrainerSpriteCache.set(rawUrl, result);
+        return result;
+      },
+      (result) => {
+        setTrimmedState({ url: rawUrl, value: result });
+      },
+    );
   };
 
   const handleError = (): void => {
     if (useCors) {
       const host = getHost(rawUrl);
       if (host) noCorsHosts.add(host);
-      setUseCors(false);
+      setImgState({ key: resetKey, rawUrl, useCors: false, failed: false });
       return;
     }
     if (rawUrl !== urls.fallback) {
       const host = getHost(urls.fallback);
-      setRawUrl(urls.fallback);
-      setUseCors(cropToCenter && (!host || !noCorsHosts.has(host)));
-      setTrimmed(cropToCenter ? trimmedTrainerSpriteCache.get(urls.fallback) ?? null : null);
+      setImgState({
+        key: resetKey,
+        rawUrl: urls.fallback,
+        useCors: cropToCenter && (!host || !noCorsHosts.has(host)),
+        failed: false,
+      });
       return;
     }
-    setFailed(true);
+    setImgState({ key: resetKey, rawUrl, useCors: false, failed: true });
   };
 
   return (
@@ -124,6 +154,7 @@ function SpriteImg({
       width={width}
       height={height}
       loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onLoad={handleLoad}
       onError={handleError}

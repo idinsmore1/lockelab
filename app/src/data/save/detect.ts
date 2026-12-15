@@ -23,15 +23,22 @@ export function getSaveFileSizeError(byteLength: number, fileName: string): stri
 
 const SAVE_STATE_EXTENSIONS = [".ss0", ".ss1", ".ss2", ".dst", ".sgm", ".state", ".savestate"];
 
-function stripEmulatorFooters(raw: Uint8Array): Uint8Array {
+export function inspectSaveContainer(raw: Uint8Array): { payload: Uint8Array; footer: Uint8Array } {
+  let payloadLen = raw.length;
   if (raw.length >= 0x80000 + 122) {
     const tail = new TextDecoder("ascii").decode(raw.subarray(raw.length - 16));
-    if (tail === "|-DESMUME SAVE-|") return raw.subarray(0, 0x80000);
+    if (tail === "|-DESMUME SAVE-|") payloadLen = 0x80000;
+  } else if (raw.length === 0x20010) {
+    payloadLen = 0x20000;
+  } else if (raw.length === 0x802c || raw.length === 0x8030) {
+    payloadLen = 0x8000;
+  } else if (raw.length === 0x1002c || raw.length === 0x10030) {
+    payloadLen = 0x10000;
   }
-  if (raw.length === 0x20010) return raw.subarray(0, 0x20000);
-  if (raw.length === 0x802c || raw.length === 0x8030) return raw.subarray(0, 0x8000);
-  if (raw.length === 0x1002c || raw.length === 0x10030) return raw.subarray(0, 0x10000);
-  return raw;
+  return {
+    payload: raw.subarray(0, payloadLen),
+    footer: raw.subarray(payloadLen),
+  };
 }
 
 export function parseSaveBuffer(buffer: ArrayBuffer, fileName: string): ParsedSaveFile {
@@ -47,7 +54,7 @@ export function parseSaveBuffer(buffer: ArrayBuffer, fileName: string): ParsedSa
   if (sizeError) throw new SaveParseError(sizeError);
 
   const raw = new Uint8Array(buffer);
-  const bytes = stripEmulatorFooters(raw);
+  const { payload: bytes } = inspectSaveContainer(raw);
 
   if (bytes.length === 0x8000) {
     if (detectGen2Layout(bytes)) return parseGen2Save(bytes, fileName);

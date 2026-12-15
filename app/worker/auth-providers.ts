@@ -1,4 +1,5 @@
 import * as oauth from "oauth4webapi";
+import { readBoundedBody } from "./binary";
 
 export const AUTH_PROVIDERS = ["google", "github", "discord"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
@@ -159,29 +160,14 @@ async function readBoundedJson(response: Response): Promise<Record<string, unkno
 
   let bytes: Uint8Array;
   if (response.body) {
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value || value.byteLength === 0) continue;
-        total += value.byteLength;
-        if (total > MAX_PROVIDER_JSON_BYTES) {
-          await reader.cancel().catch(() => {});
-          throw new ProviderCallbackError("identity_verification_failed", "Provider response exceeded byte limit.");
-        }
-        chunks.push(value);
+    const result = await readBoundedBody(response.body, MAX_PROVIDER_JSON_BYTES);
+    if (!result.ok) {
+      if (result.reason === "too_large") {
+        throw new ProviderCallbackError("identity_verification_failed", "Provider response exceeded byte limit.");
       }
-    } finally {
-      reader.releaseLock();
-    }
-    bytes = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
+      bytes = new Uint8Array(0);
+    } else {
+      bytes = result.bytes;
     }
   } else {
     const buf = await response.arrayBuffer();

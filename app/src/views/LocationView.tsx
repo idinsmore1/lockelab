@@ -5,14 +5,15 @@ import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { TrainerOverworldIcon } from "../components/TrainerSprite";
 import { Card, FOCUS_RING, NotFoundCard } from "../components/ui";
 import {
-  filterTrainersForStarter, findDupeEncounter, formatTrainerDisplayName,
+  filterTrainersForStarter, formatTrainerDisplayName,
   getLocationEncounterAreas, getRunStarterRootSlug, getTrainerStarterVariant, type DerivedDexIndex,
 } from "../data/dex";
 import {
   buildAggregatedWildRows, buildPivotedEncounterSections, formatLvRange,
   type PivotedMethodSection, type PivotedSpeciesRow,
 } from "../data/encounters";
-import { useSettingsStore } from "../state/settingsStore";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, NearbyLocation, PokemonEntry, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, RunState, TabKind } from "../types/run";
 
@@ -119,8 +120,8 @@ function TrainerTeamLinks({ party, bundle, onOpenTab }: { party: TrainerEntry["p
   );
 }
 
-function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCompact, describeDupe, onOpenTab }: {
-  section: PivotedMethodSection; bundle: GameBundle; locationId: string; dupesClauseActive: boolean; isCompact: boolean;
+function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCompact, isDesktop, describeDupe, onOpenTab }: {
+  section: PivotedMethodSection; bundle: GameBundle; locationId: string; dupesClauseActive: boolean; isCompact: boolean; isDesktop: boolean;
   describeDupe: (id: string) => { dupe: EncounterRecord | null; dupeLabel: string | undefined };
   onOpenTab: OpenTabFn;
 }): ReactElement {
@@ -132,86 +133,100 @@ function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCom
         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${section.locationInfo.badgeClass}`}>{section.title}</span>
         <span className="text-xs font-medium text-slate-500">{section.rows.length} species</span>
       </div>
-      <div className="divide-y divide-slate-100 md:hidden">
-        {rows.map(({ row, pokemon, dupe, dupeLabel }) => (
-          <div key={`m-${row.key}`} className="space-y-2 px-3.5 py-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-1.5">
-                {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-                <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className="cursor-pointer truncate text-left text-sm font-semibold text-indigo-700">{row.displayName}</button>
-                <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">{formatLvRange(row.minLevel, row.maxLevel)}</span>
+      {!isDesktop ? (
+        <div className="divide-y divide-slate-100">
+          {rows.map(({ row, pokemon, dupe, dupeLabel }) => (
+            <div key={`m-${row.key}`} className="space-y-2 px-3.5 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
+                  <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className="cursor-pointer truncate text-left text-sm font-semibold text-indigo-700">{row.displayName}</button>
+                  <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">{formatLvRange(row.minLevel, row.maxLevel)}</span>
+                </div>
+                {dupesClauseActive ? (
+                  dupe ? <span className="max-w-[44%] shrink-0 truncate rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Dupe ({dupeLabel || "caught"})</span>
+                    : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">New</span>
+                ) : !section.hasTimeSplit ? <span className="shrink-0 text-xs font-semibold text-slate-700 tabular-nums">{fmtRate(row.baseRate)}</span> : null}
               </div>
-              {dupesClauseActive ? (
-                dupe ? <span className="max-w-[44%] shrink-0 truncate rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Dupe ({dupeLabel || "caught"})</span>
-                  : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">New</span>
-              ) : !section.hasTimeSplit ? <span className="shrink-0 text-xs font-semibold text-slate-700 tabular-nums">{fmtRate(row.baseRate)}</span> : null}
+              {section.hasTimeSplit ? (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {TIME_SLOTS.map(({ key, shortLabel }) => {
+                    const tr = row[key];
+                    return (
+                      <div key={key} className="flex flex-col items-center rounded-md border border-slate-100 bg-slate-50/70 px-2 py-1">
+                        <span className="text-[10px] font-medium text-slate-400">{shortLabel}</span>
+                        {tr ? <span className={`text-xs font-semibold tabular-nums ${tr.boosted ? "text-indigo-700" : "text-slate-700"}`}>{fmtRate(tr.rate)}</span>
+                          : <span className="text-xs text-slate-300">—</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : dupesClauseActive ? (
+                <div className="text-xs text-slate-600 tabular-nums">Encounter rate: <span className="font-semibold text-slate-800">{fmtRate(row.baseRate)}</span></div>
+              ) : null}
+              {row.notes.length > 0 && <NoteBadges notes={row.notes} />}
             </div>
-            {section.hasTimeSplit ? (
-              <div className="grid grid-cols-3 gap-1.5">
-                {TIME_SLOTS.map(({ key, shortLabel }) => {
-                  const tr = row[key];
-                  return (
-                    <div key={key} className="flex flex-col items-center rounded-md border border-slate-100 bg-slate-50/70 px-2 py-1">
-                      <span className="text-[10px] font-medium text-slate-400">{shortLabel}</span>
-                      {tr ? <span className={`text-xs font-semibold tabular-nums ${tr.boosted ? "text-indigo-700" : "text-slate-700"}`}>{fmtRate(tr.rate)}</span>
-                        : <span className="text-xs text-slate-300">—</span>}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : dupesClauseActive ? (
-              <div className="text-xs text-slate-600 tabular-nums">Encounter rate: <span className="font-semibold text-slate-800">{fmtRate(row.baseRate)}</span></div>
-            ) : null}
-            {row.notes.length > 0 && <NoteBadges notes={row.notes} />}
-          </div>
-        ))}
-      </div>
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-              <th className="py-2.5 pr-4 pl-4 font-medium">Pokémon</th>
-              <th className="py-2.5 pr-4 font-medium whitespace-nowrap">Lv.</th>
-              {section.hasTimeSplit ? TIME_SLOTS.map(({ key, fullLabel }) => <th key={key} className="py-2.5 pr-4 text-center font-medium">{fullLabel}</th>)
-                : <th className="py-2.5 pr-4 text-center font-medium">Rate</th>}
-              <th className="py-2.5 pr-4 font-medium">Notes</th>
-              {dupesClauseActive && <th className="py-2.5 pr-4 font-medium">Dupes clause</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {rows.map(({ row, pokemon, dupe, dupeLabel }) => (
-              <tr key={row.key} className="align-middle transition hover:bg-slate-50/70">
-                <td className={`${pad} pr-4 pl-4 whitespace-nowrap`}>
-                  <div className="inline-flex min-w-0 items-center gap-1.5">
-                    {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-                    <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className={LINK_CLS}>{row.displayName}</button>
-                  </div>
-                </td>
-                <td className={`${pad} pr-4 whitespace-nowrap text-slate-700 tabular-nums`}>{formatLvRange(row.minLevel, row.maxLevel)}</td>
-                {section.hasTimeSplit
-                  ? TIME_SLOTS.map(({ key }) => <td key={key} className={`${pad} pr-4 text-center whitespace-nowrap`}><DesktopTimeCell timeRate={row[key]} /></td>)
-                  : <td className={`${pad} pr-4 text-center whitespace-nowrap text-slate-700 tabular-nums`}>{fmtRate(row.baseRate)}</td>}
-                <td className={`${pad} pr-4`}>{row.notes.length === 0 ? <span className="text-slate-300">—</span> : <NoteBadges notes={row.notes} />}</td>
-                {dupesClauseActive && (
-                  <td className={`${pad} pr-4 whitespace-nowrap`}>
-                    {dupe ? <span className="text-slate-500">{dupe.locationId === locationId ? `Dupe, caught here as ${dupeLabel || "already caught"}` : `Dupe, you have ${dupeLabel || "already caught"}`}</span>
-                      : <span className="font-semibold text-slate-900">New species</span>}
-                  </td>
-                )}
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
+                <th className="py-2.5 pr-4 pl-4 font-medium">Pokémon</th>
+                <th className="py-2.5 pr-4 font-medium whitespace-nowrap">Lv.</th>
+                {section.hasTimeSplit ? TIME_SLOTS.map(({ key, fullLabel }) => <th key={key} className="py-2.5 pr-4 text-center font-medium">{fullLabel}</th>)
+                  : <th className="py-2.5 pr-4 text-center font-medium">Rate</th>}
+                <th className="py-2.5 pr-4 font-medium">Notes</th>
+                {dupesClauseActive && <th className="py-2.5 pr-4 font-medium">Dupes clause</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map(({ row, pokemon, dupe, dupeLabel }) => (
+                <tr key={row.key} className="align-middle transition hover:bg-slate-50/70">
+                  <td className={`${pad} pr-4 pl-4 whitespace-nowrap`}>
+                    <div className="inline-flex min-w-0 items-center gap-1.5">
+                      {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
+                      <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className={LINK_CLS}>{row.displayName}</button>
+                    </div>
+                  </td>
+                  <td className={`${pad} pr-4 whitespace-nowrap text-slate-700 tabular-nums`}>{formatLvRange(row.minLevel, row.maxLevel)}</td>
+                  {section.hasTimeSplit
+                    ? TIME_SLOTS.map(({ key }) => <td key={key} className={`${pad} pr-4 text-center whitespace-nowrap`}><DesktopTimeCell timeRate={row[key]} /></td>)
+                    : <td className={`${pad} pr-4 text-center whitespace-nowrap text-slate-700 tabular-nums`}>{fmtRate(row.baseRate)}</td>}
+                  <td className={`${pad} pr-4`}>{row.notes.length === 0 ? <span className="text-slate-300">—</span> : <NoteBadges notes={row.notes} />}</td>
+                  {dupesClauseActive && (
+                    <td className={`${pad} pr-4 whitespace-nowrap`}>
+                      {dupe ? <span className="text-slate-500">{dupe.locationId === locationId ? `Dupe, caught here as ${dupeLabel || "already caught"}` : `Dupe, you have ${dupeLabel || "already caught"}`}</span>
+                        : <span className="font-semibold text-slate-900">New species</span>}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
 
 /** Location detail tab: connected routes, encounter status, wild Pokémon table, and trainers. */
 function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpenEncounterModal, onToggleTrainerBeaten, onOpenCalcForRoute }: LocationViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
+  const isMdDesktop = useMediaQuery("(min-width: 768px)");
   const location = bundle.locations[locationId];
   const dupesClauseActive = run.rules.includes("dupes-clause");
+  const caughtByFamilyRoot = useMemo(() => {
+    const map = new Map<string, EncounterRecord>();
+    for (const rec of Object.values(run.encounters)) {
+      if (rec.outcome === "caught" && rec.pokemonSlug) {
+        const root = dexIndex.familyRootByPokemon[rec.pokemonSlug] ?? rec.pokemonSlug;
+        if (!map.has(root)) map.set(root, rec);
+      }
+    }
+    return map;
+  }, [dexIndex.familyRootByPokemon, run.encounters]);
   const areas = useMemo(() => (location ? getLocationEncounterAreas(location) : []), [location]);
   const [selectedAreaId, setSelectedAreaId] = useState<string>(areas[0]?.id ?? "");
   const [selectedMethod, setSelectedMethod] = useState("all");
@@ -235,8 +250,8 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
   }, [allWildRows]);
   const hasSpecial = useMemo(() => gbaOnlyKeys.size > 0 || allWildRows.some((r) => r.method === "swarm" || r.method === "poke-radar"), [allWildRows, gbaOnlyKeys]);
   const filteredRows = useMemo(
-    () => allWildRows.filter((r) => !(hideSpecial && (r.method === "swarm" || r.method === "poke-radar" || gbaOnlyKeys.has(`${r.method}|${r.pokemonId}`))) && !(dupesClauseActive && newSpeciesOnly && findDupeEncounter(dexIndex, run.encounters, r.pokemonId))),
-    [allWildRows, dexIndex, dupesClauseActive, gbaOnlyKeys, hideSpecial, newSpeciesOnly, run.encounters],
+    () => allWildRows.filter((r) => !(hideSpecial && (r.method === "swarm" || r.method === "poke-radar" || gbaOnlyKeys.has(`${r.method}|${r.pokemonId}`))) && !(dupesClauseActive && newSpeciesOnly && caughtByFamilyRoot.has(dexIndex.familyRootByPokemon[r.pokemonId] ?? r.pokemonId))),
+    [allWildRows, caughtByFamilyRoot, dexIndex.familyRootByPokemon, dupesClauseActive, gbaOnlyKeys, hideSpecial, newSpeciesOnly],
   );
   const availableSections = useMemo(() => buildPivotedEncounterSections(filteredRows), [filteredRows]);
 
@@ -253,7 +268,7 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
 
   const hasFilters = selectedMethod !== "all" || hideSpecial || (dupesClauseActive && newSpeciesOnly);
   const describeDupe = (pokemonId: string) => {
-    const dupe = dupesClauseActive ? findDupeEncounter(dexIndex, run.encounters, pokemonId) : null;
+    const dupe = dupesClauseActive ? (caughtByFamilyRoot.get(dexIndex.familyRootByPokemon[pokemonId] ?? pokemonId) ?? null) : null;
     const sp = dupe?.pokemonSlug != null ? (bundle.pokemon[dupe.pokemonSlug]?.display_name ?? dupe.pokemonSlug) : undefined;
     return { dupe, dupeLabel: dupe?.nickname.trim() || sp };
   };
@@ -366,7 +381,7 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
             {pivotedSections.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">No wild Pokémon match the current filters.</div>
             ) : pivotedSections.map((section) => (
-              <WildSectionCard key={section.method} section={section} bundle={bundle} locationId={locationId} dupesClauseActive={dupesClauseActive} isCompact={isCompact} describeDupe={describeDupe} onOpenTab={onOpenTab} />
+              <WildSectionCard key={section.method} section={section} bundle={bundle} locationId={locationId} dupesClauseActive={dupesClauseActive} isCompact={isCompact} isDesktop={isMdDesktop} describeDupe={describeDupe} onOpenTab={onOpenTab} />
             ))}
           </div>
         </Card>

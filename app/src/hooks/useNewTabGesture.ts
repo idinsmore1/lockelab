@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { triggerLightHaptic } from "../utils/haptics";
 
 const LONG_PRESS_MS = 450;
 const MOVE_TOLERANCE_PX = 10;
@@ -23,24 +24,27 @@ export function useNewTabGesture(): NewTabGestureRefs {
     let startY = 0;
     let moved = false;
     let clearTimer: number | null = null;
+    let touchListenersAttached = false;
 
     const syncModifier = (e: KeyboardEvent | MouseEvent): void => {
       newTabModifierHeldRef.current = e.metaKey || e.ctrlKey || e.altKey;
     };
-    const resetAll = (): void => {
-      newTabModifierHeldRef.current = false;
-      longPressNewTabRef.current = false;
+    const detachTouchListeners = (): void => {
+      if (!touchListenersAttached) return;
+      touchListenersAttached = false;
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", resetTouch, true);
     };
     const resetTouch = (): void => {
       startTime = 0;
       moved = false;
+      detachTouchListeners();
     };
-    const onPointerDown = (e: PointerEvent): void => {
-      if (e.pointerType !== "touch") return;
-      startTime = Date.now();
-      startX = e.clientX;
-      startY = e.clientY;
-      moved = false;
+    const resetAll = (): void => {
+      newTabModifierHeldRef.current = false;
+      longPressNewTabRef.current = false;
+      resetTouch();
     };
     const onPointerMove = (e: PointerEvent): void => {
       if (e.pointerType !== "touch" || !startTime || moved) return;
@@ -54,16 +58,25 @@ export function useNewTabGesture(): NewTabGestureRefs {
       resetTouch();
       if (!isLongPress) return;
       longPressNewTabRef.current = true;
-      try {
-        navigator?.vibrate?.(15);
-      } catch {
-        // Ignore unsupported vibration
-      }
+      triggerLightHaptic(15);
       if (clearTimer !== null) window.clearTimeout(clearTimer);
       clearTimer = window.setTimeout(() => {
         longPressNewTabRef.current = false;
         clearTimer = null;
       }, 250);
+    };
+    const onPointerDown = (e: PointerEvent): void => {
+      if (e.pointerType !== "touch") return;
+      startTime = Date.now();
+      startX = e.clientX;
+      startY = e.clientY;
+      moved = false;
+      if (!touchListenersAttached) {
+        touchListenersAttached = true;
+        window.addEventListener("pointermove", onPointerMove, true);
+        window.addEventListener("pointerup", onPointerUp, true);
+        window.addEventListener("pointercancel", resetTouch, true);
+      }
     };
 
     const listeners: Array<[string, EventListener, boolean]> = [
@@ -71,14 +84,12 @@ export function useNewTabGesture(): NewTabGestureRefs {
       ["keydown", syncModifier as EventListener, true],
       ["keyup", syncModifier as EventListener, true],
       ["pointerdown", onPointerDown as EventListener, true],
-      ["pointermove", onPointerMove as EventListener, true],
-      ["pointerup", onPointerUp as EventListener, true],
-      ["pointercancel", resetTouch, true],
       ["blur", resetAll, false],
     ];
     for (const [ev, fn, cap] of listeners) window.addEventListener(ev, fn, cap);
     return () => {
       if (clearTimer !== null) window.clearTimeout(clearTimer);
+      detachTouchListeners();
       for (const [ev, fn, cap] of listeners) window.removeEventListener(ev, fn, cap);
     };
   }, []);

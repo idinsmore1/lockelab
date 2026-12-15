@@ -5,10 +5,12 @@ import {
   getBadgesEarned,
   getDisplayedBossEntries,
   getLocationDisplayName,
+  resolveTrainerLocation,
   type DerivedDexIndex,
 } from "../data/dex";
-import { titleCaseSlug } from "../data/format";
+import { formatByteSize, formatPlaytime, titleCaseSlug } from "../data/format";
 import { buildDefaultEndedRunTeam } from "../data/winningRunExport";
+import { summarizeRunCounts } from "../state/runQueries";
 import { removeBackup, type BackupInfo } from "../sync/backup";
 import { inspectBackup, transfer } from "../sync/backupSession";
 import { useCloud } from "../sync/context";
@@ -24,6 +26,7 @@ import {
 } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
+import { collectSelectableRoster, RosterTeamPickerDrawer } from "./RosterTeamPicker";
 import { FOCUS_RING } from "./ui";
 
 export interface EndRunCleanupOptions {
@@ -58,24 +61,6 @@ const ABANDON_REASONS = [
   "Lost save file",
   "Taking a break",
 ] as const;
-
-function formatPlaytimeShort(seconds: number | null | undefined): string | null {
-  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return null;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
-}
-
-function formatKiB(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KiB`;
-}
-
-function resolveTrainerLocationInfo(bundle: GameBundle, trainer: TrainerEntry | undefined): { id: string | null; name: string } {
-  if (!trainer?.location_id) return { id: null, name: "" };
-  const loc = bundle.locations[trainer.location_id];
-  return { id: loc ? trainer.location_id : null, name: loc?.name ?? titleCaseSlug(trainer.location_id) };
-}
 
 function formatPartyMonOption(bundle: GameBundle, mon: TrainerEntry["party"][number]): string {
   const species = bundle.pokemon[mon.pokemon_id]?.display_name ?? titleCaseSlug(mon.pokemon_id);
@@ -182,7 +167,13 @@ export function EndRunModal({
   }, [accountId, run.id]);
 
   const selectedTrainer = selectedTrainerId ? bundle.trainers[selectedTrainerId] : undefined;
-  const selectedTrainerLoc = useMemo(() => resolveTrainerLocationInfo(bundle, selectedTrainer), [bundle, selectedTrainer]);
+  const selectedTrainerLoc = useMemo(
+    () =>
+      selectedTrainerId
+        ? resolveTrainerLocation(bundle, dexIndex, selectedTrainerId, selectedTrainer)
+        : { locationId: null, locationName: null },
+    [bundle, dexIndex, selectedTrainer, selectedTrainerId],
+  );
 
   const quickPickBosses = useMemo(() => {
     const picks: Array<{ id: string; label: string; isNext: boolean }> = [];
@@ -202,55 +193,39 @@ export function EndRunModal({
   }, [bundle.trainers, displayedBosses, initialTrainerId, run.beatenTrainers, upNextBoss]);
 
   const allTrainerOptions = useMemo(() => {
+    if (!showTrainerSearch) return [];
     const q = trainerSearch.trim().toLowerCase();
     const bossIds = new Set(displayedBosses.map((b) => b.id));
     const list: Array<{ id: string; label: string; locationName: string; isBoss: boolean }> = [];
     for (const [id, tr] of Object.entries(bundle.trainers)) {
       const label = formatTrainerDisplayName(tr);
-      const locName = resolveTrainerLocationInfo(bundle, tr).name;
+      const locName = resolveTrainerLocation(bundle, dexIndex, id, tr).locationName ?? "";
       if (q && !label.toLowerCase().includes(q) && !locName.toLowerCase().includes(q)) continue;
       list.push({ id, label, locationName: locName, isBoss: bossIds.has(id) });
     }
     list.sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || a.label.localeCompare(b.label));
     return list.slice(0, 40);
-  }, [bundle, displayedBosses, trainerSearch]);
+  }, [bundle, dexIndex, displayedBosses, showTrainerSearch, trainerSearch]);
 
   const teamLocationSet = useMemo(() => new Set(team.map((m) => m.locationId)), [team]);
-  const availableRoster = useMemo(() => {
-    const rank = (s: string) => (s === "party" ? 0 : s === "box" ? 1 : 2);
-    return Object.entries(run.encounters)
-      .filter(([locId, rec]) => rec.outcome === "caught" && Boolean(rec.pokemonSlug) && !teamLocationSet.has(locId))
-      .map(([locationId, rec]) => ({
+  const availableRoster = useMemo(
+    () =>
+      collectSelectableRoster<EndedRunMember>(bundle, run, teamLocationSet, (locationId, rec) => ({
         locationId,
         pokemonSlug: rec.pokemonSlug!,
-        nickname: rec.nickname.trim(),
-        speciesName: bundle.pokemon[rec.pokemonSlug!]?.display_name ?? titleCaseSlug(rec.pokemonSlug!),
+        nickname: rec.nickname,
         level: rec.level,
-        status: rec.status,
-        member: {
-          locationId,
-          pokemonSlug: rec.pokemonSlug!,
-          nickname: rec.nickname,
-          level: rec.level,
-          faintedInFinalBattle: outcome === "whiteout" || rec.status === "dead",
-          ability: rec.ability ?? null,
-          nature: rec.nature ?? null,
-          heldItem: rec.heldItem ?? null,
-          moves: rec.moves ? [...rec.moves] : [],
-        } satisfies EndedRunMember,
-      }))
-      .sort((a, b) => rank(a.status) - rank(b.status) || (b.level ?? 0) - (a.level ?? 0));
-  }, [bundle.pokemon, outcome, run.encounters, teamLocationSet]);
+        faintedInFinalBattle: outcome === "whiteout" || rec.status === "dead",
+        ability: rec.ability ?? null,
+        nature: rec.nature ?? null,
+        heldItem: rec.heldItem ?? null,
+        moves: rec.moves ? [...rec.moves] : [],
+      })),
+    [bundle, outcome, run, teamLocationSet],
+  );
 
   const { badgesEarned, totalBadges, caughtCount, priorDeaths, bossesBeaten } = useMemo(() => {
-    let caught = 0;
-    let dead = 0;
-    for (const rec of Object.values(run.encounters)) {
-      if (rec.outcome === "caught" && rec.pokemonSlug) {
-        caught += 1;
-        if (rec.status === "dead") dead += 1;
-      }
-    }
+    const counts = summarizeRunCounts(run);
     let beaten = 0;
     for (const b of displayedBosses) {
       if (run.beatenTrainers[b.id]?.beaten) beaten += 1;
@@ -258,11 +233,11 @@ export function EndRunModal({
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
       totalBadges: dexIndex.gymLeaders.length || 8,
-      caughtCount: caught,
-      priorDeaths: dead,
+      caughtCount: counts.caughtCount,
+      priorDeaths: counts.deadCount,
       bossesBeaten: beaten,
     };
-  }, [dexIndex, displayedBosses, run.beatenTrainers, run.encounters]);
+  }, [dexIndex, displayedBosses, run]);
 
   const handleSelectOutcome = (next: EndedRunOutcome): void => {
     setOutcome(next);
@@ -323,8 +298,8 @@ export function EndRunModal({
         ? {
             trainerId: selectedTrainerId,
             trainerName: selectedTrainer ? formatTrainerDisplayName(selectedTrainer) : titleCaseSlug(selectedTrainerId),
-            ...(selectedTrainerLoc.id ? { locationId: selectedTrainerLoc.id } : {}),
-            ...(selectedTrainerLoc.name ? { locationName: selectedTrainerLoc.name } : {}),
+            ...(selectedTrainerLoc.locationId ? { locationId: selectedTrainerLoc.locationId } : {}),
+            ...(selectedTrainerLoc.locationName ? { locationName: selectedTrainerLoc.locationName } : {}),
           }
         : {}),
       ...(cleanCause === "wild"
@@ -359,7 +334,11 @@ export function EndRunModal({
 
   const faintedCount = team.filter((m) => m.faintedInFinalBattle).length;
   const allFainted = team.length > 0 && faintedCount === team.length;
-  const playtimeText = formatPlaytimeShort(run.lastSave?.playtimeSeconds);
+  const playtimeSeconds = run.lastSave?.playtimeSeconds;
+  const playtimeText =
+    playtimeSeconds != null && Number.isFinite(playtimeSeconds) && playtimeSeconds >= 0
+      ? formatPlaytime(playtimeSeconds, "hm")
+      : null;
   const nextAttempt = (Number.isInteger(attemptNumber) && attemptNumber >= 1 ? attemptNumber : 1) + 1;
   const hasStoredCloudBackup = Boolean(backupMeta || backupPrefEnabled);
   const isWipe = outcome === "whiteout";
@@ -645,7 +624,7 @@ export function EndRunModal({
                     readOnly
                     value={
                       selectedTrainer
-                        ? [formatTrainerDisplayName(selectedTrainer), selectedTrainerLoc.name].filter(Boolean).join(" · ")
+                        ? [formatTrainerDisplayName(selectedTrainer), selectedTrainerLoc.locationName].filter(Boolean).join(" · ")
                         : "Select a trainer"
                     }
                     className="w-full rounded-lg border border-slate-200 bg-slate-100/70 px-2.5 py-1.5 text-xs text-slate-600 focus:outline-none"
@@ -801,35 +780,20 @@ export function EndRunModal({
             </div>
           )}
 
-          {showRosterPicker && availableRoster.length > 0 && (
-            <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">
-                  {team.length >= MAX_TEAM_SIZE ? "Click a Pokémon to swap into Slot 6" : "Click a Pokémon to add to your final party"}
-                </span>
-                <span className="text-[11px] text-slate-500">{availableRoster.length} available</span>
-              </div>
-              <div className="max-h-36 overflow-y-auto overscroll-contain">
-                <div className="flex flex-wrap gap-1.5">
-                  {availableRoster.map((item) => (
-                    <button
-                      key={item.locationId}
-                      type="button"
-                      onClick={() =>
-                        setTeam((prev) =>
-                          prev.length >= MAX_TEAM_SIZE ? [...prev.slice(0, MAX_TEAM_SIZE - 1), item.member] : [...prev, item.member],
-                        )
-                      }
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/60 ${FOCUS_RING}`}
-                    >
-                      {bundle.pokemon[item.pokemonSlug] && <PokemonBoxIcon pokemon={bundle.pokemon[item.pokemonSlug]} />}
-                      <span>{item.nickname ? `${item.nickname} (${item.speciesName})` : item.speciesName}</span>
-                      {item.level !== null && <span className="text-[11px] text-slate-400 tabular-nums">Lv.{item.level}</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+          {showRosterPicker && (
+            <RosterTeamPickerDrawer
+              bundle={bundle}
+              availableRoster={availableRoster}
+              teamLength={team.length}
+              maxTeamSize={MAX_TEAM_SIZE}
+              addPrompt="Click a Pokémon to add to your final party"
+              scrollContainerClassName="max-h-36 overflow-y-auto overscroll-contain"
+              onPick={(member) =>
+                setTeam((prev) =>
+                  prev.length >= MAX_TEAM_SIZE ? [...prev.slice(0, MAX_TEAM_SIZE - 1), member] : [...prev, member],
+                )
+              }
+            />
           )}
         </div>
 
@@ -877,7 +841,7 @@ export function EndRunModal({
                         <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">Backup wiped</span>
                       ) : backupMeta ? (
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900 tabular-nums">
-                          {formatKiB(backupMeta.storedBytes)} stored
+                          {formatByteSize(backupMeta.storedBytes)} stored
                         </span>
                       ) : backupPrefEnabled ? (
                         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">Auto-backup enabled</span>

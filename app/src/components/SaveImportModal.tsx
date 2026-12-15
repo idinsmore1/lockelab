@@ -1,14 +1,14 @@
 import { cloudSaveMessages, type CloudSaveState } from "../sync/useCloudSave";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type ReactElement } from "react";
-import { AlertTriangle, Check, FileUp, HardDrive, Info, RefreshCw, ShieldCheck, Skull, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactElement } from "react";
+import { AlertTriangle, Check, HardDrive, Info, RefreshCw, ShieldCheck, Skull } from "lucide-react";
 import type {
   SaveSyncDecisions,
   ParsedSaveFile,
   SaveSyncPlan,
 } from "../data/save";
-import { computeSha256Hex, toExactArrayBuffer } from "../data/save/hash";
+import { computeSha256Hex, toArrayBuffer } from "../data/save/hash";
 import type { AcceptedSaveRecord } from "../data/save/lifecycle";
-import { resolveGraveBoxIndex, saveMonitorPref } from "../data/save/monitor";
+import { resolveGraveBoxIndex, saveMonitorPref } from "../data/save/monitorPrefs";
 import { pickerFailureMessage, type FileSystemFileHandleLike, type StagedPickedSaveFile } from "../hooks/useSaveFileHandle";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
@@ -17,7 +17,7 @@ import { SaveSyncReviewPanel, createInitialSaveSyncDecisions, validateSaveSyncDe
 import { useCloud } from "../sync/context";
 import { BackupSettingsDrawer } from "../sync/CloudPanel";
 import { BackupNotice } from "../sync/BackupNotice";
-import { SaveFileGuide } from "./SaveFileGuide";
+import { SaveFileDropzone } from "./SaveFileGuide";
 import { FOCUS_RING } from "./ui";
 
 export interface StagedImportCandidate {
@@ -103,7 +103,6 @@ export function SaveImportModal({
   const [staged, setStaged] = useState<InternalStagedCandidate | null>(null);
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [syncBadges, setSyncBadges] = useState(true);
   const [includeBoxes, setIncludeBoxes] = useState(true);
   const [graveBoxIndex, setGraveBoxIndex] = useState<number | null>(null);
@@ -159,7 +158,7 @@ export function SaveImportModal({
         if (isStale()) return;
 
         const bytes = new Uint8Array(rawBuf);
-        const result = mod.parseSaveBuffer(toExactArrayBuffer(bytes), file.name);
+        const result = mod.parseSaveBuffer(toArrayBuffer(bytes), file.name);
         const sha256 = await computeSha256Hex(bytes);
         if (isStale()) return;
 
@@ -200,7 +199,6 @@ export function SaveImportModal({
       setError(null);
       setDecisions({});
       setGraveBoxIndex(null);
-      setIsDragging(false);
       return;
     }
 
@@ -267,12 +265,10 @@ export function SaveImportModal({
     fileInputRef.current?.click();
   };
 
-  const handleDrop = (e: DragEvent<HTMLDivElement>): void => {
-    e.preventDefault();
-    setIsDragging(false);
+  const handleDropDataTransfer = (dataTransfer: DataTransfer): void => {
     const reqId = parseRequestIdRef.current;
     const targetRunId = runIdRef.current;
-    void onDropSaveCandidate(e.dataTransfer).then((picked) => {
+    void onDropSaveCandidate(dataTransfer).then((picked) => {
       if (!picked || reqId !== parseRequestIdRef.current || !isOpenRef.current || runIdRef.current !== targetRunId) {
         return;
       }
@@ -491,60 +487,51 @@ export function SaveImportModal({
       </div>}
       {cloudSave === "loading" ? null : !parsed || !staged ? (
         <div className="space-y-4">
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition ${
-              isDragging
-                ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)]"
-                : "border-slate-300 bg-slate-50/70 hover:border-slate-400"
-            }`}
-          >
-            <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ce-accent-soft)] text-[var(--ce-accent)]">
-              {isParsing ? (
-                <RefreshCw className="h-6 w-6 animate-spin" aria-hidden="true" />
-              ) : (
-                <FileUp className="h-6 w-6" aria-hidden="true" />
-              )}
-            </div>
-            <p className="text-sm font-semibold text-slate-900">
-              {isParsing ? "Reading save file…" : restored ? "Cloud save loaded" : "Drop your save file here"}
-            </p>
-            {restored ? (
-              <p className="mt-1 max-w-md wrap-anywhere text-xs text-slate-600">
-                {acceptedSave.fileName} matches this run. {canUseNativePicker ? "Choose your local copy to watch it for changes, or import a newer save." : "You can also import a newer save."}
+          <SaveFileDropzone
+            game={bundle}
+            isBusy={isParsing}
+            title={
+              <p className="text-sm font-semibold text-slate-900">
+                {isParsing ? "Reading save file…" : restored ? "Cloud save loaded" : "Drop your save file here"}
               </p>
-            ) : <p className="mt-1 max-w-md text-xs text-slate-500">
-              Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks), Gen 6–7 (3DS decrypted{" "}
-              <code>main</code>), and Gen 8–9 (Switch SwSh, BDSP <code>SaveData.bin</code>, SV <code>main</code>).
-            </p>}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {restored && onOpenEditor && (
-                <button type="button" onClick={onOpenEditor} className={`rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold cursor-pointer ${FOCUS_RING}`}>
+            }
+            description={
+              restored ? (
+                <p className="mt-1 max-w-md wrap-anywhere text-xs text-slate-600">
+                  {acceptedSave.fileName} matches this run.{" "}
+                  {canUseNativePicker
+                    ? "Choose your local copy to watch it for changes, or import a newer save."
+                    : "You can also import a newer save."}
+                </p>
+              ) : (
+                <p className="mt-1 max-w-md text-xs text-slate-500">
+                  Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks), Gen 6–7 (3DS decrypted{" "}
+                  <code>main</code>), and Gen 8–9 (Switch SwSh, BDSP <code>SaveData.bin</code>, SV <code>main</code>).
+                </p>
+              )
+            }
+            chooseLabel={restored ? "Choose Local Save" : "Choose Save File"}
+            onChooseFile={() => void handleChooseFileClick()}
+            onDropFile={handleDropDataTransfer}
+            beforeChooseAction={
+              restored && onOpenEditor ? (
+                <button
+                  type="button"
+                  onClick={onOpenEditor}
+                  className={`rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-semibold cursor-pointer ${FOCUS_RING}`}
+                >
                   Open in Editor
                 </button>
-              )}
-              <button
-                type="button"
-                disabled={isParsing}
-                onClick={() => void handleChooseFileClick()}
-                className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>{restored ? "Choose Local Save" : "Choose Save File"}</span>
-              </button>
-              <SaveFileGuide game={bundle} />
-            </div>
-            {canUseNativePicker && !restored && (
-              <p className="mt-2.5 text-[11px] text-slate-400">
-                Confirming links the file for editing and watches it for changes on this device unless you’ve turned Auto-sync off.
-              </p>
-            )}
-          </div>
+              ) : undefined
+            }
+            footnote={
+              canUseNativePicker && !restored ? (
+                <p className="mt-2.5 text-[11px] text-slate-400">
+                  Confirming links the file for editing and watches it for changes on this device unless you’ve turned Auto-sync off.
+                </p>
+              ) : undefined
+            }
+          />
 
           {error && (
             <div

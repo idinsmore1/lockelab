@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSyncEligible } from "../data/catalog";
-import { deleteMonitorPref } from "../data/save/monitor";
+import { deleteMonitorPref } from "../data/save/monitorPrefs";
 import { CALC_DRAFTS_STORAGE_PREFIX } from "../state/calcDrafts";
 import { downloadJsonFile, exportAllRunsToJson, removeStorageKeys, readWithLegacyMigration, saveRaw } from "../state/storage";
 import type { PersistedRunsV1, RunState } from "../types/run";
@@ -9,6 +9,7 @@ import { clearLinkedSaveFileForRun } from "../hooks/useSaveFileHandle";
 import { saveLifecycleStore } from "../data/save/lifecycle";
 import { forgetProvider } from "./ProviderBrand";
 import { accountFetch } from "./accountFetch";
+import { deepEqual } from "./merge";
 import { queueBackup, flushBackup, cancelBackup, clearAccountBackups, hasPendingBackups } from "./pendingBackup";
 import { guests, replaceAccount, separateGuests } from "./projection";
 
@@ -215,10 +216,22 @@ export function useCloudRuns(
 ) {
   const latest = useRef(state);
   latest.current = state;
+  const saveCopyRef = useRef(saveCopy);
+  saveCopyRef.current = saveCopy;
   const owned = useRef(new Set<string>());
+  const [enrolled, setEnrolled] = useState<string[]>([]);
+  const syncEnrolled = useCallback((nextOwned: ReadonlySet<string>) => {
+    setEnrolled(prev =>
+      prev.length === nextOwned.size && prev.every(id => nextOwned.has(id))
+        ? prev
+        : [...nextOwned],
+    );
+  }, []);
   const enrollmentIds = useRef(new Map<string, string | undefined>());
   const account = useRef<string | null>(null);
   const [session, setSession] = useState<Session>(guest);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const [result, setResult] = useState(emptyResult);
   const conflictsRef = useRef(result.conflicts);
   conflictsRef.current = result.conflicts;
@@ -226,6 +239,8 @@ export function useCloudRuns(
   const [busy, setBusy] = useState(false);
   const [prompt, setPrompt] = useState<RunState[] | null>(null);
   const [first, setFirst] = useState(false);
+  const firstRef = useRef(first);
+  firstRef.current = first;
   const pending = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -250,8 +265,15 @@ export function useCloudRuns(
     } catch { /* BroadcastChannel may already be closed during unmount. */ }
   }, []);
 
-  const publish = useCallback((runs: RunState[]) => {
-    const incoming = new Set(runs.map(r => r.id));
+  const publish = useCallback((runs: RunState[], forceAdopt = false) => {
+    const prevLatest = latest.current;
+    const prevOwned = owned.current;
+    const prevById = new Map(prevLatest.runs.map(r => [r.id, r]));
+    const canonical = runs.map(r => {
+      const cur = prevById.get(r.id);
+      return cur && deepEqual(cur, r) ? cur : r;
+    });
+    const incoming = new Set(canonical.map(r => r.id));
     const collisions = new Set(guests(latest.current, owned.current).runs.filter(r => incoming.has(r.id)).map(r => r.id));
     if (collisions.size) {
       if (!window.confirm("A local run shares an ID with a cloud run. Keep both by giving the local copy a new ID? You’ll need to reconnect its emulator file. Cancel to pause sync.")) {
@@ -264,20 +286,32 @@ export function useCloudRuns(
         saveLifecycleStore.deleteRun(key);
       }
     }
-    const snapshots = new Map(runs.map(r => [r.id, r]));
+    const snapshots = new Map(canonical.map(r => [r.id, r]));
     invalidateChangedSaves(latest.current.runs, snapshots);
-    const next = replaceAccount(latest.current, owned.current, runs);
+    const next = replaceAccount(latest.current, owned.current, canonical);
     for (const key of owned.current) {
       if (incoming.has(key)) continue;
       clearLinkedSaveFileForRun(key);
       saveLifecycleStore.deleteRun(key);
     }
     owned.current = incoming;
-    baseline.current = runs;
+    syncEnrolled(incoming);
+    baseline.current = canonical;
     committed.current = snapshots;
-    latest.current = next;
-    adopt(next);
-  }, [adopt]);
+    const sameOwned =
+      prevOwned.size === incoming.size &&
+      [...prevOwned].every(id => incoming.has(id));
+    const sameState =
+      !forceAdopt &&
+      sameOwned &&
+      next.activeRunId === prevLatest.activeRunId &&
+      next.runs.length === prevLatest.runs.length &&
+      next.runs.every((r, i) => r === prevLatest.runs[i]);
+    if (!sameState) {
+      latest.current = next;
+      adopt(next);
+    }
+  }, [adopt, syncEnrolled]);
 
   const applyPendingReload = useCallback(async (id: string, engine: Engine) => {
     if (account.current !== id) return;
@@ -417,17 +451,32 @@ export function useCloudRuns(
       reloadPending.current = false;
       publish(updated.runs);
       if (updated.enrollmentIds) enrollmentIds.current = updated.enrollmentIds;
-      setResult(updated);
+      setResult(prev => {
+        const sameDeleted = prev.deleted.length === 0 && updated.deleted.length === 0
+          ? true
+          : deepEqual(prev.deleted, updated.deleted);
+        const sameConflicts = prev.conflicts.length === 0 && updated.conflicts.length === 0
+          ? true
+          : deepEqual(prev.conflicts, updated.conflicts);
+        if (sameDeleted && sameConflicts) return prev;
+        return {
+          ...updated,
+          deleted: sameDeleted ? prev.deleted : updated.deleted,
+          conflicts: sameConflicts ? prev.conflicts : updated.conflicts,
+        };
+      });
       delay.current = 2000;
       setStatus(updated.conflicts.length ? "Review changes" : "Synced");
-      for (const run of updated.runs) {
-        if (signal.aborted) break;
-        if (updated.conflicts.some(c => c.runId === run.id)) continue;
-        try { await flushBackup(id, run, signal); }
-        catch (error) {
-          // Leave the file queued and stop sending more uploads into a full window.
-          if ((error as {status?: number})?.status === 429) throw error;
-          if (!signal.aborted) setStatus("Backup pending. Review storage and file versions in Account → Manage backups.");
+      if (await hasPendingBackups(id)) {
+        for (const run of updated.runs) {
+          if (signal.aborted) break;
+          if (updated.conflicts.some(c => c.runId === run.id)) continue;
+          try { await flushBackup(id, run, signal); }
+          catch (error) {
+            // Leave the file queued and stop sending more uploads into a full window.
+            if ((error as {status?: number})?.status === 429) throw error;
+            if (!signal.aborted) setStatus("Backup pending. Review storage and file versions in Account → Manage backups.");
+          }
         }
       }
     } catch (error) {
@@ -553,6 +602,7 @@ export function useCloudRuns(
       owned.current.add(copy.id);
       committed.current.set(copy.id, copy);
     }
+    if (displaced.length) syncEnrolled(owned.current);
     baseline.current = next.runs.filter(r => owned.current.has(r.id));
     if (next !== latest.current) {
       latest.current = next;
@@ -563,7 +613,7 @@ export function useCloudRuns(
       setStatus(notice);
       announceSyncNotice(notice, DISPLACED_NOTICE_DURATION_MS);
     }
-  }, [adopt]);
+  }, [adopt, syncEnrolled]);
 
   const flushDirtyWrites = useCallback((id: string) => {
     const queue = dirty.current;
@@ -650,96 +700,103 @@ export function useCloudRuns(
     }
     return true;
   }, [publish, refresh, notifyTabs, applyPendingReload]);
-  function dismiss(suppress: boolean) {
+  const dismiss = useCallback((suppress: boolean) => {
     const id = account.current;
-    if (id && first) saveRaw(preference(id, "asked"), "1");
+    if (id && firstRef.current) saveRaw(preference(id, "asked"), "1");
     if (id && suppress) saveRaw(preference(id, "quiet"), "1");
     setPrompt(null);
-  }
-  const cloud: CloudState | undefined = !cloudEnabled ? undefined : {
-    ...session, status, busy, enrolled: [...owned.current],
-    deleted: result.deleted.filter(run => !result.conflicts.some(c => c.runId === run.id)),
-    conflicts: result.conflicts.map(c => ({...c, id: c.runId})), prompt, first, dismiss,
-    refresh: () => void refresh(),
-    enable: ids => {
-      dismiss(false);
-      void refresh(async (engine, id) => {
-        const updates = new Map<string, EnableRunUpdate>();
-        const allDisplaced: DisplacedEdit[] = [];
-        for (const key of new Set(ids)) {
-          const run = latest.current.runs.find(r => r.id === key);
-          if (!run || owned.current.has(key) || !isSyncEligible(run.gameId)) continue;
-          const stored = await engine.enroll(id, run);
-          if (account.current !== id) return;
-          const current = latest.current.runs.find(r => r.id === key);
-          if (!current) continue;
-          const plan = planPostEnroll(run, stored, current, engine.deepEqual);
-          if (plan.kind === "save-edited") {
-            const saved = await engine.saveEdits(id, [plan.current], new Map([[key, plan.base]]));
-            if (account.current !== id) return;
-            allDisplaced.push(...saved.displaced);
-            const displaced = saved.displaced.find(d => d.runId === key);
-            const rebased = saved.rebased.find(r => r.id === key);
-            updates.set(key, {
-              expected: plan.current,
-              target: displaced ? displaced.kept : (rebased ?? plan.current),
-              committedBase: plan.current,
-            });
-          } else {
-            updates.set(key, plan.update);
-          }
-        }
-        if (!updates.size) return;
+  }, []);
 
-        const { next, adopted, deferred } = applyEnabledRuns(
-          latest.current,
-          updates,
-          allDisplaced.map(d => d.copy),
-        );
-        for (const [key, nextRun] of adopted) {
-          owned.current.add(key);
-          committed.current.set(key, nextRun);
+  const triggerRefresh = useCallback(() => {
+    void refresh();
+  }, [refresh]);
+
+  const enable = useCallback((ids: string[]) => {
+    dismiss(false);
+    void refresh(async (engine, id) => {
+      const updates = new Map<string, EnableRunUpdate>();
+      const allDisplaced: DisplacedEdit[] = [];
+      for (const key of new Set(ids)) {
+        const run = latest.current.runs.find(r => r.id === key);
+        if (!run || owned.current.has(key) || !isSyncEligible(run.gameId)) continue;
+        const stored = await engine.enroll(id, run);
+        if (account.current !== id) return;
+        const current = latest.current.runs.find(r => r.id === key);
+        if (!current) continue;
+        const plan = planPostEnroll(run, stored, current, engine.deepEqual);
+        if (plan.kind === "save-edited") {
+          const saved = await engine.saveEdits(id, [plan.current], new Map([[key, plan.base]]));
+          if (account.current !== id) return;
+          allDisplaced.push(...saved.displaced);
+          const displaced = saved.displaced.find(d => d.runId === key);
+          const rebased = saved.rebased.find(r => r.id === key);
+          updates.set(key, {
+            expected: plan.current,
+            target: displaced ? displaced.kept : (rebased ?? plan.current),
+            committedBase: plan.current,
+          });
+        } else {
+          updates.set(key, plan.update);
         }
-        for (const [key, { live, base }] of deferred) {
-          owned.current.add(key);
-          committed.current.set(key, base);
-          dirty.current.set(key, live);
-        }
-        adoptSaved(next === latest.current ? { ...next } : next, adopted, allDisplaced);
-        if (deferred.size > 0) {
-          flushDirtyWrites(id);
-          await writes.current;
-        }
-        window.setTimeout(() => { if (account.current === id) notifyTabs(id); }, 0);
-      });
-    },
-    disable: key => void refresh(async (engine, id) => {
+      }
+      if (!updates.size) return;
+
+      const { next, adopted, deferred } = applyEnabledRuns(
+        latest.current,
+        updates,
+        allDisplaced.map(d => d.copy),
+      );
+      for (const [key, nextRun] of adopted) {
+        owned.current.add(key);
+        committed.current.set(key, nextRun);
+      }
+      for (const [key, { live, base }] of deferred) {
+        owned.current.add(key);
+        committed.current.set(key, base);
+        dirty.current.set(key, live);
+      }
+      syncEnrolled(owned.current);
+      adoptSaved(next === latest.current ? { ...next } : next, adopted, allDisplaced);
+      if (deferred.size > 0) {
+        flushDirtyWrites(id);
+        await writes.current;
+      }
+      window.setTimeout(() => { if (account.current === id) notifyTabs(id); }, 0);
+    });
+  }, [dismiss, refresh, syncEnrolled, adoptSaved, flushDirtyWrites, notifyTabs]);
+
+  const disable = useCallback((key: string) => {
+    void refresh(async (engine, id) => {
       await cancelBackup(id, key);
       await engine.unenroll(id, key);
       if (account.current !== id) return;
       owned.current.delete(key);
-      publish(latest.current.runs.filter(r => owned.current.has(r.id)));
+      publish(latest.current.runs.filter(r => owned.current.has(r.id)), true);
       notifyTabs(id);
-    }),
-    removeFromCloud: async (key: string): Promise<boolean> => {
-      if (!owned.current.has(key) || !account.current || pending.current) return false;
-      let removed = false;
-      await refresh(async (engine, id) => {
-        await cancelBackup(id, key);
-        await engine.deleteSynced(id, key, controller.current?.signal);
-        if (account.current !== id) return;
-        removed = true;
-        publish(latest.current.runs.filter(r => owned.current.has(r.id) && r.id !== key));
-        notifyTabs(id);
-      });
-      return removed;
-    },
-    resolve: (key, choice) => void refresh(async (engine, id) => {
-      const conflict = result.conflicts.find(c => c.runId === key);
+    });
+  }, [refresh, publish, notifyTabs]);
+
+  const removeFromCloud = useCallback(async (key: string): Promise<boolean> => {
+    if (!owned.current.has(key) || !account.current || pending.current) return false;
+    let removed = false;
+    await refresh(async (engine, id) => {
+      await cancelBackup(id, key);
+      await engine.deleteSynced(id, key, controller.current?.signal);
+      if (account.current !== id) return;
+      removed = true;
+      publish(latest.current.runs.filter(r => owned.current.has(r.id) && r.id !== key));
+      notifyTabs(id);
+    });
+    return removed;
+  }, [refresh, publish, notifyTabs]);
+
+  const resolve = useCallback((key: string, choice: Parameters<CloudState["resolve"]>[1]) => {
+    void refresh(async (engine, id) => {
+      const conflict = conflictsRef.current.find(c => c.runId === key);
       if (!conflict) return;
       const resolution = await engine.resolveConflict(id, conflict, choice, controller.current?.signal, run => {
         if (account.current !== id) throw new DOMException("Session changed", "AbortError");
-        const copy = saveCopy(run);
+        const copy = saveCopyRef.current(run);
         if (!copy) {
           setStatus("Could not save a separate run. Free up local storage and try again.");
           throw new DOMException("Copy failed", "AbortError");
@@ -753,124 +810,187 @@ export function useCloudRuns(
       } else if (resolution.status === "resolved") {
         notifyTabs(id, [key]);
       }
-    }),
-    restore: key => void refresh(async (engine, id) => {
+    });
+  }, [refresh, adopt, applyPendingReload, notifyTabs]);
+
+  const restore = useCallback((key: string) => {
+    void refresh(async (engine, id) => {
       await engine.restoreSynced(id, key);
       if (account.current === id) notifyTabs(id, [key]);
-    }),
-    purge: key => void refresh(async (engine, id) => {
+    });
+  }, [refresh, notifyTabs]);
+
+  const purge = useCallback((key: string) => {
+    void refresh(async (engine, id) => {
       await engine.purgeSynced(id, key);
       await cancelBackup(id, key);
       if (account.current === id) notifyTabs(id, [key]);
-    }),
-    pendingRuns: async () => {
-      const id = session.accountId;
+    });
+  }, [refresh, notifyTabs]);
+
+  const pendingRuns = useCallback(async () => {
+    const id = sessionRef.current.accountId;
+    await writes.current;
+    if (!id || account.current !== id || dirty.current.size) throw new Error("Edits not saved");
+    return (await import("./engine")).unsyncedRuns(id);
+  }, []);
+
+  const deleteAccount = useCallback(async () => {
+    const id = account.current;
+    if (!id || pending.current) throw new Error("Sync in progress");
+    pending.current = true;
+    setBusy(true);
+    try {
       await writes.current;
-      if (!id || account.current !== id || dirty.current.size) throw new Error("Edits not saved");
-      return (await import("./engine")).unsyncedRuns(id);
-    },
-    deleteAccount: async () => {
-      const id = account.current;
-      if (!id || pending.current) throw new Error("Sync in progress");
-      pending.current = true;
-      setBusy(true);
-      try {
-        await writes.current;
-        if (account.current !== id || dirty.current.size) throw new Error("Account changed");
-        const { unsyncedRuns } = await import("./engine");
-        const { deleteCloudAccount } = await import("./accountData");
-        const waiting = await unsyncedRuns(id);
-        if (waiting.length || dirty.current.size) return { pending: waiting.map(run => run.name) };
-        if (account.current !== id) throw new Error("Account changed");
-        const outcome = await deleteCloudAccount(id);
-        if (outcome === "reauth") return outcome;
-        await writes.current;
-        const sameSession = account.current === id;
-        if (sameSession) {
-          forgetProvider();
-          clearRunPreferences(owned.current);
-          channel.current?.postMessage("logout");
-          reset();
-        }
-        try {
-          await writes.current;
-          const late = await unsyncedRuns(id, { clearOtherRuns: true });
-          // Nothing in the app can open a deleted account's runs again, so the file is the way back.
-          if (late.length) {
-            downloadJsonFile("lockelab-offline-edits.json", exportAllRunsToJson({ version: 1, activeRunId: null, runs: late }));
-          }
-          await clearAccountBackups(id);
-          window.alert(late.length
-            ? "Cloud account deleted. Edits made during deletion were downloaded as lockelab-offline-edits.json. Import that file to keep them."
-            : "Cloud account deleted. Local-only runs and emulator files are unchanged.");
-        } catch {
-          window.alert("Cloud account deleted. Some offline data could not be cleared. Export local runs before clearing site data.");
-        }
-        return outcome;
-      } finally {
-        if (account.current === id) {
-          pending.current = false;
-          setBusy(false);
-        }
-      }
-    },
-    logout: async () => {
-      const id = account.current;
-      if (!id || pending.current) return;
-      pending.current = true;
-      setBusy(true);
-      try {
-        await writes.current;
-        if (account.current !== id) return;
-        const openDb = async () => (await import("./db")).getDefaultSyncDb();
-        // The in-memory queue empties once edits reach IndexedDB, even offline.
-        const inspect = async () => {
-          const db = await openDb();
-          const [records, backup] = await Promise.all([db.getAllForAccount(id), hasPendingBackups(id)]);
-          const unsynced = backup || dirty.current.size > 0 ||
-            records.some(r => r.dirty || r.pendingRequest || r.state === "pending-create" || r.conflictRemoteRevision != null);
-          return { records, unsynced };
-        };
-        // If this device's storage cannot be read, the player must still be able to sign out.
-        const unsynced = await inspect().then(found => found.unsynced, () => null);
-        if (account.current !== id) return;
-        if (unsynced === null ? !window.confirm(
-          "LockeLab could not check this device for unsynced edits. Sign out anyway? Anything not yet synced may be removed from this device.",
-        ) : unsynced && !window.confirm(
-          "Sign out and remove unsynced edits and pending backups from this device? Cancel to stay signed in and sync first. Local-only runs and emulator files will stay.",
-        )) return;
-        const response = await accountFetch(id, "/api/auth/logout", { method: "POST" });
-        if (!response.ok || (await response.json()).ok !== true) throw new Error();
-        await writes.current;
-        if (account.current !== id) return;
-        const local = new Set(guests(latest.current, owned.current).runs.map(r => r.id));
-        const keys = new Set(owned.current);
+      if (account.current !== id || dirty.current.size) throw new Error("Account changed");
+      const { unsyncedRuns } = await import("./engine");
+      const { deleteCloudAccount } = await import("./accountData");
+      const waiting = await unsyncedRuns(id);
+      if (waiting.length || dirty.current.size) return { pending: waiting.map(run => run.name) };
+      if (account.current !== id) throw new Error("Account changed");
+      const outcome = await deleteCloudAccount(id);
+      if (outcome === "reauth") return outcome;
+      await writes.current;
+      const sameSession = account.current === id;
+      if (sameSession) {
+        forgetProvider();
+        clearRunPreferences(owned.current);
         channel.current?.postMessage("logout");
         reset();
-        try {
-          // A different tab may have queued work while the server was signing us out.
-          const after = await inspect();
-          if (unsynced === false && after.unsynced && !window.confirm(
-            "You’re signed out. New edits or backups arrived during sign-out. Remove them from this device? Cancel to keep them for your next sign-in.",
-          )) return;
-          // Unenrolled runs now belong to the guest. Their per-run keys must stay.
-          for (const record of after.records) {
-            if (record.state !== "unenrolled" && !local.has(record.runId)) keys.add(record.runId);
-          }
-          clearRunPreferences(keys);
-          await Promise.all([(await openDb()).clearAccount(id), clearAccountBackups(id)]);
-        } catch {
-          window.alert("Signed out, but some offline data could not be removed. Export local runs before clearing site data.");
-        }
-      } catch {
-        if (account.current === id) setStatus("Sign-out failed. Reconnect and try again.");
-      } finally {
-        if (account.current === id) {
-          pending.current = false;
-          setBusy(false);
-        }
       }
-    },
-  };
+      try {
+        await writes.current;
+        const late = await unsyncedRuns(id, { clearOtherRuns: true });
+        // Nothing in the app can open a deleted account's runs again, so the file is the way back.
+        if (late.length) {
+          downloadJsonFile("lockelab-offline-edits.json", exportAllRunsToJson({ version: 1, activeRunId: null, runs: late }));
+        }
+        await clearAccountBackups(id);
+        window.alert(late.length
+          ? "Cloud account deleted. Edits made during deletion were downloaded as lockelab-offline-edits.json. Import that file to keep them."
+          : "Cloud account deleted. Local-only runs and emulator files are unchanged.");
+      } catch {
+        window.alert("Cloud account deleted. Some offline data could not be cleared. Export local runs before clearing site data.");
+      }
+      return outcome;
+    } finally {
+      if (account.current === id) {
+        pending.current = false;
+        setBusy(false);
+      }
+    }
+  }, [reset]);
+
+  const logout = useCallback(async () => {
+    const id = account.current;
+    if (!id || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      await writes.current;
+      if (account.current !== id) return;
+      const openDb = async () => (await import("./db")).getDefaultSyncDb();
+      // The in-memory queue empties once edits reach IndexedDB, even offline.
+      const inspect = async () => {
+        const db = await openDb();
+        const [records, backup] = await Promise.all([db.getAllForAccount(id), hasPendingBackups(id)]);
+        const unsynced = backup || dirty.current.size > 0 ||
+          records.some(r => r.dirty || r.pendingRequest || r.state === "pending-create" || r.conflictRemoteRevision != null);
+        return { records, unsynced };
+      };
+      // If this device's storage cannot be read, the player must still be able to sign out.
+      const unsynced = await inspect().then(found => found.unsynced, () => null);
+      if (account.current !== id) return;
+      if (unsynced === null ? !window.confirm(
+        "LockeLab could not check this device for unsynced edits. Sign out anyway? Anything not yet synced may be removed from this device.",
+      ) : unsynced && !window.confirm(
+        "Sign out and remove unsynced edits and pending backups from this device? Cancel to stay signed in and sync first. Local-only runs and emulator files will stay.",
+      )) return;
+      const response = await accountFetch(id, "/api/auth/logout", { method: "POST" });
+      if (!response.ok || (await response.json()).ok !== true) throw new Error();
+      await writes.current;
+      if (account.current !== id) return;
+      const local = new Set(guests(latest.current, owned.current).runs.map(r => r.id));
+      const keys = new Set(owned.current);
+      channel.current?.postMessage("logout");
+      reset();
+      try {
+        // A different tab may have queued work while the server was signing us out.
+        const after = await inspect();
+        if (unsynced === false && after.unsynced && !window.confirm(
+          "You’re signed out. New edits or backups arrived during sign-out. Remove them from this device? Cancel to keep them for your next sign-in.",
+        )) return;
+        // Unenrolled runs now belong to the guest. Their per-run keys must stay.
+        for (const record of after.records) {
+          if (record.state !== "unenrolled" && !local.has(record.runId)) keys.add(record.runId);
+        }
+        clearRunPreferences(keys);
+        await Promise.all([(await openDb()).clearAccount(id), clearAccountBackups(id)]);
+      } catch {
+        window.alert("Signed out, but some offline data could not be removed. Export local runs before clearing site data.");
+      }
+    } catch {
+      if (account.current === id) setStatus("Sign-out failed. Reconnect and try again.");
+    } finally {
+      if (account.current === id) {
+        pending.current = false;
+        setBusy(false);
+      }
+    }
+  }, [reset]);
+
+  const deleted = useMemo(
+    () => result.deleted.filter(run => !result.conflicts.some(c => c.runId === run.id)),
+    [result.deleted, result.conflicts],
+  );
+  const conflicts = useMemo(
+    () => result.conflicts.map(c => ({ ...c, id: c.runId })),
+    [result.conflicts],
+  );
+
+  const cloud = useMemo<CloudState | undefined>(() => {
+    if (!cloudEnabled) return undefined;
+    return {
+      ...session,
+      status,
+      busy,
+      enrolled,
+      deleted,
+      conflicts,
+      prompt,
+      first,
+      dismiss,
+      refresh: triggerRefresh,
+      enable,
+      disable,
+      removeFromCloud,
+      resolve,
+      restore,
+      purge,
+      pendingRuns,
+      deleteAccount,
+      logout,
+    };
+  }, [
+    session,
+    status,
+    busy,
+    enrolled,
+    deleted,
+    conflicts,
+    prompt,
+    first,
+    dismiss,
+    triggerRefresh,
+    enable,
+    disable,
+    removeFromCloud,
+    resolve,
+    restore,
+    purge,
+    pendingRuns,
+    deleteAccount,
+    logout,
+  ]);
   return { cloud, owned, created, remove, failed };
 }

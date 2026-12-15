@@ -1,7 +1,13 @@
+import { readBoundedBody } from "./binary";
 import type { ApiErrorBody } from "./types";
 
 const SAFE_METHODS = new Set(["GET", "HEAD"]);
 const JSON_MEDIA_TYPE = "application/json";
+
+export const HTTPS_SESSION_COOKIE = "__Host-lockelab_session";
+export const DEV_SESSION_COOKIE = "lockelab_session";
+export const HTTPS_OAUTH_COOKIE = "__Host-lockelab_oauth";
+export const DEV_OAUTH_COOKIE = "lockelab_oauth";
 
 /**
  * Enforces `Cache-Control: no-store` and privacy/security headers on every API response,
@@ -38,6 +44,46 @@ export function jsonResponse(status: number, body: unknown, extraHeaders?: Heade
   const headers = new Headers(extraHeaders);
   headers.set("Content-Type", "application/json; charset=utf-8");
   return enforceNoStore(new Response(JSON.stringify(body), { status, headers }));
+}
+
+export function methodNotAllowed(
+  allow: string,
+  body: unknown = { error: "Method not allowed.", code: "METHOD_NOT_ALLOWED" },
+): Response {
+  return jsonResponse(405, body, { Allow: allow });
+}
+
+export function formatCookie(
+  name: string,
+  value: string,
+  isHttps: boolean,
+  maxAgeSeconds: number,
+): string {
+  const parts = [
+    `${name}=${value}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`,
+  ];
+  if (isHttps) {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
+}
+
+export function buildClearAuthCookieHeaders(requestUrl: URL): Headers {
+  const isHttps = requestUrl.protocol === "https:";
+  const headers = new Headers();
+  headers.append(
+    "Set-Cookie",
+    formatCookie(isHttps ? HTTPS_SESSION_COOKIE : DEV_SESSION_COOKIE, "", isHttps, 0),
+  );
+  headers.append(
+    "Set-Cookie",
+    formatCookie(isHttps ? HTTPS_OAUTH_COOKIE : DEV_OAUTH_COOKIE, "", isHttps, 0),
+  );
+  return headers;
 }
 
 export function errorResponse(
@@ -168,41 +214,24 @@ export async function readBoundedJson(request: Request, maxBytes: number): Promi
     return { ok: false, response: errorResponse(400, "Missing JSON request body.", "INVALID_BODY") };
   }
 
-  const reader = request.body.getReader();
-  const bytes = new Uint8Array(maxBytes);
-  let totalBytes = 0;
-
+  let bodyResult: Awaited<ReturnType<typeof readBoundedBody>>;
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value || value.byteLength === 0) continue;
-
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        try {
-          await reader.cancel();
-        } catch {
-          // Ignore stream cancel errors after limit rejection.
-        }
-        return {
-          ok: false,
-          response: errorResponse(413, `Request body exceeds ${maxBytes} byte limit.`, "PAYLOAD_TOO_LARGE"),
-        };
-      }
-      bytes.set(value, totalBytes - value.byteLength);
-    }
+    bodyResult = await readBoundedBody(request.body, maxBytes);
   } catch {
     return { ok: false, response: errorResponse(400, "Failed to read request body.", "INVALID_BODY") };
-  } finally {
-    reader.releaseLock();
   }
 
-  if (totalBytes === 0) {
+  if (!bodyResult.ok) {
+    if (bodyResult.reason === "too_large") {
+      return {
+        ok: false,
+        response: errorResponse(413, `Request body exceeds ${maxBytes} byte limit.`, "PAYLOAD_TOO_LARGE"),
+      };
+    }
     return { ok: false, response: errorResponse(400, "Empty JSON request body.", "INVALID_BODY") };
   }
 
-  const combined = bytes.subarray(0, totalBytes);
+  const combined = bodyResult.bytes;
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(combined);

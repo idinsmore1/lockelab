@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CircleUserRound, Cloud, LogOut, RefreshCw, Settings2 } from "lucide-react";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useCloud } from "./context";
 import { providerLabel, lastProvider, ProviderLogo } from "./ProviderBrand";
 
@@ -14,26 +15,7 @@ export function AccountMenu({ onOpen, className }: {
   useEffect(() => setOpen(false), [cloud?.accountId]);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: Event) => {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      setOpen(false);
-      trigger.current?.focus();
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", escape, true);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", escape, true);
-    };
-  }, [open]);
+  usePopoverDismiss(open, container, () => setOpen(false), trigger);
   if (!cloud) return null;
   const signedIn = !!cloud.accountId;
   const last = lastProvider();

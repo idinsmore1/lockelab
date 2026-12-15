@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Calculator, ChevronLeft, ChevronRight, FilePenLine, RotateCcw, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
@@ -15,14 +15,14 @@ import type { EditorCommitPayload, EditorDraftController } from "./components/Sa
 import type { AcceptedImportPayload, StagedImportCandidate } from "./components/SaveImportModal";
 import { isSaveMonitorAttentionStatus, SaveMonitorBar, SaveMonitorPill } from "./components/SaveMonitorBar";
 import { TabBar } from "./components/TabBar";
-import { isPinnedTab, renderTabIcon } from "./components/tabIcons";
+import { isPinnedTab, renderDestinationIcon } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import type { UpNextBossNotice } from "./components/UpNextBossToast";
 import { FOCUS_RING, ViewLoadingFallback } from "./components/ui";
 import {
-  buildDerivedDexIndex, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned,
+  buildDerivedDexIndex, formatRivalDisplayName, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned,
   getNextBoss, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
-  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, isGenericRivalName,
+  isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, summarizeRunCounts,
   type DerivedDexIndex,
 } from "./data/dex";
 import { forgetProvider, lastProvider, providerLabel, rememberProvider } from "./sync/ProviderBrand";
@@ -34,7 +34,7 @@ import { isSyncEligible, suggestNextRunName } from "./data/catalog";
 import { buildFeedbackUrl } from "./data/feedback";
 import { fetchGameBundle } from "./data/loader";
 import { saveLifecycleStore } from "./data/save/lifecycle";
-import { deleteMonitorPref } from "./data/save/monitor";
+import { deleteMonitorPref } from "./data/save/monitorPrefs";
 import type { OmnisearchIndex } from "./data/search";
 import { DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, type RunSummaryExportOptions } from "./data/winningRunExport";
 import { buildMobileSwipeDestinations, type MobileSwipeDestination } from "./hooks/swipeMath";
@@ -211,6 +211,8 @@ export function WorkspaceShell({
   }, [hasEditorDraft]);
   const editorDraftControllerRef = useRef<EditorDraftController | null>(null);
   const quickResyncReqIdRef = useRef(0);
+  const activeRunRef = useRef(activeRun);
+  activeRunRef.current = activeRun;
   const activeRunIdRef = useRef(activeRun.id);
   activeRunIdRef.current = activeRun.id;
 
@@ -220,6 +222,8 @@ export function WorkspaceShell({
   const [hasOpenedSearch, setHasOpenedSearch] = useState(false);
   const [searchBuilder, setSearchBuilder] = useState<((b: GameBundle) => OmnisearchIndex) | null>(null);
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
+  const overlayRef = useRef(overlay);
+  overlayRef.current = overlay;
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
   const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
@@ -322,17 +326,50 @@ export function WorkspaceShell({
   );
 
   const closeOverlay = useCallback(() => setOverlay({ kind: "none" }), []);
-  const handleCloseAllResearchTabs = useCallback(() => {
-    for (const tab of tabs) {
-      if (!isPinnedTab(tab.kind)) closeTab(tab.id);
-    }
-  }, [tabs, closeTab]);
   const openEncounterModal = useCallback((locationId: string) => setOverlay({ kind: "encounter", locationId }), []);
   const openPokemonSetModal = useCallback((locationId: string) => setOverlay({ kind: "pokemonSet", locationId }), []);
   const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
   const openSaveImportModal = useCallback(
     () => setOverlay({ kind: "saveImport", initialFile: null, initialHandle: null, initialCandidate: null }),
     [],
+  );
+  const openManualSaveImportModal = useCallback(
+    () => setOverlay({ kind: "saveImport", manualOnly: true }),
+    [],
+  );
+  const openAccountOverlay = useCallback((kind: "account" | "backups") => setOverlay({ kind }), []);
+  const openSearchOverlay = useCallback(() => setOverlay({ kind: "search", openNewTab: true }), []);
+  const openSettingsOverlay = useCallback(() => setOverlay({ kind: "settings" }), []);
+  const openTabSwitcherOverlay = useCallback(() => setOverlay({ kind: "tabSwitcher" }), []);
+  const handleOpenNewRunNull = useCallback(() => onOpenNewRun(null), [onOpenNewRun]);
+  const handleGoToRunTab = useCallback(() => {
+    setWorkspaceMode("tracker");
+    activateTab(ENCOUNTERS_TAB.id);
+  }, [activateTab]);
+  const handleGoToBossesTab = useCallback(() => {
+    setWorkspaceMode("tracker");
+    activateTab(BOSSES_TAB.id);
+  }, [activateTab]);
+  const handleGoToEncounters = useCallback(() => activateTab(ENCOUNTERS_TAB.id), [activateTab]);
+  const handleOpenNewTabSearch = useCallback(() => {
+    setWorkspaceMode("tracker");
+    openTab("new", "", "New tab", { newTab: true });
+  }, [openTab]);
+  const handleActivateTrainerQueue = useCallback(
+    (q: CalcTrainerQueue) => setCalcTarget((p) => ({ ...p, trainerQueue: q })),
+    [],
+  );
+  const handleClearTrainerQueue = useCallback(
+    () => setCalcTarget((p) => ({ ...p, trainerQueue: null })),
+    [],
+  );
+  const handleNavigateDock = useCallback(
+    (target: MobileSwipeDestination, dir?: "prev" | "next") => navigateToDestination(target, dir, 0),
+    [navigateToDestination],
+  );
+  const handleNewTabSelect = useCallback(
+    (k: TabKind, s: string, l: string) => openTab(k, s, l),
+    [openTab],
   );
   const handleQuickResyncSave = useCallback(() => {
     const reqId = (quickResyncReqIdRef.current += 1);
@@ -627,13 +664,7 @@ export function WorkspaceShell({
     void saveMonitor.continuePendingAfterDraftDiscarded();
   }, [saveMonitor]);
 
-  const { partyCount, caughtCount } = useMemo(() => {
-    let party = 0; let caught = 0;
-    for (const rec of Object.values(activeRun.encounters)) {
-      if (rec.outcome === "caught" && rec.pokemonSlug) { caught += 1; if (rec.status === "party") party += 1; }
-    }
-    return { partyCount: party, caughtCount: caught };
-  }, [activeRun.encounters]);
+  const { partyCount, caughtCount } = summarizeRunCounts(activeRun);
 
   const feedbackUrl = useMemo(
     () => buildFeedbackUrl({ gameId: bundle.meta.id, gameName: bundle.meta.name, workspaceMode, activeTab, badgesEarned, totalBadges, partyCount, caughtCount }),
@@ -684,17 +715,22 @@ export function WorkspaceShell({
   }, [activeRun.beatenTrainers]);
 
   const handleOpenTabAndReturnToTracker = useCallback((kind: TabKind, slug: string, label: string) => {
-    openTab(kind, slug, label, overlay.kind === "search" && overlay.openNewTab ? { newTab: true } : undefined);
+    const curOverlay = overlayRef.current;
+    openTab(kind, slug, label, curOverlay.kind === "search" && curOverlay.openNewTab ? { newTab: true } : undefined);
     setOverlay({ kind: "none" });
     setWorkspaceMode("tracker");
-  }, [openTab, overlay]);
+  }, [openTab]);
 
   const handleExportWinningRun = useCallback((options: RunSummaryExportOptions, runOverride?: RunState) => {
-    const targetRun = runOverride ?? activeRun;
+    const targetRun = runOverride ?? activeRunRef.current;
     void import("./data/winningRunExport").then(({ serializeRunSummaryExport, getRunSummaryExportFilename }) => {
       downloadJsonFile(getRunSummaryExportFilename(bundle, targetRun), serializeRunSummaryExport(bundle, dexIndex, targetRun, options));
     });
-  }, [activeRun, bundle, dexIndex]);
+  }, [bundle, dexIndex]);
+  const handleExportWinningRunDefault = useCallback(
+    (opts: RunSummaryExportOptions) => handleExportWinningRun(opts),
+    [handleExportWinningRun],
+  );
 
   const handleOpenHallOfFameTab = useCallback(() => {
     setWorkspaceMode("tracker");
@@ -707,6 +743,25 @@ export function WorkspaceShell({
   const handleOpenEndRunModal = useCallback((initialOutcome?: EndedRunOutcome, initialTrainerId?: string | null) => {
     setOverlay({ kind: "endRun", initialOutcome, initialTrainerId: initialTrainerId ?? null });
   }, []);
+  const handleWipedHere = useCallback((trainerId: string) => {
+    handleOpenEndRunModal("whiteout", trainerId);
+  }, [handleOpenEndRunModal]);
+  const handleEditEndedRun = useCallback(() => {
+    handleOpenEndRunModal();
+  }, [handleOpenEndRunModal]);
+  const handleEndRunFromTopBar = useCallback((runId: string) => {
+    if (runId === activeRunIdRef.current) handleOpenEndRunModal();
+    else onOpenEndRunForRunId?.(runId);
+  }, [handleOpenEndRunModal, onOpenEndRunForRunId]);
+  const handleGoToLevelCapTrainer = useMemo(() => {
+    if (!levelCapInfo) return undefined;
+    const trainerId = levelCapInfo.trainerId;
+    const trainerLabel = formatTrainerDisplayName(levelCapInfo.trainer);
+    return () => {
+      setWorkspaceMode("tracker");
+      openTab("trainer", trainerId, trainerLabel);
+    };
+  }, [levelCapInfo, openTab]);
   const handleStartNextAttempt = useCallback((attemptOverride?: number) => {
     const currentAttempt = attemptOverride ?? getRunAttemptNumber(activeRun);
     const nextAttempt = currentAttempt + 1;
@@ -714,6 +769,9 @@ export function WorkspaceShell({
     createRun(activeRun.gameId, nextName, [...activeRun.rules], nextAttempt);
     onShowToast("info", `Started "${nextName}" (Attempt #${nextAttempt}) with the same rules.`);
   }, [activeRun.gameId, activeRun.rules, bundle.meta.name, createRun, onShowToast, runs]);
+  const handleStartNextAttemptDefault = useCallback(() => {
+    handleStartNextAttempt();
+  }, [handleStartNextAttempt]);
   const handleResumeEndedRun = useCallback(() => {
     clearEndedRun();
     setWorkspaceMode("tracker");
@@ -795,37 +853,38 @@ export function WorkspaceShell({
   const handleEditBossTeam = useCallback((trainerId: string) => setOverlay({ kind: "bossVictory", trainerId, isEditing: true }), []);
 
   const handleToggleTrainerBeaten = useCallback((trainerId: string, beaten: boolean) => {
+    const curRun = activeRunRef.current;
     setTrainerBeaten(trainerId, beaten);
     const defeated = beaten ? bundle.trainers[trainerId] : undefined;
     if (!defeated) return;
-    if (isFinalChampionBoss(bundle, dexIndex, activeRun, trainerId)) {
+    if (isFinalChampionBoss(bundle, dexIndex, curRun, trainerId)) {
       setUpNextNotice(null); setOverlay({ kind: "hallOfFame", championTrainerId: trainerId });
       return;
     }
-    const upNext = getUpNextBossAfterDefeat(bundle, dexIndex, activeRun, trainerId);
+    const upNext = getUpNextBossAfterDefeat(bundle, dexIndex, curRun, trainerId);
     const nextNotice: UpNextBossNotice | null = upNext ? {
       id: Date.now(),
-      defeatedLabel: defeated.boss_category === "rival" && isGenericRivalName(defeated) && bundle.meta.generation === 4
-        ? (bundle.meta.region === "sinnoh" ? "Barry" : bundle.meta.region === "johto" ? "Silver" : formatTrainerDisplayName(defeated))
+      defeatedLabel: defeated.boss_category === "rival"
+        ? formatRivalDisplayName(bundle, defeated)
         : formatTrainerDisplayName(defeated),
-      nextBossId: upNext.id, nextTrainer: upNext.trainer, treatRivalAsCap: activeRun.rules.includes("rival-level-caps"),
+      nextBossId: upNext.id, nextTrainer: upNext.trainer, treatRivalAsCap: curRun.rules.includes("rival-level-caps"),
     } : null;
     if (isBossVictoryPromptEligible(defeated) && settings.promptBossVictoryTeam) setOverlay({ kind: "bossVictory", trainerId, isEditing: false, pendingUpNext: nextNotice });
     else if (nextNotice) setUpNextNotice(nextNotice);
-  }, [activeRun, bundle, dexIndex, setTrainerBeaten, settings.promptBossVictoryTeam]);
+  }, [bundle, dexIndex, setTrainerBeaten, settings.promptBossVictoryTeam]);
 
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
         return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
-        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={() => activateTab(ENCOUNTERS_TAB.id)} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={(trainerId) => handleOpenEndRunModal("whiteout", trainerId)} focusedBossRequest={focusedBossRequest} />;
+        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={handleGoToEncounters} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={handleWipedHere} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
-        return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditEndedRun={() => handleOpenEndRunModal()} onResumeRun={handleResumeEndedRun} onStartNextAttempt={() => handleStartNextAttempt()} onEditBossTeam={handleEditBossTeam} onExportWinningRun={(opts) => handleExportWinningRun(opts)} />;
+        return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditEndedRun={handleEditEndedRun} onResumeRun={handleResumeEndedRun} onStartNextAttempt={handleStartNextAttemptDefault} onEditBossTeam={handleEditBossTeam} onExportWinningRun={handleExportWinningRunDefault} />;
       case "roster":
         return <RosterView bundle={bundle} run={activeRun} selectedLocationId={selectedRosterLocationId} onSelectLocationId={setSelectedRosterLocationId} inspectorOpenRequest={rosterInspectorRequest} onConsumeInspectorRequest={handleConsumeRosterInspectorRequest} onOpenTab={openTab} onSetPokemonStatus={setPokemonStatus} onSwapPartyMember={swapPartyMember} onReorderParty={reorderParty} onEvolvePokemon={handleEvolve} onEditPokemonSet={openPokemonSetModal} onOpenEncounterModal={openEncounterModal} onOpenCalc={openCalc} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "new":
-        return omnisearchIndex ? <NewTabView key={activeTab.id} gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={(k, s, l) => openTab(k, s, l)} /> : <ViewLoadingFallback />;
+        return omnisearchIndex ? <NewTabView key={activeTab.id} gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={handleNewTabSelect} /> : <ViewLoadingFallback />;
       case "pokemon":
         return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onEditPokemonSet={openPokemonSetModal} />;
       case "location":
@@ -845,6 +904,13 @@ export function WorkspaceShell({
   const showAttentionSaveMonitor = isSaveMonitorAttentionStatus(saveMonitor.status);
   const mobileUpNextTrainer = levelCapInfo?.trainer ?? nextBoss?.trainer ?? null;
   const mobileUpNextTrainerId = levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
+  const handleSaveMonitorCheckNow = useCallback(() => {
+    void saveMonitor.checkNow();
+  }, [saveMonitor]);
+  const handleSaveMonitorReconnect = useCallback(() => {
+    saveMonitor.reconnect();
+  }, [saveMonitor]);
+
   const saveMonitorProps = {
     enabled: saveMonitor.enabled,
     status: saveMonitor.status,
@@ -855,11 +921,11 @@ export function WorkspaceShell({
     pendingCandidate: saveMonitor.pendingCandidate,
     isCompact,
     onToggleEnabled: saveMonitor.setEnabled,
-    onCheckNow: () => void saveMonitor.checkNow(),
-    onReconnect: () => saveMonitor.reconnect(),
+    onCheckNow: handleSaveMonitorCheckNow,
+    onReconnect: handleSaveMonitorReconnect,
     onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
     onOpenSaveImport: openSaveImportModal,
-    onOpenManualImport: () => setOverlay({ kind: "saveImport", manualOnly: true }),
+    onOpenManualImport: openManualSaveImportModal,
     onUnlink: clearLinkedSaveFile,
     onOpenPendingReview: saveMonitor.openPendingReview,
     onCancelPending: saveMonitor.cancelPendingCandidate,
@@ -874,17 +940,14 @@ export function WorkspaceShell({
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
           workspaceMode={workspaceMode} feedbackUrl={feedbackUrl} onChangeWorkspaceMode={setWorkspaceMode}
-          onOpenAccount={kind => setOverlay({ kind })}
-          onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })} onOpenSettings={() => setOverlay({ kind: "settings" })}
+          onOpenAccount={openAccountOverlay}
+          onOpenSearch={openSearchOverlay} onOpenSettings={openSettingsOverlay}
           onSelectRun={selectRun} onRenameRun={renameRun}
-          onEndRun={(runId) => {
-            if (runId === activeRun.id) handleOpenEndRunModal();
-            else onOpenEndRunForRunId?.(runId);
-          }}
-          onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={() => onOpenNewRun(null)}
-          onGoToRunTab={() => { setWorkspaceMode("tracker"); activateTab(ENCOUNTERS_TAB.id); }}
-          onGoToBossesTab={() => { setWorkspaceMode("tracker"); activateTab(BOSSES_TAB.id); }}
-          onGoToLevelCapTrainer={levelCapInfo ? () => { setWorkspaceMode("tracker"); openTab("trainer", levelCapInfo.trainerId, formatTrainerDisplayName(levelCapInfo.trainer)); } : undefined}
+          onEndRun={handleEndRunFromTopBar}
+          onDeleteRun={handleDeleteRunWithCleanup} onOpenNewRun={handleOpenNewRunNull}
+          onGoToRunTab={handleGoToRunTab}
+          onGoToBossesTab={handleGoToBossesTab}
+          onGoToLevelCapTrainer={handleGoToLevelCapTrainer}
           onExportRun={onExportRun}
           onExportAllRuns={onExportAllRuns}
           onImportRunFile={onImportRunFile}
@@ -897,7 +960,7 @@ export function WorkspaceShell({
             onActivate={activateTab}
             onClose={closeTab}
             onCloseClosableTabs={closeClosableTabs}
-            onOpenSearch={() => { setWorkspaceMode("tracker"); openTab("new", "", "New tab", { newTab: true }); }}
+            onOpenSearch={handleOpenNewTabSearch}
             rightSlot={<SaveMonitorPill {...saveMonitorProps} />}
           />
         )}
@@ -932,7 +995,7 @@ export function WorkspaceShell({
         <div
           ref={workspaceSwipeContentRef}
           onAnimationEnd={() => setTabTransition(null)}
-          className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,7.5rem)+env(safe-area-inset-bottom))] will-change-transform md:pb-0 ${
+          className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,7.5rem)+env(safe-area-inset-bottom))] md:pb-0 ${
             tabTransition ? (tabTransition.dir === "next" ? "ce-tab-enter-from-right" : "ce-tab-enter-from-left") : ""
           }`}
         >
@@ -985,10 +1048,10 @@ export function WorkspaceShell({
                   />
                 )}
                 <DamageCalcWorkspace
-                  bundle={bundle} dexIndex={dexIndex} run={activeRun} levelCap={levelCapInfo?.cap ?? null}
+                  bundle={bundle} dexIndex={dexIndex} run={activeRun} isActive={workspaceMode === "calc"} levelCap={levelCapInfo?.cap ?? null}
                   initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
-                  trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={(q) => setCalcTarget((p) => ({ ...p, trainerQueue: q }))}
-                  onClearTrainerQueue={() => setCalcTarget((p) => ({ ...p, trainerQueue: null }))} onToggleTrainerBeaten={handleToggleTrainerBeaten}
+                  trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={handleActivateTrainerQueue}
+                  onClearTrainerQueue={handleClearTrainerQueue} onToggleTrainerBeaten={handleToggleTrainerBeaten}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
@@ -1010,6 +1073,7 @@ export function WorkspaceShell({
                   bundle={bundle}
                   dexIndex={dexIndex}
                   run={activeRun}
+                  isActive={workspaceMode === "editor"}
                   acceptedSave={acceptedSave}
                   cloudSave={cloudSave}
                   levelCap={levelCapInfo?.cap ?? null}
@@ -1051,13 +1115,7 @@ export function WorkspaceShell({
             }`}
           >
             {swipePreview.direction === "prev" && <ChevronLeft className="h-3.5 w-3.5 shrink-0" />}
-            {swipePreview.target.kind === "tab" ? (
-              renderTabIcon(swipePreview.target.tab.kind, "h-3.5 w-3.5 shrink-0")
-            ) : swipePreview.target.kind === "calc" ? (
-              <Calculator className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <FilePenLine className="h-3.5 w-3.5 shrink-0" />
-            )}
+            {renderDestinationIcon(swipePreview.target)}
             <span className="truncate">{swipePreview.target.label}</span>
             {swipePreview.direction === "next" && <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
           </div>
@@ -1067,10 +1125,10 @@ export function WorkspaceShell({
       <MobileOmniPillDock
         destinations={mobileDestinations}
         activeDestinationId={activeMobileDestinationId}
-        onNavigate={(target, dir) => navigateToDestination(target, dir, 0)}
+        onNavigate={handleNavigateDock}
         onCloseTab={closeTab}
-        onOpenGrid={() => setOverlay({ kind: "tabSwitcher" })}
-        onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
+        onOpenGrid={openTabSwitcherOverlay}
+        onOpenSearch={openSearchOverlay}
       />
 
       <ErrorBoundary
@@ -1100,7 +1158,7 @@ export function WorkspaceShell({
             totalBadges={totalBadges}
             onNavigateDestination={(target) => navigateToDestination(target)}
             onCloseTab={closeTab}
-            onCloseAllResearchTabs={handleCloseAllResearchTabs}
+            onCloseAllResearchTabs={closeClosableTabs}
             onGoToEditor={() => navigateToDestination({ id: "mode:editor", kind: "editor", label: "Save Editor" })}
             onOpenSearch={() => setOverlay({ kind: "search", openNewTab: true })}
             onClose={closeOverlay}

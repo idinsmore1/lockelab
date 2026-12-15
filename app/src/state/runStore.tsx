@@ -1,3 +1,4 @@
+import { STAT_KEYS } from "../data/stats";
 import { saveLifecycleStore } from "../data/save/lifecycle";
 import { CloudContext } from "../sync/context";
 import { useCloudRuns } from "../sync/useCloudRuns";
@@ -7,27 +8,32 @@ import { createContext, useCallback, useRef, useContext, useEffect, useMemo, use
 import {
   CURRENT_RUN_SCHEMA_VERSION,
   LOCKABLE_ENCOUNTER_FIELDS,
-  type AcceptedSaveFingerprint,
   type ConfirmedSaveMatch,
   type CustomLocation,
   type EncounterFieldLocks,
   type EncounterOutcome,
   type EncounterRecord,
-  type EndedRunMember,
   type EndedRunRecord,
-  type HallOfFameMember,
   type HallOfFameRecord,
   type LockableEncounterField,
   type PersistedRunsV1,
-  type PlayerGender,
   type PokemonStatus,
   type RunState,
-  type TrainerProgress,
 } from "../types/run";
 import type { StatSpread } from "../types/bundle";
-import { isFiniteNum, isOptNullStr, isOptStr, isPlainObject, isSafeKey, isStrArr } from "./guards";
+import { isPlainObject } from "./guards";
+import {
+  MAX_PARTY_SIZE,
+  cloneEndedRun,
+  cloneHallOfFame,
+  normalizeFieldLocks,
+  normalizePartyOrder,
+  validateRunData,
+} from "./runValidation";
 import { CALC_DRAFTS_STORAGE_PREFIX } from "./calcDrafts";
-import { exportAllRunsToJson, listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveJson, saveRaw } from "./storage";
+import { exportAllRunsToJson, listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveRaw } from "./storage";
+
+export { normalizeFieldLocks, normalizePartyOrder };
 
 export const RUNS_STORAGE_KEY = "lockelab:runs:v1";
 export const LEGACY_RUNS_STORAGE_KEY = "catchem:runs:v1";
@@ -37,14 +43,6 @@ const MAX_RECOVERY_COPIES = 3;
 const TAB_PREFIX = "lockelab:tabs:v1:";
 const LEGACY_TAB_PREFIX = "catchem:tabs:v1:";
 
-const MAX_PARTY_SIZE = 6;
-const STAT_KEYS = ["hp", "attack", "defense", "sp_atk", "sp_def", "speed"] as const;
-const VALID_OUTCOMES = new Set<string>(["caught", "missed", "skipped"]);
-const VALID_STATUSES = new Set<string>(["party", "box", "dead", "released"]);
-const VALID_ENDED_OUTCOMES = new Set<string>(["whiteout", "abandoned"]);
-const VALID_ENDED_CAUSE_TYPES = new Set<string>(["trainer", "wild", "abandoned"]);
-const LOCKABLE_FIELD_SET = new Set<string>(LOCKABLE_ENCOUNTER_FIELDS);
-const isPlayerGender = (v: unknown): v is PlayerGender => v === "male" || v === "female";
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
 const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
 
@@ -83,19 +81,6 @@ export function getLockedFieldsList(
   return LOCKABLE_ENCOUNTER_FIELDS.filter((f) => record.lockedFields?.[f] === true);
 }
 
-export function normalizeFieldLocks(locks: EncounterFieldLocks | undefined): EncounterFieldLocks | undefined {
-  if (!locks) return undefined;
-  const clean: EncounterFieldLocks = {};
-  let count = 0;
-  for (const field of LOCKABLE_ENCOUNTER_FIELDS) {
-    if (locks[field] === true) {
-      clean[field] = true;
-      count += 1;
-    }
-  }
-  return count > 0 ? clean : undefined;
-}
-
 const isAllZeroSpread = (s: StatSpread): boolean => STAT_KEYS.every((k) => s[k] === 0);
 const sameSpreadOrUnsetZero = (a?: StatSpread, b?: StatSpread): boolean => {
   if (a === b) return true;
@@ -121,272 +106,7 @@ export function diffLockedFields(prev: EncounterRecord, next: EncounterRecord): 
   return changed;
 }
 
-const isStatSpread = (v: unknown): boolean => isPlainObject(v) && STAT_KEYS.every((k) => isFiniteNum(v[k]));
-const isOptNullFiniteNum = (v: unknown): boolean => v === undefined || v === null || isFiniteNum(v);
-// Slugs/ids from untrusted run data are used to index plain-object maps (bundle.pokemon, run.encounters, ...);
-// values like "constructor" resolve to inherited Object.prototype members there and crash views.
-const isOptNullSafeKey = (v: unknown): boolean => v === undefined || v === null || isSafeKey(v);
-const hasBuildFields = (v: Record<string, unknown>): boolean =>
-  isOptNullSafeKey(v.ability) && isOptNullSafeKey(v.nature) && isOptNullSafeKey(v.heldItem) &&
-  (v.moves === undefined || (Array.isArray(v.moves) && v.moves.every(isSafeKey)));
-
-const isEncounterFieldLocks = (v: unknown): v is EncounterFieldLocks =>
-  isPlainObject(v) && Object.entries(v).every(([k, val]) => LOCKABLE_FIELD_SET.has(k) && val === true);
-
-const isConfirmedSaveMatch = (v: unknown): v is ConfirmedSaveMatch =>
-  isPlainObject(v) &&
-  isSafeKey(v.saveIdentity) && v.saveIdentity.trim().length > 0 &&
-  isSafeKey(v.encounterId) && v.encounterId.trim().length > 0 &&
-  (v.pokemonSlug === undefined || isSafeKey(v.pokemonSlug)) &&
-  typeof v.confirmedAt === "string";
-
-const isAcceptedSaveFingerprint = (v: unknown): v is AcceptedSaveFingerprint =>
-  isPlainObject(v) &&
-  typeof v.hash === "string" && v.hash.trim().length > 0 &&
-  typeof v.fileName === "string" &&
-  isFiniteNum(v.byteLength) && v.byteLength >= 0 &&
-  typeof v.acceptedAt === "string" &&
-  isFiniteNum(v.generation) &&
-  typeof v.gameHint === "string" &&
-  typeof v.gameHintLabel === "string" &&
-  typeof v.trainerName === "string" &&
-  isFiniteNum(v.trainerId) &&
-  isOptNullFiniteNum(v.secretId) &&
-  isOptNullFiniteNum(v.saveCounter) &&
-  isOptNullFiniteNum(v.playtimeSeconds) &&
-  isFiniteNum(v.badgeCount) &&
-  isOptNullFiniteNum(v.totalPokemonCount) &&
-  isOptNullFiniteNum(v.maxLevel) &&
-  isOptNullFiniteNum(v.totalExp) &&
-  typeof v.pcBoxesComplete === "boolean";
-
-const isEncounterRecord = (v: unknown): v is EncounterRecord =>
-  isPlainObject(v) &&
-  (v.encounterId === undefined || (isSafeKey(v.encounterId) && v.encounterId.trim().length > 0)) &&
-  isSafeKey(v.locationId) &&
-  typeof v.outcome === "string" && VALID_OUTCOMES.has(v.outcome) &&
-  (v.pokemonSlug === null || isSafeKey(v.pokemonSlug)) &&
-  typeof v.nickname === "string" &&
-  (v.level === null || isFiniteNum(v.level)) &&
-  typeof v.status === "string" && VALID_STATUSES.has(v.status) &&
-  typeof v.deathNote === "string" &&
-  typeof v.caughtAt === "string" &&
-  hasBuildFields(v) &&
-  (v.ivs === undefined || isStatSpread(v.ivs)) &&
-  (v.evs === undefined || isStatSpread(v.evs)) &&
-  isOptStr(v.saveIdentity) &&
-  (v.lockedFields === undefined || isEncounterFieldLocks(v.lockedFields));
-
-const isTrainerProgress = (v: unknown): v is TrainerProgress =>
-  isPlainObject(v) &&
-  typeof v.beaten === "boolean" &&
-  isOptStr(v.notes) &&
-  (v.teamLocationIds === undefined || isStrArr(v.teamLocationIds)) &&
-  isOptNullStr(v.mvpLocationId) &&
-  (v.fallenLocationIds === undefined || isStrArr(v.fallenLocationIds)) &&
-  isOptStr(v.beatenAt);
-
-const isHallOfFameMember = (v: unknown): v is HallOfFameMember =>
-  isPlainObject(v) &&
-  isSafeKey(v.locationId) &&
-  isSafeKey(v.pokemonSlug) &&
-  typeof v.nickname === "string" &&
-  (v.level === null || isFiniteNum(v.level)) &&
-  typeof v.survivedGauntlet === "boolean" &&
-  hasBuildFields(v);
-
-const isHallOfFameRecord = (v: unknown): v is HallOfFameRecord =>
-  isPlainObject(v) &&
-  typeof v.completedAt === "string" &&
-  (v.championTrainerId === null || typeof v.championTrainerId === "string") &&
-  isOptStr(v.notes) &&
-  Array.isArray(v.team) && v.team.every(isHallOfFameMember);
-
-const isEndedRunMember = (v: unknown): v is EndedRunMember =>
-  isPlainObject(v) &&
-  isSafeKey(v.locationId) &&
-  isSafeKey(v.pokemonSlug) &&
-  typeof v.nickname === "string" &&
-  (v.level === null || isFiniteNum(v.level)) &&
-  typeof v.faintedInFinalBattle === "boolean" &&
-  hasBuildFields(v);
-
-const isEndedRunRecord = (v: unknown): v is EndedRunRecord =>
-  isPlainObject(v) &&
-  typeof v.outcome === "string" && VALID_ENDED_OUTCOMES.has(v.outcome) &&
-  typeof v.endedAt === "string" &&
-  typeof v.causeType === "string" && VALID_ENDED_CAUSE_TYPES.has(v.causeType) &&
-  isOptNullStr(v.trainerId) &&
-  isOptStr(v.trainerName) &&
-  isOptStr(v.killerPokemon) &&
-  isOptStr(v.killerMove) &&
-  isOptNullStr(v.locationId) &&
-  isOptStr(v.locationName) &&
-  isOptStr(v.reason) &&
-  isOptStr(v.notes) &&
-  Array.isArray(v.team) && v.team.every(isEndedRunMember);
-
-const isCustomLocation = (v: unknown): v is CustomLocation =>
-  isPlainObject(v) && isSafeKey(v.id) && v.id.trim().length > 0 && typeof v.name === "string" && v.name.trim().length > 0;
-
-const cloneEncounter = (e: EncounterRecord): EncounterRecord => {
-  const cleanLocks = normalizeFieldLocks(e.lockedFields);
-  const copy: EncounterRecord = {
-    ...e,
-    ...(e.moves !== undefined ? { moves: [...e.moves] } : {}),
-    ...(e.ivs !== undefined ? { ivs: { ...e.ivs } } : {}),
-    ...(e.evs !== undefined ? { evs: { ...e.evs } } : {}),
-  };
-  if (cleanLocks) copy.lockedFields = cleanLocks;
-  else delete copy.lockedFields;
-  return copy;
-};
-const cloneConfirmedSaveMatch = (m: ConfirmedSaveMatch): ConfirmedSaveMatch => ({ ...m });
-const cloneAcceptedSaveFingerprint = (f: AcceptedSaveFingerprint): AcceptedSaveFingerprint => ({ ...f });
-const cloneTrainerProgress = (e: TrainerProgress): TrainerProgress => ({
-  ...e,
-  ...(e.teamLocationIds !== undefined ? { teamLocationIds: [...e.teamLocationIds] } : {}),
-  ...(e.fallenLocationIds !== undefined ? { fallenLocationIds: [...e.fallenLocationIds] } : {}),
-});
-const cloneHallOfFame = (r: HallOfFameRecord): HallOfFameRecord => ({
-  ...r,
-  team: r.team.map((m) => ({ ...m, ...(m.moves !== undefined ? { moves: [...m.moves] } : {}) })),
-});
-const cloneEndedRun = (r: EndedRunRecord): EndedRunRecord => ({
-  ...r,
-  team: r.team.map((m) => ({ ...m, ...(m.moves !== undefined ? { moves: [...m.moves] } : {}) })),
-});
-
-function validateRecordMap<T>(
-  raw: unknown,
-  guard: (v: unknown) => v is T,
-  clone: (v: T) => T,
-  label: string,
-  entryNoun: string,
-): { ok: true; map: Record<string, T> } | { ok: false; error: string } {
-  if (!isPlainObject(raw)) return { ok: false, error: `Missing or invalid '${label}' object.` };
-  const map: Record<string, T> = {};
-  for (const [key, entry] of Object.entries(raw)) {
-    // `map["__proto__"] = x` would replace the map's prototype instead of adding an entry.
-    if (!isSafeKey(key) || !guard(entry)) return { ok: false, error: `Invalid ${entryNoun} '${key}'.` };
-    map[key] = clone(entry);
-  }
-  return { ok: true, map };
-}
-
-function validateAndCloneRunFields(
-  raw: unknown,
-): { ok: true; data: Omit<RunState, "id" | "createdAt"> & { id?: string; createdAt?: string } } | { ok: false; error: string } {
-  if (!isPlainObject(raw)) return { ok: false, error: "Run data must be a JSON object." };
-  if (typeof raw.gameId !== "string" || !raw.gameId.trim()) return { ok: false, error: "Missing or invalid 'gameId' field." };
-  if (typeof raw.name !== "string" || !raw.name.trim()) return { ok: false, error: "Missing or invalid 'name' field." };
-  if (!isStrArr(raw.rules)) return { ok: false, error: "Missing or invalid 'rules' array." };
-
-  const encRes = validateRecordMap(raw.encounters, isEncounterRecord, cloneEncounter, "encounters", "encounter record for location");
-  if (!encRes.ok) return encRes;
-  const trRes = validateRecordMap(raw.beatenTrainers, isTrainerProgress, cloneTrainerProgress, "beatenTrainers", "trainer progress for trainer");
-  if (!trRes.ok) return trRes;
-
-  let customLocations: CustomLocation[] | undefined;
-  if (raw.customLocations !== undefined) {
-    if (!Array.isArray(raw.customLocations)) return { ok: false, error: "Invalid 'customLocations' array." };
-    const seen = new Set<string>();
-    customLocations = [];
-    for (const item of raw.customLocations) {
-      if (!isCustomLocation(item)) return { ok: false, error: "Invalid entry in 'customLocations'." };
-      if (!seen.has(item.id)) { seen.add(item.id); customLocations.push({ id: item.id, name: item.name.trim() }); }
-    }
-  }
-
-  let partyOrder: string[] | undefined;
-  if (raw.partyOrder !== undefined) {
-    if (!isStrArr(raw.partyOrder)) return { ok: false, error: "Invalid 'partyOrder' array." };
-    partyOrder = Array.from(new Set(raw.partyOrder.filter((id) => id.trim().length > 0)));
-  }
-
-  const encounters = encRes.map;
-  for (const overflowId of normalizePartyOrder(encounters, partyOrder).slice(MAX_PARTY_SIZE)) {
-    if (encounters[overflowId]) encounters[overflowId] = { ...encounters[overflowId], status: "box" };
-  }
-  const normalizedPartyOrder = normalizePartyOrder(encounters, partyOrder);
-
-  let playerGender: PlayerGender | undefined;
-  if (raw.playerGender !== undefined) {
-    if (!isPlayerGender(raw.playerGender)) return { ok: false, error: "Invalid 'playerGender' field." };
-    playerGender = raw.playerGender;
-  }
-
-  let hallOfFame: HallOfFameRecord | undefined;
-  if (raw.hallOfFame !== undefined) {
-    if (!isHallOfFameRecord(raw.hallOfFame)) return { ok: false, error: "Invalid 'hallOfFame' record." };
-    hallOfFame = cloneHallOfFame(raw.hallOfFame);
-  }
-
-  let endedRun: EndedRunRecord | undefined;
-  if (raw.endedRun !== undefined) {
-    if (!isEndedRunRecord(raw.endedRun)) return { ok: false, error: "Invalid 'endedRun' record." };
-    endedRun = cloneEndedRun(raw.endedRun);
-  }
-
-  let attemptNumber: number | undefined;
-  if (raw.attemptNumber !== undefined) {
-    if (!isFiniteNum(raw.attemptNumber) || !Number.isInteger(raw.attemptNumber) || raw.attemptNumber < 1) {
-      return { ok: false, error: "Invalid 'attemptNumber' field." };
-    }
-    attemptNumber = raw.attemptNumber;
-  }
-
-  let schemaVersion: number | undefined;
-  if (raw.schemaVersion !== undefined) {
-    if (!isFiniteNum(raw.schemaVersion)) return { ok: false, error: "Invalid 'schemaVersion' field." };
-    if (!Number.isInteger(raw.schemaVersion) || raw.schemaVersion < 1 || raw.schemaVersion > CURRENT_RUN_SCHEMA_VERSION) {
-      return { ok: false, error: `Unsupported run 'schemaVersion': ${String(raw.schemaVersion)}.` };
-    }
-    schemaVersion = raw.schemaVersion;
-  }
-
-  let confirmedSaveMatches: Record<string, ConfirmedSaveMatch> | undefined;
-  if (raw.confirmedSaveMatches !== undefined) {
-    const cmRes = validateRecordMap(
-      raw.confirmedSaveMatches,
-      isConfirmedSaveMatch,
-      cloneConfirmedSaveMatch,
-      "confirmedSaveMatches",
-      "confirmed save match",
-    );
-    if (!cmRes.ok) return cmRes;
-    if (Object.keys(cmRes.map).length > 0) confirmedSaveMatches = cmRes.map;
-  }
-
-  let lastSave: AcceptedSaveFingerprint | undefined;
-  if (raw.lastSave !== undefined) {
-    if (!isAcceptedSaveFingerprint(raw.lastSave)) return { ok: false, error: "Invalid 'lastSave' fingerprint." };
-    lastSave = cloneAcceptedSaveFingerprint(raw.lastSave);
-  }
-
-  return {
-    ok: true,
-    data: {
-      id: typeof raw.id === "string" && raw.id ? raw.id : undefined,
-      createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt : undefined,
-      name: raw.name,
-      gameId: raw.gameId,
-      rules: [...raw.rules],
-      encounters,
-      beatenTrainers: trRes.map,
-      ...(attemptNumber !== undefined ? { attemptNumber } : {}),
-      ...(playerGender !== undefined ? { playerGender } : {}),
-      ...(customLocations !== undefined ? { customLocations } : {}),
-      ...(partyOrder !== undefined || normalizedPartyOrder.length > 0 ? { partyOrder: normalizedPartyOrder } : {}),
-      ...(hallOfFame !== undefined ? { hallOfFame } : {}),
-      ...(endedRun !== undefined ? { endedRun } : {}),
-      ...(confirmedSaveMatches !== undefined ? { confirmedSaveMatches } : {}),
-      ...(lastSave !== undefined ? { lastSave } : {}),
-      // Migration appends the version. Keep its position stable on the next reload.
-      ...(schemaVersion !== undefined ? { schemaVersion } : {}),
-    },
-  };
-}
+const validateAndCloneRunFields = (raw: unknown) => validateRunData(raw, "strict-local");
 
 /**
  * In-place idempotent migration to the current run schema (`CURRENT_RUN_SCHEMA_VERSION`).
@@ -452,22 +172,6 @@ export function migrateRunState(run: RunState): RunState {
 
 const toRunState = (data: Omit<RunState, "id" | "createdAt"> & { createdAt?: string }, id: string): RunState =>
   ({ ...data, id, createdAt: data.createdAt ?? new Date().toISOString() });
-
-/** Build a deduplicated, valid list of party locationIds preserving custom ordering. */
-export function normalizePartyOrder(encounters: Record<string, EncounterRecord>, existingOrder?: string[]): string[] {
-  const partyMap = new Map<string, EncounterRecord>();
-  for (const [id, rec] of Object.entries(encounters)) {
-    if (rec.outcome === "caught" && rec.status === "party") partyMap.set(id, rec);
-  }
-  const ordered: string[] = [];
-  const seen = new Set<string>();
-  for (const id of existingOrder ?? []) {
-    if (partyMap.has(id) && !seen.has(id)) { seen.add(id); ordered.push(id); }
-  }
-  const remaining = Array.from(partyMap.entries()).filter(([id]) => !seen.has(id)).sort(([, a], [, b]) => a.caughtAt.localeCompare(b.caughtAt));
-  for (const [id] of remaining) ordered.push(id);
-  return ordered;
-}
 
 /** Sort party items according to `run.partyOrder`, falling back to `caughtAt`. */
 export function sortPartyByOrder<T extends { locationId: string; caughtAt?: string; record?: { caughtAt: string } }>(
@@ -929,36 +633,34 @@ function recoverList(raw: string): StoredRuns {
   return { ...emptyRuns(), recovered: true };
 }
 
-export function loadPersistedRuns(): StoredRuns {
-  return loadJson(
-    RUNS_STORAGE_KEY,
-    (raw) => {
-      if (raw === null) return emptyRuns();
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(raw);
-      } catch {
-        return recoverList(raw);
-      }
-      if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) return recoverList(raw);
+function parsePersistedRunsRaw(raw: string | null): StoredRuns {
+  if (raw === null) return emptyRuns();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return recoverList(raw);
+  }
+  if (!isPlainObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.runs)) return recoverList(raw);
 
-      const runs: RunState[] = [];
-      const unreadable: UnreadableRun[] = [];
-      const seenIds = new Set<string>();
-      for (const item of parsed.runs) {
-        const v = validateAndCloneRunFields(item);
-        if (v.ok && v.data.id && !seenIds.has(v.data.id)) {
-          seenIds.add(v.data.id);
-          runs.push(migrateRunState(toRunState(v.data, v.data.id)));
-        } else {
-          unreadable.push({ readableBefore: runs.length, raw: item });
-        }
-      }
-      const activeRunId = typeof parsed.activeRunId === "string" && seenIds.has(parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
-      return { version: 1, activeRunId, runs, unreadable };
-    },
-    LEGACY_RUNS_STORAGE_KEY,
-  );
+  const runs: RunState[] = [];
+  const unreadable: UnreadableRun[] = [];
+  const seenIds = new Set<string>();
+  for (const item of parsed.runs) {
+    const v = validateAndCloneRunFields(item);
+    if (v.ok && v.data.id && !seenIds.has(v.data.id)) {
+      seenIds.add(v.data.id);
+      runs.push(migrateRunState(toRunState(v.data, v.data.id)));
+    } else {
+      unreadable.push({ readableBefore: runs.length, raw: item });
+    }
+  }
+  const activeRunId = typeof parsed.activeRunId === "string" && seenIds.has(parsed.activeRunId) ? parsed.activeRunId : (runs[0]?.id ?? null);
+  return { version: 1, activeRunId, runs, unreadable };
+}
+
+export function loadPersistedRuns(): StoredRuns {
+  return loadJson(RUNS_STORAGE_KEY, parsePersistedRunsRaw, LEGACY_RUNS_STORAGE_KEY);
 }
 
 /** Project only readable runs through account filtering. Keep guest metadata with the list. */
@@ -1010,11 +712,20 @@ function saveGuestCopy(copy: RunState, known: StoredRuns): RunState | null {
   return savePersistedRuns({ ...disk, runs: [...disk.runs, run], activeRunId: run.id }) ? run : null;
 }
 
-export function savePersistedRuns(state: StoredRuns): boolean {
-  if (state.recoveryFailed) return false;
+function serializePersistedRuns(state: StoredRuns): string | null {
+  if (state.recoveryFailed) return null;
   const runs: unknown[] = [...state.runs];
   state.unreadable?.forEach(({ readableBefore, raw }, i) => runs.splice(readableBefore + i, 0, raw));
-  return saveJson(RUNS_STORAGE_KEY, { version: 1, activeRunId: state.activeRunId, runs });
+  try {
+    return JSON.stringify({ version: 1, activeRunId: state.activeRunId, runs });
+  } catch {
+    return null;
+  }
+}
+
+export function savePersistedRuns(state: StoredRuns): boolean {
+  const raw = serializePersistedRuns(state);
+  return raw !== null && saveRaw(RUNS_STORAGE_KEY, raw);
 }
 
 export const exportRunToJson = (run: RunState): string => JSON.stringify({ format: "lockelab-run-v1", run }, null, 2);
@@ -1107,11 +818,23 @@ export interface RunStoreValue {
   partyCount: number;
 }
 
+export type RunStoreActions = Omit<
+  RunStoreValue,
+  "state" | "saveFailed" | "runs" | "activeRun" | "undoLabel" | "partyCount"
+>;
+
 const RunStoreContext = createContext<RunStoreValue | null>(null);
+const RunActionsContext = createContext<RunStoreActions | null>(null);
 export interface RunProviderProps { children: ReactNode }
 
 export function RunProvider({ children }: RunProviderProps): ReactNode {
-  const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => ({ persisted: loadPersistedRuns(), undoSnapshot: null }));
+  const lastKnownDiskRawRef = useRef<string | null | undefined>(undefined);
+  const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => {
+    const initialRaw = readWithLegacyMigration(RUNS_STORAGE_KEY, LEGACY_RUNS_STORAGE_KEY);
+    const persisted = parsePersistedRunsRaw(initialRaw);
+    lastKnownDiskRawRef.current = !persisted.recovered && !persisted.recoveryFailed ? initialRaw : undefined;
+    return { persisted, undoSnapshot: null };
+  });
   const state = storeState.persisted;
   const adopt = useCallback((persisted: PersistedRunsV1) => dispatch({type: "ACCOUNT_SYNC", persisted}), []);
   const lastGuests = useRef(state);
@@ -1138,19 +861,33 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     if (local.recoveryFailed || previous.recoveryFailed) return;
     if (local.activeRunId === previous.activeRunId && local.unreadable === previous.unreadable &&
         local.runs.length === previous.runs.length && local.runs.every((run, i) => run === previous.runs[i])) return;
-    const disk = guestRuns(loadPersistedRuns(), owned.current);
-    if (disk.recoveryFailed) {
-      lastGuests.current = disk;
-      setSaveFailed(true);
-      return;
+    const diskRaw = readWithLegacyMigration(RUNS_STORAGE_KEY, LEGACY_RUNS_STORAGE_KEY);
+    let merged: StoredRuns;
+    if (
+      lastKnownDiskRawRef.current !== undefined &&
+      diskRaw === lastKnownDiskRawRef.current &&
+      !local.recovered &&
+      !previous.recovered
+    ) {
+      merged = local;
+    } else {
+      const disk = guestRuns(parsePersistedRunsRaw(diskRaw), owned.current);
+      if (disk.recoveryFailed) {
+        lastKnownDiskRawRef.current = undefined;
+        lastGuests.current = disk;
+        setSaveFailed(true);
+        return;
+      }
+      // localStorage has no atomic read-then-write. Two tabs that both read and then both
+      // write inside this effect still leave the later list; the merge only narrows that window.
+      // An unreadable list reads as empty, so merging with it would drop every run this tab did
+      // not just edit. Its text is already in a recovery key: write this tab's list as it is.
+      merged = disk.recovered ? local : mergeGuests(previous, local, disk);
     }
-    // localStorage has no atomic read-then-write. Two tabs that both read and then both
-    // write inside this effect still leave the later list; the merge only narrows that window.
-    // An unreadable list reads as empty, so merging with it would drop every run this tab did
-    // not just edit. Its text is already in a recovery key: write this tab's list as it is.
-    const merged = disk.recovered ? local : mergeGuests(previous, local, disk);
-    const saved = savePersistedRuns(merged);
+    const serialized = serializePersistedRuns(merged);
+    const saved = serialized !== null && saveRaw(RUNS_STORAGE_KEY, serialized);
     if (saved) {
+      lastKnownDiskRawRef.current = serialized;
       lastGuests.current = merged;
       if (merged !== local) adoptGuests(merged);
     }
@@ -1160,7 +897,10 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent): void => {
       if (e.key !== RUNS_STORAGE_KEY || e.newValue === null) return;
-      adoptGuests(guestRuns(loadPersistedRuns(), owned.current));
+      const raw = readWithLegacyMigration(RUNS_STORAGE_KEY, LEGACY_RUNS_STORAGE_KEY);
+      const parsed = parsePersistedRunsRaw(raw);
+      lastKnownDiskRawRef.current = !parsed.recovered && !parsed.recoveryFailed ? raw : undefined;
+      adoptGuests(guestRuns(parsed, owned.current));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -1169,7 +909,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const activeRun = useMemo(() => state.runs.find((r) => r.id === state.activeRunId) ?? null, [state.runs, state.activeRunId]);
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);
 
-  const actions = useMemo(() => ({
+  const actions = useMemo<RunStoreActions>(() => ({
     createRun: (gameId: string, name: string, defaultRules: string[], attemptNumber?: number): RunState => { const run = createNewRun(gameId, name, defaultRules, attemptNumber); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
     removeUnreadable: (confirmed: UnreadableRun[]) => dispatch({ type: "REMOVE_UNREADABLE", confirmed }),
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
@@ -1206,6 +946,12 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     },
     importRunState: (run: RunState): RunState => { const withId: RunState = { ...run, id: run.id || generateRunId() }; dispatch({ type: "IMPORT_RUN", run: withId }); return withId; },
     syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
+    exportActiveRunJson: () => {
+      const cur = current.current;
+      const active = cur.runs.find((r) => r.id === cur.activeRunId) ?? null;
+      return active ? exportRunToJson(active) : null;
+    },
+    exportAllRunsJson: () => exportAllRunsToJson(current.current),
     undo: () => {
       const prior = undoState.current?.state;
       if (prior) {
@@ -1228,8 +974,6 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
       runs: state.runs,
       activeRun,
       ...actions,
-      exportActiveRunJson: () => (activeRun ? exportRunToJson(activeRun) : null),
-      exportAllRunsJson: () => exportAllRunsToJson(state),
       undoLabel: storeState.undoSnapshot?.label ?? null,
       partyCount,
       saveFailed: saveFailed || failed || state.recoveryFailed === true,
@@ -1237,12 +981,24 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     [state, activeRun, actions, storeState.undoSnapshot, partyCount, saveFailed, failed],
   );
 
-  return <CloudContext.Provider value={cloud}><RunStoreContext.Provider value={value}>{children}</RunStoreContext.Provider></CloudContext.Provider>;
+  return (
+    <CloudContext.Provider value={cloud}>
+      <RunActionsContext.Provider value={actions}>
+        <RunStoreContext.Provider value={value}>{children}</RunStoreContext.Provider>
+      </RunActionsContext.Provider>
+    </CloudContext.Provider>
+  );
 }
 
 export function useRunStore(): RunStoreValue {
   const ctx = useContext(RunStoreContext);
   if (!ctx) throw new Error("useRunStore must be used within a RunProvider");
+  return ctx;
+}
+
+export function useRunActions(): RunStoreActions {
+  const ctx = useContext(RunActionsContext);
+  if (!ctx) throw new Error("useRunActions must be used within a RunProvider");
   return ctx;
 }
 

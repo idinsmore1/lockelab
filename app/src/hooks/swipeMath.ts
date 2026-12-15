@@ -2,6 +2,14 @@ import type { TabDescriptor } from "../types/run";
 
 export type SwipeAxis = "horizontal" | "vertical" | "pending";
 
+/** Returns true when the user has requested reduced motion. */
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+
 export type MobileSwipeDestination =
   | { id: string; kind: "tab"; tab: TabDescriptor; label: string }
   | { id: "mode:calc"; kind: "calc"; label: "Calc" }

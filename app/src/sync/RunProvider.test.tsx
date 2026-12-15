@@ -539,3 +539,27 @@ it("tells the player to try again when a button press is refused for too many re
   expect(tab.cloud.status).toBe("Cloud is busy. Wait a minute, then try that again.");
   expect(sync).not.toHaveBeenCalled();
 });
+
+it("preserves activeRun object reference across no-op syncs and keeps CloudContext stable across guest edits", async () => {
+  const guest = { ...original, id: "guest-stable", name: "Guest Run" };
+  localStorage.setItem(RUNS_STORAGE_KEY, JSON.stringify({ version: 1, activeRunId: guest.id, runs: [guest] }));
+  await engine.enroll("acct-a", original);
+  const tab = await mountTab();
+  await act(async () => tab.store.selectRun(original.id));
+  const activeBefore = tab.store.activeRun!;
+  expect(activeBefore.id).toBe(original.id);
+
+  // A no-op refresh returning a freshly cloned equal RunState preserves activeRun reference.
+  vi.mocked(engine.syncRuns).mockResolvedValueOnce({
+    runs: [structuredClone(original)],
+    conflicts: [],
+    deleted: [],
+  });
+  await act(async () => tab.cloud.refresh());
+  expect(tab.store.activeRun).toBe(activeBefore);
+
+  // Editing an unenrolled guest run must not invalidate the memoized CloudContext object.
+  const cloudAfterSync = tab.cloud;
+  await act(async () => tab.store.renameRun(guest.id, "Guest Renamed"));
+  expect(tab.cloud).toBe(cloudAfterSync);
+});

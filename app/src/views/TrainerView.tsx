@@ -6,11 +6,11 @@ import { TrainerSprite } from "../components/TrainerSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
 import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import { Card, FOCUS_RING, HoverTooltip, NatureIcon, NotFoundCard, StatusPill, formatMoveTooltip } from "../components/ui";
-import { formatTrainerDisplayName, getNextBoss, isBossVictoryPromptEligible, type DerivedDexIndex } from "../data/dex";
+import { formatTrainerDisplayName, getNextBoss, isBossVictoryPromptEligible, resolveTrainerLocation, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { getGymBadgeIconUrl } from "../data/sprites";
 import { formatNatureLabel as formatNatureEntry, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
-import { useSettingsStore } from "../state/settingsStore";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, StatSpread, TrainerPokemon } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 
@@ -236,7 +236,7 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
 }
 
 function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggleTrainerBeaten, onOpenCalcForTrainer, onEditBossTeam }: TrainerViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
   const trainer = bundle.trainers[trainerId];
   if (!trainer) return <NotFoundCard entityLabel="Trainer" slug={trainerId} gameName={bundle.meta.name} />;
 
@@ -244,12 +244,12 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
   const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
   const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
   const displayName = formatTrainerDisplayName(trainer);
-  const trainerLocation = trainer.location_id
-    ? { id: trainer.location_id, name: bundle.locations[trainer.location_id]?.name ?? titleCaseSlug(trainer.location_id), isNavigable: Boolean(bundle.locations[trainer.location_id]) }
-    : (() => {
-        const found = Object.entries(bundle.locations).find(([, loc]) => loc.trainer_ids.includes(trainerId));
-        return found ? { id: found[0], name: found[1].name, isNavigable: true } : null;
-      })();
+  const resolvedLoc = resolveTrainerLocation(bundle, dexIndex, trainerId, trainer);
+  const trainerLocation = resolvedLoc.locationId && resolvedLoc.locationName
+    ? { id: resolvedLoc.locationId, name: resolvedLoc.locationName, isNavigable: true }
+    : trainer.location_id
+      ? { id: trainer.location_id, name: titleCaseSlug(trainer.location_id), isNavigable: false }
+      : null;
   const battleFormatLabel = trainer.battle_format === "doubles" ? "Doubles" : trainer.battle_format === "multi" ? "Multi Battle" : null;
   const progress = run.beatenTrainers[trainerId];
 

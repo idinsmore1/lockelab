@@ -88,6 +88,13 @@ export function countSetBits(value: number): number {
 }
 
 export const clampLevel = (raw: number | null): number | null => (raw !== null && raw >= 1 && raw <= 100 ? raw : null);
+export const parsePlaytimeHms = (
+  hours: number,
+  minutes: number,
+  seconds: number,
+  maxHours = 65535,
+): number | null =>
+  hours <= maxHours && minutes < 60 && seconds < 60 ? hours * 3600 + minutes * 60 + seconds : null;
 export const makeSaveIdentity = (gen: SupportedSaveGeneration, pidOrEc: number, otid: number): string =>
   `g${gen}:${(pidOrEc >>> 0).toString(16).padStart(8, "0")}:${otid >>> 0}`;
 
@@ -129,10 +136,13 @@ export function readPartyAndBoxes(
 
 export function decryptPk6789(bytes: Uint8Array, offset: number, size: number, storedSize: number, blockSize: number) {
   if (offset + size > bytes.length) return null;
-  const view = new DataView(bytes.slice(offset, offset + size).buffer);
-  const ec = view.getUint32(0x00, true), sanity = view.getUint16(0x04, true), storedCrc = view.getUint16(0x06, true);
+  const ec =
+    (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+  const sanity = bytes[offset + 4] | (bytes[offset + 5] << 8);
+  const storedCrc = bytes[offset + 6] | (bytes[offset + 7] << 8);
   if ((ec === 0 && storedCrc === 0) || sanity !== 0) return null;
 
+  const view = new DataView(bytes.slice(offset, offset + size).buffer);
   const payloadLen = storedSize - 0x08;
   cryptGen45Words(view, 0x08, payloadLen, ec);
   if (sumUint16Words(view, 0x08, payloadLen) !== storedCrc) return null;
@@ -144,10 +154,12 @@ type SlotInfo = { partySlot?: number; boxIndex?: number; boxSlot?: number };
 
 export function decryptPk45(bytes: Uint8Array, offset: number, size = 136) {
   if (offset + size > bytes.length) return null;
-  const view = new DataView(bytes.slice(offset, offset + size).buffer);
-  const pid = view.getUint32(0x00, true), storedCrc = view.getUint16(0x06, true);
+  const pid =
+    (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+  const storedCrc = bytes[offset + 6] | (bytes[offset + 7] << 8);
   if (pid === 0 && storedCrc === 0) return null;
 
+  const view = new DataView(bytes.slice(offset, offset + size).buffer);
   cryptGen45Words(view, 0x08, 0x80, storedCrc);
   if (sumUint16Words(view, 0x08, 0x80) !== storedCrc) return null;
   if (size > 136) cryptGen45Words(view, 0x88, size - 0x88, pid);
