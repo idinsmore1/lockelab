@@ -1644,9 +1644,8 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           firstError ??= `"${titleCaseSlug(slug)}" is not available in Generation ${snapshot.parsed.generation}.`;
           continue;
         }
-        const targetPocket = snapshot.bag.pockets.find(p =>
-          p.id === "bag" ? p.items.some(item => item.itemId === itemId)
-            : p.itemGame && belongsInPocket(p.itemGame, p.id, itemId),
+        const targetPocket = snapshot.bag.pockets.find(
+          (p) => p.itemGame && belongsInPocket(p.itemGame, p.id, itemId),
         );
         if (!targetPocket || targetPocket.readOnlyReason) {
           firstError ??= targetPocket?.readOnlyReason ??
@@ -1684,7 +1683,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           pocketCounts,
           itemId,
           cur + delta,
-          targetPocket.id === "bag" ? 1 : 0,
+          !targetPocket.canInsertNew ? 1 : 0,
         );
         if (next <= cur) {
           continue;
@@ -2885,7 +2884,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                             itemId,
                           );
                           const itemStacks = countBagItemSlots(activePocket, itemId, qty);
-                          const minVal = activePocket.id === "bag" ? 1 : 0;
+                          const minVal = !activePocket.canInsertNew && activePocket.id !== "berries" && activePocket.id !== "tms" ? 1 : 0;
                           return (
                             <div
                               key={itemId}

@@ -851,9 +851,10 @@ export interface BagPocketStackRule {
  * - Gen 5 BW/B2W2: PKHeX `PlayerBag5BW` / `PlayerBag5B2W2` (`InventoryPouch4`) — single stack per
  *   item; 999 for Items/Medicine/Berries, 1 for reusable TMs & HMs.
  * - Gen 6 XY/ORAS: PKHeX `PlayerBag6XY` / `PlayerBag6AO` (`InventoryPouch4`) — single stack per
- *   item, max 999 across the editable Items/Medicine/Berries pouches.
+ *   item, max 999 across Items, Medicine, and Berries.
  * - Gen 7 SM/USUM: PKHeX `PlayerBag7SM` / `PlayerBag7USUM` (`InventoryPouch7`) — single stack per
- *   item, max 999 (in-place edits of existing stacks only).
+ *   item; 999 for Items/Medicine/Berries/Rotom Powers, 1 for reusable TMs and Z-Crystals,
+ *   and up to 2 for Key Items (Z-Ring; other Key Items capped at 1 by `itemQuantityLimit`).
  */
 export const BAG_POCKET_STACK_RULES: Readonly<
   Record<BagStackRuleVariant, Readonly<Record<string, BagPocketStackRule>>>
@@ -903,10 +904,18 @@ export const BAG_POCKET_STACK_RULES: Readonly<
     berries: { allowMultiStack: false, maxQty: 999 },
   },
   gen6: {
-    bag: { allowMultiStack: false, maxQty: 999 },
+    items: { allowMultiStack: false, maxQty: 999 },
+    medicine: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
   },
   gen7: {
-    bag: { allowMultiStack: false, maxQty: 999 },
+    items: { allowMultiStack: false, maxQty: 999 },
+    medicine: { allowMultiStack: false, maxQty: 999 },
+    berries: { allowMultiStack: false, maxQty: 999 },
+    tms: { allowMultiStack: false, maxQty: 1 },
+    roto: { allowMultiStack: false, maxQty: 999 },
+    crystals: { allowMultiStack: false, maxQty: 1 },
+    keys: { allowMultiStack: false, maxQty: 2 },
   },
 };
 

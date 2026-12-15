@@ -170,30 +170,17 @@ export function canHoldItem(gen: number, game: ItemGame | undefined, id: number)
   });
 }
 
-// PKHeX.Core/Items/Bags/PlayerBag6XY, PlayerBag6AO, PlayerBag7SM and
-// PlayerBag7USUM. Offsets are relative to MyItem. Gen 6 key items and machines
-// stay outside the editor. The UI groups all editable 3DS slots into one "bag".
-const pouchStarts: Record<Gen67Variant, readonly [number, string][]> = {
-  xy: [[0, "items"], [0x640, ""], [0x968, "medicine"], [0xa68, "berries"]],
-  oras: [[0, "items"], [0x640, ""], [0x970, "medicine"], [0xa70, "berries"]],
-  sm: [[0, "items"], [0x6b8, "keys"], [0x998, "tms"], [0xb48, "medicine"],
-    [0xc48, "berries"], [0xd68, "crystals"]],
-  usum: [[0, "items"], [0x6ac, "keys"], [0x9c4, "tms"], [0xb74, "medicine"],
-    [0xc64, "berries"], [0xd70, "crystals"], [0xdfc, "roto"]],
-};
-
-export function physicalPocket(game: Gen67Variant, slotIndex: number): string {
-  let pocket = "";
-  for (const [offset, name] of pouchStarts[game]) {
-    if (slotIndex * 4 < offset) break;
-    pocket = name;
-  }
-  return pocket;
-}
-
-// PKHeX ItemStorage3RS/4/5.IsLegal rejects the Unreleased list in every pocket.
+// PKHeX ItemStorage3RS/4/5/6XY/7SM.IsLegal rejects the Unreleased list in every pocket.
 const unreleasedInBag: Partial<Record<ItemGame, number[]>> = {
-  gba: unreleased[3], dp: unreleased[4], platinum: unreleased[4], hgss: unreleased[4], unova: unreleased[5],
+  gba: unreleased[3],
+  dp: unreleased[4],
+  platinum: unreleased[4],
+  hgss: unreleased[4],
+  unova: unreleased[5],
+  xy: unreleased[6],
+  oras: unreleased[6],
+  sm: unreleased[7],
+  usum: unreleased[7],
 };
 
 export function belongsInPocket(game: ItemGame, pocket: string, id: number): boolean {

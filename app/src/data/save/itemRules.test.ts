@@ -169,6 +169,11 @@ describe("bag pocket membership", () => {
     ["HeartGold", ds("heartgold"), "balls", 492, [17, 485, 501]],
     ["Black", ds("black"), "tms", 618, [17, 426, 638]],
     ["Black 2", ds("black-2"), "medicine", 591, [4, 149, 638]],
+    ["X", threeDS("x"), "medicine", 50, [4, 149, 770]],
+    ["Omega Ruby", threeDS("omega-ruby"), "medicine", 50, [4, 149, 445]],
+    ["Omega Ruby", threeDS("omega-ruby"), "items", 770, [17, 149, 445]],
+    ["Sun", threeDS("sun"), "medicine", 50, [4, 149, 216]],
+    ["Ultra Sun", threeDS("ultra-sun"), "roto", 949, [50, 149, 933]],
   ] as const) {
     it(`filters the Add options and validates edits for ${name} ${pocketId}`, () => {
       const snap = open(bytes);
@@ -196,6 +201,10 @@ describe("bag pocket membership", () => {
     ["HeartGold", ds("heartgold"), "balls", [16, 499, 500]],
     ["Black", ds("black"), "items", [5, 16, 260, 264, 492, 500, 576]],
     ["Black 2", ds("black-2"), "items", [5, 16, 262, 499, 576]],
+    ["X", threeDS("x"), "items", [5, 16, 492, 576, 715]],
+    ["Omega Ruby", threeDS("omega-ruby"), "items", [5, 16, 492, 576, 715]],
+    ["Sun", threeDS("sun"), "items", [5, 16, 64, 111, 499, 715]],
+    ["Ultra Sun", threeDS("ultra-sun"), "items", [5, 16, 64, 111, 499, 715]],
   ] as const) {
     it(`does not offer or write items that were never released in ${name}`, () => {
       const snap = open(bytes);
@@ -230,17 +239,21 @@ describe("bag pocket membership", () => {
   it("leaves a misplaced stack byte-exact and permits an unrelated stack edit", () => {
     const bytes = gen7Stack("sun", 8, 17, 7); // Potion in Items instead of Medicine
     const snap = open(bytes);
-    expect(snap.bag.pockets[0].items.find(i => i.itemId === 17)?.readOnlyReason).toMatch(/pocket/);
-    expect(snap.bag.pockets[0].items.find(i => i.itemId === 17)?.removable).toBe(false);
-    expect(() => bag(bytes, "bag", 17, 5)).toThrow(/pocket/);
-    expect(() => bag(bytes, "bag", 999, 5)).toThrow();
-    expect(() => bag(bytes, "bag", 234, 5)).toThrow(/Obtain/);
+    const itemsPocket = snap.bag.pockets.find(p => p.id === "items")!;
+    expect(itemsPocket.items.find(i => i.itemId === 17)?.readOnlyReason).toMatch(/pocket/);
+    expect(itemsPocket.items.find(i => i.itemId === 17)?.removable).toBe(true);
+    expect(() => bag(bytes, "items", 17, 5)).toThrow(/pocket/);
+    expect(() => bag(bytes, "items", 999, 5)).toThrow();
+    expect(() => bag(bytes, "keys", 216, 1)).toThrow(/Obtain/);
     const result = applySaveEdits(snap, { bagEdits: [
-      { pocketId: "bag", itemId: 17, count: 7 },
-      { pocketId: "bag", itemId: 2, count: 12 },
+      { pocketId: "items", itemId: 17, count: 7 },
+      { pocketId: "items", itemId: 2, count: 12 },
     ] }, { allowUnsignedGen7Copy: true });
     expect(result.bytes.slice(8, 12)).toEqual(bytes.slice(8, 12));
-    expect(open(result.bytes).bag.pockets[0].items.find(i => i.itemId === 2)?.count).toBe(12);
+    expect(open(result.bytes).bag.pockets.find(p => p.id === "items")?.items.find(i => i.itemId === 2)?.count).toBe(12);
+    // Misplaced item in a clean Gen 7 pocket can also be removed cleanly
+    const removed = bag(bytes, "items", 17, 0);
+    expect(open(removed.bytes).bag.pockets.find(p => p.id === "items")?.items.find(i => i.itemId === 17)).toBeUndefined();
   });
 
   it("rejects ORAS-only items in the XY bag even at a valid Items offset", () => {
@@ -248,8 +261,8 @@ describe("bag pocket membership", () => {
     const view = new DataView(bytes.buffer);
     view.setUint16(0x400, 770, true);
     view.setUint16(bytes.length - 0x200 + 0x22, crc16Ccitt(bytes, 0x400, 0xb88), true);
-    expect(() => bag(bytes, "bag", 770, 2)).toThrow(/pocket/);
-    expect(bag(bytes, "bag", 50, 2).bytes.slice(0x400, 0x404)).toEqual(bytes.slice(0x400, 0x404));
+    expect(() => bag(bytes, "items", 770, 2)).toThrow(/pocket/);
+    expect(bag(bytes, "medicine", 50, 2).bytes.slice(0x400, 0x404)).toEqual(bytes.slice(0x400, 0x404));
   });
 });
 
@@ -261,31 +274,32 @@ describe("item-specific quantity limits", () => {
     ["Emerald HM08", gba("emerald"), "tms", 346],
     ["Diamond HM01", ds("diamond"), "tms", 420],
     ["Platinum HM08", ds("platinum"), "tms", 427],
-    ["Sun TM01", gen7Stack("sun", 0x998, 328), "bag", 328],
-    ["Sun Key Item", gen7Stack("sun", 0x6b8, 216), "bag", 216],
-    ["Sun Normalium Z", gen7Stack("sun", 0xd68, 807), "bag", 807],
-    ["Ultra Sun TM100", gen7Stack("ultra-sun", 0x9c4, 694), "bag", 694],
-    ["Ultra Sun Key Item", gen7Stack("ultra-sun", 0x6ac, 933), "bag", 933],
-    ["Ultra Sun Z-Crystal", gen7Stack("ultra-sun", 0xd70, 932), "bag", 932],
+    ["Sun TM01", gen7Stack("sun", 0x998, 328), "tms", 328],
+    ["Sun Key Item", gen7Stack("sun", 0x6b8, 216), "keys", 216],
+    ["Sun Normalium Z", gen7Stack("sun", 0xd68, 807), "crystals", 807],
+    ["Ultra Sun TM100", gen7Stack("ultra-sun", 0x9c4, 694), "tms", 694],
+    ["Ultra Sun Key Item", gen7Stack("ultra-sun", 0x6ac, 933), "keys", 933],
+    ["Ultra Sun Z-Crystal", gen7Stack("ultra-sun", 0xd70, 932), "crystals", 932],
   ] as const) {
     it(`caps ${name} at one in both the UI and writer`, () => {
       const p = open(bytes).bag.pockets.find(p => p.id === pocketId)!;
       expect(getMaxEditableBagItemTotal(p, {}, id)).toBe(1);
-      expect(() => bag(bytes, pocketId, id, 2)).toThrow(/at most 1/);
+      expect(() => bag(bytes, pocketId, id, 2)).toThrow(/at most 1|maximum quantity is 1/);
       expect(() => bag(bytes, pocketId, id, 1)).not.toThrow();
     });
   }
 
   it("allows two Z-Rings, preserves the packed flags and rejects three", () => {
     const bytes = gen7Stack("sun", 0x6b8, 797);
-    expect(getMaxEditableBagItemTotal(open(bytes).bag.pockets[0], {}, 797)).toBe(2);
-    const result = bag(bytes, "bag", 797, 2);
+    const keysPocket = open(bytes).bag.pockets.find(p => p.id === "keys")!;
+    expect(getMaxEditableBagItemTotal(keysPocket, {}, 797)).toBe(2);
+    const result = bag(bytes, "keys", 797, 2);
     expect(new DataView(result.bytes.buffer).getUint32(0x6b8, true)).toBe(0xabc00b1d);
-    expect(() => bag(bytes, "bag", 797, 3)).toThrow(/at most 2/);
+    expect(() => bag(bytes, "keys", 797, 3)).toThrow(/at most 2/);
   });
 
   it("keeps repeatable Rotom Powers and consumable TMs stackable", () => {
-    expect(() => bag(gen7Stack("ultra-sun", 0xdfc, 949), "bag", 949, 999)).not.toThrow();
+    expect(() => bag(gen7Stack("ultra-sun", 0xdfc, 949), "roto", 949, 999)).not.toThrow();
     expect(() => bag(gb("yellow"), "items", 201, 99)).not.toThrow();
     expect(() => bag(ds("platinum"), "tms", 419, 99)).not.toThrow();
   });
@@ -368,11 +382,111 @@ it("uses the Ultra Sun/Moon Medicine and Berries offsets and preserves upper bit
   expect(view.getUint32(0xb74, true)).toBe((3 << 10) | 23);
   expect(view.getUint32(0xb78, true)).toBe(0x40400000 | (6 << 10) | 50);
   expect(view.getUint32(0xc64, true)).toBe((4 << 10) | 157);
-  expect(open(bytes).bag.pockets[0].items.every(i => !i.readOnlyReason)).toBe(true);
-  const result = bag(bytes, "bag", 50, 99);
+  expect(open(bytes).bag.pockets.every(p => p.items.every(i => !i.readOnlyReason))).toBe(true);
+  const result = bag(bytes, "medicine", 50, 99);
   const expected = bytes.slice();
   const output = new DataView(expected.buffer);
   output.setUint32(0xb78, 0x40400000 | (99 << 10) | 50, true);
   output.setUint16(0x6ca1a, crc16Invert(expected, 0, 0xe28), true);
   expect(result.bytes.every((b, i) => b === expected[i])).toBe(true);
+});
+
+describe("Gen 6 and Gen 7 per-pocket bag editing", () => {
+  it("inserts Rare Candies into an empty Alpha Sapphire / ORAS Medicine pouch and removes them cleanly", () => {
+    const bytes = threeDS("omega-ruby");
+    const view = new DataView(bytes.buffer);
+    // Clear the entire Medicine pouch (MyItem 0x400 + 0x970, 64 slots) to simulate a fresh save right after picking a starter
+    bytes.fill(0, 0x400 + 0x970, 0x400 + 0xa70);
+    view.setUint16(bytes.length - 0x200 + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x400, 0xb90), true);
+
+    const snap = open(bytes);
+    const med = snap.bag.pockets.find(p => p.id === "medicine")!;
+    expect(med.canInsertNew).toBe(true);
+    expect(med.capacity).toBe(64);
+    expect(med.items).toEqual([]);
+
+    const added = bag(bytes, "medicine", 50, 99);
+    const addedView = new DataView(added.bytes.buffer, added.bytes.byteOffset, added.bytes.byteLength);
+    expect(addedView.getUint16(0x400 + 0x970, true)).toBe(50);
+    expect(addedView.getUint16(0x400 + 0x972, true)).toBe(99);
+    expect(open(added.bytes).bag.pockets.find(p => p.id === "medicine")?.items).toEqual([
+      expect.objectContaining({ itemId: 50, slug: "rare-candy", count: 99, slotIndex: 0 }),
+    ]);
+
+    const removed = bag(added.bytes, "medicine", 50, 0);
+    expect(open(removed.bytes).bag.pockets.find(p => p.id === "medicine")?.items).toEqual([]);
+    expect(new DataView(removed.bytes.buffer).getUint32(0x400 + 0x970, true)).toBe(0);
+  });
+
+  it("inserts Rare Candies into an empty XY Medicine pouch at +0x968", () => {
+    const bytes = threeDS("x");
+    const view = new DataView(bytes.buffer);
+    bytes.fill(0, 0x400 + 0x968, 0x400 + 0xa68);
+    view.setUint16(bytes.length - 0x200 + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x400, 0xb88), true);
+
+    const added = bag(bytes, "medicine", 50, 99);
+    const outView = new DataView(added.bytes.buffer, added.bytes.byteOffset, added.bytes.byteLength);
+    expect(outView.getUint16(0x400 + 0x968, true)).toBe(50);
+    expect(outView.getUint16(0x400 + 0x96a, true)).toBe(99);
+    expect(outView.getUint16(bytes.length - 0x200 + 0x14 + 1 * 8 + 6, true)).toBe(
+      crc16Ccitt(added.bytes, 0x400, 0xb88),
+    );
+  });
+
+  it("compacts Gen 7 Ultra Sun Medicine on removal while preserving upper 12 flag bits on shifted neighbours", () => {
+    const bytes = threeDS("ultra-sun");
+    // In threeDS("ultra-sun"), Medicine has Full Restore (#23) x3 at 0xB74 and Rare Candy (#50) x6 with flags 0x40400000 at 0xB78
+    const snap = open(bytes);
+    const result = applySaveEdits(snap, {
+      bagEdits: [
+        { pocketId: "medicine", itemId: 23, count: 0 }, // remove slot 0
+        { pocketId: "medicine", itemId: 17, count: 15 }, // insert Potion
+      ],
+    }, { allowUnsignedGen7Copy: true });
+    const outView = new DataView(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength);
+    expect(outView.getUint32(0xb74, true)).toBe((0x40400000 | (6 << 10) | 50) >>> 0);
+    expect(outView.getUint32(0xb78, true)).toBe(((15 << 10) | 17) >>> 0);
+    expect(outView.getUint32(0xb7c, true)).toBe(0);
+    expect(outView.getUint16(0x6ca1a, true)).toBe(crc16Invert(result.bytes, 0, 0xe28));
+  });
+
+  it("rejects inserting into a full Gen 6 Medicine pouch without mutating bytes", () => {
+    const bytes = threeDS("omega-ruby");
+    const view = new DataView(bytes.buffer);
+    // Fill all 64 Medicine slots (0x970..0xA70)
+    for (let s = 0; s < 64; s += 1) {
+      view.setUint16(0x400 + 0x970 + s * 4, 17 + s, true);
+      view.setUint16(0x400 + 0x970 + s * 4 + 2, 1, true);
+    }
+    view.setUint16(bytes.length - 0x200 + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x400, 0xb90), true);
+    expect(() => bag(bytes, "medicine", 708, 5)).toThrow(/full/);
+  });
+
+  it("keeps single-slot neighbours editable in place when a Gen 6 pouch has duplicate slots, and refuses compaction/removal", () => {
+    const bytes = threeDS("omega-ruby");
+    const view = new DataView(bytes.buffer);
+    // Put duplicate Potion (#17) at slots 0 and 2, Antidote (#18) at slot 1
+    bytes.fill(0, 0x400 + 0x970, 0x400 + 0xa70);
+    view.setUint16(0x400 + 0x970 + 0, 17, true);
+    view.setUint16(0x400 + 0x970 + 2, 5, true);
+    view.setUint16(0x400 + 0x970 + 4, 18, true);
+    view.setUint16(0x400 + 0x970 + 6, 3, true);
+    view.setUint16(0x400 + 0x970 + 8, 17, true);
+    view.setUint16(0x400 + 0x970 + 10, 2, true);
+    view.setUint16(bytes.length - 0x200 + 0x14 + 1 * 8 + 6, crc16Ccitt(bytes, 0x400, 0xb90), true);
+
+    const snap = open(bytes);
+    const med = snap.bag.pockets.find(p => p.id === "medicine")!;
+    expect(med.items.find(i => i.itemId === 17)?.readOnlyReason).toMatch(/duplicate/);
+    expect(() => bag(bytes, "medicine", 17, 10)).toThrow(/duplicate/);
+    expect(() => bag(bytes, "medicine", 18, 0)).toThrow(/duplicate or unrecognized/);
+    // Neighbour in-place edit succeeds
+    const edited = bag(bytes, "medicine", 18, 9);
+    expect(new DataView(edited.bytes.buffer).getUint16(0x400 + 0x970 + 6, true)).toBe(9);
+    // Inserting a new Rare Candy into slot 3 also succeeds without disturbing slots 0..2
+    const inserted = bag(bytes, "medicine", 50, 99);
+    const insView = new DataView(inserted.bytes.buffer);
+    expect(insView.getUint16(0x400 + 0x970 + 12, true)).toBe(50);
+    expect(insView.getUint16(0x400 + 0x970 + 14, true)).toBe(99);
+  });
 });

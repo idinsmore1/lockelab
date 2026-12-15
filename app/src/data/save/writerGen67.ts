@@ -1,4 +1,4 @@
-import { physicalPocket, validateBagItem, validateHeldItem } from "./itemRules";
+import { validateBagItem, validateHeldItem } from "./itemRules";
 import type { BaseStats } from "../../types/bundle";
 import {
   cryptGen45Words,
@@ -32,9 +32,11 @@ import {
   type RawBagSlotEntry,
 } from "./editorHelpers";
 import type {
+  BagItemSaveEdit,
   EditableSavePokemon,
   PokemonSaveEdit,
   PokemonSlotTarget,
+  SaveBagPocket,
   SaveBagSnapshot,
   SaveChecksumChange,
   SaveEditorSnapshot,
@@ -152,22 +154,192 @@ function resolveItemsBlockSpec(
   return spec;
 }
 
+interface Gen67PocketDef {
+  id: string;
+  label: string;
+  relOffset: number;
+  capacity: number;
+  canInsertNew: boolean;
+  insertDisabledReason?: string;
+}
+
+// PKHeX.Core/Items/Bags/PlayerBag6XY, PlayerBag6AO, PlayerBag7SM and PlayerBag7USUM.
+// Offsets are relative to MyItem. Gen 6 Key Items and TMs/HMs stay outside the editor.
+const GEN67_POCKETS: Readonly<Record<Gen67Variant, readonly Gen67PocketDef[]>> = {
+  xy: [
+    { id: "items", label: "Items", relOffset: 0x000, capacity: 400, canInsertNew: true },
+    { id: "medicine", label: "Medicine", relOffset: 0x968, capacity: 64, canInsertNew: true },
+    { id: "berries", label: "Berries", relOffset: 0xa68, capacity: 72, canInsertNew: true },
+  ],
+  oras: [
+    { id: "items", label: "Items", relOffset: 0x000, capacity: 400, canInsertNew: true },
+    { id: "medicine", label: "Medicine", relOffset: 0x970, capacity: 64, canInsertNew: true },
+    { id: "berries", label: "Berries", relOffset: 0xa70, capacity: 72, canInsertNew: true },
+  ],
+  sm: [
+    { id: "items", label: "Items", relOffset: 0x000, capacity: 430, canInsertNew: true },
+    { id: "medicine", label: "Medicine", relOffset: 0xb48, capacity: 64, canInsertNew: true },
+    { id: "berries", label: "Berries", relOffset: 0xc48, capacity: 72, canInsertNew: true },
+    { id: "tms", label: "TMs", relOffset: 0x998, capacity: 108, canInsertNew: true },
+    {
+      id: "crystals",
+      label: "Z-Crystals",
+      relOffset: 0xd68,
+      capacity: 30,
+      canInsertNew: false,
+      insertDisabledReason: "Obtain Z-Crystals in-game before adjusting them.",
+    },
+    {
+      id: "keys",
+      label: "Key Items",
+      relOffset: 0x6b8,
+      capacity: 184,
+      canInsertNew: false,
+      insertDisabledReason: "Obtain Key Items in-game before adjusting them.",
+    },
+  ],
+  usum: [
+    { id: "items", label: "Items", relOffset: 0x000, capacity: 427, canInsertNew: true },
+    { id: "medicine", label: "Medicine", relOffset: 0xb74, capacity: 60, canInsertNew: true },
+    { id: "berries", label: "Berries", relOffset: 0xc64, capacity: 67, canInsertNew: true },
+    { id: "tms", label: "TMs", relOffset: 0x9c4, capacity: 108, canInsertNew: true },
+    { id: "roto", label: "Rotom Powers", relOffset: 0xdfc, capacity: 11, canInsertNew: true },
+    {
+      id: "crystals",
+      label: "Z-Crystals",
+      relOffset: 0xd70,
+      capacity: 35,
+      canInsertNew: false,
+      insertDisabledReason: "Obtain Z-Crystals in-game before adjusting them.",
+    },
+    {
+      id: "keys",
+      label: "Key Items",
+      relOffset: 0x6ac,
+      capacity: 198,
+      canInsertNew: false,
+      insertDisabledReason: "Obtain Key Items in-game before adjusting them.",
+    },
+  ],
+};
+
+interface Gen67RawBagSlot extends RawBagSlotEntry {
+  upperFlags: number;
+}
+
+interface Gen67PocketInspection {
+  def: Gen67PocketDef;
+  rawSlots: Gen67RawBagSlot[];
+  slotCountByItemId: Map<number, number>;
+  emptySlotIndices: number[];
+  anomalousSlotCount: number;
+  hasAnomaly: boolean;
+  pocket: SaveBagPocket;
+}
+
+function inspectGen67Pocket(
+  view: DataView,
+  layout: Gen67Layout,
+  spec: BlockSpec,
+  def: Gen67PocketDef,
+  itemSlugs: Readonly<Record<number, string>>,
+): Gen67PocketInspection {
+  const maxItemId = layout.generation === 6 ? 800 : 960;
+  const rawSlots: Gen67RawBagSlot[] = [];
+  const slotCountByItemId = new Map<number, number>();
+  const emptySlotIndices: number[] = [];
+  let anomalousSlotCount = 0;
+
+  for (let s = 0; s < def.capacity; s += 1) {
+    const pos = spec.offset + def.relOffset + s * 4;
+    const rawWord = view.getUint32(pos, true);
+    if (rawWord === 0) {
+      emptySlotIndices.push(s);
+      continue;
+    }
+
+    let itemId = 0;
+    let count = 0;
+    let upperFlags = 0;
+    if (layout.generation === 6) {
+      itemId = view.getUint16(pos, true);
+      count = view.getUint16(pos + 2, true);
+    } else {
+      itemId = rawWord & 0x3ff;
+      count = (rawWord >>> 10) & 0x3ff;
+      upperFlags = (rawWord & 0xfff00000) >>> 0;
+    }
+
+    if (itemId > 0 && itemId <= maxItemId) {
+      slotCountByItemId.set(itemId, (slotCountByItemId.get(itemId) ?? 0) + 1);
+      if (count > 0 && count <= 999) {
+        rawSlots.push({ itemId, count, slotIndex: s, upperFlags });
+      } else {
+        anomalousSlotCount += 1;
+      }
+    } else {
+      anomalousSlotCount += 1;
+    }
+  }
+
+  let hasDuplicate = false;
+  for (const total of slotCountByItemId.values()) {
+    if (total > 1) {
+      hasDuplicate = true;
+      break;
+    }
+  }
+  const hasAnomaly = anomalousSlotCount > 0 || hasDuplicate;
+
+  const stackVariant = layout.generation === 6 ? "gen6" : "gen7";
+  const rule = getBagPocketStackRule(stackVariant, def.id);
+  const items = aggregateBagItems(rawSlots, itemSlugs).map((entry) => {
+    const totalSlotCount = slotCountByItemId.get(entry.itemId) ?? entry.stackCount;
+    return {
+      ...entry,
+      ...(totalSlotCount > 1
+        ? { readOnlyReason: `Occupies ${totalSlotCount} duplicate slots — read-only` }
+        : {}),
+      ...(hasAnomaly ? { removable: false } : {}),
+    };
+  });
+
+  const pocket: SaveBagPocket = {
+    id: def.id,
+    label: def.label,
+    capacity: Math.max(0, def.capacity - anomalousSlotCount),
+    maxQty: rule.maxQty,
+    allowMultiStack: rule.allowMultiStack,
+    canInsertNew: def.canInsertNew,
+    ...(def.insertDisabledReason ? { insertDisabledReason: def.insertDisabledReason } : {}),
+    items,
+  };
+
+  return {
+    def,
+    rawSlots,
+    slotCountByItemId,
+    emptySlotIndices,
+    anomalousSlotCount,
+    hasAnomaly,
+    pocket,
+  };
+}
+
 function inspectBagItemsBlock(
   bytes: Uint8Array,
   view: DataView,
   layout: Gen67Layout,
 ): {
   spec: BlockSpec | null;
-  rawSlots: RawBagSlotEntry[];
-  slotCountByItemId: Map<number, number>;
+  pocketsById: Map<string, Gen67PocketInspection>;
   snapshot: SaveBagSnapshot;
 } {
   const spec = resolveItemsBlockSpec(bytes, view, layout);
   if (!spec) {
     return {
       spec: null,
-      rawSlots: [],
-      slotCountByItemId: new Map(),
+      pocketsById: new Map(),
       snapshot: {
         supported: false,
         reason: `Bag block (Block ${layout.items.id}) descriptor or checksum was not verified in this save buffer.`,
@@ -177,63 +349,21 @@ function inspectBagItemsBlock(
   }
 
   const itemSlugs = getItemIdToSlugMap(layout.generation);
-  const maxItemId = layout.generation === 6 ? 800 : 960;
-  const rawSlots: RawBagSlotEntry[] = [];
-  const slotCountByItemId = new Map<number, number>();
-  for (let rel = 0; rel <= spec.length - 4; rel += 4) {
-    const pos = spec.offset + rel;
-    let itemId = 0;
-    let count = 0;
-    if (layout.generation === 6) {
-      itemId = view.getUint16(pos, true);
-      count = view.getUint16(pos + 2, true);
-    } else {
-      const word = view.getUint32(pos, true);
-      itemId = word & 0x3ff;
-      count = (word >>> 10) & 0x3ff;
-    }
-
-    if (itemId > 0 && itemId <= maxItemId) {
-      slotCountByItemId.set(itemId, (slotCountByItemId.get(itemId) ?? 0) + 1);
-      if (physicalPocket(layout.variant, rel >>> 2) && count > 0 && count <= 999) {
-        rawSlots.push({
-          itemId,
-          count,
-          // Slot index is relative to the start of the items block.
-          slotIndex: rel >>> 2,
-        });
-      }
-    }
+  const pocketsById = new Map<string, Gen67PocketInspection>();
+  const pockets: SaveBagPocket[] = [];
+  for (const def of GEN67_POCKETS[layout.variant]) {
+    if (def.relOffset + def.capacity * 4 > spec.length) continue;
+    const inspected = inspectGen67Pocket(view, layout, spec, def, itemSlugs);
+    pocketsById.set(def.id, inspected);
+    pockets.push(inspected.pocket);
   }
-
-  const bagRule = getBagPocketStackRule(layout.generation === 6 ? "gen6" : "gen7", "bag");
-  const items = aggregateBagItems(rawSlots, itemSlugs).map((entry) => {
-    const totalSlotCount = slotCountByItemId.get(entry.itemId) ?? entry.stackCount;
-    return totalSlotCount > 1
-      ? {
-          ...entry,
-          readOnlyReason: `Occupies ${totalSlotCount} duplicate slots — read-only`,
-        }
-      : entry;
-  });
 
   return {
     spec,
-    rawSlots,
-    slotCountByItemId,
+    pocketsById,
     snapshot: {
       supported: true,
-      pockets: [
-        {
-          id: "bag",
-          label: "Bag Inventory (Existing Stacks)",
-          capacity: rawSlots.length,
-          maxQty: bagRule.maxQty,
-          allowMultiStack: bagRule.allowMultiStack,
-          canInsertNew: false,
-          items,
-        },
-      ],
+      pockets,
     },
   };
 }
@@ -940,8 +1070,7 @@ export function patchGen67Save(
   if (patch.bagEdits && patch.bagEdits.length > 0) {
     const {
       spec: itemsSpec,
-      rawSlots,
-      slotCountByItemId,
+      pocketsById,
       snapshot: bagSnapshot,
     } = inspectBagItemsBlock(out, view, layout);
     if (!itemsSpec || !bagSnapshot.supported) {
@@ -950,85 +1079,180 @@ export function patchGen67Save(
       );
     }
     const maxItemId = layout.generation === 6 ? 800 : 960;
-    const bagRule = getBagPocketStackRule(layout.generation === 6 ? "gen6" : "gen7", "bag");
-    if (patch.bagEdits.some(edit => edit.pocketId !== "bag")) {
-      throw new SaveParseError("Choose an existing stack in the bag.");
-    }
-    const requestedTotals = collectRequestedBagTotals(patch.bagEdits, maxItemId);
+    const stackVariant = layout.generation === 6 ? "gen6" : "gen7";
 
-    const slotsByItemId = new Map<number, RawBagSlotEntry[]>();
-    for (const slot of rawSlots) {
-      const list = slotsByItemId.get(slot.itemId);
-      if (list) list.push(slot);
-      else slotsByItemId.set(slot.itemId, [slot]);
+    const editsByPocket = new Map<string, BagItemSaveEdit[]>();
+    for (const edit of patch.bagEdits) {
+      const list = editsByPocket.get(edit.pocketId) ?? [];
+      list.push(edit);
+      editsByPocket.set(edit.pocketId, list);
     }
 
-    // Validate every requested edit before modifying any byte: real Gen 6–7 saves never hold
-    // duplicate slots, so refuse to change any duplicated item rather than shifting pouch slots.
-    const pendingWrites: Array<{ slot: RawBagSlotEntry; itemId: number; newCount: number }> = [];
-    for (const [itemId, rawRequested] of requestedTotals.entries()) {
-      const matchingSlots = slotsByItemId.get(itemId);
-      const totalSlotCount = slotCountByItemId.get(itemId) ?? 0;
-      if (!matchingSlots || matchingSlots.length === 0) {
+    interface PlannedPocketWrite {
+      inspected: Gen67PocketInspection;
+      updates: Array<{ slot: Gen67RawBagSlot; itemId: number; newCount: number }>;
+      inserts: Array<{ itemId: number; newCount: number }>;
+      deletes: Set<number>;
+    }
+
+    // Validate every requested edit across all pockets before modifying any byte.
+    const plannedWrites: PlannedPocketWrite[] = [];
+    for (const [pocketId, pocketEdits] of editsByPocket.entries()) {
+      const inspected = pocketsById.get(pocketId);
+      if (!inspected) {
+        throw new SaveParseError(`Unknown bag pocket "${pocketId}".`);
+      }
+      const { def, rawSlots, slotCountByItemId, emptySlotIndices, hasAnomaly } = inspected;
+      const rule = getBagPocketStackRule(stackVariant, def.id);
+      const requestedTotals = collectRequestedBagTotals(pocketEdits, maxItemId);
+      if (requestedTotals.size === 0) continue;
+
+      const slotsByItemId = new Map<number, Gen67RawBagSlot[]>();
+      for (const slot of rawSlots) {
+        const list = slotsByItemId.get(slot.itemId);
+        if (list) list.push(slot);
+        else slotsByItemId.set(slot.itemId, [slot]);
+      }
+
+      const updates: Array<{ slot: Gen67RawBagSlot; itemId: number; newCount: number }> = [];
+      const inserts: Array<{ itemId: number; newCount: number }> = [];
+      const deletes = new Set<number>();
+
+      for (const [itemId, rawRequested] of requestedTotals.entries()) {
+        if (!Number.isInteger(rawRequested)) {
+          throw new SaveParseError(
+            `Invalid item quantity for item #${itemId} in Gen ${layout.generation} ${def.label}.`,
+          );
+        }
+        const matchingSlots = slotsByItemId.get(itemId);
+        const totalSlotCount = slotCountByItemId.get(itemId) ?? 0;
+        const requested = Math.max(0, rawRequested);
+
+        if (!matchingSlots || matchingSlots.length === 0) {
+          if (requested === 0) continue;
+          if (totalSlotCount > 0) {
+            throw new SaveParseError(
+              `Cannot edit item #${itemId} in Gen ${layout.generation} ${def.label}: it occupies ${totalSlotCount} duplicate slot(s) and cannot be safely restructured.`,
+            );
+          }
+          if (!def.canInsertNew) {
+            throw new SaveParseError(
+              def.insertDisabledReason ?? `Item #${itemId} has no editable stack. Obtain it in-game first.`,
+            );
+          }
+          validateBagItem(layout.variant, def.id, itemId, requested);
+          if (requested > rule.maxQty) {
+            throw new SaveParseError(
+              `Cannot set item #${itemId} to ${requested} in Gen ${layout.generation} ${def.label}: maximum quantity is ${rule.maxQty}.`,
+            );
+          }
+          inserts.push({ itemId, newCount: requested });
+          continue;
+        }
+
+        const currentTotal = matchingSlots.reduce((sum, s) => sum + s.count, 0);
+        if (requested === currentTotal) continue;
+
         if (totalSlotCount > 1) {
-          if (!Number.isInteger(rawRequested)) {
+          throw new SaveParseError(
+            `Cannot edit item #${itemId} in Gen ${layout.generation} ${def.label}: it occupies ${totalSlotCount} duplicate slots and cannot be safely restructured.`,
+          );
+        }
+
+        if (requested === 0) {
+          if (!def.canInsertNew) {
             throw new SaveParseError(
-              `Invalid item quantity for item #${itemId} in Gen ${layout.generation} bag.`,
+              `Cannot remove item #${itemId} in Gen ${layout.generation} ${def.label}: in-place edits require quantity between 1 and ${rule.maxQty}.`,
             );
           }
-          const requested = Math.max(0, rawRequested);
-          if (requested !== 0) {
+          if (hasAnomaly) {
             throw new SaveParseError(
-              `Cannot edit item #${itemId} in Gen ${layout.generation} bag: it occupies ${totalSlotCount} duplicate slots and cannot be safely restructured.`,
+              `Cannot remove item #${itemId} in Gen ${layout.generation} ${def.label}: pocket contains duplicate or unrecognized slots and can only be edited in place.`,
             );
           }
+          deletes.add(itemId);
+          continue;
         }
-        if (rawRequested !== 0) {
-          throw new SaveParseError(`Item #${itemId} has no editable stack. Obtain it in-game first.`);
+
+        validateBagItem(layout.variant, def.id, itemId, requested);
+        if (requested > rule.maxQty) {
+          throw new SaveParseError(
+            `Cannot set item #${itemId} to ${requested} in Gen ${layout.generation} ${def.label}: maximum quantity is ${rule.maxQty}.`,
+          );
         }
-        continue;
-      }
-      if (!Number.isInteger(rawRequested)) {
-        throw new SaveParseError(
-          `Invalid item quantity for item #${itemId} in Gen ${layout.generation} bag.`,
-        );
-      }
-      const currentTotal = matchingSlots.reduce((sum, s) => sum + s.count, 0);
-      const requested = Math.max(0, rawRequested);
-      if (requested === currentTotal) continue;
-
-      if (totalSlotCount > 1) {
-        throw new SaveParseError(
-          `Cannot edit item #${itemId} in Gen ${layout.generation} bag: it occupies ${totalSlotCount} duplicate slots and cannot be safely restructured.`,
-        );
+        if (matchingSlots[0].count === requested) continue;
+        updates.push({ slot: matchingSlots[0], itemId, newCount: requested });
       }
 
-      validateBagItem(layout.variant, physicalPocket(layout.variant, matchingSlots[0].slotIndex), itemId, requested);
-      if (requested > bagRule.maxQty) {
+      if (deletes.size > 0) {
+        const remainingCount = rawSlots.length - deletes.size + inserts.length;
+        if (remainingCount > def.capacity) {
+          throw new SaveParseError(
+            `Bag pocket "${def.label}" is full (${def.capacity} slots).`,
+          );
+        }
+      } else if (inserts.length > emptySlotIndices.length) {
         throw new SaveParseError(
-          `Cannot set item #${itemId} to ${requested} in Gen ${layout.generation} bag: maximum quantity is ${bagRule.maxQty}.`,
-        );
-      }
-      if (requested < 1) {
-        throw new SaveParseError(
-          `Cannot remove item #${itemId} in Gen ${layout.generation} bag: in-place bag edits require quantity between 1 and ${bagRule.maxQty}.`,
+          `Bag pocket "${def.label}" is full (${def.capacity} slots).`,
         );
       }
 
-      const newCount = requested;
-      if (matchingSlots[0].count === newCount) continue;
-      pendingWrites.push({ slot: matchingSlots[0], itemId, newCount });
+      if (updates.length > 0 || inserts.length > 0 || deletes.size > 0) {
+        plannedWrites.push({ inspected, updates, inserts, deletes });
+      }
     }
 
-    for (const { slot, itemId, newCount } of pendingWrites) {
-      const pos = itemsSpec.offset + slot.slotIndex * 4;
+    const writeSlot = (pos: number, itemId: number, count: number, upperFlags: number) => {
       if (layout.generation === 6) {
-        view.setUint16(pos + 2, newCount, true);
+        view.setUint16(pos, itemId, true);
+        view.setUint16(pos + 2, count, true);
       } else {
-        const oldWord = view.getUint32(pos, true);
-        const nextWord =
-          ((oldWord & 0xfff00000) | ((newCount & 0x3ff) << 10) | (itemId & 0x3ff)) >>> 0;
-        view.setUint32(pos, nextWord, true);
+        const word = ((upperFlags & 0xfff00000) | ((count & 0x3ff) << 10) | (itemId & 0x3ff)) >>> 0;
+        view.setUint32(pos, word, true);
+      }
+    };
+
+    for (const { inspected, updates, inserts, deletes } of plannedWrites) {
+      const { def, rawSlots, emptySlotIndices } = inspected;
+      const pocketBase = itemsSpec.offset + def.relOffset;
+
+      if (deletes.size > 0) {
+        const updatedCounts = new Map<number, number>(updates.map((u) => [u.itemId, u.newCount]));
+        const nextSlots: Array<{ itemId: number; count: number; upperFlags: number }> = [];
+        for (const slot of rawSlots) {
+          if (deletes.has(slot.itemId)) continue;
+          nextSlots.push({
+            itemId: slot.itemId,
+            count: updatedCounts.get(slot.itemId) ?? slot.count,
+            upperFlags: slot.upperFlags,
+          });
+        }
+        for (const ins of inserts) {
+          nextSlots.push({ itemId: ins.itemId, count: ins.newCount, upperFlags: 0 });
+        }
+        for (let s = 0; s < def.capacity; s += 1) {
+          const pos = pocketBase + s * 4;
+          const entry = nextSlots[s];
+          if (entry) {
+            writeSlot(pos, entry.itemId, entry.count, entry.upperFlags);
+          } else {
+            view.setUint32(pos, 0, true);
+          }
+        }
+      } else {
+        for (const { slot, itemId, newCount } of updates) {
+          const pos = pocketBase + slot.slotIndex * 4;
+          if (layout.generation === 6) {
+            view.setUint16(pos + 2, newCount, true);
+          } else {
+            writeSlot(pos, itemId, newCount, slot.upperFlags);
+          }
+        }
+        inserts.forEach((ins, idx) => {
+          const slotIndex = emptySlotIndices[idx];
+          const pos = pocketBase + slotIndex * 4;
+          writeSlot(pos, ins.itemId, ins.newCount, 0);
+        });
       }
       itemsTouched = true;
     }
