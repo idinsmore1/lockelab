@@ -1093,4 +1093,22 @@ describe("worker/backup.ts (Phase 8 D1 backup handler)", () => {
     // Only owner-b's 1 live file (4096) + 1 watermark (512) remain reserved.
     expect(overheadRow.reserved).toBe(4096 + 512);
   });
+
+  it("enforces global storage headroom without partial writes and leaks zero backup_overhead", () => {
+    const db = new FakeD1Database();
+    db.sqlite.exec("UPDATE backup_global_usage SET total_bytes = 399998000 WHERE id = 1");
+    const insert = db.sqlite.prepare(`INSERT INTO run_backups
+      (owner_id,run_id,revision,file_name,format,encoding,original_bytes,stored_bytes,sha256,uploaded_at,data)
+      VALUES ('a','r',1,'red.sav','sav','gzip',32768,512,?,1,zeroblob(512))`);
+    expect(() => insert.run("a".repeat(64))).toThrow(/GLOBAL_QUOTA_EXCEEDED/);
+    expect(db.sqlite.prepare("SELECT * FROM backup_account_usage").get()).toBeUndefined();
+
+    db.sqlite.exec("UPDATE backup_global_usage SET total_bytes = 0 WHERE id = 1");
+    insert.run("b".repeat(64));
+    db.sqlite.exec("DELETE FROM run_backups");
+    const row = db.sqlite
+      .prepare("SELECT reserved FROM backup_overhead WHERE id = 1")
+      .get() as { reserved: number };
+    expect(row.reserved).toBe(0);
+  });
 });

@@ -37,6 +37,17 @@ def _run_games(a: argparse.Namespace) -> int:
                 entries.append(bld.catalog_entry_for(b))
         if is_b and a.all:
             print(f"Wrote catalog -> {bld.write_catalog(entries, od, pretty=a.pretty)}")
+            if a.fixtures_dir:
+                fd = Path(a.fixtures_dir)
+                catalog_ids = set(ids)
+                for gid in discover_game_ids(gd, include_demos=True):
+                    if gid in catalog_ids:
+                        continue
+                    b = bld.build_game_bundle(gid, games_dir=gd, csv_dir=cd)
+                    p = bld.write_game_bundle(b, fd, pretty=a.pretty)
+                    print(f"Built fixture {gid}: {len(b.pokemon)} pokemon, {len(b.moves)} moves, "
+                          f"{len(b.locations)} locations, {len(b.trainers)} trainers "
+                          f"-> {p} ({p.stat().st_size / 1024:.1f} KB)")
     finally:
         if tok is not None:
             _BATCH_LOADER.reset(tok)
@@ -52,6 +63,7 @@ def build_parser() -> argparse.ArgumentParser:
         cmn.add_argument(arg, **kw)  # type: ignore[arg-type]
     pb = sub.add_parser("build", parents=[cmn])
     pb.add_argument("--out-dir", default="dist/games")
+    pb.add_argument("--fixtures-dir", default=None)
     pb.add_argument("--pretty", action="store_true")
     pb.set_defaults(func=_run_games)
     sub.add_parser("validate", parents=[cmn]).set_defaults(func=_run_games)

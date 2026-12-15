@@ -409,6 +409,57 @@ async function main() {
     const bodyHas = (text: string) => `(document.body?.innerText || "").includes(${JSON.stringify(text)})`;
     const openTabBar = (label: string) => clickButtonByText(label, "nav[aria-label='Workspace tabs']");
 
+    if (process.argv.includes("--static-smoke")) {
+      await step("1. Static build boot, zero auth UI, and zero /api/ requests", async () => {
+        await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);
+        await waitFor(bodyHas("Start a Nuzlocke run"), "New Run modal visible");
+        assert(
+          await evalPage<number>(`document.querySelectorAll('form[action$="/login"]').length`) === 0,
+          "Static build must not render OAuth login forms",
+        );
+        assert(
+          !await evalPage(`document.querySelector('input[name="code"], form[action="/api/local/login"]') !== null`),
+          "Static build must not render PIN login",
+        );
+        await clickButtonByText("Gen IV", "[role='tablist'][aria-label='Game generations']");
+        await clickButtonByText("Platinum", "[role='tabpanel']");
+        await clickButtonByText("Start run");
+        await waitFor(
+          `${bodyHas("Encounters")} && ${bodyHas("Route 201")} && Boolean(document.querySelector('nav[aria-label="Workspace tabs"]'))`,
+          "Static run tab rendered for Platinum",
+        );
+        assert(
+          !await evalPage(`Boolean(document.querySelector('header button[aria-label="Sign in"], header button[aria-label="Account"]'))`),
+          "Static build must not render header sign-in or account controls",
+        );
+        assert(apiRequests.length === 0, `Static build must not call /api/* (saw: ${apiRequests.join(", ")})`);
+      });
+
+      await step("2. Static service worker registers and keeps API data out of Cache Storage", async () => {
+        await evalPage("navigator.serviceWorker.ready.then(() => true)");
+        await cdp.send("Page.reload", {}, sessionId);
+        await waitFor("Boolean(navigator.serviceWorker.controller)", "Page controlled after reload");
+        assert(apiRequests.length === 0, `Static reload must not call /api/* (saw: ${apiRequests.join(", ")})`);
+        const result = await evalPage(`(async () => {
+          const responses = [];
+          for (let i = 0; i < 2; i++) responses.push((await (await fetch("/api/runs/probe")).json()).sequence);
+          for (const key of await caches.keys()) {
+            const stored = await (await caches.open(key)).keys();
+            if (stored.some(r=>new URL(r.url).pathname.startsWith("/api/"))) return false;
+          }
+          return responses.join(",") === "1,2";
+        })()`);
+        assert(result, "API responses must come from the network");
+      });
+
+      assert(consoleErrors.length === 0, `Console errors detected:\n${consoleErrors.join("\n")}`);
+      assert(pageExceptions.length === 0, `Uncaught page exceptions:\n${pageExceptions.join("\n")}`);
+      assert(localHttpErrors.length === 0, `Local HTTP >=400 errors:\n${localHttpErrors.join("\n")}`);
+
+      console.log("\nALL STATIC SMOKE E2E CHECKS PASSED (0 console errors, 0 page errors)");
+      return;
+    }
+
     // 1. Catalog load & New Run creation (Platinum)
     await step("1. Catalog load & New Run creation (Platinum)", async () => {
       await cdp.send("Page.navigate", { url: `${baseUrl}/` }, sessionId);

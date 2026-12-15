@@ -89,14 +89,17 @@ def test_cross_reference_validator_catches_bad_references() -> None:
 
 def test_cli_build_and_schema(tmp_path: Path) -> None:
     out_dir = tmp_path / "games"
+    fixtures_dir = tmp_path / "test-games"
     schema_path = tmp_path / "schema" / "game_bundle.schema.json"
 
     with pytest.raises(SystemExit) as build_exit:
-        main(["build", "--all", "--out-dir", str(out_dir)])
+        main(["build", "--all", "--out-dir", str(out_dir), "--fixtures-dir", str(fixtures_dir)])
     assert build_exit.value.code == 0
 
     assert (out_dir / "platinum.json").is_file()
     assert not (out_dir / "renegade-platinum-demo.json").exists()
+    assert (fixtures_dir / "renegade-platinum-demo.json").is_file()
+    assert not (fixtures_dir / "index.json").exists()
     catalog = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
     expected_ids = set(discover_game_ids(GAMES_DIR))
     assert {g["id"] for g in catalog["games"]} == expected_ids
