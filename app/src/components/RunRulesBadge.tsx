@@ -112,14 +112,13 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
 
           {isEditing ? (
             <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium text-slate-500">Presets:</span>
+              <div className="grid grid-cols-4 gap-1">
                 {RULESET_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => setDraftRules((prev) => applyRulesetPreset(prev, preset.id))}
-                    className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    className="cursor-pointer truncate rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                   >
                     {preset.label}
                   </button>
