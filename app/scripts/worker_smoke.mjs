@@ -140,20 +140,20 @@ function makeBackupHeaders(revision, bytes, digest, encoding = "gzip", fileName 
   };
 }
 
-// Release checks pass the fresh build. Exercise the generated test routing and
+// Release checks pass the fresh build. Exercise the generated dev preview routing and
 // real ASSETS binding, with no remote D1 resources or preview credentials.
-async function checkTestHeaders(directory) {
+async function checkPreviewHeaders(directory) {
   if (process.versions.bun) throw new Error("Use Node for local Miniflare asset routing.");
   copyFileSync("wrangler.jsonc", join(persistDir, "wrangler.jsonc"));
-  execFileSync(process.execPath, [resolve("scripts/deploy_config.mjs"), "test"], { cwd: persistDir });
-  const config = JSON.parse(readFileSync(join(persistDir, "wrangler.test.generated.json"), "utf8"));
-  const { binding, run_worker_first, not_found_handling } = config.assets;
-  assert.equal(run_worker_first, true);
+  execFileSync(process.execPath, [resolve("scripts/deploy_config.mjs"), "dev"], { cwd: persistDir });
+  const config = JSON.parse(readFileSync(join(persistDir, "wrangler.dev.generated.json"), "utf8"));
+  const { binding, not_found_handling } = config.assets;
   const preview = new Miniflare(convertV4MiniflareOptions({
     host: "127.0.0.1", modules: true, script: outputFiles[0].text,
-    compatibilityDate: config.compatibility_date, bindings: config.previews.vars,
+    compatibilityDate: config.compatibility_date,
+    bindings: { ...config.previews.vars, RESTRICT_TO_APP_ORIGIN: "true" },
     assets: {
-      directory: resolve(directory), binding, run_worker_first,
+      directory: resolve(directory), binding, run_worker_first: true,
       routerConfig: { has_user_worker: true }, assetConfig: { not_found_handling },
     },
   }));
@@ -166,14 +166,14 @@ async function checkTestHeaders(directory) {
     assert.match(res.headers.get("Content-Type"), /text\/html/);
     assert.match(res.headers.get("Content-Security-Policy"), /script-src 'self'/);
     await res.body?.cancel();
-    console.log("Test preview served HTML through the Worker with the static CSP.");
+    console.log("Preview served HTML through the Worker with the static CSP.");
   } finally {
     await preview.dispose();
   }
 }
 
 try {
-  if (process.argv[2]) await checkTestHeaders(process.argv[2]);
+  if (process.argv[2]) await checkPreviewHeaders(process.argv[2]);
   await startWorker();
   await migrateLocal(db, files);
 

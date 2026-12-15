@@ -277,14 +277,13 @@ bun run build
 
 ### Deployment
 
-GitHub Actions verifies pull requests targeting `test`, `dev`, or `main`, and branch deployments reuse the verified assets from the same workflow run.
+GitHub Actions verifies pull requests targeting `dev` or `main`, and branch deployments reuse the verified assets from the same workflow run.
 
-- Push to `test` to update [the test preview](https://test.lockelab.app). Each verified deployment migrates its dedicated tracker and backup databases. See [authentication setup](app/docs/auth-setup.md) to enable cloud sign-in.
 - Push to `dev` to update [the protected preview](https://dev.lockelab.app). The workflow checks OAuth secret names, applies both preview D1 migrations, and deploys the named Worker Preview `dev`.
 - Push to `main` to deploy production at [lockelab.app](https://lockelab.app). The default static deployment skips D1; cloud deployment requires both cloud and backup flags enabled along with separate production resources.
 - To retry a deployment, run **Deploy to Cloudflare** on the target branch. To roll back, revert the commit on that branch. Keep migrations additive, since reverting code leaves database changes in place.
 
-Restrict the GitHub `preview` environment to `dev` and `test`, and store `CLOUDFLARE_PREVIEW_ACCOUNT_ID` and `CLOUDFLARE_PREVIEW_API_TOKEN` there. To rotate the token, replace that secret with a new token granting Workers Scripts Edit and D1 Edit for the owning account, verify a deployment, and revoke the old token (these permissions span the selected account). Keep OAuth credentials in [Worker secrets](app/docs/auth-setup.md).
+Restrict the GitHub `preview` environment to `dev`, and store `CLOUDFLARE_PREVIEW_ACCOUNT_ID` and `CLOUDFLARE_PREVIEW_API_TOKEN` there. To rotate the token, replace that secret with a new token granting Workers Scripts Edit and D1 Edit for the owning account, verify a deployment, and revoke the old token (these permissions span the selected account). Keep OAuth credentials in [Worker secrets](app/docs/auth-setup.md).
 
 LockeLab is designed to run on Cloudflare's **Workers Free plan**. In production, static assets are free and unlimited, and the Worker only handles `/api/*`. If the free Worker or D1 daily limits are hit, cloud requests fail until the 00:00 UTC reset, while the app itself keeps working locally. All environments share the same account-wide daily limits.
 
