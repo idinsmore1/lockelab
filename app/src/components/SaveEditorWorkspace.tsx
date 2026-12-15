@@ -2047,7 +2047,7 @@ export function SaveEditorWorkspace({
       {pickerError && (
         <p role="alert" className="text-sm text-amber-900">
           {pickerError}{" "}
-          <button type="button" className="font-semibold underline" onClick={() => void handleChooseFile(true)}>
+          <button type="button" className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900" onClick={() => void handleChooseFile(true)}>
             Import a copy
           </button>
         </p>
@@ -2374,7 +2374,7 @@ export function SaveEditorWorkspace({
           <button
             type="button"
             onClick={() => setError(null)}
-            className="font-semibold text-red-700 hover:underline cursor-pointer"
+            className="font-semibold text-red-700 hover:text-red-900 cursor-pointer"
           >
             Dismiss
           </button>

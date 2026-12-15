@@ -127,7 +127,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                         <span key={abSlug} className="inline-flex items-center">
                           {idx > 0 && <span className="mr-1.5 text-slate-400">/</span>}
                           <HoverTooltip heading={abName} text={abEntry?.short_effect}>
-                            <button type="button" onClick={() => onOpenTab("ability", abSlug, abName)} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{abName}</button>
+                            <button type="button" onClick={() => onOpenTab("ability", abSlug, abName)} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900">{abName}</button>
                           </HoverTooltip>
                         </span>
                       );
@@ -184,7 +184,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                 <tbody className="divide-y divide-slate-100">
                   {locations.map((loc) => (
                     <tr key={loc.locationId}>
-                      <td className="py-2.5 pr-3"><button type="button" onClick={() => onOpenTab("location", loc.locationId, loc.locationName)} className="cursor-pointer text-left font-medium text-indigo-700 hover:text-indigo-900 hover:underline">{loc.locationName}</button></td>
+                      <td className="py-2.5 pr-3"><button type="button" onClick={() => onOpenTab("location", loc.locationId, loc.locationName)} className="cursor-pointer text-left font-medium text-indigo-700 hover:text-indigo-900">{loc.locationName}</button></td>
                       <td className="py-2.5 pr-3 text-slate-600">{loc.methods.map(formatMethodName).join(", ")}</td>
                       <td className="py-2.5">{renderLocationStatus(run.encounters[loc.locationId], bundle)}</td>
                     </tr>
@@ -240,7 +240,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                             <p className="leading-relaxed text-slate-600">{move.short_effect || "No description available."}</p>
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                               <span className="text-[11px] text-slate-500">Priority: <strong className="text-slate-700">{move.priority > 0 ? `+${move.priority}` : move.priority}</strong> · {learnMethodText(row)}</span>
-                              <button type="button" onClick={() => onOpenTab("move", row.moveSlug, move.name)} className="cursor-pointer font-semibold text-indigo-700 hover:underline">View all learners →</button>
+                              <button type="button" onClick={() => onOpenTab("move", row.moveSlug, move.name)} className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900">View all learners →</button>
                             </div>
                           </>
                         ) : <p className="text-slate-500">Move details are unavailable in {bundle.meta.name}. ({learnMethodText(row)})</p>}
@@ -261,7 +261,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                     {activeMoveRows.map((row) => (
                       <tr key={row.key} onClick={() => setSelectedMoveKey(row.key)} className={`cursor-pointer transition-colors ${selectedRow?.key === row.key ? "bg-indigo-50/90" : "hover:bg-slate-50"}`}>
                         {activeMoveTab === "level_up" && <td className="px-3 py-2.5 text-slate-600 tabular-nums">{row.level}</td>}
-                        <td className="px-3 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); setSelectedMoveKey(row.key); onOpenTab("move", row.moveSlug, row.moveName); }} className="cursor-pointer text-left font-semibold text-slate-900 hover:text-indigo-700 hover:underline">{row.moveName}</button></td>
+                        <td className="px-3 py-2.5"><button type="button" onClick={(e) => { e.stopPropagation(); setSelectedMoveKey(row.key); onOpenTab("move", row.moveSlug, row.moveName); }} className="cursor-pointer text-left font-semibold text-slate-900 hover:text-indigo-700">{row.moveName}</button></td>
                         <td className={cell}>{row.move ? <TypeBadge type={row.move.type} size="xs" /> : <span className="text-xs text-slate-400">—</span>}</td>
                         <td className={cell}>{row.move ? <CategoryBadge category={row.move.category} /> : <span className="text-xs text-slate-400">—</span>}</td>
                         <td className={`${cell} text-left text-slate-800 tabular-nums`}>{row.move?.power ?? "—"}</td>
@@ -278,7 +278,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                     <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">{selectedMove.short_effect || "No description available."}</p>
                     <div className="mt-4 border-t border-slate-200/80 pt-3.5"><MetaGrid items={moveMeta} colsClass="grid-cols-2 gap-x-4 gap-y-3" valueClass="text-sm" /></div>
-                    <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900 hover:underline">View all learners →</button></div>
+                    <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900">View all learners →</button></div>
                   </div>
                 ) : <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Select a move from the table to inspect its details.</div>}
               </div>

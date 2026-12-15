@@ -36,7 +36,7 @@ const TIME_SLOTS = [
   { key: "night", shortLabel: "Night", fullLabel: "Night" },
 ] as const;
 
-const LINK_CLS = `cursor-pointer font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`;
+const LINK_CLS = `cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`;
 const fmtRate = (rate: number): string => `${Math.round(rate * 10) / 10}%`;
 const nearbySep = (i: number, n: number): string => (i >= n - 1 ? "" : n === 2 ? " and " : i === n - 2 ? ", and " : ", ");
 
@@ -138,7 +138,7 @@ function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCom
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {pokemon && <PokemonBoxIcon pokemon={pokemon} />}
-                <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className="truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2">{row.displayName}</button>
+                <button type="button" onClick={() => onOpenTab("pokemon", row.pokemonId, row.displayName)} className="cursor-pointer truncate text-left text-sm font-semibold text-indigo-700">{row.displayName}</button>
                 <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">{formatLvRange(row.minLevel, row.maxLevel)}</span>
               </div>
               {dupesClauseActive ? (

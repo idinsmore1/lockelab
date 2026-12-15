@@ -293,7 +293,7 @@ function BossesViewImpl({
                   <span className="text-[11px] text-slate-500">
                     Log your starter on the{" "}
                     {onGoToEncounters ? (
-                      <button type="button" onClick={onGoToEncounters} className={`cursor-pointer font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 ${FOCUS_RING}`}>
+                      <button type="button" onClick={onGoToEncounters} className={`cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900 ${FOCUS_RING}`}>
                         Encounters tab
                       </button>
                     ) : "Encounters tab"}{" "}
@@ -581,7 +581,7 @@ function BossInspectorPane({
                     <button
                       type="button"
                       onClick={() => onOpenTab("location", trainerLocation.id, trainerLocation.name)}
-                      className={`min-w-0 truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 hover:underline ${FOCUS_RING}`}
+                      className={`min-w-0 truncate cursor-pointer font-medium text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`}
                     >
                       {locationSub && locationSub !== trainerLocation.name ? `${locationSub} (${trainerLocation.name})` : trainerLocation.name}
                     </button>

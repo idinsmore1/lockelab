@@ -8,7 +8,7 @@ export interface FooterProps {
 }
 
 const LINK_CLS =
-  "inline-flex items-center gap-1 font-medium text-slate-600 underline-offset-2 transition hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+  "inline-flex items-center gap-1 font-medium text-slate-600 transition hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
 
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;

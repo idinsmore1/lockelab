@@ -100,7 +100,7 @@ function LocationTitle({ row, onOpenTab, isMobile }: { row: EncounterRowItem; on
   }
   return (
     <span className="flex max-w-full min-w-0 items-center gap-1.5">
-      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} title={row.locationName} className={isMobile ? "truncate text-left text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `truncate text-left font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
+      <button type="button" onClick={() => onOpenTab("location", row.locationId, row.locationName)} title={row.locationName} className={isMobile ? "cursor-pointer truncate text-left text-sm font-semibold text-indigo-700" : `cursor-pointer truncate text-left font-medium text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`}>{row.locationName}</button>
       {badge}
     </span>
   );
@@ -139,14 +139,14 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
       <span className="flex min-w-0 items-center gap-1.5">
         {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
         <span className={isMobile ? "flex min-w-0 flex-wrap items-baseline gap-x-1" : "flex min-w-0 items-baseline gap-x-1 overflow-hidden"}>
-          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? "truncate font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2" : `min-w-0 truncate text-left font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 transition hover:text-indigo-900 ${FOCUS_RING}`}>{speciesDisplay}</button>
+          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={isMobile ? "cursor-pointer truncate font-semibold text-indigo-700" : `min-w-0 cursor-pointer truncate text-left font-semibold text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`}>{speciesDisplay}</button>
           {trimmedNickname && (
             onOpenInRoster ? (
               <button
                 type="button"
                 onClick={() => onOpenInRoster(locationId)}
                 title={`Inspect ${trimmedNickname} in Roster`}
-                className={`min-w-0 cursor-pointer truncate text-left text-slate-600 underline decoration-slate-300 underline-offset-2 transition hover:text-indigo-700 hover:decoration-indigo-300 ${FOCUS_RING} ${isMobile ? "text-xs" : ""}`}
+                className={`min-w-0 cursor-pointer truncate text-left text-slate-600 transition hover:text-indigo-700 ${FOCUS_RING} ${isMobile ? "text-xs" : ""}`}
               >
                 ({trimmedNickname})
               </button>
@@ -334,7 +334,7 @@ function AddLocationPanel({
       {visibleLastAdded && (
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs text-emerald-900">
           <span>Added <span className="font-semibold">{visibleLastAdded.name}</span> to your encounters table.</span>
-          <button type="button" onClick={() => { onClose(); onOpenEncounterModal(visibleLastAdded.id); }} className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900">Log encounter now</button>
+          <button type="button" onClick={() => { onClose(); onOpenEncounterModal(visibleLastAdded.id); }} className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900">Log encounter now</button>
         </div>
       )}
     </div>

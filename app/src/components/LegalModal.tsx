@@ -98,7 +98,7 @@ export function LegalModal({
                 href={meta.standaloneHref}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <span>Open standalone page</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function LegalModal({
             <ul className="mt-2.5 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
               {ATTRIBUTIONS.map((item) => (
                 <li key={item.name} className="px-4 py-3">
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 hover:underline">
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900">
                     <span>{item.name}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
@@ -134,7 +134,7 @@ export function LegalModal({
           </section>
           <p className="text-xs text-slate-500">
             Built with React, TypeScript, Vite, Tailwind CSS, and Lucide icons. Source code is maintained on{" "}
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:underline">GitHub</a>.
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:text-indigo-900">GitHub</a>.
           </p>
         </div>
       )}
@@ -182,7 +182,7 @@ export function LegalModal({
 
           <section className="space-y-1.5">
             <h3 className="text-xs font-semibold tracking-wide text-slate-800 uppercase">Questions</h3>
-            <p>Contact the maintainer through the <a href={`${GITHUB_REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:underline">LockeLab issue tracker</a>. Issues are public. Keep account identifiers, personal details and save files out of your post.</p>
+            <p>Contact the maintainer through the <a href={`${GITHUB_REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:text-indigo-900">LockeLab issue tracker</a>. Issues are public. Keep account identifiers, personal details and save files out of your post.</p>
           </section>
         </div>
       )}
@@ -209,7 +209,7 @@ export function LegalModal({
                   event.preventDefault();
                   setSection("privacy");
                 }}
-                className="font-medium text-indigo-700 hover:underline"
+                className="font-medium text-indigo-700 hover:text-indigo-900"
               >
                 Privacy Policy
               </a>{" "}
@@ -226,7 +226,7 @@ export function LegalModal({
             <h3 className="text-xs font-semibold tracking-wide text-slate-800 uppercase">Game assets and third parties</h3>
             <p>
               LockeLab is an independent fan project. Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company do not sponsor or endorse it. Pokémon names, images and other game materials belong to their respective owners. See{" "}
-              <button type="button" onClick={() => setSection("credits")} className="cursor-pointer font-medium text-indigo-700 hover:underline">
+              <button type="button" onClick={() => setSection("credits")} className="cursor-pointer font-medium text-indigo-700 hover:text-indigo-900">
                 Credits
               </button>{" "}
               for attributions.
@@ -241,7 +241,7 @@ export function LegalModal({
 
           <section className="space-y-1.5">
             <h3 className="text-xs font-semibold tracking-wide text-slate-800 uppercase">Questions</h3>
-            <p>Contact the maintainer through the <a href={`${GITHUB_REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:underline">LockeLab issue tracker</a>. Issues are public. Keep account identifiers, personal details and save files out of your post.</p>
+            <p>Contact the maintainer through the <a href={`${GITHUB_REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-medium text-indigo-700 hover:text-indigo-900">LockeLab issue tracker</a>. Issues are public. Keep account identifiers, personal details and save files out of your post.</p>
           </section>
         </div>
       )}

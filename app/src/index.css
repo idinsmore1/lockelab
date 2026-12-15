@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* ============================================================================
  * LockeLab Theme System (4 Light + 8 Dark + 6 Accent Overrides + Compact Mode)
  * ============================================================================ */
