@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Lock, LogOut, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -6,7 +6,7 @@ import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon
 import { TypeBadge } from "../components/TypeBadge";
 import { Card, SearchFilterBar } from "../components/ui";
 import { getLockedFieldsList, sortPartyByOrder } from "../state/runStore";
-import { useSettingsStore } from "../state/settingsStore";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import type { PokemonStatus, RunState, TabKind } from "../types/run";
 
@@ -48,13 +48,13 @@ function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
   );
 }
 
-export function RosterView({
+export const RosterView = memo(function RosterView({
   bundle, run, selectedLocationId, onSelectLocationId, inspectorOpenRequest = null, onConsumeInspectorRequest,
   onOpenTab, onSetPokemonStatus,
   onSwapPartyMember, onReorderParty, onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal,
   onOpenCalc,
 }: RosterViewProps): ReactElement {
-  const { isCompact } = useSettingsStore();
+  const isCompact = useIsCompact();
   const [filter, setFilter] = useState<RosterFilter>("all");
   const [search, setSearch] = useState("");
   const [draggedLocationId, setDraggedLocationId] = useState<string | null>(null);
@@ -68,7 +68,11 @@ export function RosterView({
     onConsumeInspectorRequest?.();
   }, [inspectorOpenRequest, onSelectLocationId, onConsumeInspectorRequest]);
 
-  const caughtMons = useMemo(() => collectCaughtPokemon(bundle, run), [bundle, run]);
+  const caughtMons = useMemo(
+    () => collectCaughtPokemon(bundle, run),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bundle, run.encounters, run.customLocations],
+  );
   const partyMons = useMemo(() => sortPartyByOrder(caughtMons.filter((m) => m.record.status === "party"), run.partyOrder), [caughtMons, run.partyOrder]);
   const boxMons = useMemo(() => caughtMons.filter((m) => m.record.status === "box"), [caughtMons]);
   const deadMons = useMemo(() => caughtMons.filter((m) => m.record.status === "dead"), [caughtMons]);
@@ -157,7 +161,7 @@ export function RosterView({
                 if (!mon) {
                   return (
                     <div key={`empty-slot-${index}`} {...makeDropHandlers(slotKey)}
-                      className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-3 transition-all ${isCompact ? "h-32" : "h-36"} ${isHovered ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500" : ""}`}>
+                      className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 p-3 transition-colors ${isCompact ? "h-32" : "h-36"} ${isHovered ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500" : ""}`}>
                       <span className="text-xs font-semibold text-slate-400">Slot {index + 1}</span>
                       <span className="mt-1 hidden text-center text-[11px] text-slate-400 lg:inline">Drop Pokémon here</span>
                       <span className="mt-1 text-center text-[11px] text-slate-400 lg:hidden">Empty slot</span>
@@ -169,7 +173,7 @@ export function RosterView({
                   <div key={mon.locationId} draggable onDragStart={(e) => handleDragStart(e, mon.locationId)} onDragEnd={handleDragEnd}
                     onDragOver={(e) => handleDragOver(e, slotKey)} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null); }}
                     onDrop={(e) => handleDrop(e, slotKey)} onClick={() => handleSelectPokemon(mon.locationId)} title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
-                    className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-all select-none ${isCompact ? "h-32 p-2" : "h-36 p-2.5"} ${
+                    className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-[border-color,background-color,box-shadow] select-none ${isCompact ? "h-32 p-2" : "h-36 p-2.5"} ${
                       isSelected ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600" : "border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs"
                     } ${isHovered ? "bg-indigo-50/80 ring-2 ring-indigo-500" : ""}`}>
                     <QuickStatusButton label="Move to Box" tone="box" icon={<ArrowDownToLine className="h-3 w-3" />} onClick={() => onSetPokemonStatus(mon.locationId, "box")} />
@@ -191,14 +195,14 @@ export function RosterView({
           <div onDragOver={(e) => { if (draggedLocationId) handleDragOver(e, filter === "dead" ? "dead" : "box"); }}
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null); }}
             onDrop={(e) => { if (draggedLocationId) handleDrop(e, filter === "dead" ? "dead" : "box"); }}
-            className={`rounded-xl border bg-white shadow-xs transition-all ${isCompact ? "space-y-3 p-3" : "space-y-4 p-4"} ${
+            className={`rounded-xl border bg-white shadow-xs transition-colors ${isCompact ? "space-y-3 p-3" : "space-y-4 p-4"} ${
               dropTarget === "dead" ? "border-rose-400 bg-rose-50/20 ring-2 ring-rose-500/40" : dropTarget === "box" ? "border-indigo-400 bg-indigo-50/20 ring-2 ring-indigo-500/40" : "border-slate-200"
             }`}>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div className="flex flex-wrap items-center gap-1.5">
                 {filterTabs.map((tab) => (
                   <button key={tab.key} type="button" {...(tab.dropKey ? makeDropHandlers(tab.dropKey) : {})} onClick={() => setFilter(tab.key)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
                     {tab.icon}
                     <span>{tab.label} ({tab.count})</span>
                   </button>
@@ -223,7 +227,7 @@ export function RosterView({
                   return (
                     <div key={mon.locationId} draggable onDragStart={(e) => handleDragStart(e, mon.locationId)} onDragEnd={handleDragEnd}
                       {...swapDropProps} onClick={() => handleSelectPokemon(mon.locationId)} title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
-                      className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-all select-none ${isCompact ? "h-36 p-2" : "h-40 p-2.5"} ${
+                      className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-[border-color,background-color,box-shadow] select-none ${isCompact ? "h-36 p-2" : "h-40 p-2.5"} ${
                         dropTarget === swapKey ? "border-indigo-500 bg-indigo-50/80 shadow-xs ring-2 ring-indigo-500"
                           : isSelected ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600"
                             : isDead ? "border-rose-200 bg-rose-50/30 opacity-80 hover:border-rose-300"
@@ -257,7 +261,7 @@ export function RosterView({
                   { target: "box" as const, icon: <BoxIcon className="h-4 w-4" />, label: "Move to Box", base: "border-slate-300 bg-slate-50 text-slate-700", active: "border-indigo-500 bg-indigo-50 text-indigo-700" },
                   { target: "dead" as const, icon: <Skull className="h-4 w-4" />, label: "Send to Graveyard", base: "border-rose-300 bg-rose-50 text-rose-700", active: "border-rose-500 bg-rose-100 text-rose-800" },
                 ].map((z) => (
-                  <div key={z.target} {...makeDropHandlers(z.target)} className={`flex items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition-all ${z.base} ${dropTarget === z.target ? z.active : ""}`}>{z.icon}{z.label}</div>
+                  <div key={z.target} {...makeDropHandlers(z.target)} className={`flex items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition-colors ${z.base} ${dropTarget === z.target ? z.active : ""}`}>{z.icon}{z.label}</div>
                 ))}
               </div>
             )}
@@ -281,4 +285,4 @@ export function RosterView({
       </ModalShell>
     </div>
   );
-}
+});

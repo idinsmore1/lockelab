@@ -116,9 +116,7 @@ export async function computeSha256Hex(bytes: Uint8Array): Promise<string> {
   const subtle = typeof globalThis !== "undefined" ? globalThis.crypto?.subtle : undefined;
   if (subtle && typeof subtle.digest === "function") {
     try {
-      const copy = new ArrayBuffer(bytes.byteLength);
-      new Uint8Array(copy).set(bytes);
-      const digest = await subtle.digest("SHA-256", copy);
+      const digest = await subtle.digest("SHA-256", toArrayBuffer(bytes));
       return bytesToHex(new Uint8Array(digest));
     } catch {
       // Fall through to synchronous JS implementation
@@ -135,6 +133,21 @@ export function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
     if (a[i] !== b[i]) return false;
   }
   return true;
+}
+
+/**
+ * Returns the underlying ArrayBuffer without copying when `bytes` spans the entire buffer,
+ * otherwise returns an exact standalone copy. Safe for read-only consumers (SHA-256, Blob, parseSaveBuffer).
+ */
+export function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  if (
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteOffset === 0 &&
+    bytes.byteLength === bytes.buffer.byteLength
+  ) {
+    return bytes.buffer;
+  }
+  return toExactArrayBuffer(bytes);
 }
 
 /** Creates an exact standalone ArrayBuffer copy from a Uint8Array (safe for parseSaveBuffer). */

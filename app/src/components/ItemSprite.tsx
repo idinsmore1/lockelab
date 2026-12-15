@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { getItemSpriteUrls } from "../data/sprites";
 
 export interface ItemSpriteProps {
@@ -10,6 +10,8 @@ export interface ItemSpriteProps {
   className?: string;
 }
 
+type ItemSpriteStage = "primary" | "fallback" | "hidden";
+
 export function ItemSprite({
   itemSlug,
   itemName,
@@ -19,20 +21,14 @@ export function ItemSprite({
 }: ItemSpriteProps): ReactElement | null {
   const normalizedSlug = itemSlug?.trim() ?? "";
   const urls = normalizedSlug ? getItemSpriteUrls(normalizedSlug) : null;
-  const [src, setSrc] = useState(urls?.primary ?? "");
-  const [hidden, setHidden] = useState(!urls);
+  const resetKey = urls?.primary ?? "";
+  const [state, setState] = useState<{ key: string; stage: ItemSpriteStage }>({
+    key: resetKey,
+    stage: "primary",
+  });
+  const stage: ItemSpriteStage = state.key === resetKey ? state.stage : "primary";
 
-  useEffect(() => {
-    if (!urls) {
-      setSrc("");
-      setHidden(true);
-      return;
-    }
-    setSrc(urls.primary);
-    setHidden(false);
-  }, [urls?.primary]);
-
-  if (hidden || !urls) {
+  if (!urls || stage === "hidden") {
     if (!reserveSpace) return null;
     return (
       <span
@@ -45,6 +41,8 @@ export function ItemSprite({
     );
   }
 
+  const src = stage === "primary" ? urls.primary : urls.fallback;
+
   return (
     <img
       src={src}
@@ -53,7 +51,15 @@ export function ItemSprite({
       width={size}
       height={size}
       loading="lazy"
-      onError={() => (src !== urls.fallback ? setSrc(urls.fallback) : setHidden(true))}
+      decoding="async"
+      onError={() =>
+        setState((prev) => {
+          const current = prev.key === resetKey ? prev.stage : "primary";
+          const next: ItemSpriteStage =
+            current === "primary" && urls.fallback !== urls.primary ? "fallback" : "hidden";
+          return { key: resetKey, stage: next };
+        })
+      }
       style={{ width: size, height: size, imageRendering: "pixelated" }}
       className={`shrink-0 object-contain ${className}`}
     />

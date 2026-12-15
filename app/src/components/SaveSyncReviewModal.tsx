@@ -1,36 +1,32 @@
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import {
   AlertTriangle,
   Award,
-  Check,
-  CopyPlus,
   GitCompareArrows,
-  HardDrive,
   Info,
   Lock,
   ShieldAlert,
-  ShieldCheck,
   Skull,
   UserX,
 } from "lucide-react";
 import { getLocationDisplayName } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import {
-  applySaveSyncDecisions,
-  type ApplySaveSyncResult,
+  createInitialSaveSyncDecisions,
+  needsRollbackChoice,
+  validateSaveSyncDecisions,
   type MissingPokemonResolution,
-  type SaveFileFingerprintInput,
   type SaveProgressComparison,
   type SaveRollbackDecision,
   type SaveSyncDecisions,
   type SaveSyncPlan,
-  type SaveSyncSource,
 } from "../data/save";
 import type { GameBundle } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
-import { ModalShell } from "./ModalShell";
 import { PokemonSprite } from "./PokemonSprite";
 import { FOCUS_RING, LOCKABLE_FIELD_LABELS } from "./ui";
+
+export { createInitialSaveSyncDecisions, needsRollbackChoice, validateSaveSyncDecisions };
 
 const DIFF_BADGE_CLS: Record<string, string> = {
   added: "bg-emerald-100 text-emerald-800",
@@ -46,88 +42,7 @@ const SIGNAL_STATUS_BADGE: Record<SaveProgressComparison["status"], { label: str
   unavailable: { label: "—", cls: "bg-slate-100 text-slate-400" },
 };
 
-const SOURCE_LABELS: Record<SaveSyncSource, string> = {
-  manual: "Manual Save Import",
-  auto: "Automatic Save Sync",
-  editor: "Save Editor Sync",
-};
-
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
-
-/** True when the plan has a rollback, trainer mismatch, game mismatch, or conflicting progress signals. */
-export function needsRollbackChoice(plan: SaveSyncPlan): boolean {
-  const { assessment } = plan;
-  return (
-    assessment.isPossibleRollback ||
-    assessment.isTrainerMismatch ||
-    assessment.isGameMismatch ||
-    assessment.hasConflictingSignals
-  );
-}
-
-/** Builds safe default decisions for a staged `SaveSyncPlan`. */
-export function createInitialSaveSyncDecisions(
-  plan: SaveSyncPlan,
-  runName: string,
-  fingerprint?: SaveFileFingerprintInput,
-): SaveSyncDecisions {
-  const matchChoices: Record<string, string | "new"> = {};
-  const missingChoices: Record<string, MissingPokemonResolution> = {};
-  const rollbackRequired = needsRollbackChoice(plan);
-  const separateRunSuffix = plan.parsed.trainerName.trim() || plan.parsed.fileName;
-
-  return {
-    rollbackAction: rollbackRequired ? "keep-current" : "accept-save",
-    separateRunName: `${runName} (${separateRunSuffix})`,
-    matchChoices,
-    locationOverrides: {},
-    missingChoices,
-    fingerprint: fingerprint ?? plan.options.fingerprint,
-  };
-}
-
-/** Validates staged review decisions before applying (e.g. prevents two ambiguous mons from claiming one entry). */
-export function validateSaveSyncDecisions(
-  plan: SaveSyncPlan,
-  decisions: SaveSyncDecisions,
-): { valid: boolean; error: string | null } {
-  if (decisions.rollbackAction === "keep-current") {
-    return { valid: true, error: null };
-  }
-  if (decisions.rollbackAction === "create-separate-run") {
-    if (!decisions.separateRunName?.trim()) {
-      return { valid: false, error: "Enter a name for the new separate run." };
-    }
-    return { valid: true, error: null };
-  }
-
-  const chosenTargets = new Map<string, string>();
-  for (const amb of plan.ambiguousMatches) {
-    const choice = decisions.matchChoices?.[amb.saveItemId];
-    if (!choice) return {valid:false,error:"Choose a match or create a new encounter for every uncertain Pokémon."};
-    if (choice !== "new") {
-      if (chosenTargets.has(choice)) {
-        return {
-          valid: false,
-          error: "Two imported Pokémon cannot be matched to the same existing tracker entry. Pick distinct entries or create a new one.",
-        };
-      }
-      chosenTargets.set(choice, amb.saveItemId);
-    }
-  }
-  const locations = new Set<string>();
-  for (const item of plan.items) {
-    const match = decisions.matchChoices?.[item.id];
-    const location = match && match !== "new" ? match : decisions.locationOverrides?.[item.id] || item.record.locationId;
-    if (locations.has(location)) return {valid:false,error:"Choose a different location for each imported Pokémon."};
-    locations.add(location);
-  }
-  for (const missing of plan.missingPokemon) {
-    if (!chosenTargets.has(missing.locationId) && !decisions.missingChoices?.[missing.locationId])
-      return {valid:false,error:"Choose what happened to each missing Pokémon."};
-  }
-  return { valid: true, error: null };
-}
 
 export interface SaveSyncReviewPanelProps {
   bundle: GameBundle;
@@ -568,7 +483,11 @@ export function SaveSyncReviewPanel({
                     ? "Starter"
                     : bundle.locations[currentLocId]?.name ?? item.customLocationName ?? titleCaseSlug(currentLocId);
                   return (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
+                    <div
+                      key={item.id}
+                      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                    >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={36} />
                         <div className="min-w-0">
@@ -636,137 +555,5 @@ export function SaveSyncReviewPanel({
         </div>
       )}
     </div>
-  );
-}
-
-export interface SaveSyncReviewModalProps {
-  isOpen: boolean;
-  source?: SaveSyncSource;
-  bundle: GameBundle;
-  run: RunState;
-  plan: SaveSyncPlan | null;
-  fingerprint?: SaveFileFingerprintInput;
-  /** Invoked when the player confirms their review decisions (`applied`, `kept-current`, or `created-separate-run`). */
-  onConfirm: (result: ApplySaveSyncResult, decisions: SaveSyncDecisions) => void;
-  /** Invoked when the player cancels or closes the modal without modifying the run. */
-  onClose: () => void;
-}
-
-/**
- * Unified save-sync review modal for manual imports, automatic file monitoring reads, and editor commits.
- * Keeps the active run untouched until the player confirms their choices.
- */
-export function SaveSyncReviewModal({
-  isOpen,
-  source = "manual",
-  bundle,
-  run,
-  plan,
-  fingerprint,
-  onConfirm,
-  onClose,
-}: SaveSyncReviewModalProps): ReactElement | null {
-  const [decisions, setDecisions] = useState<SaveSyncDecisions>(() =>
-    plan ? createInitialSaveSyncDecisions(plan, run.name, fingerprint) : {},
-  );
-
-  useEffect(() => {
-    if (isOpen && plan) {
-      setDecisions(createInitialSaveSyncDecisions(plan, run.name, fingerprint));
-    }
-  }, [isOpen, plan, run.name, fingerprint]);
-
-  const validation = useMemo(
-    () => (plan ? validateSaveSyncDecisions(plan, decisions) : { valid: false, error: null }),
-    [plan, decisions],
-  );
-
-  if (!isOpen || !plan) return null;
-
-  const rollbackAction = decisions.rollbackAction ?? (needsRollbackChoice(plan) ? "keep-current" : "accept-save");
-
-  const handleConfirm = (): void => {
-    if (!validation.valid) return;
-    const result = applySaveSyncDecisions(run, plan, decisions, bundle);
-    onConfirm(result, decisions);
-    onClose();
-  };
-
-  const confirmLabel =
-    rollbackAction === "keep-current"
-      ? "Keep Current Progress"
-      : rollbackAction === "create-separate-run"
-        ? "Create Separate Run"
-        : "Apply Sync";
-
-  return (
-    <ModalShell
-      isOpen={isOpen}
-      onClose={onClose}
-      titleId="save-sync-review-modal-title"
-      eyebrow={SOURCE_LABELS[source]}
-      title={`Review ${plan.parsed.fileName}`}
-      subtitle={`${plan.parsed.gameHintLabel}${plan.parsed.trainerName ? ` · ${plan.parsed.trainerName}` : ""} · ${plan.parsed.party.length} party · ${plan.parsed.boxes.length} boxed · ${plural(plan.parsed.badgeCount, "badge")}`}
-      maxWidthClass="max-w-2xl"
-      escapeOptions={{ exclusive: true }}
-      footer={
-        <div className="flex w-full items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            <span>No changes applied until confirmed</span>
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className={`cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 ${FOCUS_RING}`}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={!validation.valid}
-              onClick={handleConfirm}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING} ${
-                rollbackAction === "keep-current"
-                  ? "bg-slate-700 hover:bg-slate-800"
-                  : "bg-[var(--ce-accent)] hover:bg-[var(--ce-accent-hover)]"
-              }`}
-            >
-              {rollbackAction === "create-separate-run" ? (
-                <CopyPlus className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{confirmLabel}</span>
-            </button>
-          </div>
-        </div>
-      }
-    >
-      <div className="space-y-4">
-        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5">
-          <HardDrive className="h-4 w-4 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
-          <div className="min-w-0 text-xs">
-            <div className="truncate font-semibold text-slate-900">
-              {plan.parsed.gameHintLabel}
-              {plan.parsed.trainerName ? ` · ${plan.parsed.trainerName} (ID ${String(plan.parsed.trainerId).padStart(5, "0")})` : ""}
-            </div>
-            <div className="text-[11px] text-slate-500">
-              {plan.parsed.fileName} · {plan.parsed.party.length} party · {plan.parsed.boxes.length} boxed · {plural(plan.parsed.badgeCount, "badge")}
-            </div>
-          </div>
-        </div>
-
-        <SaveSyncReviewPanel
-          bundle={bundle}
-          run={run}
-          plan={plan}
-          decisions={decisions}
-          onChangeDecisions={setDecisions}
-          validationError={validation.error}
-        />
-      </div>
-    </ModalShell>
   );
 }

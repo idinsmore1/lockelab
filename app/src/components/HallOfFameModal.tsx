@@ -3,11 +3,13 @@ import { ArrowRight, Download, Plus, Skull, Trophy, X } from "lucide-react";
 import { getBadgesEarned, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { buildDefaultHallOfFameTeam, DEFAULT_WINNING_RUN_EXPORT_OPTIONS, type WinningRunExportOptions } from "../data/winningRunExport";
+import { summarizeRunCounts } from "../state/runQueries";
 import type { GameBundle } from "../types/bundle";
 import { formatRuleToken } from "../data/rulesets";
 import { type HallOfFameMember, type HallOfFameRecord, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
+import { collectSelectableRoster, RosterTeamPickerDrawer } from "./RosterTeamPicker";
 import { TypeBadge } from "./TypeBadge";
 import { FOCUS_RING } from "./ui";
 
@@ -36,49 +38,32 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
 
   const teamLocationSet = useMemo(() => new Set(team.map((m) => m.locationId)), [team]);
 
-  const availableRoster = useMemo(() => {
-    const rank = (s: string) => (s === "party" ? 0 : s === "box" ? 1 : 2);
-    return Object.entries(run.encounters)
-      .filter(([locId, rec]) => rec.outcome === "caught" && Boolean(rec.pokemonSlug) && !teamLocationSet.has(locId))
-      .map(([locationId, rec]) => ({
+  const availableRoster = useMemo(
+    () =>
+      collectSelectableRoster<HallOfFameMember>(bundle, run, teamLocationSet, (locationId, rec) => ({
         locationId,
         pokemonSlug: rec.pokemonSlug!,
-        nickname: rec.nickname.trim(),
-        speciesName: bundle.pokemon[rec.pokemonSlug!]?.display_name ?? titleCaseSlug(rec.pokemonSlug!),
+        nickname: rec.nickname,
         level: rec.level,
-        status: rec.status,
-        member: {
-          locationId,
-          pokemonSlug: rec.pokemonSlug!,
-          nickname: rec.nickname,
-          level: rec.level,
-          survivedGauntlet: rec.status !== "dead",
-          ability: rec.ability ?? null,
-          nature: rec.nature ?? null,
-          heldItem: rec.heldItem ?? null,
-          moves: rec.moves ? [...rec.moves] : [],
-        } satisfies HallOfFameMember,
-      }))
-      .sort((a, b) => rank(a.status) - rank(b.status) || (b.level ?? 0) - (a.level ?? 0));
-  }, [bundle.pokemon, run.encounters, teamLocationSet]);
+        survivedGauntlet: rec.status !== "dead",
+        ability: rec.ability ?? null,
+        nature: rec.nature ?? null,
+        heldItem: rec.heldItem ?? null,
+        moves: rec.moves ? [...rec.moves] : [],
+      })),
+    [bundle, run, teamLocationSet],
+  );
 
   const { badgesEarned, totalBadges, caughtCount, totalDeaths } = useMemo(() => {
-    let caught = 0;
-    let dead = 0;
-    for (const rec of Object.values(run.encounters)) {
-      if (rec.outcome === "caught" && rec.pokemonSlug) {
-        caught += 1;
-        if (rec.status === "dead") dead += 1;
-      }
-    }
+    const counts = summarizeRunCounts(run);
     const extraDeaths = team.filter((m) => !m.survivedGauntlet && run.encounters[m.locationId]?.status !== "dead").length;
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
       totalBadges: dexIndex.gymLeaders.length || 8,
-      caughtCount: caught,
-      totalDeaths: dead + extraDeaths,
+      caughtCount: counts.caughtCount,
+      totalDeaths: counts.deadCount + extraDeaths,
     };
-  }, [dexIndex, run.beatenTrainers, run.encounters, team]);
+  }, [dexIndex, run, team]);
 
   const buildRecord = (): HallOfFameRecord => ({
     completedAt: existingHof?.completedAt ?? new Date().toISOString(),
@@ -234,28 +219,20 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
           </div>
         )}
 
-        {showRosterPicker && availableRoster.length > 0 && (
-          <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">{team.length >= MAX_TEAM_SIZE ? "Click a Pokémon to swap into Slot 6" : "Click a Pokémon to add to the Hall of Fame team"}</span>
-              <span className="text-[11px] text-slate-500">{availableRoster.length} available</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {availableRoster.map((item) => (
-                <button
-                  key={item.locationId}
-                  type="button"
-                  onClick={() => setTeam((prev) => (prev.length >= MAX_TEAM_SIZE ? [...prev.slice(0, MAX_TEAM_SIZE - 1), item.member] : [...prev, item.member]))}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/60 ${FOCUS_RING}`}
-                >
-                  {bundle.pokemon[item.pokemonSlug] && <PokemonBoxIcon pokemon={bundle.pokemon[item.pokemonSlug]} />}
-                  <span>{item.nickname ? `${item.nickname} (${item.speciesName})` : item.speciesName}</span>
-                  {item.level !== null && <span className="text-[11px] text-slate-400 tabular-nums">Lv.{item.level}</span>}
-                  {item.status === "dead" && <span className="text-[10px] font-semibold text-rose-600">RIP</span>}
-                </button>
-              ))}
-            </div>
-          </div>
+        {showRosterPicker && (
+          <RosterTeamPickerDrawer
+            bundle={bundle}
+            availableRoster={availableRoster}
+            teamLength={team.length}
+            maxTeamSize={MAX_TEAM_SIZE}
+            addPrompt="Click a Pokémon to add to the Hall of Fame team"
+            showRipBadge
+            containerClassName="p-3.5"
+            buttonClassName="px-2.5 py-1"
+            onPick={(member) =>
+              setTeam((prev) => (prev.length >= MAX_TEAM_SIZE ? [...prev.slice(0, MAX_TEAM_SIZE - 1), member] : [...prev, member]))
+            }
+          />
         )}
 
         <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">

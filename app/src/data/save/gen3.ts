@@ -1,6 +1,7 @@
 import {
   clampLevel,
   makeSaveIdentity,
+  parsePlaytimeHms,
   readBoxMeta,
   readEvs6,
   readMoves4,
@@ -19,13 +20,15 @@ import {
   type ParsedSavePokemon,
 } from "./types";
 
-const SECTION_SIZE = 0x1000;
-const SECTIONS_PER_SLOT = 14;
-const SLOT_SIZE = SECTION_SIZE * SECTIONS_PER_SLOT;
-const SECTION_DATA_LENGTHS = [3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000];
+export const SECTION_SIZE = 0x1000;
+export const SECTIONS_PER_SLOT = 14;
+export const SLOT_SIZE = SECTION_SIZE * SECTIONS_PER_SLOT;
+export const GEN3_SIGNATURE = 0x08012025;
+export const SECTION_DATA_LENGTHS = [3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000] as const;
 const LARGE_BLOCK_SECTOR_USED = 0xf80;
-const GEN3_BOX_COUNT = 14;
-const GEN3_BOX_SLOTS = 30;
+export const GEN3_BOX_COUNT = 14;
+export const GEN3_BOX_SLOTS = 30;
+export const GEN3_PC_BUFFER_SIZE = 8 * 3968 + 2000;
 const GEN3_MAX_MOVE_ID = 354;
 const GEN3_MAX_ITEM_ID = 376;
 
@@ -92,7 +95,25 @@ const VARIANT_CONFIG = {
   frlg: { partyCount: 0x0034, partyData: 0x0038, flags: 0x0ee0, badgeFlag: 0x820, gameHint: "firered", label: "Gen 3 · FireRed / LeafGreen" },
 } as const;
 
-function readGen3Slot(
+export function computeGen3SectionChecksum(view: DataView, secOff: number, sectionId: number): number {
+  let sum = 0;
+  const len = SECTION_DATA_LENGTHS[sectionId];
+  for (let j = 0; j < len; j += 4) sum = (sum + view.getUint32(secOff + j, true)) >>> 0;
+  return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
+}
+
+export function assembleGen3PcBuffer(bytes: Uint8Array, sections: ReadonlyMap<number, number>): Uint8Array {
+  const pcBuffer = new Uint8Array(GEN3_PC_BUFFER_SIZE);
+  for (let s = 5, writePos = 0; s <= 13; s += 1) {
+    const len = SECTION_DATA_LENGTHS[s];
+    const secOff = sections.get(s)!;
+    pcBuffer.set(bytes.subarray(secOff, secOff + len), writePos);
+    writePos += len;
+  }
+  return pcBuffer;
+}
+
+export function readGen3Slot(
   view: DataView,
   slotOffset: number,
 ): { saveIndex: number; sections: Map<number, number>; hasConsistentSaveIndex: boolean } | null {
@@ -106,10 +127,8 @@ function readGen3Slot(
     const secOff = slotOffset + i * SECTION_SIZE;
     const id = view.getUint16(secOff + 0xff4, true);
     const stored = view.getUint16(secOff + 0xff6, true);
-    if (view.getUint32(secOff + 0xff8, true) !== 0x08012025 || id >= SECTIONS_PER_SLOT) return null;
-    let sum = 0;
-    for (let j = 0; j < SECTION_DATA_LENGTHS[id]; j += 4) sum = (sum + view.getUint32(secOff + j, true)) >>> 0;
-    if (stored !== (((sum & 0xffff) + (sum >>> 16)) & 0xffff)) return null;
+    if (view.getUint32(secOff + 0xff8, true) !== GEN3_SIGNATURE || id >= SECTIONS_PER_SLOT) return null;
+    if (stored !== computeGen3SectionChecksum(view, secOff, id)) return null;
     sections.set(id, secOff);
     const secSaveIndex = view.getUint32(secOff + 0xffc, true);
     if (firstSaveIndex === null) firstSaveIndex = secSaveIndex;
@@ -535,10 +554,11 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeCount += 1;
   }
 
-  const ptHours = view.getUint16(sec0 + 0x000e, true);
-  const ptMinutes = view.getUint8(sec0 + 0x0010);
-  const ptSeconds = view.getUint8(sec0 + 0x0011);
-  const playtimeSeconds = ptMinutes < 60 && ptSeconds < 60 ? ptHours * 3600 + ptMinutes * 60 + ptSeconds : null;
+  const playtimeSeconds = parsePlaytimeHms(
+    view.getUint16(sec0 + 0x000e, true),
+    view.getUint8(sec0 + 0x0010),
+    view.getUint8(sec0 + 0x0011),
+  );
 
   return {
     generation: 3, gameHint: cfg.gameHint, gameHintLabel: cfg.label,

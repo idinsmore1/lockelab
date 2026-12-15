@@ -1,4 +1,5 @@
-import { DecompressionBoundsError, decompressGzipBounded, readBoundedBody, toUint8Array } from "./binary";
+import { DecompressionBoundsError, decompressGzipBounded, readBoundedBody, sha256Hex, toArrayBuffer, toUint8Array } from "./binary";
+import { jsonResponse as httpJsonResponse } from "./http";
 import type { AccountBackupCleanupResult, Env } from "./types";
 
 export const ACCOUNT_BACKUP_LIMIT_BYTES = 2 * 1024 * 1024; // 2 MiB (2,097,152 bytes)
@@ -70,11 +71,7 @@ function jsonResponse(
   body: Record<string, unknown>,
   extraHeaders?: Headers,
 ): Response {
-  const headers = extraHeaders ? new Headers(extraHeaders) : baseSecurityHeaders();
-  if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
-  if (!headers.has("X-Content-Type-Options")) headers.set("X-Content-Type-Options", "nosniff");
-  headers.set("Content-Type", "application/json; charset=utf-8");
-  return new Response(JSON.stringify(body), { status, headers });
+  return httpJsonResponse(status, body, extraHeaders);
 }
 
 function normalizeSha256(value: string | null): string | null {
@@ -132,29 +129,6 @@ function asciiFallbackFileName(fileName: string): string {
     .replace(/["\\;]/g, "_")
     .trim();
   return cleaned.length > 0 ? cleaned : "backup.sav";
-}
-
-function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  if (
-    bytes.buffer instanceof ArrayBuffer &&
-    bytes.byteOffset === 0 &&
-    bytes.byteLength === bytes.buffer.byteLength
-  ) {
-    return bytes.buffer;
-  }
-  const copy = new Uint8Array(bytes.byteLength);
-  copy.set(bytes);
-  return copy.buffer;
-}
-
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(bytes));
-  const view = new Uint8Array(digest);
-  let hex = "";
-  for (let i = 0; i < view.length; i += 1) {
-    hex += view[i].toString(16).padStart(2, "0");
-  }
-  return hex;
 }
 
 function rowToMetadata(
@@ -277,37 +251,17 @@ async function handleHead(
   runId: string,
   acceptedHash: string | null,
 ): Promise<Response> {
-  const results = await env.BACKUPS.batch([
-    env.BACKUPS.prepare(
-      `SELECT revision, file_name, format, encoding, original_bytes, stored_bytes, sha256, uploaded_at
-       FROM run_backups
-       WHERE owner_id = ? AND run_id = ?`,
-    ).bind(ownerId, runId),
-    env.BACKUPS.prepare(
-      `SELECT used_bytes FROM backup_account_usage WHERE owner_id = ?`,
-    ).bind(ownerId),
-  ]);
+  const { backup, lastRevision, usage } = await readCurrentState(env, ownerId, runId, acceptedHash);
 
-  const metaRow = extractFirstRow<BackupMetaRow>(results[0]);
-  const usageRow = extractFirstRow<UsageRow>(results[1]);
-  const usage: BackupUsage = {
-    usedBytes: Number(usageRow?.used_bytes ?? 0),
-    limitBytes: ACCOUNT_BACKUP_LIMIT_BYTES,
-  };
-
-  if (!metaRow) {
+  if (!backup) {
     const headers = baseSecurityHeaders();
-    const watermark = await env.BACKUPS.prepare(
-      "SELECT last_revision FROM backup_revisions WHERE owner_id = ? AND run_id = ?",
-    ).bind(ownerId, runId).first<{last_revision:number}>();
-    headers.set("X-Backup-Revision", String(watermark?.last_revision ?? 0));
+    headers.set("X-Backup-Revision", String(lastRevision ?? 0));
     headers.set("X-Backup-Usage-Bytes", String(usage.usedBytes));
     headers.set("X-Backup-Limit-Bytes", String(usage.limitBytes));
     return new Response(null, { status: 404, headers });
   }
 
-  const meta = rowToMetadata(metaRow, runId, acceptedHash);
-  const headers = buildBackupHeaders(meta, usage, true);
+  const headers = buildBackupHeaders(backup, usage, true);
   return new Response(null, { status: 200, headers });
 }
 

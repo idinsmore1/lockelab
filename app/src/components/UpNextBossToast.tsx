@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { ArrowRight, Calculator, CheckCircle2, X } from "lucide-react";
 import { POKEMONDB_TYPE_COLORS } from "./TypeBadge";
 import { TrainerSprite } from "./TrainerSprite";
-import { formatTrainerDisplayName, getBossLevelBadge, isMajorStoryBattle, type DerivedDexIndex } from "../data/dex";
+import { formatRivalDisplayName, formatTrainerDisplayName, getBossLevelBadge, isMajorStoryBattle, type DerivedDexIndex } from "../data/dex";
+import { prefersReducedMotion } from "../hooks/swipeMath";
 import { useToastSwipeDismiss } from "../hooks/useToastSwipeDismiss";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 
@@ -34,9 +35,8 @@ const TOAST_DURATION_MS = 5_000;
 
 function getNextTitle(bundle: GameBundle, trainer: TrainerEntry): string {
   if (!isMajorStoryBattle(trainer)) return trainer.name;
-  if (trainer.boss_category === "rival" && bundle.meta.generation === 4) {
-    if (bundle.meta.region === "sinnoh") return "Barry";
-    if (bundle.meta.region === "johto") return "Silver";
+  if (trainer.boss_category === "rival") {
+    return formatRivalDisplayName(bundle, trainer);
   }
   const stripped = trainer.name.replace(/^Commanders\s+/i, "").trim();
   return stripped !== trainer.name
@@ -71,7 +71,7 @@ export function UpNextBossToast({ bundle, dexIndex, rules, notice, onViewTrainer
 
   useEffect(() => { setIsPaused(false); }, [notice?.id]);
   useEffect(() => {
-    if (!notice || isPaused || typeof window === "undefined" || !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!notice || isPaused || !prefersReducedMotion()) return;
     const timer = window.setTimeout(onDismiss, TOAST_DURATION_MS);
     return () => window.clearTimeout(timer);
   }, [notice, isPaused, onDismiss]);

@@ -13,7 +13,7 @@ const XORPAD_HEX =
   "d2d1503dde5b2e0e52fddf2f7bca6350a4675d2317c052e1a6307c2bb670365b" +
   "2a276933f5637b363f269ba3ed7a5300a448b3509e14a052de7e102b1b776e";
 
-export const SWISH_STATIC_XORPAD: readonly number[] = Array.from(
+export const SWISH_STATIC_XORPAD: Uint8Array = Uint8Array.from(
   { length: XORPAD_HEX.length / 2 },
   (_, i) => parseInt(XORPAD_HEX.slice(i * 2, i * 2 + 2), 16),
 );

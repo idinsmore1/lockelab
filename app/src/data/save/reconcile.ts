@@ -370,6 +370,35 @@ function buildSpeciesLookup(bundle: GameBundle): Map<number, { slug: string; ent
   return speciesLookup;
 }
 
+interface BundleReconcileCache {
+  speciesLookup: Map<number, { slug: string; entry: PokemonEntry }>;
+  locationLookup: Map<string, string>;
+  starterLineMap: Map<string, string>;
+  evoFamilyMap: Map<string, string>;
+}
+
+const bundleReconcileCache = new WeakMap<GameBundle, BundleReconcileCache>();
+
+function getBundleReconcileCache(bundle: GameBundle): BundleReconcileCache {
+  let cached = bundleReconcileCache.get(bundle);
+  if (!cached) {
+    const locationLookup = new Map<string, string>();
+    for (const id of Object.keys(bundle.locations)) {
+      locationLookup.set(id, id);
+      const stripped = stripRegion(id);
+      if (!locationLookup.has(stripped)) locationLookup.set(stripped, id);
+    }
+    cached = {
+      speciesLookup: buildSpeciesLookup(bundle),
+      locationLookup,
+      starterLineMap: buildStarterLineMap(bundle),
+      evoFamilyMap: buildEvolutionFamilyMap(bundle),
+    };
+    bundleReconcileCache.set(bundle, cached);
+  }
+  return cached;
+}
+
 function resolveRawMetLocationSlug(parsed: ParsedSaveFile, metLocationId: number): string | null {
   if (metLocationId <= 0) return null;
   const key: SaveLocationTable = parsed.locationTable ?? (
@@ -560,7 +589,7 @@ function computeSaveStatsSummary(
 ): { totalPokemonCount: number | null; maxLevel: number | null; totalExp: number | null; pcBoxesComplete: boolean } {
   const pcBoxesComplete = includeBoxes && parsed.pcBoxesComplete !== false;
   const mons = includeBoxes ? [...parsed.party, ...parsed.boxes] : [...parsed.party];
-  const speciesLookup = buildSpeciesLookup(bundle);
+  const { speciesLookup } = getBundleReconcileCache(bundle);
   let maxLevel: number | null = null;
   let totalExp = 0;
   let hasExp = false;
@@ -941,15 +970,7 @@ export function buildSaveSyncPlan(
   run: RunState,
   options: SaveSyncOptions = { syncBadges: true, graveBoxIndex: null, includeBoxes: true },
 ): SaveSyncPlan {
-  const speciesLookup = buildSpeciesLookup(bundle);
-  const locationLookup = new Map<string, string>();
-  for (const id of Object.keys(bundle.locations)) {
-    locationLookup.set(id, id);
-    const stripped = stripRegion(id);
-    if (!locationLookup.has(stripped)) locationLookup.set(stripped, id);
-  }
-  const starterLineMap = buildStarterLineMap(bundle);
-  const evoFamilyMap = buildEvolutionFamilyMap(bundle);
+  const { speciesLookup, locationLookup, starterLineMap, evoFamilyMap } = getBundleReconcileCache(bundle);
   const sameEvoFamily = (a: string | null | undefined, b: string | null | undefined): boolean => {
     if (!a || !b) return false;
     if (a === b) return true;
@@ -1014,6 +1035,9 @@ export function buildSaveSyncPlan(
   });
 
   const claimed = new Set<string>();
+  const identitylessCaughtEntries = existingEntries.filter(
+    ([, rec]) => rec.outcome === "caught" && !rec.saveIdentity,
+  );
   const items: SaveSyncDiffItem[] = [];
   const boxedDeaths: string[] = [];
   const ambiguousMatches: AmbiguousSaveMatch[] = [];
@@ -1084,8 +1108,8 @@ export function buildSaveSyncPlan(
           addCandidate(rec, "Previously confirmed match (identity now ambiguous)", 85);
         }
       }
-      for (const [, rec] of existingEntries) {
-        if (rec.outcome !== "caught" || rec.saveIdentity || claimed.has(rec.locationId)) continue;
+      for (const [, rec] of identitylessCaughtEntries) {
+        if (claimed.has(rec.locationId)) continue;
         if (sameEvoFamily(rec.pokemonSlug, pokemonSlug)) addCandidate(rec, "Same evolutionary line", 55);
         else if (lowerNick && rec.nickname.trim().toLowerCase() === lowerNick) addCandidate(rec, "Same nickname", 50);
       }
@@ -1153,11 +1177,9 @@ export function buildSaveSyncPlan(
           const speciesCompat = atLoc.pokemonSlug === null || sameEvoFamily(atLoc.pokemonSlug, pokemonSlug);
           const nickCompat = Boolean(lowerNick && atLoc.nickname.trim().toLowerCase() === lowerNick);
           // Also check if other unclaimed identity-less entries share the same species or nickname!
-          const otherPlausible = existingEntries.filter(
+          const otherPlausible = identitylessCaughtEntries.filter(
             ([locId, rec]) =>
               locId !== atLoc.locationId &&
-              rec.outcome === "caught" &&
-              !rec.saveIdentity &&
               !claimed.has(locId) &&
               (sameEvoFamily(rec.pokemonSlug, pokemonSlug) ||
                 (lowerNick.length > 0 && rec.nickname.trim().toLowerCase() === lowerNick)),
@@ -1184,8 +1206,8 @@ export function buildSaveSyncPlan(
 
       // Tier 5: Species-only or nickname-only plausible matches -> always ask player!
       if (!matched) {
-        for (const [, rec] of existingEntries) {
-          if (rec.outcome !== "caught" || rec.saveIdentity || claimed.has(rec.locationId)) continue;
+        for (const [, rec] of identitylessCaughtEntries) {
+          if (claimed.has(rec.locationId)) continue;
           const speciesExact = rec.pokemonSlug === pokemonSlug;
           const familyHit = !speciesExact && sameEvoFamily(rec.pokemonSlug, pokemonSlug);
           const nickHit = lowerNick.length > 0 && rec.nickname.trim().toLowerCase() === lowerNick;
@@ -1473,6 +1495,93 @@ function isDecisionsArg(arg: Record<string, string> | SaveSyncDecisions | undefi
   );
 }
 
+/** True when the plan has any tracker-visible changes or unresolved review items. */
+export function planHasTrackerChanges(plan: SaveSyncPlan): boolean {
+  return (
+    plan.addedCount > 0 ||
+    plan.updatedCount > 0 ||
+    plan.badgesToMark.length > 0 ||
+    plan.storyBossesToMark.length > 0 ||
+    plan.ambiguousMatches.length > 0 ||
+    plan.missingPokemon.length > 0
+  );
+}
+
+/** True when the plan has a rollback, trainer mismatch, game mismatch, or conflicting progress signals. */
+export function needsRollbackChoice(plan: SaveSyncPlan): boolean {
+  const { assessment } = plan;
+  return (
+    assessment.isPossibleRollback ||
+    assessment.isTrainerMismatch ||
+    assessment.isGameMismatch ||
+    assessment.hasConflictingSignals
+  );
+}
+
+/** Builds safe default decisions for a staged `SaveSyncPlan`. */
+export function createInitialSaveSyncDecisions(
+  plan: SaveSyncPlan,
+  runName: string,
+  fingerprint?: SaveFileFingerprintInput,
+): SaveSyncDecisions {
+  const matchChoices: Record<string, string | "new"> = {};
+  const missingChoices: Record<string, MissingPokemonResolution> = {};
+  const rollbackRequired = needsRollbackChoice(plan);
+  const separateRunSuffix = plan.parsed.trainerName.trim() || plan.parsed.fileName;
+
+  return {
+    rollbackAction: rollbackRequired ? "keep-current" : "accept-save",
+    separateRunName: `${runName} (${separateRunSuffix})`,
+    matchChoices,
+    locationOverrides: {},
+    missingChoices,
+    fingerprint: fingerprint ?? plan.options.fingerprint,
+  };
+}
+
+/** Validates staged review decisions before applying (e.g. prevents two ambiguous mons from claiming one entry). */
+export function validateSaveSyncDecisions(
+  plan: SaveSyncPlan,
+  decisions: SaveSyncDecisions,
+): { valid: boolean; error: string | null } {
+  if (decisions.rollbackAction === "keep-current") {
+    return { valid: true, error: null };
+  }
+  if (decisions.rollbackAction === "create-separate-run") {
+    if (!decisions.separateRunName?.trim()) {
+      return { valid: false, error: "Enter a name for the new separate run." };
+    }
+    return { valid: true, error: null };
+  }
+
+  const chosenTargets = new Map<string, string>();
+  for (const amb of plan.ambiguousMatches) {
+    const choice = decisions.matchChoices?.[amb.saveItemId];
+    if (!choice) return { valid: false, error: "Choose a match or create a new encounter for every uncertain Pokémon." };
+    if (choice !== "new") {
+      if (chosenTargets.has(choice)) {
+        return {
+          valid: false,
+          error: "Two imported Pokémon cannot be matched to the same existing tracker entry. Pick distinct entries or create a new one.",
+        };
+      }
+      chosenTargets.set(choice, amb.saveItemId);
+    }
+  }
+  const locations = new Set<string>();
+  for (const item of plan.items) {
+    const match = decisions.matchChoices?.[item.id];
+    const location = match && match !== "new" ? match : decisions.locationOverrides?.[item.id] || item.record.locationId;
+    if (locations.has(location)) return { valid: false, error: "Choose a different location for each imported Pokémon." };
+    locations.add(location);
+  }
+  for (const missing of plan.missingPokemon) {
+    if (!chosenTargets.has(missing.locationId) && !decisions.missingChoices?.[missing.locationId])
+      return { valid: false, error: "Choose what happened to each missing Pokémon." };
+  }
+  return { valid: true, error: null };
+}
+
 /** Formats a concise summary label for undo toasts and sync logs. */
 export function formatSaveSyncSummaryLabel(
   plan: SaveSyncPlan,
@@ -1579,7 +1688,7 @@ export function applySaveSyncPlan(
   const nextPartyOrder: string[] = [];
   const matchedLocations = new Set<string>();
   const nowIso = new Date().toISOString();
-  const speciesLookup = bundle ? buildSpeciesLookup(bundle) : null;
+  const speciesLookup = bundle ? getBundleReconcileCache(bundle).speciesLookup : null;
 
   const ambiguousById = new Map(plan.ambiguousMatches.map((m) => [m.saveItemId, m]));
 

@@ -1,10 +1,11 @@
-import { useMemo, type ReactElement } from "react";
+import { memo, useMemo, type ReactElement } from "react";
 import { ChevronRight } from "lucide-react";
 import {
   formatTrainerDisplayName,
   type ActiveLevelCapInfo,
   type DerivedDexIndex,
 } from "../data/dex";
+import { summarizeRunCounts } from "../state/runQueries";
 import type { TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { RunRulesBadge } from "./RunRulesBadge";
@@ -25,7 +26,7 @@ export interface RunWorkspaceHeaderProps {
   onUpdateRules?: (rules: string[]) => void;
 }
 
-export function RunWorkspaceHeader({
+export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
   tabKind,
   dexIndex,
   run,
@@ -37,21 +38,12 @@ export function RunWorkspaceHeader({
   onOpenNextBoss,
   onUpdateRules,
 }: RunWorkspaceHeaderProps): ReactElement {
-  const counts = useMemo(() => {
-    let party = 0;
-    let box = 0;
-    let dead = 0;
-    for (const r of Object.values(run.encounters)) {
-      if (r.outcome !== "caught" || !r.pokemonSlug) continue;
-      if (r.status === "dead") dead += 1;
-      else if (r.status === "party") party += 1;
-      else box += 1;
-    }
-
+  const { partyCount: party, boxCount: box, deadCount: dead, aliveCount: alive } = summarizeRunCounts(run);
+  const open = useMemo(() => {
     const customLocations = run.customLocations ?? [];
     const customIdSet = new Set(customLocations.map((l) => l.id));
     const includedIds = new Set<string>();
-    let open = 0;
+    let openCount = 0;
 
     const hasBundleStarter = dexIndex.storyLocations.some(({ id }) => id === BUNDLE_STARTER_LOCATION_ID);
     if (!hasBundleStarter) {
@@ -61,7 +53,7 @@ export function RunWorkspaceHeader({
           : STARTER_LOCATION_ID;
       includedIds.add(STARTER_LOCATION_ID);
       if (id === BUNDLE_STARTER_LOCATION_ID) includedIds.add(BUNDLE_STARTER_LOCATION_ID);
-      if (!(STARTER_LOCATION_ID in run.encounters) && !(BUNDLE_STARTER_LOCATION_ID in run.encounters)) open += 1;
+      if (!(STARTER_LOCATION_ID in run.encounters) && !(BUNDLE_STARTER_LOCATION_ID in run.encounters)) openCount += 1;
     }
 
     for (const { id, location } of dexIndex.storyLocations) {
@@ -76,17 +68,18 @@ export function RunWorkspaceHeader({
       }
       includedIds.add(id);
       if (isBundleStarter) includedIds.add(STARTER_LOCATION_ID);
-      if (!(effectiveId in run.encounters)) open += 1;
+      if (!(effectiveId in run.encounters)) openCount += 1;
     }
 
     for (const customLoc of customLocations) {
       if (includedIds.has(customLoc.id)) continue;
       includedIds.add(customLoc.id);
-      if (!(customLoc.id in run.encounters)) open += 1;
+      if (!(customLoc.id in run.encounters)) openCount += 1;
     }
 
-    return { alive: party + box, party, box, dead, open };
+    return openCount;
   }, [dexIndex.storyLocations, run.customLocations, run.encounters]);
+  const counts = { alive, party, box, dead, open };
 
   const bossCounts = useMemo(() => {
     const total = dexIndex.bosses.length;
@@ -153,4 +146,4 @@ export function RunWorkspaceHeader({
       <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{subtitle}</p>
     </header>
   );
-}
+});

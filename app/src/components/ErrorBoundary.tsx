@@ -1,5 +1,6 @@
 import { Component, useState, type ErrorInfo, type ReactElement, type ReactNode } from "react";
 import { AlertTriangle, Download, RefreshCw, RotateCcw, Trash2, X } from "lucide-react";
+import { downloadBlob } from "../state/storage";
 import { buildRawStorageSnapshot, describeError, listAppStorageKeys, rawStorageSnapshotFilename } from "./errorRecovery";
 
 export interface ErrorFallbackProps {
@@ -132,12 +133,10 @@ function downloadSavedData(): string | null {
   try {
     const now = new Date();
     const json = JSON.stringify(buildRawStorageSnapshot(storage, now), null, 2);
-    const url = URL.createObjectURL(new Blob([json], { type: "application/json;charset=utf-8" }));
-    const link = Object.assign(document.createElement("a"), { href: url, download: rawStorageSnapshotFilename(now) });
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(
+      rawStorageSnapshotFilename(now),
+      new Blob([json], { type: "application/json;charset=utf-8" }),
+    );
     return null;
   } catch (err) {
     return `Download failed: ${err instanceof Error ? err.message : String(err)}`;
