@@ -1459,7 +1459,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 128, defense = 0, sp_atk = 128, sp_def = 4, speed = 252 }
 
 [champion-lance]
-name = "Lance"
+name = "Lance (Partner)"
 trainer_class = "Champion"
 location_id = "cerulean-cave"
 [[champion-lance.party]]
@@ -1727,16 +1727,16 @@ location_id = "viridian-forest"
 [[pkmn-trainer-brendan-viridian-forest.party]]
 pokemon_id = "corphish"
 level = 7
-ability = "hyper-cutter"
-moves = ["slash", "crabhammer", "crunch", "swords-dance"]
-nature = "lax"
+ability = "shell-armor"
+moves = ["bubble", "harden", "vice-grip", "leer"]
+nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[pkmn-trainer-brendan-viridian-forest.party]]
 pokemon_id = "treecko"
 level = 8
 ability = "overgrow"
-moves = ["screech", "endeavor", "quick-guard", "energy-ball"]
-nature = "mild"
+moves = ["pound", "leer", "absorb"]
+nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
 [leader-falkner-pewter-museum]
@@ -2167,7 +2167,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 6 }
 
 [pkmn-trainer-brendan-silph-co]
-name = "Brendan"
+name = "Brendan (Partner)"
 trainer_class = "Pokémon Trainer"
 location_id = "silph-co"
 [[pkmn-trainer-brendan-silph-co.party]]
@@ -2486,7 +2486,7 @@ evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[leader-jasmine-cinnabar-1.party]]
 pokemon_id = "aggron"
 level = 71
-ability = "sturdy"
+ability = "rock-head"
 held_item = "aggronite"
 moves = ["earthquake", "heavy-slam", "body-press", "fire-punch"]
 nature = "adamant"
@@ -2545,7 +2545,7 @@ evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[leader-jasmine.party]]
 pokemon_id = "aggron"
 level = 71
-ability = "sturdy"
+ability = "rock-head"
 held_item = "aggronite"
 moves = ["earthquake", "heavy-slam", "body-press", "fire-punch"]
 nature = "adamant"
@@ -2604,7 +2604,7 @@ evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[leader-jasmine-cinnabar-island-lab.party]]
 pokemon_id = "aggron"
 level = 71
-ability = "sturdy"
+ability = "rock-head"
 held_item = "aggronite"
 moves = ["earthquake", "heavy-slam", "body-press", "fire-punch"]
 nature = "adamant"
@@ -2884,7 +2884,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "mandibuzz"
 level = 74
 ability = "overcoat"
-moves = ["embargo", "dark-pulse", "dual-wingbeat", "tailwind"]
+moves = ["embargo", "whirlwind", "brave-bird", "mirror-move"]
 nature = "modest"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt.party]]
@@ -2936,7 +2936,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "hydreigon"
 level = 75
 ability = "levitate"
-moves = ["draco-barrage", "fickle-beam", "scary-face", "body-slam"]
+moves = ["dragon-rush", "body-slam", "scary-face", "fickle-beam"]
 nature = "lonely"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -3143,7 +3143,7 @@ location_id = "indigo-plateau"
 battle_format = "doubles"
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "ninetales-alola"
-level = 83
+level = 85
 ability = "snow-warning"
 held_item = "light-clay"
 moves = ["blizzard", "aurora-veil", "freeze-dry", "snowscape"]
@@ -3152,7 +3152,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "glaceon"
-level = 83
+level = 85
 ability = "slush-rush"
 held_item = "choice-specs"
 moves = ["blizzard", "freeze-dry", "earth-power", "hidden-power"]
@@ -3161,7 +3161,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 30
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "rotom-wash"
-level = 83
+level = 85
 ability = "levitate"
 held_item = "sitrus-berry"
 moves = ["thunder-wave", "volt-switch", "scald", "thunderbolt"]
@@ -3170,7 +3170,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "calyrex-ice"
-level = 83
+level = 85
 ability = "as-one-glastrier"
 held_item = "assault-vest"
 moves = ["glacial-lance", "zen-headbutt", "seed-bomb", "high-horsepower"]
@@ -3179,7 +3179,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 0 }
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "abomasnow"
-level = 83
+level = 85
 ability = "snow-warning"
 held_item = "abomasite"
 moves = ["blizzard", "giga-drain", "focus-blast", "hidden-power"]
@@ -3188,7 +3188,7 @@ ivs = { hp = 31, attack = 30, defense = 31, sp_atk = 30, sp_def = 31, speed = 30
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-snow.party]]
 pokemon_id = "baxcalibur"
-level = 83
+level = 85
 ability = "thermal-exchange"
 held_item = "dragon-fang"
 moves = ["glaive-rush", "ice-shard", "icicle-crash", "protect"]
@@ -3203,7 +3203,7 @@ location_id = "indigo-plateau"
 battle_format = "doubles"
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "politoed"
-level = 83
+level = 85
 ability = "drizzle"
 held_item = "damp-rock"
 moves = ["scald", "haze", "rain-dance", "flip-turn"]
@@ -3212,7 +3212,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "ogerpon-wellspring-mask"
-level = 83
+level = 85
 ability = "water-absorb"
 held_item = "wellspring-mask"
 moves = ["ivy-cudgel", "horn-leech", "knock-off", "play-rough"]
@@ -3221,7 +3221,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "swampert"
-level = 83
+level = 85
 ability = "torrent"
 held_item = "swampertite"
 moves = ["power-up-punch", "earthquake", "waterfall", "ice-punch"]
@@ -3230,7 +3230,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "walking-wake"
-level = 83
+level = 85
 ability = "protosynthesis"
 held_item = "life-orb"
 moves = ["hurricane", "hydro-pump", "sleep-talk", "dragon-pulse"]
@@ -3239,7 +3239,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "kyogre"
-level = 83
+level = 85
 ability = "drizzle"
 held_item = "blue-orb"
 moves = ["water-spout", "origin-pulse", "thunder", "ice-beam"]
@@ -3248,7 +3248,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lorelei-rain.party]]
 pokemon_id = "iron-bundle"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "focus-sash"
 moves = ["hydro-pump", "ice-beam", "freeze-dry", "flip-turn"]
@@ -3321,7 +3321,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-bruno-1.party]]
 pokemon_id = "infernape"
-level = 83
+level = 85
 ability = "blaze"
 held_item = "focus-sash"
 moves = ["stealth-rock", "pyro-ball", "close-combat", "taunt"]
@@ -3330,7 +3330,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-1.party]]
 pokemon_id = "urshifu-single-strike"
-level = 83
+level = 85
 ability = "unseen-fist"
 held_item = "black-glasses"
 moves = ["wicked-blow", "swords-dance", "close-combat", "sucker-punch"]
@@ -3339,7 +3339,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-1.party]]
 pokemon_id = "kommo-o"
-level = 83
+level = 85
 ability = "overcoat"
 held_item = "throat-spray"
 moves = ["clanging-scales", "clangorous-soul", "aura-sphere", "flash-cannon"]
@@ -3348,7 +3348,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-bruno-1.party]]
 pokemon_id = "iron-valiant"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "booster-energy"
 moves = ["moonblast", "thunderbolt", "aura-sphere", "shadow-ball"]
@@ -3357,7 +3357,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-bruno-1.party]]
 pokemon_id = "zacian"
-level = 83
+level = 85
 ability = "intrepid-sword"
 held_item = "rusted-sword"
 moves = ["swords-dance", "behemoth-blade", "close-combat", "wild-charge"]
@@ -3366,7 +3366,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-1.party]]
 pokemon_id = "lucario"
-level = 83
+level = 85
 ability = "inner-focus"
 held_item = "lucarionite"
 moves = ["swords-dance", "close-combat", "bullet-punch", "meteor-mash"]
@@ -3380,7 +3380,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-bruno-2.party]]
 pokemon_id = "great-tusk"
-level = 83
+level = 85
 ability = "protosynthesis"
 held_item = "focus-sash"
 moves = ["headlong-rush", "close-combat", "stealth-rock", "knock-off"]
@@ -3389,7 +3389,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-2.party]]
 pokemon_id = "urshifu-rapid-strike"
-level = 83
+level = 85
 ability = "unseen-fist"
 held_item = "mystic-water"
 moves = ["surging-strikes", "close-combat", "swords-dance", "thunder-punch"]
@@ -3398,7 +3398,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-2.party]]
 pokemon_id = "iron-valiant"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "booster-energy"
 moves = ["calm-mind", "moonblast", "shadow-ball", "psyshock"]
@@ -3407,7 +3407,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-bruno-2.party]]
 pokemon_id = "iron-hands"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "assault-vest"
 moves = ["drain-punch", "fake-out", "plasma-fists", "ice-punch"]
@@ -3416,7 +3416,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 0 }
 [[elite-four-bruno-2.party]]
 pokemon_id = "zacian"
-level = 83
+level = 85
 ability = "intrepid-sword"
 held_item = "rusted-sword"
 moves = ["swords-dance", "behemoth-blade", "close-combat", "wild-charge"]
@@ -3425,7 +3425,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-bruno-2.party]]
 pokemon_id = "lucario"
-level = 83
+level = 85
 ability = "inner-focus"
 held_item = "lucarionite"
 moves = ["nasty-plot", "flash-cannon", "aura-sphere", "vacuum-wave"]
@@ -3498,7 +3498,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-agatha-1.party]]
 pokemon_id = "zoroark"
-level = 83
+level = 85
 ability = "illusion"
 held_item = "focus-sash"
 moves = ["dark-pulse", "flamethrower", "sludge-bomb", "taunt"]
@@ -3507,7 +3507,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-agatha-1.party]]
 pokemon_id = "gholdengo"
-level = 83
+level = 85
 ability = "good-as-gold"
 held_item = "air-balloon"
 moves = ["nasty-plot", "shadow-ball", "make-it-rain", "focus-blast"]
@@ -3516,7 +3516,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-agatha-1.party]]
 pokemon_id = "marshadow"
-level = 83
+level = 85
 ability = "technician"
 held_item = "focus-sash"
 moves = ["spectral-thief", "close-combat", "shadow-sneak", "bulk-up"]
@@ -3525,7 +3525,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-agatha-1.party]]
 pokemon_id = "flutter-mane"
-level = 83
+level = 85
 ability = "protosynthesis"
 held_item = "booster-energy"
 moves = ["shadow-ball", "moonblast", "mystical-fire", "psyshock"]
@@ -3557,7 +3557,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-agatha-2.party]]
 pokemon_id = "zoroark-hisui"
-level = 83
+level = 85
 ability = "illusion"
 held_item = "focus-sash"
 moves = ["shadow-ball", "hyper-voice", "flamethrower", "taunt"]
@@ -3566,7 +3566,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-agatha-2.party]]
 pokemon_id = "gholdengo"
-level = 83
+level = 85
 ability = "good-as-gold"
 held_item = "air-balloon"
 moves = ["thunder-wave", "shadow-ball", "make-it-rain", "focus-blast"]
@@ -3575,7 +3575,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-agatha-2.party]]
 pokemon_id = "marshadow"
-level = 83
+level = 85
 ability = "technician"
 held_item = "focus-sash"
 moves = ["spectral-thief", "drain-punch", "shadow-sneak", "bulk-up"]
@@ -3584,7 +3584,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-agatha-2.party]]
 pokemon_id = "roaring-moon"
-level = 83
+level = 85
 ability = "protosynthesis"
 held_item = "booster-energy"
 moves = ["dragon-dance", "knock-off", "earthquake", "iron-head"]
@@ -3675,7 +3675,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-lance-1.party]]
 pokemon_id = "aerodactyl"
-level = 83
+level = 85
 ability = "pressure"
 held_item = "focus-sash"
 moves = ["stealth-rock", "earthquake", "stone-edge", "taunt"]
@@ -3684,7 +3684,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lance-1.party]]
 pokemon_id = "melmetal"
-level = 83
+level = 85
 ability = "iron-fist"
 held_item = "assault-vest"
 moves = ["double-iron-bash", "ice-punch", "earthquake", "thunder-punch"]
@@ -3693,7 +3693,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 0 }
 [[elite-four-lance-1.party]]
 pokemon_id = "iron-jugulis"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "booster-energy"
 moves = ["aeroblast", "dark-hole", "earth-power", "flamethrower"]
@@ -3702,7 +3702,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lance-1.party]]
 pokemon_id = "dragonite"
-level = 83
+level = 85
 ability = "multiscale"
 held_item = "weakness-policy"
 moves = ["dragon-dance", "dual-wingbeat", "earthquake", "extreme-speed"]
@@ -3711,7 +3711,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lance-1.party]]
 pokemon_id = "dialga"
-level = 83
+level = 85
 ability = "pressure"
 held_item = "adamant-orb"
 moves = ["roar-of-time", "flash-cannon", "rest", "sleep-talk"]
@@ -3720,7 +3720,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 0, sp_atk = 4, sp_def = 252, speed = 0 }
 [[elite-four-lance-1.party]]
 pokemon_id = "salamence"
-level = 83
+level = 85
 ability = "intimidate"
 held_item = "salamencite"
 moves = ["dragon-dance", "double-edge", "earthquake", "fire-fang"]
@@ -3734,7 +3734,7 @@ trainer_class = "Elite Four"
 location_id = "indigo-plateau"
 [[elite-four-lance-2.party]]
 pokemon_id = "garchomp"
-level = 83
+level = 85
 ability = "rough-skin"
 held_item = "focus-sash"
 moves = ["stealth-rock", "earthquake", "stone-edge", "roar"]
@@ -3743,7 +3743,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lance-2.party]]
 pokemon_id = "melmetal"
-level = 83
+level = 85
 ability = "iron-fist"
 held_item = "assault-vest"
 moves = ["double-iron-bash", "ice-punch", "earthquake", "thunder-punch"]
@@ -3752,7 +3752,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 4, speed = 0 }
 [[elite-four-lance-2.party]]
 pokemon_id = "iron-jugulis"
-level = 83
+level = 85
 ability = "quark-drive"
 held_item = "booster-energy"
 moves = ["aeroblast", "dark-hole", "earth-power", "flamethrower"]
@@ -3761,7 +3761,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 0, defense = 4, sp_atk = 252, sp_def = 0, speed = 252 }
 [[elite-four-lance-2.party]]
 pokemon_id = "dragonite"
-level = 83
+level = 85
 ability = "multiscale"
 held_item = "lum-berry"
 moves = ["dragon-dance", "dual-wingbeat", "earthquake", "extreme-speed"]
@@ -3770,7 +3770,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 0, attack = 252, defense = 4, sp_atk = 0, sp_def = 0, speed = 252 }
 [[elite-four-lance-2.party]]
 pokemon_id = "dialga"
-level = 83
+level = 85
 ability = "pressure"
 held_item = "adamant-orb"
 moves = ["roar-of-time", "flash-cannon", "rest", "sleep-talk"]
@@ -3779,7 +3779,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 evs = { hp = 252, attack = 0, defense = 252, sp_atk = 4, sp_def = 0, speed = 0 }
 [[elite-four-lance-2.party]]
 pokemon_id = "salamence"
-level = 83
+level = 85
 ability = "intimidate"
 held_item = "salamencite"
 moves = ["dragon-dance", "double-edge", "earthquake", "fire-fang"]
@@ -3854,14 +3854,14 @@ location_id = "kanto-route-3"
 pokemon_id = "rattata"
 level = 11
 ability = "run-away"
-moves = ["endeavor", "double-edge", "super-fang", "return"]
+moves = ["tail-whip", "quick-attack", "focus-energy", "hyper-fang"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-ben.party]]
 pokemon_id = "maschiff"
 level = 12
 ability = "run-away"
-moves = ["double-edge", "jaw-lock", "reversal", "swagger"]
+moves = ["scary-face", "lick", "snarl", "hone-claws"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3873,7 +3873,7 @@ location_id = "kanto-route-3"
 pokemon_id = "zigzagoon-galar"
 level = 15
 ability = "pickup"
-moves = ["double-edge", "taunt", "counter", "scary-face"]
+moves = ["lick", "snarl", "headbutt", "baby-doll-eyes"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3885,21 +3885,21 @@ location_id = "mt-moon"
 pokemon_id = "wooloo"
 level = 13
 ability = "fluffy"
-moves = ["double-edge", "cotton-guard", "reversal", "guard-swap"]
+moves = ["tackle", "defense-curl", "copycat", "guard-split"]
 nature = "naive"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-josh.party]]
 pokemon_id = "rockruff"
 level = 15
 ability = "frisk"
-moves = ["stone-edge", "rock-climb", "crunch", "scary-face"]
+moves = ["leer", "bite", "howl", "rock-throw"]
 nature = "mild"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-josh.party]]
 pokemon_id = "lechonk"
 level = 16
 ability = "aroma-veil"
-moves = ["double-edge", "uproar", "work-up", "take-down"]
+moves = ["disarming-voice", "echoed-voice", "mud-shot", "covet"]
 nature = "mild"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3940,14 +3940,14 @@ location_id = "kanto-route-25"
 pokemon_id = "raticate"
 level = 18
 ability = "run-away"
-moves = ["endeavor", "double-edge", "super-fang", "return"]
+moves = ["bite", "focus-energy", "hyper-fang", "pursuit"]
 nature = "bashful"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-joey.party]]
 pokemon_id = "raticate-alola"
 level = 18
 ability = "gluttony"
-moves = ["endeavor", "double-edge", "super-fang", "sucker-punch"]
+moves = ["quick-attack", "focus-energy", "hyper-fang", "pursuit"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3959,7 +3959,7 @@ location_id = "kanto-route-25"
 pokemon_id = "slowpoke"
 level = 21
 ability = "oblivious"
-moves = ["heal-pulse", "psych-up", "rain-dance", "psychic"]
+moves = ["thunder-wave", "psybeam", "disable", "icy-wind"]
 nature = "adamant"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3971,14 +3971,14 @@ location_id = "kanto-route-25"
 pokemon_id = "volbeat"
 level = 19
 ability = "prankster"
-moves = ["infestation", "double-edge", "encore", "bug-buzz"]
+moves = ["confuse-ray", "quick-attack", "struggle-bug", "moonlight"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-chad.party]]
 pokemon_id = "shroomish"
 level = 21
 ability = "effect-spore"
-moves = ["spore", "seed-bomb", "toxic", "growth"]
+moves = ["leech-seed", "mega-drain", "headbutt", "poison-powder"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -3990,7 +3990,7 @@ location_id = "ss-anne"
 pokemon_id = "eiscue-ice"
 level = 27
 ability = "ice-face"
-moves = ["ice-shard", "blizzard", "surf", "aurora-veil"]
+moves = ["mist", "weather-ball", "icy-wind", "headbutt"]
 nature = "sassy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4002,7 +4002,7 @@ location_id = "kanto-route-11"
 pokemon_id = "arbok"
 level = 26
 ability = "intimidate"
-moves = ["shed-tail", "gunk-shot", "haze", "belch"]
+moves = ["glare", "poison-tail", "screech", "sucker-punch"]
 nature = "quiet"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4014,14 +4014,14 @@ location_id = "kanto-route-11"
 pokemon_id = "phanpy"
 level = 25
 ability = "pickup"
-moves = ["head-smash", "double-edge", "last-resort", "charm"]
+moves = ["rollout", "magnitude", "endure", "slam"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-dillon.party]]
 pokemon_id = "woobat"
 level = 26
 ability = "unaware"
-moves = ["heat-wave", "endeavor", "calm-mind", "psychic"]
+moves = ["heart-stamp", "imprison", "air-cutter", "attract"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4033,21 +4033,21 @@ location_id = "kanto-route-11"
 pokemon_id = "rattata"
 level = 25
 ability = "run-away"
-moves = ["endeavor", "double-edge", "super-fang", "return"]
+moves = ["pursuit", "assurance", "crunch", "sucker-punch"]
 nature = "hasty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-yasu.party]]
 pokemon_id = "greedent"
 level = 25
 ability = "cheek-pouch"
-moves = ["recycle", "belch", "super-fang", "counter"]
+moves = ["swallow", "spit-up", "body-slam", "crunch"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-yasu.party]]
 pokemon_id = "raticate-alola"
 level = 24
 ability = "gluttony"
-moves = ["endeavor", "double-edge", "super-fang", "sucker-punch"]
+moves = ["pursuit", "zen-headbutt", "swords-dance", "crunch"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4059,14 +4059,14 @@ location_id = "kanto-route-11"
 pokemon_id = "nidorino"
 level = 25
 ability = "poison-touch"
-moves = ["captivate", "flatter", "toxic-spikes", "poison-jab"]
+moves = ["double-kick", "poison-sting", "fury-attack", "horn-attack"]
 nature = "docile"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[youngster-dave.party]]
 pokemon_id = "greavard"
 level = 25
 ability = "pickup"
-moves = ["double-edge", "charm", "phantom-force", "helping-hand"]
+moves = ["shadow-sneak", "dig", "rest", "crunch"]
 nature = "docile"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4078,14 +4078,14 @@ location_id = "viridian-forest"
 pokemon_id = "caterpie"
 level = 6
 ability = "shield-dust"
-moves = ["bug-bite", "string-shot", "tackle"]
+moves = ["tackle", "string-shot"]
 nature = "lax"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-rick.party]]
 pokemon_id = "tarountula"
 level = 7
 ability = "insomnia"
-moves = ["skitter-smack", "throat-chop", "circle-throw", "gastro-acid"]
+moves = ["tackle", "string-shot", "struggle-bug"]
 nature = "lax"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4104,14 +4104,14 @@ ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 pokemon_id = "spinarak"
 level = 7
 ability = "swarm"
-moves = ["toxic-thread", "sticky-web", "cross-poison", "poison-jab"]
+moves = ["poison-sting", "string-shot", "constrict", "absorb"]
 nature = "hasty"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-doug.party]]
 pokemon_id = "ledyba"
 level = 7
 ability = "swarm"
-moves = ["double-edge", "bug-buzz", "agility", "comet-punch"]
+moves = ["tackle", "supersonic"]
 nature = "calm"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4123,7 +4123,7 @@ location_id = "viridian-forest"
 pokemon_id = "grubbin"
 level = 9
 ability = "swarm"
-moves = ["dig", "x-scissor", "crunch", "acrobatics"]
+moves = ["vice-grip", "string-shot", "mud-slap"]
 nature = "docile"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4135,7 +4135,7 @@ location_id = "kanto-route-3"
 pokemon_id = "dottler"
 level = 11
 ability = "swarm"
-moves = ["signal-beam", "struggle-bug", "light-screen", "reflect"]
+moves = ["struggle-bug", "psybeam", "reflect", "light-screen"]
 nature = "jolly"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-colton.party]]
@@ -4161,28 +4161,28 @@ location_id = "kanto-route-3"
 pokemon_id = "nincada"
 level = 11
 ability = "compound-eyes"
-moves = ["dig", "false-swipe", "bide", "mind-reader"]
+moves = ["scratch", "harden", "absorb"]
 nature = "brave"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-greg.party]]
 pokemon_id = "sizzlipede"
 level = 11
 ability = "flash-fire"
-moves = ["burn-up", "lunge", "fire-lash", "crunch"]
+moves = ["ember", "bug-bite", "wrap", "bite"]
 nature = "docile"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-greg.party]]
 pokemon_id = "dustox"
 level = 10
 ability = "shield-dust"
-moves = ["quiver-dance", "detect", "bug-buzz", "sludge-bomb"]
+moves = ["gust"]
 nature = "naughty"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-greg.party]]
 pokemon_id = "joltik"
 level = 11
 ability = "compound-eyes"
-moves = ["bug-buzz", "discharge", "sucker-punch", "agility"]
+moves = ["mega-drain", "spider-web", "thunder-wave", "screech"]
 nature = "gentle"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4194,14 +4194,14 @@ location_id = "kanto-route-3"
 pokemon_id = "ledyba"
 level = 13
 ability = "swarm"
-moves = ["double-edge", "bug-buzz", "agility", "comet-punch"]
+moves = ["swift", "light-screen", "reflect", "safeguard"]
 nature = "brave"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-james.party]]
 pokemon_id = "surskit"
 level = 13
 ability = "swift-swim"
-moves = ["sticky-web", "aqua-jet", "haze", "mist"]
+moves = ["bubble", "signal-beam", "quick-attack", "sweet-scent"]
 nature = "calm"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4220,7 +4220,7 @@ ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 pokemon_id = "kricketune"
 level = 12
 ability = "technician"
-moves = ["perish-song", "bug-buzz", "sticky-web", "night-slash"]
+moves = ["growl", "bide", "struggle-bug", "rock-tomb"]
 nature = "naughty"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4239,14 +4239,14 @@ ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 pokemon_id = "nymble"
 level = 12
 ability = "tinted-lens"
-moves = ["first-impression", "sucker-punch", "agility", "feint"]
+moves = ["struggle-bug", "astonish", "assurance", "double-kick"]
 nature = "brave"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-robby.party]]
 pokemon_id = "butterfree"
 level = 10
 ability = "compound-eyes"
-moves = ["quiver-dance", "air-slash", "tailwind", "captivate"]
+moves = ["gust", "confusion", "pounce"]
 nature = "hasty"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4287,21 +4287,21 @@ location_id = "kanto-route-6"
 pokemon_id = "ledian"
 level = 22
 ability = "swarm"
-moves = ["victory-dance", "first-impression", "close-combat", "drain-punch"]
+moves = ["reflect", "safeguard", "mach-punch", "bug-bite"]
 nature = "sassy"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-keigo.party]]
 pokemon_id = "mothim"
 level = 22
 ability = "swarm"
-moves = ["hurricane", "psychic", "bug-buzz", "camouflage"]
+moves = ["air-cutter", "detect", "bug-bite", "air-slash"]
 nature = "adamant"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-keigo.party]]
 pokemon_id = "karrablast"
 level = 23
 ability = "swarm"
-moves = ["double-edge", "swords-dance", "flail", "x-scissor"]
+moves = ["pounce", "fury-cutter", "bug-bite", "headbutt"]
 nature = "calm"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4313,7 +4313,7 @@ location_id = "kanto-route-6"
 pokemon_id = "masquerain"
 level = 24
 ability = "intimidate"
-moves = ["quiver-dance", "hurricane", "hydro-pump", "bug-buzz"]
+moves = ["water-sport", "air-cutter", "scary-face", "air-slash"]
 nature = "rash"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4384,14 +4384,14 @@ location_id = "kanto-route-9"
 pokemon_id = "orbeetle"
 level = 28
 ability = "swarm"
-moves = ["iron-defense", "psychic-terrain", "calm-mind", "after-you"]
+moves = ["psybeam", "hypnosis", "skill-swap", "bug-buzz"]
 nature = "timid"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-brent.party]]
 pokemon_id = "vivillon"
 level = 29
 ability = "compound-eyes"
-moves = ["hurricane", "quiver-dance", "safeguard", "bug-buzz"]
+moves = ["psybeam", "air-slash", "draining-kiss", "signal-beam"]
 nature = "naughty"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4403,21 +4403,21 @@ location_id = "kanto-route-9"
 pokemon_id = "heracross"
 level = 28
 ability = "swarm"
-moves = ["first-impression", "reversal", "close-combat", "megahorn"]
+moves = ["chip-away", "counter", "fury-attack", "brick-break"]
 nature = "rash"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-conner.party]]
 pokemon_id = "vibrava"
 level = 28
 ability = "levitate"
-moves = ["boomburst", "hyper-beam", "wing-attack", "sandstorm"]
+moves = ["rock-slide", "supersonic", "screech", "earth-power"]
 nature = "relaxed"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-conner.party]]
 pokemon_id = "venonat"
 level = 29
 ability = "compound-eyes"
-moves = ["psychic", "poison-fang", "zen-headbutt", "leech-life"]
+moves = ["psybeam", "stun-spore", "signal-beam", "sleep-powder"]
 nature = "mild"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -4429,14 +4429,14 @@ location_id = "kanto-route-3"
 pokemon_id = "fidough"
 level = 10
 ability = "own-tempo"
-moves = ["last-resort", "crunch", "charm", "double-edge"]
+moves = ["growl", "lick", "tail-whip", "covet"]
 nature = "sassy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-janice.party]]
 pokemon_id = "nidoran-f"
 level = 11
 ability = "poison-touch"
-moves = ["poison-fang", "captivate", "crunch", "flatter"]
+moves = ["growl", "scratch", "tail-whip", "double-kick"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4448,14 +4448,14 @@ location_id = "kanto-route-3"
 pokemon_id = "pawmi"
 level = 12
 ability = "static"
-moves = ["wild-charge", "agility", "discharge", "entrainment"]
+moves = ["spark", "quick-attack", "charge", "nuzzle"]
 nature = "lax"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-sally.party]]
 pokemon_id = "flabebe"
 level = 13
 ability = "natural-cure"
-moves = ["solar-beam", "petal-dance", "moonblast", "misty-terrain"]
+moves = ["tackle", "vine-whip", "fairy-wind", "lucky-chant"]
 nature = "rash"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4467,7 +4467,7 @@ location_id = "kanto-route-3"
 pokemon_id = "flaaffy"
 level = 14
 ability = "static"
-moves = ["thunder", "light-screen", "signal-beam", "discharge"]
+moves = ["cotton-guard", "thunder-wave", "flash", "cotton-spore"]
 nature = "relaxed"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4486,14 +4486,14 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "amoonguss"
 level = 59
 ability = "effect-spore"
-moves = ["spore", "rage-powder", "solar-beam", "sludge-bomb"]
+moves = ["synthesis", "sludge-bomb", "solar-beam", "rage-powder"]
 nature = "careful"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-crissy.party]]
 pokemon_id = "leavanny"
 level = 59
 ability = "swarm"
-moves = ["victory-dance", "sacred-sword", "leaf-storm", "swords-dance"]
+moves = ["entrainment", "swords-dance", "leaf-storm", "sacred-sword"]
 nature = "mild"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4512,7 +4512,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "audino"
 level = 15
 ability = "regenerator"
-moves = ["moonblast", "wish", "double-edge", "simple-beam"]
+moves = ["helping-hand", "baby-doll-eyes", "refresh", "disarming-voice"]
 nature = "adamant"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4524,7 +4524,7 @@ location_id = "mt-moon"
 pokemon_id = "tinkatink"
 level = 16
 ability = "mold-breaker"
-moves = ["knock-off", "skitter-smack", "flatter", "fake-out"]
+moves = ["baby-doll-eyes", "metal-claw", "covet", "rock-smash"]
 nature = "relaxed"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4653,21 +4653,21 @@ location_id = "kanto-route-25"
 pokemon_id = "illumise"
 level = 19
 ability = "oblivious"
-moves = ["infestation", "double-edge", "play-rough", "zen-headbutt"]
+moves = ["charm", "quick-attack", "bug-bite", "moonlight"]
 nature = "calm"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-haley.party]]
 pokemon_id = "tandemaus"
 level = 19
 ability = "pickup"
-moves = ["tidy-up", "beat-up", "population-bomb", "copycat"]
+moves = ["helping-hand", "super-fang", "double-hit", "bullet-seed"]
 nature = "hasty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-haley.party]]
 pokemon_id = "audino"
 level = 18
 ability = "regenerator"
-moves = ["moonblast", "wish", "double-edge", "simple-beam"]
+moves = ["baby-doll-eyes", "refresh", "disarming-voice", "double-slap"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4700,14 +4700,14 @@ location_id = "ss-anne"
 pokemon_id = "kirlia"
 level = 27
 ability = "synchronize"
-moves = ["calm-mind", "dream-eater", "hypnosis", "charm"]
+moves = ["lucky-chant", "magical-leaf", "heal-pulse", "draining-kiss"]
 nature = "rash"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-dawn.party]]
 pokemon_id = "morpeko-full-belly"
 level = 28
 ability = "hunger-switch"
-moves = ["zippy-zap", "thrash", "aura-wheel", "crunch"]
+moves = ["power-trip", "quick-attack", "flatter", "bite"]
 nature = "lax"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4719,14 +4719,14 @@ location_id = "kanto-route-8"
 pokemon_id = "nidoran-f"
 level = 37
 ability = "poison-touch"
-moves = ["poison-fang", "captivate", "crunch", "flatter"]
+moves = ["helping-hand", "toxic-spikes", "flatter", "crunch"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-paige.party]]
 pokemon_id = "lopunny"
 level = 36
 ability = "cute-charm"
-moves = ["double-edge", "high-jump-kick", "entrainment", "charm"]
+moves = ["jump-kick", "mach-punch", "agility", "dizzy-punch"]
 nature = "calm"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4738,21 +4738,21 @@ location_id = "kanto-route-8"
 pokemon_id = "meowth"
 level = 36
 ability = "pickup"
-moves = ["feint", "night-slash", "captivate", "assurance"]
+moves = ["taunt", "shock-wave", "pay-day", "slash"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-andrea.party]]
 pokemon_id = "meowth-alola"
 level = 36
 ability = "pickup"
-moves = ["dark-pulse", "feint", "night-slash", "captivate"]
+moves = ["feint-attack", "taunt", "pay-day", "slash"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-andrea.party]]
 pokemon_id = "cutiefly"
 level = 37
 ability = "swarm"
-moves = ["quiver-dance", "aromatherapy", "dazzling-gleam", "bug-buzz"]
+moves = ["sweet-scent", "bug-buzz", "dazzling-gleam", "aromatherapy"]
 nature = "naive"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4764,35 +4764,35 @@ location_id = "kanto-route-8"
 pokemon_id = "magby"
 level = 35
 ability = "flame-body"
-moves = ["fire-blast", "flamethrower", "sunny-day", "lava-plume"]
+moves = ["flame-burst", "confuse-ray", "fire-punch", "lava-plume"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-megan.party]]
 pokemon_id = "smoochum"
 level = 35
 ability = "oblivious"
-moves = ["blizzard", "perish-song", "copycat", "psychic"]
+moves = ["mean-look", "fake-tears", "lucky-chant", "avalanche"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-megan.party]]
 pokemon_id = "comfey"
 level = 35
 ability = "triage"
-moves = ["sparkly-swirl", "play-rough", "grassy-terrain", "aromatherapy"]
+moves = ["petal-blizzard", "synthesis", "sweet-scent", "grass-knot"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-megan.party]]
 pokemon_id = "elekid"
 level = 36
 ability = "vital-spirit"
-moves = ["thunder", "thunderbolt", "screech", "discharge"]
+moves = ["light-screen", "thunder-punch", "discharge", "screech"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-megan.party]]
 pokemon_id = "kirlia"
 level = 35
 ability = "synchronize"
-moves = ["calm-mind", "dream-eater", "hypnosis", "charm"]
+moves = ["heal-pulse", "draining-kiss", "psychic", "imprison"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4804,14 +4804,14 @@ location_id = "kanto-route-8"
 pokemon_id = "clefairy"
 level = 35
 ability = "cute-charm"
-moves = ["after-you", "healing-wish", "meteor-mash", "gravity"]
+moves = ["wish", "stored-power", "metronome", "cosmic-power"]
 nature = "docile"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-julia.party]]
 pokemon_id = "munna"
 level = 34
 ability = "synchronize"
-moves = ["stored-power", "dream-eater", "psychic", "calm-mind"]
+moves = ["zen-headbutt", "synchronoise", "nightmare", "future-sight"]
 nature = "hasty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4830,7 +4830,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "pumpkaboo-average"
 level = 38
 ability = "frisk"
-moves = ["giga-drain", "pain-split", "hex", "shadow-ball"]
+moves = ["trick-or-treat", "magical-leaf", "shadow-ball", "hex"]
 nature = "jolly"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4842,14 +4842,14 @@ location_id = "celadon-gym"
 pokemon_id = "arboliva"
 level = 39
 ability = "seed-sower"
-moves = ["encore", "petal-dance", "terrain-pulse", "leech-seed"]
+moves = ["grassy-terrain", "seed-bomb", "energy-ball", "earth-power"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[lass-lisa.party]]
 pokemon_id = "tangela"
 level = 38
 ability = "chlorophyll"
-moves = ["power-whip", "grassy-terrain", "wring-out", "tickle"]
+moves = ["stun-spore", "natural-gift", "giga-drain", "ancient-power"]
 nature = "jolly"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -4909,7 +4909,7 @@ location_id = "ss-anne"
 pokemon_id = "corsola"
 level = 28
 ability = "hustle"
-moves = ["flail", "earth-power", "mirror-coat", "power-gem"]
+moves = ["ancient-power", "spike-cannon", "lucky-chant", "brine"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -4921,7 +4921,7 @@ location_id = "ss-anne"
 pokemon_id = "lombre"
 level = 27
 ability = "swift-swim"
-moves = ["hydro-pump", "zen-headbutt", "knock-off", "uproar"]
+moves = ["aurora-beam", "fake-out", "water-sport", "bubble-beam"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[sailor-duncan.party]]
@@ -4935,7 +4935,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "carvanha"
 level = 28
 ability = "rough-skin"
-moves = ["take-down", "agility", "crunch", "poison-fang"]
+moves = ["swagger", "brine", "ice-fang", "poison-fang"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -4947,14 +4947,14 @@ location_id = "ss-anne"
 pokemon_id = "croconaw"
 level = 28
 ability = "sheer-force"
-moves = ["hydro-pump", "superpower", "aqua-tail", "thrash"]
+moves = ["scary-face", "roar", "flail", "crunch"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[sailor-huey.party]]
 pokemon_id = "bibarel"
 level = 28
 ability = "simple"
-moves = ["curse", "superpower", "amnesia", "swords-dance"]
+moves = ["headbutt", "hyper-fang", "yawn", "crunch"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -4966,21 +4966,21 @@ location_id = "ss-anne"
 pokemon_id = "horsea"
 level = 28
 ability = "swift-swim"
-moves = ["hydro-pump", "dragon-dance", "dragon-pulse", "agility"]
+moves = ["water-gun", "twister", "bubble-beam", "focus-energy"]
 nature = "brave"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[sailor-dylan.party]]
 pokemon_id = "clamperl"
 level = 27
 ability = "shell-armor"
-moves = ["shell-smash", "aurora-beam", "iron-defense", "whirlpool"]
+moves = ["bubble", "whirlpool", "iron-defense", "aurora-beam"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[sailor-dylan.party]]
 pokemon_id = "ducklett"
 level = 29
 ability = "frisk"
-moves = ["hurricane", "hydro-pump", "tailwind", "rain-dance"]
+moves = ["feather-dance", "icy-wind", "aqua-ring", "air-slash"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -4992,7 +4992,7 @@ location_id = "ss-anne"
 pokemon_id = "meditite"
 level = 29
 ability = "pure-power"
-moves = ["counter", "recover", "reversal", "power-trick"]
+moves = ["bullet-punch", "calm-mind", "mind-reader", "high-jump-kick"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -5004,14 +5004,14 @@ location_id = "vermilion-gym"
 pokemon_id = "plusle"
 level = 28
 ability = "plus"
-moves = ["entrainment", "nasty-plot", "thunder", "last-resort"]
+moves = ["electro-ball", "copycat", "charm", "charge"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[sailor-dwayne.party]]
 pokemon_id = "minun"
 level = 28
 ability = "minus"
-moves = ["fake-out", "extreme-speed", "entrainment", "nasty-plot"]
+moves = ["electro-ball", "copycat", "fake-tears", "charge"]
 nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -5044,14 +5044,14 @@ location_id = "kanto-route-24"
 pokemon_id = "bramblin"
 level = 18
 ability = "infiltrator"
-moves = ["poltergeist", "power-whip", "pain-split", "curse"]
+moves = ["rapid-spin", "shadow-sneak", "bullet-seed", "infestation"]
 nature = "sassy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-shane.party]]
 pokemon_id = "yamper"
 level = 20
 ability = "pickup"
-moves = ["play-rough", "wild-charge", "charge", "crunch"]
+moves = ["nuzzle", "bite", "roar", "spark"]
 nature = "adamant"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5092,7 +5092,7 @@ location_id = "kanto-route-6"
 pokemon_id = "squawkabilly-white-plumage"
 level = 24
 ability = "intimidate"
-moves = ["reversal", "roost", "brave-bird", "swagger"]
+moves = ["aerial-ace", "fury-attack", "taunt", "uproar"]
 nature = "rash"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5104,14 +5104,14 @@ location_id = "kanto-route-6"
 pokemon_id = "doduo"
 level = 24
 ability = "run-away"
-moves = ["thrash", "endeavor", "drill-peck", "jump-kick"]
+moves = ["fury-attack", "pursuit", "pluck", "double-hit"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-jeff.party]]
 pokemon_id = "electrike"
 level = 24
 ability = "static"
-moves = ["thunder", "charge", "wild-charge", "roar"]
+moves = ["spark", "odor-sleuth", "thunder-fang", "bite"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5182,14 +5182,14 @@ location_id = "kanto-route-9"
 pokemon_id = "ponyta"
 level = 29
 ability = "run-away"
-moves = ["flare-blitz", "bounce", "fire-blast", "agility"]
+moves = ["will-o-wisp", "flame-charge", "fire-spin", "take-down"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-chris.party]]
 pokemon_id = "pignite"
 level = 31
 ability = "blaze"
-moves = ["flare-blitz", "roar", "head-smash", "flamethrower"]
+moves = ["sucker-punch", "rollout", "take-down", "heat-crash"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5201,28 +5201,28 @@ location_id = "kanto-route-9"
 pokemon_id = "persian-alola"
 level = 28
 ability = "fur-coat"
-moves = ["dark-pulse", "feint", "night-slash", "captivate"]
+moves = ["fury-swipes", "screech", "feint-attack", "taunt"]
 nature = "gentle"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-drew.party]]
 pokemon_id = "palpitoad"
 level = 27
 ability = "swift-swim"
-moves = ["hyper-voice", "hydro-pump", "echoed-voice", "flail"]
+moves = ["bubble-beam", "mud-shot", "aqua-ring", "uproar"]
 nature = "lax"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-drew.party]]
 pokemon_id = "stunky"
 level = 28
 ability = "stench"
-moves = ["explosion", "belch", "sucker-punch", "venom-drench"]
+moves = ["acid-spray", "bite", "slash", "toxic"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-drew.party]]
 pokemon_id = "spinda"
 level = 28
 ability = "own-tempo"
-moves = ["thrash", "flail", "double-edge", "psych-up"]
+moves = ["psybeam", "hypnosis", "dizzy-punch", "sucker-punch"]
 nature = "jolly"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5234,7 +5234,7 @@ location_id = "cerulean-gym"
 pokemon_id = "drednaw"
 level = 22
 ability = "strong-jaw"
-moves = ["aqua-fang", "head-smash", "body-slam", "liquidation"]
+moves = ["aqua-jet", "rock-throw", "protect", "headbutt"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5246,14 +5246,14 @@ location_id = "kanto-route-6"
 pokemon_id = "growlithe-hisui"
 level = 23
 ability = "intimidate"
-moves = ["head-smash", "flare-blitz", "outrage", "heat-wave"]
+moves = ["flame-wheel", "rock-tomb", "fire-fang", "take-down"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-nancy.party]]
 pokemon_id = "vulpix-alola"
 level = 22
 ability = "serene-grace"
-moves = ["captivate", "grudge", "blizzard", "imprison"]
+moves = ["confuse-ray", "icy-wind", "dazzling-gleam", "mist"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5265,7 +5265,7 @@ location_id = "kanto-route-6"
 pokemon_id = "sinistea"
 level = 23
 ability = "weak-armor"
-moves = ["shell-smash", "memento", "shadow-ball", "nasty-plot"]
+moves = ["aromatic-mist", "mega-drain", "will-o-wisp", "detect"]
 nature = "bashful"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-isabelle.party]]
@@ -5279,7 +5279,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "lombre"
 level = 24
 ability = "swift-swim"
-moves = ["hydro-pump", "zen-headbutt", "knock-off", "uproar"]
+moves = ["aurora-beam", "fake-out", "water-sport", "bubble-beam"]
 nature = "quiet"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5291,14 +5291,14 @@ location_id = "kanto-route-25"
 pokemon_id = "nidorino"
 level = 18
 ability = "poison-touch"
-moves = ["captivate", "flatter", "toxic-spikes", "poison-jab"]
+moves = ["peck", "focus-energy", "double-kick", "poison-sting"]
 nature = "sassy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-kelsey.party]]
 pokemon_id = "dolliv"
 level = 19
 ability = "early-bird"
-moves = ["terrain-pulse", "leech-seed", "earth-power", "energy-ball"]
+moves = ["growth", "razor-leaf", "helping-hand", "flail"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5310,28 +5310,28 @@ location_id = "kanto-route-9"
 pokemon_id = "oddish"
 level = 28
 ability = "chlorophyll"
-moves = ["strength-sap", "petal-dance", "grassy-terrain", "moonblast"]
+moves = ["sleep-powder", "mega-drain", "sludge", "moonlight"]
 nature = "quiet"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-alicia.party]]
 pokemon_id = "bellsprout"
 level = 28
 ability = "chlorophyll"
-moves = ["wring-out", "slam", "poison-jab", "razor-leaf"]
+moves = ["poison-powder", "stun-spore", "sludge", "mega-drain"]
 nature = "relaxed"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-alicia.party]]
 pokemon_id = "sewaddle"
 level = 28
 ability = "swarm"
-moves = ["flail", "bug-buzz", "sticky-web", "endure"]
+moves = ["string-shot", "bug-bite", "razor-leaf", "struggle-bug"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-alicia.party]]
 pokemon_id = "morelull"
 level = 28
 ability = "effect-spore"
-moves = ["spotlight", "dream-eater", "moonblast", "spore"]
+moves = ["mega-drain", "sleep-powder", "ingrain", "confuse-ray"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5379,14 +5379,14 @@ location_id = "kanto-route-10"
 pokemon_id = "pikachu"
 level = 30
 ability = "static"
-moves = ["thunder", "zippy-zap", "light-screen", "wild-charge"]
+moves = ["thunder-wave", "feint", "spark", "nuzzle"]
 nature = "mild"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-heidi.party]]
 pokemon_id = "clefable"
 level = 29
 ability = "magic-guard"
-moves = ["moonblast", "teleport", "metronome", "double-slap"]
+moves = ["sing", "double-slap", "metronome", "teleport"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5398,14 +5398,14 @@ location_id = "kanto-route-10"
 pokemon_id = "mime-jr"
 level = 35
 ability = "soundproof"
-moves = ["safeguard", "role-play", "psychic", "taunt"]
+moves = ["reflect", "psybeam", "substitute", "recycle"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-carol.party]]
 pokemon_id = "bombirdier"
 level = 34
 ability = "rocky-payload"
-moves = ["parting-shot", "knock-off", "rock-slide", "dual-wingbeat"]
+moves = ["pluck", "torment", "rock-tomb", "sucker-punch"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5417,21 +5417,21 @@ location_id = "rock-tunnel"
 pokemon_id = "carbink"
 level = 35
 ability = "clear-body"
-moves = ["safeguard", "recover", "light-screen", "moonblast"]
+moves = ["stealth-rock", "guard-split", "ancient-power", "flail"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-sofia.party]]
 pokemon_id = "snorunt"
 level = 34
 ability = "ice-body"
-moves = ["snowscape", "blizzard", "crunch", "frost-breath"]
+moves = ["bite", "ice-fang", "headbutt", "protect"]
 nature = "rash"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-sofia.party]]
 pokemon_id = "swinub"
 level = 35
 ability = "oblivious"
-moves = ["amnesia", "icicle-crash", "flail", "earthquake"]
+moves = ["icy-wind", "ice-fang", "take-down", "mist"]
 nature = "lonely"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5443,14 +5443,14 @@ location_id = "rock-tunnel"
 pokemon_id = "togetic"
 level = 32
 ability = "hustle"
-moves = ["moonblast", "after-you", "last-resort", "double-edge"]
+moves = ["follow-me", "bestow", "air-slash", "wish"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-martha.party]]
 pokemon_id = "ivysaur"
 level = 33
 ability = "overgrow"
-moves = ["solar-beam", "synthesis", "sludge-bomb", "double-edge"]
+moves = ["mega-drain", "take-down", "growth", "double-edge"]
 nature = "calm"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5462,14 +5462,14 @@ location_id = "celadon-gym"
 pokemon_id = "breloom"
 level = 37
 ability = "effect-spore"
-moves = ["spore", "dynamic-punch", "seed-bomb", "sky-uppercut"]
+moves = ["feint", "counter", "force-palm", "mind-reader"]
 nature = "careful"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-tina.party]]
 pokemon_id = "quilladin"
 level = 35
 ability = "bulletproof"
-moves = ["wood-hammer", "pain-split", "body-slam", "bulk-up"]
+moves = ["leech-seed", "pin-missile", "take-down", "seed-bomb"]
 nature = "bold"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -5636,7 +5636,7 @@ location_id = "mt-moon"
 pokemon_id = "magnemite"
 level = 13
 ability = "magnet-pull"
-moves = ["zap-cannon", "gyro-ball", "magnet-rise", "lock-on"]
+moves = ["shock-wave", "thunder-wave", "magnet-bomb", "light-screen"]
 nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-jovan.party]]
@@ -5725,21 +5725,21 @@ location_id = "kanto-route-8"
 pokemon_id = "grimer"
 level = 35
 ability = "stench"
-moves = ["memento", "belch", "acid-armor", "gunk-shot"]
+moves = ["mud-bomb", "poison-fang", "fling", "sludge-bomb"]
 nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-glenn.party]]
 pokemon_id = "grimer-alola"
 level = 36
 ability = "gluttony"
-moves = ["memento", "belch", "acid-armor", "gunk-shot"]
+moves = ["poison-fang", "fling", "knock-off", "crunch"]
 nature = "modest"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-glenn.party]]
 pokemon_id = "muk-alola"
 level = 34
 ability = "poison-touch"
-moves = ["sucker-punch", "memento", "belch", "acid-armor"]
+moves = ["poison-fang", "fling", "knock-off", "crunch"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -5966,21 +5966,21 @@ location_id = "cinnabar-gym"
 pokemon_id = "heatmor"
 level = 72
 ability = "gluttony"
-moves = ["dynamic-punch", "inferno", "flare-blitz", "swallow"]
+moves = ["spit-up", "swallow", "flare-blitz", "inferno"]
 nature = "serious"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-aavery.party]]
 pokemon_id = "charizard"
 level = 71
 ability = "blaze"
-moves = ["dragon-dance", "inferno", "fire-spin", "flamethrower"]
+moves = ["fire-spin", "inferno", "dragon-dance", "heat-wave"]
 nature = "modest"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-aavery.party]]
 pokemon_id = "talonflame"
 level = 73
 ability = "flame-body"
-moves = ["steel-wing", "tailwind", "me-first", "dual-wingbeat"]
+moves = ["me-first", "tailwind", "steel-wing", "brave-bird"]
 nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[super-nerd-aavery.party]]
@@ -6099,21 +6099,21 @@ location_id = "mt-moon"
 pokemon_id = "geodude"
 level = 14
 ability = "rock-head"
-moves = ["stone-edge", "double-edge", "explosion", "earthquake"]
+moves = ["mud-sport", "rock-polish", "rollout", "magnitude"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-marcos.party]]
 pokemon_id = "drilbur"
 level = 16
 ability = "sand-rush"
-moves = ["drill-run", "sandstorm", "earthquake", "rock-slide"]
+moves = ["rapid-spin", "mud-slap", "fury-swipes", "metal-claw"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-marcos.party]]
 pokemon_id = "nosepass"
 level = 15
 ability = "sturdy"
-moves = ["zap-cannon", "lock-on", "stone-edge", "earthquake"]
+moves = ["harden", "block", "bulldoze", "thunder-wave"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6125,14 +6125,14 @@ location_id = "kanto-route-25"
 pokemon_id = "timburr"
 level = 18
 ability = "guts"
-moves = ["superpower", "focus-punch", "stone-edge", "hammer-arm"]
+moves = ["focus-energy", "bide", "low-kick", "rock-throw"]
 nature = "gentle"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-franklin.party]]
 pokemon_id = "geodude-alola"
 level = 19
 ability = "rock-head"
-moves = ["stone-edge", "double-edge", "explosion", "discharge"]
+moves = ["rollout", "spark", "rock-throw", "smack-down"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6144,28 +6144,28 @@ location_id = "kanto-route-25"
 pokemon_id = "phanpy"
 level = 18
 ability = "pickup"
-moves = ["head-smash", "double-edge", "last-resort", "charm"]
+moves = ["flail", "ice-shard", "rollout", "magnitude"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-nob.party]]
 pokemon_id = "sandile"
 level = 18
 ability = "moxie"
-moves = ["thrash", "earthquake", "sandstorm", "foul-play"]
+moves = ["rock-throw", "torment", "sand-tomb", "bulldoze"]
 nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-nob.party]]
 pokemon_id = "machop"
 level = 19
 ability = "guts"
-moves = ["dynamic-punch", "scary-face", "cross-chop", "bulk-up"]
+moves = ["rock-tomb", "low-sweep", "seismic-toss", "revenge"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-nob.party]]
 pokemon_id = "makuhita"
 level = 19
 ability = "guts"
-moves = ["heavy-slam", "reversal", "close-combat", "endure"]
+moves = ["fake-out", "force-palm", "whirlwind", "knock-off"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6177,7 +6177,7 @@ location_id = "kanto-route-25"
 pokemon_id = "naclstack"
 level = 20
 ability = "sturdy"
-moves = ["stone-edge", "earthquake", "heavy-slam", "stealth-rock"]
+moves = ["smack-down", "rock-polish", "headbutt", "iron-defense"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6208,21 +6208,21 @@ location_id = "kanto-route-9"
 pokemon_id = "klawf"
 level = 30
 ability = "anger-shell"
-moves = ["swords-dance", "iron-defense", "high-horsepower", "rock-slide"]
+moves = ["detect", "rock-blast", "x-scissor", "flail"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-brice.party]]
 pokemon_id = "carbink"
 level = 30
 ability = "clear-body"
-moves = ["safeguard", "recover", "light-screen", "moonblast"]
+moves = ["smack-down", "reflect", "stealth-rock", "guard-split"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-brice.party]]
 pokemon_id = "minior-red-meteor"
 level = 30
 ability = "shields-down"
-moves = ["explosion", "shell-smash", "double-edge", "power-gem"]
+moves = ["ancient-power", "self-destruct", "stealth-rock", "take-down"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6253,14 +6253,14 @@ location_id = "kanto-route-10"
 pokemon_id = "rhyhorn"
 level = 34
 ability = "lightning-rod"
-moves = ["megahorn", "earthquake", "stone-edge", "take-down"]
+moves = ["bulldoze", "chip-away", "rock-blast", "drill-run"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-trent.party]]
 pokemon_id = "quagsire"
 level = 35
 ability = "water-absorb"
-moves = ["muddy-water", "haze", "mist", "rain-dance"]
+moves = ["slam", "mud-bomb", "amnesia", "yawn"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6310,14 +6310,14 @@ location_id = "rock-tunnel"
 pokemon_id = "revavroom"
 level = 34
 ability = "overcoat"
-moves = ["shift-gear", "gunk-shot", "uproar", "poison-jab"]
+moves = ["headbutt", "screech", "iron-head", "swagger"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-eric.party]]
 pokemon_id = "gligar"
 level = 34
 ability = "hyper-cutter"
-moves = ["earthquake", "sky-uppercut", "x-scissor", "u-turn"]
+moves = ["feint-attack", "acrobatics", "slash", "u-turn"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6329,28 +6329,28 @@ location_id = "rock-tunnel"
 pokemon_id = "anorith"
 level = 32
 ability = "battle-armor"
-moves = ["rock-blast", "detect", "x-scissor", "crush-claw"]
+moves = ["metal-claw", "ancient-power", "bug-bite", "brine"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-lenny.party]]
 pokemon_id = "lileep"
 level = 31
 ability = "suction-cups"
-moves = ["wring-out", "swallow", "spit-up", "stockpile"]
+moves = ["ancient-power", "brine", "giga-drain", "gastro-acid"]
 nature = "brave"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-lenny.party]]
 pokemon_id = "cranidos"
 level = 31
 ability = "mold-breaker"
-moves = ["head-smash", "screech", "zen-headbutt", "ancient-power"]
+moves = ["take-down", "scary-face", "assurance", "chip-away"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-lenny.party]]
 pokemon_id = "shieldon"
 level = 32
 ability = "sturdy"
-moves = ["heavy-slam", "iron-head", "metal-burst", "stone-edge"]
+moves = ["take-down", "iron-defense", "swagger", "ancient-power"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6362,21 +6362,21 @@ location_id = "rock-tunnel"
 pokemon_id = "glimmet"
 level = 34
 ability = "toxic-debris"
-moves = ["sludge-wave", "acid-armor", "power-gem", "rock-slide"]
+moves = ["venoshock", "sandstorm", "self-destruct", "rock-slide"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-oliver.party]]
 pokemon_id = "shuckle"
 level = 35
 ability = "sturdy"
-moves = ["sticky-web", "stone-edge", "guard-split", "power-split"]
+moves = ["rock-throw", "gastro-acid", "power-trick", "shell-smash"]
 nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-oliver.party]]
 pokemon_id = "baltoy"
 level = 35
 ability = "levitate"
-moves = ["explosion", "imprison", "sandstorm", "earth-power"]
+moves = ["self-destruct", "extrasensory", "guard-split", "power-split"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -6949,7 +6949,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "delphox"
 level = 73
 ability = "blaze"
-moves = ["mind-blown", "magic-room", "sunny-day", "psychic"]
+moves = ["wish", "psychic", "sunny-day", "magic-room"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[burglar-quinn.party]]
@@ -7037,7 +7037,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "delphox"
 level = 69
 ability = "blaze"
-moves = ["mind-blown", "magic-room", "sunny-day", "psychic"]
+moves = ["wish", "psychic", "sunny-day", "magic-room"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7049,7 +7049,7 @@ location_id = "pokemon-mansion"
 pokemon_id = "ninetales-alola"
 level = 70
 ability = "serene-grace"
-moves = ["aurora-veil", "frost-breath", "safeguard", "confuse-ray"]
+moves = ["ice-shard", "confuse-ray", "safeguard", "frost-breath"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7080,14 +7080,14 @@ location_id = "vermilion-gym"
 pokemon_id = "voltorb"
 level = 28
 ability = "soundproof"
-moves = ["court-change", "mirror-coat", "gyro-ball", "explosion"]
+moves = ["charge-beam", "swift", "electro-ball", "self-destruct"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[engineer-baily.party]]
 pokemon_id = "emolga"
 level = 27
 ability = "motor-drive"
-moves = ["discharge", "agility", "volt-switch", "encore"]
+moves = ["pursuit", "air-cutter", "shock-wave", "electro-ball"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7099,7 +7099,7 @@ location_id = "kanto-route-11"
 pokemon_id = "yamper"
 level = 26
 ability = "pickup"
-moves = ["play-rough", "wild-charge", "charge", "crunch"]
+moves = ["bite", "roar", "spark", "charm"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7111,21 +7111,21 @@ location_id = "kanto-route-11"
 pokemon_id = "magnemite"
 level = 25
 ability = "magnet-pull"
-moves = ["zap-cannon", "gyro-ball", "magnet-rise", "lock-on"]
+moves = ["sonic-boom", "spark", "mirror-shot", "metal-sound"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[engineer-bernie.party]]
 pokemon_id = "electabuzz"
 level = 24
 ability = "static"
-moves = ["thunder", "thunderbolt", "screech", "discharge"]
+moves = ["swift", "shock-wave", "thunder-wave", "electro-ball"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[engineer-bernie.party]]
 pokemon_id = "tadbulb"
 level = 24
 ability = "own-tempo"
-moves = ["parabolic-charge", "zap-cannon", "sucker-punch", "electric-terrain"]
+moves = ["charge", "spark", "mud-shot", "flail"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7137,21 +7137,21 @@ location_id = "ss-anne"
 pokemon_id = "tentacool"
 level = 27
 ability = "clear-body"
-moves = ["wring-out", "hydro-pump", "sludge-wave", "hex"]
+moves = ["water-pulse", "acid-spray", "sludge", "bubble-beam"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-dale.party]]
 pokemon_id = "clobbopus"
 level = 27
 ability = "limber"
-moves = ["brutal-swing", "superpower", "reversal", "taunt"]
+moves = ["bind", "detect", "low-sweep", "bulk-up"]
 nature = "gentle"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-dale.party]]
 pokemon_id = "finizen"
 level = 27
 ability = "water-veil"
-moves = ["hydro-pump", "mist", "flip-turn", "encore"]
+moves = ["aqua-jet", "double-hit", "dive", "charm"]
 nature = "docile"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7163,21 +7163,21 @@ location_id = "ss-anne"
 pokemon_id = "tentacool"
 level = 25
 ability = "clear-body"
-moves = ["wring-out", "hydro-pump", "sludge-wave", "hex"]
+moves = ["water-pulse", "acid-spray", "sludge", "bubble-beam"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-barny.party]]
 pokemon_id = "arrokuda"
 level = 27
 ability = "swift-swim"
-moves = ["double-edge", "liquidation", "crunch", "laser-focus"]
+moves = ["fury-attack", "bite", "agility", "dive"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-barny.party]]
 pokemon_id = "mantyke"
 level = 26
 ability = "swift-swim"
-moves = ["hydro-pump", "bounce", "aqua-ring", "air-slash"]
+moves = ["wing-attack", "headbutt", "water-pulse", "wide-guard"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7189,21 +7189,21 @@ location_id = "kanto-route-12"
 pokemon_id = "seaking"
 level = 35
 ability = "lightning-rod"
-moves = ["fishious-rend", "soak", "waterfall", "agility"]
+moves = ["aqua-jet", "aqua-ring", "agility", "waterfall"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-ned.party]]
 pokemon_id = "poliwhirl"
 level = 34
 ability = "damp"
-moves = ["mud-bomb", "hydro-pump", "wake-up-slap", "belly-drum"]
+moves = ["rain-dance", "body-slam", "bubble-beam", "mud-shot"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-ned.party]]
 pokemon_id = "clamperl"
 level = 35
 ability = "shell-armor"
-moves = ["shell-smash", "aurora-beam", "iron-defense", "whirlpool"]
+moves = ["bubble", "whirlpool", "iron-defense", "aurora-beam"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7215,14 +7215,14 @@ location_id = "kanto-route-12"
 pokemon_id = "tentacruel"
 level = 35
 ability = "clear-body"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["bubble-beam", "barrier", "poison-jab", "scald"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-chip.party]]
 pokemon_id = "barraskewda"
 level = 35
 ability = "swift-swim"
-moves = ["double-edge", "liquidation", "crunch", "laser-focus"]
+moves = ["bite", "agility", "dive", "laser-focus"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7234,7 +7234,7 @@ location_id = "kanto-route-12"
 pokemon_id = "veluza"
 level = 36
 ability = "mold-breaker"
-moves = ["fillet-away", "final-gambit", "night-slash", "aqua-cutter"]
+moves = ["slash", "crunch", "liquidation", "psycho-cut"]
 nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7246,28 +7246,28 @@ location_id = "kanto-route-12"
 pokemon_id = "whiscash"
 level = 35
 ability = "hydration"
-moves = ["wave-crash", "dragon-dance", "future-sight", "muddy-water"]
+moves = ["rest", "snore", "water-pulse", "earthquake"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-elliot.party]]
 pokemon_id = "luvdisc"
 level = 36
 ability = "swift-swim"
-moves = ["moonblast", "safeguard", "hydro-pump", "soak"]
+moves = ["heart-stamp", "flail", "sweet-kiss", "take-down"]
 nature = "brave"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-elliot.party]]
 pokemon_id = "dondozo"
 level = 37
 ability = "unaware"
-moves = ["wave-crash", "double-edge", "heavy-slam", "sleep-talk"]
+moves = ["dive", "noble-roar", "soak", "body-slam"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-elliot.party]]
 pokemon_id = "seadra"
 level = 35
 ability = "poison-touch"
-moves = ["dragon-dance", "dragon-pulse", "agility", "brine"]
+moves = ["twister", "bubble-beam", "focus-energy", "brine"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7279,21 +7279,21 @@ location_id = "kanto-sea-route-21"
 pokemon_id = "seaking"
 level = 64
 ability = "lightning-rod"
-moves = ["fishious-rend", "soak", "waterfall", "agility"]
+moves = ["waterfall", "soak", "megahorn", "fishious-rend"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-ronald.party]]
 pokemon_id = "sharpedo"
 level = 64
 ability = "rough-skin"
-moves = ["aqua-fang", "taunt", "skull-bash", "agility"]
+moves = ["crunch", "agility", "skull-bash", "taunt"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-ronald.party]]
 pokemon_id = "cloyster"
 level = 64
 ability = "shell-armor"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["spike-cannon", "ice-shard", "spikes", "icicle-crash"]
 nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-ronald.party]]
@@ -7345,21 +7345,21 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "gyarados"
 level = 64
 ability = "intimidate"
-moves = ["dragon-dance", "bounce", "hyper-beam", "rain-dance"]
+moves = ["hurricane", "rain-dance", "hyper-beam", "bounce"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-wade.party]]
 pokemon_id = "milotic"
 level = 63
 ability = "marvel-scale"
-moves = ["bouncy-bubble", "rain-dance", "hydro-pump", "coil"]
+moves = ["safeguard", "coil", "hydro-pump", "rain-dance"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-wade.party]]
 pokemon_id = "alomomola"
 level = 62
 ability = "hydration"
-moves = ["whirlpool", "safeguard", "brine", "wish"]
+moves = ["whirlpool", "helping-hand", "healing-wish", "wide-guard"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[fisherman-wade.party]]
@@ -7420,14 +7420,14 @@ location_id = "cerulean-gym"
 pokemon_id = "shellder"
 level = 19
 ability = "shell-armor"
-moves = ["shell-smash", "hydro-pump", "ice-beam", "iron-defense"]
+moves = ["withdraw", "supersonic", "icicle-spear", "protect"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-luis.party]]
 pokemon_id = "tirtouga"
 level = 20
 ability = "solid-rock"
-moves = ["hydro-pump", "rain-dance", "rock-slide", "aqua-tail"]
+moves = ["bite", "detect", "aqua-jet", "ancient-power"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7439,14 +7439,14 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "dondozo"
 level = 57
 ability = "unaware"
-moves = ["wave-crash", "double-edge", "heavy-slam", "sleep-talk"]
+moves = ["rest", "sleep-talk", "heavy-slam", "double-edge"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-richard.party]]
 pokemon_id = "cloyster"
 level = 59
 ability = "skill-link"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["spike-cannon", "ice-shard", "spikes", "icicle-crash"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7458,21 +7458,21 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "seaking"
 level = 58
 ability = "lightning-rod"
-moves = ["fishious-rend", "soak", "waterfall", "agility"]
+moves = ["agility", "waterfall", "soak", "megahorn"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-reece.party]]
 pokemon_id = "sharpedo"
 level = 58
 ability = "rough-skin"
-moves = ["aqua-fang", "taunt", "skull-bash", "agility"]
+moves = ["crunch", "agility", "skull-bash", "taunt"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-reece.party]]
 pokemon_id = "starmie"
 level = 58
 ability = "natural-cure"
-moves = ["meteor-beam", "confuse-ray", "psybeam", "recover"]
+moves = ["rapid-spin", "recover", "psybeam", "confuse-ray"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7510,7 +7510,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "tentacruel"
 level = 61
 ability = "liquid-ooze"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["hex", "sludge-wave", "hydro-pump", "wring-out"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-douglas.party]]
@@ -7524,7 +7524,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "lumineon"
 level = 63
 ability = "storm-drain"
-moves = ["hurricane", "tail-glow", "bounce", "u-turn"]
+moves = ["tailwind", "u-turn", "bounce", "tail-glow"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7536,14 +7536,14 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "gyarados"
 level = 62
 ability = "intimidate"
-moves = ["dragon-dance", "bounce", "hyper-beam", "rain-dance"]
+moves = ["hurricane", "rain-dance", "hyper-beam", "bounce"]
 nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-david.party]]
 pokemon_id = "dewgong"
 level = 63
 ability = "ice-scales"
-moves = ["snowscape", "safeguard", "aqua-tail", "dive"]
+moves = ["take-down", "dive", "aqua-tail", "safeguard"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-david.party]]
@@ -7562,14 +7562,14 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "seadra"
 level = 61
 ability = "poison-touch"
-moves = ["dragon-dance", "dragon-pulse", "agility", "brine"]
+moves = ["agility", "dragon-pulse", "dragon-dance", "hydro-pump"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-tony.party]]
 pokemon_id = "samurott"
 level = 63
 ability = "torrent"
-moves = ["shell-smash", "razor-shell", "sacred-sword", "hydro-pump"]
+moves = ["swords-dance", "hydro-pump", "sacred-sword", "razor-shell"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7588,14 +7588,14 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "tentacruel"
 level = 63
 ability = "clear-body"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["hex", "sludge-wave", "hydro-pump", "wring-out"]
 nature = "quiet"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-axle.party]]
 pokemon_id = "pelipper"
 level = 62
 ability = "frisk"
-moves = ["hurricane", "hydro-pump", "roost", "spit-up"]
+moves = ["roost", "tailwind", "hydro-pump", "hurricane"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-axle.party]]
@@ -7609,7 +7609,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "cloyster"
 level = 61
 ability = "shell-armor"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["spike-cannon", "ice-shard", "spikes", "icicle-crash"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7628,7 +7628,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "cloyster"
 level = 64
 ability = "skill-link"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["spike-cannon", "ice-shard", "spikes", "icicle-crash"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7640,7 +7640,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "swampert"
 level = 65
 ability = "torrent"
-moves = ["earthquake", "take-down", "muddy-water", "protect"]
+moves = ["muddy-water", "take-down", "earthquake", "hammer-arm"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7652,7 +7652,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "seadra"
 level = 62
 ability = "poison-touch"
-moves = ["dragon-dance", "dragon-pulse", "agility", "brine"]
+moves = ["agility", "dragon-pulse", "dragon-dance", "hydro-pump"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-darrin.party]]
@@ -7666,14 +7666,14 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "kingdra"
 level = 63
 ability = "swift-swim"
-moves = ["snipe-shot", "dragon-dance", "dragon-pulse", "agility"]
+moves = ["agility", "dragon-pulse", "dragon-dance", "hydro-pump"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerm-darrin.party]]
 pokemon_id = "seadra"
 level = 64
 ability = "poison-touch"
-moves = ["dragon-dance", "dragon-pulse", "agility", "brine"]
+moves = ["agility", "dragon-pulse", "dragon-dance", "hydro-pump"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7692,7 +7692,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "tentacruel"
 level = 64
 ability = "liquid-ooze"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["hex", "sludge-wave", "hydro-pump", "wring-out"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7723,7 +7723,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "blastoise"
 level = 64
 ability = "torrent"
-moves = ["shell-smash", "hydro-pump", "rain-dance", "iron-defense"]
+moves = ["ice-beam", "iron-defense", "rain-dance", "hydro-pump"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7749,7 +7749,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "seismitoad"
 level = 64
 ability = "swift-swim"
-moves = ["wave-crash", "hydro-pump", "echoed-voice", "flail"]
+moves = ["drain-punch", "echoed-voice", "hydro-pump", "wave-crash"]
 nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7839,14 +7839,14 @@ location_id = "kanto-route-17"
 pokemon_id = "poliwrath"
 level = 55
 ability = "water-absorb"
-moves = ["surging-strikes", "jet-punch", "dynamic-punch", "double-slap"]
+moves = ["hypnosis", "double-slap", "dynamic-punch", "circle-throw"]
 nature = "quiet"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[cue-ball-raul.party]]
 pokemon_id = "cyclizar"
 level = 55
 ability = "shed-skin"
-moves = ["shed-tail", "shift-gear", "dragon-rush", "double-edge"]
+moves = ["dragon-pulse", "double-edge", "dragon-rush", "shift-gear"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7865,7 +7865,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "seviper"
 level = 55
 ability = "merciless"
-moves = ["hypnosis", "gunk-shot", "wring-out", "coil"]
+moves = ["belch", "coil", "wring-out", "gunk-shot"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7877,7 +7877,7 @@ location_id = "kanto-route-17"
 pokemon_id = "hitmonchan"
 level = 56
 ability = "frisk"
-moves = ["close-combat", "sucker-punch", "mega-punch", "sky-uppercut"]
+moves = ["sky-uppercut", "mega-punch", "sucker-punch", "focus-punch"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7889,7 +7889,7 @@ location_id = "kanto-route-17"
 pokemon_id = "feraligatr"
 level = 55
 ability = "sheer-force"
-moves = ["dragon-dance", "jaw-lock", "triple-dive", "superpower"]
+moves = ["aqua-fang", "superpower", "triple-dive", "jaw-lock"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[cue-ball-jamal.party]]
@@ -7903,14 +7903,14 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "obstagoon"
 level = 56
 ability = "reckless"
-moves = ["sucker-punch", "double-edge", "taunt", "counter"]
+moves = ["scary-face", "counter", "taunt", "double-edge"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[cue-ball-jamal.party]]
 pokemon_id = "dodrio"
 level = 56
 ability = "early-bird"
-moves = ["brave-bird", "thrash", "endeavor", "double-edge"]
+moves = ["jump-kick", "double-edge", "endeavor", "thrash"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7922,7 +7922,7 @@ location_id = "kanto-route-17"
 pokemon_id = "huntail"
 level = 56
 ability = "intimidate"
-moves = ["wave-crash", "shell-smash", "aqua-fang", "crunch"]
+moves = ["aqua-tail", "coil", "crunch", "aqua-fang"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[cue-ball-corey.party]]
@@ -7941,14 +7941,14 @@ location_id = "kanto-route-11"
 pokemon_id = "poliwhirl"
 level = 25
 ability = "water-absorb"
-moves = ["mud-bomb", "hydro-pump", "wake-up-slap", "belly-drum"]
+moves = ["bubble", "double-slap", "rain-dance", "body-slam"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-hugo.party]]
 pokemon_id = "falinks"
 level = 26
 ability = "battle-armor"
-moves = ["counter", "megahorn", "close-combat", "lunge"]
+moves = ["focus-energy", "headbutt", "bulk-up", "endure"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7960,14 +7960,14 @@ location_id = "kanto-route-11"
 pokemon_id = "weepinbell"
 level = 24
 ability = "chlorophyll"
-moves = ["wring-out", "slam", "poison-jab", "razor-leaf"]
+moves = ["sleep-powder", "poison-powder", "stun-spore", "sludge"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-jasper.party]]
 pokemon_id = "flamigo"
 level = 26
 ability = "scrappy"
-moves = ["brave-bird", "throat-chop", "wide-guard", "mega-kick"]
+moves = ["focus-energy", "low-kick", "feint", "payback"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7979,14 +7979,14 @@ location_id = "kanto-route-11"
 pokemon_id = "voltorb"
 level = 25
 ability = "soundproof"
-moves = ["court-change", "mirror-coat", "gyro-ball", "explosion"]
+moves = ["screech", "charge-beam", "swift", "electro-ball"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-dirk.party]]
 pokemon_id = "electrike"
 level = 26
 ability = "static"
-moves = ["thunder", "charge", "wild-charge", "roar"]
+moves = ["spark", "odor-sleuth", "thunder-fang", "bite"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -7998,14 +7998,14 @@ location_id = "kanto-route-11"
 pokemon_id = "growlithe"
 level = 25
 ability = "intimidate"
-moves = ["flare-blitz", "outrage", "heat-wave", "crunch"]
+moves = ["flame-wheel", "reversal", "fire-fang", "take-down"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-darian.party]]
 pokemon_id = "varoom"
 level = 25
 ability = "overcoat"
-moves = ["gunk-shot", "spin-out", "uproar", "poison-jab"]
+moves = ["sludge", "gyro-ball", "headbutt", "screech"]
 nature = "mild"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8017,21 +8017,21 @@ location_id = "kanto-route-8"
 pokemon_id = "poliwhirl"
 level = 35
 ability = "water-absorb"
-moves = ["mud-bomb", "hydro-pump", "wake-up-slap", "belly-drum"]
+moves = ["rain-dance", "body-slam", "bubble-beam", "mud-shot"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-stan.party]]
 pokemon_id = "ponyta"
 level = 36
 ability = "run-away"
-moves = ["flare-blitz", "bounce", "fire-blast", "agility"]
+moves = ["flame-charge", "fire-spin", "take-down", "inferno"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-stan.party]]
 pokemon_id = "numel"
 level = 37
 ability = "oblivious"
-moves = ["double-edge", "flamethrower", "earthquake", "yawn"]
+moves = ["earth-power", "curse", "take-down", "yawn"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8043,14 +8043,14 @@ location_id = "kanto-route-8"
 pokemon_id = "houndour"
 level = 35
 ability = "early-bird"
-moves = ["inferno", "nasty-plot", "crunch", "flamethrower"]
+moves = ["beat-up", "dark-pulse", "scorching-sands", "embargo"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[gambler-rich.party]]
 pokemon_id = "litleo"
 level = 35
 ability = "rivalry"
-moves = ["overheat", "incinerate", "hyper-voice", "crunch"]
+moves = ["take-down", "fire-fang", "endeavor", "echoed-voice"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8062,28 +8062,28 @@ location_id = "celadon-gym"
 pokemon_id = "oddish"
 level = 37
 ability = "chlorophyll"
-moves = ["strength-sap", "petal-dance", "grassy-terrain", "moonblast"]
+moves = ["sludge", "moonlight", "giga-drain", "toxic"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[beauty-bridget.party]]
 pokemon_id = "bellsprout"
 level = 37
 ability = "chlorophyll"
-moves = ["wring-out", "slam", "poison-jab", "razor-leaf"]
+moves = ["sludge", "mega-drain", "knock-off", "gastro-acid"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[beauty-bridget.party]]
 pokemon_id = "cherubi"
 level = 37
 ability = "chlorophyll"
-moves = ["double-edge", "grav-apple", "petal-blizzard", "lucky-chant"]
+moves = ["sunny-day", "worry-seed", "take-down", "solar-beam"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[beauty-bridget.party]]
 pokemon_id = "roselia"
 level = 38
 ability = "poison-touch"
-moves = ["leaf-storm", "petal-dance", "synthesis", "aromatherapy"]
+moves = ["toxic-spikes", "sleep-powder", "ingrain", "petal-blizzard"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8095,14 +8095,14 @@ location_id = "celadon-gym"
 pokemon_id = "scovillain"
 level = 35
 ability = "chlorophyll"
-moves = ["overheat", "solar-beam", "seed-bomb", "crunch"]
+moves = ["headbutt", "zen-headbutt", "crunch", "seed-bomb"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[beauty-tamia.party]]
 pokemon_id = "leavanny"
 level = 35
 ability = "chlorophyll"
-moves = ["victory-dance", "sacred-sword", "leaf-storm", "swords-dance"]
+moves = ["razor-leaf", "struggle-bug", "fell-stinger", "helping-hand"]
 nature = "gentle"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8114,7 +8114,7 @@ location_id = "celadon-gym"
 pokemon_id = "exeggutor-alola"
 level = 36
 ability = "chlorophyll"
-moves = ["chloroblast", "fickle-beam", "leaf-storm", "wood-hammer"]
+moves = ["hypnosis", "confusion", "psyshock", "egg-bomb"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8181,7 +8181,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "lapras"
 level = 65
 ability = "water-absorb"
-moves = ["dragon-hammer", "boomburst", "wish", "dragon-dance"]
+moves = ["dragon-pulse", "dragon-dance", "wish", "boomburst"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8193,21 +8193,21 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "kingler"
 level = 63
 ability = "hyper-cutter"
-moves = ["ice-hammer", "meteor-mash", "flail", "crabhammer"]
+moves = ["slam", "brine", "crabhammer", "flail"]
 nature = "careful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-nora.party]]
 pokemon_id = "cloyster"
 level = 64
 ability = "shell-armor"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["spike-cannon", "ice-shard", "spikes", "icicle-crash"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-nora.party]]
 pokemon_id = "seadra"
 level = 65
 ability = "poison-touch"
-moves = ["dragon-dance", "dragon-pulse", "agility", "brine"]
+moves = ["agility", "dragon-pulse", "dragon-dance", "hydro-pump"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8219,7 +8219,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "slowking"
 level = 64
 ability = "oblivious"
-moves = ["psych-up", "trump-card", "psychic", "swagger"]
+moves = ["psychic", "trump-card", "psych-up", "heal-pulse"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-melissa.party]]
@@ -8257,14 +8257,14 @@ location_id = "kanto-route-15"
 pokemon_id = "venusaur"
 level = 58
 ability = "overgrow"
-moves = ["chloroblast", "solar-beam", "petal-blizzard", "synthesis"]
+moves = ["sludge-bomb", "synthesis", "petal-blizzard", "solar-beam"]
 nature = "docile"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[beauty-olivia.party]]
 pokemon_id = "torterra"
 level = 57
 ability = "overgrow"
-moves = ["headlong-rush", "head-smash", "leaf-storm", "giga-drain"]
+moves = ["synthesis", "crunch", "giga-drain", "leaf-storm"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8283,21 +8283,21 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "seaking"
 level = 61
 ability = "lightning-rod"
-moves = ["fishious-rend", "soak", "waterfall", "agility"]
+moves = ["waterfall", "soak", "megahorn", "fishious-rend"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-anya.party]]
 pokemon_id = "alomomola"
 level = 57
 ability = "hydration"
-moves = ["whirlpool", "safeguard", "brine", "wish"]
+moves = ["safeguard", "whirlpool", "helping-hand", "healing-wish"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-anya.party]]
 pokemon_id = "jellicent"
 level = 63
 ability = "water-absorb"
-moves = ["hydro-pump", "hex", "rain-dance", "brine"]
+moves = ["rain-dance", "hex", "hydro-pump", "wring-out"]
 nature = "jolly"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-anya.party]]
@@ -8316,7 +8316,7 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "gyarados"
 level = 64
 ability = "intimidate"
-moves = ["dragon-dance", "bounce", "hyper-beam", "rain-dance"]
+moves = ["hurricane", "rain-dance", "hyper-beam", "bounce"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-alice.party]]
@@ -8335,21 +8335,21 @@ location_id = "kanto-sea-route-19"
 pokemon_id = "floatzel"
 level = 63
 ability = "water-veil"
-moves = ["surging-strikes", "wave-crash", "hydro-pump", "aqua-tail"]
+moves = ["whirlpool", "aqua-tail", "hydro-pump", "wave-crash"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-connie.party]]
 pokemon_id = "floatzel"
 level = 62
 ability = "water-veil"
-moves = ["surging-strikes", "wave-crash", "hydro-pump", "aqua-tail"]
+moves = ["whirlpool", "aqua-tail", "hydro-pump", "wave-crash"]
 nature = "brave"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-connie.party]]
 pokemon_id = "floatzel"
 level = 63
 ability = "water-veil"
-moves = ["surging-strikes", "wave-crash", "hydro-pump", "aqua-tail"]
+moves = ["whirlpool", "aqua-tail", "hydro-pump", "wave-crash"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8361,7 +8361,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "poliwrath"
 level = 64
 ability = "water-absorb"
-moves = ["surging-strikes", "jet-punch", "dynamic-punch", "double-slap"]
+moves = ["double-slap", "dynamic-punch", "circle-throw", "jet-punch"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[swimmerf-shirley.party]]
@@ -8537,14 +8537,14 @@ location_id = "silph-co"
 pokemon_id = "kadabra"
 level = 45
 ability = "synchronize"
-moves = ["focus-blast", "future-sight", "role-play", "psychic"]
+moves = ["recover", "psychic", "role-play", "future-sight"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[juggler-dalton.party]]
 pokemon_id = "mr-mime"
 level = 44
 ability = "soundproof"
-moves = ["psycho-boost", "sparkly-swirl", "moonblast", "safeguard"]
+moves = ["recycle", "taunt", "psychic", "role-play"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8570,7 +8570,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "meowstic-male"
 level = 76
 ability = "prankster"
-moves = ["misty-terrain", "sucker-punch", "imprison", "role-play"]
+moves = ["imprison", "sucker-punch", "misty-terrain", "quick-guard"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[juggler-nelson.party]]
@@ -8596,21 +8596,21 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "incineroar"
 level = 63
 ability = "blaze"
-moves = ["cross-chop", "outrage", "flare-blitz", "scary-face"]
+moves = ["flamethrower", "scary-face", "flare-blitz", "outrage"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[juggler-kirk.party]]
 pokemon_id = "appletun"
 level = 62
 ability = "ripen"
-moves = ["draco-meteor", "leaf-storm", "energy-ball", "dragon-pulse"]
+moves = ["body-slam", "iron-defense", "dragon-pulse", "energy-ball"]
 nature = "mild"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[juggler-kirk.party]]
 pokemon_id = "ariados"
 level = 63
 ability = "swarm"
-moves = ["toxic-thread", "megahorn", "gunk-shot", "poison-jab"]
+moves = ["gunk-shot", "megahorn", "sticky-web", "toxic-thread"]
 nature = "quiet"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8622,7 +8622,7 @@ location_id = "fuchsia-gym"
 pokemon_id = "magmortar"
 level = 63
 ability = "flame-body"
-moves = ["steam-eruption", "magma-storm", "hydro-steam", "fire-blast"]
+moves = ["sunny-day", "flamethrower", "fire-blast", "hydro-steam"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[juggler-shawn.party]]
@@ -8672,7 +8672,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "tentacruel"
 level = 63
 ability = "clear-body"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["hex", "sludge-wave", "hydro-pump", "wring-out"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8878,7 +8878,7 @@ location_id = "kanto-route-14"
 pokemon_id = "farfetchd"
 level = 58
 ability = "frisk"
-moves = ["drill-peck", "swords-dance", "sacred-sword", "false-swipe"]
+moves = ["acrobatics", "feint", "false-swipe", "brave-bird"]
 nature = "hardy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8890,14 +8890,14 @@ location_id = "kanto-route-14"
 pokemon_id = "empoleon"
 level = 57
 ability = "torrent"
-moves = ["hydro-pump", "make-it-rain", "drill-peck", "haze"]
+moves = ["mist", "haze", "drill-peck", "make-it-rain"]
 nature = "rash"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-benny.party]]
 pokemon_id = "fearow"
 level = 57
 ability = "technician"
-moves = ["brave-bird", "drill-peck", "roost", "dual-wingbeat"]
+moves = ["roost", "drill-peck", "drill-run", "brave-bird"]
 nature = "bashful"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -8909,14 +8909,14 @@ location_id = "kanto-route-15"
 pokemon_id = "pidgeotto"
 level = 57
 ability = "frisk"
-moves = ["hurricane", "tailwind", "mirror-move", "air-slash"]
+moves = ["agility", "air-slash", "mirror-move", "tailwind"]
 nature = "relaxed"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-edwin.party]]
 pokemon_id = "farfetchd-galar"
 level = 59
 ability = "steadfast"
-moves = ["brave-bird", "final-gambit", "leaf-blade", "slam"]
+moves = ["brick-break", "swords-dance", "slam", "leaf-blade"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-edwin.party]]
@@ -8942,7 +8942,7 @@ location_id = "kanto-route-15"
 pokemon_id = "dodrio"
 level = 58
 ability = "rock-head"
-moves = ["brave-bird", "thrash", "endeavor", "double-edge"]
+moves = ["jump-kick", "double-edge", "endeavor", "thrash"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-chester.party]]
@@ -8956,7 +8956,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "togekiss"
 level = 58
 ability = "hustle"
-moves = ["aeroblast", "moonblast", "air-slash", "aura-sphere"]
+moves = ["sky-attack", "extreme-speed", "aura-sphere", "air-slash"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -9091,7 +9091,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "pelipper"
 level = 63
 ability = "frisk"
-moves = ["hurricane", "hydro-pump", "roost", "spit-up"]
+moves = ["roost", "tailwind", "hydro-pump", "hurricane"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-roger.party]]
@@ -9131,7 +9131,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "talonflame"
 level = 57
 ability = "flame-body"
-moves = ["steel-wing", "tailwind", "me-first", "dual-wingbeat"]
+moves = ["acrobatics", "dual-wingbeat", "me-first", "tailwind"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -9150,14 +9150,14 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "braviary"
 level = 56
 ability = "sheer-force"
-moves = ["double-edge", "sky-drop", "crush-claw", "drill-peck"]
+moves = ["crush-claw", "sky-drop", "whirlwind", "double-edge"]
 nature = "docile"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-mitch.party]]
 pokemon_id = "altaria"
 level = 55
 ability = "natural-cure"
-moves = ["dragon-dance", "outrage", "moonblast", "perish-song"]
+moves = ["cotton-guard", "dragon-claw", "perish-song", "moonblast"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-mitch.party]]
@@ -9176,7 +9176,7 @@ location_id = "kanto-route-14"
 pokemon_id = "pelipper"
 level = 57
 ability = "frisk"
-moves = ["hurricane", "hydro-pump", "roost", "spit-up"]
+moves = ["roost", "tailwind", "hydro-pump", "hurricane"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-beck.party]]
@@ -9195,7 +9195,7 @@ location_id = "kanto-route-14"
 pokemon_id = "dodrio"
 level = 57
 ability = "rock-head"
-moves = ["brave-bird", "thrash", "endeavor", "double-edge"]
+moves = ["jump-kick", "double-edge", "endeavor", "thrash"]
 nature = "docile"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[bird-keeper-marlon.party]]
@@ -9209,7 +9209,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "murkrow"
 level = 57
 ability = "insomnia"
-moves = ["quash", "torment", "sucker-punch", "tailwind"]
+moves = ["mean-look", "snarl", "tailwind", "sucker-punch"]
 nature = "modest"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -9410,8 +9410,8 @@ location_id = "pallet-town"
 pokemon_id = "squirtle"
 level = 5
 ability = "torrent"
-moves = ["hydro-pump", "rain-dance", "iron-defense", "skull-bash"]
-nature = "modest"
+moves = ["tackle", "false-swipe", "tail-whip"]
+nature = "mild"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-pallet-town-oaks-lab]
@@ -9422,8 +9422,8 @@ location_id = "pallet-town"
 pokemon_id = "bulbasaur"
 level = 5
 ability = "overgrow"
-moves = ["seed-bomb", "synthesis", "worry-seed", "double-edge"]
-nature = "bashful"
+moves = ["tackle", "growl"]
+nature = "rash"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-328]
@@ -9434,8 +9434,8 @@ location_id = "pallet-town"
 pokemon_id = "charmander"
 level = 5
 ability = "blaze"
-moves = ["inferno", "fire-spin", "flamethrower", "slash"]
-nature = "bashful"
+moves = ["scratch", "growl", "false-swipe"]
+nature = "rash"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-route-22-1]
@@ -9446,15 +9446,15 @@ location_id = "kanto-route-22"
 pokemon_id = "starly"
 level = 9
 ability = "frisk"
-moves = ["final-gambit", "brave-bird", "agility", "take-down"]
-nature = "modest"
+moves = ["tackle", "growl", "quick-attack", "wing-attack"]
+nature = "mild"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 [[rival-blue-route-22-1.party]]
 pokemon_id = "squirtle"
 level = 9
 ability = "torrent"
-moves = ["hydro-pump", "rain-dance", "iron-defense", "skull-bash"]
-nature = "docile"
+moves = ["tackle", "false-swipe", "tail-whip", "bubble"]
+nature = "relaxed"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-route-22-2]
@@ -9465,15 +9465,15 @@ location_id = "kanto-route-22"
 pokemon_id = "starly"
 level = 9
 ability = "frisk"
-moves = ["final-gambit", "brave-bird", "agility", "take-down"]
-nature = "modest"
+moves = ["tackle", "growl", "quick-attack", "wing-attack"]
+nature = "mild"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 [[rival-blue-route-22-2.party]]
 pokemon_id = "bulbasaur"
 level = 9
 ability = "overgrow"
-moves = ["seed-bomb", "synthesis", "worry-seed", "double-edge"]
-nature = "lax"
+moves = ["tackle", "growl", "leech-seed", "magical-leaf"]
+nature = "timid"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-route-22-3]
@@ -9484,15 +9484,15 @@ location_id = "kanto-route-22"
 pokemon_id = "starly"
 level = 9
 ability = "frisk"
-moves = ["final-gambit", "brave-bird", "agility", "take-down"]
-nature = "modest"
+moves = ["tackle", "growl", "quick-attack", "wing-attack"]
+nature = "mild"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 [[rival-blue-route-22-3.party]]
 pokemon_id = "charmander"
 level = 9
 ability = "blaze"
-moves = ["inferno", "fire-spin", "flamethrower", "slash"]
-nature = "lax"
+moves = ["growl", "false-swipe", "ember", "brick-break"]
+nature = "timid"
 ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
 
 [rival-blue-cerulean-1]
@@ -9621,7 +9621,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "porygon2"
 level = 69
 ability = "download"
-moves = ["hyper-beam", "tri-attack", "lock-on", "discharge"]
+moves = ["tri-attack", "magic-coat", "zap-cannon", "hyper-beam"]
 nature = "relaxed"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -9671,21 +9671,21 @@ location_id = "silph-co"
 pokemon_id = "magneton"
 level = 46
 ability = "magnet-pull"
-moves = ["gyro-ball", "magnet-rise", "lock-on", "discharge"]
+moves = ["electro-ball", "flash-cannon", "screech", "discharge"]
 nature = "naughty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-jerry.party]]
 pokemon_id = "electrode"
 level = 47
 ability = "static"
-moves = ["court-change", "mirror-coat", "gyro-ball", "explosion"]
+moves = ["magnet-rise", "discharge", "explosion", "gyro-ball"]
 nature = "naughty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-jerry.party]]
 pokemon_id = "porygon"
 level = 48
 ability = "trace"
-moves = ["zap-cannon", "magic-coat", "tri-attack", "lock-on"]
+moves = ["signal-beam", "recycle", "discharge", "lock-on"]
 nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -9815,14 +9815,14 @@ location_id = "silph-co"
 pokemon_id = "electrode"
 level = 45
 ability = "soundproof"
-moves = ["court-change", "mirror-coat", "gyro-ball", "explosion"]
+moves = ["light-screen", "magnet-rise", "discharge", "explosion"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-joshua.party]]
 pokemon_id = "muk"
 level = 46
 ability = "regenerator"
-moves = ["memento", "belch", "acid-armor", "gunk-shot"]
+moves = ["poison-fang", "screech", "gunk-shot", "acid-armor"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -9834,14 +9834,14 @@ location_id = "silph-co"
 pokemon_id = "cloyster"
 level = 45
 ability = "shell-armor"
-moves = ["shell-smash", "icicle-crash", "spikes", "ice-shard"]
+moves = ["aurora-beam", "spike-cannon", "ice-shard", "spikes"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-parkker.party]]
 pokemon_id = "lickilicky"
 level = 45
 ability = "unaware"
-moves = ["gyro-ball", "screech", "refresh", "me-first"]
+moves = ["rollout", "chip-away", "me-first", "refresh"]
 nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -9883,14 +9883,14 @@ location_id = "silph-co"
 pokemon_id = "kabutops"
 level = 45
 ability = "sharpness"
-moves = ["sacred-sword", "stone-axe", "metal-sound", "mega-drain"]
+moves = ["endure", "aqua-jet", "mega-drain", "metal-sound"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-travis.party]]
 pokemon_id = "omastar"
 level = 45
 ability = "swift-swim"
-moves = ["shell-smash", "tickle", "meteor-beam", "ancient-power"]
+moves = ["brine", "detect", "ancient-power", "meteor-beam"]
 nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -9902,7 +9902,7 @@ location_id = "pokemon-mansion"
 pokemon_id = "magneton"
 level = 69
 ability = "magnet-pull"
-moves = ["gyro-ball", "magnet-rise", "lock-on", "discharge"]
+moves = ["lock-on", "magnet-rise", "gyro-ball", "zap-cannon"]
 nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-braydon.party]]
@@ -9928,7 +9928,7 @@ location_id = "pokemon-mansion"
 pokemon_id = "revavroom"
 level = 71
 ability = "overcoat"
-moves = ["shift-gear", "gunk-shot", "uproar", "poison-jab"]
+moves = ["uproar", "spin-out", "gunk-shot", "shift-gear"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[scientist-ivan.party]]
@@ -10065,14 +10065,14 @@ location_id = "mt-moon"
 pokemon_id = "rattata"
 level = 15
 ability = "run-away"
-moves = ["endeavor", "double-edge", "super-fang", "return"]
+moves = ["quick-attack", "focus-energy", "hyper-fang", "pursuit"]
 nature = "impish"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-mt-moon-b2f.party]]
 pokemon_id = "zubat"
 level = 15
 ability = "sniper"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["supersonic", "astonish", "bite", "wing-attack"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10084,21 +10084,21 @@ location_id = "mt-moon"
 pokemon_id = "shroodle"
 level = 15
 ability = "unburden"
-moves = ["gunk-shot", "knock-off", "substitute", "taunt"]
+moves = ["bite", "fury-swipes", "switcheroo", "poison-fang"]
 nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-352.party]]
 pokemon_id = "rattata-alola"
 level = 15
 ability = "hustle"
-moves = ["endeavor", "double-edge", "super-fang", "sucker-punch"]
+moves = ["quick-attack", "focus-energy", "hyper-fang", "pursuit"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-352.party]]
 pokemon_id = "zubat"
 level = 16
 ability = "infiltrator"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["supersonic", "astonish", "bite", "wing-attack"]
 nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10110,14 +10110,14 @@ location_id = "mt-moon"
 pokemon_id = "stunky"
 level = 14
 ability = "stench"
-moves = ["explosion", "belch", "sucker-punch", "venom-drench"]
+moves = ["focus-energy", "poison-gas", "screech", "poison-tail"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-353.party]]
 pokemon_id = "nickit"
 level = 14
 ability = "unburden"
-moves = ["foul-play", "dark-pulse", "night-slash", "sucker-punch"]
+moves = ["tail-whip", "beat-up", "hone-claws", "snarl"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10129,14 +10129,14 @@ location_id = "mt-moon"
 pokemon_id = "rattata-alola"
 level = 16
 ability = "gluttony"
-moves = ["endeavor", "double-edge", "super-fang", "sucker-punch"]
+moves = ["quick-attack", "focus-energy", "hyper-fang", "pursuit"]
 nature = "impish"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-354.party]]
 pokemon_id = "capsakid"
 level = 17
 ability = "insomnia"
-moves = ["solar-beam", "seed-bomb", "crunch", "zen-headbutt"]
+moves = ["growth", "razor-leaf", "sunny-day", "mega-drain"]
 nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10263,14 +10263,14 @@ location_id = "rocket-hideout"
 pokemon_id = "drowzee"
 level = 40
 ability = "insomnia"
-moves = ["future-sight", "psyshock", "nasty-plot", "psychic"]
+moves = ["psybeam", "wake-up-slap", "psych-up", "synchronoise"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-rocket-hideout-b1f.party]]
 pokemon_id = "gurdurr"
 level = 41
 ability = "sheer-force"
-moves = ["superpower", "focus-punch", "stone-edge", "hammer-arm"]
+moves = ["bulk-up", "rock-slide", "dynamic-punch", "scary-face"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10282,14 +10282,14 @@ location_id = "rocket-hideout"
 pokemon_id = "raticate"
 level = 40
 ability = "run-away"
-moves = ["endeavor", "double-edge", "super-fang", "return"]
+moves = ["crunch", "return", "super-fang", "double-edge"]
 nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-359.party]]
 pokemon_id = "raticate-alola"
 level = 40
 ability = "hustle"
-moves = ["endeavor", "double-edge", "super-fang", "sucker-punch"]
+moves = ["crunch", "sucker-punch", "super-fang", "double-edge"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10327,28 +10327,28 @@ location_id = "rocket-hideout"
 pokemon_id = "krokorok"
 level = 41
 ability = "intimidate"
-moves = ["thrash", "earthquake", "sandstorm", "foul-play"]
+moves = ["crunch", "dig", "scary-face", "foul-play"]
 nature = "adamant"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-361.party]]
 pokemon_id = "mightyena"
 level = 42
 ability = "strong-jaw"
-moves = ["play-rough", "jaw-lock", "yawn", "embargo"]
+moves = ["scary-face", "crunch", "taunt", "embargo"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-361.party]]
 pokemon_id = "gumshoos"
 level = 38
 ability = "stakeout"
-moves = ["rest", "thrash", "yawn", "hyper-fang"]
+moves = ["ice-fang", "super-fang", "take-down", "scary-face"]
 nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-361.party]]
 pokemon_id = "stunky"
 level = 42
 ability = "aftermath"
-moves = ["explosion", "belch", "sucker-punch", "venom-drench"]
+moves = ["night-slash", "poison-jab", "venom-drench", "sucker-punch"]
 nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10419,21 +10419,21 @@ location_id = "rocket-hideout"
 pokemon_id = "fearow"
 level = 41
 ability = "frisk"
-moves = ["brave-bird", "drill-peck", "roost", "dual-wingbeat"]
+moves = ["agility", "dual-wingbeat", "roost", "drill-peck"]
 nature = "impish"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-rocket-hideout-b3f.party]]
 pokemon_id = "obstagoon"
 level = 43
 ability = "guts"
-moves = ["sucker-punch", "double-edge", "taunt", "counter"]
+moves = ["parting-shot", "take-down", "scary-face", "counter"]
 nature = "impish"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-rocket-hideout-b3f.party]]
 pokemon_id = "runerigus"
 level = 42
 ability = "wandering-spirit"
-moves = ["destiny-bond", "power-split", "guard-split", "earthquake"]
+moves = ["hex", "mean-look", "slam", "curse"]
 nature = "hardy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10445,14 +10445,14 @@ location_id = "rocket-hideout"
 pokemon_id = "machoke"
 level = 42
 ability = "guts"
-moves = ["dynamic-punch", "scary-face", "cross-chop", "bulk-up"]
+moves = ["vital-throw", "wake-up-slap", "dual-chop", "submission"]
 nature = "impish"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-365.party]]
 pokemon_id = "perrserker"
 level = 41
 ability = "tough-claws"
-moves = ["thrash", "metal-sound", "slash", "screech"]
+moves = ["bullet-punch", "swagger", "fury-swipes", "screech"]
 nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10546,14 +10546,14 @@ location_id = "rocket-hideout"
 pokemon_id = "weezing"
 level = 38
 ability = "levitate"
-moves = ["memento", "belch", "destiny-bond", "explosion"]
+moves = ["self-destruct", "haze", "gyro-ball", "sludge-bomb"]
 nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-368.party]]
 pokemon_id = "ninjask"
 level = 38
 ability = "speed-boost"
-moves = ["sonic-slash", "x-scissor", "swords-dance", "first-impression"]
+moves = ["dual-wingbeat", "mind-reader", "pounce", "first-impression"]
 nature = "relaxed"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10565,21 +10565,21 @@ location_id = "pokemon-tower"
 pokemon_id = "golbat"
 level = 42
 ability = "infiltrator"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["poison-fang", "leech-life", "dual-wingbeat", "haze"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-pokemon-tower-7f.party]]
 pokemon_id = "shiftry"
 level = 42
 ability = "wind-rider"
-moves = ["toxic-spikes", "leaf-storm", "nasty-plot", "hurricane"]
+moves = ["fake-out", "leaf-tornado", "hurricane", "nasty-plot"]
 nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-pokemon-tower-7f.party]]
 pokemon_id = "luxray"
 level = 42
 ability = "rivalry"
-moves = ["volt-tackle", "zing-zap", "sucker-punch", "crunch"]
+moves = ["roar", "swagger", "thunder-fang", "crunch"]
 nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10591,14 +10591,14 @@ location_id = "pokemon-tower"
 pokemon_id = "rhydon"
 level = 42
 ability = "lightning-rod"
-moves = ["megahorn", "earthquake", "stone-edge", "take-down"]
+moves = ["rock-blast", "drill-run", "take-down", "stone-edge"]
 nature = "naughty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-370.party]]
 pokemon_id = "hypno"
 level = 43
 ability = "bad-dreams"
-moves = ["dark-void", "future-sight", "swagger", "psychic"]
+moves = ["wake-up-slap", "psych-up", "synchronoise", "psychic"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10610,28 +10610,28 @@ location_id = "pokemon-tower"
 pokemon_id = "seviper"
 level = 43
 ability = "merciless"
-moves = ["hypnosis", "gunk-shot", "wring-out", "coil"]
+moves = ["haze", "swords-dance", "crunch", "belch"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-371.party]]
 pokemon_id = "gumshoos"
 level = 43
 ability = "strong-jaw"
-moves = ["rest", "thrash", "yawn", "hyper-fang"]
+moves = ["take-down", "scary-face", "crunch", "hyper-fang"]
 nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-371.party]]
 pokemon_id = "scolipede"
 level = 43
 ability = "poison-touch"
-moves = ["double-edge", "rock-climb", "venom-drench", "toxic"]
+moves = ["bug-bite", "venoshock", "agility", "steamroller"]
 nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-371.party]]
 pokemon_id = "meowstic-male"
 level = 44
 ability = "feline-prowess"
-moves = ["misty-terrain", "sucker-punch", "imprison", "role-play"]
+moves = ["miracle-eye", "reflect", "psychic", "role-play"]
 nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10643,14 +10643,14 @@ location_id = "silph-co"
 pokemon_id = "marowak"
 level = 46
 ability = "rock-head"
-moves = ["bone-rush", "retaliate", "double-edge", "endeavor"]
+moves = ["false-swipe", "thrash", "fling", "stomping-tantrum"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-2f.party]]
 pokemon_id = "grapploct"
 level = 47
 ability = "limber"
-moves = ["jet-punch", "arm-thrust", "brutal-swing", "topsy-turvy"]
+moves = ["submission", "taunt", "reversal", "superpower"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10662,35 +10662,35 @@ location_id = "silph-co"
 pokemon_id = "golbat"
 level = 46
 ability = "infiltrator"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["leech-life", "dual-wingbeat", "haze", "venoshock"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-374.party]]
 pokemon_id = "purugly"
 level = 46
 ability = "own-tempo"
-moves = ["hone-claws", "attract", "double-edge", "sucker-punch"]
+moves = ["captivate", "body-slam", "sucker-punch", "double-edge"]
 nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-374.party]]
 pokemon_id = "grafaiai"
 level = 46
 ability = "unburden"
-moves = ["sketch", "encore", "double-edge", "gunk-shot"]
+moves = ["taunt", "parting-shot", "substitute", "knock-off"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-374.party]]
 pokemon_id = "stonjourner"
 level = 46
 ability = "rocky-payload"
-moves = ["mega-kick", "stone-edge", "heavy-slam", "wide-guard"]
+moves = ["bulldoze", "stealth-rock", "rock-slide", "body-slam"]
 nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-374.party]]
 pokemon_id = "bruxish"
 level = 47
 ability = "dazzling"
-moves = ["aqua-fang", "wave-crash", "psychic-fangs", "screech"]
+moves = ["aqua-tail", "screech", "psychic-fangs", "wave-crash"]
 nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10702,21 +10702,21 @@ location_id = "silph-co"
 pokemon_id = "cacturne"
 level = 46
 ability = "sand-veil"
-moves = ["sandstorm", "cotton-spore", "lunge", "needle-arm"]
+moves = ["sucker-punch", "pin-missile", "needle-arm", "lunge"]
 nature = "naughty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-3f.party]]
 pokemon_id = "hypno"
 level = 45
 ability = "bad-dreams"
-moves = ["dark-void", "future-sight", "swagger", "psychic"]
+moves = ["psych-up", "synchronoise", "psychic", "swagger"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-3f.party]]
 pokemon_id = "bisharp"
 level = 45
 ability = "defiant"
-moves = ["sucker-punch", "night-slash", "iron-defense", "embargo"]
+moves = ["assurance", "slash", "metal-sound", "embargo"]
 nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10728,14 +10728,14 @@ location_id = "silph-co"
 pokemon_id = "machamp"
 level = 47
 ability = "guts"
-moves = ["close-combat", "dynamic-punch", "scary-face", "cross-chop"]
+moves = ["dual-chop", "submission", "bulk-up", "cross-chop"]
 nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-4f.party]]
 pokemon_id = "weavile"
 level = 46
 ability = "pressure"
-moves = ["dark-pulse", "punishment", "snatch", "night-slash"]
+moves = ["screech", "night-slash", "snatch", "punishment"]
 nature = "sassy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10754,14 +10754,14 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "crobat"
 level = 46
 ability = "sniper"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["leech-life", "dual-wingbeat", "haze", "venoshock"]
 nature = "hardy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-377.party]]
 pokemon_id = "stoutland"
 level = 47
 ability = "intimidate"
-moves = ["play-rough", "giga-impact", "last-resort", "reversal"]
+moves = ["retaliate", "crunch", "roar", "reversal"]
 nature = "docile"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10773,7 +10773,7 @@ location_id = "silph-co"
 pokemon_id = "houndstone"
 level = 47
 ability = "sand-rush"
-moves = ["last-respects", "double-edge", "charm", "body-press"]
+moves = ["helping-hand", "body-press", "charm", "double-edge"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10785,7 +10785,7 @@ location_id = "silph-co"
 pokemon_id = "hypno"
 level = 48
 ability = "insomnia"
-moves = ["dark-void", "future-sight", "swagger", "psychic"]
+moves = ["psych-up", "synchronoise", "psychic", "swagger"]
 nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10797,14 +10797,14 @@ location_id = "silph-co"
 pokemon_id = "conkeldurr"
 level = 47
 ability = "guts"
-moves = ["superpower", "focus-punch", "stone-edge", "hammer-arm"]
+moves = ["rock-slide", "dynamic-punch", "scary-face", "hammer-arm"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-6f.party]]
 pokemon_id = "toxicroak"
 level = 46
 ability = "dry-skin"
-moves = ["close-combat", "belch", "sludge-bomb", "poison-jab"]
+moves = ["mud-bomb", "sucker-punch", "venoshock", "nasty-plot"]
 nature = "serious"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10816,21 +10816,21 @@ location_id = "silph-co"
 pokemon_id = "corviknight"
 level = 49
 ability = "pressure"
-moves = ["iron-defense", "brave-bird", "swagger", "drill-peck"]
+moves = ["taunt", "scary-face", "drill-peck", "swagger"]
 nature = "hardy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-381.party]]
 pokemon_id = "golbat"
 level = 48
 ability = "sniper"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["dual-wingbeat", "haze", "venoshock", "air-slash"]
 nature = "adamant"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-381.party]]
 pokemon_id = "crobat"
 level = 48
 ability = "infiltrator"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["dual-wingbeat", "haze", "venoshock", "air-slash"]
 nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10875,14 +10875,14 @@ location_id = "silph-co"
 pokemon_id = "marowak-alola"
 level = 46
 ability = "rock-head"
-moves = ["bone-rush", "retaliate", "flare-blitz", "endeavor"]
+moves = ["shadow-bone", "thrash", "fling", "stomping-tantrum"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-7f.party]]
 pokemon_id = "gliscor"
 level = 45
 ability = "sand-veil"
-moves = ["toxic-spikes", "spikes", "earthquake", "crabhammer"]
+moves = ["night-slash", "u-turn", "x-scissor", "sky-uppercut"]
 nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10894,14 +10894,14 @@ location_id = "silph-co"
 pokemon_id = "sandslash"
 level = 47
 ability = "sand-veil"
-moves = ["earthquake", "sandstorm", "swords-dance", "gyro-ball"]
+moves = ["slash", "dig", "gyro-ball", "swords-dance"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-384.party]]
 pokemon_id = "donphan"
 level = 48
 ability = "sturdy"
-moves = ["bonemerang", "head-smash", "giga-impact", "earthquake"]
+moves = ["slam", "stomping-tantrum", "scary-face", "earthquake"]
 nature = "jolly"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10913,21 +10913,21 @@ location_id = "silph-co"
 pokemon_id = "perrserker"
 level = 48
 ability = "battle-armor"
-moves = ["thrash", "metal-sound", "slash", "screech"]
+moves = ["fury-swipes", "screech", "slash", "metal-sound"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-385.party]]
 pokemon_id = "golbat"
 level = 48
 ability = "sniper"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["dual-wingbeat", "haze", "venoshock", "air-slash"]
 nature = "naive"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-385.party]]
 pokemon_id = "thievul"
 level = 49
 ability = "run-away"
-moves = ["parting-shot", "foul-play", "mystical-fire", "night-slash"]
+moves = ["night-slash", "dark-pulse", "mystical-fire", "foul-play"]
 nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-385.party]]
@@ -10946,14 +10946,14 @@ location_id = "silph-co"
 pokemon_id = "seviper"
 level = 45
 ability = "merciless"
-moves = ["hypnosis", "gunk-shot", "wring-out", "coil"]
+moves = ["swords-dance", "crunch", "belch", "coil"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-386.party]]
 pokemon_id = "aggron"
 level = 47
 ability = "rock-head"
-moves = ["metal-burst", "heavy-slam", "autotomize", "double-edge"]
+moves = ["metal-sound", "iron-tail", "iron-defense", "double-edge"]
 nature = "rash"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-386.party]]
@@ -10972,21 +10972,21 @@ location_id = "silph-co"
 pokemon_id = "sandaconda"
 level = 47
 ability = "sand-spit"
-moves = ["last-resort", "double-edge", "earthquake", "sand-tomb"]
+moves = ["glare", "dig", "sandstorm", "slam"]
 nature = "rash"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-9f.party]]
 pokemon_id = "liepard"
 level = 46
 ability = "unburden"
-moves = ["play-rough", "nasty-plot", "snatch", "night-slash"]
+moves = ["assurance", "slash", "taunt", "night-slash"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-9f.party]]
 pokemon_id = "machoke"
 level = 46
 ability = "guts"
-moves = ["dynamic-punch", "scary-face", "cross-chop", "bulk-up"]
+moves = ["wake-up-slap", "dual-chop", "submission", "bulk-up"]
 nature = "lax"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -10998,21 +10998,21 @@ location_id = "silph-co"
 pokemon_id = "golbat"
 level = 45
 ability = "infiltrator"
-moves = ["quick-guard", "air-slash", "venoshock", "haze"]
+moves = ["leech-life", "dual-wingbeat", "haze", "venoshock"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-388.party]]
 pokemon_id = "sharpedo"
 level = 47
 ability = "rough-skin"
-moves = ["aqua-fang", "taunt", "skull-bash", "agility"]
+moves = ["ice-fang", "poison-fang", "crunch", "agility"]
 nature = "jolly"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-388.party]]
 pokemon_id = "hypno"
 level = 46
 ability = "insomnia"
-moves = ["dark-void", "future-sight", "swagger", "psychic"]
+moves = ["psych-up", "synchronoise", "psychic", "swagger"]
 nature = "bashful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -11024,7 +11024,7 @@ location_id = "silph-co"
 pokemon_id = "machamp"
 level = 47
 ability = "guts"
-moves = ["close-combat", "dynamic-punch", "scary-face", "cross-chop"]
+moves = ["dual-chop", "submission", "bulk-up", "cross-chop"]
 nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -11036,21 +11036,21 @@ location_id = "silph-co"
 pokemon_id = "copperajah"
 level = 46
 ability = "heavy-metal"
-moves = ["double-iron-bash", "superpower", "high-horsepower", "play-rough"]
+moves = ["iron-defense", "dig", "strength", "iron-head"]
 nature = "gentle"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-11f.party]]
 pokemon_id = "swoobat"
 level = 46
 ability = "unaware"
-moves = ["heat-wave", "endeavor", "calm-mind", "psychic"]
+moves = ["air-slash", "future-sight", "psychic", "calm-mind"]
 nature = "quirky"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-11f.party]]
 pokemon_id = "purugly"
 level = 46
 ability = "thick-fat"
-moves = ["hone-claws", "attract", "double-edge", "sucker-punch"]
+moves = ["captivate", "body-slam", "sucker-punch", "double-edge"]
 nature = "hardy"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-silph-co-11f.party]]
@@ -11064,7 +11064,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "arbok"
 level = 47
 ability = "intimidate"
-moves = ["shed-tail", "gunk-shot", "haze", "belch"]
+moves = ["spit-up", "poison-fang", "coil", "jaw-lock"]
 nature = "calm"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -11083,7 +11083,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 pokemon_id = "ninjask"
 level = 48
 ability = "speed-boost"
-moves = ["sonic-slash", "x-scissor", "swords-dance", "first-impression"]
+moves = ["pounce", "first-impression", "swords-dance", "x-scissor"]
 nature = "modest"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[team-rocket-grunt-391.party]]
@@ -11797,14 +11797,14 @@ location_id = "ss-anne"
 pokemon_id = "growlithe"
 level = 26
 ability = "intimidate"
-moves = ["flare-blitz", "outrage", "heat-wave", "crunch"]
+moves = ["flame-wheel", "reversal", "fire-fang", "take-down"]
 nature = "brave"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[gentleman-thomas.party]]
 pokemon_id = "litleo"
 level = 26
 ability = "rivalry"
-moves = ["overheat", "incinerate", "hyper-voice", "crunch"]
+moves = ["headbutt", "noble-roar", "take-down", "fire-fang"]
 nature = "careful"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -11816,14 +11816,14 @@ location_id = "ss-anne"
 pokemon_id = "mabosstiff"
 level = 26
 ability = "intimidate"
-moves = ["double-edge", "jaw-lock", "reversal", "swagger"]
+moves = ["bite", "roar", "headbutt", "payback"]
 nature = "quiet"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[gentleman-arthur.party]]
 pokemon_id = "zangoose"
 level = 25
 ability = "tough-claws"
-moves = ["close-combat", "swords-dance", "agility", "taunt"]
+moves = ["pursuit", "hone-claws", "slash", "revenge"]
 nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -11835,7 +11835,7 @@ location_id = "vermilion-gym"
 pokemon_id = "electabuzz"
 level = 29
 ability = "static"
-moves = ["thunder", "thunderbolt", "screech", "discharge"]
+moves = ["shock-wave", "thunder-wave", "electro-ball", "light-screen"]
 nature = "timid"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -12351,7 +12351,7 @@ location_id = "pokemon-tower"
 pokemon_id = "haunter"
 level = 35
 ability = "levitate"
-moves = ["nightmare", "hex", "destiny-bond", "dark-pulse"]
+moves = ["night-shade", "confuse-ray", "sucker-punch", "shadow-ball"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12363,7 +12363,7 @@ location_id = "pokemon-tower"
 pokemon_id = "ceruledge"
 level = 39
 ability = "flash-fire"
-moves = ["swords-dance", "bitter-blade", "psycho-cut", "flare-blitz"]
+moves = ["flame-wheel", "incinerate", "lava-plume", "flamethrower"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12375,7 +12375,7 @@ location_id = "pokemon-tower"
 pokemon_id = "banette"
 level = 36
 ability = "insomnia"
-moves = ["double-edge", "poltergeist", "taunt", "grudge"]
+moves = ["hex", "curse", "shadow-ball", "embargo"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12387,7 +12387,7 @@ location_id = "pokemon-tower"
 pokemon_id = "brambleghast"
 level = 36
 ability = "infiltrator"
-moves = ["poltergeist", "power-whip", "pain-split", "curse"]
+moves = ["hex", "mega-drain", "disable", "phantom-force"]
 nature = "lax"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12399,14 +12399,14 @@ location_id = "pokemon-tower"
 pokemon_id = "haunter"
 level = 36
 ability = "levitate"
-moves = ["nightmare", "hex", "destiny-bond", "dark-pulse"]
+moves = ["night-shade", "confuse-ray", "sucker-punch", "shadow-ball"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-laurel.party]]
 pokemon_id = "misdreavus"
 level = 37
 ability = "levitate"
-moves = ["power-gem", "grudge", "perish-song", "shadow-ball"]
+moves = ["hex", "psybeam", "pain-split", "payback"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12418,7 +12418,7 @@ location_id = "pokemon-tower"
 pokemon_id = "dusclops"
 level = 37
 ability = "pressure"
-moves = ["payback", "mean-look", "shadow-ball", "hex"]
+moves = ["pursuit", "will-o-wisp", "confuse-ray", "curse"]
 nature = "naughty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12430,7 +12430,7 @@ location_id = "kanto-route-12"
 pokemon_id = "mimikyu-disguised"
 level = 36
 ability = "disguise"
-moves = ["wood-hammer", "pain-split", "play-rough", "hone-claws"]
+moves = ["feint-attack", "charm", "shadow-sneak", "slash"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12442,7 +12442,7 @@ location_id = "pokemon-tower"
 pokemon_id = "doublade"
 level = 38
 ability = "sharpness"
-moves = ["sacred-sword", "iron-head", "power-trick", "night-slash"]
+moves = ["retaliate", "slash", "iron-defense", "night-slash"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12454,7 +12454,7 @@ location_id = "pokemon-tower"
 pokemon_id = "jellicent"
 level = 37
 ability = "water-absorb"
-moves = ["hydro-pump", "hex", "rain-dance", "brine"]
+moves = ["water-pulse", "ominous-wind", "brine", "rain-dance"]
 nature = "impish"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12466,7 +12466,7 @@ location_id = "pokemon-tower"
 pokemon_id = "golett"
 level = 38
 ability = "iron-fist"
-moves = ["focus-punch", "hammer-arm", "earthquake", "curse"]
+moves = ["mega-punch", "magnitude", "dynamic-punch", "shadow-sneak"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12478,21 +12478,21 @@ location_id = "pokemon-tower"
 pokemon_id = "haunter"
 level = 37
 ability = "levitate"
-moves = ["nightmare", "hex", "destiny-bond", "dark-pulse"]
+moves = ["night-shade", "confuse-ray", "sucker-punch", "shadow-ball"]
 nature = "naive"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-angelica.party]]
 pokemon_id = "lampent"
 level = 39
 ability = "flash-fire"
-moves = ["overheat", "pain-split", "shadow-ball", "curse"]
+moves = ["imprison", "hex", "memento", "inferno"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-angelica.party]]
 pokemon_id = "shedinja"
 level = 37
 ability = "wonder-guard"
-moves = ["phantom-force", "heal-block", "grudge", "pounce"]
+moves = ["confuse-ray", "shadow-ball", "pounce", "grudge"]
 nature = "brave"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12504,7 +12504,7 @@ location_id = "pokemon-tower"
 pokemon_id = "xatu"
 level = 37
 ability = "synchronize"
-moves = ["me-first", "guard-swap", "power-swap", "future-sight"]
+moves = ["ominous-wind", "confuse-ray", "wish", "psychic"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12516,7 +12516,7 @@ location_id = "pokemon-tower"
 pokemon_id = "chimecho"
 level = 39
 ability = "levitate"
-moves = ["forbidden-spell", "heal-pulse", "double-edge", "safeguard"]
+moves = ["extrasensory", "heal-bell", "uproar", "safeguard"]
 nature = "sassy"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12628,14 +12628,14 @@ location_id = "saffron-gym"
 pokemon_id = "dusclops"
 level = 54
 ability = "pressure"
-moves = ["payback", "mean-look", "shadow-ball", "hex"]
+moves = ["curse", "hex", "shadow-ball", "mean-look"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-amanda.party]]
 pokemon_id = "cofagrigus"
 level = 55
 ability = "mummy"
-moves = ["destiny-bond", "mean-look", "grudge", "shadow-ball"]
+moves = ["guard-split", "shadow-ball", "grudge", "mean-look"]
 nature = "timid"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12659,21 +12659,21 @@ location_id = "saffron-gym"
 pokemon_id = "gengar"
 level = 55
 ability = "levitate"
-moves = ["nightmare", "hex", "destiny-bond", "dark-pulse"]
+moves = ["dream-eater", "dark-pulse", "destiny-bond", "hex"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-tasha.party]]
 pokemon_id = "xatu"
 level = 54
 ability = "early-bird"
-moves = ["me-first", "guard-swap", "power-swap", "future-sight"]
+moves = ["psycho-shift", "future-sight", "power-swap", "guard-swap"]
 nature = "adamant"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[channeler-tasha.party]]
 pokemon_id = "froslass"
 level = 53
 ability = "ice-body"
-moves = ["freeze-dry", "snowscape", "blizzard", "frost-breath"]
+moves = ["captivate", "bitter-malice", "frost-breath", "blizzard"]
 nature = "quirky"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12685,14 +12685,14 @@ location_id = "kanto-route-9"
 pokemon_id = "machop"
 level = 30
 ability = "guts"
-moves = ["dynamic-punch", "scary-face", "cross-chop", "bulk-up"]
+moves = ["revenge", "knock-off", "vital-throw", "wake-up-slap"]
 nature = "calm"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[hiker-jeremy.party]]
 pokemon_id = "stunfisk"
 level = 30
 ability = "static"
-moves = ["earth-power", "thunderbolt", "muddy-water", "bounce"]
+moves = ["camouflage", "mud-bomb", "discharge", "endure"]
 nature = "hasty"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -12795,7 +12795,7 @@ location_id = "kanto-route-13"
 pokemon_id = "weepinbell"
 level = 56
 ability = "chlorophyll"
-moves = ["wring-out", "slam", "poison-jab", "razor-leaf"]
+moves = ["gastro-acid", "razor-leaf", "poison-jab", "slam"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-valerie.party]]
@@ -12814,7 +12814,7 @@ location_id = "kanto-route-13"
 pokemon_id = "nidorina"
 level = 57
 ability = "poison-touch"
-moves = ["poison-fang", "captivate", "crunch", "flatter"]
+moves = ["toxic-spikes", "flatter", "crunch", "captivate"]
 nature = "quirky"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-gwen.party]]
@@ -12873,14 +12873,14 @@ location_id = "kanto-route-25"
 pokemon_id = "farfetchd-galar"
 level = 18
 ability = "steadfast"
-moves = ["brave-bird", "final-gambit", "leaf-blade", "slam"]
+moves = ["peck", "leer", "fury-cutter", "rock-smash"]
 nature = "impish"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[camper-flint.party]]
 pokemon_id = "skwovet"
 level = 20
 ability = "cheek-pouch"
-moves = ["belch", "super-fang", "counter", "rest"]
+moves = ["swallow", "spit-up", "tail-slap", "body-slam"]
 nature = "quiet"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -12911,7 +12911,7 @@ location_id = "kanto-sea-route-20"
 pokemon_id = "tentacruel"
 level = 62
 ability = "clear-body"
-moves = ["hydro-pump", "sludge-wave", "hex", "screech"]
+moves = ["hex", "sludge-wave", "hydro-pump", "wring-out"]
 nature = "adamant"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-irene.party]]
@@ -12925,7 +12925,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "dewgong"
 level = 63
 ability = "thick-fat"
-moves = ["snowscape", "safeguard", "aqua-tail", "dive"]
+moves = ["take-down", "dive", "aqua-tail", "safeguard"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -12937,21 +12937,21 @@ location_id = "rock-tunnel"
 pokemon_id = "zorua"
 level = 34
 ability = "illusion"
-moves = ["night-daze", "imprison", "nasty-plot", "punishment"]
+moves = ["scary-face", "taunt", "foul-play", "torment"]
 nature = "mild"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-dana.party]]
 pokemon_id = "clobbopus"
 level = 35
 ability = "limber"
-moves = ["brutal-swing", "superpower", "reversal", "taunt"]
+moves = ["low-sweep", "bulk-up", "submission", "taunt"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-dana.party]]
 pokemon_id = "golduck"
 level = 35
 ability = "swift-swim"
-moves = ["wonder-room", "hydro-pump", "nasty-plot", "psych-up"]
+moves = ["zen-headbutt", "aqua-tail", "soak", "psychic"]
 nature = "adamant"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -12963,28 +12963,28 @@ location_id = "rock-tunnel"
 pokemon_id = "gloom"
 level = 33
 ability = "chlorophyll"
-moves = ["apple-acid", "strength-sap", "petal-dance", "grassy-terrain"]
+moves = ["sleep-powder", "mega-drain", "sludge", "moonlight"]
 nature = "quiet"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-ariana.party]]
 pokemon_id = "chatot"
 level = 33
 ability = "punk-rock"
-moves = ["boomburst", "feather-dance", "synchronoise", "hyper-voice"]
+moves = ["round", "taunt", "chatter", "mimic"]
 nature = "timid"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-ariana.party]]
 pokemon_id = "luxio"
 level = 31
 ability = "rivalry"
-moves = ["wild-charge", "discharge", "scary-face", "crunch"]
+moves = ["bite", "spark", "roar", "swagger"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-ariana.party]]
 pokemon_id = "roselia"
 level = 35
 ability = "natural-cure"
-moves = ["leaf-storm", "petal-dance", "synthesis", "aromatherapy"]
+moves = ["giga-drain", "toxic-spikes", "sleep-powder", "ingrain"]
 nature = "brave"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -12996,14 +12996,14 @@ location_id = "rock-tunnel"
 pokemon_id = "doduo"
 level = 34
 ability = "run-away"
-moves = ["thrash", "endeavor", "drill-peck", "jump-kick"]
+moves = ["pluck", "double-hit", "agility", "uproar"]
 nature = "calm"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-leah.party]]
 pokemon_id = "poliwhirl"
 level = 35
 ability = "water-absorb"
-moves = ["mud-bomb", "hydro-pump", "wake-up-slap", "belly-drum"]
+moves = ["rain-dance", "body-slam", "bubble-beam", "mud-shot"]
 nature = "relaxed"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -13047,21 +13047,21 @@ location_id = "kanto-route-15"
 pokemon_id = "weepinbell"
 level = 57
 ability = "chlorophyll"
-moves = ["wring-out", "slam", "poison-jab", "razor-leaf"]
+moves = ["gastro-acid", "razor-leaf", "poison-jab", "slam"]
 nature = "serious"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-yazmin.party]]
 pokemon_id = "leavanny"
 level = 57
 ability = "swarm"
-moves = ["victory-dance", "sacred-sword", "leaf-storm", "swords-dance"]
+moves = ["entrainment", "swords-dance", "leaf-storm", "sacred-sword"]
 nature = "hardy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-yazmin.party]]
 pokemon_id = "alcremie"
 level = 58
 ability = "sweet-veil"
-moves = ["moonblast", "entrainment", "misty-terrain", "recover"]
+moves = ["dazzling-gleam", "recover", "misty-terrain", "entrainment"]
 nature = "calm"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -13080,14 +13080,14 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 pokemon_id = "flapple"
 level = 58
 ability = "ripen"
-moves = ["dragon-energy", "scale-shot", "outrage", "dragon-dance"]
+moves = ["fly", "dragon-rush", "dragon-dance", "outrage"]
 nature = "naughty"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-kindra.party]]
 pokemon_id = "venomoth"
 level = 56
 ability = "shield-dust"
-moves = ["quiver-dance", "psychic", "poison-fang", "zen-headbutt"]
+moves = ["leech-life", "zen-headbutt", "poison-fang", "psychic"]
 nature = "naive"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -13099,7 +13099,7 @@ location_id = "kanto-route-15"
 pokemon_id = "raichu"
 level = 57
 ability = "static"
-moves = ["zippy-zap", "extreme-speed", "thunderbolt", "quick-attack"]
+moves = ["tail-whip", "quick-attack", "thunderbolt", "extreme-speed"]
 nature = "docile"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[picnicker-becky.party]]
@@ -13159,14 +13159,14 @@ location_id = "ss-anne"
 pokemon_id = "ponyta"
 level = 27
 ability = "run-away"
-moves = ["flare-blitz", "bounce", "fire-blast", "agility"]
+moves = ["low-kick", "will-o-wisp", "flame-charge", "fire-spin"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[gentleman-lamar.party]]
 pokemon_id = "herdier"
 level = 26
 ability = "sand-rush"
-moves = ["play-rough", "giga-impact", "last-resort", "reversal"]
+moves = ["take-down", "work-up", "retaliate", "crunch"]
 nature = "hasty"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -13178,7 +13178,7 @@ location_id = "kanto-route-8"
 pokemon_id = "swinub"
 level = 36
 ability = "oblivious"
-moves = ["amnesia", "icicle-crash", "flail", "earthquake"]
+moves = ["icy-wind", "ice-fang", "take-down", "mist"]
 nature = "modest"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[twins-eli-anne.party]]
@@ -13220,14 +13220,14 @@ location_id = "kanto-route-12"
 pokemon_id = "toxtricity-amped"
 level = 38
 ability = "punk-rock"
-moves = ["shift-gear", "boomburst", "overdrive", "poison-jab"]
+moves = ["screech", "swagger", "toxic", "discharge"]
 nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[young-couple-gia-jes.party]]
 pokemon_id = "toxtricity-low-key"
 level = 38
 ability = "minus"
-moves = ["magnetic-flux", "boomburst", "overdrive", "poison-jab"]
+moves = ["screech", "swagger", "toxic", "discharge"]
 nature = "bold"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -13239,14 +13239,14 @@ location_id = "kanto-route-14"
 pokemon_id = "cinderace"
 level = 56
 ability = "blaze"
-moves = ["court-change", "double-edge", "bounce", "counter"]
+moves = ["headbutt", "counter", "bounce", "double-edge"]
 nature = "sassy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 [[twins-kiri-jan.party]]
 pokemon_id = "inteleon"
 level = 56
 ability = "torrent"
-moves = ["hydro-pump", "rain-dance", "soak", "liquidation"]
+moves = ["u-turn", "liquidation", "soak", "rain-dance"]
 nature = "hardy"
 ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 
@@ -13281,14 +13281,14 @@ location_id = "kanto-route-16"
 pokemon_id = "rapidash"
 level = 40
 ability = "reckless"
-moves = ["jump-kick", "flare-blitz", "bounce", "fire-blast"]
+moves = ["fire-spin", "take-down", "inferno", "agility"]
 nature = "mild"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 [[young-couple-lea-jed.party]]
 pokemon_id = "ninetales"
 level = 40
 ability = "flash-fire"
-moves = ["healing-wish", "safeguard", "confuse-ray", "quick-attack"]
+moves = ["flamethrower", "quick-attack", "confuse-ray", "safeguard"]
 nature = "modest"
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 
@@ -13326,7 +13326,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 pokemon_id = "sharpedo"
 level = 65
 ability = "rough-skin"
-moves = ["aqua-fang", "taunt", "skull-bash", "agility"]
+moves = ["crunch", "agility", "skull-bash", "taunt"]
 nature = "lonely"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
@@ -13582,7 +13582,7 @@ ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 pokemon_id = "surskit"
 level = 7
 ability = "swift-swim"
-moves = ["sticky-web", "aqua-jet", "haze", "mist"]
+moves = ["bubble", "signal-beam", "quick-attack"]
 nature = "gentle"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 
@@ -13594,7 +13594,7 @@ location_id = "viridian-forest"
 pokemon_id = "rellor"
 level = 8
 ability = "shed-skin"
-moves = ["lunge", "dig", "take-down", "leech-life"]
+moves = ["confusion", "defense-curl", "sand-attack", "struggle-bug"]
 nature = "relaxed"
 ivs = { hp = 1, attack = 1, defense = 1, sp_atk = 1, sp_def = 1, speed = 1 }
 [[bug-catcher-charlie.party]]
@@ -13672,14 +13672,14 @@ location_id = "kanto-route-8"
 pokemon_id = "muk"
 level = 35
 ability = "regenerator"
-moves = ["memento", "belch", "acid-armor", "gunk-shot"]
+moves = ["mud-bomb", "fling", "sludge-bomb", "poison-fang"]
 nature = "serious"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 [[biker-jaren.party]]
 pokemon_id = "garbodor"
 level = 35
 ability = "weak-armor"
-moves = ["explosion", "gunk-shot", "belch", "amnesia"]
+moves = ["swallow", "body-slam", "sludge-bomb", "clear-smog"]
 nature = "bold"
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 

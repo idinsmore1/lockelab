@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   AlertTriangle,
   ChevronDown,
@@ -301,7 +301,7 @@ function renderAutoSyncToggle(props: SaveMonitorBarProps): ReactNode {
   );
 }
 
-export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
+export const SaveMonitorPill = memo(function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
   const { linkedFileName, onOpenSaveImport, onOpenManualImport } = props;
   const display = resolveDisplayState(props.status, props.statusDetail, linkedFileName);
   const status = display.status;
@@ -454,7 +454,7 @@ export function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
       )}
     </div>
   );
-}
+});
 
 export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
   const {

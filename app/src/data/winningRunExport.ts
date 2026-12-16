@@ -1,5 +1,5 @@
 import {
-  formatTrainerDisplayName, getBadgesEarned, getDisplayedBossEntries, getLocationDisplayName, type DerivedDexIndex,
+  formatTrainerDisplayName, getBadgesEarned, getDisplayedBossEntries, getLocationDisplayName, getTotalBadges, type DerivedDexIndex,
 } from "./dex";
 import { normalizeSlug } from "./format";
 import { normalizePartyOrder } from "../state/runStore";
@@ -304,7 +304,7 @@ export function buildRunSummaryExport(
       ...(notesText ? { notes: notesText } : {}),
       summary: {
         badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
-        totalBadges: dexIndex.gymLeaders.length || 8,
+        totalBadges: getTotalBadges(dexIndex),
         bossesBeaten,
         totalBosses: displayedBosses.length,
         encountersCaught,

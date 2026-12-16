@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -338,16 +339,18 @@ export interface TabProviderProps {
 }
 
 export interface OpenTabOptions { newTab?: boolean }
+export interface ActivateTabOptions { history?: "push" | "replace" }
 
 export interface TabStoreContextValue {
   tabs: TabDescriptor[];
   activeTab: TabDescriptor;
   activeTabId: string;
   openTab: (kind: TabKind, slug: string, label: string, options?: OpenTabOptions) => void;
-  activateTab: (tabId: string) => void;
+  activateTab: (tabId: string, options?: ActivateTabOptions) => void;
   closeTab: (tabId: string) => void;
   closeClosableTabs: (keepTabId?: string) => void;
   openRunTab: () => void;
+  subscribePopTab: (listener: () => void) => () => void;
 }
 
 const TabStoreContext = createContext<TabStoreContextValue | null>(null);
@@ -382,6 +385,25 @@ export function TabProvider({
   const { newTabModifierHeldRef, longPressNewTabRef } = useNewTabGesture();
   const initialHashRef = useRef(typeof window !== "undefined" ? window.location.hash : "");
   const firstHashPairRef = useRef<string | null>(null);
+  const popListenersRef = useRef(new Set<() => void>());
+  const lastSavedRef = useRef<{ runId: string; workspace: TabWorkspaceState } | null>(null);
+  const pendingSaveRef = useRef<{ runId: string; workspace: TabWorkspaceState } | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+
+  const flushPendingTabSave = useCallback(() => {
+    if (saveTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const pending = pendingSaveRef.current;
+    if (!pending) return;
+    pendingSaveRef.current = null;
+    lastSavedRef.current = pending;
+    saveJson(`${TAB_STORAGE_PREFIX}${pending.runId}`, {
+      tabs: pending.workspace.tabs,
+      activeTabId: pending.workspace.activeTabId,
+    });
+  }, []);
 
   useEffect(() => {
     const shouldPin = pinHofRef.current;
@@ -425,14 +447,44 @@ export function TabProvider({
   }, [pinHallOfFame, hallOfFameLabel, runId, gameId]);
 
   useEffect(() => {
-    if (internalState.ownerRunId) {
-      const { tabs, activeTabId } = internalState.workspace;
-      saveJson(`${TAB_STORAGE_PREFIX}${internalState.ownerRunId}`, { tabs, activeTabId });
+    if (!internalState.ownerRunId) return;
+    if (pendingSaveRef.current && pendingSaveRef.current.runId !== internalState.ownerRunId) {
+      flushPendingTabSave();
     }
-  }, [internalState]);
+    const prevSaved = lastSavedRef.current;
+    if (
+      prevSaved &&
+      prevSaved.runId === internalState.ownerRunId &&
+      areWorkspacesEqual(prevSaved.workspace, internalState.workspace)
+    ) {
+      return;
+    }
+    pendingSaveRef.current = {
+      runId: internalState.ownerRunId,
+      workspace: internalState.workspace,
+    };
+    if (typeof window === "undefined") {
+      flushPendingTabSave();
+      return;
+    }
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(flushPendingTabSave, 180);
+  }, [internalState, flushPendingTabSave]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return flushPendingTabSave;
+    window.addEventListener("pagehide", flushPendingTabSave);
+    return () => {
+      window.removeEventListener("pagehide", flushPendingTabSave);
+      flushPendingTabSave();
+    };
+  }, [flushPendingTabSave]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const notifyPopListeners = (): void => {
+      for (const listener of popListenersRef.current) listener();
+    };
     const handlePopState = (event: PopStateEvent): void => {
       if (consumeSuppressedOverlayPop() || isOverlayHistoryState(event.state)) return;
       const es = event.state;
@@ -440,9 +492,13 @@ export function TabProvider({
         if ((gameId && es.gameId !== gameId) || (runId && es.runId && es.runId !== runId)) return;
         const pinned = PINNED_BY_KIND[es.tab.kind];
         if (pinned) {
-          if (es.tab.kind !== "hallOfFame" || pinHofRef.current) dispatch({ type: "ACTIVATE_TAB", tabId: pinned.id });
+          if (es.tab.kind !== "hallOfFame" || pinHofRef.current) {
+            dispatch({ type: "ACTIVATE_TAB", tabId: pinned.id });
+            notifyPopListeners();
+          }
         } else {
           dispatch({ type: "OPEN_TAB", tab: es.tab, replaceActive: true });
+          notifyPopListeners();
         }
         return;
       }
@@ -450,7 +506,10 @@ export function TabProvider({
       const decoded = decodeTabHash(window.location.hash);
       if (decoded?.gameId !== gameId) return;
       const routeAction = actionFromRoute(decoded.kind, decoded.slug, pinHofRef.current, resolveLabelRef.current, true, workspaceRef.current);
-      if (routeAction) dispatch(routeAction);
+      if (routeAction) {
+        dispatch(routeAction);
+        notifyPopListeners();
+      }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -465,11 +524,11 @@ export function TabProvider({
       dispatch(action);
       return [current, next];
     };
-    const activateTab = (tabId: string): void => {
+    const activateTab = (tabId: string, options?: ActivateTabOptions): void => {
       const current = workspaceRef.current;
       const target = current.tabs.find((t) => t.id === tabId);
       if (target && current.activeTabId !== tabId && commit({ type: "ACTIVATE_TAB", tabId })) {
-        syncTabHistory("push", target, runId, gameId);
+        syncTabHistory(options?.history ?? "push", target, runId, gameId);
       }
     };
     return {
@@ -504,6 +563,12 @@ export function TabProvider({
         }
       },
       openRunTab: () => activateTab(ENCOUNTERS_TAB.id),
+      subscribePopTab: (listener: () => void): (() => void) => {
+        popListenersRef.current.add(listener);
+        return () => {
+          popListenersRef.current.delete(listener);
+        };
+      },
     };
   }, [runId, gameId, longPressNewTabRef, newTabModifierHeldRef]);
 

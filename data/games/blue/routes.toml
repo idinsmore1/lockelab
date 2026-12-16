@@ -18,6 +18,11 @@ nearby = [
   { location_id = "kanto-route-1", direction = "North" },
   { location_id = "kanto-sea-route-21", direction = "South" },
 ]
+trainer_ids = [
+  "rival-0-charmander-oaks-lab",
+  "rival-0-squirtle-oaks-lab",
+  "rival-0-bulbasaur-oaks-lab",
+]
 
 [kanto-route-1]
 story_order = 3
@@ -53,6 +58,11 @@ nearby = [
   { location_id = "viridian-forest", direction = "North" },
   { location_id = "pewter-city", direction = "North" },
   { location_id = "digletts-cave", direction = "East" },
+]
+
+[kanto-route-2.encounters_add]
+trade = [
+  { pokemon_id = "mr-mime", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-abra"] },
 ]
 
 [viridian-forest]
@@ -141,6 +151,11 @@ trainer_ids = [
   "rocket-cerulean-city",
 ]
 
+[cerulean-city.encounters_add]
+trade = [
+  { pokemon_id = "jynx", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-poliwhirl"] },
+]
+
 [kanto-route-24]
 story_order = 13
 nearby = [
@@ -182,6 +197,11 @@ nearby = [
   { location_id = "kanto-route-6", direction = "South" },
 ]
 
+[kanto-route-5.encounters_add]
+trade = [
+  { pokemon_id = "nidoran-f", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-nidoran-m"] },
+]
+
 [kanto-route-6]
 story_order = 16
 nearby = [
@@ -205,6 +225,11 @@ nearby = [
   { location_id = "kanto-route-11", direction = "East" },
 ]
 
+[vermilion-city.encounters_add]
+trade = [
+  { pokemon_id = "farfetchd", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-spearow"] },
+]
+
 [kanto-route-11]
 story_order = 18
 nearby = [
@@ -221,7 +246,13 @@ trainer_ids = [
   "engineer-1-r11",
   "youngster-4-r11",
   "gambler-3-r11",
+  "gambler-4-r11",
   "engineer-2-r11",
+]
+
+[kanto-route-11.encounters_add]
+trade = [
+  { pokemon_id = "nidorina", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-nidorino"] },
 ]
 
 [digletts-cave]
@@ -243,6 +274,7 @@ trainer_ids = [
   "jr-trainer-2-r9",
   "bug-catcher-1-r9",
   "hiker-2-r9",
+  "hiker-3-r9",
   "bug-catcher-2-r9",
   "jr-trainer-3-r9",
   "jr-trainer-4-r9",
@@ -358,6 +390,45 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
+[[celadon-city.areas]]
+id = "main"
+name = "Main"
+
+[celadon-city.areas.encounters]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 5, rate = 100 },
+]
+good-rod = [
+  { pokemon_id = "goldeen", min_level = 10, max_level = 10, rate = 50 },
+  { pokemon_id = "poliwag", min_level = 10, max_level = 10, rate = 50 },
+]
+super-rod = [
+  { pokemon_id = "poliwhirl", min_level = 23, max_level = 23, rate = 50 },
+  { pokemon_id = "slowpoke", min_level = 15, max_level = 15, rate = 50 },
+]
+
+[[celadon-city.areas]]
+id = "celadon-mansion"
+name = "Celadon Mansion rooftop"
+
+[celadon-city.areas.encounters]
+gift = [
+  { pokemon_id = "eevee", min_level = 25, max_level = 25, rate = 100 },
+]
+
+[[celadon-city.areas]]
+id = "game-corner"
+name = "Game Corner"
+
+[celadon-city.areas.encounters]
+gift = [
+  { pokemon_id = "abra", min_level = 6, max_level = 6, rate = 100 },
+  { pokemon_id = "clefairy", min_level = 12, max_level = 12, rate = 100 },
+  { pokemon_id = "nidorino", min_level = 17, max_level = 17, rate = 100 },
+  { pokemon_id = "pinsir", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "dratini", min_level = 24, max_level = 24, rate = 100 },
+  { pokemon_id = "porygon", min_level = 18, max_level = 18, rate = 100 },
+]
 
 [saffron-city]
 story_order = 28
@@ -398,6 +469,8 @@ trainer_ids = [
   "cue-ball-3-r17",
   "cue-ball-4-r17",
   "biker-4-r17",
+  "cue-ball-5-r17",
+  "biker-5-r17",
 ]
 
 [kanto-route-18]
@@ -410,6 +483,11 @@ trainer_ids = [
   "bird-keeper-1-r18",
   "bird-keeper-2-r18",
   "bird-keeper-3-r18",
+]
+
+[kanto-route-18.encounters_add]
+trade = [
+  { pokemon_id = "lickitung", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-slowbro"] },
 ]
 
 [kanto-route-12]
@@ -436,6 +514,7 @@ nearby = [
   { location_id = "kanto-route-14", direction = "West" },
 ]
 trainer_ids = [
+  "jr-trainer-1-r13",
   "bird-keeper-1-r13",
   "jr-trainer-2-r13",
   "beauty-1-r13",
@@ -559,6 +638,13 @@ nearby = [
   { location_id = "pokemon-mansion", direction = "West" },
 ]
 
+[cinnabar-island.encounters_add]
+trade = [
+  { pokemon_id = "electrode", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-raichu"] },
+  { pokemon_id = "tangela", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-venonat"] },
+  { pokemon_id = "seel", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-ponyta"] },
+]
+
 [pokemon-mansion]
 story_order = 43
 nearby = [
@@ -588,6 +674,7 @@ trainer_ids = [
   "swimmer-2-r21",
   "swimmer-3-r21",
   "swimmer-4-r21",
+  "fisherman-4-r21",
 ]
 
 [kanto-route-23]
@@ -610,7 +697,6 @@ trainer_ids = [
   "juggler-1-vr-2f",
   "tamer-1-vr-2f",
   "juggler-2-vr-2f",
-  "cooltrainer-3-vr-2f",
   "cooltrainer-3-vr-3f",
   "pokemaniac-1-vr-2f",
   "cooltrainer-4-vr-3f",
@@ -632,12 +718,13 @@ trainer_ids = [
   "elite-four-bruno",
   "elite-four-agatha",
   "elite-four-lance",
-  "champion-blue",
-  "rival-champ-charmander-e4",
-  "rival-champ-squirtle-e4",
+  "champion-blue-bulbasaur",
+  "champion-blue-charmander",
+  "champion-blue-squirtle",
 ]
 
 [cerulean-cave]
+story_order = 48
 nearby = [
   { location_id = "cerulean-city", direction = "South" },
 ]
@@ -698,6 +785,7 @@ trainer_ids = [
   "scientist-3-silph-co-3f",
   "rocket-4-siph-co-4f",
   "rocket-5-siph-co-4f",
+  "scientist-4-silph-co-4f",
   "scientist-4-silph-co-5f",
   "rocket-6-siph-co-5f",
   "juggler-1-silph-co-5f",
@@ -708,7 +796,9 @@ trainer_ids = [
   "rocket-10-siph-co-7f",
   "rocket-11-siph-co-7f",
   "rocket-12-siph-co-7f",
+  "scientist-silph-co-7f",
   "scientist-6-silph-co-7f",
+  "rocket-silph-co-8f",
   "rocket-13-siph-co-9f",
   "rocket-14-siph-co-9f",
   "scientist-7-silph-co-9f",
@@ -827,6 +917,7 @@ trainer_ids = [
   "black-belt-2-fighting-dojo",
   "black-belt-3-fighting-dojo",
   "black-belt-4-fighting-dojo",
+  "black-belt-5-fighting-dojo",
 ]
 
 [kanto-route-22-rematch]

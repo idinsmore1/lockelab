@@ -30,7 +30,10 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
         if isinstance(ov, dict) and ov.get("_delete") is True:
             res.pop(k, None)
         elif isinstance(ov, dict):
-            res[k] = deep_merge(bv if isinstance(bv := base.get(k), dict) else {}, ov)
+            merged_sub = deep_merge(bv if isinstance(bv := base.get(k), dict) else {}, ov)
+            if ("encounters" in ov or "areas" in ov) and "encounters_add" not in ov:
+                merged_sub.pop("encounters_add", None)
+            res[k] = merged_sub
         elif (
             k in ADDITIVE_LEARNSET_FIELDS
             and isinstance(bv := base.get(k), list) and isinstance(ov, list)

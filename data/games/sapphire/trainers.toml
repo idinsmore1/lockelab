@@ -1,99 +1,3 @@
-[aqua-admin-matt-hideout]
-name = "Matt (Hideout)"
-trainer_class = "Aqua Admin"
-
-[[aqua-admin-matt-hideout.party]]
-pokemon_id = "carvanha"
-level = 32
-ability = "rough-skin"
-nature = "timid"
-moves = ["scary-face", "crunch", "screech", "take-down"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-matt-hideout.party]]
-pokemon_id = "mightyena"
-level = 32
-ability = "intimidate"
-nature = "naughty"
-moves = ["odor-sleuth", "roar", "swagger", "scary-face"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-matt-hideout.party]]
-pokemon_id = "sharpedo"
-level = 32
-ability = "rough-skin"
-nature = "hasty"
-moves = ["focus-energy", "scary-face", "crunch", "screech"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[aqua-admin-matt-mt-chimney]
-name = "Matt (Mt Chimney)"
-trainer_class = "Aqua Admin"
-
-[[aqua-admin-matt-mt-chimney.party]]
-pokemon_id = "carvanha"
-level = 20
-ability = "rough-skin"
-nature = "timid"
-moves = ["bite", "rage", "focus-energy", "scary-face"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-matt-mt-chimney.party]]
-pokemon_id = "poochyena"
-level = 20
-ability = "run-away"
-nature = "naughty"
-moves = ["howl", "sand-attack", "bite", "odor-sleuth"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-matt-mt-chimney.party]]
-pokemon_id = "carvanha"
-level = 20
-ability = "rough-skin"
-nature = "adamant"
-moves = ["bite", "rage", "focus-energy", "scary-face"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[aqua-admin-shelly-seafloor-cavern]
-name = "Shelly (Seafloor Cavern)"
-trainer_class = "Aqua Admin"
-
-[[aqua-admin-shelly-seafloor-cavern.party]]
-pokemon_id = "sharpedo"
-level = 38
-ability = "rough-skin"
-nature = "gentle"
-moves = ["crunch", "screech", "slash", "taunt"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-shelly-seafloor-cavern.party]]
-pokemon_id = "mightyena"
-level = 38
-ability = "intimidate"
-nature = "lax"
-moves = ["roar", "swagger", "scary-face", "take-down"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[aqua-admin-shelly-weather-institute]
-name = "Shelly (Weather Institute)"
-trainer_class = "Aqua Admin"
-
-[[aqua-admin-shelly-weather-institute.party]]
-pokemon_id = "carvanha"
-level = 28
-ability = "rough-skin"
-nature = "jolly"
-moves = ["focus-energy", "scary-face", "crunch", "screech"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[aqua-admin-shelly-weather-institute.party]]
-pokemon_id = "mightyena"
-level = 28
-ability = "intimidate"
-nature = "lonely"
-moves = ["bite", "odor-sleuth", "roar", "swagger"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
 [aqua-grunt-1-hideout]
 name = "Aqua Grunt 1 (Hideout)"
 trainer_class = "Aqua Grunt"
@@ -5312,7 +5216,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[swimmer-f-linda.party]]
 pokemon_id = "seadra"
 level = 34
-ability = "swift-swim"
+ability = "poison-point"
 nature = "hasty"
 moves = ["smokescreen", "leer", "water-gun", "twister"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }

@@ -177,3 +177,9 @@ attack = 110
 [cryogonal.base_stats]
 hp = 70
 defense = 30
+
+# In Pokémon Black and White (before B2W2), Blue-Striped Basculin shared Red-Striped Basculin's
+# ability slots (Reckless / Adaptability / Mold Breaker) due to a BW1 game bug; only the
+# Driftveil City in-game trade in Pokémon White has Rock Head.
+[basculin-blue-striped]
+abilities = ["reckless", "adaptability", "mold-breaker"]

@@ -27,6 +27,9 @@ trainer_ids = [
   "rival-hau-1-litten",
   "rival-hau-1-popplio",
   "rival-hau-1-rowlet",
+  "rival-hau-2-litten",
+  "rival-hau-2-popplio",
+  "rival-hau-2-rowlet",
 ]
 
 [iki-town-grand-trial]
@@ -64,9 +67,7 @@ trainer_ids = [
   "captain-ilima-litten",
   "captain-ilima-popplio",
   "captain-ilima-rowlet",
-  "rival-hau-2-litten",
-  "rival-hau-2-popplio",
-  "rival-hau-2-rowlet",
+  "guzma-4-hauoli-city-post-game",
 ]
 
 [trainers-school]
@@ -143,7 +144,6 @@ story_order = 8
 nearby = [{ location_id = "alola-route-2", direction = "South" }]
 trainer_ids = [
   "grunt-verdant-cavern",
-  "totem-ilimas-trial",
   "totem-raticate-alola",
 ]
 
@@ -160,6 +160,9 @@ trainer_ids = [
   "rising-star-tatiana",
   "rising-star-joshua",
   "ace-trainer-makana",
+  "rival-hau-3-litten",
+  "rival-hau-3-popplio",
+  "rival-hau-3-rowlet",
 ]
 
 [melemele-meadow]
@@ -193,8 +196,6 @@ nearby = [
   { location_id = "alola-route-1", direction = "North" },
   { location_id = "hauoli-city", direction = "North" },
 ]
-
-# --- Akala Island ---
 trainer_ids = [
   "swimmer-jade",
   "swimmer-kalani",
@@ -202,6 +203,8 @@ trainer_ids = [
   "swimmer-portia",
   "swimmer-shelby",
 ]
+
+# --- Akala Island ---
 
 [heahea-city]
 name = "Heahea City"
@@ -212,7 +215,6 @@ nearby = [
   { location_id = "hano-beach", direction = "East" },
 ]
 trainer_ids = [
-  "dexio-1-heahea-city",
   "sina-1-heahea-city",
 ]
 
@@ -237,9 +239,9 @@ nearby = [
   { location_id = "alola-route-6", direction = "South" },
 ]
 trainer_ids = [
-  "rival-hau-3-litten",
-  "rival-hau-3-popplio",
-  "rival-hau-3-rowlet",
+  "rival-hau-4-litten",
+  "rival-hau-4-popplio",
+  "rival-hau-4-rowlet",
 ]
 
 [paniola-ranch]
@@ -311,9 +313,6 @@ nearby = [
   { location_id = "alola-route-6", direction = "North" },
   { location_id = "alola-route-7", direction = "East" },
 ]
-trainer_ids = [
-  "captain-kiawe",
-]
 
 [alola-route-7]
 story_order = 23
@@ -335,14 +334,17 @@ nearby = [{ location_id = "alola-route-7", direction = "South" }]
 trainer_ids = [
   "sightseer-mariah",
   "hiker-david",
-  "totem-kiawes-trial",
   "ace-trainer-jim",
   "hiker-calhoun",
   "totem-salazzle",
 ]
 
-[alola-route-8]
+[poke-pelago]
+name = "Poké Pelago"
 story_order = 25
+
+[alola-route-8]
+story_order = 26
 nearby = [
   { location_id = "alola-route-7", direction = "South" },
   { location_id = "alola-route-5", direction = "West" },
@@ -359,19 +361,19 @@ trainer_ids = [
   "ace-trainer-eileen",
   "karate-family-samuel-and-guy",
   "swimmer-yasu",
+  "pokemon-trainer-anabel",
 ]
 
 [lush-jungle]
-story_order = 26
+story_order = 27
 nearby = [{ location_id = "alola-route-8", direction = "North" }]
 trainer_ids = [
-  "totem-mallows-trial",
   "captain-mallow",
   "totem-lurantis",
 ]
 
 [digletts-tunnel]
-story_order = 27
+story_order = 28
 nearby = [
   { location_id = "alola-route-8", direction = "West" },
   { location_id = "alola-route-9", direction = "East" },
@@ -385,7 +387,7 @@ trainer_ids = [
 ]
 
 [alola-route-9]
-story_order = 28
+story_order = 29
 nearby = [
   { location_id = "digletts-tunnel", direction = "West" },
   { location_id = "konikoni-city", direction = "South" },
@@ -398,18 +400,17 @@ trainer_ids = [
 
 [konikoni-city]
 name = "Konikoni City"
-story_order = 29
-is_encounter_area = false
+story_order = 30
+is_encounter_area = true
 nearby = [{ location_id = "alola-route-9", direction = "North" }]
 trainer_ids = [
-  "kahuna-olivia",
   "captain-lana",
   "preschooler-harper",
   "preschooler-sarah",
 ]
 
 [memorial-hill]
-story_order = 30
+story_order = 31
 nearby = [
   { location_id = "alola-route-9", direction = "West" },
   { location_id = "akala-outskirts", direction = "East" },
@@ -423,7 +424,7 @@ trainer_ids = [
 ]
 
 [akala-outskirts]
-story_order = 31
+story_order = 32
 nearby = [
   { location_id = "memorial-hill", direction = "West" },
   { location_id = "ruins-of-life", direction = "East" },
@@ -435,14 +436,15 @@ trainer_ids = [
 ]
 
 [ruins-of-life]
-story_order = 32
+story_order = 33
 nearby = [{ location_id = "akala-outskirts", direction = "West" }]
+trainer_ids = [
+  "kahuna-olivia",
+]
 
 [hano-beach]
-story_order = 33
+story_order = 34
 nearby = [{ location_id = "heahea-city", direction = "West" }]
-
-# --- Ula'ula Island ---
 trainer_ids = [
   "swimmer-chelsea",
   "swimmer-roddy",
@@ -451,10 +453,13 @@ trainer_ids = [
   "swimmer-alicia",
   "swimmer-logan",
   "golf-buddies-tara-tina",
+  "veteran-roger",
 ]
 
+# --- Ula'ula Island ---
+
 [malie-city]
-story_order = 34
+story_order = 35
 nearby = [
   { location_id = "malie-garden", direction = "North" },
   { location_id = "alola-route-10", direction = "West" },
@@ -462,17 +467,12 @@ nearby = [
   { location_id = "aether-paradise", direction = "South" },
 ]
 trainer_ids = [
-  "rival-hau-4-litten",
-  "rival-hau-4-popplio",
-  "rival-hau-4-rowlet",
-  "sightseer-mitch",
-  "preschooler-ailey",
-  "sightseer-akali",
+  "rival-hau-5-litten",
+  "rival-hau-5-popplio",
+  "rival-hau-5-rowlet",
   "ace-trainer-chase",
   "janitor-melvin",
   "janitor-shawn",
-  "rising-star-elijah",
-  "rising-star-sean",
 ]
 
 [malie-city-grand-trial]
@@ -483,16 +483,23 @@ trainer_ids = [
 ]
 
 [malie-garden]
-story_order = 35
+story_order = 36
 nearby = [{ location_id = "malie-city", direction = "South" }]
 trainer_ids = [
+  "sightseer-mitch",
+  "preschooler-ailey",
+  "sightseer-akali",
   "guzma-1-malie-garden",
-  "lass-emmy",
+  "rising-star-elijah",
   "lass-rika",
+  "youngster-tyler",
+  "lass-emmy",
+  "rising-star-sean",
+  "veteran-don",
 ]
 
 [alola-route-10]
-story_order = 36
+story_order = 37
 nearby = [
   { location_id = "malie-city", direction = "East" },
   { location_id = "mount-hokulani", direction = "North" },
@@ -502,17 +509,13 @@ trainer_ids = [
   "beauty-andrea",
   "police-officer-mitchell",
   "grunt-route-10",
-  "veteran-don",
-  "veteran-roger",
-  "youngster-tyler",
 ]
 
 [mount-hokulani]
-story_order = 37
+story_order = 38
 nearby = [{ location_id = "alola-route-10", direction = "South" }]
 trainer_ids = [
   "pokemon-trainer-molayne",
-  "totem-sophocles-trial",
   "office-worker-jessica",
   "hiker-thomas",
   "collector-todd",
@@ -520,7 +523,7 @@ trainer_ids = [
 ]
 
 [alola-route-11]
-story_order = 38
+story_order = 39
 nearby = [
   { location_id = "malie-city", direction = "North" },
   { location_id = "alola-route-12", direction = "South" },
@@ -533,7 +536,7 @@ trainer_ids = [
 ]
 
 [alola-route-12]
-story_order = 39
+story_order = 40
 nearby = [
   { location_id = "alola-route-11", direction = "North" },
   { location_id = "blush-mountain", direction = "North" },
@@ -549,7 +552,7 @@ trainer_ids = [
 ]
 
 [blush-mountain]
-story_order = 40
+story_order = 41
 nearby = [{ location_id = "alola-route-12", direction = "South" }]
 trainer_ids = [
   "office-worker-shane",
@@ -557,7 +560,7 @@ trainer_ids = [
 ]
 
 [secluded-shore]
-story_order = 41
+story_order = 42
 nearby = [{ location_id = "alola-route-12", direction = "North" }]
 trainer_ids = [
   "swimmer-sara",
@@ -565,15 +568,22 @@ trainer_ids = [
 ]
 
 [alola-route-13]
-story_order = 42
+story_order = 43
 nearby = [
   { location_id = "alola-route-12", direction = "East" },
   { location_id = "tapu-village", direction = "West" },
   { location_id = "haina-desert", direction = "North" },
 ]
 
+[haina-desert]
+story_order = 44
+nearby = [
+  { location_id = "alola-route-13", direction = "South" },
+  { location_id = "ruins-of-abundance", direction = "North" },
+]
+
 [tapu-village]
-story_order = 43
+story_order = 45
 nearby = [
   { location_id = "alola-route-13", direction = "East" },
   { location_id = "alola-route-14", direction = "South" },
@@ -582,7 +592,7 @@ nearby = [
 ]
 
 [alola-route-14]
-story_order = 44
+story_order = 46
 nearby = [
   { location_id = "tapu-village", direction = "North" },
   { location_id = "thrifty-megamart", direction = "East" },
@@ -594,15 +604,14 @@ trainer_ids = [
 ]
 
 [thrifty-megamart]
-story_order = 45
+story_order = 47
 nearby = [{ location_id = "alola-route-14", direction = "West" }]
 trainer_ids = [
-  "totem-acerolas-trial",
   "totem-mimikyu",
 ]
 
 [alola-route-15]
-story_order = 46
+story_order = 48
 nearby = [
   { location_id = "tapu-village", direction = "East" },
   { location_id = "alola-route-16", direction = "North" },
@@ -612,6 +621,7 @@ trainer_ids = [
   "preschooler-hunter",
   "grunt-route-15",
   "plumeria-2-r15",
+  "gladion-2-aether-house",
   "ace-trainer-karla",
   "swimmer-jared",
   "swimmers-yumi-jake",
@@ -619,7 +629,7 @@ trainer_ids = [
 ]
 
 [alola-route-16]
-story_order = 47
+story_order = 49
 nearby = [
   { location_id = "alola-route-15", direction = "South" },
   { location_id = "ulaula-meadow", direction = "East" },
@@ -630,7 +640,7 @@ trainer_ids = [
 ]
 
 [ulaula-meadow]
-story_order = 48
+story_order = 50
 nearby = [
   { location_id = "alola-route-16", direction = "West" },
   { location_id = "lake-of-the-moone", direction = "North" },
@@ -643,7 +653,7 @@ trainer_ids = [
 ]
 
 [alola-route-17]
-story_order = 49
+story_order = 51
 nearby = [
   { location_id = "alola-route-16", direction = "South" },
   { location_id = "po-town", direction = "North" },
@@ -658,11 +668,9 @@ trainer_ids = [
 
 [po-town]
 name = "Po Town"
-story_order = 50
+story_order = 52
 is_encounter_area = false
 nearby = [{ location_id = "alola-route-17", direction = "South" }]
-
-# --- Aether Paradise ---
 trainer_ids = [
   "grunt-1-po-town",
   "grunt-2-po-town",
@@ -685,16 +693,15 @@ trainer_ids = [
   "guzma-2-po-town",
 ]
 
+# --- Aether Paradise ---
+
 [aether-paradise]
-story_order = 51
+story_order = 53
 nearby = [
   { location_id = "malie-city", direction = "North" },
   { location_id = "seafolk-village", direction = "South" },
 ]
-
-# --- Poni Island & Ultra Space ---
 trainer_ids = [
-  "gladion-2-aether-paradise",
   "employee-1-b1f",
   "employee-2-b1f",
   "employee-3-b1f",
@@ -711,13 +718,13 @@ trainer_ids = [
   "guzma-3-aether-paradise",
   "lusamine-1-aether-paradise",
   "employee-1-b1f-2",
-  "rival-hau-5-rowlet",
-  "rival-hau-5-litten",
-  "rival-hau-5-popplio",
+  "faba-3-postgame",
 ]
 
+# --- Poni Island & Ultra Space ---
+
 [seafolk-village]
-story_order = 52
+story_order = 54
 nearby = [
   { location_id = "aether-paradise", direction = "North" },
   { location_id = "poni-wilds", direction = "East" },
@@ -728,7 +735,7 @@ trainer_ids = [
 ]
 
 [poni-wilds]
-story_order = 53
+story_order = 55
 nearby = [
   { location_id = "seafolk-village", direction = "West" },
   { location_id = "ancient-poni-path", direction = "North" },
@@ -743,7 +750,7 @@ trainer_ids = [
 ]
 
 [ancient-poni-path]
-story_order = 54
+story_order = 56
 nearby = [
   { location_id = "poni-wilds", direction = "South" },
   { location_id = "poni-breaker-coast", direction = "East" },
@@ -754,10 +761,11 @@ trainer_ids = [
   "collector-raymond",
   "grunt-1-ancient-poni-path",
   "grunt-2-ancient-poni-path",
+  "dexio-2-ancient-pony-path-post-game",
 ]
 
 [poni-breaker-coast]
-story_order = 55
+story_order = 57
 nearby = [
   { location_id = "poni-wilds", direction = "West" },
   { location_id = "ancient-poni-path", direction = "West" },
@@ -770,15 +778,15 @@ trainer_ids = [
 ]
 
 [ruins-of-hope]
-story_order = 56
+story_order = 58
 nearby = [{ location_id = "poni-breaker-coast", direction = "South" }]
 
 [exeggutor-island]
-story_order = 57
+story_order = 59
 nearby = [{ location_id = "seafolk-village", direction = "East" }]
 
 [vast-poni-canyon]
-story_order = 58
+story_order = 60
 nearby = [
   { location_id = "ancient-poni-path", direction = "South" },
   { location_id = "altar-of-the-moone", direction = "North" },
@@ -798,7 +806,6 @@ trainer_ids = [
   "ace-trainer-hiroshi",
   "veteran-heather",
   "veteran-eric",
-  "totem-kommo-os-trial",
   "totem-kommo-o",
 ]
 
@@ -810,7 +817,7 @@ trainer_ids = [
 ]
 
 [altar-of-the-moone]
-story_order = 59
+story_order = 61
 nearby = [
   { location_id = "vast-poni-canyon", direction = "South" },
   { location_id = "ultra-space", direction = "North" },
@@ -818,23 +825,25 @@ nearby = [
 
 [ultra-space]
 name = "Ultra Space"
-story_order = 60
+story_order = 62
 is_encounter_area = false
 nearby = [{ location_id = "altar-of-the-moone", direction = "South" }]
-
-# --- Mount Lanakila & Pokémon League ---
 trainer_ids = [
   "lusamine-2-ultra-space",
 ]
 
+# --- Mount Lanakila & Pokémon League ---
+
 [mount-lanakila]
-story_order = 61
+story_order = 63
 nearby = [
   { location_id = "tapu-village", direction = "South" },
   { location_id = "alola-pokemon-league", direction = "North" },
 ]
 trainer_ids = [
-  "gladion-3-mount-lanakila",
+  "gladion-3-mount-lanakila-litten",
+  "gladion-3-mount-lanakila-popplio",
+  "gladion-3-mount-lanakila-rowlet",
   "rival-hau-6-litten",
   "rival-hau-6-popplio",
   "rival-hau-6-rowlet",
@@ -842,42 +851,43 @@ trainer_ids = [
 
 [alola-pokemon-league]
 name = "Pokémon League"
-story_order = 62
+story_order = 64
 is_encounter_area = false
 nearby = [{ location_id = "mount-lanakila", direction = "South" }]
-
-# --- Optional & Post-Game Locations ---
 trainer_ids = [
   "elite-four-acerola",
   "elite-four-hala",
   "elite-four-kahili",
   "elite-four-olivia",
-  "champion-kukui",
+  "champion-kukui-litten",
+  "champion-kukui-popplio",
+  "champion-kukui-rowlet",
 ]
+
+# --- Optional & Post-Game Locations ---
 
 [alola-title-defense]
 name = "Pokémon League (Title Defense)"
 is_encounter_area = false
 trainer_ids = [
   "youngster-tristan",
+  "pokemon-trainer-ryuki",
 ]
 
 [ruins-of-conflict]
+story_order = 65
 nearby = [{ location_id = "iki-town", direction = "South" }]
 
-[haina-desert]
-nearby = [
-  { location_id = "alola-route-13", direction = "South" },
-  { location_id = "ruins-of-abundance", direction = "North" },
-]
-
 [ruins-of-abundance]
+story_order = 66
 nearby = [{ location_id = "haina-desert", direction = "South" }]
 
 [lake-of-the-moone]
+story_order = 67
 nearby = [{ location_id = "ulaula-meadow", direction = "South" }]
 
 [poni-grove]
+story_order = 68
 nearby = [
   { location_id = "ancient-poni-path", direction = "West" },
   { location_id = "poni-plains", direction = "North" },
@@ -888,6 +898,7 @@ trainer_ids = [
 ]
 
 [poni-plains]
+story_order = 69
 nearby = [
   { location_id = "poni-grove", direction = "South" },
   { location_id = "poni-coast", direction = "North" },
@@ -900,6 +911,7 @@ trainer_ids = [
 ]
 
 [poni-meadow]
+story_order = 70
 nearby = [
   { location_id = "poni-plains", direction = "West" },
   { location_id = "resolution-cave", direction = "North" },
@@ -909,12 +921,14 @@ trainer_ids = [
 ]
 
 [resolution-cave]
+story_order = 71
 nearby = [{ location_id = "poni-meadow", direction = "South" }]
 trainer_ids = [
   "hiker-travis",
 ]
 
 [poni-coast]
+story_order = 72
 nearby = [
   { location_id = "poni-plains", direction = "South" },
   { location_id = "poni-gauntlet", direction = "East" },
@@ -925,6 +939,7 @@ trainer_ids = [
 ]
 
 [poni-gauntlet]
+story_order = 73
 nearby = [
   { location_id = "poni-coast", direction = "West" },
   { location_id = "battle-tree", direction = "North" },
@@ -945,11 +960,10 @@ trainer_ids = [
 name = "Battle Tree"
 is_encounter_area = false
 nearby = [{ location_id = "poni-gauntlet", direction = "South" }]
-
-[verdant-cavern--trial-site]
-nearby = [{ location_id = "verdant-cavern", direction = "South" }]
-
-[poke-pelago]
+trainer_ids = [
+  "pokemon-trainer-red",
+  "pokemon-trainer-blue",
+]
 
 [alola-eevee-users]
 name = "Eevee Users (Post-Game)"
@@ -974,3 +988,7 @@ trainer_ids = [
   "principal-asuka",
   "game-freak-morimoto",
 ]
+
+[verdant-cavern--trial-site]
+is_encounter_area = false
+nearby = [{ location_id = "verdant-cavern", direction = "South" }]

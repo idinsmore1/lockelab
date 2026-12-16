@@ -402,6 +402,7 @@ notes = "Galactic HQ — Team Galactic Commander"
 
 [commander-mars-3-spear-pillar]
 location_id = "spear-pillar"
+battle_format = "multi"
 is_boss = false
 boss_category = "evil_team"
 story_order = 32
@@ -409,17 +410,19 @@ notes = "Spear Pillar — Team Galactic Commander (Multi Battle)"
 
 [commander-jupiter-2-spear-pillar]
 location_id = "spear-pillar"
+battle_format = "multi"
 is_boss = false
 boss_category = "evil_team"
 story_order = 33
 notes = "Spear Pillar — Team Galactic Commander (Multi Battle)"
 
 [galactic-boss-cyrus4]
-location_id = "spear-pillar"
+location_id = "distortion-world"
+battle_format = "doubles"
 is_boss = false
 boss_category = "evil_team"
 story_order = 34
-notes = "Spear Pillar — Team Galactic Boss (Dialga & Palkia)"
+notes = "Distortion World — Team Galactic Boss (Dialga & Palkia, Double Battle)"
 
 [galactic-boss-cyrus-3-distortion]
 location_id = "distortion-world"

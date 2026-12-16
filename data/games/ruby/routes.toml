@@ -103,6 +103,12 @@ nearby = [
   { location_id = "hoenn-route-116", direction = "East" },
   { location_id = "hoenn-route-115", direction = "North" },
 ]
+
+[rustboro-city.encounters_add]
+trade = [
+  { pokemon_id = "makuhita", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-slakoth"] },
+]
+
 [hoenn-route-116]
 story_order = 11
 nearby = [
@@ -137,6 +143,10 @@ nearby = [
 ]
 trainer_ids = [
   "ruin-maniac-foster",
+  "swimmer-m-luis",
+  "swimmer-m-austin",
+  "swimmer-f-beverly",
+  "swimmer-f-dawn",
 ]
 
 [hoenn-route-106]
@@ -151,7 +161,6 @@ trainer_ids = [
   "fisherman-elliot",
   "swimmer-m-douglas",
   "swimmer-f-nicole",
-  "swimmer-m-luis",
 ]
 
 [dewford-town]
@@ -188,7 +197,6 @@ nearby = [
 trainer_ids = [
   "swimmer-m-matthew",
   "swimmer-f-missy",
-  "young-couple-lois-hal",
   "swimmer-m-jerome",
   "swimmer-f-tara",
 ]
@@ -199,6 +207,7 @@ nearby = [{ location_id = "hoenn-route-108", direction = "Outside" }]
 trainer_ids = [
   "sailor-duncan",
   "tuber-charlie",
+  "young-couple-lois-hal",
 ]
 
 [hoenn-route-109]
@@ -230,10 +239,6 @@ nearby = [
   { location_id = "hoenn-route-110", direction = "North" },
   { location_id = "hoenn-route-134", direction = "East" },
 ]
-trainer_ids = [
-  "gentleman-tucker",
-  "lady-anette",
-]
 [hoenn-route-110]
 story_order = 22
 nearby = [
@@ -256,11 +261,6 @@ trainer_ids = [
   "triathlete-benjamin",
   "triathlete-anthony",
   "triathlete-abigail",
-  "swimmer-m-austin",
-  "swimmer-f-beverly",
-  "swimmer-f-dawn",
-  "battle-girl-jill",
-  "cooltrainer-elaine",
 ]
 
 [mauville-city]
@@ -275,8 +275,6 @@ nearby = [
 ]
 trainer_ids = [
   "wally-1-mauville",
-  "picnicker-martha",
-  "battle-girl-cora",
 ]
 [hoenn-route-117]
 story_order = 24
@@ -417,6 +415,7 @@ nearby = [
 ]
 trainer_ids = [
   "hiker-eric",
+  "picnicker-diana",
   "camper-ethan",
 ]
 
@@ -425,9 +424,6 @@ story_order = 35
 nearby = [
   { location_id = "jagged-pass", direction = "East" },
   { location_id = "hoenn-route-112", direction = "East" },
-]
-trainer_ids = [
-  "picnicker-diana",
 ]
 [hoenn-route-115]
 story_order = 36
@@ -494,11 +490,17 @@ trainer_ids = [
 [fortree-city]
 name = "Fortree City"
 story_order = 40
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
+
+[fortree-city.encounters_add]
+trade = [
+  { pokemon_id = "skitty", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-pikachu"] },
+]
+
 [hoenn-route-120]
 story_order = 41
 nearby = [
@@ -592,6 +594,15 @@ trainer_ids = [
 [team-magma-hideout]
 story_order = 48
 nearby = [{ location_id = "lilycove-city", direction = "West" }]
+trainer_ids = [
+  "magma-grunt-1-hideout",
+  "magma-grunt-2-hideout",
+  "magma-grunt-3-hideout",
+  "magma-grunt-4-hideout",
+  "magma-grunt-5-hideout",
+  "magma-grunt-6-hideout",
+  "magma-admin-tabitha-hideout",
+]
 
 [hoenn-route-124]
 story_order = 49
@@ -607,6 +618,7 @@ trainer_ids = [
   "swimmer-m-roland",
   "swimmer-f-grace",
   "swimmer-m-spencer",
+  "swimmer-m-chad",
 ]
 
 [hoenn-route-125]
@@ -616,7 +628,6 @@ nearby = [
   { location_id = "shoal-cave", direction = "North" },
 ]
 trainer_ids = [
-  "swimmer-m-chad",
   "swimmer-m-stan",
   "sr-and-jr-kim-iris",
   "sailor-ernest",
@@ -749,6 +760,11 @@ nearby = [
   { location_id = "hoenn-route-132", direction = "West" },
 ]
 
+[pacifidlog-town.encounters_add]
+trade = [
+  { pokemon_id = "corsola", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bellossom"] },
+]
+
 [hoenn-route-132]
 story_order = 63
 nearby = [
@@ -790,8 +806,20 @@ trainer_ids = [
   "bird-keeper-alex",
 ]
 
-[hoenn-victory-road]
+[desert-ruins]
 story_order = 66
+nearby = [{ location_id = "hoenn-route-111", direction = "North" }]
+
+[island-cave]
+story_order = 67
+nearby = [{ location_id = "hoenn-route-105", direction = "East" }]
+
+[ancient-tomb]
+story_order = 68
+nearby = [{ location_id = "hoenn-route-120", direction = "East" }]
+
+[hoenn-victory-road]
+story_order = 69
 nearby = [{ location_id = "ever-grande-city", direction = "North" }]
 trainer_ids = [
   "cooltrainer-hope",
@@ -808,13 +836,11 @@ trainer_ids = [
 ]
 
 [ever-grande-city]
-story_order = 67
+story_order = 70
 nearby = [
   { location_id = "hoenn-route-128", direction = "West" },
   { location_id = "hoenn-victory-road", direction = "South" },
 ]
-
-# Optional & post-game locations
 trainer_ids = [
   "elite-four-sidney",
   "elite-four-phoebe",
@@ -823,20 +849,19 @@ trainer_ids = [
   "champion-steven",
 ]
 
+# Post-game & event locations
+
+[roaming-hoenn]
+story_order = 71
+
 [sky-pillar]
+story_order = 72
 nearby = [{ location_id = "hoenn-route-131", direction = "South" }]
 
-[desert-ruins]
-nearby = [{ location_id = "hoenn-route-111", direction = "North" }]
-
-[island-cave]
-nearby = [{ location_id = "hoenn-route-105", direction = "East" }]
-
-[ancient-tomb]
-nearby = [{ location_id = "hoenn-route-120", direction = "East" }]
-
 [southern-island]
+story_order = 73
 nearby = [{ location_id = "lilycove-city", direction = "Ferry" }]
+
 [weather-institute]
 name = "Weather Institute"
 is_encounter_area = false
@@ -846,19 +871,6 @@ trainer_ids = [
   "magma-grunt-3-weather-institute",
   "magma-grunt-4-weather-institute",
   "magma-admin-courtney-weather-institute",
-]
-
-[magma-hideout]
-name = "Magma Hideout"
-is_encounter_area = false
-trainer_ids = [
-  "magma-grunt-1-hideout",
-  "magma-grunt-2-hideout",
-  "magma-grunt-3-hideout",
-  "magma-grunt-4-hideout",
-  "magma-grunt-5-hideout",
-  "magma-grunt-6-hideout",
-  "magma-admin-tabitha-hideout",
 ]
 
 [trick-house]
@@ -872,8 +884,11 @@ trainer_ids = [
   "school-kid-paul",
   "school-kid-georgia",
   "camper-justin",
+  "picnicker-martha",
   "hiker-alan",
+  "battle-girl-cora",
   "black-belt-yuji",
+  "battle-girl-jill",
   "pokemon-ranger-sebastian",
   "pokemon-ranger-sophia",
   "bird-keeper-benny",
@@ -882,6 +897,7 @@ trainer_ids = [
   "psychic-alexis",
   "cooltrainer-leroy",
   "cooltrainer-vincent",
+  "cooltrainer-elaine",
 ]
 
 [ss-tidal]
@@ -892,6 +908,8 @@ trainer_ids = [
   "rich-boy-garret",
   "gentleman-thomas",
   "pokefan-colton",
+  "gentleman-tucker",
+  "lady-anette",
   "sailor-phillip",
   "sailor-leonard",
 ]

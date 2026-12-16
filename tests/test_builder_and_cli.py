@@ -282,3 +282,38 @@ nearby = [
     grandchild_bundle = build_game_bundle("plat-grandchild", games_dir=games_dir, csv_dir=CSV_DIR)
     assert "ruin-maniac-cave" in grandchild_bundle.locations
     assert grandchild_bundle.locations["ruin-maniac-cave"].name == "Ruin Maniac Cave"
+
+
+def test_encounters_add_preserves_pokeapi_tables_and_does_not_leak_into_replaced_hacks() -> None:
+    red = build_game_bundle("red", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    vermilion = red.locations["vermilion-city"]
+    # PokeAPI multi-area fishing encounters remain intact alongside the appended in-game trade
+    vermilion_main = next(a for a in vermilion.areas if a.id == "main")
+    assert "old-rod" in vermilion_main.encounters
+    assert [e.pokemon_id for e in vermilion_main.encounters["trade"]] == ["farfetchd"]
+    assert vermilion_main.encounters["trade"][0].min_level == 0
+    assert vermilion_main.encounters["trade"][0].conditions == ["trade-for-spearow"]
+
+    black = build_game_bundle("black", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    white = build_game_bundle("white", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    assert [e.pokemon_id for e in black.locations["nacrene-city"].encounters["trade"]] == [
+        "petilil"
+    ]
+    assert [e.pokemon_id for e in white.locations["nacrene-city"].encounters["trade"]] == [
+        "cottonee"
+    ]
+    assert [e.pokemon_id for e in black.locations["driftveil-city"].encounters["trade"]] == [
+        "basculin-red-striped"
+    ]
+    assert [e.pokemon_id for e in white.locations["driftveil-city"].encounters["trade"]] == [
+        "basculin-blue-striped"
+    ]
+
+    # Child ROM hacks overriding encounters/areas must not inherit parent encounters_add trades
+    rr = build_game_bundle("radical-red", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    assert "trade" not in rr.locations["vermilion-city"].encounters
+    assert all("trade" not in a.encounters for a in rr.locations["vermilion-city"].areas)
+
+    rnb = build_game_bundle("run-and-bun", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    assert "trade" not in rnb.locations["rustboro-city"].encounters
+    assert "trade" not in rnb.locations["fortree-city"].encounters

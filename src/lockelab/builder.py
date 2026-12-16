@@ -214,13 +214,23 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
                 msg = f"Cannot patch unknown pokemon '{slug}' in '{game_id}': {exc}"
                 raise BundleValidationError([msg]) from exc
     for slug, lp in cfg.locations.items():
-        ov, lb = lp.model_dump(exclude_none=True), locations.get(slug)
+        ov = lp.model_dump(exclude_none=True, exclude={"encounters_add"})
+        lb = locations.get(slug)
         if lb is not None and lp.encounters is not None:
             ov.setdefault("areas", [])
         elif lb is not None and lp.areas is not None:
             ov.setdefault("encounters", {})
         base_d = {"name": humanize_slug(slug)} if lb is None else lb.model_dump()
-        locations[slug] = b.LocationEntry.model_validate({**base_d, **ov})
+        loc = b.LocationEntry.model_validate({**base_d, **ov})
+        if lp.encounters_add:
+            target = (
+                next((a for a in loc.areas if a.id == "main"), loc.areas[0]).encounters
+                if loc.areas
+                else loc.encounters
+            )
+            for method, entries in lp.encounters_add.items():
+                target[method] = [*target.get(method, []), *entries]
+        locations[slug] = loc
     if deleted_locs := set(cfg.deleted_locations) - set(locations):
         for loc in locations.values():
             loc.nearby = [nb for nb in loc.nearby if nb.location_id not in deleted_locs]

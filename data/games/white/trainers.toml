@@ -234,14 +234,6 @@ nature = "gentle"
 moves = ["super-fang", "after-you", "psych-up", "hyper-fang"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
-[[ace-trainer-elmer.party]]
-pokemon_id = "minccino"
-level = 31
-ability = "cute-charm"
-nature = "docile"
-moves = ["sing", "tail-slap", "charm", "wake-up-slap"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
 [ace-trainer-jared]
 name = "Jared"
 trainer_class = "Ace Trainer"
@@ -609,8 +601,20 @@ nature = "adamant"
 moves = ["feint-attack", "smack-down", "rock-polish", "bug-bite"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
+[backpacker-ruth]
+name = "Ruth"
+trainer_class = "Backpacker"
+
+[[backpacker-ruth.party]]
+pokemon_id = "minccino"
+level = 31
+ability = "cute-charm"
+nature = "docile"
+moves = ["sing", "tail-slap", "charm", "wake-up-slap"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
 [backpacker-terrence]
-name = "Terrence"
+name = "Terrance"
 trainer_class = "Backpacker"
 
 [[backpacker-terrence.party]]
@@ -755,111 +759,6 @@ level = 36
 ability = "guts"
 nature = "timid"
 moves = ["revenge", "storm-throw", "body-slam", "bulk-up"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[bianca-4-oshawott-driftveil-city]
-name = "Bianca 4 (Oshawott, Driftveil City)"
-
-[[bianca-4-oshawott-driftveil-city.party]]
-pokemon_id = "herdier"
-level = 26
-ability = "intimidate"
-nature = "rash"
-moves = ["helping-hand", "take-down", "work-up", "crunch"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-oshawott-driftveil-city.party]]
-pokemon_id = "pansage"
-level = 26
-ability = "gluttony"
-nature = "quiet"
-moves = ["leech-seed", "bite", "torment", "seed-bomb"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-oshawott-driftveil-city.party]]
-pokemon_id = "musharna"
-level = 26
-ability = "forewarn"
-nature = "impish"
-moves = ["defense-curl", "lucky-chant", "psybeam", "hypnosis"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-oshawott-driftveil-city.party]]
-pokemon_id = "pignite"
-level = 28
-ability = "blaze"
-nature = "lax"
-moves = ["arm-thrust", "smog", "rollout", "take-down"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[bianca-4-snivy-driftveil-city]
-name = "Bianca 4 (Snivy, Driftveil City)"
-
-[[bianca-4-snivy-driftveil-city.party]]
-pokemon_id = "herdier"
-level = 26
-ability = "intimidate"
-nature = "relaxed"
-moves = ["helping-hand", "take-down", "work-up", "crunch"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-snivy-driftveil-city.party]]
-pokemon_id = "pansear"
-level = 26
-ability = "gluttony"
-nature = "quiet"
-moves = ["yawn", "bite", "flame-burst", "amnesia"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-snivy-driftveil-city.party]]
-pokemon_id = "musharna"
-level = 26
-ability = "forewarn"
-nature = "gentle"
-moves = ["defense-curl", "lucky-chant", "psybeam", "hypnosis"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-snivy-driftveil-city.party]]
-pokemon_id = "dewott"
-level = 28
-ability = "torrent"
-nature = "modest"
-moves = ["razor-shell", "fury-cutter", "water-pulse", "revenge"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[bianca-4-tepig-driftveil-city]
-name = "Bianca 4 (Tepig, Driftveil City)"
-
-[[bianca-4-tepig-driftveil-city.party]]
-pokemon_id = "herdier"
-level = 26
-ability = "intimidate"
-nature = "jolly"
-moves = ["helping-hand", "take-down", "work-up", "crunch"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-tepig-driftveil-city.party]]
-pokemon_id = "panpour"
-level = 28
-ability = "gluttony"
-nature = "timid"
-moves = ["water-sport", "bite", "scald", "taunt"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-tepig-driftveil-city.party]]
-pokemon_id = "musharna"
-level = 26
-ability = "forewarn"
-nature = "brave"
-moves = ["defense-curl", "lucky-chant", "psybeam", "hypnosis"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[bianca-4-tepig-driftveil-city.party]]
-pokemon_id = "servine"
-level = 26
-ability = "overgrow"
-nature = "hasty"
-moves = ["leaf-tornado", "leech-seed", "mega-drain", "slam"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [biker-charles]
@@ -1558,7 +1457,7 @@ moves = ["fury-swipes", "pursuit", "torment", "fake-out"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [grunt-2-double-welllspring-cave]
-name = "Grunt 2 Double (Welllspring Cave)"
+name = "Grunt 2 Double (Wellspring Cave)"
 
 [[grunt-2-double-welllspring-cave.party]]
 pokemon_id = "patrat"
@@ -1985,7 +1884,7 @@ moves = ["sand-attack", "torment", "sand-tomb", "assurance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [grunt-nibassa-city]
-name = "Grunt (Nibassa City)"
+name = "Grunt (Nimbasa City)"
 
 [[grunt-nibassa-city.party]]
 pokemon_id = "watchog"
@@ -2271,7 +2170,8 @@ moves = ["payback", "chip-away", "high-jump-kick", "scary-face"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [houghneck-chance]
-name = "Houghneck Chance"
+name = "Chance"
+trainer_class = "Roughneck"
 
 [[houghneck-chance.party]]
 pokemon_id = "scraggy"
@@ -3155,7 +3055,8 @@ moves = ["whirlwind", "psybeam", "air-cutter", "light-screen"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [ranger-annie]
-name = "Ranger Annie"
+name = "Annie"
+trainer_class = "Pokémon Ranger"
 
 [[ranger-annie.party]]
 pokemon_id = "cinccino"
@@ -3166,7 +3067,8 @@ moves = ["helping-hand", "tickle", "sing", "tail-slap"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [ranger-lewis]
-name = "Ranger Lewis"
+name = "Lewis"
+trainer_class = "Pokémon Ranger"
 
 [[ranger-lewis.party]]
 pokemon_id = "cubchoo"

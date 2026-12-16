@@ -87,7 +87,7 @@ export function PwaUpdateToast(): ReactElement | null {
     >
       <div
         ref={toastCardRef}
-        className="overflow-hidden rounded-2xl border-2 border-[var(--ce-accent)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"
+        className="touch-pan-x overflow-hidden rounded-2xl border-2 border-[var(--ce-accent)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"
       >
         <div className="h-1 w-full bg-[var(--ce-accent)]" aria-hidden="true" />
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">

@@ -45,6 +45,7 @@ nearby = [
 ]
 trainer_ids = [
   "school-kid-seymore-cassie",
+  "alder-floccesy",
 ]
 
 [unova-route-20]
@@ -173,6 +174,7 @@ trainer_ids = [
   "janitor-felix",
   "worker-zack",
   "doctor-heath",
+  "scientist-caroline",
   "scientist-clarke",
   "worker-scott",
   "janitor-brady",
@@ -186,7 +188,6 @@ nearby = [
   { location_id = "driftveil-city", direction = "North" },
 ]
 trainer_ids = [
-  "scientist-caroline",
   "scientist-lumina",
   "scientist-terrance",
   "backpacker-kendall",
@@ -225,6 +226,11 @@ trainer_ids = [
   "biker-stanley",
   "rob-sal",
   "colress-1-route-4",
+]
+
+[unova-route-4.encounters_add]
+trade = [
+  { pokemon_id = "petilil", min_level = 20, max_level = 20, rate = 100, conditions = ["trade-for-cottonee"] },
 ]
 
 [desert-resort]
@@ -416,7 +422,7 @@ trainer_ids = [
 ]
 
 [chargestone-cave]
-story_order = 22
+story_order = 24
 nearby = [
   { location_id = "unova-route-6", direction = "East" },
   { location_id = "mistralton-city", direction = "West" },
@@ -439,7 +445,7 @@ trainer_ids = [
 
 [mistralton-city]
 name = "Mistralton City"
-story_order = 23
+story_order = 25
 is_encounter_area = false
 nearby = [
   { location_id = "chargestone-cave", direction = "East" },
@@ -460,7 +466,7 @@ trainer_ids = [
 ]
 
 [unova-route-7]
-story_order = 24
+story_order = 26
 nearby = [
   { location_id = "mistralton-city", direction = "South" },
   { location_id = "celestial-tower", direction = "East" },
@@ -478,8 +484,13 @@ trainer_ids = [
   "harlequin-ian",
 ]
 
+[unova-route-7.encounters_add]
+trade = [
+  { pokemon_id = "gigalith", min_level = 35, max_level = 35, rate = 100, conditions = ["trade-for-emolga"] },
+]
+
 [celestial-tower]
-story_order = 25
+story_order = 27
 nearby = [{ location_id = "unova-route-7", direction = "West" }]
 trainer_ids = [
   "psychic-joyce",
@@ -496,7 +507,7 @@ trainer_ids = [
 
 [lentimas-town]
 name = "Lentimas Town"
-story_order = 26
+story_order = 28
 is_encounter_area = false
 nearby = [
   { location_id = "mistralton-city", direction = "West" },
@@ -504,7 +515,7 @@ nearby = [
 ]
 
 [reversal-mountain]
-story_order = 27
+story_order = 29
 nearby = [
   { location_id = "lentimas-town", direction = "West" },
   { location_id = "strange-house", direction = "North" },
@@ -527,7 +538,7 @@ trainer_ids = [
 ]
 
 [strange-house]
-story_order = 28
+story_order = 30
 nearby = [{ location_id = "reversal-mountain", direction = "South" }]
 trainer_ids = [
   "backpacker-boone",
@@ -535,7 +546,7 @@ trainer_ids = [
 ]
 
 [undella-town]
-story_order = 29
+story_order = 31
 nearby = [
   { location_id = "reversal-mountain", direction = "West" },
   { location_id = "undella-bay", direction = "East" },
@@ -543,16 +554,17 @@ nearby = [
   { location_id = "unova-route-14", direction = "South" },
 ]
 trainer_ids = [
-  "rival-4-tepig-undella-town",
-  "rival-4-snivy-undella-town",
-  "rival-4-oshawott-undella-town",
   "hugh-3-snivy-undella",
   "hugh-3-tepig-undella",
   "hugh-3-oshawott-undella",
+  "hugh-5-snivy-undella",
+  "hugh-5-tepig-undella",
+  "hugh-5-oshawott-undella",
+  "cynthia-undella",
 ]
 
 [undella-bay]
-story_order = 30
+story_order = 32
 nearby = [
   { location_id = "undella-town", direction = "West" },
   { location_id = "seaside-cave", direction = "North" },
@@ -567,23 +579,29 @@ trainer_ids = [
 ]
 
 [unova-route-14]
-story_order = 31
+story_order = 33
 nearby = [
   { location_id = "undella-town", direction = "North" },
   { location_id = "abundant-shrine", direction = "West" },
   { location_id = "black-city", direction = "South" },
 ]
 trainer_ids = [
+  "socialite-marian",
+  "gentleman-sheldon",
+  "battle-girl-glinda",
   "ace-trainer-junko",
+  "fisherman-sid",
+  "ace-trainer-kipp",
   "backpacker-reece",
+  "black-belt-jay",
 ]
 
 [abundant-shrine]
-story_order = 32
+story_order = 50
 nearby = [{ location_id = "unova-route-14", direction = "East" }]
 
 [unova-route-13]
-story_order = 33
+story_order = 34
 nearby = [
   { location_id = "undella-town", direction = "South" },
   { location_id = "lacunosa-town", direction = "West" },
@@ -601,16 +619,11 @@ trainer_ids = [
   "ranger-daryl",
   "ranger-dianne",
   "fisherman-vince",
-  "socialite-marian",
-  "gentleman-sheldon",
-  "battle-girl-glinda",
-  "fisherman-sid",
-  "ace-trainer-kipp",
 ]
 
 [lacunosa-town]
 name = "Lacunosa Town"
-story_order = 34
+story_order = 35
 is_encounter_area = false
 nearby = [
   { location_id = "unova-route-13", direction = "East" },
@@ -621,7 +634,7 @@ trainer_ids = [
 ]
 
 [unova-route-12]
-story_order = 35
+story_order = 36
 nearby = [
   { location_id = "lacunosa-town", direction = "East" },
   { location_id = "village-bridge", direction = "West" },
@@ -633,7 +646,7 @@ trainer_ids = [
 ]
 
 [village-bridge]
-story_order = 36
+story_order = 37
 nearby = [
   { location_id = "unova-route-12", direction = "East" },
   { location_id = "unova-route-11", direction = "West" },
@@ -651,7 +664,7 @@ trainer_ids = [
 ]
 
 [unova-route-11]
-story_order = 37
+story_order = 38
 nearby = [
   { location_id = "village-bridge", direction = "East" },
   { location_id = "opelucid-city", direction = "West" },
@@ -659,11 +672,12 @@ nearby = [
 trainer_ids = [
   "breeder-magnolia",
   "ranger-crofton",
+  "ranger-thalia",
 ]
 
 [opelucid-city]
 name = "Opelucid City"
-story_order = 38
+story_order = 39
 is_encounter_area = false
 nearby = [
   { location_id = "unova-route-11", direction = "East" },
@@ -690,7 +704,7 @@ trainer_ids = [
 ]
 
 [unova-route-9]
-story_order = 39
+story_order = 40
 nearby = [
   { location_id = "opelucid-city", direction = "East" },
   { location_id = "tubeline-bridge", direction = "West" },
@@ -706,7 +720,7 @@ trainer_ids = [
 ]
 
 [seaside-cave]
-story_order = 40
+story_order = 44
 nearby = [
   { location_id = "undella-bay", direction = "South" },
   { location_id = "unova-route-21", direction = "North" },
@@ -722,7 +736,7 @@ trainer_ids = [
 ]
 
 [unova-route-21]
-story_order = 41
+story_order = 43
 nearby = [
   { location_id = "seaside-cave", direction = "South" },
   { location_id = "humilau-city", direction = "North" },
@@ -738,10 +752,15 @@ trainer_ids = [
 ]
 
 [humilau-city]
-story_order = 42
+story_order = 41
 nearby = [
   { location_id = "unova-route-21", direction = "South" },
   { location_id = "unova-route-22", direction = "West" },
+]
+
+[humilau-city.encounters_add]
+trade = [
+  { pokemon_id = "tangrowth", min_level = 45, max_level = 45, rate = 100, conditions = ["trade-for-mantine"] },
 ]
 
 [humilau-gym]
@@ -772,10 +791,11 @@ trainer_ids = [
   "grunt-8-plasma-frigate-2",
   "grunt-9-plasma-frigate-2",
   "grunt-10-plasma-frigate-2",
+  "zinzolin-plasma-frigate-route-21",
 ]
 
 [unova-route-22]
-story_order = 43
+story_order = 42
 nearby = [
   { location_id = "humilau-city", direction = "East" },
   { location_id = "giant-chasm", direction = "West" },
@@ -791,7 +811,7 @@ trainer_ids = [
 
 [plasma-frigate]
 name = "Plasma Frigate (Giant Chasm)"
-story_order = 44
+story_order = 45
 is_encounter_area = false
 nearby = [{ location_id = "giant-chasm", direction = "East" }]
 trainer_ids = [
@@ -814,7 +834,7 @@ trainer_ids = [
 ]
 
 [giant-chasm]
-story_order = 45
+story_order = 46
 nearby = [
   { location_id = "unova-route-22", direction = "East" },
   { location_id = "unova-route-13", direction = "South" },
@@ -827,7 +847,7 @@ trainer_ids = [
 ]
 
 [unova-route-23]
-story_order = 46
+story_order = 47
 nearby = [
   { location_id = "giant-chasm", direction = "South" },
   { location_id = "unova-victory-road-2", direction = "North" },
@@ -846,12 +866,10 @@ trainer_ids = [
   "ace-trainer-tom",
   "battle-girl-tiffany",
   "veteran-murphy",
-  "black-belt-jay",
-  "ranger-thalia",
 ]
 
 [unova-victory-road-2]
-story_order = 47
+story_order = 48
 nearby = [
   { location_id = "unova-route-23", direction = "South" },
   { location_id = "unova-victory-road", direction = "West" },
@@ -889,11 +907,9 @@ trainer_ids = [
 
 [unova-pokemon-league]
 name = "Pokémon League"
-story_order = 48
+story_order = 51
 is_encounter_area = false
 nearby = [{ location_id = "unova-victory-road-2", direction = "South" }]
-
-# Optional & post-game locations
 trainer_ids = [
   "elite-four-grimsley",
   "elite-four-caitlin",
@@ -902,10 +918,23 @@ trainer_ids = [
   "champion-iris",
 ]
 
+# Optional & post-game locations
+
+[ns-castle]
+name = "N's Castle"
+is_encounter_area = false
+nearby = [{ location_id = "unova-victory-road-2", direction = "East" }]
+trainer_ids = [
+  "n-ns-castle",
+]
+
 [unova-victory-road]
+name = "Victory Road (Upper Cavern)"
+story_order = 49
 nearby = [{ location_id = "unova-victory-road-2", direction = "East" }]
 
 [mistralton-cave]
+story_order = 22
 nearby = [
   { location_id = "unova-route-6", direction = "South" },
   { location_id = "guidance-chamber", direction = "North" },
@@ -918,6 +947,7 @@ trainer_ids = [
 ]
 
 [guidance-chamber]
+story_order = 23
 nearby = [{ location_id = "mistralton-cave", direction = "South" }]
 
 [black-city]
@@ -927,14 +957,19 @@ nearby = [
   { location_id = "unova-route-14", direction = "North" },
   { location_id = "unova-route-15", direction = "West" },
 ]
+trainer_ids = [
+  "benga-black-tower",
+]
 
 [unova-route-15]
+story_order = 57
 nearby = [
   { location_id = "black-city", direction = "East" },
   { location_id = "marvelous-bridge", direction = "West" },
 ]
 
 [marvelous-bridge]
+story_order = 58
 nearby = [
   { location_id = "unova-route-15", direction = "East" },
   { location_id = "unova-route-16", direction = "West" },
@@ -949,6 +984,7 @@ nearby = [
 ]
 
 [unova-route-8]
+story_order = 59
 nearby = [
   { location_id = "tubeline-bridge", direction = "East" },
   { location_id = "moor-of-icirrus", direction = "North" },
@@ -956,9 +992,11 @@ nearby = [
 ]
 
 [moor-of-icirrus]
+story_order = 60
 nearby = [{ location_id = "unova-route-8", direction = "South" }]
 
 [icirrus-city]
+story_order = 61
 nearby = [
   { location_id = "unova-route-8", direction = "East" },
   { location_id = "dragonspiral-tower", direction = "North" },
@@ -966,9 +1004,11 @@ nearby = [
 ]
 
 [dragonspiral-tower]
+story_order = 62
 nearby = [{ location_id = "icirrus-city", direction = "South" }]
 
 [twist-mountain]
+story_order = 63
 nearby = [
   { location_id = "icirrus-city", direction = "East" },
   { location_id = "unova-route-7", direction = "South" },
@@ -976,6 +1016,7 @@ nearby = [
 ]
 
 [clay-tunnel]
+story_order = 52
 nearby = [
   { location_id = "driftveil-city", direction = "North" },
   { location_id = "twist-mountain", direction = "East" },
@@ -983,6 +1024,7 @@ nearby = [
 ]
 
 [underground-ruins]
+story_order = 53
 nearby = [
   { location_id = "clay-tunnel", direction = "North" },
   { location_id = "rocky-mountain-room", direction = "East" },
@@ -991,12 +1033,15 @@ nearby = [
 ]
 
 [rocky-mountain-room]
+story_order = 54
 nearby = [{ location_id = "underground-ruins", direction = "West" }]
 
 [glacier-room]
+story_order = 55
 nearby = [{ location_id = "underground-ruins", direction = "East" }]
 
 [iron-room]
+story_order = 56
 nearby = [{ location_id = "underground-ruins", direction = "North" }]
 
 [skyarrow-bridge]
@@ -1008,18 +1053,33 @@ nearby = [
 ]
 
 [pinwheel-forest]
+story_order = 64
 nearby = [
   { location_id = "skyarrow-bridge", direction = "West" },
   { location_id = "nacrene-city", direction = "East" },
 ]
 
 [nacrene-city]
+story_order = 65
 nearby = [
   { location_id = "pinwheel-forest", direction = "West" },
   { location_id = "unova-route-3", direction = "East" },
 ]
 
+[nacrene-city.encounters]
+gift = [
+  { pokemon_id = "tirtouga", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "archen", min_level = 25, max_level = 25, rate = 100 },
+]
+gift-egg = [
+  { pokemon_id = "happiny", min_level = 1, max_level = 1, rate = 100 },
+]
+only-one = [
+  { pokemon_id = "uxie", min_level = 65, max_level = 65, rate = 100, conditions = ["story-progress-juniper-cave-of-being"] },
+]
+
 [unova-route-3]
+story_order = 66
 nearby = [
   { location_id = "nacrene-city", direction = "West" },
   { location_id = "wellspring-cave", direction = "North" },
@@ -1027,9 +1087,11 @@ nearby = [
 ]
 
 [wellspring-cave]
+story_order = 67
 nearby = [{ location_id = "unova-route-3", direction = "South" }]
 
 [striaton-city]
+story_order = 68
 nearby = [
   { location_id = "unova-route-3", direction = "West" },
   { location_id = "dreamyard", direction = "East" },
@@ -1037,9 +1099,11 @@ nearby = [
 ]
 
 [dreamyard]
+story_order = 69
 nearby = [{ location_id = "striaton-city", direction = "West" }]
 
 [unova-route-2]
+story_order = 70
 nearby = [
   { location_id = "striaton-city", direction = "North" },
   { location_id = "accumula-town", direction = "South" },
@@ -1047,13 +1111,21 @@ nearby = [
 
 [accumula-town]
 name = "Accumula Town"
-is_encounter_area = false
+story_order = 71
+is_encounter_area = true
 nearby = [
   { location_id = "unova-route-2", direction = "North" },
   { location_id = "unova-route-1", direction = "South" },
 ]
 
+[accumula-town.encounters_add]
+trade = [
+  { pokemon_id = "ambipom", min_level = 40, max_level = 40, rate = 100, conditions = ["trade-for-excadrill"] },
+  { pokemon_id = "alakazam", min_level = 40, max_level = 40, rate = 100, conditions = ["trade-for-hippowdon"] },
+]
+
 [unova-route-1]
+story_order = 72
 nearby = [
   { location_id = "accumula-town", direction = "North" },
   { location_id = "nuvema-town", direction = "South" },
@@ -1066,21 +1138,28 @@ is_encounter_area = false
 nearby = [{ location_id = "unova-route-1", direction = "North" }]
 
 [unova-route-17]
+story_order = 73
 nearby = [
   { location_id = "unova-route-1", direction = "East" },
   { location_id = "unova-route-18", direction = "West" },
 ]
 
 [unova-route-18]
+story_order = 74
 nearby = [
   { location_id = "unova-route-17", direction = "East" },
   { location_id = "p2-laboratory", direction = "North" },
 ]
 
 [p2-laboratory]
+story_order = 75
 nearby = [{ location_id = "unova-route-18", direction = "South" }]
+trainer_ids = [
+  "colress-3-plasma-frigate",
+]
 
 [nature-sanctuary]
+story_order = 76
 nearby = [{ location_id = "mistralton-city", direction = "West" }]
 [royal-unova]
 name = "Royal Unova"

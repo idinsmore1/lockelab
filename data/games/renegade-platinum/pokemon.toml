@@ -9042,7 +9042,19 @@ level_up = [
 ]
 machine = ["attract", "bullet-seed", "captivate", "cut", "dazzling-gleam", "double-team", "endure", "energy-ball", "facade", "flash", "frustration", "giga-drain", "giga-impact", "grass-knot", "hidden-power", "hyper-beam", "poison-jab", "protect", "psych-up", "rain-dance", "rest", "return", "secret-power", "shadow-ball", "sleep-talk", "sludge-bomb", "solar-beam", "substitute", "sunny-day", "swagger", "swords-dance", "toxic"]
 
-[rotom]
+[rotom-heat]
+types = ["electric", "fire"]
+
+[rotom-wash]
+types = ["electric", "water"]
+
+[rotom-frost]
+types = ["electric", "ice"]
+
+[rotom-fan]
+types = ["electric", "flying"]
+
+[rotom-mow]
 types = ["electric", "grass"]
 
 [sableye]
@@ -9466,10 +9478,26 @@ level_up = [
 ]
 machine = ["attract", "avalanche", "blizzard", "captivate", "dark-pulse", "double-team", "earthquake", "endure", "facade", "frustration", "giga-impact", "hail", "hidden-power", "hyper-beam", "ice-beam", "payback", "poison-jab", "protect", "rain-dance", "rest", "return", "roar", "rock-smash", "rock-tomb", "scald", "secret-power", "sleep-talk", "strength", "substitute", "surf", "swagger", "taunt", "thief", "torment", "toxic", "water-pulse", "waterfall"]
 
-[shaymin-land]
-types = ["grass", "flying"]
-
 [shaymin-land.learnset]
+level_up = [
+  { level = 1, move = "growth" },
+  { level = 1, move = "healing-wish" },
+  { level = 6, move = "magical-leaf" },
+  { level = 10, move = "leech-seed" },
+  { level = 14, move = "synthesis" },
+  { level = 18, move = "sweet-scent" },
+  { level = 22, move = "natural-gift" },
+  { level = 26, move = "worry-seed" },
+  { level = 30, move = "aromatherapy" },
+  { level = 34, move = "energy-ball" },
+  { level = 38, move = "earth-power" },
+  { level = 42, move = "sweet-kiss" },
+  { level = 46, move = "leaf-storm" },
+  { level = 50, move = "seed-flare" },
+]
+machine = ["bullet-seed", "dazzling-gleam", "double-team", "endure", "energy-ball", "facade", "flash", "frustration", "giga-drain", "giga-impact", "grass-knot", "hidden-power", "hyper-beam", "protect", "psych-up", "psychic", "rest", "return", "safeguard", "secret-power", "sleep-talk", "solar-beam", "substitute", "sunny-day", "swagger", "swords-dance", "toxic"]
+
+[shaymin-sky.learnset]
 level_up = [
   { level = 1, move = "growth" },
   { level = 1, move = "healing-wish" },
@@ -12188,17 +12216,36 @@ level_up = [
 machine = ["attract", "blizzard", "captivate", "dig", "double-team", "earthquake", "endure", "facade", "flash", "frustration", "hail", "hidden-power", "ice-beam", "iron-tail", "protect", "rain-dance", "rest", "return", "rock-smash", "safeguard", "sandstorm", "scald", "secret-power", "sleep-talk", "sludge-bomb", "substitute", "surf", "swagger", "toxic", "water-pulse", "waterfall"]
 
 [wormadam-plant]
-types = ["bug", "steel"]
 abilities = ["battle-armor", "anticipation"]
 
 [wormadam-plant.base_stats]
+attack = 50
+defense = 90
+sp_atk = 110
+sp_def = 110
+speed = 30
+
+[wormadam-sandy]
+abilities = ["battle-armor", "anticipation"]
+
+[wormadam-sandy.base_stats]
+attack = 50
+defense = 110
+sp_atk = 110
+sp_def = 90
+speed = 30
+
+[wormadam-trash]
+abilities = ["battle-armor", "anticipation"]
+
+[wormadam-trash.base_stats]
 attack = 50
 defense = 100
 sp_atk = 110
 sp_def = 100
 speed = 30
 
-[wormadam-plant.learnset]
+[wormadam-trash.learnset]
 level_up = [
   { level = 1, move = "bug-bite" },
   { level = 1, move = "hidden-power" },
@@ -12220,20 +12267,6 @@ level_up = [
   { level = 50, move = "iron-head" },
 ]
 machine = ["attract", "bug-buzz", "captivate", "double-team", "endure", "facade", "flash", "flash-cannon", "frustration", "giga-impact", "gyro-ball", "hidden-power", "hyper-beam", "protect", "psych-up", "psychic", "rain-dance", "rest", "return", "safeguard", "secret-power", "shadow-ball", "skill-swap", "sleep-talk", "stealth-rock", "substitute", "sunny-day", "swagger", "thief", "toxic"]
-
-[wormadam-sandy.base_stats]
-attack = 50
-defense = 110
-sp_atk = 110
-sp_def = 90
-speed = 30
-
-[wormadam-trash.base_stats]
-attack = 50
-defense = 100
-sp_atk = 110
-sp_def = 100
-speed = 30
 
 [wurmple]
 abilities = ["shield-dust", "run-away"]

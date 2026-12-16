@@ -5,6 +5,7 @@ import {
   buildLocationFilterOptions,
   buildPivotedEncounterSections,
   formatConditionBadge,
+  formatLvRange,
   getLocationMethodInfo,
   matchesLocationFilter,
 } from "./encounters";
@@ -75,6 +76,23 @@ describe("getLocationMethodInfo", () => {
     expect(underwater.groupKey).toBe("underwater");
     expect(underwater.label).toBe("Underwater");
     expect(underwater.annotation).toBeNull();
+  });
+
+  it("formats trade and npc-trade encounter methods, trade-for conditions, and matched trade levels cleanly", () => {
+    const trade = getLocationMethodInfo("trade");
+    const npcTrade = getLocationMethodInfo("npc-trade");
+
+    expect(trade.groupKey).toBe("trade");
+    expect(trade.label).toBe("In-Game Trade");
+    expect(trade.annotation).toBeNull();
+    expect(npcTrade.groupKey).toBe("trade");
+    expect(npcTrade.label).toBe("In-Game Trade");
+    expect(npcTrade.badgeClass).toBe(trade.badgeClass);
+
+    expect(formatConditionBadge("trade-for-bunnelby")?.label).toBe("For Bunnelby");
+    expect(formatConditionBadge("trade-for-any-pokemon")?.label).toBe("For Any Pokemon");
+    expect(formatLvRange(0, 0)).toBe("Matches trade");
+    expect(formatLvRange(10, 10)).toBe("Lv. 10");
   });
 });
 

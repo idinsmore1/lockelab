@@ -142,16 +142,19 @@ notes = "Sinnoh League Champion"
 # --- Major Story Battles: Rival (Barry) ---
 
 [rival-1-chimchar-r201]
+location_id = "sinnoh-route-201"
 boss_category = "rival"
 story_order = 1
 notes = "Route 201 — Rival Battle #1"
 
 [rival-1-piplup-r201]
+location_id = "sinnoh-route-201"
 boss_category = "rival"
 story_order = 1
 notes = "Route 201 — Rival Battle #1"
 
 [rival-1-turtwig-r201]
+location_id = "sinnoh-route-201"
 boss_category = "rival"
 story_order = 1
 notes = "Route 201 — Rival Battle #1"
@@ -175,61 +178,73 @@ story_order = 2
 notes = "Route 203 — Rival Battle #2"
 
 [rival-3-chimchar-r209]
+location_id = "sinnoh-route-209"
 boss_category = "rival"
 story_order = 8
 notes = "Route 209 — Rival Battle #3"
 
 [rival-3-piplup-r209]
+location_id = "sinnoh-route-209"
 boss_category = "rival"
 story_order = 8
 notes = "Route 209 — Rival Battle #3"
 
 [rival-3-turtwig-r209]
+location_id = "sinnoh-route-209"
 boss_category = "rival"
 story_order = 8
 notes = "Route 209 — Rival Battle #3"
 
 [rival-4-chimchar-pastoria-city]
+location_id = "pastoria-city"
 boss_category = "rival"
 story_order = 10
 notes = "Pastoria City — Rival Battle #4"
 
 [rival-4-piplup-pastoria-city]
+location_id = "pastoria-city"
 boss_category = "rival"
 story_order = 10
 notes = "Pastoria City — Rival Battle #4"
 
 [rival-4-turtwig-pastoria-city]
+location_id = "pastoria-city"
 boss_category = "rival"
 story_order = 10
 notes = "Pastoria City — Rival Battle #4"
 
 [rival-5-chimchar-canalave-city]
+location_id = "canalave-city"
 boss_category = "rival"
 story_order = 13
 notes = "Canalave City — Rival Battle #5"
 
 [rival-5-piplup-canalave-city]
+location_id = "canalave-city"
 boss_category = "rival"
 story_order = 13
 notes = "Canalave City — Rival Battle #5"
 
 [rival-5-turtwig-canalave-city]
+location_id = "canalave-city"
 boss_category = "rival"
 story_order = 13
 notes = "Canalave City — Rival Battle #5"
 
 [rival-6-chimchar-pokemon-league]
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 23
 notes = "Pokémon League — Rival Battle #6"
 
 [rival-6-piplup-pokemon-league]
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 23
 notes = "Pokémon League — Rival Battle #6"
 
 [rival-6-turtwig-pokemon-league]
+location_id = "pokemon-league-entrance"
 boss_category = "rival"
 story_order = 23
 notes = "Pokémon League — Rival Battle #6"
@@ -237,46 +252,56 @@ notes = "Pokémon League — Rival Battle #6"
 # --- Major Story Battles: Evil Team (Team Galactic) ---
 
 [mars-1-valley-windworks]
+location_id = "valley-windworks"
 boss_category = "evil_team"
 story_order = 4
 notes = "Valley Windworks — Team Galactic Commander"
 
 [jupiter-1-tgeb]
+location_id = "tg-eterna-bldg"
 boss_category = "evil_team"
 story_order = 6
 notes = "Eterna Galactic Building — Team Galactic Commander"
 
 [cyrus-1-celestic-ruins]
+location_id = "celestic-town"
 boss_category = "evil_team"
 story_order = 12
 notes = "Celestic Ruins — Team Galactic Boss"
 
 [saturn-1-lake-valor]
+location_id = "lake-valor"
 boss_category = "evil_team"
 story_order = 15
 notes = "Valor Cavern — Team Galactic Commander"
 
 [mars-2-lake-verity]
+location_id = "lake-verity"
 boss_category = "evil_team"
 story_order = 16
 notes = "Lake Verity — Team Galactic Commander"
 
 [cyrus-2-tghq]
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 18
 notes = "Galactic HQ — Team Galactic Boss"
 
 [saturn-2-tghq]
+location_id = "galactic-hq"
 boss_category = "evil_team"
 story_order = 19
 notes = "Galactic HQ — Team Galactic Commander"
 
 [mars-and-jupiter-spear-pillar]
+location_id = "spear-pillar"
+battle_format = "multi"
 boss_category = "evil_team"
 story_order = 20
 notes = "Spear Pillar — Multi Battle with Barry"
 
 [cyrus-3-distortion-world]
+location_id = "distortion-world"
 boss_category = "evil_team"
 story_order = 21
 notes = "Distortion World — Team Galactic Boss"

@@ -241,7 +241,7 @@ function TrainerViewImpl({ bundle, dexIndex, run, trainerId, onOpenTab, onToggle
   if (!trainer) return <NotFoundCard entityLabel="Trainer" slug={trainerId} gameName={bundle.meta.name} />;
 
   const isBeaten = Boolean(run.beatenTrainers[trainerId]?.beaten);
-  const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers)?.id === trainerId && !isBeaten;
+  const isNextBoss = getNextBoss(dexIndex, run.beatenTrainers, { bundle, run })?.id === trainerId && !isBeaten;
   const specialtyLabel = resolveName(bundle.types, trainer.specialty_type);
   const displayName = formatTrainerDisplayName(trainer);
   const resolvedLoc = resolveTrainerLocation(bundle, dexIndex, trainerId, trainer);

@@ -151,6 +151,9 @@ nearby = [
   { location_id = "hoenn-route-102", direction = "East" },
   { location_id = "hoenn-route-104", direction = "West" },
 ]
+trainer_ids = [
+  "matt-4-petalburg",
+]
 
 [petalburg-city.encounters]
 surf = [
@@ -220,9 +223,9 @@ trainer_ids = [
 grass = [
   { pokemon_id = "zigzagoon", min_level = 4, max_level = 6, rate = 30 },
   { pokemon_id = "wurmple", min_level = 4, max_level = 6, rate = 30 },
+  { pokemon_id = "silcoon", min_level = 6, max_level = 6, rate = 10 },
   { pokemon_id = "cascoon", min_level = 6, max_level = 6, rate = 10 },
   { pokemon_id = "shroomish", min_level = 5, max_level = 5, rate = 10 },
-  { pokemon_id = "poochyena", min_level = 5, max_level = 6, rate = 10 },
   { pokemon_id = "taillow", min_level = 5, max_level = 5, rate = 5 },
   { pokemon_id = "slakoth", min_level = 5, max_level = 5, rate = 5 },
 ]
@@ -245,6 +248,11 @@ nearby = [
 gift = [
   { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
   { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+]
+
+[rustboro-city.encounters_add]
+trade = [
+  { pokemon_id = "makuhita", min_level = 9, max_level = 9, rate = 100, conditions = ["trade-for-slakoth"] },
 ]
 
 [hoenn-route-116]
@@ -296,7 +304,7 @@ rock-smash = [
 
 [dewford-town]
 name = "Dewford Town"
-story_order = 13
+story_order = 15
 nearby = [
   { location_id = "granite-cave", direction = "North-West" },
   { location_id = "hoenn-route-106", direction = "North" },
@@ -324,8 +332,11 @@ super-rod = [
 
 [granite-cave]
 name = "Granite Cave"
-story_order = 14
+story_order = 16
 nearby = [{ location_id = "dewford-town", direction = "South-East" }]
+trainer_ids = [
+  "zinnia-1-granite-cave",
+]
 
 [[granite-cave.areas]]
 id = "1f"
@@ -383,7 +394,7 @@ rock-smash = [
 
 [hoenn-route-109]
 name = "Route 109"
-story_order = 15
+story_order = 20
 nearby = [
   { location_id = "hoenn-route-108", direction = "West" },
   { location_id = "slateport-city", direction = "North" },
@@ -409,7 +420,7 @@ super-rod = [
 ]
 
 [slateport-city]
-story_order = 16
+story_order = 21
 nearby = [
   { location_id = "hoenn-route-109", direction = "South" },
   { location_id = "hoenn-route-110", direction = "North" },
@@ -444,7 +455,7 @@ gift = [
 
 [hoenn-route-110]
 name = "Route 110"
-story_order = 17
+story_order = 22
 nearby = [
   { location_id = "slateport-city", direction = "South" },
   { location_id = "mauville-city", direction = "North" },
@@ -493,7 +504,7 @@ super-rod = [
 
 [mauville-city]
 name = "Mauville City"
-story_order = 18
+story_order = 23
 is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-110", direction = "South" },
@@ -507,7 +518,7 @@ trainer_ids = [
 
 [hoenn-route-117]
 name = "Route 117"
-story_order = 19
+story_order = 24
 nearby = [
   { location_id = "mauville-city", direction = "East" },
   { location_id = "verdanturf-town", direction = "West" },
@@ -549,7 +560,7 @@ super-rod = [
 ]
 
 [verdanturf-town]
-story_order = 20
+story_order = 25
 is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-117", direction = "East" },
@@ -558,7 +569,7 @@ nearby = [
 
 [hoenn-route-111]
 name = "Route 111"
-story_order = 21
+story_order = 26
 nearby = [
   { location_id = "mauville-city", direction = "South" },
   { location_id = "hoenn-route-112", direction = "West" },
@@ -603,7 +614,7 @@ super-rod = [
 
 [hoenn-route-112]
 name = "Route 112"
-story_order = 22
+story_order = 27
 nearby = [
   { location_id = "hoenn-route-111", direction = "East" },
   { location_id = "fiery-path", direction = "North" },
@@ -623,7 +634,7 @@ horde = [
 
 [fiery-path]
 name = "Fiery Path"
-story_order = 23
+story_order = 28
 nearby = [{ location_id = "hoenn-route-112", direction = "Exit" }]
 
 [fiery-path.encounters]
@@ -643,7 +654,7 @@ horde = [
 
 [hoenn-route-113]
 name = "Route 113"
-story_order = 24
+story_order = 29
 nearby = [
   { location_id = "hoenn-route-111", direction = "East" },
   { location_id = "fallarbor-town", direction = "West" },
@@ -664,7 +675,7 @@ horde = [
 ]
 
 [fallarbor-town]
-story_order = 25
+story_order = 30
 is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-113", direction = "East" },
@@ -673,7 +684,7 @@ nearby = [
 
 [hoenn-route-114]
 name = "Route 114"
-story_order = 26
+story_order = 31
 nearby = [
   { location_id = "fallarbor-town", direction = "East" },
   { location_id = "meteor-falls", direction = "West" },
@@ -718,10 +729,13 @@ super-rod = [
 
 [meteor-falls]
 name = "Meteor Falls"
-story_order = 27
+story_order = 32
 nearby = [
   { location_id = "hoenn-route-114", direction = "East" },
   { location_id = "hoenn-route-115", direction = "West" },
+]
+trainer_ids = [
+  "shelly-1-meteor-falls",
 ]
 
 [[meteor-falls.areas]]
@@ -790,7 +804,7 @@ super-rod = [
 
 [mt-chimney]
 name = "Mt. Chimney"
-story_order = 28
+story_order = 34
 is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-112", direction = "Cable Car" },
@@ -800,12 +814,11 @@ trainer_ids = [
   "a-grunt-mt-chimney",
   "shelly-2-mt-chimney",
   "archie-1-mt-chimney",
-  "matt-1-mt-chimney",
 ]
 
 [jagged-pass]
 name = "Jagged Pass"
-story_order = 29
+story_order = 35
 nearby = [
   { location_id = "mt-chimney", direction = "North" },
   { location_id = "hoenn-route-112", direction = "South" },
@@ -823,12 +836,12 @@ horde = [
 ]
 
 [lavaridge-town]
-story_order = 30
+story_order = 36
 nearby = [{ location_id = "hoenn-route-112", direction = "East" }]
 
 [hoenn-route-118]
 name = "Route 118"
-story_order = 31
+story_order = 37
 nearby = [
   { location_id = "mauville-city", direction = "West" },
   { location_id = "hoenn-route-119", direction = "North" },
@@ -867,14 +880,22 @@ super-rod = [
 ]
 
 [southern-island]
-story_order = 32
+story_order = 38
 nearby = [{ location_id = "hoenn-route-118", direction = "Story" }]
 trainer_ids = [
-  "matt-2-southern-island",
+  "matt-1-southern-island",
+]
+
+[southern-island.encounters]
+gift = [
+  { pokemon_id = "latias", min_level = 30, max_level = 30, rate = 100 },
+]
+only-one = [
+  { pokemon_id = "latios", min_level = 30, max_level = 30, rate = 100 },
 ]
 
 [hoenn-route-119]
-story_order = 33
+story_order = 39
 nearby = [
   { location_id = "hoenn-route-118", direction = "South" },
   { location_id = "fortree-city", direction = "North" },
@@ -924,15 +945,20 @@ gift = [
 
 [fortree-city]
 name = "Fortree City"
-story_order = 34
-is_encounter_area = false
+story_order = 40
+is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
 
+[fortree-city.encounters_add]
+trade = [
+  { pokemon_id = "skitty", min_level = 30, max_level = 30, rate = 100, conditions = ["trade-for-spinda"] },
+]
+
 [hoenn-route-120]
-story_order = 35
+story_order = 41
 nearby = [
   { location_id = "fortree-city", direction = "West" },
   { location_id = "scorched-slab", direction = "Cave" },
@@ -976,7 +1002,7 @@ devon-scope = [
 
 [hoenn-route-121]
 name = "Route 121"
-story_order = 36
+story_order = 43
 nearby = [
   { location_id = "hoenn-route-120", direction = "North-West" },
   { location_id = "hoenn-safari-zone", direction = "North" },
@@ -1000,7 +1026,7 @@ horde = [
 
 [hoenn-route-122]
 name = "Route 122"
-story_order = 37
+story_order = 45
 nearby = [
   { location_id = "hoenn-route-121", direction = "North" },
   { location_id = "mt-pyre", direction = "Inside" },
@@ -1028,13 +1054,13 @@ super-rod = [
 
 [mt-pyre]
 name = "Mt. Pyre"
-story_order = 38
+story_order = 46
 nearby = [{ location_id = "hoenn-route-122", direction = "Exit" }]
 trainer_ids = [
   "a-grunt-1-mt-pyre",
   "a-grunt-2-mt-pyre",
   "a-grunt-3-mt-pyre",
-  "matt-3-mt-pyre",
+  "matt-2-mt-pyre",
 ]
 
 [[mt-pyre.areas]]
@@ -1070,7 +1096,7 @@ horde = [
 ]
 
 [lilycove-city]
-story_order = 39
+story_order = 48
 nearby = [
   { location_id = "hoenn-route-121", direction = "West" },
   { location_id = "team-aqua-hideout", direction = "North-East" },
@@ -1106,15 +1132,18 @@ rock-smash = [
 ]
 
 [team-aqua-hideout]
-story_order = 40
+story_order = 49
 nearby = [{ location_id = "lilycove-city", direction = "Exit" }]
 trainer_ids = [
-  "matt-4-aqua-hideout",
+  "a-grunt-1-aqua-hideout",
+  "a-grunt-2-aqua-hideout",
+  "a-grunt-3-aqua-hideout",
+  "matt-3-aqua-hideout",
 ]
 
 [hoenn-route-124]
 name = "Route 124"
-story_order = 41
+story_order = 50
 nearby = [
   { location_id = "lilycove-city", direction = "West" },
   { location_id = "mossdeep-city", direction = "East" },
@@ -1147,7 +1176,7 @@ seaweed = [
 ]
 
 [mossdeep-city]
-story_order = 42
+story_order = 51
 nearby = [
   { location_id = "hoenn-route-124", direction = "West" },
   { location_id = "hoenn-route-125", direction = "North" },
@@ -1177,10 +1206,13 @@ super-rod = [
 gift = [
   { pokemon_id = "beldum", min_level = 1, max_level = 1, rate = 100 },
 ]
+devon-scope = [
+  { pokemon_id = "kecleon", min_level = 45, max_level = 45, rate = 100 },
+]
 
 [hoenn-route-125]
 name = "Route 125"
-story_order = 43
+story_order = 52
 nearby = [
   { location_id = "mossdeep-city", direction = "South" },
   { location_id = "shoal-cave", direction = "North" },
@@ -1207,7 +1239,7 @@ super-rod = [
 
 [shoal-cave]
 name = "Shoal Cave"
-story_order = 44
+story_order = 53
 nearby = [{ location_id = "hoenn-route-125", direction = "Exit" }]
 
 [[shoal-cave.areas]]
@@ -1261,7 +1293,7 @@ horde = [
 
 [hoenn-route-127]
 name = "Route 127"
-story_order = 45
+story_order = 54
 nearby = [
   { location_id = "mossdeep-city", direction = "North" },
   { location_id = "hoenn-route-128", direction = "South" },
@@ -1288,7 +1320,7 @@ super-rod = [
 
 [hoenn-route-128]
 name = "Route 128"
-story_order = 46
+story_order = 55
 nearby = [
   { location_id = "hoenn-route-127", direction = "North" },
   { location_id = "seafloor-cavern", direction = "Underwater" },
@@ -1324,7 +1356,7 @@ seaweed = [
 
 [seafloor-cavern]
 name = "Seafloor Cavern"
-story_order = 47
+story_order = 56
 nearby = [{ location_id = "hoenn-route-128", direction = "Exit" }]
 trainer_ids = [
   "a-grunt-1-seafloor-cavern",
@@ -1360,7 +1392,7 @@ super-rod = [
 
 [hoenn-route-126]
 name = "Route 126"
-story_order = 48
+story_order = 57
 nearby = [
   { location_id = "hoenn-route-124", direction = "North" },
   { location_id = "sootopolis-city", direction = "Inside" },
@@ -1393,7 +1425,7 @@ seaweed = [
 
 [sootopolis-city]
 name = "Sootopolis City"
-story_order = 49
+story_order = 58
 nearby = [
   { location_id = "hoenn-route-126", direction = "Exit" },
   { location_id = "cave-of-origin", direction = "North" },
@@ -1415,12 +1447,12 @@ super-rod = [
 ]
 
 [cave-of-origin]
-story_order = 50
+story_order = 59
 nearby = [{ location_id = "sootopolis-city", direction = "Exit" }]
 
 [ever-grande-city]
 name = "Ever Grande City"
-story_order = 51
+story_order = 68
 nearby = [
   { location_id = "hoenn-route-128", direction = "West" },
   { location_id = "hoenn-victory-road", direction = "North" },
@@ -1449,7 +1481,7 @@ super-rod = [
 
 [hoenn-victory-road]
 name = "Victory Road"
-story_order = 52
+story_order = 69
 nearby = [
   { location_id = "ever-grande-city", direction = "South" },
   { location_id = "hoenn-pokemon-league", direction = "North" },
@@ -1459,7 +1491,6 @@ trainer_ids = [
   "expert-bryn",
   "ace-trainer-edgar",
   "expert-theodore",
-  "wally-2-vr",
   "wally-2-victory-road",
 ]
 
@@ -1501,7 +1532,7 @@ super-rod = [
 
 [hoenn-pokemon-league]
 name = "Pokémon League"
-story_order = 53
+story_order = 70
 is_encounter_area = false
 nearby = [{ location_id = "hoenn-victory-road", direction = "South" }]
 trainer_ids = [
@@ -1514,6 +1545,7 @@ trainer_ids = [
 
 [hoenn-route-105]
 name = "Route 105"
+story_order = 13
 nearby = [
   { location_id = "hoenn-route-104", direction = "North" },
   { location_id = "hoenn-route-106", direction = "South" },
@@ -1541,6 +1573,7 @@ super-rod = [
 
 [hoenn-route-106]
 name = "Route 106"
+story_order = 14
 nearby = [
   { location_id = "hoenn-route-105", direction = "North" },
   { location_id = "dewford-town", direction = "South" },
@@ -1567,6 +1600,7 @@ super-rod = [
 
 [hoenn-route-107]
 name = "Route 107"
+story_order = 17
 nearby = [
   { location_id = "dewford-town", direction = "West" },
   { location_id = "hoenn-route-108", direction = "East" },
@@ -1599,6 +1633,7 @@ seaweed = [
 
 [hoenn-route-108]
 name = "Route 108"
+story_order = 18
 nearby = [
   { location_id = "hoenn-route-107", direction = "West" },
   { location_id = "sea-mauville", direction = "North" },
@@ -1626,6 +1661,7 @@ super-rod = [
 
 [hoenn-route-115]
 name = "Route 115"
+story_order = 33
 nearby = [
   { location_id = "rustboro-city", direction = "South" },
   { location_id = "meteor-falls", direction = "East" },
@@ -1661,6 +1697,7 @@ super-rod = [
 
 [hoenn-route-123]
 name = "Route 123"
+story_order = 47
 nearby = [
   { location_id = "hoenn-route-122", direction = "North" },
   { location_id = "hoenn-route-118", direction = "West" },
@@ -1701,6 +1738,7 @@ super-rod = [
 
 [hoenn-safari-zone]
 name = "Safari Zone"
+story_order = 44
 nearby = [{ location_id = "hoenn-route-121", direction = "South" }]
 
 [[hoenn-safari-zone.areas]]
@@ -1827,6 +1865,7 @@ rock-smash = [
 
 [hoenn-route-129]
 name = "Route 129"
+story_order = 61
 nearby = [
   { location_id = "hoenn-route-128", direction = "North" },
   { location_id = "hoenn-route-130", direction = "West" },
@@ -1859,6 +1898,7 @@ seaweed = [
 
 [hoenn-route-130]
 name = "Route 130"
+story_order = 62
 nearby = [
   { location_id = "hoenn-route-129", direction = "East" },
   { location_id = "hoenn-route-131", direction = "West" },
@@ -1893,10 +1933,14 @@ seaweed = [
 
 [hoenn-route-131]
 name = "Route 131"
+story_order = 63
 nearby = [
   { location_id = "hoenn-route-130", direction = "East" },
   { location_id = "sky-pillar", direction = "North" },
   { location_id = "pacifidlog-town", direction = "West" },
+]
+trainer_ids = [
+  "wallace-2-sky-pillar",
 ]
 
 [hoenn-route-131.encounters]
@@ -1920,6 +1964,7 @@ super-rod = [
 
 [pacifidlog-town]
 name = "Pacifidlog Town"
+story_order = 64
 nearby = [
   { location_id = "hoenn-route-131", direction = "East" },
   { location_id = "hoenn-route-132", direction = "West" },
@@ -1944,8 +1989,14 @@ super-rod = [
   { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
+[pacifidlog-town.encounters_add]
+trade = [
+  { pokemon_id = "corsola", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-bellossom"] },
+]
+
 [hoenn-route-132]
 name = "Route 132"
+story_order = 65
 nearby = [
   { location_id = "pacifidlog-town", direction = "East" },
   { location_id = "hoenn-route-133", direction = "West" },
@@ -1974,6 +2025,7 @@ super-rod = [
 
 [hoenn-route-133]
 name = "Route 133"
+story_order = 66
 nearby = [
   { location_id = "hoenn-route-132", direction = "East" },
   { location_id = "hoenn-route-134", direction = "West" },
@@ -2002,6 +2054,7 @@ super-rod = [
 
 [hoenn-route-134]
 name = "Route 134"
+story_order = 67
 nearby = [
   { location_id = "hoenn-route-133", direction = "East" },
   { location_id = "slateport-city", direction = "West" },
@@ -2035,6 +2088,7 @@ seaweed = [
 ]
 
 [new-mauville]
+story_order = 60
 nearby = [{ location_id = "hoenn-route-110", direction = "Exit" }]
 
 [new-mauville.encounters]
@@ -2051,6 +2105,7 @@ only-one = [
 ]
 
 [sea-mauville]
+story_order = 19
 nearby = [{ location_id = "hoenn-route-108", direction = "Exit" }]
 
 [sea-mauville.encounters]
@@ -2077,6 +2132,7 @@ only-one = [
 ]
 
 [scorched-slab]
+story_order = 42
 nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
 
 [scorched-slab.encounters]
@@ -2107,16 +2163,23 @@ only-one = [
 ]
 
 [desert-ruins]
+story_order = 73
 nearby = [{ location_id = "hoenn-route-111", direction = "Exit" }]
 
 [island-cave]
+story_order = 74
 nearby = [{ location_id = "hoenn-route-105", direction = "Exit" }]
 
 [ancient-tomb]
+story_order = 75
 nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
 
 [sky-pillar]
+story_order = 71
 nearby = [{ location_id = "hoenn-route-131", direction = "Exit" }]
+trainer_ids = [
+  "zinnia-2-sky-pillar",
+]
 
 [sky-pillar.encounters]
 grass = [
@@ -2136,6 +2199,7 @@ only-one = [
 ]
 
 [battle-resort]
+story_order = 72
 
 [battle-resort.encounters]
 surf = [
@@ -2158,25 +2222,45 @@ super-rod = [
   { pokemon_id = "octillery", min_level = 40, max_level = 40, rate = 5 },
 ]
 gift = [
+  { pokemon_id = "camerupt", min_level = 40, max_level = 40, rate = 100 },
   { pokemon_id = "sharpedo", min_level = 40, max_level = 40, rate = 100 },
 ]
 
 [mauville-space-center]
+name = "Mossdeep Space Center"
 is_encounter_area = false
+trainer_ids = [
+  "matt-5-space-center",
+]
 
 [soaring-in-the-sky]
+name = "Soaring in the Sky"
+story_order = 76
 
 [trackless-forest]
+story_order = 77
 
 [nameless-cavern]
+story_order = 79
 
 [crescent-isle]
+story_order = 82
 
 [pathless-plain]
+story_order = 78
+
+[pathless-plain.encounters]
+only-one = [
+  { pokemon_id = "cobalion", min_level = 50, max_level = 50, rate = 100 },
+  { pokemon_id = "terrakion", min_level = 50, max_level = 50, rate = 100 },
+  { pokemon_id = "virizion", min_level = 50, max_level = 50, rate = 100 },
+]
 
 [fabled-cave]
+story_order = 80
 
 [gnarled-den]
+story_order = 81
 
 [weather-institute]
 name = "Weather Institute"
@@ -2184,16 +2268,7 @@ is_encounter_area = false
 trainer_ids = [
   "a-grunt-1-weather-institute",
   "a-grunt-2-weather-institute",
-  "shelly-1-weather-institute",
-]
-
-[aqua-hideout]
-name = "Aqua Hideout"
-is_encounter_area = false
-trainer_ids = [
-  "a-grunt-1-aqua-hideout",
-  "a-grunt-2-aqua-hideout",
-  "a-grunt-3-aqua-hideout",
+  "shelly-3-weather-institute",
 ]
 
 [rustboro-gym]

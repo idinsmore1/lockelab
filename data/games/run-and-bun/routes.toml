@@ -1,7 +1,7 @@
 # Pokémon Run & Bun wild encounters (inherits story_order and nearby from Emerald).
 
 [abandoned-ship]
-story_order = 20
+story_order = 42
 trainer_ids = []
 is_encounter_area = true
 [[abandoned-ship.areas]]
@@ -24,7 +24,7 @@ super-rod = [
 ]
 
 [altering-cave]
-story_order = 6
+story_order = 26
 name = "Altering Cave"
 is_encounter_area = true
 [altering-cave.encounters]
@@ -43,17 +43,22 @@ walk = [
 ]
 
 [aqua-hideout]
-story_order = 54
+story_order = 55
 trainer_ids = []
+is_encounter_area = true
 nearby = [
   { location_id = "lilycove-city", direction = "West" },
+]
+[aqua-hideout.encounters]
+only-one = [
+  { pokemon_id = "electrode-hisui", min_level = 75, max_level = 75, rate = 100 },
 ]
 
 [artisan-cave]
 _delete = true
 
 [cave-of-origin]
-story_order = 63
+story_order = 66
 is_encounter_area = true
 [[cave-of-origin.areas]]
 id = "cave-of-origin-entrance"
@@ -87,7 +92,7 @@ walk = [
 ]
 
 [desert-underpass]
-story_order = 33
+story_order = 30
 is_encounter_area = true
 [desert-underpass.encounters]
 walk = [
@@ -101,7 +106,7 @@ walk = [
 ]
 
 [dewford-town]
-story_order = 16
+story_order = 9
 trainer_ids = []
 is_encounter_area = true
 [dewford-town.encounters]
@@ -163,7 +168,7 @@ super-rod = [
 ]
 
 [fallarbor-town]
-story_order = 32
+story_order = 29
 is_encounter_area = true
 [fallarbor-town.encounters]
 walk = [
@@ -179,7 +184,7 @@ walk = [
 ]
 
 [fiery-path]
-story_order = 30
+story_order = 34
 is_encounter_area = true
 [fiery-path.encounters]
 walk = [
@@ -193,11 +198,16 @@ walk = [
 ]
 
 [fortree-city]
-story_order = 44
+story_order = 45
 trainer_ids = []
+is_encounter_area = true
+[fortree-city.encounters]
+only-one = [
+  { pokemon_id = "kecleon", min_level = 55, max_level = 55, rate = 100 },
+]
 
 [granite-cave]
-story_order = 17
+story_order = 12
 is_encounter_area = true
 [[granite-cave.areas]]
 id = "granite-cave-1f"
@@ -277,7 +287,7 @@ walk = [
 ]
 
 [hoenn-route-102]
-story_order = 7
+story_order = 6
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-102.encounters]
@@ -330,7 +340,7 @@ super-rod = [
 ]
 
 [hoenn-route-104]
-story_order = 9
+story_order = 8
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-104.encounters]
@@ -362,7 +372,7 @@ super-rod = [
 ]
 
 [hoenn-route-105]
-story_order = 14
+story_order = 40
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-105.encounters]
@@ -396,7 +406,7 @@ super-rod = [
 ]
 
 [hoenn-route-106]
-story_order = 15
+story_order = 11
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-106.encounters]
@@ -415,7 +425,7 @@ super-rod = [
 ]
 
 [hoenn-route-107]
-story_order = 18
+story_order = 10
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-107.encounters]
@@ -433,7 +443,7 @@ super-rod = [
 ]
 
 [hoenn-route-108]
-story_order = 19
+story_order = 41
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-108.encounters]
@@ -456,7 +466,7 @@ super-rod = [
 ]
 
 [hoenn-route-109]
-story_order = 21
+story_order = 13
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-109.encounters]
@@ -476,7 +486,7 @@ super-rod = [
 ]
 
 [hoenn-route-110]
-story_order = 23
+story_order = 15
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-110.encounters]
@@ -501,7 +511,7 @@ super-rod = [
 ]
 
 [hoenn-route-111]
-story_order = 27
+story_order = 24
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-111.encounters]
@@ -539,7 +549,7 @@ super-rod = [
 ]
 
 [hoenn-route-112]
-story_order = 29
+story_order = 33
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-112.encounters]
@@ -556,7 +566,7 @@ walk = [
 ]
 
 [hoenn-route-113]
-story_order = 31
+story_order = 28
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-113.encounters]
@@ -576,7 +586,7 @@ walk = [
 ]
 
 [hoenn-route-114]
-story_order = 34
+story_order = 31
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-114.encounters]
@@ -616,7 +626,7 @@ super-rod = [
 ]
 
 [hoenn-route-115]
-story_order = 39
+story_order = 18
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-115.encounters]
@@ -649,7 +659,7 @@ super-rod = [
 ]
 
 [hoenn-route-116]
-story_order = 12
+story_order = 19
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-116.encounters]
@@ -665,7 +675,7 @@ walk = [
 ]
 
 [hoenn-route-117]
-story_order = 25
+story_order = 22
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-117.encounters]
@@ -696,7 +706,7 @@ super-rod = [
 ]
 
 [hoenn-route-118]
-story_order = 41
+story_order = 25
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-118.encounters]
@@ -727,7 +737,7 @@ super-rod = [
 ]
 
 [hoenn-route-119]
-story_order = 42
+story_order = 43
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-119.encounters]
@@ -760,7 +770,7 @@ super-rod = [
 ]
 
 [hoenn-route-120]
-story_order = 45
+story_order = 46
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-120.encounters]
@@ -795,9 +805,12 @@ super-rod = [
   { pokemon_id = "grimer-alola", min_level = 5, max_level = 55, rate = 4 },
   { pokemon_id = "muk-alola", min_level = 55, max_level = 55, rate = 1 },
 ]
+only-one = [
+  { pokemon_id = "kecleon", min_level = 55, max_level = 55, rate = 100 },
+]
 
 [hoenn-route-121]
-story_order = 47
+story_order = 48
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-121.encounters]
@@ -817,7 +830,7 @@ walk = [
 ]
 
 [hoenn-route-122]
-story_order = 49
+story_order = 51
 is_encounter_area = true
 [hoenn-route-122.encounters]
 surf = [
@@ -837,7 +850,7 @@ super-rod = [
 ]
 
 [hoenn-route-123]
-story_order = 51
+story_order = 52
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-123.encounters]
@@ -871,7 +884,7 @@ super-rod = [
 ]
 
 [hoenn-route-124]
-story_order = 55
+story_order = 56
 trainer_ids = []
 is_encounter_area = true
 [[hoenn-route-124.areas]]
@@ -907,7 +920,7 @@ surf = [
 ]
 
 [hoenn-route-125]
-story_order = 56
+story_order = 58
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-125.encounters]
@@ -930,7 +943,7 @@ super-rod = [
 ]
 
 [hoenn-route-126]
-story_order = 62
+story_order = 61
 trainer_ids = []
 is_encounter_area = true
 [[hoenn-route-126.areas]]
@@ -963,7 +976,7 @@ surf = [
 ]
 
 [hoenn-route-127]
-story_order = 59
+story_order = 60
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-127.encounters]
@@ -999,7 +1012,7 @@ super-rod = [
 ]
 
 [hoenn-route-128]
-story_order = 60
+story_order = 63
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-128.encounters]
@@ -1021,7 +1034,7 @@ super-rod = [
 ]
 
 [hoenn-route-129]
-story_order = 66
+story_order = 64
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-129.encounters]
@@ -1132,7 +1145,7 @@ super-rod = [
 ]
 
 [hoenn-route-134]
-story_order = 72
+story_order = 38
 trainer_ids = []
 is_encounter_area = true
 [hoenn-route-134.encounters]
@@ -1154,7 +1167,7 @@ super-rod = [
 ]
 
 [hoenn-safari-zone]
-story_order = 48
+story_order = 49
 is_encounter_area = true
 [[hoenn-safari-zone.areas]]
 id = "hoenn-safari-zone-south"
@@ -1173,6 +1186,12 @@ walk = [
 id = "hoenn-safari-zone-southwest"
 name = "Southwest"
 [hoenn-safari-zone.areas.encounters]
+walk = [
+  { pokemon_id = "vivillon", min_level = 56, max_level = 56, rate = 100 },
+]
+surf = [
+  { pokemon_id = "vivillon", min_level = 56, max_level = 56, rate = 100 },
+]
 super-rod = [
   { pokemon_id = "golduck", min_level = 56, max_level = 56, rate = 30 },
   { pokemon_id = "octillery", min_level = 56, max_level = 56, rate = 30 },
@@ -1307,7 +1326,7 @@ rock-smash = [
 ]
 
 [jagged-pass]
-story_order = 37
+story_order = 36
 trainer_ids = []
 is_encounter_area = true
 [jagged-pass.encounters]
@@ -1325,7 +1344,7 @@ walk = [
 ]
 
 [lavaridge-town]
-story_order = 38
+story_order = 37
 trainer_ids = []
 is_encounter_area = true
 areas = []
@@ -1337,7 +1356,7 @@ gift-egg = [
 ]
 
 [lilycove-city]
-story_order = 53
+story_order = 50
 trainer_ids = []
 is_encounter_area = true
 nearby = [
@@ -1393,7 +1412,7 @@ super-rod = [
 ]
 
 [magma-hideout]
-story_order = 52
+story_order = 54
 trainer_ids = []
 is_encounter_area = true
 [[magma-hideout.areas]]
@@ -1515,11 +1534,37 @@ walk = [
 ]
 
 [mauville-city]
-story_order = 24
+story_order = 23
 trainer_ids = []
+is_encounter_area = true
+[mauville-city.encounters]
+gift = [
+  { pokemon_id = "smoochum", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "elekid", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "magby", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "tauros", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "miltank", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "throh", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "sawk", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "pinsir", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "heracross", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "larvitar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "beldum", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "dratini", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "bagon", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "deino", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "gible", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "goomy", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "jangmo-o", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "dreepy", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "mew", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "celebi", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "jirachi", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "victini", min_level = 5, max_level = 5, rate = 100 },
+]
 
 [meteor-falls]
-story_order = 35
+story_order = 32
 trainer_ids = []
 is_encounter_area = true
 [[meteor-falls.areas]]
@@ -1631,7 +1676,7 @@ super-rod = [
 ]
 
 [mirage-tower]
-story_order = 28
+story_order = 27
 is_encounter_area = true
 [[mirage-tower.areas]]
 id = "mirage-tower-1f"
@@ -1704,7 +1749,7 @@ walk = [
 ]
 
 [mossdeep-city]
-story_order = 58
+story_order = 57
 trainer_ids = []
 is_encounter_area = true
 [mossdeep-city.encounters]
@@ -1725,11 +1770,11 @@ super-rod = [
   { pokemon_id = "carracosta", min_level = 72, max_level = 72, rate = 5 },
 ]
 gift = [
-  { pokemon_id = "kubfu", min_level = 30, max_level = 30, rate = 100 },
+  { pokemon_id = "kubfu", min_level = 5, max_level = 5, rate = 100 },
 ]
 
 [mt-chimney]
-story_order = 36
+story_order = 35
 trainer_ids = []
 is_encounter_area = true
 [mt-chimney.encounters]
@@ -1749,7 +1794,7 @@ walk = [
 ]
 
 [mt-pyre]
-story_order = 50
+story_order = 53
 trainer_ids = []
 is_encounter_area = true
 [[mt-pyre.areas]]
@@ -1876,7 +1921,7 @@ walk = [
 ]
 
 [new-mauville]
-story_order = 40
+story_order = 39
 is_encounter_area = true
 [[new-mauville.areas]]
 id = "new-mauville-inside"
@@ -1893,6 +1938,10 @@ walk = [
   { pokemon_id = "raichu-alola", min_level = 50, max_level = 50, rate = 5 },
   { pokemon_id = "electabuzz", min_level = 50, max_level = 50, rate = 4 },
   { pokemon_id = "electivire", min_level = 50, max_level = 50, rate = 1 },
+]
+only-one = [
+  { pokemon_id = "voltorb-hisui", min_level = 40, max_level = 40, rate = 100 },
+  { pokemon_id = "electrode-hisui", min_level = 50, max_level = 50, rate = 100 },
 ]
 [[new-mauville.areas]]
 id = "new-mauville-entrance"
@@ -1946,7 +1995,7 @@ super-rod = [
 ]
 
 [petalburg-city]
-story_order = 8
+story_order = 7
 trainer_ids = []
 is_encounter_area = true
 [petalburg-city.encounters]
@@ -1963,7 +2012,7 @@ super-rod = [
 ]
 
 [petalburg-woods]
-story_order = 10
+story_order = 16
 trainer_ids = []
 is_encounter_area = true
 [petalburg-woods.encounters]
@@ -1980,7 +2029,7 @@ walk = [
 ]
 
 [rustboro-city]
-story_order = 11
+story_order = 17
 name = "Rustboro City"
 trainer_ids = []
 is_encounter_area = true
@@ -2011,7 +2060,7 @@ gift = [
 ]
 
 [rusturf-tunnel]
-story_order = 13
+story_order = 20
 trainer_ids = []
 is_encounter_area = true
 [rusturf-tunnel.encounters]
@@ -2027,7 +2076,7 @@ walk = [
 ]
 
 [scorched-slab]
-story_order = 46
+story_order = 47
 name = "Scorched Slab"
 is_encounter_area = true
 [scorched-slab.encounters]
@@ -2063,7 +2112,7 @@ super-rod = [
 ]
 
 [seafloor-cavern]
-story_order = 61
+story_order = 65
 trainer_ids = []
 is_encounter_area = true
 [[seafloor-cavern.areas]]
@@ -2266,7 +2315,7 @@ super-rod = [
 ]
 
 [shoal-cave]
-story_order = 57
+story_order = 59
 is_encounter_area = true
 [[shoal-cave.areas]]
 id = "shoal-cave-low-tide-stairs-room"
@@ -2378,7 +2427,7 @@ walk = [
 ]
 
 [sky-pillar]
-story_order = 64
+story_order = 72
 is_encounter_area = true
 [[sky-pillar.areas]]
 id = "sky-pillar-1f"
@@ -2432,7 +2481,7 @@ walk = [
 ]
 
 [slateport-city]
-story_order = 22
+story_order = 14
 trainer_ids = []
 is_encounter_area = true
 [slateport-city.encounters]
@@ -2451,7 +2500,7 @@ super-rod = [
 ]
 
 [sootopolis-city]
-story_order = 65
+story_order = 62
 trainer_ids = []
 is_encounter_area = true
 [sootopolis-city.encounters]
@@ -2481,7 +2530,7 @@ trainer_ids = []
 trainer_ids = []
 
 [verdanturf-town]
-story_order = 26
+story_order = 21
 is_encounter_area = true
 [verdanturf-town.encounters]
 walk = [
@@ -2499,7 +2548,7 @@ walk = [
 ]
 
 [weather-institute]
-story_order = 43
+story_order = 44
 trainer_ids = []
 is_encounter_area = true
 [weather-institute.encounters]
@@ -2625,4 +2674,7 @@ trainer_ids = []
 _delete = true
 
 [meteor-falls-steven]
+_delete = true
+
+[hoenn-match-call-rematches]
 _delete = true

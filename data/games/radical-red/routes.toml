@@ -468,6 +468,10 @@ surf = [
   { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 95 },
   { pokemon_id = "dondozo", min_level = 56, max_level = 58, rate = 5 },
 ]
+gift = [
+  { pokemon_id = "finizen", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "drednaw", min_level = 100, max_level = 100, rate = 100 },
+]
 
 [kanto-route-24]
 story_order = 13
@@ -588,6 +592,9 @@ grass = [
   { pokemon_id = "drifloon", min_level = 18, max_level = 20, rate = 2, conditions = ["time-day"] },
   { pokemon_id = "drifloon", min_level = 18, max_level = 20, rate = 2, conditions = ["time-night"] },
 ]
+gift = [
+  { pokemon_id = "eevee", min_level = 5, max_level = 5, rate = 100 },
+]
 
 [kanto-route-6]
 story_order = 16
@@ -658,6 +665,19 @@ surf = [
   { pokemon_id = "tentacool", min_level = 56, max_level = 58, rate = 60 },
   { pokemon_id = "pelipper", min_level = 56, max_level = 58, rate = 30 },
   { pokemon_id = "cramorant", min_level = 56, max_level = 58, rate = 10 },
+]
+gift = [
+  { pokemon_id = "omanyte", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "lileep", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "anorith", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "tirtouga", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "archen", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "tyrunt", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "amaura", min_level = 15, max_level = 15, rate = 100 },
 ]
 
 [ss-anne]
@@ -1018,6 +1038,22 @@ gift = [
   { pokemon_id = "dreepy", min_level = 20, max_level = 20, rate = 100 },
   { pokemon_id = "honedge", min_level = 20, max_level = 20, rate = 100 },
   { pokemon_id = "toxel", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "frigibax", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "ogerpon", min_level = 5, max_level = 5, rate = 100 },
+]
+gift-egg = [
+  { pokemon_id = "clauncher-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "doduo-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "teddiursa-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "mantyke-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "blitzle-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "feebas-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "sizzlipede-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "carnivine-sevii", min_level = 1, max_level = 1, rate = 8 },
+  { pokemon_id = "wishiwashi-sevii", min_level = 1, max_level = 1, rate = 9 },
+  { pokemon_id = "dhelmise-sevii", min_level = 1, max_level = 1, rate = 9 },
+  { pokemon_id = "nymble-sevii", min_level = 1, max_level = 1, rate = 9 },
+  { pokemon_id = "noibat-sevii", min_level = 1, max_level = 1, rate = 9 },
 ]
 
 [rocket-hideout]
@@ -1194,9 +1230,9 @@ is_encounter_area = true
 areas = []
 [saffron-city.encounters]
 gift = [
-  { pokemon_id = "mudkip", min_level = 15, max_level = 15, rate = 100 },
-  { pokemon_id = "hitmonlee", min_level = 25, max_level = 25, rate = 50 },
-  { pokemon_id = "hitmonchan", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "tauros-paldea-blaze-breed", min_level = 35, max_level = 35, rate = 50 },
+  { pokemon_id = "tauros-paldea-aqua-breed", min_level = 35, max_level = 35, rate = 50 },
+  { pokemon_id = "cosmog", min_level = 50, max_level = 50, rate = 100 },
 ]
 
 [silph-co]
@@ -1205,11 +1241,11 @@ trainer_ids = []
 is_encounter_area = true
 [silph-co.encounters]
 gift = [
-  { pokemon_id = "lapras", min_level = 30, max_level = 30, rate = 100 },
+  { pokemon_id = "lapras", min_level = 25, max_level = 25, rate = 100 },
 ]
 
 [cerulean-cave]
-story_order = 32
+story_order = 48
 is_encounter_area = true
 [[cerulean-cave.areas]]
 id = "1f"
@@ -1271,6 +1307,9 @@ grass = [
   { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-day"] },
   { pokemon_id = "type-null", min_level = 68, max_level = 70, rate = 2, conditions = ["time-night"] },
 ]
+gift = [
+  { pokemon_id = "kubfu", min_level = 30, max_level = 30, rate = 100 },
+]
 [[cerulean-cave.areas]]
 id = "b1f"
 name = "B1F"
@@ -1312,9 +1351,12 @@ surf = [
   { pokemon_id = "toxapex", min_level = 56, max_level = 58, rate = 9 },
   { pokemon_id = "milotic", min_level = 56, max_level = 58, rate = 1 },
 ]
+only-one = [
+  { pokemon_id = "mewtwo", min_level = 70, max_level = 70, rate = 100 },
+]
 
 [kanto-route-16]
-story_order = 33
+story_order = 32
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-16.encounters]
@@ -1341,11 +1383,11 @@ grass = [
   { pokemon_id = "escavalier", min_level = 36, max_level = 38, rate = 1, conditions = ["time-night"] },
 ]
 only-one = [
-  { pokemon_id = "snorlax", min_level = 30, max_level = 30, rate = 100 },
+  { pokemon_id = "snorlax", min_level = 45, max_level = 45, rate = 100 },
 ]
 
 [kanto-route-17]
-story_order = 34
+story_order = 33
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-17.encounters]
@@ -1371,7 +1413,7 @@ grass = [
 ]
 
 [kanto-route-18]
-story_order = 35
+story_order = 34
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-18.encounters]
@@ -1399,7 +1441,7 @@ grass = [
 ]
 
 [kanto-route-12]
-story_order = 36
+story_order = 35
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-12.encounters]
@@ -1446,11 +1488,11 @@ surf = [
   { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 5 },
 ]
 only-one = [
-  { pokemon_id = "snorlax", min_level = 30, max_level = 30, rate = 100 },
+  { pokemon_id = "snorlax", min_level = 45, max_level = 45, rate = 100 },
 ]
 
 [kanto-route-13]
-story_order = 37
+story_order = 36
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-13.encounters]
@@ -1497,7 +1539,7 @@ surf = [
 ]
 
 [kanto-route-14]
-story_order = 38
+story_order = 37
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-14.encounters]
@@ -1519,7 +1561,7 @@ grass = [
 ]
 
 [kanto-route-15]
-story_order = 39
+story_order = 38
 trainer_ids = []
 is_encounter_area = true
 [kanto-route-15.encounters]
@@ -1545,7 +1587,7 @@ grass = [
 ]
 
 [fuchsia-city]
-story_order = 40
+story_order = 39
 trainer_ids = []
 is_encounter_area = true
 areas = []
@@ -1566,7 +1608,7 @@ gift-egg = [
 ]
 
 [kanto-safari-zone]
-story_order = 41
+story_order = 40
 is_encounter_area = true
 [[kanto-safari-zone.areas]]
 id = "area-1"
@@ -1775,9 +1817,13 @@ surf = [
   { pokemon_id = "golduck", min_level = 56, max_level = 58, rate = 4 },
   { pokemon_id = "milotic", min_level = 56, max_level = 58, rate = 1 },
 ]
+only-one = [
+  { pokemon_id = "moltres", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "moltres-galar", min_level = 70, max_level = 70, rate = 100 },
+]
 
 [power-plant]
-story_order = 42
+story_order = 41
 is_encounter_area = true
 [power-plant.encounters]
 grass = [
@@ -1796,9 +1842,13 @@ grass = [
   { pokemon_id = "vikavolt", min_level = 63, max_level = 65, rate = 10, conditions = ["time-night"] },
   { pokemon_id = "zebstrika", min_level = 63, max_level = 65, rate = 10, conditions = ["time-day"] },
 ]
+only-one = [
+  { pokemon_id = "zapdos", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "zapdos-galar", min_level = 70, max_level = 70, rate = 100 },
+]
 
 [kanto-sea-route-19]
-story_order = 43
+story_order = 42
 trainer_ids = []
 is_encounter_area = true
 [kanto-sea-route-19.encounters]
@@ -1824,7 +1874,7 @@ surf = [
 ]
 
 [kanto-sea-route-20]
-story_order = 44
+story_order = 43
 trainer_ids = []
 is_encounter_area = true
 [kanto-sea-route-20.encounters]
@@ -1851,7 +1901,7 @@ surf = [
 ]
 
 [seafoam-islands]
-story_order = 45
+story_order = 44
 is_encounter_area = true
 [[seafoam-islands.areas]]
 id = "b1f"
@@ -1872,6 +1922,9 @@ grass = [
   { pokemon_id = "avalugg", min_level = 62, max_level = 64, rate = 8, conditions = ["time-night"] },
   { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-day"] },
   { pokemon_id = "jynx", min_level = 62, max_level = 64, rate = 2, conditions = ["time-night"] },
+]
+only-one = [
+  { pokemon_id = "keldeo-ordinary", min_level = 70, max_level = 70, rate = 100 },
 ]
 [[seafoam-islands.areas]]
 id = "b2f"
@@ -1971,9 +2024,13 @@ surf = [
   { pokemon_id = "slowbro", min_level = 56, max_level = 58, rate = 30 },
   { pokemon_id = "sharpedo", min_level = 56, max_level = 58, rate = 10 },
 ]
+only-one = [
+  { pokemon_id = "articuno", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "articuno-galar", min_level = 70, max_level = 70, rate = 100 },
+]
 
 [cinnabar-island]
-story_order = 46
+story_order = 45
 trainer_ids = []
 is_encounter_area = true
 [cinnabar-island.encounters]
@@ -1997,26 +2054,9 @@ surf = [
   { pokemon_id = "mantine", min_level = 56, max_level = 58, rate = 35 },
   { pokemon_id = "cramorant", min_level = 56, max_level = 58, rate = 5 },
 ]
-gift = [
-  { pokemon_id = "omanyte", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "kabuto", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "aerodactyl", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "lileep", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "anorith", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "cranidos", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "shieldon", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "tirtouga", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "archen", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "tyrunt", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "amaura", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "dracozolt", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "arctozolt", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "dracovish", min_level = 30, max_level = 30, rate = 100 },
-  { pokemon_id = "arctovish", min_level = 30, max_level = 30, rate = 100 },
-]
 
 [pokemon-mansion]
-story_order = 47
+story_order = 46
 trainer_ids = []
 is_encounter_area = true
 [[pokemon-mansion.areas]]
@@ -2143,7 +2183,7 @@ grass = [
 ]
 
 [kanto-sea-route-21]
-story_order = 48
+story_order = 47
 trainer_ids = []
 is_encounter_area = true
 [[kanto-sea-route-21.areas]]
@@ -2372,6 +2412,9 @@ surf = [
   { pokemon_id = "basculegion-female", min_level = 83, max_level = 85, rate = 5 },
   { pokemon_id = "mantine-sevii", min_level = 83, max_level = 85, rate = 5 },
 ]
+gift = [
+  { pokemon_id = "pikachu-libre", min_level = 100, max_level = 100, rate = 100 },
+]
 
 [kindle-road]
 story_order = 54
@@ -2411,6 +2454,9 @@ surf = [
   { pokemon_id = "cramorant", min_level = 83, max_level = 85, rate = 5 },
   { pokemon_id = "mantine-sevii", min_level = 83, max_level = 85, rate = 5 },
 ]
+gift = [
+  { pokemon_id = "pinsir", min_level = 100, max_level = 100, rate = 100 },
+]
 
 [mt-ember]
 story_order = 55
@@ -2435,6 +2481,9 @@ grass = [
   { pokemon_id = "pyroar", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
   { pokemon_id = "volcarona", min_level = 83, max_level = 85, rate = 10, conditions = ["time-day"] },
   { pokemon_id = "volcarona", min_level = 83, max_level = 85, rate = 10, conditions = ["time-night"] },
+]
+gift = [
+  { pokemon_id = "aerodactyl", min_level = 100, max_level = 100, rate = 100 },
 ]
 [[mt-ember.areas]]
 id = "interior"
@@ -2605,6 +2654,9 @@ surf = [
   { pokemon_id = "golisopod", min_level = 56, max_level = 58, rate = 30 },
   { pokemon_id = "masquerain", min_level = 56, max_level = 58, rate = 9 },
   { pokemon_id = "tentacruel", min_level = 56, max_level = 58, rate = 1 },
+]
+gift = [
+  { pokemon_id = "mew", min_level = 100, max_level = 100, rate = 100 },
 ]
 
 # Removed unused FireRed / Sevii locations

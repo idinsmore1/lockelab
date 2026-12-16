@@ -24,6 +24,8 @@ export interface DerivedDexIndex {
   preEvolutionByPokemon: Record<string, { fromSlug: string; step: EvolutionStep } | null>;
   bosses: Array<{ id: string; trainer: TrainerEntry }>;
   gymLeaders: Array<{ id: string; trainer: TrainerEntry }>;
+  totalBadges: number;
+  starterVariantBadgeNumbers: ReadonlySet<number>;
   storyBattles: Array<{ id: string; trainer: TrainerEntry }>;
   storyLocations: Array<{ id: string; location: LocationEntry }>;
   pokemonByType: Record<string, string[]>;
@@ -37,6 +39,7 @@ export interface DerivedDexIndex {
 const METHOD_DISPLAY_NAMES: Record<string, string> = {
   walk: "Grass", horde: "Horde", surf: "Surf", seaweed: "Underwater",
   "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod", "rock-smash": "Rock Smash",
+  trade: "In-Game Trade", "npc-trade": "In-Game Trade",
 };
 
 export function getLocationEncounterAreas(location: LocationEntry): LocationAreaEntry[] {
@@ -60,8 +63,12 @@ function buildPokemonLocations(bundle: GameBundle): Record<string, PokemonLocati
           const cur = locMap.get(locationId);
           if (cur) {
             cur.methods.add(method);
-            cur.minLevel = Math.min(cur.minLevel, e.min_level);
-            cur.maxLevel = Math.max(cur.maxLevel, e.max_level);
+            if (e.min_level > 0) {
+              cur.minLevel = cur.minLevel > 0 ? Math.min(cur.minLevel, e.min_level) : e.min_level;
+            }
+            if (e.max_level > 0) {
+              cur.maxLevel = Math.max(cur.maxLevel, e.max_level);
+            }
           } else {
             locMap.set(locationId, {
               locationId, locationName: loc.name, storyOrder: loc.story_order,
@@ -279,6 +286,16 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
   const gymLeaders = bosses
     .filter(({ trainer }) => trainer.badge_number !== null)
     .sort((a, b) => (a.trainer.badge_number ?? 999) - (b.trainer.badge_number ?? 999) || (a.trainer.boss_order ?? 999) - (b.trainer.boss_order ?? 999));
+  const distinctBadges = new Set<number>();
+  const starterVariantBadgeNumbers = new Set<number>();
+  for (const { id, trainer } of gymLeaders) {
+    if (trainer.badge_number === null) continue;
+    distinctBadges.add(trainer.badge_number);
+    if (getTrainerStarterVariant(id, trainer, bundle) !== null) {
+      starterVariantBadgeNumbers.add(trainer.badge_number);
+    }
+  }
+  const totalBadges = distinctBadges.size;
   const storyBattles = trainers
     .filter(({ trainer }) => isMajorStoryBattle(trainer))
     .sort((a, b) => (a.trainer.story_order ?? 999) - (b.trainer.story_order ?? 999) || a.trainer.name.localeCompare(b.trainer.name));
@@ -287,7 +304,9 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
     .map(([id, location]) => ({ id, location }))
     .sort((a, b) => (a.location.story_order ?? 9999) - (b.location.story_order ?? 9999) || a.location.name.localeCompare(b.location.name));
 
-  const index = { ...evo, bosses, gymLeaders, storyBattles, storyLocations } as DerivedDexIndex;
+  const index = {
+    ...evo, bosses, gymLeaders, totalBadges, starterVariantBadgeNumbers, storyBattles, storyLocations,
+  } as unknown as DerivedDexIndex;
   defineLazy(index, "pokemonLocations", () => buildPokemonLocations(bundle));
   defineLazy(index, "pokemonByType", () => groupPokemonByField(bundle, (p) => p.types));
   defineLazy(index, "pokemonByAbility", () => groupPokemonByField(bundle, (p) => p.abilities));
@@ -346,7 +365,7 @@ export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]
 export {
   filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
   getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getExcludedRivalCounterparts,
-  getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTrainerRouteQueue,
+  getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTotalBadges, getTrainerRouteQueue,
   getUpNextBossAfterDefeat, hasDefeatedChampion, isBossVictoryPromptEligible, isChampionBoss,
   isFinalChampionBoss, isTrainerExcludedByRivalCounterpart, summarizeRunCounts,
   type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type RunCountsSummary, type TrainerRouteQueue,

@@ -9,7 +9,7 @@ location_id = "pewter-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
-story_order = 2
+story_order = 3
 badge_number = 1
 level_cap = 14
 specialty_type = "rock"
@@ -25,7 +25,7 @@ moves = ["tackle", "defense-curl"]
 pokemon_id = "onix"
 level = 14
 ability = "rock-head"
-moves = ["tackle", "bind", "rock-tomb", "harden"]
+moves = ["tackle", "bind", "rock-tomb"]
 
 [leader-misty]
 name = "Misty"
@@ -34,7 +34,7 @@ location_id = "cerulean-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
-story_order = 4
+story_order = 5
 badge_number = 2
 level_cap = 21
 specialty_type = "water"
@@ -59,7 +59,7 @@ location_id = "vermilion-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
-story_order = 6
+story_order = 7
 badge_number = 3
 level_cap = 24
 specialty_type = "electric"
@@ -90,7 +90,7 @@ location_id = "celadon-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
-story_order = 8
+story_order = 9
 badge_number = 4
 level_cap = 29
 specialty_type = "grass"
@@ -121,7 +121,7 @@ location_id = "fuchsia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
-story_order = 12
+story_order = 13
 badge_number = 5
 level_cap = 43
 specialty_type = "poison"
@@ -131,7 +131,7 @@ notes = "Fuchsia Gym Leader — Soul Badge"
 pokemon_id = "koffing"
 level = 37
 ability = "levitate"
-moves = ["tackle", "sludge", "smokescreen", "self-destruct"]
+moves = ["self-destruct", "sludge", "smokescreen", "toxic"]
 
 [[leader-koga.party]]
 pokemon_id = "muk"
@@ -143,7 +143,7 @@ moves = ["minimize", "sludge", "acid-armor", "toxic"]
 pokemon_id = "koffing"
 level = 37
 ability = "levitate"
-moves = ["tackle", "sludge", "smokescreen", "self-destruct"]
+moves = ["self-destruct", "sludge", "smokescreen", "toxic"]
 
 [[leader-koga.party]]
 pokemon_id = "weezing"
@@ -158,7 +158,7 @@ location_id = "saffron-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
-story_order = 13
+story_order = 14
 badge_number = 6
 level_cap = 43
 specialty_type = "psychic"
@@ -195,7 +195,7 @@ location_id = "cinnabar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
-story_order = 14
+story_order = 15
 badge_number = 7
 level_cap = 47
 specialty_type = "fire"
@@ -232,7 +232,7 @@ location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
-story_order = 15
+story_order = 17
 badge_number = 8
 level_cap = 50
 specialty_type = "ground"
@@ -263,7 +263,7 @@ ability = "poison-point"
 moves = ["thrash", "double-kick", "poison-sting", "earthquake"]
 
 [[leader-giovanni.party]]
-pokemon_id = "rhydon"
+pokemon_id = "rhyhorn"
 level = 50
 ability = "rock-head"
 moves = ["take-down", "rock-blast", "scary-face", "earthquake"]
@@ -275,7 +275,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 9
-story_order = 17
+story_order = 19
 level_cap = 54
 specialty_type = "ice"
 notes = "Kanto Elite Four #1"
@@ -290,7 +290,7 @@ moves = ["surf", "hail", "ice-beam", "safeguard"]
 pokemon_id = "cloyster"
 level = 51
 ability = "shell-armor"
-moves = ["supersonic", "hail", "dive", "protect"]
+moves = ["spikes", "protect", "hail", "dive"]
 
 [[elite-four-lorelei.party]]
 pokemon_id = "slowbro"
@@ -308,6 +308,7 @@ moves = ["double-slap", "ice-punch", "lovely-kiss", "attract"]
 pokemon_id = "lapras"
 level = 54
 ability = "water-absorb"
+held_item = "sitrus-berry"
 moves = ["surf", "ice-beam", "body-slam", "confuse-ray"]
 
 [elite-four-bruno]
@@ -317,7 +318,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 10
-story_order = 18
+story_order = 20
 level_cap = 56
 specialty_type = "fighting"
 notes = "Kanto Elite Four #2"
@@ -344,12 +345,13 @@ moves = ["mega-kick", "foresight", "brick-break", "facade"]
 pokemon_id = "onix"
 level = 54
 ability = "rock-head"
-moves = ["earthquake", "rock-tomb", "iron-tail", "sand-tomb"]
+moves = ["double-edge", "earthquake", "iron-tail", "sand-tomb"]
 
 [[elite-four-bruno.party]]
 pokemon_id = "machamp"
 level = 56
 ability = "guts"
+held_item = "sitrus-berry"
 moves = ["cross-chop", "bulk-up", "scary-face", "rock-tomb"]
 
 [elite-four-agatha]
@@ -359,7 +361,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 11
-story_order = 19
+story_order = 21
 level_cap = 58
 specialty_type = "ghost"
 notes = "Kanto Elite Four #3"
@@ -392,6 +394,7 @@ moves = ["sludge-bomb", "screech", "iron-tail", "bite"]
 pokemon_id = "gengar"
 level = 58
 ability = "levitate"
+held_item = "sitrus-berry"
 moves = ["shadow-ball", "sludge-bomb", "hypnosis", "nightmare"]
 
 [elite-four-lance]
@@ -401,7 +404,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 12
-story_order = 20
+story_order = 22
 level_cap = 60
 specialty_type = "dragon"
 notes = "Kanto Elite Four #4"
@@ -434,6 +437,7 @@ moves = ["hyper-beam", "ancient-power", "wing-attack", "scary-face"]
 pokemon_id = "dragonite"
 level = 60
 ability = "inner-focus"
+held_item = "sitrus-berry"
 moves = ["hyper-beam", "safeguard", "outrage", "wing-attack"]
 
 [champion-blue-bulbasaur]
@@ -443,7 +447,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "champion"
 boss_order = 13
-story_order = 21
+story_order = 23
 level_cap = 63
 notes = "Kanto League Champion (Player chose Bulbasaur)"
 
@@ -475,12 +479,13 @@ moves = ["giga-drain", "egg-bomb", "sleep-powder", "light-screen"]
 pokemon_id = "gyarados"
 level = 61
 ability = "intimidate"
-moves = ["hydro-pump", "dragon-dance", "earthquake", "hyper-beam"]
+moves = ["hydro-pump", "dragon-rage", "bite", "thrash"]
 
 [[champion-blue-bulbasaur.party]]
 pokemon_id = "charizard"
 level = 63
 ability = "blaze"
+held_item = "sitrus-berry"
 moves = ["fire-blast", "aerial-ace", "slash", "fire-spin"]
 
 [champion-blue-charmander]
@@ -489,7 +494,8 @@ trainer_class = "Champion"
 location_id = "indigo-plateau"
 is_boss = true
 boss_category = "champion"
-story_order = 21
+boss_order = 14
+story_order = 23
 level_cap = 63
 notes = "Kanto League Champion (Player chose Charmander)"
 
@@ -527,6 +533,7 @@ moves = ["giga-drain", "egg-bomb", "sleep-powder", "light-screen"]
 pokemon_id = "blastoise"
 level = 63
 ability = "torrent"
+held_item = "sitrus-berry"
 moves = ["hydro-pump", "rain-dance", "skull-bash", "bite"]
 
 [champion-blue-squirtle]
@@ -535,7 +542,8 @@ trainer_class = "Champion"
 location_id = "indigo-plateau"
 is_boss = true
 boss_category = "champion"
-story_order = 21
+boss_order = 15
+story_order = 23
 level_cap = 63
 notes = "Kanto League Champion (Player chose Squirtle)"
 
@@ -561,7 +569,7 @@ moves = ["take-down", "earthquake", "rock-tomb", "scary-face"]
 pokemon_id = "gyarados"
 level = 59
 ability = "intimidate"
-moves = ["hydro-pump", "dragon-dance", "earthquake", "hyper-beam"]
+moves = ["hydro-pump", "dragon-rage", "bite", "thrash"]
 
 [[champion-blue-squirtle.party]]
 pokemon_id = "arcanine"
@@ -573,9 +581,55 @@ moves = ["extreme-speed", "flamethrower", "roar", "bite"]
 pokemon_id = "venusaur"
 level = 63
 ability = "overgrow"
+held_item = "sitrus-berry"
 moves = ["solar-beam", "synthesis", "sunny-day", "growth"]
 
 # --- Major Story Battles: Rival (Blue) ---
+
+[rival-0-bulbasaur-oaks-lab]
+name = "Blue (Bulbasaur, Oak's Lab)"
+trainer_class = "Pokémon Trainer"
+location_id = "pallet-town"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Oak's Lab — First Rival Battle (Player chose Bulbasaur)"
+
+[[rival-0-bulbasaur-oaks-lab.party]]
+pokemon_id = "charmander"
+level = 5
+ability = "blaze"
+moves = ["scratch", "growl"]
+
+[rival-0-charmander-oaks-lab]
+name = "Blue (Charmander, Oak's Lab)"
+trainer_class = "Pokémon Trainer"
+location_id = "pallet-town"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Oak's Lab — First Rival Battle (Player chose Charmander)"
+
+[[rival-0-charmander-oaks-lab.party]]
+pokemon_id = "squirtle"
+level = 5
+ability = "torrent"
+moves = ["tackle", "tail-whip"]
+
+[rival-0-squirtle-oaks-lab]
+name = "Blue (Squirtle, Oak's Lab)"
+trainer_class = "Pokémon Trainer"
+location_id = "pallet-town"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Oak's Lab — First Rival Battle (Player chose Squirtle)"
+
+[[rival-0-squirtle-oaks-lab.party]]
+pokemon_id = "bulbasaur"
+level = 5
+ability = "overgrow"
+moves = ["tackle", "growl"]
 
 [rival-1-bulbasaur-r22]
 name = "Blue (Bulbasaur, Route 22)"
@@ -583,20 +637,20 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22"
 is_boss = false
 boss_category = "rival"
-story_order = 1
+story_order = 2
 notes = "Route 22 — Rival Battle #1 (Player chose Bulbasaur)"
 
 [[rival-1-bulbasaur-r22.party]]
 pokemon_id = "pidgey"
 level = 9
 ability = "keen-eye"
-moves = ["tackle", "sand-attack", "gust"]
+moves = ["tackle", "sand-attack"]
 
 [[rival-1-bulbasaur-r22.party]]
 pokemon_id = "charmander"
 level = 9
 ability = "blaze"
-moves = ["scratch", "growl", "ember"]
+moves = ["scratch", "growl"]
 
 [rival-1-charmander-r22]
 name = "Blue (Charmander, Route 22)"
@@ -604,20 +658,20 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22"
 is_boss = false
 boss_category = "rival"
-story_order = 1
+story_order = 2
 notes = "Route 22 — Rival Battle #1 (Player chose Charmander)"
 
 [[rival-1-charmander-r22.party]]
 pokemon_id = "pidgey"
 level = 9
 ability = "keen-eye"
-moves = ["tackle", "sand-attack", "gust"]
+moves = ["tackle", "sand-attack"]
 
 [[rival-1-charmander-r22.party]]
 pokemon_id = "squirtle"
 level = 9
 ability = "torrent"
-moves = ["tackle", "tail-whip", "bubble"]
+moves = ["tackle", "tail-whip"]
 
 [rival-1-squirtle-r22]
 name = "Blue (Squirtle, Route 22)"
@@ -625,20 +679,20 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22"
 is_boss = false
 boss_category = "rival"
-story_order = 1
+story_order = 2
 notes = "Route 22 — Rival Battle #1 (Player chose Squirtle)"
 
 [[rival-1-squirtle-r22.party]]
 pokemon_id = "pidgey"
 level = 9
 ability = "keen-eye"
-moves = ["tackle", "sand-attack", "gust"]
+moves = ["tackle", "sand-attack"]
 
 [[rival-1-squirtle-r22.party]]
 pokemon_id = "bulbasaur"
 level = 9
 ability = "overgrow"
-moves = ["tackle", "growl", "leech-seed"]
+moves = ["tackle", "growl"]
 
 [rival-2-bulbasaur-cerulean]
 name = "Blue (Bulbasaur, Cerulean)"
@@ -646,7 +700,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "cerulean-city"
 is_boss = false
 boss_category = "rival"
-story_order = 3
+story_order = 4
 notes = "Cerulean City — Rival Battle #2 (Player chose Bulbasaur)"
 
 [[rival-2-bulbasaur-cerulean.party]]
@@ -657,7 +711,7 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 
 [[rival-2-bulbasaur-cerulean.party]]
 pokemon_id = "abra"
-level = 15
+level = 16
 ability = "synchronize"
 moves = ["teleport"]
 
@@ -665,13 +719,13 @@ moves = ["teleport"]
 pokemon_id = "rattata"
 level = 15
 ability = "run-away"
-moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
+moves = ["tackle", "tail-whip", "quick-attack"]
 
 [[rival-2-bulbasaur-cerulean.party]]
 pokemon_id = "charmander"
 level = 18
 ability = "blaze"
-moves = ["scratch", "growl", "ember", "metal-claw"]
+moves = ["metal-claw", "ember", "growl", "scratch"]
 
 [rival-2-charmander-cerulean]
 name = "Blue (Charmander, Cerulean)"
@@ -679,7 +733,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "cerulean-city"
 is_boss = false
 boss_category = "rival"
-story_order = 3
+story_order = 4
 notes = "Cerulean City — Rival Battle #2 (Player chose Charmander)"
 
 [[rival-2-charmander-cerulean.party]]
@@ -690,7 +744,7 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 
 [[rival-2-charmander-cerulean.party]]
 pokemon_id = "abra"
-level = 15
+level = 16
 ability = "synchronize"
 moves = ["teleport"]
 
@@ -698,13 +752,13 @@ moves = ["teleport"]
 pokemon_id = "rattata"
 level = 15
 ability = "run-away"
-moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
+moves = ["tackle", "tail-whip", "quick-attack"]
 
 [[rival-2-charmander-cerulean.party]]
 pokemon_id = "squirtle"
 level = 18
 ability = "torrent"
-moves = ["tackle", "tail-whip", "bubble", "withdraw"]
+moves = ["tackle", "tail-whip", "withdraw", "water-gun"]
 
 [rival-2-squirtle-cerulean]
 name = "Blue (Squirtle, Cerulean)"
@@ -712,7 +766,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "cerulean-city"
 is_boss = false
 boss_category = "rival"
-story_order = 3
+story_order = 4
 notes = "Cerulean City — Rival Battle #2 (Player chose Squirtle)"
 
 [[rival-2-squirtle-cerulean.party]]
@@ -723,7 +777,7 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 
 [[rival-2-squirtle-cerulean.party]]
 pokemon_id = "abra"
-level = 15
+level = 16
 ability = "synchronize"
 moves = ["teleport"]
 
@@ -731,13 +785,13 @@ moves = ["teleport"]
 pokemon_id = "rattata"
 level = 15
 ability = "run-away"
-moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
+moves = ["tackle", "tail-whip", "quick-attack"]
 
 [[rival-2-squirtle-cerulean.party]]
 pokemon_id = "bulbasaur"
 level = 18
 ability = "overgrow"
-moves = ["tackle", "growl", "leech-seed", "vine-whip"]
+moves = ["sleep-powder", "poison-powder", "vine-whip", "leech-seed"]
 
 [rival-3-bulbasaur-ss-anne]
 name = "Blue (Bulbasaur, S.S. Anne)"
@@ -745,7 +799,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "ss-anne"
 is_boss = false
 boss_category = "rival"
-story_order = 5
+story_order = 6
 notes = "S.S. Anne — Rival Battle #3 (Player chose Bulbasaur)"
 
 [[rival-3-bulbasaur-ss-anne.party]]
@@ -758,19 +812,19 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 pokemon_id = "raticate"
 level = 16
 ability = "run-away"
-moves = ["quick-attack", "hyper-fang", "scary-face", "tail-whip"]
+moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
 
 [[rival-3-bulbasaur-ss-anne.party]]
 pokemon_id = "kadabra"
 level = 18
 ability = "synchronize"
-moves = ["teleport", "confusion", "disable", "kinesis"]
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-3-bulbasaur-ss-anne.party]]
 pokemon_id = "charmeleon"
 level = 20
 ability = "blaze"
-moves = ["scratch", "ember", "metal-claw", "smokescreen"]
+moves = ["growl", "ember", "metal-claw", "smokescreen"]
 
 [rival-3-charmander-ss-anne]
 name = "Blue (Charmander, S.S. Anne)"
@@ -778,7 +832,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "ss-anne"
 is_boss = false
 boss_category = "rival"
-story_order = 5
+story_order = 6
 notes = "S.S. Anne — Rival Battle #3 (Player chose Charmander)"
 
 [[rival-3-charmander-ss-anne.party]]
@@ -791,19 +845,19 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 pokemon_id = "raticate"
 level = 16
 ability = "run-away"
-moves = ["quick-attack", "hyper-fang", "scary-face", "tail-whip"]
+moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
 
 [[rival-3-charmander-ss-anne.party]]
 pokemon_id = "kadabra"
 level = 18
 ability = "synchronize"
-moves = ["teleport", "confusion", "disable", "kinesis"]
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-3-charmander-ss-anne.party]]
 pokemon_id = "wartortle"
 level = 20
 ability = "torrent"
-moves = ["withdraw", "water-gun", "bite", "rapid-spin"]
+moves = ["bubble", "withdraw", "water-gun", "bite"]
 
 [rival-3-squirtle-ss-anne]
 name = "Blue (Squirtle, S.S. Anne)"
@@ -811,7 +865,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "ss-anne"
 is_boss = false
 boss_category = "rival"
-story_order = 5
+story_order = 6
 notes = "S.S. Anne — Rival Battle #3 (Player chose Squirtle)"
 
 [[rival-3-squirtle-ss-anne.party]]
@@ -824,13 +878,13 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 pokemon_id = "raticate"
 level = 16
 ability = "run-away"
-moves = ["quick-attack", "hyper-fang", "scary-face", "tail-whip"]
+moves = ["tackle", "tail-whip", "quick-attack", "hyper-fang"]
 
 [[rival-3-squirtle-ss-anne.party]]
 pokemon_id = "kadabra"
 level = 18
 ability = "synchronize"
-moves = ["teleport", "confusion", "disable", "kinesis"]
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-3-squirtle-ss-anne.party]]
 pokemon_id = "ivysaur"
@@ -844,7 +898,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 9
+story_order = 10
 notes = "Pokémon Tower — Rival Battle #4 (Player chose Bulbasaur)"
 
 [[rival-4-bulbasaur-pokemon-tower.party]]
@@ -854,28 +908,28 @@ ability = "keen-eye"
 moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
 
 [[rival-4-bulbasaur-pokemon-tower.party]]
-pokemon_id = "gyarados"
+pokemon_id = "exeggcute"
 level = 23
-ability = "intimidate"
-moves = ["thrash", "bite", "dragon-rage", "leer"]
+ability = "chlorophyll"
+moves = ["hypnosis", "reflect", "leech-seed", "confusion"]
 
 [[rival-4-bulbasaur-pokemon-tower.party]]
-pokemon_id = "exeggcute"
+pokemon_id = "gyarados"
 level = 22
-ability = "chlorophyll"
-moves = ["barrage", "hypnosis", "reflect", "leech-seed"]
+ability = "intimidate"
+moves = ["thrash", "bite"]
 
 [[rival-4-bulbasaur-pokemon-tower.party]]
 pokemon_id = "kadabra"
 level = 20
 ability = "synchronize"
-moves = ["teleport", "confusion", "disable", "kinesis"]
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-4-bulbasaur-pokemon-tower.party]]
 pokemon_id = "charmeleon"
 level = 25
 ability = "blaze"
-moves = ["ember", "metal-claw", "smokescreen", "rage"]
+moves = ["growl", "ember", "metal-claw", "smokescreen"]
 
 [rival-4-charmander-pokemon-tower]
 name = "Blue (Charmander, Pokémon Tower)"
@@ -883,7 +937,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 9
+story_order = 10
 notes = "Pokémon Tower — Rival Battle #4 (Player chose Charmander)"
 
 [[rival-4-charmander-pokemon-tower.party]]
@@ -896,25 +950,25 @@ moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
 pokemon_id = "growlithe"
 level = 23
 ability = "intimidate"
-moves = ["bite", "roar", "ember", "leer"]
+moves = ["roar", "ember", "leer", "odor-sleuth"]
 
 [[rival-4-charmander-pokemon-tower.party]]
 pokemon_id = "exeggcute"
 level = 22
 ability = "chlorophyll"
-moves = ["barrage", "hypnosis", "reflect", "leech-seed"]
+moves = ["hypnosis", "reflect", "leech-seed", "confusion"]
 
 [[rival-4-charmander-pokemon-tower.party]]
 pokemon_id = "kadabra"
 level = 20
 ability = "synchronize"
-moves = ["teleport", "confusion", "disable", "kinesis"]
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-4-charmander-pokemon-tower.party]]
 pokemon_id = "wartortle"
 level = 25
 ability = "torrent"
-moves = ["water-gun", "bite", "rapid-spin", "protect"]
+moves = ["withdraw", "water-gun", "bite", "rapid-spin"]
 
 [rival-4-squirtle-pokemon-tower]
 name = "Blue (Squirtle, Pokémon Tower)"
@@ -922,7 +976,7 @@ trainer_class = "Pokémon Trainer"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 9
+story_order = 10
 notes = "Pokémon Tower — Rival Battle #4 (Player chose Squirtle)"
 
 [[rival-4-squirtle-pokemon-tower.party]]
@@ -932,22 +986,22 @@ ability = "keen-eye"
 moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
 
 [[rival-4-squirtle-pokemon-tower.party]]
-pokemon_id = "exeggcute"
-level = 22
-ability = "chlorophyll"
-moves = ["barrage", "hypnosis", "reflect", "leech-seed"]
-
-[[rival-4-squirtle-pokemon-tower.party]]
 pokemon_id = "gyarados"
-level = 22
+level = 23
 ability = "intimidate"
-moves = ["thrash", "bite", "dragon-rage", "leer"]
+moves = ["thrash", "bite"]
 
 [[rival-4-squirtle-pokemon-tower.party]]
 pokemon_id = "growlithe"
-level = 23
+level = 22
 ability = "intimidate"
-moves = ["bite", "roar", "ember", "leer"]
+moves = ["roar", "ember", "leer", "odor-sleuth"]
+
+[[rival-4-squirtle-pokemon-tower.party]]
+pokemon_id = "kadabra"
+level = 20
+ability = "synchronize"
+moves = ["teleport", "kinesis", "confusion", "disable"]
 
 [[rival-4-squirtle-pokemon-tower.party]]
 pokemon_id = "ivysaur"
@@ -961,38 +1015,38 @@ trainer_class = "Pokémon Trainer"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Silph Co. 7F — Rival Battle #5 (Player chose Bulbasaur)"
 
 [[rival-5-bulbasaur-silph-co.party]]
 pokemon_id = "pidgeot"
 level = 37
 ability = "keen-eye"
-moves = ["wing-attack", "sand-attack", "quick-attack", "feather-dance"]
-
-[[rival-5-bulbasaur-silph-co.party]]
-pokemon_id = "gyarados"
-level = 38
-ability = "intimidate"
-moves = ["bite", "dragon-rage", "leer", "twister"]
+moves = ["quick-attack", "whirlwind", "wing-attack", "feather-dance"]
 
 [[rival-5-bulbasaur-silph-co.party]]
 pokemon_id = "exeggcute"
-level = 35
+level = 38
 ability = "chlorophyll"
-moves = ["confusion", "stun-spore", "poison-powder", "sleep-powder"]
+moves = ["leech-seed", "confusion", "stun-spore", "poison-powder"]
+
+[[rival-5-bulbasaur-silph-co.party]]
+pokemon_id = "gyarados"
+level = 35
+ability = "intimidate"
+moves = ["bite", "dragon-rage", "leer", "twister"]
 
 [[rival-5-bulbasaur-silph-co.party]]
 pokemon_id = "alakazam"
 level = 35
 ability = "synchronize"
-moves = ["psybeam", "recover", "future-sight", "disable"]
+moves = ["reflect", "recover", "future-sight", "calm-mind"]
 
 [[rival-5-bulbasaur-silph-co.party]]
 pokemon_id = "charizard"
 level = 40
 ability = "blaze"
-moves = ["wing-attack", "flamethrower", "slash", "smokescreen"]
+moves = ["smokescreen", "scary-face", "flamethrower", "wing-attack"]
 
 [rival-5-charmander-silph-co]
 name = "Blue (Charmander, Silph Co.)"
@@ -1000,38 +1054,38 @@ trainer_class = "Pokémon Trainer"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Silph Co. 7F — Rival Battle #5 (Player chose Charmander)"
 
 [[rival-5-charmander-silph-co.party]]
 pokemon_id = "pidgeot"
 level = 37
 ability = "keen-eye"
-moves = ["wing-attack", "sand-attack", "quick-attack", "feather-dance"]
+moves = ["quick-attack", "whirlwind", "wing-attack", "feather-dance"]
 
 [[rival-5-charmander-silph-co.party]]
 pokemon_id = "growlithe"
 level = 38
 ability = "intimidate"
-moves = ["bite", "roar", "take-down", "flame-wheel"]
+moves = ["odor-sleuth", "take-down", "flame-wheel", "helping-hand"]
 
 [[rival-5-charmander-silph-co.party]]
 pokemon_id = "exeggcute"
 level = 35
 ability = "chlorophyll"
-moves = ["confusion", "stun-spore", "poison-powder", "sleep-powder"]
+moves = ["leech-seed", "confusion", "stun-spore", "poison-powder"]
 
 [[rival-5-charmander-silph-co.party]]
 pokemon_id = "alakazam"
 level = 35
 ability = "synchronize"
-moves = ["psybeam", "recover", "future-sight", "disable"]
+moves = ["reflect", "recover", "future-sight", "calm-mind"]
 
 [[rival-5-charmander-silph-co.party]]
 pokemon_id = "blastoise"
 level = 40
 ability = "torrent"
-moves = ["water-gun", "bite", "rain-dance", "protect"]
+moves = ["water-gun", "bite", "rapid-spin", "protect"]
 
 [rival-5-squirtle-silph-co]
 name = "Blue (Squirtle, Silph Co.)"
@@ -1039,38 +1093,38 @@ trainer_class = "Pokémon Trainer"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Silph Co. 7F — Rival Battle #5 (Player chose Squirtle)"
 
 [[rival-5-squirtle-silph-co.party]]
 pokemon_id = "pidgeot"
 level = 37
 ability = "keen-eye"
-moves = ["wing-attack", "sand-attack", "quick-attack", "feather-dance"]
+moves = ["quick-attack", "whirlwind", "wing-attack", "feather-dance"]
 
 [[rival-5-squirtle-silph-co.party]]
 pokemon_id = "gyarados"
-level = 35
+level = 38
 ability = "intimidate"
 moves = ["bite", "dragon-rage", "leer", "twister"]
 
 [[rival-5-squirtle-silph-co.party]]
 pokemon_id = "growlithe"
-level = 38
+level = 35
 ability = "intimidate"
-moves = ["bite", "roar", "take-down", "flame-wheel"]
+moves = ["odor-sleuth", "take-down", "flame-wheel", "helping-hand"]
 
 [[rival-5-squirtle-silph-co.party]]
 pokemon_id = "alakazam"
 level = 35
 ability = "synchronize"
-moves = ["psybeam", "recover", "future-sight", "disable"]
+moves = ["reflect", "recover", "future-sight", "calm-mind"]
 
 [[rival-5-squirtle-silph-co.party]]
 pokemon_id = "venusaur"
 level = 40
 ability = "overgrow"
-moves = ["razor-leaf", "sleep-powder", "sweet-scent", "growth"]
+moves = ["poison-powder", "sleep-powder", "razor-leaf", "sweet-scent"]
 
 [rival-6-bulbasaur-r22]
 name = "Blue (Bulbasaur, Route 22 Rematch)"
@@ -1078,32 +1132,32 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
+story_order = 18
 notes = "Route 22 — Rival Battle #6 (Player chose Bulbasaur)"
 
 [[rival-6-bulbasaur-r22.party]]
 pokemon_id = "pidgeot"
 level = 47
 ability = "keen-eye"
-moves = ["wing-attack", "gust", "quick-attack", "feather-dance"]
+moves = ["feather-dance", "wing-attack", "gust", "quick-attack"]
 
 [[rival-6-bulbasaur-r22.party]]
 pokemon_id = "rhyhorn"
 level = 45
 ability = "rock-head"
-moves = ["take-down", "fury-attack", "rock-blast", "horn-drill"]
-
-[[rival-6-bulbasaur-r22.party]]
-pokemon_id = "gyarados"
-level = 45
-ability = "intimidate"
-moves = ["hydro-pump", "twister", "leer", "rain-dance"]
+moves = ["take-down", "horn-drill", "rock-blast", "fury-attack"]
 
 [[rival-6-bulbasaur-r22.party]]
 pokemon_id = "exeggcute"
 level = 45
 ability = "chlorophyll"
 moves = ["solar-beam", "sleep-powder", "poison-powder", "stun-spore"]
+
+[[rival-6-bulbasaur-r22.party]]
+pokemon_id = "gyarados"
+level = 45
+ability = "intimidate"
+moves = ["hydro-pump", "twister", "leer", "rain-dance"]
 
 [[rival-6-bulbasaur-r22.party]]
 pokemon_id = "alakazam"
@@ -1115,7 +1169,7 @@ moves = ["psychic", "calm-mind", "future-sight", "disable"]
 pokemon_id = "charizard"
 level = 53
 ability = "blaze"
-moves = ["flamethrower", "wing-attack", "slash", "fire-spin"]
+moves = ["flamethrower", "wing-attack", "slash", "scary-face"]
 
 [rival-6-charmander-r22]
 name = "Blue (Charmander, Route 22 Rematch)"
@@ -1123,20 +1177,20 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
+story_order = 18
 notes = "Route 22 — Rival Battle #6 (Player chose Charmander)"
 
 [[rival-6-charmander-r22.party]]
 pokemon_id = "pidgeot"
 level = 47
 ability = "keen-eye"
-moves = ["wing-attack", "gust", "quick-attack", "feather-dance"]
+moves = ["feather-dance", "wing-attack", "gust", "quick-attack"]
 
 [[rival-6-charmander-r22.party]]
 pokemon_id = "rhyhorn"
 level = 45
 ability = "rock-head"
-moves = ["take-down", "fury-attack", "rock-blast", "horn-drill"]
+moves = ["take-down", "horn-drill", "rock-blast", "fury-attack"]
 
 [[rival-6-charmander-r22.party]]
 pokemon_id = "growlithe"
@@ -1160,7 +1214,7 @@ moves = ["psychic", "calm-mind", "future-sight", "disable"]
 pokemon_id = "blastoise"
 level = 53
 ability = "torrent"
-moves = ["hydro-pump", "bite", "withdraw", "water-gun"]
+moves = ["water-gun", "rain-dance", "bite", "rapid-spin"]
 
 [rival-6-squirtle-r22]
 name = "Blue (Squirtle, Route 22 Rematch)"
@@ -1168,20 +1222,20 @@ trainer_class = "Pokémon Trainer"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
+story_order = 18
 notes = "Route 22 — Rival Battle #6 (Player chose Squirtle)"
 
 [[rival-6-squirtle-r22.party]]
 pokemon_id = "pidgeot"
 level = 47
 ability = "keen-eye"
-moves = ["wing-attack", "gust", "quick-attack", "feather-dance"]
+moves = ["feather-dance", "wing-attack", "gust", "quick-attack"]
 
 [[rival-6-squirtle-r22.party]]
 pokemon_id = "rhyhorn"
 level = 45
 ability = "rock-head"
-moves = ["take-down", "fury-attack", "rock-blast", "horn-drill"]
+moves = ["take-down", "horn-drill", "rock-blast", "fury-attack"]
 
 [[rival-6-squirtle-r22.party]]
 pokemon_id = "gyarados"
@@ -1205,9 +1259,9 @@ moves = ["psychic", "calm-mind", "future-sight", "disable"]
 pokemon_id = "venusaur"
 level = 53
 ability = "overgrow"
-moves = ["razor-leaf", "sleep-powder", "leech-seed", "growth"]
+moves = ["razor-leaf", "sweet-scent", "growth", "synthesis"]
 
-# --- Major Story Battles: Evil Team (Team Rocket) ---
+# --- Major Story Battles: Evil Team (Team Rocket) & Sevii Islands ---
 
 [giovanni-1-rocket-hideout]
 name = "Giovanni"
@@ -1215,26 +1269,26 @@ trainer_class = "Team Rocket Boss"
 location_id = "rocket-hideout"
 is_boss = false
 boss_category = "evil_team"
-story_order = 7
+story_order = 8
 notes = "Rocket Hideout B4F — Giovanni Battle #1"
 
 [[giovanni-1-rocket-hideout.party]]
 pokemon_id = "onix"
 level = 25
 ability = "rock-head"
-moves = ["bind", "rock-throw", "rage", "slam"]
+moves = ["bind", "rock-throw", "harden", "rage"]
 
 [[giovanni-1-rocket-hideout.party]]
 pokemon_id = "rhyhorn"
 level = 24
 ability = "rock-head"
-moves = ["horn-attack", "stomp", "tail-whip", "scary-face"]
+moves = ["tail-whip", "stomp", "fury-attack", "scary-face"]
 
 [[giovanni-1-rocket-hideout.party]]
 pokemon_id = "kangaskhan"
 level = 29
 ability = "early-bird"
-moves = ["tail-whip", "bite", "mega-punch", "rage"]
+moves = ["bite", "tail-whip", "fake-out", "mega-punch"]
 
 [giovanni-2-silph-co]
 name = "Giovanni"
@@ -1242,29 +1296,63 @@ trainer_class = "Team Rocket Boss"
 location_id = "silph-co"
 is_boss = false
 boss_category = "evil_team"
-story_order = 11
+story_order = 12
 notes = "Silph Co. 11F — Giovanni Battle #2"
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "nidorino"
 level = 37
 ability = "poison-point"
-moves = ["double-kick", "poison-sting", "focus-energy", "fury-attack"]
+moves = ["poison-sting", "horn-attack", "helping-hand", "fury-attack"]
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "kangaskhan"
 level = 35
 ability = "early-bird"
-moves = ["tail-whip", "bite", "mega-punch", "dizzy-punch"]
+moves = ["tail-whip", "fake-out", "mega-punch", "rage"]
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "rhyhorn"
 level = 37
 ability = "rock-head"
-moves = ["horn-attack", "stomp", "scary-face", "rock-blast"]
+moves = ["stomp", "fury-attack", "scary-face", "rock-blast"]
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "nidoqueen"
 level = 41
 ability = "poison-point"
-moves = ["body-slam", "double-kick", "poison-sting", "earthquake"]
+moves = ["tail-whip", "double-kick", "poison-sting", "body-slam"]
+
+[cue-ball-paxton]
+location_id = "three-isle-port"
+is_boss = false
+boss_category = "story"
+story_order = 16
+notes = "Three Island — Kanto Rider Federation Boss"
+
+[team-rocket-admin-five-island-rocket-warehouse]
+name = "Rocket Admin #1"
+trainer_class = "Team Rocket"
+location_id = "rocket-warehouse"
+is_boss = false
+boss_category = "evil_team"
+story_order = 24
+notes = "Five Island Rocket Warehouse — Team Rocket Admin #1 (Post-Game)"
+
+[team-rocket-admin-2-five-island-rocket-warehouse]
+name = "Rocket Admin #2"
+trainer_class = "Team Rocket"
+location_id = "rocket-warehouse"
+is_boss = false
+boss_category = "evil_team"
+story_order = 25
+notes = "Five Island Rocket Warehouse — Team Rocket Admin #2 (Post-Game)"
+
+[scientist-gideon-five-island-rocket-warehouse]
+name = "Gideon"
+trainer_class = "Scientist"
+location_id = "rocket-warehouse"
+is_boss = false
+boss_category = "evil_team"
+story_order = 26
+notes = "Five Island Rocket Warehouse — Sapphire Thief (Post-Game)"

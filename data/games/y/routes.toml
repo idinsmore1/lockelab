@@ -48,9 +48,6 @@ nearby = [
 ]
 trainer_ids = [
   "youngster-austin",
-  "youngster-joey",
-  "lass-anna",
-  "lass-lise",
 ]
 
 [santalune-forest]
@@ -58,6 +55,11 @@ story_order = 6
 nearby = [
   { location_id = "kalos-route-2", direction = "South" },
   { location_id = "kalos-route-3", direction = "North" },
+]
+trainer_ids = [
+  "youngster-joey",
+  "lass-anna",
+  "lass-lise",
 ]
 
 [kalos-route-3]
@@ -77,11 +79,16 @@ trainer_ids = [
 [santalune-city]
 name = "Santalune City"
 story_order = 8
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "kalos-route-3", direction = "South" },
   { location_id = "kalos-route-22", direction = "East" },
   { location_id = "kalos-route-4", direction = "North" },
+]
+
+[santalune-city.encounters]
+trade = [
+  { pokemon_id = "farfetchd", min_level = 10, max_level = 10, rate = 100, conditions = ["trade-for-bunnelby"] },
 ]
 
 [santalune-gym]
@@ -107,6 +114,8 @@ trainer_ids = [
   "schoolboy-rabbie",
   "schoolgirl-mackenzie",
   "lass-elsa",
+  "ace-trainer-hilde",
+  "ace-trainer-adelbert",
 ]
 
 [kalos-route-4]
@@ -144,6 +153,7 @@ trainer_ids = [
   "punk-girl-lillian",
   "beauty-aimee",
   "beauty-cassandra",
+  "pokemon-trainer-az",
 ]
 
 [sycamore-pokemon-lab]
@@ -187,6 +197,7 @@ trainer_ids = [
   "garcon-jacopo",
   "chef-albern",
   "chef-albern2",
+  "chef-albern-3",
 ]
 
 [lumiose-looker-bureau]
@@ -196,7 +207,6 @@ trainer_ids = [
   "lumiose-gang-member-eris",
   "lumiose-gang-member-nix",
   "lumiose-gang-member-sedna",
-  "pokemon-trainer-az",
   "butler-chalmers",
 ]
 
@@ -258,6 +268,7 @@ nearby = [
   { location_id = "connecting-cave", direction = "West" },
 ]
 trainer_ids = [
+  "tierno-trevor-route-7",
   "artist-georgia",
   "artist-family-mona-paolo",
   "artist-pierre",
@@ -286,6 +297,13 @@ trainer_ids = [
   "black-belt-cadoc",
   "sky-trainer-howe",
   "swimmer-genevieve",
+  "fisherman-wharton",
+  "fisherman-shad",
+  "swimmer-marissa",
+  "sky-trainer-aveza",
+  "sky-trainer-colm",
+  "swimmer-estaban",
+  "swimmer-ramses",
 ]
 
 [ambrette-town]
@@ -311,6 +329,7 @@ nearby = [{ location_id = "kalos-route-9", direction = "West" }]
 trainer_ids = [
   "grunt-1-glittering-cave",
   "grunt-2-glittering-cave",
+  "grunt-3-glittering-cave-double",
 ]
 
 [cyllage-city]
@@ -319,12 +338,10 @@ nearby = [
   { location_id = "kalos-route-8", direction = "South" },
   { location_id = "kalos-route-10", direction = "North" },
 ]
-trainer_ids = [
-  "fisherman-wharton",
-  "fisherman-shad",
-  "swimmer-marissa",
-  "sky-trainer-aveza",
-  "sky-trainer-colm",
+
+[cyllage-city.encounters_add]
+trade = [
+  { pokemon_id = "steelix", min_level = 20, max_level = 20, rate = 100, conditions = ["trade-for-luvdisc"] },
 ]
 
 [cyllage-gym]
@@ -436,21 +453,12 @@ nearby = [
 ]
 trainer_ids = [
   "roller-skater-rolanda",
-  "successor-korrina",
-  "swimmer-estaban",
-  "swimmer-ramses",
   "swimmer-alessandro",
   "backpacker-joren",
   "pokemon-breeder-amala",
   "youngster-aidan",
   "pokemon-breeder-foster",
   "fisherman-murray",
-  "swimmer-kieran",
-  "swimmer-romy",
-  "fisherman-ewan",
-  "sky-trainer-indra",
-  "swimmer-isla",
-  "sky-trainer-elata",
 ]
 
 [azure-bay]
@@ -458,6 +466,14 @@ story_order = 30
 nearby = [
   { location_id = "kalos-route-12", direction = "South" },
   { location_id = "sea-spirits-den", direction = "North" },
+]
+trainer_ids = [
+  "swimmer-kieran",
+  "swimmer-romy",
+  "fisherman-ewan",
+  "sky-trainer-indra",
+  "swimmer-isla",
+  "sky-trainer-elata",
 ]
 
 [coumarine-city]
@@ -528,6 +544,7 @@ trainer_ids = [
   "pokemon-ranger-nash",
   "hex-maniac-anina",
   "pokemon-ranger-lee",
+  "fairy-tale-girl-imogen",
 ]
 
 [laverre-city]
@@ -536,9 +553,6 @@ nearby = [
   { location_id = "kalos-route-14", direction = "South" },
   { location_id = "poke-ball-factory", direction = "North" },
   { location_id = "kalos-route-15", direction = "East" },
-]
-trainer_ids = [
-  "fairy-tale-girl-imogen",
 ]
 
 [laverre-gym]
@@ -675,7 +689,6 @@ nearby = [
 trainer_ids = [
   "rival-4-fennekin-anistar",
   "rival-4-chespin-anistar",
-  "serena-4-chespin-anistar-city",
   "rival-4-froakie-anistar",
 ]
 
@@ -704,7 +717,7 @@ trainer_ids = [
   "grunt-3-lysandre-labs",
   "grunt-4-lysandre-labs",
   "grunt-5-lysandre-labs",
-  "bryoyn-2-lysandre-labs",
+  "bryony-2-lysandre-labs",
   "celosia-2-lysandre-labs",
   "grunt-6-lysandre-labs",
   "grunt-7-lysandre-labs",
@@ -738,6 +751,11 @@ trainer_ids = [
   "lysandre-3-secret-hq",
 ]
 
+[team-flare-secret-hq.encounters]
+only-one = [
+  { pokemon_id = "yveltal", min_level = 50, max_level = 50, rate = 100 },
+]
+
 [kalos-route-18]
 story_order = 46
 nearby = [
@@ -752,7 +770,12 @@ trainer_ids = [
   "sky-trainer-jeremy",
   "lass-sara",
   "black-belt-yanis",
-  "chef-albern-3",
+]
+
+[terminus-cave]
+story_order = 47
+nearby = [{ location_id = "kalos-route-18", direction = "West" }]
+trainer_ids = [
   "worker-narek",
   "hiker-aaron",
   "worker-dimitri",
@@ -762,12 +785,6 @@ trainer_ids = [
   "black-belt-ricardo",
   "rangers-fern-lee",
   "worker-yusif",
-]
-
-[terminus-cave]
-story_order = 47
-nearby = [{ location_id = "kalos-route-18", direction = "West" }]
-trainer_ids = [
   "battle-girl-hailey",
   "hiker-lorenzo",
   "hiker-mason",
@@ -808,11 +825,16 @@ trainer_ids = [
 [snowbelle-city]
 name = "Snowbelle City"
 story_order = 50
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "kalos-route-19", direction = "East" },
   { location_id = "kalos-route-20", direction = "South" },
   { location_id = "kalos-route-21", direction = "West" },
+]
+
+[snowbelle-city.encounters]
+trade = [
+  { pokemon_id = "bisharp", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-jigglypuff"] },
 ]
 
 [snowbelle-gym]
@@ -870,8 +892,6 @@ nearby = [
 ]
 trainer_ids = [
   "ace-trainer-robbie",
-  "ace-trainer-adelbert",
-  "ace-trainer-hilde",
   "ace-trainer-alanza",
   "ace-trainer-bence",
   "black-belt-markus",
@@ -883,12 +903,6 @@ trainer_ids = [
   "brains-brawn-arman-hugo",
   "fairy-tale-girl-corinne",
   "hex-maniac-raziah",
-  "serena-5-chespin-vr",
-  "serena-5-fennekin-vr",
-  "serena-5-froakie-vr",
-  "calem-5-chespin-vr",
-  "calem-5-fennekin-vr",
-  "calem-5-froakie-vr",
   "pokemon-ranger-petra",
   "veteran-inga",
   "pokemon-ranger-ralf",
@@ -927,10 +941,13 @@ trainer_ids = [
   "ace-trainer-anton",
 ]
 
+[roaming-kalos]
+story_order = 56
+
 [sea-spirits-den]
+story_order = 57
 nearby = [{ location_id = "azure-bay", direction = "South" }]
 
 [unknown-dungeon]
+story_order = 58
 nearby = [{ location_id = "pokemon-village", direction = "Exit" }]
-
-[roaming-kalos]

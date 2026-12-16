@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { bytesEqual, toArrayBuffer } from "../data/save/hash";
 
 interface SaveFilePickerOptions {
@@ -983,22 +983,44 @@ export function useSaveFileHandle(runId: string | null): UseSaveFileHandleResult
     setVersion((v) => v + 1);
   }, [canUseNativePicker, runId]);
 
-  return {
-    canUseNativePicker,
-    canWriteLinkedFile,
-    linkedFileName: linkedHandle?.name ?? null,
-    linkedHandle,
-    storedHandleFileName: restorableHandle?.name ?? null,
-    permissionStatus,
-    pickSaveFileCandidate,
-    extractSaveFileCandidateFromDrop,
-    commitLinkedSaveFile,
-    reconnectStoredHandle,
-    queryLinkedPermission,
-    pickAndLinkSaveFile,
-    linkSaveFileFromDrop,
-    readLinkedSaveFile,
-    writeLinkedSaveFile,
-    clearLinkedSaveFile,
-  };
+  const linkedFileName = linkedHandle?.name ?? null;
+  const storedHandleFileName = restorableHandle?.name ?? null;
+  return useMemo(
+    () => ({
+      canUseNativePicker,
+      canWriteLinkedFile,
+      linkedFileName,
+      linkedHandle,
+      storedHandleFileName,
+      permissionStatus,
+      pickSaveFileCandidate,
+      extractSaveFileCandidateFromDrop,
+      commitLinkedSaveFile,
+      reconnectStoredHandle,
+      queryLinkedPermission,
+      pickAndLinkSaveFile,
+      linkSaveFileFromDrop,
+      readLinkedSaveFile,
+      writeLinkedSaveFile,
+      clearLinkedSaveFile,
+    }),
+    [
+      canUseNativePicker,
+      canWriteLinkedFile,
+      linkedFileName,
+      linkedHandle,
+      storedHandleFileName,
+      permissionStatus,
+      pickSaveFileCandidate,
+      extractSaveFileCandidateFromDrop,
+      commitLinkedSaveFile,
+      reconnectStoredHandle,
+      queryLinkedPermission,
+      pickAndLinkSaveFile,
+      linkSaveFileFromDrop,
+      readLinkedSaveFile,
+      writeLinkedSaveFile,
+      clearLinkedSaveFile,
+    ],
+  );
 }

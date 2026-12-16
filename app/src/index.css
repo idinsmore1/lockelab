@@ -441,7 +441,7 @@
   0% { opacity: 0; transform: translate3d(0, 48px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.ce-sheet-enter { animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1); will-change: transform, opacity; }
+.ce-sheet-enter { animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1); }
 
 @keyframes ceTabEnterFromRight {
   0% { opacity: 0.55; transform: translate3d(42%, 0, 0); }
@@ -550,7 +550,6 @@
 }
 .ce-pwa-update-enter {
   animation: cePwaUpdateEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
   box-shadow:
     0 20px 40px -12px rgba(0, 0, 0, 0.45),
     0 0 0 1px color-mix(in srgb, var(--ce-accent) 40%, transparent),

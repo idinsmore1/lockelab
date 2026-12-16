@@ -9,7 +9,7 @@ location_id = "pewter-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
-story_order = 2
+story_order = 3
 badge_number = 1
 level_cap = 12
 specialty_type = "rock"
@@ -23,7 +23,7 @@ moves = ["tackle"]
 [[leader-brock.party]]
 pokemon_id = "onix"
 level = 12
-moves = ["tackle", "screech", "bide", "bind"]
+moves = ["tackle", "screech", "bind", "bide"]
 
 [leader-misty]
 name = "Misty"
@@ -32,7 +32,7 @@ location_id = "cerulean-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 2
-story_order = 4
+story_order = 6
 badge_number = 2
 level_cap = 21
 specialty_type = "water"
@@ -46,7 +46,7 @@ moves = ["tackle", "water-gun"]
 [[leader-misty.party]]
 pokemon_id = "starmie"
 level = 21
-moves = ["tackle", "water-gun", "bubble-beam", "recover"]
+moves = ["tackle", "water-gun", "harden", "bubble-beam"]
 
 [leader-lt-surge]
 name = "Lt. Surge"
@@ -55,7 +55,7 @@ location_id = "vermilion-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
-story_order = 6
+story_order = 8
 badge_number = 3
 level_cap = 28
 specialty_type = "electric"
@@ -64,7 +64,7 @@ notes = "Vermilion Gym Leader — Thunder Badge"
 [[leader-lt-surge.party]]
 pokemon_id = "raichu"
 level = 28
-moves = ["thunder-shock", "growl", "thunderbolt", "quick-attack"]
+moves = ["thunderbolt", "mega-punch", "mega-kick", "growl"]
 
 [leader-erika]
 name = "Erika"
@@ -73,7 +73,7 @@ location_id = "celadon-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 4
-story_order = 9
+story_order = 13
 badge_number = 4
 level_cap = 32
 specialty_type = "grass"
@@ -87,12 +87,12 @@ moves = ["constrict", "bind", "mega-drain", "vine-whip"]
 [[leader-erika.party]]
 pokemon_id = "weepinbell"
 level = 32
-moves = ["wrap", "stun-spore", "sleep-powder", "razor-leaf"]
+moves = ["razor-leaf", "sleep-powder", "stun-spore", "acid"]
 
 [[leader-erika.party]]
 pokemon_id = "gloom"
 level = 32
-moves = ["acid", "petal-dance", "stun-spore", "sleep-powder"]
+moves = ["petal-dance", "stun-spore", "sleep-powder", "acid"]
 
 [leader-koga]
 name = "Koga"
@@ -101,7 +101,7 @@ location_id = "fuchsia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
-story_order = 12
+story_order = 17
 badge_number = 5
 level_cap = 50
 specialty_type = "poison"
@@ -110,7 +110,7 @@ notes = "Fuchsia Gym Leader — Soul Badge"
 [[leader-koga.party]]
 pokemon_id = "venonat"
 level = 44
-moves = ["tackle", "toxic", "sleep-powder", "psychic"]
+moves = ["toxic", "tackle", "sleep-powder", "psychic"]
 
 [[leader-koga.party]]
 pokemon_id = "venonat"
@@ -120,12 +120,12 @@ moves = ["toxic", "psybeam", "supersonic", "psychic"]
 [[leader-koga.party]]
 pokemon_id = "venonat"
 level = 48
-moves = ["toxic", "psychic", "sleep-powder", "double-edge"]
+moves = ["toxic", "double-edge", "sleep-powder", "psychic"]
 
 [[leader-koga.party]]
 pokemon_id = "venomoth"
 level = 50
-moves = ["toxic", "psychic", "leech-life", "double-team"]
+moves = ["leech-life", "double-team", "psychic", "toxic"]
 
 [leader-sabrina]
 name = "Sabrina"
@@ -134,7 +134,7 @@ location_id = "saffron-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
-story_order = 13
+story_order = 18
 badge_number = 6
 level_cap = 50
 specialty_type = "psychic"
@@ -143,17 +143,17 @@ notes = "Saffron Gym Leader — Marsh Badge"
 [[leader-sabrina.party]]
 pokemon_id = "abra"
 level = 50
-moves = ["teleport", "flash"]
+moves = ["flash"]
 
 [[leader-sabrina.party]]
 pokemon_id = "kadabra"
 level = 50
-moves = ["psychic", "recover", "kinesis", "psywave"]
+moves = ["kinesis", "recover", "psychic", "psywave"]
 
 [[leader-sabrina.party]]
 pokemon_id = "alakazam"
 level = 50
-moves = ["psychic", "psywave", "reflect", "recover"]
+moves = ["psywave", "recover", "psychic", "reflect"]
 
 [leader-blaine]
 name = "Blaine"
@@ -162,7 +162,7 @@ location_id = "cinnabar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
-story_order = 14
+story_order = 19
 badge_number = 7
 level_cap = 54
 specialty_type = "fire"
@@ -171,17 +171,17 @@ notes = "Cinnabar Gym Leader — Volcano Badge"
 [[leader-blaine.party]]
 pokemon_id = "ninetales"
 level = 48
-moves = ["confuse-ray", "quick-attack", "tail-whip", "flamethrower"]
+moves = ["flamethrower", "tail-whip", "quick-attack", "confuse-ray"]
 
 [[leader-blaine.party]]
 pokemon_id = "rapidash"
 level = 50
-moves = ["take-down", "stomp", "growl", "fire-spin"]
+moves = ["stomp", "growl", "fire-spin", "take-down"]
 
 [[leader-blaine.party]]
 pokemon_id = "arcanine"
 level = 54
-moves = ["reflect", "flamethrower", "take-down", "fire-blast"]
+moves = ["flamethrower", "fire-blast", "reflect", "take-down"]
 
 [leader-giovanni]
 name = "Giovanni"
@@ -190,7 +190,7 @@ location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
-story_order = 15
+story_order = 20
 badge_number = 8
 level_cap = 55
 specialty_type = "ground"
@@ -199,22 +199,22 @@ notes = "Viridian Gym Leader — Earth Badge"
 [[leader-giovanni.party]]
 pokemon_id = "dugtrio"
 level = 50
-moves = ["sand-attack", "slash", "dig", "earthquake"]
+moves = ["dig", "sand-attack", "fissure", "earthquake"]
 
 [[leader-giovanni.party]]
 pokemon_id = "persian"
 level = 53
-moves = ["slash", "screech", "fury-swipes", "double-team"]
+moves = ["screech", "double-team", "fury-swipes", "slash"]
 
 [[leader-giovanni.party]]
 pokemon_id = "nidoqueen"
 level = 53
-moves = ["body-slam", "tail-whip", "thunder", "earthquake"]
+moves = ["earthquake", "tail-whip", "thunder", "double-kick"]
 
 [[leader-giovanni.party]]
 pokemon_id = "nidoking"
 level = 55
-moves = ["thrash", "leer", "thunder", "earthquake"]
+moves = ["earthquake", "leer", "thunder", "double-kick"]
 
 [[leader-giovanni.party]]
 pokemon_id = "rhydon"
@@ -228,7 +228,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 9
-story_order = 17
+story_order = 22
 level_cap = 56
 specialty_type = "ice"
 notes = "Kanto Elite Four #1"
@@ -236,17 +236,17 @@ notes = "Kanto Elite Four #1"
 [[elite-four-lorelei.party]]
 pokemon_id = "dewgong"
 level = 54
-moves = ["growl", "aurora-beam", "rest", "ice-beam"]
+moves = ["bubble-beam", "aurora-beam", "rest", "take-down"]
 
 [[elite-four-lorelei.party]]
 pokemon_id = "cloyster"
 level = 53
-moves = ["supersonic", "clamp", "aurora-beam", "ice-beam"]
+moves = ["supersonic", "clamp", "ice-beam", "spike-cannon"]
 
 [[elite-four-lorelei.party]]
 pokemon_id = "slowbro"
 level = 54
-moves = ["surf", "amnesia", "rest", "psychic"]
+moves = ["psychic", "surf", "withdraw", "amnesia"]
 
 [[elite-four-lorelei.party]]
 pokemon_id = "jynx"
@@ -265,7 +265,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 10
-story_order = 18
+story_order = 23
 level_cap = 58
 specialty_type = "fighting"
 notes = "Kanto Elite Four #2"
@@ -273,27 +273,27 @@ notes = "Kanto Elite Four #2"
 [[elite-four-bruno.party]]
 pokemon_id = "onix"
 level = 53
-moves = ["bind", "rock-slide", "slam", "earthquake"]
+moves = ["rock-slide", "screech", "slam", "dig"]
 
 [[elite-four-bruno.party]]
 pokemon_id = "hitmonchan"
 level = 55
-moves = ["ice-punch", "thunder-punch", "fire-punch", "agility"]
+moves = ["ice-punch", "thunder-punch", "fire-punch", "double-team"]
 
 [[elite-four-bruno.party]]
 pokemon_id = "hitmonlee"
 level = 55
-moves = ["rolling-kick", "focus-energy", "jump-kick", "mega-kick"]
+moves = ["double-kick", "mega-kick", "high-jump-kick", "double-team"]
 
 [[elite-four-bruno.party]]
 pokemon_id = "onix"
 level = 56
-moves = ["bind", "rock-slide", "slam", "earthquake"]
+moves = ["rock-slide", "screech", "slam", "earthquake"]
 
 [[elite-four-bruno.party]]
 pokemon_id = "machamp"
 level = 58
-moves = ["leer", "focus-energy", "submission", "hyper-beam"]
+moves = ["leer", "karate-chop", "strength", "submission"]
 
 [elite-four-agatha]
 name = "Agatha"
@@ -302,7 +302,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 11
-story_order = 19
+story_order = 24
 level_cap = 60
 specialty_type = "ghost"
 notes = "Kanto Elite Four #3"
@@ -310,27 +310,27 @@ notes = "Kanto Elite Four #3"
 [[elite-four-agatha.party]]
 pokemon_id = "gengar"
 level = 56
-moves = ["confuse-ray", "night-shade", "hypnosis", "dream-eater"]
+moves = ["confuse-ray", "substitute", "lick", "mega-drain"]
 
 [[elite-four-agatha.party]]
 pokemon_id = "golbat"
 level = 56
-moves = ["supersonic", "screech", "bite", "wing-attack"]
+moves = ["supersonic", "toxic", "wing-attack", "leech-life"]
 
 [[elite-four-agatha.party]]
 pokemon_id = "haunter"
 level = 55
-moves = ["confuse-ray", "night-shade", "hypnosis", "dream-eater"]
+moves = ["confuse-ray", "lick", "hypnosis", "dream-eater"]
 
 [[elite-four-agatha.party]]
 pokemon_id = "arbok"
 level = 58
-moves = ["bite", "glare", "screech", "acid"]
+moves = ["wrap", "glare", "screech", "acid"]
 
 [[elite-four-agatha.party]]
 pokemon_id = "gengar"
 level = 60
-moves = ["confuse-ray", "night-shade", "toxic", "double-team"]
+moves = ["confuse-ray", "psychic", "hypnosis", "dream-eater"]
 
 [elite-four-lance]
 name = "Lance"
@@ -339,7 +339,7 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 12
-story_order = 20
+story_order = 25
 level_cap = 62
 specialty_type = "dragon"
 notes = "Kanto Elite Four #4"
@@ -352,22 +352,22 @@ moves = ["dragon-rage", "leer", "hydro-pump", "hyper-beam"]
 [[elite-four-lance.party]]
 pokemon_id = "dragonair"
 level = 56
-moves = ["agility", "slam", "dragon-rage", "hyper-beam"]
+moves = ["thunder-wave", "slam", "thunderbolt", "hyper-beam"]
 
 [[elite-four-lance.party]]
 pokemon_id = "dragonair"
 level = 56
-moves = ["agility", "slam", "dragon-rage", "hyper-beam"]
+moves = ["bubble-beam", "wrap", "ice-beam", "hyper-beam"]
 
 [[elite-four-lance.party]]
 pokemon_id = "aerodactyl"
 level = 60
-moves = ["supersonic", "bite", "take-down", "hyper-beam"]
+moves = ["wing-attack", "swift", "fly", "hyper-beam"]
 
 [[elite-four-lance.party]]
 pokemon_id = "dragonite"
 level = 62
-moves = ["agility", "slam", "barrier", "hyper-beam"]
+moves = ["blizzard", "fire-blast", "thunder", "hyper-beam"]
 
 [champion-blue]
 name = "Blue"
@@ -376,14 +376,14 @@ location_id = "indigo-plateau"
 is_boss = true
 boss_category = "champion"
 boss_order = 13
-story_order = 21
+story_order = 26
 level_cap = 65
 notes = "Kanto League Champion (canonical Jolteon team — won both early battles)"
 
 [[champion-blue.party]]
 pokemon_id = "sandslash"
 level = 61
-moves = ["earthquake", "slash", "poison-sting", "fury-swipes"]
+moves = ["slash", "poison-sting", "earthquake", "fury-swipes"]
 
 [[champion-blue.party]]
 pokemon_id = "alakazam"
@@ -398,19 +398,33 @@ moves = ["barrage", "hypnosis", "stomp", "leech-seed"]
 [[champion-blue.party]]
 pokemon_id = "cloyster"
 level = 61
-moves = ["supersonic", "clamp", "aurora-beam", "spike-cannon"]
+moves = ["ice-beam", "clamp", "aurora-beam", "spike-cannon"]
 
 [[champion-blue.party]]
 pokemon_id = "ninetales"
 level = 63
-moves = ["quick-attack", "roar", "confuse-ray", "flamethrower"]
+moves = ["confuse-ray", "tail-whip", "quick-attack", "fire-spin"]
 
 [[champion-blue.party]]
 pokemon_id = "jolteon"
 level = 65
-moves = ["pin-missile", "thunder-wave", "agility", "thunder"]
+moves = ["pin-missile", "thunder-wave", "quick-attack", "thunder"]
 
 # --- Major Story Battles: Rival (Blue) ---
+
+[rival-0-eevee-oaks-lab]
+name = "Blue"
+trainer_class = "Rival"
+location_id = "pallet-town"
+is_boss = false
+boss_category = "rival"
+story_order = 1
+notes = "Oak's Lab — Rival Battle #1 (outcome determines Eevee evolution)"
+
+[[rival-0-eevee-oaks-lab.party]]
+pokemon_id = "eevee"
+level = 5
+moves = ["tackle", "tail-whip"]
 
 [rival-1-eevee-r22]
 name = "Blue"
@@ -418,8 +432,8 @@ trainer_class = "Rival"
 location_id = "kanto-route-22"
 is_boss = false
 boss_category = "rival"
-story_order = 1
-notes = "Route 22 — Rival Battle #1 (outcome determines Eevee evolution)"
+story_order = 2
+notes = "Route 22 — Rival Battle #2 (outcome determines Eevee evolution)"
 
 [[rival-1-eevee-r22.party]]
 pokemon_id = "spearow"
@@ -437,8 +451,8 @@ trainer_class = "Rival"
 location_id = "cerulean-city"
 is_boss = false
 boss_category = "rival"
-story_order = 3
-notes = "Cerulean City (Nugget Bridge) — Rival Battle #2"
+story_order = 5
+notes = "Cerulean City (Nugget Bridge) — Rival Battle #3"
 
 [[rival-2-eevee-cerulean.party]]
 pokemon_id = "spearow"
@@ -466,8 +480,8 @@ trainer_class = "Rival"
 location_id = "ss-anne"
 is_boss = false
 boss_category = "rival"
-story_order = 5
-notes = "S.S. Anne — Rival Battle #3"
+story_order = 7
+notes = "S.S. Anne — Rival Battle #4"
 
 [[rival-3-eevee-ss-anne.party]]
 pokemon_id = "spearow"
@@ -495,8 +509,8 @@ trainer_class = "Rival"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 8
-notes = "Pokémon Tower 2F — Rival Battle #4 (Jolteon path)"
+story_order = 11
+notes = "Pokémon Tower 2F — Rival Battle #5 (Jolteon path)"
 
 [[rival-4-jolteon-pokemon-tower.party]]
 pokemon_id = "fearow"
@@ -529,8 +543,8 @@ trainer_class = "Rival"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 8
-notes = "Pokémon Tower 2F — Rival Battle #4 (Flareon path)"
+story_order = 11
+notes = "Pokémon Tower 2F — Rival Battle #5 (Flareon path)"
 
 [[rival-4-flareon-pokemon-tower.party]]
 pokemon_id = "fearow"
@@ -539,13 +553,13 @@ moves = ["growl", "leer", "fury-attack", "mirror-move"]
 
 [[rival-4-flareon-pokemon-tower.party]]
 pokemon_id = "magnemite"
-level = 22
+level = 23
 moves = ["tackle", "sonic-boom"]
 
 [[rival-4-flareon-pokemon-tower.party]]
 pokemon_id = "shellder"
-level = 23
-moves = ["tackle", "withdraw", "supersonic", "clamp"]
+level = 22
+moves = ["tackle", "withdraw", "supersonic"]
 
 [[rival-4-flareon-pokemon-tower.party]]
 pokemon_id = "sandshrew"
@@ -563,8 +577,8 @@ trainer_class = "Rival"
 location_id = "pokemon-tower"
 is_boss = false
 boss_category = "rival"
-story_order = 8
-notes = "Pokémon Tower 2F — Rival Battle #4 (Vaporeon path)"
+story_order = 11
+notes = "Pokémon Tower 2F — Rival Battle #5 (Vaporeon path)"
 
 [[rival-4-vaporeon-pokemon-tower.party]]
 pokemon_id = "fearow"
@@ -573,7 +587,7 @@ moves = ["growl", "leer", "fury-attack", "mirror-move"]
 
 [[rival-4-vaporeon-pokemon-tower.party]]
 pokemon_id = "vulpix"
-level = 22
+level = 23
 moves = ["ember", "tail-whip", "quick-attack", "roar"]
 
 [[rival-4-vaporeon-pokemon-tower.party]]
@@ -597,12 +611,12 @@ trainer_class = "Rival"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
-notes = "Silph Co. 7F — Rival Battle #5 (Jolteon path)"
+story_order = 14
+notes = "Silph Co. 7F — Rival Battle #6 (Jolteon path)"
 
 [[rival-5-jolteon-silph-co.party]]
 pokemon_id = "sandslash"
-level = 37
+level = 38
 moves = ["sand-attack", "slash", "poison-sting", "swift"]
 
 [[rival-5-jolteon-silph-co.party]]
@@ -612,7 +626,7 @@ moves = ["ember", "tail-whip", "quick-attack", "roar"]
 
 [[rival-5-jolteon-silph-co.party]]
 pokemon_id = "cloyster"
-level = 38
+level = 37
 moves = ["withdraw", "supersonic", "clamp", "aurora-beam"]
 
 [[rival-5-jolteon-silph-co.party]]
@@ -631,22 +645,22 @@ trainer_class = "Rival"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
-notes = "Silph Co. 7F — Rival Battle #5 (Flareon path)"
+story_order = 14
+notes = "Silph Co. 7F — Rival Battle #6 (Flareon path)"
 
 [[rival-5-flareon-silph-co.party]]
 pokemon_id = "sandslash"
-level = 37
+level = 38
 moves = ["sand-attack", "slash", "poison-sting", "swift"]
 
 [[rival-5-flareon-silph-co.party]]
 pokemon_id = "cloyster"
-level = 38
+level = 35
 moves = ["withdraw", "supersonic", "clamp", "aurora-beam"]
 
 [[rival-5-flareon-silph-co.party]]
 pokemon_id = "magneton"
-level = 35
+level = 37
 moves = ["tackle", "sonic-boom", "thunder-shock", "supersonic"]
 
 [[rival-5-flareon-silph-co.party]]
@@ -665,12 +679,12 @@ trainer_class = "Rival"
 location_id = "silph-co"
 is_boss = false
 boss_category = "rival"
-story_order = 10
-notes = "Silph Co. 7F — Rival Battle #5 (Vaporeon path)"
+story_order = 14
+notes = "Silph Co. 7F — Rival Battle #6 (Vaporeon path)"
 
 [[rival-5-vaporeon-silph-co.party]]
 pokemon_id = "sandslash"
-level = 37
+level = 38
 moves = ["sand-attack", "slash", "poison-sting", "swift"]
 
 [[rival-5-vaporeon-silph-co.party]]
@@ -680,7 +694,7 @@ moves = ["tackle", "sonic-boom", "thunder-shock", "supersonic"]
 
 [[rival-5-vaporeon-silph-co.party]]
 pokemon_id = "ninetales"
-level = 35
+level = 37
 moves = ["ember", "tail-whip", "quick-attack", "roar"]
 
 [[rival-5-vaporeon-silph-co.party]]
@@ -699,8 +713,8 @@ trainer_class = "Rival"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
-notes = "Route 22 Rematch — Rival Battle #6 (Jolteon path)"
+story_order = 21
+notes = "Route 22 Rematch — Rival Battle #7 (Jolteon path)"
 
 [[rival-6-jolteon-r22.party]]
 pokemon_id = "sandslash"
@@ -738,8 +752,8 @@ trainer_class = "Rival"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
-notes = "Route 22 Rematch — Rival Battle #6 (Flareon path)"
+story_order = 21
+notes = "Route 22 Rematch — Rival Battle #7 (Flareon path)"
 
 [[rival-6-flareon-r22.party]]
 pokemon_id = "sandslash"
@@ -777,8 +791,8 @@ trainer_class = "Rival"
 location_id = "kanto-route-22-rematch"
 is_boss = false
 boss_category = "rival"
-story_order = 16
-notes = "Route 22 Rematch — Rival Battle #6 (Vaporeon path)"
+story_order = 21
+notes = "Route 22 Rematch — Rival Battle #7 (Vaporeon path)"
 
 [[rival-6-vaporeon-r22.party]]
 pokemon_id = "sandslash"
@@ -812,13 +826,61 @@ moves = ["haze", "mist", "acid-armor", "hydro-pump"]
 
 # --- Major Story Battles: Evil Team (Team Rocket) ---
 
+[rocket-j-j-mt-moon-b2f]
+name = "Jessie & James"
+trainer_class = "Team Rocket"
+location_id = "mt-moon"
+is_boss = false
+boss_category = "evil_team"
+story_order = 4
+notes = "Mt. Moon B2F — Team Rocket Trio"
+
+[[rocket-j-j-mt-moon-b2f.party]]
+pokemon_id = "ekans"
+level = 14
+moves = ["wrap", "leer", "poison-sting"]
+
+[[rocket-j-j-mt-moon-b2f.party]]
+pokemon_id = "meowth"
+level = 14
+moves = ["scratch", "growl", "bite"]
+
+[[rocket-j-j-mt-moon-b2f.party]]
+pokemon_id = "koffing"
+level = 14
+moves = ["tackle", "smog"]
+
+[rocket-j-j-rh-b4f]
+name = "Jessie & James"
+trainer_class = "Team Rocket"
+location_id = "rocket-hideout"
+is_boss = false
+boss_category = "evil_team"
+story_order = 9
+notes = "Team Rocket Hideout B4F — Team Rocket Trio"
+
+[[rocket-j-j-rh-b4f.party]]
+pokemon_id = "koffing"
+level = 25
+moves = ["tackle", "smog"]
+
+[[rocket-j-j-rh-b4f.party]]
+pokemon_id = "meowth"
+level = 25
+moves = ["growl", "bite", "pay-day", "screech"]
+
+[[rocket-j-j-rh-b4f.party]]
+pokemon_id = "ekans"
+level = 25
+moves = ["leer", "poison-sting", "bite", "glare"]
+
 [giovanni-1-rocket-hideout]
 name = "Giovanni"
 trainer_class = "Rocket Boss"
 location_id = "rocket-hideout"
 is_boss = false
 boss_category = "evil_team"
-story_order = 7
+story_order = 10
 notes = "Team Rocket Hideout B4F — Team Rocket Boss"
 
 [[giovanni-1-rocket-hideout.party]]
@@ -834,6 +896,54 @@ moves = ["horn-attack"]
 [[giovanni-1-rocket-hideout.party]]
 pokemon_id = "persian"
 level = 29
+moves = ["growl", "bite", "screech", "pay-day"]
+
+[rocket-j-j-3-pokemon-tower-7f]
+name = "Jessie & James"
+trainer_class = "Team Rocket"
+location_id = "pokemon-tower"
+is_boss = false
+boss_category = "evil_team"
+story_order = 12
+notes = "Pokémon Tower 7F — Team Rocket Trio"
+
+[[rocket-j-j-3-pokemon-tower-7f.party]]
+pokemon_id = "meowth"
+level = 27
+moves = ["growl", "bite", "pay-day", "screech"]
+
+[[rocket-j-j-3-pokemon-tower-7f.party]]
+pokemon_id = "arbok"
+level = 27
+moves = ["leer", "poison-sting", "bite", "glare"]
+
+[[rocket-j-j-3-pokemon-tower-7f.party]]
+pokemon_id = "weezing"
+level = 27
+moves = ["tackle", "smog", "sludge"]
+
+[rocket-j-j-4-silph-co]
+name = "Jessie & James"
+trainer_class = "Team Rocket"
+location_id = "silph-co"
+is_boss = false
+boss_category = "evil_team"
+story_order = 15
+notes = "Silph Co. 11F — Team Rocket Trio"
+
+[[rocket-j-j-4-silph-co.party]]
+pokemon_id = "weezing"
+level = 31
+moves = ["tackle", "smog", "sludge"]
+
+[[rocket-j-j-4-silph-co.party]]
+pokemon_id = "arbok"
+level = 31
+moves = ["leer", "poison-sting", "bite", "glare"]
+
+[[rocket-j-j-4-silph-co.party]]
+pokemon_id = "meowth"
+level = 31
 moves = ["growl", "bite", "pay-day", "screech"]
 
 [giovanni-2-silph-co]
@@ -842,18 +952,18 @@ trainer_class = "Rocket Boss"
 location_id = "silph-co"
 is_boss = false
 boss_category = "evil_team"
-story_order = 11
+story_order = 16
 notes = "Silph Co. 11F — Team Rocket Boss"
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "nidorino"
 level = 37
-moves = ["horn-attack", "poison-sting", "focus-energy", "fury-attack"]
+moves = ["double-kick", "poison-sting", "focus-energy", "fury-attack"]
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "persian"
 level = 35
-moves = ["growl", "bite", "pay-day", "screech"]
+moves = ["growl", "bite", "screech", "pay-day"]
 
 [[giovanni-2-silph-co.party]]
 pokemon_id = "rhyhorn"
@@ -863,4 +973,4 @@ moves = ["horn-attack", "stomp", "tail-whip"]
 [[giovanni-2-silph-co.party]]
 pokemon_id = "nidoqueen"
 level = 41
-moves = ["scratch", "tail-whip", "body-slam", "poison-sting"]
+moves = ["scratch", "tail-whip", "body-slam", "double-kick"]

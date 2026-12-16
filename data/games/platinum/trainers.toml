@@ -341,6 +341,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-dalton-rematch]
 name = "Dalton (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-dalton-rematch.party]]
 pokemon_id = "electivire"
@@ -437,6 +438,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-dennis-rematch]
 name = "Dennis (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-dennis-rematch.party]]
 pokemon_id = "gligar"
@@ -465,6 +467,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-dennis-rematch-2]
 name = "Dennis (Rematch 2)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-dennis-rematch-2.party]]
 pokemon_id = "gliscor"
@@ -661,6 +664,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-jake-rematch]
 name = "Jake (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-jake-rematch.party]]
 pokemon_id = "staraptor"
@@ -913,6 +917,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-maya-rematch]
 name = "Maya (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-maya-rematch.party]]
 pokemon_id = "roselia"
@@ -941,6 +946,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-maya-rematch-2]
 name = "Maya (Rematch 2)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-maya-rematch-2.party]]
 pokemon_id = "roserade"
@@ -1149,6 +1155,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-olivia-rematch]
 name = "Olivia (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-olivia-rematch.party]]
 pokemon_id = "gardevoir"
@@ -1389,6 +1396,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [ace-trainer-shannon-rematch]
 name = "Shannon (Rematch)"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ace-trainer-shannon-rematch.party]]
 pokemon_id = "cherrim"
@@ -1541,6 +1549,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [aroma-lady-elizabeth-rematch]
 name = "Elizabeth (Rematch)"
 trainer_class = "Aroma Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[aroma-lady-elizabeth-rematch.party]]
 pokemon_id = "roselia"
@@ -1553,6 +1562,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [aroma-lady-elizabeth-rematch-2]
 name = "Elizabeth (Rematch 2)"
 trainer_class = "Aroma Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[aroma-lady-elizabeth-rematch-2.party]]
 pokemon_id = "roselia"
@@ -1565,6 +1575,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [aroma-lady-elizabeth-rematch-3]
 name = "Elizabeth (Rematch 3)"
 trainer_class = "Aroma Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[aroma-lady-elizabeth-rematch-3.party]]
 pokemon_id = "roserade"
@@ -1677,6 +1688,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [artist-william-rematch]
 name = "William (Rematch)"
 trainer_class = "Artist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[artist-william-rematch.party]]
 pokemon_id = "mr-mime"
@@ -1697,6 +1709,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [artist-william-rematch-2]
 name = "William (Rematch 2)"
 trainer_class = "Artist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[artist-william-rematch-2.party]]
 pokemon_id = "mr-mime"
@@ -1717,6 +1730,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [artist-william-rematch-3]
 name = "William (Rematch 3)"
 trainer_class = "Artist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[artist-william-rematch-3.party]]
 pokemon_id = "smeargle"
@@ -1765,6 +1779,7 @@ ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
 [battle-girl-helen-rematch]
 name = "Helen (Rematch)"
 trainer_class = "Battle Girl"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[battle-girl-helen-rematch.party]]
 pokemon_id = "meditite"
@@ -1785,6 +1800,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [battle-girl-helen-rematch-2]
 name = "Helen (Rematch 2)"
 trainer_class = "Battle Girl"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[battle-girl-helen-rematch-2.party]]
 pokemon_id = "medicham"
@@ -1805,6 +1821,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [battle-girl-helen-rematch-3]
 name = "Helen (Rematch 3)"
 trainer_class = "Battle Girl"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[battle-girl-helen-rematch-3.party]]
 pokemon_id = "medicham"
@@ -1861,6 +1878,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [beauty-cyndy-rematch]
 name = "Cyndy (Rematch)"
 trainer_class = "Beauty"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[beauty-cyndy-rematch.party]]
 pokemon_id = "glameow"
@@ -1873,6 +1891,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [beauty-cyndy-rematch-2]
 name = "Cyndy (Rematch 2)"
 trainer_class = "Beauty"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[beauty-cyndy-rematch-2.party]]
 pokemon_id = "meowth"
@@ -1964,6 +1983,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [belle-pa-ava-matt]
 name = "Belle & Pa Ava & Matt"
+battle_format = "doubles"
 
 [[belle-pa-ava-matt.party]]
 pokemon_id = "ponyta"
@@ -1983,6 +2003,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [belle-pa-beth-bob]
 name = "Belle & Pa Beth & Bob"
+battle_format = "doubles"
 
 [[belle-pa-beth-bob.party]]
 pokemon_id = "ponyta"
@@ -2099,6 +2120,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [bird-keeper-brianna-rematch]
 name = "Brianna (Rematch)"
 trainer_class = "Bird Keeper"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[bird-keeper-brianna-rematch.party]]
 pokemon_id = "noctowl"
@@ -2111,6 +2133,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [bird-keeper-brianna-rematch-2]
 name = "Brianna (Rematch 2)"
 trainer_class = "Bird Keeper"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[bird-keeper-brianna-rematch-2.party]]
 pokemon_id = "skarmory"
@@ -2347,6 +2370,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [black-belt-davon-rematch]
 name = "Davon (Rematch)"
 trainer_class = "Black Belt"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[black-belt-davon-rematch.party]]
 pokemon_id = "hitmontop"
@@ -2591,6 +2615,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [black-belt-philip-rematch]
 name = "Philip (Rematch)"
 trainer_class = "Black Belt"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[black-belt-philip-rematch.party]]
 pokemon_id = "machamp"
@@ -2723,6 +2748,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [bug-catcher-brandon-rematch]
 name = "Brandon (Rematch)"
 trainer_class = "Bug Catcher"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[bug-catcher-brandon-rematch.party]]
 pokemon_id = "dustox"
@@ -2743,6 +2769,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [bug-catcher-brandon-rematch-2]
 name = "Brandon (Rematch 2)"
 trainer_class = "Bug Catcher"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[bug-catcher-brandon-rematch-2.party]]
 pokemon_id = "dustox"
@@ -2771,6 +2798,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [bug-catcher-brandon-rematch-3]
 name = "Brandon (Rematch 3)"
 trainer_class = "Bug Catcher"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[bug-catcher-brandon-rematch-3.party]]
 pokemon_id = "dustox"
@@ -3002,6 +3030,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [camper-zackary-rematch]
 name = "Zackary (Rematch)"
 trainer_class = "Camper"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[camper-zackary-rematch.party]]
 pokemon_id = "aipom"
@@ -3014,6 +3043,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [camper-zackary-rematch-2]
 name = "Zackary (Rematch 2)"
 trainer_class = "Camper"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[camper-zackary-rematch-2.party]]
 pokemon_id = "ambipom"
@@ -3026,6 +3056,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [camper-zackary-rematch-3]
 name = "Zackary (Rematch 3)"
 trainer_class = "Camper"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[camper-zackary-rematch-3.party]]
 pokemon_id = "ambipom"
@@ -3247,6 +3278,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [collector-ivan-rematch]
 name = "Ivan (Rematch)"
 trainer_class = "Collector"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[collector-ivan-rematch.party]]
 pokemon_id = "togekiss"
@@ -3335,6 +3367,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-john-rematch]
 name = "Cyclist John (Rematch)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-john-rematch.party]]
 pokemon_id = "staravia"
@@ -3354,6 +3387,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-john-rematch-2]
 name = "Cyclist John (Rematch 2)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-john-rematch-2.party]]
 pokemon_id = "staraptor"
@@ -3365,6 +3399,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-john-rematch-3]
 name = "Cyclist John (Rematch 3)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-john-rematch-3.party]]
 pokemon_id = "farfetchd"
@@ -3403,6 +3438,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-kayla-rematch]
 name = "Cyclist Kayla (Rematch)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-kayla-rematch.party]]
 pokemon_id = "pikachu"
@@ -3414,6 +3450,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-kayla-rematch-2]
 name = "Cyclist Kayla (Rematch 2)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-kayla-rematch-2.party]]
 pokemon_id = "raichu"
@@ -3425,6 +3462,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyclist-kayla-rematch-3]
 name = "Cyclist Kayla (Rematch 3)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[cyclist-kayla-rematch-3.party]]
 pokemon_id = "plusle"
@@ -3623,6 +3661,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 
 [double-team-al-kay]
 name = "Double Team Al & Kay"
+battle_format = "doubles"
 
 [[double-team-al-kay.party]]
 pokemon_id = "staraptor"
@@ -3642,6 +3681,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [double-team-jo-pat]
 name = "Double Team Jo & Pat"
+battle_format = "doubles"
 
 [[double-team-jo-pat.party]]
 pokemon_id = "lumineon"
@@ -3661,6 +3701,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [double-team-zac-jen]
 name = "Double Team Zac & Jen"
+battle_format = "doubles"
 
 [[double-team-zac-jen.party]]
 pokemon_id = "gyarados"
@@ -3839,7 +3880,6 @@ pokemon_id = "vibrava"
 level = 57
 ability = "levitate"
 nature = "sassy"
-moves = ["aurora-beam", "aqua-ring", "last-resort", "haze"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [dragon-tamer-kenny]
@@ -3867,7 +3907,6 @@ pokemon_id = "vibrava"
 level = 57
 ability = "levitate"
 nature = "rash"
-moves = ["aurora-beam", "aqua-ring", "last-resort", "haze"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [dragon-tamer-ondrej]
@@ -3905,6 +3944,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [dragon-tamer-patrick-rematch]
 name = "Patrick (Rematch)"
 trainer_class = "Dragon Tamer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[dragon-tamer-patrick-rematch.party]]
 pokemon_id = "gabite"
@@ -3917,6 +3957,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [dragon-tamer-patrick-rematch-2]
 name = "Patrick (Rematch 2)"
 trainer_class = "Dragon Tamer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[dragon-tamer-patrick-rematch-2.party]]
 pokemon_id = "shelgon"
@@ -4165,6 +4206,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [fisherman-alec-rematch]
 name = "Alec (Rematch)"
 trainer_class = "Fisherman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[fisherman-alec-rematch.party]]
 pokemon_id = "gyarados"
@@ -4177,6 +4219,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [fisherman-alec-rematch-2nd]
 name = "Alec (Rematch 2nd)"
 trainer_class = "Fisherman"
+location_id = "sinnoh-route-222"
 
 [[fisherman-alec-rematch-2nd.party]]
 pokemon_id = "gyarados"
@@ -4421,6 +4464,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [fisherman-joseph-rematch]
 name = "Joseph (Rematch)"
 trainer_class = "Fisherman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[fisherman-joseph-rematch.party]]
 pokemon_id = "seaking"
@@ -4433,6 +4477,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [fisherman-joseph-rematch-2]
 name = "Joseph (Rematch 2)"
 trainer_class = "Fisherman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[fisherman-joseph-rematch-2.party]]
 pokemon_id = "seaking"
@@ -4569,6 +4614,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [fisherman-miguel-rematch]
 name = "Miguel (Rematch)"
 trainer_class = "Fisherman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[fisherman-miguel-rematch.party]]
 pokemon_id = "gyarados"
@@ -4677,6 +4723,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [gentleman-jeremy-rematch]
 name = "Jeremy (Rematch)"
 trainer_class = "Gentleman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[gentleman-jeremy-rematch.party]]
 pokemon_id = "chatot"
@@ -4689,6 +4736,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [gentleman-jeremy-rematch-2]
 name = "Jeremy (Rematch 2)"
 trainer_class = "Gentleman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[gentleman-jeremy-rematch-2.party]]
 pokemon_id = "chatot"
@@ -4701,6 +4749,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [gentleman-jeremy-rematch-3]
 name = "Jeremy (Rematch 3)"
 trainer_class = "Gentleman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[gentleman-jeremy-rematch-3.party]]
 pokemon_id = "chatot"
@@ -5422,6 +5471,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [grunt-double-iron-island]
 name = "Grunt Double (Iron Island)"
+battle_format = "multi"
 
 [[grunt-double-iron-island.party]]
 pokemon_id = "zubat"
@@ -5473,6 +5523,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [grunt-double-jubilife-city]
 name = "Grunt Double (Jubilife City)"
+battle_format = "multi"
 
 [[grunt-double-jubilife-city.party]]
 pokemon_id = "stunky"
@@ -5492,6 +5543,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [grunt-double-spear-pillar]
 name = "Grunt Double (Spear Pillar)"
+battle_format = "multi"
 
 [[grunt-double-spear-pillar.party]]
 pokemon_id = "croagunk"
@@ -5527,6 +5579,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
 [grunt-double-veilstone-city]
 name = "Grunt Double (Veilstone City)"
+battle_format = "multi"
 
 [[grunt-double-veilstone-city.party]]
 pokemon_id = "zubat"
@@ -5654,6 +5707,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [guitarist-tony-rematch]
 name = "Tony (Rematch)"
 trainer_class = "Guitarist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[guitarist-tony-rematch.party]]
 pokemon_id = "kricketune"
@@ -5934,6 +5988,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [hiker-theodore-rematch]
 name = "Theodore (Rematch)"
 trainer_class = "Hiker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[hiker-theodore-rematch.party]]
 pokemon_id = "onix"
@@ -5954,6 +6009,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [hiker-theodore-rematch-2]
 name = "Theodore (Rematch 2)"
 trainer_class = "Hiker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[hiker-theodore-rematch-2.party]]
 pokemon_id = "steelix"
@@ -5966,6 +6022,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [hiker-theodore-rematch-2-2nd]
 name = "Theodore (Rematch 2 2nd)"
 trainer_class = "Hiker"
+location_id = "sinnoh-route-206"
 
 [[hiker-theodore-rematch-2-2nd.party]]
 pokemon_id = "steelix"
@@ -5978,6 +6035,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [hiker-theodore-rematch-3]
 name = "Theodore (Rematch 3)"
 trainer_class = "Hiker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[hiker-theodore-rematch-3.party]]
 pokemon_id = "camerupt"
@@ -6026,6 +6084,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [jogger-craig-rematch]
 name = "Craig (Rematch)"
 trainer_class = "Jogger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[jogger-craig-rematch.party]]
 pokemon_id = "luxio"
@@ -6038,6 +6097,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [jogger-craig-rematch-2]
 name = "Craig (Rematch 2)"
 trainer_class = "Jogger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[jogger-craig-rematch-2.party]]
 pokemon_id = "luxray"
@@ -6193,6 +6253,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lady-melissa-rematch]
 name = "Melissa (Rematch)"
 trainer_class = "Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lady-melissa-rematch.party]]
 pokemon_id = "cherrim"
@@ -6205,6 +6266,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lady-melissa-rematch-2]
 name = "Melissa (Rematch 2)"
 trainer_class = "Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lady-melissa-rematch-2.party]]
 pokemon_id = "cherrim"
@@ -6217,6 +6279,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lady-melissa-rematch-3]
 name = "Melissa (Rematch 3)"
 trainer_class = "Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lady-melissa-rematch-3.party]]
 pokemon_id = "hoppip"
@@ -6357,6 +6420,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-madeline-rematch]
 name = "Madeline (Rematch)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-madeline-rematch.party]]
 pokemon_id = "psyduck"
@@ -6377,6 +6441,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-madeline-rematch-2]
 name = "Madeline (Rematch 2)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-madeline-rematch-2.party]]
 pokemon_id = "golduck"
@@ -6397,6 +6462,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-madeline-rematch-3]
 name = "Madeline (Rematch 3)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-madeline-rematch-3.party]]
 pokemon_id = "golduck"
@@ -6453,6 +6519,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-samantha-rematch]
 name = "Samantha (Rematch)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-samantha-rematch.party]]
 pokemon_id = "budew"
@@ -6465,6 +6532,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-samantha-rematch-2]
 name = "Samantha (Rematch 2)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-samantha-rematch-2.party]]
 pokemon_id = "beautifly"
@@ -6485,6 +6553,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [lass-samantha-rematch-3]
 name = "Samantha (Rematch 3)"
 trainer_class = "Lass"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[lass-samantha-rematch-3.party]]
 pokemon_id = "combee"
@@ -6737,7 +6806,7 @@ ability = "motor-drive"
 held_item = "sitrus-berry"
 nature = "impish"
 moves = ["thunder-punch", "fire-punch", "quick-attack", "giga-impact"]
-ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
+ivs = { hp = 4, attack = 3, defense = 29, sp_atk = 18, sp_def = 15, speed = 19 }
 
 [leader-wake]
 name = "Wake"
@@ -6909,6 +6978,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 
 [mars-and-jupiter-spear-pillar]
 name = "Commanders Mars & Jupiter"
+battle_format = "multi"
 
 [[mars-and-jupiter-spear-pillar.party]]
 pokemon_id = "bronzor"
@@ -7163,6 +7233,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [ninja-boy-zach-rematch]
 name = "Zach (Rematch)"
 trainer_class = "Ninja Boy"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ninja-boy-zach-rematch.party]]
 pokemon_id = "zubat"
@@ -7183,6 +7254,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [ninja-boy-zach-rematch-2]
 name = "Zach (Rematch 2)"
 trainer_class = "Ninja Boy"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ninja-boy-zach-rematch-2.party]]
 pokemon_id = "golbat"
@@ -7195,6 +7267,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [ninja-boy-zach-rematch-3]
 name = "Zach (Rematch 3)"
 trainer_class = "Ninja Boy"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ninja-boy-zach-rematch-3.party]]
 pokemon_id = "golbat"
@@ -7235,6 +7308,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [parasol-lady-alexa-rematch]
 name = "Alexa (Rematch)"
 trainer_class = "Parasol Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[parasol-lady-alexa-rematch.party]]
 pokemon_id = "goldeen"
@@ -7255,6 +7329,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [parasol-lady-alexa-rematch-2]
 name = "Alexa (Rematch 2)"
 trainer_class = "Parasol Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[parasol-lady-alexa-rematch-2.party]]
 pokemon_id = "hippowdon"
@@ -7283,6 +7358,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [parasol-lady-alexa-rematch-3]
 name = "Alexa (Rematch 3)"
 trainer_class = "Parasol Lady"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[parasol-lady-alexa-rematch-3.party]]
 pokemon_id = "hippowdon"
@@ -7351,6 +7427,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pi-carlos-rematch]
 name = "Carlos (Rematch)"
 trainer_class = "PI"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pi-carlos-rematch.party]]
 pokemon_id = "seaking"
@@ -7363,6 +7440,7 @@ ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18
 [pi-carlos-rematch-2]
 name = "Carlos (Rematch 2)"
 trainer_class = "PI"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pi-carlos-rematch-2.party]]
 pokemon_id = "seaking"
@@ -7423,6 +7501,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [picnicker-karina-rematch]
 name = "Karina (Rematch)"
 trainer_class = "Picnicker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[picnicker-karina-rematch.party]]
 pokemon_id = "piplup"
@@ -7435,6 +7514,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [picnicker-karina-rematch-2]
 name = "Karina (Rematch 2)"
 trainer_class = "Picnicker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[picnicker-karina-rematch-2.party]]
 pokemon_id = "prinplup"
@@ -7447,6 +7527,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [picnicker-karina-rematch-3]
 name = "Karina (Rematch 3)"
 trainer_class = "Picnicker"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[picnicker-karina-rematch-3.party]]
 pokemon_id = "empoleon"
@@ -7525,6 +7606,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-kid-danielle-rematch]
 name = "Poke Kid Danielle (Rematch)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[poke-kid-danielle-rematch.party]]
 pokemon_id = "pikachu"
@@ -7536,6 +7618,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-kid-danielle-rematch-2]
 name = "Poke Kid Danielle (Rematch 2)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[poke-kid-danielle-rematch-2.party]]
 pokemon_id = "pikachu"
@@ -7547,6 +7630,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-kid-danielle-rematch-3]
 name = "Poke Kid Danielle (Rematch 3)"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[poke-kid-danielle-rematch-3.party]]
 pokemon_id = "raichu"
@@ -7712,6 +7796,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-albert-rematch]
 name = "Albert (Rematch)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-albert-rematch.party]]
 pokemon_id = "roselia"
@@ -7748,6 +7833,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-albert-rematch-2]
 name = "Albert (Rematch 2)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-albert-rematch-2.party]]
 pokemon_id = "roselia"
@@ -7784,6 +7870,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-albert-rematch-3]
 name = "Albert (Rematch 3)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-albert-rematch-3.party]]
 pokemon_id = "roserade"
@@ -7876,6 +7963,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-jennifer-rematch]
 name = "Jennifer (Rematch)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-jennifer-rematch.party]]
 pokemon_id = "roselia"
@@ -7912,6 +8000,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-jennifer-rematch-2]
 name = "Jennifer (Rematch 2)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-jennifer-rematch-2.party]]
 pokemon_id = "roselia"
@@ -7948,6 +8037,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [pokemon-breeder-jennifer-rematch-3]
 name = "Jennifer (Rematch 3)"
 trainer_class = "Pokemon Breeder"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-breeder-jennifer-rematch-3.party]]
 pokemon_id = "roserade"
@@ -8052,6 +8142,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-allison-rematch]
 name = "Allison (Rematch)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-allison-rematch.party]]
 pokemon_id = "azumarill"
@@ -8072,6 +8163,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-allison-rematch-2]
 name = "Allison (Rematch 2)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-allison-rematch-2.party]]
 pokemon_id = "azumarill"
@@ -8092,6 +8184,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-allison-rematch-3]
 name = "Allison (Rematch 3)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-allison-rematch-3.party]]
 pokemon_id = "azumarill"
@@ -8312,6 +8405,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-taylor-rematch]
 name = "Taylor (Rematch)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-taylor-rematch.party]]
 pokemon_id = "carnivine"
@@ -8332,6 +8426,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-taylor-rematch-2]
 name = "Taylor (Rematch 2)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-taylor-rematch-2.party]]
 pokemon_id = "carnivine"
@@ -8352,6 +8447,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-ranger-taylor-rematch-3]
 name = "Taylor (Rematch 3)"
 trainer_class = "Pokemon Ranger"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[pokemon-ranger-taylor-rematch-3.party]]
 pokemon_id = "carnivine"
@@ -8380,6 +8476,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [pokemon-trainer-buck]
 name = "Buck"
 trainer_class = "Pokemon Trainer"
+location_id = "stark-mountain"
 
 [[pokemon-trainer-buck.party]]
 pokemon_id = "claydol"
@@ -8392,6 +8489,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [pokemon-trainer-cheryl]
 name = "Cheryl"
 trainer_class = "Pokemon Trainer"
+location_id = "eterna-forest"
 
 [[pokemon-trainer-cheryl.party]]
 pokemon_id = "chansey"
@@ -8404,6 +8502,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [pokemon-trainer-marley]
 name = "Marley"
 trainer_class = "Pokemon Trainer"
+location_id = "sinnoh-victory-road-postgame"
 
 [[pokemon-trainer-marley.party]]
 pokemon_id = "arcanine"
@@ -8416,6 +8515,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [pokemon-trainer-mira]
 name = "Mira"
 trainer_class = "Pokemon Trainer"
+location_id = "wayward-cave"
 
 [[pokemon-trainer-mira.party]]
 pokemon_id = "kadabra"
@@ -8428,6 +8528,7 @@ ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 [pokemon-trainer-riley]
 name = "Riley"
 trainer_class = "Pokemon Trainer"
+location_id = "iron-island"
 
 [[pokemon-trainer-riley.party]]
 pokemon_id = "lucario"
@@ -8520,6 +8621,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [policeman-danny-rematch]
 name = "Danny (Rematch)"
 trainer_class = "Policeman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[policeman-danny-rematch.party]]
 pokemon_id = "hoothoot"
@@ -8540,6 +8642,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [policeman-danny-rematch-2]
 name = "Danny (Rematch 2)"
 trainer_class = "Policeman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[policeman-danny-rematch-2.party]]
 pokemon_id = "noctowl"
@@ -8560,6 +8663,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [policeman-danny-rematch-3]
 name = "Danny (Rematch 3)"
 trainer_class = "Policeman"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[policeman-danny-rematch-3.party]]
 pokemon_id = "noctowl"
@@ -8648,6 +8752,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [psychic-abigail-rematch]
 name = "Abigail (Rematch)"
 trainer_class = "Psychic"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[psychic-abigail-rematch.party]]
 pokemon_id = "chimecho"
@@ -8676,6 +8781,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [psychic-abigail-rematch-2]
 name = "Abigail (Rematch 2)"
 trainer_class = "Psychic"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[psychic-abigail-rematch-2.party]]
 pokemon_id = "chimecho"
@@ -8992,6 +9098,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [psychic-mitchell-rematch]
 name = "Mitchell (Rematch)"
 trainer_class = "Psychic"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[psychic-mitchell-rematch.party]]
 pokemon_id = "dusclops"
@@ -9012,6 +9119,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [psychic-mitchell-rematch-2]
 name = "Mitchell (Rematch 2)"
 trainer_class = "Psychic"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[psychic-mitchell-rematch-2.party]]
 pokemon_id = "grumpig"
@@ -9112,6 +9220,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [rancher-marco-rematch]
 name = "Marco (Rematch)"
 trainer_class = "Rancher"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[rancher-marco-rematch.party]]
 pokemon_id = "ponyta"
@@ -9132,6 +9241,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [rancher-marco-rematch-2]
 name = "Marco (Rematch 2)"
 trainer_class = "Rancher"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[rancher-marco-rematch-2.party]]
 pokemon_id = "ponyta"
@@ -9228,6 +9338,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [rich-boy-trey-rematch]
 name = "Trey (Rematch)"
 trainer_class = "Rich Boy"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[rich-boy-trey-rematch.party]]
 pokemon_id = "luxray"
@@ -9240,6 +9351,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [rich-boy-trey-rematch-2]
 name = "Trey (Rematch 2)"
 trainer_class = "Rich Boy"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[rich-boy-trey-rematch-2.party]]
 pokemon_id = "luxray"
@@ -9852,6 +9964,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [rival-sky-pillar-partner-chimchar]
 name = "Barry (Chimchar) (Partner)"
 trainer_class = "Rival"
+location_id = "spear-pillar"
 
 [[rival-sky-pillar-partner-chimchar.party]]
 pokemon_id = "munchlax"
@@ -9904,6 +10017,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [rival-sky-pillar-partner-piplup]
 name = "Barry (Piplup) (Partner)"
 trainer_class = "Rival"
+location_id = "spear-pillar"
 
 [[rival-sky-pillar-partner-piplup.party]]
 pokemon_id = "munchlax"
@@ -9956,6 +10070,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [rival-sky-pillar-partner-turtwig]
 name = "Barry (Turtwig) (Partner)"
 trainer_class = "Rival"
+location_id = "spear-pillar"
 
 [[rival-sky-pillar-partner-turtwig.party]]
 pokemon_id = "munchlax"
@@ -10108,6 +10223,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [ruin-maniac-harry-rematch]
 name = "Harry (Rematch)"
 trainer_class = "Ruin Maniac"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ruin-maniac-harry-rematch.party]]
 pokemon_id = "bronzor"
@@ -10136,6 +10252,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [ruin-maniac-harry-rematch-2]
 name = "Harry (Rematch 2)"
 trainer_class = "Ruin Maniac"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[ruin-maniac-harry-rematch-2.party]]
 pokemon_id = "bastiodon"
@@ -10276,6 +10393,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [sailor-marc-rematch]
 name = "Marc (Rematch)"
 trainer_class = "Sailor"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[sailor-marc-rematch.party]]
 pokemon_id = "mantine"
@@ -10296,6 +10414,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [sailor-marc-rematch-2]
 name = "Marc (Rematch 2)"
 trainer_class = "Sailor"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[sailor-marc-rematch-2.party]]
 pokemon_id = "mantine"
@@ -10428,6 +10547,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [sailor-zachariah-rematch]
 name = "Zachariah (Rematch)"
 trainer_class = "Sailor"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[sailor-zachariah-rematch.party]]
 pokemon_id = "pelipper"
@@ -10670,6 +10790,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [scientist-shaun-rematch]
 name = "Shaun (Rematch)"
 trainer_class = "Scientist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[scientist-shaun-rematch.party]]
 pokemon_id = "magnemite"
@@ -10690,6 +10811,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [scientist-shaun-rematch-2]
 name = "Shaun (Rematch 2)"
 trainer_class = "Scientist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[scientist-shaun-rematch-2.party]]
 pokemon_id = "magneton"
@@ -10710,6 +10832,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [scientist-shaun-rematch-3]
 name = "Shaun (Rematch 3)"
 trainer_class = "Scientist"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[scientist-shaun-rematch-3.party]]
 pokemon_id = "magneton"
@@ -10766,6 +10889,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-andrea-rematch]
 name = "Andrea (Rematch)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-andrea-rematch.party]]
 pokemon_id = "abomasnow"
@@ -10778,6 +10902,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-andrea-rematch-2]
 name = "Andrea (Rematch 2)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-andrea-rematch-2.party]]
 pokemon_id = "abomasnow"
@@ -10810,6 +10935,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-bjorn-rematch]
 name = "Bjorn (Rematch)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-bjorn-rematch.party]]
 pokemon_id = "piloswine"
@@ -10830,6 +10956,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-bjorn-rematch-2]
 name = "Bjorn (Rematch 2)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-bjorn-rematch-2.party]]
 pokemon_id = "delibird"
@@ -10898,6 +11025,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-edward-rematch]
 name = "Edward (Rematch)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-edward-rematch.party]]
 pokemon_id = "sneasel"
@@ -10910,6 +11038,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-edward-rematch-2]
 name = "Edward (Rematch 2)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-edward-rematch-2.party]]
 pokemon_id = "sneasel"
@@ -10974,6 +11103,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-madison-rematch]
 name = "Madison (Rematch)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-madison-rematch.party]]
 pokemon_id = "snorunt"
@@ -10986,6 +11116,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [skier-madison-rematch-2]
 name = "Madison (Rematch 2)"
 trainer_class = "Skier"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[skier-madison-rematch-2.party]]
 pokemon_id = "froslass"
@@ -11050,6 +11181,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [socialite-reina-rematch]
 name = "Reina (Rematch)"
 trainer_class = "Socialite"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[socialite-reina-rematch.party]]
 pokemon_id = "roselia"
@@ -11062,6 +11194,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [socialite-reina-rematch-2]
 name = "Reina (Rematch 2)"
 trainer_class = "Socialite"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[socialite-reina-rematch-2.party]]
 pokemon_id = "roselia"
@@ -11202,6 +11335,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [swimmer-crystal-rematch]
 name = "Crystal (Rematch)"
 trainer_class = "Swimmer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[swimmer-crystal-rematch.party]]
 pokemon_id = "wailmer"
@@ -11314,6 +11448,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [swimmer-francisco-rematch]
 name = "Francisco (Rematch)"
 trainer_class = "Swimmer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[swimmer-francisco-rematch.party]]
 pokemon_id = "golduck"
@@ -11374,6 +11509,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [swimmer-glenn-rematch]
 name = "Glenn (Rematch)"
 trainer_class = "Swimmer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[swimmer-glenn-rematch.party]]
 pokemon_id = "octillery"
@@ -11614,6 +11750,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [swimmer-miranda-rematch]
 name = "Miranda (Rematch)"
 trainer_class = "Swimmer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[swimmer-miranda-rematch.party]]
 pokemon_id = "shellder"
@@ -11854,6 +11991,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [swimmer-wesley-rematch]
 name = "Wesley (Rematch)"
 trainer_class = "Swimmer"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[swimmer-wesley-rematch.party]]
 pokemon_id = "qwilfish"
@@ -11922,6 +12060,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [tuber-chelsea-rematch]
 name = "Chelsea (Rematch)"
 trainer_class = "Tuber"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[tuber-chelsea-rematch.party]]
 pokemon_id = "azumarill"
@@ -11934,6 +12073,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [tuber-chelsea-rematch-2]
 name = "Chelsea (Rematch 2)"
 trainer_class = "Tuber"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[tuber-chelsea-rematch-2.party]]
 pokemon_id = "azumarill"
@@ -12010,6 +12150,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [tuber-jared-rematch]
 name = "Jared (Rematch)"
 trainer_class = "Tuber"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[tuber-jared-rematch.party]]
 pokemon_id = "shellos"
@@ -12038,6 +12179,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [tuber-jared-rematch-2]
 name = "Jared (Rematch 2)"
 trainer_class = "Tuber"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[tuber-jared-rematch-2.party]]
 pokemon_id = "gastrodon"
@@ -12106,6 +12248,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-emma-lil]
 name = "Emma & Lil"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-emma-lil.party]]
 pokemon_id = "bonsly"
@@ -12126,6 +12269,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-liv-liz]
 name = "Liv & Liz"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-liv-liz.party]]
 pokemon_id = "pachirisu"
@@ -12146,6 +12290,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-teri-tia]
 name = "Teri & Tia"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-teri-tia.party]]
 pokemon_id = "pikachu"
@@ -12166,6 +12311,8 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-teri-tia-rematch]
 name = "Teri & Tia (Rematch)"
 trainer_class = "Twins"
+location_id = "sinnoh-vs-seeker-rematches"
+battle_format = "doubles"
 
 [[twins-teri-tia-rematch.party]]
 pokemon_id = "pikachu"
@@ -12186,6 +12333,8 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-teri-tia-rematch-2]
 name = "Teri & Tia (Rematch 2)"
 trainer_class = "Twins"
+location_id = "sinnoh-vs-seeker-rematches"
+battle_format = "doubles"
 
 [[twins-teri-tia-rematch-2.party]]
 pokemon_id = "raichu"
@@ -12314,6 +12463,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [veteran-brian-rematch]
 name = "Brian (Rematch)"
 trainer_class = "Veteran"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[veteran-brian-rematch.party]]
 pokemon_id = "tangela"
@@ -12342,6 +12492,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [veteran-brian-rematch-2]
 name = "Brian (Rematch 2)"
 trainer_class = "Veteran"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[veteran-brian-rematch-2.party]]
 pokemon_id = "floatzel"
@@ -12521,6 +12672,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 
 [volkner-flint]
 name = "Volkner & Flint"
+battle_format = "multi"
 
 [[volkner-flint.party]]
 pokemon_id = "luxray"
@@ -12827,6 +12979,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [young-couple-mike-nat]
 name = "Mike & Nat"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-mike-nat.party]]
 pokemon_id = "murkrow"
@@ -12847,6 +13000,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [young-couple-ty-sue]
 name = "Ty & Sue"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-ty-sue.party]]
 pokemon_id = "buneary"
@@ -12907,6 +13061,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [youngster-dallas-rematch]
 name = "Dallas (Rematch)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-dallas-rematch.party]]
 pokemon_id = "luxio"
@@ -12927,6 +13082,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [youngster-dallas-rematch-2]
 name = "Dallas (Rematch 2)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-dallas-rematch-2.party]]
 pokemon_id = "luxio"
@@ -12955,6 +13111,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [youngster-dallas-rematch-3]
 name = "Dallas (Rematch 3)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-dallas-rematch-3.party]]
 pokemon_id = "luxray"
@@ -13127,6 +13284,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [youngster-tristan-rematch]
 name = "Tristan (Rematch)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-tristan-rematch.party]]
 pokemon_id = "staravia"
@@ -13139,6 +13297,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [youngster-tristan-rematch-2]
 name = "Tristan (Rematch 2)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-tristan-rematch-2.party]]
 pokemon_id = "staraptor"
@@ -13151,6 +13310,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [youngster-tristan-rematch-3]
 name = "Tristan (Rematch 3)"
 trainer_class = "Youngster"
+location_id = "sinnoh-vs-seeker-rematches"
 
 [[youngster-tristan-rematch-3.party]]
 pokemon_id = "staraptor"

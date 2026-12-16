@@ -96,7 +96,7 @@ export function UpNextBossToast({ bundle, dexIndex, rules, notice, onViewTrainer
       aria-live="polite"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="ce-force-dark-slate fixed right-3 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
+      className="ce-force-dark-slate fixed right-3 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] z-40 w-[calc(100vw-1.5rem)] max-w-sm touch-none overflow-hidden rounded-xl border border-slate-700/90 bg-slate-900/95 text-white shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
     >
       <div className="h-1 w-full bg-slate-800">
         <div

@@ -3,6 +3,7 @@ import { ArrowRight, Check, CloudOff, Download, Flag, Plus, Search, Skull, Trash
 import {
   formatTrainerDisplayName,
   getBadgesEarned,
+  getTotalBadges,
   getDisplayedBossEntries,
   getLocationDisplayName,
   resolveTrainerLocation,
@@ -232,7 +233,7 @@ export function EndRunModal({
     }
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
-      totalBadges: dexIndex.gymLeaders.length || 8,
+      totalBadges: getTotalBadges(dexIndex),
       caughtCount: counts.caughtCount,
       priorDeaths: counts.deadCount,
       bossesBeaten: beaten,

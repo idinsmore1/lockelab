@@ -107,12 +107,29 @@ trainer_ids = [
 [oreburgh-city]
 name = "Oreburgh City"
 story_order = 10
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "oreburgh-gate", direction = "West" },
   { location_id = "oreburgh-mine", direction = "South" },
   { location_id = "sinnoh-route-207", direction = "North" },
 ]
+
+[oreburgh-city.encounters]
+gift = [
+  { pokemon_id = "cranidos", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+]
+
+[oreburgh-city.encounters_add]
+trade = [
+  { pokemon_id = "abra", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-machop"] },
+]
+
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -213,6 +230,12 @@ story_order = 18
 
 [eterna-city]
 story_order = 19
+
+[eterna-city.encounters_add]
+trade = [
+  { pokemon_id = "chatot", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-buizel"] },
+]
+
 [sinnoh-route-211]
 story_order = 20
 trainer_ids = [
@@ -322,12 +345,13 @@ trainer_ids = [
 
 [solaceon-ruins]
 story_order = 28
+trainer_ids = [
+  "ruin-maniac-karl",
+]
 
 [sinnoh-route-210]
 story_order = 29
 trainer_ids = [
-  "ruin-maniac-karl",
-
   "jogger-wyatt",
   "rancher-marco",
   "belle-pa-ava-matt",
@@ -337,7 +361,6 @@ trainer_ids = [
   "waitress-kati",
   "collector-edwin",
   "collector-fernando",
-  "ruin-maniac-calvin",
   "ninja-boy-fabian",
 
   "ninja-boy-brennan",
@@ -357,6 +380,7 @@ trainer_ids = [
 [sinnoh-route-215]
 story_order = 30
 trainer_ids = [
+  "ruin-maniac-calvin",
   "jogger-craig",
 
   "black-belt-derek",
@@ -388,12 +412,12 @@ trainer_ids = [
 ]
 
 [valor-lakefront]
-story_order = 33
+story_order = 35
 trainer_ids = [
   "grunt-valor-lakefront",
 ]
 [sinnoh-route-213]
-story_order = 34
+story_order = 36
 trainer_ids = [
   "tuber-chelsea",
   "tuber-jared",
@@ -411,17 +435,17 @@ trainer_ids = [
 ]
 
 [pastoria-city]
-story_order = 35
+story_order = 37
 trainer_ids = [
   "rival-4-piplup-pastoria-city",
   "rival-4-turtwig-pastoria-city",
   "rival-4-chimchar-pastoria-city",
 ]
 [great-marsh]
-story_order = 36
+story_order = 38
 
 [sinnoh-route-212]
-story_order = 37
+story_order = 39
 trainer_ids = [
   "pokemon-ranger-taylor",
   "scientist-shaun",
@@ -448,7 +472,7 @@ trainer_ids = [
 ]
 
 [trophy-garden]
-story_order = 38
+story_order = 40
 trainer_ids = [
   "maid-belinda",
   "maid-sophie",
@@ -460,14 +484,14 @@ trainer_ids = [
 ]
 
 [celestic-town]
-story_order = 39
+story_order = 41
 trainer_ids = [
   "grunt-1-celestic-town",
   "cyrus-1-celestic-ruins",
 ]
 
 [sinnoh-route-218]
-story_order = 40
+story_order = 46
 trainer_ids = [
   "fisherman-miguel",
 
@@ -478,14 +502,14 @@ trainer_ids = [
 ]
 
 [canalave-city]
-story_order = 41
+story_order = 47
 trainer_ids = [
   "rival-5-piplup-canalave-city",
   "rival-5-turtwig-canalave-city",
   "rival-5-chimchar-canalave-city",
 ]
 [iron-island]
-story_order = 42
+story_order = 48
 trainer_ids = [
   "camper-lawrence",
   "picnicker-summer",
@@ -505,7 +529,7 @@ trainer_ids = [
 ]
 
 [lake-valor]
-story_order = 43
+story_order = 49
 trainer_ids = [
   "grunt-1-lake-valor",
   "grunt-2-lake-valor",
@@ -514,7 +538,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-216]
-story_order = 44
+story_order = 50
 trainer_ids = [
   "ace-trainer-blake",
   "ace-trainer-maria",
@@ -529,7 +553,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-217]
-story_order = 45
+story_order = 51
 trainer_ids = [
   "skier-shawn",
 
@@ -543,23 +567,29 @@ trainer_ids = [
 ]
 
 [acuity-lakefront]
-story_order = 46
+story_order = 52
 
 [snowpoint-city]
 name = "Snowpoint City"
-story_order = 47
-is_encounter_area = false
+story_order = 53
+is_encounter_area = true
+
+[snowpoint-city.encounters_add]
+trade = [
+  { pokemon_id = "haunter", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-medicham"] },
+]
+
 [lake-acuity]
-story_order = 48
+story_order = 54
 
 [spear-pillar]
-story_order = 49
+story_order = 55
 trainer_ids = [
   "grunt-double-spear-pillar",
   "mars-and-jupiter-spear-pillar",
 ]
 [sinnoh-route-222]
-story_order = 50
+story_order = 58
 trainer_ids = [
   "rich-boy-trey",
   "beauty-nicola",
@@ -578,9 +608,9 @@ trainer_ids = [
 ]
 
 [sunyshore-city]
-story_order = 51
+story_order = 59
 [sinnoh-sea-route-223]
-story_order = 52
+story_order = 60
 trainer_ids = [
   "swimmer-miranda",
   "swimmer-aubree",
@@ -598,7 +628,7 @@ trainer_ids = [
 ]
 
 [sinnoh-victory-road]
-story_order = 53
+story_order = 61
 trainer_ids = [
   "psychic-bryce",
   "bird-keeper-hana",
@@ -616,7 +646,7 @@ trainer_ids = [
   "dragon-tamer-clinton",
 ]
 [sinnoh-pokemon-league]
-story_order = 54
+story_order = 62
 trainer_ids = [
   "elite-four-aaron",
   "elite-four-bertha",
@@ -627,6 +657,7 @@ trainer_ids = [
 # Optional & post-game locations
 
 [fuego-ironworks]
+story_order = 42
 trainer_ids = [
   "worker-dillan",
   "worker-holden",
@@ -635,6 +666,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-219]
+story_order = 43
 trainer_ids = [
   "tuber-mariel",
 
@@ -643,6 +675,7 @@ trainer_ids = [
 ]
 
 [sinnoh-sea-route-220]
+story_order = 44
 trainer_ids = [
   "swimmer-katelyn",
   "swimmer-jessica",
@@ -652,12 +685,13 @@ trainer_ids = [
   "swimmer-vincent",
   "swimmer-erik",
   "swimmer-claire",
-  "swimmer-vanessa",
-  "swimmer-dillon",
 ]
 
 [sinnoh-route-221]
+story_order = 45
 trainer_ids = [
+  "swimmer-dillon",
+  "swimmer-vanessa",
   "fisherman-cory",
 
   "ace-trainer-shannon",
@@ -666,6 +700,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-224]
+story_order = 65
 trainer_ids = [
   "ace-trainer-arthur",
   "ace-trainer-clarice",
@@ -687,6 +722,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-225]
+story_order = 66
 trainer_ids = [
   "bird-keeper-audrey",
   "psychic-daisy",
@@ -699,6 +735,7 @@ trainer_ids = [
 ]
 
 [sinnoh-sea-route-226]
+story_order = 67
 trainer_ids = [
   "ace-trainer-graham",
   "bird-keeper-geneva",
@@ -707,7 +744,13 @@ trainer_ids = [
   "swimmer-wade",
 ]
 
+[sinnoh-sea-route-226.encounters_add]
+trade = [
+  { pokemon_id = "magikarp", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-finneon"] },
+]
+
 [sinnoh-route-227]
+story_order = 68
 trainer_ids = [
   "pokemon-ranger-felicia",
   "ace-trainer-mikayla",
@@ -716,6 +759,7 @@ trainer_ids = [
 ]
 
 [stark-mountain]
+story_order = 69
 trainer_ids = [
   "dragon-tamer-darien",
   "mars-4",
@@ -739,6 +783,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-228]
+story_order = 70
 trainer_ids = [
   "ace-trainer-jose",
   "black-belt-davon",
@@ -751,6 +796,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-229]
+story_order = 71
 trainer_ids = [
   "ace-trainer-dana",
   "ace-trainer-felix",
@@ -759,6 +805,7 @@ trainer_ids = [
 ]
 
 [sinnoh-sea-route-230]
+story_order = 73
 trainer_ids = [
   "swimmer-kurt",
   "swimmer-joanna",
@@ -935,9 +982,15 @@ trainer_ids = [
 
 [distortion-world]
 name = "Distortion World"
-is_encounter_area = false
+story_order = 56
+is_encounter_area = true
 trainer_ids = [
   "cyrus-3-distortion-world",
+]
+
+[distortion-world.encounters]
+only-one = [
+  { pokemon_id = "giratina-origin", min_level = 47, max_level = 47, rate = 100 },
 ]
 
 [sinnoh-victory-road-postgame]
@@ -966,3 +1019,39 @@ trainer_ids = [
   "rival-6-turtwig-pokemon-league",
   "rival-6-chimchar-pokemon-league",
 ]
+
+# Additional optional, post-game, roaming & event locations
+
+[ruin-maniac-cave]
+story_order = 33
+
+[maniac-tunnel]
+story_order = 34
+
+[sendoff-spring]
+story_order = 57
+
+[turnback-cave]
+story_order = 63
+
+[snowpoint-temple]
+story_order = 64
+
+[resort-area]
+story_order = 72
+
+[roaming-sinnoh]
+story_order = 74
+
+[newmoon-island]
+story_order = 75
+
+[flower-paradise]
+story_order = 76
+
+[sinnoh-hall-of-origin-1]
+story_order = 77
+
+[sinnoh-vs-seeker-rematches]
+name = "VS Seeker Rematches"
+is_encounter_area = false

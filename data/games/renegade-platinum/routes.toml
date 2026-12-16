@@ -188,9 +188,9 @@ story_order = 15
 
 [floaroma-town.encounters]
 gift = [
-  { pokemon_id = "chikorita", min_level = 10, max_level = 10, rate = 100 },
-  { pokemon_id = "cyndaquil", min_level = 10, max_level = 10, rate = 100 },
-  { pokemon_id = "totodile", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "chikorita", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "cyndaquil", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "totodile", min_level = 15, max_level = 15, rate = 100 },
 ]
 
 [flower-paradise]
@@ -523,7 +523,7 @@ gift-egg = [
 
 [lake-acuity]
 is_encounter_area = true
-story_order = 55
+story_order = 56
 
 [lake-acuity.encounters]
 walk = [
@@ -1219,7 +1219,8 @@ walk = [
   { pokemon_id = "haunter", min_level = 15, max_level = 18, rate = 5, conditions = ["time-night"] },
 ]
 only-one = [
-  { pokemon_id = "rotom", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "rotom", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "gengar", min_level = 20, max_level = 20, rate = 100 },
 ]
 
 [oreburgh-city]
@@ -1432,6 +1433,7 @@ super-rod = [
 
 [resort-area]
 is_encounter_area = true
+story_order = 73
 
 [resort-area.encounters]
 surf = [
@@ -1469,6 +1471,7 @@ gift = [
 
 [sendoff-spring]
 is_encounter_area = true
+story_order = 59
 
 [sendoff-spring.encounters]
 walk = [
@@ -1516,7 +1519,7 @@ _delete = true
 [sinnoh-pokemon-league]
 trainer_ids = []
 is_encounter_area = true
-story_order = 61
+story_order = 64
 
 [sinnoh-pokemon-league.encounters]
 surf = [
@@ -2052,7 +2055,7 @@ honey-tree = [
   { pokemon_id = "farfetchd", min_level = 27, max_level = 27, rate = 10 },
 ]
 only-one = [
-  { pokemon_id = "spiritomb", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "spiritomb", min_level = 30, max_level = 30, rate = 100 },
 ]
 
 [sinnoh-route-210]
@@ -2717,7 +2720,7 @@ honey-tree = [
 [sinnoh-route-222]
 trainer_ids = []
 is_encounter_area = true
-story_order = 57
+story_order = 60
 
 [sinnoh-route-222.encounters]
 walk = [
@@ -2780,6 +2783,7 @@ honey-tree = [
 [sinnoh-route-224]
 trainer_ids = []
 is_encounter_area = true
+story_order = 66
 
 [sinnoh-route-224.encounters]
 walk = [
@@ -2832,6 +2836,7 @@ super-rod = [
 [sinnoh-route-225]
 trainer_ids = []
 is_encounter_area = true
+story_order = 67
 
 [sinnoh-route-225.encounters]
 walk = [
@@ -2877,6 +2882,7 @@ super-rod = [
 [sinnoh-route-227]
 trainer_ids = []
 is_encounter_area = true
+story_order = 69
 
 [sinnoh-route-227.encounters]
 walk = [
@@ -2921,6 +2927,7 @@ super-rod = [
 [sinnoh-route-228]
 trainer_ids = []
 is_encounter_area = true
+story_order = 71
 
 [sinnoh-route-228.encounters]
 walk = [
@@ -2968,6 +2975,7 @@ super-rod = [
 [sinnoh-route-229]
 trainer_ids = []
 is_encounter_area = true
+story_order = 72
 
 [sinnoh-route-229.encounters]
 walk = [
@@ -3047,7 +3055,7 @@ is_encounter_area = true
 name = "Sea Route 223"
 areas = []
 trainer_ids = []
-story_order = 59
+story_order = 62
 
 [sinnoh-sea-route-223.encounters]
 surf = [
@@ -3077,6 +3085,7 @@ is_encounter_area = true
 name = "Sea Route 226"
 areas = []
 trainer_ids = []
+story_order = 68
 
 [sinnoh-sea-route-226.encounters]
 walk = [
@@ -3127,6 +3136,7 @@ is_encounter_area = true
 name = "Sea Route 230"
 areas = []
 trainer_ids = []
+story_order = 74
 
 [sinnoh-sea-route-230.encounters]
 walk = [
@@ -3178,7 +3188,7 @@ super-rod = [
 [sinnoh-victory-road]
 trainer_ids = []
 is_encounter_area = true
-story_order = 60
+story_order = 63
 
 [[sinnoh-victory-road.areas]]
 id = "sinnoh-victory-road-1f"
@@ -3399,6 +3409,7 @@ story_order = 54
 
 [snowpoint-temple]
 is_encounter_area = true
+story_order = 55
 
 [snowpoint-temple.encounters]
 walk = [
@@ -3444,7 +3455,7 @@ trainer_ids = []
 is_encounter_area = true
 areas = []
 
-story_order = 56
+story_order = 57
 
 [spear-pillar.encounters]
 only-one = [
@@ -3456,6 +3467,7 @@ only-one = [
 [stark-mountain]
 trainer_ids = []
 is_encounter_area = true
+story_order = 70
 
 [[stark-mountain.areas]]
 id = "stark-mountain-entrance"
@@ -3566,7 +3578,7 @@ gift = [
 [sunyshore-city]
 trainer_ids = []
 is_encounter_area = true
-story_order = 58
+story_order = 61
 
 [sunyshore-city.encounters]
 surf = [
@@ -3631,6 +3643,7 @@ poke-radar = [
 
 [turnback-cave]
 is_encounter_area = true
+story_order = 65
 
 [turnback-cave.encounters]
 walk = [
@@ -3817,6 +3830,9 @@ walk = [
   { pokemon_id = "sableye", min_level = 20, max_level = 22, rate = 5, conditions = ["time-night"] },
   { pokemon_id = "mawile", min_level = 20, max_level = 22, rate = 5, conditions = ["time-night"] },
 ]
+only-one = [
+  { pokemon_id = "gabite", min_level = 25, max_level = 25, rate = 100 },
+]
 
 [solaceon-town]
 name = "Solaceon Town"
@@ -3893,6 +3909,7 @@ trainer_ids = []
 [distortion-world]
 name = "Distortion World"
 is_encounter_area = false
+story_order = 58
 trainer_ids = []
 
 [sinnoh-victory-road-postgame]
@@ -3929,3 +3946,6 @@ trainer_ids = []
 name = "Battleground"
 is_encounter_area = false
 trainer_ids = []
+
+[sinnoh-vs-seeker-rematches]
+_delete = true
