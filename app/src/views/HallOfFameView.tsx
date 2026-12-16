@@ -25,6 +25,7 @@ import { Card, FOCUS_RING, HoverTooltip, NatureIcon, StatusPill, formatMoveToolt
 import {
   formatTrainerDisplayName,
   getBadgesEarned,
+  getTotalBadges,
   getDisplayedBossEntries,
   getLocationDisplayName,
   summarizeRunCounts,
@@ -526,7 +527,7 @@ function HallOfFameViewImpl({
     }
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
-      totalBadges: dexIndex.gymLeaders.length || 8,
+      totalBadges: getTotalBadges(dexIndex),
       totalDeaths: fallen.length,
       survivorsCount: team.filter((m) => m.survivedFinalBattle).length,
       fallenList: fallen,

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from "react";
 import { ArrowRight, Download, Plus, Skull, Trophy, X } from "lucide-react";
-import { getBadgesEarned, type DerivedDexIndex } from "../data/dex";
+import { getBadgesEarned, getTotalBadges, type DerivedDexIndex } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
 import { buildDefaultHallOfFameTeam, DEFAULT_WINNING_RUN_EXPORT_OPTIONS, type WinningRunExportOptions } from "../data/winningRunExport";
 import { summarizeRunCounts } from "../state/runQueries";
@@ -59,7 +59,7 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
     const extraDeaths = team.filter((m) => !m.survivedGauntlet && run.encounters[m.locationId]?.status !== "dead").length;
     return {
       badgesEarned: getBadgesEarned(dexIndex, run.beatenTrainers),
-      totalBadges: dexIndex.gymLeaders.length || 8,
+      totalBadges: getTotalBadges(dexIndex),
       caughtCount: counts.caughtCount,
       totalDeaths: counts.deadCount + extraDeaths,
     };

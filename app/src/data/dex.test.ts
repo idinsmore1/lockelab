@@ -15,9 +15,12 @@ import {
   getLocationDisplayName,
   getLocationEncounterAreas,
   getNextBoss,
+  getTotalBadges,
   getTrainerRouteQueue,
   getTypeEffectiveness,
   getUpNextBossAfterDefeat,
+  hasDefeatedChampion,
+  isFinalChampionBoss,
 } from "./dex.ts";
 import { decodeGameBundle } from "./loader.ts";
 import {
@@ -392,26 +395,60 @@ describe("getActiveLevelCapInfo", () => {
     ).toMatchObject({ cap: 59, trainerId: "elite-four-lucian" });
   });
 
-  it("never enforces Evil Team or Story bosses as level caps and never regresses Rival caps below prior Gyms", () => {
+  it("never enforces non-boss Evil Team or Story battles as caps, enforces is_boss checkpoints, and never regresses Rival caps below prior Gyms", () => {
     const capRules = ["level-caps", "rival-level-caps"];
 
-    // Evil Team & Story bosses (even when level_cap is populated) always display as "ace", never an enforced "cap"
+    // Non-boss Evil Team & Story battles (`is_boss: false`, even when level_cap is populated) always display as "ace"
     const jupiter = platinumBundle.trainers["jupiter-1-tgeb"];
     expect(getBossLevelBadge(jupiter, capRules, dexIndex)).toEqual({ kind: "ace", level: 23 });
     expect(
       getBossLevelBadge(
-        { ...jupiter, is_boss: true, level_cap: 23 },
+        { ...jupiter, is_boss: false, level_cap: 23 },
         capRules,
         dexIndex,
       ),
     ).toEqual({ kind: "ace", level: 23 });
     expect(
       getBossLevelBadge(
-        { ...jupiter, boss_category: "story", is_boss: true, level_cap: 18 },
+        { ...jupiter, boss_category: "story", is_boss: false, level_cap: 18 },
         capRules,
         dexIndex,
       ),
     ).toEqual({ kind: "ace", level: 23 });
+
+    // Explicit progression bosses (`is_boss: true`, e.g. Radical Red Rocket checkpoints, Run & Bun bosses, Alola Totems) enforce their cap under `level-caps`
+    const rrBundle = loadTestBundle("radical-red");
+    const rrIndex = buildDerivedDexIndex(rrBundle);
+    const rrArcher = rrBundle.trainers["rocket-admin-archer-mt-moon"];
+    expect(getBossLevelBadge(rrArcher, ["level-caps"], rrIndex)).toEqual({ kind: "cap", level: 22 });
+    expect(getBossLevelBadge(rrArcher, ["first-encounter"], rrIndex)).toEqual({ kind: "ace", level: 21 });
+    expect(
+      getActiveLevelCapInfo(rrBundle, rrIndex, {
+        encounters: {},
+        beatenTrainers: { "leader-brock": { beaten: true } },
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 22, trainerId: "rocket-admin-archer-mt-moon" });
+    // Skipping Mt. Moon Archer and beating Misty directly advances cleanly to Lt. Surge (34)
+    expect(
+      getActiveLevelCapInfo(rrBundle, rrIndex, {
+        encounters: {},
+        beatenTrainers: { "leader-brock": { beaten: true }, "leader-misty": { beaten: true } },
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 34, trainerId: "leader-lt-surge" });
+
+    // Run & Bun: non-gym hard-cap checkpoint & distinct badge total (8, not 9 despite Tate + Liza)
+    const rnbBundle = loadTestBundle("run-and-bun");
+    const rnbIndex = buildDerivedDexIndex(rnbBundle);
+    expect(getTotalBadges(rnbIndex)).toBe(8);
+    expect(
+      getActiveLevelCapInfo(rnbBundle, rnbIndex, {
+        encounters: {},
+        beatenTrainers: {},
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 12, trainerId: "team-aqua-grunt-petalburg-woods" });
 
     // Gym Leaders report "cap" when level-caps is enabled, and "ace" when disabled
     const gardenia = platinumBundle.trainers["leader-gardenia"];
@@ -430,6 +467,174 @@ describe("getActiveLevelCapInfo", () => {
         rules: capRules,
       }),
     ).toMatchObject({ cap: 18, trainerId: "leader-roxie" });
+  });
+
+  it("handles Johto post-League Kanto gyms (Gold & HeartGold) without skipping the Elite Four & Lance", () => {
+    const goldBundle = loadTestBundle("gold");
+    const goldIndex = buildDerivedDexIndex(goldBundle);
+    const johtoGymsBeaten: Record<string, TrainerProgress> = Object.fromEntries(
+      goldIndex.gymLeaders
+        .filter(({ trainer }) => (trainer.badge_number ?? 99) <= 8)
+        .map(({ id }) => [id, { beaten: true }]),
+    );
+
+    expect(getTotalBadges(goldIndex)).toBe(16);
+    expect(getNextBoss(goldIndex, johtoGymsBeaten)?.id).toBe("elite-four-will");
+    expect(
+      getActiveLevelCapInfo(goldBundle, goldIndex, {
+        encounters: {},
+        beatenTrainers: johtoGymsBeaten,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 50, trainerId: "champion-lance" });
+    expect(
+      getActiveLevelCapInfo(goldBundle, goldIndex, {
+        encounters: {},
+        beatenTrainers: johtoGymsBeaten,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 47, trainerId: "elite-four-karen" });
+    expect(
+      isFinalChampionBoss(goldBundle, goldIndex, { encounters: {}, beatenTrainers: johtoGymsBeaten }, "champion-lance"),
+    ).toBe(true);
+
+    // Beating Lance (even without checking off Will..Karen) advances cleanly to Kanto Badge 9 (Lt. Surge, cap 46)
+    const afterLance = { ...johtoGymsBeaten, "champion-lance": { beaten: true } };
+    expect(
+      getActiveLevelCapInfo(goldBundle, goldIndex, {
+        encounters: {},
+        beatenTrainers: afterLance,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 46, trainerId: "leader-lt-surge" });
+
+    // After all 16 gyms + Lance, advances to Champion Red (81)
+    const all16GymsAndLance: Record<string, TrainerProgress> = {
+      ...afterLance,
+      ...Object.fromEntries(goldIndex.gymLeaders.map(({ id }) => [id, { beaten: true }])),
+    };
+    expect(
+      getActiveLevelCapInfo(goldBundle, goldIndex, {
+        encounters: {},
+        beatenTrainers: all16GymsAndLance,
+        rules: ["level-caps", "final-e4-level-cap"],
+      }),
+    ).toMatchObject({ cap: 81, trainerId: "champion-red" });
+    expect(
+      isFinalChampionBoss(goldBundle, goldIndex, { encounters: {}, beatenTrainers: all16GymsAndLance }, "champion-red"),
+    ).toBe(true);
+    expect(
+      getActiveLevelCapInfo(goldBundle, goldIndex, {
+        encounters: {},
+        beatenTrainers: { ...all16GymsAndLance, "champion-red": { beaten: true } },
+        rules: ["level-caps"],
+      }),
+    ).toBeNull();
+  });
+
+  it("handles Black/White starter-filtered Striaton Gym and back-to-back N -> Ghetsis Champions", () => {
+    const blackBundle = loadTestBundle("black");
+    const blackIndex = buildDerivedDexIndex(blackBundle);
+    const snivyEncounters: Record<string, EncounterRecord> = {
+      starter: {
+        locationId: "starter",
+        outcome: "caught",
+        pokemonSlug: "snivy",
+        nickname: "Leaf",
+        level: 5,
+        status: "party",
+        deathNote: "",
+        caughtAt: "2026-01-01T00:00:00.000Z",
+      },
+    };
+
+    expect(getTotalBadges(blackIndex)).toBe(8);
+    expect(
+      getActiveLevelCapInfo(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: {},
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 14, trainerId: "leader-chili-snivy" });
+    expect(
+      getNextBoss(blackIndex, {}, { bundle: blackBundle, run: { encounters: snivyEncounters, beatenTrainers: {} } })?.id,
+    ).toBe("leader-chili-snivy");
+
+    // Beating Chili alone earns Badge 1 (1/8) and advances to Lenora (20)
+    const afterChili = { "leader-chili-snivy": { beaten: true } };
+    expect(getBadgesEarned(blackIndex, afterChili)).toBe(1);
+    expect(
+      getActiveLevelCapInfo(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: afterChili,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 20, trainerId: "leader-lenora" });
+
+    // After all 8 gyms, cap is N (52); beating N advances cap to Ghetsis (54) without triggering Hall of Fame yet
+    const allBwGyms: Record<string, TrainerProgress> = {
+      ...afterChili,
+      ...Object.fromEntries(
+        blackIndex.gymLeaders
+          .filter(({ trainer }) => (trainer.badge_number ?? 0) >= 2)
+          .map(({ id }) => [id, { beaten: true }]),
+      ),
+    };
+    expect(getBadgesEarned(blackIndex, allBwGyms)).toBe(8);
+    expect(
+      getActiveLevelCapInfo(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: allBwGyms,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 52, trainerId: "n-castle" });
+    expect(
+      isFinalChampionBoss(blackBundle, blackIndex, { encounters: snivyEncounters, beatenTrainers: allBwGyms }, "n-castle"),
+    ).toBe(false);
+
+    const afterN = { ...allBwGyms, "n-castle": { beaten: true } };
+    expect(
+      hasDefeatedChampion(blackBundle, blackIndex, { encounters: snivyEncounters, beatenTrainers: afterN }),
+    ).toBe(false);
+    expect(
+      getActiveLevelCapInfo(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: afterN,
+        rules: ["level-caps"],
+      }),
+    ).toMatchObject({ cap: 54, trainerId: "ghetsis-castle" });
+    expect(
+      isFinalChampionBoss(blackBundle, blackIndex, { encounters: snivyEncounters, beatenTrainers: afterN }, "ghetsis-castle"),
+    ).toBe(true);
+    expect(
+      hasDefeatedChampion(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: { ...afterN, "ghetsis-castle": { beaten: true } },
+      }),
+    ).toBe(true);
+    expect(
+      getActiveLevelCapInfo(blackBundle, blackIndex, {
+        encounters: snivyEncounters,
+        beatenTrainers: { ...afterN, "ghetsis-castle": { beaten: true } },
+        rules: ["level-caps"],
+      }),
+    ).toBeNull();
+  });
+
+  it("treats beating any single Renegade Platinum Cynthia team variant as completing the Champion slot", () => {
+    const rpBundle = loadTestBundle("renegade-platinum");
+    const rpIndex = buildDerivedDexIndex(rpBundle);
+    const allGyms = Object.fromEntries(rpIndex.gymLeaders.map(({ id }) => [id, { beaten: true }]));
+    expect(
+      isFinalChampionBoss(rpBundle, rpIndex, { encounters: {}, beatenTrainers: allGyms }, "champion-cynthia3"),
+    ).toBe(true);
+    expect(
+      getActiveLevelCapInfo(rpBundle, rpIndex, {
+        encounters: {},
+        beatenTrainers: { ...allGyms, "champion-cynthia3": { beaten: true } },
+        rules: ["level-caps"],
+      }),
+    ).toBeNull();
   });
 });
 

@@ -83,7 +83,11 @@ function BossesViewImpl({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender, run.rules],
   );
-  const nextBoss = useMemo(() => getNextBoss(dexIndex, run.beatenTrainers), [dexIndex, run.beatenTrainers]);
+  const nextBoss = useMemo(
+    () => getNextBoss(dexIndex, run.beatenTrainers, { bundle, run }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender],
+  );
 
   const upcomingBosses = useMemo(
     () => displayedBosses.filter((e) => !run.beatenTrainers[e.id]?.beaten),

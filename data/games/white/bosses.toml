@@ -2,8 +2,8 @@
 
 # --- Gym Leaders, Elite Four & Final Bosses (progression / level-cap bosses) ---
 
-[leader-striaton]
-name = "Cilan / Chili / Cress"
+[leader-cilan-oshawott]
+name = "Cilan"
 trainer_class = "Gym Leader"
 location_id = "striaton-gym"
 is_boss = true
@@ -12,19 +12,70 @@ boss_order = 1
 story_order = 6
 badge_number = 1
 level_cap = 14
-notes = "Striaton Gym Leader — Trio Badge (Cilan: Pansage w/ Vine Whip if Oshawott; Chili: Pansear w/ Incinerate if Snivy; Cress: Panpour w/ Water Gun if Tepig)"
+specialty_type = "grass"
+notes = "Striaton Gym Leader — Trio Badge (Player chose Oshawott)"
 
-[[leader-striaton.party]]
+[[leader-cilan-oshawott.party]]
 pokemon_id = "lillipup"
 level = 12
 ability = "pickup"
 moves = ["bite", "work-up"]
 
-[[leader-striaton.party]]
+[[leader-cilan-oshawott.party]]
 pokemon_id = "pansage"
 level = 14
 ability = "gluttony"
 moves = ["vine-whip", "work-up"]
+
+[leader-chili-snivy]
+name = "Chili"
+trainer_class = "Gym Leader"
+location_id = "striaton-gym"
+is_boss = true
+boss_category = "gym"
+boss_order = 2
+story_order = 6
+badge_number = 1
+level_cap = 14
+specialty_type = "fire"
+notes = "Striaton Gym Leader — Trio Badge (Player chose Snivy)"
+
+[[leader-chili-snivy.party]]
+pokemon_id = "lillipup"
+level = 12
+ability = "pickup"
+moves = ["bite", "work-up"]
+
+[[leader-chili-snivy.party]]
+pokemon_id = "pansear"
+level = 14
+ability = "gluttony"
+moves = ["incinerate", "work-up"]
+
+[leader-cress-tepig]
+name = "Cress"
+trainer_class = "Gym Leader"
+location_id = "striaton-gym"
+is_boss = true
+boss_category = "gym"
+boss_order = 3
+story_order = 6
+badge_number = 1
+level_cap = 14
+specialty_type = "water"
+notes = "Striaton Gym Leader — Trio Badge (Player chose Tepig)"
+
+[[leader-cress-tepig.party]]
+pokemon_id = "lillipup"
+level = 12
+ability = "pickup"
+moves = ["bite", "work-up"]
+
+[[leader-cress-tepig.party]]
+pokemon_id = "panpour"
+level = 14
+ability = "gluttony"
+moves = ["water-gun", "work-up"]
 
 [leader-lenora]
 name = "Lenora"
@@ -32,7 +83,7 @@ trainer_class = "Gym Leader"
 location_id = "nacrene-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 2
+boss_order = 4
 story_order = 9
 badge_number = 2
 level_cap = 20
@@ -57,7 +108,7 @@ trainer_class = "Gym Leader"
 location_id = "castelia-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 3
+boss_order = 5
 story_order = 10
 badge_number = 3
 level_cap = 23
@@ -88,7 +139,7 @@ trainer_class = "Gym Leader"
 location_id = "nimbasa-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 4
+boss_order = 6
 story_order = 14
 badge_number = 4
 level_cap = 27
@@ -119,7 +170,7 @@ trainer_class = "Gym Leader"
 location_id = "driftveil-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 5
+boss_order = 7
 story_order = 16
 badge_number = 5
 level_cap = 31
@@ -150,7 +201,7 @@ trainer_class = "Gym Leader"
 location_id = "mistralton-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 6
+boss_order = 8
 story_order = 19
 badge_number = 6
 level_cap = 35
@@ -181,7 +232,7 @@ trainer_class = "Gym Leader"
 location_id = "icirrus-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 7
+boss_order = 9
 story_order = 21
 badge_number = 7
 level_cap = 39
@@ -212,7 +263,7 @@ trainer_class = "Gym Leader"
 location_id = "opelucid-gym"
 is_boss = true
 boss_category = "gym"
-boss_order = 8
+boss_order = 10
 story_order = 23
 badge_number = 8
 level_cap = 43
@@ -243,7 +294,7 @@ trainer_class = "Elite Four"
 location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 9
+boss_order = 11
 story_order = 25
 level_cap = 50
 specialty_type = "ghost"
@@ -279,7 +330,7 @@ trainer_class = "Elite Four"
 location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 10
+boss_order = 12
 story_order = 26
 level_cap = 50
 specialty_type = "dark"
@@ -315,7 +366,7 @@ trainer_class = "Elite Four"
 location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 11
+boss_order = 13
 story_order = 27
 level_cap = 50
 specialty_type = "psychic"
@@ -351,7 +402,7 @@ trainer_class = "Elite Four"
 location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 12
+boss_order = 14
 story_order = 28
 level_cap = 50
 specialty_type = "fighting"
@@ -387,7 +438,7 @@ trainer_class = "Team Plasma King"
 location_id = "ns-castle"
 is_boss = true
 boss_category = "champion"
-boss_order = 13
+boss_order = 15
 story_order = 29
 level_cap = 52
 notes = "N's Castle — Final Battle #1 (Reshiram)"
@@ -434,7 +485,7 @@ trainer_class = "Team Plasma"
 location_id = "ns-castle"
 is_boss = true
 boss_category = "champion"
-boss_order = 14
+boss_order = 16
 story_order = 30
 level_cap = 54
 notes = "N's Castle — Final Boss Battle"

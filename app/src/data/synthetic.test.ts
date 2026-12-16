@@ -193,12 +193,24 @@ describe("runQueries.ts (synthetic)", () => {
       rules: ["level-caps", "final-e4-level-cap"],
     };
 
-    // Gym leaders beaten, Lorelei & Lance unbeaten -> cap is final E4 (Lance: 60)
+    // Gym leaders beaten, story checkpoint Giovanni unbeaten -> cap is Giovanni (50)
+    const atStoryBoss = getActiveLevelCapInfo(MINI_BUNDLE, dexIndex, {
+      ...baseRun,
+      beatenTrainers: {
+        "leader-brock": { beaten: true },
+        "leader-misty": { beaten: true },
+      },
+    });
+    expect(atStoryBoss?.trainerId).toBe("story-boss-giovanni");
+    expect(atStoryBoss?.cap).toBe(50);
+
+    // Gym leaders + story boss beaten, Lorelei & Lance unbeaten -> cap is final E4 (Lance: 60)
     const beforeE4 = getActiveLevelCapInfo(MINI_BUNDLE, dexIndex, {
       ...baseRun,
       beatenTrainers: {
         "leader-brock": { beaten: true },
         "leader-misty": { beaten: true },
+        "story-boss-giovanni": { beaten: true },
       },
     });
     expect(beforeE4?.trainerId).toBe("elite-four-lance");

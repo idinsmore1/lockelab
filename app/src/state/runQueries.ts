@@ -86,9 +86,10 @@ const getTrainerCapLevel = (trainer: TrainerEntry): number | null =>
   trainer.level_cap !== null ? trainer.level_cap : getTrainerAceLevel(trainer);
 
 const isNonCapStoryBoss = (
-  trainer: Pick<TrainerEntry, "boss_category">,
+  trainer: Pick<TrainerEntry, "is_boss" | "boss_category">,
 ): boolean =>
-  trainer.boss_category === "evil_team" || trainer.boss_category === "story";
+  !trainer.is_boss &&
+  (trainer.boss_category === "evil_team" || trainer.boss_category === "story");
 
 const capInfoFor = (
   entry: { id: string; trainer: TrainerEntry } | null | undefined,
@@ -123,29 +124,145 @@ export function isBossVictoryPromptEligible(
   return trainer.is_boss || isMajorStoryBattle(trainer);
 }
 
-/** Return the next unbeaten Gym Leader, or if all Gym Leaders are beaten, the next unbeaten League/progression boss. */
 export type RivalFilterRunContext = Pick<RunState, "encounters"> &
   Partial<Pick<RunState, "beatenTrainers" | "playerGender">>;
 
 export type BossFilterRunContext = Pick<RunState, "encounters" | "beatenTrainers"> &
   Partial<Pick<RunState, "playerGender">>;
 
+function isBossSlotBeaten(
+  bosses: ReadonlyArray<{ id: string; trainer: TrainerEntry }>,
+  index: DerivedDexIndex,
+  beatenTrainers: Record<string, TrainerProgress>,
+  entry: { id: string; trainer: TrainerEntry },
+): boolean {
+  if (beatenTrainers[entry.id]?.beaten) return true;
+  if (isLeagueBoss(entry.trainer) && entry.trainer.story_order != null) {
+    const isChamp = isChampionBoss(entry.trainer);
+    const order = entry.trainer.story_order;
+    if (
+      bosses.some(
+        (b) =>
+          isLeagueBoss(b.trainer) &&
+          isChampionBoss(b.trainer) === isChamp &&
+          b.trainer.story_order === order &&
+          Boolean(beatenTrainers[b.id]?.beaten),
+      )
+    ) {
+      return true;
+    }
+  }
+  const badgeNum = entry.trainer.badge_number;
+  if (badgeNum !== null && index.starterVariantBadgeNumbers.has(badgeNum)) {
+    return index.gymLeaders.some(
+      (g) => g.trainer.badge_number === badgeNum && Boolean(beatenTrainers[g.id]?.beaten),
+    );
+  }
+  return false;
+}
+
+function getLeagueBlockBounds(
+  bosses: ReadonlyArray<{ id: string; trainer: TrainerEntry }>,
+  idx: number,
+): { start: number; end: number } {
+  let start = idx;
+  while (start > 0 && isLeagueBoss(bosses[start - 1].trainer)) start -= 1;
+  let end = idx;
+  while (end + 1 < bosses.length && isLeagueBoss(bosses[end + 1].trainer)) end += 1;
+  return { start, end };
+}
+
+function isFinishingChampionInBlock(
+  bosses: ReadonlyArray<{ id: string; trainer: TrainerEntry }>,
+  idx: number,
+): boolean {
+  const entry = bosses[idx];
+  if (!entry || !isChampionBoss(entry.trainer)) return false;
+  const { start, end } = getLeagueBlockBounds(bosses, idx);
+  const order = bossSortOrder(entry.trainer);
+  for (let i = start; i <= end; i += 1) {
+    if (isChampionBoss(bosses[i].trainer) && bossSortOrder(bosses[i].trainer) > order) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isLeagueBlockCompleted(
+  bosses: ReadonlyArray<{ id: string; trainer: TrainerEntry }>,
+  index: DerivedDexIndex,
+  beatenTrainers: Record<string, TrainerProgress>,
+  start: number,
+  end: number,
+): boolean {
+  let hasFinishingChamp = false;
+  for (let i = start; i <= end; i += 1) {
+    if (isFinishingChampionInBlock(bosses, i)) {
+      hasFinishingChamp = true;
+      if (isBossSlotBeaten(bosses, index, beatenTrainers, bosses[i])) return true;
+    }
+  }
+  if (hasFinishingChamp) return false;
+  for (let i = start; i <= end; i += 1) {
+    if (!isBossSlotBeaten(bosses, index, beatenTrainers, bosses[i])) return false;
+  }
+  return true;
+}
+
+function findNextUnbeatenProgressionIndex(
+  bosses: ReadonlyArray<{ id: string; trainer: TrainerEntry }>,
+  index: DerivedDexIndex,
+  beatenTrainers: Record<string, TrainerProgress>,
+): number {
+  let highestBeatenGymOrLeagueIdx = -1;
+  for (let i = 0; i < bosses.length; i += 1) {
+    const t = bosses[i].trainer;
+    if (
+      (t.badge_number !== null || t.boss_category === "gym" || isLeagueBoss(t)) &&
+      isBossSlotBeaten(bosses, index, beatenTrainers, bosses[i])
+    ) {
+      highestBeatenGymOrLeagueIdx = i;
+    }
+  }
+  let i = 0;
+  while (i < bosses.length) {
+    const entry = bosses[i];
+    if (isLeagueBoss(entry.trainer)) {
+      const { start, end } = getLeagueBlockBounds(bosses, i);
+      if (isLeagueBlockCompleted(bosses, index, beatenTrainers, start, end)) {
+        i = end + 1;
+        continue;
+      }
+      for (let j = i; j <= end; j += 1) {
+        if (!isBossSlotBeaten(bosses, index, beatenTrainers, bosses[j])) return j;
+      }
+      i = end + 1;
+      continue;
+    }
+    const isGym = entry.trainer.badge_number !== null || entry.trainer.boss_category === "gym";
+    if (!isGym && i < highestBeatenGymOrLeagueIdx) {
+      i += 1;
+      continue;
+    }
+    if (!isBossSlotBeaten(bosses, index, beatenTrainers, entry)) return i;
+    i += 1;
+  }
+  return -1;
+}
+
+/** Return the next unbeaten progression boss in chronological boss_order (gyms, hack/trial checkpoints, and League blocks). */
 export function getNextBoss(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
   context?: { bundle: GameBundle; run: BossFilterRunContext },
 ): { id: string; trainer: TrainerEntry } | null {
-  const nextGym = index.gymLeaders.find((e) => !beatenTrainers[e.id]?.beaten);
-  if (nextGym) return nextGym;
   const bosses = context
     ? filterBossesForStarter(context.bundle, index, context.run, index.bosses)
     : index.bosses;
-  const nextLeague = bosses.find((e) => isLeagueBoss(e.trainer) && !beatenTrainers[e.id]?.beaten);
-  if (nextLeague) return { id: nextLeague.id, trainer: nextLeague.trainer };
-  const nextProgression = bosses.find((e) => !isNonCapStoryBoss(e.trainer) && !beatenTrainers[e.id]?.beaten);
-  if (nextProgression) return { id: nextProgression.id, trainer: nextProgression.trainer };
-  const next = bosses.find((e) => !beatenTrainers[e.id]?.beaten);
-  return next ? { id: next.id, trainer: next.trainer } : null;
+  const nextIdx = findNextUnbeatenProgressionIndex(bosses, index, beatenTrainers);
+  if (nextIdx === -1) return null;
+  const next = bosses[nextIdx];
+  return { id: next.id, trainer: next.trainer };
 }
 
 export function isFinalChampionBoss(
@@ -156,7 +273,6 @@ export function isFinalChampionBoss(
 ): boolean {
   const trainer = bundle.trainers[trainerId];
   if (!trainer) return false;
-  if (isChampionBoss(trainer)) return true;
   const nextBeaten: Record<string, TrainerProgress> = {
     ...run.beatenTrainers,
     [trainerId]: { ...(run.beatenTrainers[trainerId] ?? { beaten: false }), beaten: true },
@@ -167,10 +283,16 @@ export function isFinalChampionBoss(
     { encounters: run.encounters, beatenTrainers: nextBeaten, playerGender: run.playerGender },
     index.bosses,
   );
+  if (isChampionBoss(trainer)) {
+    const idx = bosses.findIndex((b) => b.id === trainerId);
+    if (idx !== -1) return isFinishingChampionInBlock(bosses, idx);
+    const rawIdx = index.bosses.findIndex((b) => b.id === trainerId);
+    return rawIdx !== -1 ? isFinishingChampionInBlock(index.bosses, rawIdx) : true;
+  }
   return (
     bosses.length > 0 &&
     bosses[bosses.length - 1].id === trainerId &&
-    bosses.every(({ id }) => Boolean(nextBeaten[id]?.beaten))
+    findNextUnbeatenProgressionIndex(bosses, index, nextBeaten) === -1
   );
 }
 
@@ -179,22 +301,41 @@ export function hasDefeatedChampion(
   index: DerivedDexIndex,
   run: BossFilterRunContext & Pick<RunState, "hallOfFame">,
 ): boolean {
-  if (index.bosses.some(({ id, trainer }) => isChampionBoss(trainer) && run.beatenTrainers[id]?.beaten)) {
+  const bosses = filterBossesForStarter(bundle, index, run, index.bosses);
+  if (
+    bosses.some(
+      (b, idx) =>
+        isFinishingChampionInBlock(bosses, idx) &&
+        isBossSlotBeaten(bosses, index, run.beatenTrainers, b),
+    )
+  ) {
     return true;
   }
-  const bosses = filterBossesForStarter(bundle, index, run, index.bosses);
+  if (
+    index.bosses.some(
+      (b, idx) =>
+        isFinishingChampionInBlock(index.bosses, idx) && Boolean(run.beatenTrainers[b.id]?.beaten),
+    )
+  ) {
+    return true;
+  }
   return (
-    (bosses.length > 0 && bosses.every(({ id }) => Boolean(run.beatenTrainers[id]?.beaten))) ||
+    (bosses.length > 0 && findNextUnbeatenProgressionIndex(bosses, index, run.beatenTrainers) === -1) ||
     Boolean(run.hallOfFame)
   );
 }
 
-function getPriorGymMaxCap(index: DerivedDexIndex, storyOrder: number | null | undefined): number {
+function getPriorProgressionMaxCap(
+  index: Pick<DerivedDexIndex, "gymLeaders"> & Partial<Pick<DerivedDexIndex, "bosses">>,
+  storyOrder: number | null | undefined,
+): number {
   if (storyOrder == null) return 0;
   let maxCap = 0;
-  for (const gym of index.gymLeaders) {
-    if (gym.trainer.story_order != null && gym.trainer.story_order < storyOrder) {
-      const cap = getTrainerCapLevel(gym.trainer);
+  const list = index.bosses ?? index.gymLeaders;
+  for (const boss of list) {
+    if (isLeagueBoss(boss.trainer)) continue;
+    if (boss.trainer.story_order != null && boss.trainer.story_order < storyOrder) {
+      const cap = getTrainerCapLevel(boss.trainer);
       if (cap !== null && cap > maxCap) maxCap = cap;
     }
   }
@@ -203,14 +344,15 @@ function getPriorGymMaxCap(index: DerivedDexIndex, storyOrder: number | null | u
 
 /**
  * Resolve whether a trainer displays an enforced Level Cap ("cap") or their Ace level ("ace").
- * Evil Team and Story bosses are never enforced as level caps (players may self-impose them,
- * and their levels often dip below the preceding Gym Leader). Rival caps only apply when the
- * run enables `rival-level-caps` and the rival's level does not dip below a prior Gym cap.
+ * Non-boss Evil Team and Story battles (`is_boss = false`) always display as "ace".
+ * Explicit progression bosses (`is_boss = true`, including Gyms, Alola Totems, ROM-hack checkpoints,
+ * and League bosses) enforce their cap under `level-caps`. Optional non-boss Rivals only enforce
+ * caps when `rival-level-caps` is enabled and their cap does not dip below a prior progression boss.
  */
 export function getBossLevelBadge(
   trainer: TrainerEntry,
   rules: readonly string[],
-  index?: Pick<DerivedDexIndex, "gymLeaders">,
+  index?: Pick<DerivedDexIndex, "gymLeaders"> & Partial<Pick<DerivedDexIndex, "bosses">>,
 ): BossLevelBadge | null {
   const aceLevel = getTrainerAceLevel(trainer);
   const capLevel = getTrainerCapLevel(trainer);
@@ -222,8 +364,18 @@ export function getBossLevelBadge(
   const hasRivalCap = rules.includes("rival-level-caps");
   const hasFinalE4Cap = rules.includes("final-e4-level-cap");
 
+  if (isLeagueBoss(trainer)) {
+    if ((hasGymCap || hasFinalE4Cap) && capLevel !== null) return { kind: "cap", level: capLevel };
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
+  if (trainer.is_boss) {
+    if (hasGymCap && capLevel !== null) return { kind: "cap", level: capLevel };
+    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
+  }
+
   if (trainer.boss_category === "rival") {
-    const priorCap = index ? getPriorGymMaxCap(index as DerivedDexIndex, trainer.story_order) : 0;
+    const priorCap = index ? getPriorProgressionMaxCap(index, trainer.story_order) : 0;
     if (hasRivalCap && capLevel !== null && capLevel >= priorCap) {
       return { kind: "cap", level: capLevel };
     }
@@ -233,11 +385,6 @@ export function getBossLevelBadge(
   const isGym = trainer.badge_number !== null || trainer.boss_category === "gym";
   if (isGym) {
     if (hasGymCap && capLevel !== null) return { kind: "cap", level: capLevel };
-    return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
-  }
-
-  if (isLeagueBoss(trainer)) {
-    if ((hasGymCap || hasFinalE4Cap) && capLevel !== null) return { kind: "cap", level: capLevel };
     return aceLevel !== null ? { kind: "ace", level: aceLevel } : null;
   }
 
@@ -252,14 +399,17 @@ function getNextEligibleRivalBattle(
   minCapLevel: number,
 ): { id: string; trainer: TrainerEntry } | null {
   const rivals = index.storyBattles.filter(
-    (e) => e.trainer.boss_category === "rival" && (e.trainer.story_order ?? 9999) > minStoryOrderExclusive,
+    (e) =>
+      !e.trainer.is_boss &&
+      e.trainer.boss_category === "rival" &&
+      (e.trainer.story_order ?? 9999) > minStoryOrderExclusive,
   );
   const filtered = filterBossesForStarter(bundle, index, run, rivals, false);
   const next = filtered.find((e) => {
     if (run.beatenTrainers[e.id]?.beaten) return false;
     const cap = getTrainerCapLevel(e.trainer);
-    const priorGymCap = getPriorGymMaxCap(index, e.trainer.story_order);
-    return cap !== null && cap >= Math.max(minCapLevel, priorGymCap);
+    const priorCap = getPriorProgressionMaxCap(index, e.trainer.story_order);
+    return cap !== null && cap >= Math.max(minCapLevel, priorCap);
   });
   return next ? { id: next.id, trainer: next.trainer } : null;
 }
@@ -274,50 +424,60 @@ export function getActiveLevelCapInfo(
   const hasFinalE4Cap = run.rules.includes("final-e4-level-cap");
   if (!hasGymCap && !hasRivalCap && !hasFinalE4Cap) return null;
 
-  let lastBeatenGymOrder = -1;
+  const bosses = filterBossesForStarter(bundle, index, run, index.bosses);
+  const nextIdx = findNextUnbeatenProgressionIndex(bosses, index, run.beatenTrainers);
+  if (nextIdx === -1) return null;
+
+  let lastBeatenOrder = -1;
   let highestBeatenCap = 0;
-  for (const gym of index.gymLeaders) {
-    if (run.beatenTrainers[gym.id]?.beaten) {
-      if (gym.trainer.story_order != null) {
-        lastBeatenGymOrder = Math.max(lastBeatenGymOrder, gym.trainer.story_order);
+  for (let i = 0; i < nextIdx; i += 1) {
+    const boss = bosses[i];
+    if (boss.trainer.story_order != null) {
+      lastBeatenOrder = Math.max(lastBeatenOrder, boss.trainer.story_order);
+    }
+    if (hasGymCap) {
+      const cap = getTrainerCapLevel(boss.trainer);
+      if (cap !== null) highestBeatenCap = Math.max(highestBeatenCap, cap);
+    }
+  }
+  for (const boss of bosses) {
+    if (run.beatenTrainers[boss.id]?.beaten) {
+      if (boss.trainer.story_order != null) {
+        lastBeatenOrder = Math.max(lastBeatenOrder, boss.trainer.story_order);
       }
       if (hasGymCap) {
-        const cap = getTrainerCapLevel(gym.trainer);
+        const cap = getTrainerCapLevel(boss.trainer);
         if (cap !== null) highestBeatenCap = Math.max(highestBeatenCap, cap);
       }
     }
   }
   if (hasRivalCap) {
     for (const rival of index.storyBattles) {
-      if (rival.trainer.boss_category === "rival" && run.beatenTrainers[rival.id]?.beaten) {
+      if (!rival.trainer.is_boss && rival.trainer.boss_category === "rival" && run.beatenTrainers[rival.id]?.beaten) {
         const cap = getTrainerCapLevel(rival.trainer);
         if (cap !== null) highestBeatenCap = Math.max(highestBeatenCap, cap);
       }
     }
   }
 
-  const nextGym = index.gymLeaders.find((e) => !run.beatenTrainers[e.id]?.beaten) ?? null;
+  const nextBoss = bosses[nextIdx];
   const nextRival = hasRivalCap
-    ? getNextEligibleRivalBattle(bundle, index, run, lastBeatenGymOrder, highestBeatenCap)
+    ? getNextEligibleRivalBattle(bundle, index, run, lastBeatenOrder, highestBeatenCap)
     : null;
 
-  if (nextGym) {
+  if (!isLeagueBoss(nextBoss.trainer)) {
     if (
       nextRival &&
-      (!hasGymCap || (nextRival.trainer.story_order ?? 9999) < (nextGym.trainer.story_order ?? 9999))
+      (!hasGymCap || (nextRival.trainer.story_order ?? 9999) < (nextBoss.trainer.story_order ?? 9999))
     ) {
       return capInfoFor(nextRival);
     }
-    return hasGymCap ? capInfoFor(nextGym) : null;
+    return hasGymCap ? capInfoFor(nextBoss) : null;
   }
 
-  const leagueBosses = filterBossesForStarter(
-    bundle,
-    index,
-    run,
-    index.bosses.filter(({ trainer }) => isLeagueBoss(trainer)),
-  );
-  const firstLeagueOrder = leagueBosses.reduce(
+  const { start, end } = getLeagueBlockBounds(bosses, nextIdx);
+  const leagueBlock = bosses.slice(start, end + 1);
+  const firstLeagueOrder = leagueBlock.reduce(
     (min, e) => Math.min(min, e.trainer.story_order ?? 9999),
     9999,
   );
@@ -325,19 +485,21 @@ export function getActiveLevelCapInfo(
     return capInfoFor(nextRival);
   }
 
-  const nextLeagueBoss = leagueBosses.find((e) => !run.beatenTrainers[e.id]?.beaten) ?? null;
-  if (!nextLeagueBoss) return null;
-
   if (hasFinalE4Cap) {
-    const e4 = leagueBosses.filter(({ trainer }) => isEliteFourBoss(trainer));
-    return capInfoFor(e4[e4.length - 1] ?? nextLeagueBoss);
+    const e4 = leagueBlock.filter(({ trainer }) => isEliteFourBoss(trainer));
+    if (e4.length > 0) return capInfoFor(e4[e4.length - 1]);
+    return capInfoFor(nextBoss);
   }
   if (!hasGymCap) return null;
-  const champion =
-    leagueBosses.find(({ trainer }) => isChampionBoss(trainer)) ??
-    leagueBosses[leagueBosses.length - 1] ??
-    nextLeagueBoss;
-  return capInfoFor(champion);
+  const nextChampion =
+    leagueBlock.find(
+      (e) =>
+        isChampionBoss(e.trainer) &&
+        !isBossSlotBeaten(bosses, index, run.beatenTrainers, e),
+    ) ??
+    leagueBlock[leagueBlock.length - 1] ??
+    nextBoss;
+  return capInfoFor(nextChampion);
 }
 
 export function getActiveLevelCap(
@@ -349,20 +511,28 @@ export function getActiveLevelCap(
   return getNextBoss(index, beatenTrainers)?.trainer.level_cap ?? null;
 }
 
+export function getTotalBadges(index: DerivedDexIndex): number {
+  return index.totalBadges || 8;
+}
+
 export function getBadgesEarned(
   index: DerivedDexIndex,
   beatenTrainers: Record<string, TrainerProgress>,
 ): number {
-  const badgeGroups = new Map<number, boolean>();
+  const badgeGroups = new Map<number, boolean[]>();
   for (const g of index.gymLeaders) {
     const num = g.trainer.badge_number;
     if (num === null) continue;
-    const isBeaten = Boolean(beatenTrainers[g.id]?.beaten);
-    badgeGroups.set(num, (badgeGroups.get(num) ?? true) && isBeaten);
+    let list = badgeGroups.get(num);
+    if (!list) badgeGroups.set(num, (list = []));
+    list.push(Boolean(beatenTrainers[g.id]?.beaten));
   }
   let earned = 0;
-  for (const allBeaten of badgeGroups.values()) {
-    if (allBeaten) earned += 1;
+  for (const [num, states] of badgeGroups.entries()) {
+    const isStarterGroup = index.starterVariantBadgeNumbers.has(num);
+    if (isStarterGroup ? states.some(Boolean) : states.every(Boolean)) {
+      earned += 1;
+    }
   }
   return earned;
 }

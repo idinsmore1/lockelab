@@ -21,7 +21,7 @@ import type { UpNextBossNotice } from "./components/UpNextBossToast";
 import { FOCUS_RING, ViewLoadingFallback } from "./components/ui";
 import {
   buildDerivedDexIndex, formatRivalDisplayName, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned,
-  getNextBoss, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
+  getNextBoss, getTotalBadges, getTrainerRouteQueue, getUpNextBossAfterDefeat, hasDefeatedChampion,
   isBossVictoryPromptEligible, isChampionBoss, isFinalChampionBoss, summarizeRunCounts,
   type DerivedDexIndex,
 } from "./data/dex";
@@ -496,8 +496,8 @@ export function WorkspaceShell({
   }, []);
 
   const badgesEarned = useMemo(() => getBadgesEarned(dexIndex, activeRun.beatenTrainers), [dexIndex, activeRun.beatenTrainers]);
-  const totalBadges = dexIndex.gymLeaders.length || 8;
-  const nextBoss = useMemo(() => getNextBoss(dexIndex, activeRun.beatenTrainers), [dexIndex, activeRun.beatenTrainers]);
+  const totalBadges = getTotalBadges(dexIndex);
+  const nextBoss = useMemo(() => getNextBoss(dexIndex, activeRun.beatenTrainers, { bundle, run: activeRun }), [bundle, dexIndex, activeRun]);
   const levelCapInfo = useMemo(() => getActiveLevelCapInfo(bundle, dexIndex, activeRun), [bundle, dexIndex, activeRun]);
 
   const maybeQueueSyncedBossVictories = useCallback(
@@ -737,7 +737,8 @@ export function WorkspaceShell({
     openTab("hallOfFame", "", activeRun.endedRun ? "Run Summary" : "Hall of Fame", { newTab: true });
   }, [activeRun.endedRun, openTab]);
   const handleOpenHallOfFameModal = useCallback(() => {
-    const champ = dexIndex.bosses.find(({ id, trainer }) => isChampionBoss(trainer) && Boolean(activeRun.beatenTrainers[id]?.beaten));
+    const beatenChamps = dexIndex.bosses.filter(({ id, trainer }) => isChampionBoss(trainer) && Boolean(activeRun.beatenTrainers[id]?.beaten));
+    const champ = beatenChamps[beatenChamps.length - 1];
     setOverlay({ kind: "hallOfFame", championTrainerId: activeRun.hallOfFame?.championTrainerId ?? champ?.id ?? null });
   }, [activeRun.beatenTrainers, activeRun.hallOfFame?.championTrainerId, dexIndex.bosses]);
   const handleOpenEndRunModal = useCallback((initialOutcome?: EndedRunOutcome, initialTrainerId?: string | null) => {

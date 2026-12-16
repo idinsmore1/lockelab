@@ -3102,7 +3102,10 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {activeBadges.map((earned, idx) => {
                 const matchingLeader =
-                  gen === bundle.meta.generation ? dexIndex.gymLeaders[idx]?.trainer : undefined;
+                  gen === bundle.meta.generation
+                    ? (dexIndex.gymLeaders.find((g) => g.trainer.badge_number === idx + 1)?.trainer ??
+                      dexIndex.gymLeaders[idx]?.trainer)
+                    : undefined;
                 const badgeTitle =
                   gen === 7 ? `Grand Trial ${idx + 1}` : `Badge ${idx + 1}`;
                 return (
