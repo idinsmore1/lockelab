@@ -79,6 +79,11 @@ nearby = [
   { location_id = "johto-route-36", direction = "West" },
 ]
 
+[violet-city.encounters_add]
+trade = [
+  { pokemon_id = "onix", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bellsprout"] },
+]
+
 [violet-gym]
 name = "Violet Gym"
 is_encounter_area = false
@@ -237,6 +242,11 @@ nearby = [
   { location_id = "goldenrod-radio-tower", direction = "North" },
 ]
 
+[goldenrod-city.encounters_add]
+trade = [
+  { pokemon_id = "machop", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-drowzee"] },
+]
+
 [goldenrod-gym]
 name = "Goldenrod Gym"
 is_encounter_area = false
@@ -388,6 +398,12 @@ nearby = [
 ]
 trainer_ids = [
   "beauty-charlotte",
+]
+
+[olivine-city.encounters_add]
+trade = [
+  { pokemon_id = "voltorb", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-krabby"] },
+  { pokemon_id = "steelix", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-any-pokemon"] },
 ]
 
 [olivine-gym]
@@ -697,6 +713,11 @@ nearby = [
   { location_id = "johto-route-45", direction = "South" },
 ]
 
+[blackthorn-city.encounters_add]
+trade = [
+  { pokemon_id = "dodrio", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-dragonair"] },
+]
+
 [blackthorn-gym]
 name = "Blackthorn Gym"
 is_encounter_area = false
@@ -867,6 +888,12 @@ nearby = [
   { location_id = "kanto-route-8", direction = "East" },
 ]
 
+[saffron-city.encounters_add]
+trade = [
+  { pokemon_id = "pikachu", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-pikachu"] },
+  { pokemon_id = "beldum", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-forretress"] },
+]
+
 [saffron-gym]
 name = "Saffron Gym"
 is_encounter_area = false
@@ -954,6 +981,11 @@ nearby = [
 trainer_ids = [
   "pokefan-robert",
   "hiker-jim",
+]
+
+[kanto-route-10.encounters_add]
+trade = [
+  { pokemon_id = "magneton", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-dugtrio"] },
 ]
 
 [rock-tunnel]
@@ -1165,6 +1197,11 @@ nearby = [
   { location_id = "kanto-route-2", direction = "West" },
 ]
 
+[digletts-cave.encounters_add]
+trade = [
+  { pokemon_id = "rhyhorn", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bonsly"] },
+]
+
 [kanto-route-2]
 story_order = 80
 nearby = [
@@ -1193,10 +1230,15 @@ trainer_ids = [
 [pewter-city]
 name = "Pewter City"
 story_order = 82
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
+]
+
+[pewter-city.encounters_add]
+trade = [
+  { pokemon_id = "xatu", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-haunter"] },
 ]
 
 [pewter-gym]

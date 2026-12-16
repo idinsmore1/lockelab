@@ -101,8 +101,12 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
       for (const entries of Object.values(area.encounters)) {
         for (const e of entries) {
           const cur = bySlug.get(e.pokemon_id);
-          if (cur) { cur.min = Math.min(cur.min, e.min_level); cur.max = Math.max(cur.max, e.max_level); }
-          else bySlug.set(e.pokemon_id, { min: e.min_level, max: e.max_level });
+          if (cur) {
+            if (e.min_level > 0) cur.min = cur.min > 0 ? Math.min(cur.min, e.min_level) : e.min_level;
+            if (e.max_level > 0) cur.max = Math.max(cur.max, e.max_level);
+          } else {
+            bySlug.set(e.pokemon_id, { min: e.min_level, max: e.max_level });
+          }
         }
       }
     }
@@ -130,7 +134,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
   const selectSpecies = (slug: string, minLevel?: number) => {
     setPokemonSlug(slug);
     if (existing && slug !== existing.pokemonSlug) markLockedIfEditing("pokemonSlug");
-    if (minLevel !== undefined && !levelInput.trim()) setLevelInput(String(minLevel));
+    if (minLevel !== undefined && minLevel > 0 && !levelInput.trim()) setLevelInput(String(minLevel));
     setSearchQuery(""); setDropdownOpen(false); setHlIdx(0); setErr(null); setSpriteFb(false);
   };
 
@@ -203,7 +207,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
                   onClick={() => selectSpecies(chip.slug, chip.minLevel)}
                   sublabel={
                     <>
-                      <span>Lv.{chip.minLevel}{chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}</span>
+                      <span>{chip.minLevel > 0 ? `Lv.${chip.minLevel}${chip.maxLevel !== chip.minLevel ? `-${chip.maxLevel}` : ""}` : "Trade"}</span>
                       {!isStarter && chip.isDupe && <span title={chip.dupeLabel ? `Dupe of ${chip.dupeLabel}` : "Already caught in this family"} className="rounded bg-amber-100 px-1 py-px text-[10px] font-semibold text-amber-800">Dupe</span>}
                     </>
                   }

@@ -228,6 +228,11 @@ trainer_ids = [
   "colress-1-route-4",
 ]
 
+[unova-route-4.encounters_add]
+trade = [
+  { pokemon_id = "petilil", min_level = 20, max_level = 20, rate = 100, conditions = ["trade-for-cottonee"] },
+]
+
 [desert-resort]
 story_order = 13
 nearby = [
@@ -477,6 +482,11 @@ trainer_ids = [
   "sola-ana",
   "harlequin-pat",
   "harlequin-ian",
+]
+
+[unova-route-7.encounters_add]
+trade = [
+  { pokemon_id = "gigalith", min_level = 35, max_level = 35, rate = 100, conditions = ["trade-for-emolga"] },
 ]
 
 [celestial-tower]
@@ -746,6 +756,11 @@ story_order = 41
 nearby = [
   { location_id = "unova-route-21", direction = "South" },
   { location_id = "unova-route-22", direction = "West" },
+]
+
+[humilau-city.encounters_add]
+trade = [
+  { pokemon_id = "tangrowth", min_level = 45, max_level = 45, rate = 100, conditions = ["trade-for-mantine"] },
 ]
 
 [humilau-gym]
@@ -1096,14 +1111,21 @@ nearby = [
 
 [accumula-town]
 name = "Accumula Town"
-is_encounter_area = false
+story_order = 71
+is_encounter_area = true
 nearby = [
   { location_id = "unova-route-2", direction = "North" },
   { location_id = "unova-route-1", direction = "South" },
 ]
 
+[accumula-town.encounters_add]
+trade = [
+  { pokemon_id = "ambipom", min_level = 40, max_level = 40, rate = 100, conditions = ["trade-for-excadrill"] },
+  { pokemon_id = "alakazam", min_level = 40, max_level = 40, rate = 100, conditions = ["trade-for-hippowdon"] },
+]
+
 [unova-route-1]
-story_order = 71
+story_order = 72
 nearby = [
   { location_id = "accumula-town", direction = "North" },
   { location_id = "nuvema-town", direction = "South" },
@@ -1116,28 +1138,28 @@ is_encounter_area = false
 nearby = [{ location_id = "unova-route-1", direction = "North" }]
 
 [unova-route-17]
-story_order = 72
+story_order = 73
 nearby = [
   { location_id = "unova-route-1", direction = "East" },
   { location_id = "unova-route-18", direction = "West" },
 ]
 
 [unova-route-18]
-story_order = 73
+story_order = 74
 nearby = [
   { location_id = "unova-route-17", direction = "East" },
   { location_id = "p2-laboratory", direction = "North" },
 ]
 
 [p2-laboratory]
-story_order = 74
+story_order = 75
 nearby = [{ location_id = "unova-route-18", direction = "South" }]
 trainer_ids = [
   "colress-3-plasma-frigate",
 ]
 
 [nature-sanctuary]
-story_order = 75
+story_order = 76
 nearby = [{ location_id = "mistralton-city", direction = "West" }]
 [royal-unova]
 name = "Royal Unova"

@@ -60,6 +60,11 @@ nearby = [
   { location_id = "digletts-cave", direction = "East" },
 ]
 
+[kanto-route-2.encounters_add]
+trade = [
+  { pokemon_id = "mr-mime", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-abra"] },
+]
+
 [viridian-forest]
 story_order = 7
 nearby = [
@@ -146,6 +151,11 @@ trainer_ids = [
   "rocket-cerulean-city",
 ]
 
+[cerulean-city.encounters_add]
+trade = [
+  { pokemon_id = "jynx", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-poliwhirl"] },
+]
+
 [kanto-route-24]
 story_order = 13
 nearby = [
@@ -187,6 +197,11 @@ nearby = [
   { location_id = "kanto-route-6", direction = "South" },
 ]
 
+[kanto-route-5.encounters_add]
+trade = [
+  { pokemon_id = "nidoran-f", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-nidoran-m"] },
+]
+
 [kanto-route-6]
 story_order = 16
 nearby = [
@@ -210,6 +225,11 @@ nearby = [
   { location_id = "kanto-route-11", direction = "East" },
 ]
 
+[vermilion-city.encounters_add]
+trade = [
+  { pokemon_id = "farfetchd", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-spearow"] },
+]
+
 [kanto-route-11]
 story_order = 18
 nearby = [
@@ -228,6 +248,11 @@ trainer_ids = [
   "gambler-3-r11",
   "gambler-4-r11",
   "engineer-2-r11",
+]
+
+[kanto-route-11.encounters_add]
+trade = [
+  { pokemon_id = "nidorina", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-nidorino"] },
 ]
 
 [digletts-cave]
@@ -460,6 +485,11 @@ trainer_ids = [
   "bird-keeper-3-r18",
 ]
 
+[kanto-route-18.encounters_add]
+trade = [
+  { pokemon_id = "lickitung", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-slowbro"] },
+]
+
 [kanto-route-12]
 story_order = 32
 nearby = [
@@ -606,6 +636,13 @@ nearby = [
   { location_id = "kanto-sea-route-20", direction = "East" },
   { location_id = "kanto-sea-route-21", direction = "North" },
   { location_id = "pokemon-mansion", direction = "West" },
+]
+
+[cinnabar-island.encounters_add]
+trade = [
+  { pokemon_id = "electrode", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-raichu"] },
+  { pokemon_id = "tangela", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-venonat"] },
+  { pokemon_id = "seel", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-ponyta"] },
 ]
 
 [pokemon-mansion]

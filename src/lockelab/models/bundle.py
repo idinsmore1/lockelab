@@ -126,8 +126,8 @@ class NearbyLocation(_Strict):
 
 class EncounterEntry(_Strict):
     pokemon_id: str
-    min_level: int = Field(ge=1)
-    max_level: int = Field(ge=1)
+    min_level: int = Field(ge=0)
+    max_level: int = Field(ge=0)
     rate: int = Field(ge=0, le=100)
     conditions: list[str] = Field(default_factory=list)
 

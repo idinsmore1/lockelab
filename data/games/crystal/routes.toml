@@ -93,6 +93,11 @@ nearby = [
   { location_id = "johto-route-32", direction = "South" },
 ]
 
+[violet-city.encounters_add]
+trade = [
+  { pokemon_id = "onix", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bellsprout"] },
+]
+
 [violet-gym]
 name = "Violet Gym"
 is_encounter_area = false
@@ -252,6 +257,11 @@ nearby = [
   { location_id = "radio-tower", direction = "Tower" },
 ]
 
+[goldenrod-city.encounters_add]
+trade = [
+  { pokemon_id = "machop", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-abra"] },
+]
+
 [goldenrod-gym]
 name = "Goldenrod Gym"
 is_encounter_area = false
@@ -398,6 +408,11 @@ nearby = [
   { location_id = "johto-route-39", direction = "North" },
   { location_id = "johto-lighthouse", direction = "East" },
   { location_id = "johto-sea-route-40", direction = "West" },
+]
+
+[olivine-city.encounters_add]
+trade = [
+  { pokemon_id = "voltorb", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-krabby"] },
 ]
 
 [olivine-gym]
@@ -648,6 +663,11 @@ nearby = [
   { location_id = "johto-route-45", direction = "South" },
 ]
 
+[blackthorn-city.encounters_add]
+trade = [
+  { pokemon_id = "dodrio", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-dragonair"] },
+]
+
 [blackthorn-gym]
 name = "Blackthorn Gym"
 is_encounter_area = false
@@ -885,8 +905,13 @@ trainer_ids = [
 [power-plant]
 name = "Power Plant"
 story_order = 63
-is_encounter_area = false
+is_encounter_area = true
 nearby = [{ location_id = "kanto-route-10", direction = "North" }]
+
+[power-plant.encounters_add]
+trade = [
+  { pokemon_id = "magneton", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-dugtrio"] },
+]
 
 [rock-tunnel]
 story_order = 64
@@ -1028,6 +1053,11 @@ trainer_ids = [
   "bird-keeper-roy",
 ]
 
+[kanto-route-14.encounters_add]
+trade = [
+  { pokemon_id = "aerodactyl", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-chansey"] },
+]
+
 [kanto-route-15]
 story_order = 76
 nearby = [
@@ -1085,10 +1115,15 @@ trainer_ids = [
 [pewter-city]
 name = "Pewter City"
 story_order = 80
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "kanto-route-2", direction = "South" },
   { location_id = "kanto-route-3", direction = "East" },
+]
+
+[pewter-city.encounters_add]
+trade = [
+  { pokemon_id = "xatu", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-haunter"] },
 ]
 
 [pewter-gym]

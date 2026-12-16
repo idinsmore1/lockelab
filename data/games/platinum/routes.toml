@@ -125,6 +125,11 @@ gift = [
   { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
 ]
 
+[oreburgh-city.encounters_add]
+trade = [
+  { pokemon_id = "abra", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-machop"] },
+]
+
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -225,6 +230,12 @@ story_order = 18
 
 [eterna-city]
 story_order = 19
+
+[eterna-city.encounters_add]
+trade = [
+  { pokemon_id = "chatot", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-buizel"] },
+]
+
 [sinnoh-route-211]
 story_order = 20
 trainer_ids = [
@@ -561,7 +572,13 @@ story_order = 52
 [snowpoint-city]
 name = "Snowpoint City"
 story_order = 53
-is_encounter_area = false
+is_encounter_area = true
+
+[snowpoint-city.encounters_add]
+trade = [
+  { pokemon_id = "haunter", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-medicham"] },
+]
+
 [lake-acuity]
 story_order = 54
 
@@ -725,6 +742,11 @@ trainer_ids = [
   "dragon-tamer-stanley",
   "swimmer-lydia",
   "swimmer-wade",
+]
+
+[sinnoh-sea-route-226.encounters_add]
+trade = [
+  { pokemon_id = "magikarp", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-finneon"] },
 ]
 
 [sinnoh-route-227]

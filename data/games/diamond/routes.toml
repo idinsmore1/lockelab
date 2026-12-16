@@ -119,6 +119,11 @@ gift = [
   { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
 ]
 
+[oreburgh-city.encounters_add]
+trade = [
+  { pokemon_id = "abra", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-machop"] },
+]
+
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -228,6 +233,12 @@ nearby = [
   { location_id = "sinnoh-route-206", direction = "South" },
   { location_id = "sinnoh-route-211", direction = "East" },
 ]
+
+[eterna-city.encounters_add]
+trade = [
+  { pokemon_id = "chatot", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-buizel"] },
+]
+
 [sinnoh-route-211]
 story_order = 21
 nearby = [
@@ -663,11 +674,17 @@ nearby = [
 [snowpoint-city]
 name = "Snowpoint City"
 story_order = 56
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "acuity-lakefront", direction = "West" },
   { location_id = "snowpoint-temple", direction = "North" },
 ]
+
+[snowpoint-city.encounters_add]
+trade = [
+  { pokemon_id = "haunter", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-medicham"] },
+]
+
 [lake-acuity]
 story_order = 57
 nearby = [{ location_id = "acuity-lakefront", direction = "East" }]
@@ -1006,6 +1023,11 @@ nearby = [
   { location_id = "survival-area", direction = "West" },
   { location_id = "sinnoh-route-227", direction = "East" },
   { location_id = "sinnoh-route-228", direction = "South" },
+]
+
+[sinnoh-sea-route-226.encounters_add]
+trade = [
+  { pokemon_id = "magikarp", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-finneon"] },
 ]
 
 [sinnoh-route-227]

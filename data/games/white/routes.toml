@@ -78,7 +78,9 @@ is_encounter_area = false
 trainer_ids = [
   "waiter-maxwell",
   "waitress-tia",
-  "leader-striaton",
+  "leader-cilan-oshawott",
+  "leader-chili-snivy",
+  "leader-cress-tepig",
 ]
 
 [dreamyard]
@@ -136,6 +138,11 @@ trainer_ids = [
 gift = [
   { pokemon_id = "tirtouga", min_level = 25, max_level = 25, rate = 100 },
   { pokemon_id = "archen", min_level = 25, max_level = 25, rate = 100 },
+]
+
+[nacrene-city.encounters_add]
+trade = [
+  { pokemon_id = "cottonee", min_level = 15, max_level = 15, rate = 100, conditions = ["trade-for-petilil"] },
 ]
 
 [nacrene-gym]
@@ -404,6 +411,11 @@ trainer_ids = [
   "bianca-driftveil-oshawott",
 ]
 
+[driftveil-city.encounters_add]
+trade = [
+  { pokemon_id = "basculin-blue-striped", min_level = 25, max_level = 25, rate = 100, conditions = ["trade-for-minccino"] },
+]
+
 [driftveil-gym]
 name = "Driftveil Gym"
 is_encounter_area = false
@@ -507,6 +519,11 @@ trainer_ids = [
   "pokemon-ranger-pedro",
   "harlequin-pat",
   "harlequin-ian",
+]
+
+[unova-route-7.encounters_add]
+trade = [
+  { pokemon_id = "emolga", min_level = 30, max_level = 30, rate = 100, conditions = ["trade-for-boldore"] },
 ]
 
 [celestial-tower]
@@ -828,6 +845,11 @@ nearby = [
   { location_id = "unova-route-14", direction = "South" },
 ]
 
+[undella-town.encounters_add]
+trade = [
+  { pokemon_id = "munchlax", min_level = 60, max_level = 60, rate = 100, conditions = ["trade-for-cinccino"] },
+]
+
 [undella-bay]
 story_order = 56
 nearby = [{ location_id = "undella-town", direction = "West" }]
@@ -858,6 +880,11 @@ story_order = 60
 nearby = [
   { location_id = "white-forest", direction = "East" },
   { location_id = "marvelous-bridge", direction = "West" },
+]
+
+[unova-route-15.encounters_add]
+trade = [
+  { pokemon_id = "rotom", min_level = 60, max_level = 60, rate = 100, conditions = ["trade-for-ditto"] },
 ]
 
 [marvelous-bridge]

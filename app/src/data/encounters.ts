@@ -26,13 +26,15 @@ const HIDDEN_CONDITIONS = new Set(["radar-off", "swarm-no", "slot2-none"]);
 const DEFAULT_BADGE_CLASS = "border-slate-200 bg-slate-100 text-slate-700";
 const METHOD_ORDER = [
   "grass", "walk", "dark-grass", "cave", "horde", "surf", "seaweed", "old-rod", "good-rod", "super-rod",
-  "rock-smash", "headbutt", "swarm", "poke-radar", "gift", "gift-egg", "only-one", "roaming-grass", "roaming-water",
+  "rock-smash", "headbutt", "swarm", "poke-radar", "gift", "gift-egg", "trade", "npc-trade", "only-one",
+  "roaming-grass", "roaming-water",
 ];
 
 type MethodStyle = Omit<LocationMethodInfo, "method" | "sortOrder">;
 const FISHING_CLASS = "border-blue-200 bg-blue-50 text-blue-800";
 const GRASS_STYLE: MethodStyle = { groupKey: "grass", label: "Grass", annotation: null, badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800" };
 const GIFT_STYLE: MethodStyle = { groupKey: "gift", label: "Gift", annotation: null, badgeClass: "border-violet-200 bg-violet-50 text-violet-800" };
+const TRADE_STYLE: MethodStyle = { groupKey: "trade", label: "In-Game Trade", annotation: null, badgeClass: "border-indigo-200 bg-indigo-50 text-indigo-800" };
 const ROAMING_CLASS = "border-rose-200 bg-rose-50 text-rose-800";
 
 const METHOD_STYLES: Record<string, MethodStyle> = {
@@ -50,6 +52,7 @@ const METHOD_STYLES: Record<string, MethodStyle> = {
   swarm: { groupKey: "swarm", label: "Swarm", annotation: null, badgeClass: "border-purple-200 bg-purple-50 text-purple-800" },
   "poke-radar": { groupKey: "poke-radar", label: "Poké Radar", annotation: null, badgeClass: "border-teal-200 bg-teal-50 text-teal-800" },
   gift: GIFT_STYLE, "gift-egg": { ...GIFT_STYLE, annotation: "Egg" },
+  trade: TRADE_STYLE, "npc-trade": TRADE_STYLE,
   "only-one": { groupKey: "static", label: "Static", annotation: null, badgeClass: "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800" },
   "roaming-grass": { groupKey: "roaming", label: "Roaming", annotation: "Grass", badgeClass: ROAMING_CLASS },
   "roaming-water": { groupKey: "roaming", label: "Roaming", annotation: "Water", badgeClass: ROAMING_CLASS },
@@ -111,6 +114,9 @@ export function formatConditionBadge(raw: string): ConditionBadge | null {
   if (raw.startsWith("slot2-")) {
     const known = GBA_SLOT_GAMES[raw.slice(6)];
     return { key: raw, label: `GBA Slot: ${known ? known.name : titleCaseSlug(raw.slice(6))}`, badgeClass: known?.badgeClass ?? "border-rose-200 bg-rose-50 text-rose-700" };
+  }
+  if (raw.startsWith("trade-for-")) {
+    return { key: raw, label: `For ${titleCaseSlug(raw.slice(10))}`, badgeClass: "border-indigo-200 bg-indigo-50/70 text-indigo-800" };
   }
   for (const [prefix, badgeClass] of PREFIX_CONDITION_BADGES) {
     if (raw.startsWith(prefix)) return { key: raw, label: titleCaseSlug(raw.slice(prefix.length)), badgeClass };
@@ -186,7 +192,8 @@ export function buildAggregatedWildRows(
   return allRows;
 }
 
-export const formatLvRange = (min: number, max: number): string => (min === max ? `Lv. ${min}` : `Lv. ${min}–${max}`);
+export const formatLvRange = (min: number, max: number): string =>
+  min <= 0 && max <= 0 ? "Matches trade" : min === max ? `Lv. ${min}` : `Lv. ${min}–${max}`;
 
 export function buildPivotedEncounterSections(rows: AggregatedWildRow[]): PivotedMethodSection[] {
   return Array.from(groupBy(rows, (r) => r.method).entries())

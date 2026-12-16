@@ -106,6 +106,7 @@ class LocationPatchToml(b._Strict):
     is_encounter_area: bool | None = None
     nearby: list[b.NearbyLocation] | None = None
     encounters: dict[str, list[b.EncounterEntry]] | None = None
+    encounters_add: dict[str, list[b.EncounterEntry]] | None = None
     areas: list[b.LocationAreaEntry] | None = None
     trainer_ids: list[str] | None = None
 

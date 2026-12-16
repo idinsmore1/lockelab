@@ -103,6 +103,12 @@ nearby = [
   { location_id = "hoenn-route-116", direction = "East" },
   { location_id = "hoenn-route-115", direction = "North" },
 ]
+
+[rustboro-city.encounters_add]
+trade = [
+  { pokemon_id = "makuhita", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-slakoth"] },
+]
+
 [hoenn-route-116]
 story_order = 11
 nearby = [
@@ -484,11 +490,17 @@ trainer_ids = [
 [fortree-city]
 name = "Fortree City"
 story_order = 40
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
+
+[fortree-city.encounters_add]
+trade = [
+  { pokemon_id = "skitty", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-pikachu"] },
+]
+
 [hoenn-route-120]
 story_order = 41
 nearby = [
@@ -746,6 +758,11 @@ story_order = 62
 nearby = [
   { location_id = "hoenn-route-131", direction = "East" },
   { location_id = "hoenn-route-132", direction = "West" },
+]
+
+[pacifidlog-town.encounters_add]
+trade = [
+  { pokemon_id = "corsola", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bellossom"] },
 ]
 
 [hoenn-route-132]

@@ -250,6 +250,11 @@ gift = [
   { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
 ]
 
+[rustboro-city.encounters_add]
+trade = [
+  { pokemon_id = "makuhita", min_level = 9, max_level = 9, rate = 100, conditions = ["trade-for-slakoth"] },
+]
+
 [hoenn-route-116]
 name = "Route 116"
 story_order = 11
@@ -941,10 +946,15 @@ gift = [
 [fortree-city]
 name = "Fortree City"
 story_order = 40
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
+]
+
+[fortree-city.encounters_add]
+trade = [
+  { pokemon_id = "skitty", min_level = 30, max_level = 30, rate = 100, conditions = ["trade-for-spinda"] },
 ]
 
 [hoenn-route-120]
@@ -1977,6 +1987,11 @@ good-rod = [
 ]
 super-rod = [
   { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[pacifidlog-town.encounters_add]
+trade = [
+  { pokemon_id = "corsola", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-bellossom"] },
 ]
 
 [hoenn-route-132]

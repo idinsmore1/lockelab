@@ -339,6 +339,11 @@ nearby = [
   { location_id = "kalos-route-10", direction = "North" },
 ]
 
+[cyllage-city.encounters_add]
+trade = [
+  { pokemon_id = "steelix", min_level = 20, max_level = 20, rate = 100, conditions = ["trade-for-luvdisc"] },
+]
+
 [cyllage-gym]
 name = "Cyllage Gym"
 is_encounter_area = false

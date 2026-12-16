@@ -112,6 +112,12 @@ trainer_ids = [
   "rival-rustboro-torchic-brendan",
   "rival-rustboro-torchic-may",
 ]
+
+[rustboro-city.encounters_add]
+trade = [
+  { pokemon_id = "seedot", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-ralts"] },
+]
+
 [hoenn-route-116]
 story_order = 11
 nearby = [
@@ -548,11 +554,17 @@ trainer_ids = [
 [fortree-city]
 name = "Fortree City"
 story_order = 41
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
+
+[fortree-city.encounters_add]
+trade = [
+  { pokemon_id = "plusle", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-volbeat"] },
+]
+
 [hoenn-route-120]
 story_order = 42
 nearby = [
@@ -878,6 +890,11 @@ nearby = [
   { location_id = "hoenn-route-132", direction = "West" },
 ]
 
+[pacifidlog-town.encounters_add]
+trade = [
+  { pokemon_id = "horsea", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-bagon"] },
+]
+
 [hoenn-route-132]
 story_order = 66
 nearby = [
@@ -990,6 +1007,11 @@ nearby = [{ location_id = "fallarbor-town", direction = "East" }]
 [hoenn-battle-frontier]
 story_order = 76
 nearby = [{ location_id = "artisan-cave", direction = "Inside" }]
+
+[hoenn-battle-frontier.encounters_add]
+trade = [
+  { pokemon_id = "meowth", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-skitty"] },
+]
 
 [artisan-cave]
 story_order = 77

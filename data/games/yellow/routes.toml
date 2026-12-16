@@ -54,6 +54,11 @@ nearby = [
   { location_id = "digletts-cave", direction = "East" },
 ]
 
+[kanto-route-2.encounters_add]
+trade = [
+  { pokemon_id = "mr-mime", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-clefairy"] },
+]
+
 [viridian-forest]
 story_order = 7
 nearby = [
@@ -181,6 +186,11 @@ nearby = [
   { location_id = "kanto-route-6", direction = "South" },
 ]
 
+[kanto-route-5.encounters_add]
+trade = [
+  { pokemon_id = "machoke", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-cubone"] },
+]
+
 [kanto-route-6]
 story_order = 16
 nearby = [
@@ -222,6 +232,11 @@ trainer_ids = [
   "gambler-3-r11",
   "gambler-4-r11",
   "engineer-2-r11",
+]
+
+[kanto-route-11.encounters_add]
+trade = [
+  { pokemon_id = "dugtrio", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-lickitung"] },
 ]
 
 [digletts-cave]
@@ -451,6 +466,11 @@ trainer_ids = [
   "bird-keeper-3-r18",
 ]
 
+[kanto-route-18.encounters_add]
+trade = [
+  { pokemon_id = "parasect", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-tangela"] },
+]
+
 [kanto-route-12]
 story_order = 32
 nearby = [
@@ -597,6 +617,13 @@ nearby = [
   { location_id = "kanto-sea-route-20", direction = "East" },
   { location_id = "kanto-sea-route-21", direction = "North" },
   { location_id = "pokemon-mansion", direction = "West" },
+]
+
+[cinnabar-island.encounters_add]
+trade = [
+  { pokemon_id = "rhydon", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-golduck"] },
+  { pokemon_id = "dewgong", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-growlithe"] },
+  { pokemon_id = "muk", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-kangaskhan"] },
 ]
 
 [pokemon-mansion]
