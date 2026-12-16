@@ -663,24 +663,27 @@ describe("worker/backup.ts (Phase 8 D1 backup handler)", () => {
     ).s;
     expect(actualSum).toBe(ACCOUNT_BACKUP_LIMIT_BYTES);
 
-    // Concurrent uploads to the SAME run with competing revisions
+    // Concurrent uploads to an existing stored run with competing revisions
+    const storedRunIdx = responses.findIndex((r) => r.status === 200);
+    expect(storedRunIdx).toBeGreaterThanOrEqual(0);
+    const storedRunId = `race-${storedRunIdx + 1}`;
     const sameRunReqs = await Promise.all([
       makePutRequest({
-        runId: "race-1",
+        runId: storedRunId,
         rawBytes: makePatternBytes(100_000, 701),
         encoding: "identity",
         revision: 3,
       }),
       makePutRequest({
-        runId: "race-1",
+        runId: storedRunId,
         rawBytes: makePatternBytes(200_000, 702),
         encoding: "identity",
         revision: 2,
       }),
     ]);
     const [r3, r2] = await Promise.all([
-      handleBackup(sameRunReqs[0], env as never, "race-user", "race-1", null),
-      handleBackup(sameRunReqs[1], env as never, "race-user", "race-1", null),
+      handleBackup(sameRunReqs[0], env as never, "race-user", storedRunId, null),
+      handleBackup(sameRunReqs[1], env as never, "race-user", storedRunId, null),
     ]);
     // Rev 3 wins; rev 2 loses with 409 (or if rev 2 won first, rev 3 wins after — either way final rev is 3!)
     expect(r3.status).toBe(200);
