@@ -191,7 +191,8 @@ moves = ["spark", "rollout", "screech", "charge-beam"]
 ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
 
 [hideki]
-name = "HIDEKI"
+name = "Hideki"
+trainer_class = "Black Belt"
 
 [[hideki.party]]
 pokemon_id = "machop"
@@ -234,8 +235,8 @@ moves = ["overheat", "earth-power"]
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
 
 [m-grunt-1-magma-hideout]
-name = "M Grunt 1 (Magma Hideout)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Magma Hideout)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-magma-hideout.party]]
 pokemon_id = "mightyena"
@@ -246,8 +247,8 @@ moves = ["assurance", "scary-face", "embargo", "taunt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-1-mt-pyre]
-name = "M Grunt 1 (Mt Pyre)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Mt Pyre)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-mt-pyre.party]]
 pokemon_id = "koffing"
@@ -258,8 +259,8 @@ moves = ["self-destruct", "haze", "gyro-ball", "sludge-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-1-museum]
-name = "M Grunt 1 (Museum)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Museum)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-museum.party]]
 pokemon_id = "numel"
@@ -270,8 +271,8 @@ moves = ["ember", "focus-energy", "magnitude", "flame-burst"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-1-seafloor-cavern]
-name = "M Grunt 1 (Seafloor Cavern)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Seafloor Cavern)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-seafloor-cavern.party]]
 pokemon_id = "mightyena"
@@ -290,8 +291,8 @@ moves = ["haze", "double-hit", "sludge-bomb", "explosion"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-1-slateport-harbor]
-name = "M Grunt 1 (Slateport Harbor)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Slateport Harbor)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-slateport-harbor.party]]
 pokemon_id = "mightyena"
@@ -302,8 +303,8 @@ moves = ["assurance", "scary-face", "embargo", "taunt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-1-weather-institute]
-name = "M Grunt 1 (Weather Institute)"
-trainer_class = "M Grunt"
+name = "Grunt 1 (Weather Institute)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-1-weather-institute.party]]
 pokemon_id = "koffing"
@@ -314,8 +315,8 @@ moves = ["sludge", "self-destruct", "haze", "gyro-ball"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-2-magma-hideout]
-name = "M Grunt 2 (Magma Hideout)"
-trainer_class = "M Grunt"
+name = "Grunt 2 (Magma Hideout)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-2-magma-hideout.party]]
 pokemon_id = "numel"
@@ -326,8 +327,8 @@ moves = ["earth-power", "curse", "take-down", "yawn"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-2-mt-pyre]
-name = "M Grunt 2 (Mt Pyre)"
-trainer_class = "M Grunt"
+name = "Grunt 2 (Mt Pyre)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-2-mt-pyre.party]]
 pokemon_id = "numel"
@@ -346,8 +347,8 @@ moves = ["swagger", "assurance", "scary-face", "embargo"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-2-museum]
-name = "M Grunt 2 (Museum)"
-trainer_class = "M Grunt"
+name = "Grunt 2 (Museum)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-2-museum.party]]
 pokemon_id = "zubat"
@@ -366,8 +367,8 @@ moves = ["tackle", "ember", "focus-energy", "magnitude"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-2-slateport-harbor]
-name = "M Grunt 2 (Slateport Harbor)"
-trainer_class = "M Grunt"
+name = "Grunt 2 (Slateport Harbor)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-2-slateport-harbor.party]]
 pokemon_id = "numel"
@@ -386,8 +387,8 @@ moves = ["air-cutter", "swift", "poison-fang", "mean-look"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-2-weather-institute]
-name = "M Grunt 2 (Weather Institute)"
-trainer_class = "M Grunt"
+name = "Grunt 2 (Weather Institute)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-2-weather-institute.party]]
 pokemon_id = "numel"
@@ -406,8 +407,8 @@ moves = ["snarl", "swagger", "assurance", "scary-face"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-3-magma-hideout]
-name = "M Grunt 3 (Magma Hideout)"
-trainer_class = "M Grunt"
+name = "Grunt 3 (Magma Hideout)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-3-magma-hideout.party]]
 pokemon_id = "poochyena"
@@ -418,8 +419,8 @@ moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-3-mt-pyre]
-name = "M Grunt 3 (Mt Pyre)"
-trainer_class = "M Grunt"
+name = "Grunt 3 (Mt Pyre)"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-3-mt-pyre.party]]
 pokemon_id = "mightyena"
@@ -439,7 +440,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [m-grunt-mt-chimney]
 name = "(Mt Chimney)"
-trainer_class = "M Grunt"
+trainer_class = "Magma Grunt"
 
 [[m-grunt-mt-chimney.party]]
 pokemon_id = "poochyena"
@@ -482,7 +483,8 @@ moves = ["howl", "sand-attack", "bite", "odor-sleuth"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-fan-isabel]
-name = "Poke Fan Isabel"
+name = "Isabel"
+trainer_class = "Poké Fan"
 
 [[poke-fan-isabel.party]]
 pokemon_id = "plusle"
@@ -501,7 +503,8 @@ moves = ["helping-hand", "spark", "encore", "switcheroo"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [poke-maniac-steve]
-name = "Poke Maniac Steve"
+name = "Steve"
+trainer_class = "Poké Maniac"
 
 [[poke-maniac-steve.party]]
 pokemon_id = "aron"
@@ -524,7 +527,8 @@ moves = ["tackle", "rock-throw"]
 ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
 
 [tabitha-1-meteor-falls-double]
-name = "Tabitha 1 (Meteor Falls, Double)"
+name = "Tabitha (Meteor Falls, Double)"
+trainer_class = "Magma Admin"
 
 [[tabitha-1-meteor-falls-double.party]]
 pokemon_id = "koffing"
@@ -551,7 +555,8 @@ moves = ["magnitude", "flame-burst", "amnesia", "lava-plume"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [tabitha-2-mt-chimney]
-name = "Tabitha 2 (Mt Chimney)"
+name = "Tabitha (Mt Chimney)"
+trainer_class = "Magma Admin"
 
 [[tabitha-2-mt-chimney.party]]
 pokemon_id = "koffing"
@@ -570,7 +575,8 @@ moves = ["magnitude", "flame-burst", "amnesia", "lava-plume"]
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [wally-2-vr]
-name = "Wally 2 (VR)"
+name = "Wally (VR)"
+trainer_class = "Pokémon Trainer"
 
 [[wally-2-vr.party]]
 pokemon_id = "altaria"

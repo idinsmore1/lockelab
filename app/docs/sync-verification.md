@@ -28,20 +28,19 @@ Run `bun scripts/dev_cloud_smoke.mjs` for two synthetic sessions, or append `--t
 From the worktree root, with Bun, uv, PokeAPI data and Chrome installed, run
 
 ```sh
-uv run lockelab build --all
-uv run lockelab build renegade-platinum-demo
+uv run lockelab build --all --fixtures-dir dist/test-games
 cd app
 bun install --frozen-lockfile
 bun run test:release
 ```
 
-Set `CHROME_BIN` if Chrome is outside the usual macOS path or Linux PATH. CI runs the same integration stages with `--integration-only` after type checks and unit tests. A failure blocks both deploy jobs. The runner executes stages sequentially to limit concurrent memory use. Temporary builds, browser profiles and databases are disposable. The interactive Tailscale server can stay open.
+Set `CHROME_BIN` if Chrome is outside the usual macOS path or Linux PATH. CI runs unit/type/Worker checks and build/E2E integration stages in parallel after preparing cached game bundles. A failure blocks both deploy jobs. Temporary builds, browser profiles and databases are disposable. The interactive Tailscale server can stay open.
 
 - The [fixture suite](synthetic-saves.md) verifies import, editor writes and backup recovery. Run `bun scripts/check_save.ts platinum "/path/to/copy.dsv"` for an optional private check of a real file. This checks supported backup sizes and edits only in memory. It reports sizes and results without names.
-- Static and cloud-enabled production builds exercise Chrome desktop and narrow viewports, guest network isolation, same-name save replacement, editor refresh and service worker API cache exclusion. Local test login must remain hidden. OAuth unit tests use simulated providers.
-- `bun scripts/sync_devices.ts` exercises two isolated Chrome profiles and a second tab against a simulated revision API. It covers IndexedDB reloads, independent edits, conflicting choices and stale resolutions, unenrollment, account collisions, recovery and Web Locks contention.
-- `node scripts/worker_smoke.mjs dist` checks the built HTML CSP through the generated test configuration and exercises the Worker with disposable D1 databases. It checks account isolation, expiration, conditional writes, quota exhaustion, deletion, seven-day cleanup, recovery and feature switches. `bun scripts/backup_capacity.ts` measures local SQLite allocation.
-- `bun scripts/dev_cloud_smoke.mjs --editor` combines local login, browser-managed test files, an editor write followed by an in-game save simulation, automatic updates, backup retrieval from another session, rollback review, sign-out and local retention. These tests do not grant native disk permissions or access real emulator files.
+- The cloud production build exercises Chrome desktop and narrow viewports, guest network isolation, same-name save replacement, editor refresh and service worker API cache exclusion, while the static build runs a focused `--static-smoke` check confirming zero `/api/` requests, no login UI, and service worker API cache exclusion. Local test login must remain hidden. OAuth unit tests use simulated providers.
+- `bun scripts/sync_devices.ts` exercises two isolated Chrome profiles and a second tab against a simulated revision API, covering real IndexedDB reload persistence, cross-account/cross-profile storage isolation, and multi-tab Web Locks contention.
+- `node scripts/worker_smoke.mjs dist` checks the built HTML CSP through the generated test configuration and exercises the Worker with disposable D1 databases (run/backup round trips, batch rollback, seven-day `scheduled()` cleanup, account deletion, and `CLOUD_ENABLED=false`). `bun scripts/backup_capacity.ts` is an on-demand local SQLite page-allocation probe.
+- `bun scripts/cloud_editor_check.ts dist` tests the built cloud UI directly against a disposable Miniflare Worker with pre-seeded sessions, exercising browser-managed test files, editor write-back, live in-game save reload, automatic backups, rollback review, unenrollment, sign-out and local retention without a separate Vite build. `bun scripts/dev_cloud_smoke.mjs --editor` remains available for local PIN-pairing checks.
 
 ## Tracker storage and rollback
 

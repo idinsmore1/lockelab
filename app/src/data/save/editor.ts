@@ -1,4 +1,4 @@
-import { belongsInPocket, isMail, itemGame, monLabel, physicalPocket } from "./itemRules";
+import { belongsInPocket, isMail, itemGame, monLabel } from "./itemRules";
 import type { GameBundle } from "../../types/bundle";
 import type { ConfirmedSaveMatch, RunState } from "../../types/run";
 import { parseSaveBuffer } from "./detect";
@@ -86,10 +86,8 @@ export function inspectSaveBufferForEditor(
     for (const pocket of details.bag.pockets) {
       pocket.itemGame = game;
       for (const item of pocket.items) {
-        const id = parsed.gen67Variant ? physicalPocket(parsed.gen67Variant, item.slotIndex) : pocket.id;
-        if (!belongsInPocket(game, id, item.itemId)) {
-          // 3DS bags are edited in place, so their stacks cannot be taken out.
-          item.removable = !item.readOnlyReason && !pocket.readOnlyReason && !parsed.gen67Variant;
+        if (!belongsInPocket(game, pocket.id, item.itemId)) {
+          item.removable ??= !item.readOnlyReason && !pocket.readOnlyReason && (parsed.gen67Variant ? pocket.canInsertNew : true);
           item.readOnlyReason ??= item.removable
             ? "Unrecognized item for this pocket. Keep it as it is, or remove it."
             : "Unrecognized item for this pocket. Original quantity preserved.";

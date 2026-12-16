@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -13,15 +14,16 @@ from lockelab.builder import (
     validate_bundle_integrity,
 )
 from lockelab.cli import main
+from lockelab.models.bundle import GameBundle
 from lockelab.pokeapi.extractor import ExtractedPokeApiData
-from lockelab.toml_loader.merger import discover_game_ids
+from lockelab.toml_loader.merger import discover_game_ids, load_game_toml
 
 GAMES_DIR = Path("data/games")
 CSV_DIR = Path("resources/data/pokeapi_v2_csv")
 
 
-def test_platinum_bundle_ground_truth() -> None:
-    bundle = build_game_bundle("platinum", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_platinum_bundle_ground_truth(game_bundle: Callable[[str], GameBundle]) -> None:
+    bundle = game_bundle("platinum")
 
     # Gen 4 base stat corrections applied via pokemon.toml
     assert bundle.pokemon["staraptor"].base_stats.sp_def == 50
@@ -69,8 +71,10 @@ def test_platinum_bundle_ground_truth() -> None:
     assert bosses[-1].level_cap == 62
 
 
-def test_cross_reference_validator_catches_bad_references() -> None:
-    bundle = build_game_bundle("platinum", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_cross_reference_validator_catches_bad_references(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    bundle = game_bundle("platinum")
     broken = bundle.model_copy(deep=True)
     broken.trainers["leader-roark"].party[0].moves.append("totally-fake-move")
     broken.trainers["leader-roark"].party[0].pokemon_id = "fakemon"
@@ -88,19 +92,40 @@ def test_cross_reference_validator_catches_bad_references() -> None:
 
 
 def test_cli_build_and_schema(tmp_path: Path) -> None:
+    mini_games = tmp_path / "data-games"
+    mini_games.mkdir()
+    for gid in ("platinum", "renegade-platinum-demo"):
+        (mini_games / gid).symlink_to((GAMES_DIR / gid).resolve(), target_is_directory=True)
+
     out_dir = tmp_path / "games"
+    fixtures_dir = tmp_path / "test-games"
     schema_path = tmp_path / "schema" / "game_bundle.schema.json"
 
     with pytest.raises(SystemExit) as build_exit:
-        main(["build", "--all", "--out-dir", str(out_dir)])
+        main([
+            "build",
+            "--all",
+            "--games-dir",
+            str(mini_games),
+            "--out-dir",
+            str(out_dir),
+            "--fixtures-dir",
+            str(fixtures_dir),
+        ])
     assert build_exit.value.code == 0
 
     assert (out_dir / "platinum.json").is_file()
     assert not (out_dir / "renegade-platinum-demo.json").exists()
+    assert (fixtures_dir / "renegade-platinum-demo.json").is_file()
+    assert not (fixtures_dir / "index.json").exists()
     catalog = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
-    expected_ids = set(discover_game_ids(GAMES_DIR))
-    assert {g["id"] for g in catalog["games"]} == expected_ids
-    assert {g["generation"] for g in catalog["games"]} == set(range(1, 10))
+    assert {g["id"] for g in catalog["games"]} == {"platinum"}
+
+    all_ids = discover_game_ids(GAMES_DIR)
+    assert "renegade-platinum-demo" not in all_ids
+    assert {load_game_toml(GAMES_DIR, gid).game.pokeapi.generation for gid in all_ids} == set(
+        range(1, 10)
+    )
 
     with pytest.raises(SystemExit) as schema_exit:
         main(["schema", "--output", str(schema_path)])

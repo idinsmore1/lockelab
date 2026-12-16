@@ -10,24 +10,65 @@ const TRAINER_SPRITE_CLASSES = new Set(["Leader", "Leaders", "Gym Leader", "Elit
 
 const TRAINER_SPRITE_ALIASES: Record<string, string> = {
   wake: "crasherwake", surge: "ltsurge", blaine: "blaine", blue: "blue", red: "red",
+  champ: "blue", hauchamp: "hau", vito: "acetrainer",
   lance: "lance", steven: "steven", wallace: "wallace", cynthia: "cynthia", alder: "alder",
   iris: "iris", diantha: "diantha", tateliza: "tateandliza", cilanchilicress: "cilan",
   calemserena: "calem", maybrendan: "may", professorsycamore: "sycamore", professorkukui: "kukui",
-  marsjupiter: "mars", aisada: "sada-ai", aituro: "turo-ai",
+  professoroak: "oak", marsjupiter: "mars", aisada: "sada-ai", aituro: "turo-ai",
   paradiseprotectionprotocol: "sada-ai", arven: "arven-s", clavell: "clavell-s", nemona: "nemona-s",
 };
 
 const SHOWDOWN_GEN_ONLY_SLUGS: Record<string, { default: string; byGen?: Partial<Record<number, string>> }> = {
+  acetrainer: { default: "acetrainer", byGen: { 1: "acetrainer-gen1", 2: "acetrainer-gen2", 3: "acetrainer-gen3", 4: "acetrainer-gen4", 6: "acetrainer-gen6", 7: "acetrainer-gen7" } },
   agatha: { default: "agatha-gen3", byGen: { 1: "agatha-gen1", 3: "agatha-gen3" } },
-  lorelei: { default: "lorelei-gen3", byGen: { 1: "lorelei-gen1", 3: "lorelei-gen3" } },
+  aquagrunt: { default: "aquagrunt", byGen: { 3: "aquagrunt-rse", 6: "aquagrunt" } },
   archie: { default: "archie-gen3", byGen: { 3: "archie-gen3", 6: "archie-gen6", 7: "archie-usum" } },
-  maxie: { default: "maxie-gen3", byGen: { 3: "maxie-gen3", 6: "maxie-gen6" } },
+  brawly: { default: "brawly", byGen: { 3: "brawly-gen3", 6: "brawly-gen6" } },
+  bugmaniac: { default: "bugmaniac-gen6", byGen: { 3: "bugmaniac-gen3", 6: "bugmaniac-gen6" } },
+  channeler: { default: "channeler-gen3", byGen: { 1: "channeler-gen1", 3: "channeler-gen3" } },
+  courtney: { default: "courtney", byGen: { 3: "courtney-gen3", 6: "courtney" } },
+  crushgirl: { default: "crushgirl-gen3" },
+  crushkin: { default: "crushkin-gen3" },
+  cueball: { default: "cueball-gen3", byGen: { 1: "cueball-gen1", 3: "cueball-gen3" } },
   drake: { default: "drake-gen3" },
+  engineer: { default: "engineer-gen3", byGen: { 1: "engineer-gen1", 3: "engineer-gen3" } },
+  expert: { default: "expert-gen6", byGen: { 3: "expert-gen3", 6: "expert-gen6" } },
+  expertf: { default: "expertf-gen6", byGen: { 3: "expertf-gen3", 6: "expertf-gen6" } },
+  flannery: { default: "flannery", byGen: { 3: "flannery-gen3", 6: "flannery-gen6" } },
+  furisodegirl: { default: "furisodegirl-blue" },
+  glacia: { default: "glacia", byGen: { 3: "glacia-gen3", 6: "glacia" } },
+  hexmaniac: { default: "hexmaniac-gen6", byGen: { 3: "hexmaniac-gen3", 6: "hexmaniac-gen6" } },
+  jrtrainer: { default: "jrtrainer-gen1" },
+  jrtrainerf: { default: "jrtrainerf-gen1" },
+  kindler: { default: "kindler-gen6", byGen: { 3: "kindler-gen3", 6: "kindler-gen6" } },
+  lorelei: { default: "lorelei-gen3", byGen: { 1: "lorelei-gen1", 3: "lorelei-gen3" } },
+  magmagrunt: { default: "magmagrunt", byGen: { 3: "magmagrunt-rse", 6: "magmagrunt" } },
+  matt: { default: "matt", byGen: { 3: "matt-gen3", 6: "matt" } },
+  maxie: { default: "maxie-gen3", byGen: { 3: "maxie-gen3", 6: "maxie-gen6" } },
+  norman: { default: "norman", byGen: { 3: "norman-gen3", 6: "norman-gen6" } },
+  officer: { default: "officer-gen2" },
+  oldcouple: { default: "oldcouple-gen3" },
+  painter: { default: "painter-gen3" },
   phoebe: { default: "phoebe-gen3", byGen: { 3: "phoebe-gen3", 6: "phoebe-gen6" } },
-  tateandliza: { default: "tateandliza-gen3", byGen: { 3: "tateandliza-gen3", 6: "tateandliza-gen6" } },
+  rocker: { default: "rocker-gen3", byGen: { 1: "rocker-gen1", 3: "rocker-gen3" } },
+  rocketadmin: { default: "rocketexecutive-gen2" },
+  rocketexecutive: { default: "rocketexecutive-gen2" },
+  roxanne: { default: "roxanne", byGen: { 3: "roxanne-gen3", 6: "roxanne-gen6" } },
+  shelly: { default: "shelly", byGen: { 3: "shelly-gen3", 6: "shelly" } },
+  sidney: { default: "sidney", byGen: { 3: "sidney-gen3", 6: "sidney" } },
+  socialite: { default: "lady", byGen: { 4: "lady-gen4" } },
+  srandjr: { default: "srandjr-gen3" },
+  steven: { default: "steven", byGen: { 3: "steven-gen3", 6: "steven-gen6" } },
   swimmerf: { default: "swimmerf", byGen: { 4: "swimmerf-gen4" } },
+  tabitha: { default: "tabitha", byGen: { 3: "tabitha-gen3", 6: "tabitha" } },
+  tamer: { default: "tamer-gen3", byGen: { 1: "tamer-gen1", 3: "tamer-gen3" } },
+  tateandliza: { default: "tateandliza-gen3", byGen: { 3: "tateandliza-gen3", 6: "tateandliza-gen6" } },
   triathlete: { default: "triathleterunnerm-gen3", byGen: { 3: "triathleterunnerm-gen3", 6: "triathleterunner-gen6" } },
   triathletef: { default: "triathleterunnerf-gen3", byGen: { 3: "triathleterunnerf-gen3", 6: "triathleterunner-gen6" } },
+  wallace: { default: "wallace", byGen: { 3: "wallace-gen3", 6: "wallace-gen6" } },
+  wally: { default: "wally", byGen: { 3: "wally-gen3", 6: "wally" } },
+  wattson: { default: "wattson", byGen: { 3: "wattson-gen3", 6: "wattson" } },
+  winona: { default: "winona", byGen: { 3: "winona-gen3", 6: "winona-gen6" } },
 };
 
 const POKEMON_BOSS_SPRITE_IDS: Record<string, number> = {
@@ -39,13 +80,17 @@ const POKEMON_BOSS_SPRITE_IDS: Record<string, number> = {
 };
 
 const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
-  fisherman: "fisher", pi: "policeman", swimmerm: "swimmer", teamgalacticgrunt: "galacticgrunt",
+  agrunt: "aquagrunt", breeder: "pokemonbreeder", burgular: "burglar", cooltrainer: "acetrainer",
+  mgrunt: "magmagrunt", pi: "policeman", picknicker: "picnicker", plasmashadow: "shadowtriad",
+  ranger: "pokemonranger", swimmerm: "swimmer", teamaquagrunt: "aquagrunt",
+  teamgalacticgrunt: "galacticgrunt", teammagmagrunt: "magmagrunt", teamrocketgrunt: "rocketgrunt",
+  winstrate: "acetrainer", youthathlete: "youngathlete",
 };
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set(
-  ("aetherpresident,aquaadmin,aqualeader,commander,director,galacticboss,galacticcommander," +
+  ("aetherpresident,aquaadmin,aqualeader,captain,castlevalet,commander,director,galacticboss,galacticcommander," +
     "galacticcommanders,macrocosmosvicepresident,magmaadmin,magmaleader,mysticalman,pkmntrainer," +
-    "pokemonprofessor,pokemontrainer,professorai,rival,rocketboss,successor,teamflareboss,teamplasma," +
+    "pokemonprofessor,pokemontrainer,professor,professorai,rival,rocketboss,successor,teamflareboss,teamplasma," +
     "teamplasmaboss," +
     "teamrocketboss,teamrocketexecutive,teamskullboss,teamskullenforcer,teamstarbigboss,teamstarboss," +
     "titan,totempokemon,ultrabeast").split(","),
@@ -109,10 +154,21 @@ const EMPTY_CLASS_OVERWORLD_PREFIXES: ReadonlyArray<{ prefix: string; key: strin
   { prefix: "bellepa", key: "bellepa" }, { prefix: "doubleteam", key: "doubleteam" },
   { prefix: "cameraman", key: "cameraman" }, { prefix: "reporter", key: "reporter" },
   { prefix: "cyclist", key: "cyclist" }, { prefix: "pokekid", key: "pokekid" },
-  { prefix: "pokefan", key: "pokefan" }, { prefix: "grunt", key: "galacticgrunt" },
+  { prefix: "pokefan", key: "pokefan" }, { prefix: "pokemaniac", key: "pokemaniac" },
+  { prefix: "blackbelt", key: "blackbelt" }, { prefix: "burglar", key: "burglar" },
+  { prefix: "burgular", key: "burglar" }, { prefix: "channeler", key: "channeler" },
+  { prefix: "firebreather", key: "firebreather" }, { prefix: "gambler", key: "gambler" },
+  { prefix: "picnicker", key: "picnicker" }, { prefix: "picknicker", key: "picnicker" },
+  { prefix: "rocker", key: "rocker" }, { prefix: "rocket", key: "rocketgrunt" },
+  { prefix: "employee", key: "aetheremployee" }, { prefix: "plasma", key: "plasmagrunt" },
+  { prefix: "grunt", key: "galacticgrunt" },
   { prefix: "cyrus", key: "cyrus", isNamed: true }, { prefix: "commandersmars", key: "mars", isNamed: true },
   { prefix: "mars", key: "mars", isNamed: true }, { prefix: "jupiter", key: "jupiter", isNamed: true },
   { prefix: "saturn", key: "saturn", isNamed: true }, { prefix: "volkner", key: "volkner", isNamed: true },
+  { prefix: "bianca", key: "bianca", isNamed: true }, { prefix: "calem", key: "calem", isNamed: true },
+  { prefix: "serena", key: "serena", isNamed: true }, { prefix: "shauna", key: "shauna", isNamed: true },
+  { prefix: "tabitha", key: "tabitha", isNamed: true }, { prefix: "shelly", key: "shelly", isNamed: true },
+  { prefix: "wally", key: "wally", isNamed: true },
 ];
 
 const DUAL_TRAINER_SPRITE_PAIRS: Record<string, readonly [string, string]> = {
@@ -143,8 +199,13 @@ type TrainerMetaCtx = Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "reg
 type TrainerSpriteInput = Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number">;
 
 const toAlnumSlug = (raw: string): string => normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " "));
+const toNamedAlnumSlug = (raw: string): string =>
+  normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim().replace(/\s+\d+$/, ""));
 const toClassSlug = (trimmedClass: string): string => toAlnumSlug(trimmedClass.replace(/♂/g, "m").replace(/♀/g, "f"));
-const normalizeTrainerSpriteSlug = (rawName: string): string => TRAINER_SPRITE_ALIASES[toAlnumSlug(rawName)] ?? toAlnumSlug(rawName);
+const normalizeTrainerSpriteSlug = (rawName: string): string => {
+  const s = toNamedAlnumSlug(rawName);
+  return TRAINER_SPRITE_ALIASES[s] ?? s;
+};
 const isFeaturedTrainer = (t: Pick<TrainerEntry, "trainer_class" | "is_boss" | "badge_number">): boolean =>
   t.is_boss || t.badge_number !== null || TRAINER_SPRITE_CLASSES.has(t.trainer_class);
 const isGen4JohtoGame = (meta: TrainerMetaCtx): boolean =>

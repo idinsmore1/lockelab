@@ -868,7 +868,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(snap.writable).toBe(true);
     expect(snap.trainer.money).toBe(25000);
     expect(snap.bag.supported).toBe(true);
-    expect(snap.bag.pockets[0].items[0]).toMatchObject({ itemId: 50, slug: "rare-candy", count: 3 });
+    expect(snap.bag.pockets.find((p) => p.id === "medicine")?.items[0]).toMatchObject({ itemId: 50, slug: "rare-candy", count: 3 });
 
     const gen6Items = getSlugToItemIdMap(6);
     const res = applySaveEdits(snap, {
@@ -882,7 +882,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
           evs: { hp: 0, attack: 0, defense: 4, sp_atk: 252, sp_def: 0, speed: 252 },
         },
       },
-      bagEdits: [{ pocketId: "bag", itemId: 50, count: 999 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 50, count: 999 }],
       trainerEdit: {
         name: "Serena",
         money: 999999,
@@ -899,7 +899,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
     expect(after.trainer.name).toBe("Serena");
     expect(after.trainer.money).toBe(999999);
     expect(after.parsed.badgeCount).toBe(7);
-    expect(after.bag.pockets[0].items[0].count).toBe(999);
+    expect(after.bag.pockets.find((p) => p.id === "medicine")?.items[0].count).toBe(999);
   });
 
   it("edits Gen 7 Ultra Sun decrypted 3DS main save (32-bit bitpacked Bag preserving upper flags, Hyper Train clear, Grand Trials, BEEF crc16Invert)", () => {
@@ -952,7 +952,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
           ivs: { hp: 31, attack: 31, defense: 31, sp_atk: 31, sp_def: 31, speed: 0 }, // Trick Room 0 Spe IV!
         },
       },
-      bagEdits: [{ pocketId: "bag", itemId: 50, count: 555 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 50, count: 555 }],
       trainerEdit: {
         money: 1234567,
         badges: [true, true, true, false],
@@ -967,7 +967,7 @@ describe("Gen 1–7 Surgical Save Editor & Post-Write Integrity Verification", (
 
     const after = inspectSaveBufferForEditor(res.bytes, "main");
     expect(after.pokemon[0].ivs.speed).toBe(0); // Hyper Train cleared so 0 Spe IV works!
-    expect(after.bag.pockets[0].items[0].count).toBe(555);
+    expect(after.bag.pockets.find((p) => p.id === "medicine")?.items[0].count).toBe(555);
     expect(after.trainer.money).toBe(1234567);
     expect(after.parsed.badgeCount).toBe(3);
   });
@@ -1309,9 +1309,13 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     });
     const snap = inspectSaveBufferForEditor(toAb(bytes), "main");
     expect(snap.bag.supported).toBe(true);
-    const items = snap.bag.pockets[0].items;
-    expect(items.map((i) => [i.itemId, i.count])).toEqual([[50, 3], [17, 7], [149, 12]]); // Key Item (max 1) not offered
-    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 42 }] });
+    expect(snap.bag.pockets.map((p) => p.id)).toEqual(["items", "medicine", "berries"]);
+    expect(snap.bag.pockets.flatMap((p) => p.items.map((i) => [p.id, i.itemId, i.count]))).toEqual([
+      ["items", 50, 3],
+      ["medicine", 17, 7],
+      ["berries", 149, 12],
+    ]); // Key Item (0x640) not offered
+    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 42 }] });
     const outView = new DataView(res.bytes.buffer, res.bytes.byteOffset, res.bytes.byteLength);
     expect(outView.getUint16(0x400 + 0x970, true)).toBe(17);
     expect(outView.getUint16(0x400 + 0x970 + 2, true)).toBe(42);
@@ -1321,20 +1325,20 @@ describe("bughunt regressions: save writers (Gen 2 backup, Gen 6 MyItem, alterna
     expect(outView.getUint16(bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(res.bytes, 0x400, 0xb90));
     expect(outView.getUint16(bo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Ccitt(res.bytes, 0x0, 0x2c8));
     const after = inspectSaveBufferForEditor(res.bytes, "main");
-    expect(after.bag.pockets[0].items.find((i) => i.itemId === 17)?.count).toBe(42);
+    expect(after.bag.pockets.find((p) => p.id === "medicine")?.items.find((i) => i.itemId === 17)?.count).toBe(42);
   });
 
   it("Gen 6 XY: Medicine pouch is at MyItem +0x968 (not ORAS' +0x970) and a wrong MyItem descriptor length disables bag editing", () => {
     const xy = buildGen6Save(GEN6_XY_SIZE, { myItemLength: 0xb88, items: [[0x968, 17, 4]] });
     const snap = inspectSaveBufferForEditor(toAb(xy), "main");
-    expect(snap.bag.pockets[0].items.map((i) => [i.itemId, i.count])).toEqual([[17, 4]]);
-    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 9 }] });
+    expect(snap.bag.pockets.find((p) => p.id === "medicine")?.items.map((i) => [i.itemId, i.count])).toEqual([[17, 4]]);
+    const res = applySaveEdits(snap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 9 }] });
     expect(new DataView(res.bytes.buffer, res.bytes.byteOffset).getUint16(0x400 + 0x968 + 2, true)).toBe(9);
 
     const bad = buildGen6Save(GEN6_XY_SIZE, { myItemLength: 0xb90, items: [[0x968, 17, 4]] }); // ORAS length in an XY file
     const badSnap = inspectSaveBufferForEditor(toAb(bad), "main");
     expect(badSnap.bag.supported).toBe(false);
-    expect(() => applySaveEdits(badSnap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 9 }] })).toThrow(SaveParseError);
+    expect(() => applySaveEdits(badSnap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 9 }] })).toThrow(SaveParseError);
   });
 
   function readGen4PartyStats(bytes: Uint8Array, offset: number, pid: number) {
@@ -2586,8 +2590,9 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     setG6Crc(18, 0x14200, 0x61c);
 
     const g6Snap = inspectSaveBufferForEditor(g6, "main");
-    expect(g6Snap.bag.pockets[0].allowMultiStack).toBe(false);
-    expect(g6Snap.bag.pockets[0].items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
+    const g6Med = g6Snap.bag.pockets.find((p) => p.id === "medicine")!;
+    expect(g6Med.allowMultiStack).toBe(false);
+    expect(g6Med.items.map((i) => [i.itemId, i.count, i.stackCount, Boolean(i.readOnlyReason)])).toEqual([
       [17, 80, 2, true],
       [18, 5, 1, false],
       [26, 12, 1, false],
@@ -2599,8 +2604,8 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
       expect(() =>
         applySaveEdits(g6Snap, {
           bagEdits: [
-            { pocketId: "bag", itemId: 18, count: 9 },
-            { pocketId: "bag", itemId: 17, count: target },
+            { pocketId: "medicine", itemId: 18, count: 9 },
+            { pocketId: "medicine", itemId: 17, count: target },
           ],
         }),
       ).toThrow(SaveParseError);
@@ -2609,13 +2614,13 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
 
     // No-op edit passing Potion's unchanged total succeeds and leaves every byte untouched
     const g6Noop = applySaveEdits(g6Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 17, count: 80 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 17, count: 80 }],
     });
     expect(Array.from(g6Noop.bytes)).toEqual(Array.from(g6));
 
     // Ordinary single-slot neighbour edit (Antidote 5 -> 9) edits ONLY Antidote's qty and MyItem CRC
     const g6Neigh = applySaveEdits(g6Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 18, count: 9 }],
     });
     const g6NeighView = new DataView(g6Neigh.bytes.buffer, g6Neigh.bytes.byteOffset, g6Neigh.bytes.byteLength);
     expect([
@@ -2664,9 +2669,11 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
 
     const g7Snap = inspectSaveBufferForEditor(g7, "main");
-    const g7Potion = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 17)!;
-    const g7Antidote = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 18)!;
-    const g7Berry = g7Snap.bag.pockets[0].items.find((i) => i.itemId === 149)!;
+    const g7Med = g7Snap.bag.pockets.find((p) => p.id === "medicine")!;
+    const g7Berries = g7Snap.bag.pockets.find((p) => p.id === "berries")!;
+    const g7Potion = g7Med.items.find((i) => i.itemId === 17)!;
+    const g7Antidote = g7Med.items.find((i) => i.itemId === 18)!;
+    const g7Berry = g7Berries.items.find((i) => i.itemId === 149)!;
     expect([g7Potion.count, g7Potion.stackCount, Boolean(g7Potion.readOnlyReason)]).toEqual([80, 2, true]);
     expect([g7Antidote.count, g7Antidote.stackCount, Boolean(g7Antidote.readOnlyReason)]).toEqual([5, 1, false]);
     expect([g7Berry.count, g7Berry.stackCount, Boolean(g7Berry.readOnlyReason)]).toEqual([12, 1, false]);
@@ -2676,7 +2683,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     for (const target of [10, 555, 0]) {
       expect(() =>
         applySaveEdits(g7Snap, {
-          bagEdits: [{ pocketId: "bag", itemId: 17, count: target }],
+          bagEdits: [{ pocketId: "medicine", itemId: 17, count: target }],
         }, { allowUnsignedGen7Copy: true }),
       ).toThrow(SaveParseError);
       expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7RawBefore));
@@ -2684,13 +2691,13 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
 
     // No-op edit on duplicated Potion leaves every byte identical
     const g7Noop = applySaveEdits(g7Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 17, count: 80 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 17, count: 80 }],
     }, { allowUnsignedGen7Copy: true });
     expect(Array.from(g7Noop.bytes)).toEqual(Array.from(g7));
 
     // Ordinary single-slot edit next to the duplicated Potion updates ONLY slot 1 (preserving upper metadata) and Block 0 CRC
     const g7Neigh = applySaveEdits(g7Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 18, count: 9 }],
     }, { allowUnsignedGen7Copy: true });
     const g7NeighView = new DataView(g7Neigh.bytes.buffer, g7Neigh.bytes.byteOffset, g7Neigh.bytes.byteLength);
     expect(g7NeighView.getUint32(medStart + 0 * 4, true)).toBe((flagsDup0 | (50 << 10) | 17) >>> 0);
@@ -3183,7 +3190,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     setG6Crc(18, 0x14200, 0x61c);
 
     const snap = inspectSaveBufferForEditor(g6, "main");
-    const pocket = snap.bag.pockets[0];
+    const pocket = snap.bag.pockets.find((p) => p.id === "medicine")!;
     expect(pocket.readOnlyReason).toBeUndefined();
     expect(pocket.items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
       [17, 80, true],
@@ -3198,7 +3205,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     expect(clampEditableBagItemTotal(pocket, draft, 50, 13, 1)).toBe(13);
 
     // The writer changes only the neighbour's quantity word and the block checksum.
-    const out = applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }] });
+    const out = applySaveEdits(snap, { bagEdits: [{ pocketId: "medicine", itemId: 18, count: 9 }] });
     const outView = new DataView(out.bytes.buffer, out.bytes.byteOffset, out.bytes.byteLength);
     expect(
       [0, 1, 2, 3].map((i) => [
@@ -3215,7 +3222,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     // Fractional quantities are refused rather than rounded, leaving the input untouched.
     const before = snap.rawBytes.slice();
     expect(() =>
-      applySaveEdits(snap, { bagEdits: [{ pocketId: "bag", itemId: 18, count: 9.5 }] }),
+      applySaveEdits(snap, { bagEdits: [{ pocketId: "medicine", itemId: 18, count: 9.5 }] }),
     ).toThrow(SaveParseError);
     expect(Array.from(snap.rawBytes)).toEqual(Array.from(before));
   });
@@ -3258,7 +3265,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     setG6Crc(18, 0x14200, 0x61c);
 
     const g6Snap = inspectSaveBufferForEditor(g6, "main");
-    const g6Pocket = g6Snap.bag.pockets[0];
+    const g6Pocket = g6Snap.bag.pockets.find((p) => p.id === "medicine")!;
     // Display unchanged: only positive-quantity slots appear (Super Potion x0 is NOT displayed)
     expect(g6Pocket.items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
       [17, 50, true],
@@ -3273,8 +3280,8 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
       expect(() =>
         applySaveEdits(g6Snap, {
           bagEdits: [
-            { pocketId: "bag", itemId: 18, count: 12 },
-            { pocketId: "bag", itemId: 17, count: target },
+            { pocketId: "medicine", itemId: 18, count: 12 },
+            { pocketId: "medicine", itemId: 17, count: target },
           ],
         }),
       ).toThrow(SaveParseError);
@@ -3282,12 +3289,12 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     }
 
     const g6Noop = applySaveEdits(g6Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 17, count: 50 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 17, count: 50 }],
     });
     expect(Array.from(g6Noop.bytes)).toEqual(Array.from(g6));
 
     const g6Neigh = applySaveEdits(g6Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 18, count: 12 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 18, count: 12 }],
     });
     const g6OutView = new DataView(g6Neigh.bytes.buffer, g6Neigh.bytes.byteOffset, g6Neigh.bytes.byteLength);
     expect([
@@ -3327,7 +3334,7 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
 
     const g7Snap = inspectSaveBufferForEditor(g7, "main");
-    expect(g7Snap.bag.pockets[0].items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
+    expect(g7Snap.bag.pockets.find((p) => p.id === "medicine")!.items.map((i) => [i.itemId, i.count, Boolean(i.readOnlyReason)])).toEqual([
       [17, 40, true],
       [18, 5, false],
     ]);
@@ -3335,13 +3342,13 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     const g7Before = g7Snap.rawBytes.slice();
     expect(() =>
       applySaveEdits(g7Snap, {
-        bagEdits: [{ pocketId: "bag", itemId: 17, count: 45 }],
+        bagEdits: [{ pocketId: "medicine", itemId: 17, count: 45 }],
       }, { allowUnsignedGen7Copy: true }),
     ).toThrow(SaveParseError);
     expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7Before));
 
     const g7Neigh = applySaveEdits(g7Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 18, count: 9 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 18, count: 9 }],
     }, { allowUnsignedGen7Copy: true });
     const g7OutView = new DataView(g7Neigh.bytes.buffer, g7Neigh.bytes.byteOffset, g7Neigh.bytes.byteLength);
     expect(g7OutView.getUint32(medStart + 0 * 4, true)).toBe((flagsDup0 | (40 << 10) | 17) >>> 0);
@@ -3510,13 +3517,11 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
 
     const g6Snap = inspectSaveBufferForEditor(g6, "main");
     const g6Before = g6Snap.rawBytes.slice();
-    for (const badQty of [1000, 0]) {
-      expect(() =>
-        applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: badQty }] }),
-      ).toThrow(SaveParseError);
-      expect(Array.from(g6Snap.rawBytes)).toEqual(Array.from(g6Before));
-    }
-    const g6Ok = applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "bag", itemId: 17, count: 999 }] });
+    expect(() =>
+      applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 1000 }] }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(g6Snap.rawBytes)).toEqual(Array.from(g6Before));
+    const g6Ok = applySaveEdits(g6Snap, { bagEdits: [{ pocketId: "medicine", itemId: 17, count: 999 }] });
     const g6OkView = new DataView(g6Ok.bytes.buffer, g6Ok.bytes.byteOffset, g6Ok.bytes.byteLength);
     expect(g6OkView.getUint16(g6MedOff + 2, true)).toBe(999);
     expect(g6OkView.getUint16(g6Bo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(g6Ok.bytes, 0x0400, 0xb90));
@@ -3544,16 +3549,14 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     g7View.setUint16(g7Bo + 0x14 + 9 * 8 + 6, crc16Invert(g7, 0x04400, 0x1fc), true);
     const g7Snap = inspectSaveBufferForEditor(g7, "main");
     const g7Before = g7Snap.rawBytes.slice();
-    for (const badQty of [1000, 0]) {
-      expect(() =>
-        applySaveEdits(g7Snap, {
-          bagEdits: [{ pocketId: "bag", itemId: 17, count: badQty }],
-        }, { allowUnsignedGen7Copy: true }),
-      ).toThrow(SaveParseError);
-      expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7Before));
-    }
+    expect(() =>
+      applySaveEdits(g7Snap, {
+        bagEdits: [{ pocketId: "medicine", itemId: 17, count: 1000 }],
+      }, { allowUnsignedGen7Copy: true }),
+    ).toThrow(SaveParseError);
+    expect(Array.from(g7Snap.rawBytes)).toEqual(Array.from(g7Before));
     const g7Ok = applySaveEdits(g7Snap, {
-      bagEdits: [{ pocketId: "bag", itemId: 17, count: 999 }],
+      bagEdits: [{ pocketId: "medicine", itemId: 17, count: 999 }],
     }, { allowUnsignedGen7Copy: true });
     const g7OkView = new DataView(g7Ok.bytes.buffer, g7Ok.bytes.byteOffset, g7Ok.bytes.byteLength);
     expect(g7OkView.getUint32(g7MedOff, true)).toBe((g7Flags | (999 << 10) | 17) >>> 0);
@@ -3562,6 +3565,78 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
       [g7MedOff, g7MedOff + 4],
       [g7Bo + 0x14 + 0 * 8 + 6, g7Bo + 0x14 + 0 * 8 + 8],
     ]);
+  });
+
+  it("Gen 6 ORAS & Gen 7 Ultra Sun: inserts new Rare Candies into empty/populated pouches, compacts on removal preserving Gen 7 flags, and rejects inserts into full pouches", () => {
+    // 1. Fresh Gen 6 Alpha Sapphire save with empty Medicine pouch
+    const asBytes = new Uint8Array(GEN6_ORAS_SIZE);
+    const asView = new DataView(asBytes.buffer);
+    const asBo = GEN6_ORAS_SIZE - 0x200;
+    const setAsCrc = (id: number, off: number, len: number) => {
+      asView.setUint32(asBo + 0x14 + id * 8 + 0, len, true);
+      asView.setUint16(asBo + 0x14 + id * 8 + 4, id, true);
+      asView.setUint16(asBo + 0x14 + id * 8 + 6, crc16Ccitt(asBytes, off, len), true);
+    };
+    asView.setUint16(0x14000, 11111, true);
+    asView.setUint16(0x14002, 22222, true);
+    asBytes[0x14004] = 26; // Alpha Sapphire
+    encodeGen67String(asView, 0x14048, "May", 12);
+    setAsCrc(0, 0x0000, 0x2c8);
+    setAsCrc(1, 0x0400, 0xb90);
+    setAsCrc(11, 0x04200, 0x130);
+    setAsCrc(17, 0x14000, 0x170);
+    setAsCrc(18, 0x14200, 0x61c);
+
+    const asSnap = inspectSaveBufferForEditor(asBytes, "main");
+    expect(asSnap.bag.pockets.map((p) => [p.id, p.capacity, p.canInsertNew])).toEqual([
+      ["items", 400, true],
+      ["medicine", 64, true],
+      ["berries", 72, true],
+    ]);
+    const asAdded = applySaveEdits(asSnap, {
+      bagEdits: [
+        { pocketId: "medicine", itemId: 50, count: 99 }, // Rare Candy
+        { pocketId: "items", itemId: 77, count: 99 }, // Max Repel
+        { pocketId: "berries", itemId: 169, count: 50 }, // Pomeg Berry
+      ],
+    });
+    const asOutView = new DataView(asAdded.bytes.buffer, asAdded.bytes.byteOffset, asAdded.bytes.byteLength);
+    expect([asOutView.getUint16(0x400 + 0x970, true), asOutView.getUint16(0x400 + 0x972, true)]).toEqual([50, 99]);
+    expect([asOutView.getUint16(0x400 + 0x000, true), asOutView.getUint16(0x400 + 0x002, true)]).toEqual([77, 99]);
+    expect([asOutView.getUint16(0x400 + 0xa70, true), asOutView.getUint16(0x400 + 0xa72, true)]).toEqual([169, 50]);
+    expect(asOutView.getUint16(asBo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(asAdded.bytes, 0x0400, 0xb90));
+
+    // 2. Gen 7 Ultra Sun: remove first slot in Medicine and verify second slot shifts left with its upper 12 flag bits intact
+    const usBytes = new Uint8Array(GEN7_USUM_SIZE);
+    const usView = new DataView(usBytes.buffer);
+    const usBo = GEN7_USUM_SIZE - 0x200;
+    const medOff = 0x0b74;
+    const candyFlags = 0x40400000 >>> 0;
+    usView.setUint32(medOff + 0, ((3 << 10) | 17) >>> 0, true); // Potion x3
+    usView.setUint32(medOff + 4, (candyFlags | (6 << 10) | 50) >>> 0, true); // Rare Candy x6 with upper flags
+    usView.setUint32(usBo + 0x14 + 0 * 8 + 0, 0x0e28, true);
+    usView.setUint16(usBo + 0x14 + 0 * 8 + 4, 0, true);
+    usView.setUint16(usBo + 0x14 + 0 * 8 + 6, crc16Invert(usBytes, 0x00000, 0x0e28), true);
+    usView.setUint16(0x01400, 33333, true);
+    usView.setUint16(0x01402, 44444, true);
+    usBytes[0x01404] = 32;
+    encodeGen67String(usView, 0x01438, "Elio", 12);
+    usView.setUint16(usBo + 0x14 + 3 * 8 + 6, crc16Invert(usBytes, 0x01400, 0xc0), true);
+    usView.setUint16(usBo + 0x14 + 4 * 8 + 6, crc16Invert(usBytes, 0x01600, 0x61c), true);
+    usView.setUint16(usBo + 0x14 + 9 * 8 + 6, crc16Invert(usBytes, 0x04400, 0x1fc), true);
+
+    const usSnap = inspectSaveBufferForEditor(usBytes, "main");
+    const usCompacted = applySaveEdits(usSnap, {
+      bagEdits: [
+        { pocketId: "medicine", itemId: 17, count: 0 }, // Remove Potion
+        { pocketId: "medicine", itemId: 23, count: 10 }, // Insert Full Restore
+      ],
+    }, { allowUnsignedGen7Copy: true });
+    const usOutView = new DataView(usCompacted.bytes.buffer, usCompacted.bytes.byteOffset, usCompacted.bytes.byteLength);
+    expect(usOutView.getUint32(medOff + 0, true)).toBe((candyFlags | (6 << 10) | 50) >>> 0);
+    expect(usOutView.getUint32(medOff + 4, true)).toBe(((10 << 10) | 23) >>> 0);
+    expect(usOutView.getUint32(medOff + 8, true)).toBe(0);
+    expect(usOutView.getUint16(usBo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Invert(usCompacted.bytes, 0x00000, 0x0e28));
   });
 });
 

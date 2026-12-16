@@ -1,6 +1,6 @@
 # Build and deploy LockeLab (static assets + same-origin Worker + D1) to Cloudflare:
 #   - push to main -> production (`environment: production`, additive D1 migrations, then `wrangler deploy`)
-#   - push to dev or test -> named Worker Preview with its own D1 pair
+#   - push to dev -> named Worker Preview (`dev`) with its own D1 pair
 #
 # Required GitHub Environment secrets (Settings -> Environments):
 #   production:
@@ -13,9 +13,9 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main, dev, test]
+    branches: [main, dev]
   pull_request:
-    branches: [main, dev, test]
+    branches: [main, dev]
   workflow_dispatch: # allows a manual "Run workflow" button in the Actions tab
 
 # Serialize deployments. Only superseded PR checks can be cancelled mid-run.
@@ -34,21 +34,84 @@ env:
   CSV_DIR: resources/data/pokeapi_v2_csv
 
 jobs:
-  verify:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      bundles-key: ${{ steps.bundles-key.outputs.key }}
+      migrations-changed: ${{ steps.changes.outputs.migrations }}
+      dev-cloud-changed: ${{ steps.changes.outputs.dev_cloud }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+          fetch-depth: 0
+
+      - name: Compute game bundle cache key
+        id: bundles-key
+        run: echo "key=game-bundles-${{ env.POKEAPI_SHA }}-${{ hashFiles('src/**/*.py', 'data/**', 'pyproject.toml', 'uv.lock') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check compiled game bundles cache
+        id: bundles-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          bun-version: '1.4.5'
+          path: |
+            dist/games
+            dist/test-games
+          key: ${{ steps.bundles-key.outputs.key }}
+          lookup-only: true
+
+      - name: Detect changed subsystems
+        id: changes
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+            echo "dev_cloud=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+            if ! git rev-parse --verify "$base" >/dev/null 2>&1; then
+              echo "python=true" >> "$GITHUB_OUTPUT"
+              echo "migrations=true" >> "$GITHUB_OUTPUT"
+              echo "dev_cloud=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            changed=$(git diff --name-only "$base"...HEAD)
+          else
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+              echo "python=true" >> "$GITHUB_OUTPUT"
+              echo "migrations=true" >> "$GITHUB_OUTPUT"
+              echo "dev_cloud=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            changed=$(git diff --name-only "$before" "$GITHUB_SHA")
+          fi
+          if [ "${{ steps.bundles-cache.outputs.cache-hit }}" != "true" ] || echo "$changed" | grep -qE '^(src/|data/|tests/|pyproject\.toml|uv\.lock)'; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "python=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^app/(migrations|backup-migrations)/'; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -qE '^app/scripts/dev_cloud(_smoke)?\.mjs$'; then
+            echo "dev_cloud=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dev_cloud=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up uv
+        if: steps.changes.outputs.python == 'true' || steps.bundles-cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          enable-cache: true
 
       - name: Cache PokeAPI CSVs
+        if: steps.changes.outputs.python == 'true' || steps.bundles-cache.outputs.cache-hit != 'true'
         id: csv-cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -56,7 +119,7 @@ jobs:
           key: pokeapi-csv-${{ env.POKEAPI_SHA }}
 
       - name: Download PokeAPI CSVs (pinned commit)
-        if: steps.csv-cache.outputs.cache-hit != 'true'
+        if: (steps.changes.outputs.python == 'true' || steps.bundles-cache.outputs.cache-hit != 'true') && steps.csv-cache.outputs.cache-hit != 'true'
         run: |
           git init -q /tmp/pokeapi
           cd /tmp/pokeapi
@@ -68,14 +131,39 @@ jobs:
           cp data/v2/csv/*.csv "$GITHUB_WORKSPACE/$CSV_DIR/"
 
       - name: Python checks and tests
+        if: steps.changes.outputs.python == 'true'
         run: |
           uv sync --frozen
           uv run ruff check src
           uv run mypy src
           uv run pytest -q
 
-      - name: Build game bundles
-        run: uv run lockelab build --all
+      - name: Build game bundles and test fixture
+        if: steps.bundles-cache.outputs.cache-hit != 'true'
+        run: |
+          uv sync --frozen
+          uv run lockelab build --all --fixtures-dir dist/test-games
+
+      - name: Save compiled game bundles cache
+        if: steps.bundles-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            dist/games
+            dist/test-games
+          key: ${{ steps.bundles-key.outputs.key }}
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
 
       - name: Install app dependencies
         working-directory: app
@@ -84,16 +172,46 @@ jobs:
       - name: App and Worker typecheck
         working-directory: app
         run: |
-          bun run typecheck
-          bun run typecheck:worker
+          set -euo pipefail
+          bun run typecheck &
+          pid_app=$!
+          bun run typecheck:worker &
+          pid_worker=$!
+          wait "$pid_app"
+          wait "$pid_worker"
+
+  unit-and-worker:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Restore compiled game bundles
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            dist/games
+            dist/test-games
+          key: ${{ needs.prepare.outputs.bundles-key }}
+          fail-on-cache-miss: true
+
+      - name: Install app dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
 
       - name: App and Worker tests
-        run: |
-          uv run lockelab build renegade-platinum-demo
-          (cd app && bun run test)
-          rm -f dist/games/renegade-platinum-demo.json
+        working-directory: app
+        run: bun run test
 
       - name: Verify local D1 migrations apply cleanly
+        if: needs.prepare.outputs.migrations-changed == 'true'
         working-directory: app
         run: |
           node node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --local --force
@@ -101,30 +219,75 @@ jobs:
             node node_modules/wrangler/bin/wrangler.js d1 migrations apply BACKUPS --local --force
           fi
 
-      - name: Validate isolated preview deployment bindings
+      - name: Worker D1 and scheduled cleanup smoke test
         working-directory: app
-        run: |
-          node scripts/deploy_config.mjs dev
-          node scripts/deploy_config.mjs test
+        run: node scripts/worker_smoke.mjs
 
-      - name: Verify synthetic saves, production UI, offline sync and local Worker
-        timeout-minutes: 12
+  build-and-e2e:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+
+      - name: Restore compiled game bundles
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            dist/games
+            dist/test-games
+          key: ${{ needs.prepare.outputs.bundles-key }}
+          fail-on-cache-miss: true
+
+      - name: Install app dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+
+      - name: Verify synthetic saves, production UI, offline sync and cloud editor
+        timeout-minutes: 10
         working-directory: app
         env:
           LOCKELAB_RELEASE_DIR: ${{ runner.temp }}/release
-        run: bun run test:release --integration-only
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/dev" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+            bun run test:release --integration-only --headers-only --parallel --modes=cloud
+          else
+            bun run test:release --integration-only --headers-only --parallel
+          fi
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main')
+      - name: Verify local dev_cloud PIN pairing
+        if: needs.prepare.outputs.dev-cloud-changed == 'true'
+        working-directory: app
+        run: bun scripts/dev_cloud_smoke.mjs
+
+      - name: Upload verified cloud site artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
         with:
-          name: verified-site
-          path: ${{ runner.temp }}/release/
+          name: verified-site-cloud
+          path: ${{ runner.temp }}/release/cloud/
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
+
+      - name: Upload verified static site artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: verified-site-static
+          path: ${{ runner.temp }}/release/static/
           if-no-files-found: error
           retention-days: 2
           overwrite: true
 
   deploy-production:
-    needs: verify
+    needs: [typecheck, unit-and-worker, build-and-e2e]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment: production
     env:
@@ -141,8 +304,8 @@ jobs:
           bun-version: '1.4.5'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: verified-site
-          path: ${{ runner.temp }}/release
+          name: verified-site-${{ vars.LOCKELAB_CLOUD_ENABLED == 'true' && 'cloud' || 'static' }}
+          path: ${{ runner.temp }}/release/${{ vars.LOCKELAB_CLOUD_ENABLED == 'true' && 'cloud' || 'static' }}
       - name: Install pinned Wrangler and select tested assets
         working-directory: app
         run: |
@@ -183,12 +346,11 @@ jobs:
           fi
 
   deploy-preview:
-    needs: verify
-    if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/test') && github.event_name != 'pull_request'
+    needs: [typecheck, unit-and-worker, build-and-e2e]
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
     environment: preview
     env:
       PREVIEW_NAME: ${{ github.ref_name }}
-      LOCKELAB_TEST_CLOUD_ENABLED: ${{ vars.LOCKELAB_TEST_CLOUD_ENABLED || 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -200,8 +362,8 @@ jobs:
           bun-version: '1.4.5'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: verified-site
-          path: ${{ runner.temp }}/release
+          name: verified-site-cloud
+          path: ${{ runner.temp }}/release/cloud
       - name: Install pinned Wrangler and select tested assets
         working-directory: app
         run: |

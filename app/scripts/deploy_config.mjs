@@ -6,14 +6,13 @@ import { deepStrictEqual, ok } from "node:assert/strict";
 const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
 const target = process.argv[2];
 const dev = target === "dev";
-const test = target === "test";
-const production = process.argv[2] === "main";
-ok(dev || test || production, "Unknown deployment target");
+const production = target === "main";
+ok(dev || production, "Unknown deployment target");
 ok(config.name === "lockelab" && config.assets.directory === "./dist");
 const preview = config.previews.d1_databases;
 deepStrictEqual(preview, config.env.preview.d1_databases, "Deployment and migration targets differ");
 const ids = new Set();
-for (const [dbs, suffix] of [[preview, "-preview"], [config.env.test.d1_databases, "-test"], [config.d1_databases, ""]]) {
+for (const [dbs, suffix] of [[preview, "-preview"], [config.d1_databases, ""]]) {
   ok(dbs.length === 2);
   for (const [binding, name, dir] of [["DB", "lockelab-db", "./migrations"], ["BACKUPS", "lockelab-backups", "./backup-migrations"]]) {
     const db = dbs.find(d => d.binding === binding);
@@ -25,24 +24,15 @@ for (const [dbs, suffix] of [[preview, "-preview"], [config.env.test.d1_database
   }
 }
 if (!production) {
-  const enabled = String(dev || process.env.LOCKELAB_TEST_CLOUD_ENABLED === "true");
   // Wrangler preview reads previews, while d1 migrations apply reads env.preview.
-  const databases = test ? config.env.test.d1_databases : preview;
-  config.previews.d1_databases = config.env.preview.d1_databases = databases;
-  const offset = test ? 20 : 10;
+  config.previews.d1_databases = config.env.preview.d1_databases = preview;
   config.previews.ratelimits = config.ratelimits.map(binding => ({
-    ...binding, namespace_id: String(Number(binding.namespace_id) + offset),
+    ...binding, namespace_id: String(Number(binding.namespace_id) + 10),
   }));
   config.previews.vars = {
-    CLOUD_ENABLED: enabled, AUTH_ENABLED: enabled, WRITES_ENABLED: enabled,
-    BACKUPS_ENABLED: enabled, APP_ORIGIN: `https://${target}.lockelab.app`,
+    CLOUD_ENABLED: "true", AUTH_ENABLED: "true", WRITES_ENABLED: "true",
+    BACKUPS_ENABLED: "true", APP_ORIGIN: `https://${target}.lockelab.app`,
   };
-  // Build-specific preview aliases inherit the wider dev policy. Serve test only
-  // at its owner-protected origin, including static files and SPA navigation.
-  if (test) {
-    config.assets.run_worker_first = true;
-    config.previews.vars.RESTRICT_TO_APP_ORIGIN = "true";
-  }
   writeFileSync(`wrangler.${target}.generated.json`, JSON.stringify(config, null, 2));
 } else {
   ok(config.vars.CLOUD_ENABLED === "true" && config.vars.AUTH_ENABLED === "true" &&

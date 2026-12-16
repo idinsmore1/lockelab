@@ -569,8 +569,8 @@ describe("getTrainerSpriteUrls", () => {
       badge_number: null,
     });
     expect(fisherman).toEqual({
-      primary: "https://play.pokemonshowdown.com/sprites/trainers/fisher-gen4.png",
-      fallback: "https://play.pokemonshowdown.com/sprites/trainers/fisher.png",
+      primary: "https://play.pokemonshowdown.com/sprites/trainers/fisherman-gen4.png",
+      fallback: "https://play.pokemonshowdown.com/sprites/trainers/fisherman.png",
     });
 
     expect(

@@ -35,8 +35,8 @@ export interface DerivedDexIndex {
 }
 
 const METHOD_DISPLAY_NAMES: Record<string, string> = {
-  walk: "Grass", surf: "Surf", "old-rod": "Old Rod",
-  "good-rod": "Good Rod", "super-rod": "Super Rod", "rock-smash": "Rock Smash",
+  walk: "Grass", horde: "Horde", surf: "Surf", seaweed: "Underwater",
+  "old-rod": "Old Rod", "good-rod": "Good Rod", "super-rod": "Super Rod", "rock-smash": "Rock Smash",
 };
 
 export function getLocationEncounterAreas(location: LocationEntry): LocationAreaEntry[] {

@@ -25,6 +25,28 @@ nearby = [
   { location_id = "oldale-town", direction = "North" },
 ]
 
+[hoenn-route-101.encounters]
+grass = [
+  { pokemon_id = "wurmple", min_level = 2, max_level = 2, rate = 40 },
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 2, rate = 40 },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 2, rate = 20 },
+]
+horde = [
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 2, rate = 95 },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 2, rate = 5 },
+]
+gift = [
+  { pokemon_id = "chikorita", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "cyndaquil", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "totodile", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "turtwig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "chimchar", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "piplup", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "snivy", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "tepig", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "oshawott", min_level = 5, max_level = 5, rate = 100 },
+]
+
 [oldale-town]
 name = "Oldale Town"
 story_order = 4
@@ -48,6 +70,35 @@ trainer_ids = [
   "rival-1-torchic-r103",
 ]
 
+[hoenn-route-103.encounters]
+grass = [
+  { pokemon_id = "poochyena", min_level = 2, max_level = 3, rate = 40 },
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 3, rate = 40 },
+  { pokemon_id = "wingull", min_level = 2, max_level = 3, rate = 20 },
+]
+horde = [
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 2, rate = 60 },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 2, rate = 35 },
+  { pokemon_id = "wingull", min_level = 2, max_level = 2, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-102]
 name = "Route 102"
 story_order = 6
@@ -59,14 +110,68 @@ trainer_ids = [
   "youngster-calvin",
 ]
 
+[hoenn-route-102.encounters]
+grass = [
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 3, rate = 30 },
+  { pokemon_id = "wurmple", min_level = 2, max_level = 3, rate = 30 },
+  { pokemon_id = "poochyena", min_level = 2, max_level = 3, rate = 20 },
+  { pokemon_id = "seedot", min_level = 2, max_level = 3, rate = 15 },
+  { pokemon_id = "ralts", min_level = 3, max_level = 3, rate = 4 },
+  { pokemon_id = "surskit", min_level = 3, max_level = 3, rate = 1 },
+]
+horde = [
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 2, rate = 60 },
+  { pokemon_id = "seedot", min_level = 2, max_level = 2, rate = 35 },
+  { pokemon_id = "ralts", min_level = 2, max_level = 2, rate = 5 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "azumarill", min_level = 20, max_level = 25, rate = 31 },
+  { pokemon_id = "surskit", min_level = 15, max_level = 15, rate = 5 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "corphish", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "corphish", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "crawdaunt", min_level = 40, max_level = 40, rate = 5 },
+]
+
 [petalburg-city]
 name = "Petalburg City"
 story_order = 7
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-102", direction = "East" },
   { location_id = "hoenn-route-104", direction = "West" },
 ]
+
+[petalburg-city.encounters]
+surf = [
+  { pokemon_id = "marill", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "azumarill", min_level = 20, max_level = 25, rate = 31 },
+  { pokemon_id = "surskit", min_level = 15, max_level = 15, rate = 5 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "corphish", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "corphish", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-104]
 name = "Route 104"
 story_order = 8
@@ -77,6 +182,32 @@ nearby = [
   { location_id = "hoenn-route-105", direction = "South" },
 ]
 
+[hoenn-route-104.encounters]
+grass = [
+  { pokemon_id = "zigzagoon", min_level = 2, max_level = 5, rate = 40 },
+  { pokemon_id = "wurmple", min_level = 2, max_level = 5, rate = 40 },
+  { pokemon_id = "wingull", min_level = 3, max_level = 5, rate = 10 },
+  { pokemon_id = "taillow", min_level = 3, max_level = 5, rate = 10 },
+]
+horde = [
+  { pokemon_id = "zigzagoon", min_level = 3, max_level = 3, rate = 90 },
+  { pokemon_id = "wingull", min_level = 3, max_level = 3, rate = 5 },
+  { pokemon_id = "taillow", min_level = 3, max_level = 3, rate = 5 },
+]
+surf = [
+  { pokemon_id = "wingull", min_level = 15, max_level = 20, rate = 95 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 25, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 15, rate = 100 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 100 },
+]
+super-rod = [
+  { pokemon_id = "magikarp", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [petalburg-woods]
 name = "Petalburg Woods"
 story_order = 9
@@ -85,15 +216,37 @@ trainer_ids = [
   "magma-grunt-petalburg-woods",
 ]
 
+[petalburg-woods.encounters]
+grass = [
+  { pokemon_id = "zigzagoon", min_level = 4, max_level = 6, rate = 30 },
+  { pokemon_id = "wurmple", min_level = 4, max_level = 6, rate = 30 },
+  { pokemon_id = "silcoon", min_level = 6, max_level = 6, rate = 10 },
+  { pokemon_id = "shroomish", min_level = 5, max_level = 5, rate = 10 },
+  { pokemon_id = "poochyena", min_level = 5, max_level = 6, rate = 10 },
+  { pokemon_id = "taillow", min_level = 5, max_level = 5, rate = 5 },
+  { pokemon_id = "slakoth", min_level = 5, max_level = 5, rate = 5 },
+]
+horde = [
+  { pokemon_id = "wurmple", min_level = 3, max_level = 3, rate = 60 },
+  { pokemon_id = "zigzagoon", min_level = 3, max_level = 3, rate = 35 },
+  { pokemon_id = "shroomish", min_level = 3, max_level = 3, rate = 5 },
+]
+
 [rustboro-city]
 name = "Rustboro City"
 story_order = 10
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-104", direction = "South" },
   { location_id = "hoenn-route-116", direction = "East" },
   { location_id = "hoenn-route-115", direction = "North" },
 ]
+
+[rustboro-city.encounters]
+gift = [
+  { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+]
+
 [hoenn-route-116]
 name = "Route 116"
 story_order = 11
@@ -103,6 +256,20 @@ nearby = [
 ]
 trainer_ids = [
   "hiker-clark",
+]
+
+[hoenn-route-116.encounters]
+grass = [
+  { pokemon_id = "zigzagoon", min_level = 6, max_level = 7, rate = 30 },
+  { pokemon_id = "whismur", min_level = 5, max_level = 7, rate = 30 },
+  { pokemon_id = "nincada", min_level = 6, max_level = 8, rate = 20 },
+  { pokemon_id = "taillow", min_level = 6, max_level = 8, rate = 15 },
+  { pokemon_id = "skitty", min_level = 8, max_level = 8, rate = 5 },
+]
+horde = [
+  { pokemon_id = "zigzagoon", min_level = 4, max_level = 4, rate = 60 },
+  { pokemon_id = "nincada", min_level = 4, max_level = 4, rate = 35 },
+  { pokemon_id = "skitty", min_level = 4, max_level = 4, rate = 5 },
 ]
 
 [rusturf-tunnel]
@@ -116,19 +283,103 @@ trainer_ids = [
   "magma-grunt-rusturf-tunnel",
 ]
 
+[rusturf-tunnel.encounters]
+grass = [
+  { pokemon_id = "whismur", min_level = 7, max_level = 10, rate = 100 },
+]
+horde = [
+  { pokemon_id = "whismur", min_level = 5, max_level = 5, rate = 100 },
+]
+rock-smash = [
+  { pokemon_id = "geodude", min_level = 14, max_level = 17, rate = 100 },
+]
+
 [dewford-town]
 name = "Dewford Town"
 story_order = 13
-is_encounter_area = false
 nearby = [
   { location_id = "granite-cave", direction = "North-West" },
   { location_id = "hoenn-route-106", direction = "North" },
   { location_id = "hoenn-route-107", direction = "East" },
 ]
+
+[dewford-town.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [granite-cave]
 name = "Granite Cave"
 story_order = 14
 nearby = [{ location_id = "dewford-town", direction = "South-East" }]
+
+[[granite-cave.areas]]
+id = "1f"
+name = "1F"
+
+[granite-cave.areas.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 9, max_level = 12, rate = 40 },
+  { pokemon_id = "makuhita", min_level = 9, max_level = 12, rate = 40 },
+  { pokemon_id = "abra", min_level = 10, max_level = 12, rate = 15 },
+  { pokemon_id = "geodude", min_level = 10, max_level = 12, rate = 5 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 6, max_level = 6, rate = 60 },
+  { pokemon_id = "geodude", min_level = 6, max_level = 6, rate = 35 },
+  { pokemon_id = "makuhita", min_level = 6, max_level = 6, rate = 5 },
+]
+
+[[granite-cave.areas]]
+id = "b1f"
+name = "B1F"
+
+[granite-cave.areas.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 10, max_level = 12, rate = 30 },
+  { pokemon_id = "aron", min_level = 10, max_level = 12, rate = 30 },
+  { pokemon_id = "makuhita", min_level = 10, max_level = 12, rate = 20 },
+  { pokemon_id = "abra", min_level = 10, max_level = 12, rate = 20 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 6, max_level = 6, rate = 60 },
+  { pokemon_id = "aron", min_level = 6, max_level = 6, rate = 40 },
+]
+
+[[granite-cave.areas]]
+id = "b2f"
+name = "B2F"
+
+[granite-cave.areas.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 10, max_level = 12, rate = 30 },
+  { pokemon_id = "aron", min_level = 10, max_level = 12, rate = 30 },
+  { pokemon_id = "abra", min_level = 10, max_level = 12, rate = 20 },
+  { pokemon_id = "mawile", min_level = 10, max_level = 12, rate = 20 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 6, max_level = 6, rate = 60 },
+  { pokemon_id = "aron", min_level = 6, max_level = 6, rate = 35 },
+  { pokemon_id = "mawile", min_level = 6, max_level = 6, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "geodude", min_level = 10, max_level = 12, rate = 84 },
+  { pokemon_id = "nosepass", min_level = 10, max_level = 12, rate = 16 },
+]
 
 [hoenn-route-109]
 name = "Route 109"
@@ -138,9 +389,27 @@ nearby = [
   { location_id = "slateport-city", direction = "North" },
 ]
 
+[hoenn-route-109.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [slateport-city]
 story_order = 16
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-109", direction = "South" },
   { location_id = "hoenn-route-110", direction = "North" },
@@ -150,6 +419,29 @@ trainer_ids = [
   "m-grunt-1-slateport-harbor",
   "m-grunt-2-slateport-harbor",
 ]
+
+[slateport-city.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+gift = [
+  { pokemon_id = "pikachu", min_level = 20, max_level = 20, rate = 100 },
+]
+
 [hoenn-route-110]
 name = "Route 110"
 story_order = 17
@@ -165,6 +457,40 @@ trainer_ids = [
   "rival-2-torchic-r110",
 ]
 
+[hoenn-route-110.encounters]
+grass = [
+  { pokemon_id = "electrike", min_level = 10, max_level = 13, rate = 40 },
+  { pokemon_id = "minun", min_level = 11, max_level = 13, rate = 15 },
+  { pokemon_id = "oddish", min_level = 13, max_level = 13, rate = 10 },
+  { pokemon_id = "zigzagoon", min_level = 13, max_level = 13, rate = 10 },
+  { pokemon_id = "wingull", min_level = 13, max_level = 13, rate = 10 },
+  { pokemon_id = "gulpin", min_level = 13, max_level = 13, rate = 6 },
+  { pokemon_id = "plusle", min_level = 11, max_level = 13, rate = 5 },
+  { pokemon_id = "voltorb", min_level = 13, max_level = 13, rate = 4 },
+]
+horde = [
+  { pokemon_id = "magnemite", min_level = 6, max_level = 6, rate = 60 },
+  { pokemon_id = "minun", min_level = 6, max_level = 6, rate = 35 },
+  { pokemon_id = "plusle", min_level = 6, max_level = 6, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [mauville-city]
 name = "Mauville City"
 story_order = 18
@@ -178,12 +504,48 @@ nearby = [
 trainer_ids = [
   "wally-1-mauville",
 ]
+
 [hoenn-route-117]
 name = "Route 117"
 story_order = 19
 nearby = [
   { location_id = "mauville-city", direction = "East" },
   { location_id = "verdanturf-town", direction = "West" },
+]
+
+[hoenn-route-117.encounters]
+grass = [
+  { pokemon_id = "zigzagoon", min_level = 12, max_level = 14, rate = 30 },
+  { pokemon_id = "volbeat", min_level = 11, max_level = 13, rate = 20 },
+  { pokemon_id = "roselia", min_level = 12, max_level = 14, rate = 20 },
+  { pokemon_id = "marill", min_level = 11, max_level = 13, rate = 15 },
+  { pokemon_id = "oddish", min_level = 14, max_level = 14, rate = 10 },
+  { pokemon_id = "illumise", min_level = 14, max_level = 14, rate = 4 },
+  { pokemon_id = "surskit", min_level = 14, max_level = 14, rate = 1 },
+]
+horde = [
+  { pokemon_id = "oddish", min_level = 7, max_level = 7, rate = 60 },
+  { pokemon_id = "roselia", min_level = 7, max_level = 7, rate = 35 },
+  { pokemon_id = "marill", min_level = 7, max_level = 7, rate = 5 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 15, max_level = 15, rate = 50 },
+  { pokemon_id = "azumarill", min_level = 20, max_level = 25, rate = 31 },
+  { pokemon_id = "surskit", min_level = 15, max_level = 15, rate = 15 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "corphish", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "corphish", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "crawdaunt", min_level = 40, max_level = 40, rate = 5 },
 ]
 
 [verdanturf-town]
@@ -207,6 +569,38 @@ trainer_ids = [
   "ace-trainer-wilton",
 ]
 
+[hoenn-route-111.encounters]
+grass = [
+  { pokemon_id = "sandshrew", min_level = 20, max_level = 23, rate = 60 },
+  { pokemon_id = "trapinch", min_level = 20, max_level = 22, rate = 20 },
+  { pokemon_id = "cacnea", min_level = 21, max_level = 23, rate = 10 },
+  { pokemon_id = "baltoy", min_level = 21, max_level = 23, rate = 10 },
+]
+horde = [
+  { pokemon_id = "sandshrew", min_level = 11, max_level = 11, rate = 100 },
+]
+rock-smash = [
+  { pokemon_id = "geodude", min_level = 15, max_level = 20, rate = 100 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "azumarill", min_level = 20, max_level = 25, rate = 31 },
+  { pokemon_id = "surskit", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-112]
 name = "Route 112"
 story_order = 22
@@ -217,10 +611,35 @@ nearby = [
   { location_id = "lavaridge-town", direction = "West" },
 ]
 
+[hoenn-route-112.encounters]
+grass = [
+  { pokemon_id = "numel", min_level = 13, max_level = 17, rate = 60 },
+  { pokemon_id = "machop", min_level = 13, max_level = 17, rate = 40 },
+]
+horde = [
+  { pokemon_id = "numel", min_level = 8, max_level = 8, rate = 65 },
+  { pokemon_id = "machop", min_level = 8, max_level = 8, rate = 35 },
+]
+
 [fiery-path]
 name = "Fiery Path"
 story_order = 23
 nearby = [{ location_id = "hoenn-route-112", direction = "Exit" }]
+
+[fiery-path.encounters]
+grass = [
+  { pokemon_id = "numel", min_level = 13, max_level = 16, rate = 60 },
+  { pokemon_id = "koffing", min_level = 14, max_level = 16, rate = 25 },
+  { pokemon_id = "slugma", min_level = 15, max_level = 15, rate = 5 },
+  { pokemon_id = "machop", min_level = 15, max_level = 15, rate = 4 },
+  { pokemon_id = "torkoal", min_level = 15, max_level = 15, rate = 4 },
+  { pokemon_id = "grimer", min_level = 15, max_level = 15, rate = 2 },
+]
+horde = [
+  { pokemon_id = "numel", min_level = 8, max_level = 8, rate = 60 },
+  { pokemon_id = "koffing", min_level = 8, max_level = 8, rate = 35 },
+  { pokemon_id = "slugma", min_level = 8, max_level = 8, rate = 5 },
+]
 
 [hoenn-route-113]
 name = "Route 113"
@@ -231,6 +650,17 @@ nearby = [
 ]
 trainer_ids = [
   "youngster-neal",
+]
+
+[hoenn-route-113.encounters]
+grass = [
+  { pokemon_id = "spinda", min_level = 15, max_level = 18, rate = 60 },
+  { pokemon_id = "sandshrew", min_level = 15, max_level = 18, rate = 35 },
+  { pokemon_id = "skarmory", min_level = 16, max_level = 18, rate = 5 },
+]
+horde = [
+  { pokemon_id = "spinda", min_level = 9, max_level = 9, rate = 60 },
+  { pokemon_id = "skarmory", min_level = 9, max_level = 9, rate = 40 },
 ]
 
 [fallarbor-town]
@@ -252,12 +682,110 @@ trainer_ids = [
   "poke-maniac-steve",
 ]
 
+[hoenn-route-114.encounters]
+grass = [
+  { pokemon_id = "swablu", min_level = 16, max_level = 19, rate = 40 },
+  { pokemon_id = "nuzleaf", min_level = 16, max_level = 19, rate = 40 },
+  { pokemon_id = "zangoose", min_level = 17, max_level = 19, rate = 19 },
+  { pokemon_id = "surskit", min_level = 19, max_level = 19, rate = 1 },
+]
+horde = [
+  { pokemon_id = "swablu", min_level = 9, max_level = 9, rate = 60 },
+  { pokemon_id = "seedot", min_level = 9, max_level = 9, rate = 35 },
+  { pokemon_id = "zangoose", min_level = 9, max_level = 9, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "geodude", min_level = 16, max_level = 19, rate = 100 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "azumarill", min_level = 20, max_level = 25, rate = 31 },
+  { pokemon_id = "surskit", min_level = 20, max_level = 20, rate = 5 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [meteor-falls]
 name = "Meteor Falls"
 story_order = 27
 nearby = [
   { location_id = "hoenn-route-114", direction = "East" },
   { location_id = "hoenn-route-115", direction = "West" },
+]
+
+[[meteor-falls.areas]]
+id = "1f"
+name = "1F"
+
+[meteor-falls.areas.encounters]
+grass = [
+  { pokemon_id = "zubat", min_level = 16, max_level = 19, rate = 75 },
+  { pokemon_id = "solrock", min_level = 16, max_level = 19, rate = 25 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 9, max_level = 9, rate = 95 },
+  { pokemon_id = "solrock", min_level = 9, max_level = 9, rate = 5 },
+]
+surf = [
+  { pokemon_id = "zubat", min_level = 15, max_level = 20, rate = 80 },
+  { pokemon_id = "solrock", min_level = 20, max_level = 25, rate = 16 },
+  { pokemon_id = "golbat", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[[meteor-falls.areas]]
+id = "b1f"
+name = "B1F (Back Room)"
+
+[meteor-falls.areas.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 37, max_level = 40, rate = 40 },
+  { pokemon_id = "bagon", min_level = 37, max_level = 40, rate = 35 },
+  { pokemon_id = "solrock", min_level = 37, max_level = 40, rate = 25 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 20, max_level = 20, rate = 60 },
+  { pokemon_id = "solrock", min_level = 20, max_level = 20, rate = 35 },
+  { pokemon_id = "bagon", min_level = 20, max_level = 20, rate = 5 },
+]
+surf = [
+  { pokemon_id = "golbat", min_level = 30, max_level = 40, rate = 80 },
+  { pokemon_id = "solrock", min_level = 30, max_level = 40, rate = 20 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "whiscash", min_level = 40, max_level = 40, rate = 5 },
 ]
 
 [mt-chimney]
@@ -283,10 +811,21 @@ nearby = [
   { location_id = "hoenn-route-112", direction = "South" },
 ]
 
+[jagged-pass.encounters]
+grass = [
+  { pokemon_id = "numel", min_level = 18, max_level = 21, rate = 40 },
+  { pokemon_id = "machop", min_level = 18, max_level = 21, rate = 40 },
+  { pokemon_id = "spoink", min_level = 18, max_level = 21, rate = 20 },
+]
+horde = [
+  { pokemon_id = "machop", min_level = 10, max_level = 10, rate = 65 },
+  { pokemon_id = "spoink", min_level = 10, max_level = 10, rate = 35 },
+]
+
 [lavaridge-town]
 story_order = 30
-is_encounter_area = false
 nearby = [{ location_id = "hoenn-route-112", direction = "East" }]
+
 [hoenn-route-118]
 name = "Route 118"
 story_order = 31
@@ -294,6 +833,37 @@ nearby = [
   { location_id = "mauville-city", direction = "West" },
   { location_id = "hoenn-route-119", direction = "North" },
   { location_id = "hoenn-route-123", direction = "East" },
+]
+
+[hoenn-route-118.encounters]
+grass = [
+  { pokemon_id = "linoone", min_level = 21, max_level = 24, rate = 40 },
+  { pokemon_id = "electrike", min_level = 21, max_level = 24, rate = 40 },
+  { pokemon_id = "wingull", min_level = 22, max_level = 24, rate = 15 },
+  { pokemon_id = "kecleon", min_level = 24, max_level = 24, rate = 5 },
+]
+horde = [
+  { pokemon_id = "electrike", min_level = 12, max_level = 12, rate = 60 },
+  { pokemon_id = "wingull", min_level = 12, max_level = 12, rate = 35 },
+  { pokemon_id = "kecleon", min_level = 12, max_level = 12, rate = 5 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "carvanha", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "carvanha", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "sharpedo", min_level = 40, max_level = 40, rate = 5 },
 ]
 
 [southern-island]
@@ -314,6 +884,44 @@ trainer_ids = [
   "rival-3-treecko-r119",
   "rival-3-torchic-r119",
 ]
+
+[hoenn-route-119.encounters]
+grass = [
+  { pokemon_id = "linoone", min_level = 22, max_level = 25, rate = 40 },
+  { pokemon_id = "gloom", min_level = 22, max_level = 25, rate = 40 },
+  { pokemon_id = "tropius", min_level = 23, max_level = 25, rate = 15 },
+  { pokemon_id = "kecleon", min_level = 25, max_level = 25, rate = 5 },
+]
+horde = [
+  { pokemon_id = "oddish", min_level = 12, max_level = 12, rate = 100 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+  { pokemon_id = "feebas", min_level = 15, max_level = 15, rate = 5 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "carvanha", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "feebas", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "carvanha", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "sharpedo", min_level = 40, max_level = 40, rate = 35 },
+  { pokemon_id = "feebas", min_level = 35, max_level = 35, rate = 5 },
+]
+devon-scope = [
+  { pokemon_id = "kecleon", min_level = 30, max_level = 30, rate = 100 },
+]
+gift = [
+  { pokemon_id = "castform", min_level = 30, max_level = 30, rate = 100 },
+]
+
 [fortree-city]
 name = "Fortree City"
 story_order = 34
@@ -322,6 +930,7 @@ nearby = [
   { location_id = "hoenn-route-119", direction = "West" },
   { location_id = "hoenn-route-120", direction = "East" },
 ]
+
 [hoenn-route-120]
 story_order = 35
 nearby = [
@@ -329,6 +938,40 @@ nearby = [
   { location_id = "scorched-slab", direction = "Cave" },
   { location_id = "ancient-tomb", direction = "Ruins" },
   { location_id = "hoenn-route-121", direction = "South-East" },
+]
+
+[hoenn-route-120.encounters]
+grass = [
+  { pokemon_id = "linoone", min_level = 24, max_level = 27, rate = 40 },
+  { pokemon_id = "gloom", min_level = 24, max_level = 27, rate = 40 },
+  { pokemon_id = "tropius", min_level = 27, max_level = 27, rate = 10 },
+  { pokemon_id = "kecleon", min_level = 27, max_level = 27, rate = 5 },
+  { pokemon_id = "absol", min_level = 27, max_level = 27, rate = 5 },
+]
+horde = [
+  { pokemon_id = "oddish", min_level = 13, max_level = 13, rate = 60 },
+  { pokemon_id = "marill", min_level = 13, max_level = 13, rate = 35 },
+  { pokemon_id = "kecleon", min_level = 13, max_level = 13, rate = 5 },
+]
+surf = [
+  { pokemon_id = "azumarill", min_level = 20, max_level = 30, rate = 66 },
+  { pokemon_id = "surskit", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 40, rate = 100 },
+]
+devon-scope = [
+  { pokemon_id = "kecleon", min_level = 30, max_level = 30, rate = 100 },
 ]
 
 [hoenn-route-121]
@@ -341,6 +984,20 @@ nearby = [
   { location_id = "lilycove-city", direction = "East" },
 ]
 
+[hoenn-route-121.encounters]
+grass = [
+  { pokemon_id = "linoone", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "shuppet", min_level = 27, max_level = 29, rate = 30 },
+  { pokemon_id = "gloom", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 30, max_level = 30, rate = 5 },
+  { pokemon_id = "kecleon", min_level = 30, max_level = 30, rate = 5 },
+]
+horde = [
+  { pokemon_id = "shuppet", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "wingull", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "kecleon", min_level = 15, max_level = 15, rate = 5 },
+]
+
 [hoenn-route-122]
 name = "Route 122"
 story_order = 37
@@ -348,6 +1005,25 @@ nearby = [
   { location_id = "hoenn-route-121", direction = "North" },
   { location_id = "mt-pyre", direction = "Inside" },
   { location_id = "hoenn-route-123", direction = "South" },
+]
+
+[hoenn-route-122.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
 [mt-pyre]
@@ -361,9 +1037,40 @@ trainer_ids = [
   "courtney-2-mt-pyre",
 ]
 
+[[mt-pyre.areas]]
+id = "interior"
+name = "Interior"
+
+[mt-pyre.areas.encounters]
+grass = [
+  { pokemon_id = "duskull", min_level = 28, max_level = 31, rate = 70 },
+  { pokemon_id = "shuppet", min_level = 28, max_level = 31, rate = 30 },
+]
+horde = [
+  { pokemon_id = "shuppet", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "duskull", min_level = 15, max_level = 15, rate = 40 },
+]
+
+[[mt-pyre.areas]]
+id = "exterior"
+name = "Exterior & Summit"
+
+[mt-pyre.areas.encounters]
+grass = [
+  { pokemon_id = "shuppet", min_level = 28, max_level = 31, rate = 40 },
+  { pokemon_id = "meditite", min_level = 28, max_level = 31, rate = 40 },
+  { pokemon_id = "vulpix", min_level = 29, max_level = 31, rate = 15 },
+  { pokemon_id = "wingull", min_level = 30, max_level = 30, rate = 3 },
+  { pokemon_id = "chimecho", min_level = 30, max_level = 30, rate = 2 },
+]
+horde = [
+  { pokemon_id = "shuppet", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "meditite", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "vulpix", min_level = 15, max_level = 15, rate = 5 },
+]
+
 [lilycove-city]
 story_order = 39
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-121", direction = "West" },
   { location_id = "team-magma-hideout", direction = "North-East" },
@@ -373,6 +1080,29 @@ trainer_ids = [
   "rival-4-treecko-lilycove",
   "rival-4-torchic-lilycove",
   "rival-4-mudkip-lilycove",
+]
+
+[lilycove-city.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "staryu", min_level = 40, max_level = 40, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "graveler", min_level = 28, max_level = 31, rate = 100 },
 ]
 
 [team-magma-hideout]
@@ -391,14 +1121,63 @@ nearby = [
   { location_id = "hoenn-route-126", direction = "South" },
 ]
 
+[hoenn-route-124.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
+]
+
 [mossdeep-city]
 story_order = 42
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-124", direction = "West" },
   { location_id = "hoenn-route-125", direction = "North" },
   { location_id = "hoenn-route-127", direction = "South" },
 ]
+
+[mossdeep-city.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "sharpedo", min_level = 30, max_level = 40, rate = 60 },
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 35 },
+  { pokemon_id = "wailord", min_level = 40, max_level = 40, rate = 5 },
+]
+gift = [
+  { pokemon_id = "beldum", min_level = 1, max_level = 1, rate = 100 },
+]
+
 [hoenn-route-125]
 name = "Route 125"
 story_order = 43
@@ -407,10 +1186,78 @@ nearby = [
   { location_id = "shoal-cave", direction = "North" },
 ]
 
+[hoenn-route-125.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [shoal-cave]
 name = "Shoal Cave"
 story_order = 44
 nearby = [{ location_id = "hoenn-route-125", direction = "Exit" }]
+
+[[shoal-cave.areas]]
+id = "high-tide"
+name = "Entrance & High Tide"
+
+[shoal-cave.areas.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 31, max_level = 34, rate = 40 },
+  { pokemon_id = "sealeo", min_level = 32, max_level = 34, rate = 40 },
+  { pokemon_id = "spheal", min_level = 31, max_level = 31, rate = 20 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 17, max_level = 17, rate = 65 },
+  { pokemon_id = "spheal", min_level = 17, max_level = 17, rate = 35 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "golbat", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[[shoal-cave.areas]]
+id = "ice-room"
+name = "Low Tide & Ice Room"
+
+[shoal-cave.areas.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 31, max_level = 34, rate = 40 },
+  { pokemon_id = "sealeo", min_level = 32, max_level = 34, rate = 35 },
+  { pokemon_id = "spheal", min_level = 31, max_level = 31, rate = 20 },
+  { pokemon_id = "snorunt", min_level = 34, max_level = 34, rate = 5 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 17, max_level = 17, rate = 60 },
+  { pokemon_id = "spheal", min_level = 17, max_level = 17, rate = 35 },
+  { pokemon_id = "snorunt", min_level = 17, max_level = 17, rate = 5 },
+]
 
 [hoenn-route-127]
 name = "Route 127"
@@ -418,6 +1265,25 @@ story_order = 45
 nearby = [
   { location_id = "mossdeep-city", direction = "North" },
   { location_id = "hoenn-route-128", direction = "South" },
+]
+
+[hoenn-route-127.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
 [hoenn-route-128]
@@ -429,6 +1295,33 @@ nearby = [
   { location_id = "ever-grande-city", direction = "East" },
 ]
 
+[hoenn-route-128.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "wailmer", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "corsola", min_level = 40, max_level = 40, rate = 5 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
+]
+
 [seafloor-cavern]
 name = "Seafloor Cavern"
 story_order = 47
@@ -436,6 +1329,33 @@ nearby = [{ location_id = "hoenn-route-128", direction = "Exit" }]
 trainer_ids = [
   "m-grunt-1-seafloor-cavern",
   "maxie-2-seafloor-cavern",
+]
+
+[seafloor-cavern.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 33, max_level = 36, rate = 100 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 18, max_level = 18, rate = 100 },
+]
+rock-smash = [
+  { pokemon_id = "graveler", min_level = 33, max_level = 36, rate = 100 },
+]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 25, max_level = 30, rate = 65 },
+  { pokemon_id = "golbat", min_level = 25, max_level = 35, rate = 35 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
 [hoenn-route-126]
@@ -446,14 +1366,54 @@ nearby = [
   { location_id = "sootopolis-city", direction = "Inside" },
 ]
 
+[hoenn-route-126.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
+]
+
 [sootopolis-city]
 name = "Sootopolis City"
 story_order = 49
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-126", direction = "Exit" },
   { location_id = "cave-of-origin", direction = "North" },
 ]
+
+[sootopolis-city.encounters]
+surf = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 35, rate = 100 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 15, rate = 100 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 100 },
+]
+super-rod = [
+  { pokemon_id = "magikarp", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "gyarados", min_level = 40, max_level = 40, rate = 5 },
+]
+
 [cave-of-origin]
 story_order = 50
 nearby = [{ location_id = "sootopolis-city", direction = "Exit" }]
@@ -461,10 +1421,30 @@ nearby = [{ location_id = "sootopolis-city", direction = "Exit" }]
 [ever-grande-city]
 name = "Ever Grande City"
 story_order = 51
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-128", direction = "West" },
   { location_id = "hoenn-victory-road", direction = "North" },
+]
+
+[ever-grande-city.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "luvdisc", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "wailmer", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "corsola", min_level = 40, max_level = 40, rate = 5 },
 ]
 
 [hoenn-victory-road]
@@ -483,13 +1463,47 @@ trainer_ids = [
   "wally-2-victory-road",
 ]
 
+[hoenn-victory-road.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 37, max_level = 39, rate = 20 },
+  { pokemon_id = "loudred", min_level = 37, max_level = 39, rate = 20 },
+  { pokemon_id = "lairon", min_level = 37, max_level = 39, rate = 20 },
+  { pokemon_id = "hariyama", min_level = 38, max_level = 40, rate = 15 },
+  { pokemon_id = "medicham", min_level = 38, max_level = 40, rate = 15 },
+  { pokemon_id = "mawile", min_level = 40, max_level = 40, rate = 10 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 20, max_level = 20, rate = 60 },
+  { pokemon_id = "aron", min_level = 20, max_level = 20, rate = 35 },
+  { pokemon_id = "loudred", min_level = 20, max_level = 20, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "graveler", min_level = 37, max_level = 40, rate = 100 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "golbat", min_level = 30, max_level = 40, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 35, max_level = 35, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "luvdisc", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "luvdisc", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 40 },
+]
+
 [hoenn-pokemon-league]
 name = "Pokémon League"
 story_order = 53
 is_encounter_area = false
 nearby = [{ location_id = "hoenn-victory-road", direction = "South" }]
-
-# Optional & Post-game locations
 trainer_ids = [
   "elite-four-sidney",
   "elite-four-phoebe",
@@ -506,6 +1520,25 @@ nearby = [
   { location_id = "island-cave", direction = "West" },
 ]
 
+[hoenn-route-105.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-106]
 name = "Route 106"
 nearby = [
@@ -513,11 +1546,55 @@ nearby = [
   { location_id = "dewford-town", direction = "South" },
 ]
 
+[hoenn-route-106.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-107]
 name = "Route 107"
 nearby = [
   { location_id = "dewford-town", direction = "West" },
   { location_id = "hoenn-route-108", direction = "East" },
+]
+
+[hoenn-route-107.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
 ]
 
 [hoenn-route-108]
@@ -528,11 +1605,58 @@ nearby = [
   { location_id = "hoenn-route-109", direction = "East" },
 ]
 
+[hoenn-route-108.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [hoenn-route-115]
 name = "Route 115"
 nearby = [
   { location_id = "rustboro-city", direction = "South" },
   { location_id = "meteor-falls", direction = "East" },
+]
+
+[hoenn-route-115.encounters]
+grass = [
+  { pokemon_id = "taillow", min_level = 17, max_level = 20, rate = 40 },
+  { pokemon_id = "swablu", min_level = 17, max_level = 20, rate = 40 },
+  { pokemon_id = "jigglypuff", min_level = 18, max_level = 20, rate = 10 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 10 },
+]
+horde = [
+  { pokemon_id = "swablu", min_level = 10, max_level = 10, rate = 100 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 20, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
 [hoenn-route-123]
@@ -542,9 +1666,164 @@ nearby = [
   { location_id = "hoenn-route-118", direction = "West" },
 ]
 
+[hoenn-route-123.encounters]
+grass = [
+  { pokemon_id = "linoone", min_level = 29, max_level = 31, rate = 30 },
+  { pokemon_id = "shuppet", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "gloom", min_level = 29, max_level = 31, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 31, max_level = 31, rate = 5 },
+  { pokemon_id = "kecleon", min_level = 31, max_level = 31, rate = 5 },
+]
+horde = [
+  { pokemon_id = "shuppet", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "wingull", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "kecleon", min_level = 15, max_level = 15, rate = 5 },
+]
+surf = [
+  { pokemon_id = "marill", min_level = 20, max_level = 20, rate = 50 },
+  { pokemon_id = "surskit", min_level = 20, max_level = 20, rate = 30 },
+  { pokemon_id = "azumarill", min_level = 25, max_level = 30, rate = 16 },
+  { pokemon_id = "masquerain", min_level = 25, max_level = 25, rate = 4 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "corphish", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "corphish", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "crawdaunt", min_level = 40, max_level = 40, rate = 5 },
+]
+
 [hoenn-safari-zone]
 name = "Safari Zone"
 nearby = [{ location_id = "hoenn-route-121", direction = "South" }]
+
+[[hoenn-safari-zone.areas]]
+id = "area-1"
+name = "Area 1 (SE)"
+
+[hoenn-safari-zone.areas.encounters]
+grass = [
+  { pokemon_id = "gloom", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "doduo", min_level = 28, max_level = 30, rate = 25 },
+  { pokemon_id = "girafarig", min_level = 28, max_level = 30, rate = 20 },
+  { pokemon_id = "wobbuffet", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "rhyhorn", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "pikachu", min_level = 28, max_level = 30, rate = 5 },
+]
+horde = [
+  { pokemon_id = "doduo", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "oddish", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "psyduck", min_level = 15, max_level = 15, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 20, max_level = 30, rate = 100 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 40 },
+]
+super-rod = [
+  { pokemon_id = "seaking", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[[hoenn-safari-zone.areas]]
+id = "area-2"
+name = "Area 2 (SW)"
+
+[hoenn-safari-zone.areas.encounters]
+grass = [
+  { pokemon_id = "gloom", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "doduo", min_level = 28, max_level = 30, rate = 25 },
+  { pokemon_id = "psyduck", min_level = 27, max_level = 29, rate = 20 },
+  { pokemon_id = "donphan", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "pinsir", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "pikachu", min_level = 28, max_level = 30, rate = 5 },
+]
+horde = [
+  { pokemon_id = "doduo", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "oddish", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "psyduck", min_level = 15, max_level = 15, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 20, max_level = 30, rate = 100 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 40 },
+]
+super-rod = [
+  { pokemon_id = "seaking", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[[hoenn-safari-zone.areas]]
+id = "area-3"
+name = "Area 3 (NW / Mach Bike)"
+
+[hoenn-safari-zone.areas.encounters]
+grass = [
+  { pokemon_id = "rhyhorn", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "gloom", min_level = 28, max_level = 30, rate = 25 },
+  { pokemon_id = "doduo", min_level = 28, max_level = 30, rate = 20 },
+  { pokemon_id = "psyduck", min_level = 27, max_level = 29, rate = 10 },
+  { pokemon_id = "dodrio", min_level = 30, max_level = 30, rate = 10 },
+  { pokemon_id = "pinsir", min_level = 28, max_level = 30, rate = 5 },
+]
+horde = [
+  { pokemon_id = "doduo", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "oddish", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "psyduck", min_level = 15, max_level = 15, rate = 5 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 20, max_level = 30, rate = 95 },
+  { pokemon_id = "golduck", min_level = 30, max_level = 35, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 40 },
+]
+super-rod = [
+  { pokemon_id = "seaking", min_level = 30, max_level = 40, rate = 100 },
+]
+
+[[hoenn-safari-zone.areas]]
+id = "area-4"
+name = "Area 4 (NE / Acro Bike)"
+
+[hoenn-safari-zone.areas.encounters]
+grass = [
+  { pokemon_id = "gloom", min_level = 28, max_level = 30, rate = 30 },
+  { pokemon_id = "phanpy", min_level = 28, max_level = 30, rate = 25 },
+  { pokemon_id = "natu", min_level = 28, max_level = 30, rate = 20 },
+  { pokemon_id = "heracross", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "wobbuffet", min_level = 28, max_level = 30, rate = 10 },
+  { pokemon_id = "xatu", min_level = 30, max_level = 30, rate = 5 },
+]
+horde = [
+  { pokemon_id = "oddish", min_level = 15, max_level = 15, rate = 60 },
+  { pokemon_id = "natu", min_level = 15, max_level = 15, rate = 35 },
+  { pokemon_id = "phanpy", min_level = 15, max_level = 15, rate = 5 },
+]
+rock-smash = [
+  { pokemon_id = "graveler", min_level = 28, max_level = 31, rate = 100 },
+]
 
 [hoenn-route-129]
 name = "Route 129"
@@ -553,11 +1832,63 @@ nearby = [
   { location_id = "hoenn-route-130", direction = "West" },
 ]
 
+[hoenn-route-129.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 15 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
+]
+
 [hoenn-route-130]
 name = "Route 130"
 nearby = [
   { location_id = "hoenn-route-129", direction = "East" },
   { location_id = "hoenn-route-131", direction = "West" },
+]
+
+[hoenn-route-130.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "horsea", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "seadra", min_level = 40, max_level = 40, rate = 5 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
 ]
 
 [hoenn-route-131]
@@ -568,12 +1899,49 @@ nearby = [
   { location_id = "pacifidlog-town", direction = "West" },
 ]
 
+[hoenn-route-131.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+
 [pacifidlog-town]
 name = "Pacifidlog Town"
-is_encounter_area = false
 nearby = [
   { location_id = "hoenn-route-131", direction = "East" },
   { location_id = "hoenn-route-132", direction = "West" },
+]
+
+[pacifidlog-town.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
 ]
 
 [hoenn-route-132]
@@ -583,11 +1951,53 @@ nearby = [
   { location_id = "hoenn-route-133", direction = "West" },
 ]
 
+[hoenn-route-132.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "horsea", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "seadra", min_level = 40, max_level = 40, rate = 5 },
+]
+
 [hoenn-route-133]
 name = "Route 133"
 nearby = [
   { location_id = "hoenn-route-132", direction = "East" },
   { location_id = "hoenn-route-134", direction = "West" },
+]
+
+[hoenn-route-133.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "horsea", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "seadra", min_level = 40, max_level = 40, rate = 5 },
 ]
 
 [hoenn-route-134]
@@ -597,14 +2007,104 @@ nearby = [
   { location_id = "slateport-city", direction = "West" },
 ]
 
+[hoenn-route-134.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 35, rate = 35 },
+  { pokemon_id = "tentacruel", min_level = 30, max_level = 30, rate = 5 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "horsea", min_level = 30, max_level = 30, rate = 35 },
+  { pokemon_id = "seadra", min_level = 40, max_level = 40, rate = 5 },
+]
+seaweed = [
+  { pokemon_id = "chinchou", min_level = 25, max_level = 25, rate = 50 },
+  { pokemon_id = "clamperl", min_level = 30, max_level = 30, rate = 30 },
+  { pokemon_id = "lanturn", min_level = 30, max_level = 30, rate = 15 },
+  { pokemon_id = "relicanth", min_level = 30, max_level = 35, rate = 5 },
+]
+
 [new-mauville]
 nearby = [{ location_id = "hoenn-route-110", direction = "Exit" }]
+
+[new-mauville.encounters]
+grass = [
+  { pokemon_id = "magnemite", min_level = 22, max_level = 25, rate = 50 },
+  { pokemon_id = "voltorb", min_level = 22, max_level = 25, rate = 50 },
+]
+horde = [
+  { pokemon_id = "voltorb", min_level = 12, max_level = 12, rate = 60 },
+  { pokemon_id = "magnemite", min_level = 12, max_level = 12, rate = 40 },
+]
+only-one = [
+  { pokemon_id = "voltorb", min_level = 25, max_level = 25, rate = 100 },
+]
 
 [sea-mauville]
 nearby = [{ location_id = "hoenn-route-108", direction = "Exit" }]
 
+[sea-mauville.encounters]
+surf = [
+  { pokemon_id = "tentacool", min_level = 15, max_level = 25, rate = 65 },
+  { pokemon_id = "wingull", min_level = 15, max_level = 20, rate = 34 },
+  { pokemon_id = "pelipper", min_level = 25, max_level = 25, rate = 1 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "wailmer", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "wailmer", min_level = 30, max_level = 40, rate = 100 },
+]
+only-one = [
+  { pokemon_id = "ho-oh", min_level = 50, max_level = 50, rate = 100 },
+  { pokemon_id = "spiritomb", min_level = 50, max_level = 50, rate = 100 },
+]
+
 [scorched-slab]
 nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
+
+[scorched-slab.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 26, max_level = 29, rate = 100 },
+]
+horde = [
+  { pokemon_id = "zubat", min_level = 14, max_level = 14, rate = 100 },
+]
+surf = [
+  { pokemon_id = "zubat", min_level = 20, max_level = 20, rate = 60 },
+  { pokemon_id = "golbat", min_level = 25, max_level = 30, rate = 40 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "goldeen", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "goldeen", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "barboach", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "barboach", min_level = 30, max_level = 40, rate = 100 },
+]
+only-one = [
+  { pokemon_id = "heatran", min_level = 50, max_level = 50, rate = 100 },
+]
 
 [desert-ruins]
 nearby = [{ location_id = "hoenn-route-111", direction = "Exit" }]
@@ -618,19 +2118,66 @@ nearby = [{ location_id = "hoenn-route-120", direction = "Exit" }]
 [sky-pillar]
 nearby = [{ location_id = "hoenn-route-131", direction = "Exit" }]
 
+[sky-pillar.encounters]
+grass = [
+  { pokemon_id = "golbat", min_level = 44, max_level = 46, rate = 50 },
+  { pokemon_id = "claydol", min_level = 44, max_level = 46, rate = 30 },
+  { pokemon_id = "ariados", min_level = 44, max_level = 46, rate = 14 },
+  { pokemon_id = "mawile", min_level = 44, max_level = 46, rate = 6 },
+]
+horde = [
+  { pokemon_id = "golbat", min_level = 23, max_level = 23, rate = 60 },
+  { pokemon_id = "ariados", min_level = 23, max_level = 23, rate = 35 },
+  { pokemon_id = "swablu", min_level = 23, max_level = 23, rate = 5 },
+]
+only-one = [
+  { pokemon_id = "rayquaza", min_level = 70, max_level = 70, rate = 100 },
+  { pokemon_id = "deoxys-normal", min_level = 80, max_level = 80, rate = 100 },
+]
+
 [battle-resort]
-is_encounter_area = false
+
+[battle-resort.encounters]
+surf = [
+  { pokemon_id = "tentacruel", min_level = 35, max_level = 35, rate = 60 },
+  { pokemon_id = "mantyke", min_level = 35, max_level = 35, rate = 30 },
+  { pokemon_id = "pelipper", min_level = 35, max_level = 40, rate = 9 },
+  { pokemon_id = "mantine", min_level = 40, max_level = 40, rate = 1 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 15, rate = 65 },
+  { pokemon_id = "tentacool", min_level = 5, max_level = 5, rate = 35 },
+]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 25, max_level = 25, rate = 60 },
+  { pokemon_id = "tentacool", min_level = 25, max_level = 25, rate = 35 },
+  { pokemon_id = "remoraid", min_level = 25, max_level = 25, rate = 5 },
+]
+super-rod = [
+  { pokemon_id = "remoraid", min_level = 30, max_level = 35, rate = 95 },
+  { pokemon_id = "octillery", min_level = 40, max_level = 40, rate = 5 },
+]
+gift = [
+  { pokemon_id = "camerupt", min_level = 40, max_level = 40, rate = 100 },
+]
 
 [mauville-space-center]
 is_encounter_area = false
 
 [soaring-in-the-sky]
+
 [trackless-forest]
+
 [nameless-cavern]
+
 [crescent-isle]
+
 [pathless-plain]
+
 [fabled-cave]
+
 [gnarled-den]
+
 [weather-institute]
 name = "Weather Institute"
 is_encounter_area = false
@@ -639,6 +2186,7 @@ trainer_ids = [
   "m-grunt-2-weather-institute",
   "tabitha-2-weather-institute",
 ]
+
 [magma-hideout]
 name = "Magma Hideout"
 is_encounter_area = false

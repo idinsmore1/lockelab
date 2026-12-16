@@ -63,6 +63,19 @@ describe("getLocationMethodInfo", () => {
     expect(superRod.label).toBe("Fishing");
     expect(superRod.annotation).toBe("Super Rod");
   });
+
+  it("formats horde and underwater seaweed encounter methods cleanly", () => {
+    const horde = getLocationMethodInfo("horde");
+    const underwater = getLocationMethodInfo("seaweed");
+
+    expect(horde.groupKey).toBe("horde");
+    expect(horde.label).toBe("Horde");
+    expect(horde.annotation).toBeNull();
+
+    expect(underwater.groupKey).toBe("underwater");
+    expect(underwater.label).toBe("Underwater");
+    expect(underwater.annotation).toBeNull();
+  });
 });
 
 describe("buildAggregatedWildRows", () => {
