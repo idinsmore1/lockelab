@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
-from lockelab.builder import build_game_bundle
+from lockelab.models.bundle import GameBundle
 from lockelab.toml_loader.merger import load_game_toml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,8 +98,9 @@ def test_xy_shauna_and_calem_serena_starter_mappings() -> None:
 @pytest.mark.parametrize("game_id", SUPPORTED_GAMES)
 def test_all_supported_games_have_populated_encounters_and_distinct_rival_starters(
     game_id: str,
+    game_bundle: Callable[[str], GameBundle],
 ) -> None:
-    bundle = build_game_bundle(game_id, games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    bundle = game_bundle(game_id)
 
     # 1. Every encounter area in every supported game has catchable encounters.
     empty_areas = [
@@ -155,7 +157,9 @@ def test_all_supported_games_have_populated_encounters_and_distinct_rival_starte
         )
 
 
-def test_upstream_pokeapi_static_location_leaks_are_stripped() -> None:
+def test_upstream_pokeapi_static_location_leaks_are_stripped(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
     expected_stripped = {
         "ruby": {"liberty-garden"},
         "sapphire": {"team-magma-hideout"},
@@ -166,6 +170,6 @@ def test_upstream_pokeapi_static_location_leaks_are_stripped() -> None:
         "moon": {"kalos-route-12", "jubilife-city", "striaton-city"},
     }
     for game_id, forbidden_locs in expected_stripped.items():
-        bundle = build_game_bundle(game_id, games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+        bundle = game_bundle(game_id)
         present = forbidden_locs & set(bundle.locations)
         assert not present, f"{game_id} still contains leaked static locations: {present}"

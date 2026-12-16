@@ -21,7 +21,9 @@ def _run_games(a: argparse.Namespace) -> int:
             f"No games found in '{a.games_dir}'" if a.all else "Specify a <game_id> or pass --all")
     gd, cd, is_b = Path(a.games_dir), Path(a.csv_dir), a.command == "build"
     od, entries = Path(getattr(a, "out_dir", "")), []
-    tok = _BATCH_LOADER.set(PokeApiCsvLoader(cd)) if is_b and a.all else None
+    cur = _BATCH_LOADER.get()
+    need_loader = is_b and a.all and (cur is None or cur.csv_dir.resolve() != cd.resolve())
+    tok = _BATCH_LOADER.set(PokeApiCsvLoader(cd, cache_rows=True)) if need_loader else None
     try:
         for gid in ids:
             b = bld.build_game_bundle(gid, games_dir=gd, csv_dir=cd)

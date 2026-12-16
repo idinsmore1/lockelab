@@ -25,11 +25,13 @@ def clean_prose(text: str, effect_chance: str | int | None = None) -> str:
 class PokeApiCsvLoader:
     """Selective tuple-streaming reader for PokeAPI v2 CSV exports."""
 
-    def __init__(self, csv_dir: Path) -> None:
+    def __init__(self, csv_dir: Path, *, cache_rows: bool = False) -> None:
         self.csv_dir = Path(csv_dir)
+        self._cache_rows = cache_rows
         self._cache: dict[tuple[str, str, str, bool], dict[str, str]] = {}
+        self._rows_cache: dict[tuple[str, str], list[tuple[str, ...]]] = {}
 
-    def iter_rows(self, filename: str, cols: str) -> Iterator[tuple[str, ...]]:
+    def _stream_rows(self, filename: str, cols: str) -> Iterator[tuple[str, ...]]:
         with (self.csv_dir / filename).open("r", encoding="utf-8-sig", newline="") as h:
             r = csv.reader(h)
             if not (hdr := next(r, None)):
@@ -39,6 +41,14 @@ class PokeApiCsvLoader:
             yield from (
                 ((row[idxs[0]],) for row in r) if len(idxs) == 1 else map(itemgetter(*idxs), r)
             )
+
+    def iter_rows(self, filename: str, cols: str) -> Iterator[tuple[str, ...]]:
+        if self._cache_rows:
+            key = (filename, cols)
+            if (cached := self._rows_cache.get(key)) is None:
+                cached = self._rows_cache[key] = list(self._stream_rows(filename, cols))
+            return iter(cached)
+        return self._stream_rows(filename, cols)
 
     def id_map(self, fn: str, k: str = "id", v: str = "identifier") -> dict[str, str]:
         if (res := self._cache.get((fn, k, v, False))) is None:

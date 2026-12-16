@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from collections.abc import Callable
 
 import pytest
 
-from lockelab.builder import build_game_bundle
-
-ROOT = Path(__file__).resolve().parents[1]
-GAMES_DIR = ROOT / "data" / "games"
-CSV_DIR = ROOT / "resources" / "data" / "pokeapi_v2_csv"
+from lockelab.models.bundle import GameBundle
 
 WILD_METHODS = frozenset(
     {"grass", "horde", "surf", "old-rod", "good-rod", "super-rod", "rock-smash", "seaweed"}
@@ -18,8 +14,10 @@ WILD_METHODS = frozenset(
 
 
 @pytest.mark.parametrize("game_id", ("omega-ruby", "alpha-sapphire"))
-def test_oras_every_encounter_area_is_populated_and_sums_to_100(game_id: str) -> None:
-    bundle = build_game_bundle(game_id, games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_oras_every_encounter_area_is_populated_and_sums_to_100(
+    game_id: str, game_bundle: Callable[[str], GameBundle]
+) -> None:
+    bundle = game_bundle(game_id)
 
     empty_areas = [
         lid
@@ -38,9 +36,11 @@ def test_oras_every_encounter_area_is_populated_and_sums_to_100(game_id: str) ->
                     assert total == 100, f"{game_id} {label} [{method}] sums to {total}"
 
 
-def test_oras_version_exclusives_and_preserved_statics() -> None:
-    or_bundle = build_game_bundle("omega-ruby", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
-    as_bundle = build_game_bundle("alpha-sapphire", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_oras_version_exclusives_and_preserved_statics(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    or_bundle = game_bundle("omega-ruby")
+    as_bundle = game_bundle("alpha-sapphire")
 
     or_r102 = {e.pokemon_id for e in or_bundle.locations["hoenn-route-102"].encounters["grass"]}
     as_r102 = {e.pokemon_id for e in as_bundle.locations["hoenn-route-102"].encounters["grass"]}

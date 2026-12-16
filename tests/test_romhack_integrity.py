@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
-from lockelab.builder import build_game_bundle
+from lockelab.models.bundle import GameBundle
 from lockelab.toml_loader.merger import load_game_toml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,9 +41,11 @@ _FORBIDDEN_LEAKED_LOCATIONS: dict[str, set[str]] = {
 
 
 @pytest.mark.parametrize("game_id", ROM_HACKS)
-def test_rom_hack_encounters_trainers_and_moves_integrity(game_id: str) -> None:
+def test_rom_hack_encounters_trainers_and_moves_integrity(
+    game_id: str, game_bundle: Callable[[str], GameBundle]
+) -> None:
     cfg = load_game_toml(GAMES_DIR, game_id)
-    bundle = build_game_bundle(game_id, games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    bundle = game_bundle(game_id)
 
     # 1. No leaked unpatched PokeAPI encounter areas or forbidden duplicate locations.
     forbidden = _FORBIDDEN_LEAKED_LOCATIONS[game_id]
@@ -99,14 +102,16 @@ def test_rom_hack_encounters_trainers_and_moves_integrity(game_id: str) -> None:
     assert bundle.moves["frustration"].power == 102
 
 
-def test_rom_hack_specific_starters_and_counter_rivals() -> None:
-    rr = build_game_bundle("radical-red", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_rom_hack_specific_starters_and_counter_rivals(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    rr = game_bundle("radical-red")
     assert len(rr.locations["starter"].encounters["gift"]) == 27
     # Player chose Charmander -> Blue has Squirtle
     assert rr.trainers["rival-blue"].name.startswith("Blue (Charmander")
     assert rr.trainers["rival-blue"].party[0].pokemon_id == "squirtle"
 
-    rp = build_game_bundle("renegade-platinum", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    rp = game_bundle("renegade-platinum")
     rp_starters = [e.pokemon_id for e in rp.locations["starter"].encounters["gift"]]
     assert rp_starters == ["turtwig", "chimchar", "piplup"]
     # Player chose Piplup -> Barry has Turtwig, Dawn/Lucas have Chimchar
@@ -121,7 +126,7 @@ def test_rom_hack_specific_starters_and_counter_rivals() -> None:
     )
     assert dawn_pip.party[0].pokemon_id == "chimchar"
 
-    rnb = build_game_bundle("run-and-bun", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+    rnb = game_bundle("run-and-bun")
     rnb_starters = [e.pokemon_id for e in rnb.locations["starter"].encounters["gift"]]
     assert rnb_starters == ["turtwig", "chimchar", "piplup"]
     lavaridge_eggs = [e.pokemon_id for e in rnb.locations["lavaridge-town"].encounters["gift-egg"]]

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
-from lockelab.builder import build_game_bundle
+from lockelab.models.bundle import GameBundle
 from lockelab.toml_loader.merger import (
     TomlInheritanceError,
     deep_merge,
@@ -15,12 +16,11 @@ from lockelab.toml_loader.merger import (
 )
 
 GAMES_DIR = Path("data/games")
-CSV_DIR = Path("resources/data/pokeapi_v2_csv")
 
 
-def test_renegade_platinum_demo_inheritance() -> None:
-    plat = build_game_bundle("platinum", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
-    hack = build_game_bundle("renegade-platinum-demo", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
+def test_renegade_platinum_demo_inheritance(game_bundle: Callable[[str], GameBundle]) -> None:
+    plat = game_bundle("platinum")
+    hack = game_bundle("renegade-platinum-demo")
 
     assert hack.meta.extends == "platinum"
     assert hack.meta.generation == 4
