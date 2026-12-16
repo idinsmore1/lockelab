@@ -19,27 +19,20 @@ export function useNewTabGesture(): NewTabGestureRefs {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let activePointerId: number | null = null;
     let startTime = 0;
     let startX = 0;
     let startY = 0;
     let moved = false;
     let clearTimer: number | null = null;
-    let touchListenersAttached = false;
 
     const syncModifier = (e: KeyboardEvent | MouseEvent): void => {
       newTabModifierHeldRef.current = e.metaKey || e.ctrlKey || e.altKey;
     };
-    const detachTouchListeners = (): void => {
-      if (!touchListenersAttached) return;
-      touchListenersAttached = false;
-      window.removeEventListener("pointermove", onPointerMove, true);
-      window.removeEventListener("pointerup", onPointerUp, true);
-      window.removeEventListener("pointercancel", resetTouch, true);
-    };
     const resetTouch = (): void => {
+      activePointerId = null;
       startTime = 0;
       moved = false;
-      detachTouchListeners();
     };
     const resetAll = (): void => {
       newTabModifierHeldRef.current = false;
@@ -47,13 +40,13 @@ export function useNewTabGesture(): NewTabGestureRefs {
       resetTouch();
     };
     const onPointerMove = (e: PointerEvent): void => {
-      if (e.pointerType !== "touch" || !startTime || moved) return;
+      if (activePointerId === null || e.pointerId !== activePointerId || moved) return;
       if (Math.abs(e.clientX - startX) > MOVE_TOLERANCE_PX || Math.abs(e.clientY - startY) > MOVE_TOLERANCE_PX) {
         moved = true;
       }
     };
     const onPointerUp = (e: PointerEvent): void => {
-      if (e.pointerType !== "touch" || !startTime) return;
+      if (activePointerId === null || e.pointerId !== activePointerId) return;
       const isLongPress = !moved && Date.now() - startTime >= LONG_PRESS_MS;
       resetTouch();
       if (!isLongPress) return;
@@ -65,31 +58,35 @@ export function useNewTabGesture(): NewTabGestureRefs {
         clearTimer = null;
       }, 250);
     };
+    const onPointerCancel = (e: PointerEvent): void => {
+      if (activePointerId !== null && e.pointerId === activePointerId) resetTouch();
+    };
     const onPointerDown = (e: PointerEvent): void => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType !== "touch" || !e.isPrimary) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-tooltip-trigger], [aria-label='Info'], [data-swipe-ignore]")) return;
+      if (!target.closest("button, a, [role='button'], [role='link'], [role='option']")) return;
+      activePointerId = e.pointerId;
       startTime = Date.now();
       startX = e.clientX;
       startY = e.clientY;
       moved = false;
-      if (!touchListenersAttached) {
-        touchListenersAttached = true;
-        window.addEventListener("pointermove", onPointerMove, true);
-        window.addEventListener("pointerup", onPointerUp, true);
-        window.addEventListener("pointercancel", resetTouch, true);
-      }
     };
 
-    const listeners: Array<[string, EventListener, boolean]> = [
+    const listeners: Array<[string, EventListener, boolean | AddEventListenerOptions]> = [
       ["mousedown", syncModifier as EventListener, true],
       ["keydown", syncModifier as EventListener, true],
       ["keyup", syncModifier as EventListener, true],
-      ["pointerdown", onPointerDown as EventListener, true],
+      ["pointerdown", onPointerDown as EventListener, { capture: true, passive: true }],
+      ["pointermove", onPointerMove as EventListener, { capture: true, passive: true }],
+      ["pointerup", onPointerUp as EventListener, { capture: true, passive: true }],
+      ["pointercancel", onPointerCancel as EventListener, { capture: true, passive: true }],
       ["blur", resetAll, false],
     ];
     for (const [ev, fn, cap] of listeners) window.addEventListener(ev, fn, cap);
     return () => {
       if (clearTimer !== null) window.clearTimeout(clearTimer);
-      detachTouchListeners();
       for (const [ev, fn, cap] of listeners) window.removeEventListener(ev, fn, cap);
     };
   }, []);

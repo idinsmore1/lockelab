@@ -72,6 +72,11 @@ export function useSheetSwipeDismiss({
     const panel = panelRef.current;
     if (!panel) return;
 
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(`(max-width: ${Math.max(0, maxViewportWidth - 1)}px)`)
+        : null;
+
     type Phase = "idle" | "tracking" | "dragging" | "scrolling";
     let phase: Phase = "idle";
     let startX = 0;
@@ -87,6 +92,7 @@ export function useSheetSwipeDismiss({
     let cachedPanelHeight = 400;
     let dismissTimer: number | null = null;
     let cleanupTimer: number | null = null;
+    let listenersAttached = false;
 
     const clearTimers = (): void => {
       if (dismissTimer !== null) {
@@ -285,18 +291,45 @@ export function useSheetSwipeDismiss({
     const onTouchEnd = (): void => finishGesture(false);
     const onTouchCancel = (): void => finishGesture(true);
 
-    panel.addEventListener("touchstart", onTouchStart, { passive: true });
-    panel.addEventListener("touchmove", onTouchMove, { passive: false });
-    panel.addEventListener("touchend", onTouchEnd, { passive: true });
-    panel.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    const attachListeners = (): void => {
+      if (listenersAttached) return;
+      listenersAttached = true;
+      panel.addEventListener("touchstart", onTouchStart, { passive: true });
+      panel.addEventListener("touchmove", onTouchMove, { passive: false });
+      panel.addEventListener("touchend", onTouchEnd, { passive: true });
+      panel.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    };
 
-    return () => {
-      clearTimers();
-      resetStyles();
+    const detachListeners = (): void => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      phase = "idle";
+      startTarget = null;
       panel.removeEventListener("touchstart", onTouchStart);
       panel.removeEventListener("touchmove", onTouchMove);
       panel.removeEventListener("touchend", onTouchEnd);
       panel.removeEventListener("touchcancel", onTouchCancel);
+    };
+
+    const syncViewportListeners = (): void => {
+      const isCompactViewport = mq ? mq.matches : window.innerWidth < maxViewportWidth;
+      if (isCompactViewport) {
+        attachListeners();
+      } else {
+        clearTimers();
+        resetStyles();
+        detachListeners();
+      }
+    };
+
+    syncViewportListeners();
+    mq?.addEventListener?.("change", syncViewportListeners);
+
+    return () => {
+      mq?.removeEventListener?.("change", syncViewportListeners);
+      clearTimers();
+      resetStyles();
+      detachListeners();
     };
   }, [panelRef, backdropRef, scrollRef, enabled, maxViewportWidth]);
 }

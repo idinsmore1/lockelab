@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import {
   ArrowLeft, Award, Calculator, Check, ChevronLeft, ChevronRight,
   MapPin, Shield, Skull, Swords, Trophy,
@@ -43,6 +43,11 @@ const LIST_FILTER_OPTIONS = [
   { value: "all", label: "All", activeClass: "bg-indigo-600 text-white shadow-xs" },
   { value: "remaining", label: "Remaining", activeClass: "bg-indigo-600 text-white shadow-xs" },
 ] as const;
+
+const MOBILE_BOSS_ROW_CV_STYLE: CSSProperties = {
+  contentVisibility: "auto",
+  containIntrinsicSize: "auto 64px",
+};
 
 /** Dedicated Bosses tab (Concept B): chronological gauntlet rail with trainer sprites + sticky live Boss Prep Inspector. */
 function BossesViewImpl({
@@ -311,6 +316,7 @@ function BossesViewImpl({
                         ref={(el) => { railRowRefs.current[boss.id] = el; }}
                         role="option"
                         aria-selected={isSelected}
+                        style={visibleRailBosses.length > 16 ? MOBILE_BOSS_ROW_CV_STYLE : undefined}
                         className={`group relative flex items-center gap-2 lg:gap-2.5 transition ${
                           isCompact ? "px-2.5 py-2" : "px-2.5 py-2.5 lg:px-3"
                         } ${

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type DragEvent, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type CSSProperties, type DragEvent, type ReactElement, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Lock, LogOut, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -32,6 +32,11 @@ export interface RosterViewProps {
 
 type RosterFilter = "all" | "party" | "box" | "dead" | "released";
 type DropTarget = "party" | "box" | "dead" | `slot:${string}` | `swap:${string}` | null;
+
+const ROSTER_CARD_CV_STYLE: CSSProperties = {
+  contentVisibility: "auto",
+  containIntrinsicSize: "auto 152px",
+};
 
 function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
   label: string; disabled?: boolean; tone: "box" | "party"; icon: ReactNode; onClick: () => void;
@@ -227,6 +232,7 @@ export const RosterView = memo(function RosterView({
                   return (
                     <div key={mon.locationId} draggable onDragStart={(e) => handleDragStart(e, mon.locationId)} onDragEnd={handleDragEnd}
                       {...swapDropProps} onClick={() => handleSelectPokemon(mon.locationId)} title={isSelected ? "Click inspected Pokémon to edit set & moves" : undefined}
+                      style={displayedGridMons.length > 24 ? ROSTER_CARD_CV_STYLE : undefined}
                       className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border transition-[border-color,background-color,box-shadow] select-none ${isCompact ? "h-36 p-2" : "h-40 p-2.5"} ${
                         dropTarget === swapKey ? "border-indigo-500 bg-indigo-50/80 shadow-xs ring-2 ring-indigo-500"
                           : isSelected ? "border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-600"

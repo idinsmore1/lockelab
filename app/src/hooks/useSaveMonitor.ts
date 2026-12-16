@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { computeSha256Hex, toArrayBuffer } from "../data/save/hash";
 import {
   loadMonitorPref,
@@ -814,24 +814,47 @@ export function useSaveMonitor({
     statusDetail = `Watching "${linkedFileName}" locally while LockeLab is open.`;
   }
 
-  return {
-    enabled,
-    status,
-    statusDetail,
-    lastLinkedFileName,
-    lastCheckedAt: lastCheckedAtRef.current,
-    lastSyncedAt,
-    pendingCandidate,
-    pausedAfterActiveDownload,
-    setEnabled,
-    checkNow,
-    reconnect,
-    resumeWatchingCurrentHandle,
-    pauseAfterActiveDownload,
-    cancelPendingCandidate,
-    openPendingReview,
-    continuePendingAfterDraftDiscarded,
-    notifyAcceptedAcrossTabs,
-    notifyEditorHandledAcrossTabs,
-  };
+  const lastCheckedAt = lastCheckedAtRef.current;
+  return useMemo(
+    () => ({
+      enabled,
+      status,
+      statusDetail,
+      lastLinkedFileName,
+      lastCheckedAt,
+      lastSyncedAt,
+      pendingCandidate,
+      pausedAfterActiveDownload,
+      setEnabled,
+      checkNow,
+      reconnect,
+      resumeWatchingCurrentHandle,
+      pauseAfterActiveDownload,
+      cancelPendingCandidate,
+      openPendingReview,
+      continuePendingAfterDraftDiscarded,
+      notifyAcceptedAcrossTabs,
+      notifyEditorHandledAcrossTabs,
+    }),
+    [
+      enabled,
+      status,
+      statusDetail,
+      lastLinkedFileName,
+      lastCheckedAt,
+      lastSyncedAt,
+      pendingCandidate,
+      pausedAfterActiveDownload,
+      setEnabled,
+      checkNow,
+      reconnect,
+      resumeWatchingCurrentHandle,
+      pauseAfterActiveDownload,
+      cancelPendingCandidate,
+      openPendingReview,
+      continuePendingAfterDraftDiscarded,
+      notifyAcceptedAcrossTabs,
+      notifyEditorHandledAcrossTabs,
+    ],
+  );
 }

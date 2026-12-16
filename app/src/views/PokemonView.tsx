@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -30,6 +30,10 @@ const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string
   { key: "egg", label: "Egg", methodLabel: "Egg Move" },
 ];
 const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2, released: 3 };
+const MOBILE_MOVE_ROW_CV_STYLE: CSSProperties = {
+  contentVisibility: "auto",
+  containIntrinsicSize: "auto 60px",
+};
 const toTitle = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 const pad3 = (n: number): string => String(n).padStart(3, "0");
 
@@ -221,7 +225,11 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
             {activeMoveRows.map((row) => {
               const { move, moveName } = row, isExpanded = expandedMobileMoveKey === row.key;
               return (
-                <div key={`mobile-${row.key}`} className={isExpanded ? "bg-indigo-50/40" : ""}>
+                <div
+                  key={`mobile-${row.key}`}
+                  style={activeMoveRows.length > 24 && !isExpanded ? MOBILE_MOVE_ROW_CV_STYLE : undefined}
+                  className={isExpanded ? "bg-indigo-50/40" : ""}
+                >
                   <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedMobileMoveKey((p) => (p === row.key ? null : row.key))} className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left transition active:bg-slate-50">
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">

@@ -47,6 +47,13 @@ function hasHorizontalScrollAncestor(
 ): boolean {
   let el: HTMLElement | null = target instanceof HTMLElement ? target : null;
   while (el && el !== boundary) {
+    if (el.hasAttribute("data-horizontal-scroll")) {
+      const canScrollRight = dx < 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      const canScrollLeft = dx > 0 && el.scrollLeft > 2;
+      if (canScrollRight || canScrollLeft) return true;
+      el = el.parentElement;
+      continue;
+    }
     if (el.scrollWidth > el.clientWidth + 1) {
       const overflowX = window.getComputedStyle(el).overflowX;
       if (overflowX === "auto" || overflowX === "scroll" || overflowX === "overlay") {
@@ -91,6 +98,11 @@ export function useTabSwipeNavigation({
     const container = containerRef.current;
     if (!container) return;
 
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia(`(max-width: ${Math.max(0, maxViewportWidth - 1)}px)`)
+        : null;
+
     type Phase = "idle" | "tracking" | "horizontal" | "vertical";
     let phase: Phase = "idle";
     let startX = 0;
@@ -103,8 +115,14 @@ export function useTabSwipeNavigation({
     let startTarget: EventTarget | null = null;
     let lastPreviewKey = "";
     let didHapticReady = false;
-    let cachedContainerWidth = 390;
+    let cachedContainerWidth = container.offsetWidth || window.innerWidth || 390;
     let cleanupTimer: number | null = null;
+    let listenersAttached = false;
+    let resizeObserver: ResizeObserver | null = null;
+
+    const syncCachedWidth = (): void => {
+      cachedContainerWidth = container.offsetWidth || window.innerWidth || 390;
+    };
 
     const clearContentTransform = (animated: boolean): void => {
       const content = contentRef?.current;
@@ -145,7 +163,7 @@ export function useTabSwipeNavigation({
       if (isInEdgeDeadZone(touch.clientX, viewportWidth, 20)) return;
       if (isInteractiveSwipeTarget(e.target)) return;
 
-      cachedContainerWidth = container.offsetWidth || viewportWidth || 390;
+      if (cachedContainerWidth <= 0) syncCachedWidth();
       startX = touch.clientX;
       startY = touch.clientY;
       lastX = touch.clientX;
@@ -263,19 +281,56 @@ export function useTabSwipeNavigation({
     const onTouchEnd = (): void => finish(false);
     const onTouchCancel = (): void => finish(true);
 
-    container.addEventListener("touchstart", onTouchStart, { passive: true });
-    container.addEventListener("touchmove", onTouchMove, { passive: false });
-    container.addEventListener("touchend", onTouchEnd, { passive: true });
-    container.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    const attachListeners = (): void => {
+      if (listenersAttached) return;
+      listenersAttached = true;
+      syncCachedWidth();
+      if (typeof ResizeObserver !== "undefined" && !resizeObserver) {
+        resizeObserver = new ResizeObserver((entries) => {
+          const width = entries[0]?.contentRect.width;
+          if (width && width > 0) cachedContainerWidth = width;
+        });
+        resizeObserver.observe(container);
+      }
+      container.addEventListener("touchstart", onTouchStart, { passive: true });
+      container.addEventListener("touchmove", onTouchMove, { passive: false });
+      container.addEventListener("touchend", onTouchEnd, { passive: true });
+      container.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    };
 
-    return () => {
-      if (cleanupTimer !== null) window.clearTimeout(cleanupTimer);
-      clearContentTransform(false);
-      setPreview(null);
+    const detachListeners = (): void => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      phase = "idle";
+      startTarget = null;
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       container.removeEventListener("touchstart", onTouchStart);
       container.removeEventListener("touchmove", onTouchMove);
       container.removeEventListener("touchend", onTouchEnd);
       container.removeEventListener("touchcancel", onTouchCancel);
+    };
+
+    const syncViewportListeners = (): void => {
+      const isCompactViewport = mq ? mq.matches : window.innerWidth < maxViewportWidth;
+      if (isCompactViewport) {
+        attachListeners();
+      } else {
+        clearContentTransform(false);
+        clearPreview();
+        detachListeners();
+      }
+    };
+
+    syncViewportListeners();
+    mq?.addEventListener?.("change", syncViewportListeners);
+
+    return () => {
+      mq?.removeEventListener?.("change", syncViewportListeners);
+      if (cleanupTimer !== null) window.clearTimeout(cleanupTimer);
+      clearContentTransform(false);
+      setPreview(null);
+      detachListeners();
     };
   }, [containerRef, contentRef, enabled, maxViewportWidth]);
 

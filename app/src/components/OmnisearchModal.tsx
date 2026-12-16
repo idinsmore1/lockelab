@@ -117,7 +117,7 @@ export function OmnisearchModal({
       onClose={() => onClose("dismiss")}
       closeOnEscape={false}
       backdropRef={backdropRef}
-      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4"
+      backdropClassName="fixed inset-0 z-50 bg-slate-900/75 flex items-end justify-center p-0 sm:items-start sm:pt-[10vh] sm:px-4 sm:backdrop-blur-xs"
       ariaLabel={`Search ${gameName}`}
     >
       <div

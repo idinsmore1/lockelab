@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
@@ -8,6 +8,7 @@ import { Footer } from "./components/Footer";
 import type { LegalSection } from "./components/LegalModal";
 import type { WalkthroughShortcutAction } from "./components/KeyboardShortcutsModal";
 import { MobileOmniPillDock } from "./components/MobileOmniPillDock";
+import { MobileSwipePreviewTracker } from "./components/MobileSwipePreviewTracker";
 import type { NewRunPreset } from "./components/NewRunModal";
 import { PwaUpdateToast } from "./components/PwaUpdateToast";
 import { RunWorkspaceHeader } from "./components/RunWorkspaceHeader";
@@ -15,7 +16,7 @@ import type { EditorCommitPayload, EditorDraftController } from "./components/Sa
 import type { AcceptedImportPayload, StagedImportCandidate } from "./components/SaveImportModal";
 import { isSaveMonitorAttentionStatus, SaveMonitorBar, SaveMonitorPill } from "./components/SaveMonitorBar";
 import { TabBar } from "./components/TabBar";
-import { isPinnedTab, renderDestinationIcon } from "./components/tabIcons";
+import { isPinnedTab } from "./components/tabIcons";
 import { TopBar, type WorkspaceMode } from "./components/TopBar";
 import type { UpNextBossNotice } from "./components/UpNextBossToast";
 import { FOCUS_RING, ViewLoadingFallback } from "./components/ui";
@@ -48,7 +49,6 @@ import {
   type FileSystemFileHandleLike,
 } from "./hooks/useSaveFileHandle";
 import { useSaveMonitor, type AutoSyncCommitPayload } from "./hooks/useSaveMonitor";
-import { useTabSwipeNavigation } from "./hooks/useTabSwipeNavigation";
 import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
@@ -63,6 +63,7 @@ import { RunView } from "./views/RunView";
 const lazyNamed = <K extends string, T extends Record<K, ComponentType<any>>>(loader: () => Promise<T>, name: K) => lazy(() => loader().then((m) => ({ default: m[name] })));
 const D = () => import("./components/KeyboardShortcutsModal");
 const R = () => import("./views/ReferenceViews");
+const loadBosses = () => import("./views/BossesView");
 const loadRoster = () => import("./views/RosterView");
 const loadCalc = () => import("./components/DamageCalcWorkspace");
 const DamageCalcWorkspace = lazyNamed(loadCalc, "DamageCalcWorkspace");
@@ -84,7 +85,7 @@ const OmnisearchModal = lazyNamed(() => import("./components/OmnisearchModal"), 
 const MobileTabSwitcherSheet = lazyNamed(() => import("./components/MobileTabSwitcherSheet"), "MobileTabSwitcherSheet");
 const UpNextBossToast = lazyNamed(() => import("./components/UpNextBossToast"), "UpNextBossToast");
 const RosterView = lazyNamed(loadRoster, "RosterView");
-const BossesView = lazyNamed(() => import("./views/BossesView"), "BossesView");
+const BossesView = lazyNamed(loadBosses, "BossesView");
 const PokemonView = lazyNamed(() => import("./views/PokemonView"), "PokemonView");
 const LocationView = lazyNamed(() => import("./views/LocationView"), "LocationView");
 const TrainerView = lazyNamed(() => import("./views/TrainerView"), "TrainerView");
@@ -177,7 +178,7 @@ export function WorkspaceShell({
     writeLinkedSaveFile,
     clearLinkedSaveFile,
   } = useSaveFileHandle(activeRun.id);
-  const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab, closeClosableTabs } = useTabStore();
+  const { tabs, activeTab, activeTabId, openTab, activateTab, closeTab, closeClosableTabs, subscribePopTab } = useTabStore();
   const { isCompact, settings } = useSettingsStore();
 
   const acceptedSave = useSyncExternalStore(
@@ -195,7 +196,7 @@ export function WorkspaceShell({
     saveLifecycleStore.setActiveRunId(activeRun.id);
   }, [activeRun.id]);
 
-  useEffect(() => preloadWorkspaces([loadRoster, loadCalc]), []);
+  useEffect(() => preloadWorkspaces([loadBosses, loadRoster, loadCalc]), []);
 
   const [hasEditorDraft, setHasEditorDraft] = useState(false);
   const [isEditorExportOpen, setIsEditorExportOpen] = useState(false);
@@ -236,9 +237,10 @@ export function WorkspaceShell({
   const workspaceSwipeContainerRef = useRef<HTMLDivElement | null>(null);
   const workspaceSwipeContentRef = useRef<HTMLDivElement | null>(null);
 
+  const includeEditorInMobile = workspaceMode === "editor";
   const mobileDestinations = useMemo(
-    () => buildMobileSwipeDestinations(tabs, workspaceMode === "editor"),
-    [tabs, workspaceMode],
+    () => buildMobileSwipeDestinations(tabs, includeEditorInMobile),
+    [tabs, includeEditorInMobile],
   );
   const activeMobileDestinationId =
     workspaceMode === "calc"
@@ -254,6 +256,7 @@ export function WorkspaceShell({
         if (content) {
           content.style.transition = "";
           content.style.transform = "";
+          content.style.willChange = "";
         }
       };
 
@@ -270,7 +273,11 @@ export function WorkspaceShell({
       const doc = document as Document & {
         startViewTransition?: (cb: () => void) => { finished: Promise<void> };
       };
-      if (typeof doc.startViewTransition === "function") {
+      const contentHeight = workspaceSwipeContainerRef.current?.offsetHeight ?? 0;
+      const viewportHeight = window.innerHeight || 800;
+      const canUseViewTransition =
+        typeof doc.startViewTransition === "function" && contentHeight <= viewportHeight * 2.2;
+      if (canUseViewTransition) {
         const root = document.documentElement;
         root.dataset.swipeTransition = dir;
         root.style.setProperty("--ce-swipe-offset-x", `${releaseDx}px`);
@@ -318,7 +325,7 @@ export function WorkspaceShell({
           setWorkspaceMode("editor");
         } else {
           setWorkspaceMode("tracker");
-          activateTab(target.tab.id);
+          activateTab(target.tab.id, { history: "replace" });
         }
       });
     },
@@ -421,14 +428,13 @@ export function WorkspaceShell({
 
   useOverlayHistory(overlay.kind !== "none", closeOverlay);
 
-  const swipePreview = useTabSwipeNavigation({
-    containerRef: workspaceSwipeContainerRef,
-    contentRef: workspaceSwipeContentRef,
-    destinations: mobileDestinations,
-    activeId: activeMobileDestinationId,
-    enabled: !anyOverlayOpen && settings.mobileSwipeTabs,
-    onSwitch: navigateToDestination,
-  });
+  useEffect(
+    () =>
+      subscribePopTab(() => {
+        setWorkspaceMode((mode) => (mode === "tracker" ? mode : "tracker"));
+      }),
+    [subscribePopTab],
+  );
 
   const scrollViewKey = workspaceMode === "tracker" ? `tracker:${activeTabId}` : workspaceMode;
   const prevScrollViewKeyRef = useRef(scrollViewKey);
@@ -907,36 +913,59 @@ export function WorkspaceShell({
   const mobileUpNextTrainerId = levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
   const handleSaveMonitorCheckNow = useCallback(() => {
     void saveMonitor.checkNow();
-  }, [saveMonitor]);
+  }, [saveMonitor.checkNow]);
   const handleSaveMonitorReconnect = useCallback(() => {
     saveMonitor.reconnect();
-  }, [saveMonitor]);
+  }, [saveMonitor.reconnect]);
 
-  const saveMonitorProps = {
-    enabled: saveMonitor.enabled,
-    status: saveMonitor.status,
-    statusDetail: saveMonitor.statusDetail,
-    canUseNativePicker,
-    linkedFileName,
-    pausedAfterActiveDownload: saveMonitor.pausedAfterActiveDownload,
-    pendingCandidate: saveMonitor.pendingCandidate,
-    isCompact,
-    onToggleEnabled: saveMonitor.setEnabled,
-    onCheckNow: handleSaveMonitorCheckNow,
-    onReconnect: handleSaveMonitorReconnect,
-    onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
-    onOpenSaveImport: openSaveImportModal,
-    onOpenManualImport: openManualSaveImportModal,
-    onUnlink: clearLinkedSaveFile,
-    onOpenPendingReview: saveMonitor.openPendingReview,
-    onCancelPending: saveMonitor.cancelPendingCandidate,
-    onDownloadDraftCopy: handleDownloadDraftCopy,
-    onDiscardDraftAndLoadIncoming: handleDiscardDraftAndLoadIncoming,
-  };
+  const saveMonitorProps = useMemo(
+    () => ({
+      enabled: saveMonitor.enabled,
+      status: saveMonitor.status,
+      statusDetail: saveMonitor.statusDetail,
+      canUseNativePicker,
+      linkedFileName,
+      pausedAfterActiveDownload: saveMonitor.pausedAfterActiveDownload,
+      pendingCandidate: saveMonitor.pendingCandidate,
+      isCompact,
+      onToggleEnabled: saveMonitor.setEnabled,
+      onCheckNow: handleSaveMonitorCheckNow,
+      onReconnect: handleSaveMonitorReconnect,
+      onResumePreviousFile: saveMonitor.resumeWatchingCurrentHandle,
+      onOpenSaveImport: openSaveImportModal,
+      onOpenManualImport: openManualSaveImportModal,
+      onUnlink: clearLinkedSaveFile,
+      onOpenPendingReview: saveMonitor.openPendingReview,
+      onCancelPending: saveMonitor.cancelPendingCandidate,
+      onDownloadDraftCopy: handleDownloadDraftCopy,
+      onDiscardDraftAndLoadIncoming: handleDiscardDraftAndLoadIncoming,
+    }),
+    [
+      saveMonitor.enabled,
+      saveMonitor.status,
+      saveMonitor.statusDetail,
+      canUseNativePicker,
+      linkedFileName,
+      saveMonitor.pausedAfterActiveDownload,
+      saveMonitor.pendingCandidate,
+      isCompact,
+      saveMonitor.setEnabled,
+      handleSaveMonitorCheckNow,
+      handleSaveMonitorReconnect,
+      saveMonitor.resumeWatchingCurrentHandle,
+      openSaveImportModal,
+      openManualSaveImportModal,
+      clearLinkedSaveFile,
+      saveMonitor.openPendingReview,
+      saveMonitor.cancelPendingCandidate,
+      handleDownloadDraftCopy,
+      handleDiscardDraftAndLoadIncoming,
+    ],
+  );
 
   return (
     <div className="min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col">
-      <div className="fixed inset-x-0 top-0 z-30 bg-[var(--ce-header-bg)] md:sticky md:inset-x-auto">
+      <div className="ce-chrome-top fixed inset-x-0 top-0 z-30 bg-[var(--ce-header-bg)] md:sticky md:inset-x-auto">
         <TopBar
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
@@ -992,10 +1021,12 @@ export function WorkspaceShell({
         <div className="h-9 border-b border-transparent" />
       </div>
 
-      <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip">
+      <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip touch-pan-y">
         <div
           ref={workspaceSwipeContentRef}
-          onAnimationEnd={() => setTabTransition(null)}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setTabTransition(null);
+          }}
           className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,7.5rem)+env(safe-area-inset-bottom))] md:pb-0 ${
             tabTransition ? (tabTransition.dir === "next" ? "ce-tab-enter-from-right" : "ce-tab-enter-from-left") : ""
           }`}
@@ -1101,27 +1132,14 @@ export function WorkspaceShell({
 
       <Footer onOpenLegal={onOpenLegal} />
 
-      {swipePreview && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed top-1/2 z-40 -translate-y-1/2 md:hidden ${
-            swipePreview.direction === "prev" ? "left-2.5" : "right-2.5"
-          }`}
-        >
-          <div
-            className={`flex max-w-[180px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-md transition-colors ${
-              swipePreview.ready
-                ? "border-[var(--ce-accent)] bg-[var(--ce-accent)] text-white"
-                : "border-slate-200/90 bg-white/95 text-slate-800"
-            }`}
-          >
-            {swipePreview.direction === "prev" && <ChevronLeft className="h-3.5 w-3.5 shrink-0" />}
-            {renderDestinationIcon(swipePreview.target)}
-            <span className="truncate">{swipePreview.target.label}</span>
-            {swipePreview.direction === "next" && <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-          </div>
-        </div>
-      )}
+      <MobileSwipePreviewTracker
+        containerRef={workspaceSwipeContainerRef}
+        contentRef={workspaceSwipeContentRef}
+        destinations={mobileDestinations}
+        activeId={activeMobileDestinationId}
+        enabled={!anyOverlayOpen && settings.mobileSwipeTabs}
+        onSwitch={navigateToDestination}
+      />
 
       <MobileOmniPillDock
         destinations={mobileDestinations}
@@ -1580,7 +1598,7 @@ function AppContent(): ReactElement {
       </Suspense>
 
       {undoLabel && (
-        <div ref={undoToastRef} role="status" aria-live="polite" className="fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-[55] flex items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm">
+        <div ref={undoToastRef} role="status" aria-live="polite" className="fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-[55] flex touch-none items-center justify-between gap-3 rounded-xl border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] px-3.5 py-2.5 text-sm text-[var(--ce-header-text)] shadow-xl md:right-auto md:bottom-4 md:left-4 md:max-w-sm">
           <span className="min-w-0 truncate text-xs font-medium">{undoLabel}</span>
           <div className="flex shrink-0 items-center gap-1.5">
             <button type="button" onClick={undo} className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"><RotateCcw className="h-3 w-3" aria-hidden="true" /><span>Undo</span></button>
@@ -1590,7 +1608,7 @@ function AppContent(): ReactElement {
       )}
 
       {toast && (
-        <div ref={statusToastRef} role="status" className={`fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-50 rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:max-w-md md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
+        <div ref={statusToastRef} role="status" className={`fixed right-4 bottom-[calc(var(--ce-mobile-bottom-offset,4.75rem)+env(safe-area-inset-bottom))] left-4 z-50 touch-none rounded-lg px-4 py-2.5 text-center text-sm font-medium shadow-lg md:right-4 md:bottom-4 md:left-auto md:max-w-md md:text-left ${toast.kind === "error" ? "bg-red-600 text-white" : "border border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)]"}`}>{toast.text}</div>
       )}
       <PwaUpdateToast />
     </>

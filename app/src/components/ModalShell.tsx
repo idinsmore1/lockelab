@@ -38,7 +38,7 @@ export function OverlayBackdrop({
   canClose = true,
   closeOnEscape = true,
   escapeOptions,
-  backdropClassName = "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4",
+  backdropClassName = "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]",
   backdropRef,
   ariaLabel,
   ariaLabelledBy,
@@ -211,7 +211,7 @@ export function ModalShell({
   const defaultPanel = isDrawer
     ? `ce-sheet-enter flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-slate-900 shadow-2xl sm:h-[100dvh] sm:max-h-none sm:rounded-none sm:border-t-0 sm:border-l`
     : isDark
-      ? `ce-force-dark-slate ce-sheet-enter relative flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl backdrop-blur-md sm:rounded-2xl`
+      ? `ce-force-dark-slate ce-sheet-enter relative flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl sm:rounded-2xl sm:backdrop-blur-md`
       : `ce-sheet-enter flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl`;
 
   const resolvedHeaderClass = headerClassName ?? (isDrawer
@@ -302,8 +302,8 @@ export function ModalShell({
       backdropClassName={
         backdropClassName ??
         (isDrawer
-          ? "fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[1px] sm:items-stretch sm:justify-end"
-          : "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4")
+          ? "fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-end sm:backdrop-blur-[1px]"
+          : "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]")
       }
       ariaLabel={ariaLabel}
       ariaLabelledBy={titleId}

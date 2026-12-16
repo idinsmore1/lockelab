@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { memo, type ReactElement } from "react";
 import { Search, Sparkles, X } from "lucide-react";
 import { OmnisearchResultsList } from "../components/OmnisearchResultsList";
 import type { OmnisearchIndex } from "../data/search.ts";
@@ -17,7 +17,7 @@ export interface NewTabViewProps {
   onSelect: (kind: TabKind, slug: string, label: string) => void;
 }
 
-export function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = true, onSelect }: NewTabViewProps): ReactElement {
+export const NewTabView = memo(function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = true, onSelect }: NewTabViewProps): ReactElement {
   const {
     query,
     trimmedQuery,
@@ -114,4 +114,4 @@ export function NewTabView({ gameName, omnisearchIndex, nextBossId, autoFocus = 
       </div>
     </div>
   );
-}
+});

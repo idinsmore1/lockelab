@@ -523,6 +523,7 @@ export function HoverTooltip({
   return (
     <span
       ref={anchorRef}
+      data-tooltip-trigger
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={handleFocus}

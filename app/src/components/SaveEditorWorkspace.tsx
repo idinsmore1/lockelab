@@ -2185,6 +2185,10 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
     </>
   );
 
+  if (!isActive && !exportPreview) {
+    return <div className="hidden" aria-hidden="true">{fileInputEl}</div>;
+  }
+
   if (!snapshot && cloudSave === "loading") {
     return <p role="status" className="py-8 text-center text-sm text-slate-600">{cloudSaveMessages.loading}</p>;
   }

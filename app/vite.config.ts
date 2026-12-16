@@ -53,7 +53,7 @@ export default defineConfig({
       // Browsers fetch the manifest without cookies unless told otherwise, so
       // Cloudflare Access on test and dev would redirect it to its login page.
       useCredentials: true,
-      includeAssets: ["icons/apple-touch-icon-180x180.png"],
+      includeAssets: ["icons/apple-touch-icon-180x180.png", "icons/pwa-192x192.png"],
       manifest: {
         name: "LockeLab",
         short_name: "LockeLab",

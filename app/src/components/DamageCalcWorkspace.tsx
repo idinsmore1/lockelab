@@ -169,7 +169,7 @@ const countTabMods = ({ playerSide: p, opponentSide: o }: CalcFieldState, tab: F
   return sum(["isProtected", "isSeeded", "isForesight"]);
 };
 
-function CalcFieldPanel({
+const CalcFieldPanel = memo(function CalcFieldPanel({
   fieldState, fieldTab, onChangeTab, playerLabel, opponentLabel, playerSpeed, opponentSpeed,
   fasterSide, hasActiveModifiers, onPatchField, onToggleSideFlag, onSetSpikes, onResetField,
 }: {
@@ -240,7 +240,7 @@ function CalcFieldPanel({
       </div>
     </aside>
   );
-}
+});
 
 function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder = "Select...", emptyLabel = "(None)", allowClear = false, leadingSearchIcon = false, className = "" }: {
   ariaLabel: string; value: string; options: ReadonlyArray<ComboboxOption>; onChange: (v: string) => void;
@@ -388,7 +388,7 @@ function CalcEvolveButton({
   );
 }
 
-function CalcSidePanel({
+const CalcSidePanel = memo(function CalcSidePanel({
   side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, differsFromSave = false, onResyncWithSave,
 }: {
   side: Side; bundle: GameBundle; state: CalcPokemonState; catalog: ReturnType<typeof buildCatalog>;
@@ -641,7 +641,7 @@ function CalcSidePanel({
       </details>
     </section>
   );
-}
+});
 
 export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex, onOpenTab,
@@ -942,6 +942,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   );
 
   const filteredBoxCaught = useMemo(() => {
+    if (!isActive) return EMPTY_ALIVE_CAUGHT;
     const q = normFilter(boxSearch);
     if (!q) return boxCaught;
     const tokens = q.split(/\s+/).filter(Boolean);
@@ -953,7 +954,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       const hay = normFilter(`${rec.nickname} ${sp.display_name} ${sp.name} ${slug} ${sp.types.join(" ")}`);
       return tokens.every((t) => hay.includes(t));
     });
-  }, [boxCaught, boxSearch, calcDrafts, bundle.pokemon]);
+  }, [isActive, boxCaught, boxSearch, calcDrafts, bundle.pokemon]);
 
   const selectedOriginTab: TeamPickerTab = selectedLocId === null
     ? "custom"
@@ -1015,6 +1016,8 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       </button>
     );
   };
+
+  if (!isActive) return <></>;
 
   return (
     <div className="space-y-4">
