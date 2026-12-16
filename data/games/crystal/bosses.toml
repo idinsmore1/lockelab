@@ -100,14 +100,14 @@ level = 21
 moves = ["hypnosis", "mimic", "curse", "night-shade"]
 
 [[leader-morty.party]]
-pokemon_id = "haunter"
-level = 23
-moves = ["spite", "mean-look", "mimic", "night-shade"]
-
-[[leader-morty.party]]
 pokemon_id = "gengar"
 level = 25
 moves = ["hypnosis", "shadow-ball", "mean-look", "dream-eater"]
+
+[[leader-morty.party]]
+pokemon_id = "haunter"
+level = 23
+moves = ["spite", "mean-look", "mimic", "night-shade"]
 
 [leader-chuck]
 name = "Chuck"
@@ -400,12 +400,12 @@ moves = ["thunder-wave", "twister", "blizzard", "hyper-beam"]
 
 [[champion-lance.party]]
 pokemon_id = "aerodactyl"
-level = 48
+level = 46
 moves = ["wing-attack", "ancient-power", "rock-slide", "hyper-beam"]
 
 [[champion-lance.party]]
 pokemon_id = "charizard"
-level = 48
+level = 46
 moves = ["flamethrower", "wing-attack", "slash", "hyper-beam"]
 
 [[champion-lance.party]]
@@ -424,7 +424,7 @@ boss_category = "gym"
 boss_order = 14
 story_order = 27
 badge_number = 9
-level_cap = 44
+level_cap = 46
 specialty_type = "electric"
 notes = "Vermilion Gym Leader — Thunder Badge"
 
@@ -435,23 +435,23 @@ moves = ["thunder-wave", "quick-attack", "thunderbolt", "thunder"]
 
 [[leader-lt-surge.party]]
 pokemon_id = "electrode"
-level = 38
-moves = ["light-screen", "rollout", "swift", "thunder"]
+level = 40
+moves = ["screech", "double-team", "swift", "explosion"]
 
 [[leader-lt-surge.party]]
 pokemon_id = "magneton"
 level = 40
-moves = ["lock-on", "swift", "thunderbolt", "zap-cannon"]
+moves = ["lock-on", "double-team", "swift", "zap-cannon"]
 
 [[leader-lt-surge.party]]
 pokemon_id = "electrode"
-level = 38
-moves = ["light-screen", "rollout", "swift", "thunder"]
+level = 40
+moves = ["screech", "double-team", "swift", "explosion"]
 
 [[leader-lt-surge.party]]
 pokemon_id = "electabuzz"
-level = 40
-moves = ["thunder-wave", "light-screen", "swift", "thunder-punch"]
+level = 46
+moves = ["quick-attack", "thunder-punch", "light-screen", "thunder"]
 
 [leader-sabrina]
 name = "Sabrina"
@@ -556,7 +556,7 @@ boss_category = "gym"
 boss_order = 18
 story_order = 31
 badge_number = 13
-level_cap = 40
+level_cap = 39
 specialty_type = "poison"
 notes = "Fuchsia Gym Leader — Soul Badge"
 
@@ -567,22 +567,22 @@ moves = ["screech", "supersonic", "confuse-ray", "wing-attack"]
 
 [[leader-janine.party]]
 pokemon_id = "weezing"
-level = 33
+level = 36
 moves = ["smog", "sludge-bomb", "toxic", "explosion"]
 
 [[leader-janine.party]]
 pokemon_id = "weezing"
-level = 33
+level = 36
 moves = ["smog", "sludge-bomb", "toxic", "explosion"]
 
 [[leader-janine.party]]
 pokemon_id = "ariados"
-level = 37
+level = 33
 moves = ["scary-face", "giga-drain", "string-shot", "night-shade"]
 
 [[leader-janine.party]]
 pokemon_id = "venomoth"
-level = 40
+level = 39
 moves = ["foresight", "double-team", "gust", "psychic"]
 
 [leader-brock]
@@ -658,7 +658,7 @@ location_id = "viridian-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 21
-story_order = 35
+story_order = 36
 badge_number = 16
 level_cap = 58
 notes = "Viridian Gym Leader — Earth Badge"
@@ -702,7 +702,7 @@ location_id = "mt-silver"
 is_boss = true
 boss_category = "champion"
 boss_order = 22
-story_order = 36
+story_order = 37
 level_cap = 81
 notes = "Mt. Silver Summit — Final Boss"
 
@@ -937,7 +937,7 @@ moves = ["leech-life", "supersonic", "bite", "confuse-ray"]
 [[rival-3-totodile-burned-tower.party]]
 pokemon_id = "bayleef"
 level = 22
-moves = ["growl", "razor-leaf", "reflect", "poison-powder"]
+moves = ["growl", "reflect", "razor-leaf", "poison-powder"]
 
 [rival-4-chikorita-goldenrod]
 name = "Silver"
@@ -951,17 +951,17 @@ notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Chikorita)"
 [[rival-4-chikorita-goldenrod.party]]
 pokemon_id = "golbat"
 level = 30
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-4-chikorita-goldenrod.party]]
 pokemon_id = "magnemite"
 level = 28
-moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+moves = ["tackle", "thunder-shock", "sonic-boom", "thunder-wave"]
 
 [[rival-4-chikorita-goldenrod.party]]
 pokemon_id = "haunter"
 level = 30
-moves = ["spite", "mean-look", "curse", "night-shade"]
+moves = ["lick", "mean-look", "curse", "shadow-ball"]
 
 [[rival-4-chikorita-goldenrod.party]]
 pokemon_id = "sneasel"
@@ -969,7 +969,7 @@ level = 32
 moves = ["leer", "quick-attack", "screech", "feint-attack"]
 
 [[rival-4-chikorita-goldenrod.party]]
-pokemon_id = "typhlosion"
+pokemon_id = "quilava"
 level = 32
 moves = ["smokescreen", "ember", "quick-attack", "flame-wheel"]
 
@@ -985,17 +985,17 @@ notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Cyndaquil)"
 [[rival-4-cyndaquil-goldenrod.party]]
 pokemon_id = "golbat"
 level = 30
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-4-cyndaquil-goldenrod.party]]
 pokemon_id = "magnemite"
 level = 28
-moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+moves = ["tackle", "thunder-shock", "sonic-boom", "thunder-wave"]
 
 [[rival-4-cyndaquil-goldenrod.party]]
 pokemon_id = "haunter"
 level = 30
-moves = ["spite", "mean-look", "curse", "night-shade"]
+moves = ["lick", "mean-look", "curse", "shadow-ball"]
 
 [[rival-4-cyndaquil-goldenrod.party]]
 pokemon_id = "sneasel"
@@ -1019,17 +1019,17 @@ notes = "Goldenrod Tunnel — Rival Battle #4 (Player chose Totodile)"
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "golbat"
 level = 30
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "magnemite"
 level = 28
-moves = ["supersonic", "sonic-boom", "thunder-wave", "lock-on"]
+moves = ["tackle", "thunder-shock", "sonic-boom", "thunder-wave"]
 
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "haunter"
 level = 30
-moves = ["spite", "mean-look", "curse", "night-shade"]
+moves = ["lick", "mean-look", "curse", "shadow-ball"]
 
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "sneasel"
@@ -1039,7 +1039,7 @@ moves = ["leer", "quick-attack", "screech", "feint-attack"]
 [[rival-4-totodile-goldenrod.party]]
 pokemon_id = "meganium"
 level = 32
-moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+moves = ["reflect", "razor-leaf", "poison-powder", "body-slam"]
 
 [rival-5-chikorita-victory-road]
 name = "Silver"
@@ -1053,22 +1053,22 @@ notes = "Victory Road — Rival Battle #5 (Player chose Chikorita)"
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "sneasel"
 level = 34
-moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "golbat"
 level = 36
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "magneton"
 level = 35
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "haunter"
 level = 35
-moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-5-chikorita-victory-road.party]]
 pokemon_id = "kadabra"
@@ -1092,22 +1092,22 @@ notes = "Victory Road — Rival Battle #5 (Player chose Cyndaquil)"
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "sneasel"
 level = 34
-moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "golbat"
 level = 36
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "magneton"
-level = 35
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+level = 34
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "haunter"
 level = 35
-moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "kadabra"
@@ -1117,7 +1117,7 @@ moves = ["disable", "psybeam", "recover", "future-sight"]
 [[rival-5-cyndaquil-victory-road.party]]
 pokemon_id = "feraligatr"
 level = 38
-moves = ["water-gun", "bite", "scary-face", "slash"]
+moves = ["rage", "water-gun", "scary-face", "slash"]
 
 [rival-5-totodile-victory-road]
 name = "Silver"
@@ -1131,22 +1131,22 @@ notes = "Victory Road — Rival Battle #5 (Player chose Totodile)"
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "sneasel"
 level = 34
-moves = ["quick-attack", "screech", "feint-attack", "fury-swipes"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "golbat"
 level = 36
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "magneton"
 level = 35
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "haunter"
 level = 35
-moves = ["mean-look", "curse", "night-shade", "confuse-ray"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "kadabra"
@@ -1156,7 +1156,7 @@ moves = ["disable", "psybeam", "recover", "future-sight"]
 [[rival-5-totodile-victory-road.party]]
 pokemon_id = "meganium"
 level = 38
-moves = ["reflect", "poison-powder", "synthesis", "body-slam"]
+moves = ["reflect", "razor-leaf", "poison-powder", "body-slam"]
 
 [rival-6-chikorita-mt-moon]
 name = "Silver"
@@ -1170,32 +1170,32 @@ notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Chikorita)"
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "sneasel"
 level = 41
-moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "golbat"
 level = 42
-moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "magneton"
 level = 41
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "gengar"
 level = 43
-moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "alakazam"
 level = 43
-moves = ["psybeam", "recover", "future-sight", "psychic"]
+moves = ["disable", "recover", "future-sight", "psychic"]
 
 [[rival-6-chikorita-mt-moon.party]]
 pokemon_id = "typhlosion"
 level = 45
-moves = ["ember", "quick-attack", "flame-wheel", "swift"]
+moves = ["smokescreen", "quick-attack", "flame-wheel", "swift"]
 
 [rival-6-cyndaquil-mt-moon]
 name = "Silver"
@@ -1209,32 +1209,32 @@ notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Cyndaquil)"
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "sneasel"
 level = 41
-moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "golbat"
 level = 42
-moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "magneton"
 level = 41
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "gengar"
 level = 43
-moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "alakazam"
 level = 43
-moves = ["psybeam", "recover", "future-sight", "psychic"]
+moves = ["disable", "recover", "future-sight", "psychic"]
 
 [[rival-6-cyndaquil-mt-moon.party]]
 pokemon_id = "feraligatr"
 level = 45
-moves = ["water-gun", "bite", "scary-face", "slash"]
+moves = ["rage", "water-gun", "scary-face", "slash"]
 
 [rival-6-totodile-mt-moon]
 name = "Silver"
@@ -1248,32 +1248,149 @@ notes = "Mt. Moon — Rival Battle #6 (Post-Game) (Player chose Totodile)"
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "sneasel"
 level = 41
-moves = ["screech", "feint-attack", "fury-swipes", "agility"]
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "golbat"
 level = 42
-moves = ["bite", "confuse-ray", "wing-attack", "mean-look"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "magneton"
 level = 41
-moves = ["sonic-boom", "thunder-wave", "lock-on", "tri-attack"]
+moves = ["thunder-shock", "sonic-boom", "thunder-wave", "swift"]
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "gengar"
 level = 43
-moves = ["curse", "night-shade", "confuse-ray", "dream-eater"]
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "alakazam"
 level = 43
-moves = ["psybeam", "recover", "future-sight", "psychic"]
+moves = ["disable", "recover", "future-sight", "psychic"]
 
 [[rival-6-totodile-mt-moon.party]]
 pokemon_id = "meganium"
 level = 45
-moves = ["poison-powder", "synthesis", "body-slam", "light-screen"]
+moves = ["razor-leaf", "poison-powder", "body-slam", "light-screen"]
+
+[rival-7-chikorita-indigo-plateau]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "indigo-plateau"
+is_boss = false
+boss_category = "rival"
+story_order = 35
+notes = "Indigo Plateau — Rival Battle #7 (Mon/Wed Rematch) (Player chose Chikorita)"
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "sneasel"
+level = 45
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "crobat"
+level = 48
+moves = ["toxic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "magneton"
+level = 45
+moves = ["thunder", "sonic-boom", "thunder-wave", "swift"]
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "gengar"
+level = 46
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "alakazam"
+level = 46
+moves = ["recover", "future-sight", "psychic", "reflect"]
+
+[[rival-7-chikorita-indigo-plateau.party]]
+pokemon_id = "typhlosion"
+level = 50
+moves = ["smokescreen", "quick-attack", "fire-blast", "swift"]
+
+[rival-7-cyndaquil-indigo-plateau]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "indigo-plateau"
+is_boss = false
+boss_category = "rival"
+story_order = 35
+notes = "Indigo Plateau — Rival Battle #7 (Mon/Wed Rematch) (Player chose Cyndaquil)"
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "sneasel"
+level = 45
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "crobat"
+level = 48
+moves = ["toxic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "magneton"
+level = 45
+moves = ["thunder", "sonic-boom", "thunder-wave", "swift"]
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "gengar"
+level = 46
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "alakazam"
+level = 46
+moves = ["recover", "future-sight", "psychic", "reflect"]
+
+[[rival-7-cyndaquil-indigo-plateau.party]]
+pokemon_id = "feraligatr"
+level = 50
+moves = ["surf", "rain-dance", "slash", "screech"]
+
+[rival-7-totodile-indigo-plateau]
+name = "Silver"
+trainer_class = "Rival"
+location_id = "indigo-plateau"
+is_boss = false
+boss_category = "rival"
+story_order = 35
+notes = "Indigo Plateau — Rival Battle #7 (Mon/Wed Rematch) (Player chose Totodile)"
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "sneasel"
+level = 45
+moves = ["quick-attack", "screech", "feint-attack", "fury-cutter"]
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "crobat"
+level = 48
+moves = ["toxic", "bite", "confuse-ray", "wing-attack"]
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "magneton"
+level = 45
+moves = ["thunder", "sonic-boom", "thunder-wave", "swift"]
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "gengar"
+level = 46
+moves = ["mean-look", "curse", "shadow-ball", "confuse-ray"]
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "alakazam"
+level = 46
+moves = ["recover", "future-sight", "psychic", "reflect"]
+
+[[rival-7-totodile-indigo-plateau.party]]
+pokemon_id = "meganium"
+level = 50
+moves = ["giga-drain", "body-slam", "light-screen", "safeguard"]
 
 # --- Major Story Battles: Evil Team (Team Rocket) ---
 
@@ -1332,7 +1449,7 @@ moves = ["wrap", "leer", "poison-sting", "bite"]
 [[rocket-executive-female-hq.party]]
 pokemon_id = "gloom"
 level = 23
-moves = ["sweet-scent", "poison-powder", "stun-spore", "sleep-powder"]
+moves = ["absorb", "sweet-scent", "sleep-powder", "acid"]
 
 [[rocket-executive-female-hq.party]]
 pokemon_id = "murkrow"
@@ -1351,32 +1468,32 @@ notes = "Goldenrod Radio Tower 5F — Imposter Director (Petrel counterpart)"
 [[rocket-executive-director-radio-tower.party]]
 pokemon_id = "koffing"
 level = 30
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+moves = ["tackle", "self-destruct", "sludge", "smokescreen"]
 
 [[rocket-executive-director-radio-tower.party]]
 pokemon_id = "koffing"
 level = 30
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+moves = ["tackle", "self-destruct", "sludge", "smokescreen"]
 
 [[rocket-executive-director-radio-tower.party]]
 pokemon_id = "koffing"
 level = 30
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
-
-[[rocket-executive-director-radio-tower.party]]
-pokemon_id = "koffing"
-level = 30
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
-
-[[rocket-executive-director-radio-tower.party]]
-pokemon_id = "koffing"
-level = 30
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+moves = ["tackle", "self-destruct", "sludge", "smokescreen"]
 
 [[rocket-executive-director-radio-tower.party]]
 pokemon_id = "weezing"
 level = 32
-moves = ["smog", "self-destruct", "sludge", "smokescreen"]
+moves = ["tackle", "explosion", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["tackle", "self-destruct", "sludge", "smokescreen"]
+
+[[rocket-executive-director-radio-tower.party]]
+pokemon_id = "koffing"
+level = 30
+moves = ["tackle", "smog", "sludge", "smokescreen"]
 
 [rocket-executive-4f-radio-tower]
 name = "Executive"
@@ -1390,7 +1507,7 @@ notes = "Goldenrod Radio Tower 4F — Male Executive (Proton counterpart)"
 [[rocket-executive-4f-radio-tower.party]]
 pokemon_id = "golbat"
 level = 36
-moves = ["supersonic", "bite", "confuse-ray", "wing-attack"]
+moves = ["leech-life", "bite", "confuse-ray", "wing-attack"]
 
 [rocket-executive-female-radio-tower]
 name = "Executive"
@@ -1404,17 +1521,17 @@ notes = "Goldenrod Radio Tower 5F — Female Executive (Ariana counterpart)"
 [[rocket-executive-female-radio-tower.party]]
 pokemon_id = "arbok"
 level = 32
-moves = ["leer", "poison-sting", "bite", "glare"]
+moves = ["wrap", "poison-sting", "bite", "glare"]
 
 [[rocket-executive-female-radio-tower.party]]
 pokemon_id = "vileplume"
 level = 32
-moves = ["absorb", "sweet-scent", "stun-spore", "petal-dance"]
+moves = ["absorb", "sweet-scent", "sleep-powder", "acid"]
 
 [[rocket-executive-female-radio-tower.party]]
 pokemon_id = "murkrow"
 level = 32
-moves = ["pursuit", "haze", "night-shade", "feint-attack"]
+moves = ["peck", "pursuit", "haze", "night-shade"]
 
 [rocket-executive-archer-radio-tower]
 name = "Executive"
@@ -1428,17 +1545,17 @@ notes = "Goldenrod Radio Tower 5F — Top Executive (Archer counterpart)"
 [[rocket-executive-archer-radio-tower.party]]
 pokemon_id = "houndour"
 level = 33
-moves = ["roar", "smog", "bite", "feint-attack"]
+moves = ["ember", "roar", "bite", "feint-attack"]
 
 [[rocket-executive-archer-radio-tower.party]]
 pokemon_id = "koffing"
 level = 33
-moves = ["self-destruct", "sludge", "smokescreen", "haze"]
+moves = ["tackle", "sludge", "smokescreen", "haze"]
 
 [[rocket-executive-archer-radio-tower.party]]
 pokemon_id = "houndoom"
 level = 35
-moves = ["roar", "smog", "bite", "feint-attack"]
+moves = ["ember", "smog", "bite", "feint-attack"]
 
 # --- Crystal-Exclusive Story Battles ---
 

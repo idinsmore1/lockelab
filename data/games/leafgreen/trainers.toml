@@ -186,6 +186,24 @@ nature = "quirky"
 moves = ["sing", "disable", "defense-curl", "double-slap"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
+[beauty-grace-2-route-15]
+name = "Grace 2 (Route 15)"
+trainer_class = "Beauty"
+
+[[beauty-grace-2-route-15.party]]
+pokemon_id = "pidgeot"
+level = 49
+ability = "keen-eye"
+moves = ["whirlwind", "wing-attack", "feather-dance", "agility"]
+ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
+
+[[beauty-grace-2-route-15.party]]
+pokemon_id = "wigglytuff"
+level = 49
+ability = "cute-charm"
+moves = ["sing", "disable", "defense-curl", "double-slap"]
+ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
+
 [beauty-lola]
 name = "Lola"
 trainer_class = "Beauty"
@@ -447,18 +465,6 @@ name = "Goon 3"
 trainer_class = "Biker"
 
 [[biker-goon-3.party]]
-pokemon_id = "grimer"
-level = 38
-ability = "stench"
-nature = "sassy"
-moves = ["sludge", "minimize", "screech", "acid-armor"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[biker-goon-3-three-island]
-name = "Goon 3 (Three Island)"
-trainer_class = "Biker"
-
-[[biker-goon-3-three-island.party]]
 pokemon_id = "grimer"
 level = 38
 ability = "stench"
@@ -1925,21 +1931,21 @@ name = "Koichi"
 trainer_class = "Black Belt"
 
 [[black-belt-koichi.party]]
-pokemon_id = "hitmonchan"
-level = 37
-ability = "keen-eye"
-held_item = "black-belt"
-nature = "adamant"
-moves = ["thunder-punch", "ice-punch", "fire-punch", "sky-uppercut"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[black-belt-koichi.party]]
 pokemon_id = "hitmonlee"
 level = 37
 ability = "limber"
 held_item = "black-belt"
 nature = "serious"
 moves = ["focus-energy", "high-jump-kick", "mind-reader", "foresight"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[black-belt-koichi.party]]
+pokemon_id = "hitmonchan"
+level = 37
+ability = "keen-eye"
+held_item = "black-belt"
+nature = "adamant"
+moves = ["thunder-punch", "ice-punch", "fire-punch", "sky-uppercut"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [black-belt-mike]
@@ -3352,6 +3358,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cool-couple-lex-nya-2-seven-island-sevault-canyon]
 name = "Cool Couple Lex & Nya 2 (Seven Island Sevault Canyon)"
+battle_format = "doubles"
 
 [[cool-couple-lex-nya-2-seven-island-sevault-canyon.party]]
 pokemon_id = "miltank"
@@ -3371,6 +3378,7 @@ ivs = { hp = 26, attack = 26, defense = 26, sp_atk = 26, sp_def = 26, speed = 26
 
 [cool-couple-lex-nya-seven-island-sevault-canyon]
 name = "Cool Couple Lex & Nya (Seven Island Sevault Canyon)"
+battle_format = "doubles"
 
 [[cool-couple-lex-nya-seven-island-sevault-canyon.party]]
 pokemon_id = "miltank"
@@ -3390,6 +3398,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 
 [cool-couple-ray-and-tyra]
 name = "Cool Couple Ray and Tyra"
+battle_format = "doubles"
 
 [[cool-couple-ray-and-tyra.party]]
 pokemon_id = "nidoqueen"
@@ -4232,6 +4241,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [crush-kin-mik-and-kia-2-one-island-kindle-road]
 name = "Crush Kin Mik and Kia 2 (One Island Kindle Road)"
+battle_format = "doubles"
 
 [[crush-kin-mik-and-kia-2-one-island-kindle-road.party]]
 pokemon_id = "machoke"
@@ -4253,6 +4263,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 
 [crush-kin-mik-and-kia-3-one-island-kindle-road]
 name = "Crush Kin Mik and Kia 3 (One Island Kindle Road)"
+battle_format = "doubles"
 
 [[crush-kin-mik-and-kia-3-one-island-kindle-road.party]]
 pokemon_id = "machamp"
@@ -4274,6 +4285,7 @@ ivs = { hp = 20, attack = 20, defense = 20, sp_atk = 20, sp_def = 20, speed = 20
 
 [crush-kin-mik-and-kia-one-island-kindle-road]
 name = "Crush Kin Mik and Kia (One Island Kindle Road)"
+battle_format = "doubles"
 
 [[crush-kin-mik-and-kia-one-island-kindle-road.party]]
 pokemon_id = "machoke"
@@ -4295,15 +4307,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [crush-kin-ron-mya]
 name = "Crush Kin Ron & Mya"
-
-[[crush-kin-ron-mya.party]]
-pokemon_id = "hitmonlee"
-level = 29
-ability = "limber"
-held_item = "black-belt"
-nature = "relaxed"
-moves = ["jump-kick", "brick-break", "focus-energy", "high-jump-kick"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+battle_format = "doubles"
 
 [[crush-kin-ron-mya.party]]
 pokemon_id = "hitmonchan"
@@ -4314,8 +4318,18 @@ nature = "hardy"
 moves = ["mach-punch", "thunder-punch", "ice-punch", "fire-punch"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
+[[crush-kin-ron-mya.party]]
+pokemon_id = "hitmonlee"
+level = 29
+ability = "limber"
+held_item = "black-belt"
+nature = "relaxed"
+moves = ["jump-kick", "brick-break", "focus-energy", "high-jump-kick"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
 [crush-kin-ron-mya-2-route-15]
 name = "Crush Kin Ron & Mya 2 (Route 15)"
+battle_format = "doubles"
 
 [[crush-kin-ron-mya-2-route-15.party]]
 pokemon_id = "hitmonchan"
@@ -4337,6 +4351,7 @@ ivs = { hp = 13, attack = 13, defense = 13, sp_atk = 13, sp_def = 13, speed = 13
 
 [crush-kin-ron-mya-3-route-15]
 name = "Crush Kin Ron & Mya 3 (Route 15)"
+battle_format = "doubles"
 
 [[crush-kin-ron-mya-3-route-15.party]]
 pokemon_id = "hitmonchan"
@@ -4358,6 +4373,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 
 [crush-kin-ron-mya-4-route-15]
 name = "Crush Kin Ron & Mya 4 (Route 15)"
+battle_format = "doubles"
 
 [[crush-kin-ron-mya-4-route-15.party]]
 pokemon_id = "hitmonchan"
@@ -4822,19 +4838,19 @@ moves = ["tail-whip", "water-sport", "supersonic", "horn-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[fisherman-dale.party]]
-pokemon_id = "goldeen"
-level = 17
-ability = "swift-swim"
-nature = "mild"
-moves = ["tail-whip", "water-sport", "supersonic", "horn-attack"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[fisherman-dale.party]]
 pokemon_id = "tentacool"
 level = 17
 ability = "clear-body"
 nature = "hasty"
 moves = ["poison-sting", "supersonic", "constrict"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[fisherman-dale.party]]
+pokemon_id = "goldeen"
+level = 17
+ability = "swift-swim"
+nature = "mild"
+moves = ["tail-whip", "water-sport", "supersonic", "horn-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [fisherman-elliot]
@@ -5418,7 +5434,8 @@ moves = ["thunder-wave", "quick-attack", "double-team", "slam"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [gentlman-lamar]
-name = "Gentlman Lamar"
+name = "Lamar"
+trainer_class = "Gentleman"
 
 [[gentlman-lamar.party]]
 pokemon_id = "growlithe"
@@ -5438,6 +5455,14 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [grunt-1-42-five-island-rocket-warehouse]
 name = "Grunt 1 42 (Five Island Rocket Warehouse)"
+
+[[grunt-1-42-five-island-rocket-warehouse.party]]
+pokemon_id = "houndour"
+level = 49
+ability = "early-bird"
+nature = "naughty"
+moves = ["odor-sleuth", "feint-attack", "flamethrower", "crunch"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[grunt-1-42-five-island-rocket-warehouse.party]]
 pokemon_id = "houndour"
@@ -6093,6 +6118,22 @@ pokemon_id = "golbat"
 level = 25
 ability = "inner-focus"
 nature = "lax"
+moves = ["astonish", "supersonic", "bite", "wing-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[grunt-2-silph-co-2f.party]]
+pokemon_id = "zubat"
+level = 25
+ability = "inner-focus"
+nature = "naive"
+moves = ["astonish", "supersonic", "bite", "wing-attack"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[grunt-2-silph-co-2f.party]]
+pokemon_id = "zubat"
+level = 25
+ability = "inner-focus"
+nature = "naive"
 moves = ["astonish", "supersonic", "bite", "wing-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
@@ -8056,7 +8097,8 @@ moves = ["cross-chop", "megahorn", "double-edge", "self-destruct"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [picknicker-alicia]
-name = "Picknicker Alicia"
+name = "Alicia"
+trainer_class = "Picnicker"
 
 [[picknicker-alicia.party]]
 pokemon_id = "oddish"
@@ -8091,7 +8133,8 @@ moves = ["growth", "wrap", "sleep-powder", "poison-powder"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-alma]
-name = "Picknicker Alma"
+name = "Alma"
+trainer_class = "Picnicker"
 
 [[picknicker-alma.party]]
 pokemon_id = "goldeen"
@@ -8118,7 +8161,8 @@ moves = ["bubble", "smokescreen", "leer", "water-gun"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-ariana]
-name = "Picknicker Ariana"
+name = "Ariana"
+trainer_class = "Picnicker"
 
 [[picknicker-ariana.party]]
 pokemon_id = "pidgey"
@@ -8153,7 +8197,8 @@ moves = ["wrap", "sleep-powder", "poison-powder", "stun-spore"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-becky]
-name = "Picknicker Becky"
+name = "Becky"
+trainer_class = "Picnicker"
 
 [[picknicker-becky.party]]
 pokemon_id = "pikachu"
@@ -8172,7 +8217,8 @@ moves = ["thunder-shock", "tail-whip", "quick-attack", "thunderbolt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-caitlin]
-name = "Picknicker Caitlin"
+name = "Caitlin"
+trainer_class = "Picnicker"
 
 [[picknicker-caitlin.party]]
 pokemon_id = "meowth"
@@ -8183,7 +8229,8 @@ moves = ["scratch", "growl", "bite", "pay-day"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-carol]
-name = "Picknicker Carol"
+name = "Carol"
+trainer_class = "Picnicker"
 
 [[picknicker-carol.party]]
 pokemon_id = "pidgey"
@@ -8202,7 +8249,8 @@ moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-celia]
-name = "Picknicker Celia"
+name = "Celia"
+trainer_class = "Picnicker"
 
 [[picknicker-celia.party]]
 pokemon_id = "clefairy"
@@ -8213,7 +8261,8 @@ moves = ["minimize", "defense-curl", "metronome", "cosmic-power"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-dana]
-name = "Picknicker Dana"
+name = "Dana"
+trainer_class = "Picnicker"
 
 [[picknicker-dana.party]]
 pokemon_id = "meowth"
@@ -8240,7 +8289,8 @@ moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-diana]
-name = "Picknicker Diana"
+name = "Diana"
+trainer_class = "Picnicker"
 
 [[picknicker-diana.party]]
 pokemon_id = "goldeen"
@@ -8251,7 +8301,8 @@ moves = ["tail-whip", "water-sport", "supersonic", "horn-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-gwen]
-name = "Picknicker Gwen"
+name = "Gwen"
+trainer_class = "Picnicker"
 
 [[picknicker-gwen.party]]
 pokemon_id = "pidgey"
@@ -8286,7 +8337,8 @@ moves = ["gust", "quick-attack", "whirlwind", "wing-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-heidi]
-name = "Picknicker Heidi"
+name = "Heidi"
+trainer_class = "Picnicker"
 
 [[picknicker-heidi.party]]
 pokemon_id = "pikachu"
@@ -8305,7 +8357,8 @@ moves = ["encore", "sing", "double-slap", "follow-me"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-irene]
-name = "Picknicker Irene"
+name = "Irene"
+trainer_class = "Picnicker"
 
 [[picknicker-irene.party]]
 pokemon_id = "tentacool"
@@ -8332,7 +8385,8 @@ moves = ["growl", "icy-wind", "aurora-beam", "rest"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-isabelle]
-name = "Picknicker Isabelle"
+name = "Isabelle"
+trainer_class = "Picnicker"
 
 [[picknicker-isabelle.party]]
 pokemon_id = "pidgey"
@@ -8359,7 +8413,8 @@ moves = ["tackle", "sand-attack", "gust", "quick-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-kelsey]
-name = "Picknicker Kelsey"
+name = "Kelsey"
+trainer_class = "Picnicker"
 
 [[picknicker-kelsey.party]]
 pokemon_id = "nidoran-m"
@@ -8378,7 +8433,8 @@ moves = ["growl", "scratch", "tail-whip", "double-kick"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-kindra]
-name = "Picknicker Kindra"
+name = "Kindra"
+trainer_class = "Picnicker"
 
 [[picknicker-kindra.party]]
 pokemon_id = "gloom"
@@ -8405,7 +8461,8 @@ moves = ["poison-powder", "stun-spore", "sleep-powder", "acid"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-leah]
-name = "Picknicker Leah"
+name = "Leah"
+trainer_class = "Picnicker"
 
 [[picknicker-leah.party]]
 pokemon_id = "bellsprout"
@@ -8424,7 +8481,8 @@ moves = ["sing", "double-slap", "follow-me", "minimize"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-martha]
-name = "Picknicker Martha"
+name = "Martha"
+trainer_class = "Picnicker"
 
 [[picknicker-martha.party]]
 pokemon_id = "oddish"
@@ -8443,7 +8501,8 @@ moves = ["vine-whip", "poison-powder", "sleep-powder", "razor-leaf"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-missy]
-name = "Picknicker Missy"
+name = "Missy"
+trainer_class = "Picnicker"
 
 [[picknicker-missy.party]]
 pokemon_id = "goldeen"
@@ -8462,7 +8521,8 @@ moves = ["supersonic", "horn-attack", "flail", "fury-attack"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-nancy]
-name = "Picknicker Nancy"
+name = "Nancy"
+trainer_class = "Picnicker"
 
 [[picknicker-nancy.party]]
 pokemon_id = "rattata"
@@ -8481,7 +8541,8 @@ moves = ["tail-whip", "thunder-wave", "quick-attack", "double-team"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-sofia]
-name = "Picknicker Sofia"
+name = "Sofia"
+trainer_class = "Picnicker"
 
 [[picknicker-sofia.party]]
 pokemon_id = "jigglypuff"
@@ -8508,7 +8569,8 @@ moves = ["scratch", "growl", "bite", "pay-day"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-susie]
-name = "Picknicker Susie"
+name = "Susie"
+trainer_class = "Picnicker"
 
 [[picknicker-susie.party]]
 pokemon_id = "pidgey"
@@ -8516,6 +8578,14 @@ level = 24
 ability = "keen-eye"
 nature = "bold"
 moves = ["sand-attack", "gust", "quick-attack", "whirlwind"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[picknicker-susie.party]]
+pokemon_id = "meowth"
+level = 24
+ability = "pickup"
+nature = "lonely"
+moves = ["scratch", "growl", "bite", "pay-day"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[picknicker-susie.party]]
@@ -8543,7 +8613,8 @@ moves = ["scratch", "growl", "bite", "pay-day"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-tina]
-name = "Picknicker Tina"
+name = "Tina"
+trainer_class = "Picnicker"
 
 [[picknicker-tina.party]]
 pokemon_id = "bulbasaur"
@@ -8562,7 +8633,8 @@ moves = ["vine-whip", "poison-powder", "sleep-powder", "razor-leaf"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-valerie]
-name = "Picknicker Valerie"
+name = "Valerie"
+trainer_class = "Picnicker"
 
 [[picknicker-valerie.party]]
 pokemon_id = "poliwag"
@@ -8581,7 +8653,8 @@ moves = ["hypnosis", "water-gun", "double-slap", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [picknicker-yazmin]
-name = "Picknicker Yazmin"
+name = "Yazmin"
+trainer_class = "Picnicker"
 
 [[picknicker-yazmin.party]]
 pokemon_id = "bellsprout"
@@ -9763,19 +9836,19 @@ moves = ["psybeam", "reflect", "recover", "future-sight"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [[psychic-johan.party]]
-pokemon_id = "mr-mime"
-level = 31
-ability = "soundproof"
-nature = "naive"
-moves = ["reflect", "magical-leaf", "encore", "psybeam"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[psychic-johan.party]]
 pokemon_id = "slowpoke"
 level = 31
 ability = "oblivious"
 nature = "hasty"
 moves = ["water-gun", "confusion", "disable", "headbutt"]
+ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
+
+[[psychic-johan.party]]
+pokemon_id = "mr-mime"
+level = 31
+ability = "soundproof"
+nature = "naive"
+moves = ["reflect", "magical-leaf", "encore", "psybeam"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
 [[psychic-johan.party]]
@@ -10364,7 +10437,8 @@ moves = ["self-destruct", "rollout", "rock-blast", "earthquake"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [saillor-leonard]
-name = "Saillor Leonard"
+name = "Leonard"
+trainer_class = "Sailor"
 
 [[saillor-leonard.party]]
 pokemon_id = "shellder"
@@ -10827,6 +10901,14 @@ moves = ["spark", "sonic-boom", "screech", "tackle"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[scientist-taylor.party]]
+pokemon_id = "koffing"
+level = 25
+ability = "levitate"
+nature = "hardy"
+moves = ["smokescreen", "sludge", "smog", "tackle"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[scientist-taylor.party]]
 pokemon_id = "magneton"
 level = 25
 ability = "magnet-pull"
@@ -10892,6 +10974,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [sis-and-bro-ava-and-geb-six-island-outcast-island]
 name = "Sis And Bro Ava and Geb (Six Island Outcast Island)"
+battle_format = "doubles"
 
 [[sis-and-bro-ava-and-geb-six-island-outcast-island.party]]
 pokemon_id = "poliwhirl"
@@ -10911,6 +10994,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [sis-and-bro-lia-luc]
 name = "Sis and Bro Lia & Luc"
+battle_format = "doubles"
 
 [[sis-and-bro-lia-luc.party]]
 pokemon_id = "goldeen"
@@ -10930,6 +11014,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [sis-and-bro-lil-ian]
 name = "Sis and Bro Lil & Ian"
+battle_format = "doubles"
 
 [[sis-and-bro-lil-ian.party]]
 pokemon_id = "seadra"
@@ -10949,6 +11034,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [sis-and-bro-lil-ian-2-route-21-north]
 name = "Sis And Bro Lil & Ian 2 (Route 21 North)"
+battle_format = "doubles"
 
 [[sis-and-bro-lil-ian-2-route-21-north.party]]
 pokemon_id = "seadra"
@@ -10968,6 +11054,7 @@ ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 
 [sis-and-bro-lil-ian-3-route-21-north]
 name = "Sis And Bro Lil & Ian 3 (Route 21 North)"
+battle_format = "doubles"
 
 [[sis-and-bro-lil-ian-3-route-21-north.party]]
 pokemon_id = "seadra"
@@ -12506,6 +12593,7 @@ ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 [twins-eli-and-anne-2-route-8]
 name = "Eli and Anne 2 (Route 8)"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-eli-and-anne-2-route-8.party]]
 pokemon_id = "clefairy"
@@ -12526,6 +12614,7 @@ ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 [twins-eli-anne]
 name = "Eli & Anne"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-eli-anne.party]]
 pokemon_id = "clefairy"
@@ -12546,6 +12635,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-joy-meg]
 name = "Joy & Meg"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-joy-meg.party]]
 pokemon_id = "clefairy"
@@ -12566,6 +12656,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-joy-meg-2-three-island-bond-bridge]
 name = "Joy & Meg 2 (Three Island Bond Bridge)"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-joy-meg-2-three-island-bond-bridge.party]]
 pokemon_id = "clefairy"
@@ -12586,6 +12677,7 @@ ivs = { hp = 9, attack = 9, defense = 9, sp_atk = 9, sp_def = 9, speed = 9 }
 [twins-kiri-jan]
 name = "Kiri & Jan"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-kiri-jan.party]]
 pokemon_id = "charmander"
@@ -12606,6 +12698,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [twins-miu-mia-six-island-water-path]
 name = "Miu & Mia (Six Island Water Path)"
 trainer_class = "Twins"
+battle_format = "doubles"
 
 [[twins-miu-mia-six-island-water-path.party]]
 pokemon_id = "pikachu"
@@ -12626,6 +12719,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [young-couple-eve-and-jon-seven-island-sevault-canyon-entrance]
 name = "Eve and Jon (Seven Island Sevault Canyon Entrance)"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-eve-and-jon-seven-island-sevault-canyon-entrance.party]]
 pokemon_id = "golduck"
@@ -12644,8 +12738,9 @@ moves = ["screech", "psych-up", "fury-swipes", "hydro-pump"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [young-couple-gia-and-ges]
-name = "Gia and Ges"
+name = "Gia & Jes"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-gia-and-ges.party]]
 pokemon_id = "nidoran-m"
@@ -12666,6 +12761,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [young-couple-gia-and-jes-2-route-12]
 name = "Gia and Jes 2 (Route 12)"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-gia-and-jes-2-route-12.party]]
 pokemon_id = "nidorina"
@@ -12686,6 +12782,7 @@ ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 [young-couple-gia-and-jes-3-route-12]
 name = "Gia and Jes 3 (Route 12)"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-gia-and-jes-3-route-12.party]]
 pokemon_id = "nidoking"
@@ -12706,6 +12803,7 @@ ivs = { hp = 14, attack = 14, defense = 14, sp_atk = 14, sp_def = 14, speed = 14
 [young-couple-lea-jed]
 name = "Lea & Jed"
 trainer_class = "Young Couple"
+battle_format = "doubles"
 
 [[young-couple-lea-jed.party]]
 pokemon_id = "rapidash"
@@ -12762,6 +12860,24 @@ ability = "intimidate"
 nature = "serious"
 moves = ["wrap", "leer", "poison-sting", "bite"]
 ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
+
+[youngster-ben-3-route-3]
+name = "Ben 3 (Route 3)"
+trainer_class = "Youngster"
+
+[[youngster-ben-3-route-3.party]]
+pokemon_id = "raticate"
+level = 28
+ability = "run-away"
+moves = ["tail-whip", "quick-attack", "hyper-fang", "scary-face"]
+ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
+
+[[youngster-ben-3-route-3.party]]
+pokemon_id = "ekans"
+level = 28
+ability = "intimidate"
+moves = ["poison-sting", "bite", "glare", "screech"]
+ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
 
 [youngster-ben-4-route-3]
 name = "Ben 4 (Route 3)"

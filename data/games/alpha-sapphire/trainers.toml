@@ -1,6 +1,7 @@
 [a-grunt-1-aqua-hideout]
 name = "Grunt 1 (Aqua Hideout)"
 trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
 
 [[a-grunt-1-aqua-hideout.party]]
 pokemon_id = "mightyena"
@@ -81,6 +82,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [a-grunt-2-aqua-hideout]
 name = "Grunt 2 (Aqua Hideout)"
 trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
 
 [[a-grunt-2-aqua-hideout.party]]
 pokemon_id = "carvanha"
@@ -172,7 +174,41 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [a-grunt-3-aqua-hideout]
 name = "Grunt 3 (Aqua Hideout)"
-trainer_class = "Aqua Grunt"
+trainer_class = "Team Aqua Grunts"
+location_id = "team-aqua-hideout"
+notes = "Submarine room — Horde Trainer Battle"
+
+[[a-grunt-3-aqua-hideout.party]]
+pokemon_id = "poochyena"
+level = 18
+ability = "quick-feet"
+nature = "gentle"
+moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-3-aqua-hideout.party]]
+pokemon_id = "poochyena"
+level = 18
+ability = "quick-feet"
+nature = "gentle"
+moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-3-aqua-hideout.party]]
+pokemon_id = "poochyena"
+level = 18
+ability = "quick-feet"
+nature = "gentle"
+moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[a-grunt-3-aqua-hideout.party]]
+pokemon_id = "poochyena"
+level = 18
+ability = "quick-feet"
+nature = "gentle"
+moves = ["sand-attack", "bite", "odor-sleuth", "roar"]
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[a-grunt-3-aqua-hideout.party]]
 pokemon_id = "poochyena"
@@ -223,7 +259,7 @@ moves = ["disable", "mud-bomb", "sludge", "minimize"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [ace-trainer-burke]
-name = "Burke"
+name = "Berke"
 trainer_class = "Ace Trainer"
 
 [[ace-trainer-burke.party]]
@@ -490,6 +526,7 @@ trainer_class = "Poké Fan"
 pokemon_id = "plusle"
 level = 15
 ability = "plus"
+held_item = "oran-berry"
 nature = "quiet"
 moves = ["helping-hand", "spark", "encore", "bestow"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
@@ -498,6 +535,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 pokemon_id = "minun"
 level = 15
 ability = "minus"
+held_item = "oran-berry"
 nature = "naive"
 moves = ["helping-hand", "spark", "encore", "switcheroo"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
@@ -525,99 +563,6 @@ ability = "rock-head"
 nature = "modest"
 moves = ["tackle", "rock-throw"]
 ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
-
-[shelly-1-meteor-falls-double]
-name = "Shelly (Meteor Falls, Double)"
-trainer_class = "Aqua Admin"
-
-[[shelly-1-meteor-falls-double.party]]
-pokemon_id = "grimer"
-level = 23
-ability = "stench"
-nature = "hardy"
-moves = ["disable", "mud-bomb", "sludge", "minimize"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[shelly-1-meteor-falls-double.party]]
-pokemon_id = "mightyena"
-level = 23
-ability = "intimidate"
-nature = "adamant"
-moves = ["odor-sleuth", "roar", "snarl", "swagger"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[shelly-1-meteor-falls-double.party]]
-pokemon_id = "carvanha"
-level = 23
-ability = "rough-skin"
-nature = "hardy"
-moves = ["aqua-jet", "assurance", "screech", "swagger"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[shelly-2-mt-chimney]
-name = "Shelly (Mt Chimney)"
-trainer_class = "Aqua Admin"
-
-[[shelly-2-mt-chimney.party]]
-pokemon_id = "grimer"
-level = 24
-ability = "stench"
-nature = "bashful"
-moves = ["disable", "mud-bomb", "sludge", "minimize"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[shelly-2-mt-chimney.party]]
-pokemon_id = "carvanha"
-level = 24
-ability = "rough-skin"
-nature = "mild"
-moves = ["aqua-jet", "assurance", "screech", "swagger"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[wally-2-vr]
-name = "Wally (VR)"
-trainer_class = "Pokémon Trainer"
-
-[[wally-2-vr.party]]
-pokemon_id = "altaria"
-level = 46
-ability = "natural-cure"
-nature = "brave"
-moves = ["aerial-ace", "safeguard", "dragon-pulse", "cotton-guard"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[wally-2-vr.party]]
-pokemon_id = "roselia"
-level = 46
-ability = "poison-point"
-nature = "hasty"
-moves = ["synthesis", "leech-seed", "petal-blizzard", "toxic"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[wally-2-vr.party]]
-pokemon_id = "magneton"
-level = 46
-ability = "sturdy"
-nature = "naive"
-moves = ["screech", "discharge", "tri-attack", "flash-cannon"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[wally-2-vr.party]]
-pokemon_id = "delcatty"
-level = 46
-ability = "cute-charm"
-nature = "calm"
-moves = ["sing", "disarming-voice", "charm", "feint-attack"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[wally-2-vr.party]]
-pokemon_id = "gallade"
-level = 48
-ability = "steadfast"
-held_item = "galladite"
-nature = "gentle"
-moves = ["psycho-cut", "close-combat", "slash", "swords-dance"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [youngster-ben]
 name = "Ben"
@@ -662,3 +607,4018 @@ ability = "lightning-rod"
 nature = "gentle"
 moves = ["quick-attack", "spark", "odor-sleuth", "thunder-fang"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+# --- hoenn-route-102 ---
+
+[bug-catcher-rick]
+name = "Rick"
+trainer_class = "Bug Catcher"
+location_id = "hoenn-route-102"
+
+[[bug-catcher-rick.party]]
+pokemon_id = "wurmple"
+level = 4
+
+[youngster-allen]
+name = "Allen"
+trainer_class = "Youngster"
+location_id = "hoenn-route-102"
+
+[[youngster-allen.party]]
+pokemon_id = "poochyena"
+level = 4
+
+[[youngster-allen.party]]
+pokemon_id = "taillow"
+level = 2
+
+[lass-tiana]
+name = "Tiana"
+trainer_class = "Lass"
+location_id = "hoenn-route-102"
+
+[[lass-tiana.party]]
+pokemon_id = "zigzagoon"
+level = 5
+
+# --- hoenn-route-103 ---
+
+[aroma-lady-daisy]
+name = "Daisy"
+trainer_class = "Aroma Lady"
+location_id = "hoenn-route-103"
+notes = "Eastern side"
+
+[[aroma-lady-daisy.party]]
+pokemon_id = "roselia"
+level = 17
+
+[twins-amy-and-liv-double]
+name = "Amy & Liv"
+trainer_class = "Twins"
+location_id = "hoenn-route-103"
+battle_format = "doubles"
+notes = "Eastern side"
+
+[[twins-amy-and-liv-double.party]]
+pokemon_id = "plusle"
+level = 16
+
+[[twins-amy-and-liv-double.party]]
+pokemon_id = "minun"
+level = 16
+
+[poke-fan-miguel]
+name = "Miguel"
+trainer_class = "Poké Fan"
+location_id = "hoenn-route-103"
+notes = "Eastern side"
+
+[[poke-fan-miguel.party]]
+pokemon_id = "skitty"
+level = 17
+held_item = "oran-berry"
+
+[fisherman-andrew]
+name = "Andrew"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-103"
+notes = "Eastern side"
+
+[[fisherman-andrew.party]]
+pokemon_id = "magikarp"
+level = 14
+
+[[fisherman-andrew.party]]
+pokemon_id = "magikarp"
+level = 16
+
+# --- hoenn-route-104 ---
+
+[youngster-billy]
+name = "Billy"
+trainer_class = "Youngster"
+location_id = "hoenn-route-104"
+notes = "South section"
+
+[[youngster-billy.party]]
+pokemon_id = "seedot"
+level = 4
+
+[[youngster-billy.party]]
+pokemon_id = "taillow"
+level = 6
+
+[rich-boy-winston]
+name = "Winston"
+trainer_class = "Rich Boy"
+location_id = "hoenn-route-104"
+notes = "South section"
+
+[[rich-boy-winston.party]]
+pokemon_id = "zigzagoon"
+level = 8
+
+[lady-cindy]
+name = "Cindy"
+trainer_class = "Lady"
+location_id = "hoenn-route-104"
+notes = "North section"
+
+[[lady-cindy.party]]
+pokemon_id = "zigzagoon"
+level = 10
+
+[lass-haley]
+name = "Haley"
+trainer_class = "Lass"
+location_id = "hoenn-route-104"
+notes = "North section"
+
+[[lass-haley.party]]
+pokemon_id = "lotad"
+level = 6
+
+[[lass-haley.party]]
+pokemon_id = "shroomish"
+level = 8
+
+[twins-gina-and-mia-double]
+name = "Gina & Mia"
+trainer_class = "Twins"
+location_id = "hoenn-route-104"
+battle_format = "doubles"
+notes = "North section"
+
+[[twins-gina-and-mia-double.party]]
+pokemon_id = "lotad"
+level = 9
+
+[[twins-gina-and-mia-double.party]]
+pokemon_id = "seedot"
+level = 9
+
+[fisherman-ivan]
+name = "Ivan"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-104"
+notes = "North section"
+
+[[fisherman-ivan.party]]
+pokemon_id = "magikarp"
+level = 7
+
+[[fisherman-ivan.party]]
+pokemon_id = "magikarp"
+level = 7
+
+[[fisherman-ivan.party]]
+pokemon_id = "magikarp"
+level = 7
+
+# --- petalburg-woods ---
+
+[bug-catcher-lyle]
+name = "Lyle"
+trainer_class = "Bug Catcher"
+location_id = "petalburg-woods"
+
+[[bug-catcher-lyle.party]]
+pokemon_id = "wurmple"
+level = 5
+
+[[bug-catcher-lyle.party]]
+pokemon_id = "wurmple"
+level = 5
+
+[[bug-catcher-lyle.party]]
+pokemon_id = "wurmple"
+level = 5
+
+[bug-catcher-james]
+name = "James"
+trainer_class = "Bug Catcher"
+location_id = "petalburg-woods"
+
+[[bug-catcher-james.party]]
+pokemon_id = "nincada"
+level = 8
+
+# --- rustboro-gym ---
+
+[youngster-josh]
+name = "Josh"
+trainer_class = "Youngster"
+location_id = "rustboro-gym"
+
+[[youngster-josh.party]]
+pokemon_id = "geodude"
+level = 7
+
+[[youngster-josh.party]]
+pokemon_id = "geodude"
+level = 9
+
+[youngster-tommy]
+name = "Tommy"
+trainer_class = "Youngster"
+location_id = "rustboro-gym"
+
+[[youngster-tommy.party]]
+pokemon_id = "geodude"
+level = 10
+
+# --- hoenn-route-116 ---
+
+[youngster-joey]
+name = "Joey"
+trainer_class = "Youngster"
+location_id = "hoenn-route-116"
+
+[[youngster-joey.party]]
+pokemon_id = "zigzagoon"
+level = 7
+
+[[youngster-joey.party]]
+pokemon_id = "machop"
+level = 9
+
+[bug-catcher-jose]
+name = "Jose"
+trainer_class = "Bug Catcher"
+location_id = "hoenn-route-116"
+
+[[bug-catcher-jose.party]]
+pokemon_id = "wurmple"
+level = 7
+
+[[bug-catcher-jose.party]]
+pokemon_id = "silcoon"
+level = 7
+
+[[bug-catcher-jose.party]]
+pokemon_id = "nincada"
+level = 7
+
+[lass-janice]
+name = "Janice"
+trainer_class = "Lass"
+location_id = "hoenn-route-116"
+
+[[lass-janice.party]]
+pokemon_id = "marill"
+level = 10
+
+[schoolkid-jerry]
+name = "Jerry"
+trainer_class = "Schoolkid"
+location_id = "hoenn-route-116"
+notes = "Requires Cut"
+
+[[schoolkid-jerry.party]]
+pokemon_id = "ralts"
+level = 10
+
+[schoolkid-karen]
+name = "Karen"
+trainer_class = "Schoolkid"
+location_id = "hoenn-route-116"
+notes = "Requires Cut"
+
+[[schoolkid-karen.party]]
+pokemon_id = "shroomish"
+level = 8
+
+[[schoolkid-karen.party]]
+pokemon_id = "whismur"
+level = 8
+
+# --- rusturf-tunnel ---
+
+[hiker-mike]
+name = "Mike"
+trainer_class = "Hiker"
+location_id = "rusturf-tunnel"
+notes = "Verdanturf Town side"
+
+[[hiker-mike.party]]
+pokemon_id = "geodude"
+level = 16
+
+[[hiker-mike.party]]
+pokemon_id = "machop"
+level = 16
+
+# --- granite-cave ---
+
+[ruin-maniac-omari]
+name = "Omari"
+trainer_class = "Ruin Maniac"
+location_id = "granite-cave"
+notes = "Requires Mach Bike"
+
+[[ruin-maniac-omari.party]]
+pokemon_id = "sandshrew"
+level = 15
+
+[hiker-davian]
+name = "Davian"
+trainer_class = "Hiker"
+location_id = "granite-cave"
+notes = "Requires Mach Bike"
+
+[[hiker-davian.party]]
+pokemon_id = "geodude"
+level = 15
+
+# --- hoenn-route-109 ---
+
+[sailor-huey]
+name = "Huey"
+trainer_class = "Sailor"
+location_id = "hoenn-route-109"
+
+[[sailor-huey.party]]
+pokemon_id = "machop"
+level = 15
+
+[sailor-edmond]
+name = "Edmond"
+trainer_class = "Sailor"
+location_id = "hoenn-route-109"
+
+[[sailor-edmond.party]]
+pokemon_id = "wingull"
+level = 12
+
+[[sailor-edmond.party]]
+pokemon_id = "machop"
+level = 14
+
+[tuber-ricky]
+name = "Ricky"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+
+[[tuber-ricky.party]]
+pokemon_id = "zigzagoon"
+level = 14
+
+[tuber-lola]
+name = "Lola"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+
+[[tuber-lola.party]]
+pokemon_id = "azurill"
+level = 14
+
+[tuber-simon]
+name = "Simon"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+notes = "Seashore House"
+
+[[tuber-simon.party]]
+pokemon_id = "azurill"
+level = 14
+
+[delinquent-destinee]
+name = "Destinee"
+trainer_class = "Delinquent"
+location_id = "hoenn-route-109"
+notes = "Seashore House"
+
+[[delinquent-destinee.party]]
+pokemon_id = "sableye"
+level = 15
+
+[street-thug-blair]
+name = "Blair"
+trainer_class = "Street Thug"
+location_id = "hoenn-route-109"
+notes = "Seashore House"
+
+[[street-thug-blair.party]]
+pokemon_id = "poochyena"
+level = 12
+
+[[street-thug-blair.party]]
+pokemon_id = "carvanha"
+level = 14
+
+[beauty-johanna]
+name = "Johanna"
+trainer_class = "Beauty"
+location_id = "hoenn-route-109"
+notes = "Seashore House"
+
+[[beauty-johanna.party]]
+pokemon_id = "goldeen"
+level = 15
+
+[sailor-dwayne]
+name = "Dwayne"
+trainer_class = "Sailor"
+location_id = "hoenn-route-109"
+notes = "Seashore House"
+
+[[sailor-dwayne.party]]
+pokemon_id = "tentacool"
+level = 13
+
+[[sailor-dwayne.party]]
+pokemon_id = "machop"
+level = 13
+
+[tuber-gwen]
+name = "Gwen"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[tuber-gwen.party]]
+pokemon_id = "azumarill"
+level = 26
+
+[tuber-carmen]
+name = "Carmen"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[tuber-carmen.party]]
+pokemon_id = "azumarill"
+level = 26
+
+[ace-trainer-portia]
+name = "Portia"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[ace-trainer-portia.party]]
+pokemon_id = "kecleon"
+level = 26
+
+[[ace-trainer-portia.party]]
+pokemon_id = "magcargo"
+level = 28
+
+[swimmer-alice]
+name = "Alice"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[swimmer-alice.party]]
+pokemon_id = "goldeen"
+level = 25
+
+[[swimmer-alice.party]]
+pokemon_id = "wailmer"
+level = 25
+
+[swimmer-david]
+name = "David"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[swimmer-david.party]]
+pokemon_id = "corphish"
+level = 26
+
+[[swimmer-david.party]]
+pokemon_id = "carvanha"
+level = 26
+
+[young-couple-mel-and-paul-double]
+name = "Mel & Paul"
+trainer_class = "Young Couple"
+location_id = "hoenn-route-109"
+battle_format = "doubles"
+notes = "Requires Surf"
+
+[[young-couple-mel-and-paul-double.party]]
+pokemon_id = "beautifly"
+level = 27
+
+[[young-couple-mel-and-paul-double.party]]
+pokemon_id = "dustox"
+level = 27
+
+[fisherman-carter]
+name = "Carter"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-109"
+notes = "Requires Surf"
+
+[[fisherman-carter.party]]
+pokemon_id = "tentacool"
+level = 27
+
+# --- hoenn-route-110 ---
+
+[youngster-timmy]
+name = "Timmy"
+trainer_class = "Youngster"
+location_id = "hoenn-route-110"
+
+[[youngster-timmy.party]]
+pokemon_id = "poochyena"
+level = 12
+
+[[youngster-timmy.party]]
+pokemon_id = "aron"
+level = 13
+
+[[youngster-timmy.party]]
+pokemon_id = "electrike"
+level = 14
+
+[collector-edwin]
+name = "Edwin"
+trainer_class = "Collector"
+location_id = "hoenn-route-110"
+
+[[collector-edwin.party]]
+pokemon_id = "lombre"
+level = 15
+
+[[collector-edwin.party]]
+pokemon_id = "nuzleaf"
+level = 15
+
+[psychic-edward]
+name = "Edward"
+trainer_class = "Psychic"
+location_id = "hoenn-route-110"
+
+[[psychic-edward.party]]
+pokemon_id = "abra"
+level = 17
+
+[fisherman-dale]
+name = "Dale"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-110"
+
+[[fisherman-dale.party]]
+pokemon_id = "tentacool"
+level = 14
+
+[[fisherman-dale.party]]
+pokemon_id = "wailmer"
+level = 16
+
+[beauty-melissa]
+name = "Melissa"
+trainer_class = "Beauty"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[beauty-melissa.party]]
+pokemon_id = "goldeen"
+level = 17
+
+[triathlete-sloan]
+name = "Sloan"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[triathlete-sloan.party]]
+pokemon_id = "plusle"
+level = 17
+
+[triathlete-jacob]
+name = "Jacob"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[triathlete-jacob.party]]
+pokemon_id = "voltorb"
+level = 14
+
+[[triathlete-jacob.party]]
+pokemon_id = "magnemite"
+level = 16
+
+[triathlete-anthony]
+name = "Anthony"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[triathlete-anthony.party]]
+pokemon_id = "magnemite"
+level = 17
+
+[triathlete-benjamin]
+name = "Benjamin"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[triathlete-benjamin.party]]
+pokemon_id = "voltorb"
+level = 17
+
+[triathlete-dolph]
+name = "Dolph"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-110"
+notes = "Seaside Cycling Road"
+
+[[triathlete-dolph.party]]
+pokemon_id = "minun"
+level = 17
+
+# --- mauville-gym ---
+
+[battle-girl-vivian]
+name = "Vivian"
+trainer_class = "Battle Girl"
+location_id = "mauville-gym"
+notes = "2F"
+
+[[battle-girl-vivian.party]]
+pokemon_id = "meditite"
+level = 19
+
+# --- hoenn-route-117 ---
+
+[teammates-anna-and-meg-double]
+name = "Anna & Meg"
+trainer_class = "Teammates"
+location_id = "hoenn-route-117"
+battle_format = "doubles"
+
+[[teammates-anna-and-meg-double.party]]
+pokemon_id = "zigzagoon"
+level = 17
+
+[[teammates-anna-and-meg-double.party]]
+pokemon_id = "makuhita"
+level = 18
+
+[triathlete-dylan]
+name = "Dylan"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-117"
+
+[[triathlete-dylan.party]]
+pokemon_id = "doduo"
+level = 18
+
+[pokemon-breeder-lydia]
+name = "Lydia"
+trainer_class = "Pokémon Breeder"
+location_id = "hoenn-route-117"
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "wingull"
+level = 17
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "shroomish"
+level = 17
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "azurill"
+level = 17
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "goldeen"
+level = 17
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "budew"
+level = 17
+
+[[pokemon-breeder-lydia.party]]
+pokemon_id = "skitty"
+level = 17
+
+[bug-maniac-derek]
+name = "Derek"
+trainer_class = "Bug Maniac"
+location_id = "hoenn-route-117"
+
+[[bug-maniac-derek.party]]
+pokemon_id = "nincada"
+level = 15
+
+[[bug-maniac-derek.party]]
+pokemon_id = "dustox"
+level = 15
+
+[[bug-maniac-derek.party]]
+pokemon_id = "beautifly"
+level = 15
+
+[pokemon-breeder-isaac]
+name = "Isaac"
+trainer_class = "Pokémon Breeder"
+location_id = "hoenn-route-117"
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "whismur"
+level = 17
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "zigzagoon"
+level = 17
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "aron"
+level = 17
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "poochyena"
+level = 17
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "taillow"
+level = 17
+
+[[pokemon-breeder-isaac.party]]
+pokemon_id = "makuhita"
+level = 17
+
+# --- hoenn-route-111 ---
+
+[interviewers-gabby-and-ty-double]
+name = "Gabby & Ty"
+trainer_class = "Interviewers"
+location_id = "hoenn-route-111"
+battle_format = "doubles"
+notes = "North of the breakable boulders"
+
+[[interviewers-gabby-and-ty-double.party]]
+pokemon_id = "magnemite"
+level = 20
+
+[[interviewers-gabby-and-ty-double.party]]
+pokemon_id = "whismur"
+level = 20
+
+[picnicker-irene]
+name = "Irene"
+trainer_class = "Picnicker"
+location_id = "hoenn-route-111"
+notes = "North of the breakable boulders"
+
+[[picnicker-irene.party]]
+pokemon_id = "plusle"
+level = 16
+
+[[picnicker-irene.party]]
+pokemon_id = "illumise"
+level = 18
+
+[camper-travis]
+name = "Travis"
+trainer_class = "Camper"
+location_id = "hoenn-route-111"
+notes = "North of the breakable boulders"
+
+[[camper-travis.party]]
+pokemon_id = "sandshrew"
+level = 19
+
+[backpacker-emory]
+name = "Emory"
+trainer_class = "Backpacker"
+location_id = "hoenn-route-111"
+notes = "North of the breakable boulders"
+
+[[backpacker-emory.party]]
+pokemon_id = "taillow"
+level = 21
+
+[fairy-tale-girl-cece]
+name = "Cece"
+trainer_class = "Fairy Tale Girl"
+location_id = "hoenn-route-111"
+notes = "Northern end"
+
+[[fairy-tale-girl-cece.party]]
+pokemon_id = "spoink"
+level = 19
+
+[[fairy-tale-girl-cece.party]]
+pokemon_id = "mawile"
+level = 19
+
+[backpacker-deon]
+name = "Deon"
+trainer_class = "Backpacker"
+location_id = "hoenn-route-111"
+notes = "Northern end — Requires Mach Bike"
+
+[[backpacker-deon.party]]
+pokemon_id = "linoone"
+level = 21
+
+[ace-trainer-brooke]
+name = "Brooke"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-111"
+notes = "Northern end"
+
+[[ace-trainer-brooke.party]]
+pokemon_id = "wingull"
+level = 20
+
+[[ace-trainer-brooke.party]]
+pokemon_id = "numel"
+level = 20
+
+[[ace-trainer-brooke.party]]
+pokemon_id = "roselia"
+level = 20
+
+[camper-cliff]
+name = "Cliff"
+trainer_class = "Camper"
+location_id = "hoenn-route-111"
+notes = "Requires Go-Goggles"
+
+[[camper-cliff.party]]
+pokemon_id = "sandslash"
+level = 26
+
+[picnicker-heidi]
+name = "Heidi"
+trainer_class = "Picnicker"
+location_id = "hoenn-route-111"
+notes = "Requires Go-Goggles"
+
+[[picnicker-heidi.party]]
+pokemon_id = "sandslash"
+level = 26
+
+[camper-drew]
+name = "Drew"
+trainer_class = "Camper"
+location_id = "hoenn-route-111"
+notes = "Requires Go-Goggles"
+
+[[camper-drew.party]]
+pokemon_id = "graveler"
+level = 26
+
+[ruin-maniac-dusty]
+name = "Dusty"
+trainer_class = "Ruin Maniac"
+location_id = "hoenn-route-111"
+notes = "Requires Go-Goggles"
+
+[[ruin-maniac-dusty.party]]
+pokemon_id = "baltoy"
+level = 24
+
+[[ruin-maniac-dusty.party]]
+pokemon_id = "sandslash"
+level = 26
+
+[picnicker-becky]
+name = "Becky"
+trainer_class = "Picnicker"
+location_id = "hoenn-route-111"
+notes = "Requires Go-Goggles"
+
+[[picnicker-becky.party]]
+pokemon_id = "cacnea"
+level = 26
+
+[black-belt-daisuke]
+name = "Daisuke"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-111"
+notes = "Requires Mach Bike"
+
+[[black-belt-daisuke.party]]
+pokemon_id = "machoke"
+level = 28
+
+[winstrate-victor]
+name = "Victor"
+trainer_class = "The Winstrates'"
+location_id = "hoenn-route-111"
+notes = "Winstrate House"
+
+[[winstrate-victor.party]]
+pokemon_id = "taillow"
+level = 17
+held_item = "oran-berry"
+
+[[winstrate-victor.party]]
+pokemon_id = "zigzagoon"
+level = 19
+held_item = "oran-berry"
+
+[winstrate-victoria]
+name = "Victoria"
+trainer_class = "The Winstrates'"
+location_id = "hoenn-route-111"
+notes = "Winstrate House"
+
+[[winstrate-victoria.party]]
+pokemon_id = "roselia"
+level = 20
+held_item = "oran-berry"
+
+[winstrate-vivi]
+name = "Vivi"
+trainer_class = "The Winstrates'"
+location_id = "hoenn-route-111"
+notes = "Winstrate House"
+
+[[winstrate-vivi.party]]
+pokemon_id = "goldeen"
+level = 16
+
+[[winstrate-vivi.party]]
+pokemon_id = "shroomish"
+level = 16
+
+[[winstrate-vivi.party]]
+pokemon_id = "numel"
+level = 16
+
+[winstrate-vicky]
+name = "Vicky"
+trainer_class = "The Winstrates'"
+location_id = "hoenn-route-111"
+notes = "Winstrate House"
+
+[[winstrate-vicky.party]]
+pokemon_id = "meditite"
+level = 22
+
+# --- hoenn-route-112 ---
+
+[camper-larry]
+name = "Larry"
+trainer_class = "Camper"
+location_id = "hoenn-route-112"
+notes = "South section"
+
+[[camper-larry.party]]
+pokemon_id = "taillow"
+level = 16
+
+[[camper-larry.party]]
+pokemon_id = "zubat"
+level = 18
+
+[picnicker-carol]
+name = "Carol"
+trainer_class = "Picnicker"
+location_id = "hoenn-route-112"
+notes = "South section"
+
+[[picnicker-carol.party]]
+pokemon_id = "gulpin"
+level = 19
+
+[hiker-trent]
+name = "Trent"
+trainer_class = "Hiker"
+location_id = "hoenn-route-112"
+notes = "South section"
+
+[[hiker-trent.party]]
+pokemon_id = "geodude"
+level = 17
+
+[[hiker-trent.party]]
+pokemon_id = "geodude"
+level = 17
+
+[[hiker-trent.party]]
+pokemon_id = "geodude"
+level = 17
+
+[hiker-brice]
+name = "Brice"
+trainer_class = "Hiker"
+location_id = "hoenn-route-112"
+notes = "South section"
+
+[[hiker-brice.party]]
+pokemon_id = "numel"
+level = 18
+
+[[hiker-brice.party]]
+pokemon_id = "machop"
+level = 18
+
+[street-thug-jaylin]
+name = "Jaylin"
+trainer_class = "Street Thug"
+location_id = "hoenn-route-112"
+notes = "North section"
+
+[[street-thug-jaylin.party]]
+pokemon_id = "mightyena"
+level = 21
+
+# --- hoenn-route-113 ---
+
+[fairy-tale-girl-franny]
+name = "Franny"
+trainer_class = "Fairy Tale Girl"
+location_id = "hoenn-route-113"
+
+[[fairy-tale-girl-franny.party]]
+pokemon_id = "kirlia"
+level = 22
+
+[ninja-boy-lao]
+name = "Lao"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-113"
+
+[[ninja-boy-lao.party]]
+pokemon_id = "koffing"
+level = 16
+
+[[ninja-boy-lao.party]]
+pokemon_id = "koffing"
+level = 17
+
+[[ninja-boy-lao.party]]
+pokemon_id = "koffing"
+level = 18
+
+[parasol-lady-madeline]
+name = "Madeline"
+trainer_class = "Parasol Lady"
+location_id = "hoenn-route-113"
+
+[[parasol-lady-madeline.party]]
+pokemon_id = "numel"
+level = 22
+
+[youngster-dillion]
+name = "Dillion"
+trainer_class = "Youngster"
+location_id = "hoenn-route-113"
+
+[[youngster-dillion.party]]
+pokemon_id = "aron"
+level = 21
+
+[ninja-boy-lung]
+name = "Lung"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-113"
+
+[[ninja-boy-lung.party]]
+pokemon_id = "nincada"
+level = 18
+
+[[ninja-boy-lung.party]]
+pokemon_id = "ninjask"
+level = 20
+
+# --- hoenn-route-114 ---
+
+[fisherman-claude]
+name = "Claude"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-114"
+
+[[fisherman-claude.party]]
+pokemon_id = "corphish"
+level = 21
+
+[[fisherman-claude.party]]
+pokemon_id = "wailmer"
+level = 21
+
+[fisherman-nolan]
+name = "Nolan"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-114"
+
+[[fisherman-nolan.party]]
+pokemon_id = "gyarados"
+level = 23
+
+[teammates-tyra-and-ivy-double]
+name = "Tyra & Ivy"
+trainer_class = "Teammates"
+location_id = "hoenn-route-114"
+battle_format = "doubles"
+
+[[teammates-tyra-and-ivy-double.party]]
+pokemon_id = "roselia"
+level = 21
+
+[[teammates-tyra-and-ivy-double.party]]
+pokemon_id = "azumarill"
+level = 23
+
+[camper-shane]
+name = "Shane"
+trainer_class = "Camper"
+location_id = "hoenn-route-114"
+
+[[camper-shane.party]]
+pokemon_id = "minun"
+level = 20
+
+[[camper-shane.party]]
+pokemon_id = "volbeat"
+level = 20
+
+[kindler-bernie]
+name = "Bernie"
+trainer_class = "Kindler"
+location_id = "hoenn-route-114"
+
+[[kindler-bernie.party]]
+pokemon_id = "slugma"
+level = 20
+
+[[kindler-bernie.party]]
+pokemon_id = "wingull"
+level = 22
+
+[hiker-lucas]
+name = "Lucas"
+trainer_class = "Hiker"
+location_id = "hoenn-route-114"
+
+[[hiker-lucas.party]]
+pokemon_id = "geodude"
+level = 22
+
+[[hiker-lucas.party]]
+pokemon_id = "geodude"
+level = 20
+
+[hiker-lenny]
+name = "Lenny"
+trainer_class = "Hiker"
+location_id = "hoenn-route-114"
+
+[[hiker-lenny.party]]
+pokemon_id = "machop"
+level = 23
+
+# --- meteor-falls ---
+
+[dragon-tamer-nicolas]
+name = "Nicolas"
+trainer_class = "Dragon Tamer"
+location_id = "meteor-falls"
+notes = "1F 2R"
+
+[[dragon-tamer-nicolas.party]]
+pokemon_id = "flygon"
+level = 47
+
+[old-couple-john-and-jay-double]
+name = "John & Jay"
+trainer_class = "Old Couple"
+location_id = "meteor-falls"
+battle_format = "doubles"
+notes = "1F 2R"
+
+[[old-couple-john-and-jay-double.party]]
+pokemon_id = "medicham"
+level = 47
+
+[[old-couple-john-and-jay-double.party]]
+pokemon_id = "hariyama"
+level = 47
+
+[battle-girl-tess]
+name = "Tess"
+trainer_class = "Battle Girl"
+location_id = "meteor-falls"
+notes = "B1F"
+
+[[battle-girl-tess.party]]
+pokemon_id = "mienshao"
+level = 46
+
+[dragon-tamer-dray]
+name = "Dray"
+trainer_class = "Dragon Tamer"
+location_id = "meteor-falls"
+notes = "B1F"
+
+[[dragon-tamer-dray.party]]
+pokemon_id = "altaria"
+level = 47
+
+# --- jagged-pass ---
+
+[expert-shelby]
+name = "Shelby"
+trainer_class = "Expert"
+location_id = "jagged-pass"
+
+[[expert-shelby.party]]
+pokemon_id = "meditite"
+level = 24
+
+[[expert-shelby.party]]
+pokemon_id = "hariyama"
+level = 26
+
+[hiker-eric]
+name = "Eric"
+trainer_class = "Hiker"
+location_id = "jagged-pass"
+
+[[hiker-eric.party]]
+pokemon_id = "graveler"
+level = 25
+
+[camper-ethan]
+name = "Ethan"
+trainer_class = "Camper"
+location_id = "jagged-pass"
+
+[[camper-ethan.party]]
+pokemon_id = "gulpin"
+level = 24
+
+[fairy-tale-girl-nellie]
+name = "Nellie"
+trainer_class = "Fairy Tale Girl"
+location_id = "jagged-pass"
+
+[[fairy-tale-girl-nellie.party]]
+pokemon_id = "skitty"
+level = 21
+
+[[fairy-tale-girl-nellie.party]]
+pokemon_id = "jigglypuff"
+level = 23
+
+[picnicker-diana]
+name = "Diana"
+trainer_class = "Picnicker"
+location_id = "jagged-pass"
+
+[[picnicker-diana.party]]
+pokemon_id = "gloom"
+level = 22
+
+[[picnicker-diana.party]]
+pokemon_id = "swablu"
+level = 22
+
+# --- lavaridge-gym ---
+
+[kindler-cole]
+name = "Cole"
+trainer_class = "Kindler"
+location_id = "lavaridge-gym"
+
+[[kindler-cole.party]]
+pokemon_id = "numel"
+level = 23
+
+[[kindler-cole.party]]
+pokemon_id = "slugma"
+level = 23
+
+[ninja-boy-hiromichi]
+name = "Hiromichi"
+trainer_class = "Ninja Boy"
+location_id = "lavaridge-gym"
+
+[[ninja-boy-hiromichi.party]]
+pokemon_id = "koffing"
+level = 24
+
+[kindler-axle]
+name = "Axle"
+trainer_class = "Kindler"
+location_id = "lavaridge-gym"
+
+[[kindler-axle.party]]
+pokemon_id = "slugma"
+level = 25
+
+[battle-girl-sadie]
+name = "Sadie"
+trainer_class = "Battle Girl"
+location_id = "lavaridge-gym"
+
+[[battle-girl-sadie.party]]
+pokemon_id = "meditite"
+level = 26
+
+[ninja-boy-shoji]
+name = "Shoji"
+trainer_class = "Ninja Boy"
+location_id = "lavaridge-gym"
+
+[[ninja-boy-shoji.party]]
+pokemon_id = "koffing"
+level = 24
+
+[ace-trainer-zane]
+name = "Zane"
+trainer_class = "Ace Trainer"
+location_id = "lavaridge-gym"
+
+[[ace-trainer-zane.party]]
+pokemon_id = "slugma"
+level = 24
+
+[[ace-trainer-zane.party]]
+pokemon_id = "kecleon"
+level = 26
+
+# --- petalburg-gym ---
+
+[ace-trainer-randall]
+name = "Randall"
+trainer_class = "Ace Trainer"
+location_id = "petalburg-gym"
+notes = "Speed Room"
+
+[[ace-trainer-randall.party]]
+pokemon_id = "delcatty"
+level = 28
+
+[ace-trainer-parker]
+name = "Parker"
+trainer_class = "Ace Trainer"
+location_id = "petalburg-gym"
+notes = "Zero Reduction Room"
+
+[[ace-trainer-parker.party]]
+pokemon_id = "linoone"
+level = 28
+
+[ace-trainer-lori]
+name = "Lori"
+trainer_class = "Ace Trainer"
+location_id = "petalburg-gym"
+notes = "Defense Room"
+
+[[ace-trainer-lori.party]]
+pokemon_id = "linoone"
+level = 28
+
+[ace-trainer-jody]
+name = "Jody"
+trainer_class = "Ace Trainer"
+location_id = "petalburg-gym"
+notes = "Strength Room"
+
+[[ace-trainer-jody.party]]
+pokemon_id = "zangoose"
+level = 28
+
+# --- hoenn-route-118 ---
+
+[aroma-lady-rose]
+name = "Rose"
+trainer_class = "Aroma Lady"
+location_id = "hoenn-route-118"
+notes = "Western side"
+
+[[aroma-lady-rose.party]]
+pokemon_id = "oddish"
+level = 16
+
+[[aroma-lady-rose.party]]
+pokemon_id = "roselia"
+level = 16
+
+[fisherman-wade]
+name = "Wade"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-118"
+notes = "Western side"
+
+[[fisherman-wade.party]]
+pokemon_id = "carvanha"
+level = 17
+
+[guitarist-dalton]
+name = "Dalton"
+trainer_class = "Guitarist"
+location_id = "hoenn-route-118"
+notes = "Western side"
+
+[[guitarist-dalton.party]]
+pokemon_id = "magnemite"
+level = 16
+
+[[guitarist-dalton.party]]
+pokemon_id = "whismur"
+level = 16
+
+[fisherman-barny]
+name = "Barny"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-118"
+notes = "Eastern side"
+
+[[fisherman-barny.party]]
+pokemon_id = "carvanha"
+level = 26
+
+[[fisherman-barny.party]]
+pokemon_id = "gyarados"
+level = 26
+
+[bird-keeper-perry]
+name = "Perry"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-118"
+notes = "Eastern side"
+
+[[bird-keeper-perry.party]]
+pokemon_id = "pelipper"
+level = 29
+
+[bird-keeper-chester]
+name = "Chester"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-118"
+notes = "Eastern side"
+
+[[bird-keeper-chester.party]]
+pokemon_id = "swablu"
+level = 26
+
+[[bird-keeper-chester.party]]
+pokemon_id = "swellow"
+level = 28
+
+[delinquent-miley]
+name = "Miley"
+trainer_class = "Delinquent"
+location_id = "hoenn-route-118"
+notes = "Eastern side"
+
+[[delinquent-miley.party]]
+pokemon_id = "cacnea"
+level = 26
+
+[[delinquent-miley.party]]
+pokemon_id = "mightyena"
+level = 28
+
+# --- hoenn-route-119 ---
+
+[bug-catcher-kent]
+name = "Kent"
+trainer_class = "Bug Catcher"
+location_id = "hoenn-route-119"
+
+[[bug-catcher-kent.party]]
+pokemon_id = "dustox"
+level = 29
+
+[bug-maniac-donald]
+name = "Donald"
+trainer_class = "Bug Maniac"
+location_id = "hoenn-route-119"
+
+[[bug-maniac-donald.party]]
+pokemon_id = "beautifly"
+level = 30
+
+[bug-catcher-greg]
+name = "Greg"
+trainer_class = "Bug Catcher"
+location_id = "hoenn-route-119"
+
+[[bug-catcher-greg.party]]
+pokemon_id = "beautifly"
+level = 29
+
+[bug-maniac-taylor]
+name = "Taylor"
+trainer_class = "Bug Maniac"
+location_id = "hoenn-route-119"
+
+[[bug-maniac-taylor.party]]
+pokemon_id = "dustox"
+level = 30
+
+[bug-catcher-doug]
+name = "Doug"
+trainer_class = "Bug Catcher"
+location_id = "hoenn-route-119"
+
+[[bug-catcher-doug.party]]
+pokemon_id = "volbeat"
+level = 26
+
+[[bug-catcher-doug.party]]
+pokemon_id = "illumise"
+level = 28
+
+[bug-maniac-brent]
+name = "Brent"
+trainer_class = "Bug Maniac"
+location_id = "hoenn-route-119"
+
+[[bug-maniac-brent.party]]
+pokemon_id = "masquerain"
+level = 28
+
+[[bug-maniac-brent.party]]
+pokemon_id = "ninjask"
+level = 28
+
+[pokemon-ranger-catherine]
+name = "Catherine"
+trainer_class = "Pokémon Ranger"
+location_id = "hoenn-route-119"
+
+[[pokemon-ranger-catherine.party]]
+pokemon_id = "breloom"
+level = 31
+
+[fisherman-eugene]
+name = "Eugene"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-119"
+notes = "Requires Surf"
+
+[[fisherman-eugene.party]]
+pokemon_id = "carvanha"
+level = 27
+
+[[fisherman-eugene.party]]
+pokemon_id = "carvanha"
+level = 27
+
+[[fisherman-eugene.party]]
+pokemon_id = "feebas"
+level = 27
+
+[brains-and-brawn-jael-and-kael-double]
+name = "Jael & Kael"
+trainer_class = "Brains & Brawn"
+location_id = "hoenn-route-119"
+battle_format = "doubles"
+
+[[brains-and-brawn-jael-and-kael-double.party]]
+pokemon_id = "kadabra"
+level = 31
+
+[[brains-and-brawn-jael-and-kael-double.party]]
+pokemon_id = "machoke"
+level = 31
+
+[pokemon-ranger-jackson]
+name = "Jackson"
+trainer_class = "Pokémon Ranger"
+location_id = "hoenn-route-119"
+
+[[pokemon-ranger-jackson.party]]
+pokemon_id = "seviper"
+level = 29
+
+[[pokemon-ranger-jackson.party]]
+pokemon_id = "vigoroth"
+level = 29
+
+[bird-keeper-phil]
+name = "Phil"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-119"
+
+[[bird-keeper-phil.party]]
+pokemon_id = "doduo"
+level = 30
+
+[ninja-boy-takashi]
+name = "Takashi"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-119"
+
+[[ninja-boy-takashi.party]]
+pokemon_id = "koffing"
+level = 29
+
+[bird-keeper-hugh]
+name = "Hugh"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-119"
+
+[[bird-keeper-hugh.party]]
+pokemon_id = "swellow"
+level = 30
+
+[ninja-boy-yasu]
+name = "Yasu"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-119"
+notes = "After clearing the Weather Institute"
+
+[[ninja-boy-yasu.party]]
+pokemon_id = "ninjask"
+level = 27
+
+[ninja-boy-hideo]
+name = "Hideo"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-119"
+notes = "Requires Acro Bike, Surf, and Waterfall"
+
+[[ninja-boy-hideo.party]]
+pokemon_id = "koffing"
+level = 27
+
+[[ninja-boy-hideo.party]]
+pokemon_id = "koffing"
+level = 27
+
+# --- weather-institute ---
+
+[a-grunt-3-weather-institute]
+name = "Grunt 3 (Weather Institute)"
+trainer_class = "Aqua Grunt"
+location_id = "weather-institute"
+notes = "1F"
+
+[[a-grunt-3-weather-institute.party]]
+pokemon_id = "mightyena"
+level = 28
+
+[[a-grunt-3-weather-institute.party]]
+pokemon_id = "golbat"
+level = 28
+
+[a-grunt-4-weather-institute]
+name = "Grunt 4 (Weather Institute)"
+trainer_class = "Aqua Grunt"
+location_id = "weather-institute"
+notes = "2F"
+
+[[a-grunt-4-weather-institute.party]]
+pokemon_id = "golbat"
+level = 30
+
+# --- fortree-gym ---
+
+[bird-keeper-jared]
+name = "Jared"
+trainer_class = "Bird Keeper"
+location_id = "fortree-gym"
+
+[[bird-keeper-jared.party]]
+pokemon_id = "swellow"
+level = 30
+
+[[bird-keeper-jared.party]]
+pokemon_id = "skarmory"
+level = 30
+
+[picnicker-kylee]
+name = "Kylee"
+trainer_class = "Picnicker"
+location_id = "fortree-gym"
+
+[[picnicker-kylee.party]]
+pokemon_id = "swablu"
+level = 31
+
+[camper-terrell]
+name = "Terrell"
+trainer_class = "Camper"
+location_id = "fortree-gym"
+
+[[camper-terrell.party]]
+pokemon_id = "doduo"
+level = 28
+
+[[camper-terrell.party]]
+pokemon_id = "pelipper"
+level = 30
+
+[bird-keeper-will]
+name = "Will"
+trainer_class = "Bird Keeper"
+location_id = "fortree-gym"
+
+[[bird-keeper-will.party]]
+pokemon_id = "dodrio"
+level = 32
+
+[bird-keeper-bran]
+name = "Bran"
+trainer_class = "Bird Keeper"
+location_id = "fortree-gym"
+
+[[bird-keeper-bran.party]]
+pokemon_id = "pelipper"
+level = 32
+
+# --- hoenn-route-120 ---
+
+[parasol-lady-clarissa]
+name = "Clarissa"
+trainer_class = "Parasol Lady"
+location_id = "hoenn-route-120"
+
+[[parasol-lady-clarissa.party]]
+pokemon_id = "goldeen"
+level = 31
+
+[[parasol-lady-clarissa.party]]
+pokemon_id = "seaking"
+level = 33
+
+[bird-keeper-robert]
+name = "Robert"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-120"
+
+[[bird-keeper-robert.party]]
+pokemon_id = "swablu"
+level = 34
+
+[bird-keeper-colin]
+name = "Colin"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-120"
+
+[[bird-keeper-colin.party]]
+pokemon_id = "swellow"
+level = 32
+
+[[bird-keeper-colin.party]]
+pokemon_id = "xatu"
+level = 32
+
+[ninja-boy-tsunao]
+name = "Tsunao"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[ninja-boy-tsunao.party]]
+pokemon_id = "koffing"
+level = 29
+
+[[ninja-boy-tsunao.party]]
+pokemon_id = "koffing"
+level = 30
+
+[[ninja-boy-tsunao.party]]
+pokemon_id = "koffing"
+level = 31
+
+[parasol-lady-angelica]
+name = "Angelica"
+trainer_class = "Parasol Lady"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[parasol-lady-angelica.party]]
+pokemon_id = "castform"
+level = 34
+
+[ace-trainer-jennifer]
+name = "Jennifer"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[ace-trainer-jennifer.party]]
+pokemon_id = "milotic"
+level = 36
+
+[bug-maniac-brandon]
+name = "Brandon"
+trainer_class = "Bug Maniac"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[bug-maniac-brandon.party]]
+pokemon_id = "masquerain"
+level = 34
+
+[street-thug-gomez]
+name = "Gomez"
+trainer_class = "Street Thug"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[street-thug-gomez.party]]
+pokemon_id = "cacturne"
+level = 34
+
+[delinquent-sharlene]
+name = "Sharlene"
+trainer_class = "Delinquent"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[delinquent-sharlene.party]]
+pokemon_id = "sharpedo"
+level = 34
+
+[ninja-boy-keigo]
+name = "Keigo"
+trainer_class = "Ninja Boy"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[ninja-boy-keigo.party]]
+pokemon_id = "ninjask"
+level = 32
+
+[[ninja-boy-keigo.party]]
+pokemon_id = "koffing"
+level = 30
+
+[ruin-maniac-chip]
+name = "Chip"
+trainer_class = "Ruin Maniac"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[ruin-maniac-chip.party]]
+pokemon_id = "baltoy"
+level = 32
+
+[[ruin-maniac-chip.party]]
+pokemon_id = "nosepass"
+level = 32
+
+[pokemon-ranger-carlos]
+name = "Carlos"
+trainer_class = "Pokémon Ranger"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[pokemon-ranger-carlos.party]]
+pokemon_id = "nuzleaf"
+level = 33
+
+[[pokemon-ranger-carlos.party]]
+pokemon_id = "manectric"
+level = 33
+
+[pokemon-ranger-jenna]
+name = "Jenna"
+trainer_class = "Pokémon Ranger"
+location_id = "hoenn-route-120"
+notes = "After earning the Feather Badge"
+
+[[pokemon-ranger-jenna.party]]
+pokemon_id = "lombre"
+level = 33
+
+[[pokemon-ranger-jenna.party]]
+pokemon_id = "grumpig"
+level = 33
+
+# --- hoenn-route-121 ---
+
+[hex-maniac-tammy]
+name = "Tammy"
+trainer_class = "Hex Maniac"
+location_id = "hoenn-route-121"
+
+[[hex-maniac-tammy.party]]
+pokemon_id = "duskull"
+level = 33
+
+[[hex-maniac-tammy.party]]
+pokemon_id = "sableye"
+level = 33
+
+[beauty-jessica]
+name = "Jessica"
+trainer_class = "Beauty"
+location_id = "hoenn-route-121"
+
+[[beauty-jessica.party]]
+pokemon_id = "kecleon"
+level = 32
+
+[[beauty-jessica.party]]
+pokemon_id = "seviper"
+level = 34
+
+[teammates-kate-and-joy-double]
+name = "Kate & Joy"
+trainer_class = "Teammates"
+location_id = "hoenn-route-121"
+battle_format = "doubles"
+
+[[teammates-kate-and-joy-double.party]]
+pokemon_id = "spinda"
+level = 34
+
+[[teammates-kate-and-joy-double.party]]
+pokemon_id = "slaking"
+level = 35
+
+[gentleman-walter]
+name = "Walter"
+trainer_class = "Gentleman"
+location_id = "hoenn-route-121"
+
+[[gentleman-walter.party]]
+pokemon_id = "manectric"
+level = 35
+
+[poke-fan-vanessa]
+name = "Vanessa"
+trainer_class = "Poké Fan"
+location_id = "hoenn-route-121"
+
+[[poke-fan-vanessa.party]]
+pokemon_id = "pikachu"
+level = 35
+held_item = "oran-berry"
+
+# --- mt-pyre ---
+
+[poke-maniac-mark]
+name = "Mark"
+trainer_class = "Poké Maniac"
+location_id = "mt-pyre"
+notes = "1F"
+
+[[poke-maniac-mark.party]]
+pokemon_id = "lairon"
+level = 36
+
+[psychic-william]
+name = "William"
+trainer_class = "Psychic"
+location_id = "mt-pyre"
+notes = "1F"
+
+[[psychic-william.party]]
+pokemon_id = "staryu"
+level = 35
+
+[[psychic-william.party]]
+pokemon_id = "grumpig"
+level = 35
+
+[hex-maniac-valerie]
+name = "Valerie"
+trainer_class = "Hex Maniac"
+location_id = "mt-pyre"
+notes = "1F"
+
+[[hex-maniac-valerie.party]]
+pokemon_id = "sableye"
+level = 36
+
+[black-belt-atsushi]
+name = "Atsushi"
+trainer_class = "Black Belt"
+location_id = "mt-pyre"
+notes = "2F"
+
+[[black-belt-atsushi.party]]
+pokemon_id = "machoke"
+level = 37
+
+[fairy-tale-girl-momo]
+name = "Momo"
+trainer_class = "Fairy Tale Girl"
+location_id = "mt-pyre"
+notes = "2F"
+
+[[fairy-tale-girl-momo.party]]
+pokemon_id = "jigglypuff"
+level = 35
+
+[young-couple-dez-and-luke-double]
+name = "Dez & Luke"
+trainer_class = "Young Couple"
+location_id = "mt-pyre"
+battle_format = "doubles"
+notes = "2F"
+
+[[young-couple-dez-and-luke-double.party]]
+pokemon_id = "delcatty"
+level = 36
+
+[[young-couple-dez-and-luke-double.party]]
+pokemon_id = "manectric"
+level = 36
+
+[mysterious-sisters-elle-and-aya-double]
+name = "Elle & Aya"
+trainer_class = "Mysterious Sisters"
+location_id = "mt-pyre"
+battle_format = "doubles"
+notes = "3F"
+
+[[mysterious-sisters-elle-and-aya-double.party]]
+pokemon_id = "girafarig"
+level = 36
+
+[[mysterious-sisters-elle-and-aya-double.party]]
+pokemon_id = "mawile"
+level = 35
+
+[hex-maniac-tasha]
+name = "Tasha"
+trainer_class = "Hex Maniac"
+location_id = "mt-pyre"
+notes = "3F"
+
+[[hex-maniac-tasha.party]]
+pokemon_id = "shuppet"
+level = 34
+
+[[hex-maniac-tasha.party]]
+pokemon_id = "xatu"
+level = 34
+
+[backpacker-darnell]
+name = "Darnell"
+trainer_class = "Backpacker"
+location_id = "mt-pyre"
+notes = "3F"
+
+[[backpacker-darnell.party]]
+pokemon_id = "kecleon"
+level = 36
+
+# --- team-aqua-hideout ---
+
+[a-grunt-4-aqua-hideout]
+name = "Grunt 4 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
+notes = "1F"
+
+[[a-grunt-4-aqua-hideout.party]]
+pokemon_id = "grimer"
+level = 35
+
+[[a-grunt-4-aqua-hideout.party]]
+pokemon_id = "carvanha"
+level = 35
+
+[a-grunt-5-aqua-hideout]
+name = "Grunt 5 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
+notes = "1F"
+
+[[a-grunt-5-aqua-hideout.party]]
+pokemon_id = "golbat"
+level = 37
+
+[a-grunt-6-aqua-hideout]
+name = "Grunt 6 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
+notes = "B1F"
+
+[[a-grunt-6-aqua-hideout.party]]
+pokemon_id = "mightyena"
+level = 34
+
+[[a-grunt-6-aqua-hideout.party]]
+pokemon_id = "golbat"
+level = 36
+
+[a-grunt-7-aqua-hideout]
+name = "Grunt 7 (Aqua Hideout)"
+trainer_class = "Aqua Grunt"
+location_id = "team-aqua-hideout"
+notes = "B1F"
+
+[[a-grunt-7-aqua-hideout.party]]
+pokemon_id = "carvanha"
+level = 35
+
+[[a-grunt-7-aqua-hideout.party]]
+pokemon_id = "grimer"
+level = 35
+
+# --- hoenn-route-124 ---
+
+[swimmer-jenny]
+name = "Jenny"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-124"
+notes = "Requires Surf"
+
+[[swimmer-jenny.party]]
+pokemon_id = "luvdisc"
+level = 39
+
+[swimmer-roland]
+name = "Roland"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-124"
+notes = "Requires Surf"
+
+[[swimmer-roland.party]]
+pokemon_id = "sealeo"
+level = 39
+
+[swimmer-grace]
+name = "Grace"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-124"
+notes = "Requires Surf"
+
+[[swimmer-grace.party]]
+pokemon_id = "wailmer"
+level = 36
+
+[[swimmer-grace.party]]
+pokemon_id = "azumarill"
+level = 38
+
+[sis-and-bro-rita-and-sam-double]
+name = "Rita & Sam"
+trainer_class = "Sis & Bro"
+location_id = "hoenn-route-124"
+battle_format = "doubles"
+notes = "Requires Surf"
+
+[[sis-and-bro-rita-and-sam-double.party]]
+pokemon_id = "pelipper"
+level = 39
+
+[[sis-and-bro-rita-and-sam-double.party]]
+pokemon_id = "whiscash"
+level = 38
+
+[swimmer-spencer]
+name = "Spencer"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-124"
+notes = "Requires Surf"
+
+[[swimmer-spencer.party]]
+pokemon_id = "staryu"
+level = 37
+
+[[swimmer-spencer.party]]
+pokemon_id = "tentacruel"
+level = 37
+
+[swimmer-chad]
+name = "Chad"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-124"
+notes = "Requires Surf"
+
+[[swimmer-chad.party]]
+pokemon_id = "golduck"
+level = 39
+
+[scuba-diver-dmitry]
+name = "Dmitry"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-124"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-dmitry.party]]
+pokemon_id = "starmie"
+level = 41
+
+[scuba-diver-kylan]
+name = "Kylan"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-124"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-kylan.party]]
+pokemon_id = "seadra"
+level = 41
+
+[free-diver-rischel]
+name = "Rischel"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-124"
+notes = "Requires Surf and Dive"
+
+[[free-diver-rischel.party]]
+pokemon_id = "seaking"
+level = 41
+
+[free-diver-arzu]
+name = "Arzu"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-124"
+notes = "Requires Surf and Dive"
+
+[[free-diver-arzu.party]]
+pokemon_id = "clamperl"
+level = 39
+
+[[free-diver-arzu.party]]
+pokemon_id = "clamperl"
+level = 39
+
+# --- mossdeep-gym ---
+
+[psychic-preston]
+name = "Preston"
+trainer_class = "Psychic"
+location_id = "mossdeep-gym"
+
+[[psychic-preston.party]]
+pokemon_id = "kadabra"
+level = 42
+
+[psychic-joshua]
+name = "Joshua"
+trainer_class = "Psychic"
+location_id = "mossdeep-gym"
+
+[[psychic-joshua.party]]
+pokemon_id = "kadabra"
+level = 40
+
+[[psychic-joshua.party]]
+pokemon_id = "medicham"
+level = 40
+
+[psychic-fritz]
+name = "Fritz"
+trainer_class = "Psychic"
+location_id = "mossdeep-gym"
+
+[[psychic-fritz.party]]
+pokemon_id = "claydol"
+level = 39
+
+[[psychic-fritz.party]]
+pokemon_id = "starmie"
+level = 41
+
+[hex-maniac-kindra]
+name = "Kindra"
+trainer_class = "Hex Maniac"
+location_id = "mossdeep-gym"
+
+[[hex-maniac-kindra.party]]
+pokemon_id = "kirlia"
+level = 39
+
+[[hex-maniac-kindra.party]]
+pokemon_id = "grumpig"
+level = 39
+
+[hex-maniac-patricia]
+name = "Patricia"
+trainer_class = "Hex Maniac"
+location_id = "mossdeep-gym"
+
+[[hex-maniac-patricia.party]]
+pokemon_id = "chimecho"
+level = 41
+
+[psychic-virgil]
+name = "Virgil"
+trainer_class = "Psychic"
+location_id = "mossdeep-gym"
+
+[[psychic-virgil.party]]
+pokemon_id = "kadabra"
+level = 40
+
+[[psychic-virgil.party]]
+pokemon_id = "girafarig"
+level = 40
+
+# --- mauville-space-center ---
+
+[a-grunts-space-center]
+name = "Grunts (Space Center)"
+trainer_class = "Team Aqua Grunts"
+location_id = "mauville-space-center"
+notes = "Delta Episode — 1F — Horde Trainer Battle"
+
+[[a-grunts-space-center.party]]
+pokemon_id = "mightyena"
+level = 25
+
+[[a-grunts-space-center.party]]
+pokemon_id = "mightyena"
+level = 25
+
+[[a-grunts-space-center.party]]
+pokemon_id = "mightyena"
+level = 25
+
+[[a-grunts-space-center.party]]
+pokemon_id = "mightyena"
+level = 25
+
+[[a-grunts-space-center.party]]
+pokemon_id = "mightyena"
+level = 25
+
+# --- hoenn-route-125 ---
+
+[swimmer-stan]
+name = "Stan"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-125"
+notes = "Requires Surf"
+
+[[swimmer-stan.party]]
+pokemon_id = "seadra"
+level = 39
+
+[sailor-ernest]
+name = "Ernest"
+trainer_class = "Sailor"
+location_id = "hoenn-route-125"
+notes = "Requires Surf"
+
+[[sailor-ernest.party]]
+pokemon_id = "wailmer"
+level = 36
+
+[[sailor-ernest.party]]
+pokemon_id = "tentacruel"
+level = 36
+
+[[sailor-ernest.party]]
+pokemon_id = "machoke"
+level = 36
+
+[teammates-kim-and-iris-double]
+name = "Kim & Iris"
+trainer_class = "Teammates"
+location_id = "hoenn-route-125"
+battle_format = "doubles"
+notes = "Requires Surf"
+
+[[teammates-kim-and-iris-double.party]]
+pokemon_id = "altaria"
+level = 38
+
+[[teammates-kim-and-iris-double.party]]
+pokemon_id = "camerupt"
+level = 39
+
+[swimmer-tanya]
+name = "Tanya"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-125"
+notes = "Requires Surf"
+
+[[swimmer-tanya.party]]
+pokemon_id = "luvdisc"
+level = 39
+
+[swimmer-sharon]
+name = "Sharon"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-125"
+notes = "Requires Surf"
+
+[[swimmer-sharon.party]]
+pokemon_id = "clamperl"
+level = 38
+
+[[swimmer-sharon.party]]
+pokemon_id = "seaking"
+level = 36
+
+[swimmer-cody]
+name = "Cody"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-125"
+notes = "Requires Surf"
+
+[[swimmer-cody.party]]
+pokemon_id = "staryu"
+level = 37
+
+[[swimmer-cody.party]]
+pokemon_id = "staryu"
+level = 37
+
+# --- hoenn-route-127 ---
+
+[bird-keeper-byron]
+name = "Byron"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-127"
+
+[[bird-keeper-byron.party]]
+pokemon_id = "dodrio"
+level = 38
+
+[[bird-keeper-byron.party]]
+pokemon_id = "xatu"
+level = 38
+
+[fisherman-jonah]
+name = "Jonah"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[fisherman-jonah.party]]
+pokemon_id = "luvdisc"
+level = 37
+
+[[fisherman-jonah.party]]
+pokemon_id = "relicanth"
+level = 37
+
+[fisherman-henry]
+name = "Henry"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[fisherman-henry.party]]
+pokemon_id = "tentacruel"
+level = 39
+
+[fisherman-roger]
+name = "Roger"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[fisherman-roger.party]]
+pokemon_id = "wailmer"
+level = 37
+
+[[fisherman-roger.party]]
+pokemon_id = "sharpedo"
+level = 37
+
+[ace-trainer-hisato]
+name = "Hisato"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[ace-trainer-hisato.party]]
+pokemon_id = "pinsir"
+level = 41
+
+[ace-trainer-claudia]
+name = "Claudia"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[ace-trainer-claudia.party]]
+pokemon_id = "snorunt"
+level = 38
+
+[[ace-trainer-claudia.party]]
+pokemon_id = "masquerain"
+level = 38
+
+[[ace-trainer-claudia.party]]
+pokemon_id = "dusclops"
+level = 38
+
+[triathlete-jaylon]
+name = "Jaylon"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[triathlete-jaylon.party]]
+pokemon_id = "tentacruel"
+level = 39
+
+[black-belt-koji]
+name = "Koji"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-127"
+notes = "Requires Surf"
+
+[[black-belt-koji.party]]
+pokemon_id = "machoke"
+level = 37
+
+[[black-belt-koji.party]]
+pokemon_id = "hariyama"
+level = 39
+
+[scuba-diver-javier]
+name = "Javier"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-127"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-javier.party]]
+pokemon_id = "relicanth"
+level = 41
+
+[free-diver-kailyn]
+name = "Kailyn"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-127"
+notes = "Requires Surf and Dive"
+
+[[free-diver-kailyn.party]]
+pokemon_id = "starmie"
+level = 41
+
+[free-diver-aileen]
+name = "Aileen"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-127"
+notes = "Requires Surf and Dive"
+
+[[free-diver-aileen.party]]
+pokemon_id = "sealeo"
+level = 41
+
+# --- hoenn-route-128 ---
+
+[ace-trainer-cornelius]
+name = "Cornelius"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-128"
+notes = "Requires Surf"
+
+[[ace-trainer-cornelius.party]]
+pokemon_id = "golem"
+level = 39
+
+[[ace-trainer-cornelius.party]]
+pokemon_id = "raichu"
+level = 39
+
+[fisherman-wayne]
+name = "Wayne"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-128"
+
+[[fisherman-wayne.party]]
+pokemon_id = "wailmer"
+level = 37
+
+[[fisherman-wayne.party]]
+pokemon_id = "seadra"
+level = 37
+
+[tuber-delmar]
+name = "Delmar"
+trainer_class = "Tuber"
+location_id = "hoenn-route-128"
+notes = "Requires Surf"
+
+[[tuber-delmar.party]]
+pokemon_id = "luvdisc"
+level = 38
+
+[tuber-marlene]
+name = "Marlene"
+trainer_class = "Tuber"
+location_id = "hoenn-route-128"
+notes = "Requires Surf"
+
+[[tuber-marlene.party]]
+pokemon_id = "luvdisc"
+level = 38
+
+[triathlete-isaiah]
+name = "Isaiah"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-128"
+notes = "Requires Surf"
+
+[[triathlete-isaiah.party]]
+pokemon_id = "starmie"
+level = 36
+
+[free-diver-mayu]
+name = "Mayu"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-128"
+notes = "Requires Surf and Dive"
+
+[[free-diver-mayu.party]]
+pokemon_id = "luvdisc"
+level = 39
+
+[[free-diver-mayu.party]]
+pokemon_id = "luvdisc"
+level = 39
+
+# --- seafloor-cavern ---
+
+[a-grunt-2-seafloor-cavern]
+name = "Grunt 2 (Seafloor Cavern)"
+trainer_class = "Aqua Grunt"
+location_id = "seafloor-cavern"
+notes = "Room 1"
+
+[[a-grunt-2-seafloor-cavern.party]]
+pokemon_id = "carvanha"
+level = 39
+
+[[a-grunt-2-seafloor-cavern.party]]
+pokemon_id = "mightyena"
+level = 39
+
+[a-grunt-3-seafloor-cavern]
+name = "Grunt 3 (Seafloor Cavern)"
+trainer_class = "Aqua Grunt"
+location_id = "seafloor-cavern"
+notes = "Room 1"
+
+[[a-grunt-3-seafloor-cavern.party]]
+pokemon_id = "golbat"
+level = 41
+
+[a-grunt-4-seafloor-cavern]
+name = "Grunt 4 (Seafloor Cavern)"
+trainer_class = "Aqua Grunt"
+location_id = "seafloor-cavern"
+notes = "Room 2"
+
+[[a-grunt-4-seafloor-cavern.party]]
+pokemon_id = "carvanha"
+level = 41
+
+[a-grunt-5-seafloor-cavern]
+name = "Grunt 5 (Seafloor Cavern)"
+trainer_class = "Aqua Grunt"
+location_id = "seafloor-cavern"
+notes = "Room 3"
+
+[[a-grunt-5-seafloor-cavern.party]]
+pokemon_id = "muk"
+level = 41
+
+# --- hoenn-route-126 ---
+
+[triathlete-denzel]
+name = "Denzel"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[triathlete-denzel.party]]
+pokemon_id = "azumarill"
+level = 39
+
+[swimmer-barry]
+name = "Barry"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[swimmer-barry.party]]
+pokemon_id = "gyarados"
+level = 39
+
+[swimmer-brenda]
+name = "Brenda"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[swimmer-brenda.party]]
+pokemon_id = "ludicolo"
+level = 39
+
+[ace-trainer-leopold]
+name = "Leopold"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[ace-trainer-leopold.party]]
+pokemon_id = "vibrava"
+level = 39
+
+[[ace-trainer-leopold.party]]
+pokemon_id = "rhydon"
+level = 39
+
+[ace-trainer-harriet]
+name = "Harriet"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[ace-trainer-harriet.party]]
+pokemon_id = "crobat"
+level = 41
+
+[swimmer-dean]
+name = "Dean"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-126"
+notes = "Requires Surf"
+
+[[swimmer-dean.party]]
+pokemon_id = "wailmer"
+level = 35
+
+[[swimmer-dean.party]]
+pokemon_id = "staryu"
+level = 36
+
+[[swimmer-dean.party]]
+pokemon_id = "golduck"
+level = 37
+
+[swimmer-nikki]
+name = "Nikki"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-126"
+notes = "Requires Surf and Dive"
+
+[[swimmer-nikki.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[[swimmer-nikki.party]]
+pokemon_id = "tentacruel"
+level = 38
+
+[scuba-diver-yutaka]
+name = "Yutaka"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-126"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-yutaka.party]]
+pokemon_id = "pelipper"
+level = 39
+
+[[scuba-diver-yutaka.party]]
+pokemon_id = "lanturn"
+level = 39
+
+[scuba-diver-tristan]
+name = "Tristan"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-126"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-tristan.party]]
+pokemon_id = "wailord"
+level = 41
+
+[free-diver-jillian]
+name = "Jillian"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-126"
+notes = "Requires Surf and Dive"
+
+[[free-diver-jillian.party]]
+pokemon_id = "azumarill"
+level = 41
+
+# --- sootopolis-gym ---
+
+[poke-fan-marissa]
+name = "Marissa"
+trainer_class = "Poké Fan"
+location_id = "sootopolis-gym"
+notes = "1F"
+
+[[poke-fan-marissa.party]]
+pokemon_id = "azumarill"
+level = 43
+
+[lass-crissy]
+name = "Crissy"
+trainer_class = "Lass"
+location_id = "sootopolis-gym"
+notes = "1F"
+
+[[lass-crissy.party]]
+pokemon_id = "luvdisc"
+level = 39
+
+[[lass-crissy.party]]
+pokemon_id = "seadra"
+level = 41
+
+[beauty-olivia]
+name = "Olivia"
+trainer_class = "Beauty"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[beauty-olivia.party]]
+pokemon_id = "starmie"
+level = 43
+
+[lady-brianna]
+name = "Brianna"
+trainer_class = "Lady"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[lady-brianna.party]]
+pokemon_id = "clamperl"
+level = 41
+
+[[lady-brianna.party]]
+pokemon_id = "corsola"
+level = 41
+
+[beauty-connie]
+name = "Connie"
+trainer_class = "Beauty"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[beauty-connie.party]]
+pokemon_id = "huntail"
+level = 43
+
+[beauty-bridget]
+name = "Bridget"
+trainer_class = "Beauty"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[beauty-bridget.party]]
+pokemon_id = "gorebyss"
+level = 43
+
+[beauty-tiffany]
+name = "Tiffany"
+trainer_class = "Beauty"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[beauty-tiffany.party]]
+pokemon_id = "golduck"
+level = 41
+
+[[beauty-tiffany.party]]
+pokemon_id = "wailord"
+level = 41
+
+[lass-andrea]
+name = "Andrea"
+trainer_class = "Lass"
+location_id = "sootopolis-gym"
+notes = "BF"
+
+[[lass-andrea.party]]
+pokemon_id = "ludicolo"
+level = 42
+
+# --- hoenn-victory-road ---
+
+[ace-trainer-albert]
+name = "Albert"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-victory-road"
+
+[[ace-trainer-albert.party]]
+pokemon_id = "sigilyph"
+level = 45
+
+[[ace-trainer-albert.party]]
+pokemon_id = "rhyperior"
+level = 45
+
+[street-thug-regan]
+name = "Regan"
+trainer_class = "Street Thug"
+location_id = "hoenn-victory-road"
+
+[[street-thug-regan.party]]
+pokemon_id = "houndoom"
+level = 43
+
+[[street-thug-regan.party]]
+pokemon_id = "shiftry"
+level = 43
+
+[ace-duo-jude-and-rory-double]
+name = "Jude & Rory"
+trainer_class = "Ace Duo"
+location_id = "hoenn-victory-road"
+battle_format = "doubles"
+
+[[ace-duo-jude-and-rory-double.party]]
+pokemon_id = "armaldo"
+level = 47
+
+[[ace-duo-jude-and-rory-double.party]]
+pokemon_id = "cradily"
+level = 47
+
+[ace-trainer-vito]
+name = "Vito"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-victory-road"
+
+[[ace-trainer-vito.party]]
+pokemon_id = "electrode"
+level = 44
+
+[[ace-trainer-vito.party]]
+pokemon_id = "darmanitan-standard"
+level = 44
+
+[[ace-trainer-vito.party]]
+pokemon_id = "swalot"
+level = 44
+
+[dragon-tamer-egon]
+name = "Egon"
+trainer_class = "Dragon Tamer"
+location_id = "hoenn-victory-road"
+
+[[dragon-tamer-egon.party]]
+pokemon_id = "kingdra"
+level = 47
+
+[brains-and-brawn-aden-and-finn-double]
+name = "Aden & Finn"
+trainer_class = "Brains & Brawn"
+location_id = "hoenn-victory-road"
+battle_format = "doubles"
+
+[[brains-and-brawn-aden-and-finn-double.party]]
+pokemon_id = "musharna"
+level = 47
+
+[[brains-and-brawn-aden-and-finn-double.party]]
+pokemon_id = "primeape"
+level = 47
+
+# --- hoenn-route-105 ---
+
+[ruin-maniac-foster]
+name = "Foster"
+trainer_class = "Ruin Maniac"
+location_id = "hoenn-route-105"
+
+[[ruin-maniac-foster.party]]
+pokemon_id = "nosepass"
+level = 27
+
+[swimmer-beverly]
+name = "Beverly"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-105"
+notes = "Requires Surf"
+
+[[swimmer-beverly.party]]
+pokemon_id = "wailmer"
+level = 25
+
+[[swimmer-beverly.party]]
+pokemon_id = "azumarill"
+level = 25
+
+[triathlete-vin]
+name = "Vin"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-105"
+notes = "Requires Surf"
+
+[[triathlete-vin.party]]
+pokemon_id = "wailmer"
+level = 25
+
+[[triathlete-vin.party]]
+pokemon_id = "spheal"
+level = 25
+
+[swimmer-dawn]
+name = "Dawn"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-105"
+notes = "Requires Surf"
+
+[[swimmer-dawn.party]]
+pokemon_id = "azumarill"
+level = 27
+
+[swimmer-luis]
+name = "Luis"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-105"
+notes = "Requires Surf"
+
+[[swimmer-luis.party]]
+pokemon_id = "carvanha"
+level = 27
+
+[swimmer-austin]
+name = "Austin"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-105"
+notes = "Requires Surf"
+
+[[swimmer-austin.party]]
+pokemon_id = "wingull"
+level = 24
+
+[[swimmer-austin.party]]
+pokemon_id = "pelipper"
+level = 26
+
+# --- hoenn-route-106 ---
+
+[fisherman-ned]
+name = "Ned"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-106"
+
+[[fisherman-ned.party]]
+pokemon_id = "tentacool"
+level = 13
+
+[backpacker-graeme]
+name = "Graeme"
+trainer_class = "Backpacker"
+location_id = "hoenn-route-106"
+
+[[backpacker-graeme.party]]
+pokemon_id = "slakoth"
+level = 13
+
+[fisherman-elliot]
+name = "Elliot"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-106"
+
+[[fisherman-elliot.party]]
+pokemon_id = "magikarp"
+level = 10
+
+[[fisherman-elliot.party]]
+pokemon_id = "tentacool"
+level = 12
+
+[swimmer-nicole]
+name = "Nicole"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-106"
+notes = "Requires Surf"
+
+[[swimmer-nicole.party]]
+pokemon_id = "goldeen"
+level = 27
+
+[swimmer-douglas]
+name = "Douglas"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-106"
+notes = "Requires Surf"
+
+[[swimmer-douglas.party]]
+pokemon_id = "gyarados"
+level = 27
+
+[triathlete-caleb]
+name = "Caleb"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-106"
+notes = "Requires Surf"
+
+[[triathlete-caleb.party]]
+pokemon_id = "wailmer"
+level = 27
+
+# --- hoenn-route-107 ---
+
+[swimmer-beth]
+name = "Beth"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-107"
+notes = "Requires Surf"
+
+[[swimmer-beth.party]]
+pokemon_id = "pelipper"
+level = 27
+
+[swimmer-denise]
+name = "Denise"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-107"
+notes = "Requires Surf"
+
+[[swimmer-denise.party]]
+pokemon_id = "goldeen"
+level = 25
+
+[[swimmer-denise.party]]
+pokemon_id = "wailmer"
+level = 25
+
+[swimmer-darrin]
+name = "Darrin"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-107"
+notes = "Requires Surf"
+
+[[swimmer-darrin.party]]
+pokemon_id = "barboach"
+level = 27
+
+[sis-and-bro-lisa-and-ray-double]
+name = "Lisa & Ray"
+trainer_class = "Sis & Bro"
+location_id = "hoenn-route-107"
+battle_format = "doubles"
+notes = "Requires Surf"
+
+[[sis-and-bro-lisa-and-ray-double.party]]
+pokemon_id = "goldeen"
+level = 27
+
+[[sis-and-bro-lisa-and-ray-double.party]]
+pokemon_id = "corphish"
+level = 26
+
+[swimmer-tony]
+name = "Tony"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-107"
+notes = "Requires Surf"
+
+[[swimmer-tony.party]]
+pokemon_id = "tentacool"
+level = 27
+
+[scuba-diver-keaton]
+name = "Keaton"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-107"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-keaton.party]]
+pokemon_id = "wailmer"
+level = 38
+
+[[scuba-diver-keaton.party]]
+pokemon_id = "wailord"
+level = 40
+
+[free-diver-hollie]
+name = "Hollie"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-107"
+notes = "Requires Surf and Dive"
+
+[[free-diver-hollie.party]]
+pokemon_id = "lanturn"
+level = 41
+
+# --- hoenn-route-108 ---
+
+[swimmer-jerome]
+name = "Jerome"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[swimmer-jerome.party]]
+pokemon_id = "tentacool"
+level = 25
+
+[[swimmer-jerome.party]]
+pokemon_id = "pelipper"
+level = 25
+
+[swimmer-missy]
+name = "Missy"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[swimmer-missy.party]]
+pokemon_id = "wingull"
+level = 24
+
+[[swimmer-missy.party]]
+pokemon_id = "barboach"
+level = 24
+
+[[swimmer-missy.party]]
+pokemon_id = "wailmer"
+level = 24
+
+[swimmer-tara]
+name = "Tara"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[swimmer-tara.party]]
+pokemon_id = "wailmer"
+level = 27
+
+[ace-trainer-constance]
+name = "Constance"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[ace-trainer-constance.party]]
+pokemon_id = "seviper"
+level = 26
+
+[[ace-trainer-constance.party]]
+pokemon_id = "swellow"
+level = 28
+
+[ace-trainer-neville]
+name = "Neville"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[ace-trainer-neville.party]]
+pokemon_id = "zangoose"
+level = 26
+
+[[ace-trainer-neville.party]]
+pokemon_id = "breloom"
+level = 28
+
+[swimmer-matthew]
+name = "Matthew"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-108"
+notes = "Requires Surf"
+
+[[swimmer-matthew.party]]
+pokemon_id = "lombre"
+level = 27
+
+# --- sea-mauville ---
+
+[sailor-duncan]
+name = "Duncan"
+trainer_class = "Sailor"
+location_id = "sea-mauville"
+notes = "Outside"
+
+[[sailor-duncan.party]]
+pokemon_id = "wailmer"
+level = 26
+
+[[sailor-duncan.party]]
+pokemon_id = "machoke"
+level = 28
+
+[tuber-charlie]
+name = "Charlie"
+trainer_class = "Tuber"
+location_id = "sea-mauville"
+notes = "Requires Surf"
+
+[[tuber-charlie.party]]
+pokemon_id = "corphish"
+level = 28
+
+[young-couple-lois-and-hal-double]
+name = "Lois & Hal"
+trainer_class = "Young Couple"
+location_id = "sea-mauville"
+battle_format = "doubles"
+notes = "Inside"
+
+[[young-couple-lois-and-hal-double.party]]
+pokemon_id = "illumise"
+level = 29
+
+[[young-couple-lois-and-hal-double.party]]
+pokemon_id = "volbeat"
+level = 29
+
+[mysterious-sisters-scall-and-ion-double]
+name = "Scall & Ion"
+trainer_class = "Mysterious Sisters"
+location_id = "sea-mauville"
+battle_format = "doubles"
+notes = "Inside — Requires Key to Room 1"
+
+[[mysterious-sisters-scall-and-ion-double.party]]
+pokemon_id = "chingling"
+level = 29
+
+[[mysterious-sisters-scall-and-ion-double.party]]
+pokemon_id = "kirlia"
+level = 28
+
+# --- hoenn-route-115 ---
+
+[black-belt-nob]
+name = "Nob"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-115"
+
+[[black-belt-nob.party]]
+pokemon_id = "machop"
+level = 25
+
+[collector-hector]
+name = "Hector"
+trainer_class = "Collector"
+location_id = "hoenn-route-115"
+
+[[collector-hector.party]]
+pokemon_id = "zangoose"
+level = 24
+
+[battle-girl-cyndy]
+name = "Cyndy"
+trainer_class = "Battle Girl"
+location_id = "hoenn-route-115"
+
+[[battle-girl-cyndy.party]]
+pokemon_id = "meditite"
+level = 25
+
+[black-belt-koichi]
+name = "Koichi"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-115"
+notes = "Requires Surf"
+
+[[black-belt-koichi.party]]
+pokemon_id = "machop"
+level = 25
+
+[[black-belt-koichi.party]]
+pokemon_id = "machop"
+level = 27
+
+[expert-timothy]
+name = "Timothy"
+trainer_class = "Expert"
+location_id = "hoenn-route-115"
+notes = "Requires Surf"
+
+[[expert-timothy.party]]
+pokemon_id = "hariyama"
+level = 30
+
+[ruin-maniac-hayes]
+name = "Hayes"
+trainer_class = "Ruin Maniac"
+location_id = "hoenn-route-115"
+notes = "Requires Surf"
+
+[[ruin-maniac-hayes.party]]
+pokemon_id = "sandslash"
+level = 25
+
+[[ruin-maniac-hayes.party]]
+pokemon_id = "sandslash"
+level = 25
+
+# --- hoenn-route-123 ---
+
+[aroma-lady-violet]
+name = "Violet"
+trainer_class = "Aroma Lady"
+location_id = "hoenn-route-123"
+notes = "Accessed via Route 118"
+
+[[aroma-lady-violet.party]]
+pokemon_id = "vileplume"
+level = 36
+
+[twins-miu-and-yuki-double]
+name = "Miu & Yuki"
+trainer_class = "Twins"
+location_id = "hoenn-route-123"
+battle_format = "doubles"
+notes = "Accessed via Route 118"
+
+[[twins-miu-and-yuki-double.party]]
+pokemon_id = "beautifly"
+level = 35
+
+[[twins-miu-and-yuki-double.party]]
+pokemon_id = "dustox"
+level = 35
+
+[picnicker-martha]
+name = "Martha"
+trainer_class = "Picnicker"
+location_id = "hoenn-route-123"
+notes = "Accessed via Route 122"
+
+[[picnicker-martha.party]]
+pokemon_id = "illumise"
+level = 33
+
+[[picnicker-martha.party]]
+pokemon_id = "wigglytuff"
+level = 33
+
+[ace-trainer-wendy]
+name = "Wendy"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-123"
+notes = "Accessed via Route 122"
+
+[[ace-trainer-wendy.party]]
+pokemon_id = "rhyhorn"
+level = 36
+
+[[ace-trainer-wendy.party]]
+pokemon_id = "tropius"
+level = 36
+
+[delinquent-kylie]
+name = "Kylie"
+trainer_class = "Delinquent"
+location_id = "hoenn-route-123"
+notes = "Accessed via Route 122"
+
+[[delinquent-kylie.party]]
+pokemon_id = "mightyena"
+level = 36
+
+[ace-trainer-clyde]
+name = "Clyde"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-123"
+notes = "Accessed via Route 122"
+
+[[ace-trainer-clyde.party]]
+pokemon_id = "vibrava"
+level = 35
+
+[[ace-trainer-clyde.party]]
+pokemon_id = "skarmory"
+level = 37
+
+[psychic-cameron]
+name = "Cameron"
+trainer_class = "Psychic"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[psychic-cameron.party]]
+pokemon_id = "kadabra"
+level = 34
+
+[[psychic-cameron.party]]
+pokemon_id = "solrock"
+level = 36
+
+[street-thug-hannibal]
+name = "Hannibal"
+trainer_class = "Street Thug"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[street-thug-hannibal.party]]
+pokemon_id = "crawdaunt"
+level = 36
+
+[ace-trainer-julie]
+name = "Julie"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[ace-trainer-julie.party]]
+pokemon_id = "ninetales"
+level = 35
+
+[[ace-trainer-julie.party]]
+pokemon_id = "bellossom"
+level = 37
+
+[fisherman-timin]
+name = "Timin"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[fisherman-timin.party]]
+pokemon_id = "seaking"
+level = 36
+
+[fisherman-fisher]
+name = "Fisher"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[fisherman-fisher.party]]
+pokemon_id = "whiscash"
+level = 36
+
+[fisherman-finley]
+name = "Finley"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-123"
+notes = "Requires Cut"
+
+[[fisherman-finley.party]]
+pokemon_id = "crawdaunt"
+level = 34
+
+[[fisherman-finley.party]]
+pokemon_id = "gyarados"
+level = 34
+
+# --- hoenn-route-129 ---
+
+[fisherman-fisk]
+name = "Fisk"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-129"
+
+[[fisherman-fisk.party]]
+pokemon_id = "lanturn"
+level = 39
+
+[fisherman-sheaffer]
+name = "Sheaffer"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-129"
+
+[[fisherman-sheaffer.party]]
+pokemon_id = "sharpedo"
+level = 37
+
+[[fisherman-sheaffer.party]]
+pokemon_id = "whiscash"
+level = 37
+
+[ace-trainer-honor]
+name = "Honor"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-129"
+notes = "Requires Surf"
+
+[[ace-trainer-honor.party]]
+pokemon_id = "torkoal"
+level = 39
+
+[[ace-trainer-honor.party]]
+pokemon_id = "medicham"
+level = 39
+
+[triathlete-chase]
+name = "Chase"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-129"
+notes = "Requires Surf"
+
+[[triathlete-chase.party]]
+pokemon_id = "seadra"
+level = 39
+
+[swimmer-tisha]
+name = "Tisha"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-129"
+notes = "Requires Surf"
+
+[[swimmer-tisha.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[[swimmer-tisha.party]]
+pokemon_id = "azumarill"
+level = 36
+
+[[swimmer-tisha.party]]
+pokemon_id = "corsola"
+level = 36
+
+[swimmer-reed]
+name = "Reed"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-129"
+notes = "Requires Surf"
+
+[[swimmer-reed.party]]
+pokemon_id = "pelipper"
+level = 37
+
+[[swimmer-reed.party]]
+pokemon_id = "seadra"
+level = 37
+
+[scuba-diver-jason]
+name = "Jason"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-129"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-jason.party]]
+pokemon_id = "lanturn"
+level = 41
+
+[scuba-diver-colten]
+name = "Colten"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-129"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-colten.party]]
+pokemon_id = "golduck"
+level = 38
+
+[[scuba-diver-colten.party]]
+pokemon_id = "gyarados"
+level = 40
+
+[free-diver-coral]
+name = "Coral"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-129"
+notes = "Requires Surf and Dive"
+
+[[free-diver-coral.party]]
+pokemon_id = "clamperl"
+level = 38
+
+[[free-diver-coral.party]]
+pokemon_id = "tentacruel"
+level = 40
+
+# --- hoenn-route-130 ---
+
+[swimmer-katie]
+name = "Katie"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-130"
+notes = "Requires Surf"
+
+[[swimmer-katie.party]]
+pokemon_id = "golduck"
+level = 38
+
+[[swimmer-katie.party]]
+pokemon_id = "seaking"
+level = 36
+
+[triathlete-karsen]
+name = "Karsen"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-130"
+notes = "Requires Surf"
+
+[[triathlete-karsen.party]]
+pokemon_id = "golduck"
+level = 37
+
+[[triathlete-karsen.party]]
+pokemon_id = "tentacruel"
+level = 37
+
+[swimmer-rodney]
+name = "Rodney"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-130"
+notes = "Requires Surf"
+
+[[swimmer-rodney.party]]
+pokemon_id = "crawdaunt"
+level = 39
+
+[scuba-diver-silas]
+name = "Silas"
+trainer_class = "Scuba Diver"
+location_id = "hoenn-route-130"
+notes = "Requires Surf and Dive"
+
+[[scuba-diver-silas.party]]
+pokemon_id = "sealeo"
+level = 39
+
+[[scuba-diver-silas.party]]
+pokemon_id = "whiscash"
+level = 39
+
+[free-diver-cordura]
+name = "Cordura"
+trainer_class = "Free Diver"
+location_id = "hoenn-route-130"
+notes = "Requires Surf and Dive"
+
+[[free-diver-cordura.party]]
+pokemon_id = "corsola"
+level = 41
+
+# --- hoenn-route-131 ---
+
+[swimmer-kara]
+name = "Kara"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-131"
+notes = "Requires Surf"
+
+[[swimmer-kara.party]]
+pokemon_id = "clamperl"
+level = 39
+
+[swimmer-richard]
+name = "Richard"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-131"
+notes = "Requires Surf"
+
+[[swimmer-richard.party]]
+pokemon_id = "wailmer"
+level = 39
+
+[swimmer-herman]
+name = "Herman"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-131"
+notes = "Requires Surf"
+
+[[swimmer-herman.party]]
+pokemon_id = "seadra"
+level = 37
+
+[[swimmer-herman.party]]
+pokemon_id = "gyarados"
+level = 37
+
+[swimmer-susie]
+name = "Susie"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-131"
+notes = "Requires Surf"
+
+[[swimmer-susie.party]]
+pokemon_id = "starmie"
+level = 39
+
+[sis-and-bro-rell-and-ian-double]
+name = "Rell & Ian"
+trainer_class = "Sis & Bro"
+location_id = "hoenn-route-131"
+battle_format = "doubles"
+notes = "Requires Surf"
+
+[[sis-and-bro-rell-and-ian-double.party]]
+pokemon_id = "azumarill"
+level = 39
+
+[[sis-and-bro-rell-and-ian-double.party]]
+pokemon_id = "sealeo"
+level = 38
+
+# --- hoenn-route-132 ---
+
+[swimmer-gilbert]
+name = "Gilbert"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-132"
+notes = "Requires Surf"
+
+[[swimmer-gilbert.party]]
+pokemon_id = "tentacruel"
+level = 37
+
+[[swimmer-gilbert.party]]
+pokemon_id = "sharpedo"
+level = 37
+
+[black-belt-kiyo]
+name = "Kiyo"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-132"
+notes = "Requires Surf"
+
+[[black-belt-kiyo.party]]
+pokemon_id = "machamp"
+level = 40
+
+[fisherman-ronald]
+name = "Ronald"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-132"
+notes = "Requires Surf"
+
+[[fisherman-ronald.party]]
+pokemon_id = "gyarados"
+level = 36
+
+[[fisherman-ronald.party]]
+pokemon_id = "gyarados"
+level = 36
+
+[[fisherman-ronald.party]]
+pokemon_id = "gyarados"
+level = 36
+
+# --- hoenn-route-133 ---
+
+[fisherman-river]
+name = "River"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[fisherman-river.party]]
+pokemon_id = "seadra"
+level = 39
+
+[bird-keeper-beck]
+name = "Beck"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[bird-keeper-beck.party]]
+pokemon_id = "skarmory"
+level = 39
+
+[ace-trainer-warren]
+name = "Warren"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[ace-trainer-warren.party]]
+pokemon_id = "lairon"
+level = 38
+
+[[ace-trainer-warren.party]]
+pokemon_id = "alakazam"
+level = 38
+
+[[ace-trainer-warren.party]]
+pokemon_id = "manectric"
+level = 38
+
+[backpacker-grayson]
+name = "Grayson"
+trainer_class = "Backpacker"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[backpacker-grayson.party]]
+pokemon_id = "girafarig"
+level = 39
+
+[swimmer-debra]
+name = "Debra"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[swimmer-debra.party]]
+pokemon_id = "corsola"
+level = 39
+
+[swimmer-franklin]
+name = "Franklin"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[swimmer-franklin.party]]
+pokemon_id = "whiscash"
+level = 36
+
+[[swimmer-franklin.party]]
+pokemon_id = "seadra"
+level = 36
+
+[swimmer-linda]
+name = "Linda"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[swimmer-linda.party]]
+pokemon_id = "pelipper"
+level = 37
+
+[[swimmer-linda.party]]
+pokemon_id = "seaking"
+level = 37
+
+[swimmer-sheryl]
+name = "Sheryl"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-133"
+notes = "Requires Surf"
+
+[[swimmer-sheryl.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[[swimmer-sheryl.party]]
+pokemon_id = "pelipper"
+level = 38
+
+# --- hoenn-route-134 ---
+
+[swimmer-jack]
+name = "Jack"
+trainer_class = "Swimmer ♂"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[swimmer-jack.party]]
+pokemon_id = "staryu"
+level = 36
+
+[[swimmer-jack.party]]
+pokemon_id = "sharpedo"
+level = 38
+
+[swimmer-laurel]
+name = "Laurel"
+trainer_class = "Swimmer ♀"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[swimmer-laurel.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[[swimmer-laurel.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[[swimmer-laurel.party]]
+pokemon_id = "luvdisc"
+level = 36
+
+[bird-keeper-alex]
+name = "Alex"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[bird-keeper-alex.party]]
+pokemon_id = "swellow"
+level = 37
+
+[[bird-keeper-alex.party]]
+pokemon_id = "altaria"
+level = 37
+
+[black-belt-hitoshi]
+name = "Hitoshi"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[black-belt-hitoshi.party]]
+pokemon_id = "machoke"
+level = 37
+
+[[black-belt-hitoshi.party]]
+pokemon_id = "heracross"
+level = 39
+
+[dragon-tamer-aaron]
+name = "Aaron"
+trainer_class = "Dragon Tamer"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[dragon-tamer-aaron.party]]
+pokemon_id = "shelgon"
+level = 39
+
+[[dragon-tamer-aaron.party]]
+pokemon_id = "kingdra"
+level = 39
+
+[ace-trainer-elaine]
+name = "Elaine"
+trainer_class = "Ace Trainer"
+location_id = "hoenn-route-134"
+notes = "Requires Surf"
+
+[[ace-trainer-elaine.party]]
+pokemon_id = "lairon"
+level = 38
+
+[[ace-trainer-elaine.party]]
+pokemon_id = "tropius"
+level = 40

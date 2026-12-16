@@ -1,9 +1,37 @@
-# Pokémon Run & Bun boss metadata (Gyms, Rivals, Team Magma/Aqua, Elite Four, Champion).
+# Pokémon Run & Bun boss metadata (Gyms, Rivals, Team Magma/Aqua, Story Bosses, Elite Four, Champion).
+# Official Run & Bun level-cap / [Boss] encounters use `is_boss = true` with `level_cap` set to
+# their ace level; where the in-game Endless Candy hard cap differs from the ace level (see official
+# Mechanic Changes.txt), the in-game hard cap is noted in `notes`. Non-cap major story/admin battles
+# use `is_boss = false` with `boss_category` so they appear in Story Battles without cluttering caps.
+
+[team-aqua-grunt-petalburg-woods]
+is_boss = true
+boss_category = "evil_team"
+boss_order = 1
+level_cap = 12
+location_id = "hoenn-route-104"
+notes = "Route 104 (Petalburg Woods entrance) — Team Aqua Grunt boss (Level Cap 12)"
+
+[team-aqua-grunt-museum-1]
+is_boss = true
+boss_category = "evil_team"
+boss_order = 2
+level_cap = 16
+location_id = "slateport-oceanic-museum"
+notes = "Slateport Oceanic Museum — Team Aqua Grunt I (in-game hard cap Lv. 17)"
+
+[team-aqua-grunt-museum-2]
+is_boss = true
+boss_category = "evil_team"
+boss_order = 3
+level_cap = 16
+location_id = "slateport-oceanic-museum"
+notes = "Slateport Oceanic Museum — Team Aqua Grunt II (in-game hard cap Lv. 17)"
 
 [leader-brawly]
 is_boss = true
 boss_category = "gym"
-boss_order = 1
+boss_order = 4
 badge_number = 1
 level_cap = 21
 specialty_type = "fighting"
@@ -13,17 +41,25 @@ notes = "Dewford Gym Leader — Knuckle Badge (Gym 1 in Run & Bun)"
 [leader-roxanne]
 is_boss = true
 boss_category = "gym"
-boss_order = 2
+boss_order = 5
 badge_number = 2
 level_cap = 25
 specialty_type = "rock"
 location_id = "rustboro-gym"
 notes = "Rustboro Gym Leader — Stone Badge (Gym 2 in Run & Bun)"
 
+[trainer-chelle-daycare]
+is_boss = true
+boss_category = "story"
+boss_order = 6
+level_cap = 32
+location_id = "hoenn-route-117"
+notes = "Route 117 Daycare — Trainer Chelle boss battle (Level Cap 32)"
+
 [leader-wattson]
 is_boss = true
 boss_category = "gym"
-boss_order = 3
+boss_order = 7
 badge_number = 3
 level_cap = 35
 specialty_type = "electric"
@@ -35,7 +71,7 @@ name = "May / Brendan (Piplup, Cycling Road)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 4
+boss_order = 8
 story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
@@ -46,7 +82,7 @@ name = "May / Brendan (Turtwig, Cycling Road)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 5
+boss_order = 9
 story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
@@ -57,7 +93,7 @@ name = "May / Brendan (Chimchar, Cycling Road)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 6
+boss_order = 10
 story_order = 74
 level_cap = 38
 location_id = "hoenn-route-110"
@@ -66,7 +102,7 @@ notes = "Rival battle on Route 110 (Cycling Road) — Chimchar starter (Swampert
 [leader-norman]
 is_boss = true
 boss_category = "gym"
-boss_order = 7
+boss_order = 11
 badge_number = 4
 level_cap = 42
 specialty_type = "normal"
@@ -76,23 +112,21 @@ notes = "Petalburg Gym Leader — Balance Badge (Gym 4 in Run & Bun)"
 [winstrate-vito-fallarbor]
 is_boss = true
 boss_category = "story"
-boss_order = 8
+boss_order = 12
 level_cap = 48
 location_id = "fallarbor-town"
 notes = "Winstrate Vito boss battle in Fallarbor Town"
 
 [magma-admin-tabitha-mt-chimney]
-is_boss = true
+is_boss = false
 boss_category = "evil_team"
-boss_order = 9
-level_cap = 54
 location_id = "mt-chimney"
 notes = "Mt. Chimney — Team Magma Admin"
 
 [magma-leader-maxie-mt-chimney]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 10
+boss_order = 13
 level_cap = 54
 location_id = "mt-chimney"
 notes = "Mt. Chimney — Team Magma Leader"
@@ -100,17 +134,18 @@ notes = "Mt. Chimney — Team Magma Leader"
 [leader-flannery]
 is_boss = true
 boss_category = "gym"
-boss_order = 11
+boss_order = 14
 badge_number = 5
 level_cap = 58
 specialty_type = "fire"
 location_id = "lavaridge-gym"
-notes = "Lavaridge Gym Leader — Heat Badge (Gym 5 in Run & Bun)"
+battle_format = "doubles"
+notes = "Lavaridge Gym Leader — Heat Badge (Gym 5 in Run & Bun; Doubles; in-game hard cap Lv. 57)"
 
 [aqua-admin-shelly-weather-institute]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 12
+boss_order = 15
 level_cap = 65
 location_id = "weather-institute"
 notes = "Weather Institute — Team Aqua Admin"
@@ -120,50 +155,53 @@ name = "May / Brendan (Piplup, Weather Bridge)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 13
+boss_order = 16
 story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 (Weather Bridge) — Piplup starter (Sceptile team)"
+battle_format = "doubles"
+notes = "Rival battle on Route 119 (Weather Bridge, Doubles) — Piplup starter (Sceptile team)"
 
 [trainer-rival-bridge-blaziken]
 name = "May / Brendan (Turtwig, Weather Bridge)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 14
+boss_order = 17
 story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 (Weather Bridge) — Turtwig starter (Blaziken team)"
+battle_format = "doubles"
+notes = "Rival battle on Route 119 (Weather Bridge, Doubles) — Turtwig starter (Blaziken team)"
 
 [trainer-rival-bridge-swampert]
 name = "May / Brendan (Chimchar, Weather Bridge)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 15
+boss_order = 18
 story_order = 188
 level_cap = 66
 location_id = "hoenn-route-119"
-notes = "Rival battle on Route 119 (Weather Bridge) — Chimchar starter (Swampert team)"
+battle_format = "doubles"
+notes = "Rival battle on Route 119 (Weather Bridge, Doubles) — Chimchar starter (Swampert team)"
 
 [leader-winona]
 is_boss = true
 boss_category = "gym"
-boss_order = 16
+boss_order = 19
 badge_number = 6
 level_cap = 70
 specialty_type = "flying"
 location_id = "fortree-gym"
-notes = "Fortree Gym Leader — Feather Badge"
+notes = "Fortree Gym Leader — Feather Badge (in-game hard cap Lv. 69)"
 
 [trainer-rival-lilycove-sceptile]
 name = "May / Brendan (Piplup, Lilycove)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 17
+boss_order = 20
 story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
@@ -174,7 +212,7 @@ name = "May / Brendan (Turtwig, Lilycove)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 18
+boss_order = 21
 story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
@@ -185,7 +223,7 @@ name = "May / Brendan (Chimchar, Lilycove)"
 trainer_class = "Rival"
 is_boss = true
 boss_category = "rival"
-boss_order = 19
+boss_order = 22
 story_order = 220
 level_cap = 73
 location_id = "lilycove-city"
@@ -194,69 +232,66 @@ notes = "Rival battle in Lilycove City — Chimchar starter (Swampert team)"
 [aqua-leader-archie-mt-pyre]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 20
+boss_order = 23
 level_cap = 77
 location_id = "mt-pyre-summit"
-notes = "Mt. Pyre Summit — Team Aqua Leader"
+battle_format = "multi"
+notes = "Mt. Pyre Summit — Team Aqua Leader (tag battle with Chelle; in-game hard cap Lv. 76)"
 
 [magma-admin-tabitha-magma-hideout]
-is_boss = true
+is_boss = false
 boss_category = "evil_team"
-boss_order = 21
-level_cap = 79
 location_id = "magma-hideout"
 notes = "Magma Hideout — Team Magma Admin"
 
 [magma-leader-maxie-magma-hideout]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 22
+boss_order = 24
 level_cap = 80
 location_id = "magma-hideout"
-notes = "Magma Hideout — Team Magma Leader"
+notes = "Magma Hideout — Team Magma Leader (in-game hard cap Lv. 79)"
 
 [aqua-admin-matt-aqua-hideout]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 23
+boss_order = 25
 level_cap = 82
 location_id = "aqua-hideout"
-notes = "Aqua Hideout — Team Aqua Admin"
+notes = "Aqua Hideout — Team Aqua Admin (in-game hard cap Lv. 81)"
 
 [leader-tate]
 is_boss = true
 boss_category = "gym"
-boss_order = 24
+boss_order = 26
 badge_number = 7
 level_cap = 86
 specialty_type = "psychic"
 location_id = "mossdeep-gym"
 battle_format = "doubles"
-notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge"
+notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge (in-game hard cap Lv. 85)"
 
 [leader-liza]
 is_boss = true
 boss_category = "gym"
-boss_order = 25
+boss_order = 27
 badge_number = 7
 level_cap = 86
 specialty_type = "psychic"
 location_id = "mossdeep-gym"
 battle_format = "doubles"
-notes = "Mossdeep Gym Leaders Tate & Liza (Liza's half) — Mind Badge"
+notes = "Mossdeep Gym Leaders Tate & Liza (Liza's half) — Mind Badge (in-game hard cap Lv. 85)"
 
 [magma-admin-courtney-space-center]
-is_boss = true
+is_boss = false
 boss_category = "evil_team"
-boss_order = 26
-level_cap = 87
 location_id = "mossdeep-space-center"
 notes = "Mossdeep Space Center — Team Magma Admin"
 
 [magma-leader-maxie-space-center]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 27
+boss_order = 28
 level_cap = 89
 location_id = "mossdeep-space-center"
 battle_format = "multi"
@@ -265,17 +300,15 @@ notes = "Mossdeep Space Center — Team Magma Leader (tag battle with Steven)"
 [magma-admin-tabitha-space-center]
 is_boss = true
 boss_category = "evil_team"
-boss_order = 28
+boss_order = 29
 level_cap = 89
 location_id = "mossdeep-space-center"
 battle_format = "multi"
 notes = "Mossdeep Space Center — Team Magma Admin (tag battle with Steven)"
 
 [aqua-admin-shellyseafloorcavern]
-is_boss = true
+is_boss = false
 boss_category = "evil_team"
-boss_order = 29
-level_cap = 90
 location_id = "seafloor-cavern"
 notes = "Seafloor Cavern — Team Aqua Admin"
 
@@ -285,7 +318,7 @@ boss_category = "evil_team"
 boss_order = 30
 level_cap = 90
 location_id = "seafloor-cavern"
-notes = "Seafloor Cavern — Team Aqua Leader"
+notes = "Seafloor Cavern — Team Aqua Leader (in-game hard cap Lv. 89)"
 
 [leader-juan]
 is_boss = true
@@ -295,105 +328,104 @@ badge_number = 8
 level_cap = 93
 specialty_type = "water"
 location_id = "sootopolis-gym"
-notes = "Sootopolis Gym Leader — Rain Badge"
+battle_format = "doubles"
+notes = "Sootopolis Gym Leader — Rain Badge (Doubles; in-game hard cap Lv. 91)"
 
 [trainer-wally-vr]
-is_boss = true
+is_boss = false
 boss_category = "rival"
-boss_order = 32
-level_cap = 95
 location_id = "hoenn-victory-road"
 notes = "Rival Wally in Victory Road"
 
 [winstrate-vito-vr]
 is_boss = true
 boss_category = "story"
-boss_order = 33
+boss_order = 32
 level_cap = 97
 location_id = "hoenn-victory-road"
-notes = "Winstrate Vito final battle in Victory Road"
+notes = "Winstrate Vito final battle in Victory Road (in-game hard cap Lv. 95)"
 
 [elite-four-sidney]
+is_boss = true
+boss_category = "elite_four"
+boss_order = 33
+level_cap = 100
+specialty_type = "dark"
+location_id = "ever-grande-city"
+notes = "Hoenn Elite Four — Sidney (Singles; in-game hard cap Lv. 99)"
+
+[elite-four-sidneydouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 34
 level_cap = 100
 specialty_type = "dark"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Sidney (Singles)"
+battle_format = "doubles"
+notes = "Hoenn Elite Four — Sidney (Doubles; in-game hard cap Lv. 99)"
 
-[elite-four-sidneydouble]
+[elite-four-phoebe]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 35
 level_cap = 100
-specialty_type = "dark"
+specialty_type = "ghost"
 location_id = "ever-grande-city"
-battle_format = "doubles"
-notes = "Hoenn Elite Four — Sidney (Doubles)"
+notes = "Hoenn Elite Four — Phoebe (Singles; in-game hard cap Lv. 99)"
 
-[elite-four-phoebe]
+[elite-four-phoebedouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 36
 level_cap = 100
 specialty_type = "ghost"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Phoebe (Singles)"
+battle_format = "doubles"
+notes = "Hoenn Elite Four — Phoebe (Doubles; in-game hard cap Lv. 99)"
 
-[elite-four-phoebedouble]
+[elite-four-glacia]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 37
 level_cap = 100
-specialty_type = "ghost"
+specialty_type = "ice"
 location_id = "ever-grande-city"
-battle_format = "doubles"
-notes = "Hoenn Elite Four — Phoebe (Doubles)"
+notes = "Hoenn Elite Four — Glacia (Singles; in-game hard cap Lv. 99)"
 
-[elite-four-glacia]
+[elite-four-glaciadouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 38
 level_cap = 100
 specialty_type = "ice"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Glacia (Singles)"
+battle_format = "doubles"
+notes = "Hoenn Elite Four — Glacia (Doubles; in-game hard cap Lv. 99)"
 
-[elite-four-glaciadouble]
+[elite-four-drake]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 39
 level_cap = 100
-specialty_type = "ice"
+specialty_type = "dragon"
 location_id = "ever-grande-city"
-battle_format = "doubles"
-notes = "Hoenn Elite Four — Glacia (Doubles)"
+notes = "Hoenn Elite Four — Drake (Singles; in-game hard cap Lv. 99)"
 
-[elite-four-drake]
+[elite-four-drakedouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 40
 level_cap = 100
 specialty_type = "dragon"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Drake (Singles)"
-
-[elite-four-drakedouble]
-is_boss = true
-boss_category = "elite_four"
-boss_order = 41
-level_cap = 100
-specialty_type = "dragon"
-location_id = "ever-grande-city"
 battle_format = "doubles"
-notes = "Hoenn Elite Four — Drake (Doubles)"
+notes = "Hoenn Elite Four — Drake (Doubles; in-game hard cap Lv. 99)"
 
 [champion-wallace]
 is_boss = true
 boss_category = "champion"
-boss_order = 42
+boss_order = 41
 level_cap = 100
 specialty_type = "water"
 location_id = "ever-grande-city"
-notes = "Hoenn Pokémon League Champion — Wallace"
+notes = "Hoenn Pokémon League Champion — Wallace (in-game hard cap Lv. 99)"

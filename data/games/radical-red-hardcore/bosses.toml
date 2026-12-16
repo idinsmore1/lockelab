@@ -1,5 +1,26 @@
 # Pokémon Radical Red v4.1 (Hardcore Mode) — boss metadata, Gym Leaders, Elite Four, Champion, and major story battles.
 
+[rival-blue]
+name = "Blue (Charmander, Oak's Lab)"
+is_boss = false
+boss_category = "rival"
+story_order = 0
+notes = "Oak's Lab — First Rival Battle"
+
+[rival-blue-pallet-town-oaks-lab]
+name = "Blue (Squirtle, Oak's Lab)"
+is_boss = false
+boss_category = "rival"
+story_order = 0
+notes = "Oak's Lab — First Rival Battle"
+
+[rival-blue-328]
+name = "Blue (Bulbasaur, Oak's Lab)"
+is_boss = false
+boss_category = "rival"
+story_order = 0
+notes = "Oak's Lab — First Rival Battle"
+
 [leader-falkner-pewter-museum]
 name = "Falkner (Pewter Museum)"
 is_boss = false
@@ -159,13 +180,6 @@ level_cap = 47
 specialty_type = "ground"
 notes = "Celadon Rocket Hideout B4F — Team Rocket Boss"
 
-[pkmn-trainer-brendan-silph-co]
-name = "Brendan (Silph Co.)"
-is_boss = false
-boss_category = "rival"
-story_order = 12
-notes = "Silph Co. 11F — Rival Battle #3"
-
 [rival-blue-silph-co-1]
 name = "Blue (Charmander, Silph Co.)"
 is_boss = false
@@ -189,26 +203,29 @@ notes = "Silph Co. 7F — Rival Battle"
 
 [rocket-admin-archer-silph-co]
 name = "Archer (Silph Co.)"
+battle_format = "multi"
 is_boss = true
 boss_category = "evil_team"
 boss_order = 7
 story_order = 13
 level_cap = 56
-notes = "Silph Co. 11F — Back-to-Back Battle #1"
+notes = "Silph Co. 11F — Multi Battle with Partner Brendan (Ariana & Archer)"
 
 [rocket-admin-ariana-silph-co]
 name = "Ariana (Silph Co.)"
+battle_format = "multi"
 is_boss = true
 boss_category = "evil_team"
+boss_order = 8
 story_order = 13
 level_cap = 56
-notes = "Silph Co. 11F — Back-to-Back Battle #2"
+notes = "Silph Co. 11F — Multi Battle with Partner Brendan (Ariana & Archer)"
 
 [boss-giovanni-silph-co]
 name = "Giovanni (Silph Co.)"
 is_boss = true
 boss_category = "evil_team"
-boss_order = 8
+boss_order = 9
 story_order = 14
 level_cap = 57
 specialty_type = "ground"
@@ -218,7 +235,7 @@ notes = "Silph Co. 11F — Team Rocket Boss"
 name = "Sabrina"
 is_boss = true
 boss_category = "gym"
-boss_order = 9
+boss_order = 10
 story_order = 15
 badge_number = 5
 level_cap = 59
@@ -239,7 +256,7 @@ is_boss = false
 boss_category = "story"
 story_order = 16
 specialty_type = "grass"
-notes = "Celadon Gym — Mandatory Rematch before Koga"
+notes = "Celadon Gym — Optional Rematch (rewards Ogerpon)"
 
 [leader-lt-surge-rematch]
 name = "Lt. Surge (Rematch)"
@@ -261,7 +278,7 @@ notes = "Cerulean Gym — Mandatory Rematch before Koga"
 name = "Koga"
 is_boss = true
 boss_category = "gym"
-boss_order = 10
+boss_order = 11
 story_order = 17
 badge_number = 6
 level_cap = 68
@@ -273,13 +290,13 @@ name = "Brendan (Fuchsia City)"
 is_boss = false
 boss_category = "rival"
 story_order = 18
-notes = "Fuchsia City — Rival Battle #4"
+notes = "Fuchsia City — Rival Battle #3"
 
 [pkmn-trainer-may-cinnabar]
 name = "May (Cinnabar Island)"
 is_boss = true
 boss_category = "rival"
-boss_order = 11
+boss_order = 12
 story_order = 19
 level_cap = 73
 notes = "Cinnabar Island — Rival Boss"
@@ -288,7 +305,7 @@ notes = "Cinnabar Island — Rival Boss"
 name = "Blaine"
 is_boss = true
 boss_category = "gym"
-boss_order = 12
+boss_order = 13
 story_order = 20
 badge_number = 7
 level_cap = 76
@@ -315,34 +332,36 @@ notes = "Route 20 — Johto Leader Optional Boss"
 name = "Archer (Cerulean Cave)"
 is_boss = true
 boss_category = "evil_team"
-boss_order = 13
+boss_order = 14
 story_order = 22
 level_cap = 79
-notes = "Cerulean Cave 1F — Back-to-Back Battle #1"
+notes = "Cerulean Cave 1F — Back-to-Back Battle #1 (no heal before Ariana)"
 
 [rocket-admin-ariana-cerulean-cave]
 name = "Ariana (Cerulean Cave)"
 is_boss = true
 boss_category = "evil_team"
+boss_order = 15
 story_order = 22
 level_cap = 79
 notes = "Cerulean Cave 1F — Back-to-Back Battle #2"
 
 [boss-giovanni-cerulean-cave]
 name = "Giovanni (Cerulean Cave)"
+battle_format = "multi"
 is_boss = true
 boss_category = "evil_team"
-boss_order = 14
+boss_order = 16
 story_order = 23
 level_cap = 80
 specialty_type = "psychic"
-notes = "Cerulean Cave B1F — Tag Battle with Lance"
+notes = "Cerulean Cave B1F — Multi Battle with Partner Lance"
 
 [leader-clair]
 name = "Clair"
 is_boss = true
 boss_category = "gym"
-boss_order = 15
+boss_order = 17
 story_order = 24
 badge_number = 8
 level_cap = 81
@@ -374,35 +393,36 @@ notes = "Route 22 — Late-Game Rival Battle"
 name = "Brendan (Victory Road)"
 is_boss = true
 boss_category = "rival"
-boss_order = 16
+boss_order = 18
 story_order = 26
 level_cap = 82
 notes = "Route 23 — Final Rival Battle before Indigo Plateau"
-
-[elite-four-lorelei-rain]
-name = "Lorelei (Rain Team)"
-is_boss = true
-boss_category = "elite_four"
-story_order = 27
-level_cap = 85
-specialty_type = "water"
-notes = "Indigo Plateau Elite Four #1 — Rain/Water Team (Double Battle)"
 
 [elite-four-lorelei-snow]
 name = "Lorelei (Snow Team)"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 17
+boss_order = 19
 story_order = 27
 level_cap = 85
 specialty_type = "ice"
 notes = "Indigo Plateau Elite Four #1 — Snow/Ice Team (Double Battle)"
 
+[elite-four-lorelei-rain]
+name = "Lorelei (Rain Team)"
+is_boss = true
+boss_category = "elite_four"
+boss_order = 20
+story_order = 27
+level_cap = 85
+specialty_type = "water"
+notes = "Indigo Plateau Elite Four #1 — Rain/Water Team (Double Battle)"
+
 [elite-four-bruno-1]
 name = "Bruno (Infernape Team)"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 18
+boss_order = 21
 story_order = 28
 level_cap = 85
 specialty_type = "fighting"
@@ -412,6 +432,7 @@ notes = "Indigo Plateau Elite Four #2 — Infernape Lead Team"
 name = "Bruno (Urshifu Team)"
 is_boss = true
 boss_category = "elite_four"
+boss_order = 22
 story_order = 28
 level_cap = 85
 specialty_type = "fighting"
@@ -421,7 +442,7 @@ notes = "Indigo Plateau Elite Four #2 — Urshifu Lead Team"
 name = "Agatha (Krookodile / Mewtwo Team)"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 19
+boss_order = 23
 story_order = 29
 level_cap = 85
 specialty_type = "ghost"
@@ -431,6 +452,7 @@ notes = "Indigo Plateau Elite Four #3 — Krookodile Lead (Mewtwo Second)"
 name = "Agatha (Krookodile / Flutter Mane Team)"
 is_boss = true
 boss_category = "elite_four"
+boss_order = 24
 story_order = 29
 level_cap = 85
 specialty_type = "ghost"
@@ -440,7 +462,7 @@ notes = "Indigo Plateau Elite Four #3 — Krookodile Lead (Flutter Mane Second)"
 name = "Lance (Lum Berry Dragonite Team)"
 is_boss = true
 boss_category = "elite_four"
-boss_order = 20
+boss_order = 25
 story_order = 30
 level_cap = 85
 specialty_type = "dragon"
@@ -450,6 +472,7 @@ notes = "Indigo Plateau Elite Four #4 — Glimmora Lead (Lum Berry Dragonite)"
 name = "Lance (Flyinium Z Dragonite Team)"
 is_boss = true
 boss_category = "elite_four"
+boss_order = 26
 story_order = 30
 level_cap = 85
 specialty_type = "dragon"
@@ -459,7 +482,7 @@ notes = "Indigo Plateau Elite Four #4 — Glimmora Lead (Flyinium Z Dragonite)"
 name = "Blue (Charmander)"
 is_boss = true
 boss_category = "champion"
-boss_order = 21
+boss_order = 27
 story_order = 31
 level_cap = 85
 notes = "Indigo Plateau Champion — Fire Starter Variant"
@@ -468,6 +491,7 @@ notes = "Indigo Plateau Champion — Fire Starter Variant"
 name = "Blue (Squirtle)"
 is_boss = true
 boss_category = "champion"
+boss_order = 28
 story_order = 31
 level_cap = 85
 notes = "Indigo Plateau Champion — Water Starter Variant"
@@ -476,6 +500,7 @@ notes = "Indigo Plateau Champion — Water Starter Variant"
 name = "Blue (Bulbasaur)"
 is_boss = true
 boss_category = "champion"
+boss_order = 29
 story_order = 31
 level_cap = 85
 notes = "Indigo Plateau Champion — Grass Starter Variant"

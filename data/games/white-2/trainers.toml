@@ -456,7 +456,7 @@ trainer_class = "Ace Trainer"
 
 [[ace-trainer-mary.party]]
 pokemon_id = "tirtouga"
-level = 32
+level = 34
 ability = "sturdy"
 nature = "hardy"
 moves = ["crunch", "brine", "wide-guard", "smack-down"]
@@ -1748,7 +1748,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [[cheren-pwt.party]]
 pokemon_id = "cinccino"
 level = 25
-ability = "cute-charm"
+ability = "technician"
 nature = "hardy"
 moves = ["work-up", "sing", "wake-up-slap", "bullet-seed"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
@@ -2102,7 +2102,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[fisherman-andrew.party]]
 pokemon_id = "basculin-blue-striped"
 level = 16
-ability = "reckless"
+ability = "rock-head"
 nature = "hardy"
 moves = ["aqua-jet", "bite", "headbutt", "chip-away"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
@@ -3759,26 +3759,6 @@ nature = "calm"
 moves = ["u-turn", "screech", "x-scissor", "sky-uppercut"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 
-[pkmn-trainer-rood]
-name = "Rood"
-trainer_class = "PKMN Trainer"
-
-[[pkmn-trainer-rood.party]]
-pokemon_id = "herdier"
-level = 27
-ability = "intimidate"
-nature = "quiet"
-moves = ["helping-hand", "take-down", "work-up", "crunch"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[pkmn-trainer-rood.party]]
-pokemon_id = "swoobat"
-level = 27
-ability = "unaware"
-nature = "timid"
-moves = ["heart-stamp", "imprison", "air-cutter", "attract"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
 [plasma-double-1-plasma-frigate]
 name = "Plasma Double 1 (Plasma Frigate)"
 
@@ -3953,118 +3933,6 @@ ability = "moxie"
 nature = "rash"
 moves = ["sand-attack", "torment", "sand-tomb", "assurance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[plasma-shadow-1-plasma-frigate-3]
-name = "Plasma Shadow 1 (Plasma Frigate 3)"
-trainer_class = "Plasma Shadow"
-
-[[plasma-shadow-1-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "defiant"
-nature = "bold"
-moves = ["metal-claw", "feint-attack", "slash", "scary-face"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-1-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "inner-focus"
-nature = "bold"
-moves = ["metal-claw", "feint-attack", "slash", "hone-claws"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-1-plasma-frigate-3.party]]
-pokemon_id = "absol"
-level = 51
-ability = "super-luck"
-nature = "serious"
-moves = ["night-slash", "slash", "future-sight", "swords-dance"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[plasma-shadow-2-plasma-frigate-3]
-name = "Plasma Shadow 2 (Plasma Frigate 3)"
-trainer_class = "Plasma Shadow"
-
-[[plasma-shadow-2-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "defiant"
-nature = "rash"
-moves = ["metal-claw", "feint-attack", "slash", "scary-face"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-2-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "inner-focus"
-nature = "rash"
-moves = ["metal-claw", "feint-attack", "slash", "hone-claws"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-2-plasma-frigate-3.party]]
-pokemon_id = "banette"
-level = 51
-ability = "insomnia"
-nature = "adamant"
-moves = ["shadow-claw", "sucker-punch", "psychic", "will-o-wisp"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[plasma-shadow-3-plasma-frigate-3]
-name = "Plasma Shadow 3 (Plasma Frigate 3)"
-trainer_class = "Plasma Shadow"
-
-[[plasma-shadow-3-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "defiant"
-nature = "brave"
-moves = ["metal-claw", "feint-attack", "slash", "scary-face"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-3-plasma-frigate-3.party]]
-pokemon_id = "pawniard"
-level = 49
-ability = "inner-focus"
-nature = "brave"
-moves = ["metal-claw", "feint-attack", "slash", "hone-claws"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-3-plasma-frigate-3.party]]
-pokemon_id = "accelgor"
-level = 51
-ability = "hydration"
-nature = "naughty"
-moves = ["bug-buzz", "giga-drain", "swift", "me-first"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[plasma-shadow-opelucid-city]
-name = "(Opelucid City)"
-trainer_class = "Plasma Shadow"
-
-[[plasma-shadow-opelucid-city.party]]
-pokemon_id = "pawniard"
-level = 46
-ability = "defiant"
-nature = "sassy"
-moves = ["metal-claw", "feint-attack", "slash", "scary-face"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-opelucid-city.party]]
-pokemon_id = "pawniard"
-level = 46
-ability = "inner-focus"
-nature = "sassy"
-moves = ["metal-claw", "feint-attack", "slash", "hone-claws"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[plasma-shadow-opelucid-city.party]]
-pokemon_id = "absol"
-level = 48
-ability = "super-luck"
-nature = "naughty"
-moves = ["night-slash", "slash", "future-sight", "swords-dance"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [pokefan-georgia]
 name = "Georgia"
@@ -4374,7 +4242,7 @@ trainer_class = "Psychic"
 
 [[psychic-tommy.party]]
 pokemon_id = "woobat"
-level = 21
+level = 22
 ability = "unaware"
 nature = "hardy"
 moves = ["assurance", "air-cutter", "imprison", "heart-stamp"]
@@ -4872,99 +4740,6 @@ ability = "super-luck"
 nature = "hardy"
 moves = ["taunt", "air-cutter", "roost", "detect"]
 ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[rival-4-oshawott-undella-town]
-name = "Rival 4 (Oshawott, Undella Town)"
-trainer_class = "Rival"
-
-[[rival-4-oshawott-undella-town.party]]
-pokemon_id = "unfezant"
-level = 39
-ability = "big-pecks"
-held_item = "scope-lens"
-nature = "quiet"
-moves = ["detect", "taunt", "air-slash", "razor-wind"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-oshawott-undella-town.party]]
-pokemon_id = "simisear"
-level = 39
-ability = "gluttony"
-held_item = "charcoal"
-nature = "lax"
-moves = ["leer", "lick", "fury-swipes", "flame-burst"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-oshawott-undella-town.party]]
-pokemon_id = "serperior"
-level = 41
-ability = "overgrow"
-held_item = "miracle-seed"
-nature = "hardy"
-moves = ["leaf-blade", "coil", "slam", "mega-drain"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
-
-[rival-4-snivy-undella-town]
-name = "Rival 4 (Snivy, Undella Town)"
-trainer_class = "Rival"
-
-[[rival-4-snivy-undella-town.party]]
-pokemon_id = "unfezant"
-level = 39
-ability = "big-pecks"
-held_item = "scope-lens"
-nature = "rash"
-moves = ["detect", "taunt", "air-slash", "razor-wind"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-snivy-undella-town.party]]
-pokemon_id = "simipour"
-level = 39
-ability = "gluttony"
-held_item = "mystic-water"
-nature = "lax"
-moves = ["leer", "lick", "fury-swipes", "scald"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-snivy-undella-town.party]]
-pokemon_id = "emboar"
-level = 41
-ability = "blaze"
-held_item = "charcoal"
-nature = "quirky"
-moves = ["heat-crash", "assurance", "rollout", "take-down"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
-
-[rival-4-tepig-undella-town]
-name = "Rival 4 (Tepig, Undella Town)"
-trainer_class = "Rival"
-
-[[rival-4-tepig-undella-town.party]]
-pokemon_id = "unfezant"
-level = 39
-ability = "big-pecks"
-held_item = "scope-lens"
-nature = "bashful"
-moves = ["detect", "taunt", "air-slash", "razor-wind"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-tepig-undella-town.party]]
-pokemon_id = "simisage"
-level = 39
-ability = "gluttony"
-held_item = "miracle-seed"
-nature = "serious"
-moves = ["leer", "lick", "fury-swipes", "seed-bomb"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[rival-4-tepig-undella-town.party]]
-pokemon_id = "samurott"
-level = 41
-ability = "torrent"
-held_item = "mystic-water"
-nature = "lax"
-moves = ["revenge", "aqua-jet", "slash", "encore"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
 
 [roughneck-chance]
 name = "Chance"

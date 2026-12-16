@@ -3072,102 +3072,6 @@ nature = "careful"
 moves = ["tackle", "growl"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[magma-admin-courtney-seafloor-cavern]
-name = "Courtney (Seafloor Cavern)"
-trainer_class = "Magma Admin"
-
-[[magma-admin-courtney-seafloor-cavern.party]]
-pokemon_id = "camerupt"
-level = 38
-ability = "magma-armor"
-nature = "lax"
-moves = ["earthquake", "focus-energy", "take-down", "amnesia"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-courtney-seafloor-cavern.party]]
-pokemon_id = "mightyena"
-level = 38
-ability = "intimidate"
-nature = "rash"
-moves = ["roar", "swagger", "scary-face", "take-down"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[magma-admin-courtney-weather-institute]
-name = "Courtney (Weather Institute)"
-trainer_class = "Magma Admin"
-
-[[magma-admin-courtney-weather-institute.party]]
-pokemon_id = "numel"
-level = 28
-ability = "oblivious"
-nature = "rash"
-moves = ["tackle", "ember", "magnitude", "focus-energy"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-courtney-weather-institute.party]]
-pokemon_id = "mightyena"
-level = 28
-ability = "intimidate"
-nature = "naughty"
-moves = ["bite", "odor-sleuth", "roar", "swagger"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[magma-admin-tabitha-hideout]
-name = "Tabitha (Hideout)"
-trainer_class = "Magma Admin"
-
-[[magma-admin-tabitha-hideout.party]]
-pokemon_id = "numel"
-level = 32
-ability = "oblivious"
-nature = "lax"
-moves = ["magnitude", "focus-energy", "take-down", "amnesia"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-tabitha-hideout.party]]
-pokemon_id = "mightyena"
-level = 32
-ability = "intimidate"
-nature = "bashful"
-moves = ["odor-sleuth", "roar", "swagger", "scary-face"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-tabitha-hideout.party]]
-pokemon_id = "camerupt"
-level = 32
-ability = "magma-armor"
-nature = "docile"
-moves = ["magnitude", "focus-energy", "take-down", "amnesia"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[magma-admin-tabitha-mt-chimney]
-name = "Tabitha (Mt Chimney)"
-trainer_class = "Magma Admin"
-
-[[magma-admin-tabitha-mt-chimney.party]]
-pokemon_id = "numel"
-level = 20
-ability = "oblivious"
-nature = "lax"
-moves = ["growl", "tackle", "ember", "magnitude"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-tabitha-mt-chimney.party]]
-pokemon_id = "poochyena"
-level = 20
-ability = "run-away"
-nature = "bashful"
-moves = ["howl", "sand-attack", "bite", "odor-sleuth"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
-[[magma-admin-tabitha-mt-chimney.party]]
-pokemon_id = "numel"
-level = 20
-ability = "oblivious"
-nature = "mild"
-moves = ["growl", "tackle", "ember", "magnitude"]
-ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
-
 [magma-grunt-1-hideout]
 name = "Magma Grunt 1 (Hideout)"
 trainer_class = "Magma Grunt"
@@ -3245,7 +3149,7 @@ pokemon_id = "numel"
 level = 28
 ability = "oblivious"
 nature = "hardy"
-moves = ["focus-energy", "scary-face", "crunch", "screech"]
+moves = ["tackle", "ember", "magnitude", "focus-energy"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [magma-grunt-2-hideout]
@@ -5312,7 +5216,7 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[swimmer-f-linda.party]]
 pokemon_id = "seadra"
 level = 34
-ability = "swift-swim"
+ability = "poison-point"
 nature = "hasty"
 moves = ["smokescreen", "leer", "water-gun", "twister"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }

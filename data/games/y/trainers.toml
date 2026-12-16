@@ -222,7 +222,6 @@ trainer_class = "Ace Trainer"
 [[ace-trainer-mireille.party]]
 pokemon_id = "sableye"
 level = 55
-ability = "frisk"
 nature = "hardy"
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
 
@@ -394,36 +393,6 @@ ability = "snow-cloak"
 nature = "hardy"
 moves = ["mist", "thrash", "earthquake", "blizzard"]
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
-
-[aliana-1-power-plant]
-name = "Aliana 1 (Power Plant)"
-
-[[aliana-1-power-plant.party]]
-pokemon_id = "mightyena"
-level = 38
-ability = "intimidate"
-nature = "hardy"
-moves = ["roar", "swagger", "assurance", "scary-face"]
-ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
-
-[aliana-2-lysandre-labs]
-name = "Aliana 2 (Lysandre Labs)"
-
-[[aliana-2-lysandre-labs.party]]
-pokemon_id = "mightyena"
-level = 46
-ability = "intimidate"
-nature = "quirky"
-moves = ["taunt", "sucker-punch", "crunch", "embargo"]
-ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
-
-[[aliana-2-lysandre-labs.party]]
-pokemon_id = "druddigon"
-level = 48
-ability = "sheer-force"
-nature = "serious"
-moves = ["dragon-claw", "crunch", "shadow-claw", "surf"]
-ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
 
 [artist-family-mona-paolo]
 name = "Family Mona & Paolo"
@@ -965,25 +934,6 @@ ability = "guts"
 nature = "hardy"
 ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
 
-[bryoyn-2-lysandre-labs]
-name = "Bryoyn 2 (Lysandre Labs)"
-
-[[bryoyn-2-lysandre-labs.party]]
-pokemon_id = "liepard"
-level = 46
-ability = "limber"
-nature = "hardy"
-moves = ["fake-out", "sucker-punch", "taunt", "slash"]
-ivs = { hp = 13, attack = 13, defense = 13, sp_atk = 13, sp_def = 13, speed = 13 }
-
-[[bryoyn-2-lysandre-labs.party]]
-pokemon_id = "bisharp"
-level = 48
-ability = "defiant"
-nature = "hardy"
-moves = ["night-slash", "iron-head", "x-scissor", "shadow-claw"]
-ivs = { hp = 13, attack = 13, defense = 13, sp_atk = 13, sp_def = 13, speed = 13 }
-
 [butler-chalmers]
 name = "Chalmers"
 trainer_class = "Butler"
@@ -994,173 +944,6 @@ level = 62
 ability = "keen-eye"
 nature = "hardy"
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[calem-5-chespin-vr]
-name = "Calem 5 (Chespin, VR)"
-
-[[calem-5-chespin-vr.party]]
-pokemon_id = "meowstic-male"
-level = 57
-ability = "keen-eye"
-nature = "lonely"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-5-chespin-vr.party]]
-pokemon_id = "jolteon"
-level = 57
-ability = "volt-absorb"
-nature = "naive"
-moves = ["discharge", "double-kick", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-5-chespin-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "hasty"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-5-chespin-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "docile"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[calem-5-chespin-vr.party]]
-pokemon_id = "delphox"
-level = 61
-ability = "blaze"
-nature = "impish"
-moves = ["psychic", "flamethrower", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[calem-5-fennekin-vr]
-name = "Calem 5 (Fennekin, VR)"
-
-[[calem-5-fennekin-vr.party]]
-pokemon_id = "meowstic-male"
-level = 57
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-fennekin-vr.party]]
-pokemon_id = "flareon"
-level = 57
-ability = "flash-fire"
-nature = "hardy"
-moves = ["lava-plume", "bite", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-fennekin-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "hardy"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-fennekin-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-fennekin-vr.party]]
-pokemon_id = "greninja"
-level = 61
-ability = "torrent"
-nature = "hardy"
-moves = ["water-shuriken", "dark-pulse", "ice-beam"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[calem-5-froakie-vr]
-name = "Calem 5 (Froakie, VR)"
-
-[[calem-5-froakie-vr.party]]
-pokemon_id = "meowstic-male"
-level = 57
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-froakie-vr.party]]
-pokemon_id = "vaporeon"
-level = 57
-ability = "water-absorb"
-nature = "hardy"
-moves = ["muddy-water", "aurora-beam", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-froakie-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "hardy"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-froakie-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[calem-5-froakie-vr.party]]
-pokemon_id = "chesnaught"
-level = 61
-ability = "overgrow"
-nature = "hardy"
-moves = ["seed-bomb", "brick-break", "body-slam"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[celosia-2-lysandre-labs]
-name = "Celosia 2 (Lysandre Labs)"
-
-[[celosia-2-lysandre-labs.party]]
-pokemon_id = "manectric"
-level = 46
-ability = "static"
-nature = "hardy"
-moves = ["thunderbolt", "quick-attack", "flamethrower", "thunder-wave"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[celosia-2-lysandre-labs.party]]
-pokemon_id = "drapion"
-level = 48
-ability = "sniper"
-nature = "hardy"
-moves = ["night-slash", "x-scissor", "poison-jab", "acupressure"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[celosia-bryony]
-name = "Celosia & Bryony"
-
-[[celosia-bryony.party]]
-pokemon_id = "manectric"
-level = 41
-ability = "lightning-rod"
-nature = "calm"
-moves = ["spark", "odor-sleuth", "bite", "thunder-fang"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[celosia-bryony.party]]
-pokemon_id = "liepard"
-level = 41
-ability = "unburden"
-nature = "lonely"
-moves = ["hone-claws", "assurance", "slash", "taunt"]
-ivs = { hp = 14, attack = 14, defense = 14, sp_atk = 14, sp_def = 14, speed = 14 }
 
 [chef-albern]
 name = "Albern"
@@ -1446,7 +1229,6 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[fisherman-finn.party]]
 pokemon_id = "basculin-blue-striped"
 level = 38
-ability = "reckless"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
@@ -2035,6 +1817,8 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [grunt-3-glittering-cave-double]
 name = "Grunt 3 (Glittering Cave, Double)"
+location_id = "glittering-cave"
+battle_format = "multi"
 
 [[grunt-3-glittering-cave-double.party]]
 pokemon_id = "scraggy"
@@ -2897,36 +2681,6 @@ ability = "big-pecks"
 nature = "hardy"
 ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
-[mable-1-frost-cavern]
-name = "Mable 1 (Frost Cavern)"
-
-[[mable-1-frost-cavern.party]]
-pokemon_id = "houndoom"
-level = 48
-ability = "flash-fire"
-nature = "modest"
-moves = ["fire-fang", "feint-attack", "embargo", "foul-play"]
-ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
-
-[mable-2-lysandre-labs]
-name = "Mable 2 (Lysandre Labs)"
-
-[[mable-2-lysandre-labs.party]]
-pokemon_id = "houndoom"
-level = 46
-ability = "early-bird"
-nature = "careful"
-moves = ["snarl", "flamethrower", "sludge-bomb", "foul-play"]
-ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
-
-[[mable-2-lysandre-labs.party]]
-pokemon_id = "weavile"
-level = 48
-ability = "pressure"
-nature = "timid"
-moves = ["night-slash", "quick-attack", "ice-shard", "low-sweep"]
-ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
-
 [mysterious-sisters-achlys-eos]
 name = "Mysterious Sisters Achlys & Eos"
 
@@ -3277,7 +3031,7 @@ ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16
 [[pokemon-ranger-lee.party]]
 pokemon_id = "sandslash"
 level = 39
-ability = "sand-force"
+ability = "sand-veil"
 nature = "hardy"
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
 
@@ -3428,7 +3182,6 @@ trainer_class = "Pokémon Ranger"
 [[pokemon-ranger-silas.party]]
 pokemon_id = "quagsire"
 level = 39
-ability = "rivalry"
 nature = "hardy"
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
 
@@ -3459,34 +3212,6 @@ ability = "chlorophyll"
 nature = "hasty"
 moves = ["confusion", "stomp", "psyshock", "egg-bomb"]
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
-
-[pokemon-trainer-az]
-name = "AZ"
-trainer_class = "Pokémon Trainer"
-
-[[pokemon-trainer-az.party]]
-pokemon_id = "torkoal"
-level = 60
-ability = "white-smoke"
-nature = "modest"
-moves = ["lava-plume", "stone-edge", "body-slam", "return"]
-ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
-
-[[pokemon-trainer-az.party]]
-pokemon_id = "sigilyph"
-level = 60
-ability = "magic-guard"
-nature = "hardy"
-moves = ["air-slash", "psychic", "cosmic-power", "return"]
-ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
-
-[[pokemon-trainer-az.party]]
-pokemon_id = "golurk"
-level = 60
-ability = "iron-fist"
-nature = "hardy"
-moves = ["heavy-slam", "phantom-force", "mega-punch", "return"]
-ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
 
 [preschooler-adrian]
 name = "Adrian"
@@ -4244,251 +3969,6 @@ nature = "hardy"
 moves = ["tackle", "agility", "leer", "quick-attack"]
 ivs = { hp = 20, attack = 20, defense = 20, sp_atk = 20, sp_def = 20, speed = 20 }
 
-[serena-4-chespin-anistar-city]
-name = "Serena 4 (Chespin, Anistar City)"
-
-[[serena-4-chespin-anistar-city.party]]
-pokemon_id = "meowstic-female"
-level = 44
-ability = "keen-eye"
-nature = "modest"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-chespin-anistar-city.party]]
-pokemon_id = "jolteon"
-level = 44
-ability = "volt-absorb"
-nature = "quiet"
-moves = ["discharge", "double-kick", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-chespin-anistar-city.party]]
-pokemon_id = "delphox"
-level = 46
-ability = "blaze"
-nature = "rash"
-moves = ["flamethrower", "psychic"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-4-chespin-anistar-city.party]]
-pokemon_id = "absol"
-level = 44
-ability = "super-luck"
-nature = "relaxed"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[serena-5-chespin-vr]
-name = "Serena 5 (Chespin, VR)"
-
-[[serena-5-chespin-vr.party]]
-pokemon_id = "meowstic-female"
-level = 57
-ability = "keen-eye"
-nature = "quirky"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-5-chespin-vr.party]]
-pokemon_id = "jolteon"
-level = 57
-ability = "volt-absorb"
-nature = "impish"
-moves = ["discharge", "double-kick", "quick-attack"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-5-chespin-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "calm"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-5-chespin-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "hasty"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[serena-5-chespin-vr.party]]
-pokemon_id = "delphox"
-level = 61
-ability = "blaze"
-nature = "impish"
-moves = ["psychic", "flamethrower", "shadow-ball"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[serena-5-fennekin-vr]
-name = "Serena 5 (Fennekin, VR)"
-
-[[serena-5-fennekin-vr.party]]
-pokemon_id = "meowstic-male"
-level = 57
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-fennekin-vr.party]]
-pokemon_id = "flareon"
-level = 57
-ability = "flash-fire"
-nature = "hardy"
-moves = ["lava-plume", "bite", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-fennekin-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "hardy"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-fennekin-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-fennekin-vr.party]]
-pokemon_id = "greninja"
-level = 61
-ability = "torrent"
-nature = "hardy"
-moves = ["water-shuriken", "dark-pulse", "ice-beam"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[serena-5-froakie-vr]
-name = "Serena 5 (Froakie, VR)"
-
-[[serena-5-froakie-vr.party]]
-pokemon_id = "meowstic-male"
-level = 57
-ability = "keen-eye"
-nature = "hardy"
-moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-froakie-vr.party]]
-pokemon_id = "jolteon"
-level = 57
-ability = "volt-absorb"
-nature = "hardy"
-moves = ["discharge", "double-kick", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-froakie-vr.party]]
-pokemon_id = "altaria"
-level = 58
-ability = "natural-cure"
-nature = "hardy"
-moves = ["dragon-pulse", "dazzling-gleam", "confide"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-froakie-vr.party]]
-pokemon_id = "absol"
-level = 59
-ability = "super-luck"
-nature = "hardy"
-moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[serena-5-froakie-vr.party]]
-pokemon_id = "delphox"
-level = 61
-ability = "blaze"
-nature = "hardy"
-moves = ["psychic", "flamethrower", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[shauna-2-chespin-r19]
-name = "Shauna 2 (Chespin, R19)"
-
-[[shauna-2-chespin-r19.party]]
-pokemon_id = "delcatty"
-level = 49
-ability = "cute-charm"
-nature = "lonely"
-moves = ["charm", "play-rough", "feint-attack", "return"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[shauna-2-chespin-r19.party]]
-pokemon_id = "goodra"
-level = 49
-ability = "sap-sipper"
-nature = "brave"
-moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[shauna-2-chespin-r19.party]]
-pokemon_id = "greninja"
-level = 51
-ability = "torrent"
-nature = "adamant"
-moves = ["water-shuriken", "extrasensory", "double-team"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[shauna-2-fennekin-r19]
-name = "Shauna 2 (Fennekin, R19)"
-
-[[shauna-2-fennekin-r19.party]]
-pokemon_id = "delcatty"
-level = 49
-ability = "cute-charm"
-nature = "hardy"
-moves = ["charm", "play-rough", "feint-attack", "return"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[shauna-2-fennekin-r19.party]]
-pokemon_id = "goodra"
-level = 49
-ability = "sap-sipper"
-nature = "hardy"
-moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[shauna-2-fennekin-r19.party]]
-pokemon_id = "chesnaught"
-level = 51
-ability = "overgrow"
-nature = "hardy"
-moves = ["brick-break", "seed-bomb", "spiky-shield"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[shauna-2-froakie-r19]
-name = "Shauna 2 (Froakie, R19)"
-
-[[shauna-2-froakie-r19.party]]
-pokemon_id = "delcatty"
-level = 49
-ability = "cute-charm"
-nature = "hardy"
-moves = ["charm", "play-rough", "feint-attack", "return"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[shauna-2-froakie-r19.party]]
-pokemon_id = "goodra"
-level = 49
-ability = "sap-sipper"
-nature = "hardy"
-moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
-[[shauna-2-froakie-r19.party]]
-pokemon_id = "delphox"
-level = 51
-ability = "blaze"
-nature = "hardy"
-moves = ["psychic", "mystical-fire", "calm-mind"]
-ivs = { hp = 22, attack = 22, defense = 22, sp_atk = 22, sp_def = 22, speed = 22 }
-
 [sky-trainer-anila]
 name = "Anila"
 trainer_class = "Sky Trainer"
@@ -4564,7 +4044,7 @@ ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16
 [[sky-trainer-clara.party]]
 pokemon_id = "swellow"
 level = 40
-ability = "keen-eye"
+ability = "guts"
 nature = "hardy"
 moves = ["aerial-ace", "double-team", "steel-wing", "return"]
 ivs = { hp = 16, attack = 16, defense = 16, sp_atk = 16, sp_def = 16, speed = 16 }
@@ -4769,21 +4249,9 @@ nature = "hardy"
 moves = ["aerial-ace", "quick-attack", "retaliate", "facade"]
 ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10 }
 
-[successor-korrina]
-name = "Successor Korrina"
-
-[[successor-korrina.party]]
-pokemon_id = "lucario"
-level = 32
-ability = "steadfast"
-held_item = "lucarionite"
-nature = "hardy"
-moves = ["power-up-punch"]
-ivs = { hp = 20, attack = 20, defense = 20, sp_atk = 20, sp_def = 20, speed = 20 }
-
 [swimmer-alessandro]
-name = " Alessandro"
-trainer_class = "Swimmer"
+name = "Alessandro"
+trainer_class = "Swimmer ♂"
 
 [[swimmer-alessandro.party]]
 pokemon_id = "qwilfish"
@@ -4795,13 +4263,12 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[swimmer-alessandro.party]]
 pokemon_id = "binacle"
 level = 27
-ability = "unaware"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-coral]
-name = " Coral"
-trainer_class = "Swimmer"
+name = "Coral"
+trainer_class = "Swimmer ♀"
 
 [[swimmer-coral.party]]
 pokemon_id = "stunfisk"
@@ -4811,8 +4278,8 @@ nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-estaban]
-name = " Estaban"
-trainer_class = "Swimmer"
+name = "Estaban"
+trainer_class = "Swimmer ♂"
 
 [[swimmer-estaban.party]]
 pokemon_id = "skrelp"
@@ -4829,8 +4296,8 @@ nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-genevieve]
-name = " Genevieve"
-trainer_class = "Swimmer"
+name = "Genevieve"
+trainer_class = "Swimmer ♀"
 
 [[swimmer-genevieve.party]]
 pokemon_id = "wingull"
@@ -4849,8 +4316,8 @@ moves = ["water-pulse", "confusion"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-isla]
-name = " Isla"
-trainer_class = "Swimmer"
+name = "Isla"
+trainer_class = "Swimmer ♀"
 
 [[swimmer-isla.party]]
 pokemon_id = "corsola"
@@ -4867,13 +4334,12 @@ nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-kieran]
-name = " Kieran"
-trainer_class = "Swimmer"
+name = "Kieran"
+trainer_class = "Swimmer ♂"
 
 [[swimmer-kieran.party]]
 pokemon_id = "remoraid"
 level = 27
-ability = "swift-swim"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
@@ -4892,8 +4358,8 @@ nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-marissa]
-name = " Marissa"
-trainer_class = "Swimmer"
+name = "Marissa"
+trainer_class = "Swimmer ♀"
 
 [[swimmer-marissa.party]]
 pokemon_id = "masquerain"
@@ -4904,8 +4370,8 @@ moves = ["gust", "quick-attack", "bubble"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-ramses]
-name = " Ramses"
-trainer_class = "Swimmer"
+name = "Ramses"
+trainer_class = "Swimmer ♂"
 
 [[swimmer-ramses.party]]
 pokemon_id = "tentacool"
@@ -4915,8 +4381,8 @@ nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [swimmer-romy]
-name = " Romy"
-trainer_class = "Swimmer"
+name = "Romy"
+trainer_class = "Swimmer ♀"
 
 [[swimmer-romy.party]]
 pokemon_id = "slowpoke"
@@ -4924,33 +4390,6 @@ level = 30
 ability = "oblivious"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[tierno-3-r19]
-name = "Tierno 3 (R19)"
-
-[[tierno-3-r19.party]]
-pokemon_id = "talonflame"
-level = 48
-ability = "flame-body"
-nature = "lax"
-moves = ["swords-dance", "acrobatics", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[tierno-3-r19.party]]
-pokemon_id = "crawdaunt"
-level = 52
-ability = "shell-armor"
-nature = "careful"
-moves = ["swords-dance", "crabhammer", "night-slash"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[tierno-3-r19.party]]
-pokemon_id = "roserade"
-level = 49
-ability = "poison-point"
-nature = "docile"
-moves = ["petal-dance"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [tourist-eriko]
 name = "Eriko"
@@ -5103,33 +4542,6 @@ level = 19
 ability = "sand-stream"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[trevor-2-r19]
-name = "Trevor 2 (R19)"
-
-[[trevor-2-r19.party]]
-pokemon_id = "raichu"
-level = 49
-ability = "static"
-nature = "docile"
-moves = ["thunderbolt", "quick-attack", "nuzzle", "slam"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[trevor-2-r19.party]]
-pokemon_id = "florges"
-level = 51
-ability = "flower-veil"
-nature = "gentle"
-moves = ["moonblast", "energy-ball", "confide", "misty-terrain"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[trevor-2-r19.party]]
-pokemon_id = "aerodactyl"
-level = 49
-ability = "rock-head"
-nature = "rash"
-moves = ["crunch", "ancient-power", "sky-drop", "supersonic"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [twins-faith-joy]
 name = "Faith & Joy"
@@ -5347,7 +4759,6 @@ trainer_class = "Worker"
 [[worker-dimitri.party]]
 pokemon_id = "octillery"
 level = 50
-ability = "sticky-hold"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
@@ -5386,25 +4797,6 @@ level = 50
 ability = "sturdy"
 nature = "hardy"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[xerosic]
-name = "Xerosic"
-
-[[xerosic.party]]
-pokemon_id = "crobat"
-level = 46
-ability = "inner-focus"
-nature = "quirky"
-moves = ["x-scissor", "cross-poison", "steel-wing", "air-slash"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
-
-[[xerosic.party]]
-pokemon_id = "malamar"
-level = 48
-ability = "contrary"
-nature = "adamant"
-moves = ["superpower", "payback", "psycho-cut", "retaliate"]
-ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [youngster-aidan]
 name = "Aidan"

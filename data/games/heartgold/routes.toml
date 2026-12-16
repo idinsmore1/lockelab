@@ -354,7 +354,7 @@ trainer_ids = [
 ]
 
 [johto-route-38]
-story_order = 25
+story_order = 26
 nearby = [
   { location_id = "ecruteak-city", direction = "East" },
   { location_id = "johto-route-39", direction = "West" },
@@ -368,7 +368,7 @@ trainer_ids = [
 ]
 
 [johto-route-39]
-story_order = 26
+story_order = 27
 nearby = [
   { location_id = "johto-route-38", direction = "East" },
   { location_id = "olivine-city", direction = "South" },
@@ -381,7 +381,7 @@ trainer_ids = [
 ]
 
 [olivine-city]
-story_order = 27
+story_order = 28
 nearby = [
   { location_id = "johto-route-39", direction = "North" },
   { location_id = "johto-sea-route-40", direction = "West" },
@@ -398,28 +398,93 @@ trainer_ids = [
 ]
 
 [johto-sea-route-40]
-story_order = 28
+story_order = 29
 nearby = [
   { location_id = "olivine-city", direction = "East" },
   { location_id = "johto-sea-route-41", direction = "South" },
 ]
+trainer_ids = [
+  "swimmer-simon",
+  "swimmer-elaine",
+  "swimmer-paula",
+  "swimmer-randall",
+]
 
 [johto-sea-route-41]
-story_order = 29
+story_order = 30
 nearby = [
   { location_id = "johto-sea-route-40", direction = "North" },
   { location_id = "whirl-islands", direction = "East" },
   { location_id = "cianwood-city", direction = "West" },
 ]
+trainer_ids = [
+  "swimmer-charlie",
+  "swimmer-george",
+  "swimmer-berke",
+  "swimmer-ronald",
+  "swimmer-matthew",
+  "swimmer-kaylee",
+  "swimmer-susie",
+  "swimmer-denise",
+  "swimmer-kara",
+  "swimmer-wendy",
+]
 
 [cianwood-city]
-story_order = 30
+story_order = 31
 nearby = [
   { location_id = "johto-sea-route-41", direction = "East" },
   { location_id = "johto-route-47", direction = "West" },
 ]
 trainer_ids = [
   "eusine",
+]
+
+[[cianwood-city.areas]]
+id = "main"
+name = "Main"
+[cianwood-city.areas.encounters]
+"rock-smash" = [
+  { pokemon_id = "krabby", min_level = 15, max_level = 24, rate = 90 },
+  { pokemon_id = "shuckle", min_level = 23, max_level = 28, rate = 10 },
+]
+surf = [
+  { pokemon_id = "tentacool", min_level = 10, max_level = 25, rate = 90 },
+  { pokemon_id = "tentacruel", min_level = 15, max_level = 25, rate = 10 },
+]
+"old-rod" = [
+  { pokemon_id = "magikarp", min_level = 10, max_level = 10, rate = 85 },
+  { pokemon_id = "krabby", min_level = 10, max_level = 10, rate = 15 },
+]
+"good-rod" = [
+  { pokemon_id = "krabby", min_level = 20, max_level = 20, rate = 50 },
+  { pokemon_id = "magikarp", min_level = 20, max_level = 20, rate = 40 },
+  { pokemon_id = "corsola", min_level = 20, max_level = 20, rate = 10, conditions = ["time-morning"] },
+  { pokemon_id = "corsola", min_level = 20, max_level = 20, rate = 10, conditions = ["time-day"] },
+  { pokemon_id = "staryu", min_level = 20, max_level = 20, rate = 10, conditions = ["time-night"] },
+]
+"super-rod" = [
+  { pokemon_id = "krabby", min_level = 40, max_level = 40, rate = 60 },
+  { pokemon_id = "corsola", min_level = 40, max_level = 40, rate = 30, conditions = ["time-morning"] },
+  { pokemon_id = "corsola", min_level = 40, max_level = 40, rate = 30, conditions = ["time-day"] },
+  { pokemon_id = "staryu", min_level = 40, max_level = 40, rate = 30, conditions = ["time-night"] },
+  { pokemon_id = "kingler", min_level = 40, max_level = 40, rate = 10 },
+]
+
+[[cianwood-city.areas]]
+id = "kirks-house"
+name = "Kirk's house"
+[cianwood-city.areas.encounters]
+gift = [
+  { pokemon_id = "shuckle", min_level = 20, max_level = 20, rate = 100 },
+]
+
+[[cianwood-city.areas]]
+id = "pokemon-center"
+name = "Cianwood City"
+[cianwood-city.areas.encounters]
+gift = [
+  { pokemon_id = "tentacool", min_level = 15, max_level = 15, rate = 100 },
 ]
 
 [cianwood-gym]
@@ -434,7 +499,7 @@ trainer_ids = [
 ]
 
 [johto-route-47]
-story_order = 31
+story_order = 32
 nearby = [
   { location_id = "cianwood-city", direction = "East" },
   { location_id = "johto-route-48", direction = "North" },
@@ -447,18 +512,18 @@ trainer_ids = [
 ]
 
 [johto-route-48]
-story_order = 32
+story_order = 33
 nearby = [
   { location_id = "johto-route-47", direction = "South" },
   { location_id = "johto-safari-zone", direction = "North" },
 ]
 
 [johto-safari-zone]
-story_order = 33
+story_order = 34
 nearby = [{ location_id = "johto-route-48", direction = "South" }]
 
 [johto-route-42]
-story_order = 34
+story_order = 35
 nearby = [
   { location_id = "ecruteak-city", direction = "West" },
   { location_id = "mt-mortar", direction = "North" },
@@ -471,17 +536,18 @@ trainer_ids = [
 ]
 
 [mt-mortar]
-story_order = 35
+story_order = 36
 nearby = [{ location_id = "johto-route-42", direction = "South" }]
 trainer_ids = [
   "poke-maniac-harrison",
   "super-nerd-markus",
   "super-nerd-hugh",
+  "black-belt-kiyo",
 ]
 
 [mahogany-town]
 name = "Mahogany Town"
-story_order = 36
+story_order = 37
 is_encounter_area = false
 nearby = [
   { location_id = "johto-route-42", direction = "West" },
@@ -503,7 +569,7 @@ trainer_ids = [
 ]
 
 [johto-route-43]
-story_order = 37
+story_order = 38
 nearby = [
   { location_id = "mahogany-town", direction = "South" },
   { location_id = "lake-of-rage", direction = "North" },
@@ -518,7 +584,7 @@ trainer_ids = [
 ]
 
 [lake-of-rage]
-story_order = 38
+story_order = 39
 nearby = [{ location_id = "johto-route-43", direction = "South" }]
 trainer_ids = [
   "fisherman-andre",
@@ -528,7 +594,7 @@ trainer_ids = [
 ]
 
 [team-rocket-hq]
-story_order = 39
+story_order = 40
 nearby = [{ location_id = "mahogany-town", direction = "North" }]
 trainer_ids = [
   "grunt-1-alarm-trhq",
@@ -548,7 +614,7 @@ trainer_ids = [
 
 [goldenrod-tunnel]
 name = "Goldenrod Tunnel"
-story_order = 40
+story_order = 41
 is_encounter_area = false
 nearby = [{ location_id = "goldenrod-city", direction = "East" }]
 trainer_ids = [
@@ -578,7 +644,7 @@ trainer_ids = [
 
 [goldenrod-radio-tower]
 name = "Goldenrod Radio Tower"
-story_order = 41
+story_order = 42
 is_encounter_area = false
 nearby = [{ location_id = "goldenrod-city", direction = "South" }]
 trainer_ids = [
@@ -601,7 +667,7 @@ trainer_ids = [
 ]
 
 [johto-route-44]
-story_order = 42
+story_order = 43
 nearby = [
   { location_id = "mahogany-town", direction = "West" },
   { location_id = "ice-path", direction = "East" },
@@ -617,14 +683,14 @@ trainer_ids = [
 ]
 
 [ice-path]
-story_order = 43
+story_order = 44
 nearby = [
   { location_id = "johto-route-44", direction = "West" },
   { location_id = "blackthorn-city", direction = "South" },
 ]
 
 [blackthorn-city]
-story_order = 44
+story_order = 45
 nearby = [
   { location_id = "ice-path", direction = "North" },
   { location_id = "dragons-den", direction = "North" },
@@ -644,7 +710,7 @@ trainer_ids = [
 ]
 
 [dragons-den]
-story_order = 45
+story_order = 46
 nearby = [{ location_id = "blackthorn-city", direction = "South" }]
 trainer_ids = [
   "ace-trainer-kobe",
@@ -653,15 +719,15 @@ trainer_ids = [
 ]
 
 [bell-tower]
-story_order = 46
+story_order = 47
 nearby = [{ location_id = "ecruteak-city", direction = "South" }]
 
 [whirl-islands]
-story_order = 47
+story_order = 48
 nearby = [{ location_id = "johto-sea-route-41", direction = "West" }]
 
 [johto-route-45]
-story_order = 48
+story_order = 49
 nearby = [
   { location_id = "blackthorn-city", direction = "North" },
   { location_id = "dark-cave", direction = "West" },
@@ -678,7 +744,7 @@ trainer_ids = [
 ]
 
 [johto-route-46]
-story_order = 49
+story_order = 50
 nearby = [
   { location_id = "johto-route-45", direction = "North" },
   { location_id = "dark-cave", direction = "North" },
@@ -690,7 +756,7 @@ trainer_ids = [
 ]
 
 [kanto-route-27]
-story_order = 50
+story_order = 51
 nearby = [
   { location_id = "new-bark-town", direction = "West" },
   { location_id = "tohjo-falls", direction = "North" },
@@ -706,11 +772,11 @@ trainer_ids = [
 ]
 
 [tohjo-falls]
-story_order = 51
+story_order = 52
 nearby = [{ location_id = "kanto-route-27", direction = "South" }]
 
 [kanto-route-26]
-story_order = 52
+story_order = 53
 nearby = [
   { location_id = "kanto-route-27", direction = "West" },
   { location_id = "kanto-victory-road-1", direction = "North" },
@@ -725,7 +791,7 @@ trainer_ids = [
 ]
 
 [kanto-victory-road-1]
-story_order = 53
+story_order = 54
 nearby = [
   { location_id = "kanto-route-26", direction = "South" },
   { location_id = "indigo-plateau", direction = "North" },
@@ -738,7 +804,7 @@ trainer_ids = [
 
 [indigo-plateau]
 name = "Indigo Plateau"
-story_order = 54
+story_order = 55
 is_encounter_area = false
 nearby = [{ location_id = "kanto-victory-road-1", direction = "South" }]
 trainer_ids = [
@@ -763,7 +829,7 @@ trainer_ids = [
 # Kanto Post-League Story Progression
 
 [vermilion-city]
-story_order = 55
+story_order = 56
 nearby = [
   { location_id = "kanto-route-6", direction = "North" },
   { location_id = "kanto-route-11", direction = "East" },
@@ -781,7 +847,7 @@ trainer_ids = [
 ]
 
 [kanto-route-6]
-story_order = 56
+story_order = 57
 nearby = [
   { location_id = "vermilion-city", direction = "South" },
   { location_id = "saffron-city", direction = "North" },
@@ -793,7 +859,7 @@ trainer_ids = [
 ]
 
 [saffron-city]
-story_order = 57
+story_order = 58
 nearby = [
   { location_id = "kanto-route-6", direction = "South" },
   { location_id = "kanto-route-5", direction = "North" },
@@ -813,14 +879,14 @@ trainer_ids = [
 ]
 
 [kanto-route-5]
-story_order = 58
+story_order = 59
 nearby = [
   { location_id = "saffron-city", direction = "South" },
   { location_id = "cerulean-city", direction = "North" },
 ]
 
 [cerulean-city]
-story_order = 59
+story_order = 60
 nearby = [
   { location_id = "kanto-route-5", direction = "South" },
   { location_id = "kanto-route-24", direction = "North" },
@@ -842,7 +908,7 @@ trainer_ids = [
 ]
 
 [kanto-route-24]
-story_order = 60
+story_order = 61
 nearby = [
   { location_id = "cerulean-city", direction = "South" },
   { location_id = "kanto-route-25", direction = "East" },
@@ -852,7 +918,7 @@ trainer_ids = [
 ]
 
 [kanto-route-25]
-story_order = 61
+story_order = 62
 nearby = [{ location_id = "kanto-route-24", direction = "West" }]
 trainer_ids = [
   "school-kid-dudley",
@@ -865,7 +931,7 @@ trainer_ids = [
 ]
 
 [kanto-route-9]
-story_order = 62
+story_order = 63
 nearby = [
   { location_id = "cerulean-city", direction = "West" },
   { location_id = "kanto-route-10", direction = "East" },
@@ -880,7 +946,7 @@ trainer_ids = [
 ]
 
 [kanto-route-10]
-story_order = 63
+story_order = 64
 nearby = [
   { location_id = "kanto-route-9", direction = "West" },
   { location_id = "rock-tunnel", direction = "South" },
@@ -891,7 +957,7 @@ trainer_ids = [
 ]
 
 [rock-tunnel]
-story_order = 64
+story_order = 65
 nearby = [
   { location_id = "kanto-route-10", direction = "North" },
   { location_id = "lavender-town", direction = "South" },
@@ -899,7 +965,7 @@ nearby = [
 
 [lavender-town]
 name = "Lavender Town"
-story_order = 65
+story_order = 66
 is_encounter_area = false
 nearby = [
   { location_id = "rock-tunnel", direction = "North" },
@@ -908,7 +974,7 @@ nearby = [
 ]
 
 [kanto-route-8]
-story_order = 66
+story_order = 67
 nearby = [
   { location_id = "lavender-town", direction = "East" },
   { location_id = "saffron-city", direction = "West" },
@@ -924,14 +990,14 @@ trainer_ids = [
 ]
 
 [kanto-route-7]
-story_order = 67
+story_order = 68
 nearby = [
   { location_id = "saffron-city", direction = "East" },
   { location_id = "celadon-city", direction = "West" },
 ]
 
 [celadon-city]
-story_order = 68
+story_order = 69
 nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
@@ -949,14 +1015,14 @@ trainer_ids = [
 ]
 
 [kanto-route-16]
-story_order = 69
+story_order = 70
 nearby = [
   { location_id = "celadon-city", direction = "East" },
   { location_id = "kanto-route-17", direction = "South" },
 ]
 
 [kanto-route-17]
-story_order = 70
+story_order = 71
 nearby = [
   { location_id = "kanto-route-16", direction = "North" },
   { location_id = "kanto-route-18", direction = "South" },
@@ -976,7 +1042,7 @@ trainer_ids = [
 ]
 
 [kanto-route-18]
-story_order = 71
+story_order = 72
 nearby = [
   { location_id = "kanto-route-17", direction = "North" },
   { location_id = "fuchsia-city", direction = "East" },
@@ -988,7 +1054,7 @@ trainer_ids = [
 ]
 
 [fuchsia-city]
-story_order = 72
+story_order = 73
 nearby = [
   { location_id = "kanto-route-18", direction = "West" },
   { location_id = "kanto-route-15", direction = "East" },
@@ -1007,14 +1073,13 @@ trainer_ids = [
 ]
 
 [kanto-route-15]
-story_order = 73
+story_order = 74
 nearby = [
   { location_id = "fuchsia-city", direction = "West" },
   { location_id = "kanto-route-14", direction = "East" },
 ]
 trainer_ids = [
   "school-kid-kipp",
-  "schhool-kid-tommy",
   "school-kid-tommy",
   "teacher-hillary",
   "pokefan-boone",
@@ -1026,7 +1091,7 @@ trainer_ids = [
 ]
 
 [kanto-route-14]
-story_order = 74
+story_order = 75
 nearby = [
   { location_id = "kanto-route-15", direction = "West" },
   { location_id = "kanto-route-13", direction = "North" },
@@ -1043,7 +1108,7 @@ trainer_ids = [
 ]
 
 [kanto-route-13]
-story_order = 75
+story_order = 76
 nearby = [
   { location_id = "kanto-route-14", direction = "South" },
   { location_id = "kanto-route-12", direction = "North" },
@@ -1062,7 +1127,7 @@ trainer_ids = [
 ]
 
 [kanto-route-12]
-story_order = 76
+story_order = 77
 nearby = [
   { location_id = "kanto-route-13", direction = "South" },
   { location_id = "lavender-town", direction = "North" },
@@ -1080,7 +1145,7 @@ trainer_ids = [
 ]
 
 [kanto-route-11]
-story_order = 77
+story_order = 78
 nearby = [
   { location_id = "kanto-route-12", direction = "East" },
   { location_id = "vermilion-city", direction = "West" },
@@ -1094,14 +1159,14 @@ trainer_ids = [
 ]
 
 [digletts-cave]
-story_order = 78
+story_order = 79
 nearby = [
   { location_id = "kanto-route-11", direction = "East" },
   { location_id = "kanto-route-2", direction = "West" },
 ]
 
 [kanto-route-2]
-story_order = 79
+story_order = 80
 nearby = [
   { location_id = "digletts-cave", direction = "East" },
   { location_id = "viridian-forest", direction = "North" },
@@ -1115,7 +1180,7 @@ trainer_ids = [
 ]
 
 [viridian-forest]
-story_order = 80
+story_order = 81
 nearby = [{ location_id = "kanto-route-2", direction = "South" }]
 trainer_ids = [
   "bug-catcher-abner",
@@ -1127,7 +1192,7 @@ trainer_ids = [
 
 [pewter-city]
 name = "Pewter City"
-story_order = 81
+story_order = 82
 is_encounter_area = false
 nearby = [
   { location_id = "kanto-route-2", direction = "South" },
@@ -1144,7 +1209,7 @@ trainer_ids = [
 ]
 
 [kanto-route-3]
-story_order = 82
+story_order = 83
 nearby = [
   { location_id = "pewter-city", direction = "West" },
   { location_id = "mt-moon", direction = "East" },
@@ -1163,7 +1228,7 @@ trainer_ids = [
 ]
 
 [mt-moon]
-story_order = 83
+story_order = 84
 nearby = [
   { location_id = "kanto-route-3", direction = "West" },
   { location_id = "kanto-route-4", direction = "East" },
@@ -1175,7 +1240,7 @@ trainer_ids = [
 ]
 
 [kanto-route-4]
-story_order = 84
+story_order = 85
 nearby = [
   { location_id = "mt-moon", direction = "West" },
   { location_id = "cerulean-city", direction = "East" },
@@ -1187,7 +1252,7 @@ trainer_ids = [
 ]
 
 [kanto-sea-route-19]
-story_order = 85
+story_order = 86
 nearby = [
   { location_id = "fuchsia-city", direction = "North" },
   { location_id = "kanto-sea-route-20", direction = "West" },
@@ -1200,7 +1265,7 @@ trainer_ids = [
 ]
 
 [kanto-sea-route-20]
-story_order = 86
+story_order = 87
 nearby = [
   { location_id = "kanto-sea-route-19", direction = "East" },
   { location_id = "seafoam-islands", direction = "North" },
@@ -1222,7 +1287,7 @@ trainer_ids = [
 ]
 
 [seafoam-islands]
-story_order = 87
+story_order = 88
 nearby = [{ location_id = "kanto-sea-route-20", direction = "South" }]
 trainer_ids = [
   "skier-cady",
@@ -1244,14 +1309,14 @@ trainer_ids = [
 ]
 
 [cinnabar-island]
-story_order = 88
+story_order = 89
 nearby = [
   { location_id = "kanto-sea-route-20", direction = "East" },
   { location_id = "kanto-sea-route-21", direction = "North" },
 ]
 
 [kanto-sea-route-21]
-story_order = 89
+story_order = 90
 nearby = [
   { location_id = "cinnabar-island", direction = "South" },
   { location_id = "pallet-town", direction = "North" },
@@ -1272,14 +1337,14 @@ trainer_ids = [
 ]
 
 [pallet-town]
-story_order = 90
+story_order = 91
 nearby = [
   { location_id = "kanto-sea-route-21", direction = "South" },
   { location_id = "kanto-route-1", direction = "North" },
 ]
 
 [kanto-route-1]
-story_order = 91
+story_order = 92
 nearby = [
   { location_id = "pallet-town", direction = "South" },
   { location_id = "viridian-city", direction = "North" },
@@ -1292,11 +1357,14 @@ trainer_ids = [
 ]
 
 [viridian-city]
-story_order = 92
+story_order = 93
 nearby = [
   { location_id = "kanto-route-1", direction = "South" },
   { location_id = "kanto-route-2", direction = "North" },
   { location_id = "kanto-route-22", direction = "West" },
+]
+trainer_ids = [
+  "pokemon-trainer-cal",
 ]
 
 [viridian-gym]
@@ -1311,33 +1379,62 @@ trainer_ids = [
 ]
 
 [kanto-route-22]
-story_order = 93
+story_order = 94
 nearby = [
   { location_id = "viridian-city", direction = "East" },
   { location_id = "kanto-route-28", direction = "West" },
 ]
 
 [kanto-route-28]
-story_order = 94
+story_order = 95
 nearby = [
   { location_id = "kanto-route-22", direction = "East" },
   { location_id = "mt-silver", direction = "West" },
 ]
 
 [mt-silver]
-story_order = 95
+story_order = 96
 nearby = [{ location_id = "kanto-route-28", direction = "East" }]
-
-# Optional post-game areas
 trainer_ids = [
   "champion-red",
 ]
 
+# Optional post-game and special encounter areas
+
 [cerulean-cave]
+story_order = 97
 nearby = [{ location_id = "cerulean-city", direction = "East" }]
 
 [embedded-tower]
+story_order = 98
 nearby = [{ location_id = "johto-route-47", direction = "East" }]
+
+[roaming-johto]
+story_order = 25
+
+[sinjoh-ruins]
+name = "Sinjoh Ruins"
+story_order = 99
+is_encounter_area = true
+
+[sinjoh-ruins.encounters]
+"only-one" = [
+  { pokemon_id = "dialga", min_level = 1, max_level = 1, rate = 100 },
+  { pokemon_id = "palkia", min_level = 1, max_level = 1, rate = 100 },
+  { pokemon_id = "giratina-altered", min_level = 1, max_level = 1, rate = 100 },
+]
+
+# Unused internal ROM encounter tables imported from PokeAPI (not player-accessible)
+
+[unknown-all-bugs]
+is_encounter_area = false
+
+[unknown-all-poliwag]
+is_encounter_area = false
+
+[unknown-all-rattata]
+is_encounter_area = false
+
 [lighthouse]
 name = "Lighthouse"
 is_encounter_area = false

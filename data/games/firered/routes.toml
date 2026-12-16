@@ -345,6 +345,30 @@ nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
 ]
+
+[celadon-city.encounters]
+good-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 15, rate = 100 },
+]
+old-rod = [
+  { pokemon_id = "magikarp", min_level = 5, max_level = 5, rate = 100 },
+]
+super-rod = [
+  { pokemon_id = "magikarp", min_level = 15, max_level = 35, rate = 99 },
+  { pokemon_id = "grimer", min_level = 30, max_level = 40, rate = 1 },
+]
+surf = [
+  { pokemon_id = "psyduck", min_level = 5, max_level = 40, rate = 99 },
+  { pokemon_id = "koffing", min_level = 30, max_level = 40, rate = 1 },
+]
+gift = [
+  { pokemon_id = "eevee", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "abra", min_level = 9, max_level = 9, rate = 100 },
+  { pokemon_id = "clefairy", min_level = 8, max_level = 8, rate = 100 },
+  { pokemon_id = "dratini", min_level = 18, max_level = 18, rate = 100 },
+  { pokemon_id = "scyther", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "porygon", min_level = 26, max_level = 26, rate = 100 },
+]
 [pokemon-tower]
 story_order = 28
 nearby = [{ location_id = "lavender-town", direction = "West" }]
@@ -635,19 +659,22 @@ trainer_ids = [
   "swimmer-amara",
 ]
 
-[three-isle-port]
+[cape-brink]
 story_order = 50
+nearby = [{ location_id = "one-island", direction = "Ferry" }]
+
+[three-isle-port]
+story_order = 51
 nearby = [{ location_id = "bond-bridge", direction = "West" }]
 trainer_ids = [
   "biker-goon-1",
   "biker-goon-2",
   "biker-goon-3",
   "cue-ball-paxton",
-  "biker-goon-3-three-island",
 ]
 
 [bond-bridge]
-story_order = 51
+story_order = 52
 nearby = [
   { location_id = "three-isle-port", direction = "East" },
   { location_id = "berry-forest", direction = "West" },
@@ -661,18 +688,18 @@ trainer_ids = [
   "aroma-lady-nikki",
 ]
 [berry-forest]
-story_order = 52
+story_order = 53
 nearby = [{ location_id = "bond-bridge", direction = "East" }]
 
 [kanto-route-23]
-story_order = 53
+story_order = 54
 nearby = [
   { location_id = "kanto-route-22", direction = "South" },
   { location_id = "kanto-victory-road-2", direction = "North" },
 ]
 
 [kanto-victory-road-2]
-story_order = 54
+story_order = 55
 nearby = [
   { location_id = "kanto-route-23", direction = "South" },
   { location_id = "indigo-plateau", direction = "North" },
@@ -694,11 +721,9 @@ trainer_ids = [
 
 [indigo-plateau]
 name = "Indigo Plateau"
-story_order = 55
+story_order = 56
 is_encounter_area = false
 nearby = [{ location_id = "kanto-victory-road-2", direction = "South" }]
-
-# Post-game Sevii Islands & Cerulean Cave
 trainer_ids = [
   "elite-four-lorelei",
   "elite-four-bruno",
@@ -708,28 +733,29 @@ trainer_ids = [
   "champion-blue-squirtle",
   "champion-blue-bulbasaur",
 ]
-[cerulean-cave]
-nearby = [{ location_id = "cerulean-city", direction = "South" }]
 
-[cape-brink]
-nearby = [{ location_id = "one-island", direction = "Ferry" }]
+# Post-game Sevii Islands (Four–Seven Island), Cerulean Cave, Roaming & Event Islands
 
 [four-island]
+story_order = 57
 nearby = [{ location_id = "icefall-cave", direction = "East" }]
 
 [icefall-cave]
+story_order = 58
 nearby = [{ location_id = "four-island", direction = "West" }]
 trainer_ids = [
   "grunt-1-45-four-island-icefall-cave-back",
 ]
 
 [five-island]
+story_order = 59
 nearby = [
   { location_id = "five-isle-meadow", direction = "East" },
   { location_id = "water-labyrinth", direction = "North" },
 ]
 
 [five-isle-meadow]
+story_order = 60
 nearby = [
   { location_id = "five-island", direction = "West" },
   { location_id = "memorial-pillar", direction = "South" },
@@ -740,6 +766,7 @@ trainer_ids = [
   "grunt-3-51-five-island-meadow",
 ]
 [memorial-pillar]
+story_order = 61
 nearby = [{ location_id = "five-isle-meadow", direction = "North" }]
 trainer_ids = [
   "bird-keeper-milo-five-island-memorial-pillar",
@@ -747,6 +774,7 @@ trainer_ids = [
   "bird-keeper-harold-five-island-memorial-pillar",
 ]
 [water-labyrinth]
+story_order = 62
 nearby = [
   { location_id = "five-island", direction = "South" },
   { location_id = "resort-gorgeous", direction = "North" },
@@ -755,6 +783,7 @@ trainer_ids = [
   "pokemon-breeder-alize-five-island-water-labyrinth",
 ]
 [resort-gorgeous]
+story_order = 63
 nearby = [
   { location_id = "water-labyrinth", direction = "South" },
   { location_id = "lost-cave", direction = "Inside" },
@@ -769,6 +798,7 @@ trainer_ids = [
   "swimmer-toby-five-island-resort-gorgeous",
 ]
 [lost-cave]
+story_order = 64
 nearby = [{ location_id = "resort-gorgeous", direction = "Outside" }]
 trainer_ids = [
   "ruin-maniac-lawson-five-island-lost-cave-room1",
@@ -776,24 +806,8 @@ trainer_ids = [
   "lady-selphy-five-island-lost-cave-room10",
 ]
 
-[outcast-island]
-nearby = [{ location_id = "green-path", direction = "South" }]
-trainer_ids = [
-  "swimmer-nicole-six-island-outcast-island",
-  "sis-and-bro-ava-and-geb-six-island-outcast-island",
-  "swimmer-mymo-six-island-outcast-island",
-  "fisherman-tylor",
-  "grunt-1-46-six-island-outcast-island",
-]
-[green-path]
-nearby = [
-  { location_id = "outcast-island", direction = "North" },
-  { location_id = "water-path", direction = "East" },
-]
-trainer_ids = [
-  "psychic-jaclyn-six-island-green-path",
-]
 [water-path]
+story_order = 65
 nearby = [
   { location_id = "green-path", direction = "West" },
   { location_id = "ruin-valley", direction = "South" },
@@ -808,6 +822,7 @@ trainer_ids = [
   "aroma-lady-rose-six-island-water-path",
 ]
 [pattern-bush]
+story_order = 66
 nearby = [{ location_id = "water-path", direction = "Outside" }]
 trainer_ids = [
   "youngster-cordell-six-island-pattern-bush",
@@ -823,8 +838,34 @@ trainer_ids = [
   "pokemon-breeder-allison-six-island-pattern-bush",
   "camper-riley-six-island-pattern-bush",
 ]
+[green-path]
+story_order = 67
+nearby = [
+  { location_id = "outcast-island", direction = "North" },
+  { location_id = "water-path", direction = "East" },
+]
+trainer_ids = [
+  "psychic-jaclyn-six-island-green-path",
+]
+[outcast-island]
+story_order = 68
+nearby = [
+  { location_id = "green-path", direction = "South" },
+  { location_id = "kanto-altering-cave", direction = "Inside" },
+]
+trainer_ids = [
+  "swimmer-nicole-six-island-outcast-island",
+  "sis-and-bro-ava-and-geb-six-island-outcast-island",
+  "swimmer-mymo-six-island-outcast-island",
+  "fisherman-tylor",
+  "grunt-1-46-six-island-outcast-island",
+]
+[kanto-altering-cave]
+story_order = 69
+nearby = [{ location_id = "outcast-island", direction = "Outside" }]
 
 [ruin-valley]
+story_order = 70
 nearby = [{ location_id = "water-path", direction = "North" }]
 trainer_ids = [
   "hiker-daryl-six-island-ruin-valley",
@@ -834,6 +875,7 @@ trainer_ids = [
   "ruin-maniac-larry-six-island-ruin-valley",
 ]
 [canyon-entrance]
+story_order = 72
 nearby = [{ location_id = "sevault-canyon", direction = "South" }]
 trainer_ids = [
   "aroma-lady-miah-seven-island-sevault-canyon-entrance",
@@ -843,6 +885,7 @@ trainer_ids = [
   "young-couple-eve-and-jon-seven-island-sevault-canyon-entrance",
 ]
 [sevault-canyon]
+story_order = 73
 nearby = [
   { location_id = "canyon-entrance", direction = "North" },
   { location_id = "tanoby-ruins", direction = "South" },
@@ -857,6 +900,7 @@ trainer_ids = [
   "cooltrainer-michelle-seven-island-sevault-canyon",
 ]
 [tanoby-ruins]
+story_order = 74
 nearby = [{ location_id = "sevault-canyon", direction = "North" }]
 trainer_ids = [
   "ruin-maniac-brandon-seven-island-tanoby-ruins",
@@ -864,6 +908,50 @@ trainer_ids = [
   "painter-edna-seven-island-tanoby-ruins",
   "ruin-maniac-benjamin-seven-island-tanoby-ruins",
 ]
+
+[monean-chamber]
+story_order = 75
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[liptoo-chamber]
+story_order = 76
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[weepth-chamber]
+story_order = 77
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[dilford-chamber]
+story_order = 78
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[scufib-chamber]
+story_order = 79
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[rixy-chamber]
+story_order = 80
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[viapos-chamber]
+story_order = 81
+nearby = [{ location_id = "tanoby-ruins", direction = "Outside" }]
+
+[cerulean-cave]
+story_order = 82
+nearby = [{ location_id = "cerulean-city", direction = "South" }]
+
+[roaming-kanto]
+story_order = 83
+
+[navel-rock]
+story_order = 84
+
+[birth-island]
+story_order = 85
+
+[birth-island.encounters]
+only-one = [{ pokemon_id = "deoxys-attack", min_level = 30, max_level = 30, rate = 100 }]
 
 [rocket-hideout]
 name = "Rocket Hideout"
@@ -923,6 +1011,7 @@ trainer_ids = [
   "giovanni-2-silph-co",
 ]
 [trainer-tower]
+story_order = 71
 trainer_ids = [
   "psychic-rodette-seven-island-trainer-tower",
   "psychic-dario-seven-island-trainer-tower",
@@ -1075,6 +1164,7 @@ name = "Kanto VS Seeker Rematches"
 is_encounter_area = false
 trainer_ids = [
   "youngster-ben-2-route-3",
+  "youngster-ben-3-route-3",
   "youngster-ben-4-route-3",
   "bug-catcher-colton-2-route-3",
   "bug-catcher-colton-3-route-3",
@@ -1148,6 +1238,7 @@ trainer_ids = [
   "bird-keeper-marlon-3-route-14",
   "bird-keeper-chester-2-route-15",
   "bird-keeper-chester-3-route-15",
+  "beauty-grace-2-route-15",
   "picnicker-becky-2-route-15",
   "picnicker-becky-3-route-15",
   "picnicker-becky-4-route-15",

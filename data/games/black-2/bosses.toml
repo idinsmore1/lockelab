@@ -18,14 +18,14 @@ notes = "Aspertia Gym Leader — Basic Badge"
 [[leader-cheren.party]]
 pokemon_id = "patrat"
 level = 11
-ability = "run-away"
-moves = ["tackle", "leer", "bite", "work-up"]
+ability = "keen-eye"
+moves = ["tackle", "work-up", "bite"]
 
 [[leader-cheren.party]]
 pokemon_id = "lillipup"
 level = 13
 ability = "vital-spirit"
-moves = ["tackle", "work-up"]
+moves = ["tackle", "work-up", "bite"]
 
 [leader-roxie]
 name = "Roxie"
@@ -44,7 +44,7 @@ notes = "Virbank Gym Leader — Toxic Badge"
 pokemon_id = "koffing"
 level = 16
 ability = "levitate"
-moves = ["tackle", "smog", "assurance", "clear-smog"]
+moves = ["assurance", "tackle", "smog"]
 
 [[leader-roxie.party]]
 pokemon_id = "whirlipede"
@@ -59,7 +59,7 @@ location_id = "castelia-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 3
-story_order = 6
+story_order = 5
 badge_number = 3
 level_cap = 24
 specialty_type = "bug"
@@ -69,20 +69,20 @@ notes = "Castelia Gym Leader — Insect Badge"
 pokemon_id = "swadloon"
 level = 22
 ability = "leaf-guard"
-moves = ["struggle-bug", "razor-leaf", "grass-whistle", "string-shot"]
+moves = ["string-shot", "razor-leaf", "struggle-bug", "protect"]
 
 [[leader-burgh.party]]
 pokemon_id = "dwebble"
 level = 22
 ability = "sturdy"
-moves = ["struggle-bug", "rock-blast", "smack-down", "feint-attack"]
+moves = ["smack-down", "feint-attack", "rock-polish", "struggle-bug"]
 
 [[leader-burgh.party]]
 pokemon_id = "leavanny"
 level = 24
 ability = "swarm"
 held_item = "sitrus-berry"
-moves = ["struggle-bug", "razor-leaf", "cut", "string-shot"]
+moves = ["razor-leaf", "cut", "string-shot", "struggle-bug"]
 
 [leader-elesa]
 name = "Elesa"
@@ -101,20 +101,20 @@ notes = "Nimbasa Gym Leader — Bolt Badge"
 pokemon_id = "emolga"
 level = 28
 ability = "static"
-moves = ["volt-switch", "aerial-ace", "quick-attack", "pursuit"]
+moves = ["quick-attack", "pursuit", "volt-switch"]
 
 [[leader-elesa.party]]
 pokemon_id = "flaaffy"
 level = 28
 ability = "static"
-moves = ["volt-switch", "thunder-wave", "take-down", "electro-ball"]
+moves = ["thunder-wave", "volt-switch", "take-down"]
 
 [[leader-elesa.party]]
 pokemon_id = "zebstrika"
 level = 30
 ability = "motor-drive"
 held_item = "sitrus-berry"
-moves = ["volt-switch", "flame-charge", "quick-attack", "pursuit"]
+moves = ["flame-charge", "pursuit", "volt-switch", "quick-attack"]
 
 [leader-clay]
 name = "Clay"
@@ -123,7 +123,7 @@ location_id = "driftveil-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 5
-story_order = 8
+story_order = 9
 badge_number = 5
 level_cap = 33
 specialty_type = "ground"
@@ -133,20 +133,20 @@ notes = "Driftveil Gym Leader — Quake Badge"
 pokemon_id = "krokorok"
 level = 31
 ability = "intimidate"
-moves = ["bulldoze", "crunch", "swagger", "torment"]
+moves = ["crunch", "sand-tomb", "bulldoze", "torment"]
 
 [[leader-clay.party]]
 pokemon_id = "sandslash"
 level = 31
 ability = "sand-veil"
-moves = ["bulldoze", "crush-claw", "rapid-spin", "rollout"]
+moves = ["crush-claw", "bulldoze", "fury-cutter", "rollout"]
 
 [[leader-clay.party]]
 pokemon_id = "excadrill"
 level = 33
 ability = "sand-force"
 held_item = "sitrus-berry"
-moves = ["bulldoze", "rock-slide", "slash", "metal-claw"]
+moves = ["slash", "rock-slide", "metal-claw", "bulldoze"]
 
 [leader-skyla]
 name = "Skyla"
@@ -155,7 +155,7 @@ location_id = "mistralton-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
-story_order = 9
+story_order = 10
 badge_number = 6
 level_cap = 39
 specialty_type = "flying"
@@ -165,20 +165,20 @@ notes = "Mistralton Gym Leader — Jet Badge"
 pokemon_id = "swoobat"
 level = 37
 ability = "unaware"
-moves = ["acrobatics", "heart-stamp", "assurance", "attract"]
+moves = ["heart-stamp", "attract", "acrobatics", "assurance"]
 
 [[leader-skyla.party]]
 pokemon_id = "skarmory"
 level = 37
 ability = "sturdy"
-moves = ["steel-wing", "air-cutter", "agility", "fury-attack"]
+moves = ["air-cutter", "agility", "steel-wing", "fury-attack"]
 
 [[leader-skyla.party]]
 pokemon_id = "swanna"
 level = 39
-ability = "keen-eye"
+ability = "big-pecks"
 held_item = "sitrus-berry"
-moves = ["air-slash", "bubble-beam", "feather-dance", "roost"]
+moves = ["feather-dance", "roost", "bubble-beam", "air-slash"]
 
 [leader-drayden]
 name = "Drayden"
@@ -187,7 +187,7 @@ location_id = "opelucid-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
-story_order = 12
+story_order = 13
 badge_number = 7
 level_cap = 48
 specialty_type = "dragon"
@@ -196,21 +196,21 @@ notes = "Opelucid Gym Leader — Legend Badge"
 [[leader-drayden.party]]
 pokemon_id = "druddigon"
 level = 46
-ability = "rough-skin"
-moves = ["dragon-tail", "revenge", "crunch", "slash"]
+ability = "sheer-force"
+moves = ["revenge", "crunch", "slash", "dragon-tail"]
 
 [[leader-drayden.party]]
 pokemon_id = "flygon"
 level = 46
 ability = "levitate"
-moves = ["dragon-tail", "earth-power", "rock-slide", "crunch"]
+moves = ["rock-slide", "earth-power", "crunch", "dragon-tail"]
 
 [[leader-drayden.party]]
 pokemon_id = "haxorus"
 level = 48
 ability = "mold-breaker"
 held_item = "sitrus-berry"
-moves = ["dragon-tail", "dragon-dance", "slash", "assurance"]
+moves = ["dragon-dance", "dragon-tail", "slash", "assurance"]
 
 [leader-marlon]
 name = "Marlon"
@@ -219,7 +219,7 @@ location_id = "humilau-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
-story_order = 14
+story_order = 16
 badge_number = 8
 level_cap = 51
 specialty_type = "water"
@@ -229,20 +229,20 @@ notes = "Humilau Gym Leader — Wave Badge"
 pokemon_id = "carracosta"
 level = 49
 ability = "sturdy"
-moves = ["scald", "smack-down", "crunch", "shell-smash"]
+moves = ["smack-down", "shell-smash", "scald", "crunch"]
 
 [[leader-marlon.party]]
 pokemon_id = "wailord"
 level = 49
 ability = "water-veil"
-moves = ["scald", "bounce", "amnesia", "rollout"]
+moves = ["amnesia", "scald", "rollout", "bounce"]
 
 [[leader-marlon.party]]
 pokemon_id = "jellicent"
 level = 51
 ability = "cursed-body"
 held_item = "sitrus-berry"
-moves = ["scald", "ominous-wind", "brine", "recover"]
+moves = ["brine", "recover", "scald", "ominous-wind"]
 
 [elite-four-shauntal]
 name = "Shauntal"
@@ -251,7 +251,7 @@ location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 9
-story_order = 19
+story_order = 23
 level_cap = 58
 specialty_type = "ghost"
 notes = "Unova Elite Four #1"
@@ -260,26 +260,26 @@ notes = "Unova Elite Four #1"
 pokemon_id = "cofagrigus"
 level = 56
 ability = "mummy"
-moves = ["shadow-ball", "psychic", "will-o-wisp", "grass-knot"]
+moves = ["psychic", "shadow-ball", "will-o-wisp", "grass-knot"]
 
 [[elite-four-shauntal.party]]
 pokemon_id = "drifblim"
 level = 56
 ability = "aftermath"
-moves = ["acrobatics", "shadow-ball", "thunderbolt", "psychic"]
+moves = ["acrobatics", "thunderbolt", "shadow-ball", "psychic"]
 
 [[elite-four-shauntal.party]]
 pokemon_id = "golurk"
 level = 56
 ability = "iron-fist"
-moves = ["earthquake", "shadow-punch", "brick-break", "heavy-slam"]
+moves = ["earthquake", "shadow-punch", "heavy-slam", "brick-break"]
 
 [[elite-four-shauntal.party]]
 pokemon_id = "chandelure"
 level = 58
 ability = "flame-body"
 held_item = "sitrus-berry"
-moves = ["fire-blast", "shadow-ball", "psychic", "energy-ball"]
+moves = ["fire-blast", "energy-ball", "shadow-ball", "psychic"]
 
 [elite-four-grimsley]
 name = "Grimsley"
@@ -288,7 +288,7 @@ location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 10
-story_order = 20
+story_order = 24
 level_cap = 58
 specialty_type = "dark"
 notes = "Unova Elite Four #2"
@@ -297,26 +297,26 @@ notes = "Unova Elite Four #2"
 pokemon_id = "liepard"
 level = 56
 ability = "limber"
-moves = ["night-slash", "aerial-ace", "fake-out", "attract"]
+moves = ["fake-out", "night-slash", "aerial-ace", "attract"]
 
 [[elite-four-grimsley.party]]
 pokemon_id = "scrafty"
 level = 56
 ability = "moxie"
-moves = ["brick-break", "crunch", "poison-jab", "rock-tomb"]
+moves = ["rock-tomb", "brick-break", "crunch", "poison-jab"]
 
 [[elite-four-grimsley.party]]
 pokemon_id = "krookodile"
 level = 56
 ability = "intimidate"
-moves = ["earthquake", "crunch", "dragon-claw", "rock-tomb"]
+moves = ["crunch", "earthquake", "dragon-claw", "rock-tomb"]
 
 [[elite-four-grimsley.party]]
 pokemon_id = "bisharp"
 level = 58
 ability = "defiant"
 held_item = "sitrus-berry"
-moves = ["night-slash", "x-scissor", "metal-claw", "aerial-ace"]
+moves = ["aerial-ace", "night-slash", "x-scissor", "metal-claw"]
 
 [elite-four-caitlin]
 name = "Caitlin"
@@ -325,7 +325,7 @@ location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 11
-story_order = 21
+story_order = 25
 level_cap = 58
 specialty_type = "psychic"
 notes = "Unova Elite Four #3"
@@ -334,26 +334,26 @@ notes = "Unova Elite Four #3"
 pokemon_id = "musharna"
 level = 56
 ability = "synchronize"
-moves = ["psychic", "shadow-ball", "charge-beam", "hypnosis"]
+moves = ["reflect", "yawn", "dream-eater", "charge-beam"]
 
 [[elite-four-caitlin.party]]
 pokemon_id = "sigilyph"
 level = 56
 ability = "wonder-skin"
-moves = ["psychic", "air-slash", "ice-beam", "shadow-ball"]
+moves = ["psychic", "shadow-ball", "ice-beam", "air-slash"]
 
 [[elite-four-caitlin.party]]
 pokemon_id = "reuniclus"
 level = 56
 ability = "magic-guard"
-moves = ["psychic", "focus-blast", "energy-ball", "recover"]
+moves = ["focus-blast", "psychic", "energy-ball", "recover"]
 
 [[elite-four-caitlin.party]]
 pokemon_id = "gothitelle"
 level = 58
 ability = "frisk"
 held_item = "sitrus-berry"
-moves = ["psychic", "shadow-ball", "thunderbolt", "calm-mind"]
+moves = ["calm-mind", "psychic", "shadow-ball", "thunderbolt"]
 
 [elite-four-marshal]
 name = "Marshal"
@@ -362,7 +362,7 @@ location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 12
-story_order = 22
+story_order = 26
 level_cap = 58
 specialty_type = "fighting"
 notes = "Unova Elite Four #4"
@@ -371,26 +371,26 @@ notes = "Unova Elite Four #4"
 pokemon_id = "throh"
 level = 56
 ability = "guts"
-moves = ["storm-throw", "rock-tomb", "bulldoze", "payback"]
+moves = ["rock-tomb", "bulldoze", "storm-throw", "payback"]
 
 [[elite-four-marshal.party]]
 pokemon_id = "sawk"
 level = 56
 ability = "sturdy"
-moves = ["brick-break", "stone-edge", "grass-knot", "retaliate"]
-
-[[elite-four-marshal.party]]
-pokemon_id = "conkeldurr"
-level = 56
-ability = "sheer-force"
-moves = ["hammer-arm", "stone-edge", "bulk-up", "retaliate"]
+moves = ["payback", "rock-slide", "retaliate", "brick-break"]
 
 [[elite-four-marshal.party]]
 pokemon_id = "mienshao"
-level = 58
+level = 56
 ability = "regenerator"
+moves = ["high-jump-kick", "u-turn", "bounce", "retaliate"]
+
+[[elite-four-marshal.party]]
+pokemon_id = "conkeldurr"
+level = 58
+ability = "guts"
 held_item = "sitrus-berry"
-moves = ["high-jump-kick", "u-turn", "rock-slide", "bounce"]
+moves = ["stone-edge", "hammer-arm", "retaliate", "bulk-up"]
 
 [champion-iris]
 name = "Iris"
@@ -399,7 +399,7 @@ location_id = "unova-pokemon-league"
 is_boss = true
 boss_category = "champion"
 boss_order = 13
-story_order = 23
+story_order = 27
 level_cap = 59
 specialty_type = "dragon"
 notes = "Unova League Champion"
@@ -408,20 +408,19 @@ notes = "Unova League Champion"
 pokemon_id = "hydreigon"
 level = 57
 ability = "levitate"
-moves = ["dragon-pulse", "flamethrower", "charge-beam", "surf"]
+moves = ["flamethrower", "charge-beam", "dragon-pulse", "surf"]
 
 [[champion-iris.party]]
 pokemon_id = "druddigon"
 level = 57
 ability = "sheer-force"
 held_item = "life-orb"
-moves = ["rock-climb", "flamethrower", "focus-blast", "dragon-tail"]
+moves = ["rock-slide", "flamethrower", "dragon-tail", "focus-blast"]
 
 [[champion-iris.party]]
 pokemon_id = "archeops"
 level = 57
 ability = "defeatist"
-held_item = "flying-gem"
 moves = ["acrobatics", "rock-slide", "dragon-claw", "endeavor"]
 
 [[champion-iris.party]]
@@ -441,7 +440,7 @@ pokemon_id = "haxorus"
 level = 59
 ability = "mold-breaker"
 held_item = "focus-sash"
-moves = ["earthquake", "dual-chop", "x-scissor", "dragon-dance"]
+moves = ["earthquake", "x-scissor", "dual-chop", "dragon-dance"]
 
 # --- Major Story Battles: Rival (Hugh) ---
 
@@ -499,7 +498,7 @@ notes = "Floccesy Ranch — Hugh Battle #2 (Player chose Snivy)"
 pokemon_id = "tepig"
 level = 8
 ability = "blaze"
-moves = ["tackle", "tail-whip", "ember"]
+moves = ["tackle", "tail-whip"]
 
 [hugh-2-tepig-floccesy]
 name = "Hugh"
@@ -513,7 +512,7 @@ notes = "Floccesy Ranch — Hugh Battle #2 (Player chose Tepig)"
 pokemon_id = "oshawott"
 level = 8
 ability = "torrent"
-moves = ["tackle", "tail-whip", "water-gun"]
+moves = ["tackle", "tail-whip"]
 
 [hugh-2-oshawott-floccesy]
 name = "Hugh"
@@ -527,351 +526,524 @@ notes = "Floccesy Ranch — Hugh Battle #2 (Player chose Oshawott)"
 pokemon_id = "snivy"
 level = 8
 ability = "overgrow"
-moves = ["tackle", "leer", "vine-whip"]
+moves = ["tackle", "leer"]
 
 [hugh-3-snivy-undella]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "undella-town"
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Undella Town — Hugh Battle #3 (Player chose Snivy)"
 
 [[hugh-3-snivy-undella.party]]
-pokemon_id = "tranquill"
+pokemon_id = "unfezant"
 level = 39
-ability = "big-pecks"
-moves = ["air-slash", "roost", "feather-dance", "facade"]
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["taunt", "air-slash", "razor-wind", "detect"]
 
 [[hugh-3-snivy-undella.party]]
 pokemon_id = "simipour"
 level = 39
 ability = "gluttony"
-moves = ["scald", "crunch", "acrobatics", "work-up"]
+held_item = "mystic-water"
+moves = ["scald", "leer", "lick", "fury-swipes"]
 
 [[hugh-3-snivy-undella.party]]
 pokemon_id = "emboar"
 level = 41
 ability = "blaze"
-moves = ["arm-thrust", "heat-crash", "take-down", "head-smash"]
+held_item = "charcoal"
+moves = ["take-down", "assurance", "heat-crash", "rollout"]
 
 [hugh-3-tepig-undella]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "undella-town"
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Undella Town — Hugh Battle #3 (Player chose Tepig)"
 
 [[hugh-3-tepig-undella.party]]
-pokemon_id = "tranquill"
+pokemon_id = "unfezant"
 level = 39
-ability = "big-pecks"
-moves = ["air-slash", "roost", "feather-dance", "facade"]
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["taunt", "air-slash", "razor-wind", "detect"]
 
 [[hugh-3-tepig-undella.party]]
 pokemon_id = "simisage"
 level = 39
 ability = "gluttony"
-moves = ["seed-bomb", "crunch", "acrobatics", "work-up"]
+held_item = "miracle-seed"
+moves = ["seed-bomb", "leer", "lick", "fury-swipes"]
 
 [[hugh-3-tepig-undella.party]]
 pokemon_id = "samurott"
 level = 41
 ability = "torrent"
-moves = ["razor-shell", "aqua-tail", "revenge", "slash"]
+held_item = "mystic-water"
+moves = ["aqua-jet", "encore", "revenge", "slash"]
 
 [hugh-3-oshawott-undella]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "undella-town"
 boss_category = "rival"
-story_order = 10
+story_order = 11
 notes = "Undella Town — Hugh Battle #3 (Player chose Oshawott)"
 
 [[hugh-3-oshawott-undella.party]]
-pokemon_id = "tranquill"
+pokemon_id = "unfezant"
 level = 39
-ability = "big-pecks"
-moves = ["air-slash", "roost", "feather-dance", "facade"]
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["taunt", "air-slash", "razor-wind", "detect"]
 
 [[hugh-3-oshawott-undella.party]]
 pokemon_id = "simisear"
 level = 39
 ability = "gluttony"
-moves = ["flamethrower", "crunch", "acrobatics", "work-up"]
+held_item = "charcoal"
+moves = ["flame-burst", "leer", "lick", "fury-swipes"]
 
 [[hugh-3-oshawott-undella.party]]
 pokemon_id = "serperior"
 level = 41
 ability = "overgrow"
-moves = ["leaf-blade", "giga-drain", "coil", "slam"]
+held_item = "miracle-seed"
+moves = ["coil", "leaf-blade", "slam", "mega-drain"]
 
 [hugh-4-snivy-victory-road]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "unova-victory-road-2"
 boss_category = "rival"
-story_order = 18
+story_order = 22
 notes = "Victory Road — Hugh Battle #4 (Player chose Snivy)"
 
 [[hugh-4-snivy-victory-road.party]]
 pokemon_id = "unfezant"
 level = 55
 ability = "super-luck"
-moves = ["air-slash", "sky-attack", "roost", "facade"]
-
-[[hugh-4-snivy-victory-road.party]]
-pokemon_id = "bouffalant"
-level = 55
-ability = "reckless"
-moves = ["head-charge", "revenge", "megahorn", "thrash"]
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
 
 [[hugh-4-snivy-victory-road.party]]
 pokemon_id = "simipour"
 level = 55
 ability = "gluttony"
-moves = ["surf", "crunch", "acrobatics", "ice-beam"]
+held_item = "mystic-water"
+moves = ["rock-slide", "crunch", "brick-break", "surf"]
+
+[[hugh-4-snivy-victory-road.party]]
+pokemon_id = "bouffalant"
+level = 55
+ability = "sap-sipper"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
 
 [[hugh-4-snivy-victory-road.party]]
 pokemon_id = "emboar"
 level = 57
 ability = "blaze"
-moves = ["flare-blitz", "brick-break", "head-smash", "assurance"]
+held_item = "charcoal"
+moves = ["flamethrower", "rock-slide", "brick-break", "scald"]
 
 [hugh-4-tepig-victory-road]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "unova-victory-road-2"
 boss_category = "rival"
-story_order = 18
+story_order = 22
 notes = "Victory Road — Hugh Battle #4 (Player chose Tepig)"
 
 [[hugh-4-tepig-victory-road.party]]
 pokemon_id = "unfezant"
 level = 55
 ability = "super-luck"
-moves = ["air-slash", "sky-attack", "roost", "facade"]
-
-[[hugh-4-tepig-victory-road.party]]
-pokemon_id = "bouffalant"
-level = 55
-ability = "reckless"
-moves = ["head-charge", "revenge", "megahorn", "thrash"]
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
 
 [[hugh-4-tepig-victory-road.party]]
 pokemon_id = "simisage"
 level = 55
 ability = "gluttony"
-moves = ["seed-bomb", "crunch", "acrobatics", "focus-blast"]
+held_item = "miracle-seed"
+moves = ["rock-slide", "crunch", "brick-break", "energy-ball"]
+
+[[hugh-4-tepig-victory-road.party]]
+pokemon_id = "bouffalant"
+level = 55
+ability = "sap-sipper"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
 
 [[hugh-4-tepig-victory-road.party]]
 pokemon_id = "samurott"
 level = 57
 ability = "torrent"
-moves = ["surf", "megahorn", "revenge", "aqua-jet"]
+held_item = "mystic-water"
+moves = ["surf", "x-scissor", "ice-beam", "revenge"]
 
 [hugh-4-oshawott-victory-road]
 name = "Hugh"
 trainer_class = "Rival"
 location_id = "unova-victory-road-2"
 boss_category = "rival"
-story_order = 18
+story_order = 22
 notes = "Victory Road — Hugh Battle #4 (Player chose Oshawott)"
 
 [[hugh-4-oshawott-victory-road.party]]
 pokemon_id = "unfezant"
 level = 55
 ability = "super-luck"
-moves = ["air-slash", "sky-attack", "roost", "facade"]
-
-[[hugh-4-oshawott-victory-road.party]]
-pokemon_id = "bouffalant"
-level = 55
-ability = "reckless"
-moves = ["head-charge", "revenge", "megahorn", "thrash"]
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
 
 [[hugh-4-oshawott-victory-road.party]]
 pokemon_id = "simisear"
 level = 55
 ability = "gluttony"
-moves = ["flamethrower", "crunch", "acrobatics", "focus-blast"]
+held_item = "charcoal"
+moves = ["rock-slide", "crunch", "brick-break", "flamethrower"]
+
+[[hugh-4-oshawott-victory-road.party]]
+pokemon_id = "bouffalant"
+level = 55
+ability = "sap-sipper"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
 
 [[hugh-4-oshawott-victory-road.party]]
 pokemon_id = "serperior"
 level = 57
 ability = "overgrow"
-moves = ["leaf-blade", "giga-drain", "coil", "dragon-tail"]
+held_item = "miracle-seed"
+moves = ["giga-drain", "leaf-blade", "dragon-tail", "coil"]
 
-# --- Major Story Battles: Team Plasma (Colress, Zinzolin, Ghetsis) ---
+# --- Major Story Battles: Team Plasma & Ex-Team Plasma ---
 
 [colress-1-route-4]
 name = "Colress"
 trainer_class = "Scientist"
 location_id = "unova-route-4"
 boss_category = "evil_team"
-story_order = 5
+story_order = 6
 notes = "Route 4 — Colress Battle #1"
 
 [[colress-1-route-4.party]]
 pokemon_id = "magnemite"
 level = 21
 ability = "sturdy"
-moves = ["thunder-wave", "electro-ball", "sonic-boom", "magnet-bomb"]
+moves = ["sonic-boom", "thunder-wave", "magnet-bomb", "spark"]
 
 [[colress-1-route-4.party]]
 pokemon_id = "klink"
 level = 23
 ability = "plus"
-moves = ["gear-grind", "charge-beam", "bind", "thunder-shock"]
+moves = ["charge", "thunder-shock", "gear-grind", "bind"]
+
+[pkmn-trainer-rood]
+name = "Rood"
+trainer_class = "PKMN Trainer"
+location_id = "driftveil-city"
+boss_category = "story"
+story_order = 8
+notes = "Driftveil City — Ex-Team Plasma Sage (Unlocks N's Zorua)"
+
+[[pkmn-trainer-rood.party]]
+pokemon_id = "herdier"
+level = 27
+ability = "intimidate"
+moves = ["helping-hand", "take-down", "work-up", "crunch"]
+
+[[pkmn-trainer-rood.party]]
+pokemon_id = "swoobat"
+level = 27
+ability = "unaware"
+moves = ["heart-stamp", "imprison", "air-cutter", "attract"]
 
 [zinzolin-1-lacunosa]
 name = "Zinzolin"
 trainer_class = "Team Plasma"
 location_id = "lacunosa-town"
+battle_format = "multi"
 boss_category = "evil_team"
-story_order = 11
-notes = "Lacunosa Town — Zinzolin Battle #1"
+story_order = 12
+notes = "Lacunosa Town — Zinzolin Battle #1 (Multi Battle with Hugh vs. Zinzolin & Plasma Grunt)"
 
 [[zinzolin-1-lacunosa.party]]
 pokemon_id = "cryogonal"
 level = 42
 ability = "levitate"
-moves = ["ice-beam", "acid-armor", "confuse-ray", "slash"]
+moves = ["ice-beam", "light-screen", "slash", "reflect"]
 
 [[zinzolin-1-lacunosa.party]]
 pokemon_id = "sneasel"
 level = 44
 ability = "inner-focus"
-moves = ["ice-shard", "feint-attack", "slash", "hone-claws"]
+moves = ["snatch", "slash", "punishment", "screech"]
 
 [zinzolin-2-opelucid]
 name = "Zinzolin"
 trainer_class = "Team Plasma"
 location_id = "opelucid-city"
 boss_category = "evil_team"
-story_order = 13
+story_order = 14
 notes = "Opelucid City — Zinzolin Battle #2"
 
 [[zinzolin-2-opelucid.party]]
 pokemon_id = "cryogonal"
 level = 46
 ability = "levitate"
-moves = ["ice-beam", "acid-armor", "confuse-ray", "reflect"]
+moves = ["slash", "ice-beam", "confuse-ray", "reflect"]
 
 [[zinzolin-2-opelucid.party]]
 pokemon_id = "cryogonal"
 level = 46
 ability = "levitate"
-moves = ["ice-beam", "flash-cannon", "rapid-spin", "light-screen"]
+moves = ["slash", "ice-beam", "confuse-ray", "light-screen"]
 
 [[zinzolin-2-opelucid.party]]
 pokemon_id = "weavile"
 level = 48
 ability = "pressure"
-moves = ["night-slash", "ice-punch", "x-scissor", "hone-claws"]
+moves = ["slash", "metal-claw", "night-slash", "ice-shard"]
+
+[plasma-shadow-opelucid-city]
+name = "Shadow Triad"
+trainer_class = "Team Plasma"
+location_id = "opelucid-city"
+boss_category = "evil_team"
+story_order = 15
+notes = "Opelucid City — Shadow Triad Battle #1"
+
+[[plasma-shadow-opelucid-city.party]]
+pokemon_id = "pawniard"
+level = 46
+ability = "defiant"
+moves = ["feint-attack", "slash", "scary-face", "metal-claw"]
+
+[[plasma-shadow-opelucid-city.party]]
+pokemon_id = "pawniard"
+level = 46
+ability = "inner-focus"
+moves = ["feint-attack", "slash", "hone-claws", "metal-claw"]
+
+[[plasma-shadow-opelucid-city.party]]
+pokemon_id = "absol"
+level = 48
+ability = "super-luck"
+moves = ["swords-dance", "night-slash", "slash", "future-sight"]
+
+[zinzolin-plasma-frigate-route-21]
+name = "Zinzolin"
+trainer_class = "Team Plasma"
+location_id = "plasma-frigate-route-21"
+battle_format = "multi"
+boss_category = "evil_team"
+story_order = 17
+notes = "Plasma Frigate (Route 21) — Zinzolin Battle #3 (Multi Battle with Hugh vs. Zinzolin & Plasma Grunt)"
+
+[[zinzolin-plasma-frigate-route-21.party]]
+pokemon_id = "cryogonal"
+level = 48
+ability = "levitate"
+moves = ["reflect", "confuse-ray", "ice-beam", "slash"]
+
+[[zinzolin-plasma-frigate-route-21.party]]
+pokemon_id = "cryogonal"
+level = 48
+ability = "levitate"
+moves = ["light-screen", "confuse-ray", "ice-beam", "slash"]
+
+[[zinzolin-plasma-frigate-route-21.party]]
+pokemon_id = "weavile"
+level = 50
+ability = "pressure"
+moves = ["ice-shard", "night-slash", "slash", "metal-claw"]
 
 [zinzolin-3-plasma-frigate]
 name = "Zinzolin"
 trainer_class = "Team Plasma"
 location_id = "plasma-frigate"
 boss_category = "evil_team"
-story_order = 15
-notes = "Plasma Frigate — Zinzolin Battle #3"
+story_order = 18
+notes = "Plasma Frigate (Giant Chasm) — Zinzolin Battle #4"
 
 [[zinzolin-3-plasma-frigate.party]]
 pokemon_id = "cryogonal"
 level = 49
 ability = "levitate"
-moves = ["ice-beam", "acid-armor", "confuse-ray", "reflect"]
+moves = ["reflect", "confuse-ray", "ice-beam", "slash"]
 
 [[zinzolin-3-plasma-frigate.party]]
 pokemon_id = "cryogonal"
 level = 49
 ability = "levitate"
-moves = ["ice-beam", "flash-cannon", "rapid-spin", "light-screen"]
+moves = ["light-screen", "confuse-ray", "ice-beam", "slash"]
 
 [[zinzolin-3-plasma-frigate.party]]
 pokemon_id = "weavile"
 level = 51
 ability = "pressure"
-moves = ["night-slash", "ice-punch", "brick-break", "hone-claws"]
+moves = ["night-slash", "slash", "ice-shard", "metal-claw"]
 
 [colress-2-plasma-frigate]
 name = "Colress"
-trainer_class = "Team Plasma Boss"
+trainer_class = "Team Plasma"
 location_id = "plasma-frigate"
 boss_category = "evil_team"
-story_order = 16
-notes = "Plasma Frigate — Colress Battle #2"
+story_order = 19
+notes = "Plasma Frigate (Giant Chasm) — Colress Battle #2"
 
 [[colress-2-plasma-frigate.party]]
 pokemon_id = "magneton"
 level = 50
 ability = "sturdy"
-moves = ["discharge", "flash-cannon", "thunder-wave", "tri-attack"]
+held_item = "eviolite"
+moves = ["volt-switch", "flash-cannon", "tri-attack", "thunder-wave"]
 
 [[colress-2-plasma-frigate.party]]
 pokemon_id = "metang"
 level = 50
 ability = "clear-body"
-moves = ["meteor-mash", "zen-headbutt", "pursuit", "agility"]
+moves = ["meteor-mash", "zen-headbutt", "rock-slide", "agility"]
 
 [[colress-2-plasma-frigate.party]]
 pokemon_id = "beheeyem"
 level = 50
-ability = "analytic"
-moves = ["psychic", "thunderbolt", "energy-ball", "calm-mind"]
+ability = "synchronize"
+moves = ["psychic", "energy-ball", "calm-mind", "recover"]
 
 [[colress-2-plasma-frigate.party]]
 pokemon_id = "magnezone"
 level = 50
 ability = "sturdy"
-moves = ["discharge", "flash-cannon", "thunder-wave", "mirror-coat"]
+moves = ["discharge", "flash-cannon", "explosion", "thunder-wave"]
 
 [[colress-2-plasma-frigate.party]]
 pokemon_id = "klinklang"
 level = 52
 ability = "plus"
-moves = ["gear-grind", "discharge", "giga-impact", "shift-gear"]
+held_item = "air-balloon"
+moves = ["gear-grind", "thunderbolt", "giga-impact", "shift-gear"]
+
+[plasma-shadow-1-plasma-frigate-3]
+name = "Shadow Triad #1"
+trainer_class = "Team Plasma"
+location_id = "plasma-frigate"
+boss_category = "evil_team"
+story_order = 20
+notes = "Plasma Frigate (Giant Chasm) — Shadow Triad Gauntlet #1"
+
+[[plasma-shadow-1-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "defiant"
+moves = ["feint-attack", "slash", "scary-face", "metal-claw"]
+
+[[plasma-shadow-1-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "inner-focus"
+moves = ["feint-attack", "slash", "hone-claws", "metal-claw"]
+
+[[plasma-shadow-1-plasma-frigate-3.party]]
+pokemon_id = "absol"
+level = 51
+ability = "super-luck"
+moves = ["swords-dance", "night-slash", "slash", "future-sight"]
+
+[plasma-shadow-2-plasma-frigate-3]
+name = "Shadow Triad #2"
+trainer_class = "Team Plasma"
+location_id = "plasma-frigate"
+boss_category = "evil_team"
+story_order = 20
+notes = "Plasma Frigate (Giant Chasm) — Shadow Triad Gauntlet #2"
+
+[[plasma-shadow-2-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "defiant"
+moves = ["feint-attack", "slash", "scary-face", "metal-claw"]
+
+[[plasma-shadow-2-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "inner-focus"
+moves = ["feint-attack", "slash", "hone-claws", "metal-claw"]
+
+[[plasma-shadow-2-plasma-frigate-3.party]]
+pokemon_id = "banette"
+level = 51
+ability = "insomnia"
+moves = ["shadow-claw", "will-o-wisp", "psychic", "sucker-punch"]
+
+[plasma-shadow-3-plasma-frigate-3]
+name = "Shadow Triad #3"
+trainer_class = "Team Plasma"
+location_id = "plasma-frigate"
+boss_category = "evil_team"
+story_order = 20
+notes = "Plasma Frigate (Giant Chasm) — Shadow Triad Gauntlet #3"
+
+[[plasma-shadow-3-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "defiant"
+moves = ["feint-attack", "slash", "scary-face", "metal-claw"]
+
+[[plasma-shadow-3-plasma-frigate-3.party]]
+pokemon_id = "pawniard"
+level = 49
+ability = "inner-focus"
+moves = ["feint-attack", "slash", "hone-claws", "metal-claw"]
+
+[[plasma-shadow-3-plasma-frigate-3.party]]
+pokemon_id = "accelgor"
+level = 51
+ability = "hydration"
+moves = ["bug-buzz", "me-first", "swift", "giga-drain"]
 
 [ghetsis-giant-chasm]
 name = "Ghetsis"
 trainer_class = "Team Plasma"
 location_id = "giant-chasm"
 boss_category = "evil_team"
-story_order = 17
-notes = "Giant Chasm — Ghetsis Battle"
+story_order = 21
+notes = "Giant Chasm — Ghetsis Battle (after Black Kyurem)"
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "cofagrigus"
 level = 50
 ability = "mummy"
-moves = ["shadow-ball", "psychic", "toxic", "protect"]
+held_item = "leftovers"
+moves = ["shadow-ball", "psychic", "protect", "toxic"]
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "seismitoad"
 level = 50
-ability = "swift-swim"
-moves = ["muddy-water", "earthquake", "sludge-wave", "rain-dance"]
+ability = "poison-touch"
+moves = ["muddy-water", "earthquake", "drain-punch", "sludge-wave"]
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "eelektross"
 level = 50
 ability = "levitate"
-moves = ["thunderbolt", "flamethrower", "crunch", "acrobatics"]
+moves = ["thunderbolt", "flamethrower", "acrobatics", "crunch"]
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "drapion"
 level = 50
 ability = "sniper"
-moves = ["night-slash", "x-scissor", "poison-fang", "earthquake"]
+moves = ["night-slash", "earthquake", "poison-fang", "x-scissor"]
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "toxicroak"
 level = 50
-ability = "dry-skin"
-moves = ["brick-break", "poison-jab", "sucker-punch", "shadow-ball"]
+ability = "anticipation"
+moves = ["brick-break", "shadow-ball", "sucker-punch", "poison-jab"]
 
 [[ghetsis-giant-chasm.party]]
 pokemon_id = "hydreigon"
@@ -879,3 +1051,337 @@ level = 52
 ability = "levitate"
 held_item = "life-orb"
 moves = ["dragon-rush", "crunch", "rock-slide", "frustration"]
+
+# --- Post-Game Story Battles ---
+
+[alder-floccesy]
+name = "Alder"
+trainer_class = "PKMN Trainer"
+location_id = "floccesy-town"
+boss_category = "story"
+story_order = 28
+notes = "Floccesy Town — Post-Game Alder Battle (Unlocks Black Tower challenge)"
+
+[[alder-floccesy.party]]
+pokemon_id = "accelgor"
+level = 60
+ability = "sticky-hold"
+moves = ["focus-blast", "acid-spray", "giga-drain", "bug-buzz"]
+
+[[alder-floccesy.party]]
+pokemon_id = "escavalier"
+level = 60
+ability = "shell-armor"
+moves = ["x-scissor", "swords-dance", "iron-head", "reversal"]
+
+[[alder-floccesy.party]]
+pokemon_id = "bouffalant"
+level = 60
+ability = "reckless"
+moves = ["wild-charge", "earthquake", "megahorn", "head-charge"]
+
+[[alder-floccesy.party]]
+pokemon_id = "conkeldurr"
+level = 60
+ability = "guts"
+moves = ["stone-edge", "superpower", "earthquake", "poison-jab"]
+
+[[alder-floccesy.party]]
+pokemon_id = "braviary"
+level = 60
+ability = "keen-eye"
+moves = ["crush-claw", "superpower", "rock-slide", "aerial-ace"]
+
+[[alder-floccesy.party]]
+pokemon_id = "volcarona"
+level = 62
+ability = "flame-body"
+held_item = "sitrus-berry"
+moves = ["quiver-dance", "silver-wind", "heat-wave", "psychic"]
+
+[hugh-5-snivy-undella]
+name = "Hugh"
+trainer_class = "Rival"
+location_id = "undella-town"
+boss_category = "rival"
+story_order = 29
+notes = "Undella Town — Post-Game Hugh Battle (Player chose Snivy)"
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "unfezant"
+level = 62
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "simipour"
+level = 62
+ability = "gluttony"
+held_item = "mystic-water"
+moves = ["rock-slide", "crunch", "brick-break", "surf"]
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "bouffalant"
+level = 62
+ability = "sap-sipper"
+held_item = "muscle-band"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "flygon"
+level = 62
+ability = "levitate"
+held_item = "dragon-fang"
+moves = ["earthquake", "fire-blast", "dragon-claw", "stone-edge"]
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "eelektross"
+level = 62
+ability = "levitate"
+held_item = "leftovers"
+moves = ["wild-charge", "flamethrower", "dragon-claw", "crunch"]
+
+[[hugh-5-snivy-undella.party]]
+pokemon_id = "emboar"
+level = 64
+ability = "blaze"
+held_item = "charcoal"
+moves = ["fire-blast", "head-smash", "hammer-arm", "scald"]
+
+[hugh-5-tepig-undella]
+name = "Hugh"
+trainer_class = "Rival"
+location_id = "undella-town"
+boss_category = "rival"
+story_order = 29
+notes = "Undella Town — Post-Game Hugh Battle (Player chose Tepig)"
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "unfezant"
+level = 62
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "simisage"
+level = 62
+ability = "gluttony"
+held_item = "miracle-seed"
+moves = ["rock-slide", "crunch", "brick-break", "energy-ball"]
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "bouffalant"
+level = 62
+ability = "sap-sipper"
+held_item = "muscle-band"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "flygon"
+level = 62
+ability = "levitate"
+held_item = "dragon-fang"
+moves = ["earthquake", "fire-blast", "dragon-claw", "stone-edge"]
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "eelektross"
+level = 62
+ability = "levitate"
+held_item = "leftovers"
+moves = ["wild-charge", "flamethrower", "dragon-claw", "crunch"]
+
+[[hugh-5-tepig-undella.party]]
+pokemon_id = "samurott"
+level = 64
+ability = "torrent"
+held_item = "mystic-water"
+moves = ["hydro-pump", "megahorn", "ice-beam", "grass-knot"]
+
+[hugh-5-oshawott-undella]
+name = "Hugh"
+trainer_class = "Rival"
+location_id = "undella-town"
+boss_category = "rival"
+story_order = 29
+notes = "Undella Town — Post-Game Hugh Battle (Player chose Oshawott)"
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "unfezant"
+level = 62
+ability = "super-luck"
+held_item = "scope-lens"
+moves = ["facade", "aerial-ace", "u-turn", "swagger"]
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "simisear"
+level = 62
+ability = "gluttony"
+held_item = "charcoal"
+moves = ["rock-slide", "crunch", "brick-break", "flamethrower"]
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "bouffalant"
+level = 62
+ability = "sap-sipper"
+held_item = "muscle-band"
+moves = ["head-charge", "wild-charge", "megahorn", "earthquake"]
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "flygon"
+level = 62
+ability = "levitate"
+held_item = "dragon-fang"
+moves = ["earthquake", "fire-blast", "dragon-claw", "stone-edge"]
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "eelektross"
+level = 62
+ability = "levitate"
+held_item = "leftovers"
+moves = ["wild-charge", "flamethrower", "dragon-claw", "crunch"]
+
+[[hugh-5-oshawott-undella.party]]
+pokemon_id = "serperior"
+level = 64
+ability = "overgrow"
+held_item = "miracle-seed"
+moves = ["leaf-storm", "leaf-blade", "dragon-tail", "coil"]
+
+[n-ns-castle]
+name = "N"
+trainer_class = "PKMN Trainer"
+location_id = "ns-castle"
+boss_category = "story"
+story_order = 30
+notes = "N's Castle — Post-Game N Battle (Rewards Dark Stone for Zekrom)"
+
+[[n-ns-castle.party]]
+pokemon_id = "zekrom"
+level = 70
+ability = "teravolt"
+moves = ["fusion-bolt", "imprison", "dragon-claw", "zen-headbutt"]
+
+[colress-3-plasma-frigate]
+name = "Colress"
+trainer_class = "PKMN Trainer"
+location_id = "p2-laboratory"
+boss_category = "story"
+story_order = 31
+notes = "Plasma Frigate (P2 Laboratory) — Post-Game Colress Rematch"
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "magneton"
+level = 72
+ability = "sturdy"
+held_item = "eviolite"
+moves = ["volt-switch", "flash-cannon", "tri-attack", "thunder-wave"]
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "rotom-wash"
+level = 72
+ability = "levitate"
+held_item = "life-orb"
+moves = ["discharge", "hydro-pump", "will-o-wisp", "substitute"]
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "metagross"
+level = 72
+ability = "clear-body"
+held_item = "muscle-band"
+moves = ["meteor-mash", "zen-headbutt", "rock-slide", "agility"]
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "beheeyem"
+level = 72
+ability = "synchronize"
+held_item = "leftovers"
+moves = ["psychic", "energy-ball", "calm-mind", "recover"]
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "magnezone"
+level = 72
+ability = "sturdy"
+held_item = "wise-glasses"
+moves = ["thunderbolt", "flash-cannon", "hyper-beam", "thunder-wave"]
+
+[[colress-3-plasma-frigate.party]]
+pokemon_id = "klinklang"
+level = 74
+ability = "plus"
+held_item = "air-balloon"
+moves = ["gear-grind", "wild-charge", "giga-impact", "shift-gear"]
+
+[cynthia-undella]
+name = "Cynthia"
+trainer_class = "PKMN Trainer"
+location_id = "undella-town"
+boss_category = "story"
+story_order = 32
+notes = "Undella Town — Post-Game Cynthia Battle (Spring & Summer)"
+
+[[cynthia-undella.party]]
+pokemon_id = "spiritomb"
+level = 76
+ability = "pressure"
+moves = ["shadow-ball", "double-team", "dream-eater", "hypnosis"]
+
+[[cynthia-undella.party]]
+pokemon_id = "milotic"
+level = 76
+ability = "marvel-scale"
+moves = ["hydro-pump", "blizzard", "attract", "rest"]
+
+[[cynthia-undella.party]]
+pokemon_id = "togekiss"
+level = 76
+ability = "serene-grace"
+moves = ["air-slash", "aura-sphere", "extreme-speed", "thunder-wave"]
+
+[[cynthia-undella.party]]
+pokemon_id = "lucario"
+level = 76
+ability = "inner-focus"
+moves = ["close-combat", "flash-cannon", "psychic", "extreme-speed"]
+
+[[cynthia-undella.party]]
+pokemon_id = "glaceon"
+level = 76
+ability = "snow-cloak"
+moves = ["ice-beam", "shadow-ball", "signal-beam", "barrier"]
+
+[[cynthia-undella.party]]
+pokemon_id = "garchomp"
+level = 78
+ability = "sand-veil"
+moves = ["dragon-rush", "earthquake", "stone-edge", "fire-blast"]
+
+[benga-black-tower]
+name = "Benga"
+trainer_class = "Boss Trainer"
+location_id = "black-city"
+boss_category = "story"
+story_order = 33
+notes = "Black Tower Area 10 Boss — Unlocks Shiny Gible gift in Floccesy Town"
+
+[[benga-black-tower.party]]
+pokemon_id = "latios"
+level = 80
+ability = "levitate"
+held_item = "white-herb"
+moves = ["draco-meteor", "psychic", "icy-wind", "thunderbolt"]
+
+[[benga-black-tower.party]]
+pokemon_id = "garchomp"
+level = 80
+ability = "sand-veil"
+held_item = "life-orb"
+moves = ["outrage", "earthquake", "fire-blast", "stone-edge"]
+
+[[benga-black-tower.party]]
+pokemon_id = "volcarona"
+level = 80
+ability = "flame-body"
+held_item = "focus-sash"
+moves = ["quiver-dance", "bug-buzz", "fire-blast", "psychic"]

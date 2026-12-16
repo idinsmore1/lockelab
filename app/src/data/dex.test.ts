@@ -1176,7 +1176,7 @@ describe("mutually-exclusive opposite-gender rival counterpart auto-lock", () =>
     expect(femaleBossIds.some((id) => id.startsWith("dawn-"))).toBe(false);
   });
 
-  it("applies counterpart filtering to Brilliant Diamond, Emerald Rustboro, and X Victory Road, while preserving both Brendan & May in Radical Red", () => {
+  it("applies counterpart filtering to Brilliant Diamond, Emerald Rustboro/Route 119, and Calem/Serena pairs, while preserving both Brendan & May in Radical Red", () => {
     // Brilliant Diamond: Dawn vs Lucas on Route 202 / Veilstone / Sandgem
     const bdBundle = loadTestBundle("brilliant-diamond");
     const bdIndex = buildDerivedDexIndex(bdBundle);
@@ -1189,26 +1189,44 @@ describe("mutually-exclusive opposite-gender rival counterpart auto-lock", () =>
     expect(bdRoute202).toContain("dawn-1-chimchar");
     expect(bdRoute202.some((id) => id.startsWith("lucas-"))).toBe(false);
 
-    // Emerald: Rustboro Brendan vs Rustboro May on Route 104
+    // Emerald: Brendan vs May where their teams differ (Rustboro Torchic & Route 119 Mudkip)
     const emeraldBundle = loadTestBundle("emerald");
     const emeraldIndex = buildDerivedDexIndex(emeraldBundle);
-    const r104Female = filterTrainersForStarter(
+    const rustboroFemale = filterTrainersForStarter(
       emeraldBundle,
       emeraldIndex,
-      { encounters: makeStarterEncounters("mudkip"), playerGender: "female" },
-      emeraldBundle.locations["hoenn-route-104"].trainer_ids,
+      { encounters: makeStarterEncounters("torchic"), playerGender: "female" },
+      emeraldBundle.locations["rustboro-city"].trainer_ids,
     );
-    expect(r104Female).toContain("rustboro-brendan-mudkip");
-    expect(r104Female).not.toContain("rustboro-may-mudkip");
+    expect(rustboroFemale).toContain("rival-rustboro-torchic-brendan");
+    expect(rustboroFemale).not.toContain("rival-rustboro-torchic-may");
 
-    // X: Calem vs Serena in Kalos Victory Road
-    const xBundle = loadTestBundle("x");
+    const r119Male = filterTrainersForStarter(
+      emeraldBundle,
+      emeraldIndex,
+      { encounters: makeStarterEncounters("mudkip"), playerGender: "male" },
+      emeraldBundle.locations["hoenn-route-119"].trainer_ids,
+    );
+    expect(r119Male).toContain("rival-3-mudkip-r119-may");
+    expect(r119Male).not.toContain("rival-3-mudkip-r119");
+
+    // Calem vs Serena counterpart pair filtering
+    const xBase = loadTestBundle("x");
+    const sampleRival = xBase.trainers["rival-5-froakie-victory-road"];
+    const xBundle: GameBundle = {
+      ...xBase,
+      trainers: {
+        ...xBase.trainers,
+        "serena-5-froakie-vr": { ...sampleRival, name: "Serena (Froakie)" },
+        "calem-5-froakie-vr": { ...sampleRival, name: "Calem (Froakie)" },
+      },
+    };
     const xIndex = buildDerivedDexIndex(xBundle);
     const vrMale = filterTrainersForStarter(
       xBundle,
       xIndex,
       { encounters: makeStarterEncounters("froakie"), playerGender: "male" },
-      xBundle.locations["kalos-victory-road"].trainer_ids,
+      ["serena-5-froakie-vr", "calem-5-froakie-vr"],
     );
     expect(vrMale).toContain("serena-5-froakie-vr");
     expect(vrMale).not.toContain("calem-5-froakie-vr");

@@ -153,13 +153,7 @@ held_item = "choice-band"
 moves = ["bounce"]
 nature = "adamant"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-
-[fisherman-darian-2]
-name = "Darian (Rematch)"
-trainer_class = "Fisherman"
-location_id = "hoenn-route-104"
-story_order = 7
-[[fisherman-darian-2.party]]
+[[fisherman-darian.party]]
 pokemon_id = "magikarp"
 level = 12
 ability = "rattled"
@@ -201,7 +195,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [team-aqua-grunt-petalburg-woods]
 name = "Grunt (Petalburg Woods)"
 trainer_class = "Team Aqua Grunt"
-location_id = "petalburg-woods"
+location_id = "hoenn-route-104"
 story_order = 9
 [[team-aqua-grunt-petalburg-woods.party]]
 pokemon_id = "carvanha"
@@ -487,7 +481,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [camper-gavi]
 name = "Gavi"
 trainer_class = "Camper"
-location_id = "hoenn-route-109"
+location_id = "hoenn-route-110"
 story_order = 18
 [[camper-gavi.party]]
 pokemon_id = "bibarel"
@@ -6147,13 +6141,7 @@ held_item = "mystic-water"
 moves = ["hydro-pump", "sweet-kiss"]
 nature = "modest"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-
-[fisherman-phil-2]
-name = "Phil (Second Battle)"
-trainer_class = "Fisherman"
-location_id = "hoenn-route-119"
-story_order = 171
-[[fisherman-phil-2.party]]
+[[fisherman-phil.party]]
 pokemon_id = "luvdisc"
 level = 80
 ability = "swift-swim"
@@ -6161,13 +6149,7 @@ held_item = "mystic-water"
 moves = ["hydro-pump", "sweet-kiss"]
 nature = "modest"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-
-[fisherman-phil-3]
-name = "Phil (Third Battle)"
-trainer_class = "Fisherman"
-location_id = "hoenn-route-119"
-story_order = 172
-[[fisherman-phil-3.party]]
+[[fisherman-phil.party]]
 pokemon_id = "luvdisc"
 level = 90
 ability = "swift-swim"
@@ -7066,7 +7048,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [expert-kevin]
 name = "Kevin"
 trainer_class = "Expert"
-location_id = "hoenn-route-131"
+location_id = "fortree-gym"
 story_order = 195
 [[expert-kevin.party]]
 pokemon_id = "masquerain"
@@ -12515,7 +12497,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [beauty-bridget]
 name = "Bridget"
 trainer_class = "Beauty"
-location_id = "hoenn-route-119"
+location_id = "sootopolis-gym"
 story_order = 315
 [[beauty-bridget.party]]
 pokemon_id = "clefable"
@@ -13736,7 +13718,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [pokemaniac-hambino]
 name = "Hambino"
 trainer_class = "PokéManiac"
-location_id = "hoenn-victory-road"
+location_id = "hoenn-route-123"
 story_order = 338
 [[pokemaniac-hambino.party]]
 pokemon_id = "togekiss"
@@ -14499,7 +14481,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ninja-boy-jack]
 name = "Jack"
 trainer_class = "Ninja Boy"
-location_id = "hoenn-route-134"
+location_id = "hoenn-route-115"
 story_order = 352
 [[ninja-boy-jack.party]]
 pokemon_id = "wyrdeer"

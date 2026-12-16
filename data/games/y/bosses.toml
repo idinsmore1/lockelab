@@ -9,7 +9,7 @@ location_id = "santalune-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 1
-story_order = 3
+story_order = 2
 badge_number = 1
 level_cap = 12
 specialty_type = "bug"
@@ -24,7 +24,7 @@ moves = ["water-sport", "quick-attack", "bubble"]
 [[leader-viola.party]]
 pokemon_id = "vivillon"
 level = 12
-ability = "compound-eyes"
+ability = "shield-dust"
 moves = ["infestation", "tackle", "harden"]
 
 [leader-grant]
@@ -74,14 +74,14 @@ moves = ["fake-out", "double-slap", "power-up-punch"]
 [[leader-korrina.party]]
 pokemon_id = "machoke"
 level = 28
-ability = "no-guard"
+ability = "guts"
 moves = ["leer", "rock-tomb", "power-up-punch"]
 
 [[leader-korrina.party]]
 pokemon_id = "hawlucha"
 level = 32
 ability = "unburden"
-moves = ["hone-claws", "flying-press", "roost", "power-up-punch"]
+moves = ["hone-claws", "flying-press", "power-up-punch"]
 
 [leader-ramos]
 name = "Ramos"
@@ -106,7 +106,7 @@ moves = ["acrobatics", "leech-seed", "grass-knot"]
 pokemon_id = "weepinbell"
 level = 31
 ability = "chlorophyll"
-moves = ["acid", "poison-powder", "grass-knot"]
+moves = ["acid", "poison-powder", "grass-knot", "gastro-acid"]
 
 [[leader-ramos.party]]
 pokemon_id = "gogoat"
@@ -136,14 +136,14 @@ moves = ["aerial-ace", "quick-attack", "volt-switch"]
 [[leader-clemont.party]]
 pokemon_id = "magneton"
 level = 35
-ability = "magnet-pull"
-moves = ["electric-terrain", "mirror-shot", "volt-switch"]
+ability = "sturdy"
+moves = ["electric-terrain", "mirror-shot", "thunderbolt"]
 
 [[leader-clemont.party]]
 pokemon_id = "heliolisk"
 level = 37
 ability = "dry-skin"
-moves = ["quick-attack", "grass-knot", "thunderbolt", "razor-wind"]
+moves = ["quick-attack", "grass-knot", "thunderbolt"]
 
 [leader-valerie]
 name = "Valerie"
@@ -152,7 +152,7 @@ location_id = "laverre-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 6
-story_order = 15
+story_order = 16
 badge_number = 6
 level_cap = 42
 specialty_type = "fairy"
@@ -162,12 +162,12 @@ notes = "Laverre Gym Leader — Fairy Badge"
 pokemon_id = "mawile"
 level = 38
 ability = "hyper-cutter"
-moves = ["crunch", "iron-head", "feint-attack"]
+moves = ["crunch", "iron-defense", "feint-attack"]
 
 [[leader-valerie.party]]
 pokemon_id = "mr-mime"
 level = 39
-ability = "filter"
+ability = "soundproof"
 moves = ["psychic", "light-screen", "reflect", "dazzling-gleam"]
 
 [[leader-valerie.party]]
@@ -183,7 +183,7 @@ location_id = "anistar-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 7
-story_order = 17
+story_order = 20
 badge_number = 7
 level_cap = 48
 specialty_type = "psychic"
@@ -205,7 +205,7 @@ moves = ["power-gem", "yawn", "psychic", "calm-mind"]
 pokemon_id = "meowstic-female"
 level = 48
 ability = "infiltrator"
-moves = ["fake-out", "shadow-ball", "psychic", "disarming-voice"]
+moves = ["fake-out", "shadow-ball", "psychic", "calm-mind"]
 
 [leader-wulfric]
 name = "Wulfric"
@@ -214,7 +214,7 @@ location_id = "snowbelle-gym"
 is_boss = true
 boss_category = "gym"
 boss_order = 8
-story_order = 22
+story_order = 30
 badge_number = 8
 level_cap = 59
 specialty_type = "ice"
@@ -224,13 +224,13 @@ notes = "Snowbelle Gym Leader — Iceberg Badge"
 pokemon_id = "abomasnow"
 level = 56
 ability = "snow-warning"
-moves = ["blizzard", "ice-shard", "wood-hammer", "energy-ball"]
+moves = ["ice-beam", "ice-shard", "energy-ball"]
 
 [[leader-wulfric.party]]
 pokemon_id = "cryogonal"
 level = 55
 ability = "levitate"
-moves = ["ice-beam", "freeze-dry", "recover", "confuse-ray"]
+moves = ["ice-beam", "confuse-ray", "flash-cannon", "hail"]
 
 [[leader-wulfric.party]]
 pokemon_id = "avalugg"
@@ -245,7 +245,7 @@ location_id = "kalos-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 9
-story_order = 24
+story_order = 32
 level_cap = 65
 specialty_type = "fire"
 notes = "Kalos Elite Four #1 (Blazing Chamber)"
@@ -265,13 +265,13 @@ moves = ["curse", "earthquake", "stone-edge", "flame-wheel"]
 [[elite-four-malva.party]]
 pokemon_id = "chandelure"
 level = 63
-ability = "flash-fire"
-moves = ["confuse-ray", "flamethrower", "shadow-ball", "will-o-wisp"]
+ability = "flame-body"
+moves = ["confuse-ray", "flamethrower", "shadow-ball", "confide"]
 
 [[elite-four-malva.party]]
 pokemon_id = "talonflame"
 level = 65
-ability = "gale-wings"
+ability = "flame-body"
 moves = ["quick-attack", "brave-bird", "flare-blitz", "flail"]
 
 [elite-four-siebold]
@@ -281,7 +281,7 @@ location_id = "kalos-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 10
-story_order = 25
+story_order = 33
 level_cap = 65
 specialty_type = "water"
 notes = "Kalos Elite Four #2 (Flood Chamber)"
@@ -301,7 +301,7 @@ moves = ["waterfall", "ice-fang", "earthquake", "dragon-dance"]
 [[elite-four-siebold.party]]
 pokemon_id = "starmie"
 level = 63
-ability = "natural-cure"
+ability = "illuminate"
 moves = ["surf", "psychic", "dazzling-gleam", "light-screen"]
 
 [[elite-four-siebold.party]]
@@ -317,7 +317,7 @@ location_id = "kalos-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 11
-story_order = 26
+story_order = 34
 level_cap = 65
 specialty_type = "steel"
 notes = "Kalos Elite Four #3 (Ironworks Chamber)"
@@ -332,7 +332,7 @@ moves = ["spikes", "torment", "flash-cannon", "dazzling-gleam"]
 pokemon_id = "probopass"
 level = 63
 ability = "sturdy"
-moves = ["rock-slide", "earth-power", "power-gem", "discharge"]
+moves = ["flash-cannon", "earth-power", "power-gem", "discharge"]
 
 [[elite-four-wikstrom.party]]
 pokemon_id = "scizor"
@@ -353,7 +353,7 @@ location_id = "kalos-pokemon-league"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 12
-story_order = 27
+story_order = 35
 level_cap = 65
 specialty_type = "dragon"
 notes = "Kalos Elite Four #4 (Dragonmark Chamber)"
@@ -368,7 +368,7 @@ moves = ["sludge-bomb", "surf", "thunderbolt", "dragon-pulse"]
 pokemon_id = "druddigon"
 level = 63
 ability = "rough-skin"
-moves = ["revenge", "dragon-tail", "chip-away", "wild-charge"]
+moves = ["revenge", "dragon-tail", "chip-away", "retaliate"]
 
 [[elite-four-drasna.party]]
 pokemon_id = "altaria"
@@ -380,7 +380,7 @@ moves = ["dragon-pulse", "moonblast", "cotton-guard", "sing"]
 pokemon_id = "noivern"
 level = 65
 ability = "frisk"
-moves = ["dragon-pulse", "boomburst", "air-slash", "flamethrower"]
+moves = ["dragon-pulse", "super-fang", "air-slash", "flamethrower"]
 
 [champion-diantha]
 name = "Diantha"
@@ -389,7 +389,7 @@ location_id = "kalos-pokemon-league"
 is_boss = true
 boss_category = "champion"
 boss_order = 13
-story_order = 28
+story_order = 36
 level_cap = 68
 notes = "Kalos League Champion"
 
@@ -414,13 +414,13 @@ moves = ["thunder", "blizzard", "light-screen", "reflect"]
 [[champion-diantha.party]]
 pokemon_id = "gourgeist-average"
 level = 65
-ability = "frisk"
+ability = "pickup"
 moves = ["trick-or-treat", "phantom-force", "seed-bomb", "shadow-sneak"]
 
 [[champion-diantha.party]]
 pokemon_id = "goodra"
 level = 66
-ability = "gooey"
+ability = "sap-sipper"
 moves = ["dragon-pulse", "muddy-water", "focus-blast", "fire-blast"]
 
 [[champion-diantha.party]]
@@ -479,7 +479,7 @@ name = "Professor Sycamore"
 trainer_class = "Pokémon Professor"
 location_id = "sycamore-pokemon-lab"
 boss_category = "story"
-story_order = 4
+story_order = 3
 notes = "Lumiose City Lab — Kanto Starter Gift Battle"
 
 [[sycamore-1-lumiose.party]]
@@ -505,14 +505,41 @@ name = "Tierno"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-5"
 boss_category = "rival"
-story_order = 5
+story_order = 4
 notes = "Route 5 — Rival Battle"
 
 [[tierno-1-route-5.party]]
 pokemon_id = "corphish"
 level = 12
-ability = "hyper-cutter"
-moves = ["bubble", "leer", "vice-grip", "swords-dance"]
+ability = "shell-armor"
+moves = ["vice-grip", "swords-dance"]
+
+[tierno-trevor-route-7]
+name = "Tierno & Trevor"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-7"
+battle_format = "multi"
+boss_category = "rival"
+story_order = 5
+notes = "Route 7 — Multi Battle alongside Calem / Serena"
+
+[[tierno-trevor-route-7.party]]
+pokemon_id = "corphish"
+level = 16
+ability = "shell-armor"
+moves = ["vice-grip", "swords-dance"]
+
+[[tierno-trevor-route-7.party]]
+pokemon_id = "pikachu"
+level = 14
+ability = "static"
+moves = ["thunder-shock", "quick-attack"]
+
+[[tierno-trevor-route-7.party]]
+pokemon_id = "flabebe"
+level = 14
+ability = "flower-veil"
+moves = ["vine-whip", "fairy-wind", "tackle"]
 
 [korrina-1-geosenge]
 name = "Korrina"
@@ -547,7 +574,7 @@ pokemon_id = "lucario-mega"
 level = 32
 ability = "adaptability"
 held_item = "lucarionite"
-moves = ["power-up-punch", "feint", "metal-sound", "bone-rush"]
+moves = ["power-up-punch", "swords-dance", "metal-sound", "bone-rush"]
 
 # --- Major Story Battles: Rival (Calem / Serena) ---
 
@@ -712,7 +739,7 @@ name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
-story_order = 13
+story_order = 15
 notes = "Route 14 — Rival Battle #3 (Player chose Chespin)"
 
 [[rival-3-chespin-r14.party]]
@@ -738,7 +765,7 @@ name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
-story_order = 13
+story_order = 15
 notes = "Route 14 — Rival Battle #3 (Player chose Fennekin)"
 
 [[rival-3-fennekin-r14.party]]
@@ -764,7 +791,7 @@ name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-route-14"
 boss_category = "rival"
-story_order = 13
+story_order = 15
 notes = "Route 14 — Rival Battle #3 (Player chose Froakie)"
 
 [[rival-3-froakie-r14.party]]
@@ -790,290 +817,467 @@ name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
-story_order = 16
+story_order = 19
 notes = "Anistar City — Rival Battle #4 (Player chose Chespin)"
 
 [[rival-4-chespin-anistar.party]]
 pokemon_id = "meowstic-male"
 level = 44
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
+
+[[rival-4-chespin-anistar.party]]
+pokemon_id = "jolteon"
+level = 44
+ability = "volt-absorb"
+moves = ["discharge", "double-kick", "quick-attack"]
 
 [[rival-4-chespin-anistar.party]]
 pokemon_id = "absol"
 level = 44
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
-
-[[rival-4-chespin-anistar.party]]
-pokemon_id = "vaporeon"
-level = 44
-ability = "water-absorb"
-moves = ["quick-attack", "bite", "aurora-beam", "muddy-water"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-4-chespin-anistar.party]]
 pokemon_id = "delphox"
 level = 46
 ability = "blaze"
-moves = ["mystical-fire", "psychic", "will-o-wisp", "shadow-ball"]
+moves = ["flamethrower", "psychic"]
 
 [rival-4-fennekin-anistar]
 name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
-story_order = 16
+story_order = 19
 notes = "Anistar City — Rival Battle #4 (Player chose Fennekin)"
 
 [[rival-4-fennekin-anistar.party]]
 pokemon_id = "meowstic-male"
 level = 44
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
+
+[[rival-4-fennekin-anistar.party]]
+pokemon_id = "flareon"
+level = 44
+ability = "flash-fire"
+moves = ["lava-plume", "bite", "quick-attack"]
 
 [[rival-4-fennekin-anistar.party]]
 pokemon_id = "absol"
 level = 44
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
-
-[[rival-4-fennekin-anistar.party]]
-pokemon_id = "jolteon"
-level = 44
-ability = "volt-absorb"
-moves = ["quick-attack", "thunder-fang", "pin-missile", "discharge"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-4-fennekin-anistar.party]]
 pokemon_id = "greninja"
 level = 46
 ability = "torrent"
-moves = ["water-shuriken", "night-slash", "extrasensory", "double-team"]
+moves = ["water-shuriken", "dark-pulse"]
 
 [rival-4-froakie-anistar]
 name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "anistar-city"
 boss_category = "rival"
-story_order = 16
+story_order = 19
 notes = "Anistar City — Rival Battle #4 (Player chose Froakie)"
 
 [[rival-4-froakie-anistar.party]]
 pokemon_id = "meowstic-male"
 level = 44
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
+
+[[rival-4-froakie-anistar.party]]
+pokemon_id = "vaporeon"
+level = 44
+ability = "water-absorb"
+moves = ["muddy-water", "aurora-beam", "quick-attack"]
 
 [[rival-4-froakie-anistar.party]]
 pokemon_id = "absol"
 level = 44
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "slash"]
-
-[[rival-4-froakie-anistar.party]]
-pokemon_id = "flareon"
-level = 44
-ability = "flash-fire"
-moves = ["quick-attack", "bite", "fire-fang", "lava-plume"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-4-froakie-anistar.party]]
 pokemon_id = "chesnaught"
 level = 46
 ability = "overgrow"
-moves = ["seed-bomb", "spiky-shield", "hammer-arm", "brick-break"]
+moves = ["seed-bomb", "brick-break"]
 
 [rival-5-chespin-victory-road]
 name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
-story_order = 23
+story_order = 31
 notes = "Victory Road — Rival Battle #5 (Player chose Chespin)"
 
 [[rival-5-chespin-victory-road.party]]
 pokemon_id = "meowstic-male"
 level = 57
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
 
 [[rival-5-chespin-victory-road.party]]
-pokemon_id = "clefable"
+pokemon_id = "jolteon"
 level = 57
-ability = "cute-charm"
-moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+ability = "volt-absorb"
+moves = ["discharge", "double-kick", "quick-attack"]
+
+[[rival-5-chespin-victory-road.party]]
+pokemon_id = "altaria"
+level = 58
+ability = "natural-cure"
+moves = ["dragon-pulse", "dazzling-gleam", "confide"]
 
 [[rival-5-chespin-victory-road.party]]
 pokemon_id = "absol"
-level = 57
+level = 59
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
-
-[[rival-5-chespin-victory-road.party]]
-pokemon_id = "vaporeon"
-level = 57
-ability = "water-absorb"
-moves = ["quick-attack", "aurora-beam", "muddy-water", "hydro-pump"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-5-chespin-victory-road.party]]
 pokemon_id = "delphox"
-level = 59
+level = 61
 ability = "blaze"
-moves = ["mystical-fire", "psychic", "fire-blast", "shadow-ball"]
+moves = ["psychic", "flamethrower", "shadow-ball"]
 
 [rival-5-fennekin-victory-road]
 name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
-story_order = 23
+story_order = 31
 notes = "Victory Road — Rival Battle #5 (Player chose Fennekin)"
 
 [[rival-5-fennekin-victory-road.party]]
 pokemon_id = "meowstic-male"
 level = 57
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
 
 [[rival-5-fennekin-victory-road.party]]
-pokemon_id = "clefable"
+pokemon_id = "flareon"
 level = 57
-ability = "cute-charm"
-moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+ability = "flash-fire"
+moves = ["lava-plume", "bite", "quick-attack"]
+
+[[rival-5-fennekin-victory-road.party]]
+pokemon_id = "altaria"
+level = 58
+ability = "natural-cure"
+moves = ["dragon-pulse", "dazzling-gleam", "confide"]
 
 [[rival-5-fennekin-victory-road.party]]
 pokemon_id = "absol"
-level = 57
+level = 59
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
-
-[[rival-5-fennekin-victory-road.party]]
-pokemon_id = "jolteon"
-level = 57
-ability = "volt-absorb"
-moves = ["quick-attack", "thunder-fang", "discharge", "thunder"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-5-fennekin-victory-road.party]]
 pokemon_id = "greninja"
-level = 59
+level = 61
 ability = "torrent"
-moves = ["water-shuriken", "night-slash", "extrasensory", "hydro-pump"]
+moves = ["water-shuriken", "dark-pulse", "ice-beam"]
 
 [rival-5-froakie-victory-road]
 name = "Calem / Serena"
 trainer_class = "Pokémon Trainer"
 location_id = "kalos-victory-road"
 boss_category = "rival"
-story_order = 23
+story_order = 31
 notes = "Victory Road — Rival Battle #5 (Player chose Froakie)"
 
 [[rival-5-froakie-victory-road.party]]
 pokemon_id = "meowstic-male"
 level = 57
 ability = "keen-eye"
-moves = ["fake-out", "psychic", "shadow-ball", "disarming-voice"]
+moves = ["psychic", "fake-out", "disarming-voice", "shadow-ball"]
 
 [[rival-5-froakie-victory-road.party]]
-pokemon_id = "clefable"
+pokemon_id = "vaporeon"
 level = 57
-ability = "cute-charm"
-moves = ["moonblast", "cosmic-power", "meteor-mash", "moonlight"]
+ability = "water-absorb"
+moves = ["muddy-water", "aurora-beam", "quick-attack"]
+
+[[rival-5-froakie-victory-road.party]]
+pokemon_id = "altaria"
+level = 58
+ability = "natural-cure"
+moves = ["dragon-pulse", "dazzling-gleam", "confide"]
 
 [[rival-5-froakie-victory-road.party]]
 pokemon_id = "absol"
-level = 57
+level = 59
 ability = "super-luck"
-moves = ["quick-attack", "night-slash", "swords-dance", "psycho-cut"]
-
-[[rival-5-froakie-victory-road.party]]
-pokemon_id = "flareon"
-level = 57
-ability = "flash-fire"
-moves = ["quick-attack", "fire-fang", "flare-blitz", "smog"]
+moves = ["slash", "swords-dance", "quick-attack", "night-slash"]
 
 [[rival-5-froakie-victory-road.party]]
 pokemon_id = "chesnaught"
-level = 59
+level = 61
 ability = "overgrow"
-moves = ["seed-bomb", "spiky-shield", "hammer-arm", "wood-hammer"]
+moves = ["seed-bomb", "brick-break", "body-slam"]
 
-# --- Major Story Battles: Team Flare (Lysandre) & Endgame ---
+# --- Major Story Battles: Team Flare Scientists & Lysandre ---
+
+[aliana-1-power-plant]
+name = "Aliana"
+trainer_class = "Team Flare Scientist"
+location_id = "kalos-power-plant"
+boss_category = "evil_team"
+story_order = 13
+notes = "Kalos Power Plant — Team Flare Scientist"
+
+[[aliana-1-power-plant.party]]
+pokemon_id = "mightyena"
+level = 38
+ability = "intimidate"
+nature = "hardy"
+moves = ["roar", "swagger", "assurance", "scary-face"]
+ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
+
+[celosia-bryony]
+name = "Celosia & Bryony"
+trainer_class = "Team Flare Scientist"
+location_id = "poke-ball-factory"
+battle_format = "doubles"
+boss_category = "evil_team"
+story_order = 17
+notes = "Poké Ball Factory — Team Flare Scientists (Double Battle)"
+
+[[celosia-bryony.party]]
+pokemon_id = "manectric"
+level = 41
+ability = "lightning-rod"
+nature = "calm"
+moves = ["spark", "odor-sleuth", "bite", "thunder-fang"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[celosia-bryony.party]]
+pokemon_id = "liepard"
+level = 41
+ability = "unburden"
+nature = "lonely"
+moves = ["hone-claws", "assurance", "slash", "taunt"]
+ivs = { hp = 14, attack = 14, defense = 14, sp_atk = 14, sp_def = 14, speed = 14 }
+
+[mable-1-frost-cavern]
+name = "Mable"
+trainer_class = "Team Flare Scientist"
+location_id = "frost-cavern"
+boss_category = "evil_team"
+story_order = 18
+notes = "Frost Cavern — Team Flare Scientist"
+
+[[mable-1-frost-cavern.party]]
+pokemon_id = "houndoom"
+level = 48
+ability = "flash-fire"
+nature = "modest"
+moves = ["fire-fang", "feint-attack", "embargo", "foul-play"]
+ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
 
 [lysandre-1-labs]
 name = "Lysandre"
 trainer_class = "Team Flare Boss"
 location_id = "lysandre-labs"
 boss_category = "evil_team"
-story_order = 18
+story_order = 21
 notes = "Lysandre Labs — Team Flare Boss #1"
 
 [[lysandre-1-labs.party]]
 pokemon_id = "mienfoo"
 level = 45
 ability = "inner-focus"
-moves = ["drain-punch", "high-jump-kick", "swords-dance"]
+moves = ["power-up-punch", "high-jump-kick", "acrobatics", "swords-dance"]
 
 [[lysandre-1-labs.party]]
 pokemon_id = "murkrow"
 level = 45
-ability = "insomnia"
-moves = ["night-slash", "wing-attack", "taunt", "steel-wing"]
-
-[[lysandre-1-labs.party]]
-pokemon_id = "gyarados"
-level = 47
-ability = "intimidate"
-moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+ability = "super-luck"
+moves = ["foul-play", "aerial-ace", "steel-wing", "retaliate"]
 
 [[lysandre-1-labs.party]]
 pokemon_id = "pyroar"
-level = 49
+level = 47
 ability = "rivalry"
 moves = ["hyper-voice", "fire-blast", "dark-pulse"]
+
+[[lysandre-1-labs.party]]
+pokemon_id = "gyarados"
+level = 49
+ability = "intimidate"
+moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+
+[aliana-2-lysandre-labs]
+name = "Aliana"
+trainer_class = "Team Flare Scientist"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 22
+notes = "Lysandre Labs — Team Flare Scientist"
+
+[[aliana-2-lysandre-labs.party]]
+pokemon_id = "mightyena"
+level = 46
+ability = "intimidate"
+nature = "quirky"
+moves = ["taunt", "sucker-punch", "crunch", "embargo"]
+ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
+
+[[aliana-2-lysandre-labs.party]]
+pokemon_id = "druddigon"
+level = 48
+ability = "sheer-force"
+nature = "serious"
+moves = ["dragon-claw", "crunch", "shadow-claw", "surf"]
+ivs = { hp = 4, attack = 4, defense = 4, sp_atk = 4, sp_def = 4, speed = 4 }
+
+[bryony-2-lysandre-labs]
+name = "Bryony"
+trainer_class = "Team Flare Scientist"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 22
+notes = "Lysandre Labs — Team Flare Scientist"
+
+[[bryony-2-lysandre-labs.party]]
+pokemon_id = "liepard"
+level = 46
+ability = "limber"
+nature = "hardy"
+moves = ["fake-out", "sucker-punch", "taunt", "slash"]
+ivs = { hp = 13, attack = 13, defense = 13, sp_atk = 13, sp_def = 13, speed = 13 }
+
+[[bryony-2-lysandre-labs.party]]
+pokemon_id = "bisharp"
+level = 48
+ability = "defiant"
+nature = "hardy"
+moves = ["night-slash", "iron-head", "x-scissor", "shadow-claw"]
+ivs = { hp = 13, attack = 13, defense = 13, sp_atk = 13, sp_def = 13, speed = 13 }
+
+[celosia-2-lysandre-labs]
+name = "Celosia"
+trainer_class = "Team Flare Scientist"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 22
+notes = "Lysandre Labs — Team Flare Scientist"
+
+[[celosia-2-lysandre-labs.party]]
+pokemon_id = "manectric"
+level = 46
+ability = "static"
+nature = "hardy"
+moves = ["thunderbolt", "quick-attack", "flamethrower", "thunder-wave"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[celosia-2-lysandre-labs.party]]
+pokemon_id = "drapion"
+level = 48
+ability = "sniper"
+nature = "hardy"
+moves = ["night-slash", "x-scissor", "poison-jab", "acupressure"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[mable-2-lysandre-labs]
+name = "Mable"
+trainer_class = "Team Flare Scientist"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 22
+notes = "Lysandre Labs — Team Flare Scientist"
+
+[[mable-2-lysandre-labs.party]]
+pokemon_id = "houndoom"
+level = 46
+ability = "early-bird"
+nature = "careful"
+moves = ["snarl", "flamethrower", "sludge-bomb", "foul-play"]
+ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
+
+[[mable-2-lysandre-labs.party]]
+pokemon_id = "weavile"
+level = 48
+ability = "pressure"
+nature = "timid"
+moves = ["night-slash", "quick-attack", "ice-shard", "low-sweep"]
+ivs = { hp = 2, attack = 2, defense = 2, sp_atk = 2, sp_def = 2, speed = 2 }
+
+[xerosic]
+name = "Xerosic"
+trainer_class = "Team Flare Scientist"
+location_id = "lysandre-labs"
+boss_category = "evil_team"
+story_order = 23
+notes = "Lysandre Labs — Team Flare Scientist"
+
+[[xerosic.party]]
+pokemon_id = "crobat"
+level = 46
+ability = "inner-focus"
+nature = "quirky"
+moves = ["x-scissor", "cross-poison", "steel-wing", "air-slash"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
+
+[[xerosic.party]]
+pokemon_id = "malamar"
+level = 48
+ability = "contrary"
+nature = "adamant"
+moves = ["superpower", "payback", "psycho-cut", "retaliate"]
+ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12 }
 
 [lysandre-2-secret-hq]
 name = "Lysandre"
 trainer_class = "Team Flare Boss"
 location_id = "team-flare-secret-hq"
 boss_category = "evil_team"
-story_order = 19
+story_order = 24
 notes = "Team Flare Secret HQ — Team Flare Boss #2"
 
 [[lysandre-2-secret-hq.party]]
 pokemon_id = "mienshao"
 level = 47
 ability = "inner-focus"
-moves = ["drain-punch", "high-jump-kick", "swords-dance", "acrobatics"]
+moves = ["swords-dance", "high-jump-kick", "acrobatics"]
 
 [[lysandre-2-secret-hq.party]]
 pokemon_id = "honchkrow"
 level = 47
-ability = "super-luck"
+ability = "insomnia"
 moves = ["night-slash", "aerial-ace", "retaliate", "steel-wing"]
 
 [[lysandre-2-secret-hq.party]]
-pokemon_id = "gyarados"
+pokemon_id = "pyroar"
 level = 49
-ability = "intimidate"
-moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
+ability = "unnerve"
+moves = ["hyper-voice", "fire-blast", "dark-pulse"]
 
 [[lysandre-2-secret-hq.party]]
-pokemon_id = "pyroar"
+pokemon_id = "gyarados"
 level = 51
-ability = "rivalry"
-moves = ["hyper-voice", "fire-blast", "dark-pulse"]
+ability = "intimidate"
+moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
 
 [lysandre-3-secret-hq]
 name = "Lysandre"
 trainer_class = "Team Flare Boss"
 location_id = "team-flare-secret-hq"
 boss_category = "evil_team"
-story_order = 20
+story_order = 25
 notes = "Team Flare Secret HQ — Final Boss (Mega Gyarados)"
 
 [[lysandre-3-secret-hq.party]]
 pokemon_id = "mienshao"
 level = 49
 ability = "inner-focus"
-moves = ["high-jump-kick", "swords-dance", "acrobatics", "rock-slide"]
+moves = ["high-jump-kick", "swords-dance", "acrobatics"]
 
 [[lysandre-3-secret-hq.party]]
 pokemon_id = "honchkrow"
@@ -1084,8 +1288,8 @@ moves = ["night-slash", "aerial-ace", "retaliate", "steel-wing"]
 [[lysandre-3-secret-hq.party]]
 pokemon_id = "pyroar"
 level = 51
-ability = "rivalry"
-moves = ["hyper-voice", "fire-blast", "dark-pulse", "incinerate"]
+ability = "unnerve"
+moves = ["hyper-voice", "fire-blast", "dark-pulse"]
 
 [[lysandre-3-secret-hq.party]]
 pokemon_id = "gyarados-mega"
@@ -1094,28 +1298,222 @@ ability = "mold-breaker"
 held_item = "gyaradosite"
 moves = ["aqua-tail", "iron-head", "outrage", "earthquake"]
 
+# --- Major Story Battles: Late Friends, Sycamore & Post-Game ---
+
 [sycamore-2-couriway]
 name = "Professor Sycamore"
 trainer_class = "Pokémon Professor"
 location_id = "couriway-town"
 boss_category = "story"
-story_order = 21
+story_order = 26
 notes = "Couriway Town — Story Battle"
 
 [[sycamore-2-couriway.party]]
 pokemon_id = "venusaur"
 level = 50
 ability = "overgrow"
-moves = ["petal-dance", "sludge-bomb", "sleep-powder", "double-edge"]
+moves = ["petal-dance", "worry-seed", "synthesis", "petal-blizzard"]
 
 [[sycamore-2-couriway.party]]
 pokemon_id = "charizard"
 level = 50
 ability = "blaze"
-moves = ["flamethrower", "air-slash", "dragon-claw", "slash"]
+moves = ["flame-burst", "wing-attack", "slash", "flamethrower"]
 
 [[sycamore-2-couriway.party]]
 pokemon_id = "blastoise"
 level = 50
 ability = "torrent"
-moves = ["hydro-pump", "flash-cannon", "bite", "skull-bash"]
+moves = ["water-pulse", "aqua-tail", "skull-bash", "iron-defense"]
+
+[shauna-2-chespin-r19]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-19"
+boss_category = "rival"
+story_order = 27
+notes = "Route 19 — Bridge Gauntlet #1 (Player chose Chespin)"
+
+[[shauna-2-chespin-r19.party]]
+pokemon_id = "delcatty"
+level = 49
+ability = "cute-charm"
+nature = "lonely"
+moves = ["charm", "play-rough", "feint-attack", "return"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-chespin-r19.party]]
+pokemon_id = "goodra"
+level = 49
+ability = "sap-sipper"
+nature = "hardy"
+moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-chespin-r19.party]]
+pokemon_id = "greninja"
+level = 51
+ability = "torrent"
+nature = "hardy"
+moves = ["water-shuriken", "extrasensory", "double-team"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[shauna-2-fennekin-r19]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-19"
+boss_category = "rival"
+story_order = 27
+notes = "Route 19 — Bridge Gauntlet #1 (Player chose Fennekin)"
+
+[[shauna-2-fennekin-r19.party]]
+pokemon_id = "delcatty"
+level = 49
+ability = "cute-charm"
+nature = "hardy"
+moves = ["charm", "play-rough", "feint-attack", "return"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-fennekin-r19.party]]
+pokemon_id = "goodra"
+level = 49
+ability = "sap-sipper"
+nature = "hardy"
+moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-fennekin-r19.party]]
+pokemon_id = "chesnaught"
+level = 51
+ability = "overgrow"
+nature = "hardy"
+moves = ["brick-break", "seed-bomb", "spiky-shield"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[shauna-2-froakie-r19]
+name = "Shauna"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-19"
+boss_category = "rival"
+story_order = 27
+notes = "Route 19 — Bridge Gauntlet #1 (Player chose Froakie)"
+
+[[shauna-2-froakie-r19.party]]
+pokemon_id = "delcatty"
+level = 49
+ability = "cute-charm"
+nature = "hardy"
+moves = ["charm", "play-rough", "feint-attack", "return"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-froakie-r19.party]]
+pokemon_id = "goodra"
+level = 49
+ability = "sap-sipper"
+nature = "hardy"
+moves = ["dragon-pulse", "sludge-wave", "body-slam", "earthquake"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[shauna-2-froakie-r19.party]]
+pokemon_id = "delphox"
+level = 51
+ability = "blaze"
+nature = "hardy"
+moves = ["psychic", "mystical-fire", "calm-mind"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[tierno-3-r19]
+name = "Tierno"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-19"
+boss_category = "rival"
+story_order = 28
+notes = "Route 19 — Bridge Gauntlet #2"
+
+[[tierno-3-r19.party]]
+pokemon_id = "talonflame"
+level = 48
+ability = "flame-body"
+nature = "lax"
+moves = ["swords-dance", "acrobatics", "quick-attack"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[tierno-3-r19.party]]
+pokemon_id = "roserade"
+level = 49
+ability = "poison-point"
+nature = "docile"
+moves = ["petal-dance"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[tierno-3-r19.party]]
+pokemon_id = "crawdaunt"
+level = 52
+ability = "shell-armor"
+nature = "careful"
+moves = ["swords-dance", "crabhammer", "night-slash"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[trevor-2-r19]
+name = "Trevor"
+trainer_class = "Pokémon Trainer"
+location_id = "kalos-route-19"
+boss_category = "rival"
+story_order = 29
+notes = "Route 19 — Bridge Gauntlet #3"
+
+[[trevor-2-r19.party]]
+pokemon_id = "raichu"
+level = 49
+ability = "static"
+nature = "docile"
+moves = ["thunderbolt", "quick-attack", "nuzzle", "slam"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[trevor-2-r19.party]]
+pokemon_id = "aerodactyl"
+level = 49
+ability = "rock-head"
+nature = "rash"
+moves = ["crunch", "ancient-power", "sky-drop", "supersonic"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[[trevor-2-r19.party]]
+pokemon_id = "florges"
+level = 51
+ability = "flower-veil"
+nature = "gentle"
+moves = ["moonblast", "energy-ball", "confide", "misty-terrain"]
+ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
+
+[pokemon-trainer-az]
+name = "AZ"
+trainer_class = "Pokémon Trainer"
+location_id = "lumiose-city"
+boss_category = "story"
+story_order = 37
+notes = "Lumiose City — Post-Champion Victory Parade"
+
+[[pokemon-trainer-az.party]]
+pokemon_id = "torkoal"
+level = 60
+ability = "white-smoke"
+nature = "modest"
+moves = ["lava-plume", "stone-edge", "body-slam", "return"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[[pokemon-trainer-az.party]]
+pokemon_id = "sigilyph"
+level = 60
+ability = "magic-guard"
+nature = "hardy"
+moves = ["air-slash", "psychic", "cosmic-power", "return"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }
+
+[[pokemon-trainer-az.party]]
+pokemon_id = "golurk"
+level = 60
+ability = "iron-fist"
+nature = "hardy"
+moves = ["heavy-slam", "phantom-force", "mega-punch", "return"]
+ivs = { hp = 8, attack = 8, defense = 8, sp_atk = 8, sp_def = 8, speed = 8 }

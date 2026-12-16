@@ -28,7 +28,6 @@ nearby = [
 story_order = 4
 nearby = [{ location_id = "sinnoh-route-201", direction = "East" }]
 trainer_ids = [
-  "ava-matt",
   "grunt-1-lake-verity",
   "grunt-2-lake-verity",
   "grunt-3-lake-verity",
@@ -103,12 +102,23 @@ trainer_ids = [
 [oreburgh-city]
 name = "Oreburgh City"
 story_order = 10
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "oreburgh-gate", direction = "West" },
   { location_id = "oreburgh-mine", direction = "South" },
   { location_id = "sinnoh-route-207", direction = "North" },
 ]
+
+[oreburgh-city.encounters]
+gift = [
+  { pokemon_id = "cranidos", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+]
+
 [oreburgh-mine]
 story_order = 11
 nearby = [{ location_id = "oreburgh-city", direction = "North" }]
@@ -300,6 +310,9 @@ trainer_ids = [
   "grunt-2-mt-cornet-3f",
   "grunt-3-mt-cornet-4f",
   "grunt-4-mt-cornet-4f",
+  "grunt-5-mt-cornet-tunnel",
+  "grunt-6-mt-cornet-tunnel",
+  "grunt-7-mt-cornet-tunnel",
   "grunt-8-mt-cornet-5f",
   "grunt-9-mt-cornet-5f",
   "grunt-10-mt-cornet-6f",
@@ -349,7 +362,6 @@ trainer_ids = [
   "breeder-jennifer",
   "cowgirl-shelley",
   "ty-sue",
-  "ranger-allison",
 ]
 
 [lost-tower]
@@ -391,6 +403,7 @@ nearby = [
 trainer_ids = [
   "jogger-wyatt",
   "rancho-marco",
+  "ava-matt",
   "teri-tia",
   "breeder-kahlil",
   "breeder-amber",
@@ -423,6 +436,7 @@ trainer_ids = [
   "jogger-craig",
   "black-belt-derek",
   "black-belt-gregory",
+  "black-belt-nathaniel",
   "jogger-scott",
   "ace-trainer-maya",
   "ace-trainer-dennis",
@@ -460,7 +474,7 @@ trainer_ids = [
 ]
 
 [valor-lakefront]
-story_order = 36
+story_order = 38
 nearby = [
   { location_id = "sinnoh-route-214", direction = "North" },
   { location_id = "lake-valor", direction = "West" },
@@ -472,7 +486,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-213]
-story_order = 37
+story_order = 39
 nearby = [
   { location_id = "valor-lakefront", direction = "East" },
   { location_id = "pastoria-city", direction = "West" },
@@ -490,7 +504,7 @@ trainer_ids = [
 ]
 
 [pastoria-city]
-story_order = 38
+story_order = 40
 nearby = [
   { location_id = "sinnoh-route-213", direction = "East" },
   { location_id = "great-marsh", direction = "North" },
@@ -502,11 +516,11 @@ trainer_ids = [
   "rival-3-piplup-pastoria-city",
 ]
 [great-marsh]
-story_order = 39
+story_order = 41
 nearby = [{ location_id = "pastoria-city", direction = "South" }]
 
 [sinnoh-route-212]
-story_order = 40
+story_order = 42
 nearby = [
   { location_id = "pastoria-city", direction = "East" },
   { location_id = "trophy-garden", direction = "North" },
@@ -514,6 +528,7 @@ nearby = [
 ]
 trainer_ids = [
   "ranger-jeffery",
+  "ranger-allison",
   "scientist-stefano",
   "policeman-danny",
   "collector-dominique",
@@ -535,11 +550,11 @@ trainer_ids = [
 ]
 
 [trophy-garden]
-story_order = 41
+story_order = 43
 nearby = [{ location_id = "sinnoh-route-212", direction = "South" }]
 
 [celestic-town]
-story_order = 42
+story_order = 44
 nearby = [
   { location_id = "sinnoh-route-210", direction = "East" },
   { location_id = "sinnoh-route-211", direction = "West" },
@@ -549,7 +564,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-218]
-story_order = 43
+story_order = 49
 nearby = [
   { location_id = "jubilife-city", direction = "East" },
   { location_id = "canalave-city", direction = "West" },
@@ -562,7 +577,7 @@ trainer_ids = [
 ]
 
 [canalave-city]
-story_order = 44
+story_order = 50
 nearby = [
   { location_id = "sinnoh-route-218", direction = "East" },
   { location_id = "iron-island", direction = "West" },
@@ -573,7 +588,7 @@ trainer_ids = [
   "rival-4-piplup-canalave-city",
 ]
 [iron-island]
-story_order = 45
+story_order = 51
 nearby = [{ location_id = "canalave-city", direction = "East" }]
 trainer_ids = [
   "camper-lawrence",
@@ -592,7 +607,7 @@ trainer_ids = [
 ]
 
 [lake-valor]
-story_order = 46
+story_order = 52
 nearby = [{ location_id = "valor-lakefront", direction = "East" }]
 trainer_ids = [
   "grunt-1-lake-valor",
@@ -602,7 +617,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-216]
-story_order = 47
+story_order = 53
 nearby = [
   { location_id = "mt-coronet", direction = "South" },
   { location_id = "sinnoh-route-217", direction = "West" },
@@ -615,11 +630,12 @@ trainer_ids = [
   "ace-trainer-garrett",
   "black-belt-philip",
   "skier-bradley",
+  "skier-kaitlyn",
   "skier-andrea",
 ]
 
 [sinnoh-route-217]
-story_order = 48
+story_order = 54
 nearby = [
   { location_id = "sinnoh-route-216", direction = "East" },
   { location_id = "acuity-lakefront", direction = "North" },
@@ -637,7 +653,7 @@ trainer_ids = [
 ]
 
 [acuity-lakefront]
-story_order = 49
+story_order = 55
 nearby = [
   { location_id = "sinnoh-route-217", direction = "South" },
   { location_id = "lake-acuity", direction = "West" },
@@ -646,18 +662,18 @@ nearby = [
 
 [snowpoint-city]
 name = "Snowpoint City"
-story_order = 50
+story_order = 56
 is_encounter_area = false
 nearby = [
   { location_id = "acuity-lakefront", direction = "West" },
   { location_id = "snowpoint-temple", direction = "North" },
 ]
 [lake-acuity]
-story_order = 51
+story_order = 57
 nearby = [{ location_id = "acuity-lakefront", direction = "East" }]
 
 [spear-pillar]
-story_order = 52
+story_order = 58
 nearby = [{ location_id = "mt-coronet", direction = "South" }]
 trainer_ids = [
   "grunt-double-spear-pillar",
@@ -666,7 +682,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-222]
-story_order = 53
+story_order = 59
 nearby = [
   { location_id = "valor-lakefront", direction = "West" },
   { location_id = "sunyshore-city", direction = "East" },
@@ -680,29 +696,42 @@ trainer_ids = [
   "sailor-luther",
   "fisherman-alec",
   "fisherman-george",
+  "fisherman-brett",
   "fisherman-cole",
   "tuber-holly",
   "poke-kid-janet",
 ]
 
 [sunyshore-city]
-story_order = 54
+story_order = 60
 nearby = [
   { location_id = "sinnoh-route-222", direction = "West" },
   { location_id = "sinnoh-sea-route-223", direction = "North" },
 ]
 [sinnoh-sea-route-223]
-story_order = 55
+story_order = 61
 nearby = [
   { location_id = "sunyshore-city", direction = "South" },
   { location_id = "sinnoh-victory-road", direction = "North" },
 ]
 trainer_ids = [
+  "swimmer-miranda",
+  "swimmer-aubree",
+  "swimmer-oscar",
+  "swimmer-colton",
+  "swimmer-paige",
+  "swimmer-ricardo",
+  "swimmer-wesley",
+  "swimmer-crystal",
+  "sailor-zachariah",
+  "swimmer-gabrielle",
   "swimmer-casandra",
+  "swimmer-francisco",
+  "swimmer-troy",
 ]
 
 [sinnoh-victory-road]
-story_order = 56
+story_order = 62
 nearby = [
   { location_id = "sinnoh-sea-route-223", direction = "South" },
   { location_id = "sinnoh-pokemon-league", direction = "North" },
@@ -726,7 +755,7 @@ trainer_ids = [
 ]
 
 [sinnoh-pokemon-league]
-story_order = 57
+story_order = 63
 nearby = [{ location_id = "sinnoh-victory-road", direction = "South" }]
 
 # Optional & post-game locations
@@ -738,6 +767,7 @@ trainer_ids = [
   "champion-cynthia",
 ]
 [fuego-ironworks]
+story_order = 45
 nearby = [{ location_id = "sinnoh-route-205", direction = "South" }]
 trainer_ids = [
   "worker-dillan",
@@ -746,6 +776,7 @@ trainer_ids = [
 ]
 
 [sinnoh-route-219]
+story_order = 46
 nearby = [
   { location_id = "sandgem-town", direction = "North" },
   { location_id = "sinnoh-sea-route-220", direction = "South" },
@@ -756,12 +787,23 @@ trainer_ids = [
 ]
 
 [sinnoh-sea-route-220]
+story_order = 47
 nearby = [
   { location_id = "sinnoh-route-219", direction = "North" },
   { location_id = "sinnoh-route-221", direction = "East" },
 ]
+trainer_ids = [
+  "swimmer-jessica",
+  "swimmer-erica",
+  "swimmer-adrian",
+  "swimmer-vincent",
+  "swimmer-claire",
+  "swimmer-erik",
+  "swimmer-katelyn",
+]
 
 [sinnoh-route-221]
+story_order = 48
 nearby = [{ location_id = "sinnoh-sea-route-220", direction = "West" }]
 trainer_ids = [
   "swimmer-dillon",
@@ -773,24 +815,166 @@ trainer_ids = [
 ]
 
 [maniac-tunnel]
+story_order = 37
 nearby = [{ location_id = "sinnoh-route-214", direction = "East" }]
 
 [ruin-maniac-cave]
+story_order = 36
 nearby = [{ location_id = "sinnoh-route-214", direction = "East" }]
 
 [sendoff-spring]
+story_order = 64
 nearby = [
   { location_id = "sinnoh-route-214", direction = "West" },
   { location_id = "turnback-cave", direction = "East" },
 ]
 
 [turnback-cave]
+story_order = 65
 nearby = [{ location_id = "sendoff-spring", direction = "West" }]
 
+[[turnback-cave.areas]]
+id = "pillar-1"
+name = "Pillar 1"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 55, max_level = 56, rate = 35 },
+  { pokemon_id = "golbat", min_level = 55, max_level = 56, rate = 30 },
+  { pokemon_id = "haunter", min_level = 54, max_level = 56, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "pillar-2"
+name = "Pillar 2"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 55, max_level = 56, rate = 35 },
+  { pokemon_id = "golbat", min_level = 55, max_level = 56, rate = 30 },
+  { pokemon_id = "haunter", min_level = 54, max_level = 56, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "pillar-3"
+name = "Pillar 3"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 55, max_level = 56, rate = 35 },
+  { pokemon_id = "golbat", min_level = 55, max_level = 56, rate = 30 },
+  { pokemon_id = "haunter", min_level = 54, max_level = 56, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "before-pillar-1"
+name = "Before pillar 1"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 45, max_level = 46, rate = 35 },
+  { pokemon_id = "golbat", min_level = 45, max_level = 46, rate = 30 },
+  { pokemon_id = "haunter", min_level = 44, max_level = 46, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 44, max_level = 46, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 44, max_level = 46, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 44, max_level = 44, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 46, max_level = 46, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 46, max_level = 46, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 46, max_level = 46, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 44, max_level = 44, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 44, max_level = 44, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 44, max_level = 44, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "between-pillars-1-and-2"
+name = "Between pillars 1 and 2"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 55, max_level = 56, rate = 35 },
+  { pokemon_id = "golbat", min_level = 55, max_level = 56, rate = 30 },
+  { pokemon_id = "haunter", min_level = 54, max_level = 56, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "between-pillars-2-and-3"
+name = "Between pillars 2 and 3"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 65, max_level = 66, rate = 35 },
+  { pokemon_id = "golbat", min_level = 65, max_level = 66, rate = 30 },
+  { pokemon_id = "haunter", min_level = 64, max_level = 66, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 64, max_level = 66, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 64, max_level = 66, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 64, max_level = 64, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 66, max_level = 66, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 66, max_level = 66, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 66, max_level = 66, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 64, max_level = 64, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 64, max_level = 64, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 64, max_level = 64, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+
+[[turnback-cave.areas]]
+id = "after-pillar-3"
+name = "After pillar 3"
+[turnback-cave.areas.encounters]
+grass = [
+  { pokemon_id = "bronzong", min_level = 55, max_level = 56, rate = 35 },
+  { pokemon_id = "golbat", min_level = 55, max_level = 56, rate = 30 },
+  { pokemon_id = "haunter", min_level = 54, max_level = 56, rate = 30 },
+  { pokemon_id = "lunatone", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-sapphire"] },
+  { pokemon_id = "solrock", min_level = 54, max_level = 56, rate = 8, conditions = ["slot2-ruby"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 5 },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzong", min_level = 56, max_level = 56, rate = 4, conditions = ["slot2-leafgreen"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-emerald"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-firered"] },
+  { pokemon_id = "bronzor", min_level = 54, max_level = 54, rate = 4, conditions = ["slot2-leafgreen"] },
+]
+only-one = [
+  { pokemon_id = "giratina-altered", min_level = 70, max_level = 70, rate = 100 },
+]
+
 [snowpoint-temple]
+story_order = 66
 nearby = [{ location_id = "snowpoint-city", direction = "South" }]
 
 [sinnoh-route-224]
+story_order = 67
 nearby = [{ location_id = "sinnoh-victory-road", direction = "West" }]
 
 [fight-area]
@@ -802,6 +986,7 @@ nearby = [
 ]
 
 [sinnoh-route-225]
+story_order = 68
 nearby = [
   { location_id = "fight-area", direction = "South" },
   { location_id = "survival-area", direction = "East" },
@@ -816,6 +1001,7 @@ nearby = [
 ]
 
 [sinnoh-sea-route-226]
+story_order = 69
 nearby = [
   { location_id = "survival-area", direction = "West" },
   { location_id = "sinnoh-route-227", direction = "East" },
@@ -823,21 +1009,25 @@ nearby = [
 ]
 
 [sinnoh-route-227]
+story_order = 70
 nearby = [
   { location_id = "sinnoh-sea-route-226", direction = "South" },
   { location_id = "stark-mountain", direction = "North" },
 ]
 
 [stark-mountain]
+story_order = 71
 nearby = [{ location_id = "sinnoh-route-227", direction = "South" }]
 
 [sinnoh-route-228]
+story_order = 72
 nearby = [
   { location_id = "sinnoh-sea-route-226", direction = "North" },
   { location_id = "sinnoh-route-229", direction = "South" },
 ]
 
 [sinnoh-route-229]
+story_order = 73
 nearby = [
   { location_id = "sinnoh-route-228", direction = "North" },
   { location_id = "resort-area", direction = "West" },
@@ -845,44 +1035,15 @@ nearby = [
 ]
 
 [resort-area]
+story_order = 74
 nearby = [{ location_id = "sinnoh-route-229", direction = "East" }]
 
 [sinnoh-sea-route-230]
+story_order = 75
 nearby = [
   { location_id = "fight-area", direction = "West" },
   { location_id = "sinnoh-route-229", direction = "East" },
 ]
-[sinnoh-route-220]
-name = "Route 220"
-is_encounter_area = false
-trainer_ids = [
-  "swimmer-jessica",
-  "swimmer-erica",
-  "swimmer-adrian",
-  "swimmer-vincent",
-  "swimmer-claire",
-  "swimmer-erik",
-  "swimmer-katelyn",
-]
-
-[sinnoh-route-223]
-name = "Route 223"
-is_encounter_area = false
-trainer_ids = [
-  "swimmer-miranda",
-  "swimmer-aubree",
-  "swimmer-oscar",
-  "swimmer-colton",
-  "swimmer-paige",
-  "swimmer-ricardo",
-  "swimmer-wesley",
-  "swimmer-crystal",
-  "sailor-zachariah",
-  "swimmer-gabrielle",
-  "swimmer-francisco",
-  "swimmer-troy",
-]
-
 # Sub-locations (Gyms, Facilities, & Story Interiors)
 
 [oreburgh-gym]
@@ -999,6 +1160,7 @@ trainer_ids = [
   "ace-trainer-alicia",
   "ace-trainer-savannah",
   "ace-trainer-sergio",
+  "ace-trainer-brenna",
   "ace-trainer-isaiah",
   "leader-candice",
 ]
@@ -1034,3 +1196,17 @@ trainer_ids = [
   "rival-5-turtwig-pokemon-league",
   "rival-5-piplup-pokemon-league",
 ]
+
+# Roaming & event locations
+
+[roaming-sinnoh]
+story_order = 76
+
+[newmoon-island]
+story_order = 77
+
+[flower-paradise]
+story_order = 78
+
+[sinnoh-hall-of-origin-1]
+story_order = 79

@@ -185,7 +185,6 @@ trainer_class = "Ace Trainer"
 [[ace-trainer-fran.party]]
 pokemon_id = "seadra"
 level = 38
-ability = "swift-swim"
 nature = "mild"
 moves = ["brine", "bubble-beam", "agility", "twister"]
 ivs = { hp = 7, attack = 7, defense = 7, sp_atk = 7, sp_def = 7, speed = 7 }
@@ -513,7 +512,7 @@ trainer_class = "Ace Trainer"
 [[ace-trainer-megan.party]]
 pokemon_id = "bulbasaur"
 level = 32
-ability = "chlorophyll"
+ability = "overgrow"
 nature = "lax"
 moves = ["growl", "leech-seed", "take-down", "razor-leaf"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
@@ -521,7 +520,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [[ace-trainer-megan.party]]
 pokemon_id = "ivysaur"
 level = 32
-ability = "chlorophyll"
+ability = "overgrow"
 nature = "timid"
 moves = ["giga-drain", "leech-seed", "poison-powder", "petal-dance"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
@@ -529,7 +528,7 @@ ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
 [[ace-trainer-megan.party]]
 pokemon_id = "venusaur"
 level = 32
-ability = "chlorophyll"
+ability = "overgrow"
 nature = "gentle"
 moves = ["double-edge", "leech-seed", "sleep-powder", "petal-dance"]
 ivs = { hp = 6, attack = 6, defense = 6, sp_atk = 6, sp_def = 6, speed = 6 }
@@ -907,7 +906,6 @@ pokemon_id = "koffing"
 level = 41
 ability = "levitate"
 nature = "quiet"
-moves = ["haze", "double-hit", "explosion", "sludge"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[biker-charles.party]]
@@ -1072,7 +1070,6 @@ pokemon_id = "magmar"
 level = 43
 ability = "flame-body"
 nature = "quiet"
-moves = ["assurance", "double-hit", "smokescreen", "sludge-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[biker-jacob.party]]
@@ -1080,7 +1077,6 @@ pokemon_id = "tentacruel"
 level = 43
 ability = "liquid-ooze"
 nature = "quirky"
-moves = ["fire-punch", "confuse-ray", "lava-plume", "flamethrower"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [biker-joel]
@@ -1092,7 +1088,6 @@ pokemon_id = "magmar"
 level = 43
 ability = "flame-body"
 nature = "careful"
-moves = ["crunch", "glare", "screech", "mud-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[biker-joel.party]]
@@ -1100,7 +1095,6 @@ pokemon_id = "magmar"
 level = 43
 ability = "flame-body"
 nature = "careful"
-moves = ["crunch", "glare", "screech", "mud-bomb"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [biker-markey]
@@ -1682,6 +1676,19 @@ nature = "jolly"
 moves = ["foresight", "revenge", "seismic-toss", "vital-throw"]
 ivs = { hp = 3, attack = 3, defense = 3, sp_atk = 3, sp_def = 3, speed = 3 }
 
+[black-belt-kiyo]
+name = "Kiyo"
+trainer_class = "Black Belt"
+notes = "Mt. Mortar B1F — Karate King (rewards Tyrogue)"
+
+[[black-belt-kiyo.party]]
+pokemon_id = "hitmonlee"
+level = 34
+
+[[black-belt-kiyo.party]]
+pokemon_id = "hitmonchan"
+level = 34
+
 [black-belt-lao]
 name = "Lao"
 trainer_class = "Black Belt"
@@ -2194,7 +2201,8 @@ moves = ["tackle", "string-shot"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [burgular-duncan]
-name = "Burgular Duncan"
+name = "Duncan"
+trainer_class = "Burglar"
 
 [[burgular-duncan.party]]
 pokemon_id = "koffing"
@@ -2221,7 +2229,8 @@ moves = ["confuse-ray", "fire-spin", "feint-attack", "smokescreen"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [burgular-orson]
-name = "Burgular Orson"
+name = "Orson"
+trainer_class = "Burglar"
 
 [[burgular-orson.party]]
 pokemon_id = "growlithe"
@@ -2445,7 +2454,7 @@ pokemon_id = "sandslash"
 level = 18
 ability = "sand-veil"
 nature = "bashful"
-moves = ["sand-attack", "poison-powder", "rapid-spin", "swift"]
+moves = ["sand-attack", "poison-sting", "rapid-spin", "swift"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[camper-spencer.party]]
@@ -2857,33 +2866,6 @@ ability = "insomnia"
 nature = "quiet"
 moves = ["growl", "foresight", "hypnosis", "peck"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[eusine]
-name = "Eusine"
-
-[[eusine.party]]
-pokemon_id = "drowzee"
-level = 25
-ability = "insomnia"
-nature = "quiet"
-moves = ["hypnosis", "dream-eater", "confusion", "disable"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
-
-[[eusine.party]]
-pokemon_id = "haunter"
-level = 25
-ability = "levitate"
-nature = "impish"
-moves = ["curse", "hypnosis", "lick", "mean-look"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
-
-[[eusine.party]]
-pokemon_id = "electrode"
-level = 27
-ability = "static"
-nature = "impish"
-moves = ["thunder", "sonic-boom", "rollout", "screech"]
-ivs = { hp = 18, attack = 18, defense = 18, sp_atk = 18, sp_def = 18, speed = 18 }
 
 [fire-breather-bill]
 name = "Fire Breather Bill"
@@ -4532,7 +4514,7 @@ moves = ["focus-energy", "karate-chop", "foresight", "leer"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [hiker-micheal]
-name = "Micheal"
+name = "Michael"
 trainer_class = "Hiker"
 
 [[hiker-micheal.party]]
@@ -5742,7 +5724,6 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[pokefan-elanor.party]]
 pokemon_id = "illumise"
 level = 41
-ability = "swarm"
 nature = "sassy"
 moves = ["flatter", "helping-hand", "bug-buzz", "zen-headbutt"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
@@ -5910,7 +5891,8 @@ nature = "quirky"
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [pshycic-eli]
-name = "Pshycic Eli"
+name = "Eli"
+trainer_class = "Psychic"
 
 [[pshycic-eli.party]]
 pokemon_id = "starmie"
@@ -6119,162 +6101,6 @@ ability = "synchronize"
 nature = "gentle"
 moves = ["confusion", "psybeam", "quick-attack", "swift"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[rival-6-chikorita-mt-moon]
-name = "Rival 6 (Chikorita, Mt Moon)"
-trainer_class = "Rival"
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "sneasel"
-level = 46
-ability = "inner-focus"
-nature = "hasty"
-moves = ["icy-wind", "feint-attack", "shadow-claw", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "golbat"
-level = 47
-ability = "inner-focus"
-nature = "sassy"
-moves = ["air-cutter", "bite", "confuse-ray", "poison-fang"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "magneton"
-level = 46
-ability = "magnet-pull"
-nature = "impish"
-moves = ["discharge", "supersonic", "thunder-wave", "magnet-bomb"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "alakazam"
-level = 48
-ability = "synchronize"
-nature = "careful"
-moves = ["disable", "recover", "reflect", "psychic"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "gengar"
-level = 48
-ability = "levitate"
-nature = "quiet"
-moves = ["curse", "confuse-ray", "mean-look", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-chikorita-mt-moon.party]]
-pokemon_id = "typhlosion"
-level = 50
-ability = "blaze"
-nature = "naive"
-moves = ["flamethrower", "flame-wheel", "quick-attack", "swift"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[rival-6-cyndaquil-mt-moon]
-name = "Rival 6 (Cyndaquil, Mt Moon)"
-trainer_class = "Rival"
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "sneasel"
-level = 46
-ability = "inner-focus"
-nature = "mild"
-moves = ["icy-wind", "feint-attack", "shadow-claw", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "golbat"
-level = 47
-ability = "inner-focus"
-nature = "impish"
-moves = ["air-cutter", "bite", "confuse-ray", "poison-fang"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "magneton"
-level = 46
-ability = "magnet-pull"
-nature = "jolly"
-moves = ["discharge", "supersonic", "thunder-wave", "magnet-bomb"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "alakazam"
-level = 48
-ability = "synchronize"
-nature = "lax"
-moves = ["disable", "recover", "reflect", "psychic"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "gengar"
-level = 48
-ability = "levitate"
-nature = "adamant"
-moves = ["curse", "confuse-ray", "mean-look", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-cyndaquil-mt-moon.party]]
-pokemon_id = "feraligatr"
-level = 50
-ability = "torrent"
-nature = "bashful"
-moves = ["ice-fang", "crunch", "slash", "waterfall"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[rival-6-totodile-mt-moon]
-name = "Rival 6 (Totodile, Mt Moon)"
-trainer_class = "Rival"
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "sneasel"
-level = 46
-ability = "inner-focus"
-nature = "hardy"
-moves = ["icy-wind", "feint-attack", "shadow-claw", "quick-attack"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "golbat"
-level = 47
-ability = "inner-focus"
-nature = "quiet"
-moves = ["air-cutter", "bite", "confuse-ray", "poison-fang"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "magneton"
-level = 46
-ability = "magnet-pull"
-nature = "sassy"
-moves = ["discharge", "supersonic", "thunder-wave", "magnet-bomb"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "alakazam"
-level = 48
-ability = "synchronize"
-nature = "bashful"
-moves = ["disable", "recover", "reflect", "psychic"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "gengar"
-level = 48
-ability = "levitate"
-nature = "serious"
-moves = ["curse", "confuse-ray", "mean-look", "shadow-ball"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
-
-[[rival-6-totodile-mt-moon.party]]
-pokemon_id = "meganium"
-level = 50
-ability = "overgrow"
-nature = "relaxed"
-moves = ["light-screen", "petal-dance", "poison-powder", "synthesis"]
-ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24 }
 
 [rocket-grunt-ecruteak]
 name = "(Ecruteak)"
@@ -6615,7 +6441,8 @@ moves = ["hypnosis", "water-gun", "double-slap", "rain-dance"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [schhool-kid-johnny]
-name = "Schhool Kid Johnny"
+name = "Johnny"
+trainer_class = "School Kid"
 
 [[schhool-kid-johnny.party]]
 pokemon_id = "bellsprout"
@@ -6639,17 +6466,6 @@ level = 42
 ability = "chlorophyll"
 nature = "impish"
 moves = ["razor-leaf", "sweet-scent", "sleep-powder", "vine-whip"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[schhool-kid-tommy]
-name = "Schhool Kid Tommy"
-
-[[schhool-kid-tommy.party]]
-pokemon_id = "xatu"
-level = 41
-ability = "synchronize"
-nature = "calm"
-moves = ["fly", "confuse-ray", "night-slash", "psychic"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [school-kid-alan]
@@ -6857,6 +6673,13 @@ ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [school-kid-tommy]
 name = "Tommy"
 trainer_class = "School Kid"
+
+[[school-kid-tommy.party]]
+pokemon_id = "xatu"
+level = 41
+ability = "synchronize"
+nature = "calm"
+ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [[school-kid-tommy.party]]
 pokemon_id = "alakazam"
@@ -8093,7 +7916,8 @@ moves = ["ingrain", "solar-beam", "razor-leaf", "mega-drain"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [younger-mikey]
-name = "Younger Mikey"
+name = "Mikey"
+trainer_class = "Youngster"
 
 [[younger-mikey.party]]
 pokemon_id = "pidgey"
@@ -8284,7 +8108,8 @@ moves = ["crunch", "assurance", "double-edge", "super-fang"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [younster-jimmy]
-name = "Younster Jimmy"
+name = "Jimmy"
+trainer_class = "Youngster"
 
 [[younster-jimmy.party]]
 pokemon_id = "raticate"

@@ -684,6 +684,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-edmund]
 name = "Edmund"
 trainer_class = "Ace Trainer"
+location_id = "sinnoh-sea-route-226"
 
 [[ace-trainer-edmund.party]]
 pokemon_id = "magcargo"
@@ -858,6 +859,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [ace-trainer-grayson]
 name = "Grayson"
 trainer_class = "Ace Trainer"
+location_id = "celestic-town"
 
 [[ace-trainer-grayson.party]]
 pokemon_id = "garchomp"
@@ -870,6 +872,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [ace-trainer-hazel]
 name = "Hazel"
 trainer_class = "Ace Trainer"
+location_id = "snowpoint-city"
 
 [[ace-trainer-hazel.party]]
 pokemon_id = "weavile"
@@ -1227,6 +1230,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [ace-trainer-kimberly]
 name = "Kimberly"
 trainer_class = "Ace Trainer"
+location_id = "sendoff-spring"
 
 [[ace-trainer-kimberly.party]]
 pokemon_id = "tyranitar"
@@ -2717,6 +2721,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [beauty-tessa]
 name = "Tessa"
 trainer_class = "Beauty"
+location_id = "sinnoh-route-219"
 
 [[beauty-tessa.party]]
 pokemon_id = "ludicolo"
@@ -3008,6 +3013,7 @@ ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30
 [bird-keeper-thea]
 name = "Thea"
 trainer_class = "Bird Keeper"
+location_id = "pokemon-league-entrance"
 
 [[bird-keeper-thea.party]]
 pokemon_id = "dragonite"
@@ -3536,6 +3542,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [black-belt-randy]
 name = "Randy"
 trainer_class = "Black Belt"
+location_id = "veilstone-city"
 
 [[black-belt-randy.party]]
 pokemon_id = "gallade"
@@ -3716,6 +3723,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [bug-catcher-louie]
 name = "Louie"
 trainer_class = "Bug Catcher"
+location_id = "sinnoh-route-202"
 
 [[bug-catcher-louie.party]]
 pokemon_id = "yanmega"
@@ -4551,6 +4559,7 @@ ivs = { hp = 29, attack = 29, defense = 29, sp_atk = 29, sp_def = 29, speed = 29
 name = "Jupiter"
 trainer_class = "Commander"
 location_id = "spear-pillar"
+battle_format = "multi"
 
 [[commander-jupiter-2-spear-pillar.party]]
 pokemon_id = "crobat"
@@ -4817,6 +4826,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 name = "Mars"
 trainer_class = "Commander"
 location_id = "spear-pillar"
+battle_format = "multi"
 
 [[commander-mars-3-spear-pillar.party]]
 pokemon_id = "crobat"
@@ -9404,7 +9414,8 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [galactic-boss-cyrus4]
 name = "Cyrus"
 trainer_class = "Galactic Boss"
-location_id = "spear-pillar"
+location_id = "distortion-world"
+battle_format = "doubles"
 
 [[galactic-boss-cyrus4.party]]
 pokemon_id = "palkia"
@@ -10975,6 +10986,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [guitarist-elton]
 name = "Elton"
 trainer_class = "Guitarist"
+location_id = "sunyshore-city"
 
 [[guitarist-elton.party]]
 pokemon_id = "electivire"
@@ -11142,6 +11154,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [hiker-dexter]
 name = "Dexter"
 trainer_class = "Hiker"
+location_id = "oreburgh-gate"
 
 [[hiker-dexter.party]]
 pokemon_id = "quagsire"
@@ -11154,6 +11167,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 [hiker-hisato]
 name = "Hisato"
 trainer_class = "Hiker"
+location_id = "sinnoh-route-207"
 
 [[hiker-hisato.party]]
 pokemon_id = "rhyperior"
@@ -11754,6 +11768,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [lass-sal]
 name = "Sal"
 trainer_class = "Lass"
+location_id = "floaroma-meadow"
 
 [[lass-sal.party]]
 pokemon_id = "tropius"
@@ -16048,6 +16063,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [psychic-frasier]
 name = "Frasier"
 trainer_class = "Psychic"
+location_id = "solaceon-ruins"
 
 [[psychic-frasier.party]]
 pokemon_id = "metagross"
@@ -16255,6 +16271,7 @@ ivs = { hp = 24, attack = 24, defense = 24, sp_atk = 24, sp_def = 24, speed = 24
 [psychic-ross]
 name = "Ross"
 trainer_class = "Psychic"
+location_id = "lost-tower"
 
 [[psychic-ross.party]]
 pokemon_id = "gengar"
@@ -17930,6 +17947,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [scientist-donnie]
 name = "Donnie"
 trainer_class = "Scientist"
+location_id = "pastoria-city"
 
 [[scientist-donnie.party]]
 pokemon_id = "nidoking"
@@ -17984,6 +18002,7 @@ ivs = { hp = 12, attack = 12, defense = 12, sp_atk = 12, sp_def = 12, speed = 12
 [scientist-julian]
 name = "Julian"
 trainer_class = "Scientist"
+location_id = "iron-island"
 
 [[scientist-julian.party]]
 pokemon_id = "lucario"

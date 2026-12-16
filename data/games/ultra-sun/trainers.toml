@@ -579,7 +579,7 @@ trainer_class = "Backpacker"
 [[backpacker-mikiko.party]]
 pokemon_id = "fletchling"
 level = 16
-ability = "flame-body"
+ability = "big-pecks"
 nature = "serious"
 moves = ["flail", "agility", "peck", "quick-attack"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -1514,15 +1514,41 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [cyrus]
 name = "Cyrus"
+trainer_class = "Team Galactic Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 36
+notes = "Episode RR — Team Rocket's Castle (Post-Game)"
+
+[[cyrus.party]]
+pokemon_id = "houndoom"
+level = 65
+ability = "flash-fire"
+moves = ["fire-blast", "dark-pulse", "sludge-bomb", "shadow-ball"]
+
+[[cyrus.party]]
+pokemon_id = "honchkrow"
+level = 65
+ability = "insomnia"
+moves = ["night-slash", "sky-attack", "heat-wave", "icy-wind"]
+
+[[cyrus.party]]
+pokemon_id = "crobat"
+level = 65
+ability = "inner-focus"
+moves = ["cross-poison", "zen-headbutt", "x-scissor", "super-fang"]
 
 [[cyrus.party]]
 pokemon_id = "weavile"
 level = 65
 ability = "pressure"
-nature = "serious"
 moves = ["night-slash", "quick-attack", "ice-punch", "brick-break"]
-ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
+
+[[cyrus.party]]
+pokemon_id = "dialga"
+level = 67
+ability = "pressure"
+moves = ["roar-of-time", "flash-cannon", "earth-power", "thunderbolt"]
 
 [dancer-cara-douglas]
 name = "Cara & Douglas"
@@ -2002,6 +2028,10 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [faba-1-aether-paradise-1f]
 name = "Faba 1 (Aether Paradise 1F)"
+trainer_class = "Aether Foundation"
+location_id = "aether-paradise"
+boss_category = "evil_team"
+story_order = 20
 
 [[faba-1-aether-paradise-1f.party]]
 pokemon_id = "hypno"
@@ -2014,6 +2044,10 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [faba-2-double-1f]
 name = "Faba 2 Double (1F)"
+trainer_class = "Aether Foundation"
+location_id = "aether-paradise"
+boss_category = "evil_team"
+story_order = 20
 
 [[faba-2-double-1f.party]]
 pokemon_id = "claydol"
@@ -2425,15 +2459,81 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [ghetsis]
 name = "Ghetsis"
+trainer_class = "Team Plasma Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 38
+notes = "Episode RR — Team Rocket's Castle (Post-Game)"
 
 [[ghetsis.party]]
-pokemon_id = "zekrom"
+pokemon_id = "cofagrigus"
+level = 66
+ability = "mummy"
+moves = ["will-o-wisp", "shadow-ball", "power-split", "dark-pulse"]
+
+[[ghetsis.party]]
+pokemon_id = "bouffalant"
+level = 66
+ability = "reckless"
+moves = ["head-charge", "poison-jab", "earthquake", "megahorn"]
+
+[[ghetsis.party]]
+pokemon_id = "bisharp"
+level = 66
+ability = "defiant"
+moves = ["iron-head", "night-slash", "stone-edge", "x-scissor"]
+
+[[ghetsis.party]]
+pokemon_id = "hydreigon"
+level = 66
+ability = "levitate"
+moves = ["dragon-pulse", "hyper-voice", "dark-pulse", "surf"]
+
+[[ghetsis.party]]
+pokemon_id = "reshiram"
 level = 68
-ability = "teravolt"
-nature = "serious"
-moves = ["bolt-strike", "hyper-voice", "dragon-claw", "zen-headbutt"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 0, attack = 252, defense = 0, sp_atk = 252, sp_def = 0, speed = 0 }
+ability = "turboblaze"
+moves = ["blue-flare", "hyper-voice", "dragon-claw", "zen-headbutt"]
+
+[giovanni]
+name = "Giovanni"
+trainer_class = "Team Rainbow Rocket Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 39
+notes = "Episode RR — Team Rocket's Castle Final Boss (Post-Game)"
+
+[[giovanni.party]]
+pokemon_id = "dugtrio"
+level = 68
+ability = "sand-veil"
+held_item = "smooth-rock"
+moves = ["sandstorm", "earthquake", "sucker-punch", "stealth-rock"]
+
+[[giovanni.party]]
+pokemon_id = "nidoking"
+level = 68
+ability = "poison-point"
+moves = ["earthquake", "poison-jab", "throat-chop", "aqua-tail"]
+
+[[giovanni.party]]
+pokemon_id = "nidoqueen"
+level = 68
+ability = "poison-point"
+moves = ["surf", "sludge-wave", "earth-power", "flamethrower"]
+
+[[giovanni.party]]
+pokemon_id = "rhyperior"
+level = 68
+ability = "solid-rock"
+moves = ["megahorn", "earthquake", "stone-edge", "thunder-punch"]
+
+[[giovanni.party]]
+pokemon_id = "mewtwo"
+level = 70
+ability = "pressure"
+held_item = "mewtwonite-x"
+moves = ["zen-headbutt", "earthquake", "stone-edge", "drain-punch"]
 
 [glaceon-user-rea]
 name = "Glaceon User Rea"
@@ -3117,6 +3217,8 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [hau-champ-popplio]
 name = "Hau Champ (Popplio)"
+trainer_class = "Pokémon Trainer"
+location_id = "alola-pokemon-league"
 
 [[hau-champ-popplio.party]]
 pokemon_id = "raichu-alola"
@@ -3175,6 +3277,8 @@ evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [hau-champ-rowlet]
 name = "Hau Champ (Rowlet)"
+trainer_class = "Pokémon Trainer"
+location_id = "alola-pokemon-league"
 
 [[hau-champ-rowlet.party]]
 pokemon_id = "raichu-alola"
@@ -3752,24 +3856,42 @@ evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [lysandre]
 name = "Lysandre"
+trainer_class = "Team Flare Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 37
+notes = "Episode RR — Team Rocket's Castle (Post-Game)"
+
+[[lysandre.party]]
+pokemon_id = "mienshao"
+level = 65
+ability = "regenerator"
+moves = ["fake-out", "dual-chop", "high-jump-kick", "u-turn"]
+
+[[lysandre.party]]
+pokemon_id = "pyroar"
+level = 65
+ability = "rivalry"
+moves = ["flamethrower", "hyper-voice", "snarl", "will-o-wisp"]
+
+[[lysandre.party]]
+pokemon_id = "honchkrow"
+level = 65
+ability = "insomnia"
+moves = ["dark-pulse", "heat-wave", "psychic", "shadow-ball"]
+
+[[lysandre.party]]
+pokemon_id = "gyarados"
+level = 65
+ability = "intimidate"
+held_item = "gyaradosite"
+moves = ["crunch", "waterfall", "earthquake", "stone-edge"]
 
 [[lysandre.party]]
 pokemon_id = "xerneas"
 level = 67
 ability = "fairy-aura"
-nature = "serious"
 moves = ["geomancy", "moonblast", "thunderbolt", "psyshock"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 252, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 0 }
-
-[[lysandre.party]]
-pokemon_id = "yveltal"
-level = 67
-ability = "dark-aura"
-nature = "serious"
-moves = ["oblivion-wing", "air-slash", "psychic", "shadow-ball"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 252, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 0 }
 
 [madame-elizabeth]
 name = "Madame Elizabeth"
@@ -3827,15 +3949,79 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [maxie]
 name = "Maxie"
+trainer_class = "Team Magma Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 34
+notes = "Episode RR — Team Rocket's Castle (Post-Game)"
+
+[[maxie.party]]
+pokemon_id = "mightyena"
+level = 64
+ability = "intimidate"
+moves = ["crunch", "fire-fang", "thunder-fang", "ice-fang"]
+
+[[maxie.party]]
+pokemon_id = "crobat"
+level = 64
+ability = "inner-focus"
+moves = ["air-slash", "toxic", "dark-pulse", "sludge-bomb"]
 
 [[maxie.party]]
 pokemon_id = "weezing"
 level = 64
 ability = "levitate"
-nature = "serious"
 moves = ["sludge-bomb", "thunderbolt", "shadow-ball", "pain-split"]
-ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 25, sp_def = 25, speed = 25 }
-evs = { hp = 0, attack = 0, defense = 252, sp_atk = 0, sp_def = 252, speed = 0 }
+
+[[maxie.party]]
+pokemon_id = "camerupt"
+level = 64
+ability = "solid-rock"
+moves = ["earthquake", "stone-edge", "flamethrower", "flash-cannon"]
+
+[[maxie.party]]
+pokemon_id = "groudon"
+level = 66
+ability = "drought"
+moves = ["earthquake", "flamethrower", "ancient-power", "solar-beam"]
+
+[archie]
+name = "Archie"
+trainer_class = "Team Aqua Boss"
+location_id = "team-rockets-castle"
+boss_category = "evil_team"
+story_order = 35
+notes = "Episode RR — Team Rocket's Castle (Post-Game)"
+
+[[archie.party]]
+pokemon_id = "mightyena"
+level = 64
+ability = "intimidate"
+moves = ["crunch", "fire-fang", "thunder-fang", "ice-fang"]
+
+[[archie.party]]
+pokemon_id = "crobat"
+level = 64
+ability = "inner-focus"
+moves = ["air-slash", "toxic", "dark-pulse", "sludge-bomb"]
+
+[[archie.party]]
+pokemon_id = "muk"
+level = 64
+ability = "sticky-hold"
+moves = ["gunk-shot", "fire-punch", "thunder-punch", "ice-punch"]
+
+[[archie.party]]
+pokemon_id = "sharpedo"
+level = 64
+ability = "rough-skin"
+moves = ["night-slash", "liquidation", "ice-fang", "poison-fang"]
+
+[[archie.party]]
+pokemon_id = "kyogre"
+level = 66
+ability = "drizzle"
+moves = ["hydro-pump", "ice-beam", "ancient-power", "thunder"]
 
 [not-hiker-david]
 name = "Not Hiker David"
@@ -4023,6 +4209,10 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [plumeria-1-akala-outskirts]
 name = "Plumeria 1 (Akala Outskirts)"
+trainer_class = "Team Skull Admin"
+location_id = "akala-outskirts"
+boss_category = "evil_team"
+story_order = 10
 
 [[plumeria-1-akala-outskirts.party]]
 pokemon_id = "golbat"
@@ -4044,6 +4234,10 @@ evs = { hp = 0, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 252 }
 
 [plumeria-2-r15]
 name = "Plumeria 2 (R15)"
+trainer_class = "Team Skull Admin"
+location_id = "alola-route-15"
+boss_category = "evil_team"
+story_order = 16
 
 [[plumeria-2-r15.party]]
 pokemon_id = "golbat"
@@ -4322,6 +4516,7 @@ evs = { hp = 252, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 0 }
 [pokemon-trainer-red]
 name = "Red"
 trainer_class = "Pokémon Trainer"
+location_id = "battle-tree"
 
 [[pokemon-trainer-red.party]]
 pokemon_id = "pikachu"
@@ -4351,11 +4546,16 @@ moves = ["body-slam", "heavy-slam", "crunch", "high-horsepower"]
 ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
 evs = { hp = 252, attack = 252, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
-[pokemon-trainer-red-2]
-name = "Red 2"
-trainer_class = "Pokémon Trainer"
+[[pokemon-trainer-red.party]]
+pokemon_id = "venusaur"
+level = 70
+ability = "overgrow"
+nature = "quiet"
+moves = ["leaf-storm", "leech-seed", "sludge-bomb", "earthquake"]
+ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
+evs = { hp = 0, attack = 0, defense = 0, sp_atk = 252, sp_def = 252, speed = 0 }
 
-[[pokemon-trainer-red-2.party]]
+[[pokemon-trainer-red.party]]
 pokemon_id = "charizard"
 level = 70
 ability = "blaze"
@@ -4364,7 +4564,7 @@ moves = ["fire-blast", "air-slash", "focus-blast", "will-o-wisp"]
 ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 252, sp_def = 0, speed = 252 }
 
-[[pokemon-trainer-red-2.party]]
+[[pokemon-trainer-red.party]]
 pokemon_id = "blastoise"
 level = 70
 ability = "torrent"
@@ -4376,33 +4576,7 @@ evs = { hp = 0, attack = 0, defense = 252, sp_atk = 0, sp_def = 252, speed = 0 }
 [pokemon-trainer-ryuki]
 name = "Ryuki"
 trainer_class = "Pokémon Trainer"
-
-[[pokemon-trainer-ryuki.party]]
-pokemon_id = "garchomp"
-level = 58
-ability = "sand-veil"
-nature = "serious"
-moves = ["dragon-claw", "crunch", "earthquake", "poison-jab"]
-ivs = { hp = 25, attack = 30, defense = 25, sp_atk = 25, sp_def = 25, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[pokemon-trainer-ryuki.party]]
-pokemon_id = "dragonite"
-level = 58
-ability = "inner-focus"
-nature = "serious"
-moves = ["hurricane", "dragon-rush", "fire-punch", "thunder-punch"]
-ivs = { hp = 25, attack = 30, defense = 25, sp_atk = 30, sp_def = 25, speed = 25 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[pokemon-trainer-ryuki.party]]
-pokemon_id = "kommo-o"
-level = 58
-ability = "bulletproof"
-nature = "serious"
-moves = ["clanging-scales", "focus-blast", "flash-cannon", "flamethrower"]
-ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 30, sp_def = 25, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+location_id = "kantonian-gym"
 
 [[pokemon-trainer-ryuki.party]]
 pokemon_id = "turtonator"
@@ -4429,6 +4603,38 @@ ability = "sand-veil"
 nature = "serious"
 moves = ["dual-chop", "take-down", "sand-tomb"]
 ivs = { hp = 20, attack = 20, defense = 25, sp_atk = 20, sp_def = 25, speed = 20 }
+evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[pokemon-trainer-ryuki-rematch]
+name = "Ryuki (Rematch)"
+trainer_class = "Pokémon Trainer"
+location_id = "kantonian-gym"
+
+[[pokemon-trainer-ryuki-rematch.party]]
+pokemon_id = "garchomp"
+level = 58
+ability = "sand-veil"
+nature = "serious"
+moves = ["dragon-claw", "crunch", "earthquake", "poison-jab"]
+ivs = { hp = 25, attack = 30, defense = 25, sp_atk = 25, sp_def = 25, speed = 30 }
+evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[pokemon-trainer-ryuki-rematch.party]]
+pokemon_id = "dragonite"
+level = 58
+ability = "inner-focus"
+nature = "serious"
+moves = ["hurricane", "dragon-rush", "fire-punch", "thunder-punch"]
+ivs = { hp = 25, attack = 30, defense = 25, sp_atk = 30, sp_def = 25, speed = 25 }
+evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
+
+[[pokemon-trainer-ryuki-rematch.party]]
+pokemon_id = "kommo-o"
+level = 58
+ability = "bulletproof"
+nature = "serious"
+moves = ["clanging-scales", "focus-blast", "flash-cannon", "flamethrower"]
+ivs = { hp = 25, attack = 25, defense = 25, sp_atk = 30, sp_def = 25, speed = 30 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [police-officer-haruki]
@@ -4804,7 +5010,7 @@ trainer_class = "Punk Girl"
 [[punk-girl-reika.party]]
 pokemon_id = "exeggutor-alola"
 level = 59
-ability = "chlorophyll"
+ability = "frisk"
 nature = "serious"
 moves = ["psyshock", "egg-bomb", "wood-hammer", "leaf-storm"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -4866,18 +5072,6 @@ nature = "serious"
 moves = ["swagger", "nasty-plot", "foul-play", "night-slash"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[red]
-name = "Red"
-
-[[red.party]]
-pokemon_id = "venusaur"
-level = 70
-ability = "overgrow"
-nature = "quiet"
-moves = ["leaf-storm", "leech-seed", "sludge-bomb", "earthquake"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 252, sp_def = 252, speed = 0 }
 
 [reporter-rita]
 name = "Reporter Rita"
@@ -5016,7 +5210,7 @@ trainer_class = "Rising Star"
 [[rising-star-matthew.party]]
 pokemon_id = "cranidos"
 level = 33
-ability = "rock-head"
+ability = "mold-breaker"
 nature = "serious"
 moves = ["assurance", "chip-away", "rock-tomb"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -5235,7 +5429,7 @@ trainer_class = "Sightseer"
 [[sightseer-akali.party]]
 pokemon_id = "raichu"
 level = 28
-ability = "surge-surfer"
+ability = "static"
 nature = "serious"
 moves = ["thunder-shock", "tail-whip", "quick-attack", "thunderbolt"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -5279,7 +5473,6 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[sightseer-devin.party]]
 pokemon_id = "graveler"
 level = 59
-ability = "magnet-pull"
 nature = "serious"
 moves = ["earthquake", "explosion", "double-edge", "stone-edge"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -5384,7 +5577,7 @@ trainer_class = "Sightseer"
 [[sightseer-noriko.party]]
 pokemon_id = "ninetales"
 level = 59
-ability = "snow-cloak"
+ability = "flash-fire"
 nature = "serious"
 moves = ["safeguard", "confuse-ray", "quick-attack", "flamethrower"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -5432,80 +5625,11 @@ trainer_class = "Sightseer"
 [[sightseer-steve.party]]
 pokemon_id = "exeggutor"
 level = 59
-ability = "frisk"
+ability = "chlorophyll"
 nature = "serious"
 moves = ["psyshock", "egg-bomb", "wood-hammer", "leaf-storm"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[sina-1-heahea-city]
-name = "Sina 1 (Heahea City)"
-
-[[sina-1-heahea-city.party]]
-pokemon_id = "smoochum"
-level = 15
-ability = "oblivious"
-nature = "serious"
-moves = ["powder-snow", "pound"]
-ivs = { hp = 30, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[sina-1-heahea-city.party]]
-pokemon_id = "glaceon"
-level = 15
-ability = "snow-cloak"
-nature = "serious"
-moves = ["icy-wind", "quick-attack"]
-ivs = { hp = 30, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[soliera-1-seaward-cave]
-name = "Soliera 1 (Seaward Cave)"
-
-[[soliera-1-seaward-cave.party]]
-pokemon_id = "furfrou"
-level = 13
-ability = "fur-coat"
-nature = "serious"
-moves = ["headbutt", "baby-doll-eyes", "sand-attack", "growl"]
-ivs = { hp = 20, attack = 20, defense = 20, sp_atk = 20, sp_def = 20, speed = 20 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[soliera-2-paniola-ranch]
-name = "Soliera 2 (Paniola Ranch)"
-
-[[soliera-2-paniola-ranch.party]]
-pokemon_id = "poipole"
-level = 20
-ability = "beast-boost"
-nature = "gentle"
-moves = ["charm", "venoshock", "fury-attack", "acid"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[soliera-3-aether-paradise]
-name = "Soliera 3 (Aether Paradise)"
-
-[[soliera-3-aether-paradise.party]]
-pokemon_id = "poipole"
-level = 47
-ability = "beast-boost"
-nature = "gentle"
-moves = ["fell-stinger", "toxic", "poison-jab", "nasty-plot"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 252, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 0 }
-
-[soliera-4-vast-poni-cavern]
-name = "Soliera 4 (Vast Poni Cavern)"
-
-[[soliera-4-vast-poni-cavern.party]]
-pokemon_id = "poipole"
-level = 49
-ability = "beast-boost"
-nature = "gentle"
-moves = ["fell-stinger", "toxic", "poison-jab", "nasty-plot"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 252, attack = 0, defense = 0, sp_atk = 0, sp_def = 252, speed = 0 }
 
 [sophocles-trial]
 name = "Sophocle's Trial"
@@ -5570,7 +5694,6 @@ name = "Surfer Robert"
 [[surfer-robert.party]]
 pokemon_id = "remoraid"
 level = 32
-ability = "swift-swim"
 nature = "serious"
 moves = ["signal-beam", "water-pulse", "focus-energy", "bubble-beam"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -5727,7 +5850,6 @@ evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 [[swimmer-kalani.party]]
 pokemon_id = "remoraid"
 level = 17
-ability = "swift-swim"
 nature = "serious"
 moves = ["aurora-beam", "psybeam", "lock-on", "water-gun"]
 ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
@@ -6022,236 +6144,6 @@ ability = "blaze"
 nature = "serious"
 moves = ["scratch", "ember"]
 ivs = { hp = 30, attack = 10, defense = 20, sp_atk = 10, sp_def = 30, speed = 20 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-acerolas-trial]
-name = "Totem (Acerola's Trial)"
-
-[[totem-acerolas-trial.party]]
-pokemon_id = "mimikyu-disguised"
-level = 35
-ability = "disguise"
-held_item = "lum-berry"
-nature = "impish"
-moves = ["shadow-claw", "play-rough", "leech-life", "slash"]
-ivs = { hp = 31, attack = 8, defense = 31, sp_atk = 15, sp_def = 31, speed = 15 }
-evs = { hp = 198, attack = 0, defense = 124, sp_atk = 0, sp_def = 104, speed = 84 }
-
-[[totem-acerolas-trial.party]]
-pokemon_id = "banette"
-level = 32
-ability = "insomnia"
-nature = "jolly"
-moves = ["screech", "will-o-wisp", "feint-attack", "curse"]
-ivs = { hp = 31, attack = 15, defense = 31, sp_atk = 15, sp_def = 31, speed = 15 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-acerolas-trial.party]]
-pokemon_id = "jellicent"
-level = 33
-ability = "cursed-body"
-nature = "modest"
-moves = ["water-pulse", "snore", "spite", "night-shade"]
-ivs = { hp = 31, attack = 15, defense = 31, sp_atk = 15, sp_def = 31, speed = 15 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-ilimas-trial]
-name = "Totem (Ilima's Trial)"
-
-[[totem-ilimas-trial.party]]
-pokemon_id = "gumshoos"
-level = 12
-ability = "adaptability"
-held_item = "pecha-berry"
-nature = "modest"
-moves = ["super-fang", "bite", "leer", "scary-face"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-evs = { hp = 0, attack = 60, defense = 0, sp_atk = 100, sp_def = 0, speed = 0 }
-
-[[totem-ilimas-trial.party]]
-pokemon_id = "yungoos"
-level = 10
-ability = "stakeout"
-nature = "timid"
-moves = ["leer", "tackle", "pursuit", "odor-sleuth"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-kiawes-trial]
-name = "Totem (Kiawe's Trial)"
-
-[[totem-kiawes-trial.party]]
-pokemon_id = "marowak-alola"
-level = 22
-ability = "cursed-body"
-held_item = "thick-club"
-nature = "careful"
-moves = ["hex", "flame-wheel", "brick-break", "detect"]
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 1, sp_def = 31, speed = 1 }
-evs = { hp = 252, attack = 0, defense = 106, sp_atk = 0, sp_def = 152, speed = 0 }
-
-[[totem-kiawes-trial.party]]
-pokemon_id = "salazzle"
-level = 20
-ability = "corrosion"
-nature = "calm"
-moves = ["poison-gas", "venoshock", "flame-burst", "torment"]
-ivs = { hp = 15, attack = 1, defense = 31, sp_atk = 15, sp_def = 31, speed = 1 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-kommo-os-trial]
-name = "Totem (Kommo-o's Trial)"
-
-[[totem-kommo-os-trial.party]]
-pokemon_id = "kommo-o"
-level = 49
-ability = "soundproof"
-held_item = "roseli-berry"
-nature = "calm"
-moves = ["drain-punch", "dragon-claw", "thunder-punch", "poison-jab"]
-ivs = { hp = 31, attack = 1, defense = 31, sp_atk = 1, sp_def = 31, speed = 31 }
-evs = { hp = 120, attack = 0, defense = 138, sp_atk = 0, sp_def = 252, speed = 0 }
-
-[[totem-kommo-os-trial.party]]
-pokemon_id = "scizor"
-level = 46
-ability = "technician"
-nature = "brave"
-moves = ["light-screen", "pursuit", "bullet-punch", "x-scissor"]
-ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-kommo-os-trial.party]]
-pokemon_id = "noivern"
-level = 48
-ability = "infiltrator"
-nature = "timid"
-moves = ["boomburst", "screech", "dragon-pulse", "air-slash"]
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-lanas-trial]
-name = "Totem (Lana's Trial)"
-
-[[totem-lanas-trial.party]]
-pokemon_id = "araquanid"
-level = 20
-ability = "water-bubble"
-held_item = "wacan-berry"
-nature = "bold"
-moves = ["leech-life", "bubble", "bite", "aurora-beam"]
-ivs = { hp = 31, attack = 1, defense = 31, sp_atk = 1, sp_def = 31, speed = 1 }
-evs = { hp = 0, attack = 0, defense = 252, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-lanas-trial.party]]
-pokemon_id = "dewpider"
-level = 18
-ability = "water-bubble"
-nature = "serious"
-moves = ["sticky-web", "rain-dance", "bug-bite", "bubble"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-lanas-trial.party]]
-pokemon_id = "masquerain"
-level = 18
-ability = "intimidate"
-nature = "timid"
-moves = ["scary-face", "stun-spore", "tailwind", "bug-bite"]
-ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-mallows-trial]
-name = "Totem (Mallow's Trial)"
-
-[[totem-mallows-trial.party]]
-pokemon_id = "lurantis"
-level = 24
-ability = "leaf-guard"
-held_item = "power-herb"
-nature = "bold"
-moves = ["low-sweep", "x-scissor", "solar-blade", "synthesis"]
-ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 1, sp_def = 31, speed = 31 }
-evs = { hp = 252, attack = 0, defense = 64, sp_atk = 0, sp_def = 64, speed = 130 }
-
-[[totem-mallows-trial.party]]
-pokemon_id = "kecleon"
-level = 22
-ability = "color-change"
-nature = "jolly"
-moves = ["sunny-day", "ancient-power", "dizzy-punch", "screech"]
-ivs = { hp = 30, attack = 10, defense = 30, sp_atk = 10, sp_def = 30, speed = 10 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-mallows-trial.party]]
-pokemon_id = "comfey"
-level = 22
-ability = "flower-veil"
-nature = "timid"
-moves = ["sunny-day", "floral-healing", "flower-shield", "magical-leaf"]
-ivs = { hp = 30, attack = 30, defense = 30, sp_atk = 30, sp_def = 30, speed = 30 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-minas-trial]
-name = "Totem (Mina's Trial)"
-
-[[totem-minas-trial.party]]
-pokemon_id = "ribombee"
-level = 55
-ability = "shield-dust"
-held_item = "occa-berry"
-nature = "impish"
-moves = ["bug-buzz", "draining-kiss", "quiver-dance", "dazzling-gleam"]
-ivs = { hp = 31, attack = 1, defense = 31, sp_atk = 1, sp_def = 31, speed = 31 }
-evs = { hp = 100, attack = 0, defense = 252, sp_atk = 0, sp_def = 158, speed = 0 }
-
-[[totem-minas-trial.party]]
-pokemon_id = "pelipper"
-level = 52
-ability = "keen-eye"
-nature = "timid"
-moves = ["stockpile", "scald", "spit-up", "seed-bomb"]
-ivs = { hp = 15, attack = 31, defense = 15, sp_atk = 15, sp_def = 15, speed = 31 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-minas-trial.party]]
-pokemon_id = "blissey"
-level = 53
-ability = "natural-cure"
-nature = "naughty"
-moves = ["heal-pulse", "light-screen", "helping-hand", "dazzling-gleam"]
-ivs = { hp = 15, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[totem-sophocles-trial]
-name = "Totem (Sophocle's Trial)"
-
-[[totem-sophocles-trial.party]]
-pokemon_id = "togedemaru"
-level = 33
-ability = "lightning-rod"
-held_item = "sitrus-berry"
-nature = "bold"
-moves = ["zing-zap", "spiky-shield", "iron-head", "bounce"]
-ivs = { hp = 31, attack = 15, defense = 31, sp_atk = 1, sp_def = 31, speed = 31 }
-evs = { hp = 252, attack = 0, defense = 252, sp_atk = 0, sp_def = 0, speed = 6 }
-
-[[totem-sophocles-trial.party]]
-pokemon_id = "skarmory"
-level = 32
-ability = "sturdy"
-nature = "sassy"
-moves = ["stealth-rock", "steel-wing", "tailwind", "torment"]
-ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
-evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
-
-[[totem-sophocles-trial.party]]
-pokemon_id = "dedenne"
-level = 31
-ability = "pickup"
-nature = "timid"
-moves = ["super-fang", "eerie-impulse", "charm", "discharge"]
-ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15 }
 evs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
 
 [trainer-2]
@@ -7008,7 +6900,6 @@ trainer_class = "Youngster"
 [[youngster-joey.party]]
 pokemon_id = "grimer-alola"
 level = 7
-ability = "stench"
 nature = "serious"
 moves = ["pound", "poison-gas"]
 ivs = { hp = 5, attack = 0, defense = 5, sp_atk = 0, sp_def = 5, speed = 0 }
@@ -7056,7 +6947,6 @@ trainer_class = "Youngster"
 [[youngster-kevin.party]]
 pokemon_id = "inkay"
 level = 6
-ability = "defiant"
 nature = "serious"
 moves = ["tackle", "peck", "constrict", "reflect"]
 ivs = { hp = 0, attack = 0, defense = 0, sp_atk = 0, sp_def = 0, speed = 0 }
