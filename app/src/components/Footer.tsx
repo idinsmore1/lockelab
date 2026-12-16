@@ -27,10 +27,10 @@ export const Footer = memo(function Footer({ onOpenLegal, className }: FooterPro
     <footer
       className={
         className ??
-        "fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white pb-[env(safe-area-inset-bottom)] text-slate-500 md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:bg-white/95 md:pb-0 md:backdrop-blur-md"
+        "ce-chrome-footer fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white pb-[env(safe-area-inset-bottom)] text-slate-500 md:sticky md:inset-x-auto md:bottom-0 md:z-20 md:bg-white/95 md:pb-0 md:backdrop-blur-md"
       }
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 text-[10px] leading-tight sm:px-5 sm:py-2 md:flex-nowrap md:gap-4 md:text-[11px]">
+      <div className="mx-auto flex min-h-[calc(1.875rem-1px)] w-full max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1.5 text-[10px] leading-tight sm:px-5 md:min-h-0 md:flex-nowrap md:gap-4 md:py-2 md:text-[11px]">
         <div className="order-1 flex shrink-0 items-center gap-2 sm:gap-2.5">
           <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={LINK_CLS}>
             <GitHubIcon />
@@ -46,7 +46,7 @@ export const Footer = memo(function Footer({ onOpenLegal, className }: FooterPro
             <img
               src="/kofi-button.svg"
               alt="Support me on Ko-fi"
-              className="h-4 w-auto sm:h-5"
+              className="h-4 w-auto md:h-5"
             />
           </a>
         </div>
