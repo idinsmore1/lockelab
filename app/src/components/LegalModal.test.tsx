@@ -49,6 +49,16 @@ describe("Public legal pages", () => {
     expect(terms).toContain('href="/privacy"');
   });
 
+  it("assigns the swipe View Transition chrome class only to the default shell footer", () => {
+    const shellFooter = renderToStaticMarkup(<Footer onOpenLegal={() => {}} />);
+    const modalFooter = renderToStaticMarkup(
+      <NewRunModal isOpen canClose={false} catalog={[]} existingRuns={[]}
+        onCreateRun={() => {}} onImportRunFile={() => {}} onClose={() => {}} />,
+    );
+    expect(shellFooter).toContain("ce-chrome-footer");
+    expect(modalFooter).not.toContain("ce-chrome-footer");
+  });
+
   it("keeps credits, privacy, and terms accessible in the legal modal", () => {
     expect(renderToStaticMarkup(<LegalModal onClose={() => {}} />)).toContain("Credits &amp; Ownership");
     const privacyModal = renderToStaticMarkup(<LegalModal initialSection="privacy" onClose={() => {}} />);
