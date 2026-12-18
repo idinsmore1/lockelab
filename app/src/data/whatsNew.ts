@@ -38,6 +38,50 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "0.10.0",
+    date: "Dec 2026",
+    subtitle: "Full Pokémon Run & Bun save import, accurate level caps, and in-app release notes.",
+    highlights: [
+      {
+        id: "run-and-bun-save-import",
+        badge: "improved",
+        title: "Pokémon Run & Bun Save Import",
+        shortTitle: "Run & Bun Saves",
+        summary:
+          "Auto-detects Run & Bun saves and imports Gen 4–8 species, regional forms, shifted IVs, Hidden Abilities, minted natures, moves, and items—while keeping the Save Editor safely read-only.",
+        mobileSummary:
+          "Auto-detects Run & Bun saves with full species, forms, IVs, Hidden Abilities, and minted natures.",
+        action: { id: "open-editor", label: "Open Save Editor" },
+      },
+      {
+        id: "run-and-bun-level-caps",
+        badge: "improved",
+        title: "Run & Bun In-Game Level Caps & Trainers",
+        shortTitle: "Run & Bun Caps",
+        summary:
+          "Boss milestones now follow Run & Bun's self-imposed in-game level caps, and missing optional and default-moveset trainers have been added for complete route prep.",
+        mobileSummary:
+          "Boss caps now match Run & Bun's in-game level caps, with the full trainer roster added.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+      {
+        id: "whats-new-modal",
+        badge: "new",
+        title: "What's New Release Notes",
+        shortTitle: "What's New",
+        summary:
+          "Review highlights and bug fixes right after LockeLab updates, or reopen the release notes anytime from Settings.",
+        mobileSummary:
+          "See highlights and fixes after each update, or reopen release notes anytime in Settings.",
+        action: { id: "open-settings", label: "Open Settings" },
+      },
+    ],
+    fixes: [
+      "Fixed Run & Bun saves misidentifying as Ruby/Sapphire with unreadable slots or dropping Pokémon with high Sp. Def IVs as Eggs",
+      "Added missing Emerald and Run & Bun Hoenn met-location mappings for accurate encounter reconciliation",
+    ],
+  },
+  {
     version: "0.9.1",
     date: "Dec 2026",
     subtitle: "Smarter boss prep, safer save editing, and faster one-handed mobile play.",
