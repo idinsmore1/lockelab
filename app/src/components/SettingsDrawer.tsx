@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
-import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sun, Upload, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sparkles, Sun, Upload, type LucideIcon } from "lucide-react";
 import { KOFI_URL } from "../data/feedback";
+import { LATEST_WHATS_NEW } from "../data/whatsNew";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { ACCENTS, THEMES, useSettingsStore, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
 import { ModalShell } from "./ModalShell";
@@ -15,6 +16,7 @@ export interface SettingsDrawerProps {
   onExportRun?: () => void;
   onExportAllRuns?: () => void;
   onImportRunFile?: (file: File) => void;
+  onOpenWhatsNew?: () => void;
   runCount?: number;
   onClose: () => void;
 }
@@ -76,6 +78,7 @@ export function SettingsDrawer({
   onExportRun,
   onExportAllRuns,
   onImportRunFile,
+  onOpenWhatsNew,
   runCount = 1,
   onClose,
 }: SettingsDrawerProps): ReactElement | null {
@@ -263,6 +266,34 @@ export function SettingsDrawer({
               <p className="leading-relaxed">To install on iOS, tap <strong className="font-semibold text-slate-900">Share</strong> in Safari and choose <strong className="font-semibold text-slate-900">Add to Home Screen</strong>.</p>
             </div>
           )}
+        </section>
+      )}
+      {onOpenWhatsNew && (
+        <section className="space-y-2.5 border-t border-slate-200 pt-5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenWhatsNew();
+            }}
+            className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${FOCUS_RING} ${IDLE_CARD}`}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Sparkles className="h-4 w-4 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                  <span>What’s New</span>
+                  <span className="inline-flex items-center justify-center rounded-md bg-[var(--ce-accent-soft)] px-1.5 py-1 text-[10px] font-bold leading-none text-[var(--ce-accent)]">
+                    v{LATEST_WHATS_NEW.version}
+                  </span>
+                </span>
+                <span className="block truncate text-[11px] text-slate-500">
+                  See recent LockeLab improvements &amp; fixes
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          </button>
         </section>
       )}
       {import.meta.env.PROD && (

@@ -1211,7 +1211,13 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
     (mon: EditableSavePokemon) => {
       const edit = pokemonEdits[mon.slotKey];
       const effectiveSpeciesId = edit?.speciesId ?? mon.speciesNationalId;
-      const sp = speciesMap.get(effectiveSpeciesId);
+      const formEntry =
+        edit?.speciesId === undefined && mon.speciesSlug
+          ? bundle.pokemon[mon.speciesSlug]
+          : undefined;
+      const sp = formEntry
+        ? { slug: mon.speciesSlug!, entry: formEntry }
+        : speciesMap.get(effectiveSpeciesId);
       const baseLevel = savedPokemonLevel(mon, sp?.entry);
       const targetContainer = edit?.moveTo
         ? edit.moveTo.isParty
@@ -1247,7 +1253,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
         isDirty: Boolean(edit && Object.keys(edit).length > 0),
       };
     },
-    [pokemonEdits, speciesMap],
+    [bundle.pokemon, pokemonEdits, speciesMap],
   );
 
   const effectivePokemon = useMemo(
@@ -1278,8 +1284,8 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       };
     }
     return {
-      idToSlug: mod.getItemIdToSlugMap(snapshot.parsed.generation),
-      slugToId: mod.getSlugToItemIdMap(snapshot.parsed.generation),
+      idToSlug: mod.getItemIdToSlugMap(snapshot.parsed.generation, snapshot.parsed.gameHint),
+      slugToId: mod.getSlugToItemIdMap(snapshot.parsed.generation, snapshot.parsed.gameHint),
     };
   }, [snapshot]);
 
@@ -3892,7 +3898,7 @@ function PokemonEditorPanel({
                 value="None (Gen 1–2)"
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-400"
               />
-            ) : gen === 3 ? (
+            ) : gen === 3 && eff.abilityId == null ? (
               <select
                 disabled={!writable}
                 value={eff.abilitySlot ?? 0}

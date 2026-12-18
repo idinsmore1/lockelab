@@ -51,6 +51,7 @@ import {
   GEN3_BOX_SLOTS,
   gen3LargeBlockByteOffset,
   isEmptyGen3PokemonSlot,
+  isRunAndBunGen3Slot,
   readGen3Slot as readRawGen3Slot,
   SECTION_DATA_LENGTHS,
   SECTIONS_PER_SLOT,
@@ -130,6 +131,16 @@ const VARIANT_CONFIG: Record<Gen3Variant, Gen3VariantConfig> = {
   },
 };
 
+const RUN_AND_BUN_INSPECT_CONFIG: Gen3VariantConfig = {
+  partyCount: 0x0234,
+  partyData: 0x0238,
+  moneyOffset: 0x0490,
+  coinsOffset: 0x0494,
+  flags: 0x1614,
+  badgeFlag: 0x867,
+  pockets: [],
+};
+
 interface Gen3SlotInfo {
   slotName: "Slot A" | "Slot B";
   slotOffset: number;
@@ -140,6 +151,7 @@ interface Gen3SlotInfo {
 interface ResolvedGen3Layout {
   slot: Gen3SlotInfo;
   variant: Gen3Variant;
+  isRunAndBun: boolean;
   cfg: Gen3VariantConfig;
   sec0: number;
   sec1: number;
@@ -157,7 +169,7 @@ function readGen3Slot(
   return raw ? { slotName, slotOffset, saveIndex: raw.saveIndex, sections: raw.sections } : null;
 }
 
-function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
+function resolveActiveGen3Layout(view: DataView, parsed?: ParsedSaveFile): ResolvedGen3Layout {
   const slotA = readGen3Slot(view, 0, "Slot A");
   const slotB = readGen3Slot(view, SLOT_SIZE, "Slot B");
   const activeSlot =
@@ -171,11 +183,15 @@ function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
   const sec0 = activeSlot.sections.get(0)!;
   const sec1 = activeSlot.sections.get(1)!;
   const sec2 = activeSlot.sections.get(2)!;
-  const variant: Gen3Variant = detectGen3Variant(new Uint8Array(view.buffer, view.byteOffset, view.byteLength), sec0);
-  const cfg = VARIANT_CONFIG[variant];
+  const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+  const isRunAndBun =
+    parsed?.gameHint === "run-and-bun" || isRunAndBunGen3Slot(bytes, activeSlot.sections);
+  const variant: Gen3Variant = isRunAndBun ? "emerald" : detectGen3Variant(bytes, sec0);
+  const cfg = isRunAndBun ? RUN_AND_BUN_INSPECT_CONFIG : VARIANT_CONFIG[variant];
 
-  const secKey32 =
-    variant === "rs"
+  const secKey32 = isRunAndBun
+    ? view.getUint32(sec0 + 0x00a4, true)
+    : variant === "rs"
       ? 0
       : variant === "emerald"
         ? view.getUint32(sec0 + 0x00ac, true)
@@ -185,6 +201,7 @@ function resolveActiveGen3Layout(view: DataView): ResolvedGen3Layout {
   return {
     slot: activeSlot,
     variant,
+    isRunAndBun,
     cfg,
     sec0,
     sec1,
@@ -235,8 +252,9 @@ function inspectSingleGen3Pokemon(
 
   return {
     ...mon,
-    // Ability slot is IV32 bit 31 (PKHeX PK3.AbilityBit), independent of the PID.
-    abilitySlot: unpackIvWord(decView.getUint32(mOff + 4, true)).abilityBit,
+    // Vanilla Gen 3 stores ability slot in IV32 bit 31 (PKHeX PK3.AbilityBit); Run & Bun resolves 3-slot abilityId directly.
+    abilitySlot:
+      mon.abilityId !== null ? mon.abilitySlot : unpackIvWord(decView.getUint32(mOff + 4, true)).abilityBit,
     slotKey: makeSlotKey(mon),
     pid,
     otid,
@@ -295,6 +313,13 @@ function inspectGen3Bag(
   view: DataView,
   layout: ResolvedGen3Layout,
 ): SaveBagSnapshot {
+  if (layout.isRunAndBun) {
+    return {
+      supported: false,
+      reason: "Bag editing is disabled for Pokémon Run & Bun saves.",
+      pockets: [],
+    };
+  }
   const itemSlugMap = getItemIdToSlugMap(3);
   const stackVariant = gen3StackRuleVariant(layout.variant);
   const pockets: SaveBagPocket[] = [];
@@ -371,7 +396,7 @@ export function inspectGen3Save(
   parsed: ParsedSaveFile,
 ): Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer"> {
   const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
-  const layout = resolveActiveGen3Layout(view);
+  const layout = resolveActiveGen3Layout(view, parsed);
   const pcBuffer = assembleGen3PcBuffer(payload, layout.slot.sections);
 
   const pokemon: EditableSavePokemon[] = [];
@@ -1040,7 +1065,12 @@ export function patchGen3Save(
   // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
   const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
-  const layout = resolveActiveGen3Layout(view);
+  const layout = resolveActiveGen3Layout(view, _parsed);
+  if (_parsed.gameHint === "run-and-bun" || layout.isRunAndBun) {
+    throw new SaveParseError(
+      "ROM Hack Save Guard: run-and-bun uses a custom expanded GBA save layout (CFRU / pokeemerald-expansion). Editing is locked to read-only so your save cannot be corrupted.",
+    );
+  }
   const name = patch.trainerEdit?.name;
   const encoded = name === undefined ? null : encodeTrainerName(3, name);
   const pcBuffer = assembleGen3PcBuffer(out, layout.slot.sections);

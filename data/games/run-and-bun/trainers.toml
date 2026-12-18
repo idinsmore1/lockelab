@@ -7559,6 +7559,22 @@ story_order = 207
 [[bug-maniac-jeffrey.party]]
 pokemon_id = "vivillon"
 level = 73
+ability = "shield-dust"
+held_item = "focus-sash"
+moves = ["air-slash", "energy-ball", "electroweb", "endeavor"]
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bug-maniac-jeffrey.party]]
+pokemon_id = "vivillon"
+level = 73
+ability = "shield-dust"
+held_item = "focus-sash"
+moves = ["bug-buzz", "air-slash", "psychic", "quiver-dance"]
+nature = "timid"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bug-maniac-jeffrey.party]]
+pokemon_id = "vivillon"
+level = 73
 ability = "compound-eyes"
 held_item = "life-orb"
 moves = ["hurricane", "bug-buzz", "quiver-dance", "sleep-powder"]
@@ -15220,4 +15236,1725 @@ ability = "swift-swim"
 held_item = "swampertite"
 moves = ["earthquake", "liquidation", "stone-edge", "ice-punch"]
 nature = "jolly"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+# Optional & default-moveset trainers from the official Run & Bun trainer sheet
+
+[trainer-wally-mauville]
+name = "Wally"
+trainer_class = "Pokémon Trainer"
+location_id = "mauville-city"
+story_order = 61
+[[trainer-wally-mauville.party]]
+pokemon_id = "kirlia"
+level = 43
+ability = "synchronize"
+nature = "modest"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[trainer-wally-mauville.party]]
+pokemon_id = "zigzagoon-galar"
+level = 7
+ability = "gluttony"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[team-magma-grunt-jagged-pass]
+name = "Jagged Pass"
+trainer_class = "Team Magma Grunt"
+location_id = "jagged-pass"
+story_order = 147
+[[team-magma-grunt-jagged-pass.party]]
+pokemon_id = "mightyena"
+level = 50
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[team-magma-grunt-jagged-pass.party]]
+pokemon_id = "crobat"
+level = 50
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[team-magma-grunt-jagged-pass.party]]
+pokemon_id = "camerupt"
+level = 50
+ability = "magma-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[team-magma-grunt-jagged-pass.party]]
+pokemon_id = "claydol"
+level = 50
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[team-magma-grunt-jagged-pass.party]]
+pokemon_id = "shiftry"
+level = 50
+ability = "chlorophyll"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-imani]
+name = "Imani"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-105"
+story_order = 159
+[[swimmer-imani.party]]
+pokemon_id = "lumineon"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-imani.party]]
+pokemon_id = "bruxish"
+level = 50
+ability = "dazzling"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-dominik]
+name = "Dominik"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-105"
+story_order = 159
+[[swimmer-dominik.party]]
+pokemon_id = "barraskewda"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-dominik.party]]
+pokemon_id = "wailord"
+level = 50
+ability = "water-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[ruin-maniac-foster]
+name = "Foster"
+trainer_class = "Ruin Maniac"
+location_id = "hoenn-route-105"
+story_order = 159
+[[ruin-maniac-foster.party]]
+pokemon_id = "corviknight"
+level = 50
+ability = "pressure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[ruin-maniac-foster.party]]
+pokemon_id = "ambipom"
+level = 50
+ability = "technician"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[ruin-maniac-foster.party]]
+pokemon_id = "exeggutor-alola"
+level = 50
+ability = "harvest"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-beverly]
+name = "Beverly"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-105"
+story_order = 159
+[[swimmer-beverly.party]]
+pokemon_id = "dratini"
+level = 70
+ability = "shed-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-beverly.party]]
+pokemon_id = "dratini"
+level = 70
+ability = "shed-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-luis]
+name = "Luis"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-105"
+story_order = 159
+[[swimmer-luis.party]]
+pokemon_id = "barraskewda"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-luis.party]]
+pokemon_id = "clawitzer"
+level = 50
+ability = "mega-launcher"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-luis.party]]
+pokemon_id = "crawdaunt"
+level = 50
+ability = "hyper-cutter"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-douglas]
+name = "Douglas"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-106"
+story_order = 160
+[[swimmer-douglas.party]]
+pokemon_id = "walrein"
+level = 50
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-douglas.party]]
+pokemon_id = "drednaw"
+level = 50
+ability = "strong-jaw"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-kyla]
+name = "Kyla"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-106"
+story_order = 160
+[[swimmer-kyla.party]]
+pokemon_id = "starmie"
+level = 50
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-kyla.party]]
+pokemon_id = "cloyster"
+level = 50
+ability = "shell-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-denise]
+name = "Denise"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-107"
+story_order = 160
+[[swimmer-denise.party]]
+pokemon_id = "octillery"
+level = 50
+ability = "suction-cups"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-denise.party]]
+pokemon_id = "sharpedo"
+level = 50
+ability = "rough-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-tony]
+name = "Tony"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-107"
+story_order = 160
+[[swimmer-tony.party]]
+pokemon_id = "kingdra"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-tony.party]]
+pokemon_id = "wailord"
+level = 50
+ability = "water-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sis-and-bro-lisa-ray]
+name = "Lisa & Ray"
+trainer_class = "Sis and Bro"
+location_id = "hoenn-route-107"
+story_order = 160
+battle_format = "doubles"
+[[sis-and-bro-lisa-ray.party]]
+pokemon_id = "kingler"
+level = 50
+ability = "sheer-force"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sis-and-bro-lisa-ray.party]]
+pokemon_id = "azumarill"
+level = 50
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sis-and-bro-lisa-ray.party]]
+pokemon_id = "floatzel"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-darrin]
+name = "Darrin"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-107"
+story_order = 160
+[[swimmer-darrin.party]]
+pokemon_id = "golduck"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-darrin.party]]
+pokemon_id = "lanturn"
+level = 50
+ability = "volt-absorb"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-beth]
+name = "Beth"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-107"
+story_order = 160
+[[swimmer-beth.party]]
+pokemon_id = "araquanid"
+level = 50
+ability = "water-bubble"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-beth.party]]
+pokemon_id = "gyarados"
+level = 50
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[triathlete-camron]
+name = "Camron"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-107"
+story_order = 160
+[[triathlete-camron.party]]
+pokemon_id = "qwilfish"
+level = 50
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-camron.party]]
+pokemon_id = "dragalge"
+level = 50
+ability = "poison-point"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-missy]
+name = "Missy"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-108"
+story_order = 160
+[[swimmer-missy.party]]
+pokemon_id = "jellicent"
+level = 50
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-missy.party]]
+pokemon_id = "tentacruel"
+level = 50
+ability = "clear-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-matthew]
+name = "Matthew"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-108"
+story_order = 160
+[[swimmer-matthew.party]]
+pokemon_id = "masquerain"
+level = 50
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-matthew.party]]
+pokemon_id = "milotic"
+level = 50
+ability = "marvel-scale"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-tara]
+name = "Tara"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-108"
+story_order = 160
+[[swimmer-tara.party]]
+pokemon_id = "dhelmise"
+level = 50
+ability = "steelworker"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-tara.party]]
+pokemon_id = "ludicolo"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-jerome]
+name = "Jerome"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-108"
+story_order = 160
+[[swimmer-jerome.party]]
+pokemon_id = "seismitoad"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-jerome.party]]
+pokemon_id = "kingdra"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[beauty-thalia]
+name = "Thalia"
+trainer_class = "Beauty"
+location_id = "abandoned-ship"
+story_order = 161
+[[beauty-thalia.party]]
+pokemon_id = "wailord"
+level = 50
+ability = "water-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[beauty-thalia.party]]
+pokemon_id = "kingdra"
+level = 50
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[youngster-demetrius]
+name = "Demetrius"
+trainer_class = "Youngster"
+location_id = "abandoned-ship"
+story_order = 161
+[[youngster-demetrius.party]]
+pokemon_id = "obstagoon"
+level = 50
+ability = "reckless"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[youngster-demetrius.party]]
+pokemon_id = "boltund"
+level = 50
+ability = "strong-jaw"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-duncan]
+name = "Duncan"
+trainer_class = "Sailor"
+location_id = "abandoned-ship"
+story_order = 161
+[[sailor-duncan.party]]
+pokemon_id = "empoleon"
+level = 50
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-duncan.party]]
+pokemon_id = "conkeldurr"
+level = 50
+ability = "guts"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-charlie]
+name = "Charlie"
+trainer_class = "Tuber"
+location_id = "abandoned-ship"
+story_order = 161
+[[tuber-charlie.party]]
+pokemon_id = "azumarill"
+level = 50
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[young-couple-kira-dan]
+name = "Kira & Dan"
+trainer_class = "Young Couple"
+location_id = "abandoned-ship"
+story_order = 161
+battle_format = "doubles"
+[[young-couple-kira-dan.party]]
+pokemon_id = "escavalier"
+level = 50
+ability = "overcoat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[young-couple-kira-dan.party]]
+pokemon_id = "accelgor"
+level = 50
+ability = "hydration"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-elijah]
+name = "Elijah"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-109"
+story_order = 162
+[[bird-keeper-elijah.party]]
+pokemon_id = "hawlucha"
+level = 50
+ability = "limber"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-elijah.party]]
+pokemon_id = "gyarados"
+level = 50
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-carter]
+name = "Carter"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-109"
+story_order = 162
+[[fisherman-carter.party]]
+pokemon_id = "drednaw"
+level = 50
+ability = "strong-jaw"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-carter.party]]
+pokemon_id = "blastoise"
+level = 50
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[young-couple-mel-paul]
+name = "Mel & Paul"
+trainer_class = "Young Couple"
+location_id = "hoenn-route-109"
+story_order = 162
+battle_format = "doubles"
+[[young-couple-mel-paul.party]]
+pokemon_id = "nidoking"
+level = 50
+ability = "poison-point"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[young-couple-mel-paul.party]]
+pokemon_id = "nidoqueen"
+level = 50
+ability = "poison-point"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[young-couple-mel-paul.party]]
+pokemon_id = "dragonair"
+level = 70
+ability = "shed-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-alice]
+name = "Alice"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-109"
+story_order = 162
+[[swimmer-alice.party]]
+pokemon_id = "blastoise"
+level = 50
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-alice.party]]
+pokemon_id = "sharpedo"
+level = 50
+ability = "rough-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-david]
+name = "David"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-109"
+story_order = 162
+[[swimmer-david.party]]
+pokemon_id = "armaldo"
+level = 50
+ability = "battle-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-david.party]]
+pokemon_id = "cradily"
+level = 50
+ability = "suction-cups"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-gwen]
+name = "Gwen"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+story_order = 162
+[[tuber-gwen.party]]
+pokemon_id = "squirtle"
+level = 5
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[tuber-gwen.party]]
+pokemon_id = "totodile"
+level = 5
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[tuber-austina]
+name = "Austina"
+trainer_class = "Tuber"
+location_id = "hoenn-route-109"
+story_order = 162
+[[tuber-austina.party]]
+pokemon_id = "oshawott"
+level = 5
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[tuber-austina.party]]
+pokemon_id = "sobble"
+level = 5
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-chad]
+name = "Chad"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-chad.party]]
+pokemon_id = "armaldo"
+level = 75
+ability = "battle-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-chad.party]]
+pokemon_id = "bruxish"
+level = 75
+ability = "dazzling"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-chad.party]]
+pokemon_id = "dragalge"
+level = 75
+ability = "poison-point"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[triathlete-isabella]
+name = "Isabella"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-124"
+story_order = 268
+[[triathlete-isabella.party]]
+pokemon_id = "overqwil"
+level = 75
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-isabella.party]]
+pokemon_id = "slowbro"
+level = 75
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-isabella.party]]
+pokemon_id = "barraskewda"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-roland]
+name = "Roland"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-roland.party]]
+pokemon_id = "slowking"
+level = 75
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-roland.party]]
+pokemon_id = "basculegion-male"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-roland.party]]
+pokemon_id = "tentacruel"
+level = 75
+ability = "clear-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-nolen]
+name = "Nolen"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-nolen.party]]
+pokemon_id = "cloyster"
+level = 75
+ability = "shell-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-nolen.party]]
+pokemon_id = "starmie"
+level = 75
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-ernest]
+name = "Ernest"
+trainer_class = "Sailor"
+location_id = "hoenn-route-124"
+story_order = 268
+[[sailor-ernest.party]]
+pokemon_id = "bruxish"
+level = 75
+ability = "dazzling"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-ernest.party]]
+pokemon_id = "milotic"
+level = 75
+ability = "marvel-scale"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-sharon]
+name = "Sharon"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-sharon.party]]
+pokemon_id = "avalugg"
+level = 75
+ability = "own-tempo"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-sharon.party]]
+pokemon_id = "walrein"
+level = 75
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-tanya]
+name = "Tanya"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-tanya.party]]
+pokemon_id = "slowbro"
+level = 75
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-tanya.party]]
+pokemon_id = "slowking"
+level = 75
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-stan]
+name = "Stan"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-124"
+story_order = 268
+[[swimmer-stan.party]]
+pokemon_id = "kingdra"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-stan.party]]
+pokemon_id = "hydreigon"
+level = 75
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-stan.party]]
+pokemon_id = "goodra"
+level = 75
+ability = "gooey"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-sienna]
+name = "Sienna"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-126"
+story_order = 290
+[[swimmer-sienna.party]]
+pokemon_id = "sharpedo"
+level = 75
+ability = "rough-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-sienna.party]]
+pokemon_id = "gyarados"
+level = 75
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-leonardo]
+name = "Leonardo"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-126"
+story_order = 290
+[[swimmer-leonardo.party]]
+pokemon_id = "kingdra"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-leonardo.party]]
+pokemon_id = "starmie"
+level = 75
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[triathlete-isobel]
+name = "Isobel"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-126"
+story_order = 290
+[[triathlete-isobel.party]]
+pokemon_id = "cradily"
+level = 75
+ability = "suction-cups"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-isobel.party]]
+pokemon_id = "aerodactyl"
+level = 75
+ability = "rock-head"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-brenda]
+name = "Brenda"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-126"
+story_order = 290
+[[swimmer-brenda.party]]
+pokemon_id = "golduck"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-brenda.party]]
+pokemon_id = "milotic"
+level = 75
+ability = "marvel-scale"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-nikki]
+name = "Nikki"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-126"
+story_order = 290
+[[swimmer-nikki.party]]
+pokemon_id = "gorebyss"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-nikki.party]]
+pokemon_id = "huntail"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-barry]
+name = "Barry"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-126"
+story_order = 290
+[[swimmer-barry.party]]
+pokemon_id = "gastrodon"
+level = 75
+ability = "sticky-hold"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-barry.party]]
+pokemon_id = "masquerain"
+level = 75
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-barry.party]]
+pokemon_id = "floatzel"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-jonah]
+name = "Jonah"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-127"
+story_order = 294
+[[fisherman-jonah.party]]
+pokemon_id = "ludicolo"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-jonah.party]]
+pokemon_id = "barraskewda"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-jonah.party]]
+pokemon_id = "lumineon"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-henry]
+name = "Henry"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-127"
+story_order = 294
+[[fisherman-henry.party]]
+pokemon_id = "dhelmise"
+level = 75
+ability = "steelworker"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-henry.party]]
+pokemon_id = "stunfisk"
+level = 75
+ability = "static"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-alexa]
+name = "Alexa"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-128"
+story_order = 295
+[[cool-trainer-alexa.party]]
+pokemon_id = "florges"
+level = 75
+ability = "flower-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-alexa.party]]
+pokemon_id = "ferrothorn"
+level = 75
+ability = "anticipation"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-alexa.party]]
+pokemon_id = "araquanid"
+level = 75
+ability = "water-bubble"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-ruben]
+name = "Ruben"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-128"
+story_order = 295
+[[cool-trainer-ruben.party]]
+pokemon_id = "durant"
+level = 75
+ability = "swarm"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-ruben.party]]
+pokemon_id = "sceptile"
+level = 75
+ability = "overgrow"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[triathlete-katelyn]
+name = "Katelyn"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-128"
+story_order = 295
+[[triathlete-katelyn.party]]
+pokemon_id = "relicanth"
+level = 75
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-katelyn.party]]
+pokemon_id = "tentacruel"
+level = 75
+ability = "clear-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-wayne]
+name = "Wayne"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-128"
+story_order = 295
+[[fisherman-wayne.party]]
+pokemon_id = "qwilfish"
+level = 75
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-wayne.party]]
+pokemon_id = "swampert"
+level = 75
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-wayne.party]]
+pokemon_id = "crawdaunt"
+level = 75
+ability = "hyper-cutter"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[triathlete-isaiah]
+name = "Isaiah"
+trainer_class = "Triathlete"
+location_id = "hoenn-route-128"
+story_order = 295
+[[triathlete-isaiah.party]]
+pokemon_id = "clawitzer"
+level = 75
+ability = "mega-launcher"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[triathlete-isaiah.party]]
+pokemon_id = "eelektross"
+level = 75
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-santiago]
+name = "Santiago"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-130"
+story_order = 308
+[[swimmer-santiago.party]]
+pokemon_id = "zoroark-hisui"
+level = 80
+ability = "illusion"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-santiago.party]]
+pokemon_id = "starmie"
+level = 80
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-santiago.party]]
+pokemon_id = "dragonite"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-richard]
+name = "Richard"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[swimmer-richard.party]]
+pokemon_id = "octillery"
+level = 80
+ability = "suction-cups"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-richard.party]]
+pokemon_id = "stunfisk"
+level = 80
+ability = "static"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-richard.party]]
+pokemon_id = "reuniclus"
+level = 80
+ability = "overcoat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-kara]
+name = "Kara"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[swimmer-kara.party]]
+pokemon_id = "gengar"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-kara.party]]
+pokemon_id = "froslass"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-susie]
+name = "Susie"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[swimmer-susie.party]]
+pokemon_id = "gengar"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-susie.party]]
+pokemon_id = "banette"
+level = 80
+ability = "insomnia"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[fisherman-ronald]
+name = "Ronald"
+trainer_class = "Fisherman"
+location_id = "hoenn-route-132"
+story_order = 312
+[[fisherman-ronald.party]]
+pokemon_id = "froslass"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-ronald.party]]
+pokemon_id = "reuniclus"
+level = 80
+ability = "overcoat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-ronald.party]]
+pokemon_id = "barraskewda"
+level = 80
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-ronald.party]]
+pokemon_id = "golisopod"
+level = 80
+ability = "emergency-exit"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[fisherman-ronald.party]]
+pokemon_id = "gyarados"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[expert-paxton]
+name = "Paxton"
+trainer_class = "Expert"
+location_id = "hoenn-route-132"
+story_order = 312
+[[expert-paxton.party]]
+pokemon_id = "staraptor"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[expert-paxton.party]]
+pokemon_id = "breloom"
+level = 80
+ability = "effect-spore"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[expert-paxton.party]]
+pokemon_id = "hawlucha"
+level = 80
+ability = "limber"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-darcy]
+name = "Darcy"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[cool-trainer-darcy.party]]
+pokemon_id = "turtonator"
+level = 80
+ability = "shell-armor"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-darcy.party]]
+pokemon_id = "gyarados"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-darcy.party]]
+pokemon_id = "eelektross"
+level = 80
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[expert-makayla]
+name = "Makayla"
+trainer_class = "Expert"
+location_id = "hoenn-route-132"
+story_order = 312
+[[expert-makayla.party]]
+pokemon_id = "kecleon"
+level = 80
+ability = "protean"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[expert-makayla.party]]
+pokemon_id = "conkeldurr"
+level = 80
+ability = "guts"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[expert-makayla.party]]
+pokemon_id = "jellicent"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-jonathan]
+name = "Jonathan"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[cool-trainer-jonathan.party]]
+pokemon_id = "overqwil"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-jonathan.party]]
+pokemon_id = "kingdra"
+level = 80
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-jonathan.party]]
+pokemon_id = "dragalge"
+level = 80
+ability = "poison-point"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-kiyo]
+name = "Kiyo"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-132"
+story_order = 312
+[[black-belt-kiyo.party]]
+pokemon_id = "bewear"
+level = 80
+ability = "fluffy"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-kiyo.party]]
+pokemon_id = "mienshao"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-kiyo.party]]
+pokemon_id = "sirfetchd"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-kiyo.party]]
+pokemon_id = "hitmonchan"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-kiyo.party]]
+pokemon_id = "hitmonlee"
+level = 80
+ability = "limber"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-kiyo.party]]
+pokemon_id = "hitmontop"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-dana]
+name = "Dana"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-132"
+story_order = 312
+[[swimmer-dana.party]]
+pokemon_id = "togekiss"
+level = 80
+ability = "super-luck"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-dana.party]]
+pokemon_id = "milotic"
+level = 80
+ability = "marvel-scale"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-dana.party]]
+pokemon_id = "tsareena"
+level = 80
+ability = "sweet-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-dana.party]]
+pokemon_id = "azumarill"
+level = 80
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-dana.party]]
+pokemon_id = "manectric"
+level = 80
+ability = "static"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-franklin]
+name = "Franklin"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-133"
+story_order = 312
+[[swimmer-franklin.party]]
+pokemon_id = "walrein"
+level = 80
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-franklin.party]]
+pokemon_id = "dragapult"
+level = 80
+ability = "clear-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-franklin.party]]
+pokemon_id = "electivire"
+level = 80
+ability = "vital-spirit"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-debra]
+name = "Debra"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-133"
+story_order = 312
+[[swimmer-debra.party]]
+pokemon_id = "avalugg-hisui"
+level = 80
+ability = "strong-jaw"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-debra.party]]
+pokemon_id = "hydreigon"
+level = 80
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-debra.party]]
+pokemon_id = "magmortar"
+level = 80
+ability = "flame-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-warren]
+name = "Warren"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-133"
+story_order = 312
+[[cool-trainer-warren.party]]
+pokemon_id = "golem-alola"
+level = 80
+ability = "magnet-pull"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-warren.party]]
+pokemon_id = "ludicolo"
+level = 80
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-warren.party]]
+pokemon_id = "rhyperior"
+level = 80
+ability = "solid-rock"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-warren.party]]
+pokemon_id = "noivern"
+level = 80
+ability = "frisk"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-warren.party]]
+pokemon_id = "weavile"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-beck]
+name = "Beck"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-133"
+story_order = 312
+[[bird-keeper-beck.party]]
+pokemon_id = "electrode-hisui"
+level = 80
+ability = "aftermath"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-beck.party]]
+pokemon_id = "ursaluna"
+level = 80
+ability = "guts"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-beck.party]]
+pokemon_id = "sharpedo"
+level = 80
+ability = "rough-skin"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-beck.party]]
+pokemon_id = "pidgeot"
+level = 80
+ability = "keen-eye"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-beck.party]]
+pokemon_id = "altaria"
+level = 80
+ability = "natural-cure"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-hudson]
+name = "Hudson"
+trainer_class = "Sailor"
+location_id = "hoenn-route-134"
+story_order = 313
+[[sailor-hudson.party]]
+pokemon_id = "wailord"
+level = 80
+ability = "water-veil"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-hudson.party]]
+pokemon_id = "clawitzer"
+level = 80
+ability = "mega-launcher"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-hudson.party]]
+pokemon_id = "crawdaunt"
+level = 80
+ability = "hyper-cutter"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-hudson.party]]
+pokemon_id = "lanturn"
+level = 80
+ability = "volt-absorb"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[battle-girl-reyna]
+name = "Reyna"
+trainer_class = "Battle Girl"
+location_id = "hoenn-route-134"
+story_order = 313
+[[battle-girl-reyna.party]]
+pokemon_id = "medicham"
+level = 80
+ability = "pure-power"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[battle-girl-reyna.party]]
+pokemon_id = "sawk"
+level = 80
+ability = "mold-breaker"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[battle-girl-reyna.party]]
+pokemon_id = "tauros"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[battle-girl-reyna.party]]
+pokemon_id = "miltank"
+level = 80
+ability = "thick-fat"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[black-belt-hitoshi]
+name = "Hitoshi"
+trainer_class = "Black Belt"
+location_id = "hoenn-route-134"
+story_order = 313
+[[black-belt-hitoshi.party]]
+pokemon_id = "toxicroak"
+level = 80
+ability = "poison-touch"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-hitoshi.party]]
+pokemon_id = "pangoro"
+level = 80
+ability = "iron-fist"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-hitoshi.party]]
+pokemon_id = "krookodile"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[black-belt-hitoshi.party]]
+pokemon_id = "gliscor"
+level = 80
+ability = "hyper-cutter"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-jaiden]
+name = "Jaiden"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-134"
+story_order = 313
+[[swimmer-jaiden.party]]
+pokemon_id = "jynx"
+level = 80
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-jaiden.party]]
+pokemon_id = "floatzel"
+level = 80
+ability = "swift-swim"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-jaiden.party]]
+pokemon_id = "hatterene"
+level = 80
+ability = "synchronize"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[swimmer-laurel]
+name = "Laurel"
+trainer_class = "Swimmer"
+location_id = "hoenn-route-134"
+story_order = 313
+[[swimmer-laurel.party]]
+pokemon_id = "masquerain"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-laurel.party]]
+pokemon_id = "gastrodon"
+level = 80
+ability = "sticky-hold"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-laurel.party]]
+pokemon_id = "tentacruel"
+level = 80
+ability = "clear-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[swimmer-laurel.party]]
+pokemon_id = "probopass"
+level = 80
+ability = "magnet-pull"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[cool-trainer-marley]
+name = "Marley"
+trainer_class = "Cool Trainer"
+location_id = "hoenn-route-134"
+story_order = 313
+[[cool-trainer-marley.party]]
+pokemon_id = "manectric"
+level = 80
+ability = "static"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-marley.party]]
+pokemon_id = "arcanine"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-marley.party]]
+pokemon_id = "granbull"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[cool-trainer-marley.party]]
+pokemon_id = "lucario"
+level = 80
+ability = "steadfast"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[dragon-tamer-aaron]
+name = "Aaron"
+trainer_class = "Dragon Tamer"
+location_id = "hoenn-route-134"
+story_order = 313
+[[dragon-tamer-aaron.party]]
+pokemon_id = "salamence"
+level = 80
+ability = "intimidate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[dragon-tamer-aaron.party]]
+pokemon_id = "dragonite"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[dragon-tamer-aaron.party]]
+pokemon_id = "zoroark"
+level = 80
+ability = "dark-aura"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[dragon-tamer-aaron.party]]
+pokemon_id = "aerodactyl"
+level = 80
+ability = "rock-head"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[dragon-tamer-aaron.party]]
+pokemon_id = "dhelmise"
+level = 80
+ability = "steelworker"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[bird-keeper-alex]
+name = "Alex"
+trainer_class = "Bird Keeper"
+location_id = "hoenn-route-134"
+story_order = 313
+[[bird-keeper-alex.party]]
+pokemon_id = "xatu"
+level = 80
+ability = "synchronize"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-alex.party]]
+pokemon_id = "glalie"
+level = 80
+ability = "inner-focus"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-alex.party]]
+pokemon_id = "boltund"
+level = 80
+ability = "strong-jaw"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-alex.party]]
+pokemon_id = "jellicent"
+level = 80
+ability = "cursed-body"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[bird-keeper-alex.party]]
+pokemon_id = "greninja"
+level = 80
+ability = "torrent"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+
+[sailor-kelvin]
+name = "Kelvin"
+trainer_class = "Sailor"
+location_id = "hoenn-route-134"
+story_order = 313
+[[sailor-kelvin.party]]
+pokemon_id = "yanmega"
+level = 80
+ability = "tinted-lens"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-kelvin.party]]
+pokemon_id = "slowking"
+level = 80
+ability = "oblivious"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-kelvin.party]]
+pokemon_id = "weezing-galar"
+level = 80
+ability = "levitate"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-kelvin.party]]
+pokemon_id = "muk-alola"
+level = 80
+ability = "poison-touch"
+nature = "bashful"
+ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }
+[[sailor-kelvin.party]]
+pokemon_id = "carracosta"
+level = 80
+ability = "solid-rock"
+nature = "bashful"
 ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31 }

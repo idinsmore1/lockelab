@@ -10,6 +10,13 @@ import {
   unshuffleBlocks,
 } from "./crypto";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
+import {
+  resolveRunAndBunAbilityId,
+  resolveRunAndBunMoveId,
+  resolveRunAndBunSpecies,
+  RUN_AND_BUN_MAX_ITEM_ID,
+  RUN_AND_BUN_MAX_MOVE_ID,
+} from "./tables/runAndBun";
 import { decodeGen3String } from "./tables/text";
 import {
   parseGenderByte,
@@ -31,6 +38,13 @@ export const GEN3_BOX_SLOTS = 30;
 export const GEN3_PC_BUFFER_SIZE = 8 * 3968 + 2000;
 const GEN3_MAX_MOVE_ID = 354;
 const GEN3_MAX_ITEM_ID = 376;
+const RUN_AND_BUN_BAG_OFFSET = 0x04e8;
+const RUN_AND_BUN_BAG_SLOTS = 539;
+const RUN_AND_BUN_FLAGS_OFFSET = 0x1614;
+const RUN_AND_BUN_BADGE_FLAG = 0x867;
+const RUN_AND_BUN_GAMESTATS_OFFSET = 0x1940;
+const RUN_AND_BUN_GAMESTATS_COUNT = 64;
+const RUN_AND_BUN_MAX_GAMESTAT = 9_999_999;
 
 /**
  * Exact per-section data sizes (`locations[id].size` in pret `pokeruby`/`pokefirered`/`pokeemerald`
@@ -222,6 +236,7 @@ function parseGen3Pokemon(
   offset: number,
   isParty: boolean,
   slotInfo: { partySlot?: number; boxIndex?: number; boxSlot?: number },
+  isRunAndBun = false,
 ): Gen3PokemonParseResult {
   const structSize = isParty ? 100 : 80;
   if (offset + structSize > bytes.length) return { kind: "empty" };
@@ -246,18 +261,91 @@ function parseGen3Pokemon(
   const internalSpecies = decView.getUint16(gOff, true);
   if (internalSpecies === 0) return { kind: "empty" };
 
-  const mappedSpecies = GEN3_SPECIES_TO_NATIONAL_ID[internalSpecies];
-  const speciesNationalId = mappedSpecies ?? internalSpecies;
   const nickname = decodeGen3String(bytes.subarray(offset + 0x08, offset + 0x12));
   const heldItemId = decView.getUint16(gOff + 2, true);
-  const moveIds = readMoves4(decView, aOff);
+  const rawMoveIds = readMoves4(decView, aOff);
   const outOfRangeSummarySignals: string[] = [];
   const slotLabel = formatSlotLabel(slotInfo);
+
+  if (isRunAndBun) {
+    if (heldItemId > RUN_AND_BUN_MAX_ITEM_ID) {
+      outOfRangeSummarySignals.push(
+        `${slotLabel} holds item ID ${heldItemId} outside Run & Bun (0–${RUN_AND_BUN_MAX_ITEM_ID})`,
+      );
+    }
+    const badRnbMoveId = rawMoveIds.find((id) => id > RUN_AND_BUN_MAX_MOVE_ID);
+    if (badRnbMoveId !== undefined) {
+      outOfRangeSummarySignals.push(
+        `${slotLabel} knows move ID ${badRnbMoveId} outside Run & Bun (1–${RUN_AND_BUN_MAX_MOVE_ID})`,
+      );
+    }
+    const resolvedSpecies = resolveRunAndBunSpecies(internalSpecies);
+    if (!resolvedSpecies) {
+      return {
+        kind: "unrepresented",
+        outOfRangeSummarySignals,
+        slot: {
+          isParty,
+          ...slotInfo,
+          reason: "unsupported-species",
+          rawId: internalSpecies,
+          ...(nickname ? { nickname } : {}),
+        },
+      };
+    }
+
+    // Run & Bun (pokeemerald-expansion) shifts the six 5-bit IVs to bits 1–30 of mWord1,
+    // keeps isEgg in header byte 0x13 bit 2 (and mWord1 bit 31), stores minted hiddenNature
+    // at gOff+10 bits 0–4 (26 = unminted -> pid % 25), and stores 2-bit abilityNum (0..2)
+    // in mWord2 bits 29–30.
+    const ivWord = decView.getUint32(mOff + 4, true);
+    const ivs = {
+      hp: (ivWord >>> 1) & 0x1f,
+      attack: (ivWord >>> 6) & 0x1f,
+      defense: (ivWord >>> 11) & 0x1f,
+      speed: (ivWord >>> 16) & 0x1f,
+      sp_atk: (ivWord >>> 21) & 0x1f,
+      sp_def: (ivWord >>> 26) & 0x1f,
+    };
+    const isEgg = (view.getUint8(0x13) & 0x04) !== 0 || ((ivWord >>> 31) & 1) === 1;
+    const hiddenNature = decView.getUint16(gOff + 10, true) & 0x1f;
+    const natureIndex = hiddenNature < 25 ? hiddenNature : pid % 25;
+    const rawAbilSlot = (decView.getUint32(mOff + 8, true) >>> 29) & 0x3;
+    const abilityId = resolveRunAndBunAbilityId(internalSpecies, rawAbilSlot <= 2 ? rawAbilSlot : 0);
+
+    return {
+      kind: "ok",
+      outOfRangeSummarySignals,
+      pokemon: {
+        saveIdentity: makeSaveIdentity(3, pid, otid),
+        speciesNationalId: resolvedSpecies.speciesNationalId,
+        ...(resolvedSpecies.speciesSlug ? { speciesSlug: resolvedSpecies.speciesSlug } : {}),
+        formIndex: 0,
+        nickname,
+        level: clampLevel(isParty ? view.getUint8(0x54) : null),
+        exp: decView.getUint32(gOff + 4, true),
+        abilityId,
+        abilitySlot: null,
+        natureIndex,
+        heldItemId,
+        moveIds: rawMoveIds.map(resolveRunAndBunMoveId),
+        ivs,
+        evs: readEvs6(decView, eOff),
+        metLocationId: decView.getUint8(mOff + 1),
+        isEgg,
+        isParty,
+        ...slotInfo,
+      },
+    };
+  }
+
+  const mappedSpecies = GEN3_SPECIES_TO_NATIONAL_ID[internalSpecies];
+  const speciesNationalId = mappedSpecies ?? internalSpecies;
 
   if (heldItemId > GEN3_MAX_ITEM_ID) {
     outOfRangeSummarySignals.push(`${slotLabel} holds item ID ${heldItemId} outside vanilla Gen 3 (0–${GEN3_MAX_ITEM_ID})`);
   }
-  const badMoveId = moveIds.find((id) => id > GEN3_MAX_MOVE_ID);
+  const badMoveId = rawMoveIds.find((id) => id > GEN3_MAX_MOVE_ID);
   if (badMoveId !== undefined) {
     outOfRangeSummarySignals.push(`${slotLabel} knows move ID ${badMoveId} outside vanilla Gen 3 (1–${GEN3_MAX_MOVE_ID})`);
   }
@@ -297,7 +385,7 @@ function parseGen3Pokemon(
       abilitySlot: abilityBit,
       natureIndex: pid % 25,
       heldItemId,
-      moveIds,
+      moveIds: rawMoveIds,
       ivs,
       evs: readEvs6(decView, eOff),
       metLocationId: decView.getUint8(mOff + 1),
@@ -391,6 +479,63 @@ export function detectGen3Variant(bytes: Uint8Array, sec0: number): Gen3Variant 
   return "rs";
 }
 
+/**
+ * Detects Pokémon Run & Bun's `pokeemerald-expansion` save layout:
+ * - `SaveBlock2` removes `filler_90[8]`, shifting `encryptionKey` to `sec0 + 0x00A4` (mirrored at
+ *   `sec0 + 0x01EC`) while `sec0 + 0x00AC` sits inside unused Apprentice species bytes (`0`).
+ * - `SaveBlock1` places 539 encrypted `ItemSlot`s at `0x04E8..0x0D54` (each quantity XOR'd with
+ *   `encryptionKey & 0xFFFF`, empty slots holding `itemId === 0` and `rawQty === key16`) and 64
+ *   encrypted 32-bit `gameStats` at `0x1940..0x1A40` (each XOR'd with `encryptionKey`, capped at
+ *   `9,999,999`).
+ */
+export function isRunAndBunGen3Slot(
+  bytes: Uint8Array,
+  sections: ReadonlyMap<number, number>,
+): boolean {
+  const sec0 = sections.get(0);
+  if (sec0 === undefined || sec0 + SECTION_SIZE > bytes.length) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(sec0 + 0x00ac, true) !== 0) return false;
+
+  const encKey = view.getUint32(sec0 + 0x00a4, true);
+  if (view.getUint32(sec0 + 0x01ec, true) !== encKey) return false;
+
+  const encKey16 = encKey & 0xffff;
+  let hasNonZeroBagEntry = false;
+  for (let i = 0; i < RUN_AND_BUN_BAG_SLOTS; i += 1) {
+    const off = gen3LargeBlockByteOffset(sections, RUN_AND_BUN_BAG_OFFSET + i * 4);
+    if (off === null || off + 4 > bytes.length) return false;
+    const itemId = view.getUint16(off, true);
+    if (itemId > RUN_AND_BUN_MAX_ITEM_ID) return false;
+    const qty = (view.getUint16(off + 2, true) ^ encKey16) & 0xffff;
+    if (itemId === 0) {
+      if (qty !== 0) return false;
+    } else if (qty < 1 || qty > 999) {
+      return false;
+    } else {
+      hasNonZeroBagEntry = true;
+    }
+  }
+
+  for (let i = 0; i < RUN_AND_BUN_GAMESTATS_COUNT; i += 1) {
+    const off = gen3LargeBlockByteOffset(sections, RUN_AND_BUN_GAMESTATS_OFFSET + i * 4);
+    if (off === null || off + 4 > bytes.length) return false;
+    const stat = (view.getUint32(off, true) ^ encKey) >>> 0;
+    if (stat > RUN_AND_BUN_MAX_GAMESTAT) return false;
+  }
+
+  if (encKey === 0) {
+    // Guard against zero-filled Ruby/Sapphire sectors when Random32() happened to roll 0:
+    // require the 4 shifted SaveBlock2 Apprentice 0xFFFFFFFF name markers plus an occupied bag slot.
+    if (!hasNonZeroBagEntry) return false;
+    for (const appOff of [0x00fc, 0x0140, 0x0184, 0x01c8] as const) {
+      if (view.getUint32(sec0 + appOff, true) !== 0xffffffff) return false;
+    }
+  }
+
+  return true;
+}
+
 export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFile {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const slotA = readGen3Slot(view, 0);
@@ -402,8 +547,18 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
 
   const sec0 = activeSlot.sections.get(0)!;
   const sec1 = activeSlot.sections.get(1)!;
-  const variant = detectGen3Variant(bytes, sec0);
-  const cfg = VARIANT_CONFIG[variant];
+  const isRunAndBun = isRunAndBunGen3Slot(bytes, activeSlot.sections);
+  const variant = isRunAndBun ? "emerald" : detectGen3Variant(bytes, sec0);
+  const cfg = isRunAndBun
+    ? {
+        partyCount: 0x0234,
+        partyData: 0x0238,
+        flags: RUN_AND_BUN_FLAGS_OFFSET,
+        badgeFlag: RUN_AND_BUN_BADGE_FLAG,
+        gameHint: "run-and-bun",
+        label: "Gen 3 · Pokémon Run & Bun",
+      }
+    : VARIANT_CONFIG[variant];
 
   const outOfRangeSummarySignals: string[] = [];
   const outOfRangeSpeciesSignals: string[] = [];
@@ -457,25 +612,27 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     );
   }
 
-  // Check all five bag pockets for item IDs above the vanilla Gen 3 maximum (376).
-  for (const pocket of VARIANT_BAG_POCKETS[variant]) {
-    let badCount = 0;
-    let firstBadItemId = 0;
-    for (let slotIndex = 0; slotIndex < pocket.capacity; slotIndex += 1) {
-      const itemId = view.getUint16(sec1 + pocket.offset + slotIndex * 4, true);
-      if (itemId > GEN3_MAX_ITEM_ID) {
-        if (badCount === 0) firstBadItemId = itemId;
-        badCount += 1;
+  // Check bag pockets for out-of-range item IDs (vanilla Gen 3 max 376; Run & Bun verified in isRunAndBunGen3Slot).
+  if (!isRunAndBun) {
+    for (const pocket of VARIANT_BAG_POCKETS[variant]) {
+      let badCount = 0;
+      let firstBadItemId = 0;
+      for (let slotIndex = 0; slotIndex < pocket.capacity; slotIndex += 1) {
+        const itemId = view.getUint16(sec1 + pocket.offset + slotIndex * 4, true);
+        if (itemId > GEN3_MAX_ITEM_ID) {
+          if (badCount === 0) firstBadItemId = itemId;
+          badCount += 1;
+        }
       }
-    }
-    if (badCount === 1) {
-      outOfRangeSummarySignals.push(
-        `Bag ${pocket.label} pocket contains item ID ${firstBadItemId} outside vanilla Gen 3 (1–${GEN3_MAX_ITEM_ID})`,
-      );
-    } else if (badCount > 1) {
-      outOfRangeSummarySignals.push(
-        `Bag ${pocket.label} pocket contains ${badCount} items (e.g. ID ${firstBadItemId}) outside vanilla Gen 3 (1–${GEN3_MAX_ITEM_ID})`,
-      );
+      if (badCount === 1) {
+        outOfRangeSummarySignals.push(
+          `Bag ${pocket.label} pocket contains item ID ${firstBadItemId} outside vanilla Gen 3 (1–${GEN3_MAX_ITEM_ID})`,
+        );
+      } else if (badCount > 1) {
+        outOfRangeSummarySignals.push(
+          `Bag ${pocket.label} pocket contains ${badCount} items (e.g. ID ${firstBadItemId}) outside vanilla Gen 3 (1–${GEN3_MAX_ITEM_ID})`,
+        );
+      }
     }
   }
 
@@ -504,7 +661,7 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   let occupiedPokemonSlots = 0;
 
   for (let i = 0; i < partyCount; i += 1) {
-    const parsedMon = parseGen3Pokemon(bytes, sec1 + cfg.partyData + i * 100, true, { partySlot: i });
+    const parsedMon = parseGen3Pokemon(bytes, sec1 + cfg.partyData + i * 100, true, { partySlot: i }, isRunAndBun);
     if (parsedMon.kind === "empty") continue;
     occupiedPokemonSlots += 1;
     outOfRangeSummarySignals.push(...parsedMon.outOfRangeSummarySignals);
@@ -522,7 +679,7 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
 
   for (let b = 0; b < GEN3_BOX_COUNT; b += 1) {
     for (let s = 0; s < GEN3_BOX_SLOTS; s += 1) {
-      const parsedMon = parseGen3Pokemon(pcBuffer, 4 + (b * GEN3_BOX_SLOTS + s) * 80, false, { boxIndex: b, boxSlot: s });
+      const parsedMon = parseGen3Pokemon(pcBuffer, 4 + (b * GEN3_BOX_SLOTS + s) * 80, false, { boxIndex: b, boxSlot: s }, isRunAndBun);
       if (parsedMon.kind === "empty") continue;
       occupiedPokemonSlots += 1;
       outOfRangeSummarySignals.push(...parsedMon.outOfRangeSummarySignals);

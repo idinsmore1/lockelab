@@ -24,6 +24,7 @@ import {
   MOVE_ID_TO_SLUG,
   unpackSlugTable,
 } from "./tables/idTables";
+import { RUN_AND_BUN_ITEM_ID_TO_SLUG } from "./tables/runAndBun";
 import { GEN4_CHAR_TO_CODE, NATURE_INDEX_TO_SLUG, expForLevel } from "./tables/text";
 import {
   SaveParseError,
@@ -88,9 +89,13 @@ function getGen67MergedItems(): Readonly<Record<number, string>> {
   });
 }
 
-const SLUG_TO_ITEM_BY_GEN: Record<number, Readonly<Record<string, number>>> = {};
+const SLUG_TO_ITEM_BY_KEY: Record<string, Readonly<Record<string, number>>> = {};
 
-export function getItemIdToSlugMap(gen: SupportedSaveGeneration): Readonly<Record<number, string>> {
+export function getItemIdToSlugMap(
+  gen: SupportedSaveGeneration,
+  gameHint?: string,
+): Readonly<Record<number, string>> {
+  if (gen === 3 && gameHint === "run-and-bun") return RUN_AND_BUN_ITEM_ID_TO_SLUG;
   if (gen === 1) return GEN1_ITEM_ID_TO_SLUG;
   if (gen === 2) return GEN2_ITEM_ID_TO_SLUG;
   if (gen === 3) return GEN3_ITEM_ID_TO_SLUG;
@@ -99,12 +104,15 @@ export function getItemIdToSlugMap(gen: SupportedSaveGeneration): Readonly<Recor
   return getGen67MergedItems();
 }
 
-export function getSlugToItemIdMap(gen: SupportedSaveGeneration): Readonly<Record<string, number>> {
-  const key = gen <= 5 ? gen : 6;
-  if (!SLUG_TO_ITEM_BY_GEN[key]) {
-    SLUG_TO_ITEM_BY_GEN[key] = invertSlugMap(getItemIdToSlugMap(gen));
+export function getSlugToItemIdMap(
+  gen: SupportedSaveGeneration,
+  gameHint?: string,
+): Readonly<Record<string, number>> {
+  const key = gen === 3 && gameHint === "run-and-bun" ? "run-and-bun" : String(gen <= 5 ? gen : 6);
+  if (!SLUG_TO_ITEM_BY_KEY[key]) {
+    SLUG_TO_ITEM_BY_KEY[key] = invertSlugMap(getItemIdToSlugMap(gen, gameHint));
   }
-  return SLUG_TO_ITEM_BY_GEN[key];
+  return SLUG_TO_ITEM_BY_KEY[key];
 }
 
 export interface SaveEditorCatalogEntry {
@@ -156,15 +164,16 @@ export function buildSaveEditorCatalogs(
     gen === 6 || gen === 7
       ? GEN67_ID_LIMITS[gen67Variant ?? (gen === 6 ? "xy" : "sm")]
       : null;
+  const isRunAndBun = gen === 3 && gameHint === "run-and-bun";
   const game = itemGame(gen, gen67Variant, gameHint);
   const maxMoveId =
     gen67Limits?.maxMoveId ??
-    (gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
+    (isRunAndBun ? 850 : gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
   const maxAbilId =
     gen67Limits?.maxAbilityId ??
-    (gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
+    (isRunAndBun ? 267 : gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
 
-  const bagItems = Object.entries(getItemIdToSlugMap(gen))
+  const bagItems = Object.entries(getItemIdToSlugMap(gen, gameHint))
     .map(([idStr, slug]) => ({
       id: Number(idStr),
       slug,
@@ -664,11 +673,18 @@ const KNOWN_CUSTOM_SAVE_LAYOUT_HACKS = new Set([
 ]);
 
 export function isRomHackWriteGuarded(
-  parsedOrGeneration: SupportedSaveGeneration | Pick<ParsedSaveFile, "generation" | "nonVanillaLayout">,
+  parsedOrGeneration:
+    | SupportedSaveGeneration
+    | Pick<ParsedSaveFile, "generation" | "nonVanillaLayout">
+    | Pick<ParsedSaveFile, "generation" | "gameHint" | "nonVanillaLayout">,
   ctx?: SaveWriteContext,
 ): string | null {
   const parsedGeneration =
     typeof parsedOrGeneration === "number" ? parsedOrGeneration : parsedOrGeneration.generation;
+  const parsedGameHint =
+    typeof parsedOrGeneration === "number" || !("gameHint" in parsedOrGeneration)
+      ? undefined
+      : parsedOrGeneration.gameHint;
   const nonVanilla =
     typeof parsedOrGeneration === "number" ? undefined : parsedOrGeneration.nonVanillaLayout;
 
@@ -678,8 +694,14 @@ export function isRomHackWriteGuarded(
   if (nonVanilla) {
     return nonVanilla.reason;
   }
-  if (ctx?.activeGameId && KNOWN_CUSTOM_SAVE_LAYOUT_HACKS.has(ctx.activeGameId)) {
-    return `ROM Hack Save Guard: ${ctx.activeGameId} uses a custom expanded GBA save layout (CFRU / pokeemerald-expansion). Editing is locked to read-only so your save cannot be corrupted.`;
+  const customLayoutHackId =
+    parsedGameHint && KNOWN_CUSTOM_SAVE_LAYOUT_HACKS.has(parsedGameHint)
+      ? parsedGameHint
+      : ctx?.activeGameId && KNOWN_CUSTOM_SAVE_LAYOUT_HACKS.has(ctx.activeGameId)
+        ? ctx.activeGameId
+        : null;
+  if (customLayoutHackId) {
+    return `ROM Hack Save Guard: ${customLayoutHackId} uses a custom expanded GBA save layout (CFRU / pokeemerald-expansion). Editing is locked to read-only so your save cannot be corrupted.`;
   }
   if (
     parsedGeneration === 3 &&

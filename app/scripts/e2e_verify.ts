@@ -20,8 +20,8 @@ import path from "node:path";
 const SCRIPT_DIR = import.meta.dir;
 const APP_DIR = path.resolve(SCRIPT_DIR, "..");
 const APP_DIST_DIR = process.env.LOCKELAB_E2E_DIST || path.join(APP_DIR, "dist");
-const CHROME_BIN = process.env.CHROME_BIN || Bun.which("google-chrome") || Bun.which("chromium") ||
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_BIN = process.env.CHROME_BIN || Bun.which("google-chrome") || Bun.which("google-chrome-stable") ||
+  Bun.which("chromium") || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const MIME_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -209,11 +209,19 @@ export async function launchChrome(): Promise<{
   userDataDir: string;
 }> {
   const userDataDir = mkdtempSync(path.join(tmpdir(), "lockelab-e2e-"));
+  const linuxArgs = process.platform === "linux"
+    ? [
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--password-store=basic",
+        ...(process.env.CI ? ["--no-sandbox", "--disable-setuid-sandbox"] : []),
+      ]
+    : [];
   const proc = Bun.spawn(
     [
       CHROME_BIN,
       "--headless=new",
-      ...(process.platform === "linux" ? ["--disable-dev-shm-usage"] : []),
+      ...linuxArgs,
       "--remote-debugging-port=0",
       `--user-data-dir=${userDataDir}`,
       "--no-first-run",
@@ -221,6 +229,7 @@ export async function launchChrome(): Promise<{
       "--disable-background-networking",
       "--disable-sync",
       "--disable-default-apps",
+      "--use-mock-keychain",
       "--mute-audio",
       "--window-size=1440,960",
       "about:blank",
@@ -228,8 +237,45 @@ export async function launchChrome(): Promise<{
     { stdout: "ignore", stderr: "pipe" },
   );
 
+  // Drain stderr continuously so Chrome cannot block on a full pipe buffer,
+  // capture the DevTools WebSocket URL as a fallback, and surface stderr on failure.
+  let stderrTail = "";
+  let stderrWsUrl: string | null = null;
+  const stderrDone = (async () => {
+    const stream = proc.stderr;
+    if (!stream || typeof stream === "number") return;
+    const reader = stream.getReader();
+    const decoder = new TextDecoder();
+    let cancelTimer: ReturnType<typeof setTimeout> | undefined;
+    void proc.exited.then(() => {
+      cancelTimer = setTimeout(() => {
+        void reader.cancel().catch(() => {});
+      }, 200);
+      cancelTimer.unref?.();
+    });
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const text = decoder.decode(value, { stream: true });
+        stderrTail = (stderrTail + text).slice(-8192);
+        if (!stderrWsUrl) {
+          const match = stderrTail.match(/DevTools listening on (ws:\/\/\S+)/);
+          if (match) stderrWsUrl = match[1];
+        }
+      }
+      stderrTail = (stderrTail + decoder.decode()).slice(-8192);
+    } catch {
+      // Ignore stream errors on shutdown.
+    } finally {
+      if (cancelTimer) clearTimeout(cancelTimer);
+      reader.releaseLock();
+    }
+  })();
+
   const portFile = path.join(userDataDir, "DevToolsActivePort");
-  const deadline = Date.now() + 15_000;
+  const timeoutMs = process.env.CI ? 30_000 : 15_000;
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (existsSync(portFile)) {
       const lines = readFileSync(portFile, "utf8").trim().split(/\r?\n/);
@@ -241,12 +287,37 @@ export async function launchChrome(): Promise<{
         };
       }
     }
+    if (stderrWsUrl) {
+      return {
+        proc,
+        wsUrl: stderrWsUrl,
+        userDataDir,
+      };
+    }
+    if (proc.exitCode !== null) break;
     await Bun.sleep(25);
   }
-  proc.kill();
-  await proc.exited;
+
+  const exitedEarly = proc.exitCode !== null;
+  if (!exitedEarly) {
+    proc.kill();
+    const exitedAfterTerm = await Promise.race([
+      proc.exited.then(() => true),
+      Bun.sleep(2_000).then(() => false),
+    ]);
+    if (!exitedAfterTerm) {
+      proc.kill("SIGKILL");
+      await proc.exited;
+    }
+  }
+  await Promise.race([stderrDone, Bun.sleep(500)]);
   rmSync(userDataDir, { recursive: true, force: true });
-  throw new Error("Timed out waiting for Chrome DevToolsActivePort");
+  const stderrText = stderrTail.trim();
+  const detail = stderrText ? `\nChrome stderr:\n${stderrText}` : "";
+  if (exitedEarly) {
+    throw new Error(`Chrome exited with code ${proc.exitCode} before opening DevTools${detail}`);
+  }
+  throw new Error(`Timed out waiting for Chrome DevToolsActivePort (${timeoutMs}ms)${detail}`);
 }
 
 export async function connectChrome() {

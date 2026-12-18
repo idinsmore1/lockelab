@@ -1,0 +1,34 @@
+# Remind maintainers to draft user-facing highlights in app/src/data/whatsNew.ts
+# whenever a Release PR bumps app/package.json for `main`.
+# Add `[skip whats-new]` to the PR description to bypass for minor hotfix patches.
+name: What's New Check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      - "app/package.json"
+      - "app/src/data/whatsNew.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whats-new-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-whats-new:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Verify What's New entry matches app/package.json
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node app/scripts/check_whats_new.mjs --strict
