@@ -4,6 +4,7 @@ import type { LegalSection } from "./LegalModal";
 
 export interface FooterProps {
   onOpenLegal: (section?: LegalSection) => void;
+  onOpenWhatsNew?: () => void;
   className?: string;
 }
 
@@ -22,7 +23,7 @@ function GitHubIcon(): ReactElement {
   );
 }
 
-export const Footer = memo(function Footer({ onOpenLegal, className }: FooterProps): ReactElement {
+export const Footer = memo(function Footer({ onOpenLegal, onOpenWhatsNew, className }: FooterProps): ReactElement {
   return (
     <footer
       className={
@@ -62,6 +63,12 @@ export const Footer = memo(function Footer({ onOpenLegal, className }: FooterPro
           <LegalLinks onOpenLegal={onOpenLegal} />
           <span aria-hidden="true" className="text-slate-300">·</span>
           <button type="button" onClick={() => onOpenLegal("credits")} className={`${LINK_CLS} cursor-pointer`}>Credits</button>
+          {onOpenWhatsNew && (
+            <>
+              <span aria-hidden="true" className="hidden text-slate-300 sm:inline">·</span>
+              <button type="button" onClick={onOpenWhatsNew} className={`${LINK_CLS} hidden cursor-pointer sm:inline-flex`}>What’s New</button>
+            </>
+          )}
         </div>
       </div>
     </footer>

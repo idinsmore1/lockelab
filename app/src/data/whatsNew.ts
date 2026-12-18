@@ -1,0 +1,150 @@
+export type WhatsNewBadge = "new" | "improved" | "mobile" | "beta";
+
+export type WhatsNewActionId =
+  | "open-editor"
+  | "open-calc"
+  | "open-settings"
+  | "open-search";
+
+export interface WhatsNewAction {
+  id: WhatsNewActionId;
+  label: string;
+}
+
+export interface WhatsNewHighlight {
+  id: string;
+  badge: WhatsNewBadge;
+  title: string;
+  shortTitle: string;
+  summary: string;
+  mobileSummary?: string;
+  action?: WhatsNewAction;
+}
+
+export interface WhatsNewRelease {
+  version: string;
+  date: string;
+  subtitle: string;
+  highlights: readonly WhatsNewHighlight[];
+  fixes: readonly string[];
+}
+
+export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
+
+/**
+ * Release notes ordered newest-first.
+ * Bump `WHATS_NEW_RELEASES[0].version` whenever you ship an update that should
+ * present the "What's New in LockeLab" dialog to returning users.
+ */
+export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
+  {
+    version: "0.9.1",
+    date: "Dec 2026",
+    subtitle: "Smarter boss prep, safer save editing, and faster one-handed mobile play.",
+    highlights: [
+      {
+        id: "save-patch-preview",
+        badge: "new",
+        title: "Verified Save Patch Preview",
+        shortTitle: "Save Patch Preview",
+        summary:
+          "Inspect exact party, box, bag, and badge changes before writing back to your linked emulator save.",
+        mobileSummary:
+          "Review exact party, box, and bag diffs before writing changes back to your save.",
+        action: { id: "open-editor", label: "Open Save Editor" },
+      },
+      {
+        id: "trainer-gauntlet-calc",
+        badge: "improved",
+        title: "Route & League Trainer Queues",
+        shortTitle: "Trainer Queues",
+        summary:
+          "Launch a route's trainers or the Elite Four gauntlet straight into the Damage Calc and step through opponents without leaving.",
+        mobileSummary:
+          "Step through an entire route or Elite Four gauntlet right inside the Damage Calc.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+      {
+        id: "mobile-swipe-deck",
+        badge: "mobile",
+        title: "Swipeable Workspace Deck",
+        shortTitle: "Swipe Workspace",
+        summary:
+          "Swipe between Encounters, Bosses, Roster, and Calc on mobile, or jump across tabs from the bottom Omni-Pill dock.",
+        mobileSummary:
+          "Swipe between Encounters, Bosses, Roster, and Calc or jump from the bottom dock.",
+      },
+      {
+        id: "omnisearch-polish",
+        badge: "improved",
+        title: "Faster Game-Specific Omnisearch",
+        shortTitle: "Instant Omnisearch",
+        summary:
+          "Search every Pokémon, trainer, route, move, ability, and item in your active game with instant keyboard navigation.",
+        mobileSummary:
+          "Instantly look up Pokémon, trainers, routes, moves, and items for your active game.",
+        action: { id: "open-search", label: "Open Search" },
+      },
+    ],
+    fixes: [
+      "Improved Gen 1–7 save checksum verification and read-only safety checks for custom ROM hacks",
+      "Dupe and New encounter badges now stay in sync immediately after evolving caught Pokémon",
+      "Refined bottom-sheet swipe-to-dismiss and iOS safe-area spacing across mobile overlays",
+      "Improved PWA update reliability when returning to a backgrounded mobile session",
+    ],
+  },
+];
+
+export const LATEST_WHATS_NEW: WhatsNewRelease = WHATS_NEW_RELEASES[0]!;
+
+type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+function resolveStorage(storage?: StorageLike | null): StorageLike | null {
+  if (storage !== undefined) return storage;
+  try {
+    return typeof globalThis !== "undefined" && globalThis.localStorage ? globalThis.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getLastSeenWhatsNewVersion(storage?: StorageLike | null): string | null {
+  try {
+    const target = resolveStorage(storage);
+    const value = target?.getItem(WHATS_NEW_SEEN_STORAGE_KEY)?.trim() ?? "";
+    return value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function markWhatsNewSeen(
+  version: string = LATEST_WHATS_NEW.version,
+  storage?: StorageLike | null,
+): void {
+  try {
+    resolveStorage(storage)?.setItem(WHATS_NEW_SEEN_STORAGE_KEY, version);
+  } catch {
+    /* ignore private mode / quota errors */
+  }
+}
+
+export interface AutoShowWhatsNewOptions {
+  /** Whether the user already has at least one run (i.e., returning user, not first-run onboarding). */
+  hasExistingRuns: boolean;
+  latestVersion?: string;
+  storage?: StorageLike | null;
+}
+
+/**
+ * Returns true when a returning user hasn't yet seen the current release notes.
+ * Brand-new users with no runs are not interrupted during first-run setup.
+ */
+export function shouldAutoShowWhatsNew({
+  hasExistingRuns,
+  latestVersion = LATEST_WHATS_NEW.version,
+  storage,
+}: AutoShowWhatsNewOptions): boolean {
+  if (!hasExistingRuns) return false;
+  return getLastSeenWhatsNewVersion(storage) !== latestVersion;
+}

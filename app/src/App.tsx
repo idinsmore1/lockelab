@@ -37,6 +37,7 @@ import { fetchGameBundle } from "./data/loader";
 import { saveLifecycleStore } from "./data/save/lifecycle";
 import { deleteMonitorPref } from "./data/save/monitorPrefs";
 import type { OmnisearchIndex } from "./data/search";
+import { markWhatsNewSeen, shouldAutoShowWhatsNew, type WhatsNewActionId } from "./data/whatsNew";
 import { DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, type RunSummaryExportOptions } from "./data/winningRunExport";
 import { buildMobileSwipeDestinations, type MobileSwipeDestination } from "./hooks/swipeMath";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
@@ -81,6 +82,7 @@ const SettingsDrawer = lazyNamed(() => import("./components/SettingsDrawer"), "S
 const KeyboardShortcutsModal = lazyNamed(D, "KeyboardShortcutsModal");
 const ShortcutsWalkthrough = lazyNamed(D, "ShortcutsWalkthrough");
 const LegalModal = lazyNamed(() => import("./components/LegalModal"), "LegalModal");
+const WhatsNewModal = lazyNamed(() => import("./components/WhatsNewModal"), "WhatsNewModal");
 const OmnisearchModal = lazyNamed(() => import("./components/OmnisearchModal"), "OmnisearchModal");
 const MobileTabSwitcherSheet = lazyNamed(() => import("./components/MobileTabSwitcherSheet"), "MobileTabSwitcherSheet");
 const UpNextBossToast = lazyNamed(() => import("./components/UpNextBossToast"), "UpNextBossToast");
@@ -95,7 +97,7 @@ const REFERENCE_VIEWS = { move: lazyNamed(R, "MoveView"), type: lazyNamed(R, "Ty
 
 interface ToastMessage { kind: "info" | "error"; text: string; durationMs?: number }
 type WorkspaceOverlay =
-  | { kind: "none" } | { kind: "account" | "backups" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" }
+  | { kind: "none" } | { kind: "account" | "backups" } | { kind: "settings" } | { kind: "tabSwitcher" } | { kind: "shortcuts" } | { kind: "whatsNew" }
   | { kind: "search"; openNewTab?: boolean } | { kind: "encounter"; locationId: string } | { kind: "pokemonSet"; locationId: string }
   | {
       kind: "saveImport";
@@ -425,6 +427,28 @@ export function WorkspaceShell({
   const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen || isEditorExportOpen;
   const anyOverlayOpenRef = useRef(anyOverlayOpen);
   anyOverlayOpenRef.current = anyOverlayOpen;
+
+  const whatsNewCheckedRef = useRef(false);
+  useEffect(() => {
+    if (whatsNewCheckedRef.current) return;
+    if (anyOverlayOpen || isWalkthroughOpen) return;
+    whatsNewCheckedRef.current = true;
+    if (shouldAutoShowWhatsNew({ hasExistingRuns: runs.length > 0 })) {
+      setOverlay({ kind: "whatsNew" });
+    }
+  }, [anyOverlayOpen, isWalkthroughOpen, runs.length]);
+
+  const handleCloseWhatsNew = useCallback(() => {
+    markWhatsNewSeen();
+    closeOverlay();
+  }, [closeOverlay]);
+
+  const handleWhatsNewAction = useCallback((actionId: WhatsNewActionId) => {
+    if (actionId === "open-editor") setWorkspaceMode("editor");
+    else if (actionId === "open-calc") setWorkspaceMode("calc");
+    else if (actionId === "open-settings") setOverlay({ kind: "settings" });
+    else if (actionId === "open-search") setOverlay({ kind: "search", openNewTab: false });
+  }, []);
 
   useOverlayHistory(overlay.kind !== "none", closeOverlay);
 
@@ -1130,7 +1154,7 @@ export function WorkspaceShell({
         </div>
       </div>
 
-      <Footer onOpenLegal={onOpenLegal} />
+      <Footer onOpenLegal={onOpenLegal} onOpenWhatsNew={() => setOverlay({ kind: "whatsNew" })} />
 
       <MobileSwipePreviewTracker
         containerRef={workspaceSwipeContainerRef}
@@ -1195,9 +1219,13 @@ export function WorkspaceShell({
             onExportRun={onExportRun}
             onExportAllRuns={onExportAllRuns}
             onImportRunFile={onImportRunFile}
+            onOpenWhatsNew={() => setOverlay({ kind: "whatsNew" })}
             runCount={runs.length}
             onClose={closeOverlay}
           />
+        )}
+        {overlay.kind === "whatsNew" && (
+          <WhatsNewModal isOpen onClose={handleCloseWhatsNew} onAction={handleWhatsNewAction} />
         )}
         {overlay.kind === "search" && (
           <OmnisearchModal
@@ -1485,10 +1513,10 @@ function AppContent(): ReactElement {
     if (!entry) { showToast("error", `Game '${gameId}' not found.`); return; }
     setIsCreatingRun(true);
     fetchGameBundle(entry.bundle_file)
-      .then((loaded) => { createRun(gameId, name, rules, attemptNumber); setBundle(loaded); setIsNewRunOpen(false); setNewRunPreset(null); showToast("info", `Started "${name}".`); })
+      .then((loaded) => { if (runs.length === 0) markWhatsNewSeen(); createRun(gameId, name, rules, attemptNumber); setBundle(loaded); setIsNewRunOpen(false); setNewRunPreset(null); showToast("info", `Started "${name}".`); })
       .catch((err: unknown) => showToast("error", `Could not start "${name}": ${err instanceof Error ? err.message : "Failed to load game bundle."}`))
       .finally(() => setIsCreatingRun(false));
-  }, [catalog, createRun, isCreatingRun, setBundle, showToast]);
+  }, [catalog, createRun, isCreatingRun, runs.length, setBundle, showToast]);
 
   const handleExportRun = useCallback(() => {
     const json = exportActiveRunJson();

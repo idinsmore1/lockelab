@@ -119,6 +119,9 @@ what you ran and its actual output. If you skipped something, say so.
   regressions are the most common issue here. Don't ship a layout you've only checked at desktop
   width.
 - Keep keyboard shortcuts working (see `README.md`), and respect all 12 themes (light and dark).
+- **Badges, tags, and status/version labels:** Use rectangular badges with `rounded-md` (or `rounded`
+  for extra-compact tags), matching `TypeBadge`, `RunRulesBadge`, and theme tags across the app.
+  Avoid `rounded-full` pill shapes for text badges/labels.
 - LockeLab is a PWA. Never cache `/api/*` routes in the service worker, and keep update prompts
   working.
 - Gen 8–9 are hidden from new run creation, but their code and data stay. Don't delete them.
@@ -197,4 +200,11 @@ what you ran and its actual output. If you skipped something, say so.
   - `pyproject.toml` (`[project].version`)
   - `uv.lock` (the `[[package]]` entry for `name = "lockelab"`, updated directly or via `uv lock`)
   - `.release-please-manifest.json` (`"."`)
+- **Release statements & What's New:** Whenever a Release Please PR is opened (or the owner asks to
+  prepare/review a release), inspect `CHANGELOG.md` and commits since the previous release and
+  proactively help draft a concise, user-facing release statement (2–4 highlights + bug fixes) for
+  `WHATS_NEW_RELEASES` in `app/src/data/whatsNew.ts` matching the bumped version in
+  `app/package.json`. The `What's New Check` workflow (`.github/workflows/whats-new-check.yml`)
+  verifies this on PRs to `main`; for tiny hotfix patches that don't warrant a post-update popup,
+  suggest adding `[skip whats-new]` to the PR description.
 - Never weaken or alter tests just to make them pass. Fix the underlying code.
