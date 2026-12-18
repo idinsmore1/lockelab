@@ -16,6 +16,7 @@ const TRAINER_SPRITE_ALIASES: Record<string, string> = {
   calemserena: "calem", maybrendan: "may", professorsycamore: "sycamore", professorkukui: "kukui",
   professoroak: "oak", marsjupiter: "mars", aisada: "sada-ai", aituro: "turo-ai",
   paradiseprotectionprotocol: "sada-ai", arven: "arven-s", clavell: "clavell-s", nemona: "nemona-s",
+  chelle: "leaf-gen3", aliana: "scientistf-gen6", celosia: "scientistf-gen6",
 };
 
 const SHOWDOWN_GEN_ONLY_SLUGS: Record<string, { default: string; byGen?: Partial<Record<number, string>> }> = {
@@ -76,7 +77,7 @@ const POKEMON_BOSS_SPRITE_IDS: Record<string, number> = {
   totemsalazzle: 758, totemmarowak: 10115, totemlurantis: 754, totemvikavolt: 738,
   totemtogedemaru: 777, totemmimikyu: 778, totemkommoo: 784, totemribombee: 743,
   ultranecrozma: 10157, stonyclifftitan: 950, openskytitan: 962, lurkingsteeltitan: 968,
-  quakingearthtitan: 984, falsedragontitan: 977,
+  quakingearthtitan: 984, falsedragontitan: 977, duskmanenecrozma: 10155, dawnwingsnecrozma: 10156,
 };
 
 const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
@@ -88,11 +89,11 @@ const TRAINER_CLASS_SPRITE_ALIASES: Record<string, string> = {
 };
 
 const NAME_RESOLVED_TRAINER_CLASSES = new Set(
-  ("aetherpresident,aquaadmin,aqualeader,captain,castlevalet,commander,director,galacticboss,galacticcommander," +
-    "galacticcommanders,macrocosmosvicepresident,magmaadmin,magmaleader,mysticalman,pkmntrainer," +
-    "pokemonprofessor,pokemontrainer,professor,professorai,rival,rocketboss,successor,teamflareboss,teamplasma," +
-    "teamplasmaboss," +
-    "teamrocketboss,teamrocketexecutive,teamskullboss,teamskullenforcer,teamstarbigboss,teamstarboss," +
+  ("aetherbranchchief,aetherpresident,aquaadmin,aqualeader,bosstrainer,captain,castlevalet,commander,director,galacticboss,galacticcommander," +
+    "galacticcommanders,macrocosmosvicepresident,magmaadmin,magmaleader,mysteryman,mysticalman,pkmntrainer," +
+    "pokemonprofessor,pokemontrainer,professor,professorai,rival,rocketboss,successor,teamaquaboss,teamflareboss,teamflarescientist," +
+    "teamgalacticboss,teammagmaboss,teamplasma,teamplasmaboss,teamrainbowrocketboss," +
+    "teamrocketboss,teamrocketexecutive,teamskulladmin,teamskullboss,teamskullenforcer,teamstarbigboss,teamstarboss," +
     "titan,totempokemon,ultrabeast").split(","),
 );
 const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
@@ -173,6 +174,8 @@ const EMPTY_CLASS_OVERWORLD_PREFIXES: ReadonlyArray<{ prefix: string; key: strin
 
 const DUAL_TRAINER_SPRITE_PAIRS: Record<string, readonly [string, string]> = {
   maybrendan: ["may", "brendan"], calemserena: ["calem", "serena"],
+  maxietabitha: ["maxie", "tabitha"], tiernotrevor: ["tierno", "trevor"],
+  celosiabryony: ["scientistf-gen6", "bryony"], fabaaetheremployee: ["faba", "aetheremployee"],
 };
 
 const BULBAGARDEN_GAME_LOGO_PATHS: Record<string, string> = {
@@ -200,7 +203,7 @@ type TrainerSpriteInput = Pick<TrainerEntry, "name" | "trainer_class" | "is_boss
 
 const toAlnumSlug = (raw: string): string => normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " "));
 const toNamedAlnumSlug = (raw: string): string =>
-  normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim().replace(/\s+\d+$/, ""));
+  normalizeAlnum(raw.replace(/\s*\([^)]*\)\s*/g, " ").trim().replace(/\s+#?\d+$/, ""));
 const toClassSlug = (trimmedClass: string): string => toAlnumSlug(trimmedClass.replace(/♂/g, "m").replace(/♀/g, "f"));
 const normalizeTrainerSpriteSlug = (rawName: string): string => {
   const s = toNamedAlnumSlug(rawName);
@@ -262,6 +265,8 @@ const trainerOverworldCache = new WeakMap<TrainerMetaCtx, WeakMap<TrainerSpriteI
 
 function computeTrainerSpriteUrls(meta: TrainerMetaCtx, trainer: TrainerSpriteInput): PokemonSpriteUrls | null {
   if (isFeaturedTrainer(trainer)) {
+    const aliasedClass = TRAINER_CLASS_SPRITE_ALIASES[toClassSlug(trainer.trainer_class.trim())];
+    if (aliasedClass?.endsWith("grunt")) return resolveClassSpriteUrls(meta, aliasedClass);
     const slug = normalizeTrainerSpriteSlug(stripLeadingTrainerClass(trainer.name, trainer.trainer_class));
     return slug ? resolveNamedTrainerSpriteUrls(meta, slug) : null;
   }

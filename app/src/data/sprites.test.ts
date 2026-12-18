@@ -317,4 +317,109 @@ describe("multi-generation trainer sprite resolution", () => {
       "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/70.png",
     );
   });
+
+  it("resolves boss grunt, custom, name-resolved, dual, numbered, and Necrozma form sprites", () => {
+    const showdown = (slug: string) => `https://play.pokemonshowdown.com/sprites/trainers/${slug}.png`;
+    const pokeapi = (id: number) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 3 },
+        { name: "Museum Grunt I", trainer_class: "Team Aqua Grunt", is_boss: true, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("aquagrunt-rse"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 3 },
+        { name: "Chelle", trainer_class: "Pokémon Trainer", is_boss: true, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("leaf-gen3"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 4 },
+        { name: "Eusine", trainer_class: "Mystery Man", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("eusine"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 5 },
+        { name: "Shadow Triad #2", trainer_class: "Team Plasma", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("shadowtriad"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 5 },
+        { name: "Benga", trainer_class: "Boss Trainer", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("benga"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Aliana", trainer_class: "Team Flare Scientist", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("scientistf-gen6"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 6 },
+        { name: "Bryony", trainer_class: "Team Flare Scientist", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("bryony"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Plumeria 1 (Akala Outskirts)", trainer_class: "Team Skull Admin", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("plumeria"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Faba", trainer_class: "Aether Branch Chief", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("faba"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Dusk Mane Necrozma", trainer_class: "Ultra Beast", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(pokeapi(10155));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Dawn Wings Necrozma", trainer_class: "Ultra Beast", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(pokeapi(10156));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Maxie", trainer_class: "Team Magma Boss", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("maxie-gen3"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Archie", trainer_class: "Team Aqua Boss", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("archie-usum"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Cyrus", trainer_class: "Team Galactic Boss", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("cyrus"));
+    expect(
+      getTrainerSpriteUrls(
+        { generation: 7 },
+        { name: "Giovanni", trainer_class: "Team Rainbow Rocket Boss", is_boss: false, badge_number: null },
+      )?.primary,
+    ).toBe(showdown("giovanni"));
+
+    expect(getDualTrainerSpriteUrls({ generation: 3 }, { name: "Maxie & Tabitha (Space Center)" })?.map(u => u.primary))
+      .toEqual([showdown("maxie-gen3"), showdown("tabitha-gen3")]);
+    expect(getDualTrainerSpriteUrls({ generation: 6 }, { name: "Tierno & Trevor" })?.map(u => u.primary))
+      .toEqual([showdown("tierno"), showdown("trevor")]);
+    expect(getDualTrainerSpriteUrls({ generation: 6 }, { name: "Celosia & Bryony" })?.map(u => u.primary))
+      .toEqual([showdown("scientistf-gen6"), showdown("bryony")]);
+    expect(getDualTrainerSpriteUrls({ generation: 7 }, { name: "Faba & Aether Employee" })?.map(u => u.primary))
+      .toEqual([showdown("faba"), showdown("aetheremployee")]);
+  });
 });
