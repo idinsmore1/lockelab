@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/idinsmore1/lockelab/compare/v0.10.0...v0.10.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **sprites:** resolve 55 missing boss sprites across 12 games ([03830b3](https://github.com/idinsmore1/lockelab/commit/03830b36edfca062881dfa6eab773f862022fcd9))
+
 ## [0.10.0](https://github.com/idinsmore1/lockelab/compare/v0.9.1...v0.10.0) (2026-12-18)
 
 
