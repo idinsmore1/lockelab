@@ -438,7 +438,7 @@ describe("getActiveLevelCapInfo", () => {
       }),
     ).toMatchObject({ cap: 34, trainerId: "leader-lt-surge" });
 
-    // Run & Bun: non-gym hard-cap checkpoint & distinct badge total (8, not 9 despite Tate + Liza)
+    // Run & Bun: non-gym hard-cap checkpoint, in-game hard caps vs ace levels, & distinct badge total (8, not 9 despite Tate + Liza)
     const rnbBundle = loadTestBundle("run-and-bun");
     const rnbIndex = buildDerivedDexIndex(rnbBundle);
     expect(getTotalBadges(rnbIndex)).toBe(8);
@@ -449,6 +449,30 @@ describe("getActiveLevelCapInfo", () => {
         rules: ["level-caps"],
       }),
     ).toMatchObject({ cap: 12, trainerId: "team-aqua-grunt-petalburg-woods" });
+    expect(getBossLevelBadge(rnbBundle.trainers["team-aqua-grunt-museum-1"], ["level-caps"], rnbIndex)).toEqual({
+      kind: "cap",
+      level: 17,
+    });
+    expect(getBossLevelBadge(rnbBundle.trainers["team-aqua-grunt-museum-1"], ["first-encounter"], rnbIndex)).toEqual({
+      kind: "ace",
+      level: 16,
+    });
+    expect(getBossLevelBadge(rnbBundle.trainers["leader-flannery"], ["level-caps"], rnbIndex)).toEqual({
+      kind: "cap",
+      level: 57,
+    });
+    expect(getBossLevelBadge(rnbBundle.trainers["leader-flannery"], ["first-encounter"], rnbIndex)).toEqual({
+      kind: "ace",
+      level: 58,
+    });
+    expect(getBossLevelBadge(rnbBundle.trainers["champion-wallace"], ["level-caps"], rnbIndex)).toEqual({
+      kind: "cap",
+      level: 99,
+    });
+    expect(getBossLevelBadge(rnbBundle.trainers["champion-wallace"], ["first-encounter"], rnbIndex)).toEqual({
+      kind: "ace",
+      level: 100,
+    });
 
     // Gym Leaders report "cap" when level-caps is enabled, and "ace" when disabled
     const gardenia = platinumBundle.trainers["leader-gardenia"];

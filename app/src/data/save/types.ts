@@ -17,6 +17,8 @@ export type SaveLocationTable =
 export interface ParsedSavePokemon {
   saveIdentity: string;
   speciesNationalId: number;
+  /** Optional explicit bundle Pokémon slug when an engine encodes regional/alternate forms as distinct species IDs. */
+  speciesSlug?: string;
   formIndex: number;
   nickname: string;
   level: number | null;

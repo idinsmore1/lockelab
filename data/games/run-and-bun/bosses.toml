@@ -1,8 +1,11 @@
 # Pokémon Run & Bun boss metadata (Gyms, Rivals, Team Magma/Aqua, Story Bosses, Elite Four, Champion).
-# Official Run & Bun level-cap / [Boss] encounters use `is_boss = true` with `level_cap` set to
-# their ace level; where the in-game Endless Candy hard cap differs from the ace level (see official
-# Mechanic Changes.txt), the in-game hard cap is noted in `notes`. Non-cap major story/admin battles
-# use `is_boss = false` with `boss_category` so they appear in Story Battles without cluttering caps.
+# Special exception to LockeLab's normal ace-level cap rule: Run & Bun enforces hardcoded in-game
+# Endless Candy / EXP level caps (see official Mechanic Changes.txt) that differ from the boss's
+# ace level on several fights (e.g. Museum Grunts 17 vs ace 16; Flannery 57 vs ace 58; League 99
+# vs ace 100). Official Run & Bun level-cap / [Boss] encounters therefore use `is_boss = true` with
+# `level_cap` set to the official in-game hard cap rather than the ace level. Non-cap major
+# story/admin battles use `is_boss = false` with `boss_category` so they appear in Story Battles
+# without cluttering caps.
 
 [team-aqua-grunt-petalburg-woods]
 is_boss = true
@@ -16,17 +19,17 @@ notes = "Route 104 (Petalburg Woods entrance) — Team Aqua Grunt boss (Level Ca
 is_boss = true
 boss_category = "evil_team"
 boss_order = 2
-level_cap = 16
+level_cap = 17
 location_id = "slateport-oceanic-museum"
-notes = "Slateport Oceanic Museum — Team Aqua Grunt I (in-game hard cap Lv. 17)"
+notes = "Slateport Oceanic Museum — Team Aqua Grunt I (in-game hard cap Lv. 17; ace Lv. 16)"
 
 [team-aqua-grunt-museum-2]
 is_boss = true
 boss_category = "evil_team"
 boss_order = 3
-level_cap = 16
+level_cap = 17
 location_id = "slateport-oceanic-museum"
-notes = "Slateport Oceanic Museum — Team Aqua Grunt II (in-game hard cap Lv. 17)"
+notes = "Slateport Oceanic Museum — Team Aqua Grunt II (in-game hard cap Lv. 17; ace Lv. 16)"
 
 [leader-brawly]
 is_boss = true
@@ -136,11 +139,11 @@ is_boss = true
 boss_category = "gym"
 boss_order = 14
 badge_number = 5
-level_cap = 58
+level_cap = 57
 specialty_type = "fire"
 location_id = "lavaridge-gym"
 battle_format = "doubles"
-notes = "Lavaridge Gym Leader — Heat Badge (Gym 5 in Run & Bun; Doubles; in-game hard cap Lv. 57)"
+notes = "Lavaridge Gym Leader — Heat Badge (Gym 5 in Run & Bun; Doubles; in-game hard cap Lv. 57, ace Lv. 58)"
 
 [aqua-admin-shelly-weather-institute]
 is_boss = true
@@ -191,10 +194,10 @@ is_boss = true
 boss_category = "gym"
 boss_order = 19
 badge_number = 6
-level_cap = 70
+level_cap = 69
 specialty_type = "flying"
 location_id = "fortree-gym"
-notes = "Fortree Gym Leader — Feather Badge (in-game hard cap Lv. 69)"
+notes = "Fortree Gym Leader — Feather Badge (in-game hard cap Lv. 69; ace Lv. 70)"
 
 [trainer-rival-lilycove-sceptile]
 name = "May / Brendan (Piplup, Lilycove)"
@@ -233,10 +236,10 @@ notes = "Rival battle in Lilycove City — Chimchar starter (Swampert team)"
 is_boss = true
 boss_category = "evil_team"
 boss_order = 23
-level_cap = 77
+level_cap = 76
 location_id = "mt-pyre-summit"
 battle_format = "multi"
-notes = "Mt. Pyre Summit — Team Aqua Leader (tag battle with Chelle; in-game hard cap Lv. 76)"
+notes = "Mt. Pyre Summit — Team Aqua Leader (tag battle with Chelle; in-game hard cap Lv. 76, ace Lv. 77)"
 
 [magma-admin-tabitha-magma-hideout]
 is_boss = false
@@ -248,39 +251,39 @@ notes = "Magma Hideout — Team Magma Admin"
 is_boss = true
 boss_category = "evil_team"
 boss_order = 24
-level_cap = 80
+level_cap = 79
 location_id = "magma-hideout"
-notes = "Magma Hideout — Team Magma Leader (in-game hard cap Lv. 79)"
+notes = "Magma Hideout — Team Magma Leader (in-game hard cap Lv. 79; ace Lv. 80)"
 
 [aqua-admin-matt-aqua-hideout]
 is_boss = true
 boss_category = "evil_team"
 boss_order = 25
-level_cap = 82
+level_cap = 81
 location_id = "aqua-hideout"
-notes = "Aqua Hideout — Team Aqua Admin (in-game hard cap Lv. 81)"
+notes = "Aqua Hideout — Team Aqua Admin (in-game hard cap Lv. 81; ace Lv. 82)"
 
 [leader-tate]
 is_boss = true
 boss_category = "gym"
 boss_order = 26
 badge_number = 7
-level_cap = 86
+level_cap = 85
 specialty_type = "psychic"
 location_id = "mossdeep-gym"
 battle_format = "doubles"
-notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge (in-game hard cap Lv. 85)"
+notes = "Mossdeep Gym Leaders Tate & Liza (Tate's half) — Mind Badge (in-game hard cap Lv. 85; ace Lv. 86)"
 
 [leader-liza]
 is_boss = true
 boss_category = "gym"
 boss_order = 27
 badge_number = 7
-level_cap = 86
+level_cap = 85
 specialty_type = "psychic"
 location_id = "mossdeep-gym"
 battle_format = "doubles"
-notes = "Mossdeep Gym Leaders Tate & Liza (Liza's half) — Mind Badge (in-game hard cap Lv. 85)"
+notes = "Mossdeep Gym Leaders Tate & Liza (Liza's half) — Mind Badge (in-game hard cap Lv. 85; ace Lv. 86)"
 
 [magma-admin-courtney-space-center]
 is_boss = false
@@ -316,20 +319,20 @@ notes = "Seafloor Cavern — Team Aqua Admin"
 is_boss = true
 boss_category = "evil_team"
 boss_order = 30
-level_cap = 90
+level_cap = 89
 location_id = "seafloor-cavern"
-notes = "Seafloor Cavern — Team Aqua Leader (in-game hard cap Lv. 89)"
+notes = "Seafloor Cavern — Team Aqua Leader (in-game hard cap Lv. 89; ace Lv. 90)"
 
 [leader-juan]
 is_boss = true
 boss_category = "gym"
 boss_order = 31
 badge_number = 8
-level_cap = 93
+level_cap = 91
 specialty_type = "water"
 location_id = "sootopolis-gym"
 battle_format = "doubles"
-notes = "Sootopolis Gym Leader — Rain Badge (Doubles; in-game hard cap Lv. 91)"
+notes = "Sootopolis Gym Leader — Rain Badge (Doubles; in-game hard cap Lv. 91, ace Lv. 93)"
 
 [trainer-wally-vr]
 is_boss = false
@@ -341,91 +344,91 @@ notes = "Rival Wally in Victory Road"
 is_boss = true
 boss_category = "story"
 boss_order = 32
-level_cap = 97
+level_cap = 95
 location_id = "hoenn-victory-road"
-notes = "Winstrate Vito final battle in Victory Road (in-game hard cap Lv. 95)"
+notes = "Winstrate Vito final battle in Victory Road (in-game hard cap Lv. 95; ace Lv. 97)"
 
 [elite-four-sidney]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 33
-level_cap = 100
+level_cap = 99
 specialty_type = "dark"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Sidney (Singles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Sidney (Singles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-sidneydouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 34
-level_cap = 100
+level_cap = 99
 specialty_type = "dark"
 location_id = "ever-grande-city"
 battle_format = "doubles"
-notes = "Hoenn Elite Four — Sidney (Doubles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Sidney (Doubles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-phoebe]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 35
-level_cap = 100
+level_cap = 99
 specialty_type = "ghost"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Phoebe (Singles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Phoebe (Singles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-phoebedouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 36
-level_cap = 100
+level_cap = 99
 specialty_type = "ghost"
 location_id = "ever-grande-city"
 battle_format = "doubles"
-notes = "Hoenn Elite Four — Phoebe (Doubles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Phoebe (Doubles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-glacia]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 37
-level_cap = 100
+level_cap = 99
 specialty_type = "ice"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Glacia (Singles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Glacia (Singles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-glaciadouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 38
-level_cap = 100
+level_cap = 99
 specialty_type = "ice"
 location_id = "ever-grande-city"
 battle_format = "doubles"
-notes = "Hoenn Elite Four — Glacia (Doubles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Glacia (Doubles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-drake]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 39
-level_cap = 100
+level_cap = 99
 specialty_type = "dragon"
 location_id = "ever-grande-city"
-notes = "Hoenn Elite Four — Drake (Singles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Drake (Singles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [elite-four-drakedouble]
 is_boss = true
 boss_category = "elite_four"
 boss_order = 40
-level_cap = 100
+level_cap = 99
 specialty_type = "dragon"
 location_id = "ever-grande-city"
 battle_format = "doubles"
-notes = "Hoenn Elite Four — Drake (Doubles; in-game hard cap Lv. 99)"
+notes = "Hoenn Elite Four — Drake (Doubles; in-game hard cap Lv. 99, ace Lv. 100)"
 
 [champion-wallace]
 is_boss = true
 boss_category = "champion"
 boss_order = 41
-level_cap = 100
+level_cap = 99
 specialty_type = "water"
 location_id = "ever-grande-city"
-notes = "Hoenn Pokémon League Champion — Wallace (in-game hard cap Lv. 99)"
+notes = "Hoenn Pokémon League Champion — Wallace (in-game hard cap Lv. 99; ace Lv. 100)"

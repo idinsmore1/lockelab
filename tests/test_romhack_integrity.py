@@ -133,3 +133,53 @@ def test_rom_hack_specific_starters_and_counter_rivals(
     assert lavaridge_eggs == ["treecko", "torchic", "mudkip"]
     # Player chose Piplup -> Rival has Sceptile
     assert "Piplup" in rnb.trainers["trainer-rival-cycling-road-sceptile"].name
+
+    # Run & Bun uses official in-game Endless Candy hard caps (exception to ace-level cap rule)
+    rnb_expected_caps = {
+        "team-aqua-grunt-petalburg-woods": 12,
+        "team-aqua-grunt-museum-1": 17,
+        "team-aqua-grunt-museum-2": 17,
+        "leader-brawly": 21,
+        "leader-roxanne": 25,
+        "trainer-chelle-daycare": 32,
+        "leader-wattson": 35,
+        "trainer-rival-cycling-road-sceptile": 38,
+        "leader-norman": 42,
+        "winstrate-vito-fallarbor": 48,
+        "magma-leader-maxie-mt-chimney": 54,
+        "leader-flannery": 57,
+        "aqua-admin-shelly-weather-institute": 65,
+        "trainer-rival-bridge-sceptile": 66,
+        "leader-winona": 69,
+        "trainer-rival-lilycove-sceptile": 73,
+        "aqua-leader-archie-mt-pyre": 76,
+        "magma-leader-maxie-magma-hideout": 79,
+        "aqua-admin-matt-aqua-hideout": 81,
+        "leader-tate": 85,
+        "leader-liza": 85,
+        "magma-leader-maxie-space-center": 89,
+        "magma-admin-tabitha-space-center": 89,
+        "aqua-leader-archie-seafloor-cavern": 89,
+        "leader-juan": 91,
+        "winstrate-vito-vr": 95,
+        "elite-four-sidney": 99,
+        "champion-wallace": 99,
+    }
+    for tid, expected_cap in rnb_expected_caps.items():
+        tr = rnb.trainers[tid]
+        assert tr.is_boss, f"run-and-bun {tid} should be a boss"
+        assert tr.level_cap == expected_cap, (
+            f"run-and-bun {tid}: expected hard cap {expected_cap}, got {tr.level_cap}"
+        )
+
+    # Complete trainer coverage: Bug Maniac Jeffrey has all 3 Vivillons and optional trainers exist
+    assert len(rnb.trainers["bug-maniac-jeffrey"].party) == 3
+    for optional_tid in (
+        "trainer-wally-mauville",
+        "team-magma-grunt-jagged-pass",
+        "sis-and-bro-lisa-ray",
+        "young-couple-kira-dan",
+        "young-couple-mel-paul",
+        "sailor-kelvin",
+    ):
+        assert optional_tid in rnb.trainers, f"run-and-bun missing optional trainer {optional_tid}"

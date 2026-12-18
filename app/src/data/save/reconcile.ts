@@ -23,7 +23,7 @@ import {
   type PokemonStatus,
   type RunState,
 } from "../../types/run";
-import { isRomHackWriteGuarded } from "./editorHelpers";
+import { getItemIdToSlugMap, isRomHackWriteGuarded } from "./editorHelpers";
 import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
 import * as idTables from "./tables/idTables";
 import { isLegacyGen4Decoding, levelFromExp, NATURE_INDEX_TO_SLUG } from "./tables/text";
@@ -270,13 +270,6 @@ const LOCATION_TABLES: Record<SaveLocationTable, Readonly<Record<number, string>
   gen9: idTables.GEN9_LOCATION_ID_TO_SLUG,
 };
 
-const ITEM_TABLES: Partial<Record<SupportedSaveGeneration, Readonly<Record<number, string>>>> = {
-  2: idTables.GEN2_ITEM_ID_TO_SLUG,
-  3: idTables.GEN3_ITEM_ID_TO_SLUG,
-  4: idTables.GEN4_ITEM_ID_TO_SLUG,
-  5: idTables.GEN5_ITEM_ID_TO_SLUG,
-};
-
 const stripRegion = (s: string) => s.replace(/^(kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|paldea)-/, "");
 
 /**
@@ -370,6 +363,18 @@ function buildSpeciesLookup(bundle: GameBundle): Map<number, { slug: string; ent
   return speciesLookup;
 }
 
+function resolveSavePokemonSpecies(
+  mon: ParsedSavePokemon,
+  bundle: GameBundle,
+  speciesLookup: ReadonlyMap<number, { slug: string; entry: PokemonEntry }>,
+): { slug: string; entry: PokemonEntry } | null {
+  if (mon.speciesSlug) {
+    const formEntry = bundle.pokemon[mon.speciesSlug];
+    if (formEntry) return { slug: mon.speciesSlug, entry: formEntry };
+  }
+  return speciesLookup.get(mon.speciesNationalId) ?? null;
+}
+
 interface BundleReconcileCache {
   speciesLookup: Map<number, { slug: string; entry: PokemonEntry }>;
   locationLookup: Map<string, string>;
@@ -435,6 +440,7 @@ function describeChanges(prev: EncounterRecord, next: EncounterRecord, bundle: G
 const VERSION_TO_SAVE_FAMILY: Readonly<Record<string, string>> = {
   gold: "gs", silver: "gs", crystal: "crystal",
   ruby: "rs", sapphire: "rs", emerald: "emerald", firered: "frlg", leafgreen: "frlg",
+  "run-and-bun": "run-and-bun",
   diamond: "dp", pearl: "dp", platinum: "pt", heartgold: "hgss", soulsilver: "hgss",
   black: "bw", white: "bw", "black-2": "b2w2", "white-2": "b2w2",
   x: "xy", y: "xy", "omega-ruby": "oras", "alpha-sapphire": "oras",
@@ -445,6 +451,7 @@ const VERSION_TO_SAVE_FAMILY: Readonly<Record<string, string>> = {
 
 const SAVE_FAMILY_LABEL: Readonly<Record<string, string>> = {
   gs: "Gold / Silver", crystal: "Crystal", rs: "Ruby / Sapphire", emerald: "Emerald", frlg: "FireRed / LeafGreen",
+  "run-and-bun": "Pokémon Run & Bun",
   dp: "Diamond / Pearl", pt: "Platinum", hgss: "HeartGold / SoulSilver", bw: "Black / White", b2w2: "Black 2 / White 2",
   xy: "X / Y", oras: "Omega Ruby / Alpha Sapphire", sm: "Sun / Moon", usum: "Ultra Sun / Ultra Moon",
   swsh: "Sword / Shield", bdsp: "Brilliant Diamond / Shining Pearl", sv: "Scarlet / Violet",
@@ -460,6 +467,13 @@ function getPossibleSaveFamilies(parsed: ParsedSaveFile): readonly string[] | nu
 export function getSaveGameMismatchWarning(parsed: ParsedSaveFile, bundle: GameBundle): string | null {
   const meta = bundle.meta;
   if (parsed.generation !== meta.generation) return null;
+  if (parsed.gameHint === "run-and-bun") {
+    if (meta.id === "run-and-bun") return null;
+    const runFamily = VERSION_TO_SAVE_FAMILY[meta.version];
+    const hackNote = meta.extends && runFamily ? ` (a ${SAVE_FAMILY_LABEL[runFamily]} ROM hack)` : "";
+    const familyNote = runFamily ? `, which uses ${SAVE_FAMILY_LABEL[runFamily]} saves` : "";
+    return `This save looks like Pokémon Run & Bun, but your active run is ${meta.name}${hackNote}${familyNote}. Locations, trainers and badges may not line up — make sure you picked the right save file before syncing.`;
+  }
   if (parsed.generation < 8 && isRomHackWriteGuarded(parsed.generation, {
     activeGameId: meta.id, baseGeneration: meta.generation, mechanicsGeneration: meta.mechanics_generation ?? null,
   })) return null;
@@ -512,7 +526,13 @@ export function assessSaveIdentityMismatch(
   if (lastSave && parsed.generation !== 1 && lastSave.generation === parsed.generation && lastSave.gameHint !== parsed.gameHint) {
     const prevFam = VERSION_TO_SAVE_FAMILY[lastSave.gameHint];
     const nextFam = VERSION_TO_SAVE_FAMILY[parsed.gameHint];
-    const isRsEmeraldAmbig = parsed.generation === 3 && ((prevFam === "rs" && nextFam === "emerald") || (prevFam === "emerald" && nextFam === "rs"));
+    const isRsEmeraldAmbig =
+      parsed.generation === 3 &&
+      ((prevFam === "rs" && nextFam === "emerald") ||
+        (prevFam === "emerald" && nextFam === "rs") ||
+        (bundle.meta.id === "run-and-bun" &&
+          nextFam === "run-and-bun" &&
+          (prevFam === "rs" || prevFam === "emerald")));
     if (prevFam && nextFam && prevFam !== nextFam && !isRsEmeraldAmbig) {
       lastGameHintMismatch = true;
     }
@@ -594,7 +614,7 @@ function computeSaveStatsSummary(
   let totalExp = 0;
   let hasExp = false;
   for (const mon of mons) {
-    const hit = speciesLookup.get(mon.speciesNationalId);
+    const hit = resolveSavePokemonSpecies(mon, bundle, speciesLookup);
     const lv = mon.level ?? (hit ? levelFromExp(mon.exp, hit.entry.growth_rate) : null);
     if (lv !== null && (maxLevel === null || lv > maxLevel)) maxLevel = lv;
     if (Number.isFinite(mon.exp) && mon.exp > 0) {
@@ -694,8 +714,10 @@ function buildReconciledRecord(params: {
       ?? (mon.abilitySlot !== null ? pokemonEntry.abilities[mon.abilitySlot] : undefined)
       ?? pokemonEntry.abilities[0] ?? null;
 
-  const incomingHeldItem = mon.heldItemId <= 0 || parsed.generation === 1 ? null
-    : (parsed.generation <= 5 ? ITEM_TABLES[parsed.generation]?.[mon.heldItemId] : (idTables.GEN6_PLUS_ITEM_ID_TO_SLUG[mon.heldItemId] ?? idTables.GEN5_ITEM_ID_TO_SLUG[mon.heldItemId])) ?? null;
+  const incomingHeldItem =
+    mon.heldItemId <= 0 || parsed.generation === 1
+      ? null
+      : (getItemIdToSlugMap(parsed.generation, parsed.gameHint)[mon.heldItemId] ?? null);
 
   const incomingNature = mon.natureIndex !== null ? (NATURE_INDEX_TO_SLUG[mon.natureIndex] ?? null) : null;
   const incomingMoves = mon.moveIds.map((id) => idTables.MOVE_ID_TO_SLUG[id]).filter((s): s is string => Boolean(s));
@@ -1019,7 +1041,7 @@ export function buildSaveSyncPlan(
   const starterLineIncomingCounts = new Map<string, number>();
   const resolvedLocIncomingCounts = new Map<string, number>();
   const resolvedMonMeta = allMons.map((mon) => {
-    const speciesHit = speciesLookup.get(mon.speciesNationalId) ?? null;
+    const speciesHit = resolveSavePokemonSpecies(mon, bundle, speciesLookup);
     if (!speciesHit) return null;
     const { slug: pokemonSlug, entry: pokemonEntry } = speciesHit;
     const rawMetSlug = resolveRawMetLocationSlug(parsed, mon.metLocationId);
@@ -1703,7 +1725,7 @@ export function applySaveSyncPlan(
 
       let reconciled: EncounterRecord;
       if (bundle && speciesLookup) {
-        const hit = speciesLookup.get(item.source.speciesNationalId);
+        const hit = resolveSavePokemonSpecies(item.source, bundle, speciesLookup);
         if (hit) {
           reconciled = buildReconciledRecord({
             parsed: plan.parsed,

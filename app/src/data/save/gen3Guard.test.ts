@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { gba } from "../../../scripts/synthetic/gba";
 import { computeEditorExportGuards } from "../../components/SaveEditorWorkspace";
 import { createNewRun } from "../../state/runStore";
-import type { AcceptedSaveFingerprint } from "../../types/run";
+import { STARTER_LOCATION_ID, type AcceptedSaveFingerprint } from "../../types/run";
 import { loadTestBundle } from "../testBundle";
 import { applySaveEdits, inspectSaveBufferForEditor } from "./editor";
 import { buildSaveWriteContext } from "./editorHelpers";
@@ -1415,5 +1415,364 @@ describe("Save Editor game, generation, and trainer mismatch block", () => {
       incoming: "Gen 3 · Emerald",
       status: "same",
     });
+  });
+});
+
+interface RawRunAndBunMonSpec {
+  pid: number;
+  otid: number;
+  species: number;
+  item?: number;
+  exp?: number;
+  moves?: number[];
+  ivs?: { hp: number; attack: number; defense: number; speed: number; sp_atk: number; sp_def: number };
+  abilitySlot?: 0 | 1 | 2;
+  hiddenNature?: number;
+  metLocationId?: number;
+  isEgg?: boolean;
+  nick?: string;
+  level?: number;
+}
+
+function encodeRawRunAndBunMon(spec: RawRunAndBunMonSpec, isParty: boolean): Uint8Array {
+  const out = new Uint8Array(isParty ? 100 : 80);
+  const v = new DataView(out.buffer);
+  v.setUint32(0x00, spec.pid >>> 0, true);
+  v.setUint32(0x04, spec.otid >>> 0, true);
+  out.fill(0xff, 0x08, 0x12);
+  out.set(encodeRawGen3Text(spec.nick ?? "MON").slice(0, 10), 0x08);
+  out[0x12] = 2;
+  out[0x13] = spec.isEgg ? 0x06 : 0x02;
+  out.fill(0xff, 0x14, 0x1b);
+  out.set(encodeRawGen3Text("RUNNER").slice(0, 7), 0x14);
+
+  const g = new Uint8Array(12);
+  const a = new Uint8Array(12);
+  const e = new Uint8Array(12);
+  const m = new Uint8Array(12);
+  const gv = new DataView(g.buffer);
+  const av = new DataView(a.buffer);
+  const mv = new DataView(m.buffer);
+
+  gv.setUint16(0, spec.species & 0xffff, true);
+  gv.setUint16(2, (spec.item ?? 0) & 0xffff, true);
+  gv.setUint32(4, (spec.exp ?? 157) >>> 0, true);
+  g[9] = 70;
+  gv.setUint16(10, (spec.hiddenNature ?? 26) & 0x1f, true);
+
+  (spec.moves ?? [33]).forEach((moveId, idx) => {
+    if (idx < 4) {
+      av.setUint16(idx * 2, moveId & 0xffff, true);
+      a[8 + idx] = 20;
+    }
+  });
+
+  m[1] = (spec.metLocationId ?? 255) & 0xff;
+  const ivs = spec.ivs ?? { hp: 31, attack: 31, defense: 31, speed: 31, sp_atk: 31, sp_def: 31 };
+  const ivWord =
+    (((ivs.hp & 0x1f) << 1) |
+      ((ivs.attack & 0x1f) << 6) |
+      ((ivs.defense & 0x1f) << 11) |
+      ((ivs.speed & 0x1f) << 16) |
+      ((ivs.sp_atk & 0x1f) << 21) |
+      ((ivs.sp_def & 0x1f) << 26) |
+      (spec.isEgg ? 1 << 31 : 0)) >>>
+    0;
+  mv.setUint32(4, ivWord, true);
+  mv.setUint32(8, (((spec.abilitySlot ?? 0) & 0x3) << 29) >>> 0, true);
+
+  const blocks: Record<string, Uint8Array> = { G: g, A: a, E: e, M: m };
+  const plain = new Uint8Array(48);
+  const order = SHUFFLE_ORDERS[(spec.pid >>> 0) % 24];
+  for (let i = 0; i < 4; i += 1) plain.set(blocks[order[i]], i * 12);
+
+  const pv = new DataView(plain.buffer);
+  let csum = 0;
+  for (let i = 0; i < 48; i += 2) csum = (csum + pv.getUint16(i, true)) & 0xffff;
+  v.setUint16(0x1c, csum, true);
+
+  const key = (spec.pid ^ spec.otid) >>> 0;
+  for (let i = 0; i < 48; i += 4) {
+    v.setUint32(0x20 + i, (pv.getUint32(i, true) ^ key) >>> 0, true);
+  }
+
+  if (isParty) {
+    out[0x54] = spec.level ?? 5;
+    out[0x55] = 0xff;
+    v.setUint16(0x56, 21, true);
+    v.setUint16(0x58, 21, true);
+    for (let o = 0x5a; o < 0x64; o += 2) v.setUint16(o, 11, true);
+  }
+  return out;
+}
+
+function buildSyntheticRunAndBunSave(opts: {
+  trainerName?: string;
+  tid?: number;
+  sid?: number;
+  encKey?: number;
+  money?: number;
+  coins?: number;
+  badgeFlagsMask?: number;
+  party?: RawRunAndBunMonSpec[];
+  boxes?: Array<{ box: number; slot: number; mon: RawRunAndBunMonSpec }>;
+  bagSlots?: Array<{ slot: number; itemId: number; qty: number }>;
+  attachRtcFooter?: boolean;
+} = {}): Uint8Array {
+  const payloadLen = 0x20000;
+  const data = new Uint8Array(payloadLen + (opts.attachRtcFooter ? 16 : 0));
+  const encKey = (opts.encKey ?? 0x5a3c9e1d) >>> 0;
+  const encKey16 = encKey & 0xffff;
+  const tid = opts.tid ?? 4242;
+  const sid = opts.sid ?? 9191;
+  const sb2 = new Uint8Array(0xf80);
+  const sb1 = new Uint8Array(0xf80 * 4);
+  const pc = new Uint8Array(0xf80 * 9);
+  const v2 = new DataView(sb2.buffer);
+  const v1 = new DataView(sb1.buffer);
+  const vpc = new DataView(pc.buffer);
+
+  sb2.fill(0xff, 0, 8);
+  sb2.set(encodeRawGen3Text(opts.trainerName ?? "RUNNER").slice(0, 7), 0);
+  v2.setUint16(0x0a, tid, true);
+  v2.setUint16(0x0c, sid, true);
+  v2.setUint16(0x0e, 2, true);
+  sb2[0x10] = 15;
+  sb2[0x11] = 30;
+  // Shifted SaveBlock2 (-8 bytes): key at 0xA4 and mirrored at 0x1EC, 0xAC unused (0),
+  // 4 shifted Apprentice 0xFFFFFFFF markers, and non-zero data up to 0xC22 (> RS 0x890).
+  v2.setUint32(0x00a4, encKey, true);
+  v2.setUint32(0x00ac, 0, true);
+  for (const appOff of [0x00fc, 0x0140, 0x0184, 0x01c8] as const) {
+    v2.setUint32(appOff, 0xffffffff, true);
+  }
+  v2.setUint32(0x01ec, encKey, true);
+  sb2[0x0c22] = 0xff;
+
+  const party = opts.party ?? [];
+  v1.setUint8(0x0234, party.length);
+  party.forEach((m, i) => sb1.set(encodeRawRunAndBunMon(m, true), 0x0238 + i * 100));
+  v1.setUint32(0x0490, ((opts.money ?? 12500) ^ encKey) >>> 0, true);
+  v1.setUint16(0x0494, ((opts.coins ?? 250) ^ encKey16) & 0xffff, true);
+
+  // 539 contiguous bag slots at 0x04E8..0x0D54 encrypted with encKey16
+  for (let i = 0; i < 539; i += 1) {
+    v1.setUint16(0x04e8 + i * 4, 0, true);
+    v1.setUint16(0x04e8 + i * 4 + 2, encKey16, true);
+  }
+  for (const b of opts.bagSlots ?? [
+    { slot: 0, itemId: 28, qty: 10 }, // Potion
+    { slot: 511, itemId: 758, qty: 1 }, // Endless Candy (Run & Bun custom key item)
+    { slot: 512, itemId: 760, qty: 1 }, // Poké Vial
+  ]) {
+    v1.setUint16(0x04e8 + b.slot * 4, b.itemId & 0xffff, true);
+    v1.setUint16(0x04e8 + b.slot * 4 + 2, ((b.qty & 0xffff) ^ encKey16) & 0xffff, true);
+  }
+
+  // Shifted flags at 0x1614, badges at FLAG_BADGE01_GET = 0x867..0x86E
+  const badgeMask = opts.badgeFlagsMask ?? 0;
+  for (let i = 0; i < 8; i += 1) {
+    if (((badgeMask >>> i) & 1) === 1) {
+      const flag = 0x867 + i;
+      sb1[0x1614 + (flag >> 3)] |= 1 << (flag & 7);
+    }
+  }
+
+  // 64 gameStats u32 words at 0x1940..0x1A40 encrypted with encKey
+  for (let i = 0; i < 64; i += 1) {
+    v1.setUint32(0x1940 + i * 4, ((i === 0 ? 4 : 0) ^ encKey) >>> 0, true);
+  }
+
+  vpc.setUint8(0, 0);
+  for (const entry of opts.boxes ?? []) {
+    const boxOff = 4 + (entry.box * 30 + entry.slot) * 80;
+    pc.set(encodeRawRunAndBunMon(entry.mon, false), boxOff);
+  }
+  for (let i = 0; i < 14; i += 1) {
+    pc.fill(0xff, 0x8344 + i * 9, 0x8344 + (i + 1) * 9);
+    pc.set(encodeRawGen3Text(`BOX${i + 1}`).slice(0, 8), 0x8344 + i * 9);
+  }
+
+  const sectionLens = TRUE_SECTION_LENS.emerald;
+  const fullChecksumLens = [3884, 3968, 3968, 3968, 3848, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 3968, 2000] as const;
+  for (let id = 0; id < 14; id += 1) {
+    const off = ((id + 5) % 14) * 0x1000;
+    const src = id === 0 ? sb2 : id <= 4 ? sb1.subarray((id - 1) * 0xf80) : pc.subarray((id - 5) * 0xf80);
+    data.set(src.subarray(0, sectionLens[id]), off);
+    const dv = new DataView(data.buffer);
+    dv.setUint16(off + 0xff4, id, true);
+    dv.setUint16(off + 0xff6, computeGen3SectorChecksum(data, off, fullChecksumLens[id]), true);
+    dv.setUint32(off + 0xff8, 0x08012025, true);
+    dv.setUint32(off + 0xffc, 3, true);
+  }
+  // Leave Slot B as erased 0xFF flash (like a fresh playthrough or early save).
+  data.fill(0xff, 0xe000, payloadLen);
+  return data;
+}
+
+describe("Pokémon Run & Bun save auto-detection, full decoding, and read-only guard", () => {
+  const OTID = ((9191 << 16) | 4242) >>> 0;
+
+  it("auto-detects Run & Bun layout, decodes Gen 4–8 species/forms/IVs/Hidden Abilities/minted natures/items/moves/locations, and reconciles cleanly", () => {
+    // Choose PID 0x1000000b so pid % 25 === 11 (Hasty).
+    const turtwigPid = 25 * 10_000_000 + 11;
+    // Choose PID with pid % 25 === 0 (Hardy) to verify hiddenNature = 15 (Modest) overrides PID nature.
+    const vulpixAlolaPid = 25 * 20_000_000;
+    const galarZigPid = 25 * 30_000_000 + 13; // Jolly (13)
+    const eggPid = 25 * 40_000_000 + 3;
+
+    const rnbBytes = buildSyntheticRunAndBunSave({
+      trainerName: "RUNNER",
+      tid: 4242,
+      sid: 9191,
+      money: 18450,
+      coins: 320,
+      badgeFlagsMask: 0b0000_0111, // 3 badges at 0x1614 + 0x867..0x869
+      attachRtcFooter: true,
+      party: [
+        {
+          // Starter Turtwig (#387) with Sp. Def IV = 31 (sets bit 30 = 1, which vanilla Gen 3 misread as isEgg!)
+          // and Hidden Ability slot 2 (Shell Armor).
+          pid: turtwigPid,
+          otid: OTID,
+          species: 387,
+          level: 14,
+          exp: 1372,
+          nick: "Turtwig",
+          abilitySlot: 2,
+          hiddenNature: 26, // unminted -> pid % 25 = 11 (Hasty)
+          ivs: { hp: 29, attack: 12, defense: 31, speed: 31, sp_atk: 5, sp_def: 31 },
+          moves: [44, 45, 71, 651], // Bite, Growl, Absorb, Trop Kick (Run & Bun 651 -> National 688)
+          item: 481, // Run & Bun Focus Sash
+          metLocationId: 255, // Fateful Encounter / Starter
+        },
+        {
+          // Alolan Vulpix (Run & Bun internal 961 -> vulpix-alola), minted Modest (15), Hidden Ability Snow Warning (slot 2), Assault Vest (503)
+          pid: vulpixAlolaPid,
+          otid: OTID,
+          species: 961,
+          level: 24,
+          exp: 13824,
+          nick: "Frost",
+          abilitySlot: 2,
+          hiddenNature: 15, // Modest
+          ivs: { hp: 30, attack: 0, defense: 28, speed: 31, sp_atk: 31, sp_def: 29 },
+          moves: [58, 585, 622], // Ice Beam, Moonblast, Shore Up (Run & Bun 622 -> National 659)
+          item: 503, // Run & Bun Assault Vest
+          metLocationId: 197, // MAPSEC_AQUA_HIDEOUT -> aqua-hideout
+        },
+        {
+          // Actual Egg (header 0x13 bit 2 = 1): still filtered out of party while counted in occupiedPokemonSlots.
+          pid: eggPid,
+          otid: OTID,
+          species: 175,
+          level: 1,
+          exp: 1,
+          nick: "EGG",
+          isEgg: true,
+        },
+      ],
+      boxes: [
+        {
+          box: 0,
+          slot: 0,
+          mon: {
+            // Galarian Zigzagoon (Run & Bun internal 987 -> zigzagoon-galar) caught in Desert Underpass (209)
+            pid: galarZigPid,
+            otid: OTID,
+            species: 987,
+            exp: 8000, // Lv. 20 Medium Fast
+            nick: "Zigzagoon",
+            abilitySlot: 1, // Quick Feet -> Gluttony/Quick Feet (slot 1 on G-Zigzagoon is Gluttony #82)
+            ivs: { hp: 20, attack: 25, defense: 18, speed: 31, sp_atk: 10, sp_def: 22 },
+            moves: [33, 727, 778], // Tackle, Scale Shot (RnB 727 -> Nat 799), Take Heart (RnB 778 -> Nat 850)
+            metLocationId: 209, // MAPSEC_DESERT_UNDERPASS -> desert-underpass
+          },
+        },
+      ],
+    });
+
+    const snap = assertReadOnlyAndUnmodified(rnbBytes, "run-and-bun.sav", runAndBunCtx);
+    const { parsed } = snap;
+    expect(parsed.generation).toBe(3);
+    expect(parsed.gameHint).toBe("run-and-bun");
+    expect(parsed.gameHintLabel).toBe("Gen 3 · Pokémon Run & Bun");
+    expect(parsed.nonVanillaLayout).toBeUndefined();
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.occupiedPokemonSlots).toBe(4);
+    expect(parsed.party).toHaveLength(2);
+    expect(parsed.boxes).toHaveLength(1);
+
+    // Read-only Save Editor inspection decrypts money, coins, and badges using shifted key at sec0+0xA4
+    expect(snap.trainer.money).toBe(18450);
+    expect(snap.trainer.coins).toBe(320);
+    expect(snap.trainer.badges).toEqual([true, true, true, false, false, false, false, false]);
+    expect(snap.bag.supported).toBe(false);
+
+    // Locked to read-only even when inspected inside a vanilla Emerald context or with no context at all
+    assertReadOnlyAndUnmodified(rnbBytes, "run-and-bun.sav", emeraldCtx);
+    assertReadOnlyAndUnmodified(rnbBytes, "run-and-bun.sav", undefined);
+
+    // Reconcile into a fresh Run & Bun run
+    const run = createNewRun("run-and-bun", "RnB Test", []);
+    const plan = buildSaveSyncPlan(parsed, runAndBunBundle, run, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.warnings).toEqual([]);
+    expect(plan.addedCount).toBe(3);
+
+    const updatedRun = applySaveSyncPlan(run, plan, undefined, runAndBunBundle);
+    const starter = updatedRun.encounters[STARTER_LOCATION_ID];
+    expect(starter).toBeDefined();
+    expect(starter?.pokemonSlug).toBe("turtwig");
+    expect(starter?.nickname).toBe("");
+    expect(starter?.level).toBe(14);
+    expect(starter?.ability).toBe("shell-armor");
+    expect(starter?.nature).toBe("hasty");
+    expect(starter?.heldItem).toBe("focus-sash");
+    expect(starter?.moves).toEqual(["bite", "growl", "absorb", "trop-kick"]);
+    expect(starter?.ivs).toEqual({
+      hp: 29,
+      attack: 12,
+      defense: 31,
+      speed: 31,
+      sp_atk: 5,
+      sp_def: 31,
+    });
+
+    const aquaHideout = updatedRun.encounters["aqua-hideout"];
+    expect(aquaHideout?.pokemonSlug).toBe("vulpix-alola");
+    expect(aquaHideout?.nickname).toBe("Frost");
+    expect(aquaHideout?.ability).toBe("snow-warning");
+    expect(aquaHideout?.nature).toBe("modest");
+    expect(aquaHideout?.heldItem).toBe("assault-vest");
+    expect(aquaHideout?.moves).toEqual(["ice-beam", "moonblast", "shore-up"]);
+
+    const desertUnderpass = updatedRun.encounters["desert-underpass"];
+    expect(desertUnderpass?.pokemonSlug).toBe("zigzagoon-galar");
+    expect(desertUnderpass?.level).toBe(20);
+    expect(desertUnderpass?.ability).toBe("gluttony");
+    expect(desertUnderpass?.moves).toEqual(["tackle", "scale-shot", "take-heart"]);
+
+    // Game mismatch checks: Run & Bun save warns if imported into vanilla Emerald, but upgrades cleanly from legacy "ruby" lastSave
+    expect(getSaveGameMismatchWarning(parsed, runAndBunBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(parsed, emeraldBundle)).toMatch(/Pokémon Run & Bun.*Pokémon Emerald/);
+
+    const legacyRubyLastSave: AcceptedSaveFingerprint = {
+      ...buildAcceptedSaveFingerprint(
+        parsed,
+        { hash: "a".repeat(64), byteLength: rnbBytes.byteLength, fileName: "old.sav" },
+        runAndBunBundle,
+      ),
+      gameHint: "ruby",
+      gameHintLabel: "Gen 3 · Ruby / Sapphire",
+      saveCounter: 2,
+    };
+    const upgradeCheck = assessSaveIdentityMismatch(parsed, runAndBunBundle, legacyRubyLastSave, {
+      checkLastSaveGenerationMismatch: true,
+    });
+    expect(upgradeCheck.hasMismatch).toBe(false);
   });
 });
