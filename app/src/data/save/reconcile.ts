@@ -1,4 +1,4 @@
-import { getGameStarterSlugs, getTrainerStarterVariant } from "../dex";
+import { buildDerivedDexIndex, getGameStarterSlugs, getTrainerStarterVariant, type DerivedDexIndex } from "../dex";
 import { titleCaseSlug } from "../format";
 import {
   getExcludedRivalCounterparts,
@@ -208,6 +208,7 @@ export interface SaveSyncDiffItem {
   customLocationName: string | null;
   matchConfidence: SaveMatchConfidence;
   lockedFieldsPreserved: LockableEncounterField[];
+  relocatedFromLocationId?: string;
 }
 
 export interface SaveSyncPlan {
@@ -294,6 +295,10 @@ export function formatPlaytimeSeconds(seconds: number | null | undefined): strin
 }
 
 function buildStarterLineMap(bundle: GameBundle): Map<string, string> {
+  const defaultBySpecies: Record<string, string> = {};
+  for (const [slug, p] of Object.entries(bundle.pokemon)) {
+    if (!defaultBySpecies[p.species_slug] || p.is_default_form) defaultBySpecies[p.species_slug] = slug;
+  }
   const baseStarters = new Set<string>();
   for (const entries of Object.values(bundle.locations[BUNDLE_STARTER_LOCATION_ID]?.encounters ?? {})) {
     for (const enc of entries) if (enc.pokemon_id) baseStarters.add(enc.pokemon_id);
@@ -302,56 +307,29 @@ function buildStarterLineMap(bundle: GameBundle): Map<string, string> {
     for (const slug of GEN_FALLBACK_STARTERS[bundle.meta.generation] ?? []) if (bundle.pokemon[slug]) baseStarters.add(slug);
   }
   const lineMap = new Map<string, string>();
+  const speciesToBase = new Map<string, string>();
   for (const baseSlug of baseStarters) {
     const queue = [baseSlug];
     while (queue.length > 0) {
       const slug = queue.shift()!;
       if (lineMap.has(slug)) continue;
       lineMap.set(slug, baseSlug);
-      for (const evo of bundle.pokemon[slug]?.evolutions ?? []) {
-        if (evo.to_species && !lineMap.has(evo.to_species)) queue.push(evo.to_species);
+      const entry = bundle.pokemon[slug];
+      if (!entry) continue;
+      if (!speciesToBase.has(entry.species_slug)) speciesToBase.set(entry.species_slug, baseSlug);
+      for (const evo of entry.evolutions ?? []) {
+        const target = evo.to_species in bundle.pokemon ? evo.to_species : defaultBySpecies[evo.to_species];
+        if (target && !lineMap.has(target)) queue.push(target);
       }
+    }
+  }
+  for (const [slug, entry] of Object.entries(bundle.pokemon)) {
+    if (!lineMap.has(slug)) {
+      const base = speciesToBase.get(entry.species_slug);
+      if (base) lineMap.set(slug, base);
     }
   }
   return lineMap;
-}
-
-/** Builds an undirected evolutionary family root lookup so evolutions are recognized as the same line. */
-function buildEvolutionFamilyMap(bundle: GameBundle): Map<string, string> {
-  const adj = new Map<string, string[]>();
-  const link = (a: string, b: string) => {
-    const la = adj.get(a);
-    if (la) la.push(b);
-    else adj.set(a, [b]);
-  };
-  for (const [slug, entry] of Object.entries(bundle.pokemon)) {
-    for (const evo of entry.evolutions ?? []) {
-      if (evo.to_species && bundle.pokemon[evo.to_species]) {
-        link(slug, evo.to_species);
-        link(evo.to_species, slug);
-      }
-    }
-  }
-  const rootBySlug = new Map<string, string>();
-  for (const slug of Object.keys(bundle.pokemon)) {
-    if (rootBySlug.has(slug)) continue;
-    const comp: string[] = [];
-    const queue = [slug];
-    rootBySlug.set(slug, slug);
-    while (queue.length > 0) {
-      const cur = queue.shift()!;
-      comp.push(cur);
-      for (const nxt of adj.get(cur) ?? []) {
-        if (!rootBySlug.has(nxt)) {
-          rootBySlug.set(nxt, slug);
-          queue.push(nxt);
-        }
-      }
-    }
-    const canonical = comp.sort()[0]!;
-    for (const member of comp) rootBySlug.set(member, canonical);
-  }
-  return rootBySlug;
 }
 
 function buildSpeciesLookup(bundle: GameBundle): Map<number, { slug: string; entry: PokemonEntry }> {
@@ -375,11 +353,17 @@ function resolveSavePokemonSpecies(
   return speciesLookup.get(mon.speciesNationalId) ?? null;
 }
 
+const LOCATION_ALIASES: ReadonlyArray<readonly [string, string]> = [
+  ["team-aqua-hideout", "aqua-hideout"],
+  ["team-magma-hideout", "magma-hideout"],
+  ["altering-cave", "hoenn-altering-cave"],
+];
+
 interface BundleReconcileCache {
   speciesLookup: Map<number, { slug: string; entry: PokemonEntry }>;
   locationLookup: Map<string, string>;
   starterLineMap: Map<string, string>;
-  evoFamilyMap: Map<string, string>;
+  dexIndex: DerivedDexIndex;
 }
 
 const bundleReconcileCache = new WeakMap<GameBundle, BundleReconcileCache>();
@@ -393,11 +377,15 @@ function getBundleReconcileCache(bundle: GameBundle): BundleReconcileCache {
       const stripped = stripRegion(id);
       if (!locationLookup.has(stripped)) locationLookup.set(stripped, id);
     }
+    for (const [a, b] of LOCATION_ALIASES) {
+      if (locationLookup.has(a) && !locationLookup.has(b)) locationLookup.set(b, locationLookup.get(a)!);
+      else if (locationLookup.has(b) && !locationLookup.has(a)) locationLookup.set(a, locationLookup.get(b)!);
+    }
     cached = {
       speciesLookup: buildSpeciesLookup(bundle),
       locationLookup,
       starterLineMap: buildStarterLineMap(bundle),
-      evoFamilyMap: buildEvolutionFamilyMap(bundle),
+      dexIndex: buildDerivedDexIndex(bundle),
     };
     bundleReconcileCache.set(bundle, cached);
   }
@@ -405,7 +393,8 @@ function getBundleReconcileCache(bundle: GameBundle): BundleReconcileCache {
 }
 
 function resolveRawMetLocationSlug(parsed: ParsedSaveFile, metLocationId: number): string | null {
-  if (metLocationId <= 0) return null;
+  if (metLocationId < 0) return null;
+  if (metLocationId === 0 && parsed.generation === 3 && parsed.gameHint === "firered") return null;
   const key: SaveLocationTable = parsed.locationTable ?? (
     parsed.generation === 1 ? "none"
       : parsed.generation === 8 ? (parsed.gameHint === "brilliant-diamond" || parsed.gameHint === "shining-pearl" ? "gen8bdsp" : "gen8swsh")
@@ -692,6 +681,26 @@ function isLegacyGen4DefaultNickname(
   return isLegacyGen4Decoding(existingTrimmed, rawTrimmed);
 }
 
+function isDefaultSpeciesNickname(
+  nick: string | undefined,
+  pokemonEntry: PokemonEntry | undefined,
+  matchedPokemonSlug: string | null | undefined,
+  bundle: GameBundle | undefined,
+): boolean {
+  const lower = nick?.trim().toLowerCase() ?? "";
+  if (!lower) return false;
+  if (pokemonEntry && (lower === pokemonEntry.display_name.toLowerCase() || lower === pokemonEntry.name.toLowerCase())) {
+    return true;
+  }
+  if (matchedPokemonSlug && bundle) {
+    const prevEntry = bundle.pokemon[matchedPokemonSlug];
+    if (prevEntry && (lower === prevEntry.display_name.toLowerCase() || lower === prevEntry.name.toLowerCase())) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Reconciles one incoming `ParsedSavePokemon` against an optional existing `EncounterRecord`, honoring field locks. */
 function buildReconciledRecord(params: {
   parsed: ParsedSaveFile;
@@ -707,7 +716,12 @@ function buildReconciledRecord(params: {
   const { parsed, bundle, mon, pokemonSlug, pokemonEntry, targetLocationId, matched, options, nowIso } = params;
   const incomingLevel = mon.level ?? levelFromExp(mon.exp, pokemonEntry.growth_rate);
   const trimmedNick = mon.nickname.trim();
-  const incomingNick = !trimmedNick || trimmedNick.toLowerCase() === pokemonEntry.display_name.toLowerCase() ? "" : trimmedNick;
+  const incomingNick =
+    !trimmedNick ||
+    trimmedNick.toLowerCase() === pokemonEntry.display_name.toLowerCase() ||
+    trimmedNick.toLowerCase() === pokemonEntry.name.toLowerCase()
+      ? ""
+      : trimmedNick;
 
   const incomingAbility = parsed.generation <= 2 || (bundle.meta.mechanics_generation ?? bundle.meta.generation) <= 2 ? null
     : (mon.abilityId !== null ? idTables.ABILITY_ID_TO_SLUG[mon.abilityId] : undefined)
@@ -733,7 +747,9 @@ function buildReconciledRecord(params: {
     ? (matched.pokemonSlug !== pokemonSlug && lockedFieldsPreserved.push("pokemonSlug"), matched.pokemonSlug)
     : pokemonSlug;
 
-  const clearLegacyNick = isLegacyGen4DefaultNickname(parsed.generation, incomingNick, mon.nickname, matched?.nickname);
+  const clearLegacyNick =
+    isLegacyGen4DefaultNickname(parsed.generation, incomingNick, mon.nickname, matched?.nickname) ||
+    (!incomingNick && isDefaultSpeciesNickname(matched?.nickname, pokemonEntry, matched?.pokemonSlug, bundle));
   const mergedNick = incomingNick || (clearLegacyNick ? "" : matched?.nickname) || "";
   const finalNickname = matched && locks?.nickname
     ? (matched.nickname.trim() !== mergedNick.trim() && lockedFieldsPreserved.push("nickname"), matched.nickname)
@@ -992,12 +1008,12 @@ export function buildSaveSyncPlan(
   run: RunState,
   options: SaveSyncOptions = { syncBadges: true, graveBoxIndex: null, includeBoxes: true },
 ): SaveSyncPlan {
-  const { speciesLookup, locationLookup, starterLineMap, evoFamilyMap } = getBundleReconcileCache(bundle);
+  const { speciesLookup, locationLookup, starterLineMap, dexIndex } = getBundleReconcileCache(bundle);
   const sameEvoFamily = (a: string | null | undefined, b: string | null | undefined): boolean => {
     if (!a || !b) return false;
     if (a === b) return true;
-    const ra = evoFamilyMap.get(a);
-    const rb = evoFamilyMap.get(b);
+    const ra = dexIndex.familyRootByPokemon[a];
+    const rb = dexIndex.familyRootByPokemon[b];
     return Boolean(ra && rb && ra === rb);
   };
 
@@ -1037,6 +1053,8 @@ export function buildSaveSyncPlan(
     confirmedByBaseId.set(base, list);
   }
 
+  const existingStarterForPrecount = run.encounters[STARTER_LOCATION_ID] ?? run.encounters[BUNDLE_STARTER_LOCATION_ID] ?? null;
+
   // Pre-count how many unmatched incoming mons map to the same starter line or resolved met location.
   const starterLineIncomingCounts = new Map<string, number>();
   const resolvedLocIncomingCounts = new Map<string, number>();
@@ -1049,14 +1067,88 @@ export function buildSaveSyncPlan(
     const starterBase = starterLineMap.get(pokemonSlug) ?? null;
     const baseId = getBaseSaveIdentity(mon.saveIdentity);
     const hasExactOrBaseIdHit = Boolean(byIdentity.get(mon.saveIdentity) || confirmedMatches[mon.saveIdentity] || (existingBaseIdToRecords.get(baseId)?.length ?? 0) > 0);
+    const obtainableLocIds = new Set<string>(
+      (dexIndex.pokemonObtainableLocations[pokemonSlug] ?? [])
+        .map((loc) => loc.locationId)
+        .filter((id) => id !== BUNDLE_STARTER_LOCATION_ID && Boolean(bundle.locations[id]?.is_encounter_area)),
+    );
+    const willClaimStarterSlot = Boolean(
+      starterBase &&
+        (!existingStarterForPrecount ||
+          (existingStarterForPrecount.outcome === "caught" &&
+            !existingStarterForPrecount.saveIdentity &&
+            existingStarterForPrecount.pokemonSlug &&
+            starterLineMap.get(existingStarterForPrecount.pokemonSlug) === starterBase)),
+    );
     if (!hasExactOrBaseIdHit) {
       if (starterBase) starterLineIncomingCounts.set(starterBase, (starterLineIncomingCounts.get(starterBase) ?? 0) + 1);
-      if (resolvedLocId) resolvedLocIncomingCounts.set(resolvedLocId, (resolvedLocIncomingCounts.get(resolvedLocId) ?? 0) + 1);
+      if (resolvedLocId && !willClaimStarterSlot) {
+        resolvedLocIncomingCounts.set(resolvedLocId, (resolvedLocIncomingCounts.get(resolvedLocId) ?? 0) + 1);
+      }
     }
-    return { mon, pokemonSlug, pokemonEntry, rawMetSlug, resolvedLocId, starterBase, baseId };
+    return { mon, pokemonSlug, pokemonEntry, rawMetSlug, resolvedLocId, starterBase, baseId, obtainableLocIds, hasExactOrBaseIdHit };
   });
 
+  // Shared resolvedLocId priority: within each group of unmatched incoming Pokémon mapping to the
+  // same resolvedLocId, process Pokémon obtainable at that location before those that aren't.
+  const orderedMonMeta = [...resolvedMonMeta];
+  const unmatchedIndicesByLoc = new Map<string, number[]>();
+  for (let i = 0; i < orderedMonMeta.length; i += 1) {
+    const meta = orderedMonMeta[i];
+    if (!meta || meta.hasExactOrBaseIdHit || !meta.resolvedLocId) continue;
+    const list = unmatchedIndicesByLoc.get(meta.resolvedLocId) ?? [];
+    list.push(i);
+    unmatchedIndicesByLoc.set(meta.resolvedLocId, list);
+  }
+  for (const [locId, indices] of unmatchedIndicesByLoc.entries()) {
+    if (indices.length < 2) continue;
+    const matching = indices.filter((idx) => orderedMonMeta[idx]!.obtainableLocIds.has(locId));
+    if (matching.length === 0 || matching.length === indices.length) continue;
+    const nonMatching = indices.filter((idx) => !orderedMonMeta[idx]!.obtainableLocIds.has(locId));
+    const reordered = [...matching, ...nonMatching].map((idx) => orderedMonMeta[idx]);
+    for (let k = 0; k < indices.length; k += 1) {
+      orderedMonMeta[indices[k]!] = reordered[k]!;
+    }
+  }
+
   const claimed = new Set<string>();
+  const resolveCanonicalLocation = (
+    resolvedLocId: string | null,
+    obtainableLocIds: ReadonlySet<string>,
+  ): string | null => {
+    const isOpen = (id: string) => !claimed.has(id) && !run.encounters[id];
+    const findUniqueNearby = (locId: string): string | null => {
+      const matches: string[] = [];
+      for (const nb of bundle.locations[locId]?.nearby ?? []) {
+        const nbId = nb.location_id;
+        if (
+          nbId !== locId &&
+          nbId !== BUNDLE_STARTER_LOCATION_ID &&
+          bundle.locations[nbId]?.is_encounter_area &&
+          obtainableLocIds.has(nbId) &&
+          isOpen(nbId) &&
+          !matches.includes(nbId)
+        ) {
+          matches.push(nbId);
+        }
+      }
+      return matches.length === 1 ? matches[0]! : null;
+    };
+
+    if (resolvedLocId) {
+      if (isOpen(resolvedLocId)) {
+        if (obtainableLocIds.has(resolvedLocId)) return resolvedLocId;
+        return findUniqueNearby(resolvedLocId) ?? resolvedLocId;
+      }
+      return findUniqueNearby(resolvedLocId);
+    }
+
+    if (obtainableLocIds.size === 1) {
+      const [onlyLoc] = obtainableLocIds;
+      if (onlyLoc && isOpen(onlyLoc)) return onlyLoc;
+    }
+    return null;
+  };
   const identitylessCaughtEntries = existingEntries.filter(
     ([, rec]) => rec.outcome === "caught" && !rec.saveIdentity,
   );
@@ -1069,12 +1161,17 @@ export function buildSaveSyncPlan(
   let customCounter = 1;
   let lockedFieldsPreservedCount = 0;
 
-  for (const meta of resolvedMonMeta) {
+  for (const meta of orderedMonMeta) {
     if (!meta) continue;
-    const { mon, pokemonSlug, pokemonEntry, rawMetSlug, resolvedLocId, starterBase, baseId } = meta;
+    const { mon, pokemonSlug, pokemonEntry, rawMetSlug, resolvedLocId, starterBase, baseId, obtainableLocIds } = meta;
     const level = mon.level ?? levelFromExp(mon.exp, pokemonEntry.growth_rate);
     const trimmedNick = mon.nickname.trim();
-    const nickname = !trimmedNick || trimmedNick.toLowerCase() === pokemonEntry.display_name.toLowerCase() ? "" : trimmedNick;
+    const nickname =
+      !trimmedNick ||
+      trimmedNick.toLowerCase() === pokemonEntry.display_name.toLowerCase() ||
+      trimmedNick.toLowerCase() === pokemonEntry.name.toLowerCase()
+        ? ""
+        : trimmedNick;
     const lowerNick = nickname.toLowerCase();
 
     const isStarterClaimed = claimed.has(STARTER_LOCATION_ID) || claimed.has(BUNDLE_STARTER_LOCATION_ID);
@@ -1258,21 +1355,46 @@ export function buildSaveSyncPlan(
     }
 
     let targetLocationId: string;
+    let relocatedFromLocationId: string | undefined;
     let needsCustomLocation = false;
     let customLocationName: string | null = null;
 
-    if (matched) targetLocationId = matched.locationId;
-    else if (starterBase !== null && !isStarterClaimed && !existingStarter) targetLocationId = STARTER_LOCATION_ID;
-    else if (resolvedLocId && !claimed.has(resolvedLocId) && !run.encounters[resolvedLocId]) targetLocationId = resolvedLocId;
-    else if (mon.isParty && mon.partySlot === 0 && !isStarterClaimed && !existingStarter) targetLocationId = STARTER_LOCATION_ID;
-    else {
-      const baseName = rawMetSlug ? titleCaseSlug(rawMetSlug) : mon.isParty ? `Party Slot ${(mon.partySlot ?? 0) + 1}` : `Box ${(mon.boxIndex ?? 0) + 1}`;
-      while (claimed.has(`save-import-${pokemonSlug}-${customCounter}`) || run.encounters[`save-import-${pokemonSlug}-${customCounter}`]) customCounter += 1;
-      targetLocationId = `save-import-${pokemonSlug}-${customCounter++}`;
-      needsCustomLocation = true;
-      customLocationName = `${baseName} (${pokemonEntry.display_name})`;
+    if (matched) {
+      targetLocationId = matched.locationId;
+      if (matched.locationId.startsWith("save-import-")) {
+        const canTakeStarter = starterBase !== null && !isStarterClaimed && !existingStarter;
+        const canonicalLoc = canTakeStarter
+          ? STARTER_LOCATION_ID
+          : resolveCanonicalLocation(resolvedLocId, obtainableLocIds);
+        if (
+          canonicalLoc &&
+          canonicalLoc !== matched.locationId &&
+          !claimed.has(canonicalLoc) &&
+          !run.encounters[canonicalLoc] &&
+          (canonicalLoc === STARTER_LOCATION_ID || canonicalLoc in bundle.locations)
+        ) {
+          targetLocationId = canonicalLoc;
+          relocatedFromLocationId = matched.locationId;
+        }
+      }
+    } else if (starterBase !== null && !isStarterClaimed && !existingStarter) {
+      targetLocationId = STARTER_LOCATION_ID;
+    } else {
+      const canonicalLoc = resolveCanonicalLocation(resolvedLocId, obtainableLocIds);
+      if (canonicalLoc) {
+        targetLocationId = canonicalLoc;
+      } else if (mon.isParty && mon.partySlot === 0 && !isStarterClaimed && !existingStarter) {
+        targetLocationId = STARTER_LOCATION_ID;
+      } else {
+        const baseName = rawMetSlug ? titleCaseSlug(rawMetSlug) : mon.isParty ? `Party Slot ${(mon.partySlot ?? 0) + 1}` : `Box ${(mon.boxIndex ?? 0) + 1}`;
+        while (claimed.has(`save-import-${pokemonSlug}-${customCounter}`) || run.encounters[`save-import-${pokemonSlug}-${customCounter}`]) customCounter += 1;
+        targetLocationId = `save-import-${pokemonSlug}-${customCounter++}`;
+        needsCustomLocation = true;
+        customLocationName = `${baseName} (${pokemonEntry.display_name})`;
+      }
     }
     claimed.add(targetLocationId);
+    if (relocatedFromLocationId) claimed.add(relocatedFromLocationId);
 
     const { record: nextRecord, lockedFieldsPreserved, rawIncomingLevel } = buildReconciledRecord({
       parsed,
@@ -1285,6 +1407,9 @@ export function buildSaveSyncPlan(
       options,
       nowIso,
     });
+    if (relocatedFromLocationId && matched && !nextRecord.encounterId) {
+      nextRecord.encounterId = matched.encounterId ?? makeLegacyEncounterId(matched.locationId);
+    }
     lockedFieldsPreservedCount += lockedFieldsPreserved.length;
 
     if (
@@ -1307,6 +1432,16 @@ export function buildSaveSyncPlan(
     }
     if (nextRecord.status === "party" && partyOrder.length < 6) partyOrder.push(targetLocationId);
     const changes = matched ? describeChanges(matched, nextRecord, bundle) : [`Lv. ${level}${mon.isParty ? " · Party" : ""}`];
+    if (relocatedFromLocationId && matched) {
+      const oldLocName =
+        run.customLocations?.find((l) => l.id === relocatedFromLocationId)?.name ??
+        titleCaseSlug(relocatedFromLocationId);
+      const newLocName =
+        targetLocationId === STARTER_LOCATION_ID
+          ? "Starter"
+          : (bundle.locations[targetLocationId]?.name ?? titleCaseSlug(targetLocationId));
+      changes.unshift(`Location: ${oldLocName} → ${newLocName}`);
+    }
 
     const diffItem: SaveSyncDiffItem = {
       id: mon.saveIdentity,
@@ -1319,6 +1454,7 @@ export function buildSaveSyncPlan(
       customLocationName,
       matchConfidence,
       lockedFieldsPreserved,
+      ...(relocatedFromLocationId ? { relocatedFromLocationId } : {}),
     };
     items.push(diffItem);
 
@@ -1776,13 +1912,28 @@ export function applySaveSyncPlan(
       ? requestedOverride
       : undefined;
     const finalLocationId = overrideLocId || item.record.locationId;
+    if (item.relocatedFromLocationId && finalLocationId !== item.relocatedFromLocationId) {
+      delete nextEncounters[item.relocatedFromLocationId];
+      const removeIdx = nextCustomLocations.findIndex((loc) => loc.id === item.relocatedFromLocationId);
+      if (removeIdx !== -1 && !nextEncounters[item.relocatedFromLocationId]) {
+        nextCustomLocations.splice(removeIdx, 1);
+        existingCustomIds.delete(item.relocatedFromLocationId);
+      }
+    }
     const mergedInto = overrideLocId && targetIsCaught ? overrideTarget : undefined;
     const record: EncounterRecord = mergedInto
       ? mergeRespectingLocks(
           { ...mergedInto, encounterId: mergedInto.encounterId ?? makeLegacyEncounterId(finalLocationId) },
           item.record,
           finalLocationId,
-          isLegacyGen4DefaultNickname(plan.parsed.generation, item.record.nickname, item.source.nickname, mergedInto.nickname),
+          isLegacyGen4DefaultNickname(plan.parsed.generation, item.record.nickname, item.source.nickname, mergedInto.nickname) ||
+            (!item.record.nickname &&
+              isDefaultSpeciesNickname(
+                mergedInto.nickname,
+                item.record.pokemonSlug && bundle ? bundle.pokemon[item.record.pokemonSlug] : undefined,
+                mergedInto.pokemonSlug,
+                bundle,
+              )),
         )
       : {
           ...item.record,
@@ -1881,7 +2032,7 @@ export function applySaveSyncPlan(
     encounters: nextEncounters,
     beatenTrainers: nextBeatenTrainers,
     ...(nextPlayerGender !== undefined ? { playerGender: nextPlayerGender } : {}),
-    customLocations: nextCustomLocations.length > 0 ? nextCustomLocations : run.customLocations,
+    ...(run.customLocations !== undefined || nextCustomLocations.length > 0 ? { customLocations: nextCustomLocations } : {}),
     partyOrder: nextPartyOrder.length > 0 ? nextPartyOrder : run.partyOrder,
     ...(hasConfirmed ? { confirmedSaveMatches: nextConfirmedMatches } : {}),
     ...(nextLastSave !== undefined ? { lastSave: nextLastSave } : {}),

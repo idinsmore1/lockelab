@@ -1477,3 +1477,85 @@ describe("mutually-exclusive opposite-gender rival counterpart auto-lock", () =>
     expect(rrBossIds).toContain("pkmn-trainer-may-cinnabar");
   });
 });
+
+describe("preEvolutionSlugsByPokemon and pokemonObtainableLocations", () => {
+  const rnbBundle = loadTestBundle("run-and-bun");
+  const rnbIndex = buildDerivedDexIndex(rnbBundle);
+
+  it("tracks 3-stage linear chains in nearest-first order and aggregates obtainable locations", () => {
+    expect(dexIndex.preEvolutionSlugsByPokemon["staraptor"]).toEqual(["staravia", "starly"]);
+    expect(dexIndex.preEvolutionSlugsByPokemon["starly"]).toEqual([]);
+    const staraptorLocs = dexIndex.pokemonObtainableLocations["staraptor"];
+    expect(
+      staraptorLocs.some(
+        (loc) => loc.locationId === "sinnoh-route-201" && !loc.isDirect && loc.viaPokemonSlugs.includes("starly"),
+      ),
+    ).toBe(true);
+
+    expect(rnbIndex.preEvolutionSlugsByPokemon["aggron"]).toEqual(["lairon", "aron"]);
+    const aggronLocs = rnbIndex.pokemonObtainableLocations["aggron"];
+    const byId = new Map(aggronLocs.map((loc) => [loc.locationId, loc]));
+    expect(byId.get("granite-cave")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["aron"],
+    });
+    expect(byId.get("mirage-tower")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["lairon"],
+    });
+    expect(byId.get("fallarbor-town")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["lairon"],
+    });
+    expect(aggronLocs.some((loc) => loc.isDirect && loc.viaPokemonSlugs.length === 0)).toBe(true);
+    // Direct-only index stays unchanged
+    expect(rnbIndex.pokemonLocations["aggron"].some((loc) => loc.locationId === "granite-cave")).toBe(false);
+  });
+
+  it("surfaces pre-evolution locations for evolved forms that have no direct encounters", () => {
+    expect(rnbIndex.preEvolutionSlugsByPokemon["masquerain"]).toEqual(["surskit"]);
+    expect(rnbIndex.pokemonLocations["masquerain"]).toEqual([]);
+    const masquerainLocs = rnbIndex.pokemonObtainableLocations["masquerain"];
+    const byId = new Map(masquerainLocs.map((loc) => [loc.locationId, loc]));
+    expect(byId.get("littleroot-town")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["surskit"],
+    });
+    expect(byId.get("hoenn-route-102")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["surskit"],
+    });
+    expect(byId.get("petalburg-city")).toMatchObject({
+      isDirect: false,
+      viaPokemonSlugs: ["surskit"],
+    });
+  });
+
+  it("excludes sibling branches in branching evolutions", () => {
+    expect(dexIndex.preEvolutionSlugsByPokemon["gallade"]).toEqual(["kirlia", "ralts"]);
+    expect(dexIndex.preEvolutionSlugsByPokemon["gallade"]).not.toContain("gardevoir");
+
+    expect(dexIndex.preEvolutionSlugsByPokemon["vaporeon"]).toEqual(["eevee"]);
+    expect(dexIndex.preEvolutionSlugsByPokemon["vaporeon"]).not.toContain("jolteon");
+  });
+
+  it("resolves regional form evolutions without mixing regional and default chains", () => {
+    expect(rnbIndex.preEvolutionSlugsByPokemon["obstagoon"]).toEqual(["linoone-galar", "zigzagoon-galar"]);
+    expect(rnbIndex.preEvolutionSlugsByPokemon["obstagoon"]).not.toContain("linoone");
+    expect(rnbIndex.preEvolutionSlugsByPokemon["obstagoon"]).not.toContain("zigzagoon");
+
+    expect(rnbIndex.preEvolutionSlugsByPokemon["perrserker"]).toEqual(["meowth-galar"]);
+    expect(rnbIndex.preEvolutionSlugsByPokemon["ninetales-alola"]).toEqual(["vulpix-alola"]);
+  });
+
+  it("deduplicates locations where both direct and pre-evolution appear", () => {
+    const gliscorLocs = rnbIndex.pokemonObtainableLocations["gliscor"];
+    const route120Matches = gliscorLocs.filter((loc) => loc.locationId === "hoenn-route-120");
+    expect(route120Matches).toHaveLength(1);
+    expect(route120Matches[0]).toMatchObject({
+      locationId: "hoenn-route-120",
+      isDirect: true,
+      viaPokemonSlugs: [],
+    });
+  });
+});

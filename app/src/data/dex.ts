@@ -15,13 +15,21 @@ export interface PokemonLocationAppearance {
   locationId: string; locationName: string; storyOrder: number | null;
   methods: string[]; minLevel: number; maxLevel: number;
 }
+export interface PokemonObtainableLocationAppearance extends PokemonLocationAppearance {
+  /** True when this exact stage appears in the location's encounter tables. */
+  isDirect: boolean;
+  /** Pre-evolution slugs obtainable at this location (base-to-evolved order); empty when only direct. */
+  viaPokemonSlugs: string[];
+}
 export interface PokemonMoveLearn { pokemonSlug: string; methods: string[]; level?: number; }
 export interface ItemEvolutionUsage { fromSlug: string; toSlug: string; conditionText: string; }
 export interface DerivedDexIndex {
   pokemonLocations: Record<string, PokemonLocationAppearance[]>;
+  pokemonObtainableLocations: Record<string, PokemonObtainableLocationAppearance[]>;
   familyRootByPokemon: Record<string, string>;
   familyMembersByRoot: Record<string, string[]>;
   preEvolutionByPokemon: Record<string, { fromSlug: string; step: EvolutionStep } | null>;
+  preEvolutionSlugsByPokemon: Record<string, string[]>;
   bosses: Array<{ id: string; trainer: TrainerEntry }>;
   gymLeaders: Array<{ id: string; trainer: TrainerEntry }>;
   totalBadges: number;
@@ -89,9 +97,68 @@ function buildPokemonLocations(bundle: GameBundle): Record<string, PokemonLocati
   return result;
 }
 
+function buildPokemonObtainableLocations(
+  bundle: GameBundle,
+  pokemonLocations: Record<string, PokemonLocationAppearance[]>,
+  preEvolutionSlugsByPokemon: Record<string, string[]>,
+): Record<string, PokemonObtainableLocationAppearance[]> {
+  type MutObtainable = Omit<PokemonObtainableLocationAppearance, "methods" | "viaPokemonSlugs"> & {
+    methods: Set<string>;
+    viaPokemonSlugs: string[];
+  };
+  const result: Record<string, PokemonObtainableLocationAppearance[]> = {};
+
+  for (const slug of Object.keys(bundle.pokemon)) {
+    const locMap = new Map<string, MutObtainable>();
+    for (const loc of pokemonLocations[slug] ?? []) {
+      locMap.set(loc.locationId, {
+        ...loc,
+        methods: new Set(loc.methods),
+        isDirect: true,
+        viaPokemonSlugs: [],
+      });
+    }
+
+    const preSlugs = preEvolutionSlugsByPokemon[slug] ?? [];
+    for (let i = preSlugs.length - 1; i >= 0; i -= 1) {
+      const preSlug = preSlugs[i];
+      for (const loc of pokemonLocations[preSlug] ?? []) {
+        const cur = locMap.get(loc.locationId);
+        if (cur) {
+          for (const method of loc.methods) cur.methods.add(method);
+          if (!cur.isDirect) {
+            if (loc.minLevel > 0) {
+              cur.minLevel = cur.minLevel > 0 ? Math.min(cur.minLevel, loc.minLevel) : loc.minLevel;
+            }
+            if (loc.maxLevel > 0) {
+              cur.maxLevel = Math.max(cur.maxLevel, loc.maxLevel);
+            }
+            if (!cur.viaPokemonSlugs.includes(preSlug)) {
+              cur.viaPokemonSlugs.push(preSlug);
+            }
+          }
+        } else {
+          locMap.set(loc.locationId, {
+            ...loc,
+            methods: new Set(loc.methods),
+            isDirect: false,
+            viaPokemonSlugs: [preSlug],
+          });
+        }
+      }
+    }
+
+    result[slug] = Array.from(locMap.values())
+      .map((item) => ({ ...item, methods: Array.from(item.methods) }))
+      .sort((a, b) => (a.storyOrder ?? 9999) - (b.storyOrder ?? 9999) || a.locationName.localeCompare(b.locationName));
+  }
+  return result;
+}
+
 function buildEvolutionIndices(bundle: GameBundle) {
   const defaultBySpecies: Record<string, string> = {};
   const preEvolutionByPokemon: Record<string, { fromSlug: string; step: EvolutionStep } | null> = {};
+  const directParentsByTarget = new Map<string, string[]>();
 
   for (const [slug, p] of Object.entries(bundle.pokemon)) {
     if (!defaultBySpecies[p.species_slug] || p.is_default_form) defaultBySpecies[p.species_slug] = slug;
@@ -105,6 +172,11 @@ function buildEvolutionIndices(bundle: GameBundle) {
       if (!cur || (p.is_default_form && !bundle.pokemon[cur.fromSlug]?.is_default_form)) {
         preEvolutionByPokemon[target] = { fromSlug, step };
       }
+      if (target !== fromSlug) {
+        let parents = directParentsByTarget.get(target);
+        if (!parents) directParentsByTarget.set(target, (parents = []));
+        if (!parents.includes(fromSlug)) parents.push(fromSlug);
+      }
     }
   }
   for (const [slug, p] of Object.entries(bundle.pokemon)) {
@@ -112,6 +184,66 @@ function buildEvolutionIndices(bundle: GameBundle) {
       const def = defaultBySpecies[p.species_slug];
       if (def && preEvolutionByPokemon[def]) preEvolutionByPokemon[slug] = preEvolutionByPokemon[def];
     }
+  }
+
+  const REGIONAL_FORM_SUFFIXES = new Set(["-alola", "-galar", "-hisui", "-paldea"]);
+  const resolveRawParents = (target: string): string[] => {
+    const rawParents = directParentsByTarget.get(target) ?? [];
+    const targetEntry = bundle.pokemon[target];
+    if (rawParents.length <= 1 || !targetEntry?.is_default_form) return rawParents;
+
+    const nonBattleParents = rawParents.filter((parent) => {
+      const pEntry = bundle.pokemon[parent];
+      return pEntry && !pEntry.is_mega && !pEntry.is_battle_only;
+    });
+    const candidates = nonBattleParents.length > 0 ? nonBattleParents : rawParents;
+    if (candidates.length <= 1) return candidates;
+
+    const defaultParents = candidates.filter((parent) => bundle.pokemon[parent]?.is_default_form);
+    const nonDefaultParents = candidates.filter((parent) => !bundle.pokemon[parent]?.is_default_form);
+    if (defaultParents.length === 0 || nonDefaultParents.length === 0) return candidates;
+
+    const targetOtherFormSuffixes = new Set(
+      targetEntry.other_forms
+        .map((formSlug) => formSlug.slice(targetEntry.species_slug.length))
+        .filter(Boolean),
+    );
+    const defaultSpecies = new Set(defaultParents.map((parent) => bundle.pokemon[parent]?.species_slug).filter(Boolean));
+    const regionalOverrides = nonDefaultParents.filter((parent) => {
+      const pEntry = bundle.pokemon[parent];
+      if (!pEntry) return false;
+      const suffix = parent.slice(pEntry.species_slug.length);
+      if (!suffix || targetOtherFormSuffixes.has(suffix)) return false;
+      return REGIONAL_FORM_SUFFIXES.has(suffix) && defaultSpecies.has(pEntry.species_slug);
+    });
+    return regionalOverrides.length > 0 ? regionalOverrides : defaultParents;
+  };
+
+  const getImmediateParents = (target: string): string[] => {
+    const rawParents = resolveRawParents(target);
+    if (rawParents.length > 0) return rawParents;
+    const entry = bundle.pokemon[target];
+    if (!entry) return [];
+    const def = defaultBySpecies[entry.species_slug];
+    if (!def || def === target) return [];
+    return entry.is_mega || entry.is_battle_only ? [def] : resolveRawParents(def);
+  };
+
+  const preEvolutionSlugsByPokemon: Record<string, string[]> = {};
+  for (const slug of Object.keys(bundle.pokemon)) {
+    const ancestors: string[] = [];
+    const visited = new Set<string>([slug]);
+    const queue = [...getImmediateParents(slug)];
+    while (queue.length > 0) {
+      const parent = queue.shift()!;
+      if (visited.has(parent)) continue;
+      visited.add(parent);
+      ancestors.push(parent);
+      for (const nextParent of getImmediateParents(parent)) {
+        if (!visited.has(nextParent)) queue.push(nextParent);
+      }
+    }
+    preEvolutionSlugsByPokemon[slug] = ancestors;
   }
 
   const familyRootByPokemon: Record<string, string> = {};
@@ -128,7 +260,13 @@ function buildEvolutionIndices(bundle: GameBundle) {
     familyRootByPokemon[slug] = cur;
     (familyMembersByRoot[cur] ??= []).push(slug);
   }
-  return { defaultBySpecies, familyRootByPokemon, familyMembersByRoot, preEvolutionByPokemon };
+  return {
+    defaultBySpecies,
+    familyRootByPokemon,
+    familyMembersByRoot,
+    preEvolutionByPokemon,
+    preEvolutionSlugsByPokemon,
+  };
 }
 
 function groupPokemonByField(bundle: GameBundle, pick: (p: PokemonEntry) => string[]): Record<string, string[]> {
@@ -308,6 +446,9 @@ export function buildDerivedDexIndex(bundle: GameBundle): DerivedDexIndex {
     ...evo, bosses, gymLeaders, totalBadges, starterVariantBadgeNumbers, storyBattles, storyLocations,
   } as unknown as DerivedDexIndex;
   defineLazy(index, "pokemonLocations", () => buildPokemonLocations(bundle));
+  defineLazy(index, "pokemonObtainableLocations", () =>
+    buildPokemonObtainableLocations(bundle, index.pokemonLocations, index.preEvolutionSlugsByPokemon),
+  );
   defineLazy(index, "pokemonByType", () => groupPokemonByField(bundle, (p) => p.types));
   defineLazy(index, "pokemonByAbility", () => groupPokemonByField(bundle, (p) => p.abilities));
   defineLazy(index, "pokemonByMove", () => buildPokemonByMove(bundle));

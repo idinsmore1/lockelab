@@ -84,7 +84,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
   }), [bundle.pokemon, pokemon, pokemonSlug]);
 
   const evolutionTree = useMemo(() => (pokemon ? buildEvolutionTree(bundle, dexIndex, pokemonSlug) : null), [bundle, dexIndex, pokemon, pokemonSlug]);
-  const locations = dexIndex.pokemonLocations[pokemonSlug] ?? [];
+  const locations = dexIndex.pokemonObtainableLocations[pokemonSlug] ?? [];
   const runEncounter = useMemo(() => findRunEncounterForFamily(dexIndex, run, pokemonSlug), [dexIndex, run, pokemonSlug]);
 
   if (!pokemon) return <NotFoundCard entityLabel="Pokémon" slug={pokemonSlug} gameName={bundle.meta.name} />;
@@ -182,7 +182,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
         <Card compact={isCompact}>
           <h2 className="text-base font-semibold text-slate-900">Where to find it</h2>
           {locations.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">Not found in the wild (evolution, starter, gift, or special encounter).</p>
+            <p className="mt-3 text-sm text-slate-500">Not found in the wild (starter, gift, or special encounter).</p>
           ) : (
             <div className="mt-3 max-h-72 overflow-x-auto overflow-y-auto">
               <table className="w-full border-collapse text-left text-sm">
@@ -191,7 +191,31 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
                   {locations.map((loc) => (
                     <tr key={loc.locationId}>
                       <td className="py-2.5 pr-3"><button type="button" onClick={() => onOpenTab("location", loc.locationId, loc.locationName)} className="cursor-pointer text-left font-medium text-indigo-700 hover:text-indigo-900">{loc.locationName}</button></td>
-                      <td className="py-2.5 pr-3 text-slate-600">{loc.methods.map(formatMethodName).join(", ")}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                          <span>{loc.methods.map(formatMethodName).join(", ")}</span>
+                          {!loc.isDirect && loc.viaPokemonSlugs.length > 0 && (
+                            <span className="inline-flex flex-wrap items-center gap-1 rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+                              <span>via</span>
+                              {loc.viaPokemonSlugs.map((preSlug, idx) => {
+                                const preName = bundle.pokemon[preSlug]?.display_name ?? toTitle(preSlug);
+                                return (
+                                  <span key={preSlug} className="inline-flex items-center">
+                                    {idx > 0 && <span className="mr-1 text-slate-400">/</span>}
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenTab("pokemon", preSlug, preName)}
+                                      className="cursor-pointer font-semibold text-indigo-700 hover:text-indigo-900"
+                                    >
+                                      {preName}
+                                    </button>
+                                  </span>
+                                );
+                              })}
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="py-2.5">{renderLocationStatus(run.encounters[loc.locationId], bundle)}</td>
                     </tr>
                   ))}
