@@ -102,7 +102,7 @@ export function PwaUpdateToast(): ReactElement | null {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <p className="text-sm font-bold tracking-tight text-[var(--ce-header-text)]">LockeLab Update Ready</p>
-              <span className="rounded-full bg-[var(--ce-accent)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">New</span>
+              <span className="rounded-md bg-[var(--ce-accent)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">New</span>
             </div>
             <p className="mt-0.5 text-xs text-[var(--ce-header-muted)]">Reload now to apply the latest features and fixes.</p>
           </div>

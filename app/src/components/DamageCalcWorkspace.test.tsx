@@ -64,7 +64,10 @@ function makeRunWithRoster(): RunState {
   };
 }
 
-function mountCalc(run: RunState) {
+function mountCalc(
+  run: RunState,
+  extraProps?: Partial<Parameters<typeof DamageCalcWorkspace>[0]>,
+) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -75,6 +78,7 @@ function mountCalc(run: RunState) {
         dexIndex={rnbIndex}
         run={run}
         isActive
+        {...extraProps}
       />,
     );
   });
@@ -203,5 +207,60 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
       tabs[0].click();
     });
     expect(el.textContent).toContain("No caught Pokémon in this run yet — switch to Custom above.");
+  });
+
+  it("selects the requested Pokémon when opened from Roster Inspector via playerRequest", () => {
+    const run = makeRunWithRoster();
+    const onConsume = vi.fn();
+    const el = mountCalc(run, {
+      playerRequest: { locationId: "route-104", nonce: 1 },
+      onConsumePlayerRequest: onConsume,
+    });
+
+    expect(onConsume).toHaveBeenCalledTimes(1);
+    const playerTab = Array.from(el.querySelectorAll('[role="tablist"][aria-label="Calculator side"] [role="tab"]'))[0];
+    expect(playerTab?.textContent).toContain("Titan");
+    expect(playerTab?.textContent).toContain("Lv.42");
+
+    // Re-rendering with a new playerRequest switches directly to that Pokémon too
+    act(() => {
+      root?.render(
+        <DamageCalcWorkspace
+          bundle={rnbBundle}
+          dexIndex={rnbIndex}
+          run={run}
+          isActive
+          playerRequest={{ locationId: "route-102", nonce: 2 }}
+          onConsumePlayerRequest={onConsume}
+        />,
+      );
+    });
+
+    expect(onConsume).toHaveBeenCalledTimes(2);
+    expect(playerTab?.textContent).toContain("Ironclad");
+    expect(playerTab?.textContent).toContain("Lv.22");
+  });
+
+  it("loads a Graveyard Pokémon into Custom mode when requested via playerRequest", () => {
+    const base = makeRunWithRoster();
+    const run: RunState = {
+      ...base,
+      encounters: {
+        ...base.encounters,
+        "route-105": makeEncounter({ locationId: "route-105", pokemonSlug: "aggron", nickname: "Fallen", level: 36, status: "dead" }),
+      },
+    };
+    const onConsume = vi.fn();
+    const el = mountCalc(run, {
+      playerRequest: { locationId: "route-105", nonce: 3 },
+      onConsumePlayerRequest: onConsume,
+    });
+
+    expect(onConsume).toHaveBeenCalledTimes(1);
+    const tabs = Array.from(el.querySelectorAll('[role="tablist"][aria-label="Team source"] [role="tab"]')) as HTMLButtonElement[];
+    expect(tabs[1]?.getAttribute("aria-selected")).toBe("true");
+    const playerTab = Array.from(el.querySelectorAll('[role="tablist"][aria-label="Calculator side"] [role="tab"]'))[0];
+    expect(playerTab?.textContent).toContain("Fallen");
+    expect(playerTab?.textContent).toContain("Lv.36");
   });
 });

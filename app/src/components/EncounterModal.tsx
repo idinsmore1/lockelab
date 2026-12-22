@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactElement } from "react";
-import { Search, Trash2 } from "lucide-react";
+import { ArrowRight, Search, Trash2 } from "lucide-react";
 import { getLocationDisplayName, getLocationEncounterAreas, type DerivedDexIndex } from "../data/dex";
 import { getPokemonSpriteUrls } from "../data/sprites";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
@@ -8,12 +8,12 @@ import type { GameBundle, PokemonEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID, type EncounterFieldLocks, type EncounterOutcome, type EncounterRecord, type LockableEncounterField, type PokemonStatus, type RunState } from "../types/run";
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon } from "./PokemonSprite";
-import { FieldLockButton, PokemonChip, SegmentedControl, type SegmentedOption } from "./ui";
+import { FieldLockButton, FOCUS_RING, PokemonChip, SegmentedControl, type SegmentedOption } from "./ui";
 
 export interface EncounterModalProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; locationId: string;
   existing?: EncounterRecord; onSave: (record: EncounterRecord) => void;
-  onDelete?: (locationId: string) => void; onClose: () => void;
+  onDelete?: (locationId: string) => void; onOpenInRoster?: (locationId: string) => void; onClose: () => void;
 }
 
 const OUTCOME_OPTS: Array<SegmentedOption<EncounterOutcome>> = [
@@ -46,7 +46,7 @@ function scoreMatch(p: PokemonEntry, query: string): number {
   return p.aliases.some((a) => a.toLowerCase().includes(q)) ? 400 : 0;
 }
 
-export function EncounterModal({ bundle, dexIndex, run, locationId, existing, onSave, onDelete, onClose }: EncounterModalProps): ReactElement {
+export function EncounterModal({ bundle, dexIndex, run, locationId, existing, onSave, onDelete, onOpenInRoster, onClose }: EncounterModalProps): ReactElement {
   const isStarter = isStarterLocationId(locationId);
   const location = locationId === STARTER_LOCATION_ID ? (bundle.locations[BUNDLE_STARTER_LOCATION_ID] ?? null) : (bundle.locations[locationId] ?? null);
   const locationName = getLocationDisplayName(bundle, run, locationId);
@@ -225,7 +225,7 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
             {isEditingCaught && locks.pokemonSlug && <FieldLockButton field="pokemonSlug" locked compact onToggle={(next) => setFieldLocked("pokemonSlug", next)} />}
           </div>
           {selectedPokemon && (
-            <div className="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2.5">
                 {selectedUrls && <img src={spriteFb ? selectedUrls.fallback : selectedUrls.primary} alt={selectedPokemon.display_name} onError={() => !spriteFb && setSpriteFb(true)} className="sprite-pixelated h-8 w-8 shrink-0 object-contain" />}
                 <div className="min-w-0">
@@ -237,6 +237,16 @@ export function EncounterModal({ bundle, dexIndex, run, locationId, existing, on
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                {onOpenInRoster && isEditingCaught && Boolean(existing?.pokemonSlug) && outcome === "caught" && (
+                  <button
+                    type="button"
+                    onClick={() => { onClose(); onOpenInRoster(locationId); }}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-indigo-200 bg-white px-2 py-1 text-xs font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50 ${FOCUS_RING}`}
+                  >
+                    <span>Show in Roster</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
                 {outcome !== "caught" && <button type="button" onClick={() => setPokemonSlug(null)} className="text-xs font-medium text-slate-500 hover:text-slate-700 cursor-pointer">Clear</button>}
                 <button type="button" onClick={() => { setPokemonSlug(null); setDropdownOpen(true); }} className="text-xs font-medium text-indigo-700 hover:text-indigo-900 cursor-pointer">Change</button>
               </div>

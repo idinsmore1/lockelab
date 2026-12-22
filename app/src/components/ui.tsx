@@ -174,32 +174,44 @@ export function SegmentedControl<T extends string>({
 }
 
 export function SelectField({
-  id, label, ariaLabel, value, onChange, headerExtra,
+  id, label, ariaLabel, value, onChange, headerExtra, tooltip,
   labelClassName = "text-xs font-semibold tracking-wide text-slate-600 uppercase",
   selectClassName = SELECT_CLASS, className = "", children,
 }: {
   id?: string; label: string; ariaLabel?: string; value: string; onChange: (value: string) => void;
-  headerExtra?: ReactNode; labelClassName?: string; selectClassName?: string; className?: string; children: ReactNode;
+  headerExtra?: ReactNode; tooltip?: { heading?: string; text?: string | null };
+  labelClassName?: string; selectClassName?: string; className?: string; children: ReactNode;
 }): ReactElement {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  const selectEl = (
+    <select id={fieldId} aria-label={ariaLabel} value={value} onChange={(e) => onChange(e.target.value)} className={selectClassName}>
+      {children}
+    </select>
+  );
   return (
     <div className={className}>
       <div className="mb-1 flex min-h-6 items-center justify-between gap-2">
         <label htmlFor={fieldId} className={labelClassName}>{label}</label>
         {headerExtra}
       </div>
-      <select id={fieldId} aria-label={ariaLabel} value={value} onChange={(e) => onChange(e.target.value)} className={selectClassName}>
-        {children}
-      </select>
+      {tooltip ? (
+        <HoverTooltip heading={tooltip.heading} text={tooltip.text} className="w-full">
+          {selectEl}
+        </HoverTooltip>
+      ) : selectEl}
     </div>
   );
+}
+
+export function getStatBarColor(value: number): string {
+  return value < 30 ? "bg-red-500" : value < 60 ? "bg-orange-500" : value < 90 ? "bg-amber-400" : value < 120 ? "bg-lime-500" : value < 150 ? "bg-emerald-500" : "bg-cyan-500";
 }
 
 export function StatBar({ label, value, max = 180, colorClass, labelClassName = "text-slate-600", compact = false }: {
   label: string; value: number; max?: number; colorClass?: string; labelClassName?: string; compact?: boolean;
 }): ReactElement {
-  const color = colorClass ?? (value < 30 ? "bg-red-500" : value < 60 ? "bg-orange-500" : value < 90 ? "bg-amber-400" : value < 120 ? "bg-lime-500" : value < 150 ? "bg-emerald-500" : "bg-cyan-500");
+  const color = colorClass ?? getStatBarColor(value);
   const pct = Math.min(100, Math.max(compact ? 3 : 2, Math.round((value / max) * 100)));
   return (
     <div className={compact ? "flex items-center gap-1.5 text-[11px] leading-none" : "flex items-center gap-2 text-xs"}>
@@ -379,7 +391,7 @@ export function FieldLockButton({
       </button>
     );
   }
-  const cls = `inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 font-semibold text-amber-800 ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"}`;
+  const cls = `inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 font-semibold text-amber-800 ${compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"}`;
   if (!onToggle) {
     return (
       <span className={cls} title={`${label} is locked from save imports`}>
@@ -541,7 +553,7 @@ export function HoverTooltip({
         <div
           role="tooltip"
           style={{ left: pos.left, top: pos.top }}
-          className={`pointer-events-none fixed z-50 w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 shadow-lg ${pos.below ? "" : "-translate-y-full"}`}
+          className={`pointer-events-none fixed z-[70] w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 shadow-lg ${pos.below ? "" : "-translate-y-full"}`}
         >
           {heading && <div className="mb-0.5 font-bold text-slate-900">{heading}</div>}
           <div>{trimmed}</div>

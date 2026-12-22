@@ -46,6 +46,8 @@ export interface DamageCalcWorkspaceProps {
   isActive?: boolean;
   levelCap?: number | null;
   initialTrainerId?: string | null; initialPartyIndex?: number;
+  playerRequest?: { locationId: string; nonce: number } | null;
+  onConsumePlayerRequest?: () => void;
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   trainerQueue?: CalcTrainerQueue | null; onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
   onClearTrainerQueue?: () => void; onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
@@ -511,7 +513,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
               <button
                 type="button"
                 onClick={() => set({ pokemonSlug: transformTarget, ability: bundle.pokemon[transformTarget]?.abilities[0] ?? state.ability })}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 transition hover:bg-indigo-100"
               >
                 Mega / Form
               </button>
@@ -520,7 +522,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
               <button
                 type="button"
                 onClick={() => set({ pokemonSlug: pokemon.species_slug, ability: bundle.pokemon[pokemon.species_slug]?.abilities[0] ?? state.ability })}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
               >
                 Base Form
               </button>
@@ -563,7 +565,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
               type="button"
               aria-pressed={isAbilityActive}
               onClick={() => set({ abilityOn: !isAbilityActive })}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition ${isAbilityActive ? THEME[side].chipActive : THEME[side].chipIdle}`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] transition ${isAbilityActive ? THEME[side].chipActive : THEME[side].chipIdle}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${isAbilityActive ? "bg-current" : "bg-slate-400"}`} aria-hidden="true" />
               Ability Active
@@ -574,7 +576,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
               type="button"
               aria-pressed={Boolean(state.useZ)}
               onClick={() => set({ useZ: !state.useZ })}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition ${state.useZ ? THEME[side].chipActive : THEME[side].chipIdle}`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] transition ${state.useZ ? THEME[side].chipActive : THEME[side].chipIdle}`}
             >
               <Zap className="h-3 w-3" aria-hidden="true" />
               Z-Move
@@ -646,7 +648,8 @@ const CalcSidePanel = memo(function CalcSidePanel({
 });
 
 export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
-  bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex, onOpenTab,
+  bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex,
+  playerRequest = null, onConsumePlayerRequest, onOpenTab,
   trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
@@ -796,6 +799,38 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     const t = next.trainerId ? bundle.trainers[next.trainerId] : undefined;
     if (t) patchField({ gameType: gameTypeOf(t) });
   }, [bundle.meta.id, run.id, initialTrainerId, initialPartyIndex]);
+
+  const lastHandledPlayerNonceRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!playerRequest || lastHandledPlayerNonceRef.current === playerRequest.nonce) return;
+    lastHandledPlayerNonceRef.current = playerRequest.nonce;
+    const { locationId } = playerRequest;
+    const rec = run.encounters[locationId];
+    const isAlive: boolean = isAliveCaughtEncounter(bundle, rec);
+    if (rec && isAlive) {
+      const draft = calcDrafts[locationId];
+      const nextState = draft && bundle.pokemon[draft.pokemonSlug] ? draft : buildCalcStateFromEncounter(bundle, rec);
+      setSelectedLocId(locationId);
+      setPlayerState(nextState);
+      setTeamTab("roster");
+      setRosterSearch("");
+      setSelectedMoveKey(null);
+      setMobileSide("player");
+      patchField({ playerCrits: [...NO_CRITS] });
+      scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState, saveHash: run.lastSave?.hash ?? null });
+    } else if (rec && rec.outcome === "caught" && rec.pokemonSlug && bundle.pokemon[rec.pokemonSlug]) {
+      const nextState = buildCalcStateFromEncounter(bundle, rec);
+      setSelectedLocId(null);
+      setPlayerState(nextState);
+      setCustomPlayerState(nextState);
+      setTeamTab("custom");
+      setSelectedMoveKey(null);
+      setMobileSide("player");
+      patchField({ playerCrits: [...NO_CRITS] });
+      scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState, saveHash: run.lastSave?.hash ?? null });
+    }
+    onConsumePlayerRequest?.();
+  }, [playerRequest]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
   const handlePlayerStateChange = (next: CalcPokemonState) => {

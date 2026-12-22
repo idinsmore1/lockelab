@@ -98,7 +98,7 @@ const NoteBadges = ({ notes }: { notes: string[] }): ReactElement => (
 const DesktopTimeCell = ({ timeRate }: { timeRate: TimeRate }): ReactElement =>
   !timeRate ? <span className="text-slate-300">—</span>
     : timeRate.boosted
-      ? <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 tabular-nums">{fmtRate(timeRate.rate)}</span>
+      ? <span className="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 tabular-nums">{fmtRate(timeRate.rate)}</span>
       : <span className="text-slate-700 tabular-nums">{fmtRate(timeRate.rate)}</span>;
 
 function TrainerTeamLinks({ party, bundle, onOpenTab }: { party: TrainerEntry["party"]; bundle: GameBundle; onOpenTab: OpenTabFn }): ReactElement {
@@ -130,7 +130,7 @@ function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCom
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2">
-        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${section.locationInfo.badgeClass}`}>{section.title}</span>
+        <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium ${section.locationInfo.badgeClass}`}>{section.title}</span>
         <span className="text-xs font-medium text-slate-500">{section.rows.length} species</span>
       </div>
       {!isDesktop ? (
@@ -144,8 +144,8 @@ function WildSectionCard({ section, bundle, locationId, dupesClauseActive, isCom
                   <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">{formatLvRange(row.minLevel, row.maxLevel)}</span>
                 </div>
                 {dupesClauseActive ? (
-                  dupe ? <span className="max-w-[44%] shrink-0 truncate rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Dupe ({dupeLabel || "caught"})</span>
-                    : <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">New</span>
+                  dupe ? <span className="max-w-[44%] shrink-0 truncate rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">Dupe ({dupeLabel || "caught"})</span>
+                    : <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">New</span>
                 ) : !section.hasTimeSplit ? <span className="shrink-0 text-xs font-semibold text-slate-700 tabular-nums">{fmtRate(row.baseRate)}</span> : null}
               </div>
               {section.hasTimeSplit ? (

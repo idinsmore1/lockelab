@@ -24,7 +24,7 @@ export interface RosterViewProps {
   onEvolvePokemon: (locationId: string, newPokemonSlug: string) => void;
   onEditPokemonSet: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
-  onOpenCalc: () => void;
+  onOpenCalc: (locationId: string) => void;
   onOpenSaveImport?: () => void;
   onQuickResyncSave?: () => void;
   linkedSaveFileName?: string | null;

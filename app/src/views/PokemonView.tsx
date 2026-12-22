@@ -160,7 +160,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onOpen
                   <span className="mr-1 text-xs font-medium text-slate-500">Forms:</span>
                   {formSlugs.map((formSlug) => (
                     <button key={formSlug} type="button" onClick={() => onOpenTab("pokemon", formSlug, bundle.pokemon[formSlug].display_name)}
-                      className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium transition ${formSlug === pokemonSlug ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"}`}>
+                      className={`cursor-pointer rounded-md border px-2.5 py-0.5 text-xs font-medium transition ${formSlug === pokemonSlug ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"}`}>
                       {bundle.pokemon[formSlug].form_name ?? bundle.pokemon[formSlug].display_name}
                     </button>
                   ))}

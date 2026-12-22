@@ -397,7 +397,7 @@ function BossesViewImpl({
                             }}
                             title={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
                             aria-label={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
-                            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition ${FOCUS_RING} ${
+                            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border transition ${FOCUS_RING} ${
                               isBeaten
                                 ? "border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                                 : "border-slate-300 bg-white text-transparent hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-600"
