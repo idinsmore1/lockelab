@@ -9,6 +9,8 @@ import {
   getMismatchedCalcLocationIds,
   loadCalcDrafts,
   parsePersistedCalcDrafts,
+  pruneStalePersistedDrafts,
+  reconcileCalcStateWithRun,
   resolveInitialCalcPlayer,
   saveCalcDrafts,
 } from "./calcDrafts";
@@ -219,5 +221,128 @@ describe("calcDrafts persistence & sync detection", () => {
     const gallade = evolveCalcPokemonState(platinumBundle, kirlia, "gallade");
     expect(gallade.label).toBe("Gallade");
     expect(gallade.ability).toBe("steadfast");
+  });
+
+  it("reconciles active calc state when an unmodified Pokémon updates via auto-sync", () => {
+    const r1 = makeEncounter({ locationId: "route-201", pokemonSlug: "starly", level: 12, moves: ["tackle", "growl"] });
+    const prevRun = makeRun({ "route-201": r1 });
+    const initial = buildCalcStateFromEncounter(platinumBundle, r1);
+
+    const r1Synced = { ...r1, level: 15, moves: ["quick-attack", "wing-attack"], heldItem: "oran-berry" };
+    const nextRun = makeRun({ "route-201": r1Synced });
+
+    const res = reconcileCalcStateWithRun({
+      bundle: platinumBundle,
+      prevRun,
+      nextRun,
+      calcDrafts: {},
+      selectedLocId: "route-201",
+      playerState: initial,
+      customPlayerState: null,
+    });
+
+    expect(res.changed).toBe(true);
+    expect(res.playerState.level).toBe(15);
+    expect(res.playerState.heldItem).toBe("oran-berry");
+    expect(res.playerState.moves.slice(0, 2)).toEqual(["quick-attack", "wing-attack"]);
+    expect(doesCalcStateDifferFromEncounter(platinumBundle, res.playerState, r1Synced)).toBe(false);
+  });
+
+  it("drops stale calc drafts for encounters that changed while preserving drafts for unchanged Pokémon", () => {
+    const r1 = makeEncounter({ locationId: "route-201", pokemonSlug: "starly", level: 12 });
+    const r2 = makeEncounter({ locationId: "route-202", pokemonSlug: "shinx", level: 13 });
+    const prevRun = makeRun({ "route-201": r1, "route-202": r2 });
+
+    const draft1 = { ...buildCalcStateFromEncounter(platinumBundle, r1), level: 20 };
+    const draft2 = { ...buildCalcStateFromEncounter(platinumBundle, r2), level: 22 };
+
+    // Auto-sync levels up starly to 16, leaves shinx untouched
+    const nextRun = makeRun({
+      "route-201": { ...r1, level: 16 },
+      "route-202": r2,
+    });
+
+    const res = reconcileCalcStateWithRun({
+      bundle: platinumBundle,
+      prevRun,
+      nextRun,
+      calcDrafts: { "route-201": draft1, "route-202": draft2 },
+      selectedLocId: "route-201",
+      playerState: draft1,
+      customPlayerState: null,
+    });
+
+    expect(res.changed).toBe(true);
+    expect(res.draftsChanged).toBe(true);
+    expect(res.drafts["route-201"]).toBeUndefined();
+    expect(res.drafts["route-202"]?.level).toBe(22);
+    expect(res.playerState.level).toBe(16);
+  });
+
+  it("switches away when the selected Pokémon dies or is released, and adopts first catch from empty run", () => {
+    const r1 = makeEncounter({ locationId: "route-201", pokemonSlug: "starly", level: 12 });
+    const r2 = makeEncounter({ locationId: "route-202", pokemonSlug: "shinx", level: 13 });
+    const prevRun = makeRun({ "route-201": r1, "route-202": r2 });
+    const deadNext = makeRun({ "route-201": { ...r1, status: "dead" }, "route-202": r2 });
+
+    const afterDeath = reconcileCalcStateWithRun({
+      bundle: platinumBundle,
+      prevRun,
+      nextRun: deadNext,
+      calcDrafts: {},
+      selectedLocId: "route-201",
+      playerState: buildCalcStateFromEncounter(platinumBundle, r1),
+      customPlayerState: null,
+    });
+
+    expect(afterDeath.changed).toBe(true);
+    expect(afterDeath.selectedLocId).toBe("route-202");
+    expect(afterDeath.playerState.pokemonSlug).toBe("shinx");
+    expect(afterDeath.resetPlayerCrits).toBe(true);
+
+    // Empty run receives first catch via auto-sync
+    const emptyRun = makeRun({});
+    const fallbackState = buildCalcStateFromPokemon(platinumBundle, "turtwig", 50);
+    const afterFirstCatch = reconcileCalcStateWithRun({
+      bundle: platinumBundle,
+      prevRun: emptyRun,
+      nextRun: makeRun({ "route-201": r1 }),
+      calcDrafts: {},
+      selectedLocId: null,
+      playerState: fallbackState,
+      customPlayerState: null,
+    });
+
+    expect(afterFirstCatch.changed).toBe(true);
+    expect(afterFirstCatch.selectedLocId).toBe("route-201");
+    expect(afterFirstCatch.playerState.pokemonSlug).toBe("starly");
+  });
+
+  it("prunes persisted drafts from an older saveHash while keeping selectedLocId", () => {
+    const rec = makeEncounter({ locationId: "route-201", pokemonSlug: "starly", level: 12 });
+    const draft = { ...buildCalcStateFromEncounter(platinumBundle, rec), level: 25 };
+    const persisted = { drafts: { "route-201": draft }, selectedLocId: "route-201", saveHash: "hash-old" };
+
+    const makeLastSave = (hash: string) => ({
+      hash,
+      fileName: "a.sav",
+      byteLength: 100,
+      acceptedAt: "2026-01-01T00:00:00.000Z",
+      generation: 4,
+      gameHint: "platinum",
+      gameHintLabel: "Gen 4 · Platinum",
+      trainerName: "Lucas",
+      trainerId: 12345,
+      badgeCount: 0,
+      pcBoxesComplete: true,
+    });
+    const sameHashRun = { ...makeRun({ "route-201": rec }), lastSave: makeLastSave("hash-old") };
+    expect(pruneStalePersistedDrafts(persisted, sameHashRun).drafts["route-201"]?.level).toBe(25);
+
+    const newHashRun = { ...makeRun({ "route-201": rec }), lastSave: { ...makeLastSave("hash-new"), acceptedAt: "2026-01-02T00:00:00.000Z" } };
+    const pruned = pruneStalePersistedDrafts(persisted, newHashRun);
+    expect(pruned.drafts).toEqual({});
+    expect(pruned.selectedLocId).toBe("route-201");
+    expect(pruned.saveHash).toBe("hash-new");
   });
 });

@@ -19,6 +19,7 @@ export interface PersistedCalcDrafts {
   drafts: Record<string, CalcPokemonState>;
   selectedLocId?: string | null;
   customPlayerState?: CalcPokemonState | null;
+  saveHash?: string | null;
 }
 
 const VALID_STATUSES = new Set<CalcStatus>(["", "brn", "par", "psn", "tox", "slp", "fbt"]);
@@ -94,7 +95,8 @@ export function parsePersistedCalcDrafts(raw: string | null): PersistedCalcDraft
     }
     const selectedLocId = parsed.selectedLocId === null || typeof parsed.selectedLocId === "string" ? parsed.selectedLocId : undefined;
     const customPlayerState = parsed.customPlayerState ? sanitizeCalcPokemonState(parsed.customPlayerState) : null;
-    return { drafts, selectedLocId, customPlayerState };
+    const saveHash = parsed.saveHash === null || typeof parsed.saveHash === "string" ? parsed.saveHash : undefined;
+    return { drafts, selectedLocId, customPlayerState, ...(saveHash !== undefined ? { saveHash } : {}) };
   } catch {
     return { drafts: {} };
   }
@@ -158,6 +160,142 @@ export function getMismatchedCalcLocationIds(
     }
   }
   return mismatched;
+}
+
+export function doesEncounterCalcDataDiffer(
+  bundle: GameBundle,
+  prevRec: EncounterRecord,
+  nextRec: EncounterRecord,
+): boolean {
+  const prev = buildCalcStateFromEncounter(bundle, prevRec);
+  const next = buildCalcStateFromEncounter(bundle, nextRec);
+  return prev.label !== next.label || doesCalcStateDifferFromEncounter(bundle, prev, nextRec);
+}
+
+/**
+ * Drops persisted calc drafts that were created against an older synced save hash,
+ * while preserving `selectedLocId` and `customPlayerState`.
+ */
+export function pruneStalePersistedDrafts(
+  persisted: PersistedCalcDrafts,
+  run: Pick<RunState, "lastSave">,
+): PersistedCalcDrafts {
+  const currentHash = run.lastSave?.hash ?? null;
+  if (!persisted.saveHash || !currentHash || persisted.saveHash === currentHash) {
+    return persisted;
+  }
+  return {
+    ...persisted,
+    drafts: {},
+    saveHash: currentHash,
+  };
+}
+
+export interface ReconcileCalcStateParams {
+  bundle: GameBundle;
+  prevRun: RunState;
+  nextRun: RunState;
+  calcDrafts: Record<string, CalcPokemonState>;
+  selectedLocId: string | null;
+  playerState: CalcPokemonState;
+  customPlayerState: CalcPokemonState | null;
+  defaultLevel?: number;
+}
+
+export interface ReconcileCalcStateResult {
+  changed: boolean;
+  draftsChanged: boolean;
+  drafts: Record<string, CalcPokemonState>;
+  selectedLocId: string | null;
+  playerState: CalcPokemonState;
+  resetPlayerCrits: boolean;
+}
+
+/**
+ * Reconciles active calculator state and per-Pokémon drafts when `run` updates
+ * (for example, via save auto-sync, manual save import, or tracker edits).
+ *
+ * - Drafts whose underlying encounter changed or is no longer alive are cleared.
+ * - Drafts whose underlying encounter is unchanged are preserved.
+ * - An unmodified selected Pokémon (or one whose stale draft was just cleared)
+ *   automatically refreshes to match the updated encounter.
+ */
+export function reconcileCalcStateWithRun({
+  bundle,
+  prevRun,
+  nextRun,
+  calcDrafts,
+  selectedLocId,
+  playerState,
+  customPlayerState,
+  defaultLevel = 50,
+}: ReconcileCalcStateParams): ReconcileCalcStateResult {
+  let draftsChanged = false;
+  const nextDrafts: Record<string, CalcPokemonState> = {};
+
+  for (const [locId, draft] of Object.entries(calcDrafts)) {
+    const nextRec = nextRun.encounters[locId];
+    if (!isAliveCaughtEncounter(bundle, nextRec)) {
+      draftsChanged = true;
+      continue;
+    }
+    const prevRec = prevRun.encounters[locId];
+    if (
+      !prevRec ||
+      !isAliveCaughtEncounter(bundle, prevRec) ||
+      doesEncounterCalcDataDiffer(bundle, prevRec, nextRec)
+    ) {
+      draftsChanged = true;
+      continue;
+    }
+    nextDrafts[locId] = draft;
+  }
+
+  let nextSelectedLocId = selectedLocId;
+  let nextPlayerState = playerState;
+  let playerChanged = false;
+  let resetPlayerCrits = false;
+
+  if (selectedLocId !== null) {
+    const nextRec = nextRun.encounters[selectedLocId];
+    if (!isAliveCaughtEncounter(bundle, nextRec)) {
+      const fallback = getDefaultCalcPlayer(bundle, nextRun, defaultLevel);
+      const fallbackDraft = fallback.locationId ? nextDrafts[fallback.locationId] : undefined;
+      nextSelectedLocId = fallback.locationId;
+      nextPlayerState =
+        fallbackDraft && bundle.pokemon[fallbackDraft.pokemonSlug] ? fallbackDraft : fallback.state;
+      playerChanged = true;
+      resetPlayerCrits = true;
+    } else if (!(selectedLocId in nextDrafts)) {
+      const expected = buildCalcStateFromEncounter(bundle, nextRec);
+      if (
+        playerState.label !== expected.label ||
+        doesCalcStateDifferFromEncounter(bundle, playerState, nextRec)
+      ) {
+        nextPlayerState = expected;
+        playerChanged = true;
+        if (playerState.pokemonSlug !== expected.pokemonSlug) {
+          resetPlayerCrits = true;
+        }
+      }
+    }
+  } else if (!customPlayerState && getAliveCaughtEncounters(bundle, nextRun).length > 0) {
+    const fallback = getDefaultCalcPlayer(bundle, nextRun, defaultLevel);
+    nextSelectedLocId = fallback.locationId;
+    nextPlayerState = fallback.state;
+    playerChanged = true;
+    resetPlayerCrits = true;
+  }
+
+  const changed = draftsChanged || playerChanged || nextSelectedLocId !== selectedLocId;
+  return {
+    changed,
+    draftsChanged,
+    drafts: draftsChanged ? nextDrafts : calcDrafts,
+    selectedLocId: nextSelectedLocId,
+    playerState: nextPlayerState,
+    resetPlayerCrits,
+  };
 }
 
 export function getAliveCaughtEncounters(bundle: GameBundle, run: RunState): EncounterRecord[] {

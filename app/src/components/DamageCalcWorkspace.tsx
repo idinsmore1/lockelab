@@ -26,6 +26,8 @@ import {
   getMismatchedCalcLocationIds,
   isAliveCaughtEncounter,
   loadCalcDrafts,
+  pruneStalePersistedDrafts,
+  reconcileCalcStateWithRun,
   resolveInitialCalcPlayer,
   saveCalcDrafts,
 } from "../state/calcDrafts";
@@ -53,7 +55,7 @@ type Side = "player" | "opponent";
 type SideKey = "playerSide" | "opponentSide";
 type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
 type FieldTab = "screens" | "hazards" | "more";
-type TeamPickerTab = "party" | "box" | "custom";
+type TeamPickerTab = "roster" | "custom";
 interface ComboboxOption { value: string; label: string; meta?: string; group?: string; searchText?: string; normLabel?: string; normSearch?: string }
 
 const EMPTY_COMBO_OPTIONS: ReadonlyArray<ComboboxOption> = [];
@@ -655,17 +657,15 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   const partyCaught = useMemo(() => aliveCaught.filter((e) => e.status === "party"), [aliveCaught]);
   const boxCaught = useMemo(() => aliveCaught.filter((e) => e.status !== "party"), [aliveCaught]);
   /* eslint-disable react-hooks/exhaustive-deps */
-  const initialPersisted = useMemo(() => loadCalcDrafts(run.id), []);
+  const initialPersisted = useMemo(() => pruneStalePersistedDrafts(loadCalcDrafts(run.id), run), []);
   const initialPlayer = useMemo(() => resolveInitialCalcPlayer(bundle, run, initialPersisted, levelCap ?? 50), []);
   const initialOpp = useMemo(() => resolveTrainer(bundle, dexIndex, run, initialTrainerId, initialPartyIndex), []);
   /* eslint-enable react-hooks/exhaustive-deps */
 
   const resolveTeamTab = (locId: string | null): TeamPickerTab => {
     if (!locId) return "custom";
-    const rec = run.encounters[locId];
-    if (rec?.status === "party") return "party";
-    if (rec) return "box";
-    return partyCaught.length > 0 ? "party" : boxCaught.length > 0 ? "box" : "custom";
+    if (run.encounters[locId]) return "roster";
+    return aliveCaught.length > 0 ? "roster" : "custom";
   };
 
   const [calcDrafts, setCalcDrafts] = useState<Record<string, CalcPokemonState>>(initialPersisted.drafts);
@@ -673,7 +673,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   const [playerState, setPlayerState] = useState(initialPlayer.state);
   const [selectedLocId, setSelectedLocId] = useState<string | null>(initialPlayer.locationId);
   const [teamTab, setTeamTab] = useState<TeamPickerTab>(() => resolveTeamTab(initialPlayer.locationId));
-  const [boxSearch, setBoxSearch] = useState("");
+  const [rosterSearch, setRosterSearch] = useState("");
   const [recentCustomSlugs, setRecentCustomSlugs] = useState<string[]>(() =>
     initialPlayer.locationId === null && initialPlayer.state.pokemonSlug ? [initialPlayer.state.pokemonSlug] : [],
   );
@@ -741,21 +741,54 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   const resetField = () => setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
 
   const loadedRunKeyRef = useRef(`${bundle.meta.id}:${run.id}`);
+  const prevRunRef = useRef(run);
   /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
     const nextKey = `${bundle.meta.id}:${run.id}`;
     if (loadedRunKeyRef.current === nextKey) return;
     flushPendingDraftSave();
     loadedRunKeyRef.current = nextKey;
-    const persisted = loadCalcDrafts(run.id);
+    prevRunRef.current = run;
+    const persisted = pruneStalePersistedDrafts(loadCalcDrafts(run.id), run);
     const resolved = resolveInitialCalcPlayer(bundle, run, persisted, levelCap ?? 50);
     setCalcDrafts(persisted.drafts);
     setCustomPlayerState(persisted.customPlayerState ?? null);
     setSelectedLocId(resolved.locationId);
     setPlayerState(resolved.state);
     setTeamTab(resolveTeamTab(resolved.locationId));
-    setBoxSearch("");
+    setRosterSearch("");
   }, [bundle.meta.id, run.id]);
+
+  // Keep active calc state and drafts in sync when the run updates (e.g. save auto-sync or tracker edits).
+  useEffect(() => {
+    const currentKey = `${bundle.meta.id}:${run.id}`;
+    if (loadedRunKeyRef.current !== currentKey || prevRunRef.current === run) return;
+    const prevRun = prevRunRef.current;
+    prevRunRef.current = run;
+    const reconciled = reconcileCalcStateWithRun({
+      bundle,
+      prevRun,
+      nextRun: run,
+      calcDrafts,
+      selectedLocId,
+      playerState,
+      customPlayerState,
+      defaultLevel: levelCap ?? 50,
+    });
+    if (!reconciled.changed) return;
+    if (reconciled.draftsChanged) setCalcDrafts(reconciled.drafts);
+    if (reconciled.selectedLocId !== selectedLocId) setSelectedLocId(reconciled.selectedLocId);
+    if (reconciled.playerState !== playerState) setPlayerState(reconciled.playerState);
+    if (reconciled.resetPlayerCrits) patchField({ playerCrits: [...NO_CRITS] });
+    if (reconciled.draftsChanged || reconciled.selectedLocId !== selectedLocId) {
+      scheduleDraftSave(run.id, {
+        drafts: reconciled.drafts,
+        selectedLocId: reconciled.selectedLocId,
+        customPlayerState,
+        saveHash: run.lastSave?.hash ?? null,
+      });
+    }
+  }, [bundle, run, levelCap]);
 
   useEffect(() => {
     const next = resolveTrainer(bundle, dexIndex, run, initialTrainerId, initialPartyIndex);
@@ -767,13 +800,14 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
 
   const handlePlayerStateChange = (next: CalcPokemonState) => {
     setPlayerState(next);
+    const saveHash = run.lastSave?.hash ?? null;
     if (selectedLocId) {
       const nextDrafts = { ...calcDrafts, [selectedLocId]: next };
       setCalcDrafts(nextDrafts);
-      scheduleDraftSave(run.id, { drafts: nextDrafts, selectedLocId, customPlayerState });
+      scheduleDraftSave(run.id, { drafts: nextDrafts, selectedLocId, customPlayerState, saveHash });
     } else {
       setCustomPlayerState(next);
-      scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: next });
+      scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: next, saveHash });
     }
   };
 
@@ -785,7 +819,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     setSelectedLocId(locationId);
     setPlayerState(nextState);
     patchField({ playerCrits: [...NO_CRITS] });
-    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState });
+    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState, saveHash: run.lastSave?.hash ?? null });
   };
 
   const handleSelectCustomSpecies = (slug: string) => {
@@ -796,7 +830,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     setCustomPlayerState(nextState);
     setRecentCustomSlugs((prev) => [slug, ...prev.filter((s) => s !== slug)].slice(0, 6));
     patchField({ playerCrits: [...NO_CRITS] });
-    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState });
+    scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState, saveHash: run.lastSave?.hash ?? null });
   };
 
   const handleResyncWithSave = () => {
@@ -941,26 +975,33 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     />
   );
 
-  const filteredBoxCaught = useMemo(() => {
-    if (!isActive) return EMPTY_ALIVE_CAUGHT;
-    const q = normFilter(boxSearch);
-    if (!q) return boxCaught;
-    const tokens = q.split(/\s+/).filter(Boolean);
-    return boxCaught.filter((rec) => {
-      const draft = calcDrafts[rec.locationId];
-      const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
-      const sp = slug ? bundle.pokemon[slug] : undefined;
-      if (!sp) return false;
-      const hay = normFilter(`${rec.nickname} ${sp.display_name} ${sp.name} ${slug} ${sp.types.join(" ")}`);
-      return tokens.every((t) => hay.includes(t));
-    });
-  }, [isActive, boxCaught, boxSearch, calcDrafts, bundle.pokemon]);
+  const hasRosterFilter = normFilter(rosterSearch).length > 0;
+  const filterRoster = useCallback(
+    (list: typeof aliveCaught) => {
+      const q = normFilter(rosterSearch);
+      if (!q) return list;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      return list.filter((rec) => {
+        const draft = calcDrafts[rec.locationId];
+        const slug = draft?.pokemonSlug && bundle.pokemon[draft.pokemonSlug] ? draft.pokemonSlug : rec.pokemonSlug;
+        const sp = slug ? bundle.pokemon[slug] : undefined;
+        if (!sp) return false;
+        const hay = normFilter(`${rec.nickname} ${sp.display_name} ${sp.name} ${slug} ${sp.types.join(" ")}`);
+        return tokens.every((t) => hay.includes(t));
+      });
+    },
+    [rosterSearch, calcDrafts, bundle.pokemon],
+  );
+  const filteredPartyCaught = useMemo(
+    () => (isActive ? filterRoster(partyCaught) : EMPTY_ALIVE_CAUGHT),
+    [isActive, filterRoster, partyCaught],
+  );
+  const filteredBoxCaught = useMemo(
+    () => (isActive ? filterRoster(boxCaught) : EMPTY_ALIVE_CAUGHT),
+    [isActive, filterRoster, boxCaught],
+  );
 
-  const selectedOriginTab: TeamPickerTab = selectedLocId === null
-    ? "custom"
-    : run.encounters[selectedLocId]?.status === "party"
-      ? "party"
-      : "box";
+  const selectedOriginTab: TeamPickerTab = selectedLocId === null ? "custom" : "roster";
 
   const renderTeamSlotCard = (rec: (typeof aliveCaught)[number]) => {
     const draft = calcDrafts[rec.locationId];
@@ -1065,8 +1106,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
 
             <div role="tablist" aria-label="Team source" className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5">
               {([
-                { id: "party" as const, label: `Party (${partyCaught.length})` },
-                { id: "box" as const, label: `Box (${boxCaught.length})` },
+                { id: "roster" as const, label: `Team & Box (${aliveCaught.length})` },
                 { id: "custom" as const, label: "Custom" },
               ]).map(({ id, label }) => {
                 const active = teamTab === id;
@@ -1098,56 +1138,78 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
             </div>
           </div>
 
-          {teamTab === "party" && (
-            partyCaught.length > 0 ? (
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                {partyCaught.map(renderTeamSlotCard)}
-              </div>
-            ) : (
-              <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                No Pokémon in your active party yet — switch to Box or Custom above.
-              </p>
-            )
-          )}
-
-          {teamTab === "box" && (
-            boxCaught.length > 0 ? (
+          {teamTab === "roster" && (
+            aliveCaught.length > 0 ? (
               <div className="space-y-2">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                  <input
-                    type="text"
-                    value={boxSearch}
-                    onChange={(e) => setBoxSearch(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === "Escape" && boxSearch) setBoxSearch(""); }}
-                    placeholder="Filter box by nickname, species, or type..."
-                    aria-label="Filter boxed Pokémon"
-                    className="w-full rounded-md border border-slate-300 bg-white py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
-                  />
-                  {boxSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setBoxSearch("")}
-                      aria-label="Clear box filter"
-                      className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
-                    >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-                {filteredBoxCaught.length > 0 ? (
-                  <div className="grid max-h-[200px] grid-cols-2 gap-1.5 overflow-y-auto py-0.5 pr-1 sm:grid-cols-3 sm-visible-scrollbar">
-                    {filteredBoxCaught.map(renderTeamSlotCard)}
+                {(boxCaught.length > 0 || aliveCaught.length > 6) && (
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                      type="text"
+                      value={rosterSearch}
+                      onChange={(e) => setRosterSearch(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Escape" && rosterSearch) setRosterSearch(""); }}
+                      placeholder="Filter team & box by nickname, species, or type..."
+                      aria-label="Filter team and box Pokémon"
+                      className="w-full rounded-md border border-slate-300 bg-white py-1 pr-6 pl-7 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                    />
+                    {rosterSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setRosterSearch("")}
+                        aria-label="Clear team and box filter"
+                        className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+                {filteredPartyCaught.length > 0 || filteredBoxCaught.length > 0 ? (
+                  <div
+                    data-testid="calc-roster-scroll"
+                    className="max-h-[220px] sm:max-h-[240px] overflow-y-auto py-0.5 pr-1 sm-visible-scrollbar space-y-2.5"
+                  >
+                    {filteredPartyCaught.length > 0 && (
+                      <div role="group" aria-label="Party" className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Party</span>
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 tabular-nums">
+                            {filteredPartyCaught.length}{hasRosterFilter ? ` / ${partyCaught.length}` : ""}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                          {filteredPartyCaught.map(renderTeamSlotCard)}
+                        </div>
+                      </div>
+                    )}
+                    {filteredBoxCaught.length > 0 && (
+                      <div
+                        role="group"
+                        aria-label="Box"
+                        className={`space-y-1.5 ${filteredPartyCaught.length > 0 ? "border-t border-slate-200/80 pt-2" : ""}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Box</span>
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 tabular-nums">
+                            {filteredBoxCaught.length}{hasRosterFilter ? ` / ${boxCaught.length}` : ""}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                          {filteredBoxCaught.map(renderTeamSlotCard)}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                    No boxed Pokémon match &ldquo;{boxSearch}&rdquo;.
+                    No Pokémon in your team or box match &ldquo;{rosterSearch}&rdquo;.
                   </p>
                 )}
               </div>
             ) : (
               <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                No boxed Pokémon in this run yet — switch to Party or Custom above.
+                No caught Pokémon in this run yet — switch to Custom above.
               </p>
             )
           )}

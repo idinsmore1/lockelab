@@ -917,7 +917,7 @@ export function WorkspaceShell({
       case "new":
         return omnisearchIndex ? <NewTabView key={activeTab.id} gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={handleNewTabSelect} /> : <ViewLoadingFallback />;
       case "pokemon":
-        return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onEditPokemonSet={openPokemonSetModal} />;
+        return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onEditPokemonSet={openPokemonSetModal} />;
       case "location":
         return <LocationView bundle={bundle} dexIndex={dexIndex} run={activeRun} locationId={activeTab.slug} onOpenTab={openTab} onOpenEncounterModal={openEncounterModal} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForRoute={handleOpenCalcForRoute} />;
       case "trainer":

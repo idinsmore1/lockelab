@@ -57,7 +57,7 @@ import {
 } from "../data/save/editorHelpers";
 import { belongsInPocket, isMail } from "../data/save/itemRules";
 import { computeSha256Hex } from "../data/save/hash";
-import type { AcceptedSaveRecord } from "../data/save/lifecycle";
+import { saveLifecycleStore, type AcceptedSaveRecord } from "../data/save/lifecycle";
 import { NATURE_INDEX_TO_SLUG, savedPokemonLevel } from "../data/save/tables/text";
 import {
   ABILITY_ID_TO_SLUG,
@@ -781,20 +781,38 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
     return byId;
   }, [bundle.pokemon]);
 
-  const resetDraftEdits = useCallback((snap: SaveEditorSnapshot) => {
-    setPokemonEdits({});
-    const initialBag: Record<string, Record<number, number>> = {};
-    for (const p of snap.bag.pockets) {
-      initialBag[p.id] = {};
-      for (const it of p.items) initialBag[p.id][it.itemId] = it.count;
-    }
-    setBagCounts(initialBag);
-    setTrainerEdit({});
-    setActivePocketId(snap.bag.pockets[0]?.id ?? "");
-    setGraveBoxIndex(detectGraveBoxIndex(snap.parsed) ?? -1);
-    setSelectedSlotKey(snap.pokemon[0]?.slotKey ?? null);
-    setRosterFilter(snap.parsed.party.length > 0 ? "party" : "boxes");
-  }, []);
+  const resetDraftEdits = useCallback(
+    (snap: SaveEditorSnapshot, options: { preserveSelection?: boolean } = {}) => {
+      setPokemonEdits({});
+      const initialBag: Record<string, Record<number, number>> = {};
+      for (const p of snap.bag.pockets) {
+        initialBag[p.id] = {};
+        for (const it of p.items) initialBag[p.id][it.itemId] = it.count;
+      }
+      setBagCounts(initialBag);
+      setTrainerEdit({});
+      setActivePocketId((prev) =>
+        options.preserveSelection && snap.bag.pockets.some((p) => p.id === prev)
+          ? prev
+          : (snap.bag.pockets[0]?.id ?? ""),
+      );
+      setGraveBoxIndex(detectGraveBoxIndex(snap.parsed) ?? -1);
+      setSelectedSlotKey((prev) =>
+        options.preserveSelection && prev && snap.pokemon.some((m) => m.slotKey === prev)
+          ? prev
+          : (snap.pokemon[0]?.slotKey ?? null),
+      );
+      setRosterFilter((prev) => {
+        if (options.preserveSelection) {
+          if (prev === "party" && snap.parsed.party.length > 0) return prev;
+          if (prev === "boxes" && snap.parsed.boxes.length > 0) return prev;
+          if (prev === "grave") return prev;
+        }
+        return snap.parsed.party.length > 0 ? "party" : "boxes";
+      });
+    },
+    [],
+  );
 
   const loadAcceptedSaveRecord = useCallback(
     async (
@@ -825,12 +843,13 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           revision: record.revision,
           sha256: record.sha256,
         };
+        const sameRunRefresh = loadedMetaRef.current?.runId === targetRunId;
         loadedMetaRef.current = nextLoadedMeta;
         setSnapshot(snap);
         setLoadedMeta(nextLoadedMeta);
         setPendingIncomingSave(null);
         setExportPreview(null);
-        resetDraftEdits(snap);
+        resetDraftEdits(snap, { preserveSelection: sameRunRefresh });
         if (notice) setStatusNotice(notice);
       } catch (err: unknown) {
         if (isStale()) return;
@@ -952,12 +971,13 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           revision: (finalAccepted?.revision ?? 0) + 1,
           sha256,
         };
+        const sameRunRefresh = loadedMetaRef.current?.runId === targetRunId;
         loadedMetaRef.current = nextLoadedMeta;
         setSnapshot(snap);
         setLoadedMeta(nextLoadedMeta);
         setPendingIncomingSave(null);
         setExportPreview(null);
-        resetDraftEdits(snap);
+        resetDraftEdits(snap, { preserveSelection: sameRunRefresh });
         onCommitEditorSaveRef.current({
           mode: "open-file",
           fileName: file.name,
@@ -1110,7 +1130,9 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       (file) => {
         if (!isReadCancelled() && file) {
           void loadPickedSaveFile(file, { kind: "keep" }, {
-            getExpectedHash: () => latestRunRef.current.lastSave?.hash,
+            getExpectedHash: () =>
+              saveLifecycleStore.getAcceptedSummary(targetRunId)?.sha256 ??
+              latestRunRef.current.lastSave?.hash,
             cancelled: isReadCancelled,
           });
         }

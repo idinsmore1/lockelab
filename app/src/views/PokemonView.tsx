@@ -1,21 +1,23 @@
 import { memo, useEffect, useMemo, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { EvolutionTree } from "../components/EvolutionTree";
-import { PokemonSprite } from "../components/PokemonSprite";
+import { PokemonBoxIcon, PokemonSprite } from "../components/PokemonSprite";
 import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
-import { Card, HoverTooltip, NotFoundCard, StatBar } from "../components/ui";
+import { Card, FOCUS_RING, HoverTooltip, NotFoundCard, StatBar, StatusPill, type StatusPillTone } from "../components/ui";
 import { formatGrowthRate, formatMethodName, formatStatName, type DerivedDexIndex } from "../data/dex";
 import { buildEvolutionTree } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import { STAT_KEYS, STAT_LABELS } from "../data/stats";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { getLocationDisplayName } from "../state/runQueries";
 import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry } from "../types/bundle";
-import type { EncounterRecord, RunState, TabKind } from "../types/run";
+import type { EncounterRecord, PokemonStatus, RunState, TabKind } from "../types/run";
 
 export interface PokemonViewProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; pokemonSlug: string;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
+  onOpenInRoster?: (locationId: string) => void;
   onEditPokemonSet?: (locationId: string) => void;
 }
 
@@ -29,7 +31,13 @@ const MOVE_TAB_DEFS: Array<{ key: MoveTabKey; label: string; methodLabel: string
   { key: "tutor", label: "Tutor", methodLabel: "Move Tutor" },
   { key: "egg", label: "Egg", methodLabel: "Egg Move" },
 ];
-const STATUS_PRIORITY: Record<EncounterRecord["status"], number> = { party: 0, box: 1, dead: 2, released: 3 };
+const STATUS_PRIORITY: Record<PokemonStatus, number> = { party: 0, box: 1, dead: 2, released: 3 };
+const STATUS_META: Record<PokemonStatus, { label: string; tone: StatusPillTone }> = {
+  party: { label: "Party", tone: "indigo" },
+  box: { label: "Box", tone: "emerald" },
+  dead: { label: "Dead", tone: "rose" },
+  released: { label: "Released", tone: "amber" },
+};
 const MOBILE_MOVE_ROW_CV_STYLE: CSSProperties = {
   contentVisibility: "auto",
   containIntrinsicSize: "auto 60px",
@@ -37,12 +45,18 @@ const MOBILE_MOVE_ROW_CV_STYLE: CSSProperties = {
 const toTitle = (slug: string): string => titleCaseSlug(slug, /[-_\s]+/);
 const pad3 = (n: number): string => String(n).padStart(3, "0");
 
-function findRunEncounterForFamily(dexIndex: DerivedDexIndex, run: RunState, slug: string): EncounterRecord | null {
-  const caught = Object.values(run.encounters).filter((r): r is EncounterRecord & { pokemonSlug: string } => r.outcome === "caught" && Boolean(r.pokemonSlug));
-  const byPri = (a: EncounterRecord, b: EncounterRecord) => STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
+type CaughtEncounter = EncounterRecord & { pokemonSlug: string };
+
+function findRunEncountersForFamily(dexIndex: DerivedDexIndex, run: RunState, slug: string): CaughtEncounter[] {
   const root = dexIndex.familyRootByPokemon[slug] ?? slug;
-  return caught.filter((r) => r.pokemonSlug === slug).sort(byPri)[0]
-    ?? caught.filter((r) => (dexIndex.familyRootByPokemon[r.pokemonSlug] ?? r.pokemonSlug) === root).sort(byPri)[0] ?? null;
+  return Object.values(run.encounters)
+    .filter((r): r is CaughtEncounter => r.outcome === "caught" && Boolean(r.pokemonSlug))
+    .filter((r) => r.pokemonSlug === slug || (dexIndex.familyRootByPokemon[r.pokemonSlug] ?? r.pokemonSlug) === root)
+    .sort((a, b) => {
+      const aExact = a.pokemonSlug === slug ? 0 : 1;
+      const bExact = b.pokemonSlug === slug ? 0 : 1;
+      return aExact - bExact || STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
+    });
 }
 
 function buildMoveRows(pokemon: PokemonEntry, tab: MoveTabKey, moves: Record<string, MoveEntry>): DisplayMoveRow[] {
@@ -65,7 +79,7 @@ function MetaGrid({ items, colsClass, valueClass }: { items: Array<{ label: stri
   return <div className={`grid ${colsClass}`}>{items.map((d) => <div key={d.label}><div className="text-xs text-slate-500">{d.label}</div><div className={`mt-0.5 font-semibold text-slate-900 ${valueClass} ${d.tabular ? "tabular-nums" : ""}`}>{d.value}</div></div>)}</div>;
 }
 
-function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEditPokemonSet }: PokemonViewProps): ReactElement {
+function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onOpenInRoster, onEditPokemonSet }: PokemonViewProps): ReactElement {
   const isCompact = useIsCompact();
   const isDesktop = useMediaQuery("(min-width: 640px)");
   const pokemon = bundle.pokemon[pokemonSlug];
@@ -85,7 +99,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
 
   const evolutionTree = useMemo(() => (pokemon ? buildEvolutionTree(bundle, dexIndex, pokemonSlug) : null), [bundle, dexIndex, pokemon, pokemonSlug]);
   const locations = dexIndex.pokemonObtainableLocations[pokemonSlug] ?? [];
-  const runEncounter = useMemo(() => findRunEncounterForFamily(dexIndex, run, pokemonSlug), [dexIndex, run, pokemonSlug]);
+  const runEncounters = useMemo(() => findRunEncountersForFamily(dexIndex, run, pokemonSlug), [dexIndex, run, pokemonSlug]);
 
   if (!pokemon) return <NotFoundCard entityLabel="Pokémon" slug={pokemonSlug} gameName={bundle.meta.name} />;
 
@@ -156,13 +170,66 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onEdit
           </div>
           {evolutionTree && <div className="w-full max-w-full sm:w-fit"><EvolutionTree meta={bundle.meta} root={evolutionTree} onOpenTab={onOpenTab} /></div>}
         </div>
-        {runEncounter && runEncounter.pokemonSlug && (
-          <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2 lg:hidden">
-            <div className="min-w-0 text-xs">
-              <span className="font-semibold text-slate-900">In your run: {runEncounter.nickname.trim() || bundle.pokemon[runEncounter.pokemonSlug]?.display_name || runEncounter.pokemonSlug}</span>
-              <span className="text-slate-600">{runEncounter.level !== null ? ` · Lv. ${runEncounter.level}` : ""} · {runEncounter.status === "party" ? "Party" : runEncounter.status === "box" ? "Box" : runEncounter.status === "released" ? "Released" : "Dead"}</span>
+        {runEncounters.length > 0 && (
+          <div className="mt-3.5 rounded-lg border border-indigo-200/70 bg-indigo-50/50 px-3 py-2.5">
+            <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-indigo-700 uppercase">
+              In your run{runEncounters.length > 1 ? ` (${runEncounters.length})` : ""}
             </div>
-            {onEditPokemonSet && <button type="button" onClick={() => onEditPokemonSet(runEncounter.locationId)} className="shrink-0 cursor-pointer rounded-md border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50">Edit set</button>}
+            <div className="divide-y divide-indigo-200/60">
+              {runEncounters.map((enc) => {
+                const encPokemon = bundle.pokemon[enc.pokemonSlug];
+                const speciesName = encPokemon?.display_name ?? toTitle(enc.pokemonSlug);
+                const trimmedNickname = enc.nickname.trim();
+                const primaryLabel = trimmedNickname || speciesName;
+                const statusMeta = STATUS_META[enc.status];
+                const locationName = getLocationDisplayName(bundle, run, enc.locationId);
+                return (
+                  <div
+                    key={enc.locationId}
+                    className="flex flex-col gap-2 py-2 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {encPokemon && <PokemonBoxIcon pokemon={encPokemon} className="h-8 w-9 shrink-0" />}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+                          <span className="truncate font-semibold text-slate-900">{primaryLabel}</span>
+                          {trimmedNickname && <span className="truncate text-slate-500">({speciesName})</span>}
+                          <StatusPill tone={statusMeta.tone} size="xs">{statusMeta.label}</StatusPill>
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
+                          {enc.level !== null && <span className="tabular-nums">Lv. {enc.level}</span>}
+                          {enc.level !== null && <span aria-hidden="true">·</span>}
+                          <span className="truncate">{locationName}</span>
+                        </div>
+                      </div>
+                    </div>
+                    {(onEditPokemonSet || onOpenInRoster) && (
+                      <div className="flex shrink-0 items-center gap-1.5 sm:pl-2">
+                        {onEditPokemonSet && (
+                          <button
+                            type="button"
+                            onClick={() => onEditPokemonSet(enc.locationId)}
+                            className={`cursor-pointer rounded-md border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50 sm:py-1 ${FOCUS_RING}`}
+                          >
+                            Edit set
+                          </button>
+                        )}
+                        {onOpenInRoster && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenInRoster(enc.locationId)}
+                            className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-indigo-600 bg-indigo-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-indigo-700 sm:py-1 ${FOCUS_RING}`}
+                          >
+                            View in Roster
+                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </Card>

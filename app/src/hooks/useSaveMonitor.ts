@@ -332,6 +332,17 @@ export function useSaveMonitor({
 
       // Manual Check Now on an unchanged file with no conflicts and no tracker differences.
       if (candidate.isSameAcceptedFile && !evaluation.hasTrackerChanges) {
+        if (!lifecycleStore.getAcceptedSave(candidate.runId)) {
+          latestRef.current.onCommitAutoSync({
+            updatedRun: null,
+            summaryLabel: null,
+            fileName: candidate.fileName,
+            bytes: candidate.bytes,
+            sha256: candidate.sha256,
+            parsed: candidate.parsed,
+            handle: candidate.handle,
+          });
+        }
         setPendingCandidate(null);
         setErrorMessage(null);
         latestRef.current.onNotify?.("info", `"${candidate.fileName}" is already up to date.`);
