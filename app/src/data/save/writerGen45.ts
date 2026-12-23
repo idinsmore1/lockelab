@@ -52,6 +52,7 @@ import type {
 } from "./editorTypes";
 import { detectGen4Layout } from "./gen4";
 import { detectGen5Variant, GEN5_LAYOUTS, GEN5_MISC_BLOCK_INDEX, gen5ChecksumTableCrcOffset } from "./gen5";
+import { isRenegadePlatinumGame } from "./tables/renegadePlatinum";
 import { decodeGen4String, decodeGen5String, levelFromExp } from "./tables/text";
 import { hasFusedPokemon, renameEncryptedTrainer, type RenameOt } from "./trainerRename";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -107,7 +108,7 @@ function getGen4PocketDefs(variant: "dp" | "platinum" | "hgss"): readonly Pocket
   return variant === "hgss" ? GEN4_HGSS_POCKETS : GEN4_DP_PT_POCKETS;
 }
 
-function getGen4StackRuleVariant(variant: "dp" | "platinum" | "hgss"): BagStackRuleVariant {
+function getGen4StackRuleVariant(variant: "dp" | "platinum" | "renegade-platinum" | "hgss"): BagStackRuleVariant {
   return variant === "hgss" ? "gen4-hgss" : "gen4-dp-pt";
 }
 
@@ -243,8 +244,10 @@ function readBagPockets(
   defs: readonly PocketDef[],
   gen: 4 | 5,
   stackVariant: BagStackRuleVariant,
+  gameHint?: string,
+  activeGameId?: string,
 ): SaveBagPocket[] {
-  const slugMap = getItemIdToSlugMap(gen);
+  const slugMap = getItemIdToSlugMap(gen, gameHint, activeGameId);
   return defs.map((def) => {
     const pocketRead = readRawGen45PocketSlots(view, baseOffset + def.relOffset, def.capacity);
     const rule = getBagPocketStackRule(stackVariant, def.id);
@@ -270,7 +273,7 @@ function applyBagEditsToPockets(
   view: DataView,
   baseOffset: number,
   defs: readonly PocketDef[],
-  game: "dp" | "platinum" | "hgss" | "unova",
+  game: "dp" | "platinum" | "renegade-platinum" | "hgss" | "unova",
   edits: readonly BagItemSaveEdit[],
 ): boolean {
   const stackVariant = game === "unova" ? "gen5" : getGen4StackRuleVariant(game);
@@ -918,6 +921,7 @@ function applyPokemonEdits(
 export function inspectGen45Save(
   payload: Uint8Array,
   parsed: ParsedSaveFile,
+  ctx?: SaveWriteContext,
 ): Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer"> {
   if (parsed.generation === 4) {
     const detected = detectGen4Layout(payload);
@@ -947,7 +951,15 @@ export function inspectGen45Save(
     const pocketDefs = getGen4PocketDefs(layout.variant);
     const bag: SaveBagSnapshot = {
       supported: true,
-      pockets: readBagPockets(view, bagBase, pocketDefs, 4, getGen4StackRuleVariant(layout.variant)),
+      pockets: readBagPockets(
+        view,
+        bagBase,
+        pocketDefs,
+        4,
+        getGen4StackRuleVariant(layout.variant),
+        parsed.gameHint,
+        ctx?.activeGameId,
+      ),
     };
 
     // Trainer
@@ -1100,13 +1112,17 @@ export function patchGen45Save(
     let storageTouched = false;
     const touchedBoxes = new Set<number>();
 
+    const effectiveItemGame: "dp" | "platinum" | "renegade-platinum" | "hgss" =
+      layout.variant === "platinum" && isRenegadePlatinumGame(ctx?.activeGameId)
+        ? "renegade-platinum"
+        : layout.variant;
     if (rename || patch.pokemonEdits) {
       const res = applyPokemonEdits(
         out,
         view,
         {
           gen: 4,
-          itemGame: layout.variant,
+          itemGame: effectiveItemGame,
           partyCountOffset: generalOffset + layout.partyCountOffset,
           partyDataOffset: generalOffset + layout.partyDataOffset,
           partyMonSize: 236,
@@ -1129,7 +1145,7 @@ export function patchGen45Save(
     if (patch.bagEdits && patch.bagEdits.length > 0) {
       const bagBase = generalOffset + getGen4BagBase(layout.variant);
       const pocketDefs = getGen4PocketDefs(layout.variant);
-      if (applyBagEditsToPockets(view, bagBase, pocketDefs, layout.variant, patch.bagEdits)) {
+      if (applyBagEditsToPockets(view, bagBase, pocketDefs, effectiveItemGame, patch.bagEdits)) {
         generalTouched = true;
       }
     }

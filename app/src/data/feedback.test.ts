@@ -76,8 +76,8 @@ describe("buildFeedbackIssueUrl", () => {
 
     expect(url.startsWith(`${GITHUB_ISSUES_NEW_URL}?`)).toBe(true);
     const parsed = new URL(url);
-    expect(parsed.searchParams.get("labels")).toBe("beta-feedback");
-    expect(parsed.searchParams.get("title")).toBe("[Beta] Blissey: ");
+    expect(parsed.searchParams.get("labels")).toBe("feedback");
+    expect(parsed.searchParams.get("title")).toBe("Blissey: ");
 
     const body = parsed.searchParams.get("body") ?? "";
     expect(body).toContain("Pokémon Platinum (`platinum`)");
@@ -101,7 +101,7 @@ describe("buildFeedbackIssueUrl", () => {
     });
 
     const parsed = new URL(url);
-    expect(parsed.searchParams.get("title")).toBe("[Beta] Damage Calc: ");
+    expect(parsed.searchParams.get("title")).toBe("Damage Calc: ");
     expect(parsed.searchParams.get("body")).toContain("**Mode**: Damage Calculator");
   });
 
@@ -129,7 +129,7 @@ describe("buildFeedbackIssueUrl", () => {
       "https://docs.google.com/forms/d/e/EXAMPLE_FORM/viewform",
     );
     expect(parsed.searchParams.get("usp")).toBe("pp_url");
-    expect(parsed.searchParams.get("entry.111111")).toBe("[Beta] Pokémon Platinum: ");
+    expect(parsed.searchParams.get("entry.111111")).toBe("Pokémon Platinum: ");
     expect(parsed.searchParams.get("entry.222222")).toContain("Game: Pokémon Platinum (platinum)");
     expect(parsed.searchParams.get("entry.222222")).toContain("3/8 badges · 6 in party · 12 caught");
 

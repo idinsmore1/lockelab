@@ -87,6 +87,25 @@ export function countSetBits(value: number): number {
   return count;
 }
 
+/**
+ * Maps GSC/HGSS Kanto badge RAM bits (traditional Kanto order: Boulder, Cascade, Thunder, Rainbow,
+ * Soul, Marsh, Volcano, Earth) to the `badge_number` (9–16) used in `gold`/`silver`/`crystal`/
+ * `heartgold`/`soulsilver` `bosses.toml`.
+ */
+export const KANTO_BADGE_BIT_TO_NUMBER: readonly number[] = [14, 11, 9, 12, 13, 10, 15, 16];
+
+export function extractSetBadgeNumbers(
+  mask: number,
+  count = 8,
+  bitToBadgeNumber?: readonly number[],
+): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    if (((mask >>> i) & 1) === 1) out.push(bitToBadgeNumber ? bitToBadgeNumber[i] : i + 1);
+  }
+  return out;
+}
+
 export const clampLevel = (raw: number | null): number | null => (raw !== null && raw >= 1 && raw <= 100 ? raw : null);
 export const parsePlaytimeHms = (
   hours: number,

@@ -1,6 +1,6 @@
 import {
   clampLevel,
-  countSetBits,
+  extractSetBadgeNumbers,
   hashOtBytes,
   isNonBlankRange,
   parsePlaytimeHms,
@@ -151,6 +151,7 @@ export function parseGen1Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     playtimeSeconds = parsePlaytimeHms(hours, minutes, seconds);
   }
 
+  const badgeNumbers = extractSetBadgeNumbers(bytes[layout.badgesOffset]);
   return {
     generation: 1, gameHint: isYellow ? "yellow" : "red",
     gameHintLabel: isYellow ? "Gen 1 · Yellow" : "Gen 1 · Red / Blue",
@@ -158,7 +159,8 @@ export function parseGen1Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     trainerName: decodeGen12String(bytes.subarray(layout.otOffset, layout.otOffset + layout.stringLen)),
     trainerId: view.getUint16(layout.tidOffset, false),
     secretId: null,
-    badgeCount: countSetBits(bytes[layout.badgesOffset]),
+    badgeCount: badgeNumbers.length,
+    badgeNumbers,
     saveCounter: null,
     playtimeSeconds,
     pcBoxesComplete,

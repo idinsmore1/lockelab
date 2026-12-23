@@ -284,7 +284,11 @@ export function NewRunModal({
       maxWidthClass="max-w-3xl"
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"
-      subtitle="Choose a game to start a local run."
+      subtitle={
+        canClose
+          ? "Choose a game to start a local run."
+          : "Track encounters & bosses, search game-accurate Pokédex data, run damage calcs, or link your emulator .sav right after starting."
+      }
       bodyClassName="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       footerClassName="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:px-6 sm:py-4"
       afterPanel={

@@ -36,7 +36,7 @@ import {
   buildDefaultEndedRunTeam,
   buildDefaultHallOfFameTeam,
   DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS,
-  serializeRunSummaryExport,
+  serializeRunExport,
   type RunSummaryExportOptions,
 } from "../data/winningRunExport";
 import { useIsCompact } from "../state/settingsStore";
@@ -73,12 +73,6 @@ interface NormalizedSummaryMember {
   moves?: string[];
 }
 
-const EXPORT_FLAGS: ReadonlyArray<{ key: keyof RunSummaryExportOptions; label: string }> = [
-  { key: "includeBuilds", label: "Full builds" },
-  { key: "includeBosses", label: "Boss-by-boss teams" },
-  { key: "includeDeaths", label: "Graveyard log" },
-  { key: "stripNicknames", label: "Strip nicknames" },
-];
 const BTN = `inline-flex cursor-pointer items-center gap-1.5 rounded-lg text-xs font-semibold transition ${FOCUS_RING}`;
 const BTN_OUTLINE = `${BTN} border border-slate-200 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50`;
 const BTN_PRIMARY = `${BTN} bg-indigo-600 px-3.5 py-2 text-white shadow-xs hover:bg-indigo-700`;
@@ -109,32 +103,33 @@ function formatPlaytimeLabel(seconds: number | null | undefined): string | null 
 }
 
 const RunSummaryExportCard = memo(function RunSummaryExportCard({
-  bundle,
-  dexIndex,
   run,
   exportOptions,
   onChangeExportOptions,
   onExportWinningRun,
 }: {
-  bundle: GameBundle;
-  dexIndex: DerivedDexIndex;
   run: RunState;
   exportOptions: RunSummaryExportOptions;
   onChangeExportOptions: (updater: (prev: RunSummaryExportOptions) => RunSummaryExportOptions) => void;
   onExportWinningRun: (options: RunSummaryExportOptions) => void;
 }): ReactElement {
   const [showJsonPreview, setShowJsonPreview] = useState(false);
-  const [copiedJson, setCopiedJson] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const serializedJson = useMemo(
-    () => (showJsonPreview ? serializeRunSummaryExport(bundle, dexIndex, run, exportOptions) : ""),
-    [bundle, dexIndex, exportOptions, run, showJsonPreview],
+    () => (showJsonPreview ? serializeRunExport(run, exportOptions) : ""),
+    [exportOptions, run, showJsonPreview],
   );
 
-  const handleCopyJson = (): void => {
-    navigator.clipboard?.writeText(serializeRunSummaryExport(bundle, dexIndex, run, exportOptions));
-    setCopiedJson(true);
-    window.setTimeout(() => setCopiedJson(false), 1800);
+  const handleCopyJson = async (): Promise<void> => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(serializeRunExport(run, exportOptions));
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+    window.setTimeout(() => setCopyState("idle"), 2000);
   };
 
   return (
@@ -143,26 +138,24 @@ const RunSummaryExportCard = memo(function RunSummaryExportCard({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Code2 className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-slate-900">Export Run Summary for Statistics App</h2>
+            <h2 className="text-sm font-bold text-slate-900">Export Run Backup &amp; Archive (.json)</h2>
             <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
-              lockelab-run-summary/v1
+              lockelab-runs-v1
             </span>
           </div>
           <p className="text-xs text-slate-500">
-            Exports canonical game, attempt, outcome, rule, Pokémon, move, item, and boss slugs ready for win-rate and team analytics.
+            Exports your complete run—encounters, builds, bosses, deaths, and Hall of Fame / end-of-run details—in LockeLab&apos;s standard restorable JSON format.
           </p>
           <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs text-slate-700">
-            {EXPORT_FLAGS.map(({ key, label }) => (
-              <label key={key} className="flex cursor-pointer items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={exportOptions[key]}
-                  onChange={(e) => onChangeExportOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
-                  className="h-3.5 w-3.5 rounded accent-indigo-600"
-                />
-                <span>{label}</span>
-              </label>
-            ))}
+            <label className="flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={exportOptions.stripNicknames}
+                onChange={(e) => onChangeExportOptions((prev) => ({ ...prev, stripNicknames: e.target.checked }))}
+                className="h-3.5 w-3.5 rounded accent-indigo-600"
+              />
+              <span>Strip nicknames</span>
+            </label>
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -170,12 +163,14 @@ const RunSummaryExportCard = memo(function RunSummaryExportCard({
             {showJsonPreview ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             <span>{showJsonPreview ? "Hide JSON" : "Inspect JSON"}</span>
           </button>
-          <button type="button" onClick={handleCopyJson} className={BTN_OUTLINE}>
-            {copiedJson ? (
+          <button type="button" onClick={() => void handleCopyJson()} className={BTN_OUTLINE}>
+            {copyState === "copied" ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
                 <span>Copied</span>
               </>
+            ) : copyState === "failed" ? (
+              <span className="text-rose-600">Copy failed</span>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
@@ -891,8 +886,6 @@ function HallOfFameViewImpl({
       </div>
 
       <RunSummaryExportCard
-        bundle={bundle}
-        dexIndex={dexIndex}
         run={run}
         exportOptions={exportOptions}
         onChangeExportOptions={setExportOptions}

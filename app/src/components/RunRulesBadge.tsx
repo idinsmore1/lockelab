@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ReactElement } from "react";
 import { Check, ChevronDown, Pencil, ShieldCheck } from "lucide-react";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import {
   applyRulesetPreset,
@@ -11,6 +12,7 @@ import {
   RULESET_PRESETS,
 } from "../data/rulesets";
 import { KNOWN_RULES } from "../types/run";
+import { ModalShell } from "./ModalShell";
 import { TypeBadge } from "./TypeBadge";
 import { FOCUS_RING } from "./ui";
 
@@ -21,6 +23,7 @@ export interface RunRulesBadgeProps {
 }
 
 export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRulesBadgeProps): ReactElement | null {
+  const isDesktop = useMediaQuery("(min-width: 640px)");
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [draftRules, setDraftRules] = useState<string[]>(rules);
@@ -31,7 +34,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
     setIsEditing(false);
   }, []);
 
-  usePopoverDismiss(open, containerRef, closePopover);
+  usePopoverDismiss(open && isDesktop, containerRef, closePopover);
 
   if (rules.length === 0 && !onUpdateRules) return null;
 
@@ -54,6 +57,124 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
   const editableRuleIds = [...knownRuleIds, ...customRuleIds];
   const typeRestriction = parseRunTypeRestriction(rules);
   const displayCoreRules = rules.filter((id) => !isTypeRestrictionToken(id));
+  const headingLabel = isEditing ? "Edit Run Rules" : "Active Run Rules";
+  const rulesCount = countCoreRules(isEditing ? draftRules : rules);
+
+  const panelBody = isEditing ? (
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-4 gap-1">
+        {RULESET_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => setDraftRules((prev) => applyRulesetPreset(prev, preset.id))}
+            className="cursor-pointer truncate rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="max-h-64 space-y-1 overflow-y-auto overscroll-contain pr-1">
+        {editableRuleIds.map((ruleId) => {
+          const info = KNOWN_RULES[ruleId];
+          const checked = draftRules.includes(ruleId);
+          return (
+            <label
+              key={ruleId}
+              className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2 py-1.5 text-xs transition ${
+                checked
+                  ? "border-indigo-200 bg-indigo-50/40"
+                  : "border-transparent hover:bg-slate-50"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleDraftRule(ruleId)}
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <div className="min-w-0">
+                <div className="font-medium text-slate-800">{info?.label ?? ruleId}</div>
+                {info?.description && (
+                  <p className="text-[11px] leading-snug text-slate-500">{info.description}</p>
+                )}
+              </div>
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
+        <button
+          type="button"
+          onClick={() => setIsEditing(false)}
+          className={`cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 ${FOCUS_RING}`}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleSave}
+          className={`cursor-pointer rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}
+        >
+          Save Rules
+        </button>
+      </div>
+    </div>
+  ) : (
+    <>
+      {typeRestriction.mode !== "none" && (
+        <div className="mb-2.5 rounded-lg border border-indigo-100 bg-indigo-50/50 p-2 text-xs">
+          <div className="font-semibold text-indigo-900">
+            {typeRestriction.mode === "monolocke" ? "Monolocke" : "Apocalocke"}
+          </div>
+          {typeRestriction.types.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {typeRestriction.types.map((t) => (
+                <TypeBadge key={t} type={t} size="xs" />
+              ))}
+            </div>
+          )}
+          {typeRestriction.allowFutureEvos && (
+            <p className="mt-1 text-[11px] text-indigo-700">Pre-evolutions that evolve into an allowed type count.</p>
+          )}
+        </div>
+      )}
+      {displayCoreRules.length === 0 && typeRestriction.mode === "none" ? (
+        <p className="py-1 text-xs text-slate-500">No rules enabled for this run.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {displayCoreRules.map((ruleId) => {
+            const info = formatRuleToken(ruleId);
+            return (
+              <li key={ruleId} className="flex items-start gap-2 text-xs">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="font-medium text-slate-800">{info?.label ?? ruleId}</div>
+                  {info?.description && (
+                    <p className="text-[11px] leading-snug text-slate-500">{info.description}</p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {onUpdateRules && (
+        <div className="mt-2.5 border-t border-slate-100 pt-2">
+          <button
+            type="button"
+            onClick={startEditing}
+            className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+          >
+            <Pencil className="h-3 w-3" aria-hidden="true" />
+            <span>Edit Rules</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div ref={containerRef} className="relative inline-flex">
@@ -66,7 +187,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
           });
         }}
         aria-expanded={open}
-        aria-haspopup="dialog"
+        aria-haspopup={isDesktop ? undefined : "dialog"}
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border font-medium transition ${
           open
             ? "border-indigo-300 bg-indigo-50 text-indigo-700"
@@ -81,137 +202,42 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         />
       </button>
 
-      {open && (
+      {open && isDesktop && (
         <div
-          role="dialog"
-          aria-label={isEditing ? "Edit run rules" : "Active run rules"}
-          className="absolute left-0 top-full z-30 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg sm:w-80"
+          role="region"
+          aria-label={headingLabel}
+          className="absolute left-0 top-full z-30 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-lg"
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
-            <span className="text-xs font-semibold text-slate-900">
-              {isEditing ? "Edit Run Rules" : "Active Run Rules"}
-            </span>
+            <span className="text-xs font-semibold text-slate-900">{headingLabel}</span>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
-              {countCoreRules(isEditing ? draftRules : rules)}
+              {rulesCount}
             </span>
           </div>
-
-          {isEditing ? (
-            <div className="space-y-2.5">
-              <div className="grid grid-cols-4 gap-1">
-                {RULESET_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setDraftRules((prev) => applyRulesetPreset(prev, preset.id))}
-                    className="cursor-pointer truncate rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="max-h-64 space-y-1 overflow-y-auto overscroll-contain pr-1">
-                {editableRuleIds.map((ruleId) => {
-                  const info = KNOWN_RULES[ruleId];
-                  const checked = draftRules.includes(ruleId);
-                  return (
-                    <label
-                      key={ruleId}
-                      className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2 py-1.5 text-xs transition ${
-                        checked
-                          ? "border-indigo-200 bg-indigo-50/40"
-                          : "border-transparent hover:bg-slate-50"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleDraftRule(ruleId)}
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                      />
-                      <div className="min-w-0">
-                        <div className="font-medium text-slate-800">{info?.label ?? ruleId}</div>
-                        {info?.description && (
-                          <p className="text-[11px] leading-snug text-slate-500">{info.description}</p>
-                        )}
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(false)}
-                  className={`cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 ${FOCUS_RING}`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className={`cursor-pointer rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}
-                >
-                  Save Rules
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              {typeRestriction.mode !== "none" && (
-                <div className="mb-2.5 rounded-lg border border-indigo-100 bg-indigo-50/50 p-2 text-xs">
-                  <div className="font-semibold text-indigo-900">
-                    {typeRestriction.mode === "monolocke" ? "Monolocke" : "Apocalocke"}
-                  </div>
-                  {typeRestriction.types.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {typeRestriction.types.map((t) => (
-                        <TypeBadge key={t} type={t} size="xs" />
-                      ))}
-                    </div>
-                  )}
-                  {typeRestriction.allowFutureEvos && (
-                    <p className="mt-1 text-[11px] text-indigo-700">Pre-evolutions that evolve into an allowed type count.</p>
-                  )}
-                </div>
-              )}
-              {displayCoreRules.length === 0 && typeRestriction.mode === "none" ? (
-                <p className="py-1 text-xs text-slate-500">No rules enabled for this run.</p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {displayCoreRules.map((ruleId) => {
-                    const info = formatRuleToken(ruleId);
-                    return (
-                      <li key={ruleId} className="flex items-start gap-2 text-xs">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
-                        <div className="min-w-0">
-                          <div className="font-medium text-slate-800">{info?.label ?? ruleId}</div>
-                          {info?.description && (
-                            <p className="text-[11px] leading-snug text-slate-500">{info.description}</p>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {onUpdateRules && (
-                <div className="mt-2.5 border-t border-slate-100 pt-2">
-                  <button
-                    type="button"
-                    onClick={startEditing}
-                    className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
-                  >
-                    <Pencil className="h-3 w-3" aria-hidden="true" />
-                    <span>Edit Rules</span>
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+          {panelBody}
         </div>
+      )}
+
+      {open && !isDesktop && (
+        <ModalShell
+          isOpen
+          onClose={closePopover}
+          escapeOptions={{ exclusive: true, preventDefault: true }}
+          maxWidthClass="max-w-md"
+          titleId="run-rules-modal-title"
+          closeLabel="Close run rules"
+          bodyClassName="flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          headerContent={
+            <div className="flex items-center gap-2">
+              <span id="run-rules-modal-title" className="text-sm font-semibold text-slate-900">{headingLabel}</span>
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+                {rulesCount}
+              </span>
+            </div>
+          }
+        >
+          {panelBody}
+        </ModalShell>
       )}
     </div>
   );

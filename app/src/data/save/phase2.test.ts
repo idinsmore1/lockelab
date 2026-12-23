@@ -10,6 +10,20 @@ import { loadTestBundle } from "../testBundle";
 import { crc16Ccitt } from "./crypto";
 import { parseSaveBuffer } from "./detect";
 import { applySaveEdits, inspectSaveBufferForEditor, syncEditedSaveToRun } from "./editor";
+import {
+  buildSaveEditorCatalogs,
+  buildSaveWriteContext,
+  getItemIdToSlugMap,
+  getMoveIdToSlugMap,
+} from "./editorHelpers";
+import { belongsInPocket, canHoldItem, itemGame } from "./itemRules";
+import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
+import {
+  RENEGADE_PLATINUM_ITEM_OVERRIDES,
+  RENEGADE_PLATINUM_MOVE_OVERRIDES,
+} from "./tables/renegadePlatinum";
+import { GEN5_FOOTER_MAGIC, GEN5_LAYOUTS, gen5FooterOffset, gen5SaveDataSize } from "./gen5";
+import { computeGen3SectionChecksum, SECTION_SIZE, SECTIONS_PER_SLOT } from "./gen3";
 import { sha256HexSync } from "./hash";
 import {
   applySaveSyncDecisions,
@@ -1179,5 +1193,212 @@ describe("Evolution-tree-aware encounter reconciliation", () => {
     const masquerain = plan.items.find((i) => i.id === "g3:00006666:54321")!;
     expect(ambipom.record.locationId).toBe("hoenn-route-105");
     expect(masquerain.record.locationId.startsWith("save-import-")).toBe(true);
+  });
+});
+
+describe("Renegade Platinum replaced moves & items", () => {
+  it("maps all 11 overwritten move IDs and 2 repurposed item IDs in Renegade Platinum only", () => {
+    const renPlatMoves = getMoveIdToSlugMap(4, "renegade-platinum");
+    const vanillaPtMoves = getMoveIdToSlugMap(4, "platinum");
+    for (const [idStr, slug] of Object.entries(RENEGADE_PLATINUM_MOVE_OVERRIDES)) {
+      const id = Number(idStr);
+      expect(renPlatMoves[id]).toBe(slug);
+      expect(vanillaPtMoves[id]).not.toBe(slug);
+    }
+
+    const renPlatItems = getItemIdToSlugMap(4, "platinum", "renegade-platinum");
+    const vanillaPtItems = getItemIdToSlugMap(4, "platinum", "platinum");
+    for (const [idStr, slug] of Object.entries(RENEGADE_PLATINUM_ITEM_OVERRIDES)) {
+      const id = Number(idStr);
+      expect(renPlatItems[id]).toBe(slug);
+      expect(vanillaPtItems[id]).not.toBe(slug);
+    }
+
+    // itemRules allows 429 (Prism Scale) and 457 (Ice Stone) in Renegade Platinum's items pocket & held items
+    const rpGame = itemGame(4, undefined, "platinum", "renegade-platinum");
+    expect(rpGame).toBe("renegade-platinum");
+    expect(belongsInPocket("renegade-platinum", "items", 429)).toBe(true);
+    expect(belongsInPocket("renegade-platinum", "items", 457)).toBe(true);
+    expect(canHoldItem(4, "renegade-platinum", 429)).toBe(true);
+    expect(canHoldItem(4, "renegade-platinum", 457)).toBe(true);
+    expect(belongsInPocket("platinum", "items", 429)).toBe(false);
+    expect(belongsInPocket("platinum", "items", 457)).toBe(false);
+
+    // Editor catalogs & write context use the Renegade Platinum IDs and PP
+    const catalogs = buildSaveEditorCatalogs(
+      4,
+      { items: renegadePlatinumBundle.items, moves: renegadePlatinumBundle.moves },
+      undefined,
+      "platinum",
+      "renegade-platinum",
+    );
+    expect(catalogs.moves.find((m) => m.id === 461)?.slug).toBe("moonblast");
+    expect(catalogs.moves.find((m) => m.id === 362)?.slug).toBe("scald");
+    expect(catalogs.heldItems.find((i) => i.id === 429)?.slug).toBe("prism-scale");
+    expect(catalogs.heldItems.find((i) => i.id === 457)?.slug).toBe("ice-stone");
+
+    const ctx = buildSaveWriteContext(renegadePlatinumBundle);
+    expect(ctx.movePpById?.[461]).toBe(renegadePlatinumBundle.moves["moonblast"].pp);
+    expect(ctx.movePpById?.[362]).toBe(renegadePlatinumBundle.moves["scald"].pp);
+  });
+
+  it("reconciles overwritten moves and items into Renegade Platinum encounter records", () => {
+    const run = createNewRun("renegade-platinum", "RenPlat Moves", ["first-encounter"]);
+    const save = makeSave({
+      party: [
+        makeMon({
+          saveIdentity: "g4:00009001:54321",
+          speciesNationalId: 35, // Clefairy
+          moveIds: [461, 362, 66, 32], // moonblast, scald, play-rough, drill-run
+          heldItemId: 429, // prism-scale
+          partySlot: 0,
+        }),
+        makeMon({
+          saveIdentity: "g4:00009002:54321",
+          speciesNationalId: 133, // Eevee
+          moveIds: [132, 140, 239, 295], // icicle-crash, draining-kiss, hurricane, dazzling-gleam
+          heldItemId: 457, // ice-stone
+          partySlot: 1,
+        }),
+      ],
+    });
+    const plan = buildSaveSyncPlan(save, renegadePlatinumBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const clefairy = plan.items.find((i) => i.id === "g4:00009001:54321")!.record;
+    const eevee = plan.items.find((i) => i.id === "g4:00009002:54321")!.record;
+    expect(clefairy.moves).toEqual(["moonblast", "scald", "play-rough", "drill-run"]);
+    expect(clefairy.heldItem).toBe("prism-scale");
+    expect(eevee.moves).toEqual(["icicle-crash", "draining-kiss", "hurricane", "dazzling-gleam"]);
+    expect(eevee.heldItem).toBe("ice-stone");
+  });
+
+  it("keeps demo bundle renegade-platinum-demo on vanilla Gen 4 IDs", () => {
+    expect(getMoveIdToSlugMap(4, "renegade-platinum-demo")[461]).toBe("lunar-dance");
+    expect(getItemIdToSlugMap(4, "platinum", "renegade-platinum-demo")[429]).toBe("loot-sack");
+  });
+});
+
+describe("Gen 1–5 out-of-order badgeNumbers & FRLG met locations", () => {
+  it("parses exact Gen 1 out-of-order badgeNumbers from wObtainedBadges", () => {
+    const bytes = new Uint8Array(0x8000);
+    bytes[0x2598] = 0x80; // 'A' non-blank
+    bytes[0x2602] = (1 << 1) | (1 << 3) | (1 << 5); // Cascade(2), Rainbow(4), Marsh(6)
+    bytes[0x2f2c] = 0; // party count
+    let sum = 0;
+    for (let i = 0x2598; i < 0x3523; i += 1) sum = (sum + bytes[i]) & 0xff;
+    bytes[0x3523] = (~sum) & 0xff;
+    const parsed = parseSaveBuffer(bytes.buffer, "red.sav");
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.badgeNumbers).toEqual([2, 4, 6]);
+  });
+
+  it("parses exact Gen 2 Crystal out-of-order Johto & Kanto badgeNumbers", () => {
+    const bytes = new Uint8Array(0x8000);
+    const view = new DataView(bytes.buffer);
+    bytes[0x2009] = 0x12;
+    bytes[0x200a] = 0x34;
+    bytes[0x200b] = 0x80;
+    // Johto: Zephyr(1) + Fog(4); Kanto: Boulder(bit 0 -> 14) + Thunder(bit 2 -> 9) + Marsh(bit 5 -> 10)
+    const badgeWord = ((1 << 0) | (1 << 3)) | (((1 << 0) | (1 << 2) | (1 << 5)) << 8);
+    view.setUint16(0x23e5, badgeWord, true);
+    let sum = 0;
+    for (let i = 0x2009; i <= 0x2b82; i += 1) sum = (sum + bytes[i]) & 0xffff;
+    view.setUint16(0x2d0d, sum, true);
+    const parsed = parseSaveBuffer(bytes.buffer, "crystal.sav");
+    expect(parsed.badgeCount).toBe(5);
+    expect(parsed.badgeNumbers).toEqual([1, 4, 9, 10, 14]);
+  });
+
+  it("parses exact Gen 3 FireRed out-of-order badgeNumbers from FLAG_BADGE01_GET+", () => {
+    const bytes = new Uint8Array(0x20000);
+    const view = new DataView(bytes.buffer);
+    // Section 0 gameCode = 1 (FRLG)
+    view.setUint32(0x00ac, 1, true);
+    // Section 1 flags start at 0x0ee0; badgeFlag = 0x820 -> large block offset 0x0ee0 + 0x0104 = 0x0fe4
+    // (section 2 offset 0x0064, since each large-block sector holds 0x0f80 bytes).
+    // Set badges 1 (Boulder), 3 (Thunder), 6 (Marsh)
+    const sec2 = 2 * SECTION_SIZE;
+    bytes[sec2 + (0x0ee0 + (0x820 >> 3) - 0x0f80)] = (1 << 0) | (1 << 2) | (1 << 5);
+    for (let id = 0; id < SECTIONS_PER_SLOT; id += 1) {
+      const off = id * SECTION_SIZE;
+      view.setUint16(off + 0xff4, id, true);
+      view.setUint32(off + 0xff8, 0x08012025, true);
+      view.setUint32(off + 0xffc, 1, true);
+      view.setUint16(off + 0xff6, computeGen3SectionChecksum(view, off, id), true);
+    }
+    const parsed = parseSaveBuffer(bytes.buffer, "firered.sav");
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.badgeNumbers).toEqual([1, 3, 6]);
+  });
+
+  it("parses exact Gen 4 HGSS out-of-order Johto & Kanto badgeNumbers", () => {
+    const heartGoldBundle = loadTestBundle("heartgold");
+    const bytes = new Uint8Array(0x80000);
+    const view = new DataView(bytes.buffer);
+    const generalSize = 0xf628;
+    const storageOffset = 0xf700;
+    const storageSize = 0x12310;
+    // Johto: Hive(2) + Glacier(7); Kanto: Cascade(bit 1 -> 11) + Brock/Boulder(bit 0 -> 14) + Blue/Earth(bit 7 -> 16)
+    bytes[0x007e] = (1 << 1) | (1 << 6);
+    bytes[0x0083] = (1 << 0) | (1 << 1) | (1 << 7);
+    const writeHgssFooter = (off: number, size: number, slot: number) => {
+      const dataLen = size - 16;
+      const f = off + dataLen;
+      view.setUint32(f + 0x00, 5, true);
+      view.setUint32(f + 0x04, size, true);
+      view.setUint32(f + 0x08, 0x20060623, true);
+      view.setUint16(f + 0x0c, slot, true);
+      view.setUint16(f + 0x0e, crc16Ccitt(bytes, off, dataLen), true);
+    };
+    writeHgssFooter(0, generalSize, 0);
+    writeHgssFooter(storageOffset, storageSize, 1);
+
+    const parsed = parseSaveBuffer(bytes.buffer, "heartgold.sav");
+    expect(parsed.badgeCount).toBe(5);
+    expect(parsed.badgeNumbers).toEqual([2, 7, 11, 14, 16]);
+
+    const run = createNewRun("heartgold", "HG Kanto Order", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, heartGoldBundle, run, {
+      syncBadges: true,
+      includeBoxes: false,
+      graveBoxIndex: null,
+    });
+    expect(plan.badgesToMark.map((b) => b.trainerId)).toEqual([
+      "leader-bugsy",
+      "leader-pryce",
+      "leader-misty",
+      "leader-brock",
+      "leader-blue",
+    ]);
+  });
+
+  it("parses exact Gen 5 BW out-of-order badgeNumbers from misc block +0x04", () => {
+    const layout = GEN5_LAYOUTS.bw;
+    const bytes = new Uint8Array(0x80000);
+    const view = new DataView(bytes.buffer);
+    bytes[layout.miscOffset + 0x04] = (1 << 0) | (1 << 4) | (1 << 7); // badges 1, 5, 8
+    const partyCrc = crc16Ccitt(bytes, 0x18e00, 0x534);
+    view.setUint16(0x18e00 + 0x534 + 2, partyCrc, true);
+    view.setUint16(layout.checksumTableOffset + 26 * 2, partyCrc, true);
+    const trainerCrc = crc16Ccitt(bytes, 0x19400, layout.trainerLength);
+    view.setUint16(0x19400 + layout.trainerLength + 2, trainerCrc, true);
+    view.setUint16(layout.checksumTableOffset + 27 * 2, trainerCrc, true);
+    const footerOff = gen5FooterOffset(layout);
+    view.setUint32(footerOff + 0x04, gen5SaveDataSize(layout), true);
+    view.setUint32(footerOff + 0x08, GEN5_FOOTER_MAGIC, true);
+    view.setUint16(footerOff + 0x0e, crc16Ccitt(bytes, layout.checksumTableOffset, layout.checksumTableLength), true);
+    const parsed = parseSaveBuffer(bytes.buffer, "black.sav");
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.badgeNumbers).toEqual([1, 5, 8]);
+  });
+
+  it("includes FRLG Rocket Hideout, Silph Co., and Tanoby Chambers in GEN3_MET_LOCATION_TO_SLUG", () => {
+    expect(GEN3_MET_LOCATION_TO_SLUG[132]).toBe("rocket-hideout");
+    expect(GEN3_MET_LOCATION_TO_SLUG[133]).toBe("silph-co");
+    expect(GEN3_MET_LOCATION_TO_SLUG[183]).toBe("monean-chamber");
+    expect(GEN3_MET_LOCATION_TO_SLUG[189]).toBe("viapos-chamber");
   });
 });

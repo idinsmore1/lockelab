@@ -170,7 +170,7 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
     >
       <div className="pointer-events-auto mx-auto flex max-w-lg flex-col items-center gap-1.5">
         {/* Live Spatial Segment Indicator Strip */}
-        <div className="flex items-center justify-center gap-1" role="tablist" aria-label="Open views">
+        <div className="flex max-w-full items-center justify-center overflow-x-auto no-scrollbar" role="tablist" aria-label="Open views">
           {destinations.map((dest, idx) => {
             const isActive = idx === activeIndex;
             const group = getDestinationGroup(dest);
@@ -182,10 +182,15 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
                 aria-selected={isActive}
                 aria-label={dest.label}
                 onClick={() => onNavigate(dest)}
-                className={`h-1.5 cursor-pointer rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
-                  isActive ? `w-5 ${getDotColorClass(group)}` : "w-1.5 bg-slate-300 hover:bg-slate-400"
-                }`}
-              />
+                className="group inline-flex min-h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center px-1 focus:outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--ce-accent)] group-focus-visible:ring-offset-1 ${
+                    isActive ? `w-5 ${getDotColorClass(group)}` : "w-1.5 bg-slate-300 group-hover:bg-slate-400"
+                  }`}
+                />
+              </button>
             );
           })}
         </div>

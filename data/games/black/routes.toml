@@ -138,6 +138,13 @@ trainer_ids = [
 gift = [
   { pokemon_id = "tirtouga", min_level = 25, max_level = 25, rate = 100 },
   { pokemon_id = "archen", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "lileep", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "anorith", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 25, max_level = 25, rate = 100 },
 ]
 
 [nacrene-city.encounters_add]

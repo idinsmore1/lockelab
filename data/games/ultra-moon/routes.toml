@@ -83,6 +83,11 @@ trainer_ids = [
   "captain-ilima-popplio",
 ]
 
+[hauoli-city.encounters_add]
+gift = [
+  { pokemon_id = "magearna", min_level = 50, max_level = 50, rate = 100 },
+]
+
 [alola-route-2]
 story_order = 7
 nearby = [
@@ -104,6 +109,11 @@ trainer_ids = [
   "preschooler-kaleb",
   "gentleman-reginald",
   "youth-athlete-deedra",
+]
+
+[alola-route-2.encounters_add]
+trade = [
+  { pokemon_id = "hawlucha", min_level = 8, max_level = 8, rate = 100, conditions = ["trade-for-spearow"] },
 ]
 
 [hauoli-cemetery]
@@ -211,10 +221,21 @@ trainer_ids = [
 story_order = 19
 nearby = [{ location_id = "heahea-city", direction = "North" }]
 
+[heahea-beach.encounters]
+gift = [
+  { pokemon_id = "raticate-totem-alola", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "araquanid", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "salazzle", min_level = 30, max_level = 30, rate = 100 },
+  { pokemon_id = "togedemaru", min_level = 35, max_level = 35, rate = 100 },
+  { pokemon_id = "mimikyu-disguised", min_level = 40, max_level = 40, rate = 100 },
+  { pokemon_id = "kommo-o", min_level = 50, max_level = 50, rate = 100 },
+]
+
 [alola-route-4]
 story_order = 20
 nearby = [
   { location_id = "heahea-city", direction = "West" },
+  { location_id = "pikachu-valley", direction = "North" },
   { location_id = "paniola-town", direction = "North" },
 ]
 trainer_ids = [
@@ -225,8 +246,19 @@ trainer_ids = [
   "cook-ernie",
 ]
 
-[paniola-town]
+[pikachu-valley]
+name = "Pikachu Valley"
 story_order = 21
+is_encounter_area = true
+nearby = [{ location_id = "alola-route-4", direction = "South" }]
+
+[pikachu-valley.encounters]
+gift = [
+  { pokemon_id = "pikachu-partner-cap", min_level = 21, max_level = 21, rate = 100 },
+]
+
+[paniola-town]
+story_order = 22
 nearby = [
   { location_id = "alola-route-4", direction = "South" },
   { location_id = "paniola-ranch", direction = "North" },
@@ -240,7 +272,7 @@ trainer_ids = [
 ]
 
 [paniola-ranch]
-story_order = 22
+story_order = 23
 nearby = [
   { location_id = "paniola-town", direction = "South" },
   { location_id = "alola-route-5", direction = "East" },
@@ -254,8 +286,24 @@ trainer_ids = [
   "soliera-2-paniola-ranch",
 ]
 
+[paniola-ranch.encounters]
+grass = [
+  { pokemon_id = "mudbray", min_level = 12, max_level = 15, rate = 40 },
+  { pokemon_id = "mareep", min_level = 12, max_level = 15, rate = 30 },
+  { pokemon_id = "lillipup", min_level = 12, max_level = 15, rate = 20 },
+  { pokemon_id = "miltank", min_level = 12, max_level = 15, rate = 5 },
+  { pokemon_id = "tauros", min_level = 12, max_level = 15, rate = 5 },
+]
+"sos-encounter" = [
+  { pokemon_id = "miltank", min_level = 12, max_level = 15, rate = 15 },
+  { pokemon_id = "tauros", min_level = 12, max_level = 15, rate = 15 },
+]
+"gift-egg" = [
+  { pokemon_id = "eevee", min_level = 1, max_level = 1, rate = 100 },
+]
+
 [alola-route-5]
-story_order = 23
+story_order = 24
 nearby = [
   { location_id = "paniola-ranch", direction = "West" },
   { location_id = "brooklet-hill", direction = "West" },
@@ -274,8 +322,13 @@ trainer_ids = [
   "hiker-gabriel",
 ]
 
+[alola-route-5.encounters_add]
+trade = [
+  { pokemon_id = "noibat", min_level = 19, max_level = 19, rate = 100, conditions = ["trade-for-lillipup"] },
+]
+
 [brooklet-hill]
-story_order = 24
+story_order = 25
 nearby = [{ location_id = "alola-route-5", direction = "East" }]
 trainer_ids = [
   "fisherman-herbert",
@@ -288,7 +341,7 @@ trainer_ids = [
 ]
 
 [alola-route-6]
-story_order = 25
+story_order = 26
 nearby = [
   { location_id = "paniola-town", direction = "North" },
   { location_id = "alola-route-5", direction = "North" },
@@ -305,8 +358,8 @@ trainer_ids = [
 
 [royal-avenue]
 name = "Royal Avenue"
-story_order = 26
-is_encounter_area = false
+story_order = 27
+is_encounter_area = true
 nearby = [
   { location_id = "alola-route-6", direction = "North" },
   { location_id = "alola-route-7", direction = "East" },
@@ -315,8 +368,13 @@ trainer_ids = [
   "pro-wrestler-hau-gladion-br",
 ]
 
+[royal-avenue.encounters_add]
+trade = [
+  { pokemon_id = "barboach", min_level = 21, max_level = 21, rate = 100, conditions = ["trade-for-tentacool"] },
+]
+
 [alola-route-7]
-story_order = 27
+story_order = 28
 nearby = [
   { location_id = "royal-avenue", direction = "West" },
   { location_id = "wela-volcano-park", direction = "North" },
@@ -331,7 +389,7 @@ trainer_ids = [
 ]
 
 [wela-volcano-park]
-story_order = 28
+story_order = 29
 nearby = [{ location_id = "alola-route-7", direction = "South" }]
 trainer_ids = [
   "sightseer-mariah",
@@ -344,17 +402,17 @@ trainer_ids = [
 
 [poke-pelago]
 name = "Poké Pelago"
-story_order = 29
+story_order = 30
 
 [dividing-peak-tunnel]
-story_order = 30
+story_order = 31
 nearby = [
   { location_id = "alola-route-7", direction = "South" },
   { location_id = "alola-route-8", direction = "North" },
 ]
 
 [alola-route-8]
-story_order = 31
+story_order = 32
 nearby = [
   { location_id = "dividing-peak-tunnel", direction = "South" },
   { location_id = "alola-route-5", direction = "West" },
@@ -375,15 +433,20 @@ trainer_ids = [
   "swimmer-yasu",
 ]
 
+[alola-route-8.encounters_add]
+trade = [
+  { pokemon_id = "arbok", min_level = 22, max_level = 22, rate = 100, conditions = ["trade-for-trumbeak"] },
+]
+
 [lush-jungle]
-story_order = 32
+story_order = 33
 nearby = [{ location_id = "alola-route-8", direction = "North" }]
 trainer_ids = [
   "totem-lurantis",
 ]
 
 [digletts-tunnel]
-story_order = 33
+story_order = 34
 nearby = [
   { location_id = "alola-route-8", direction = "West" },
   { location_id = "alola-route-9", direction = "East" },
@@ -396,7 +459,7 @@ trainer_ids = [
 ]
 
 [alola-route-9]
-story_order = 34
+story_order = 35
 nearby = [
   { location_id = "digletts-tunnel", direction = "West" },
   { location_id = "konikoni-city", direction = "South" },
@@ -409,11 +472,11 @@ trainer_ids = [
 ]
 
 [konikoni-city]
-story_order = 35
+story_order = 36
 nearby = [{ location_id = "alola-route-9", direction = "North" }]
 
 [memorial-hill]
-story_order = 36
+story_order = 37
 nearby = [
   { location_id = "alola-route-9", direction = "West" },
   { location_id = "akala-outskirts", direction = "East" },
@@ -427,7 +490,7 @@ trainer_ids = [
 ]
 
 [akala-outskirts]
-story_order = 37
+story_order = 38
 nearby = [
   { location_id = "memorial-hill", direction = "West" },
   { location_id = "ruins-of-life", direction = "East" },
@@ -439,14 +502,14 @@ trainer_ids = [
 ]
 
 [ruins-of-life]
-story_order = 38
+story_order = 39
 nearby = [{ location_id = "akala-outskirts", direction = "West" }]
 trainer_ids = [
   "kahuna-olivia",
 ]
 
 [hano-beach]
-story_order = 39
+story_order = 40
 nearby = [{ location_id = "heahea-city", direction = "West" }]
 trainer_ids = [
   "reporter-rita",
@@ -458,7 +521,7 @@ trainer_ids = [
 ]
 
 [malie-city]
-story_order = 40
+story_order = 41
 nearby = [
   { location_id = "malie-garden", direction = "North" },
   { location_id = "alola-route-10", direction = "West" },
@@ -482,7 +545,7 @@ trainer_ids = [
 ]
 
 [malie-garden]
-story_order = 41
+story_order = 42
 nearby = [{ location_id = "malie-city", direction = "South" }]
 trainer_ids = [
   "guzma-1-malie-garden",
@@ -491,7 +554,7 @@ trainer_ids = [
 ]
 
 [alola-route-10]
-story_order = 42
+story_order = 43
 nearby = [
   { location_id = "malie-city", direction = "East" },
   { location_id = "mount-hokulani", direction = "North" },
@@ -508,7 +571,7 @@ trainer_ids = [
 ]
 
 [mount-hokulani]
-story_order = 43
+story_order = 44
 nearby = [{ location_id = "alola-route-10", direction = "South" }]
 trainer_ids = [
   "sophocles-trial",
@@ -521,7 +584,7 @@ trainer_ids = [
 ]
 
 [alola-route-11]
-story_order = 44
+story_order = 45
 nearby = [
   { location_id = "malie-city", direction = "North" },
   { location_id = "alola-route-12", direction = "South" },
@@ -535,7 +598,7 @@ trainer_ids = [
 ]
 
 [alola-route-12]
-story_order = 45
+story_order = 46
 nearby = [
   { location_id = "alola-route-11", direction = "North" },
   { location_id = "blush-mountain", direction = "North" },
@@ -554,18 +617,18 @@ trainer_ids = [
 ]
 
 [blush-mountain]
-story_order = 46
+story_order = 47
 nearby = [{ location_id = "alola-route-12", direction = "South" }]
 trainer_ids = [
   "office-worker-shane",
 ]
 
 [ulaula-beach]
-story_order = 47
+story_order = 48
 nearby = [{ location_id = "alola-route-12", direction = "North" }]
 
 [alola-route-13]
-story_order = 48
+story_order = 49
 nearby = [
   { location_id = "alola-route-12", direction = "East" },
   { location_id = "tapu-village", direction = "West" },
@@ -573,7 +636,7 @@ nearby = [
 ]
 
 [tapu-village]
-story_order = 49
+story_order = 50
 nearby = [
   { location_id = "alola-route-13", direction = "East" },
   { location_id = "alola-route-14", direction = "South" },
@@ -581,8 +644,13 @@ nearby = [
   { location_id = "mount-lanakila", direction = "North" },
 ]
 
+[tapu-village.encounters_add]
+trade = [
+  { pokemon_id = "phantump", min_level = 33, max_level = 33, rate = 100, conditions = ["trade-for-phantump"] },
+]
+
 [alola-route-14]
-story_order = 50
+story_order = 51
 nearby = [
   { location_id = "tapu-village", direction = "North" },
   { location_id = "thrifty-megamart", direction = "East" },
@@ -597,7 +665,7 @@ trainer_ids = [
 ]
 
 [thrifty-megamart]
-story_order = 51
+story_order = 52
 nearby = [{ location_id = "alola-route-14", direction = "West" }]
 trainer_ids = [
   "acerolas-trial",
@@ -605,14 +673,14 @@ trainer_ids = [
 ]
 
 [haina-desert]
-story_order = 52
+story_order = 53
 nearby = [
   { location_id = "alola-route-13", direction = "South" },
   { location_id = "ruins-of-abundance", direction = "North" },
 ]
 
 [alola-route-15]
-story_order = 53
+story_order = 54
 nearby = [
   { location_id = "tapu-village", direction = "East" },
   { location_id = "alola-route-16", direction = "North" },
@@ -630,7 +698,7 @@ trainer_ids = [
 ]
 
 [alola-route-16]
-story_order = 54
+story_order = 55
 nearby = [
   { location_id = "alola-route-15", direction = "South" },
   { location_id = "ulaula-meadow", direction = "East" },
@@ -642,7 +710,7 @@ trainer_ids = [
 ]
 
 [ulaula-meadow]
-story_order = 55
+story_order = 56
 nearby = [
   { location_id = "alola-route-16", direction = "West" },
   { location_id = "lake-of-the-moone", direction = "North" },
@@ -657,7 +725,7 @@ trainer_ids = [
 ]
 
 [alola-route-17]
-story_order = 56
+story_order = 57
 nearby = [
   { location_id = "alola-route-16", direction = "South" },
   { location_id = "po-town", direction = "North" },
@@ -671,7 +739,7 @@ trainer_ids = [
 
 [po-town]
 name = "Po Town"
-story_order = 57
+story_order = 58
 is_encounter_area = false
 nearby = [{ location_id = "alola-route-17", direction = "South" }]
 trainer_ids = [
@@ -686,7 +754,7 @@ trainer_ids = [
 
 [aether-paradise]
 name = "Aether Paradise"
-story_order = 58
+story_order = 59
 is_encounter_area = false
 nearby = [
   { location_id = "malie-city", direction = "North" },
@@ -717,7 +785,7 @@ trainer_ids = [
 ]
 
 [seafolk-village]
-story_order = 59
+story_order = 60
 nearby = [
   { location_id = "aether-paradise", direction = "North" },
   { location_id = "poni-wilds", direction = "East" },
@@ -727,8 +795,13 @@ trainer_ids = [
   "sightseer-marcus",
 ]
 
+[seafolk-village.encounters_add]
+trade = [
+  { pokemon_id = "shellos", min_level = 44, max_level = 44, rate = 100, conditions = ["trade-for-granbull"] },
+]
+
 [poni-wilds]
-story_order = 60
+story_order = 61
 nearby = [
   { location_id = "seafolk-village", direction = "West" },
   { location_id = "ancient-poni-path", direction = "North" },
@@ -745,7 +818,7 @@ trainer_ids = [
 ]
 
 [ancient-poni-path]
-story_order = 61
+story_order = 62
 nearby = [
   { location_id = "poni-wilds", direction = "South" },
   { location_id = "poni-breaker-coast", direction = "East" },
@@ -759,7 +832,7 @@ trainer_ids = [
 ]
 
 [poni-breaker-coast]
-story_order = 62
+story_order = 63
 nearby = [
   { location_id = "poni-wilds", direction = "West" },
   { location_id = "ancient-poni-path", direction = "West" },
@@ -772,15 +845,15 @@ trainer_ids = [
 ]
 
 [ruins-of-hope]
-story_order = 63
+story_order = 64
 nearby = [{ location_id = "poni-breaker-coast", direction = "South" }]
 
 [exeggutor-island]
-story_order = 64
+story_order = 65
 nearby = [{ location_id = "seafolk-village", direction = "East" }]
 
 [vast-poni-canyon]
-story_order = 65
+story_order = 66
 nearby = [
   { location_id = "ancient-poni-path", direction = "South" },
   { location_id = "altar-of-the-moone", direction = "North" },
@@ -810,7 +883,7 @@ trainer_ids = [
 
 [altar-of-the-moone]
 name = "Altar of the Moone"
-story_order = 66
+story_order = 67
 is_encounter_area = false
 nearby = [
   { location_id = "vast-poni-canyon", direction = "South" },
@@ -821,7 +894,7 @@ trainer_ids = [
 ]
 
 [ultra-megalopolis]
-story_order = 67
+story_order = 68
 nearby = [
   { location_id = "altar-of-the-moone", direction = "South" },
   { location_id = "ultra-space", direction = "North" },
@@ -831,18 +904,18 @@ trainer_ids = [
 ]
 
 [ultra-space]
-story_order = 68
+story_order = 69
 nearby = [
   { location_id = "ultra-megalopolis", direction = "South" },
   { location_id = "ultra-space-wilds", direction = "North" },
 ]
 
 [ultra-space-wilds]
-story_order = 69
+story_order = 70
 nearby = [{ location_id = "ultra-space", direction = "South" }]
 
 [mount-lanakila]
-story_order = 70
+story_order = 71
 nearby = [
   { location_id = "tapu-village", direction = "South" },
   { location_id = "alola-pokemon-league", direction = "North" },
@@ -865,7 +938,7 @@ trainer_ids = [
 
 [alola-pokemon-league]
 name = "Pokémon League"
-story_order = 71
+story_order = 72
 is_encounter_area = false
 nearby = [{ location_id = "mount-lanakila", direction = "South" }]
 trainer_ids = [
@@ -880,7 +953,7 @@ trainer_ids = [
 ]
 
 [poni-grove]
-story_order = 72
+story_order = 73
 nearby = [
   { location_id = "ancient-poni-path", direction = "West" },
   { location_id = "poni-plains", direction = "North" },
@@ -891,7 +964,7 @@ trainer_ids = [
 ]
 
 [poni-plains]
-story_order = 73
+story_order = 74
 nearby = [
   { location_id = "poni-grove", direction = "South" },
   { location_id = "poni-coast", direction = "North" },
@@ -910,7 +983,7 @@ trainer_ids = [
 ]
 
 [poni-meadow]
-story_order = 74
+story_order = 75
 nearby = [
   { location_id = "poni-plains", direction = "West" },
   { location_id = "resolution-cave", direction = "North" },
@@ -920,14 +993,14 @@ trainer_ids = [
 ]
 
 [resolution-cave]
-story_order = 75
+story_order = 76
 nearby = [{ location_id = "poni-meadow", direction = "South" }]
 trainer_ids = [
   "hiker-travis",
 ]
 
 [poni-coast]
-story_order = 76
+story_order = 77
 nearby = [
   { location_id = "poni-plains", direction = "South" },
   { location_id = "poni-gauntlet", direction = "East" },
@@ -938,7 +1011,7 @@ trainer_ids = [
 ]
 
 [poni-gauntlet]
-story_order = 77
+story_order = 78
 nearby = [
   { location_id = "poni-coast", direction = "West" },
   { location_id = "battle-tree", direction = "North" },
@@ -958,9 +1031,14 @@ trainer_ids = [
   "veteran-tsunekazu",
 ]
 
+[poni-gauntlet.encounters_add]
+trade = [
+  { pokemon_id = "tauros", min_level = 59, max_level = 59, rate = 100, conditions = ["trade-for-bewear"] },
+]
+
 [team-rockets-castle]
 name = "Team Rocket's Castle"
-story_order = 78
+story_order = 79
 nearby = [{ location_id = "aether-paradise", direction = "South" }]
 trainer_ids = [
   "maxie",
@@ -972,15 +1050,15 @@ trainer_ids = [
 ]
 
 [ruins-of-conflict]
-story_order = 79
+story_order = 80
 nearby = [{ location_id = "mahalo-trail", direction = "South" }]
 
 [ruins-of-abundance]
-story_order = 80
+story_order = 81
 nearby = [{ location_id = "haina-desert", direction = "South" }]
 
 [lake-of-the-moone]
-story_order = 81
+story_order = 82
 nearby = [{ location_id = "ulaula-meadow", direction = "South" }]
 
 # --- Non-Encounter Trial, Gym & Post-Game Battle Locations ---

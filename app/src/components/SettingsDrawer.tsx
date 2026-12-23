@@ -125,7 +125,7 @@ export function SettingsDrawer({
         </>
       }
     >
-      {(feedbackUrl || onGoToEditor || onExportRun || onImportRunFile) && (
+      {(feedbackUrl || onGoToEditor) && (
         <section className="space-y-2.5 md:hidden">
           {feedbackUrl && (
             <a
@@ -136,7 +136,7 @@ export function SettingsDrawer({
             >
               <span className="inline-flex items-center gap-2">
                 <MessageSquarePlus className="h-4 w-4 text-[var(--ce-accent)]" aria-hidden="true" />
-                <span>Send Beta Feedback</span>
+                <span>Send Feedback</span>
               </span>
               <span className="text-[11px] font-normal text-slate-400">↗</span>
             </a>
@@ -159,46 +159,50 @@ export function SettingsDrawer({
               <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             </button>
           )}
-          {(onExportRun || onImportRunFile) && (
-            <div className="grid grid-cols-2 gap-2">
-              {onExportRun && (
-                <button type="button" onClick={() => { onExportRun(); onClose(); }} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
-                  <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  <span>Export run</span>
-                </button>
-              )}
-              {onImportRunFile && (
-                <button type="button" onClick={() => importInputRef.current?.click()} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
-                  <Upload className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  <span>Import run</span>
-                </button>
-              )}
-              {onExportAllRuns && runCount > 1 && (
-                <button type="button" onClick={() => { onExportAllRuns(); onClose(); }} className={`col-span-2 inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
-                  <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  <span>Export all runs ({runCount})</span>
-                </button>
-              )}
-              {onImportRunFile && (
-                <input
-                  ref={importInputRef}
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                    const f = e.target.files?.[0];
-                    if (f) { onImportRunFile(f); onClose(); }
-                    e.target.value = "";
-                  }}
-                  className="hidden"
-                  aria-label="Import run JSON file"
-                />
-              )}
-            </div>
-          )}
         </section>
       )}
 
-      <section className="space-y-2.5 border-t border-slate-200 pt-5 md:border-t-0 md:pt-0">
+      {(onExportRun || onExportAllRuns || onImportRunFile) && (
+        <section className={`space-y-2.5 ${(feedbackUrl || onGoToEditor) ? "border-t border-slate-200 pt-5 md:border-t-0 md:pt-0" : ""}`}>
+          <SectionHead title="Local Backup & Restore" subtitle="Download or restore runs as local JSON backups." />
+          <div className="grid grid-cols-2 gap-2">
+            {onExportRun && (
+              <button type="button" onClick={() => { onExportRun(); onClose(); }} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <span>Export run</span>
+              </button>
+            )}
+            {onImportRunFile && (
+              <button type="button" onClick={() => importInputRef.current?.click()} className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                <Upload className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <span>Import run</span>
+              </button>
+            )}
+            {onExportAllRuns && runCount >= 1 && (
+              <button type="button" onClick={() => { onExportAllRuns(); onClose(); }} className={`col-span-2 inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 transition ${FOCUS_RING} ${IDLE_CARD}`}>
+                <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <span>Export all runs ({runCount})</span>
+              </button>
+            )}
+            {onImportRunFile && (
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  const f = e.target.files?.[0];
+                  if (f) { onImportRunFile(f); onClose(); }
+                  e.target.value = "";
+                }}
+                className="hidden"
+                aria-label="Import run JSON file"
+              />
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className={`space-y-2.5 ${(onExportRun || onExportAllRuns || onImportRunFile) ? "border-t border-slate-200 pt-5" : "border-t border-slate-200 pt-5 md:border-t-0 md:pt-0"}`}>
         <SectionHead title="UI Density" subtitle="Compact mode slims the header, Next Boss strip, encounter rows, and sidebar cards to fit more run data on screen." />
         <div role="group" aria-label="UI Density" className="grid grid-cols-2 gap-2">
           {DENSITY_OPTIONS.map((opt) => (

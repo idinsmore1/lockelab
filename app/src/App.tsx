@@ -38,11 +38,15 @@ import { saveLifecycleStore } from "./data/save/lifecycle";
 import { deleteMonitorPref } from "./data/save/monitorPrefs";
 import type { OmnisearchIndex } from "./data/search";
 import { markWhatsNewSeen, shouldAutoShowWhatsNew, type WhatsNewActionId } from "./data/whatsNew";
-import { DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, type RunSummaryExportOptions } from "./data/winningRunExport";
+import {
+  DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS,
+  getRunExportFilename,
+  serializeRunExport,
+  type RunSummaryExportOptions,
+} from "./data/winningRunExport";
 import { buildMobileSwipeDestinations, type MobileSwipeDestination } from "./hooks/swipeMath";
 import { useAppShortcuts } from "./hooks/useAppShortcuts";
 import { useGameBundle } from "./hooks/useGameBundle";
-import { isTouchPrimaryViewport } from "./hooks/useIsTouchDevice";
 import { useOverlayHistory } from "./hooks/useOverlayHistory";
 import {
   clearLinkedSaveFileForRun,
@@ -54,7 +58,7 @@ import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
-import { downloadJsonFile, readWithLegacyMigration } from "./state/storage";
+import { downloadJsonFile } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
 import { BOSSES_TAB, ENCOUNTERS_TAB, getRunAttemptNumber, ROSTER_TAB, type EndedRunOutcome, type EndedRunRecord, type RunState, type TabKind } from "./types/run";
@@ -430,8 +434,6 @@ export function WorkspaceShell({
   const notifyWalkthrough = useCallback((action: WalkthroughShortcutAction) => setWalkthroughTrigger((p) => ({ action, seq: (p?.seq ?? 0) + 1 })), []);
 
   const anyOverlayOpen = overlay.kind !== "none" || isLegalModalOpen || isNewRunOpen || isEditorExportOpen;
-  const anyOverlayOpenRef = useRef(anyOverlayOpen);
-  anyOverlayOpenRef.current = anyOverlayOpen;
 
   const whatsNewCheckedRef = useRef(false);
   useEffect(() => {
@@ -521,14 +523,6 @@ export function WorkspaceShell({
   }, [shouldBuildSearch, hasOpenedSearch, searchBuilder]);
 
   const omnisearchIndex = useMemo(() => (shouldBuildSearch && searchBuilder ? searchBuilder(bundle) : null), [bundle, shouldBuildSearch, searchBuilder]);
-
-  useEffect(() => {
-    if (anyOverlayOpenRef.current || isTouchPrimaryViewport()) return;
-    try { if (readWithLegacyMigration("lockelab:shortcuts-tour-seen:v1", "catchem:shortcuts-tour-seen:v1") === "true") return; }
-    catch { /* ignore */ }
-    const timer = window.setTimeout(() => { if (!anyOverlayOpenRef.current) setIsWalkthroughOpen(true); }, 800);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const badgesEarned = useMemo(() => getBadgesEarned(dexIndex, activeRun.beatenTrainers), [dexIndex, activeRun.beatenTrainers]);
   const totalBadges = getTotalBadges(dexIndex);
@@ -758,10 +752,8 @@ export function WorkspaceShell({
 
   const handleExportWinningRun = useCallback((options: RunSummaryExportOptions, runOverride?: RunState) => {
     const targetRun = runOverride ?? activeRunRef.current;
-    void import("./data/winningRunExport").then(({ serializeRunSummaryExport, getRunSummaryExportFilename }) => {
-      downloadJsonFile(getRunSummaryExportFilename(bundle, targetRun), serializeRunSummaryExport(bundle, dexIndex, targetRun, options));
-    });
-  }, [bundle, dexIndex]);
+    downloadJsonFile(getRunExportFilename(bundle, targetRun), serializeRunExport(targetRun, options));
+  }, [bundle]);
   const handleExportWinningRunDefault = useCallback(
     (opts: RunSummaryExportOptions) => handleExportWinningRun(opts),
     [handleExportWinningRun],
@@ -912,7 +904,7 @@ export function WorkspaceShell({
   const renderActiveView = (): ReactElement => {
     switch (activeTab.kind) {
       case "run":
-        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
+        return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onEditPokemonSet={openPokemonSetModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
         return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={handleGoToEncounters} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={handleWipedHere} focusedBossRequest={focusedBossRequest} />;
       case "hallOfFame":
@@ -1380,7 +1372,7 @@ export function WorkspaceShell({
               const draftRun: RunState = { ...activeRun, attemptNumber, endedRun: record };
               delete draftRun.hallOfFame;
               handleExportWinningRun(DEFAULT_RUN_SUMMARY_EXPORT_OPTIONS, draftRun);
-              onShowToast("info", `Exported "${activeRun.name}" summary JSON.`);
+              onShowToast("info", `Exported "${activeRun.name}".`);
             }}
             onConfirmEnd={handleConfirmEndRun}
             onClose={closeOverlay}

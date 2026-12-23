@@ -33,6 +33,8 @@ const MIME_TYPES: Record<string, string> = {
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 /** Reads the `/*` block of the deployed `_headers` file so the CSP is exercised exactly as shipped. */
@@ -420,9 +422,9 @@ async function main() {
     const waitFor = async (predicateJs: string, label: string, timeoutMs = 15_000) => {
       const ok = await evalPage<boolean>(`new Promise((resolve, reject) => {
         const deadline = Date.now() + ${timeoutMs};
-        const tick = () => {
+        const tick = async () => {
           try {
-            if (${predicateJs}) {
+            if (await (${predicateJs})) {
               resolve(true);
               return;
             }
@@ -506,10 +508,34 @@ async function main() {
         assert(apiRequests.length === 0, `Static build must not call /api/* (saw: ${apiRequests.join(", ")})`);
       });
 
-      await step("2. Static service worker registers and keeps API data out of Cache Storage", async () => {
+      await step("2. Static service worker boots offline after a single session and keeps API data out of Cache Storage", async () => {
         await evalPage("navigator.serviceWorker.ready.then(() => true)");
-        await cdp.send("Page.reload", {}, sessionId);
-        await waitFor("Boolean(navigator.serviceWorker.controller)", "Page controlled after reload");
+        await waitFor(
+          `(async () => {
+            const cache = await caches.open("lockelab-game-bundles");
+            const urls = (await cache.keys()).map((r) => new URL(r.url).pathname);
+            return urls.includes("/games/index.json") && urls.includes("/games/platinum.json");
+          })()`,
+          "First-session game catalog and active bundle warmed in Cache Storage",
+        );
+        await cdp.send(
+          "Network.emulateNetworkConditions",
+          { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 },
+          sessionId,
+        );
+        try {
+          await cdp.send("Page.reload", {}, sessionId);
+          await waitFor(
+            `Boolean(navigator.serviceWorker.controller) && ${bodyHas("Encounters")} && ${bodyHas("Route 201")}`,
+            "Page booted Platinum run from Service Worker cache while browser was offline",
+          );
+        } finally {
+          await cdp.send(
+            "Network.emulateNetworkConditions",
+            { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 },
+            sessionId,
+          );
+        }
         assert(apiRequests.length === 0, `Static reload must not call /api/* (saw: ${apiRequests.join(", ")})`);
         const result = await evalPage(`(async () => {
           const responses = [];
@@ -707,7 +733,7 @@ async function main() {
       await waitFor(`${bodyHas("Protect")} || ${bodyHas("Return")}`, "TM and HM learnset tab rendered moves");
     });
 
-    const bossRail = `document.querySelector('[role="listbox"][aria-label="Boss progression order"]')`;
+    const bossRail = `document.querySelector('[role="list"][aria-label="Boss progression order"]')`;
     // 5. Bosses tab: defeat a boss, BossVictoryModal, then open the trainer in the damage calc
     await step("5. Bosses tab: defeat Roark + BossVictoryModal", async () => {
       await openTabBar("Bosses");
@@ -871,7 +897,7 @@ async function main() {
 
       await clickButtonByText("Inspect JSON", "main");
       await waitFor(
-        `Boolean(document.querySelector("main pre")) && (document.querySelector("main pre")?.textContent || "").includes("lockelab-run-summary/v1")`,
+        `Boolean(document.querySelector("main pre")) && (document.querySelector("main pre")?.textContent || "").includes("lockelab-runs-v1")`,
         "Winning run export JSON preview valid",
       );
 
@@ -879,8 +905,10 @@ async function main() {
         `document.querySelector("main pre")?.textContent || ""`,
       );
       const parsedExport = JSON.parse(exportedRaw);
-      assert(parsedExport.schema === "lockelab-run-summary/v1", "Export schema mismatch");
-      assert(parsedExport.run?.gameId === "platinum", "Export run.gameId mismatch");
+      assert(parsedExport.format === "lockelab-runs-v1", "Export format mismatch");
+      assert(typeof parsedExport.exportedAt === "string" && parsedExport.activeRunId === parsedExport.runs?.[0]?.id, "Export envelope metadata mismatch");
+      assert(parsedExport.runs?.[0]?.gameId === "platinum", "Export runs[0].gameId mismatch");
+      assert(Boolean(parsedExport.runs?.[0]?.hallOfFame), "Export runs[0].hallOfFame missing");
     });
 
     await step("10. Same-name inventory-only import refreshes the mounted editor", async () => {

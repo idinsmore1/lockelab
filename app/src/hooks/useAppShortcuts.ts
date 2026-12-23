@@ -49,13 +49,16 @@ export function useAppShortcuts(opts: UseAppShortcutsOptions): void {
     const onKeyDown = (e: KeyboardEvent): void => {
       const o = optsRef.current;
       const key = e.key.toLowerCase();
+      const modalDialogs = typeof document !== "undefined" ? document.querySelectorAll('[role="dialog"][aria-modal="true"]') : null;
+      const modalCount = modalDialogs?.length ?? 0;
+      const overlayBlocked = o.anyOverlayOpen || modalCount > 0;
       if ((e.metaKey || e.ctrlKey) && key === "k") {
-        if (e.defaultPrevented || (o.anyOverlayOpen && !o.isSearchOpen)) return;
+        if (e.defaultPrevented || (overlayBlocked && !(o.isSearchOpen && modalCount <= 1))) return;
         e.preventDefault();
         o.onToggleSearch();
         return;
       }
-      if (e.defaultPrevented || o.anyOverlayOpen) return;
+      if (e.defaultPrevented || overlayBlocked) return;
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && key === "c") {
         e.preventDefault();
         o.onSetWorkspaceMode((prev) => (prev === "tracker" ? "calc" : "tracker"));

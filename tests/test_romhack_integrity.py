@@ -183,3 +183,44 @@ def test_rom_hack_specific_starters_and_counter_rivals(
         "sailor-kelvin",
     ):
         assert optional_tid in rnb.trainers, f"run-and-bun missing optional trainer {optional_tid}"
+
+
+@pytest.mark.parametrize("game_id", ("radical-red", "radical-red-hardcore"))
+def test_radical_red_double_and_multi_battle_formats(
+    game_id: str, game_bundle: Callable[[str], GameBundle]
+) -> None:
+    bundle = game_bundle(game_id)
+    for boss_id in ("leader-sabrina", "elite-four-lorelei-snow", "elite-four-lorelei-rain"):
+        assert bundle.trainers[boss_id].battle_format == "doubles", f"{game_id} {boss_id}"
+    for multi_id in (
+        "rocket-admin-archer-silph-co",
+        "rocket-admin-ariana-silph-co",
+        "boss-giovanni-cerulean-cave",
+    ):
+        assert bundle.trainers[multi_id].battle_format == "multi", f"{game_id} {multi_id}"
+    for pair_id in (
+        "twins-eli-anne",
+        "cool-couple-ray-tyra",
+        "young-couple-gia-jes",
+        "twins-kiri-jan",
+        "crush-kin-ron-mya",
+        "young-couple-lea-jed",
+        "sis-and-bro-lia-luc",
+        "sis-and-bro-lil-ian",
+        "crush-kin-mik-kia",
+        "twins-joy-meg",
+    ):
+        assert bundle.trainers[pair_id].battle_format == "doubles", f"{game_id} {pair_id}"
+
+
+def test_run_and_bun_opponent_species_inherit_gen8_level_up_learnsets(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    rnb = game_bundle("run-and-bun")
+    for opponent_slug in ("pelipper", "blissey", "rotom", "ditto", "cosmog"):
+        assert len(rnb.pokemon[opponent_slug].learnset.level_up) > 0, (
+            f"run-and-bun {opponent_slug} has empty level_up learnset"
+        )
+    # Intentional Run & Bun custom level-up overrides remain intact
+    bulbasaur_moves = [m.move for m in rnb.pokemon["bulbasaur"].learnset.level_up]
+    assert "sludge-bomb" in bulbasaur_moves

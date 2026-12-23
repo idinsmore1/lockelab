@@ -34,7 +34,7 @@ export interface FeedbackContext {
 }
 
 const TAB_KIND_LABELS: Record<TabKind, string> = {
-  run: "Run", bosses: "Bosses", roster: "Roster", hallOfFame: "Hall of Fame", new: "New tab",
+  run: "Encounters", bosses: "Bosses", roster: "Roster", hallOfFame: "Hall of Fame", new: "New tab",
   pokemon: "Pokémon", location: "Location", trainer: "Trainer",
   move: "Move", type: "Type", item: "Item", ability: "Ability",
 };
@@ -56,7 +56,7 @@ function buildFeedbackParts(ctx: FeedbackContext) {
         : isRun
           ? ctx.gameName
           : ctx.activeTab.label;
-  const title = `[Beta] ${titleContext}: `;
+  const title = `${titleContext}: `;
 
   // The tab store syncs history after render, so location.hash can still belong to the previous run.
   const resolvedUrl = ctx.url ?? (typeof window !== "undefined"
@@ -69,7 +69,7 @@ function buildFeedbackParts(ctx: FeedbackContext) {
   const pairs: Array<[string, string]> = [
     ["Game", `${ctx.gameName} (${ctx.gameId})`],
     ["Mode", modeLabel],
-    ["Active Tab", isRun ? "Run" : `${tabKindLabel} — ${ctx.activeTab.label} (${ctx.activeTab.kind}/${ctx.activeTab.slug})`],
+    ["Active Tab", isRun ? "Encounters" : `${tabKindLabel} — ${ctx.activeTab.label} (${ctx.activeTab.kind}/${ctx.activeTab.slug})`],
     ["Run Progress", `${ctx.badgesEarned}/${ctx.totalBadges} badges · ${ctx.partyCount} in party · ${ctx.caughtCount} caught`],
   ];
   if (resolvedUrl) pairs.push(["URL", resolvedUrl]);
@@ -79,7 +79,7 @@ function buildFeedbackParts(ctx: FeedbackContext) {
   const mdPairs: Array<[string, string]> = [
     ["Game", `${ctx.gameName} (\`${ctx.gameId}\`)`],
     ["Mode", modeLabel],
-    ["Active Tab", isRun ? "Run" : `${tabKindLabel} — ${ctx.activeTab.label} (\`${ctx.activeTab.kind}/${ctx.activeTab.slug}\`)`],
+    ["Active Tab", isRun ? "Encounters" : `${tabKindLabel} — ${ctx.activeTab.label} (\`${ctx.activeTab.kind}/${ctx.activeTab.slug}\`)`],
     pairs[3],
     ...(resolvedUrl ? [["URL", `\`${resolvedUrl}\``] as [string, string]] : []),
     ...(resolvedViewport ? [["Viewport", resolvedViewport] as [string, string]] : []),
@@ -112,7 +112,7 @@ export function buildFeedbackIssueUrl(ctx: FeedbackContext): string {
     "",
     "</details>",
   ].join("\n");
-  return `${GITHUB_ISSUES_NEW_URL}?${new URLSearchParams({ labels: "beta-feedback", title, body }).toString()}`;
+  return `${GITHUB_ISSUES_NEW_URL}?${new URLSearchParams({ labels: "feedback", title, body }).toString()}`;
 }
 
 export function buildFeedbackFormUrl(ctx: FeedbackContext, config: FeedbackFormConfig): string {

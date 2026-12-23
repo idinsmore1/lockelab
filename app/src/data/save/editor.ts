@@ -47,7 +47,7 @@ export function inspectSaveBufferForEditor(
   } else if (parsed.generation === 3) {
     details = inspectGen3Save(payload, parsed);
   } else if (parsed.generation === 4 || parsed.generation === 5) {
-    details = inspectGen45Save(payload, parsed);
+    details = inspectGen45Save(payload, parsed, ctx);
   } else if (parsed.generation === 6 || parsed.generation === 7) {
     details = inspectGen67Save(payload, parsed);
   } else {
@@ -81,7 +81,7 @@ export function inspectSaveBufferForEditor(
     };
   }
 
-  const game = itemGame(parsed.generation, parsed.gen67Variant, parsed.gameHint);
+  const game = itemGame(parsed.generation, parsed.gen67Variant, parsed.gameHint, ctx?.activeGameId);
   if (game) {
     for (const pocket of details.bag.pockets) {
       pocket.itemGame = game;

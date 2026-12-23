@@ -15,7 +15,6 @@ import {
   type CustomLocation, type EncounterRecord, type PokemonStatus, type RunState, type TabKind,
 } from "../types/run";
 
-const PokemonSetModal = lazy(() => import("../components/PokemonSetModal").then((m) => ({ default: m.PokemonSetModal })));
 const EvolutionModal = lazy(() => import("../components/RosterInspectorCard").then((m) => ({ default: m.EvolutionModal })));
 
 export interface RunViewProps {
@@ -25,6 +24,7 @@ export interface RunViewProps {
   onOpenTab: (kind: TabKind, slug: string, label: string) => void;
   onOpenInRoster?: (locationId: string) => void;
   onOpenEncounterModal: (locationId: string) => void;
+  onEditPokemonSet?: (locationId: string) => void;
   onSetPokemonStatus: (locationId: string, status: PokemonStatus, deathNote?: string) => void;
   onAddCustomLocation: (location: CustomLocation) => void;
   onRemoveCustomLocation: (locationId: string) => void;
@@ -434,10 +434,11 @@ function AddLocationPanel({
 
 /** Primary encounters tab: summary header, champion banner, and encounter log. */
 function RunViewImpl({
-  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onSetPokemonStatus,
+  bundle, dexIndex, run, onOpenTab, onOpenInRoster, onOpenEncounterModal, onEditPokemonSet, onSetPokemonStatus,
   onAddCustomLocation, onRemoveCustomLocation, onOpenHallOfFame, onOpenHallOfFameModal,
+  onOpenSaveImport, linkedSaveFileName,
 }: RunViewProps): ReactElement {
-  const { evolveEncounter, upsertEncounter } = useRunActions();
+  const { evolveEncounter } = useRunActions();
   const isCompact = useIsCompact();
   const isDesktop = useMediaQuery("(min-width: 640px)");
 
@@ -445,7 +446,7 @@ function RunViewImpl({
   const [locationSearch, setLocationSearch] = useState("");
   const [isAddingLocation, setIsAddingLocation] = useState(false);
   const [evolveLocationId, setEvolveLocationId] = useState<string | null>(null);
-  const [setModalLocationId, setSetModalLocationId] = useState<string | null>(null);
+  const [dismissedSaveHintRunId, setDismissedSaveHintRunId] = useState<string | null>(null);
   const [colWidths, setColWidths] = useState<EncounterColWidths>(loadColWidths);
   const [resizingCol, setResizingCol] = useState<"location" | "encounter" | null>(null);
   const tableRef = useRef<HTMLTableElement | null>(null);
@@ -539,7 +540,6 @@ function RunViewImpl({
   useEffect(() => {
     setIsAddingLocation(false);
     setEvolveLocationId(null);
-    setSetModalLocationId(null);
   }, [run.id]);
 
   const customLocations = run.customLocations ?? NO_CUSTOM_LOCATIONS;
@@ -616,10 +616,15 @@ function RunViewImpl({
 
   const rowCallbacks = useMemo<EncounterRowCallbacks>(() => ({
     onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus,
-    onOpenEvolveModal: setEvolveLocationId, onOpenSetModal: setSetModalLocationId,
-  }), [onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus]);
+    onOpenEvolveModal: setEvolveLocationId, onOpenSetModal: (locId) => onEditPokemonSet?.(locId),
+  }), [onOpenTab, onOpenInRoster, onOpenEncounterModal, onRemoveCustomLocation, onSetPokemonStatus, onEditPokemonSet]);
   const emptyMessage = locationSearch.trim() ? `No encounters matching "${locationSearch.trim()}".` : "All story encounters have been logged.";
   const deferMobileCardPaint = displayedRowViews.length > 40;
+  const showFirstRunSaveHint =
+    Object.keys(run.encounters).length === 0 &&
+    !linkedSaveFileName &&
+    !run.lastSave &&
+    dismissedSaveHintRunId !== run.id;
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-6"}>
@@ -630,6 +635,33 @@ function RunViewImpl({
         onOpenHallOfFame={onOpenHallOfFame}
         onOpenHallOfFameModal={onOpenHallOfFameModal}
       />
+
+      {showFirstRunSaveHint && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950">
+          <p className="min-w-0 flex-1 text-pretty">
+            Log your starter and routes below as you play{onOpenSaveImport ? ", or link an emulator save to auto-import your party, boxes, and badges." : "."}
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenSaveImport && (
+              <button
+                type="button"
+                onClick={onOpenSaveImport}
+                className={`inline-flex min-h-[32px] cursor-pointer items-center rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:min-h-0 ${FOCUS_RING}`}
+              >
+                Link Save (.sav)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDismissedSaveHintRunId(run.id)}
+              aria-label="Dismiss getting started tip"
+              className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-indigo-700/70 transition hover:bg-indigo-100 hover:text-indigo-900 ${FOCUS_RING}`}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <Card compact={isCompact}>
         <div className={`flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
@@ -722,23 +754,13 @@ function RunViewImpl({
           )}
       </Card>
 
-      {(evolveTarget || (setModalLocationId && run.encounters[setModalLocationId])) && (
+      {evolveTarget && (
         <Suspense fallback={null}>
-          {evolveTarget && (
-            <EvolutionModal
-              bundle={bundle} sourcePokemon={evolveTarget.sourcePokemon} sourceName={evolveTarget.sourceName} options={evolveTarget.options}
-              onSelect={(targetSlug) => { evolveEncounter(evolveTarget.locationId, targetSlug, bundle.pokemon[targetSlug]?.abilities); setEvolveLocationId(null); }}
-              onClose={() => setEvolveLocationId(null)}
-            />
-          )}
-          {setModalLocationId && run.encounters[setModalLocationId] && (
-            <PokemonSetModal
-              key={setModalLocationId} bundle={bundle} record={run.encounters[setModalLocationId]}
-              onEvolve={(locId, targetSlug) => evolveEncounter(locId, targetSlug, bundle.pokemon[targetSlug]?.abilities)}
-              onSave={(updated) => { upsertEncounter(updated); setSetModalLocationId(null); }}
-              onClose={() => setSetModalLocationId(null)}
-            />
-          )}
+          <EvolutionModal
+            bundle={bundle} sourcePokemon={evolveTarget.sourcePokemon} sourceName={evolveTarget.sourceName} options={evolveTarget.options}
+            onSelect={(targetSlug) => { evolveEncounter(evolveTarget.locationId, targetSlug, bundle.pokemon[targetSlug]?.abilities); setEvolveLocationId(null); }}
+            onClose={() => setEvolveLocationId(null)}
+          />
         </Suspense>
       )}
     </div>

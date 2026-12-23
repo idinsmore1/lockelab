@@ -15,8 +15,15 @@ gift = [
 [vaniville-town]
 name = "Vaniville Town"
 story_order = 2
-is_encounter_area = false
+is_encounter_area = true
 nearby = [{ location_id = "kalos-route-1", direction = "North" }]
+
+[vaniville-town.encounters]
+trade = [
+  { pokemon_id = "chespin", min_level = 5, max_level = 5, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "fennekin", min_level = 5, max_level = 5, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "froakie", min_level = 5, max_level = 5, rate = 100, conditions = ["trade-for-any-pokemon"] },
+]
 
 [kalos-route-1]
 name = "Route 1"
@@ -154,6 +161,11 @@ trainer_ids = [
   "beauty-aimee",
   "beauty-cassandra",
   "pokemon-trainer-az",
+]
+
+[lumiose-city.encounters_add]
+trade = [
+  { pokemon_id = "ralts", min_level = 5, max_level = 5, rate = 100, conditions = ["trade-for-any-pokemon"] },
 ]
 
 [sycamore-pokemon-lab]
@@ -308,9 +320,23 @@ trainer_ids = [
 
 [ambrette-town]
 story_order = 19
+is_encounter_area = true
 nearby = [
   { location_id = "kalos-route-8", direction = "North" },
   { location_id = "kalos-route-9", direction = "East" },
+]
+
+[ambrette-town.encounters_add]
+gift = [
+  { pokemon_id = "tyrunt", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "amaura", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "tirtouga", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "archen", min_level = 20, max_level = 20, rate = 100 },
 ]
 
 [kalos-route-9]
@@ -330,6 +356,22 @@ trainer_ids = [
   "grunt-1-glittering-cave",
   "grunt-2-glittering-cave",
   "grunt-3-glittering-cave-double",
+]
+
+[glittering-cave.encounters]
+grass = [
+  { pokemon_id = "machop", min_level = 15, max_level = 17, rate = 30 },
+  { pokemon_id = "cubone", min_level = 15, max_level = 16, rate = 20 },
+  { pokemon_id = "lunatone", min_level = 17, max_level = 17, rate = 10 },
+  { pokemon_id = "onix", min_level = 17, max_level = 17, rate = 10 },
+  { pokemon_id = "rhyhorn", min_level = 17, max_level = 17, rate = 10 },
+  { pokemon_id = "solrock", min_level = 17, max_level = 17, rate = 10 },
+  { pokemon_id = "kangaskhan", min_level = 17, max_level = 17, rate = 5 },
+  { pokemon_id = "mawile", min_level = 15, max_level = 16, rate = 5 },
+]
+"rock-smash" = [
+  { pokemon_id = "dwebble", min_level = 15, max_level = 17, rate = 65 },
+  { pokemon_id = "onix", min_level = 15, max_level = 17, rate = 35 },
 ]
 
 [cyllage-city]

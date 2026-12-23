@@ -266,7 +266,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     const newRunHtml = renderWithCloud(createElement(NewRunCloudAccess), cloud);
 
     for (const html of [panelHtml, newRunHtml]) {
-      expect(html).toContain(">Beta<");
+      expect(html).not.toContain(">Beta<");
       expect(html).toContain('role="group" aria-label="Sign-in providers"');
       expect(html).toContain('action="/api/auth/google/login" method="post"');
       expect(html).toContain('action="/api/auth/discord/login" method="post"');
@@ -321,7 +321,7 @@ describe("CloudPanel, CloudPrompts, and NewRunCloudAccess", () => {
     });
 
     const html = renderWithCloud(createElement(CloudPanel), cloud);
-    expect(html).toContain(">Beta<");
+    expect(html).not.toContain(">Beta<");
     const headings = Array.from(html.matchAll(/<h4[^>]*>(.*?)<\/h4>/g), match => match[1]);
     expect(headings.slice(0, 3)).toEqual([
       "Linked Sign-In Methods",

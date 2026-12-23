@@ -104,7 +104,14 @@ const CONDITIONAL_ABILITIES = new Set([
   "flash-fire", "intimidate", "unburden", "stakeout", "slow-start",
   "electromorphosis", "protosynthesis", "quark-drive", "intrepid-sword", "dauntless-shield",
 ]);
-const WEATHER_OPTIONS = (["", "Sun", "Rain", "Sand", "Hail", "Snow"] as const).map((v) => ({ value: v as CalcWeather, label: v || "None" }));
+const WEATHER_OPTIONS = (["", "Sun", "Rain", "Sand", "Hail", "Snow", "Harsh Sunshine", "Heavy Rain", "Strong Winds"] as const).map((v) => ({ value: v as CalcWeather, label: v || "None" }));
+const EXTREME_WEATHER_BY_ABILITY: Readonly<Record<string, CalcWeather>> = {
+  "desolate-land": "Harsh Sunshine",
+  "primordial-sea": "Heavy Rain",
+  "delta-stream": "Strong Winds",
+};
+const getExtremeWeatherForAbility = (ability: string | null): CalcWeather | null =>
+  (ability ? EXTREME_WEATHER_BY_ABILITY[ability] : undefined) ?? null;
 const TERRAIN_OPTIONS = (["None", "Electric", "Grassy", "Misty", "Psychic"] as const).map((v) => ({ value: v as CalcTerrain, label: v }));
 const GAME_TYPE_OPTIONS = (["Singles", "Doubles"] as const).map((m) => ({ value: m, label: m }));
 
@@ -207,7 +214,21 @@ const CalcFieldPanel = memo(function CalcFieldPanel({
       </div>
       <div className="space-y-2">
         <SegmentedControl fullWidth compact options={GAME_TYPE_OPTIONS} value={fieldState.gameType} onChange={(gameType) => onPatchField({ gameType })} />
-        <div><span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Weather</span><SegmentedControl gridCols={3} compact options={WEATHER_OPTIONS} value={fieldState.weather} onChange={(weather) => onPatchField({ weather })} /></div>
+        <div>
+          <span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Weather</span>
+          <select
+            aria-label="Weather"
+            value={fieldState.weather}
+            onChange={(e) => onPatchField({ weather: e.target.value as CalcWeather })}
+            className={`w-full cursor-pointer rounded-md border px-2 py-1 text-base sm:text-xs font-medium focus:border-indigo-500 focus:outline-none ${
+              fieldState.weather !== ""
+                ? "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] font-semibold text-[var(--ce-calc-player-text,#4338ca)]"
+                : "border-slate-300 bg-white text-slate-700"
+            }`}
+          >
+            {WEATHER_OPTIONS.map((w) => <option key={w.value || "none"} value={w.value}>{w.label}</option>)}
+          </select>
+        </div>
         <div><span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Terrain</span><SegmentedControl gridCols={3} compact options={TERRAIN_OPTIONS} value={fieldState.terrain} onChange={(terrain) => onPatchField({ terrain })} /></div>
         <div className="grid grid-cols-2 gap-1.5">
           {([
@@ -393,11 +414,11 @@ function CalcEvolveButton({
 }
 
 const CalcSidePanel = memo(function CalcSidePanel({
-  side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, differsFromSave = false, onResyncWithSave,
+  side, bundle, state, catalog, onChange, onOpenTab, isTheorycraft = false, differsFromSave = false, hasLoadedSave = false, onResyncWithSave,
 }: {
   side: Side; bundle: GameBundle; state: CalcPokemonState; catalog: ReturnType<typeof buildCatalog>;
   onChange: (n: CalcPokemonState) => void; onOpenTab?: DamageCalcWorkspaceProps["onOpenTab"];
-  isTheorycraft?: boolean; differsFromSave?: boolean; onResyncWithSave?: () => void;
+  isTheorycraft?: boolean; differsFromSave?: boolean; hasLoadedSave?: boolean; onResyncWithSave?: () => void;
 }): ReactElement {
   const pokemon = bundle.pokemon[state.pokemonSlug];
   const set = (patch: Partial<CalcPokemonState>) => onChange({ ...state, ...patch });
@@ -479,21 +500,21 @@ const CalcSidePanel = memo(function CalcSidePanel({
                 <button
                   type="button"
                   onClick={onResyncWithSave}
-                  title="Re-sync all calc Pokémon with your loaded save"
+                  title={hasLoadedSave ? "Re-sync all calc Pokémon with your loaded save" : "Re-sync all calc Pokémon with your run"}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 transition hover:bg-amber-100"
                 >
                   <RefreshCw className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                  <span>Re-sync save</span>
+                  <span>{hasLoadedSave ? "Re-sync save" : "Re-sync run"}</span>
                 </button>
               )}
               <span
                 role="status"
-                aria-label="This Pokémon differs from loaded save"
-                title="This Pokémon's calc set differs from your loaded save"
+                aria-label={hasLoadedSave ? "This Pokémon differs from loaded save" : "This Pokémon differs from your run"}
+                title={hasLoadedSave ? "This Pokémon's calc set differs from your loaded save" : "This Pokémon's calc set differs from your run"}
                 className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                Differs from save
+                {hasLoadedSave ? "Differs from save" : "Differs from run"}
               </span>
             </>
           )}
@@ -723,16 +744,27 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       flushPendingDraftSave();
     };
   }, [flushPendingDraftSave]);
+  const autoWeatherRef = useRef<CalcWeather | null>(
+    getExtremeWeatherForAbility(initialOpp.state.ability) ?? getExtremeWeatherForAbility(initialPlayer.state.ability),
+  );
+  const prevExtremeRef = useRef<{ player: CalcWeather | null; opponent: CalcWeather | null }>({
+    player: getExtremeWeatherForAbility(initialPlayer.state.ability),
+    opponent: getExtremeWeatherForAbility(initialOpp.state.ability),
+  });
   const [fieldState, setFieldState] = useState<CalcFieldState>(() => {
     const t = initialOpp.trainerId ? bundle.trainers[initialOpp.trainerId] : undefined;
-    return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
+    const weather = getExtremeWeatherForAbility(initialOpp.state.ability) ?? getExtremeWeatherForAbility(initialPlayer.state.ability) ?? "";
+    return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", weather, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
   });
   const [fieldTab, setFieldTab] = useState<FieldTab>("screens");
   const [selectedMoveKey, setSelectedMoveKey] = useState<{ side: Side; index: number } | null>(null);
   const [mobileSide, setMobileSide] = useState<Side>("player");
   const [mobileFieldOpen, setMobileFieldOpen] = useState(false);
 
-  const patchField = (p: Partial<CalcFieldState>) => setFieldState((prev) => ({ ...prev, ...p }));
+  const patchField = (p: Partial<CalcFieldState>) => {
+    if ("weather" in p) autoWeatherRef.current = null;
+    setFieldState((prev) => ({ ...prev, ...p }));
+  };
   const toggleSideFlag = (side: SideKey, key: SideBoolKey) => setFieldState((p) => ({ ...p, [side]: { ...p[side], [key]: !p[side][key] } }));
   const setSideSpikes = (side: SideKey, spikes: 0 | 1 | 2 | 3) => setFieldState((p) => ({ ...p, [side]: { ...p[side], spikes } }));
   const toggleMoveCrit = (side: Side, idx: number) => setFieldState((p) => {
@@ -741,7 +773,35 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     if (idx >= 0 && idx < 4) next[idx] = !next[idx];
     return { ...p, isCrit: false, [key]: next };
   });
-  const resetField = () => setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
+  const resetField = () => {
+    autoWeatherRef.current = null;
+    setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
+  };
+
+  useEffect(() => {
+    const playerExtreme = getExtremeWeatherForAbility(playerState.ability);
+    const opponentExtreme = getExtremeWeatherForAbility(opponentState.ability);
+    const prev = prevExtremeRef.current;
+    prevExtremeRef.current = { player: playerExtreme, opponent: opponentExtreme };
+
+    const playerActivated = playerExtreme !== null && playerExtreme !== prev.player;
+    const opponentActivated = opponentExtreme !== null && opponentExtreme !== prev.opponent;
+    const activatedWeather = opponentActivated ? opponentExtreme : playerActivated ? playerExtreme : null;
+
+    if (activatedWeather !== null) {
+      autoWeatherRef.current = activatedWeather;
+      setFieldState((cur) => (cur.weather === activatedWeather ? cur : { ...cur, weather: activatedWeather }));
+      return;
+    }
+
+    const activeExtreme = opponentExtreme ?? playerExtreme;
+    if (autoWeatherRef.current !== null && activeExtreme !== autoWeatherRef.current) {
+      const prevAuto = autoWeatherRef.current;
+      const nextWeather: CalcWeather = activeExtreme ?? "";
+      autoWeatherRef.current = activeExtreme;
+      setFieldState((cur) => (cur.weather === prevAuto ? { ...cur, weather: nextWeather } : cur));
+    }
+  }, [playerState.ability, opponentState.ability]);
 
   const loadedRunKeyRef = useRef(`${bundle.meta.id}:${run.id}`);
   const prevRunRef = useRef(run);
@@ -975,6 +1035,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     [isActive, bundle, run, calcDrafts, selectedLocId, playerState],
   );
   const hasCalcMismatch = mismatchedLocIds.size > 0;
+  const hasLoadedSave = Boolean(run.lastSave);
 
   const handleSelectTrainer = (trainerId: string, opts?: { syncQueue?: boolean }) => {
     const t = bundle.trainers[trainerId];
@@ -1116,7 +1177,13 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
               <button
                 type="button"
                 onClick={handleResyncWithSave}
-                title={hasCalcMismatch ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.` : "Re-sync all calc Pokémon with your loaded save"}
+                title={
+                  hasCalcMismatch
+                    ? (hasLoadedSave
+                      ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.`
+                      : `Calc differs from your run (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your run.`)
+                    : (hasLoadedSave ? "Re-sync all calc Pokémon with your loaded save" : "Re-sync all calc Pokémon with your run")
+                }
                 className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
                   hasCalcMismatch
                     ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
@@ -1124,17 +1191,17 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                 }`}
               >
                 <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Re-sync save</span>
+                <span>{hasLoadedSave ? "Re-sync save" : "Re-sync run"}</span>
               </button>
               {hasCalcMismatch && (
                 <span
                   role="status"
-                  aria-label="Calc does not match loaded save"
-                  title={`${mismatchedLocIds.size} Pokémon in calc ${mismatchedLocIds.size === 1 ? "differs" : "differ"} from loaded save`}
+                  aria-label={hasLoadedSave ? "Calc does not match loaded save" : "Calc does not match your run"}
+                  title={`${mismatchedLocIds.size} Pokémon in calc ${mismatchedLocIds.size === 1 ? "differs" : "differ"} from ${hasLoadedSave ? "loaded save" : "your run"}`}
                   className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                  Differs from save
+                  {hasLoadedSave ? "Differs from save" : "Differs from run"}
                 </span>
               )}
             </div>
@@ -1593,6 +1660,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
             side="player" bundle={bundle} state={playerState} catalog={catalog} onChange={handlePlayerStateChange} onOpenTab={onOpenTab}
             isTheorycraft={selectedLocId === null}
             differsFromSave={Boolean(selectedLocId && mismatchedLocIds.has(selectedLocId))}
+            hasLoadedSave={hasLoadedSave}
             onResyncWithSave={handleResyncWithSave}
           />
         </div>

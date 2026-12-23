@@ -45,18 +45,31 @@ import type {
 } from "./editorTypes";
 import {
   assembleGen3PcBuffer,
+  assembleRadicalRedPcStream,
+  cfruSaveBlock1ByteOffset,
   computeGen3SectionChecksum,
   detectGen3Variant,
   GEN3_BOX_COUNT,
   GEN3_BOX_SLOTS,
   gen3LargeBlockByteOffset,
   isEmptyGen3PokemonSlot,
+  isRadicalRedGen3Save,
   isRunAndBunGen3Slot,
+  readCfruGen3Slot,
   readGen3Slot as readRawGen3Slot,
   SECTION_DATA_LENGTHS,
   SECTIONS_PER_SLOT,
   SLOT_SIZE,
 } from "./gen3";
+import {
+  RADICAL_RED_BADGE_FLAG,
+  RADICAL_RED_BOX_SLOTS,
+  RADICAL_RED_FLAGS_OFFSET,
+  RADICAL_RED_MONEY_OFFSET,
+  RADICAL_RED_PARTY_START_OFFSET,
+  RADICAL_RED_PC_RECORD_SIZE,
+  RADICAL_RED_SEC_KEY_OFFSET,
+} from "./tables/radicalRed";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import { levelFromExp } from "./tables/text";
 import { SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -396,6 +409,80 @@ export function inspectGen3Save(
   parsed: ParsedSaveFile,
 ): Pick<SaveEditorSnapshot, "pokemon" | "bag" | "trainer"> {
   const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+  if (parsed.gameHint === "radical-red" || isRadicalRedGen3Save(payload)) {
+    const cA = readCfruGen3Slot(view, 0);
+    const cB = readCfruGen3Slot(view, SLOT_SIZE);
+    const active =
+      cA && cB
+        ? (((cB.saveIndex - cA.saveIndex) >>> 0) > 0 && ((cB.saveIndex - cA.saveIndex) >>> 0) < 0x80000000 ? cB : cA)
+        : (cA ?? cB);
+    if (!active) {
+      throw new SaveParseError("Could not validate Radical Red v4.1 (CFRU) save sections.");
+    }
+    const sec0 = active.sections.get(0)!;
+    const sec1 = active.sections.get(1)!;
+    const pcStream = assembleRadicalRedPcStream(payload, active.sections);
+    const pokemon: EditableSavePokemon[] = [];
+    for (const mon of parsed.party) {
+      const off = sec1 + RADICAL_RED_PARTY_START_OFFSET + (mon.partySlot ?? 0) * 100;
+      const monView = new DataView(payload.buffer, payload.byteOffset + off, 100);
+      const pid = monView.getUint32(0x00, true);
+      const otid = monView.getUint32(0x04, true);
+      pokemon.push({
+        ...mon,
+        slotKey: makeSlotKey(mon),
+        pid,
+        otid,
+        shiny: isPidShiny(pid, otid, 3),
+        friendship: monView.getUint8(0x29),
+        currentHp: monView.getUint16(0x56, true),
+      });
+    }
+    if (pcStream) {
+      for (const mon of parsed.boxes) {
+        const off = ((mon.boxIndex ?? 0) * RADICAL_RED_BOX_SLOTS + (mon.boxSlot ?? 0)) * RADICAL_RED_PC_RECORD_SIZE;
+        const monView = new DataView(pcStream.buffer, pcStream.byteOffset + off, RADICAL_RED_PC_RECORD_SIZE);
+        const pid = monView.getUint32(0, true);
+        const otid = monView.getUint32(4, true);
+        pokemon.push({
+          ...mon,
+          slotKey: makeSlotKey(mon),
+          pid,
+          otid,
+          shiny: isPidShiny(pid, otid, 3),
+          friendship: monView.getUint8(37),
+          currentHp: null,
+        });
+      }
+    }
+    const secKey32 = view.getUint32(sec0 + RADICAL_RED_SEC_KEY_OFFSET, true);
+    const money = (view.getUint32(sec1 + RADICAL_RED_MONEY_OFFSET, true) ^ secKey32) >>> 0;
+    const badges: boolean[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      const flag = RADICAL_RED_BADGE_FLAG + i;
+      const byteIdx = cfruSaveBlock1ByteOffset(active.sections, RADICAL_RED_FLAGS_OFFSET + (flag >> 3));
+      badges.push(byteIdx !== null && ((payload[byteIdx] >> (flag & 7)) & 1) === 1);
+    }
+    return {
+      pokemon,
+      bag: {
+        supported: false,
+        reason: "Bag editing is disabled for Pokémon Radical Red saves.",
+        pockets: [],
+      },
+      trainer: {
+        name: parsed.trainerName,
+        maxNameLength: 7,
+        trainerId: view.getUint16(sec0 + 0x000a, true),
+        secretId: view.getUint16(sec0 + 0x000c, true),
+        money,
+        maxMoney: 999999999,
+        coins: null,
+        maxCoins: 0,
+        badges,
+      },
+    };
+  }
   const layout = resolveActiveGen3Layout(view, parsed);
   const pcBuffer = assembleGen3PcBuffer(payload, layout.slot.sections);
 
@@ -1063,6 +1150,11 @@ export function patchGen3Save(
   identityRemap: Record<string, string>;
 } {
   // Always a real copy: `slice()` on a Node Buffer returns a view that shares memory.
+  if (_parsed.gameHint === "radical-red" || isRadicalRedGen3Save(payload)) {
+    throw new SaveParseError(
+      "ROM Hack Save Guard: Radical Red v4.1 uses a custom CFRU save layout. Writing vanilla Gen 3 structures is disabled to protect your save.",
+    );
+  }
   const out = new Uint8Array(payload);
   const view = new DataView(out.buffer, out.byteOffset, out.byteLength);
   const layout = resolveActiveGen3Layout(view, _parsed);

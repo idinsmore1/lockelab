@@ -4,7 +4,7 @@ import { titleCaseSlug } from "./format";
 import { clampInt, MAX_IV_SPREAD, ZERO_SPREAD } from "./stats";
 
 export type CalcStatus = "" | "brn" | "par" | "psn" | "tox" | "slp" | "fbt";
-export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail" | "Snow";
+export type CalcWeather = "" | "Sun" | "Rain" | "Sand" | "Hail" | "Snow" | "Harsh Sunshine" | "Heavy Rain" | "Strong Winds";
 export type CalcTerrain = "None" | "Electric" | "Grassy" | "Misty" | "Psychic";
 export interface CalcBoosts { attack: number; defense: number; sp_atk: number; sp_def: number; speed: number; }
 export const ZERO_BOOSTS: CalcBoosts = { attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 };

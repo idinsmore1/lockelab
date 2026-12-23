@@ -258,6 +258,11 @@ nearby = [
 ]
 
 [goldenrod-city.encounters_add]
+gift = [
+  { pokemon_id = "abra", min_level = 5, max_level = 5, rate = 100 },
+  { pokemon_id = "cubone", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "wobbuffet", min_level = 15, max_level = 15, rate = 100 },
+]
 trade = [
   { pokemon_id = "machop", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-abra"] },
 ]
@@ -956,6 +961,13 @@ story_order = 68
 nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
+]
+
+[celadon-city.encounters_add]
+gift = [
+  { pokemon_id = "pikachu", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "porygon", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "larvitar", min_level = 40, max_level = 40, rate = 100 },
 ]
 
 [celadon-gym]

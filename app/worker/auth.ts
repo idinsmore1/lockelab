@@ -1,5 +1,6 @@
 import * as oauth from "oauth4webapi";
 import { readBoundedBody, sha256Hex, toHex } from "./binary";
+import { rateLimitIpKey } from "./handler";
 import {
   DEV_OAUTH_COOKIE,
   DEV_SESSION_COOKIE,
@@ -572,8 +573,9 @@ async function handleLogout(
 let startWindow = -1;
 const starts = new Map<string, number>();
 function allowOAuthStart(request: Request, now: number): boolean {
-  const source = request.headers.get("CF-Connecting-IP");
-  if (!source || source.length > 45) return true;
+  const rawSource = request.headers.get("CF-Connecting-IP");
+  if (!rawSource || rawSource.length > 45) return true;
+  const source = rateLimitIpKey(rawSource);
   const minute = Math.floor(now / 60000);
   if (minute !== startWindow) {
     starts.clear();

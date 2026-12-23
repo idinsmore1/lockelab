@@ -1,21 +1,23 @@
 /**
  * Pure helpers used by the error-boundary fallbacks: describing a crash in
- * plain words, and snapshotting / clearing the app's localStorage keys.
+ * plain words, and snapshotting / clearing the app's localStorage keys in the
+ * canonical `lockelab-runs-v1` export envelope.
  */
+import { isPlainObject } from "../state/guards";
+import { validateRunData } from "../state/runValidation";
+import { RUNS_EXPORT_FORMAT, type RunsExportEnvelopeV1 } from "../state/storage";
+import type { RunState } from "../types/run";
 
 /** Every key the app persists starts with one of these (current + pre-rename). */
 export const APP_STORAGE_PREFIXES = ["lockelab:", "catchem:"] as const;
 
-export const RAW_STORAGE_EXPORT_FORMAT = "lockelab-raw-storage-v1";
+export const RAW_STORAGE_EXPORT_FORMAT = RUNS_EXPORT_FORMAT;
 
 type StorageLike = Pick<Storage, "length" | "key" | "getItem">;
 
-export interface RawStorageSnapshot {
-  format: typeof RAW_STORAGE_EXPORT_FORMAT;
-  exportedAt: string;
-  /** Raw, unparsed string values so even corrupted JSON is preserved byte-for-byte. */
-  entries: Record<string, string>;
-}
+export type RawStorageSnapshot = RunsExportEnvelopeV1 & {
+  rawStorage: Record<string, string>;
+};
 
 const isAppKey = (key: string): boolean => APP_STORAGE_PREFIXES.some((p) => key.startsWith(p));
 
@@ -29,14 +31,60 @@ export function listAppStorageKeys(storage: StorageLike): string[] {
   return keys.sort();
 }
 
-/** Copies every app-owned localStorage entry verbatim. */
+function extractReadableRuns(
+  entries: Record<string, string>,
+  fallbackIso: string,
+): { activeRunId: string | null; runs: RunState[] } {
+  const raw = entries["lockelab:runs:v1"] ?? entries["catchem:runs:v1"];
+  if (!raw) return { activeRunId: null, runs: [] };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { activeRunId: null, runs: [] };
+  }
+  if (!isPlainObject(parsed) || !Array.isArray(parsed.runs)) {
+    return { activeRunId: null, runs: [] };
+  }
+  const runs: RunState[] = [];
+  const seenIds = new Set<string>();
+  for (let i = 0; i < parsed.runs.length; i += 1) {
+    const validated = validateRunData(parsed.runs[i], "strict-local");
+    if (!validated.ok) continue;
+    const id = validated.data.id && !seenIds.has(validated.data.id) ? validated.data.id : `run-recovered-${i + 1}`;
+    seenIds.add(id);
+    runs.push({
+      ...validated.data,
+      id,
+      createdAt: validated.data.createdAt ?? fallbackIso,
+    });
+  }
+  const activeRunId =
+    typeof parsed.activeRunId === "string" && seenIds.has(parsed.activeRunId)
+      ? parsed.activeRunId
+      : (runs[0]?.id ?? null);
+  return { activeRunId, runs };
+}
+
+/**
+ * Emits a canonical `lockelab-runs-v1` export envelope containing every readable
+ * run alongside a byte-for-byte `rawStorage` dump of all app-owned keys.
+ */
 export function buildRawStorageSnapshot(storage: StorageLike, now: Date = new Date()): RawStorageSnapshot {
-  const entries: Record<string, string> = {};
+  const rawStorage: Record<string, string> = {};
   for (const key of listAppStorageKeys(storage)) {
     const value = storage.getItem(key);
-    if (value !== null) entries[key] = value;
+    if (value !== null) rawStorage[key] = value;
   }
-  return { format: RAW_STORAGE_EXPORT_FORMAT, exportedAt: now.toISOString(), entries };
+  const exportedAt = now.toISOString();
+  const { activeRunId, runs } = extractReadableRuns(rawStorage, exportedAt);
+  return {
+    format: RUNS_EXPORT_FORMAT,
+    exportedAt,
+    activeRunId,
+    runs,
+    rawStorage,
+  };
 }
 
 export function rawStorageSnapshotFilename(now: Date = new Date()): string {

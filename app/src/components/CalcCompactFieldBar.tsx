@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, type ReactElement } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useMemo, useRef, type ReactElement } from "react";
 import { ChevronDown, RotateCcw, SlidersHorizontal, X, Zap } from "lucide-react";
 import type { CalcFieldState, CalcSideField, CalcTerrain, CalcWeather } from "../data/calcState";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useOverlayHistory } from "../hooks/useOverlayHistory";
+import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
+import { ModalShell } from "./ModalShell";
 import { SegmentedControl } from "./ui";
 
 type Side = "player" | "opponent";
@@ -15,6 +18,9 @@ const WEATHER_OPTIONS: ReadonlyArray<{ value: CalcWeather; label: string }> = [
   { value: "Sand", label: "Sand" },
   { value: "Hail", label: "Hail" },
   { value: "Snow", label: "Snow" },
+  { value: "Harsh Sunshine", label: "Harsh Sunshine" },
+  { value: "Heavy Rain", label: "Heavy Rain" },
+  { value: "Strong Winds", label: "Strong Winds" },
 ];
 
 const TERRAIN_OPTIONS: ReadonlyArray<{ value: CalcTerrain; label: string }> = [
@@ -215,7 +221,7 @@ function GlobalControlsBlock({
           aria-label="Weather"
           value={fieldState.weather}
           onChange={(e) => onPatchField({ weather: e.target.value as CalcWeather })}
-          className={`w-full min-w-0 cursor-pointer rounded-md border px-2 py-1 text-xs font-medium focus:border-indigo-500 focus:outline-none ${
+          className={`w-full min-w-0 cursor-pointer rounded-md border px-2 py-1 text-base sm:text-xs font-medium focus:border-indigo-500 focus:outline-none ${
             fieldState.weather !== ""
               ? "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] text-[var(--ce-calc-player-text,#4338ca)] font-semibold"
               : "border-slate-300 bg-white text-slate-700"
@@ -229,7 +235,7 @@ function GlobalControlsBlock({
           aria-label="Terrain"
           value={fieldState.terrain}
           onChange={(e) => onPatchField({ terrain: e.target.value as CalcTerrain })}
-          className={`w-full min-w-0 cursor-pointer rounded-md border px-2 py-1 text-xs font-medium focus:border-indigo-500 focus:outline-none ${
+          className={`w-full min-w-0 cursor-pointer rounded-md border px-2 py-1 text-base sm:text-xs font-medium focus:border-indigo-500 focus:outline-none ${
             fieldState.terrain !== "None"
               ? "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] text-[var(--ce-calc-player-text,#4338ca)] font-semibold"
               : "border-slate-300 bg-white text-slate-700"
@@ -288,28 +294,11 @@ export function CalcCompactFieldBar({
   onResetField,
 }: CalcCompactFieldBarProps): ReactElement {
   const desktopWrapRef = useRef<HTMLDivElement>(null);
+  const isTabletOrUp = useMediaQuery("(min-width: 1024px)", true);
+  const closeField = useCallback(() => onSetOpen(false), [onSetOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const isMobileModal = !desktopWrapRef.current || desktopWrapRef.current.offsetParent === null;
-    const prevOverflow = isMobileModal ? document.body.style.overflow : null;
-    if (isMobileModal) document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onSetOpen(false);
-    };
-    const onMouseDown = (e: MouseEvent) => {
-      if (desktopWrapRef.current && desktopWrapRef.current.offsetParent !== null && !desktopWrapRef.current.contains(e.target as Node)) {
-        onSetOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onMouseDown);
-    return () => {
-      if (prevOverflow !== null) document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onMouseDown);
-    };
-  }, [isOpen, onSetOpen]);
+  usePopoverDismiss(isOpen && isTabletOrUp, desktopWrapRef, closeField);
+  useOverlayHistory(isOpen && !isTabletOrUp, closeField);
 
   const activeChips = useMemo<ActiveModChip[]>(() => {
     const chips: ActiveModChip[] = [];
@@ -549,7 +538,7 @@ export function CalcCompactFieldBar({
               aria-label="Quick weather"
               value={fieldState.weather}
               onChange={(e) => onPatchField({ weather: e.target.value as CalcWeather })}
-              className={`cursor-pointer rounded-md border px-2 py-1 text-xs font-semibold focus:border-indigo-500 focus:outline-none ${
+              className={`cursor-pointer rounded-md border px-2 py-1 text-base sm:text-xs font-semibold focus:border-indigo-500 focus:outline-none ${
                 fieldState.weather !== ""
                   ? "border-[var(--ce-calc-player-accent,#4f46e5)] bg-[var(--ce-calc-player-soft,#eef2ff)] text-[var(--ce-calc-player-text,#4338ca)]"
                   : "border-slate-200 bg-slate-50 text-slate-700"
@@ -607,76 +596,72 @@ export function CalcCompactFieldBar({
           )}
         </div>
 
-        {isOpen && typeof document !== "undefined" && createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Field and side modifiers"
-            onClick={(e) => { if (e.target === e.currentTarget) onSetOpen(false); }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-[1px] lg:hidden"
-          >
-            <div className="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[var(--ce-calc-player-border,#c7d2fe)] bg-white shadow-2xl">
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2.5">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-[var(--ce-calc-player-text,#4338ca)]" aria-hidden="true" />
-                  <h3 className="text-sm font-semibold text-slate-900">Field &amp; Side Modifiers</h3>
-                  {badgeCount > 0 && (
-                    <span className="rounded bg-[var(--ce-calc-player-soft,#eef2ff)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--ce-calc-player-text,#4338ca)] tabular-nums">
-                      {badgeCount}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {hasActiveModifiers && (
-                    <button
-                      type="button"
-                      onClick={onResetField}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>Reset</span>
-                    </button>
-                  )}
+        <ModalShell
+          isOpen={isOpen && !isTabletOrUp}
+          onClose={closeField}
+          escapeOptions={{ exclusive: true }}
+          ariaLabel="Field and side modifiers"
+          maxWidthClass="max-w-md"
+          backdropClassName="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/55 p-0 sm:items-center sm:p-3 sm:backdrop-blur-[1px] lg:hidden"
+          bodyClassName="flex-1 space-y-3 overflow-y-auto overscroll-contain p-3.5"
+          header={(
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5 py-2.5">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="h-4 w-4 text-[var(--ce-calc-player-text,#4338ca)]" aria-hidden="true" />
+                <h3 className="text-sm font-semibold text-slate-900">Field &amp; Side Modifiers</h3>
+                {badgeCount > 0 && (
+                  <span className="rounded bg-[var(--ce-calc-player-soft,#eef2ff)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--ce-calc-player-text,#4338ca)] tabular-nums">
+                    {badgeCount}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {hasActiveModifiers && (
                   <button
                     type="button"
-                    onClick={() => onSetOpen(false)}
-                    aria-label="Close field modifiers"
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    onClick={onResetField}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
                   >
-                    <span>Done</span>
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Reset</span>
                   </button>
-                </div>
-              </div>
-
-              <div className="space-y-3 overflow-y-auto p-3.5">
-                <GlobalControlsBlock fieldState={fieldState} onPatchField={onPatchField} />
-
-                <div className="border-t border-slate-200 pt-2.5">
-                  <SideControlsBlock
-                    sideKey="playerSide"
-                    side="player"
-                    title="Your Side"
-                    sideField={fieldState.playerSide}
-                    onToggleSideFlag={onToggleSideFlag}
-                    onSetSpikes={onSetSpikes}
-                  />
-                </div>
-
-                <div className="border-t border-slate-200 pt-2.5">
-                  <SideControlsBlock
-                    sideKey="opponentSide"
-                    side="opponent"
-                    title="Opp Side"
-                    sideField={fieldState.opponentSide}
-                    onToggleSideFlag={onToggleSideFlag}
-                    onSetSpikes={onSetSpikes}
-                  />
-                </div>
+                )}
+                <button
+                  type="button"
+                  onClick={closeField}
+                  aria-label="Close field modifiers"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  <span>Done</span>
+                </button>
               </div>
             </div>
-          </div>,
-          document.body,
-        )}
+          )}
+        >
+          <GlobalControlsBlock fieldState={fieldState} onPatchField={onPatchField} />
+
+          <div className="border-t border-slate-200 pt-2.5">
+            <SideControlsBlock
+              sideKey="playerSide"
+              side="player"
+              title="Your Side"
+              sideField={fieldState.playerSide}
+              onToggleSideFlag={onToggleSideFlag}
+              onSetSpikes={onSetSpikes}
+            />
+          </div>
+
+          <div className="border-t border-slate-200 pt-2.5">
+            <SideControlsBlock
+              sideKey="opponentSide"
+              side="opponent"
+              title="Opp Side"
+              sideField={fieldState.opponentSide}
+              onToggleSideFlag={onToggleSideFlag}
+              onSetSpikes={onSetSpikes}
+            />
+          </div>
+        </ModalShell>
       </div>
     </div>
   );

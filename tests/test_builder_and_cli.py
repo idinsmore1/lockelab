@@ -91,6 +91,30 @@ def test_cross_reference_validator_catches_bad_references(
     assert "Duplicate badge_number 1" in joined
 
 
+def test_co_located_starter_variant_bosses_share_boss_order_while_distinct_bosses_cannot(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    for gid, prefix, expected_order in (
+        ("red", "champion-blue-", 13),
+        ("blue", "champion-blue-", 13),
+        ("sun", "champion-kukui-", 16),
+        ("moon", "champion-kukui-", 16),
+    ):
+        bundle = game_bundle(gid)
+        variants = [tr for tid, tr in bundle.trainers.items() if tid.startswith(prefix)]
+        assert len(variants) == 3
+        assert all(tr.is_boss and tr.boss_order == expected_order for tr in variants)
+
+    # Non-co-located bosses or co-located sequential bosses with different story_order still fail
+    red_broken = game_bundle("red").model_copy(deep=True)
+    red_broken.trainers["elite-four-bruno"].boss_order = (
+        red_broken.trainers["elite-four-lorelei"].boss_order
+    )
+    with pytest.raises(BundleValidationError) as exc_info:
+        validate_bundle_integrity(red_broken)
+    assert "Duplicate boss_order 9" in "\n".join(exc_info.value.errors)
+
+
 def test_cli_build_and_schema(tmp_path: Path) -> None:
     mini_games = tmp_path / "data-games"
     mini_games.mkdir()

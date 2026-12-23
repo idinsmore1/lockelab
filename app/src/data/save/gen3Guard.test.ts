@@ -7,7 +7,19 @@ import { loadTestBundle } from "../testBundle";
 import { applySaveEdits, inspectSaveBufferForEditor } from "./editor";
 import { buildSaveWriteContext } from "./editorHelpers";
 import type { SaveEditPatch, SaveWriteContext } from "./editorTypes";
-import { parseGen3Save } from "./gen3";
+import { computeCfruGen3SectionChecksum, parseGen3Save, SECTION_SIZE } from "./gen3";
+import {
+  CFRU_SAVEBLOCK1_CHUNK_SIZES,
+  RADICAL_RED_BADGE_FLAG,
+  RADICAL_RED_FLAGS_OFFSET,
+  RADICAL_RED_MONEY_OFFSET,
+  RADICAL_RED_PARTY_COUNT_OFFSET,
+  RADICAL_RED_PARTY_START_OFFSET,
+  RADICAL_RED_PC_RECORD_SIZE,
+  RADICAL_RED_PC_REGIONS,
+  RADICAL_RED_PC_STREAM_SIZE,
+  RADICAL_RED_SEC_KEY_OFFSET,
+} from "./tables/radicalRed";
 import { evaluateAutoSyncReview } from "./monitor";
 import {
   applySaveSyncPlan,
@@ -273,7 +285,7 @@ function buildIndependentGen3Save(
 }
 
 function stripAdditiveFields(parsed: ParsedSaveFile) {
-  const { nonVanillaLayout: _n, occupiedPokemonSlots: _o, ...rest } = parsed;
+  const { nonVanillaLayout: _n, occupiedPokemonSlots: _o, badgeNumbers: _b, ...rest } = parsed;
   return rest;
 }
 
@@ -2037,5 +2049,351 @@ describe("Gen 3 Littleroot Town, Mirage Tower, and legacy save-import relocation
     const occUpdated = applySaveSyncPlan(occupiedRun, occupiedPlan, undefined, runAndBunBundle);
     expect(occUpdated.encounters["mirage-tower"]?.nickname).toBe("Existing");
     expect(occUpdated.encounters["save-import-shroomish-1"]?.pokemonSlug).toBe("aggron");
+  });
+});
+
+describe("Radical Red v4.1 (CFRU) read-only save parser", () => {
+  const encodeNick = (s: string, len: number): Uint8Array => {
+    const out = new Uint8Array(len).fill(0xff);
+    for (let i = 0; i < Math.min(s.length, len); i += 1) {
+      const c = s.charCodeAt(i);
+      if (c >= 65 && c <= 90) out[i] = 0xbb + (c - 65);
+      else if (c >= 97 && c <= 122) out[i] = 0xd5 + (c - 97);
+      else if (c >= 48 && c <= 57) out[i] = 0xa1 + (c - 48);
+      else if (c === 32) out[i] = 0x00;
+    }
+    return out;
+  };
+
+  function writeCfruPartyMon(
+    buf: Uint8Array,
+    offset: number,
+    opts: {
+      pid: number;
+      otid: number;
+      species: number;
+      item: number;
+      exp: number;
+      level: number;
+      moves: [number, number, number, number];
+      evs?: [number, number, number, number, number, number];
+      ivs?: [number, number, number, number, number, number];
+      ha?: boolean;
+      metLocation?: number;
+      friendship?: number;
+      nick?: string;
+    },
+  ): void {
+    const v = new DataView(buf.buffer, buf.byteOffset + offset, 100);
+    v.setUint32(0x00, opts.pid, true);
+    v.setUint32(0x04, opts.otid, true);
+    buf.set(encodeNick(opts.nick ?? "RR", 10), offset + 0x08);
+    v.setUint8(0x13, 0x02); // hasSpecies
+    // Unencrypted B/A/D/C order
+    v.setUint16(0x20, opts.species, true);
+    v.setUint16(0x22, opts.item, true);
+    v.setUint32(0x24, opts.exp, true);
+    v.setUint8(0x29, opts.friendship ?? 70);
+    opts.moves.forEach((m, i) => v.setUint16(0x2c + i * 2, m, true));
+    (opts.evs ?? [0, 0, 0, 0, 0, 0]).forEach((e, i) => v.setUint8(0x38 + i, e));
+    v.setUint8(0x45, opts.metLocation ?? 0);
+    const [hp, atk, def, spe, spa, spd] = opts.ivs ?? [31, 31, 31, 31, 31, 31];
+    const ivWord =
+      (hp | (atk << 5) | (def << 10) | (spe << 15) | (spa << 20) | (spd << 25) | (opts.ha ? 1 << 31 : 0)) >>> 0;
+    v.setUint32(0x48, ivWord, true);
+    v.setUint8(0x54, opts.level);
+    v.setUint16(0x56, 120, true);
+  }
+
+  function writeCfruBoxMon(
+    stream: Uint8Array,
+    boxIndex: number,
+    boxSlot: number,
+    opts: {
+      pid: number;
+      otid: number;
+      species: number;
+      item: number;
+      exp: number;
+      moves: [number, number, number, number];
+      ivs?: [number, number, number, number, number, number];
+      evs?: [number, number, number, number, number, number];
+      ha?: boolean;
+      metLocation?: number;
+      friendship?: number;
+      nick?: string;
+    },
+  ): void {
+    const offset = (boxIndex * 30 + boxSlot) * RADICAL_RED_PC_RECORD_SIZE;
+    const v = new DataView(stream.buffer, stream.byteOffset + offset, RADICAL_RED_PC_RECORD_SIZE);
+    v.setUint32(0, opts.pid, true);
+    v.setUint32(4, opts.otid, true);
+    stream.set(encodeNick(opts.nick ?? "BOX", 10), offset + 8);
+    v.setUint8(19, 0x02);
+    v.setUint16(28, opts.species, true);
+    v.setUint16(30, opts.item, true);
+    v.setUint32(32, opts.exp, true);
+    v.setUint8(37, opts.friendship ?? 70);
+    let packed = 0n;
+    opts.moves.forEach((m, i) => {
+      packed |= BigInt(m & 0x3ff) << BigInt(i * 10);
+    });
+    for (let i = 0; i < 5; i += 1) {
+      v.setUint8(39 + i, Number((packed >> BigInt(i * 8)) & 0xffn));
+    }
+    (opts.evs ?? [0, 0, 0, 0, 0, 0]).forEach((e, i) => v.setUint8(44 + i, e));
+    v.setUint8(51, opts.metLocation ?? 0);
+    const [hp, atk, def, spe, spa, spd] = opts.ivs ?? [31, 31, 31, 31, 31, 31];
+    const ivWord =
+      (hp | (atk << 5) | (def << 10) | (spe << 15) | (spa << 20) | (spd << 25) | (opts.ha ? 1 << 31 : 0)) >>> 0;
+    v.setUint32(54, ivWord, true);
+  }
+
+  function buildSyntheticRadicalRedSave(): Uint8Array {
+    const bytes = new Uint8Array(0x20000);
+    const view = new DataView(bytes.buffer);
+    const secKey = 0x12345678;
+    const tid = 24680;
+    const sid = 13579;
+    const otid = ((sid << 16) | tid) >>> 0;
+
+    // Logical sections 0..13 mapped physically as 0..13 in Slot A
+    bytes.set(encodeNick("RED", 8), 0);
+    view.setUint8(0x0008, 0); // male
+    view.setUint16(0x000a, tid, true);
+    view.setUint16(0x000c, sid, true);
+    view.setUint16(0x000e, 12, true); // 12h
+    view.setUint8(0x0010, 34);
+    view.setUint8(0x0011, 56);
+    view.setUint32(0x00ac, 1, true); // FRLG gameCode
+    view.setUint32(RADICAL_RED_SEC_KEY_OFFSET, secKey, true);
+
+    // Money (sec1 + 656 XOR secKey)
+    view.setUint32(SECTION_SIZE + RADICAL_RED_MONEY_OFFSET, (123456 ^ secKey) >>> 0, true);
+
+    // Kanto badges (CFRU SaveBlock1 chunk 1 = 0xFF0 bytes): set badges 1 (Brock), 3 (Surge), 5 (Sabrina)
+    const badgeByteRel = RADICAL_RED_FLAGS_OFFSET + (RADICAL_RED_BADGE_FLAG >> 3);
+    expect(badgeByteRel).toBeLessThan(CFRU_SAVEBLOCK1_CHUNK_SIZES[0]);
+    bytes[SECTION_SIZE + badgeByteRel] = (1 << 0) | (1 << 2) | (1 << 4);
+
+    // Party (3 Pokémon, unencrypted B/A/D/C)
+    bytes[SECTION_SIZE + RADICAL_RED_PARTY_COUNT_OFFSET] = 3;
+    // Slot 0: Chillet (1375), Draco Barrage (749), held Link Cable (87), Silph Co. (133)
+    writeCfruPartyMon(bytes, SECTION_SIZE + RADICAL_RED_PARTY_START_OFFSET, {
+      pid: 0x00001000,
+      otid,
+      species: 1375,
+      item: 87,
+      exp: 125000,
+      level: 50,
+      moves: [749, 463, 795, 0], // draco-barrage, play-rough, ice-spinner
+      metLocation: 133,
+      nick: "CHILL",
+    });
+    // Slot 1: Dialga-Primal (919), Primal Armor, Eternamax Orb (746)
+    writeCfruPartyMon(bytes, SECTION_SIZE + RADICAL_RED_PARTY_START_OFFSET + 100, {
+      pid: 0x00001002,
+      otid,
+      species: 919,
+      item: 746,
+      exp: 500000,
+      level: 70,
+      moves: [492, 449, 404, 0], // roar-of-time, flash-cannon, bulldoze
+      metLocation: 132,
+      nick: "DIALGA",
+    });
+    // Slot 2: Meowstic-Female (832), slot 1 = Feline Prowess (138), Soul Robbery (90), Aqua Fang (542), Leek (225)
+    writeCfruPartyMon(bytes, SECTION_SIZE + RADICAL_RED_PARTY_START_OFFSET + 200, {
+      pid: 0x00001001, // bit 0 = 1 -> ability_2 = feline-prowess
+      otid,
+      species: 832,
+      item: 225,
+      exp: 100000,
+      level: 45,
+      moves: [90, 542, 464, 0], // soul-robbery, aqua-fang, moonblast
+      metLocation: 183,
+      nick: "MEOW",
+    });
+
+    // Fragmented 25-box 58-byte CompressedPokemon stream
+    const stream = new Uint8Array(RADICAL_RED_PC_STREAM_SIZE);
+    // Box 1 (idx 0, sec5): Noibat-Sevii (866) with Hidden Ability (Levitate), Dark Hole (160) & Forbidden Spell (742), Normalium Z (580)
+    writeCfruBoxMon(stream, 0, 0, {
+      pid: 0x00002000,
+      otid,
+      species: 866,
+      item: 580,
+      exp: 50000,
+      moves: [160, 742, 748, 0], // dark-hole, forbidden-spell, sonic-slash
+      ha: true,
+      metLocation: 133,
+      nick: "NOIBAT",
+    });
+    // Box 20 (idx 19, crosses physical sectors 30 & 31): Centiskorch-Sevii (1290), HA Mold Breaker, Machampite (728)
+    writeCfruBoxMon(stream, 19, 15, {
+      pid: 0x00002002,
+      otid,
+      species: 1290,
+      item: 728,
+      exp: 80000,
+      moves: [748, 412, 403, 0], // sonic-slash, hurricane, drill-run
+      ha: true,
+      nick: "CENTI",
+    });
+    // Box 25 (idx 24, sec0 parasitic region 0xB0..0x77C): Centiskorch-Sevii-Mega (1291), slot 0 = Arena Trap
+    writeCfruBoxMon(stream, 24, 29, {
+      pid: 0x00002004,
+      otid,
+      species: 1291,
+      item: 0,
+      exp: 200000,
+      moves: [89, 542, 0, 0], // earthquake, aqua-fang
+      nick: "MEGACENT",
+    });
+
+    // Scatter stream into all 14 exact CFRU regions
+    let readPos = 0;
+    for (const [id, start, end] of RADICAL_RED_PC_REGIONS) {
+      const len = end - start;
+      const base = id * SECTION_SIZE;
+      bytes.set(stream.subarray(readPos, readPos + len), base + start);
+      readPos += len;
+    }
+
+    // Write CFRU parasitic non-zero marker inside section 4 [0x0D98..0x0FF0) so vanilla checksum fails
+    bytes[4 * SECTION_SIZE + 0x0d98] = 0x42;
+
+    // Write section footers with CFRU checksum lengths
+    for (let id = 0; id < 14; id += 1) {
+      const off = id * SECTION_SIZE;
+      view.setUint16(off + 0xff4, id, true);
+      view.setUint32(off + 0xff8, 0x08012025, true);
+      view.setUint32(off + 0xffc, 7, true);
+      view.setUint16(off + 0xff6, computeCfruGen3SectionChecksum(view, off, id), true);
+    }
+    return bytes;
+  }
+
+  it("auto-detects, parses party + 25 fragmented PC boxes, reconciles custom forms/moves/items/abilities, and stays strictly read-only", () => {
+    const rrBundle = loadTestBundle("radical-red");
+    const rrHcBundle = loadTestBundle("radical-red-hardcore");
+    const fireredBundle = loadTestBundle("firered");
+    const raw = buildSyntheticRadicalRedSave();
+
+    const parsed = parseGen3Save(raw, "radical-red.sav");
+    expect(parsed.gameHint).toBe("radical-red");
+    expect(parsed.gameHintLabel).toBe("Gen 3 · Pokémon Radical Red");
+    expect(parsed.badgeCount).toBe(3);
+    expect(parsed.badgeNumbers).toEqual([1, 3, 5]);
+    expect(parsed.boxMeta).toHaveLength(25);
+    expect(parsed.party).toHaveLength(3);
+    expect(parsed.boxes).toHaveLength(3);
+    expect(parsed.pcBoxesComplete).toBe(true);
+
+    // Mismatch warnings: matches radical-red & radical-red-hardcore, warns against vanilla firered
+    expect(getSaveGameMismatchWarning(parsed, rrBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(parsed, rrHcBundle)).toBeNull();
+    expect(getSaveGameMismatchWarning(parsed, fireredBundle)).toContain("Radical Red");
+
+    // Upgrade exemption: migrating from an older firered fingerprint into radical-red is allowed
+    const olderFrFingerprint: AcceptedSaveFingerprint = {
+      hash: "prevhash",
+      byteLength: raw.length,
+      fileName: "radical-red.sav",
+      generation: 3,
+      gameHint: "firered",
+      gameHintLabel: "Gen 3 · FireRed / LeafGreen",
+      trainerName: "RED",
+      trainerId: 24680,
+      secretId: 13579,
+      badgeCount: 1,
+      totalPokemonCount: 2,
+      maxLevel: 20,
+      totalExp: 10000,
+      pcBoxesComplete: true,
+      acceptedAt: "2026-01-01T00:00:00.000Z",
+    };
+    expect(assessSaveIdentityMismatch(parsed, rrBundle, olderFrFingerprint).isGameMismatch).toBe(false);
+
+    // Reconcile into Radical Red run
+    const run = createNewRun("radical-red", "RR Nuzlocke", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(parsed, rrBundle, run, {
+      syncBadges: true,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const byNick = (n: string) => plan.items.find((i) => i.source.nickname === n)!.record;
+
+    const chill = byNick("CHILL");
+    expect(chill.pokemonSlug).toBe("chillet");
+    expect(chill.ability).toBe("refrigerate");
+    expect(chill.heldItem).toBe("link-cable");
+    expect(chill.moves).toEqual(["draco-barrage", "play-rough", "ice-spinner"]);
+    expect(chill.locationId).toBe("silph-co");
+
+    const dialga = byNick("DIALGA");
+    expect(dialga.pokemonSlug).toBe("dialga-primal");
+    expect(dialga.ability).toBe("primal-armor");
+    expect(dialga.heldItem).toBe("eternamax-orb");
+    expect(dialga.locationId).toBe("rocket-hideout");
+
+    const meow = byNick("MEOW");
+    expect(meow.pokemonSlug).toBe("meowstic-female");
+    expect(meow.ability).toBe("feline-prowess");
+    expect(meow.heldItem).toBe("leek");
+    expect(meow.moves).toEqual(["soul-robbery", "aqua-fang", "moonblast"]);
+
+    const noibat = byNick("NOIBAT");
+    expect(noibat.pokemonSlug).toBe("noibat-sevii");
+    expect(noibat.ability).toBe("levitate");
+    expect(noibat.heldItem).toBe("normalium-z");
+    expect(noibat.moves).toEqual(["dark-hole", "forbidden-spell", "sonic-slash"]);
+
+    const centi = byNick("CENTI");
+    expect(centi.pokemonSlug).toBe("centiskorch-sevii");
+    expect(centi.ability).toBe("mold-breaker");
+    expect(centi.heldItem).toBe("machampite");
+
+    const megaCent = byNick("MEGACENT");
+    expect(megaCent.pokemonSlug).toBe("centiskorch-sevii-mega");
+    expect(megaCent.ability).toBe("arena-trap");
+
+    // Read-only Save Editor inspection & strict write guard
+    const ctx = buildSaveWriteContext(rrBundle);
+    const snap = inspectSaveBufferForEditor(raw, "radical-red.sav", ctx);
+    expect(snap.writable).toBe(false);
+    expect(snap.readOnlyReason).toContain("read-only");
+    expect(snap.bag.supported).toBe(false);
+    expect(snap.trainer.money).toBe(123456);
+    expect(snap.trainer.badges).toEqual([true, false, true, false, true, false, false, false]);
+    expect(snap.pokemon).toHaveLength(6);
+    expect(() => applySaveEdits(snap, { trainerEdit: { money: 999 } }, ctx)).toThrow(SaveParseError);
+  });
+
+  it("populates nonVanillaLayout.unrepresentedSlots when a CFRU/Radical Red save has an unsupported species ID", () => {
+    const raw = buildSyntheticRadicalRedSave();
+    const view = new DataView(raw.buffer);
+    // Replace party slot 0 species (1375 Chillet) with unsupported species ID 1400
+    view.setUint16(SECTION_SIZE + RADICAL_RED_PARTY_START_OFFSET + 0x20, 1400, true);
+    view.setUint16(SECTION_SIZE + 0xff6, computeCfruGen3SectionChecksum(view, SECTION_SIZE, 1), true);
+
+    const parsed = parseGen3Save(raw, "future-rr.sav");
+    expect(parsed.gameHint).toBe("radical-red");
+    expect(parsed.nonVanillaLayout?.hasOutOfRangeIds).toBe(true);
+    expect(parsed.nonVanillaLayout?.unrepresentedSlots).toEqual([
+      {
+        isParty: true,
+        partySlot: 0,
+        reason: "unsupported-species",
+        rawId: 1400,
+        nickname: "CHILL",
+      },
+    ]);
+  });
+
+  it("never false-positives vanilla FireRed saves as Radical Red", () => {
+    const parsed = parseGen3Save(gba("firered"), "firered.sav");
+    expect(parsed.gameHint).toBe("firered");
+    expect(parsed.gameHintLabel).toBe("Gen 3 · FireRed / LeafGreen");
   });
 });

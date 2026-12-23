@@ -7,16 +7,18 @@ import {
   isFinalChampionBoss,
 } from "./dex";
 import {
-  buildRunSummaryExport,
-  buildWinningRunExport,
+  getRunExportFilename,
   getRunSummaryExportFilename,
   getWinningRunExportFilename,
+  serializeRunExport,
+  serializeWinningRunExport,
 } from "./winningRunExport";
 import { mergeRun, validateRunState } from "../sync/merge";
 import {
   createNewRun,
   exportRunToJson,
   parseImportedRunJson,
+  parseImportedRunsJson,
   runReducer,
 } from "../state/runStore";
 import { decodeTabHash, encodeTabHash } from "../state/tabStore";
@@ -209,10 +211,8 @@ describe("Boss victory eligibility & final Champion detection", () => {
   });
 });
 
-describe("buildRunSummaryExport (lockelab-run-summary/v1)", () => {
-  const dexIndex = buildDerivedDexIndex(MINI_BUNDLE);
-
-  it("produces a lockelab-run-summary/v1 payload for Champion runs honoring all export options", () => {
+describe("Unified lockelab-runs-v1 export across Champion, Whiteout, and Abandoned runs", () => {
+  it("exports Champion Hall of Fame runs in canonical restorable lockelab-runs-v1 format with optional nickname stripping", () => {
     const run = createNewRun(MINI_BUNDLE.meta.id, "Kanto Attempt #4", [
       "first-encounter",
       "set-mode",
@@ -244,56 +244,38 @@ describe("buildRunSummaryExport (lockelab-run-summary/v1)", () => {
       ],
     };
 
-    const full = buildWinningRunExport(MINI_BUNDLE, dexIndex, run, {
-      includeBuilds: true,
-      includeBosses: true,
-      includeDeaths: true,
-      stripNicknames: false,
-    });
+    const rawFull = serializeWinningRunExport(run, { stripNicknames: false });
+    const parsedEnvelope = JSON.parse(rawFull) as { format: string; activeRunId: string; runs: unknown[] };
+    expect(parsedEnvelope.format).toBe("lockelab-runs-v1");
+    expect(parsedEnvelope.activeRunId).toBe(run.id);
+    expect(parsedEnvelope.runs).toHaveLength(1);
 
-    expect(full.schema).toBe("lockelab-run-summary/v1");
-    expect(full.outcome).toBe("champion");
-    expect(full.run.attemptNumber).toBe(4);
-    expect(full.run.gameId).toBe(MINI_BUNDLE.meta.id);
-    expect(full.run.summary.finalTeamSurvivors).toBe(1);
-    expect(full.run.summary.totalDeaths).toBe(1);
-    expect(full.finalTeam[0]).toMatchObject({
-      pokemonSlug: "charmander",
-      nickname: "Zuko",
-      survivedFinalBattle: true,
-      ability: "blaze",
-      heldItem: "leftovers",
-      moves: ["flamethrower"],
-    });
-    expect(full.bossBattles).toEqual([
-      expect.objectContaining({
-        trainerId: "elite-four-lance",
-        teamSlugs: ["charmander"],
-        mvpSlug: "charmander",
-        notes: "Clean sweep",
-      }),
-    ]);
-    expect(full.deaths).toHaveLength(1);
-    expect(full.deaths?.[0].pokemonSlug).toBe("golduck");
+    const restored = parseImportedRunsJson(rawFull);
+    expect(restored.ok).toBe(true);
+    if (!restored.ok) return;
+    expect(restored.runs[0].id).toBe(run.id);
+    expect(restored.runs[0].hallOfFame).toEqual(run.hallOfFame);
+    expect(restored.runs[0].encounters["route-1"]?.status).toBe("dead");
 
-    const stripped = buildWinningRunExport(MINI_BUNDLE, dexIndex, run, {
-      includeBuilds: false,
-      includeBosses: false,
-      includeDeaths: false,
-      stripNicknames: true,
-    });
-
-    expect(stripped.finalTeam[0].nickname).toBeUndefined();
-    expect(stripped.finalTeam[0].moves).toBeUndefined();
-    expect(stripped.bossBattles).toBeUndefined();
-    expect(stripped.deaths).toBeUndefined();
+    const rawStripped = serializeRunExport(run, { stripNicknames: true });
+    const restoredStripped = parseImportedRunJson(rawStripped);
+    expect(restoredStripped.ok).toBe(true);
+    if (!restoredStripped.ok) return;
+    expect(restoredStripped.run.encounters.starter?.nickname).toBe("");
+    expect(restoredStripped.run.encounters["route-1"]?.nickname).toBe("");
+    expect(restoredStripped.run.hallOfFame?.team[0].nickname).toBe("");
+    // Original run was not mutated
+    expect(run.encounters.starter?.nickname).toBe("Zuko");
 
     expect(getWinningRunExportFilename(MINI_BUNDLE, run)).toBe(
-      `${MINI_BUNDLE.meta.id}-kanto-attempt-4-attempt-4-summary.json`,
+      `${MINI_BUNDLE.meta.id}-kanto-attempt-4-attempt-4.json`,
+    );
+    expect(getRunExportFilename(MINI_BUNDLE, run)).toBe(
+      getRunSummaryExportFilename(MINI_BUNDLE, run),
     );
   });
 
-  it("exports whiteout and abandoned runs with endedBy details, attempt number, and final fainted team", () => {
+  it("exports whiteout and abandoned runs in canonical lockelab-runs-v1 format and round-trips cleanly", () => {
     const baseRun = createNewRun(MINI_BUNDLE.meta.id, "Kanto Run", ["level-caps"], 2);
     let state: PersistedRunsV1 = { version: 1, activeRunId: baseRun.id, runs: [baseRun] };
     state = runReducer(state, {
@@ -327,13 +309,20 @@ describe("buildRunSummaryExport (lockelab-run-summary/v1)", () => {
     expect(state.runs[0].endedRun).toEqual(endedRecord);
     expect(state.runs[0].attemptNumber).toBe(3);
 
-    // Round-trip through run export/import and sync merge validation
-    const rawJson = exportRunToJson(state.runs[0]);
+    const rawJson = serializeRunExport(state.runs[0], { stripNicknames: true });
+    expect((JSON.parse(rawJson) as { format: string }).format).toBe("lockelab-runs-v1");
     const parsed = parseImportedRunJson(rawJson);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.run.endedRun).toEqual(endedRecord);
+    expect(parsed.run.endedRun?.team[0].nickname).toBe("");
+    expect(parsed.run.endedRun?.killerMove).toBe("Outrage (crit)");
     expect(parsed.run.attemptNumber).toBe(3);
+
+    const fullJson = exportRunToJson(state.runs[0]);
+    const fullParsed = parseImportedRunJson(fullJson);
+    expect(fullParsed.ok).toBe(true);
+    if (!fullParsed.ok) return;
+    expect(fullParsed.run.endedRun).toEqual(endedRecord);
 
     const validated = validateRunState(state.runs[0]);
     expect(validated.ok).toBe(true);
@@ -345,26 +334,8 @@ describe("buildRunSummaryExport (lockelab-run-summary/v1)", () => {
       expect(merged.merged.attemptNumber).toBe(3);
     }
 
-    const summary = buildRunSummaryExport(MINI_BUNDLE, dexIndex, state.runs[0]);
-    expect(summary.schema).toBe("lockelab-run-summary/v1");
-    expect(summary.outcome).toBe("whiteout");
-    expect(summary.run.attemptNumber).toBe(3);
-    expect(summary.run.endedBy).toMatchObject({
-      type: "trainer",
-      trainerId: "elite-four-lance",
-      trainerName: "Elite Four Lance",
-      pokemon: "Dragonite (Lv. 50)",
-      move: "Outrage (crit)",
-    });
-    expect(summary.run.summary.totalDeaths).toBe(1);
-    expect(summary.run.summary.finalTeamSurvivors).toBe(0);
-    expect(summary.finalTeam[0].survivedFinalBattle).toBe(false);
-    expect(summary.deaths?.[0]).toMatchObject({
-      pokemonSlug: "charmander",
-      fallenAgainst: "Elite Four Lance",
-    });
     expect(getRunSummaryExportFilename(MINI_BUNDLE, state.runs[0])).toBe(
-      `${MINI_BUNDLE.meta.id}-kanto-run-attempt-3-summary.json`,
+      `${MINI_BUNDLE.meta.id}-kanto-run-attempt-3.json`,
     );
 
     // Resume run clears endedRun cleanly without mutating encounters

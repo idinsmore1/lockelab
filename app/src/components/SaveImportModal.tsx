@@ -178,7 +178,7 @@ export function SaveImportModal({
         setError(
           err instanceof Error
             ? err.message
-            : "Failed to parse save file. Make sure this is a valid Gen 1–9 battery or decrypted save file.",
+            : "Failed to parse save file. Make sure this is a valid Gen 1–7 or supported ROM hack save file.",
         );
       } finally {
         if (reqId === parseRequestIdRef.current) {
@@ -406,7 +406,7 @@ export function SaveImportModal({
       onClose={onClose}
       titleId="save-import-modal-title"
       title="Sync Native Save File"
-      subtitle="Import Gen 1–9 battery or decrypted save files directly into your run & damage calculator."
+      subtitle="Import Gen 1–7 & supported ROM hack battery or decrypted save files directly into your run & damage calculator."
       maxWidthClass="max-w-2xl"
       escapeOptions={{ exclusive: true }}
       footer={
@@ -505,8 +505,8 @@ export function SaveImportModal({
                 </p>
               ) : (
                 <p className="mt-1 max-w-md text-xs text-slate-500">
-                  Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; Drayano hacks), Gen 6–7 (3DS decrypted{" "}
-                  <code>main</code>), and Gen 8–9 (Switch SwSh, BDSP <code>SaveData.bin</code>, SV <code>main</code>).
+                  Supports Gen 1–2 (RBY, GSC), Gen 3–5 (GBA/DS .sav/.dsv/.srm &amp; supported ROM hacks), and Gen 6–7 (3DS decrypted{" "}
+                  <code>main</code>).
                 </p>
               )
             }
@@ -662,7 +662,7 @@ export function SaveImportModal({
                   setGraveBoxIndex(next);
                   saveMonitorPref(run.id, { graveBoxIndex: next });
                 }}
-                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-base sm:text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
               >
                 <option value="">Grave Box: None</option>
                 {parsed.boxMeta.map((b) => (

@@ -3,6 +3,7 @@ name = "lockelab"
 version = "0.11.0"
 description = "Data pipeline and TOML compiler for the LockeLab Pokemon Nuzlocke tracker"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.13"
 dependencies = [
     "pydantic>=2.10",

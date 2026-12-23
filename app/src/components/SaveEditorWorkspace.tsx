@@ -52,17 +52,15 @@ import {
   clampEditableBagItemTotal,
   countBagItemSlots,
   countPocketSlotsUsed,
+  getAbilityIdToSlugMap,
   getMaxEditableBagItemTotal,
+  getMoveIdToSlugMap,
   SLUG_TO_ABILITY_ID,
 } from "../data/save/editorHelpers";
 import { belongsInPocket, isMail } from "../data/save/itemRules";
 import { computeSha256Hex } from "../data/save/hash";
 import { saveLifecycleStore, type AcceptedSaveRecord } from "../data/save/lifecycle";
 import { NATURE_INDEX_TO_SLUG, savedPokemonLevel } from "../data/save/tables/text";
-import {
-  ABILITY_ID_TO_SLUG,
-  MOVE_ID_TO_SLUG,
-} from "../data/save/tables/idTables";
 import { STAT_KEYS, STAT_SHORT_LABELS, type StatKey } from "../data/stats";
 import {
   downloadBinarySaveFile,
@@ -114,6 +112,7 @@ export interface SaveEditorWorkspaceProps {
   run: RunState;
   acceptedSave: AcceptedSaveRecord | null;
   cloudSave?: CloudSaveState;
+  gameHint?: string;
   levelCap: number | null;
   levelCapTrainerName: string | null;
   canUseNativePicker: boolean;
@@ -725,6 +724,12 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   const [subTab, setSubTab] = useState<EditorSubTab>("pokemon");
   const [rosterFilter, setRosterFilter] = useState<RosterFilter>("party");
@@ -933,62 +938,66 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           resetDraftEdits(snap);
           return;
         }
-        if (
-          latestAccepted &&
-          latestAccepted.sha256 !== sha256 &&
-          !window.confirm(
-            "Use this save in the editor? This replaces the active file link. Unsaved editor changes will be discarded.",
-          )
-        ) {
-          return;
-        }
-        if (isStale()) return;
-        const finalBundle = bundleRef.current;
-        const finalLastSave = latestRunRef.current.lastSave;
-        const finalAccepted =
-          acceptedSaveRef.current?.runId === targetRunId ? acceptedSaveRef.current : null;
-        if (
-          assessSaveIdentityMismatch(snap.parsed, finalBundle, finalLastSave, {
-            checkLastSaveGenerationMismatch: true,
-          }).hasMismatch
-        ) {
+        const finishLoad = () => {
+          if (isStale()) return;
+          const finalBundle = bundleRef.current;
+          const finalLastSave = latestRunRef.current.lastSave;
+          const finalAccepted =
+            acceptedSaveRef.current?.runId === targetRunId ? acceptedSaveRef.current : null;
+          if (
+            assessSaveIdentityMismatch(snap.parsed, finalBundle, finalLastSave, {
+              checkLastSaveGenerationMismatch: true,
+            }).hasMismatch
+          ) {
+            const nextLoadedMeta = {
+              runId: targetRunId,
+              revision: finalAccepted?.revision ?? 0,
+              sha256,
+              unlinked: true,
+            };
+            loadedMetaRef.current = nextLoadedMeta;
+            setSnapshot(snap);
+            setLoadedMeta(nextLoadedMeta);
+            setPendingIncomingSave(null);
+            setExportPreview(null);
+            resetDraftEdits(snap);
+            return;
+          }
           const nextLoadedMeta = {
             runId: targetRunId,
-            revision: finalAccepted?.revision ?? 0,
+            revision: (finalAccepted?.revision ?? 0) + 1,
             sha256,
-            unlinked: true,
           };
+          const sameRunRefresh = loadedMetaRef.current?.runId === targetRunId;
           loadedMetaRef.current = nextLoadedMeta;
           setSnapshot(snap);
           setLoadedMeta(nextLoadedMeta);
           setPendingIncomingSave(null);
           setExportPreview(null);
-          resetDraftEdits(snap);
+          resetDraftEdits(snap, { preserveSelection: sameRunRefresh });
+          onCommitEditorSaveRef.current({
+            mode: "open-file",
+            fileName: file.name,
+            bytes,
+            sha256,
+            parsed: snap.parsed,
+            linkAction,
+            updatedRun: null,
+            summaryLabel: null,
+            markEditorHandled: false,
+          });
+        };
+        if (latestAccepted && latestAccepted.sha256 !== sha256) {
+          setConfirmDialog({
+            title: "Replace Active Save Link?",
+            message:
+              "Use this save in the editor? This replaces the active file link. Unsaved editor changes will be discarded.",
+            confirmLabel: "Use This Save",
+            onConfirm: finishLoad,
+          });
           return;
         }
-        const nextLoadedMeta = {
-          runId: targetRunId,
-          revision: (finalAccepted?.revision ?? 0) + 1,
-          sha256,
-        };
-        const sameRunRefresh = loadedMetaRef.current?.runId === targetRunId;
-        loadedMetaRef.current = nextLoadedMeta;
-        setSnapshot(snap);
-        setLoadedMeta(nextLoadedMeta);
-        setPendingIncomingSave(null);
-        setExportPreview(null);
-        resetDraftEdits(snap, { preserveSelection: sameRunRefresh });
-        onCommitEditorSaveRef.current({
-          mode: "open-file",
-          fileName: file.name,
-          bytes,
-          sha256,
-          parsed: snap.parsed,
-          linkAction,
-          updatedRun: null,
-          summaryLabel: null,
-          markEditorHandled: false,
-        });
+        finishLoad();
       } catch (err: unknown) {
         if (isStale()) return;
         setError(
@@ -1179,13 +1188,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
     );
   };
 
-  const handleChooseFile = async (manual = false): Promise<void> => {
-    if (
-      diffLines.length > 0 &&
-      !window.confirm("Discard your pending save edits and open a different file?")
-    ) {
-      return;
-    }
+  const proceedChooseFile = async (manual = false): Promise<void> => {
     setPickerError(null);
     if (canUseNativePicker && !manual) {
       const targetRunId = runIdRef.current;
@@ -1210,21 +1213,44 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
     fileInputRef.current?.click();
   };
 
-  const handleDropDataTransfer = (dataTransfer: DataTransfer): void => {
-    if (
-      diffLines.length > 0 &&
-      !window.confirm("Discard your pending save edits and open the dropped file?")
-    ) {
+  const handleChooseFile = (manual = false): void => {
+    if (diffLines.length > 0) {
+      setConfirmDialog({
+        title: "Discard Pending Edits?",
+        message: "Discard your pending save edits and open a different file?",
+        confirmLabel: "Discard & Open",
+        onConfirm: () => {
+          void proceedChooseFile(manual);
+        },
+      });
       return;
     }
+    void proceedChooseFile(manual);
+  };
+
+  const handleDropDataTransfer = (dataTransfer: DataTransfer): void => {
     const targetRunId = runIdRef.current;
+    const hasPending = diffLines.length > 0;
     void onDropSaveCandidate(dataTransfer).then((picked) => {
-      if (picked && mountedRef.current && runIdRef.current === targetRunId) {
-        void loadPickedSaveFile(
-          picked.file,
-          picked.handle ? { kind: "set", handle: picked.handle } : { kind: "clear" },
-        );
+      if (!picked || !mountedRef.current || runIdRef.current !== targetRunId) return;
+      const openDropped = () => {
+        if (mountedRef.current && runIdRef.current === targetRunId) {
+          void loadPickedSaveFile(
+            picked.file,
+            picked.handle ? { kind: "set", handle: picked.handle } : { kind: "clear" },
+          );
+        }
+      };
+      if (hasPending) {
+        setConfirmDialog({
+          title: "Discard Pending Edits?",
+          message: "Discard your pending save edits and open the dropped file?",
+          confirmLabel: "Discard & Open",
+          onConfirm: openDropped,
+        });
+        return;
       }
+      openDropped();
     });
   };
 
@@ -1306,10 +1332,10 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       };
     }
     return {
-      idToSlug: mod.getItemIdToSlugMap(snapshot.parsed.generation, snapshot.parsed.gameHint),
-      slugToId: mod.getSlugToItemIdMap(snapshot.parsed.generation, snapshot.parsed.gameHint),
+      idToSlug: mod.getItemIdToSlugMap(snapshot.parsed.generation, snapshot.parsed.gameHint, bundle.meta.id),
+      slugToId: mod.getSlugToItemIdMap(snapshot.parsed.generation, snapshot.parsed.gameHint, bundle.meta.id),
     };
-  }, [snapshot]);
+  }, [bundle.meta.id, snapshot]);
 
   const getItemDisplayName = useCallback(
     (itemId: number): string => {
@@ -1337,8 +1363,9 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       { items: bundle.items, moves: bundle.moves, abilities: bundle.abilities },
       snapshot.parsed.gen67Variant,
       snapshot.parsed.gameHint,
+      bundle.meta.id,
     );
-  }, [bundle.abilities, bundle.items, bundle.moves, gen, isActive, snapshot]);
+  }, [bundle.abilities, bundle.items, bundle.meta.id, bundle.moves, gen, isActive, snapshot]);
 
   const maxSpeciesId = useMemo(() => {
     const mod = saveModRef.current;
@@ -1391,9 +1418,8 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
         diffs.push(`${label}: Nature ${fromNat} → ${toNat}`);
       }
       if (edit.abilityId !== undefined && edit.abilityId !== mon.abilityId && edit.abilityId !== null) {
-        const toAb = ABILITY_ID_TO_SLUG[edit.abilityId]
-          ? titleCaseSlug(ABILITY_ID_TO_SLUG[edit.abilityId])
-          : `#${edit.abilityId}`;
+        const abSlug = getAbilityIdToSlugMap(gen, snapshot.parsed.gameHint)[edit.abilityId];
+        const toAb = abSlug ? titleCaseSlug(abSlug) : `#${edit.abilityId}`;
         diffs.push(`${label}: Ability → ${toAb}`);
       }
       if (edit.abilitySlot !== undefined && edit.abilitySlot !== mon.abilitySlot && edit.abilitySlot !== null) {
@@ -1410,8 +1436,9 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
         diffs.push(`${label}: Friendship ${mon.friendship ?? "—"} → ${edit.friendship}`);
       }
       if (edit.moveIds !== undefined && JSON.stringify(edit.moveIds) !== JSON.stringify(mon.moveIds)) {
+        const moveIdToSlug = getMoveIdToSlugMap(gen, bundle.meta.id, snapshot.parsed.gameHint);
         const mvNames = edit.moveIds.map((id) => {
-          const s = MOVE_ID_TO_SLUG[id];
+          const s = moveIdToSlug[id];
           return s ? (bundle.moves[s]?.name ?? titleCaseSlug(s)) : `#${id}`;
         });
         diffs.push(`${label}: Moves → ${mvNames.join(", ") || "—"}`);
@@ -2523,7 +2550,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                     onChange={(e) =>
                       setSelectedBoxIndex(e.target.value === "all" ? "all" : Number(e.target.value))
                     }
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-base sm:text-xs text-slate-800"
                   >
                     <option value="all">All Non-Grave Boxes</option>
                     {snapshot.parsed.boxMeta
@@ -2546,7 +2573,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                   <select
                     value={graveBoxIndex}
                     onChange={(e) => setGraveBoxIndex(Number(e.target.value))}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-base sm:text-xs text-slate-800"
                   >
                     <option value={-1}>None</option>
                     {snapshot.parsed.boxMeta.map((b) => (
@@ -2687,6 +2714,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                 key={selectedEff.mon.slotKey}
                 bundle={bundle}
                 gen={gen}
+                gameHint={snapshot.parsed.gameHint}
                 writable={writable}
                 eff={selectedEff}
                 levelCap={levelCap}
@@ -2814,7 +2842,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                         aria-label={`Item to add to ${activePocket.label}`}
                         value={selectedItem?.id ?? ""}
                         onChange={(e) => setAddItemId(Number(e.target.value))}
-                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 sm:max-w-[210px] sm:flex-none"
+                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs text-slate-800 sm:max-w-[210px] sm:flex-none"
                       >
                         {addOptions.map((it) => (
                           <option key={it.id} value={it.id}>
@@ -2998,7 +3026,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                                       };
                                     });
                                   }}
-                                  className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-xs font-semibold text-slate-900 tabular-nums disabled:opacity-60"
+                                  className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-base sm:text-xs font-semibold text-slate-900 tabular-nums disabled:opacity-60"
                                 />
                               </div>
                               )}
@@ -3031,7 +3059,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                   onChange={(e) =>
                     setTrainerEdit((prev) => ({ ...prev, name: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
                 />
               </label>
 
@@ -3045,7 +3073,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                       ? `${snapshot.trainer.trainerId} / ${snapshot.trainer.secretId}`
                       : String(snapshot.trainer.trainerId)
                   }
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-500"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-base sm:text-xs text-slate-500"
                 />
               </label>
 
@@ -3068,7 +3096,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                           ),
                         }))
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
                     />
                     <button
                       type="button"
@@ -3103,7 +3131,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                           ),
                         }))
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
                     />
                     <button
                       type="button"
@@ -3367,6 +3395,39 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
           </div>
         )}
       </ModalShell>
+
+      <ModalShell
+        isOpen={confirmDialog !== null}
+        onClose={() => setConfirmDialog(null)}
+        titleId="save-editor-confirm-title"
+        title={confirmDialog?.title ?? "Confirm"}
+        maxWidthClass="max-w-md"
+        escapeOptions={{ exclusive: true }}
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmDialog(null)}
+              className={`rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const action = confirmDialog?.onConfirm;
+                setConfirmDialog(null);
+                action?.();
+              }}
+              className={`rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 cursor-pointer ${FOCUS_RING}`}
+            >
+              {confirmDialog?.confirmLabel ?? "Continue"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-700">{confirmDialog?.message}</p>
+      </ModalShell>
     </div>
   );
 });
@@ -3397,6 +3458,7 @@ interface PokemonEditorPanelProps {
     isParty: boolean;
     boxIndex: number | undefined;
   };
+  gameHint?: string;
   levelCap: number | null;
   levelCapTrainerName: string | null;
   graveBoxIndex: number;
@@ -3418,6 +3480,7 @@ interface PokemonEditorPanelProps {
 function PokemonEditorPanel({
   bundle,
   gen,
+  gameHint,
   writable,
   eff,
   levelCap,
@@ -3610,7 +3673,7 @@ function PokemonEditorPanel({
     if (gen >= 4 && target.abilities.length > 0) {
       let slotIdx = eff.abilitySlot ?? 0;
       if (prevSpecies && eff.abilityId != null) {
-        const curAbSlug = ABILITY_ID_TO_SLUG[eff.abilityId];
+        const curAbSlug = getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId];
         const foundIdx = curAbSlug ? prevSpecies.abilities.indexOf(curAbSlug) : -1;
         if (foundIdx >= 0) slotIdx = foundIdx as 0 | 1;
       }
@@ -3816,7 +3879,7 @@ function PokemonEditorPanel({
             disabled={!writable}
             value={eff.nickname}
             onChange={(e) => onUpdateEdit((prev) => ({ ...prev, nickname: e.target.value }))}
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
           />
         </label>
 
@@ -3838,7 +3901,7 @@ function PokemonEditorPanel({
                   level: Math.max(1, Math.min(100, Number(e.target.value) || 1)),
                 }))
               }
-              className="w-14 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-right text-xs font-bold text-slate-900 tabular-nums"
+              className="w-14 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-right text-base sm:text-xs font-bold text-slate-900 tabular-nums"
             />
           </div>
           <BufferedRangeSlider
@@ -3868,7 +3931,7 @@ function PokemonEditorPanel({
               onChange={(e) =>
                 onUpdateEdit((prev) => ({ ...prev, natureIndex: Number(e.target.value) }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
             >
               {natureOptions}
             </select>
@@ -3891,7 +3954,7 @@ function PokemonEditorPanel({
               onChange={(e) =>
                 onUpdateEdit((prev) => ({ ...prev, heldItemId: Number(e.target.value) }))
               }
-              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
             >
               <option value={0}>None</option>
               {/* Keep the save's own item selectable after trying another one. */}
@@ -3918,7 +3981,7 @@ function PokemonEditorPanel({
                 type="text"
                 disabled
                 value="None (Gen 1–2)"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-400"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-base sm:text-xs text-slate-400"
               />
             ) : gen === 3 && eff.abilityId == null ? (
               <select
@@ -3930,7 +3993,7 @@ function PokemonEditorPanel({
                     abilitySlot: Number(e.target.value) as 0 | 1,
                   }))
                 }
-                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
               >
                 {[0, 1].map((slot) => {
                   const slug = eff.speciesEntry?.abilities[slot] ?? eff.speciesEntry?.abilities[0];
@@ -3954,15 +4017,15 @@ function PokemonEditorPanel({
                     abilityId: e.target.value ? Number(e.target.value) : null,
                   }))
                 }
-                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
               >
                 {eff.abilityId != null &&
                   eff.abilityId > 0 &&
                   !catalogs.abilities.some((a) => a.id === eff.abilityId) && (
                     <option value={eff.abilityId}>
-                      {ABILITY_ID_TO_SLUG[eff.abilityId]
-                        ? (bundle.abilities[ABILITY_ID_TO_SLUG[eff.abilityId]]?.name ??
-                          titleCaseSlug(ABILITY_ID_TO_SLUG[eff.abilityId]))
+                      {getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]
+                        ? (bundle.abilities[getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]]?.name ??
+                          titleCaseSlug(getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]))
                         : `Ability #${eff.abilityId}`}
                     </option>
                   )}
@@ -4011,14 +4074,14 @@ function PokemonEditorPanel({
                   disabled={!writable}
                   value={curMoveId}
                   onChange={(e) => handleMoveSlotChange(slotIdx, Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 disabled:opacity-60"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-900 disabled:opacity-60"
                 >
                   <option value={0}>— Empty —</option>
                   {!curMoveKnown && (
                     <option value={curMoveId}>
-                      {MOVE_ID_TO_SLUG[curMoveId]
-                        ? (bundle.moves[MOVE_ID_TO_SLUG[curMoveId]]?.name ??
-                          titleCaseSlug(MOVE_ID_TO_SLUG[curMoveId]))
+                      {getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]
+                        ? (bundle.moves[getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]]?.name ??
+                          titleCaseSlug(getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]))
                         : `Move #${curMoveId}`}
                     </option>
                   )}
@@ -4204,7 +4267,7 @@ function PokemonEditorPanel({
                         }
                         value={eff.ivs[stat]}
                         onChange={(e) => handleIvChange(stat, Number(e.target.value))}
-                        className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-900 tabular-nums disabled:bg-slate-50 disabled:text-slate-400"
+                        className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-base sm:text-xs font-medium text-slate-900 tabular-nums disabled:bg-slate-50 disabled:text-slate-400"
                       />
                     </td>
                     <td className="py-1.5 px-2">
@@ -4236,7 +4299,7 @@ function PokemonEditorPanel({
                           disabled={!writable}
                           value={previewEvs[stat] ?? eff.evs[stat]}
                           onChange={(e) => handleEvChange(stat, Number(e.target.value))}
-                          className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
+                          className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-base sm:text-xs font-medium text-slate-900 tabular-nums disabled:opacity-60"
                         />
                       </div>
                     </td>

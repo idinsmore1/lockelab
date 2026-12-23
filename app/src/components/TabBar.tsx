@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
+import { prefersReducedMotion } from "../hooks/swipeMath";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useIsCompact } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
@@ -38,7 +39,7 @@ export const TabBar = memo(function TabBar({ tabs, activeTabId, onActivate, onCl
   useEffect(() => {
     const container = containerRef.current;
     if (!container || container.offsetParent === null) return;
-    tabRefs.current[activeTabId]?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: "smooth" });
+    tabRefs.current[activeTabId]?.scrollIntoView?.({ inline: "nearest", block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [activeTabId, tabs.length]);
 
   useLayoutEffect(() => {

@@ -111,10 +111,34 @@ export function decodeGameBundle(raw: unknown): GameBundle {
 
 let catalogCache: Promise<GameCatalog> | null = null;
 const bundleCache = new Map<string, Promise<GameBundle>>();
+const GAME_BUNDLE_CACHE_NAME = "lockelab-game-bundles";
+
+/**
+ * On the very first visit (`navigator.serviceWorker.controller === null`), `/games/index.json`
+ * and the active game bundle are fetched before the Service Worker finishes installing.
+ * Warm Workbox's runtime bundle cache once `serviceWorker.ready` resolves so offline reloads
+ * work immediately after a single session without re-fetching from the network.
+ */
+export function warmBundleCacheOnFirstVisit(url: string, response: Response): void {
+  try {
+    const sw = globalThis.navigator?.serviceWorker;
+    if (!sw || sw.controller !== null || typeof caches === "undefined" || typeof response.clone !== "function") {
+      return;
+    }
+    const clone = response.clone();
+    void sw.ready
+      .then(() => caches.open(GAME_BUNDLE_CACHE_NAME))
+      .then((cache) => cache.put(url, clone))
+      .catch(() => {});
+  } catch {
+    // Ignore environments without Service Worker or Cache Storage
+  }
+}
 
 async function fetchJson<T>(url: string, label: string): Promise<T> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Failed to load ${label}: ${response.status} ${response.statusText}`);
+  warmBundleCacheOnFirstVisit(url, response);
   return (await response.json()) as T;
 }
 

@@ -614,6 +614,7 @@ async function handlePut(
       );
     }
 
+    console.error(JSON.stringify({ event: "unhandled_worker_error", method: request.method, pathname: "/api/runs/:id/backup" }));
     return jsonResponse(500, {
       error: "server_error",
       message: "Failed to store backup.",
@@ -695,6 +696,7 @@ async function handleDelete(
       );
     }
 
+    console.error(JSON.stringify({ event: "unhandled_worker_error", method: request.method, pathname: "/api/runs/:id/backup" }));
     return jsonResponse(500, {
       error: "server_error",
       message: "Failed to remove backup.",

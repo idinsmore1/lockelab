@@ -14,3 +14,16 @@ h2 { margin: 1.6em 0 .5em; padding-top: 1.15em; border-top: 1px solid #e2e8f0; f
 p { margin: .65em 0; }
 time { display: block; font-size: .875rem; color: #64748b; margin: .5rem 0 1.75rem; }
 code { font-size: .9em; color: #3730a3; }
+
+@media (prefers-color-scheme: dark) {
+  body { background: #0b1120; color: #cbd5e1; }
+  a { color: #a5b4fc; }
+  a:hover { color: #c7d2fe; }
+  .brand { color: #f8fafc; }
+  [aria-current] { color: #94a3b8; }
+  main { background: #131c31; border-color: #24324e; }
+  h1, h2 { color: #f8fafc; }
+  h2 { border-top-color: #24324e; }
+  time { color: #94a3b8; }
+  code { color: #c7d2fe; }
+}

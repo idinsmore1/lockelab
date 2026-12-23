@@ -11,6 +11,24 @@ import {
 } from "./crypto";
 import { GEN3_SPECIES_TO_NATIONAL_ID } from "./tables/idTables";
 import {
+  CFRU_SAVEBLOCK1_CHUNK_SIZES,
+  CFRU_SECTION_DATA_LENGTHS,
+  RADICAL_RED_BADGE_FLAG,
+  RADICAL_RED_BOX_COUNT,
+  RADICAL_RED_BOX_SLOTS,
+  RADICAL_RED_FLAGS_OFFSET,
+  RADICAL_RED_MAX_ITEM_ID,
+  RADICAL_RED_MAX_MOVE_ID,
+  RADICAL_RED_MAX_SPECIES_ID,
+  RADICAL_RED_PARTY_COUNT_OFFSET,
+  RADICAL_RED_PARTY_START_OFFSET,
+  RADICAL_RED_PC_RECORD_SIZE,
+  RADICAL_RED_PC_REGIONS,
+  RADICAL_RED_PC_STREAM_SIZE,
+  resolveRadicalRedAbilityId,
+  resolveRadicalRedSpecies,
+} from "./tables/radicalRed";
+import {
   resolveRunAndBunAbilityId,
   resolveRunAndBunMoveId,
   resolveRunAndBunSpecies,
@@ -116,6 +134,360 @@ export function computeGen3SectionChecksum(view: DataView, secOff: number, secti
   return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
 }
 
+export function computeCfruGen3SectionChecksum(view: DataView, secOff: number, sectionId: number): number {
+  let sum = 0;
+  const len = CFRU_SECTION_DATA_LENGTHS[sectionId];
+  for (let j = 0; j < len; j += 4) sum = (sum + view.getUint32(secOff + j, true)) >>> 0;
+  return ((sum & 0xffff) + (sum >>> 16)) & 0xffff;
+}
+
+export function cfruSaveBlock1ByteOffset(sections: ReadonlyMap<number, number>, largeOffset: number): number | null {
+  let remaining = largeOffset;
+  for (let i = 0; i < CFRU_SAVEBLOCK1_CHUNK_SIZES.length; i += 1) {
+    const chunkLen = CFRU_SAVEBLOCK1_CHUNK_SIZES[i];
+    if (remaining < chunkLen) {
+      const secOff = sections.get(i + 1);
+      return secOff === undefined ? null : secOff + remaining;
+    }
+    remaining -= chunkLen;
+  }
+  return null;
+}
+
+export function assembleRadicalRedPcStream(
+  bytes: Uint8Array,
+  sections: ReadonlyMap<number, number>,
+): Uint8Array | null {
+  const stream = new Uint8Array(RADICAL_RED_PC_STREAM_SIZE);
+  let writePos = 0;
+  for (const [id, start, end] of RADICAL_RED_PC_REGIONS) {
+    const base = id < SECTIONS_PER_SLOT ? sections.get(id) : id * SECTION_SIZE;
+    if (base === undefined || base + end > bytes.length) return null;
+    stream.set(bytes.subarray(base + start, base + end), writePos);
+    writePos += end - start;
+  }
+  return writePos === RADICAL_RED_PC_STREAM_SIZE ? stream : null;
+}
+
+function readGen3SlotWithChecksum(
+  view: DataView,
+  slotOffset: number,
+  checksumFn: (view: DataView, secOff: number, sectionId: number) => number,
+): { saveIndex: number; sections: Map<number, number>; hasConsistentSaveIndex: boolean } | null {
+  if (slotOffset + SLOT_SIZE > view.byteLength) return null;
+  const sections = new Map<number, number>();
+  let saveIndex = 0;
+  let firstSaveIndex: number | null = null;
+  let hasConsistentSaveIndex = true;
+
+  for (let i = 0; i < SECTIONS_PER_SLOT; i += 1) {
+    const secOff = slotOffset + i * SECTION_SIZE;
+    const id = view.getUint16(secOff + 0xff4, true);
+    const stored = view.getUint16(secOff + 0xff6, true);
+    if (view.getUint32(secOff + 0xff8, true) !== GEN3_SIGNATURE || id >= SECTIONS_PER_SLOT) return null;
+    if (stored !== checksumFn(view, secOff, id)) return null;
+    sections.set(id, secOff);
+    const secSaveIndex = view.getUint32(secOff + 0xffc, true);
+    if (firstSaveIndex === null) firstSaveIndex = secSaveIndex;
+    else if (secSaveIndex !== firstSaveIndex) hasConsistentSaveIndex = false;
+    saveIndex = Math.max(saveIndex, secSaveIndex);
+  }
+  return sections.size === SECTIONS_PER_SLOT ? { saveIndex, sections, hasConsistentSaveIndex } : null;
+}
+
+export function readCfruGen3Slot(
+  view: DataView,
+  slotOffset: number,
+): { saveIndex: number; sections: Map<number, number>; hasConsistentSaveIndex: boolean } | null {
+  return readGen3SlotWithChecksum(view, slotOffset, computeCfruGen3SectionChecksum);
+}
+
+/**
+ * Unencrypted, unshuffled CFRU party `Pokemon` layout (100 bytes, order B/A/D/C) verified against
+ * `Party.cpp` and `cfru_pokemon.h` for Radical Red v4.1.
+ */
+export function parseRadicalRedPartyPokemon(
+  bytes: Uint8Array,
+  offset: number,
+  slotInfo: { partySlot?: number },
+): Gen3PokemonParseResult {
+  if (offset + 100 > bytes.length) return { kind: "empty" };
+  const view = new DataView(bytes.buffer, bytes.byteOffset + offset, 100);
+  const pid = view.getUint32(0x00, true);
+  const otid = view.getUint32(0x04, true);
+  const internalSpecies = view.getUint16(0x20, true);
+  if (pid === 0 && internalSpecies === 0) return { kind: "empty" };
+  if (internalSpecies === 0) return { kind: "empty" };
+
+  const nickname = decodeGen3String(bytes.subarray(offset + 0x08, offset + 0x12));
+  const sanity = view.getUint8(0x13);
+  const heldItemId = view.getUint16(0x22, true);
+  const exp = view.getUint32(0x24, true);
+  const moveIds = readMoves4(view, 0x2c);
+  const evs = readEvs6(view, 0x38);
+  const metLocationId = view.getUint8(0x45);
+  const ivWord = view.getUint32(0x48, true);
+  const { ivs, isEgg: ivEgg, abilityBit: hiddenAbilityBit } = unpackIvWord(ivWord);
+  const isEgg = (sanity & 0x04) !== 0 || ivEgg;
+
+  const outOfRangeSummarySignals: string[] = [];
+  const slotLabel = formatSlotLabel(slotInfo);
+  if (heldItemId > RADICAL_RED_MAX_ITEM_ID) {
+    outOfRangeSummarySignals.push(
+      `${slotLabel} holds item ID ${heldItemId} outside Radical Red v4.1 (0–${RADICAL_RED_MAX_ITEM_ID})`,
+    );
+  }
+  const badMove = moveIds.find((id) => id > RADICAL_RED_MAX_MOVE_ID);
+  if (badMove !== undefined) {
+    outOfRangeSummarySignals.push(
+      `${slotLabel} knows move ID ${badMove} outside Radical Red v4.1 (1–${RADICAL_RED_MAX_MOVE_ID})`,
+    );
+  }
+
+  const resolvedSpecies = resolveRadicalRedSpecies(internalSpecies);
+  if (!resolvedSpecies) {
+    return {
+      kind: "unrepresented",
+      outOfRangeSummarySignals,
+      slot: {
+        isParty: true,
+        ...slotInfo,
+        reason: "unsupported-species",
+        rawId: internalSpecies,
+        ...(nickname ? { nickname } : {}),
+      },
+    };
+  }
+
+  const abilityIndex = hiddenAbilityBit === 1 ? 2 : (pid & 1);
+  const abilityId = resolveRadicalRedAbilityId(internalSpecies, abilityIndex);
+
+  return {
+    kind: "ok",
+    outOfRangeSummarySignals,
+    pokemon: {
+      saveIdentity: makeSaveIdentity(3, pid, otid),
+      speciesNationalId: resolvedSpecies.speciesNationalId,
+      ...(resolvedSpecies.speciesSlug ? { speciesSlug: resolvedSpecies.speciesSlug } : {}),
+      formIndex: 0,
+      nickname,
+      level: clampLevel(view.getUint8(0x54)),
+      exp,
+      abilityId,
+      abilitySlot: null,
+      natureIndex: pid % 25,
+      heldItemId,
+      moveIds,
+      ivs,
+      evs,
+      metLocationId,
+      isEgg,
+      isParty: true,
+      ...slotInfo,
+    },
+  };
+}
+
+/**
+ * Unpacks 4 × 10-bit little-endian move IDs from 5 bytes at `offset` in a 58-byte CFRU `CompressedPokemon`.
+ */
+function readCfruCompressedMoves(view: DataView, offset: number): number[] {
+  let packed = 0n;
+  for (let i = 0; i < 5; i += 1) {
+    packed |= BigInt(view.getUint8(offset + i)) << BigInt(8 * i);
+  }
+  const moves: number[] = [];
+  for (let i = 0; i < 4; i += 1) {
+    const id = Number((packed >> BigInt(i * 10)) & 0x3ffn);
+    if (id > 0) moves.push(id);
+  }
+  return moves;
+}
+
+/**
+ * Compact 58-byte CFRU PC `CompressedPokemon` layout verified against `Pc.cpp` and
+ * `puse_rr41_profile.json` (`all-750-records-match-game-RAM`).
+ */
+export function parseRadicalRedBoxPokemon(
+  stream: Uint8Array,
+  offset: number,
+  slotInfo: { boxIndex: number; boxSlot: number },
+): Gen3PokemonParseResult {
+  if (offset + RADICAL_RED_PC_RECORD_SIZE > stream.length) return { kind: "empty" };
+  const view = new DataView(stream.buffer, stream.byteOffset + offset, RADICAL_RED_PC_RECORD_SIZE);
+  const internalSpecies = view.getUint16(28, true);
+  if (internalSpecies === 0) return { kind: "empty" };
+
+  const pid = view.getUint32(0, true);
+  const otid = view.getUint32(4, true);
+  const nickname = decodeGen3String(stream.subarray(offset + 8, offset + 18));
+  const sanity = view.getUint8(19);
+  const heldItemId = view.getUint16(30, true);
+  const exp = view.getUint32(32, true);
+  if (exp === 0 || exp > 2_000_000) return { kind: "empty" };
+
+  const moveIds = readCfruCompressedMoves(view, 39);
+  const evs = readEvs6(view, 44);
+  const metLocationId = view.getUint8(51);
+  const ivWord = view.getUint32(54, true);
+  const { ivs, isEgg: ivEgg, abilityBit: hiddenAbilityBit } = unpackIvWord(ivWord);
+  const isEgg = (sanity & 0x04) !== 0 || ivEgg;
+
+  const outOfRangeSummarySignals: string[] = [];
+  const slotLabel = formatSlotLabel(slotInfo);
+  if (heldItemId > RADICAL_RED_MAX_ITEM_ID) {
+    outOfRangeSummarySignals.push(
+      `${slotLabel} holds item ID ${heldItemId} outside Radical Red v4.1 (0–${RADICAL_RED_MAX_ITEM_ID})`,
+    );
+  }
+  const badMove = moveIds.find((id) => id > RADICAL_RED_MAX_MOVE_ID);
+  if (badMove !== undefined) {
+    outOfRangeSummarySignals.push(
+      `${slotLabel} knows move ID ${badMove} outside Radical Red v4.1 (1–${RADICAL_RED_MAX_MOVE_ID})`,
+    );
+  }
+
+  const resolvedSpecies = resolveRadicalRedSpecies(internalSpecies);
+  if (!resolvedSpecies) {
+    return {
+      kind: "unrepresented",
+      outOfRangeSummarySignals,
+      slot: {
+        isParty: false,
+        ...slotInfo,
+        reason: "unsupported-species",
+        rawId: internalSpecies,
+        ...(nickname ? { nickname } : {}),
+      },
+    };
+  }
+
+  const abilityIndex = hiddenAbilityBit === 1 ? 2 : (pid & 1);
+  const abilityId = resolveRadicalRedAbilityId(internalSpecies, abilityIndex);
+
+  return {
+    kind: "ok",
+    outOfRangeSummarySignals,
+    pokemon: {
+      saveIdentity: makeSaveIdentity(3, pid, otid),
+      speciesNationalId: resolvedSpecies.speciesNationalId,
+      ...(resolvedSpecies.speciesSlug ? { speciesSlug: resolvedSpecies.speciesSlug } : {}),
+      formIndex: 0,
+      nickname,
+      level: null,
+      exp,
+      abilityId,
+      abilitySlot: null,
+      natureIndex: pid % 25,
+      heldItemId,
+      moveIds,
+      ivs,
+      evs,
+      metLocationId,
+      isEgg,
+      isParty: false,
+      ...slotInfo,
+    },
+  };
+}
+
+function isUnencryptedCfruPartyMon(bytes: Uint8Array, offset: number): boolean {
+  if (offset + 100 > bytes.length) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset + offset, 100);
+  const pid = view.getUint32(0x00, true);
+  const otid = view.getUint32(0x04, true);
+  const species = view.getUint16(0x20, true);
+  if (species === 0 || species > RADICAL_RED_MAX_SPECIES_ID || species === 412) return false;
+  if (species >= 252 && species <= 276) return false;
+  const sanity = view.getUint8(0x13);
+  if ((sanity & 0x02) === 0) return false; // hasSpecies bit must be set
+  const exp = view.getUint32(0x24, true);
+  const level = view.getUint8(0x54);
+  if (exp === 0 || exp > 2_000_000 || level < 1 || level > 100) return false;
+  const evSum =
+    view.getUint8(0x38) + view.getUint8(0x39) + view.getUint8(0x3a) +
+    view.getUint8(0x3b) + view.getUint8(0x3c) + view.getUint8(0x3d);
+  if (evSum > 510) return false;
+  const item = view.getUint16(0x22, true);
+  if (item > RADICAL_RED_MAX_ITEM_ID) return false;
+  for (let m = 0; m < 4; m += 1) {
+    if (view.getUint16(0x2c + m * 2, true) > RADICAL_RED_MAX_MOVE_ID) return false;
+  }
+  // Must NOT pass vanilla GAEM encryption checksum (prevents false positives on vanilla FRLG)
+  const key = (pid ^ otid) >>> 0;
+  const decView = new DataView(new ArrayBuffer(48));
+  for (let i = 0; i < 48; i += 4) decView.setUint32(i, (view.getUint32(0x20 + i, true) ^ key) >>> 0, true);
+  return sumUint16Words(decView, 0, 48) !== view.getUint16(0x1c, true);
+}
+
+function isRadicalRedFromVanillaPassingSlot(
+  bytes: Uint8Array,
+  sections: ReadonlyMap<number, number>,
+): boolean {
+  const sec0 = sections.get(0);
+  const sec1 = sections.get(1);
+  if (sec0 === undefined || sec1 === undefined) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(sec0 + 0x00ac, true) !== 1) return false; // FRLG gameCode
+  const partyCount = view.getUint8(sec1 + RADICAL_RED_PARTY_COUNT_OFFSET);
+  if (partyCount < 1 || partyCount > 6) return false;
+  return isUnencryptedCfruPartyMon(bytes, sec1 + RADICAL_RED_PARTY_START_OFFSET);
+}
+
+function selectNewerGen3Slot<T extends { saveIndex: number }>(
+  slotA: T | null,
+  slotB: T | null,
+): T | null {
+  if (slotA && slotB) {
+    const delta = (slotB.saveIndex - slotA.saveIndex) >>> 0;
+    return delta > 0 && delta < 0x80000000 ? slotB : slotA;
+  }
+  return slotA ?? slotB;
+}
+
+function readRadicalRedBoxNames(bytes: Uint8Array, sections: ReadonlyMap<number, number>): string[] {
+  // CFRU stores SaveBlock3 linearly in sections 5–13 (8 * 4080 + 1104 = 33,744 = 0x83D0 bytes).
+  // `sPokemonBoxNamePtrs`: boxes 0..13 at +0x8344 + i*9, boxes 14..24 at +0x8344 - (i-13)*9.
+  const sb3 = new Uint8Array(8 * 4080 + 1104);
+  for (let s = 5, pos = 0; s <= 13; s += 1) {
+    const len = CFRU_SECTION_DATA_LENGTHS[s];
+    const off = sections.get(s);
+    if (off === undefined || off + len > bytes.length) {
+      return Array.from({ length: RADICAL_RED_BOX_COUNT }, (_, i) => `Box ${i + 1}`);
+    }
+    sb3.set(bytes.subarray(off, off + len), pos);
+    pos += len;
+  }
+  const names: string[] = [];
+  for (let i = 0; i < RADICAL_RED_BOX_COUNT; i += 1) {
+    const nameOff = 0x8344 + (i < 14 ? i : -(i - 13)) * 9;
+    if (nameOff < 0 || nameOff + 9 > sb3.length) {
+      names.push(`Box ${i + 1}`);
+      continue;
+    }
+    const decoded = decodeGen3String(sb3.subarray(nameOff, nameOff + 9)).trim();
+    names.push(decoded || `Box ${i + 1}`);
+  }
+  return names;
+}
+
+export function isRadicalRedGen3Save(bytes: Uint8Array): boolean {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const vA = readGen3Slot(view, 0);
+  const vB = readGen3Slot(view, SLOT_SIZE);
+  const vActive = selectNewerGen3Slot(vA, vB);
+  const cA = readCfruGen3Slot(view, 0);
+  const cB = readCfruGen3Slot(view, SLOT_SIZE);
+  const cActive = selectNewerGen3Slot(cA, cB);
+  if (!cActive) return false;
+  const sec0 = cActive.sections.get(0);
+  if (sec0 === undefined || view.getUint32(sec0 + 0x00ac, true) !== 1) return false;
+  if (!vActive) return true;
+  const delta = (cActive.saveIndex - vActive.saveIndex) >>> 0;
+  if (delta > 0 && delta < 0x80000000) return true;
+  return isRadicalRedFromVanillaPassingSlot(bytes, cActive.sections);
+}
+
 export function assembleGen3PcBuffer(bytes: Uint8Array, sections: ReadonlyMap<number, number>): Uint8Array {
   const pcBuffer = new Uint8Array(GEN3_PC_BUFFER_SIZE);
   for (let s = 5, writePos = 0; s <= 13; s += 1) {
@@ -131,25 +503,7 @@ export function readGen3Slot(
   view: DataView,
   slotOffset: number,
 ): { saveIndex: number; sections: Map<number, number>; hasConsistentSaveIndex: boolean } | null {
-  if (slotOffset + SLOT_SIZE > view.byteLength) return null;
-  const sections = new Map<number, number>();
-  let saveIndex = 0;
-  let firstSaveIndex: number | null = null;
-  let hasConsistentSaveIndex = true;
-
-  for (let i = 0; i < SECTIONS_PER_SLOT; i += 1) {
-    const secOff = slotOffset + i * SECTION_SIZE;
-    const id = view.getUint16(secOff + 0xff4, true);
-    const stored = view.getUint16(secOff + 0xff6, true);
-    if (view.getUint32(secOff + 0xff8, true) !== GEN3_SIGNATURE || id >= SECTIONS_PER_SLOT) return null;
-    if (stored !== computeGen3SectionChecksum(view, secOff, id)) return null;
-    sections.set(id, secOff);
-    const secSaveIndex = view.getUint32(secOff + 0xffc, true);
-    if (firstSaveIndex === null) firstSaveIndex = secSaveIndex;
-    else if (secSaveIndex !== firstSaveIndex) hasConsistentSaveIndex = false;
-    saveIndex = Math.max(saveIndex, secSaveIndex);
-  }
-  return sections.size === SECTIONS_PER_SLOT ? { saveIndex, sections, hasConsistentSaveIndex } : null;
+  return readGen3SlotWithChecksum(view, slotOffset, computeGen3SectionChecksum);
 }
 
 /**
@@ -540,7 +894,122 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const slotA = readGen3Slot(view, 0);
   const slotB = readGen3Slot(view, SLOT_SIZE);
-  const activeSlot = slotA && slotB ? (slotB.saveIndex > slotA.saveIndex ? slotB : slotA) : (slotA ?? slotB);
+  const vanillaActive = selectNewerGen3Slot(slotA, slotB);
+
+  const cfruA = readCfruGen3Slot(view, 0);
+  const cfruB = readCfruGen3Slot(view, SLOT_SIZE);
+  const cfruActive = selectNewerGen3Slot(cfruA, cfruB);
+  const cfruGameCodeIsFrlg =
+    cfruActive !== null && view.getUint32(cfruActive.sections.get(0)! + 0x00ac, true) === 1;
+  const cfruIsNewer =
+    cfruActive !== null &&
+    cfruGameCodeIsFrlg &&
+    (!vanillaActive ||
+      (((cfruActive.saveIndex - vanillaActive.saveIndex) >>> 0) > 0 &&
+        ((cfruActive.saveIndex - vanillaActive.saveIndex) >>> 0) < 0x80000000) ||
+      isRadicalRedFromVanillaPassingSlot(bytes, cfruActive.sections));
+
+  if (cfruIsNewer && cfruActive) {
+    const sec0 = cfruActive.sections.get(0)!;
+    const sec1 = cfruActive.sections.get(1)!;
+    const rawPartyCount = view.getUint8(sec1 + RADICAL_RED_PARTY_COUNT_OFFSET);
+    const partyCount = Math.min(6, rawPartyCount);
+    const pcStream = assembleRadicalRedPcStream(bytes, cfruActive.sections);
+    const pcBoxesComplete = pcStream !== null;
+
+    const party: ParsedSavePokemon[] = [];
+    const boxes: ParsedSavePokemon[] = [];
+    const outOfRangeSummarySignals: string[] = [];
+    const unrepresentedSlots: NonVanillaSaveSlot[] = [];
+    let outOfRangeSpeciesCount = 0;
+    let occupiedPokemonSlots = 0;
+
+    for (let i = 0; i < partyCount; i += 1) {
+      const parsedMon = parseRadicalRedPartyPokemon(
+        bytes,
+        sec1 + RADICAL_RED_PARTY_START_OFFSET + i * 100,
+        { partySlot: i },
+      );
+      if (parsedMon.kind === "empty") continue;
+      occupiedPokemonSlots += 1;
+      outOfRangeSummarySignals.push(...parsedMon.outOfRangeSummarySignals);
+      if (parsedMon.kind === "unrepresented") {
+        if (parsedMon.slot.reason === "unsupported-species") outOfRangeSpeciesCount += 1;
+        unrepresentedSlots.push(parsedMon.slot);
+        continue;
+      }
+      if (!parsedMon.pokemon.isEgg) party.push(parsedMon.pokemon);
+    }
+
+    if (pcStream) {
+      for (let b = 0; b < RADICAL_RED_BOX_COUNT; b += 1) {
+        for (let s = 0; s < RADICAL_RED_BOX_SLOTS; s += 1) {
+          const parsedMon = parseRadicalRedBoxPokemon(
+            pcStream,
+            (b * RADICAL_RED_BOX_SLOTS + s) * RADICAL_RED_PC_RECORD_SIZE,
+            { boxIndex: b, boxSlot: s },
+          );
+          if (parsedMon.kind === "empty") continue;
+          occupiedPokemonSlots += 1;
+          outOfRangeSummarySignals.push(...parsedMon.outOfRangeSummarySignals);
+          if (parsedMon.kind === "unrepresented") {
+            if (parsedMon.slot.reason === "unsupported-species") outOfRangeSpeciesCount += 1;
+            unrepresentedSlots.push(parsedMon.slot);
+            continue;
+          }
+          if (!parsedMon.pokemon.isEgg) boxes.push(parsedMon.pokemon);
+        }
+      }
+    }
+
+    const unverifiedSignals = !cfruActive.hasConsistentSaveIndex
+      ? ["Active save slot has mixed save counters across its 14 sections"]
+      : [];
+    const nonVanillaLayout = buildGen3NonVanillaLayout({
+      outOfRangeSummarySignals,
+      outOfRangeSpeciesSignals: [],
+      unverifiedSignals,
+      unrepresentedSlots,
+      outOfRangeSpeciesCount,
+    });
+
+    const badgeNumbers: number[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      const flag = RADICAL_RED_BADGE_FLAG + i;
+      const byteIdx = cfruSaveBlock1ByteOffset(cfruActive.sections, RADICAL_RED_FLAGS_OFFSET + (flag >> 3));
+      if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeNumbers.push(i + 1);
+    }
+
+    const playtimeSeconds = parsePlaytimeHms(
+      view.getUint16(sec0 + 0x000e, true),
+      view.getUint8(sec0 + 0x0010),
+      view.getUint8(sec0 + 0x0011),
+    );
+    const boxNames = readRadicalRedBoxNames(bytes, cfruActive.sections);
+
+    return {
+      generation: 3,
+      gameHint: "radical-red",
+      gameHintLabel: "Gen 3 · Pokémon Radical Red",
+      trainerName: decodeGen3String(bytes.subarray(sec0, sec0 + 8)),
+      trainerId: view.getUint16(sec0 + 0x000a, true),
+      secretId: view.getUint16(sec0 + 0x000c, true),
+      trainerGender: parseGenderByte(view.getUint8(sec0 + 0x0008)),
+      badgeCount: badgeNumbers.length,
+      badgeNumbers,
+      saveCounter: cfruActive.saveIndex,
+      playtimeSeconds,
+      pcBoxesComplete,
+      ...(nonVanillaLayout ? { nonVanillaLayout } : {}),
+      occupiedPokemonSlots,
+      party,
+      boxes,
+      boxMeta: readBoxMeta(RADICAL_RED_BOX_COUNT, (i) => boxNames[i] ?? `Box ${i + 1}`),
+      fileName,
+    };
+  }
+
+  const activeSlot = vanillaActive;
   if (!activeSlot) {
     throw new SaveParseError("Could not validate Gen 3 save sections. Make sure this is an in-game .sav file (not an emulator save state).");
   }
@@ -704,11 +1173,11 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     outOfRangeSpeciesCount,
   });
 
-  let badgeCount = 0;
+  const badgeNumbers: number[] = [];
   for (let i = 0; i < 8; i += 1) {
     const flag = cfg.badgeFlag + i;
     const byteIdx = gen3LargeBlockByteOffset(activeSlot.sections, cfg.flags + (flag >> 3));
-    if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeCount += 1;
+    if (byteIdx !== null && ((bytes[byteIdx] >> (flag & 7)) & 1) === 1) badgeNumbers.push(i + 1);
   }
 
   const playtimeSeconds = parsePlaytimeHms(
@@ -723,7 +1192,8 @@ export function parseGen3Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     trainerId: view.getUint16(sec0 + 0x000a, true),
     secretId: view.getUint16(sec0 + 0x000c, true),
     trainerGender: parseGenderByte(view.getUint8(sec0 + 0x0008)),
-    badgeCount,
+    badgeCount: badgeNumbers.length,
+    badgeNumbers,
     saveCounter: activeSlot.saveIndex,
     playtimeSeconds,
     pcBoxesComplete: true,

@@ -31,7 +31,17 @@ import {
   validateRunData,
 } from "./runValidation";
 import { CALC_DRAFTS_STORAGE_PREFIX } from "./calcDrafts";
-import { exportAllRunsToJson, listStorageKeys, loadJson, readWithLegacyMigration, removeStorageKeys, saveRaw } from "./storage";
+import {
+  RUNS_EXPORT_FORMAT,
+  exportAllRunsToJson,
+  listStorageKeys,
+  loadJson,
+  readWithLegacyMigration,
+  removeStorageKeys,
+  requestPersistentStorage,
+  saveRaw,
+  type RunsExportEnvelopeV1,
+} from "./storage";
 
 export { normalizeFieldLocks, normalizePartyOrder };
 
@@ -44,7 +54,9 @@ const TAB_PREFIX = "lockelab:tabs:v1:";
 const LEGACY_TAB_PREFIX = "catchem:tabs:v1:";
 
 const ACCEPTED_EXPORT_FORMATS = new Set<unknown>(["lockelab-run-v1", "catchem-run-v1"]);
-const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>(["lockelab-runs-v1", "catchem-runs-v1"]);
+const ACCEPTED_BULK_EXPORT_FORMATS = new Set<unknown>([RUNS_EXPORT_FORMAT, "catchem-runs-v1"]);
+const LEGACY_RAW_STORAGE_FORMAT = "lockelab-raw-storage-v1";
+const LEGACY_SUMMARY_SCHEMA = "lockelab-run-summary/v1";
 
 // Guest-only metadata. On disk these values occupy their original slots in the single runs array.
 interface UnreadableRun { readableBefore: number; raw: unknown }
@@ -728,8 +740,108 @@ export function savePersistedRuns(state: StoredRuns): boolean {
   return raw !== null && saveRaw(RUNS_STORAGE_KEY, raw);
 }
 
-export const exportRunToJson = (run: RunState): string => JSON.stringify({ format: "lockelab-run-v1", run }, null, 2);
+export interface RunExportOptions {
+  stripNicknames?: boolean;
+}
+
+export function stripRunNicknames(run: RunState): RunState {
+  const encounters: Record<string, EncounterRecord> = {};
+  for (const [locId, rec] of Object.entries(run.encounters)) {
+    encounters[locId] = rec.nickname ? { ...rec, nickname: "" } : rec;
+  }
+  return {
+    ...run,
+    encounters,
+    ...(run.hallOfFame
+      ? {
+          hallOfFame: {
+            ...run.hallOfFame,
+            team: run.hallOfFame.team.map((m) => (m.nickname ? { ...m, nickname: "" } : m)),
+          },
+        }
+      : {}),
+    ...(run.endedRun
+      ? {
+          endedRun: {
+            ...run.endedRun,
+            team: run.endedRun.team.map((m) => (m.nickname ? { ...m, nickname: "" } : m)),
+          },
+        }
+      : {}),
+  };
+}
+
+export const exportRunToJson = (run: RunState, options?: RunExportOptions): string => {
+  const prepared = options?.stripNicknames ? stripRunNicknames(run) : run;
+  return JSON.stringify(
+    {
+      format: RUNS_EXPORT_FORMAT,
+      exportedAt: new Date().toISOString(),
+      activeRunId: prepared.id,
+      runs: [prepared],
+    } satisfies RunsExportEnvelopeV1,
+    null,
+    2,
+  );
+};
 export { exportAllRunsToJson };
+
+function parseRunsArrayItems(
+  items: unknown[],
+  rawActiveId: string | null,
+): { ok: true; runs: RunState[]; activeRunIndex: number } | { ok: false; error: string } {
+  const runs: RunState[] = [];
+  const seenIds = new Set<string>();
+  let activeRunIndex = 0;
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    const validated = validateAndCloneRunFields(item);
+    if (!validated.ok) return { ok: false, error: `Run #${i + 1}: ${validated.error}` };
+    const candidateId = validated.data.id;
+    const assignedId = candidateId && !seenIds.has(candidateId) ? candidateId : generateRunId();
+    seenIds.add(assignedId);
+    if (rawActiveId && isPlainObject(item) && item.id === rawActiveId) activeRunIndex = i;
+    runs.push(toRunState(validated.data, assignedId));
+  }
+  return { ok: true, runs, activeRunIndex };
+}
+
+function parseRawStorageEntries(
+  entries: Record<string, unknown>,
+): { ok: true; runs: RunState[]; activeRunIndex: number } | { ok: false; error: string } {
+  const rawRuns = entries[RUNS_STORAGE_KEY] ?? entries[LEGACY_RUNS_STORAGE_KEY];
+  if (typeof rawRuns !== "string" || !rawRuns.trim()) {
+    return { ok: false, error: "Saved data backup contains no runs." };
+  }
+  let inner: unknown;
+  try {
+    inner = JSON.parse(rawRuns);
+  } catch {
+    return { ok: false, error: "Saved data backup has unreadable run storage JSON." };
+  }
+  if (!isPlainObject(inner) || !Array.isArray(inner.runs) || inner.runs.length === 0) {
+    return { ok: false, error: "Saved data backup contains no runs." };
+  }
+  const readable: RunState[] = [];
+  const seenIds = new Set<string>();
+  let activeRunIndex = 0;
+  const rawActiveId = typeof inner.activeRunId === "string" ? inner.activeRunId : null;
+  for (const item of inner.runs) {
+    const validated = validateAndCloneRunFields(item);
+    if (!validated.ok) continue;
+    const candidateId = validated.data.id;
+    const assignedId = candidateId && !seenIds.has(candidateId) ? candidateId : generateRunId();
+    seenIds.add(assignedId);
+    if (rawActiveId && isPlainObject(item) && item.id === rawActiveId) {
+      activeRunIndex = readable.length;
+    }
+    readable.push(toRunState(validated.data, assignedId));
+  }
+  if (readable.length === 0) {
+    return { ok: false, error: "Saved data backup contains no readable runs." };
+  }
+  return { ok: true, runs: readable, activeRunIndex };
+}
 
 export function parseImportedRunJson(raw: string): { ok: true; run: RunState } | { ok: false; error: string } {
   let parsed: unknown;
@@ -739,13 +851,27 @@ export function parseImportedRunJson(raw: string): { ok: true; run: RunState } |
     return { ok: false, error: "Invalid JSON syntax." };
   }
   if (!isPlainObject(parsed)) return { ok: false, error: "Imported JSON must be an object." };
+  if (parsed.schema === LEGACY_SUMMARY_SCHEMA) {
+    return {
+      ok: false,
+      error: "This file is a legacy summary export, not a restorable run backup.",
+    };
+  }
+  if (
+    "format" in parsed &&
+    (ACCEPTED_BULK_EXPORT_FORMATS.has(parsed.format) || parsed.format === LEGACY_RAW_STORAGE_FORMAT)
+  ) {
+    const bulk = parseImportedRunsJson(raw);
+    if (!bulk.ok) return bulk;
+    return { ok: true, run: bulk.runs[bulk.activeRunIndex] ?? bulk.runs[0] };
+  }
   let candidate: unknown = parsed;
   if ("format" in parsed) {
     if (!ACCEPTED_EXPORT_FORMATS.has(parsed.format)) return { ok: false, error: `Unsupported export format: '${String(parsed.format)}'.` };
     candidate = parsed.run;
   }
   const validated = validateAndCloneRunFields(candidate);
-  return validated.ok ? { ok: true, run: toRunState(validated.data, generateRunId()) } : validated;
+  return validated.ok ? { ok: true, run: toRunState(validated.data, validated.data.id || generateRunId()) } : validated;
 }
 
 export function parseImportedRunsJson(
@@ -758,21 +884,30 @@ export function parseImportedRunsJson(
     return { ok: false, error: "Invalid JSON syntax." };
   }
   if (!isPlainObject(parsed)) return { ok: false, error: "Imported JSON must be an object." };
+  if (parsed.schema === LEGACY_SUMMARY_SCHEMA) {
+    return {
+      ok: false,
+      error: "This file is a legacy summary export, not a restorable run backup.",
+    };
+  }
   if ("format" in parsed && ACCEPTED_BULK_EXPORT_FORMATS.has(parsed.format)) {
-    if (!Array.isArray(parsed.runs) || parsed.runs.length === 0) {
+    if (!Array.isArray(parsed.runs)) {
       return { ok: false, error: "Exported runs bundle contains no runs." };
     }
-    const runs: RunState[] = [];
-    let activeRunIndex = 0;
-    const rawActiveId = typeof parsed.activeRunId === "string" ? parsed.activeRunId : null;
-    for (let i = 0; i < parsed.runs.length; i += 1) {
-      const item = parsed.runs[i];
-      const validated = validateAndCloneRunFields(item);
-      if (!validated.ok) return { ok: false, error: `Run #${i + 1}: ${validated.error}` };
-      if (rawActiveId && isPlainObject(item) && item.id === rawActiveId) activeRunIndex = i;
-      runs.push(toRunState(validated.data, generateRunId()));
+    if (parsed.runs.length === 0) {
+      if (isPlainObject(parsed.rawStorage)) {
+        return parseRawStorageEntries(parsed.rawStorage);
+      }
+      return { ok: false, error: "Exported runs bundle contains no runs." };
     }
-    return { ok: true, runs, activeRunIndex };
+    const rawActiveId = typeof parsed.activeRunId === "string" ? parsed.activeRunId : null;
+    return parseRunsArrayItems(parsed.runs, rawActiveId);
+  }
+  if ("format" in parsed && parsed.format === LEGACY_RAW_STORAGE_FORMAT) {
+    if (!isPlainObject(parsed.entries)) {
+      return { ok: false, error: "Saved data backup contains no runs." };
+    }
+    return parseRawStorageEntries(parsed.entries);
   }
   const single = parseImportedRunJson(raw);
   return single.ok ? { ok: true, runs: [single.run], activeRunIndex: 0 } : single;
@@ -910,7 +1045,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const partyCount = useMemo(() => (activeRun ? countPartyMembers(activeRun.encounters) : 0), [activeRun]);
 
   const actions = useMemo<RunStoreActions>(() => ({
-    createRun: (gameId: string, name: string, defaultRules: string[], attemptNumber?: number): RunState => { const run = createNewRun(gameId, name, defaultRules, attemptNumber); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
+    createRun: (gameId: string, name: string, defaultRules: string[], attemptNumber?: number): RunState => { requestPersistentStorage(); const run = createNewRun(gameId, name, defaultRules, attemptNumber); dispatch({ type: "CREATE_RUN", run }); created(run); return run; },
     removeUnreadable: (confirmed: UnreadableRun[]) => dispatch({ type: "REMOVE_UNREADABLE", confirmed }),
     selectRun: (runId: string) => dispatch({ type: "SELECT_RUN", runId }),
     renameRun: (runId: string, name: string) => dispatch({ type: "RENAME_RUN", runId, name }),
@@ -940,11 +1075,12 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     importRunJson: (raw: string) => {
       const res = parseImportedRunsJson(raw);
       if (!res.ok) return res;
+      requestPersistentStorage();
       dispatch({ type: "IMPORT_RUNS", runs: res.runs, activeRunIndex: res.activeRunIndex });
       const active = res.runs[res.activeRunIndex] ?? res.runs[0];
       return { ok: true as const, run: active, runs: res.runs };
     },
-    importRunState: (run: RunState): RunState => { const withId: RunState = { ...run, id: run.id || generateRunId() }; dispatch({ type: "IMPORT_RUN", run: withId }); return withId; },
+    importRunState: (run: RunState): RunState => { requestPersistentStorage(); const withId: RunState = { ...run, id: run.id || generateRunId() }; dispatch({ type: "IMPORT_RUN", run: withId }); return withId; },
     syncRunFromSave: (updatedRun: RunState, summaryLabel: string) => dispatch({ type: "SYNC_FROM_SAVE", updatedRun, summaryLabel }),
     exportActiveRunJson: () => {
       const cur = current.current;

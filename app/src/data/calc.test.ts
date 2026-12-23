@@ -1785,4 +1785,130 @@ describe("modifier stage accuracy (bughunt: Primal Armor, Frostbite, Gen 5+ spee
     expect(calculateMatchup(goldBundle, espeon, espeon).playerMaxHp).toBe(128);
     expect(computeCalcStats(goldBundle, { ...espeon, pokemonSlug: "not-a-pokemon" })).toBeNull();
   });
+
+  it("handles extreme weathers (Harsh Sunshine, Heavy Rain, Strong Winds) accurately", () => {
+    const radRed = loadTestBundle("radical-red");
+    const groudon: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "groudon-primal", 50),
+      ability: "desolate-land",
+      moves: ["flamethrower"],
+    };
+    const kyogre: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "kyogre-primal", 50),
+      ability: "primordial-sea",
+      moves: ["surf", "ice-beam"],
+    };
+    const rayquaza: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "rayquaza-mega", 50),
+      ability: "delta-stream",
+    };
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "snorlax", 50),
+      ability: "immunity",
+    };
+
+    // Heavy Rain: evaporates Fire moves to 0 and boosts Water moves by 1.5x
+    const heavyRain: CalcFieldState = { ...DEFAULT_FIELD_STATE, weather: "Heavy Rain" };
+    expect(calculateMatchup(radRed, groudon, snorlax, heavyRain).playerMoves[0].maxDamage).toBe(0);
+    const clearSurf = calculateMatchup(radRed, kyogre, snorlax, DEFAULT_FIELD_STATE).playerMoves[0];
+    const heavyRainSurf = calculateMatchup(radRed, kyogre, snorlax, heavyRain).playerMoves[0];
+    expect(heavyRainSurf.maxDamage / clearSurf.maxDamage).toBeGreaterThan(1.48);
+    expect(heavyRainSurf.maxDamage / clearSurf.maxDamage).toBeLessThan(1.52);
+
+    // Harsh Sunshine: evaporates Water moves to 0 and boosts Fire moves by 1.5x
+    const harshSun: CalcFieldState = { ...DEFAULT_FIELD_STATE, weather: "Harsh Sunshine" };
+    expect(calculateMatchup(radRed, kyogre, snorlax, harshSun).playerMoves[0].maxDamage).toBe(0);
+    const clearFlame = calculateMatchup(radRed, groudon, snorlax, DEFAULT_FIELD_STATE).playerMoves[0];
+    const harshSunFlame = calculateMatchup(radRed, groudon, snorlax, harshSun).playerMoves[0];
+    expect(harshSunFlame.maxDamage / clearFlame.maxDamage).toBeGreaterThan(1.48);
+    expect(harshSunFlame.maxDamage / clearFlame.maxDamage).toBeLessThan(1.52);
+
+    // Protosynthesis activates under Harsh Sunshine (same as Sun)
+    const greatTusk: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "great-tusk", 50),
+      ability: "protosynthesis",
+      moves: ["headlong-rush"],
+    };
+    const tuskSun = calculateMatchup(radRed, greatTusk, snorlax, { ...DEFAULT_FIELD_STATE, weather: "Sun" }).playerMoves[0];
+    const tuskHarshSun = calculateMatchup(radRed, greatTusk, snorlax, harshSun).playerMoves[0];
+    expect(tuskHarshSun.rolls).toEqual(tuskSun.rolls);
+
+    // Weather speed abilities activate under corresponding extreme weathers
+    const venusaur: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "venusaur", 50),
+      ability: "chlorophyll",
+    };
+    const swampertMega: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "swampert-mega", 50),
+      ability: "swift-swim",
+    };
+    expect(calculateMatchup(radRed, venusaur, snorlax, harshSun).playerSpeed).toBe(
+      calculateMatchup(radRed, venusaur, snorlax, DEFAULT_FIELD_STATE).playerSpeed * 2,
+    );
+    expect(calculateMatchup(radRed, swampertMega, snorlax, heavyRain).playerSpeed).toBe(
+      calculateMatchup(radRed, swampertMega, snorlax, DEFAULT_FIELD_STATE).playerSpeed * 2,
+    );
+
+    // Strong Winds: suppresses Rock/Electric/Ice weaknesses against Flying types
+    const strongWinds: CalcFieldState = { ...DEFAULT_FIELD_STATE, weather: "Strong Winds" };
+    const attacker: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "snorlax", 50),
+      ability: "immunity",
+      moves: ["rock-slide", "thunderbolt", "ice-beam"],
+    };
+    const clearVsRay = calculateMatchup(radRed, attacker, rayquaza, DEFAULT_FIELD_STATE).playerMoves;
+    const windVsRay = calculateMatchup(radRed, attacker, rayquaza, strongWinds).playerMoves;
+    for (let i = 0; i < 3; i += 1) {
+      expect(windVsRay[i].maxDamage / clearVsRay[i].maxDamage).toBeGreaterThan(0.47);
+      expect(windVsRay[i].maxDamage / clearVsRay[i].maxDamage).toBeLessThan(0.53);
+    }
+  });
+
+  it("never scales fixed-damage moves under Frostbite, Bull Rush, Fatal Precision, or Primal Armor", () => {
+    const radRed = loadTestBundle("radical-red");
+    const snorlax: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "snorlax", 50),
+      ability: "immunity",
+      moves: ["dragon-rage", "seismic-toss", "natures-madness", "final-gambit"],
+    };
+    const defender: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "snorlax", 50),
+      ability: "primal-armor",
+    };
+
+    const baseline = calculateMatchup(radRed, snorlax, defender);
+    const expectedHp = baseline.playerMaxHp;
+    const expectedNaturesMadness = Math.floor(baseline.opponentMaxHp / 2);
+    expect(baseline.playerMoves.map((m) => m.maxDamage)).toEqual([40, 50, expectedNaturesMadness, expectedHp]);
+
+    // Frostbite + Bull Rush + Fatal Precision + Primal Armor must leave all four exact
+    const modified = calculateMatchup(
+      radRed,
+      { ...snorlax, status: "fbt", ability: "bull-rush" },
+      defender,
+    );
+    expect(modified.playerMoves.map((m) => m.minDamage)).toEqual([40, 50, expectedNaturesMadness, expectedHp]);
+    expect(modified.playerMoves.map((m) => m.maxDamage)).toEqual([40, 50, expectedNaturesMadness, expectedHp]);
+
+    // Also verify Fatal Precision on super-effective fixed-damage Seismic Toss vs Normal defender
+    const fatalRes = calculateMatchup(
+      radRed,
+      { ...snorlax, ability: "fatal-precision" },
+      defender,
+    );
+    expect(fatalRes.playerMoves[1].minDamage).toBe(50);
+    expect(fatalRes.playerMoves[1].maxDamage).toBe(50);
+    // And verify Dragon Rage vs Primal Armor Dragon-weak target stays 40
+    const garchomp: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(radRed, "garchomp", 50),
+      ability: "primal-armor",
+    };
+    const drVsGarchomp = calculateMatchup(
+      radRed,
+      { ...snorlax, status: "fbt", ability: "fatal-precision" },
+      garchomp,
+    ).playerMoves[0];
+    expect(drVsGarchomp.minDamage).toBe(40);
+    expect(drVsGarchomp.maxDamage).toBe(40);
+  });
 });

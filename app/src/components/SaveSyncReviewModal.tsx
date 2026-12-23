@@ -265,7 +265,7 @@ export function SaveSyncReviewPanel({
                   if (!disabled) onChangeDecisions({ ...decisions, separateRunName: e.target.value });
                 }}
                 placeholder={`${run.name} (Copy)`}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-xs text-slate-900 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           )}
@@ -324,7 +324,7 @@ export function SaveSyncReviewPanel({
                           disabled={disabled}
                           value={selectedTarget}
                           onChange={(e) => setMatchChoice(amb.saveItemId, e.target.value)}
-                          className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-[260px] ${FOCUS_RING}`}
+                          className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-[260px] ${FOCUS_RING}`}
                         >
                           <option disabled value="">Choose a match</option>
                           <option value="new">Create as new encounter</option>

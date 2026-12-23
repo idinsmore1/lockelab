@@ -248,6 +248,10 @@ nearby = [
 gift = [
   { pokemon_id = "lileep", min_level = 20, max_level = 20, rate = 100 },
   { pokemon_id = "anorith", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 20, max_level = 20, rate = 100 },
+  { pokemon_id = "tirtouga", min_level = 20, max_level = 20, rate = 100 },
 ]
 
 [rustboro-city.encounters_add]
