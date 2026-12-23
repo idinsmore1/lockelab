@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/idinsmore1/lockelab/compare/v0.10.1...v0.11.0) (2026-12-23)
+
+
+### Features
+
+* **app:** auto-sync calc/editor, jump to Roster from Pokedex, unify calc team & box ([5d831cf](https://github.com/idinsmore1/lockelab/commit/5d831cf6c04bb741054d029c11b7eeaffa53468e))
+* **ui:** unify rectangular styling, roster stat matrix, and encounter/calc UX ([e344db2](https://github.com/idinsmore1/lockelab/commit/e344db20abc0d628fa4d16d4d087a86985a692b5))
+
+
+### Bug Fixes
+
+* **save,pokedex:** track evolution trees across save imports and Pokédex locations ([c5a6a8c](https://github.com/idinsmore1/lockelab/commit/c5a6a8c6400c8b8db1a69ff83714a7b4e777d9cc))
+
 ## [0.10.1](https://github.com/idinsmore1/lockelab/compare/v0.10.0...v0.10.1) (2026-12-18)
 
 
