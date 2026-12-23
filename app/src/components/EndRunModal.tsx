@@ -372,7 +372,7 @@ export function EndRunModal({
                       aria-label="Attempt number"
                       value={attemptNumber}
                       onChange={(e) => setAttemptNumber(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                      className="w-10 bg-transparent text-center font-bold text-slate-900 tabular-nums focus:outline-none"
+                      className="w-10 bg-transparent text-center text-base font-bold text-slate-900 tabular-nums focus:outline-none sm:text-[11px]"
                     />
                   </label>
                 </div>
@@ -532,7 +532,7 @@ export function EndRunModal({
                   value={trainerSearch}
                   onChange={(e) => setTrainerSearch(e.target.value)}
                   placeholder="Filter trainers or locations..."
-                  className="w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none sm:text-xs"
                 />
                 <div className="max-h-36 space-y-1 overflow-y-auto overscroll-contain">
                   {allTrainerOptions.map((opt) => (
@@ -564,7 +564,7 @@ export function EndRunModal({
                   <select
                     value={killerPokemon}
                     onChange={(e) => setKillerPokemon(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-400 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base text-slate-900 focus:border-indigo-400 focus:outline-none sm:text-xs"
                   >
                     <option value="">Not specified</option>
                     {selectedTrainer.party.map((mon, idx) => {
@@ -585,7 +585,7 @@ export function EndRunModal({
                     value={killerPokemon}
                     onChange={(e) => setKillerPokemon(e.target.value)}
                     placeholder="e.g. Graveler (Self-Destruct)"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none sm:text-xs"
                   />
                 </label>
               )}
@@ -597,7 +597,7 @@ export function EndRunModal({
                   value={killerMove}
                   onChange={(e) => setKillerMove(e.target.value)}
                   placeholder="e.g. Ice Punch (crit)"
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none sm:text-xs"
                 />
               </label>
 
@@ -607,7 +607,7 @@ export function EndRunModal({
                   <select
                     value={wildLocationId}
                     onChange={(e) => setWildLocationId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-400 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base text-slate-900 focus:border-indigo-400 focus:outline-none sm:text-xs"
                   >
                     <option value="">Not specified</option>
                     {dexIndex.storyLocations.map(({ id, location }) => (
@@ -628,7 +628,7 @@ export function EndRunModal({
                         ? [formatTrainerDisplayName(selectedTrainer), selectedTrainerLoc.locationName].filter(Boolean).join(" · ")
                         : "Select a trainer"
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-100/70 px-2.5 py-1.5 text-xs text-slate-600 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-100/70 px-2.5 py-1.5 text-base text-slate-600 focus:outline-none sm:text-xs"
                   />
                 </label>
               )}
@@ -658,7 +658,7 @@ export function EndRunModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Or type a custom reason..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none sm:text-xs"
             />
           </div>
         )}
@@ -809,7 +809,7 @@ export function EndRunModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Missed Focus Blast on Electivire; Ice Punch crit swept the rest."
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none sm:text-xs"
           />
         </div>
 

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
-import { createPortal } from "react-dom";
 import { ArrowRight, Check, ChevronRight, Dna, ExternalLink, Lock, MapPin, Pencil, Skull, X } from "lucide-react";
 import { getLocationDisplayName } from "../data/dex";
 import { getNextEvolutions, type EvolutionConditionBadge, type NextEvolutionOption } from "../data/evolutions";
@@ -59,7 +58,7 @@ export function EvolutionModal({ bundle, sourcePokemon, sourceName, options, onS
   const single = options.length === 1 ? options[0] : null;
   const singleCond = single ? fmtConds(single.conditions) : "";
 
-  return createPortal(
+  return (
     <ModalShell
       isOpen onClose={onClose} escapeOptions={{ exclusive: true }} maxWidthClass="max-w-md"
       backdropClassName="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
@@ -107,8 +106,7 @@ export function EvolutionModal({ bundle, sourcePokemon, sourceName, options, onS
           );
         })
       )}
-    </ModalShell>,
-    document.body,
+    </ModalShell>
   );
 }
 
@@ -545,7 +543,7 @@ export function RosterInspectorCard({
             value={deathNoteDraft} onChange={(e) => { setDeathNoteDraft(e.target.value); if (deathNoteSaved) setDeathNoteSaved(false); }}
             onBlur={() => { if (deathNoteDraft !== activeDeathNote) { onSetPokemonStatus(activeMon.locationId, "dead", deathNoteDraft); setDeathNoteSaved(true); } }}
             placeholder="Add memorial note (e.g. Crit by Whitney's Miltank Rollout)..." rows={2}
-            className="w-full rounded-lg border border-rose-200 bg-white p-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="w-full rounded-lg border border-rose-200 bg-white p-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 sm:text-xs"
           />
           <div className="flex justify-end"><button type="button" onClick={() => { onSetPokemonStatus(activeMon.locationId, "dead", deathNoteDraft); setDeathNoteSaved(true); }} className="rounded-md bg-rose-600 px-3 py-1 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-rose-700 cursor-pointer">Save Note</button></div>
         </div>

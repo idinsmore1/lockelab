@@ -87,7 +87,7 @@ export const TopBar = memo(function TopBar({
     if (editingRunId === run.id) {
       return (
         <form key={run.id} onSubmit={(e) => handleCommitRename(e, run.id)} className="flex items-center gap-1.5 px-2.5 py-1.5">
-          <input ref={renameInputRef} type="text" value={renameDraft} onChange={(e) => setRenameDraft(e.target.value)} aria-label={`Rename ${run.name}`} className="min-w-0 flex-1 rounded-md border border-indigo-400 bg-white px-2 py-1 text-xs text-slate-900 focus:ring-2 focus:ring-indigo-500/25 focus:outline-none" />
+          <input ref={renameInputRef} type="text" value={renameDraft} onChange={(e) => setRenameDraft(e.target.value)} aria-label={`Rename ${run.name}`} className="min-w-0 flex-1 rounded-md border border-indigo-400 bg-white px-2 py-1 text-base text-slate-900 focus:ring-2 focus:ring-indigo-500/25 focus:outline-none sm:text-xs" />
           <button type="submit" aria-label="Save run name" title="Save" disabled={!renameDraft.trim()} className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-indigo-600 text-white transition hover:bg-indigo-700 disabled:opacity-40"><Check className="h-3.5 w-3.5" /></button>
           <button type="button" onClick={() => setEditingRunId(null)} aria-label="Cancel rename" title="Cancel" className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"><X className="h-3.5 w-3.5" /></button>
         </form>
@@ -317,7 +317,7 @@ export const TopBar = memo(function TopBar({
             <AccountMenu onOpen={onOpenAccount} className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 justify-center ${chipCls}`} />
           )}
           <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
-          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share beta feedback" aria-label="Send beta feedback" className={`hidden sm:inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
+          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share feedback" aria-label="Send feedback" className={`hidden sm:inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
         </div>
       </div>
     </header>

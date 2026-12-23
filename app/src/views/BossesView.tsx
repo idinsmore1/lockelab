@@ -62,8 +62,8 @@ function BossesViewImpl({
   const [listFilter, setListFilter] = useState<"all" | "remaining">("all");
   const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
-  const railRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const railListRef = useRef<HTMLDivElement | null>(null);
+  const railRowRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const railListRef = useRef<HTMLUListElement | null>(null);
   const didInitialScrollRef = useRef<string | null>(null);
 
   const scrollRailToBoss = (trainerId: string): void => {
@@ -299,7 +299,7 @@ function BossesViewImpl({
                   </button>
                 </div>
               ) : (
-                <div ref={railListRef} role="listbox" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
+                <ul ref={railListRef} role="list" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
                   {visibleRailBosses.map((boss, idx) => {
                     const isSelected = activeBoss?.id === boss.id;
                     const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
@@ -311,11 +311,9 @@ function BossesViewImpl({
                     const levelInfo = getBossLevelBadge(boss.trainer, run.rules, dexIndex);
 
                     return (
-                      <div
+                      <li
                         key={boss.id}
                         ref={(el) => { railRowRefs.current[boss.id] = el; }}
-                        role="option"
-                        aria-selected={isSelected}
                         style={visibleRailBosses.length > 16 ? MOBILE_BOSS_ROW_CV_STYLE : undefined}
                         className={`group relative flex items-center gap-2 lg:gap-2.5 transition ${
                           isCompact ? "px-2.5 py-2" : "px-2.5 py-2.5 lg:px-3"
@@ -331,6 +329,7 @@ function BossesViewImpl({
                           type="button"
                           onClick={() => selectBoss(boss.id, true)}
                           aria-label={`Inspect ${cardTitle}`}
+                          aria-current={isSelected ? "true" : undefined}
                           className={`absolute inset-0 z-0 cursor-pointer text-left ${FOCUS_RING}`}
                         />
 
@@ -406,10 +405,10 @@ function BossesViewImpl({
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </div>
 

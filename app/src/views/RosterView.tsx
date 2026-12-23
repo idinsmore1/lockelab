@@ -4,7 +4,7 @@ import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
 import { RosterInspectorCard, collectCaughtPokemon, resolveSelectedCaughtPokemon } from "../components/RosterInspectorCard";
 import { TypeBadge } from "../components/TypeBadge";
-import { Card, SearchFilterBar } from "../components/ui";
+import { Card, FOCUS_RING, SearchFilterBar } from "../components/ui";
 import { getLockedFieldsList, sortPartyByOrder } from "../state/runStore";
 import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
@@ -57,7 +57,7 @@ export const RosterView = memo(function RosterView({
   bundle, run, selectedLocationId, onSelectLocationId, inspectorOpenRequest = null, onConsumeInspectorRequest,
   onOpenTab, onSetPokemonStatus,
   onSwapPartyMember, onReorderParty, onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal,
-  onOpenCalc,
+  onOpenCalc, onOpenSaveImport,
 }: RosterViewProps): ReactElement {
   const isCompact = useIsCompact();
   const [filter, setFilter] = useState<RosterFilter>("all");
@@ -147,7 +147,25 @@ export const RosterView = memo(function RosterView({
         <Card as="div" className="mx-auto max-w-4xl px-4 py-14 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-xs"><BoxIcon className="h-8 w-8" /></div>
           <h2 className="text-xl font-bold text-slate-900">No Caught Pokémon Yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">Your PC Box and Roster are empty. Catch wild Pokémon from the Run or Route tabs, and your team will appear here for management, party swapping, and inspector tools.</p>
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">Your PC Box and Roster are empty. Catch wild Pokémon from the Encounters or Route tabs, and your team will appear here for management, party swapping, and inspector tools.</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => onOpenTab("run", "", "Encounters")}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 ${FOCUS_RING}`}
+            >
+              Log Encounters
+            </button>
+            {onOpenSaveImport && (
+              <button
+                type="button"
+                onClick={onOpenSaveImport}
+                className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+              >
+                Link Save (.sav)
+              </button>
+            )}
+          </div>
         </Card>
       ) : (
         <>

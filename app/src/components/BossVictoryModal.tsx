@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from 
 import { Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Skull, Star } from "lucide-react";
 import { formatTrainerDisplayName } from "../data/dex";
 import { titleCaseSlug } from "../data/format";
+import { prefersReducedMotion } from "../hooks/swipeMath";
 import { normalizePartyOrder } from "../state/runStore";
 import { useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
@@ -112,7 +113,7 @@ export function BossVictoryModal({
   const hasNextInQueue = Boolean(queue && queue.current < queue.total);
 
   const runWithOptionalExit = (dir: "left" | "right", action: () => void): void => {
-    if (!hasNextInQueue || exitDir) {
+    if (!hasNextInQueue || exitDir || prefersReducedMotion()) {
       action();
       return;
     }

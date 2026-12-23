@@ -393,7 +393,7 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
             <div>
               <h2 className="text-base font-bold text-slate-900">Trainers</h2>
               {starterRoot === null && rivalCount > 1 && (
-                <p className="mt-0.5 text-xs text-slate-500">Multiple rival variants shown — log your starter on the Run tab to filter to your rival&apos;s team.</p>
+                <p className="mt-0.5 text-xs text-slate-500">Multiple rival variants shown — log your starter on the Encounters tab to filter to your rival&apos;s team.</p>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
