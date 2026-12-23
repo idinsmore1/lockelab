@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createNewRun, parseImportedRunsJson } from "../state/runStore";
 import { buildRawStorageSnapshot, describeError, listAppStorageKeys, rawStorageSnapshotFilename } from "./errorRecovery";
 
 function fakeStorage(entries: Record<string, string>): Pick<Storage, "length" | "key" | "getItem"> {
@@ -22,16 +23,39 @@ describe("errorRecovery", () => {
     expect(listAppStorageKeys(storage)).toEqual(["catchem:settings:v1", "lockelab:runs:v1", "lockelab:tabs:v1:run-1"]);
   });
 
-  it("snapshots raw values verbatim, including corrupted JSON", () => {
+  it("emits canonical lockelab-runs-v1 format with rawStorage preserved verbatim", () => {
     const snap = buildRawStorageSnapshot(storage, new Date("2026-01-02T03:04:05.000Z"));
-    expect(snap.format).toBe("lockelab-raw-storage-v1");
+    expect(snap.format).toBe("lockelab-runs-v1");
     expect(snap.exportedAt).toBe("2026-01-02T03:04:05.000Z");
-    expect(snap.entries).toEqual({
+    expect(snap.runs).toEqual([]);
+    expect(snap.rawStorage).toEqual({
       "catchem:settings:v1": "{}",
       "lockelab:runs:v1": "{not valid json",
       "lockelab:tabs:v1:run-1": '{"tabs":[]}',
     });
-    expect(snap.entries["other-site:thing"]).toBeUndefined();
+    expect(snap.rawStorage["other-site:thing"]).toBeUndefined();
+  });
+
+  it("extracts readable runs so emergency downloads re-import directly via Import JSON", () => {
+    const validRun = createNewRun("platinum", "Recovered Platinum", ["level-caps"]);
+    const mixedStorage = fakeStorage({
+      "lockelab:runs:v1": JSON.stringify({
+        version: 1,
+        activeRunId: validRun.id,
+        runs: [validRun, { broken: true }],
+      }),
+    });
+    const snap = buildRawStorageSnapshot(mixedStorage, new Date("2026-01-02T03:04:05.000Z"));
+    expect(snap.format).toBe("lockelab-runs-v1");
+    expect(snap.runs).toHaveLength(1);
+    expect(snap.activeRunId).toBe(validRun.id);
+
+    const imported = parseImportedRunsJson(JSON.stringify(snap));
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.runs).toHaveLength(1);
+    expect(imported.runs[0].id).toBe(validRun.id);
+    expect(imported.runs[0].name).toBe("Recovered Platinum");
   });
 
   it("builds a filesystem-safe filename", () => {

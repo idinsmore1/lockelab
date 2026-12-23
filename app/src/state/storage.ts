@@ -1,4 +1,4 @@
-import type { PersistedRunsV1 } from "../types/run";
+import type { PersistedRunsV1, RunState } from "../types/run";
 
 function getStorage(): Storage | undefined {
   try {
@@ -93,8 +93,49 @@ export function listStorageKeys(prefix: string): string[] {
   }
 }
 
+export const RUNS_EXPORT_FORMAT = "lockelab-runs-v1" as const;
+
+export interface RunsExportEnvelopeV1 {
+  format: typeof RUNS_EXPORT_FORMAT;
+  exportedAt: string;
+  activeRunId: string | null;
+  runs: RunState[];
+  /** Optional raw localStorage/unreadable payload preserved by emergency recovery downloads. */
+  rawStorage?: Record<string, string>;
+}
+
+let persistentStorageRequested = false;
+
+/**
+ * Request persistent site storage so browsers do not evict local-first runs or
+ * IndexedDB save handles under disk pressure or 7-day script-storage policies.
+ */
+export function requestPersistentStorage(): void {
+  if (persistentStorageRequested) return;
+  persistentStorageRequested = true;
+  try {
+    void globalThis.navigator?.storage?.persist?.()?.catch?.(() => {});
+  } catch {
+    // Ignore unsupported or restricted storage environments
+  }
+}
+
+/** @internal */
+export function resetPersistentStorageRequestForTests(): void {
+  persistentStorageRequested = false;
+}
+
 export const exportAllRunsToJson = (state: PersistedRunsV1): string =>
-  JSON.stringify({ format: "lockelab-runs-v1", exportedAt: new Date().toISOString(), activeRunId: state.activeRunId, runs: state.runs }, null, 2);
+  JSON.stringify(
+    {
+      format: RUNS_EXPORT_FORMAT,
+      exportedAt: new Date().toISOString(),
+      activeRunId: state.activeRunId,
+      runs: state.runs,
+    } satisfies RunsExportEnvelopeV1,
+    null,
+    2,
+  );
 
 export function downloadBlob(fileName: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);

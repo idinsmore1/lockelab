@@ -24,7 +24,7 @@ export function preloadWorkspaces(loaders: readonly (() => Promise<unknown>)[]) 
     // idle callbacks get a longer delay between the two imports.
     timer = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === "function") {
-        idle = window.requestIdleCallback(loadNext);
+        idle = window.requestIdleCallback(loadNext, { timeout: 1500 });
       } else {
         loadNext();
       }

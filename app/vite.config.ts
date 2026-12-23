@@ -55,9 +55,11 @@ export default defineConfig({
       useCredentials: true,
       includeAssets: ["icons/apple-touch-icon-180x180.png", "icons/pwa-192x192.png"],
       manifest: {
+        id: "/",
         name: "LockeLab",
         short_name: "LockeLab",
-        description: "Pokémon Nuzlocke run tracker, game Pokédex, and damage calculator",
+        description: "Pokémon Nuzlocke run tracker, game Pokédex, damage calculator, and save sync",
+        categories: ["games", "utilities"],
         start_url: "/",
         scope: "/",
         display: "standalone",

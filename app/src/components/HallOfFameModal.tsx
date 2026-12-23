@@ -23,11 +23,6 @@ export interface HallOfFameModalProps {
 }
 
 const MAX_TEAM_SIZE = 6;
-const EXPORT_TOGGLES: Array<{ key: keyof WinningRunExportOptions; label: string }> = [
-  { key: "includeBuilds", label: "Include movesets, abilities, natures & held items" },
-  { key: "includeBosses", label: "Include boss-by-boss winning teams & MVPs" },
-  { key: "includeDeaths", label: "Include graveyard / death log" },
-];
 
 export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSaveAndView, onClose }: HallOfFameModalProps): ReactElement {
   const existingHof = run.hallOfFame;
@@ -244,23 +239,24 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Weavile swept Cynthia's Garchomp after Togekiss set up Encore..."
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-xs"
             />
           </div>
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">Stats Export Options (<code className="font-mono text-[11px]">lockelab-run-summary/v1</code>)</div>
+            <div className="text-xs font-semibold text-slate-700">Run Export Options (<code className="font-mono text-[11px]">lockelab-runs-v1</code>)</div>
+            <p className="text-[11px] text-slate-500">
+              Exports your complete restorable run record (encounters, builds, bosses, graveyard, and Hall of Fame snapshot).
+            </p>
             <div className="space-y-1.5 text-xs text-slate-600">
-              {EXPORT_TOGGLES.map(({ key, label }) => (
-                <label key={key} className="flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={exportOptions[key]}
-                    onChange={(e) => setExportOptions((prev) => ({ ...prev, [key]: e.target.checked }))}
-                    className="h-3.5 w-3.5 rounded accent-indigo-600"
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={exportOptions.stripNicknames}
+                  onChange={(e) => setExportOptions((prev) => ({ ...prev, stripNicknames: e.target.checked }))}
+                  className="h-3.5 w-3.5 rounded accent-indigo-600"
+                />
+                <span>Strip nicknames from exported JSON</span>
+              </label>
             </div>
           </div>
         </div>

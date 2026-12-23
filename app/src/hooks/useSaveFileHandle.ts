@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { bytesEqual, toArrayBuffer } from "../data/save/hash";
+import { requestPersistentStorage } from "../state/storage";
 
 interface SaveFilePickerOptions {
   multiple?: boolean;
@@ -219,6 +220,7 @@ async function readPersistedHandle(runId: string): Promise<FileSystemFileHandleL
 }
 
 async function writePersistedHandle(runId: string, handle: FileSystemFileHandleLike): Promise<void> {
+  requestPersistentStorage();
   await withHandleStore<void>(
     "readwrite",
     (store) => {

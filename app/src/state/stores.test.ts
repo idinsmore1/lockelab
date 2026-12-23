@@ -24,6 +24,11 @@ import {
   type RunStoreInternalState,
 } from "./runStore.tsx";
 import {
+  requestPersistentStorage,
+  resetPersistentStorageRequestForTests,
+} from "./storage.ts";
+import { warmBundleCacheOnFirstVisit } from "../data/loader.ts";
+import {
   DEFAULT_SETTINGS,
   LEGACY_SETTINGS_STORAGE_KEY,
   SETTINGS_STORAGE_KEY,
@@ -386,7 +391,7 @@ describe("runReducer", () => {
 });
 
 describe("exportRunToJson and parseImportedRunJson", () => {
-  it("round-trips a populated RunState with a fresh id", () => {
+  it("round-trips a populated RunState in canonical lockelab-runs-v1 format preserving run id", () => {
     const baseRun = createNewRun("platinum", "Exported Run", [
       "first-encounter",
       "level-caps",
@@ -406,21 +411,141 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     ];
 
     const json = exportRunToJson(baseRun);
-    expect((JSON.parse(json) as { format: string }).format).toBe(
-      "lockelab-run-v1",
-    );
+    const envelope = JSON.parse(json) as { format: string; activeRunId: string; runs: Array<{ id: string }> };
+    expect(envelope.format).toBe("lockelab-runs-v1");
+    expect(envelope.activeRunId).toBe(baseRun.id);
+    expect(envelope.runs).toHaveLength(1);
     const parsed = parseImportedRunJson(json);
 
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
 
-    expect(parsed.run.id).not.toBe(baseRun.id);
+    expect(parsed.run.id).toBe(baseRun.id);
     expect(parsed.run.name).toBe(baseRun.name);
     expect(parsed.run.gameId).toBe(baseRun.gameId);
     expect(parsed.run.rules).toEqual(baseRun.rules);
     expect(parsed.run.encounters).toEqual(baseRun.encounters);
     expect(parsed.run.beatenTrainers).toEqual(baseRun.beatenTrainers);
     expect(parsed.run.customLocations).toEqual(baseRun.customLocations);
+  });
+
+  it("upserts matching run IDs on bulk restore while assigning fresh IDs to intra-bundle diverged duplicates", () => {
+    const run1 = createNewRun("platinum", "Run 1", ["first-encounter"]);
+    const run2 = createNewRun("emerald", "Run 2", ["first-encounter"]);
+    const json = exportAllRunsToJson({
+      version: 1,
+      activeRunId: run2.id,
+      runs: [
+        { ...run1, name: "Run 1 Restored" },
+        run2,
+        { ...run2, name: "Run 2 Offline Diverged" },
+      ],
+    });
+    const imported = parseImportedRunsJson(json);
+    expect(imported.ok).toBe(true);
+    if (!imported.ok) return;
+    expect(imported.runs).toHaveLength(3);
+    expect(imported.runs[0].id).toBe(run1.id);
+    expect(imported.runs[1].id).toBe(run2.id);
+    expect(imported.runs[2].id).not.toBe(run2.id);
+
+    const existingState: PersistedRunsV1 = {
+      version: 1,
+      activeRunId: run1.id,
+      runs: [run1, run2],
+    };
+    const mergedState = runReducer(existingState, {
+      type: "IMPORT_RUNS",
+      runs: imported.runs,
+      activeRunIndex: imported.activeRunIndex,
+    });
+    expect(mergedState.runs).toHaveLength(3);
+    expect(mergedState.runs.map((r) => r.name)).toEqual([
+      "Run 1 Restored",
+      "Run 2",
+      "Run 2 Offline Diverged",
+    ]);
+  });
+
+  it("restores legacy lockelab-raw-storage-v1 backups and descriptively rejects legacy summary exports", () => {
+    const savedRun = createNewRun("platinum", "Crash Recovery Run", ["level-caps"]);
+    const legacyCrashBackup = JSON.stringify({
+      format: "lockelab-raw-storage-v1",
+      exportedAt: "2026-12-01T00:00:00.000Z",
+      entries: {
+        "lockelab:runs:v1": JSON.stringify({
+          version: 1,
+          activeRunId: savedRun.id,
+          runs: [savedRun],
+        }),
+      },
+    });
+    const restored = parseImportedRunsJson(legacyCrashBackup);
+    expect(restored.ok).toBe(true);
+    if (restored.ok) {
+      expect(restored.runs).toHaveLength(1);
+      expect(restored.runs[0].id).toBe(savedRun.id);
+      expect(restored.runs[0].name).toBe("Crash Recovery Run");
+    }
+
+    const legacySummary = parseImportedRunsJson(
+      JSON.stringify({ schema: "lockelab-run-summary/v1", outcome: "champion" }),
+    );
+    expect(legacySummary.ok).toBe(false);
+    if (!legacySummary.ok) {
+      expect(legacySummary.error).toContain("legacy summary export");
+    }
+  });
+
+  it("requests navigator.storage.persist() idempotently and warms SW bundle cache on first uncontrolled visit", async () => {
+    resetPersistentStorageRequestForTests();
+    let persistCalls = 0;
+    const prevNav = globalThis.navigator;
+    const prevCaches = (globalThis as { caches?: unknown }).caches;
+    const putCalls: Array<{ url: string; body: string }> = [];
+    try {
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: {
+          storage: {
+            persist: async () => {
+              persistCalls += 1;
+              return true;
+            },
+          },
+          serviceWorker: {
+            controller: null,
+            ready: Promise.resolve({}),
+          },
+        },
+      });
+      Object.defineProperty(globalThis, "caches", {
+        configurable: true,
+        value: {
+          open: async (name: string) => {
+            expect(name).toBe("lockelab-game-bundles");
+            return {
+              put: async (url: string, res: Response) => {
+                putCalls.push({ url, body: await res.text() });
+              },
+            };
+          },
+        },
+      });
+
+      requestPersistentStorage();
+      requestPersistentStorage();
+      expect(persistCalls).toBe(1);
+
+      const response = new Response('{"games":[]}', { status: 200 });
+      warmBundleCacheOnFirstVisit("/games/index.json", response);
+      await new Promise((r) => setTimeout(r, 10));
+      expect(putCalls).toEqual([{ url: "/games/index.json", body: '{"games":[]}' }]);
+    } finally {
+      Object.defineProperty(globalThis, "navigator", { configurable: true, value: prevNav });
+      Object.defineProperty(globalThis, "caches", { configurable: true, value: prevCaches });
+      resetPersistentStorageRequestForTests();
+    }
   });
 
   it("rejects malformed JSON or missing required fields", () => {
@@ -539,7 +664,7 @@ describe("exportRunToJson and parseImportedRunJson", () => {
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
 
-    expect(parsed.run.id).not.toBe(baseRun.id);
+    expect(parsed.run.id).toBe(baseRun.id);
     expect(parsed.run.name).toBe("Legacy Run");
     expect(parsed.run.gameId).toBe("emerald");
     expect(parsed.run.encounters).toEqual(baseRun.encounters);
