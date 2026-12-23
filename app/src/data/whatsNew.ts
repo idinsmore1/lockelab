@@ -38,6 +38,60 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "0.11.0",
+    date: "Dec 2026",
+    subtitle: "Unified Roster stat breakdowns, live Calc auto-sync, and faster navigation between Pokédex, Roster, and Calc.",
+    highlights: [
+      {
+        id: "roster-stat-matrix",
+        badge: "new",
+        title: "Unified Roster Stat Matrix",
+        shortTitle: "Roster Stat Matrix",
+        summary:
+          "View Base stats, IVs, EVs, and calculated actual stats side-by-side in the Pokémon Inspector, with move tooltips and one-click Calc jump straight to that Pokémon.",
+        mobileSummary:
+          "See Base stats, IVs, EVs, and actual stats together in the Inspector, plus one-tap Calc jump.",
+      },
+      {
+        id: "calc-auto-sync-unified-picker",
+        badge: "improved",
+        title: "Auto-Synced Calc & Unified Team Picker",
+        shortTitle: "Calc Auto-Sync",
+        summary:
+          "Your Damage Calc and Save Editor now stay automatically in sync as emulator saves update, and Party & Box share one scrollable selector with unified search.",
+        mobileSummary:
+          "Calc and Save Editor stay auto-synced with your save, with one unified Party & Box picker.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+      {
+        id: "pokedex-roster-navigation",
+        badge: "improved",
+        title: "Faster Pokédex-to-Roster Navigation",
+        shortTitle: "Pokédex & Roster",
+        summary:
+          "Jump straight from any Pokédex page or Encounter modal into your caught Pokémon in the Roster, and see pre-evolution catch locations with clickable \"via\" badges.",
+        mobileSummary:
+          "Jump from Pokédex or Encounter modals straight to your Roster, with pre-evolution catch spots.",
+        action: { id: "open-search", label: "Open Search" },
+      },
+      {
+        id: "ui-polish-set-editor",
+        badge: "improved",
+        title: "Refined UI & Collapsible Set Editor",
+        shortTitle: "Cleaner UI",
+        summary:
+          "Unified buttons and badges to crisp rectangular blocks across the app, made Stats/IVs/EVs collapsible in the Set Editor, and added hover tooltips on the Ability selector.",
+        mobileSummary:
+          "Crisp rectangular buttons and badges app-wide, collapsible Set Editor stats, and ability tooltips.",
+      },
+    ],
+    fixes: [
+      "Fixed ROM hack time-of-day encounter probabilities (e.g., Renegade Platinum & Radical Red) highlighting every row as boosted instead of comparing against each game's own baseline",
+      "Improved save import encounter reconciliation using evolution-tree location pools, fixing Gen 3 Littleroot Town / starter double-counting and legacy fallback entries",
+      "Preserved custom Damage Calc drafts for unchanged Pokémon and Save Editor selections during live save auto-sync",
+    ],
+  },
+  {
     version: "0.10.0",
     date: "Dec 2026",
     subtitle: "Full Pokémon Run & Bun save import, accurate level caps, and in-app release notes.",
