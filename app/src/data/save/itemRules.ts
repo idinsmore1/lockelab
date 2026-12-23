@@ -86,6 +86,9 @@ const dp = {
   tms: range(328, 427),
 };
 const platinum = { ...dp, items: [...dp.items, 112] };
+// Renegade Platinum repurposes Loot Sack (429 -> Prism Scale) and Contest Pass (457 -> Ice Stone)
+// as usable evolution items.
+const renegadePlatinum = { ...platinum, items: [...platinum.items, 429, 457] };
 const hgss = { ...platinum, balls: [...dp.balls, ...range(492, 500)] };
 
 // PKHeX.Core/Items/ItemStorage5.cs, ItemStorage5BW.cs and ItemStorage5B2W2.cs.
@@ -137,14 +140,23 @@ const usum = {
   roto: range(949, 959),
 };
 
-const inventories = { rby, gsc, gba, dp, platinum, hgss, unova, xy, oras, sm, usum };
+const inventories = { rby, gsc, gba, dp, platinum, "renegade-platinum": renegadePlatinum, hgss, unova, xy, oras, sm, usum };
 export type ItemGame = keyof typeof inventories;
 
-export function itemGame(gen: number, variant?: Gen67Variant, gameHint?: string): ItemGame | undefined {
+export function itemGame(
+  gen: number,
+  variant?: Gen67Variant,
+  gameHint?: string,
+  activeGameId?: string,
+): ItemGame | undefined {
   if (gen === 1) return "rby";
   if (gen === 2) return "gsc";
   if (gen === 3) return "gba";
-  if (gen === 4) return gameHint === "heartgold" ? "hgss" : gameHint === "platinum" ? "platinum" : "dp";
+  if (gen === 4) {
+    if (gameHint === "heartgold") return "hgss";
+    if (gameHint === "platinum") return activeGameId === "renegade-platinum" ? "renegade-platinum" : "platinum";
+    return "dp";
+  }
   if (gen === 5) return "unova";
   if (gen === 6 || gen === 7) return variant ?? (gen === 6 ? "xy" : "sm");
 }
@@ -175,6 +187,7 @@ const unreleasedInBag: Partial<Record<ItemGame, number[]>> = {
   gba: unreleased[3],
   dp: unreleased[4],
   platinum: unreleased[4],
+  "renegade-platinum": unreleased[4],
   hgss: unreleased[4],
   unova: unreleased[5],
   xy: unreleased[6],
@@ -198,7 +211,7 @@ export function itemQuantityLimit(game: ItemGame | undefined, id: number): numbe
   if (game === "rby" && ([5, 6, 31, 41, 42, 43, 45, 48, 63, 64, 69, 70, 71, 72, 73, 74,
     76, 77, 78].includes(id) || (id >= 196 && id <= 200))) return 1;
   if (game === "gba" && id >= 339 && id <= 346) return 1;
-  if ((game === "dp" || game === "platinum" || game === "hgss") && id >= 420 && id <= 427) return 1;
+  if ((game === "dp" || game === "platinum" || game === "renegade-platinum" || game === "hgss") && id >= 420 && id <= 427) return 1;
   if (game === "sm" || game === "usum") {
     if (id === 797) return 2;
     const { keys, tms, crystals } = inventories[game];

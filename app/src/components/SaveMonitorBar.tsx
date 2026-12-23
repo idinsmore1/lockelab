@@ -335,7 +335,7 @@ export const SaveMonitorPill = memo(function SaveMonitorPill(props: SaveMonitorB
       <button
         type="button"
         onClick={onOpenSaveImport ?? onOpenManualImport}
-        title="Import or sync a Gen 1–9 save file (.sav, .dsv, .srm, main, SaveData.bin)"
+        title="Import or sync a Gen 1–7 or supported ROM hack save file (.sav, .dsv, .srm, main)"
         className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-100 ${FOCUS_RING}`}
       >
         <FileUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

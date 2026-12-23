@@ -23,7 +23,7 @@ import {
   type PokemonStatus,
   type RunState,
 } from "../../types/run";
-import { getItemIdToSlugMap, isRomHackWriteGuarded } from "./editorHelpers";
+import { getAbilityIdToSlugMap, getItemIdToSlugMap, getMoveIdToSlugMap, isRomHackWriteGuarded } from "./editorHelpers";
 import { GEN3_MET_LOCATION_TO_SLUG } from "./tables/gen3Locations";
 import * as idTables from "./tables/idTables";
 import { isLegacyGen4Decoding, levelFromExp, NATURE_INDEX_TO_SLUG } from "./tables/text";
@@ -430,6 +430,8 @@ const VERSION_TO_SAVE_FAMILY: Readonly<Record<string, string>> = {
   gold: "gs", silver: "gs", crystal: "crystal",
   ruby: "rs", sapphire: "rs", emerald: "emerald", firered: "frlg", leafgreen: "frlg",
   "run-and-bun": "run-and-bun",
+  "radical-red": "radical-red",
+  "radical-red-hardcore": "radical-red",
   diamond: "dp", pearl: "dp", platinum: "pt", heartgold: "hgss", soulsilver: "hgss",
   black: "bw", white: "bw", "black-2": "b2w2", "white-2": "b2w2",
   x: "xy", y: "xy", "omega-ruby": "oras", "alpha-sapphire": "oras",
@@ -441,6 +443,7 @@ const VERSION_TO_SAVE_FAMILY: Readonly<Record<string, string>> = {
 const SAVE_FAMILY_LABEL: Readonly<Record<string, string>> = {
   gs: "Gold / Silver", crystal: "Crystal", rs: "Ruby / Sapphire", emerald: "Emerald", frlg: "FireRed / LeafGreen",
   "run-and-bun": "Pokémon Run & Bun",
+  "radical-red": "Pokémon Radical Red",
   dp: "Diamond / Pearl", pt: "Platinum", hgss: "HeartGold / SoulSilver", bw: "Black / White", b2w2: "Black 2 / White 2",
   xy: "X / Y", oras: "Omega Ruby / Alpha Sapphire", sm: "Sun / Moon", usum: "Ultra Sun / Ultra Moon",
   swsh: "Sword / Shield", bdsp: "Brilliant Diamond / Shining Pearl", sv: "Scarlet / Violet",
@@ -462,6 +465,13 @@ export function getSaveGameMismatchWarning(parsed: ParsedSaveFile, bundle: GameB
     const hackNote = meta.extends && runFamily ? ` (a ${SAVE_FAMILY_LABEL[runFamily]} ROM hack)` : "";
     const familyNote = runFamily ? `, which uses ${SAVE_FAMILY_LABEL[runFamily]} saves` : "";
     return `This save looks like Pokémon Run & Bun, but your active run is ${meta.name}${hackNote}${familyNote}. Locations, trainers and badges may not line up — make sure you picked the right save file before syncing.`;
+  }
+  if (parsed.gameHint === "radical-red") {
+    if (meta.id === "radical-red" || meta.id === "radical-red-hardcore") return null;
+    const runFamily = VERSION_TO_SAVE_FAMILY[meta.version];
+    const hackNote = meta.extends && runFamily ? ` (a ${SAVE_FAMILY_LABEL[runFamily]} ROM hack)` : "";
+    const familyNote = runFamily ? `, which uses ${SAVE_FAMILY_LABEL[runFamily]} saves` : "";
+    return `This save looks like Pokémon Radical Red, but your active run is ${meta.name}${hackNote}${familyNote}. Locations, trainers and badges may not line up — make sure you picked the right save file before syncing.`;
   }
   if (parsed.generation < 8 && isRomHackWriteGuarded(parsed.generation, {
     activeGameId: meta.id, baseGeneration: meta.generation, mechanicsGeneration: meta.mechanics_generation ?? null,
@@ -521,7 +531,10 @@ export function assessSaveIdentityMismatch(
         (prevFam === "emerald" && nextFam === "rs") ||
         (bundle.meta.id === "run-and-bun" &&
           nextFam === "run-and-bun" &&
-          (prevFam === "rs" || prevFam === "emerald")));
+          (prevFam === "rs" || prevFam === "emerald")) ||
+        ((bundle.meta.id === "radical-red" || bundle.meta.id === "radical-red-hardcore") &&
+          nextFam === "radical-red" &&
+          prevFam === "frlg"));
     if (prevFam && nextFam && prevFam !== nextFam && !isRsEmeraldAmbig) {
       lastGameHintMismatch = true;
     }
@@ -723,18 +736,20 @@ function buildReconciledRecord(params: {
       ? ""
       : trimmedNick;
 
+  const abilityIdToSlug = getAbilityIdToSlugMap(parsed.generation, parsed.gameHint);
   const incomingAbility = parsed.generation <= 2 || (bundle.meta.mechanics_generation ?? bundle.meta.generation) <= 2 ? null
-    : (mon.abilityId !== null ? idTables.ABILITY_ID_TO_SLUG[mon.abilityId] : undefined)
+    : (mon.abilityId !== null ? abilityIdToSlug[mon.abilityId] : undefined)
       ?? (mon.abilitySlot !== null ? pokemonEntry.abilities[mon.abilitySlot] : undefined)
       ?? pokemonEntry.abilities[0] ?? null;
 
   const incomingHeldItem =
     mon.heldItemId <= 0 || parsed.generation === 1
       ? null
-      : (getItemIdToSlugMap(parsed.generation, parsed.gameHint)[mon.heldItemId] ?? null);
+      : (getItemIdToSlugMap(parsed.generation, parsed.gameHint, bundle.meta.id)[mon.heldItemId] ?? null);
 
   const incomingNature = mon.natureIndex !== null ? (NATURE_INDEX_TO_SLUG[mon.natureIndex] ?? null) : null;
-  const incomingMoves = mon.moveIds.map((id) => idTables.MOVE_ID_TO_SLUG[id]).filter((s): s is string => Boolean(s));
+  const moveIdToSlug = getMoveIdToSlugMap(parsed.generation, bundle.meta.id, parsed.gameHint);
+  const incomingMoves = mon.moveIds.map((id) => moveIdToSlug[id]).filter((s): s is string => Boolean(s));
 
   const nextStatus: PokemonStatus =
     options.graveBoxIndex !== null && !mon.isParty && mon.boxIndex === options.graveBoxIndex ? "dead"

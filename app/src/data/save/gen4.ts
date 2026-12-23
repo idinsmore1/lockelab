@@ -1,4 +1,12 @@
-import { countSetBits, crc16Ccitt, parsePlaytimeHms, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
+import {
+  crc16Ccitt,
+  extractSetBadgeNumbers,
+  KANTO_BADGE_BIT_TO_NUMBER,
+  parsePlaytimeHms,
+  readBoxMeta,
+  readPartyAndBoxes,
+  readPk45Mon,
+} from "./crypto";
 import { decodeGen4String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
@@ -300,8 +308,12 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
 
   const { layout, generalOffset, storageOffset, saveCounter } = detected;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const primaryBadges = countSetBits(view.getUint8(generalOffset + layout.badgesOffset));
-  const kantoBadges = layout.kantoBadgesOffset !== null ? countSetBits(view.getUint8(generalOffset + layout.kantoBadgesOffset)) : 0;
+  const primaryBadgeNumbers = extractSetBadgeNumbers(view.getUint8(generalOffset + layout.badgesOffset));
+  const kantoBadgeNumbers =
+    layout.kantoBadgesOffset !== null
+      ? extractSetBadgeNumbers(view.getUint8(generalOffset + layout.kantoBadgesOffset), 8, KANTO_BADGE_BIT_TO_NUMBER)
+      : [];
+  const badgeNumbers = [...primaryBadgeNumbers, ...kantoBadgeNumbers].sort((a, b) => a - b);
   const partyCount = Math.min(6, view.getUint32(generalOffset + layout.partyCountOffset, true));
 
   const { party, boxes } = readPartyAndBoxes(
@@ -326,7 +338,8 @@ export function parseGen4Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     trainerId: view.getUint16(generalOffset + layout.trainerIdOffset, true),
     secretId: view.getUint16(generalOffset + layout.trainerIdOffset + 2, true),
     trainerGender: parseGenderByte(view.getUint8(generalOffset + layout.trainerIdOffset + 8)),
-    badgeCount: primaryBadges + kantoBadges,
+    badgeCount: badgeNumbers.length,
+    badgeNumbers,
     saveCounter,
     playtimeSeconds,
     pcBoxesComplete: true,

@@ -1,4 +1,11 @@
-import { countSetBits, crc16Ccitt, parsePlaytimeHms, readBoxMeta, readPartyAndBoxes, readPk45Mon } from "./crypto";
+import {
+  crc16Ccitt,
+  extractSetBadgeNumbers,
+  parsePlaytimeHms,
+  readBoxMeta,
+  readPartyAndBoxes,
+  readPk45Mon,
+} from "./crypto";
 import { decodeGen5String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile } from "./types";
 
@@ -115,6 +122,7 @@ export function parseGen5Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     view.getUint8(GEN5_TRAINER_BLOCK + 0x27),
   );
 
+  const badgeNumbers = extractSetBadgeNumbers(view.getUint8(GEN5_LAYOUTS[variant].miscOffset + 0x04));
   return {
     generation: 5,
     gameHint: variant === "b2w2" ? "black-2" : "black",
@@ -123,7 +131,8 @@ export function parseGen5Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     trainerId: view.getUint16(GEN5_TRAINER_BLOCK + 0x14, true),
     secretId: view.getUint16(GEN5_TRAINER_BLOCK + 0x16, true),
     trainerGender: parseGenderByte(view.getUint8(GEN5_TRAINER_BLOCK + 0x21)),
-    badgeCount: countSetBits(view.getUint8(GEN5_LAYOUTS[variant].miscOffset + 0x04)),
+    badgeCount: badgeNumbers.length,
+    badgeNumbers,
     saveCounter: null,
     playtimeSeconds,
     pcBoxesComplete: true,

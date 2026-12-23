@@ -24,6 +24,18 @@ import {
   MOVE_ID_TO_SLUG,
   unpackSlugTable,
 } from "./tables/idTables";
+import {
+  RADICAL_RED_ABILITY_ID_TO_SLUG,
+  RADICAL_RED_ITEM_ID_TO_SLUG,
+  RADICAL_RED_MAX_ABILITY_ID,
+  RADICAL_RED_MAX_MOVE_ID,
+  RADICAL_RED_MOVE_ID_TO_SLUG,
+} from "./tables/radicalRed";
+import {
+  isRenegadePlatinumGame,
+  RENEGADE_PLATINUM_ITEM_ID_TO_SLUG,
+  RENEGADE_PLATINUM_MOVE_ID_TO_SLUG,
+} from "./tables/renegadePlatinum";
 import { RUN_AND_BUN_ITEM_ID_TO_SLUG } from "./tables/runAndBun";
 import { GEN4_CHAR_TO_CODE, NATURE_INDEX_TO_SLUG, expForLevel } from "./tables/text";
 import {
@@ -90,12 +102,55 @@ function getGen67MergedItems(): Readonly<Record<number, string>> {
 }
 
 const SLUG_TO_ITEM_BY_KEY: Record<string, Readonly<Record<string, number>>> = {};
+const SLUG_TO_MOVE_BY_KEY: Record<string, Readonly<Record<string, number>>> = {};
+
+export function getAbilityIdToSlugMap(
+  gen?: SupportedSaveGeneration,
+  gameHint?: string,
+): Readonly<Record<number, string>> {
+  if (gen === 3 && gameHint === "radical-red") return RADICAL_RED_ABILITY_ID_TO_SLUG;
+  return ABILITY_ID_TO_SLUG;
+}
+
+export function getMoveIdToSlugMap(
+  gen?: SupportedSaveGeneration,
+  activeGameId?: string,
+  gameHint?: string,
+): Readonly<Record<number, string>> {
+  if (gen === 3 && gameHint === "radical-red") return RADICAL_RED_MOVE_ID_TO_SLUG;
+  if ((gen === undefined || gen === 4) && isRenegadePlatinumGame(activeGameId)) {
+    return RENEGADE_PLATINUM_MOVE_ID_TO_SLUG;
+  }
+  return MOVE_ID_TO_SLUG;
+}
+
+export function getSlugToMoveIdMap(
+  gen?: SupportedSaveGeneration,
+  activeGameId?: string,
+  gameHint?: string,
+): Readonly<Record<string, number>> {
+  const key =
+    gen === 3 && gameHint === "radical-red"
+      ? "radical-red"
+      : (gen === undefined || gen === 4) && isRenegadePlatinumGame(activeGameId)
+        ? "renegade-platinum"
+        : "default";
+  if (!SLUG_TO_MOVE_BY_KEY[key]) {
+    SLUG_TO_MOVE_BY_KEY[key] = invertSlugMap(getMoveIdToSlugMap(gen, activeGameId, gameHint));
+  }
+  return SLUG_TO_MOVE_BY_KEY[key];
+}
 
 export function getItemIdToSlugMap(
   gen: SupportedSaveGeneration,
   gameHint?: string,
+  activeGameId?: string,
 ): Readonly<Record<number, string>> {
   if (gen === 3 && gameHint === "run-and-bun") return RUN_AND_BUN_ITEM_ID_TO_SLUG;
+  if (gen === 3 && gameHint === "radical-red") return RADICAL_RED_ITEM_ID_TO_SLUG;
+  if (gen === 4 && gameHint !== "heartgold" && gameHint !== "diamond" && isRenegadePlatinumGame(activeGameId)) {
+    return RENEGADE_PLATINUM_ITEM_ID_TO_SLUG;
+  }
   if (gen === 1) return GEN1_ITEM_ID_TO_SLUG;
   if (gen === 2) return GEN2_ITEM_ID_TO_SLUG;
   if (gen === 3) return GEN3_ITEM_ID_TO_SLUG;
@@ -107,10 +162,18 @@ export function getItemIdToSlugMap(
 export function getSlugToItemIdMap(
   gen: SupportedSaveGeneration,
   gameHint?: string,
+  activeGameId?: string,
 ): Readonly<Record<string, number>> {
-  const key = gen === 3 && gameHint === "run-and-bun" ? "run-and-bun" : String(gen <= 5 ? gen : 6);
+  const key =
+    gen === 3 && gameHint === "run-and-bun"
+      ? "run-and-bun"
+      : gen === 3 && gameHint === "radical-red"
+        ? "radical-red"
+        : gen === 4 && gameHint !== "heartgold" && gameHint !== "diamond" && isRenegadePlatinumGame(activeGameId)
+          ? "renegade-platinum"
+          : String(gen <= 5 ? gen : 6);
   if (!SLUG_TO_ITEM_BY_KEY[key]) {
-    SLUG_TO_ITEM_BY_KEY[key] = invertSlugMap(getItemIdToSlugMap(gen, gameHint));
+    SLUG_TO_ITEM_BY_KEY[key] = invertSlugMap(getItemIdToSlugMap(gen, gameHint, activeGameId));
   }
   return SLUG_TO_ITEM_BY_KEY[key];
 }
@@ -159,21 +222,31 @@ export function buildSaveEditorCatalogs(
   bundleNames: SaveEditorCatalogBundleNames = {},
   gen67Variant?: Gen67Variant,
   gameHint?: string,
+  activeGameId?: string,
 ): SaveEditorCatalogs {
   const gen67Limits =
     gen === 6 || gen === 7
       ? GEN67_ID_LIMITS[gen67Variant ?? (gen === 6 ? "xy" : "sm")]
       : null;
   const isRunAndBun = gen === 3 && gameHint === "run-and-bun";
-  const game = itemGame(gen, gen67Variant, gameHint);
+  const isRadicalRed = gen === 3 && gameHint === "radical-red";
+  const game = itemGame(gen, gen67Variant, gameHint, activeGameId);
   const maxMoveId =
     gen67Limits?.maxMoveId ??
-    (isRunAndBun ? 850 : gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
+    (isRadicalRed
+      ? RADICAL_RED_MAX_MOVE_ID
+      : isRunAndBun
+        ? 850
+        : gen === 1 ? 165 : gen === 2 ? 251 : gen === 3 ? 354 : gen === 4 ? 467 : gen === 5 ? 559 : 742);
   const maxAbilId =
     gen67Limits?.maxAbilityId ??
-    (isRunAndBun ? 267 : gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
+    (isRadicalRed
+      ? RADICAL_RED_MAX_ABILITY_ID
+      : isRunAndBun
+        ? 267
+        : gen <= 2 ? 0 : gen === 3 ? 77 : gen === 4 ? 123 : gen === 5 ? 164 : 233);
 
-  const bagItems = Object.entries(getItemIdToSlugMap(gen, gameHint))
+  const bagItems = Object.entries(getItemIdToSlugMap(gen, gameHint, activeGameId))
     .map(([idStr, slug]) => ({
       id: Number(idStr),
       slug,
@@ -181,7 +254,7 @@ export function buildSaveEditorCatalogs(
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const moves = Object.entries(MOVE_ID_TO_SLUG)
+  const moves = Object.entries(getMoveIdToSlugMap(gen, activeGameId, gameHint))
     .map(([idStr, slug]) => ({
       id: Number(idStr),
       slug,
@@ -190,7 +263,7 @@ export function buildSaveEditorCatalogs(
     .filter((mv) => mv.id >= 1 && mv.id <= maxMoveId && !mv.slug.includes("--"))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const abilities = Object.entries(ABILITY_ID_TO_SLUG)
+  const abilities = Object.entries(getAbilityIdToSlugMap(gen, gameHint))
     .map(([idStr, slug]) => ({
       id: Number(idStr),
       slug,
@@ -809,8 +882,9 @@ export function buildSaveWriteContext(bundle: GameBundle): SaveWriteContext {
     });
   }
   const movePpById: Record<number, number> = {};
+  const slugToMoveId = getSlugToMoveIdMap(bundle.meta.generation as SupportedSaveGeneration, bundle.meta.id);
   for (const [slug, move] of Object.entries(bundle.moves)) {
-    const id = SLUG_TO_MOVE_ID[slug];
+    const id = slugToMoveId[slug];
     if (id !== undefined) movePpById[id] = move.pp;
   }
   const ctx: SaveWriteContext = {

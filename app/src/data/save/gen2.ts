@@ -1,4 +1,10 @@
-import { countSetBits, isNonBlankRange, parsePlaytimeHms, readBoxMeta } from "./crypto";
+import {
+  extractSetBadgeNumbers,
+  isNonBlankRange,
+  KANTO_BADGE_BIT_TO_NUMBER,
+  parsePlaytimeHms,
+  readBoxMeta,
+} from "./crypto";
 import { parseGen12List } from "./gen1";
 import { decodeGen12String } from "./tables/text";
 import { parseGenderByte, SaveParseError, type ParsedSaveFile, type ParsedSavePokemon } from "./types";
@@ -71,6 +77,11 @@ export function parseGen2Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
   }
 
   const isCrystal = layout.variant === "crystal";
+  const badgeWord = view.getUint16(layout.johtoBadgesOffset, true);
+  const badgeNumbers = [
+    ...extractSetBadgeNumbers(badgeWord & 0xff),
+    ...extractSetBadgeNumbers((badgeWord >>> 8) & 0xff, 8, KANTO_BADGE_BIT_TO_NUMBER),
+  ].sort((a, b) => a - b);
   return {
     generation: 2,
     gameHint: isCrystal ? "crystal" : "gold",
@@ -82,7 +93,8 @@ export function parseGen2Save(bytes: Uint8Array, fileName: string): ParsedSaveFi
     ...(isCrystal && layout.region === "int" && 0x3e3d < bytes.length
       ? { trainerGender: parseGenderByte(bytes[0x3e3d]) }
       : {}),
-    badgeCount: countSetBits(view.getUint16(layout.johtoBadgesOffset, true)),
+    badgeCount: badgeNumbers.length,
+    badgeNumbers,
     saveCounter: null,
     playtimeSeconds,
     pcBoxesComplete: true,
