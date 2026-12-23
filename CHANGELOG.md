@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0](https://github.com/idinsmore1/lockelab/compare/v0.11.0...v1.0.0) (2026-12-23)
+
+
+### Features
+
+* **app:** unify JSON exports on lockelab-runs-v1 and warm first-visit offline PWA ([64efc19](https://github.com/idinsmore1/lockelab/commit/64efc19763fdebeab0bba9e58d37fff02bff41c1))
+* **release:** graduate Cloud Sync from beta, add MIT license, and add SEO/OpenGraph assets ([8cb1b25](https://github.com/idinsmore1/lockelab/commit/8cb1b2524deedc8ab692a30293b3c84421650386))
+* **save:** add read-only Radical Red v4.1 CFRU parser, Renegade Platinum overrides, and Gen 1-5 badge accuracy ([bcfbee5](https://github.com/idinsmore1/lockelab/commit/bcfbee584dd99aa302330ccc5337e19b4e2c05db))
+
+
+### Bug Fixes
+
+* **calc:** support Primal/Strong Winds weathers, guard fixed-damage moves, and clarify sync labels ([f5efd03](https://github.com/idinsmore1/lockelab/commit/f5efd0328d8e450b07e5a630dce81cb4ecedde1b))
+* **data:** complete Gen 1-7 gifts/trades, Radical Red double bosses, and Run & Bun opponent learnsets ([b59eab0](https://github.com/idinsmore1/lockelab/commit/b59eab03facd3c3691497f63a37d077f960fb7b8))
+* **ui:** polish dark-mode contrast, mobile popovers/inputs, ARIA lists, and onboarding ([9b215f7](https://github.com/idinsmore1/lockelab/commit/9b215f72bd89ee2cacb5da26e9509f5779f4ab1f))
+
+
+### Miscellaneous Chores
+
+* **release:** sync v0.11.0 from main and prepare v1.0.0 ([c2a251a](https://github.com/idinsmore1/lockelab/commit/c2a251af5ea5bea4d026668b4327c8ad7ce2b073))
+
 ## [0.11.0](https://github.com/idinsmore1/lockelab/compare/v0.10.1...v0.11.0) (2026-12-23)
 
 

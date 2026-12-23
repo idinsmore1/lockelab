@@ -38,6 +38,51 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "1.0.0",
+    date: "Dec 2026",
+    subtitle: "LockeLab 1.0: Radical Red v4.1 save import, Cloud Sync out of beta, unified run backups, and complete Gen 1–7 encounter data.",
+    highlights: [
+      {
+        id: "radical-red-save-import",
+        badge: "new",
+        title: "Pokémon Radical Red v4.1 Save Import",
+        shortTitle: "Radical Red Saves",
+        summary:
+          "Auto-detects Radical Red v4.1 CFRU saves and imports your party and all 25 PC boxes—including Gen 1–9 species, Seviian forms, abilities, packed moves, and held items—while keeping the Save Editor safely read-only.",
+        mobileSummary:
+          "Auto-detects Radical Red v4.1 saves across party and all 25 PC boxes with full species, forms, moves, and items.",
+        action: { id: "open-editor", label: "Open Save Editor" },
+      },
+      {
+        id: "cloud-sync-general-availability",
+        badge: "improved",
+        title: "Cloud Sync Out of Beta & Unified Backups",
+        shortTitle: "Cloud Sync 1.0",
+        summary:
+          "Opt-in Cloud Sync and compressed emulator save backups graduate out of beta, and every JSON export across End Run, Hall of Fame, Settings, and Cloud Account now uses one restorable format.",
+        mobileSummary:
+          "Cloud Sync graduates out of beta, and every JSON export now uses one restorable run backup format.",
+        action: { id: "open-settings", label: "Open Settings" },
+      },
+      {
+        id: "calc-primal-weather-and-data",
+        badge: "improved",
+        title: "Complete Gen 1–7 Gifts, Double Bosses & Primal Weather",
+        shortTitle: "Data & Calc 1.0",
+        summary:
+          "Added Harsh Sunshine, Heavy Rain, and Strong Winds to the Damage Calc, marked Radical Red double-battle bosses, restored Run & Bun opponent learnsets, and backfilled Gen 1–7 gift and NPC trade encounters.",
+        mobileSummary:
+          "Added Primal/Strong Winds weather in Calc, Radical Red doubles, Run & Bun learnsets, and Gen 1–7 gifts & trades.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+    ],
+    fixes: [
+      "Warmed game bundles into Cache Storage on your first visit and requested persistent browser storage so LockeLab works offline immediately after a single session",
+      "Guarded fixed-damage and OHKO moves under custom ROM hack abilities and Frostbite, and added Renegade Platinum ability overrides and FRLG Sevii Islands met-locations",
+      "Improved dark-mode badge contrast across all 8 dark themes, clamped narrow mobile popovers, and prevented iOS Safari auto-zoom on compact inputs",
+    ],
+  },
+  {
     version: "0.11.0",
     date: "Dec 2026",
     subtitle: "Unified Roster stat breakdowns, live Calc auto-sync, and faster navigation between Pokédex, Roster, and Calc.",
