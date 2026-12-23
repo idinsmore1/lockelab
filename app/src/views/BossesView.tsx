@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import {
   ArrowLeft, Award, Calculator, Check, ChevronLeft, ChevronRight,
-  MapPin, Shield, Skull, Swords, Trophy,
+  MapPin, NotebookPen, Shield, Skull, Swords, Trophy,
 } from "lucide-react";
 import { BeatenToggleButton } from "../components/BeatenToggleButton";
 import {
@@ -37,6 +37,7 @@ export interface BossesViewProps {
   onOpenHallOfFameModal?: () => void;
   onWipedHere?: (trainerId: string) => void;
   focusedBossRequest?: { trainerId: string; seq: number } | null;
+  onActiveBossChange?: (trainerId: string | null) => void;
 }
 
 const LIST_FILTER_OPTIONS = [
@@ -53,7 +54,7 @@ const MOBILE_BOSS_ROW_CV_STYLE: CSSProperties = {
 function BossesViewImpl({
   bundle, dexIndex, run, onOpenTab, onToggleTrainerBeaten,
   onOpenCalcForTrainer, onEditBossTeam, onGoToEncounters,
-  onOpenHallOfFame, onOpenHallOfFameModal, onWipedHere, focusedBossRequest,
+  onOpenHallOfFame, onOpenHallOfFameModal, onWipedHere, focusedBossRequest, onActiveBossChange,
 }: BossesViewProps): ReactElement {
   const { isCompact, settings, setShowLeagueBosses, setShowStoryBattles } = useSettingsStore();
   const showAllBosses = settings.showLeagueBosses;
@@ -143,6 +144,10 @@ function BossesViewImpl({
   }, [displayedBosses, highlightedBossId, selectedBossId, visibleRailBosses]);
 
   useEffect(() => {
+    onActiveBossChange?.(activeBoss?.id ?? null);
+  }, [activeBoss?.id, onActiveBossChange]);
+
+  useEffect(() => {
     if (!activeBoss || didInitialScrollRef.current === run.id) return;
     if (railRowRefs.current[activeBoss.id]) {
       didInitialScrollRef.current = run.id;
@@ -176,7 +181,7 @@ function BossesViewImpl({
   };
 
   return (
-    <div className={isCompact ? "space-y-3" : "space-y-5"}>
+    <div className={`flex min-h-0 flex-1 flex-col ${isCompact ? "gap-0 md:gap-3" : "gap-0 md:gap-4"}`}>
       <RunCompletionBanner
         bundle={bundle}
         dexIndex={dexIndex}
@@ -191,8 +196,74 @@ function BossesViewImpl({
         </Card>
       ) : (
         <>
-          {/* Filter & Progress Toolbar */}
-          <Card compact={isCompact} className={isCompact ? "!px-0 !py-2.5" : "!px-0 !py-3"}>
+          {/* Mobile Full-Bleed Progress & Compact Filter Strip */}
+          {!mobileDetailOpen && (
+            <div className="shrink-0 border-y border-slate-200 bg-white md:hidden">
+              <div
+                role="progressbar"
+                aria-label="Bosses defeated"
+                aria-valuenow={defeatedShownCount}
+                aria-valuemin={0}
+                aria-valuemax={displayedBosses.length}
+                className="h-1 w-full bg-slate-100"
+              >
+                <div
+                  style={{ width: `${defeatedPct}%` }}
+                  className={`h-full transition-[width] duration-500 ease-out ${
+                    allShownDefeated ? "bg-amber-500" : "bg-indigo-600"
+                  }`}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  {filterToggles.map((t) => {
+                    const shortLabel = t.label.startsWith("Elite Four") ? "E4" : t.label.startsWith("Major Story") ? "Story" : t.label;
+                    return (
+                      <button
+                        key={t.label}
+                        type="button"
+                        aria-pressed={t.checked}
+                        onClick={() => t.onChange(!t.checked)}
+                        className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs font-semibold transition ${FOCUS_RING} ${
+                          t.checked
+                            ? "border-indigo-300 bg-indigo-50 text-indigo-700"
+                            : "border-slate-200 bg-white text-slate-500"
+                        }`}
+                      >
+                        {t.checked && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                        <span>{shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5" role="group" aria-label="Boss list filter">
+                  <button
+                    type="button"
+                    aria-pressed={listFilter === "all"}
+                    onClick={() => setListFilter("all")}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                      listFilter === "all" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600"
+                    }`}
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={listFilter === "remaining"}
+                    onClick={() => setListFilter("remaining")}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                      listFilter === "remaining" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600"
+                    }`}
+                  >
+                    Rem
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Filter & Progress Toolbar (Desktop) */}
+          <Card compact={isCompact} className={`hidden shrink-0 md:block ${isCompact ? "!px-0 !py-2.5" : "!px-0 !py-3"}`}>
             <div className={`grid grid-cols-1 items-center gap-y-2.5 md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)] ${isCompact ? "md:gap-x-3" : "md:gap-x-3.5 xl:gap-x-4"}`}>
               <div className="flex items-center justify-center px-3.5 md:border-r md:border-slate-200/80">
                 <div className="w-full max-w-[260px]">
@@ -283,10 +354,10 @@ function BossesViewImpl({
             </div>
           </Card>
 
-          {/* Concept B: Split Chronological Rail + Sticky Boss Prep Inspector */}
-          <div className={`grid grid-cols-1 md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)] md:items-start ${isCompact ? "gap-3" : "gap-3.5 xl:gap-4"}`}>
+          {/* Viewport-locked Split Chronological Rail + Boss Prep Inspector */}
+          <div className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] items-stretch md:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.55fr)] ${isCompact ? "gap-0 md:gap-3" : "gap-0 md:gap-3.5 xl:gap-4"}`}>
             {/* Left Pane: Strict Top-to-Bottom Gauntlet Rail with Trainer Sprites */}
-            <div className={`${mobileDetailOpen ? "hidden md:block" : "block"} overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs`}>
+            <div className={`${mobileDetailOpen ? "hidden md:flex" : "flex"} h-full min-h-0 flex-col overflow-hidden bg-white md:rounded-xl md:border md:border-slate-200 md:shadow-xs`}>
               {visibleRailBosses.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <p className="text-xs font-semibold text-emerald-700">All shown boss fights defeated!</p>
@@ -299,10 +370,11 @@ function BossesViewImpl({
                   </button>
                 </div>
               ) : (
-                <ul ref={railListRef} role="list" aria-label="Boss progression order" className="divide-y divide-slate-100 md:max-h-[calc(100dvh-14.5rem)] md:overflow-y-auto overscroll-contain">
+                <ul ref={railListRef} role="list" aria-label="Boss progression order" className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain pb-6 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] md:pb-0 md:[mask-image:none]">
                   {visibleRailBosses.map((boss, idx) => {
                     const isSelected = activeBoss?.id === boss.id;
                     const isBeaten = Boolean(run.beatenTrainers[boss.id]?.beaten);
+                    const hasPrepNote = Boolean(run.beatenTrainers[boss.id]?.prepNotes?.trim());
                     const isNext = !isBeaten && highlightedBossId === boss.id;
                     const cardTitle = formatBossCardTitle(bundle, boss.trainer);
                     const locationSub = getBossLocationSubtitle(bundle, boss.trainer);
@@ -364,6 +436,11 @@ function BossesViewImpl({
                                 Next
                               </span>
                             )}
+                            {hasPrepNote && (
+                              <span title="Has prep notes" aria-label="Has prep notes" className="inline-flex shrink-0 items-center text-amber-500">
+                                <NotebookPen className="h-3 w-3" aria-hidden="true" />
+                              </span>
+                            )}
                           </div>
                           <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-slate-500">
                             <span
@@ -412,11 +489,11 @@ function BossesViewImpl({
               )}
             </div>
 
-            {/* Right Pane: Sticky Live Boss Prep Inspector */}
+            {/* Right Pane: Live Boss Prep Inspector */}
             {activeBoss && (
-              <div className={`${mobileDetailOpen ? "block" : "hidden md:block"} min-w-0 space-y-3 md:sticky ${isCompact ? "md:top-[5.5rem]" : "md:top-[6.75rem]"}`}>
+              <div className={`${mobileDetailOpen ? "flex" : "hidden md:flex"} h-full min-h-0 min-w-0 flex-col gap-0 overflow-clip`}>
                 {/* Mobile Back / Prev / Next Bar */}
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs md:hidden">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-y border-slate-200 bg-white px-3 py-2 md:hidden">
                   <button
                     type="button"
                     onClick={() => setMobileDetailOpen(false)}
@@ -534,9 +611,11 @@ function BossInspectorPane({
     return bestIdx;
   }, [trainer.party]);
 
+  const useThreeCols = trainer.party.length >= 5;
+
   return (
-    <div className={isCompact ? "space-y-2" : "space-y-2.5"}>
-      <Card compact className={`@container !px-3.5 ${isCompact ? "!py-2.5" : "!py-3"}`}>
+    <div className={`flex min-h-0 flex-1 flex-col ${isCompact ? "gap-0 md:gap-2" : "gap-0 md:gap-2.5"}`}>
+      <Card compact className={`@container shrink-0 rounded-none border-x-0 border-t-0 !px-3.5 shadow-none md:rounded-xl md:border md:shadow-xs ${isCompact ? "!py-2.5" : "!py-3"}`}>
         <div className="flex flex-col gap-3 @[45rem]:flex-row @[45rem]:items-center @[45rem]:justify-between @[45rem]:gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <TrainerSprite meta={bundle.meta} trainer={trainer} size={null} className="h-14 w-14 @sm:h-16 @sm:w-16" />
@@ -586,12 +665,12 @@ function BossInspectorPane({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 @[45rem]:shrink-0 @[45rem]:border-t-0 @[45rem]:pt-0">
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 @[45rem]:shrink-0 @[45rem]:gap-2 @[45rem]:border-t-0 @[45rem]:pt-0">
             {onOpenCalcForTrainer && (
               <button
                 type="button"
                 onClick={() => onOpenCalcForTrainer(trainerId, 0)}
-                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 ${FOCUS_RING}`}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 sm:px-3 ${FOCUS_RING}`}
               >
                 <Calculator className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
                 <span>Calc vs Boss</span>
@@ -603,10 +682,11 @@ function BossInspectorPane({
                 type="button"
                 onClick={() => onWipedHere(trainerId)}
                 title={`Record whiteout against ${displayName}`}
-                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border border-rose-200/90 bg-rose-50/60 px-2.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 @[26rem]:ml-auto @[45rem]:ml-0 ${FOCUS_RING}`}
+                className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border border-rose-200/90 bg-rose-50/60 px-2 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 sm:px-2.5 @[26rem]:ml-auto @[45rem]:ml-0 ${FOCUS_RING}`}
               >
                 <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Wiped here</span>
+                <span className="hidden sm:inline">Wiped here</span>
+                <span className="sm:hidden">Wiped</span>
               </button>
             )}
           </div>
@@ -625,8 +705,8 @@ function BossInspectorPane({
         )}
       </Card>
 
-      <section className="space-y-1.5">
-        <div className="flex items-center justify-between px-0.5">
+      <section className="flex min-h-0 flex-1 flex-col gap-1.5 px-3 pt-2.5 md:px-0 md:pt-0">
+        <div className="flex shrink-0 items-center justify-between px-0.5">
           <h3 className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
             Opponent Party ({trainer.party.length})
           </h3>
@@ -636,18 +716,21 @@ function BossInspectorPane({
             No party data available for this boss.
           </Card>
         ) : (
-          <div className={`grid grid-cols-1 lg:grid-cols-2 ${isCompact ? "gap-2" : "gap-2.5"}`}>
-            {trainer.party.map((mon, idx) => (
-              <PartyPokemonCard
-                key={`${trainerId}-${mon.pokemon_id}-${idx}`}
-                mon={mon}
-                bundle={bundle}
-                isCompact={isCompact}
-                isAce={idx === aceIndex}
-                onOpenTab={onOpenTab}
-                onOpenCalc={onOpenCalcForTrainer ? () => onOpenCalcForTrainer(trainerId, idx) : undefined}
-              />
-            ))}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6 pr-0.5 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] md:pb-1 md:[mask-image:none]">
+            <div className={`grid grid-cols-1 lg:grid-cols-2 ${useThreeCols ? "xl:grid-cols-3" : ""} ${isCompact ? "gap-2" : "gap-2.5"}`}>
+              {trainer.party.map((mon, idx) => (
+                <PartyPokemonCard
+                  key={`${trainerId}-${mon.pokemon_id}-${idx}`}
+                  mon={mon}
+                  bundle={bundle}
+                  isCompact={isCompact}
+                  isAce={idx === aceIndex}
+                  dense={useThreeCols}
+                  onOpenTab={onOpenTab}
+                  onOpenCalc={onOpenCalcForTrainer ? () => onOpenCalcForTrainer(trainerId, idx) : undefined}
+                />
+              ))}
+            </div>
           </div>
         )}
       </section>

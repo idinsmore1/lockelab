@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { RotateCcw, X } from "lucide-react";
+import { BattlePrepStickyNote } from "./components/BattlePrepStickyNote";
 import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
@@ -166,7 +167,7 @@ export function WorkspaceShell({
   const {
     runs, createRun, selectRun, renameRun, deleteRun, setRules, upsertEncounter, deleteEncounter,
     setPokemonStatus, swapPartyMember, reorderParty, evolveEncounter,
-    setTrainerBeaten, setTrainerVictoryDetails, setHallOfFame, setEndedRun, clearEndedRun, saveLocalArchiveCopy,
+    setTrainerBeaten, setTrainerPrepNotes, setTrainerVictoryDetails, setHallOfFame, setEndedRun, clearEndedRun, saveLocalArchiveCopy,
     addCustomLocation, removeCustomLocation, syncRunFromSave, importRunState,
   } = useRunStore();
   const {
@@ -479,7 +480,7 @@ export function WorkspaceShell({
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.documentElement.style.setProperty("--ce-mobile-bottom-offset", "7.5rem");
+    document.documentElement.style.setProperty("--ce-mobile-bottom-offset", "5.5rem");
     return () => {
       document.documentElement.style.removeProperty("--ce-mobile-bottom-offset");
     };
@@ -906,7 +907,7 @@ export function WorkspaceShell({
       case "run":
         return <RunView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onOpenEncounterModal={openEncounterModal} onEditPokemonSet={openPokemonSetModal} onSetPokemonStatus={setPokemonStatus} onAddCustomLocation={addCustomLocation} onRemoveCustomLocation={removeCustomLocation} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onOpenSaveImport={openSaveImportModal} onQuickResyncSave={handleQuickResyncSave} linkedSaveFileName={linkedFileName} />;
       case "bosses":
-        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={handleGoToEncounters} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={handleWipedHere} focusedBossRequest={focusedBossRequest} />;
+        return <BossesView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForTrainer={handleOpenCalcForTrainer} onEditBossTeam={handleEditBossTeam} onGoToEncounters={handleGoToEncounters} onOpenHallOfFame={handleOpenHallOfFameTab} onOpenHallOfFameModal={handleOpenHallOfFameModal} onWipedHere={handleWipedHere} focusedBossRequest={focusedBossRequest} onActiveBossChange={setActiveBossTabTrainerId} />;
       case "hallOfFame":
         return <HallOfFameView bundle={bundle} dexIndex={dexIndex} run={activeRun} onOpenTab={openTab} onEditHallOfFame={handleOpenHallOfFameModal} onEditEndedRun={handleEditEndedRun} onResumeRun={handleResumeEndedRun} onStartNextAttempt={handleStartNextAttemptDefault} onEditBossTeam={handleEditBossTeam} onExportWinningRun={handleExportWinningRunDefault} />;
       case "roster":
@@ -928,7 +929,10 @@ export function WorkspaceShell({
 
   const setModalRecord = overlay.kind === "pokemonSet" ? activeRun.encounters[overlay.locationId] : undefined;
   const closeBossVictory = (pending?: UpNextBossNotice | null) => { closeOverlay(); if (pending) setUpNextNotice(pending); };
-  const mainPad = `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
+  const isLockedTrackerWorkspace = workspaceMode === "tracker" && (activeTab.kind === "bosses" || activeTab.kind === "run" || activeTab.kind === "roster");
+  const mainPad = isLockedTrackerWorkspace
+    ? `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-0 pt-2 pb-0 md:px-4 md:py-3" : "px-0 pt-2 pb-0 md:px-6 md:py-5"}`
+    : `mx-auto w-full max-w-[1440px] flex-1 ${isCompact ? "px-3 py-3 sm:px-4" : "px-3 py-4 sm:px-6 sm:py-6"}`;
   const showAttentionSaveMonitor = isSaveMonitorAttentionStatus(saveMonitor.status);
   const mobileUpNextTrainer = levelCapInfo?.trainer ?? nextBoss?.trainer ?? null;
   const mobileUpNextTrainerId = levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
@@ -984,9 +988,46 @@ export function WorkspaceShell({
     ],
   );
 
+  const [prepNoteOpen, setPrepNoteOpen] = useState(false);
+  const [prepNoteTrainerOverride, setPrepNoteTrainerOverride] = useState<string | null>(null);
+  const [activeBossTabTrainerId, setActiveBossTabTrainerId] = useState<string | null>(null);
+
+  const effectivePrepNoteTrainerId = useMemo<string | null>(() => {
+    if (prepNoteTrainerOverride && bundle.trainers[prepNoteTrainerOverride]) return prepNoteTrainerOverride;
+    if (workspaceMode === "calc" && calcTarget.trainerId && bundle.trainers[calcTarget.trainerId]) return calcTarget.trainerId;
+    if (activeTab.kind === "trainer" && activeTab.slug && bundle.trainers[activeTab.slug]) return activeTab.slug;
+    if (activeTab.kind === "bosses" && activeBossTabTrainerId && bundle.trainers[activeBossTabTrainerId]) return activeBossTabTrainerId;
+    return levelCapInfo?.trainerId ?? nextBoss?.id ?? null;
+  }, [prepNoteTrainerOverride, bundle.trainers, workspaceMode, calcTarget.trainerId, activeTab.kind, activeTab.slug, activeBossTabTrainerId, levelCapInfo?.trainerId, nextBoss?.id]);
+
+  const prepNoteLineCount = useMemo(() => {
+    if (!effectivePrepNoteTrainerId) return 0;
+    const raw = activeRun.beatenTrainers[effectivePrepNoteTrainerId]?.prepNotes?.trim() ?? "";
+    return raw ? raw.split("\n").filter((l) => l.trim().length > 0).length : 0;
+  }, [activeRun.beatenTrainers, effectivePrepNoteTrainerId]);
+
+  const handleTogglePrepNote = useCallback(() => {
+    setPrepNoteOpen((prev) => {
+      if (!prev) setPrepNoteTrainerOverride(null);
+      return !prev;
+    });
+  }, []);
+
+  const handlePinCalcNote = useCallback((trainerId: string, line: string) => {
+    const existing = activeRun.beatenTrainers[trainerId]?.prepNotes?.trim() ?? "";
+    const next = existing ? `${existing}\n• ${line}` : `• ${line}`;
+    setTrainerPrepNotes(trainerId, next);
+    setPrepNoteTrainerOverride(trainerId);
+    setPrepNoteOpen(true);
+  }, [activeRun.beatenTrainers, setTrainerPrepNotes]);
+
+  const handleOpenCalcFromPrepNote = useCallback((trainerId: string) => {
+    handleOpenCalcForTrainer(trainerId, 0);
+  }, [handleOpenCalcForTrainer]);
+
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col">
-      <div className="ce-chrome-top fixed inset-x-0 top-0 z-30 bg-[var(--ce-header-bg)] md:sticky md:inset-x-auto">
+    <div className={`min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col ${isLockedTrackerWorkspace ? "h-dvh overflow-clip" : ""}`}>
+      <div className={`ce-chrome-top z-30 bg-[var(--ce-header-bg)] ${isLockedTrackerWorkspace ? "relative shrink-0 md:sticky md:top-0" : "fixed inset-x-0 top-0 md:sticky md:inset-x-auto"}`}>
         <TopBar
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
           levelCap={levelCapInfo?.cap ?? null} levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
@@ -1002,6 +1043,9 @@ export function WorkspaceShell({
           onExportRun={onExportRun}
           onExportAllRuns={onExportAllRuns}
           onImportRunFile={onImportRunFile}
+          prepNoteOpen={prepNoteOpen}
+          prepNoteLineCount={prepNoteLineCount}
+          onTogglePrepNote={handleTogglePrepNote}
         />
 
         {workspaceMode === "tracker" && (
@@ -1037,23 +1081,27 @@ export function WorkspaceShell({
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="pt-safe shrink-0 border-b border-transparent md:hidden">
-        <div className={isCompact ? "h-12" : "h-14"} />
-        <div className="h-9 border-b border-transparent" />
-      </div>
+      {!isLockedTrackerWorkspace && (
+        <div aria-hidden="true" className="pt-safe shrink-0 border-b border-transparent md:hidden">
+          <div className={isCompact ? "h-12" : "h-14"} />
+          <div className="h-9 border-b border-transparent" />
+        </div>
+      )}
 
-      <div ref={workspaceSwipeContainerRef} className="ce-swipe-viewport flex flex-1 flex-col overflow-x-clip touch-pan-y">
+      <div ref={workspaceSwipeContainerRef} className={`ce-swipe-viewport flex flex-1 flex-col overflow-x-clip touch-pan-y ${isLockedTrackerWorkspace ? "min-h-0" : ""}`}>
         <div
           ref={workspaceSwipeContentRef}
           onAnimationEnd={(e) => {
             if (e.target === e.currentTarget) setTabTransition(null);
           }}
-          className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,7.5rem)+env(safe-area-inset-bottom))] md:pb-0 ${
+          className={`flex flex-1 flex-col pb-[calc(var(--ce-mobile-bottom-offset,5.5rem)+env(safe-area-inset-bottom))] md:pb-0 ${
+            isLockedTrackerWorkspace ? "min-h-0" : ""
+          } ${
             tabTransition ? (tabTransition.dir === "next" ? "ce-tab-enter-from-right" : "ce-tab-enter-from-left") : ""
           }`}
         >
-          <div className={workspaceMode === "tracker" ? "flex flex-1 flex-col" : "hidden"}>
-            <main className={mainPad}>
+          <div className={workspaceMode === "tracker" ? `flex flex-1 flex-col ${isLockedTrackerWorkspace ? "min-h-0" : ""}` : "hidden"}>
+            <main className={`${mainPad} ${isLockedTrackerWorkspace ? "flex min-h-0 flex-col" : ""}`}>
               <ErrorBoundary
                 name={`tab "${activeTab.label}"`}
                 resetKey={activeTabId}
@@ -1081,11 +1129,13 @@ export function WorkspaceShell({
                     onUpdateRules={setRules}
                   />
                   {showAttentionSaveMonitor && (
-                    <SaveMonitorBar {...saveMonitorProps} />
+                    <div className={isLockedTrackerWorkspace ? "shrink-0 px-3 md:px-0" : undefined}>
+                      <SaveMonitorBar {...saveMonitorProps} />
+                    </div>
                   )}
                 </>
               )}
-              <div className="min-w-0"><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
+              <div className={`min-w-0 ${isLockedTrackerWorkspace ? "flex min-h-0 flex-1 flex-col" : ""}`}><Suspense fallback={<ViewLoadingFallback />}>{renderActiveView()}</Suspense></div>
               </ErrorBoundary>
             </main>
           </div>
@@ -1106,6 +1156,7 @@ export function WorkspaceShell({
                   playerRequest={calcPlayerRequest} onConsumePlayerRequest={handleConsumeCalcPlayerRequest}
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={handleActivateTrainerQueue}
                   onClearTrainerQueue={handleClearTrainerQueue} onToggleTrainerBeaten={handleToggleTrainerBeaten}
+                  onPinCalcNote={handlePinCalcNote}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
@@ -1153,6 +1204,17 @@ export function WorkspaceShell({
       </div>
 
       <Footer onOpenLegal={onOpenLegal} onOpenWhatsNew={() => setOverlay({ kind: "whatsNew" })} />
+
+      <BattlePrepStickyNote
+        isOpen={prepNoteOpen}
+        bundle={bundle}
+        run={activeRun}
+        trainerId={effectivePrepNoteTrainerId}
+        onSelectTrainer={setPrepNoteTrainerOverride}
+        onChangePrepNotes={setTrainerPrepNotes}
+        onClose={() => setPrepNoteOpen(false)}
+        onOpenCalc={handleOpenCalcFromPrepNote}
+      />
 
       <MobileSwipePreviewTracker
         containerRef={workspaceSwipeContainerRef}
@@ -1218,6 +1280,7 @@ export function WorkspaceShell({
             onExportAllRuns={onExportAllRuns}
             onImportRunFile={onImportRunFile}
             onOpenWhatsNew={() => setOverlay({ kind: "whatsNew" })}
+            onOpenLegal={onOpenLegal}
             runCount={runs.length}
             onClose={closeOverlay}
           />

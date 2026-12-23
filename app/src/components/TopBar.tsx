@@ -1,6 +1,6 @@
 import { AccountMenu } from "../sync/AccountMenu";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
-import { Award, Calculator, Check, ChevronDown, ChevronRight, Download, FilePenLine, Flag, MessageSquarePlus, Notebook, Pencil, Plus, Search, Settings, Skull, Trash2, Trophy, Upload, X } from "lucide-react";
+import { Award, Calculator, Check, ChevronDown, ChevronRight, ClipboardList, Download, FilePenLine, Flag, MessageSquarePlus, NotebookPen, Pencil, Plus, Search, Settings, Skull, Trash2, Trophy, Upload, X } from "lucide-react";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useIsCompact } from "../state/settingsStore";
 import { deepEqual } from "../sync/merge";
@@ -19,6 +19,7 @@ export interface TopBarProps {
   onDeleteRun?: (runId: string) => void; onOpenNewRun: () => void; onGoToRunTab?: () => void; onGoToBossesTab?: () => void;
   onGoToLevelCapTrainer?: () => void;
   onExportRun?: () => void; onExportAllRuns?: () => void; onImportRunFile?: (file: File) => void;
+  prepNoteOpen?: boolean; prepNoteLineCount?: number; onTogglePrepNote?: () => void;
 }
 
 export const TopBar = memo(function TopBar({
@@ -26,6 +27,7 @@ export const TopBar = memo(function TopBar({
   workspaceMode, feedbackUrl, onOpenAccount, onChangeWorkspaceMode, onOpenSearch, onOpenSettings,
   onSelectRun, onRenameRun, onEndRun, onDeleteRun, onOpenNewRun, onGoToRunTab, onGoToBossesTab, onGoToLevelCapTrainer,
   onExportRun, onExportAllRuns, onImportRunFile,
+  prepNoteOpen = false, prepNoteLineCount = 0, onTogglePrepNote,
 }: TopBarProps): ReactElement {
   const isCompact = useIsCompact();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -159,7 +161,7 @@ export const TopBar = memo(function TopBar({
   };
 
   return (
-    <header className="ce-chrome-no-select relative z-20 pt-safe border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+    <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
       <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 xl:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="LockeLab — Go to Encounters tab" aria-label="LockeLab — Go to Encounters tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-0.5 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-0.5 ${FOCUS_RING}`}>
@@ -263,7 +265,7 @@ export const TopBar = memo(function TopBar({
           </div>
 
           <div role="group" aria-label="Workspace mode" className={`hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)] ${desktopHeightCls}`}>
-            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><Notebook className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
+            <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><ClipboardList className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={modeBtnCls("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (S)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
           </div>
@@ -313,11 +315,35 @@ export const TopBar = memo(function TopBar({
           </div>
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+          {onTogglePrepNote && (
+            <button
+              type="button"
+              onClick={onTogglePrepNote}
+              aria-pressed={prepNoteOpen}
+              aria-label={prepNoteOpen ? "Close Battle Prep Notes" : "Open Battle Prep Notes"}
+              title={prepNoteOpen ? "Close Battle Prep Notes" : "Battle Prep Notes (floating sticky note)"}
+              className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center gap-1.5 lg:px-2.5 ${chipCls} ${
+                prepNoteOpen
+                  ? "!bg-[var(--ce-header-chip)] !text-[var(--ce-header-muted)]"
+                  : "!bg-[var(--ce-accent)] !text-white !ring-white/15 hover:!bg-[var(--ce-accent-hover)]"
+              }`}
+            >
+              <NotebookPen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">Notes</span>
+              {prepNoteLineCount > 0 && (
+                <span className={`rounded px-1 font-mono text-[10px] font-bold leading-tight tabular-nums ${
+                  prepNoteOpen ? "bg-white/10 text-[var(--ce-header-muted)]" : "bg-black/20 text-white"
+                }`}>
+                  {prepNoteLineCount}
+                </span>
+              )}
+            </button>
+          )}
+          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share feedback" aria-label="Send feedback" className={`hidden sm:inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
           {import.meta.env.VITE_CLOUD_ENABLED === "true" && onOpenAccount && (
             <AccountMenu onOpen={onOpenAccount} className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 justify-center ${chipCls}`} />
           )}
-          <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden lg:inline">Settings</span></button>
-          <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share feedback" aria-label="Send feedback" className={`hidden sm:inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center lg:px-2.5 ${chipCls}`}><MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Feedback</span></a>
+          <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center xl:px-2.5 ${chipCls}`}><Settings className="h-3.5 w-3.5 shrink-0 opacity-85" /><span className="hidden xl:inline">Settings</span></button>
         </div>
       </div>
     </header>

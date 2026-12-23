@@ -419,4 +419,83 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
       window.matchMedia = origMatchMedia;
     }
   });
+
+  it("shows ability and held item hover tooltips for both player and opponent and hides them while open", () => {
+    const firstBossEntry = Object.entries(rnbBundle.trainers).find(([, t]) =>
+      t.party.some((p) => p.ability && p.held_item && rnbBundle.abilities[p.ability]?.short_effect && rnbBundle.items[p.held_item]?.short_effect),
+    );
+    expect(firstBossEntry).toBeDefined();
+    const [trainerId, trainer] = firstBossEntry!;
+    const partyIndex = trainer.party.findIndex((p) => p.ability && p.held_item && rnbBundle.abilities[p.ability]?.short_effect && rnbBundle.items[p.held_item]?.short_effect);
+    const oppMon = trainer.party[partyIndex]!;
+
+    const base = createNewRun(rnbBundle.meta.id, "Tooltip Test", []);
+    const run: RunState = {
+      ...base,
+      encounters: {
+        "route-101": makeEncounter({
+          locationId: "route-101",
+          pokemonSlug: "aggron",
+          nickname: "Titan",
+          level: 42,
+          status: "party",
+          ability: "sturdy",
+          heldItem: "sitrus-berry",
+        }),
+      },
+      partyOrder: ["route-101"],
+    };
+
+    const el = mountCalc(run, { initialTrainerId: trainerId, initialPartyIndex: partyIndex });
+
+    const cases: Array<{ ariaLabel: string; heading: string; text: string }> = [
+      {
+        ariaLabel: "player ability",
+        heading: rnbBundle.abilities.sturdy.name,
+        text: rnbBundle.abilities.sturdy.short_effect,
+      },
+      {
+        ariaLabel: "player held item",
+        heading: rnbBundle.items["sitrus-berry"].name,
+        text: rnbBundle.items["sitrus-berry"].short_effect,
+      },
+      {
+        ariaLabel: "opponent ability",
+        heading: rnbBundle.abilities[oppMon.ability!].name,
+        text: rnbBundle.abilities[oppMon.ability!].short_effect,
+      },
+      {
+        ariaLabel: "opponent held item",
+        heading: rnbBundle.items[oppMon.held_item!].name,
+        text: rnbBundle.items[oppMon.held_item!].short_effect,
+      },
+    ];
+
+    for (const c of cases) {
+      const input = el.querySelector<HTMLInputElement>(`input[aria-label="${c.ariaLabel}"]`);
+      expect(input).not.toBeNull();
+      const trigger = input!.closest("[data-tooltip-trigger]");
+      expect(trigger).not.toBeNull();
+
+      act(() => {
+        trigger!.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      });
+      const tip = document.body.querySelector('[role="tooltip"]');
+      expect(tip).not.toBeNull();
+      expect(tip!.textContent).toContain(c.heading);
+      expect(tip!.textContent).toContain(c.text.trim());
+
+      // Opening the combobox hides the tooltip
+      act(() => {
+        input!.click();
+      });
+      expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+
+      // Escape closes the combobox
+      act(() => {
+        input!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        trigger!.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+      });
+    }
+  });
 });

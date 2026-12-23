@@ -195,7 +195,8 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         } ${isCompact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} ${FOCUS_RING}`}
       >
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
-        <span>{getRunRulesetSummary(rules)}</span>
+        <span className="whitespace-nowrap sm:hidden">{getRunRulesetSummary(rules).split(" · ")[0]}</span>
+        <span className="hidden whitespace-nowrap sm:inline">{getRunRulesetSummary(rules)}</span>
         <ChevronDown
           className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"

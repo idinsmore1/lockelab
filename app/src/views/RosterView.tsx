@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useState, type CSSProperties, type DragEvent, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowDownToLine, ArrowUpToLine, Box as BoxIcon, Lock, LogOut, Skull, Users } from "lucide-react";
 import { ModalShell } from "../components/ModalShell";
 import { PokemonSprite } from "../components/PokemonSprite";
@@ -60,11 +61,12 @@ export const RosterView = memo(function RosterView({
   onOpenCalc, onOpenSaveImport,
 }: RosterViewProps): ReactElement {
   const isCompact = useIsCompact();
-  const [filter, setFilter] = useState<RosterFilter>("all");
+  const [filter, setFilter] = useState<RosterFilter>("box");
   const [search, setSearch] = useState("");
   const [draggedLocationId, setDraggedLocationId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget>(null);
   const [isMobileInspectorOpen, setIsMobileInspectorOpen] = useState(false);
+  const [mobilePartyExpanded, setMobilePartyExpanded] = useState(false);
 
   useEffect(() => {
     if (!inspectorOpenRequest) return;
@@ -133,16 +135,17 @@ export const RosterView = memo(function RosterView({
   });
 
   const filterTabs: Array<{ key: RosterFilter; label: string; count: number; icon?: ReactNode; dropKey?: "box" | "dead"; dropRing?: string }> = [
-    { key: "all", label: "All", count: caughtMons.length },
-    { key: "party", label: "Party", count: partyMons.length, icon: <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> },
     { key: "box", label: "Box", count: boxMons.length, icon: <BoxIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "box", dropRing: "ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700" },
+    { key: "party", label: "Party", count: partyMons.length, icon: <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> },
     { key: "dead", label: "Graveyard", count: deadMons.length, icon: <Skull className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />, dropKey: "dead", dropRing: "ring-2 ring-rose-500 bg-rose-50 text-rose-700" },
+    { key: "all", label: "All", count: caughtMons.length },
     ...(releasedMons.length > 0 ? [{ key: "released" as const, label: "Released", count: releasedMons.length, icon: <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> }] : []),
   ];
   const draggedMon = draggedLocationId ? caughtMons.find((m) => m.locationId === draggedLocationId) : undefined;
 
   return (
-    <div className={isCompact ? "space-y-3" : "space-y-6"}>
+    <>
+    <div className={`flex min-h-0 flex-1 flex-col ${isCompact ? "gap-0 md:gap-3" : "gap-0 md:gap-4"}`}>
       {caughtMons.length === 0 ? (
         <Card as="div" className="mx-auto max-w-4xl px-4 py-14 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-600 shadow-xs"><BoxIcon className="h-8 w-8" /></div>
@@ -169,7 +172,82 @@ export const RosterView = memo(function RosterView({
         </Card>
       ) : (
         <>
-          <Card as="div" compact={isCompact} className={isCompact ? "!p-3" : "!p-3.5 sm:!p-4"}>
+          {/* Mobile Full-Bleed Compact 6-Across Party Strip (Zero Overflow / Zero Scrollbar) */}
+          <div className="shrink-0 border-t border-slate-200 bg-white px-3 py-2 md:hidden">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-600 text-white"><Users className="h-3 w-3" aria-hidden="true" /></span>
+                <span className="text-xs font-bold text-slate-900">Active Party ({partyMons.length}/6)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobilePartyExpanded((prev) => !prev)}
+                className={`cursor-pointer text-xs font-semibold text-indigo-700 ${FOCUS_RING}`}
+              >
+                {mobilePartyExpanded ? "Compact ▴" : "Details ▾"}
+              </button>
+            </div>
+            {mobilePartyExpanded ? (
+              <div className="grid grid-cols-3 gap-1.5">
+                {Array.from({ length: 6 }).map((_, index) => {
+                  const mon = partyMons[index];
+                  if (!mon) {
+                    return (
+                      <div key={`m-empty-exp-${index}`} className="flex h-[84px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-1">
+                        <span className="text-[10px] font-medium text-slate-400">Slot {index + 1}</span>
+                      </div>
+                    );
+                  }
+                  const isSelected = activeSelectedMon?.locationId === mon.locationId;
+                  return (
+                    <button
+                      key={`m-exp-${mon.locationId}`}
+                      type="button"
+                      onClick={() => handleSelectPokemon(mon.locationId)}
+                      className={`flex h-[84px] min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border p-1 transition ${
+                        isSelected ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-inset ring-indigo-600" : "border-slate-200 bg-slate-50/50"
+                      }`}
+                    >
+                      <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={36} />
+                      <span className="mt-0.5 w-full truncate text-center text-[11px] font-bold leading-tight text-slate-900">{mon.record.nickname || mon.pokemon.display_name}</span>
+                      <span className="text-[10px] font-medium text-slate-500 tabular-nums">Lv.{mon.record.level ?? "?"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-6 gap-1">
+                {Array.from({ length: 6 }).map((_, index) => {
+                  const mon = partyMons[index];
+                  if (!mon) {
+                    return (
+                      <div key={`m-empty-${index}`} className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 py-2">
+                        <span className="text-[10px] font-medium text-slate-400">#{index + 1}</span>
+                      </div>
+                    );
+                  }
+                  const isSelected = activeSelectedMon?.locationId === mon.locationId;
+                  return (
+                    <button
+                      key={`m-${mon.locationId}`}
+                      type="button"
+                      onClick={() => handleSelectPokemon(mon.locationId)}
+                      aria-label={`Inspect ${mon.record.nickname || mon.pokemon.display_name}, Lv. ${mon.record.level ?? "?"}`}
+                      className={`flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-lg border py-1 transition ${
+                        isSelected ? "border-indigo-600 bg-indigo-50/60 ring-1 ring-inset ring-indigo-600" : "border-slate-200 bg-slate-50/50 active:bg-slate-100"
+                      }`}
+                    >
+                      <PokemonSprite meta={bundle.meta} pokemon={mon.pokemon} size={36} />
+                      <span className="mt-0.5 text-[10px] leading-none font-bold text-slate-600 tabular-nums">Lv.{mon.record.level ?? "?"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Active Party Card */}
+          <Card as="div" compact={isCompact} className={`hidden shrink-0 md:block ${isCompact ? "!p-3" : "!p-3.5 sm:!p-4"}`}>
             <div className={`flex flex-wrap items-center justify-between gap-2 ${isCompact ? "mb-2" : "mb-3"}`}>
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white shadow-xs"><Users className="h-4 w-4" aria-hidden="true" /></span>
@@ -178,7 +256,7 @@ export const RosterView = memo(function RosterView({
               <span className="hidden text-xs font-medium text-slate-500 lg:inline">Drag to reorder · click any Pokémon to inspect or edit</span>
               <span className="text-xs font-medium text-slate-500 lg:hidden">Tap any Pokémon to inspect or swap</span>
             </div>
-            <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 ${isCompact ? "gap-2" : "gap-2.5 sm:gap-3"}`}>
+            <div className={`grid grid-cols-3 lg:grid-cols-6 ${isCompact ? "gap-2" : "gap-2.5 sm:gap-3"}`}>
               {Array.from({ length: 6 }).map((_, index) => {
                 const mon = partyMons[index], slotKey: `slot:${string}` = `slot:${mon?.locationId || `empty-${index}`}`, isHovered = dropTarget === slotKey || dropTarget === "party";
                 if (!mon) {
@@ -218,22 +296,27 @@ export const RosterView = memo(function RosterView({
           <div onDragOver={(e) => { if (draggedLocationId) handleDragOver(e, filter === "dead" ? "dead" : "box"); }}
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropTarget(null); }}
             onDrop={(e) => { if (draggedLocationId) handleDrop(e, filter === "dead" ? "dead" : "box"); }}
-            className={`rounded-xl border bg-white shadow-xs transition-colors ${isCompact ? "space-y-3 p-3" : "space-y-4 p-4"} ${
+            className={`flex min-h-0 flex-1 flex-col overflow-hidden border-t bg-white transition-colors md:rounded-xl md:border md:shadow-xs ${
               dropTarget === "dead" ? "border-rose-400 bg-rose-50/20 ring-2 ring-rose-500/40" : dropTarget === "box" ? "border-indigo-400 bg-indigo-50/20 ring-2 ring-indigo-500/40" : "border-slate-200"
             }`}>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {filterTabs.map((tab) => (
-                  <button key={tab.key} type="button" {...(tab.dropKey ? makeDropHandlers(tab.dropKey) : {})} onClick={() => setFilter(tab.key)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
-                    {tab.icon}
-                    <span>{tab.label} ({tab.count})</span>
-                  </button>
-                ))}
+            <div className={`flex shrink-0 flex-col justify-between gap-2 border-b border-slate-200 md:flex-row md:items-center md:gap-3 ${isCompact ? "px-3 py-2 md:p-3" : "px-3 py-2 md:px-4 md:py-3"}`}>
+              <div className={`grid ${filterTabs.length > 4 ? "grid-cols-5" : "grid-cols-4"} gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 md:flex md:flex-wrap md:items-center md:gap-1.5 md:border-0 md:bg-transparent md:p-0`}>
+                {filterTabs.map((tab) => {
+                  const mobileLabel = tab.key === "dead" ? "Dead" : tab.key === "released" ? "Rel" : tab.label;
+                  return (
+                    <button key={tab.key} type="button" {...(tab.dropKey ? makeDropHandlers(tab.dropKey) : {})} onClick={() => setFilter(tab.key)}
+                      className={`inline-flex min-w-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-semibold transition-colors md:rounded-lg md:px-3 md:py-1.5 ${filter === tab.key ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:bg-slate-200 md:bg-slate-100"} ${tab.dropKey && dropTarget === tab.dropKey ? tab.dropRing : ""}`}>
+                      <span className="hidden md:inline-flex">{tab.icon}</span>
+                      <span className="md:hidden tabular-nums">{mobileLabel} {tab.count}</span>
+                      <span className="hidden md:inline">{tab.label} ({tab.count})</span>
+                    </button>
+                  );
+                })}
               </div>
-              <SearchFilterBar value={search} onChange={setSearch} placeholder="Filter by nickname, species, type, route…" clearLabel="Clear roster filter" className="w-full sm:w-72" inputClassName="bg-slate-50/50 py-2 pr-8 pl-9 focus:bg-white sm:py-1.5" />
+              <SearchFilterBar value={search} onChange={setSearch} placeholder="Filter by nickname, species, type, route…" clearLabel="Clear roster filter" className="w-full md:w-72" inputClassName="bg-slate-50/50 py-1.5 pr-8 pl-9 text-xs focus:bg-white md:text-sm" />
             </div>
 
+            <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] md:pb-4 md:[mask-image:none] ${isCompact ? "p-3" : "px-3 pt-2.5 md:p-4"}`}>
             {displayedGridMons.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-500">No Pokémon match your filter criteria.</div>
             ) : (
@@ -278,17 +361,8 @@ export const RosterView = memo(function RosterView({
                 })}
               </div>
             )}
+            </div>
 
-            {draggedLocationId !== null && (
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3">
-                {[
-                  { target: "box" as const, icon: <BoxIcon className="h-4 w-4" />, label: "Move to Box", base: "border-slate-300 bg-slate-50 text-slate-700", active: "border-indigo-500 bg-indigo-50 text-indigo-700" },
-                  { target: "dead" as const, icon: <Skull className="h-4 w-4" />, label: "Send to Graveyard", base: "border-rose-300 bg-rose-50 text-rose-700", active: "border-rose-500 bg-rose-100 text-rose-800" },
-                ].map((z) => (
-                  <div key={z.target} {...makeDropHandlers(z.target)} className={`flex items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition-colors ${z.base} ${dropTarget === z.target ? z.active : ""}`}>{z.icon}{z.label}</div>
-                ))}
-              </div>
-            )}
           </div>
         </>
       )}
@@ -308,5 +382,19 @@ export const RosterView = memo(function RosterView({
         )}
       </ModalShell>
     </div>
+    {draggedLocationId !== null && typeof document !== "undefined" && createPortal(
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+        <div className="pointer-events-auto grid w-full max-w-lg grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+          {[
+            { target: "box" as const, icon: <BoxIcon className="h-4 w-4" />, label: "Move to Box", base: "border-slate-300 bg-slate-50 text-slate-700", active: "border-indigo-500 bg-indigo-50 text-indigo-700" },
+            { target: "dead" as const, icon: <Skull className="h-4 w-4" />, label: "Send to Graveyard", base: "border-rose-300 bg-rose-50 text-rose-700", active: "border-rose-500 bg-rose-100 text-rose-800" },
+          ].map((z) => (
+            <div key={z.target} {...makeDropHandlers(z.target)} className={`flex items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-xs font-semibold transition-colors ${z.base} ${dropTarget === z.target ? z.active : ""}`}>{z.icon}{z.label}</div>
+          ))}
+        </div>
+      </div>,
+      document.body,
+    )}
+    </>
   );
 });

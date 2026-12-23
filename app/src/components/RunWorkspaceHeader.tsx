@@ -114,15 +114,25 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
       : null);
   const upNextLevelLabel = levelCapInfo ? `Cap ${upNextLevel}` : upNextLevel ? `Lv. ${upNextLevel}` : null;
 
+  const compactSubtitle =
+    tabKind === "roster"
+      ? `${counts.party} party · ${counts.box} box · ${counts.dead} dead`
+      : tabKind === "bosses"
+        ? totalBadges > 0
+          ? `${badgesEarned}/${totalBadges} badges`
+          : `${bossCounts.defeated}/${bossCounts.total} defeated`
+        : `${counts.alive} alive · ${counts.open} open`;
+
   return (
-    <header className={isCompact ? "mb-3 space-y-1" : "mb-4 space-y-1.5"}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
+    <header className={`${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2 px-3 md:mb-4 md:px-0"} space-y-0 md:space-y-1.5 shrink-0`}>
+      <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-3">
+        <div className="flex min-w-0 items-center gap-2 md:flex-wrap">
+          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-lg md:text-xl" : "text-xl sm:text-2xl md:text-3xl"}`}>
             {title}
           </h1>
           <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
         </div>
+        <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums md:hidden">{compactSubtitle}</span>
 
         {upNextTrainer && upNextTrainerId && (
           <button
@@ -143,7 +153,7 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
         )}
       </div>
 
-      <p className={isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}>{subtitle}</p>
+      <p className={`hidden md:block ${isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}`}>{subtitle}</p>
     </header>
   );
 });
