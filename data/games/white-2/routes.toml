@@ -264,7 +264,7 @@ nearby = [
 [nimbasa-city]
 name = "Nimbasa City"
 story_order = 15
-is_encounter_area = false
+is_encounter_area = true
 nearby = [
   { location_id = "unova-route-4", direction = "South" },
   { location_id = "unova-route-16", direction = "East" },
@@ -274,6 +274,26 @@ trainer_ids = [
   "ingo-and-emmet-double",
   "grunt-1-nimbasa-city",
   "grunt-2-nimbasa-city",
+]
+
+[nimbasa-city.encounters]
+trade = [
+  { pokemon_id = "meowth", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "mankey", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "wobbuffet", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "ralts", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "shieldon", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "cranidos", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "rhyhorn", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "shellos", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "mawile", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "sableye", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "spiritomb", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "snorlax", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "teddiursa", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "phanpy", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "spinda", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
+  { pokemon_id = "togepi", min_level = 50, max_level = 50, rate = 100, conditions = ["trade-for-any-pokemon"] },
 ]
 
 [nimbasa-old-gym]
@@ -965,6 +985,11 @@ nearby = [
   { location_id = "marvelous-bridge", direction = "West" },
 ]
 
+[unova-route-15.encounters_add]
+trade = [
+  { pokemon_id = "rotom", min_level = 60, max_level = 60, rate = 100, conditions = ["trade-for-ditto"] },
+]
+
 [marvelous-bridge]
 story_order = 58
 nearby = [
@@ -1067,6 +1092,13 @@ nearby = [
 gift = [
   { pokemon_id = "tirtouga", min_level = 25, max_level = 25, rate = 100 },
   { pokemon_id = "archen", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "omanyte", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "kabuto", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "aerodactyl", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "lileep", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "anorith", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "cranidos", min_level = 25, max_level = 25, rate = 100 },
+  { pokemon_id = "shieldon", min_level = 25, max_level = 25, rate = 100 },
 ]
 gift-egg = [
   { pokemon_id = "happiny", min_level = 1, max_level = 1, rate = 100 },

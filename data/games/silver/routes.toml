@@ -256,6 +256,11 @@ nearby = [
 ]
 
 [goldenrod-city.encounters_add]
+gift = [
+  { pokemon_id = "abra", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "sandshrew", min_level = 10, max_level = 10, rate = 100 },
+  { pokemon_id = "dratini", min_level = 10, max_level = 10, rate = 100 },
+]
 trade = [
   { pokemon_id = "machop", min_level = 0, max_level = 0, rate = 100, conditions = ["trade-for-drowzee"] },
 ]
@@ -939,6 +944,13 @@ story_order = 68
 nearby = [
   { location_id = "kanto-route-7", direction = "East" },
   { location_id = "kanto-route-16", direction = "West" },
+]
+
+[celadon-city.encounters_add]
+gift = [
+  { pokemon_id = "mr-mime", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "eevee", min_level = 15, max_level = 15, rate = 100 },
+  { pokemon_id = "porygon", min_level = 20, max_level = 20, rate = 100 },
 ]
 
 [celadon-gym]

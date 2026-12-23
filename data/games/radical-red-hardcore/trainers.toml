@@ -13377,6 +13377,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 name = "Eli & Anne"
 trainer_class = "Twins"
 location_id = "kanto-route-8"
+battle_format = "doubles"
 [[twins-eli-anne.party]]
 pokemon_id = "swinub"
 level = 36
@@ -13396,6 +13397,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 name = "Ray & Tyra"
 trainer_class = "Cool Couple"
 location_id = "kanto-victory-road-2"
+battle_format = "doubles"
 [[cool-couple-ray-tyra.party]]
 pokemon_id = "darmanitan-standard"
 level = 85
@@ -13449,6 +13451,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 0 
 name = "Gia & Jes"
 trainer_class = "Young Couple"
 location_id = "kanto-route-12"
+battle_format = "doubles"
 [[young-couple-gia-jes.party]]
 pokemon_id = "toxtricity-amped"
 level = 38
@@ -13468,6 +13471,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 name = "Kiri & Jan"
 trainer_class = "Twins"
 location_id = "kanto-route-14"
+battle_format = "doubles"
 [[twins-kiri-jan.party]]
 pokemon_id = "cinderace"
 level = 56
@@ -13487,6 +13491,7 @@ ivs = { hp = 5, attack = 5, defense = 5, sp_atk = 5, sp_def = 5, speed = 5 }
 name = "Ron & Mya"
 trainer_class = "Crush Kin"
 location_id = "kanto-route-15"
+battle_format = "doubles"
 [[crush-kin-ron-mya.party]]
 pokemon_id = "grapploct"
 level = 58
@@ -13508,6 +13513,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 name = "Lea & Jed"
 trainer_class = "Young Couple"
 location_id = "kanto-route-16"
+battle_format = "doubles"
 [[young-couple-lea-jed.party]]
 pokemon_id = "rapidash"
 level = 40
@@ -13527,6 +13533,7 @@ ivs = { hp = 15, attack = 15, defense = 15, sp_atk = 15, sp_def = 15, speed = 15
 name = "Lia & Luc"
 trainer_class = "Sis and Bro"
 location_id = "kanto-sea-route-19"
+battle_format = "doubles"
 [[sis-and-bro-lia-luc.party]]
 pokemon_id = "vaporeon"
 level = 64
@@ -13546,6 +13553,7 @@ ivs = { hp = 10, attack = 10, defense = 10, sp_atk = 10, sp_def = 10, speed = 10
 name = "Lil & Ian"
 trainer_class = "Sis and Bro"
 location_id = "kanto-sea-route-21"
+battle_format = "doubles"
 [[sis-and-bro-lil-ian.party]]
 pokemon_id = "crawdaunt"
 level = 64
@@ -14294,6 +14302,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 name = "Mik & Kia"
 trainer_class = "Crush Kin"
 location_id = "kindle-road"
+battle_format = "doubles"
 [[crush-kin-mik-kia.party]]
 pokemon_id = "infernape"
 level = 100
@@ -14421,6 +14430,7 @@ ivs = { hp = 31, attack = 31, defense = 31, sp_atk = 31, sp_def = 31, speed = 31
 name = "Joy & Meg"
 trainer_class = "Twins"
 location_id = "bond-bridge"
+battle_format = "doubles"
 [[twins-joy-meg.party]]
 pokemon_id = "empoleon"
 level = 100

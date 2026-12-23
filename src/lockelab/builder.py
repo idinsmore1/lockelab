@@ -99,10 +99,11 @@ def validate_bundle_integrity(bundle: b.GameBundle) -> None:
         chk("type", tr.specialty_type, ow, "specialty_type")
         for attr, smap in seen.items():
             if (num := getattr(tr, attr)) is not None:
-                if num in smap and not (
-                    attr == "badge_number"
-                    and tr.location_id is not None
-                    and tr.location_id == bundle.trainers[smap[num]].location_id
+                prev = bundle.trainers[smap[num]] if num in smap else None
+                if prev is not None and not (
+                    tr.location_id is not None
+                    and tr.location_id == prev.location_id
+                    and (attr == "badge_number" or tr.story_order == prev.story_order)
                 ):
                     errors.append(f"Duplicate {attr} {num} on trainers '{smap[num]}' and '{tid}'")
                 smap[num] = tid
@@ -228,6 +229,13 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
                 if loc.areas
                 else loc.encounters
             )
+            if "trade" in lp.encounters_add:
+                target.pop("npc-trade", None)
+            if "gift" in lp.encounters_add and "only-one" in target:
+                gift_ids = {e.pokemon_id for e in lp.encounters_add["gift"]}
+                target["only-one"] = [e for e in target["only-one"] if e.pokemon_id not in gift_ids]
+                if not target["only-one"]:
+                    del target["only-one"]
             for method, entries in lp.encounters_add.items():
                 target[method] = [*target.get(method, []), *entries]
         locations[slug] = loc

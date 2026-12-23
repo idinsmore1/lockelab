@@ -173,3 +173,175 @@ def test_upstream_pokeapi_static_location_leaks_are_stripped(
         bundle = game_bundle(game_id)
         present = forbidden_locs & set(bundle.locations)
         assert not present, f"{game_id} still contains leaked static locations: {present}"
+
+
+@pytest.mark.parametrize("game_id", SUPPORTED_GAMES)
+def test_every_boss_trainer_has_boss_order(
+    game_id: str, game_bundle: Callable[[str], GameBundle]
+) -> None:
+    bundle = game_bundle(game_id)
+    missing = [tid for tid, tr in bundle.trainers.items() if tr.is_boss and tr.boss_order is None]
+    assert missing == [], f"{game_id} has bosses missing boss_order: {missing}"
+
+
+def test_vanilla_gen2_to_gen7_special_gifts_fossils_game_corners_and_trades(
+    game_bundle: Callable[[str], GameBundle],
+) -> None:
+    # Gen 2 Game Corners (preserving North Gate Spearow/Machop and Celadon Surf)
+    for gid, goldenrod_expected, celadon_expected in (
+        ("gold", {"spearow", "abra", "ekans", "dratini"}, {"mr-mime", "eevee", "porygon"}),
+        ("silver", {"spearow", "abra", "sandshrew", "dratini"}, {"mr-mime", "eevee", "porygon"}),
+        ("crystal", {"spearow", "abra", "cubone", "wobbuffet"}, {"pikachu", "porygon", "larvitar"}),
+    ):
+        b = game_bundle(gid)
+        ng = next(a for a in b.locations["goldenrod-city"].areas if a.id == "north-gate")
+        assert {e.pokemon_id for e in ng.encounters["gift"]} == goldenrod_expected
+        assert "machop" in {e.pokemon_id for e in ng.encounters["trade"]}
+        cel = b.locations["celadon-city"]
+        assert {e.pokemon_id for e in cel.encounters["gift"]} == celadon_expected
+        assert "surf" in cel.encounters
+
+    # Gen 4 HGSS Game Corners & Pewter fossils
+    for gid, goldenrod_expected, pewter_fossils in (
+        (
+            "heartgold",
+            {"spearow", "abra", "ekans", "dratini"},
+            {"omanyte", "anorith", "aerodactyl"},
+        ),
+        (
+            "soulsilver",
+            {"spearow", "abra", "sandshrew", "dratini"},
+            {"kabuto", "lileep", "aerodactyl"},
+        ),
+    ):
+        b = game_bundle(gid)
+        ng = next(a for a in b.locations["goldenrod-city"].areas if a.id == "north-gate")
+        assert {e.pokemon_id for e in ng.encounters["gift"]} == goldenrod_expected
+        assert {e.pokemon_id for e in b.locations["celadon-city"].encounters["gift"]} == {
+            "mr-mime",
+            "eevee",
+            "porygon",
+        }
+        pewter = b.locations["pewter-city"].encounters
+        assert {e.pokemon_id for e in pewter["gift"]} == pewter_fossils
+        assert [e.pokemon_id for e in pewter["trade"]] == ["xatu"]
+
+    # Gen 5 BW & B2W2 Twist Mountain fossils, Route 15 Rotom trade, and Nimbasa Yancy/Curtis trades
+    expected_unova_fossils = {
+        "tirtouga",
+        "archen",
+        "omanyte",
+        "kabuto",
+        "aerodactyl",
+        "lileep",
+        "anorith",
+        "cranidos",
+        "shieldon",
+    }
+    for gid in ("black", "white", "black-2", "white-2"):
+        b = game_bundle(gid)
+        assert {
+            e.pokemon_id for e in b.locations["nacrene-city"].encounters["gift"]
+        } == expected_unova_fossils
+    for gid in ("black-2", "white-2"):
+        b = game_bundle(gid)
+        r15 = b.locations["unova-route-15"].encounters
+        assert "grass" in r15
+        assert [(e.pokemon_id, e.min_level, e.conditions) for e in r15["trade"]] == [
+            ("rotom", 60, ["trade-for-ditto"])
+        ]
+        nimbasa = b.locations["nimbasa-city"]
+        assert nimbasa.is_encounter_area is True
+        assert len(nimbasa.encounters["trade"]) == 16
+        assert {"ralts", "spiritomb", "togepi", "snorlax"} <= {
+            e.pokemon_id for e in nimbasa.encounters["trade"]
+        }
+
+    # Gen 6 XY fossils (moved off glittering-cave unknown-area-303), Shauna & Diantha trades, ORAS
+    for gid, ver_fossils in (("x", {"lileep", "anorith"}), ("y", {"omanyte", "kabuto"})):
+        b = game_bundle(gid)
+        gc = b.locations["glittering-cave"]
+        assert gc.areas == []
+        assert set(gc.encounters) == {"grass", "rock-smash"}
+        ambrette = b.locations["ambrette-town"]
+        assert ambrette.is_encounter_area is True
+        assert "surf" in ambrette.encounters
+        assert {e.pokemon_id for e in ambrette.encounters["gift"]} == (
+            {"tyrunt", "amaura", "aerodactyl", "cranidos", "shieldon", "tirtouga", "archen"}
+            | ver_fossils
+        )
+        vaniville = b.locations["vaniville-town"]
+        assert vaniville.is_encounter_area is True
+        assert {e.pokemon_id for e in vaniville.encounters["trade"]} == {
+            "chespin",
+            "fennekin",
+            "froakie",
+        }
+        lumiose = b.locations["lumiose-city"].encounters
+        assert {e.pokemon_id for e in lumiose["gift"]} == {"bulbasaur", "charmander", "squirtle"}
+        assert [(e.pokemon_id, e.conditions) for e in lumiose["trade"]] == [
+            ("ralts", ["trade-for-any-pokemon"])
+        ]
+
+    or_rustboro = game_bundle("omega-ruby").locations["rustboro-city"].encounters["gift"]
+    assert {e.pokemon_id for e in or_rustboro} == {
+        "lileep",
+        "anorith",
+        "aerodactyl",
+        "kabuto",
+        "shieldon",
+        "archen",
+    }
+    assert {
+        e.pokemon_id
+        for e in game_bundle("alpha-sapphire").locations["rustboro-city"].encounters["gift"]
+    } == {"lileep", "anorith", "aerodactyl", "omanyte", "cranidos", "tirtouga"}
+
+    # Gen 7 SM & USUM trades (no leftover npc-trade or Kantonian graveler), Eevee egg, QR & Totems
+    for gid in ("sun", "moon"):
+        b = game_bundle(gid)
+        for loc in b.locations.values():
+            assert "npc-trade" not in loc.encounters
+            assert all("npc-trade" not in a.encounters for a in loc.areas)
+        tapu = b.locations["tapu-village"].encounters
+        assert "grass" in tapu
+        assert [(e.pokemon_id, e.min_level, e.conditions) for e in tapu["trade"]] == [
+            ("graveler-alola", 32, ["trade-for-haunter"])
+        ]
+        ranch = b.locations["paniola-ranch"].encounters
+        assert "gift" not in ranch and "grass" in ranch
+        assert [e.pokemon_id for e in ranch["gift-egg"]] == ["eevee"]
+        hauoli_main = next(a for a in b.locations["hauoli-city"].areas if a.id == "main")
+        assert [(e.pokemon_id, e.min_level) for e in hauoli_main.encounters["gift"]] == [
+            ("magearna", 50)
+        ]
+
+    for gid, expected_totem, forbidden_kantonian in (
+        ("ultra-sun", "marowak-totem", "marowak"),
+        ("ultra-moon", "raticate-totem-alola", "raticate"),
+    ):
+        b = game_bundle(gid)
+        for loc in b.locations.values():
+            assert "npc-trade" not in loc.encounters
+            assert all("npc-trade" not in a.encounters for a in loc.areas)
+        royal = b.locations["royal-avenue"]
+        assert royal.is_encounter_area is True
+        assert [(e.pokemon_id, e.conditions) for e in royal.encounters["trade"]] == [
+            ("barboach", ["trade-for-tentacool"])
+        ]
+        ranch = b.locations["paniola-ranch"].encounters
+        assert "gift" not in ranch and "grass" in ranch
+        assert [e.pokemon_id for e in ranch["gift-egg"]] == ["eevee"]
+        beach_gifts = {e.pokemon_id for e in b.locations["heahea-beach"].encounters["gift"]}
+        assert len(beach_gifts) == 6
+        assert expected_totem in beach_gifts and forbidden_kantonian not in beach_gifts
+        hauoli_main = next(a for a in b.locations["hauoli-city"].areas if a.id == "main")
+        assert [(e.pokemon_id, e.min_level) for e in hauoli_main.encounters["gift"]] == [
+            ("magearna", 50)
+        ]
+        assert all(e.pokemon_id != "magearna" for e in hauoli_main.encounters.get("only-one", []))
+        pv = b.locations["pikachu-valley"]
+        assert pv.is_encounter_area is True
+        assert [(e.pokemon_id, e.min_level) for e in pv.encounters["gift"]] == [
+            ("pikachu-partner-cap", 21)
+        ]

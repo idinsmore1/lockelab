@@ -50,17 +50,14 @@ machine = ["aura-sphere", "avalanche", "blizzard", "body-press", "brick-break", 
 
 [caterpie]
 [caterpie.learnset]
-level_up = []
 machine = ["bug-bite", "electroweb"]
 
 [metapod]
 [metapod.learnset]
-level_up = []
 machine = ["bug-bite", "electroweb"]
 
 [butterfree]
 [butterfree.learnset]
-level_up = []
 machine = ["aerial-ace", "bug-bite", "defog", "draining-kiss", "dual-wingbeat", "electroweb", "facade", "flash", "hidden-power", "hurricane", "natural-gift", "psychic", "roost", "secret-power", "shadow-ball", "skill-swap", "solar-beam", "struggle-bug", "swagger", "tailwind"]
 
 [weedle]
@@ -164,13 +161,11 @@ to_species = "sandslash"
 trigger = "level-up"
 min_level = 22
 [sandshrew.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "earth-power", "earthquake", "facade", "hidden-power", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "x-scissor"]
 egg = ["chip-away", "counter", "crush-claw", "endure", "flail", "metal-claw", "mud-shot", "night-slash", "rapid-spin", "rock-climb", "rototiller"]
 
 [sandslash]
 [sandslash.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "earth-power", "earthquake", "facade", "hidden-power", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "x-scissor"]
 
 [nidoran-f]
@@ -229,23 +224,19 @@ to_species = "ninetales"
 trigger = "use-item"
 item = "fire-stone"
 [vulpix.learnset]
-level_up = []
 machine = ["dark-pulse", "facade", "feint-attack", "fire-blast", "flamethrower", "hidden-power", "natural-gift", "secret-power", "swagger", "weather-ball", "will-o-wisp"]
 egg = ["captivate", "disable", "extrasensory", "feint-attack", "flail", "flare-blitz", "heat-wave", "hex", "hypnosis", "power-swap", "secret-power", "spite", "tail-slap"]
 
 [ninetales]
 [ninetales.learnset]
-level_up = []
 machine = ["dark-pulse", "facade", "fake-tears", "feint-attack", "fire-blast", "flamethrower", "hidden-power", "natural-gift", "secret-power", "shadow-ball", "solar-beam", "swagger", "weather-ball", "will-o-wisp"]
 
 [jigglypuff]
 [jigglypuff.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "brick-break", "dark-pulse", "draining-kiss", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "flash", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "magical-leaf", "natural-gift", "play-rough", "psychic", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [wigglytuff]
 [wigglytuff.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "brick-break", "dark-pulse", "draining-kiss", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "flash", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "magical-leaf", "natural-gift", "play-rough", "psychic", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [zubat]
@@ -308,14 +299,12 @@ machine = ["aerial-ace", "bug-bite", "defog", "facade", "flash", "hidden-power",
 [diglett]
 abilities = ["arena-trap", "sand-force"]
 [diglett.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "earth-power", "earthquake", "facade", "feint-attack", "hidden-power", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "swagger"]
 egg = ["ancient-power", "astonish", "beat-up", "endure", "feint-attack", "final-gambit", "headbutt", "memento", "mud-bomb", "pursuit", "reversal", "screech", "uproar"]
 
 [dugtrio]
 abilities = ["arena-trap", "sand-force"]
 [dugtrio.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "earth-power", "earthquake", "facade", "feint-attack", "hidden-power", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "swagger"]
 
 [meowth]
@@ -324,13 +313,11 @@ to_species = "persian"
 trigger = "level-up"
 min_level = 28
 [meowth.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "facade", "fake-tears", "feint-attack", "flash", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "play-rough", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt"]
 egg = ["assist", "charm", "flail", "foul-play", "hypnosis", "iron-tail", "last-resort", "odor-sleuth", "punishment", "snatch", "spite", "tail-whip"]
 
 [persian]
 [persian.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flash", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "play-rough", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt"]
 
 [psyduck]
@@ -374,7 +361,6 @@ machine = ["aerial-ace", "facade", "fire-blast", "flamethrower", "hidden-power",
 
 [poliwag]
 [poliwag.learnset]
-level_up = []
 machine = ["blizzard", "dive", "earth-power", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "psychic", "secret-power", "surf", "swagger", "waterfall"]
 egg = ["bubble-beam", "endeavor", "endure", "haze", "ice-ball", "mind-reader", "mist", "mud-shot", "refresh", "splash", "water-pulse", "water-sport"]
 
@@ -388,12 +374,10 @@ to_species = "politoed"
 trigger = "use-item"
 item = "kings-rock"
 [poliwhirl.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "rock-smash", "secret-power", "seismic-toss", "strength", "surf", "swagger", "waterfall"]
 
 [poliwrath]
 [poliwrath.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "poison-jab", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "surf", "swagger", "waterfall"]
 
 [abra]
@@ -418,18 +402,15 @@ machine = ["aura-sphere", "embargo", "facade", "fire-punch", "flash", "hidden-po
 
 [machop]
 [machop.learnset]
-level_up = []
 machine = ["brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "ice-punch", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "thunder-punch"]
 egg = ["bullet-punch", "close-combat", "counter", "fire-punch", "heavy-slam", "ice-punch", "knock-off", "power-trick", "quick-guard", "rolling-kick", "smelling-salts", "thunder-punch", "tickle"]
 
 [machoke]
 [machoke.learnset]
-level_up = []
 machine = ["brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "ice-punch", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "thunder-punch"]
 
 [machamp]
 [machamp.learnset]
-level_up = []
 machine = ["brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "ice-punch", "natural-gift", "poison-jab", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "thunder-punch"]
 
 [bellsprout]
@@ -526,7 +507,6 @@ machine = ["electroweb", "explosion", "facade", "flash", "flash-cannon", "heavy-
 
 [farfetchd]
 [farfetchd.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "natural-gift", "poison-jab", "roost", "secret-power", "solar-blade", "swagger", "tailwind"]
 egg = ["covet", "feather-dance", "final-gambit", "first-impression", "flail", "foresight", "gust", "leaf-blade", "mirror-move", "mud-slap", "night-slash", "quick-attack", "revenge", "roost", "simple-beam", "steel-wing", "trump-card"]
 
@@ -685,13 +665,11 @@ trigger = "level-up"
 min_level = 28
 condition_text = "time: night"
 [cubone.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "brick-break", "earth-power", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "smart-strike", "strength", "swagger", "thunder-punch"]
 egg = ["ancient-power", "chip-away", "detect", "double-kick", "endure", "iron-head", "perish-song", "screech", "skull-bash"]
 
 [marowak]
 [marowak.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "brick-break", "earth-power", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "smart-strike", "strength", "swagger", "thunder-punch"]
 
 [hitmonlee]
@@ -707,7 +685,6 @@ machine = ["aura-sphere", "brick-break", "earthquake", "facade", "fire-punch", "
 
 [lickitung]
 [lickitung.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "brick-break", "cut", "dragon-tail", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "me-first", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "strength", "surf", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["belch", "body-slam", "hammer-arm", "magnitude", "muddy-water", "sleep-talk", "smelling-salts", "snore", "thrash", "zen-headbutt"]
 
@@ -751,13 +728,11 @@ to_species = "blissey"
 trigger = "level-up"
 condition_text = "high friendship"
 [chansey.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "flash", "heal-pulse", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "life-dew", "natural-gift", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["aromatherapy", "counter", "endure", "gravity", "heal-bell", "helping-hand", "metronome", "mud-bomb", "natural-gift", "present", "seismic-toss"]
 
 [tangela]
 [tangela.learnset]
-level_up = []
 machine = ["cut", "facade", "flash", "hidden-power", "natural-gift", "rock-smash", "secret-power", "shock-wave", "sludge-bomb", "solar-beam", "swagger"]
 egg = ["amnesia", "confusion", "endeavor", "flail", "giga-drain", "leaf-storm", "mega-drain", "natural-gift", "nature-power", "power-swap", "rage-powder", "wake-up-slap"]
 
@@ -789,13 +764,11 @@ machine = ["blizzard", "dive", "facade", "flash-cannon", "hidden-power", "hydro-
 
 [goldeen]
 [goldeen.learnset]
-level_up = []
 machine = ["blizzard", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "poison-jab", "secret-power", "smart-strike", "surf", "swagger", "waterfall"]
 egg = ["aqua-tail", "body-slam", "haze", "hydro-pump", "mud-shot", "mud-slap", "mud-sport", "psybeam", "signal-beam", "skull-bash", "sleep-talk"]
 
 [seaking]
 [seaking.learnset]
-level_up = []
 machine = ["blizzard", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "poison-jab", "secret-power", "smart-strike", "surf", "swagger", "waterfall"]
 
 [staryu]
@@ -812,7 +785,6 @@ machine = ["avalanche", "blizzard", "dive", "facade", "flash", "flash-cannon", "
 
 [mr-mime]
 [mr-mime.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "facade", "fire-punch", "flash", "hidden-power", "ice-punch", "icy-wind", "magical-leaf", "natural-gift", "psychic", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["confuse-ray", "fake-out", "future-sight", "hypnosis", "icy-wind", "magic-room", "mimic", "power-split", "teeter-dance", "trick", "wake-up-slap"]
 
@@ -880,13 +852,9 @@ machine = ["avalanche", "blizzard", "dark-pulse", "dive", "dragon-tail", "earthq
 
 [lapras]
 [lapras.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "dive", "facade", "frost-breath", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "life-dew", "natural-gift", "psychic", "rock-smash", "secret-power", "shock-wave", "smart-strike", "solar-beam", "strength", "surf", "swagger", "thunder", "thunderbolt", "waterfall", "weather-ball"]
 egg = ["ancient-power", "avalanche", "dragon-pulse", "foresight", "freeze-dry", "future-sight", "refresh", "sleep-talk", "tickle", "whirlpool"]
 
-[ditto]
-[ditto.learnset]
-level_up = []
 
 [eevee]
 [[eevee.evolutions]]
@@ -930,23 +898,19 @@ to_species = "sylveon"
 trigger = "level-up"
 condition_text = "knows Fairy move"
 [eevee.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "hidden-power", "hyper-voice", "natural-gift", "secret-power", "shadow-ball", "swagger", "weather-ball"]
 egg = ["captivate", "charm", "covet", "detect", "endure", "fake-tears", "flail", "natural-gift", "stored-power", "synchronoise", "tickle", "wish", "yawn"]
 
 [vaporeon]
 [vaporeon.learnset]
-level_up = []
 machine = ["blizzard", "dive", "facade", "fake-tears", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "strength", "surf", "swagger", "waterfall", "weather-ball"]
 
 [jolteon]
 [jolteon.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "flash", "hidden-power", "hyper-voice", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "strength", "swagger", "thunder", "thunderbolt", "weather-ball"]
 
 [flareon]
 [flareon.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "fire-blast", "flamethrower", "hidden-power", "hyper-voice", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "strength", "swagger", "weather-ball", "will-o-wisp"]
 
 [porygon]
@@ -990,23 +954,19 @@ egg = ["assurance", "dragon-breath", "foresight", "pursuit", "roost", "steel-win
 
 [snorlax]
 [snorlax.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "smart-strike", "solar-beam", "strength", "surf", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["after-you", "belch", "charm", "counter", "double-edge", "lick", "natural-gift", "pursuit", "whirlwind"]
 
 [articuno]
 [articuno.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "defog", "dual-wingbeat", "facade", "fly", "frost-breath", "hidden-power", "hurricane", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "roost", "secret-power", "swagger", "tailwind", "weather-ball"]
 
 [zapdos]
 [zapdos.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "flash", "fly", "hidden-power", "hurricane", "natural-gift", "rock-smash", "roost", "secret-power", "shock-wave", "swagger", "tailwind", "thunder", "thunderbolt", "weather-ball"]
 
 [moltres]
 [moltres.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "fire-blast", "flamethrower", "fly", "hidden-power", "hurricane", "natural-gift", "rock-smash", "roost", "secret-power", "solar-beam", "swagger", "tailwind", "weather-ball", "will-o-wisp"]
 
 [dratini]
@@ -1027,7 +987,6 @@ machine = ["aerial-ace", "blizzard", "body-press", "breaking-swipe", "brick-brea
 
 [mewtwo]
 [mewtwo.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "avalanche", "blizzard", "brick-break", "dark-pulse", "dive", "earth-power", "earthquake", "embargo", "facade", "fire-blast", "fire-punch", "flamethrower", "flash", "focus-blast", "heal-pulse", "hidden-power", "hurricane", "ice-beam", "ice-punch", "icy-wind", "life-dew", "me-first", "natural-gift", "night-shade", "poison-jab", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt", "will-o-wisp"]
 
 [mew]
@@ -1105,13 +1064,11 @@ machine = ["blizzard", "brick-break", "cut", "facade", "fire-punch", "flamethrow
 
 [hoothoot]
 [hoothoot.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "feint-attack", "flash", "fly", "hidden-power", "hurricane", "hyper-voice", "natural-gift", "night-shade", "psychic", "psycho-shift", "roost", "secret-power", "shadow-ball", "swagger", "tailwind"]
 egg = ["defog", "feather-dance", "feint-attack", "hurricane", "mean-look", "mirror-move", "night-shade", "sky-attack", "supersonic", "whirlwind", "wing-attack"]
 
 [noctowl]
 [noctowl.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "feint-attack", "flash", "fly", "hidden-power", "hurricane", "hyper-voice", "natural-gift", "night-shade", "psychic", "psycho-shift", "roost", "secret-power", "shadow-ball", "swagger", "tailwind"]
 
 [ledyba]
@@ -1181,7 +1138,6 @@ to_species = "jigglypuff"
 trigger = "level-up"
 condition_text = "high friendship"
 [igglybuff.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "feint-attack", "fire-blast", "flamethrower", "flash", "heal-pulse", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "play-rough", "psychic", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "swagger"]
 egg = ["captivate", "covet", "fake-tears", "feint-attack", "gravity", "heal-pulse", "last-resort", "perish-song", "present", "punishment", "sleep-talk", "wish"]
 
@@ -1263,13 +1219,11 @@ machine = ["blizzard", "brick-break", "dive", "draining-kiss", "facade", "fake-t
 [sudowoodo]
 abilities = ["sturdy", "rock-head"]
 [sudowoodo.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "earth-power", "earthquake", "explosion", "facade", "fake-tears", "feint-attack", "fire-punch", "hidden-power", "ice-punch", "misty-explosion", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "strength", "swagger", "thunder-punch"]
 egg = ["endure", "headbutt", "rollout", "sand-tomb", "self-destruct"]
 
 [politoed]
 [politoed.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "rock-smash", "secret-power", "seismic-toss", "strength", "surf", "swagger", "waterfall", "weather-ball"]
 
 [hoppip]
@@ -1310,23 +1264,19 @@ egg = ["double-edge", "feint", "feint-attack", "leech-life", "pursuit", "reversa
 
 [wooper]
 [wooper.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dive", "earth-power", "earthquake", "facade", "flash", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "surf", "swagger", "waterfall"]
 egg = ["acid-spray", "after-you", "ancient-power", "body-slam", "counter", "double-kick", "eerie-impulse", "guard-swap", "mud-sport", "recover", "sleep-talk"]
 
 [quagsire]
 [quagsire.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "brick-break", "dive", "earth-power", "earthquake", "facade", "flash", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "sludge-bomb", "strength", "surf", "swagger", "waterfall"]
 
 [espeon]
 [espeon.learnset]
-level_up = []
 machine = ["cut", "draining-kiss", "facade", "fake-tears", "flash", "hidden-power", "hyper-voice", "magical-leaf", "natural-gift", "psychic", "psychic-fangs", "secret-power", "shadow-ball", "skill-swap", "swagger", "weather-ball"]
 
 [umbreon]
 [umbreon.learnset]
-level_up = []
 machine = ["cut", "dark-pulse", "facade", "fake-tears", "feint-attack", "flash", "hidden-power", "hyper-voice", "natural-gift", "psychic", "secret-power", "shadow-ball", "skill-swap", "swagger", "weather-ball"]
 
 [murkrow]
@@ -1352,7 +1302,6 @@ machine = ["hidden-power"]
 
 [wobbuffet]
 [wobbuffet.learnset]
-level_up = []
 machine = []
 
 [girafarig]
@@ -1371,7 +1320,6 @@ machine = ["body-press", "bug-bite", "earth-power", "earthquake", "explosion", "
 
 [dunsparce]
 [dunsparce.learnset]
-level_up = []
 machine = ["blizzard", "dual-wingbeat", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "hidden-power", "hyper-voice", "ice-beam", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "solar-beam", "strength", "swagger", "thunder", "thunderbolt"]
 egg = ["ancient-power", "astonish", "bide", "bite", "headbutt", "hex", "magic-coat", "secret-power", "sleep-talk", "snore", "trump-card"]
 
@@ -1420,7 +1368,6 @@ machine = ["aerial-ace", "brick-break", "bug-bite", "cut", "defog", "dual-wingbe
 
 [shuckle]
 [shuckle.learnset]
-level_up = []
 machine = ["bug-bite", "earth-power", "earthquake", "facade", "flash", "hidden-power", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "strength", "struggle-bug", "swagger"]
 egg = ["acid", "final-gambit", "helping-hand", "knock-off", "mud-slap", "rock-blast", "sand-tomb", "sweet-scent"]
 
@@ -1485,7 +1432,6 @@ machine = ["avalanche", "blizzard", "earth-power", "earthquake", "facade", "hidd
 
 [corsola]
 [corsola.learnset]
-level_up = []
 machine = ["blizzard", "earth-power", "earthquake", "explosion", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "life-dew", "misty-explosion", "natural-gift", "psychic", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "shadow-ball", "strength", "surf", "swagger"]
 egg = ["aqua-ring", "bide", "camouflage", "confuse-ray", "head-smash", "icicle-spear", "ingrain", "liquidation", "mist", "nature-power", "screech", "water-pulse"]
 
@@ -1504,19 +1450,16 @@ machine = ["blizzard", "dive", "facade", "fire-blast", "flamethrower", "flash-ca
 
 [delibird]
 [delibird.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "brick-break", "defog", "dual-wingbeat", "facade", "fly", "frost-breath", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "secret-power", "seismic-toss", "swagger", "tailwind", "weather-ball"]
 egg = ["aurora-beam", "bestow", "counter", "destiny-bond", "fake-out", "freeze-dry", "future-sight", "ice-ball", "ice-punch", "ice-shard", "icy-wind", "quick-attack", "rapid-spin", "splash"]
 
 [mantine]
 [mantine.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "body-press", "defog", "dive", "dual-wingbeat", "earthquake", "facade", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "rock-blast", "rock-tomb", "roost", "secret-power", "smart-strike", "surf", "swagger", "tailwind", "waterfall"]
 egg = ["haze", "hydro-pump", "mirror-coat", "mud-sport", "slam", "splash", "twister", "water-sport", "wide-guard"]
 
 [skarmory]
 [skarmory.learnset]
-level_up = []
 machine = ["aerial-ace", "body-press", "cut", "dark-pulse", "defog", "dual-wingbeat", "facade", "flash", "flash-cannon", "fly", "hidden-power", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "roost", "secret-power", "smart-strike", "swagger", "tailwind", "x-scissor"]
 egg = ["assurance", "brave-bird", "drill-peck", "endure", "guard-swap", "pursuit", "sky-attack", "whirlwind"]
 
@@ -1630,22 +1573,18 @@ egg = ["belch", "dizzy-punch", "double-edge", "endure", "hammer-arm", "heart-sta
 
 [blissey]
 [blissey.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "flash", "heal-pulse", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "life-dew", "natural-gift", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [raikou]
 [raikou.learnset]
-level_up = []
 machine = ["aura-sphere", "cut", "facade", "flash", "focus-blast", "hidden-power", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "strength", "swagger", "thunder", "thunderbolt", "weather-ball"]
 
 [entei]
 [entei.learnset]
-level_up = []
 machine = ["cut", "facade", "fire-blast", "flamethrower", "flash", "hidden-power", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "smart-strike", "solar-beam", "strength", "swagger", "weather-ball", "will-o-wisp"]
 
 [suicune]
 [suicune.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "cut", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "smart-strike", "surf", "swagger", "tailwind", "waterfall", "weather-ball"]
 
 [larvitar]
@@ -1667,12 +1606,10 @@ machine = ["aerial-ace", "avalanche", "blizzard", "body-press", "breaking-swipe"
 
 [lugia]
 [lugia.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "defog", "dive", "dragon-tail", "dual-wingbeat", "earth-power", "earthquake", "facade", "flash", "fly", "hidden-power", "hurricane", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "psychic", "rock-smash", "roost", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "smart-strike", "strength", "surf", "swagger", "tailwind", "thunder", "thunderbolt", "waterfall", "weather-ball"]
 
 [ho-oh]
 [ho-oh.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "flash", "fly", "hidden-power", "hyper-voice", "life-dew", "natural-gift", "psychic", "rock-smash", "roost", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "solar-beam", "strength", "swagger", "tailwind", "thunder", "thunderbolt", "weather-ball", "will-o-wisp"]
 
 [celebi]
@@ -1743,13 +1680,11 @@ machine = ["dark-pulse", "embargo", "facade", "hidden-power", "hyper-voice", "me
 
 [zigzagoon]
 [zigzagoon.learnset]
-level_up = []
 machine = ["blizzard", "cut", "facade", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "surf", "swagger", "thunder", "thunderbolt"]
 egg = ["charm", "extreme-speed", "helping-hand", "mud-slap", "pursuit", "rock-climb", "simple-beam", "sleep-talk", "tickle", "trick"]
 
 [linoone]
 [linoone.learnset]
-level_up = []
 machine = ["blizzard", "cut", "facade", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "play-rough", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "strength", "surf", "swagger", "thunder", "thunderbolt"]
 
 [wurmple]
@@ -1815,13 +1750,11 @@ machine = ["aerial-ace", "defog", "facade", "fly", "hidden-power", "hurricane", 
 
 [wingull]
 [wingull.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "roost", "secret-power", "shock-wave", "surf", "swagger", "tailwind", "waterfall"]
 egg = ["aqua-ring", "brine", "gust", "knock-off", "mist", "roost", "soak", "twister", "water-sport", "wide-guard"]
 
 [pelipper]
 [pelipper.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "roost", "secret-power", "shock-wave", "surf", "swagger", "tailwind", "waterfall", "weather-ball"]
 
 [ralts]
@@ -1893,34 +1826,28 @@ to_species = "shedinja"
 trigger = "shed"
 min_level = 20
 [nincada.learnset]
-level_up = []
 machine = ["aerial-ace", "bug-bite", "cut", "facade", "feint-attack", "flash", "hidden-power", "natural-gift", "secret-power", "shadow-ball", "solar-beam", "struggle-bug", "swagger", "x-scissor"]
 egg = ["bug-bite", "bug-buzz", "endure", "feint-attack", "final-gambit", "gust", "night-slash", "silver-wind"]
 
 [ninjask]
 [ninjask.learnset]
-level_up = []
 machine = ["aerial-ace", "bug-bite", "cut", "defog", "dual-wingbeat", "facade", "feint-attack", "flash", "hidden-power", "natural-gift", "roost", "secret-power", "shadow-ball", "solar-beam", "struggle-bug", "swagger", "x-scissor"]
 
 [shedinja]
 [shedinja.learnset]
-level_up = []
 machine = ["aerial-ace", "bug-bite", "cut", "facade", "feint-attack", "flash", "hidden-power", "natural-gift", "secret-power", "shadow-ball", "solar-beam", "struggle-bug", "swagger", "will-o-wisp", "x-scissor"]
 
 [whismur]
 [whismur.learnset]
-level_up = []
 machine = ["blizzard", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "swagger", "thunder-punch"]
 egg = ["circle-throw", "disarming-voice", "endeavor", "extrasensory", "fake-tears", "hammer-arm", "smelling-salts", "smokescreen", "snore", "take-down", "whirlwind"]
 
 [loudred]
 [loudred.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "earthquake", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "strength", "swagger", "thunder-punch"]
 
 [exploud]
 [exploud.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "earthquake", "facade", "fake-tears", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "strength", "surf", "swagger", "thunder-punch"]
 
 [makuhita]
@@ -2181,23 +2108,19 @@ egg = ["assurance", "body-slam", "final-gambit", "iron-tail", "night-slash", "pu
 
 [lunatone]
 [lunatone.learnset]
-level_up = []
 machine = ["blizzard", "earth-power", "earthquake", "embargo", "explosion", "facade", "flash", "hidden-power", "ice-beam", "icy-wind", "misty-explosion", "natural-gift", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "smart-strike", "swagger", "weather-ball"]
 
 [solrock]
 [solrock.learnset]
-level_up = []
 machine = ["earth-power", "earthquake", "embargo", "explosion", "facade", "fire-blast", "flamethrower", "flash", "hidden-power", "misty-explosion", "natural-gift", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "smart-strike", "solar-beam", "swagger", "weather-ball", "will-o-wisp"]
 
 [barboach]
 [barboach.learnset]
-level_up = []
 machine = ["blizzard", "dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "rock-tomb", "secret-power", "surf", "swagger", "waterfall"]
 egg = ["earth-power", "flail", "hydro-pump", "mud-shot", "muddy-water", "spark", "take-down", "thrash", "whirlpool"]
 
 [whiscash]
 [whiscash.learnset]
-level_up = []
 machine = ["blizzard", "dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "strength", "surf", "swagger", "waterfall", "weather-ball"]
 
 [corphish]
@@ -2292,7 +2215,6 @@ machine = ["curse", "dark-pulse", "embargo", "facade", "feint-attack", "flash", 
 
 [duskull]
 [duskull.learnset]
-level_up = []
 machine = ["blizzard", "curse", "dark-pulse", "embargo", "facade", "feint-attack", "flash", "hidden-power", "ice-beam", "icy-wind", "natural-gift", "night-shade", "psychic", "secret-power", "shadow-ball", "skill-swap", "swagger", "will-o-wisp"]
 egg = ["dark-pulse", "destiny-bond", "feint-attack", "grudge", "haze", "imprison", "memento", "ominous-wind", "pain-split", "skill-swap"]
 
@@ -2302,7 +2224,6 @@ to_species = "dusknoir"
 trigger = "use-item"
 item = "reaper-cloth"
 [dusclops.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "curse", "dark-pulse", "earthquake", "embargo", "facade", "feint-attack", "fire-punch", "flash", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "night-shade", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shadow-punch", "skill-swap", "strength", "swagger", "thunder-punch", "will-o-wisp"]
 
 [tropius]
@@ -2324,7 +2245,6 @@ egg = ["assurance", "baton-pass", "double-edge", "feint-attack", "hex", "magic-c
 
 [wynaut]
 [wynaut.learnset]
-level_up = []
 machine = []
 
 [snorunt]
@@ -2471,12 +2391,10 @@ machine = ["aerial-ace", "aura-sphere", "breaking-swipe", "cut", "defog", "dive"
 
 [kyogre]
 [kyogre.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "dive", "earthquake", "facade", "heavy-slam", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "surf", "swagger", "thunder", "thunderbolt", "waterfall"]
 
 [groudon]
 [groudon.learnset]
-level_up = []
 machine = ["aerial-ace", "body-press", "brick-break", "cut", "dragon-tail", "earth-power", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shock-wave", "smart-strike", "solar-beam", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt", "will-o-wisp"]
 
 [rayquaza]
@@ -2485,7 +2403,6 @@ to_species = "rayquaza-mega"
 trigger = "other"
 condition_text = "EVO_MOVE_MEGA_EVOLUTION: MOVE_DRAGON_ASCENT"
 [rayquaza.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "breaking-swipe", "brick-break", "defog", "dive", "dragon-tail", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "fly", "hidden-power", "hurricane", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "solar-beam", "strength", "surf", "swagger", "tailwind", "thunder", "thunderbolt", "waterfall"]
 
 [jirachi]
@@ -2703,13 +2620,11 @@ machine = ["blizzard", "brick-break", "dive", "facade", "hidden-power", "hydro-p
 
 [cherubi]
 [cherubi.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "flash", "heal-pulse", "hidden-power", "magical-leaf", "natural-gift", "secret-power", "solar-beam", "swagger", "weather-ball"]
 egg = ["aromatherapy", "defense-curl", "flower-shield", "grass-whistle", "heal-pulse", "healing-wish", "natural-gift", "nature-power", "razor-leaf", "rollout", "seed-bomb", "sweet-scent", "tickle", "weather-ball"]
 
 [cherrim]
 [cherrim.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "flash", "heal-pulse", "hidden-power", "magical-leaf", "natural-gift", "play-rough", "secret-power", "solar-beam", "solar-blade", "swagger", "weather-ball"]
 
 [shellos]
@@ -2802,24 +2717,20 @@ machine = ["cut", "dark-pulse", "defog", "explosion", "facade", "fire-blast", "f
 
 [bronzor]
 [bronzor.learnset]
-level_up = []
 machine = ["earthquake", "facade", "feint-attack", "flash", "flash-cannon", "heavy-slam", "hidden-power", "natural-gift", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "smart-strike", "solar-beam", "swagger"]
 
 [bronzong]
 [bronzong.learnset]
-level_up = []
 machine = ["body-press", "earthquake", "explosion", "facade", "feint-attack", "flash", "flash-cannon", "heavy-slam", "hidden-power", "misty-explosion", "natural-gift", "night-shade", "psychic", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "smart-strike", "solar-beam", "strength", "swagger", "weather-ball"]
 
 [bonsly]
 abilities = ["sturdy", "rock-head"]
 [bonsly.learnset]
-level_up = []
 machine = ["brick-break", "earth-power", "earthquake", "explosion", "facade", "fake-tears", "feint-attack", "hidden-power", "misty-explosion", "natural-gift", "rock-blast", "rock-tomb", "secret-power", "swagger"]
 egg = ["endure", "headbutt", "rollout", "sand-tomb", "self-destruct"]
 
 [mime-jr]
 [mime-jr.learnset]
-level_up = []
 machine = ["brick-break", "facade", "flash", "hidden-power", "icy-wind", "natural-gift", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "swagger", "thunder", "thunderbolt"]
 egg = ["charm", "confuse-ray", "fake-out", "future-sight", "healing-wish", "hypnosis", "icy-wind", "magic-room", "mimic", "power-split", "teeter-dance", "trick", "wake-up-slap"]
 
@@ -2829,7 +2740,6 @@ to_species = "chansey"
 trigger = "use-item"
 item = "oval-stone"
 [happiny.learnset]
-level_up = []
 machine = ["facade", "fire-blast", "flamethrower", "flash", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "psychic", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "swagger"]
 egg = ["aromatherapy", "counter", "endure", "gravity", "heal-bell", "helping-hand", "last-resort", "metronome", "mud-bomb", "natural-gift", "present"]
 
@@ -2869,7 +2779,6 @@ to_species = "snorlax"
 trigger = "level-up"
 condition_text = "high friendship"
 [munchlax.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "rock-smash", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "solar-beam", "strength", "surf", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["after-you", "belch", "charm", "counter", "double-edge", "lick", "natural-gift", "pursuit", "self-destruct", "whirlwind", "zen-headbutt"]
 
@@ -2890,13 +2799,11 @@ machine = ["aerial-ace", "aura-sphere", "brick-break", "dark-pulse", "earthquake
 
 [hippopotas]
 [hippopotas.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "earthquake", "facade", "hidden-power", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "strength", "swagger", "weather-ball"]
 egg = ["body-slam", "revenge", "sand-tomb", "slack-off", "sleep-talk", "whirlwind"]
 
 [hippowdon]
 [hippowdon.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "earthquake", "facade", "heavy-slam", "hidden-power", "hyper-voice", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "strength", "swagger", "weather-ball"]
 
 [skorupi]
@@ -2954,7 +2861,6 @@ machine = ["blizzard", "defog", "dive", "facade", "flash", "hidden-power", "hydr
 
 [mantyke]
 [mantyke.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "dive", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "natural-gift", "secret-power", "surf", "swagger", "tailwind", "waterfall"]
 egg = ["haze", "hydro-pump", "mirror-coat", "mud-sport", "signal-beam", "slam", "splash", "tailwind", "twister", "water-sport", "wide-guard"]
 
@@ -2989,7 +2895,6 @@ machine = ["body-press", "electroweb", "explosion", "facade", "flash", "flash-ca
 
 [lickilicky]
 [lickilicky.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "brick-break", "cut", "dragon-tail", "earthquake", "explosion", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "me-first", "misty-explosion", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "solar-beam", "strength", "surf", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [rhyperior]
@@ -3000,7 +2905,6 @@ machine = ["avalanche", "blizzard", "body-press", "breaking-swipe", "brick-break
 
 [tangrowth]
 [tangrowth.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "earthquake", "facade", "flash", "hidden-power", "natural-gift", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "sludge-bomb", "solar-beam", "solar-blade", "strength", "swagger"]
 
 [electivire]
@@ -3029,12 +2933,10 @@ machine = ["aerial-ace", "bug-bite", "defog", "dual-wingbeat", "facade", "feint-
 
 [leafeon]
 [leafeon.learnset]
-level_up = []
 machine = ["aerial-ace", "facade", "fake-tears", "flash", "hidden-power", "hyper-voice", "magical-leaf", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "solar-beam", "solar-blade", "strength", "swagger", "weather-ball", "x-scissor"]
 
 [glaceon]
 [glaceon.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "facade", "fake-tears", "frost-breath", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "secret-power", "shadow-ball", "strength", "swagger", "weather-ball"]
 
 [gliscor]
@@ -3069,7 +2971,6 @@ machine = ["earth-power", "earthquake", "explosion", "facade", "fire-punch", "fl
 
 [dusknoir]
 [dusknoir.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "curse", "dark-pulse", "earthquake", "embargo", "facade", "feint-attack", "fire-punch", "flash", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "night-shade", "psychic", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shadow-punch", "skill-swap", "strength", "swagger", "thunder-punch", "will-o-wisp"]
 
 [froslass]
@@ -3080,47 +2981,38 @@ machine = ["avalanche", "blizzard", "draining-kiss", "embargo", "facade", "fake-
 
 [rotom]
 [rotom.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [uxie]
 [uxie.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fire-punch", "flash", "hidden-power", "ice-punch", "natural-gift", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [mesprit]
 [mesprit.learnset]
-level_up = []
 machine = ["blizzard", "draining-kiss", "facade", "fire-punch", "flash", "flatter", "hidden-power", "ice-beam", "ice-punch", "natural-gift", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [azelf]
 [azelf.learnset]
-level_up = []
 machine = ["draining-kiss", "explosion", "facade", "fire-blast", "fire-punch", "flamethrower", "flash", "hidden-power", "ice-punch", "misty-explosion", "natural-gift", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [dialga]
 [dialga.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "blizzard", "body-press", "breaking-swipe", "brick-break", "cut", "dragon-tail", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "flash", "flash-cannon", "focus-blast", "heavy-slam", "hidden-power", "hyper-voice", "ice-beam", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "swagger", "thunder", "thunderbolt"]
 
 [palkia]
 [palkia.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "avalanche", "blizzard", "body-press", "breaking-swipe", "brick-break", "cut", "dive", "dragon-tail", "dual-wingbeat", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "focus-blast", "heavy-slam", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "strength", "surf", "swagger", "thunder", "thunderbolt", "waterfall"]
 
 [heatran]
 [heatran.learnset]
-level_up = []
 machine = ["body-press", "bug-bite", "dark-pulse", "earth-power", "earthquake", "explosion", "facade", "fire-blast", "flamethrower", "flash-cannon", "heavy-slam", "hidden-power", "misty-explosion", "natural-gift", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "strength", "swagger", "will-o-wisp"]
 
 [regigigas]
 [regigigas.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "body-press", "brick-break", "earth-power", "earthquake", "facade", "fire-punch", "heavy-slam", "hidden-power", "ice-punch", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [giratina-altered]
 [giratina-altered.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "breaking-swipe", "cut", "dark-pulse", "defog", "dragon-tail", "dual-wingbeat", "earth-power", "earthquake", "facade", "fly", "focus-blast", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "psychic", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "strength", "swagger", "tailwind", "thunder", "thunderbolt", "will-o-wisp"]
 
 [cresselia]
@@ -3240,13 +3132,11 @@ machine = ["aerial-ace", "facade", "hidden-power", "hyper-voice", "play-rough", 
 
 [purrloin]
 [purrloin.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "hidden-power", "hyper-voice", "play-rough", "secret-power", "shadow-ball", "swagger"]
 egg = ["charm", "copycat", "covet", "fake-tears", "feint-attack", "foul-play", "pay-day", "yawn"]
 
 [liepard]
 [liepard.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "hidden-power", "hyper-voice", "play-rough", "rock-smash", "secret-power", "shadow-ball", "swagger"]
 
 [pansage]
@@ -3291,18 +3181,15 @@ machine = ["facade", "flash", "hidden-power", "psychic", "rock-tomb", "secret-po
 
 [pidove]
 [pidove.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "roost", "secret-power", "swagger", "tailwind"]
 egg = ["bestow", "hypnosis", "lucky-chant", "morning-sun", "night-slash", "steel-wing", "uproar", "wish"]
 
 [tranquill]
 [tranquill.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "roost", "secret-power", "swagger", "tailwind"]
 
 [unfezant]
 [unfezant.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "roost", "secret-power", "swagger", "tailwind"]
 
 [blitzle]
@@ -3343,13 +3230,11 @@ to_species = "swoobat"
 trigger = "level-up"
 condition_text = "high friendship"
 [woobat.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "embargo", "facade", "fake-tears", "flash", "flatter", "fly", "hidden-power", "psychic", "psycho-shift", "roost", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "tailwind"]
 egg = ["captivate", "charm", "fake-tears", "flatter", "helping-hand", "knock-off", "psycho-shift", "roost", "stored-power", "supersonic", "synchronoise", "venom-drench"]
 
 [swoobat]
 [swoobat.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "dual-wingbeat", "embargo", "facade", "fake-tears", "flash", "flatter", "fly", "hidden-power", "psychic", "psychic-fangs", "psycho-shift", "roost", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "tailwind"]
 
 [drilbur]
@@ -3466,13 +3351,11 @@ machine = ["bug-bite", "cut", "earthquake", "facade", "hidden-power", "poison-ja
 
 [cottonee]
 [cottonee.learnset]
-level_up = []
 machine = ["defog", "facade", "fake-tears", "flash", "hidden-power", "natural-gift", "secret-power", "solar-beam", "swagger", "tailwind"]
 egg = ["beat-up", "captivate", "fake-tears", "grass-whistle", "memento", "natural-gift", "switcheroo", "tickle", "worry-seed"]
 
 [whimsicott]
 [whimsicott.learnset]
-level_up = []
 machine = ["defog", "facade", "fake-tears", "flash", "hidden-power", "hurricane", "natural-gift", "play-rough", "psychic", "secret-power", "shadow-ball", "solar-beam", "swagger", "tailwind"]
 
 [petilil]
@@ -3539,13 +3422,11 @@ to_species = "darmanitan-standard"
 trigger = "level-up"
 min_level = 35
 [darumaka.learnset]
-level_up = []
 machine = ["brick-break", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "rock-smash", "rock-tomb", "secret-power", "solar-beam", "strength", "swagger", "will-o-wisp"]
 egg = ["endure", "extrasensory", "flame-wheel", "focus-energy", "focus-punch", "hammer-arm", "sleep-talk", "snatch", "take-down", "yawn"]
 
 [darmanitan-standard]
 [darmanitan-standard.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "psychic", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "strength", "swagger", "will-o-wisp"]
 
 [maractus]
@@ -3568,13 +3449,11 @@ machine = ["aerial-ace", "body-press", "bug-bite", "cut", "earthquake", "facade"
 
 [scraggy]
 [scraggy.learnset]
-level_up = []
 machine = ["brick-break", "dark-pulse", "dragon-tail", "facade", "fake-tears", "feint-attack", "fire-punch", "hidden-power", "ice-punch", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "smart-strike", "strength", "swagger", "thunder-punch"]
 egg = ["acid-spray", "counter", "detect", "drain-punch", "fake-out", "feint-attack", "fire-punch", "ice-punch", "quick-guard", "thunder-punch", "zen-headbutt"]
 
 [scrafty]
 [scrafty.learnset]
-level_up = []
 machine = ["brick-break", "dark-pulse", "dragon-tail", "facade", "fake-tears", "feint-attack", "fire-punch", "hidden-power", "ice-punch", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "smart-strike", "strength", "swagger", "thunder-punch"]
 
 [sigilyph]
@@ -3590,13 +3469,11 @@ to_species = "cofagrigus"
 trigger = "level-up"
 min_level = 34
 [yamask.learnset]
-level_up = []
 machine = ["dark-pulse", "embargo", "facade", "fake-tears", "flash", "hidden-power", "night-shade", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "will-o-wisp"]
 egg = ["ally-switch", "crafty-shield", "disable", "endure", "fake-tears", "heal-block", "imprison", "memento", "nightmare"]
 
 [cofagrigus]
 [cofagrigus.learnset]
-level_up = []
 machine = ["body-press", "curse", "dark-pulse", "embargo", "facade", "fake-tears", "flash", "hidden-power", "night-shade", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "will-o-wisp"]
 
 [tirtouga]
@@ -3625,13 +3502,11 @@ machine = ["aerial-ace", "cut", "defog", "dragon-tail", "dual-wingbeat", "earth-
 
 [trubbish]
 [trubbish.learnset]
-level_up = []
 machine = ["dark-pulse", "explosion", "facade", "hidden-power", "misty-explosion", "rock-blast", "secret-power", "sludge-bomb", "swagger"]
 egg = ["haze", "mud-sport", "rock-blast", "rollout", "sand-attack", "self-destruct"]
 
 [garbodor]
 [garbodor.learnset]
-level_up = []
 machine = ["body-press", "dark-pulse", "explosion", "facade", "hidden-power", "misty-explosion", "psychic", "rock-blast", "secret-power", "sludge-bomb", "solar-beam", "swagger", "thunderbolt"]
 
 [zorua]
@@ -3647,29 +3522,24 @@ machine = ["aerial-ace", "brick-break", "cut", "dark-pulse", "embargo", "facade"
 
 [minccino]
 [minccino.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "hidden-power", "hyper-voice", "play-rough", "secret-power", "shock-wave", "swagger", "thunderbolt"]
 egg = ["aqua-tail", "endure", "fake-tears", "flail", "iron-tail", "knock-off", "mud-slap", "sleep-talk", "tail-whip"]
 
 [cinccino]
 [cinccino.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "hidden-power", "hyper-voice", "play-rough", "rock-blast", "secret-power", "shock-wave", "swagger", "thunder", "thunderbolt"]
 
 [gothita]
 [gothita.learnset]
-level_up = []
 machine = ["dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flash", "flatter", "heal-pulse", "hidden-power", "psychic", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 egg = ["captivate", "dark-pulse", "heal-pulse", "mean-look", "miracle-eye", "mirror-coat", "uproar"]
 
 [gothorita]
 [gothorita.learnset]
-level_up = []
 machine = ["dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flash", "flatter", "heal-pulse", "hidden-power", "psychic", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 
 [gothitelle]
 [gothitelle.learnset]
-level_up = []
 machine = ["brick-break", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flash", "flatter", "heal-pulse", "hidden-power", "psychic", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 
 [solosis]
@@ -3699,18 +3569,15 @@ machine = ["aerial-ace", "defog", "dive", "facade", "fly", "hidden-power", "hurr
 
 [vanillite]
 [vanillite.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "explosion", "facade", "flash-cannon", "frost-breath", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "misty-explosion", "natural-gift", "secret-power", "swagger"]
 egg = ["ice-shard", "imprison", "magnet-rise", "natural-gift", "powder-snow", "water-pulse"]
 
 [vanillish]
 [vanillish.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "explosion", "facade", "flash-cannon", "frost-breath", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "misty-explosion", "natural-gift", "secret-power", "swagger"]
 
 [vanilluxe]
 [vanilluxe.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "explosion", "facade", "flash-cannon", "frost-breath", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "misty-explosion", "natural-gift", "secret-power", "swagger", "weather-ball"]
 
 [deerling]
@@ -3732,7 +3599,6 @@ machine = ["cut", "facade", "fake-tears", "feint-attack", "flash", "hidden-power
 
 [emolga]
 [emolga.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "defog", "dual-wingbeat", "electroweb", "facade", "flash", "hidden-power", "roost", "secret-power", "shock-wave", "solar-beam", "swagger", "tailwind", "thunder", "thunderbolt"]
 egg = ["air-slash", "astonish", "charm", "covet", "ion-deluge", "iron-tail", "roost", "shock-wave", "speed-swap", "tickle"]
 
@@ -3816,17 +3682,14 @@ machine = ["aerial-ace", "body-press", "cut", "explosion", "facade", "flash", "f
 
 [klink]
 [klink.learnset]
-level_up = []
 machine = ["facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shock-wave", "swagger", "thunderbolt"]
 
 [klang]
 [klang.learnset]
-level_up = []
 machine = ["facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shock-wave", "swagger", "thunderbolt"]
 
 [klinklang]
 [klinklang.learnset]
-level_up = []
 machine = ["facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shock-wave", "swagger", "thunder", "thunderbolt"]
 
 [tynamo]
@@ -3849,13 +3712,11 @@ machine = ["body-press", "brick-break", "cut", "dragon-tail", "facade", "fire-pu
 
 [elgyem]
 [elgyem.learnset]
-level_up = []
 machine = ["dark-pulse", "embargo", "facade", "flash", "hidden-power", "psychic", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 egg = ["ally-switch", "astonish", "disable", "guard-swap", "power-swap", "skill-swap", "teleport"]
 
 [beheeyem]
 [beheeyem.learnset]
-level_up = []
 machine = ["dark-pulse", "embargo", "facade", "flash", "flash-cannon", "hidden-power", "psychic", "rock-tomb", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 
 [litwick]
@@ -3879,29 +3740,24 @@ machine = ["curse", "dark-pulse", "embargo", "facade", "fire-blast", "flamethrow
 
 [axew]
 [axew.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "cut", "dragon-tail", "facade", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "surf", "swagger", "x-scissor"]
 egg = ["counter", "dragon-pulse", "endeavor", "endure", "focus-energy", "iron-tail", "night-slash", "razor-wind", "reversal"]
 
 [fraxure]
 [fraxure.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "cut", "dragon-tail", "facade", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "surf", "swagger", "x-scissor"]
 
 [haxorus]
 [haxorus.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "cut", "dragon-tail", "earthquake", "facade", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "strength", "surf", "swagger", "x-scissor"]
 
 [cubchoo]
 [cubchoo.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "body-press", "cut", "facade", "frost-breath", "heavy-slam", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "play-rough", "rock-smash", "rock-tomb", "secret-power", "strength", "surf", "swagger", "x-scissor"]
 egg = ["assurance", "avalanche", "encore", "focus-punch", "ice-punch", "night-slash", "play-rough", "sleep-talk", "yawn"]
 
 [beartic]
 [beartic.learnset]
-level_up = []
 machine = ["aerial-ace", "avalanche", "blizzard", "body-press", "brick-break", "cut", "dive", "earthquake", "facade", "frost-breath", "heavy-slam", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "play-rough", "rock-smash", "rock-tomb", "secret-power", "strength", "surf", "swagger", "x-scissor"]
 
 [cryogonal]
@@ -3954,55 +3810,45 @@ egg = ["crush-claw", "feint-attack", "fire-fang", "glare", "iron-tail", "metal-c
 
 [golett]
 [golett.learnset]
-level_up = []
 machine = ["brick-break", "curse", "earth-power", "earthquake", "facade", "fire-punch", "flash", "heavy-slam", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "night-shade", "psychic", "rock-smash", "rock-tomb", "secret-power", "shadow-ball", "shadow-punch", "shock-wave", "strength", "swagger", "thunder-punch"]
 
 [golurk]
 [golurk.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "curse", "earth-power", "earthquake", "facade", "fire-punch", "flash", "flash-cannon", "fly", "heavy-slam", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "night-shade", "psychic", "rock-smash", "rock-tomb", "secret-power", "shadow-ball", "shadow-punch", "shock-wave", "solar-beam", "strength", "swagger", "thunder-punch", "thunderbolt"]
 
 [pawniard]
 [pawniard.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "dark-pulse", "embargo", "facade", "feint-attack", "flash-cannon", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "swagger", "x-scissor"]
 egg = ["headbutt", "mean-look", "psycho-cut", "pursuit", "quick-guard", "revenge", "sucker-punch"]
 
 [bisharp]
 [bisharp.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "dark-pulse", "embargo", "facade", "feint-attack", "flash-cannon", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "swagger", "x-scissor"]
 
 [bouffalant]
 [bouffalant.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "earthquake", "facade", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "strength", "surf", "swagger"]
 egg = ["belch", "headbutt", "iron-head", "mud-shot", "mud-slap", "rock-climb", "skull-bash", "stomp"]
 
 [rufflet]
 [rufflet.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "rock-smash", "rock-tomb", "roost", "secret-power", "strength", "swagger", "tailwind"]
 
 [braviary]
 [braviary.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "rock-smash", "rock-tomb", "roost", "secret-power", "smart-strike", "strength", "swagger", "tailwind"]
 
 [vullaby]
 [vullaby.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "defog", "dual-wingbeat", "embargo", "facade", "fake-tears", "feint-attack", "flatter", "fly", "hidden-power", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "swagger", "tailwind"]
 egg = ["fake-tears", "foul-play", "knock-off", "mean-look", "roost", "scary-face", "steel-wing"]
 
 [mandibuzz]
 [mandibuzz.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "defog", "dual-wingbeat", "embargo", "facade", "fake-tears", "feint-attack", "flatter", "fly", "hidden-power", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "swagger", "tailwind"]
 
 [heatmor]
 [heatmor.learnset]
-level_up = []
 machine = ["aerial-ace", "bug-bite", "cut", "facade", "feint-attack", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "rock-smash", "rock-tomb", "secret-power", "solar-beam", "swagger", "thunder-punch", "will-o-wisp"]
 egg = ["belch", "body-slam", "feint-attack", "heat-wave", "night-slash", "pursuit", "sleep-talk", "sucker-punch", "tickle", "wrap"]
 
@@ -4043,17 +3889,14 @@ machine = ["aerial-ace", "bug-bite", "defog", "dual-wingbeat", "facade", "fire-b
 
 [cobalion]
 [cobalion.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash-cannon", "hidden-power", "poison-jab", "rock-smash", "secret-power", "smart-strike", "strength", "swagger", "x-scissor"]
 
 [terrakion]
 [terrakion.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "earth-power", "earthquake", "facade", "hidden-power", "poison-jab", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "strength", "swagger", "x-scissor"]
 
 [virizion]
 [virizion.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash", "hidden-power", "magical-leaf", "rock-smash", "secret-power", "smart-strike", "solar-beam", "solar-blade", "strength", "swagger", "x-scissor"]
 
 [tornadus-incarnate]
@@ -4068,12 +3911,10 @@ machine = ["brick-break", "dark-pulse", "defog", "electroweb", "embargo", "facad
 
 [reshiram]
 [reshiram.learnset]
-level_up = []
 machine = ["body-press", "breaking-swipe", "cut", "defog", "dragon-tail", "dual-wingbeat", "earth-power", "facade", "fire-blast", "flamethrower", "fly", "hidden-power", "hyper-voice", "psychic", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "solar-beam", "strength", "swagger", "tailwind", "weather-ball", "will-o-wisp"]
 
 [zekrom]
 [zekrom.learnset]
-level_up = []
 machine = ["body-press", "breaking-swipe", "cut", "defog", "dragon-tail", "dual-wingbeat", "earth-power", "facade", "flash", "flash-cannon", "fly", "hidden-power", "hyper-voice", "psychic", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "shock-wave", "strength", "swagger", "tailwind", "thunder", "thunder-punch", "thunderbolt", "weather-ball"]
 
 [landorus-incarnate]
@@ -4083,12 +3924,10 @@ machine = ["brick-break", "defog", "earth-power", "earthquake", "explosion", "fa
 
 [kyurem]
 [kyurem.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "breaking-swipe", "cut", "dragon-tail", "dual-wingbeat", "earth-power", "facade", "flash-cannon", "fly", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "psychic", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "smart-strike", "strength", "swagger", "weather-ball"]
 
 [keldeo-ordinary]
 [keldeo-ordinary.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "brick-break", "cut", "facade", "focus-blast", "hidden-power", "hydro-pump", "icy-wind", "poison-jab", "rock-smash", "secret-power", "smart-strike", "strength", "surf", "swagger", "x-scissor"]
 
 [meloetta-aria]
@@ -4097,7 +3936,6 @@ machine = ["brick-break", "embargo", "facade", "fake-tears", "fire-punch", "flas
 
 [genesect]
 [genesect.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "bug-bite", "dark-pulse", "electroweb", "explosion", "facade", "flamethrower", "flash", "flash-cannon", "fly", "hidden-power", "ice-beam", "misty-explosion", "psychic", "secret-power", "shock-wave", "smart-strike", "solar-beam", "struggle-bug", "swagger", "thunder", "thunderbolt", "x-scissor"]
 
 [chespin]
@@ -4269,29 +4107,24 @@ trigger = "level-up"
 min_level = 25
 condition_text = "gender: female"
 [espurr.learnset]
-level_up = []
 machine = ["cut", "dark-pulse", "facade", "fake-tears", "flash", "hidden-power", "play-rough", "psychic", "secret-power", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 egg = ["assist", "barrier", "trick", "yawn"]
 
 [meowstic-male]
 [meowstic-male.learnset]
-level_up = []
 machine = ["cut", "dark-pulse", "facade", "fake-tears", "flash", "hidden-power", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 
 [honedge]
 [honedge.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shock-wave", "smart-strike", "solar-blade", "swagger"]
 egg = ["destiny-bond", "metal-sound", "shadow-sneak", "wide-guard"]
 
 [doublade]
 [doublade.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shock-wave", "smart-strike", "solar-blade", "swagger"]
 
 [aegislash-shield]
 [aegislash-shield.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "solar-blade", "swagger"]
 
 [spritzee]
@@ -4300,13 +4133,11 @@ to_species = "aromatisse"
 trigger = "use-item"
 item = "sachet"
 [spritzee.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "flash", "flash-cannon", "hidden-power", "psychic", "secret-power", "skill-swap", "swagger", "thunderbolt"]
 egg = ["captivate", "disable", "refresh", "wish"]
 
 [aromatisse]
 [aromatisse.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "flash", "flash-cannon", "heal-pulse", "hidden-power", "psychic", "secret-power", "skill-swap", "swagger", "thunder", "thunderbolt"]
 
 [swirlix]
@@ -4315,12 +4146,10 @@ to_species = "slurpuff"
 trigger = "use-item"
 item = "whipped-dream"
 [swirlix.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "flamethrower", "flash", "hidden-power", "play-rough", "psychic", "secret-power", "surf", "swagger", "thunderbolt"]
 
 [slurpuff]
 [slurpuff.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "flamethrower", "flash", "hidden-power", "play-rough", "psychic", "secret-power", "surf", "swagger", "thunder", "thunderbolt"]
 
 [inkay]
@@ -4329,24 +4158,20 @@ to_species = "malamar"
 trigger = "level-up"
 min_level = 30
 [inkay.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "embargo", "facade", "fake-tears", "flamethrower", "flash", "flatter", "hidden-power", "psychic", "secret-power", "swagger", "thunderbolt"]
 egg = ["camouflage", "destiny-bond", "flatter", "guard-swap", "power-split", "simple-beam"]
 
 [malamar]
 [malamar.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "embargo", "facade", "fake-tears", "flamethrower", "flash", "flatter", "hidden-power", "psychic", "secret-power", "swagger", "thunderbolt"]
 
 [binacle]
 [binacle.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "brick-break", "cut", "earthquake", "embargo", "facade", "hidden-power", "ice-beam", "icy-wind", "poison-jab", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "strength", "surf", "swagger", "x-scissor"]
 egg = ["helping-hand", "switcheroo", "tickle", "water-sport"]
 
 [barbaracle]
 [barbaracle.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "brick-break", "cut", "dive", "earth-power", "earthquake", "embargo", "facade", "hidden-power", "ice-beam", "icy-wind", "poison-jab", "rock-blast", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "strength", "surf", "swagger", "x-scissor"]
 
 [skrelp]
@@ -4383,13 +4208,11 @@ machine = ["aura-sphere", "blizzard", "cut", "dark-pulse", "dive", "facade", "fl
 
 [helioptile]
 [helioptile.learnset]
-level_up = []
 machine = ["cut", "dark-pulse", "dragon-tail", "electroweb", "facade", "flash", "hidden-power", "rock-tomb", "secret-power", "shock-wave", "surf", "swagger", "thunder", "thunderbolt"]
 egg = ["camouflage", "glare"]
 
 [heliolisk]
 [heliolisk.learnset]
-level_up = []
 machine = ["breaking-swipe", "cut", "dark-pulse", "dragon-tail", "electroweb", "facade", "fire-punch", "flash", "hidden-power", "hyper-voice", "rock-tomb", "secret-power", "shock-wave", "solar-beam", "surf", "swagger", "thunder", "thunder-punch", "thunderbolt", "weather-ball"]
 
 [tyrunt]
@@ -4424,7 +4247,6 @@ machine = ["avalanche", "blizzard", "dark-pulse", "dragon-tail", "earth-power", 
 
 [sylveon]
 [sylveon.learnset]
-level_up = []
 machine = ["cut", "draining-kiss", "facade", "fake-tears", "flash", "hidden-power", "hyper-voice", "magical-leaf", "natural-gift", "play-rough", "psychic", "secret-power", "shadow-ball", "skill-swap", "swagger", "weather-ball"]
 
 [hawlucha]
@@ -4435,13 +4257,11 @@ egg = ["ally-switch", "entrainment", "feint", "me-first", "mud-sport", "quick-gu
 
 [dedenne]
 [dedenne.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "draining-kiss", "electroweb", "facade", "flash", "hidden-power", "natural-gift", "play-rough", "secret-power", "shock-wave", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 egg = ["covet", "eerie-impulse", "helping-hand", "natural-gift", "tearful-look"]
 
 [carbink]
 [carbink.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "explosion", "facade", "flash", "flash-cannon", "heavy-slam", "hidden-power", "misty-explosion", "psychic", "rock-blast", "rock-tomb", "secret-power", "skill-swap", "smart-strike", "swagger"]
 
 [goomy]
@@ -4473,7 +4293,6 @@ machine = ["blizzard", "body-press", "breaking-swipe", "dragon-tail", "earthquak
 
 [klefki]
 [klefki.learnset]
-level_up = []
 machine = ["cut", "defog", "draining-kiss", "facade", "flash-cannon", "hidden-power", "play-rough", "psychic", "secret-power", "swagger"]
 egg = ["lock-on", "switcheroo", "thief"]
 
@@ -4543,22 +4362,18 @@ machine = ["aerial-ace", "brick-break", "cut", "dark-pulse", "defog", "dragon-ta
 
 [xerneas]
 [xerneas.learnset]
-level_up = []
 machine = ["cut", "defog", "draining-kiss", "facade", "flash", "flash-cannon", "heal-pulse", "hidden-power", "hyper-voice", "play-rough", "psychic", "secret-power", "smart-strike", "swagger", "thunder", "thunderbolt"]
 
 [yveltal]
 [yveltal.learnset]
-level_up = []
 machine = ["aerial-ace", "cut", "dark-pulse", "defog", "dual-wingbeat", "embargo", "facade", "fly", "hidden-power", "hurricane", "hyper-voice", "psychic", "roost", "secret-power", "shadow-ball", "swagger", "tailwind"]
 
 [zygarde-50]
 [zygarde-50.learnset]
-level_up = []
 machine = ["breaking-swipe", "brick-break", "dragon-tail", "earth-power", "earthquake", "facade", "hidden-power", "hyper-voice", "rock-smash", "secret-power", "shock-wave", "strength", "swagger"]
 
 [diancie]
 [diancie.learnset]
-level_up = []
 machine = ["body-press", "draining-kiss", "earth-power", "explosion", "facade", "fake-tears", "flash", "flash-cannon", "hidden-power", "misty-explosion", "play-rough", "psychic", "rock-tomb", "secret-power", "skill-swap", "swagger"]
 
 [hoopa]
@@ -4567,7 +4382,6 @@ machine = ["brick-break", "dark-pulse", "embargo", "facade", "fire-punch", "flas
 
 [volcanion]
 [volcanion.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "cut", "defog", "earth-power", "earthquake", "explosion", "facade", "fire-blast", "flamethrower", "flash-cannon", "heavy-slam", "hidden-power", "hydro-pump", "misty-explosion", "rock-smash", "rock-tomb", "secret-power", "sludge-bomb", "solar-beam", "strength", "swagger", "weather-ball", "will-o-wisp"]
 
 [rowlet]
@@ -4650,7 +4464,6 @@ machine = ["earthquake", "facade", "fire-punch", "hidden-power", "ice-punch", "p
 
 [grubbin]
 [grubbin.learnset]
-level_up = []
 machine = ["bug-bite", "electroweb", "facade", "hidden-power", "poison-jab", "secret-power", "shock-wave", "swagger", "thunderbolt", "x-scissor"]
 egg = ["electroweb", "endure", "mud-shot"]
 
@@ -4664,12 +4477,10 @@ to_species = "vikavolt"
 trigger = "use-item"
 item = "thunder-stone"
 [charjabug.learnset]
-level_up = []
 machine = ["bug-bite", "electroweb", "facade", "hidden-power", "poison-jab", "secret-power", "shock-wave", "swagger", "thunderbolt", "x-scissor"]
 
 [vikavolt]
 [vikavolt.learnset]
-level_up = []
 machine = ["bug-bite", "dual-wingbeat", "electroweb", "facade", "flash-cannon", "fly", "hidden-power", "poison-jab", "roost", "secret-power", "shock-wave", "solar-beam", "swagger", "thunder", "thunderbolt", "x-scissor"]
 
 [crabrawler]
@@ -4729,19 +4540,16 @@ machine = ["brick-break", "earth-power", "facade", "hidden-power", "hyper-voice"
 
 [wishiwashi-solo]
 [wishiwashi-solo.learnset]
-level_up = []
 machine = ["dive", "earthquake", "facade", "feint-attack", "hidden-power", "hydro-pump", "ice-beam", "secret-power", "surf", "swagger", "waterfall"]
 egg = ["mist", "muddy-water", "water-pulse", "water-sport", "whirlpool"]
 
 [mareanie]
 [mareanie.learnset]
-level_up = []
 machine = ["blizzard", "facade", "frost-breath", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "poison-jab", "secret-power", "sludge-bomb", "surf", "swagger"]
 egg = ["haze"]
 
 [toxapex]
 [toxapex.learnset]
-level_up = []
 machine = ["blizzard", "facade", "frost-breath", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "poison-jab", "secret-power", "sludge-bomb", "surf", "swagger"]
 
 [mudbray]
@@ -4772,13 +4580,11 @@ machine = ["blizzard", "bug-bite", "dive", "facade", "frost-breath", "hidden-pow
 
 [fomantis]
 [fomantis.learnset]
-level_up = []
 machine = ["bug-bite", "defog", "facade", "hidden-power", "magical-leaf", "poison-jab", "secret-power", "solar-beam", "swagger", "weather-ball", "x-scissor"]
 egg = ["aromatherapy", "defog", "giga-drain", "leaf-storm", "weather-ball"]
 
 [lurantis]
 [lurantis.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "bug-bite", "defog", "facade", "hidden-power", "magical-leaf", "poison-jab", "secret-power", "solar-beam", "solar-blade", "swagger", "weather-ball", "x-scissor"]
 
 [morelull]
@@ -4854,19 +4660,16 @@ machine = ["draining-kiss", "facade", "hidden-power", "magical-leaf", "play-roug
 [comfey]
 abilities = ["triage", "natural-cure"]
 [comfey.learnset]
-level_up = []
 machine = ["defog", "draining-kiss", "facade", "hidden-power", "magical-leaf", "natural-gift", "play-rough", "secret-power", "solar-beam", "swagger", "tailwind"]
 egg = ["after-you", "endure", "lucky-chant"]
 
 [oranguru]
 [oranguru.learnset]
-level_up = []
 machine = ["brick-break", "earthquake", "embargo", "facade", "feint-attack", "hidden-power", "hyper-voice", "psychic", "secret-power", "shadow-ball", "skill-swap", "swagger", "thunder", "thunderbolt"]
 egg = ["extrasensory", "wonder-room"]
 
 [passimian]
 [passimian.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "earthquake", "electroweb", "facade", "hidden-power", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "shock-wave", "smart-strike", "swagger"]
 egg = ["feint", "iron-head", "quick-attack", "quick-guard", "seismic-toss", "vital-throw"]
 
@@ -4883,18 +4686,15 @@ machine = ["aerial-ace", "blizzard", "brick-break", "bug-bite", "dark-pulse", "d
 
 [sandygast]
 [sandygast.learnset]
-level_up = []
 machine = ["curse", "earth-power", "earthquake", "facade", "flash-cannon", "hidden-power", "night-shade", "psychic", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "sludge-bomb", "swagger"]
 egg = ["ancient-power", "curse", "destiny-bond"]
 
 [palossand]
 [palossand.learnset]
-level_up = []
 machine = ["curse", "earth-power", "earthquake", "embargo", "facade", "flash-cannon", "hidden-power", "night-shade", "psychic", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "sludge-bomb", "swagger"]
 
 [pyukumuku]
 [pyukumuku.learnset]
-level_up = []
 machine = ["swagger"]
 egg = ["bestow", "endure", "spite", "tickle", "venom-drench"]
 
@@ -4904,12 +4704,10 @@ to_species = "silvally"
 trigger = "level-up"
 condition_text = "high friendship"
 [type-null.learnset]
-level_up = []
 machine = ["aerial-ace", "facade", "hidden-power", "icy-wind", "secret-power", "smart-strike", "swagger", "x-scissor"]
 
 [silvally]
 [silvally.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "explosion", "facade", "flamethrower", "flash-cannon", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "misty-explosion", "psychic-fangs", "secret-power", "shadow-ball", "smart-strike", "surf", "swagger", "tailwind", "thunderbolt", "x-scissor"]
 
 [minior-red-meteor]
@@ -4936,7 +4734,6 @@ egg = ["disarming-voice", "encore", "fake-out", "flail", "present", "reversal", 
 
 [mimikyu-disguised]
 [mimikyu-disguised.learnset]
-level_up = []
 machine = ["curse", "dark-pulse", "draining-kiss", "embargo", "facade", "feint-attack", "hidden-power", "night-shade", "play-rough", "psychic", "secret-power", "shadow-ball", "swagger", "thunder", "thunderbolt", "will-o-wisp", "x-scissor"]
 egg = ["curse", "destiny-bond", "grudge", "nightmare"]
 
@@ -4949,7 +4746,6 @@ egg = ["ice-fang", "poison-fang", "rage", "water-pulse"]
 
 [drampa]
 [drampa.learnset]
-level_up = []
 machine = ["blizzard", "breaking-swipe", "defog", "dragon-tail", "earthquake", "facade", "fire-blast", "flamethrower", "fly", "hidden-power", "hurricane", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "natural-gift", "play-rough", "roost", "secret-power", "shadow-ball", "shock-wave", "solar-beam", "surf", "tailwind", "thunder", "thunderbolt"]
 egg = ["dragon-rush", "hurricane", "mist", "play-rough", "razor-wind"]
 
@@ -4979,27 +4775,20 @@ machine = ["aerial-ace", "aura-sphere", "body-press", "breaking-swipe", "brick-b
 
 [tapu-koko]
 [tapu-koko.learnset]
-level_up = []
 machine = ["aerial-ace", "defog", "electroweb", "facade", "fly", "hidden-power", "hyper-voice", "roost", "secret-power", "shock-wave", "smart-strike", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [tapu-lele]
 [tapu-lele.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "flatter", "hidden-power", "play-rough", "psychic", "secret-power", "shadow-ball", "skill-swap", "swagger", "thunder", "thunderbolt"]
 
 [tapu-bulu]
 [tapu-bulu.learnset]
-level_up = []
 machine = ["brick-break", "facade", "hidden-power", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "swagger"]
 
 [tapu-fini]
 [tapu-fini.learnset]
-level_up = []
 machine = ["blizzard", "defog", "dive", "draining-kiss", "facade", "heal-pulse", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "play-rough", "secret-power", "shadow-ball", "smart-strike", "surf", "swagger", "waterfall"]
 
-[cosmog]
-[cosmog.learnset]
-level_up = []
 
 [cosmoem]
 [[cosmoem.evolutions]]
@@ -5013,102 +4802,82 @@ trigger = "level-up"
 min_level = 53
 condition_text = "time: night"
 [cosmoem.learnset]
-level_up = []
 machine = []
 
 [solgaleo]
 [solgaleo.learnset]
-level_up = []
 machine = ["earthquake", "facade", "fire-blast", "flamethrower", "flash-cannon", "heavy-slam", "hidden-power", "hyper-voice", "psychic", "psychic-fangs", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "solar-beam", "swagger", "thunder", "thunderbolt"]
 
 [lunala]
 [lunala.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dual-wingbeat", "facade", "fly", "hidden-power", "ice-beam", "icy-wind", "night-shade", "psychic", "roost", "secret-power", "shadow-ball", "shock-wave", "solar-beam", "swagger", "tailwind", "thunder", "thunderbolt", "will-o-wisp"]
 
 [nihilego]
 [nihilego.learnset]
-level_up = []
 machine = ["facade", "hidden-power", "poison-jab", "psychic", "rock-tomb", "secret-power", "sludge-bomb", "smart-strike", "swagger", "thunder", "thunderbolt"]
 
 [buzzwole]
 [buzzwole.learnset]
-level_up = []
 machine = ["brick-break", "bug-bite", "dual-wingbeat", "earthquake", "facade", "hidden-power", "ice-punch", "poison-jab", "rock-tomb", "roost", "secret-power", "smart-strike", "swagger", "thunder-punch"]
 
 [pheromosa]
 [pheromosa.learnset]
-level_up = []
 machine = ["blizzard", "brick-break", "bug-bite", "electroweb", "facade", "hidden-power", "ice-beam", "icy-wind", "me-first", "poison-jab", "roost", "secret-power", "shock-wave", "swagger"]
 
 [xurkitree]
 [xurkitree.learnset]
-level_up = []
 machine = ["electroweb", "facade", "hidden-power", "secret-power", "shock-wave", "solar-beam", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [celesteela]
 [celesteela.learnset]
-level_up = []
 machine = ["earthquake", "explosion", "facade", "fire-blast", "flamethrower", "flash-cannon", "fly", "heavy-slam", "hidden-power", "misty-explosion", "secret-power", "shock-wave", "smart-strike", "solar-beam", "swagger"]
 
 [kartana]
 [kartana.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "defog", "hidden-power", "secret-power", "smart-strike", "solar-blade", "swagger", "tailwind", "x-scissor"]
 
 [guzzlord]
 [guzzlord.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "dark-pulse", "dragon-tail", "earthquake", "facade", "fire-blast", "flamethrower", "heavy-slam", "hidden-power", "poison-jab", "rock-tomb", "secret-power", "shock-wave", "sludge-bomb", "smart-strike"]
 
 [necrozma]
 [necrozma.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "dark-pulse", "earth-power", "earthquake", "embargo", "facade", "flash-cannon", "hidden-power", "hyper-voice", "psychic", "psychic-fangs", "rock-blast", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "solar-beam", "swagger", "x-scissor"]
 
 [magearna]
 [magearna.learnset]
-level_up = []
 machine = ["aura-sphere", "brick-break", "draining-kiss", "electroweb", "embargo", "explosion", "facade", "flash-cannon", "focus-blast", "heavy-slam", "hidden-power", "ice-beam", "misty-explosion", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "smart-strike", "solar-beam", "swagger", "thunderbolt"]
 
 [marshadow]
 [marshadow.learnset]
-level_up = []
 machine = ["aura-sphere", "brick-break", "facade", "fire-punch", "focus-blast", "hidden-power", "ice-punch", "poison-jab", "rock-tomb", "secret-power", "shadow-ball", "shadow-punch", "smart-strike", "swagger", "thunder-punch", "will-o-wisp"]
 
 [poipole]
 [poipole.learnset]
-level_up = []
 machine = ["facade", "hidden-power", "poison-jab", "secret-power", "sludge-bomb"]
 
 [naganadel]
 [naganadel.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "dark-pulse", "dragon-tail", "dual-wingbeat", "facade", "fire-blast", "flamethrower", "fly", "hidden-power", "poison-jab", "secret-power", "shock-wave", "sludge-bomb", "smart-strike", "tailwind", "thunderbolt", "x-scissor"]
 
 [stakataka]
 [stakataka.learnset]
-level_up = []
 machine = ["body-press", "earthquake", "facade", "flash-cannon", "heavy-slam", "hidden-power", "rock-blast", "rock-tomb", "secret-power", "skill-swap", "smart-strike"]
 
 [blacephalon]
 [blacephalon.learnset]
-level_up = []
 machine = ["dark-pulse", "explosion", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "misty-explosion", "night-shade", "psychic", "rock-blast", "secret-power", "shadow-ball", "solar-beam", "swagger", "will-o-wisp"]
 
 [zeraora]
 [zeraora.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "brick-break", "electroweb", "facade", "fire-punch", "focus-blast", "hidden-power", "play-rough", "secret-power", "shock-wave", "thunder", "thunder-punch", "thunderbolt"]
 
 [meltan]
 [meltan.learnset]
-level_up = []
 machine = ["facade", "flash-cannon", "hidden-power", "secret-power", "thunderbolt"]
 
 [melmetal]
 [melmetal.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "earthquake", "facade", "flash-cannon", "heavy-slam", "hidden-power", "ice-beam", "ice-punch", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "thunder", "thunder-punch", "thunderbolt"]
 
 [grookey]
@@ -5160,13 +4929,11 @@ machine = ["blizzard", "breaking-swipe", "dark-pulse", "dive", "facade", "hidden
 
 [skwovet]
 [skwovet.learnset]
-level_up = []
 machine = ["facade", "hidden-power", "hyper-voice", "secret-power"]
 egg = ["last-resort", "rollout"]
 
 [greedent]
 [greedent.learnset]
-level_up = []
 machine = ["body-press", "earthquake", "facade", "hidden-power", "hyper-voice", "psychic-fangs", "secret-power"]
 
 [rookidee]
@@ -5213,13 +4980,11 @@ machine = ["body-press", "facade", "hidden-power", "psychic", "secret-power", "s
 
 [nickit]
 [nickit.learnset]
-level_up = []
 machine = ["facade", "fake-tears", "hidden-power", "play-rough", "secret-power"]
 egg = ["knock-off", "quick-guard", "torment"]
 
 [thievul]
 [thievul.learnset]
-level_up = []
 machine = ["dark-pulse", "facade", "fake-tears", "hidden-power", "play-rough", "psychic", "secret-power", "shadow-ball"]
 
 [gossifleur]
@@ -5237,12 +5002,10 @@ machine = ["facade", "hidden-power", "hyper-voice", "magical-leaf", "secret-powe
 
 [wooloo]
 [wooloo.learnset]
-level_up = []
 machine = ["facade", "hidden-power", "secret-power", "swagger"]
 
 [dubwool]
 [dubwool.learnset]
-level_up = []
 machine = ["body-press", "facade", "hidden-power", "secret-power", "swagger"]
 
 [chewtle]
@@ -5272,48 +5035,39 @@ machine = ["facade", "hidden-power", "hyper-voice", "play-rough", "psychic-fangs
 
 [rolycoly]
 [rolycoly.learnset]
-level_up = []
 machine = ["explosion", "facade", "hidden-power", "misty-explosion", "rock-blast", "rock-tomb", "secret-power", "smart-strike", "will-o-wisp"]
 
 [carkol]
 [carkol.learnset]
-level_up = []
 machine = ["body-press", "explosion", "facade", "fire-blast", "flamethrower", "heavy-slam", "hidden-power", "misty-explosion", "rock-blast", "rock-tomb", "secret-power", "smart-strike", "will-o-wisp"]
 
 [coalossal]
 [coalossal.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "earthquake", "explosion", "facade", "fire-blast", "fire-punch", "flamethrower", "heavy-slam", "hidden-power", "misty-explosion", "rock-blast", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "will-o-wisp"]
 
 [applin]
 [applin.learnset]
-level_up = []
 machine = []
 egg = ["recycle", "rollout", "sucker-punch"]
 
 [flapple]
 [flapple.learnset]
-level_up = []
 machine = ["aerial-ace", "dual-wingbeat", "facade", "fly", "heavy-slam", "hidden-power", "magical-leaf", "secret-power", "solar-beam"]
 
 [appletun]
 [appletun.learnset]
-level_up = []
 machine = ["body-press", "dragon-tail", "earthquake", "facade", "heavy-slam", "hidden-power", "magical-leaf", "secret-power", "smart-strike", "solar-beam"]
 
 [silicobra]
 [silicobra.learnset]
-level_up = []
 machine = ["earth-power", "earthquake", "facade", "hidden-power", "rock-blast", "rock-tomb", "secret-power"]
 
 [sandaconda]
 [sandaconda.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "earthquake", "facade", "hidden-power", "hurricane", "rock-blast", "rock-tomb", "secret-power", "smart-strike"]
 
 [cramorant]
 [cramorant.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dive", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "roost", "secret-power", "surf", "weather-ball"]
 
 [arrokuda]
@@ -5367,23 +5121,19 @@ machine = ["bug-bite", "facade", "fire-blast", "flamethrower", "hidden-power", "
 
 [clobbopus]
 [clobbopus.learnset]
-level_up = []
 machine = ["brick-break", "dive", "facade", "hidden-power", "ice-punch", "rock-smash", "secret-power", "seismic-toss", "waterfall"]
 egg = ["circle-throw", "pain-split", "seismic-toss", "soak", "sucker-punch"]
 
 [grapploct]
 [grapploct.learnset]
-level_up = []
 machine = ["brick-break", "dive", "facade", "hidden-power", "hydro-pump", "ice-punch", "rock-smash", "secret-power", "seismic-toss", "surf", "waterfall"]
 
 [sinistea]
 [sinistea.learnset]
-level_up = []
 machine = ["curse", "dark-pulse", "facade", "hidden-power", "magical-leaf", "night-shade", "psychic", "secret-power", "shadow-ball", "skill-swap", "will-o-wisp"]
 
 [polteageist]
 [polteageist.learnset]
-level_up = []
 machine = ["curse", "dark-pulse", "facade", "hidden-power", "magical-leaf", "night-shade", "psychic", "secret-power", "shadow-ball", "skill-swap", "will-o-wisp"]
 
 [hatenna]
@@ -5442,7 +5192,6 @@ machine = ["brick-break", "dark-pulse", "facade", "fake-tears", "heavy-slam", "h
 
 [cursola]
 [cursola.learnset]
-level_up = []
 machine = ["blizzard", "curse", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "night-shade", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "surf", "will-o-wisp"]
 
 [sirfetchd]
@@ -5453,12 +5202,10 @@ machine = ["brick-break", "defog", "dual-wingbeat", "facade", "hidden-power", "p
 
 [mr-rime]
 [mr-rime.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "facade", "fake-tears", "flash", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "swagger", "thunder", "thunderbolt"]
 
 [runerigus]
 [runerigus.learnset]
-level_up = []
 machine = ["body-press", "curse", "dark-pulse", "earth-power", "earthquake", "facade", "fake-tears", "hidden-power", "night-shade", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "will-o-wisp"]
 
 [milcery]
@@ -5467,22 +5214,18 @@ to_species = "alcremie"
 trigger = "level-up"
 min_level = 0
 [milcery.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "hidden-power", "secret-power"]
 
 [alcremie]
 [alcremie.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "fake-tears", "hidden-power", "magical-leaf", "play-rough", "psychic", "secret-power", "solar-beam"]
 
 [falinks]
 [falinks.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "facade", "hidden-power", "poison-jab", "rock-smash", "rock-tomb", "secret-power", "smart-strike"]
 
 [pincurchin]
 [pincurchin.learnset]
-level_up = []
 machine = ["facade", "hidden-power", "hydro-pump", "poison-jab", "secret-power", "surf", "thunder", "thunderbolt"]
 
 [snom]
@@ -5491,34 +5234,28 @@ to_species = "frosmoth"
 trigger = "level-up"
 condition_text = "high friendship, time: night"
 [snom.learnset]
-level_up = []
 machine = ["bug-bite", "facade", "hidden-power", "icy-wind", "secret-power", "struggle-bug"]
 
 [frosmoth]
 [frosmoth.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "bug-bite", "defog", "dual-wingbeat", "facade", "hidden-power", "hurricane", "ice-beam", "icy-wind", "play-rough", "secret-power", "struggle-bug", "tailwind", "weather-ball"]
 
 [stonjourner]
 [stonjourner.learnset]
-level_up = []
 machine = ["body-press", "earth-power", "earthquake", "facade", "heavy-slam", "hidden-power", "rock-blast", "rock-tomb", "secret-power"]
 egg = ["ancient-power"]
 
 [eiscue-ice]
 [eiscue-ice.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "secret-power", "smart-strike", "surf", "waterfall", "weather-ball"]
 egg = ["aqua-ring", "double-edge", "head-smash", "icicle-crash", "soak"]
 
 [indeedee-male]
 [indeedee-male.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "hidden-power", "hyper-voice", "magical-leaf", "play-rough", "psychic", "secret-power", "shadow-ball", "skill-swap"]
 
 [morpeko-full-belly]
 [morpeko-full-belly.learnset]
-level_up = []
 machine = ["brick-break", "dark-pulse", "electroweb", "facade", "fake-tears", "flatter", "hidden-power", "psychic-fangs", "secret-power", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [cufant]
@@ -5534,22 +5271,18 @@ machine = ["body-press", "brick-break", "earth-power", "earthquake", "facade", "
 
 [dracozolt]
 [dracozolt.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "dragon-tail", "earth-power", "earthquake", "facade", "fire-blast", "flamethrower", "hidden-power", "rock-blast", "rock-tomb", "secret-power", "thunder", "thunder-punch", "thunderbolt"]
 
 [arctozolt]
 [arctozolt.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "facade", "hidden-power", "hydro-pump", "hyper-voice", "ice-beam", "icy-wind", "rock-blast", "rock-tomb", "secret-power", "surf", "thunder", "thunder-punch", "thunderbolt"]
 
 [dracovish]
 [dracovish.learnset]
-level_up = []
 machine = ["dive", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "psychic-fangs", "rock-blast", "rock-tomb", "secret-power", "smart-strike", "surf", "waterfall"]
 
 [arctovish]
 [arctovish.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "psychic-fangs", "rock-blast", "rock-tomb", "secret-power", "smart-strike", "surf", "waterfall"]
 
 [duraludon]
@@ -5577,19 +5310,16 @@ machine = ["breaking-swipe", "curse", "dive", "dragon-tail", "facade", "fire-bla
 [zacian.base_stats]
 attack = 130
 [zacian.learnset]
-level_up = []
 machine = ["brick-break", "facade", "flash-cannon", "hidden-power", "hyper-voice", "play-rough", "poison-jab", "psychic-fangs", "secret-power", "smart-strike", "solar-blade"]
 
 [zamazenta]
 [zamazenta.base_stats]
 attack = 130
 [zamazenta.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "facade", "flash-cannon", "heavy-slam", "hidden-power", "hyper-voice", "play-rough", "psychic-fangs", "secret-power", "smart-strike", "solar-beam"]
 
 [eternatus]
 [eternatus.learnset]
-level_up = []
 machine = ["dragon-tail", "facade", "fire-blast", "flamethrower", "flash-cannon", "fly", "hidden-power", "poison-jab", "secret-power", "shadow-ball", "sludge-bomb", "solar-beam"]
 
 [kubfu]
@@ -5612,32 +5342,26 @@ machine = ["aerial-ace", "aura-sphere", "body-press", "brick-break", "dark-pulse
 
 [zarude]
 [zarude.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "dark-pulse", "facade", "hidden-power", "hyper-voice", "magical-leaf", "rock-tomb", "secret-power", "solar-beam", "solar-blade", "swagger"]
 
 [regieleki]
 [regieleki.learnset]
-level_up = []
 machine = ["electroweb", "explosion", "facade", "hidden-power", "misty-explosion", "secret-power", "shock-wave", "thunder", "thunderbolt"]
 
 [regidrago]
 [regidrago.learnset]
-level_up = []
 machine = ["breaking-swipe", "earth-power", "earthquake", "explosion", "facade", "hidden-power", "misty-explosion", "secret-power"]
 
 [glastrier]
 [glastrier.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "facade", "heavy-slam", "hidden-power", "ice-beam", "icy-wind", "secret-power", "smart-strike"]
 
 [spectrier]
 [spectrier.learnset]
-level_up = []
 machine = ["dark-pulse", "draining-kiss", "facade", "hidden-power", "night-shade", "psychic", "secret-power", "shadow-ball", "will-o-wisp"]
 
 [calyrex]
 [calyrex.learnset]
-level_up = []
 machine = ["body-press", "draining-kiss", "facade", "heal-pulse", "hidden-power", "life-dew", "magical-leaf", "psychic", "secret-power", "skill-swap", "solar-beam", "solar-blade"]
 
 [wyrdeer]
@@ -5968,13 +5692,11 @@ to_species = "ninetales-alola"
 trigger = "use-item"
 item = "ice-stone"
 [vulpix-alola.learnset]
-level_up = []
 machine = ["blizzard", "dark-pulse", "draining-kiss", "facade", "feint-attack", "frost-breath", "hidden-power", "ice-beam", "icy-wind", "secret-power", "swagger", "weather-ball"]
 egg = ["charm", "disable", "extrasensory", "flail", "freeze-dry", "hypnosis", "moonblast", "power-swap", "secret-power", "spite", "tail-slap"]
 
 [ninetales-alola]
 [ninetales-alola.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dark-pulse", "draining-kiss", "facade", "fake-tears", "feint-attack", "frost-breath", "hidden-power", "ice-beam", "icy-wind", "secret-power", "solar-beam", "swagger", "weather-ball"]
 
 [diglett-alola]
@@ -5983,13 +5705,11 @@ to_species = "dugtrio-alola"
 trigger = "level-up"
 min_level = 26
 [diglett-alola.learnset]
-level_up = []
 machine = ["aerial-ace", "earth-power", "earthquake", "facade", "feint-attack", "flash-cannon", "hidden-power", "rock-blast", "rock-tomb", "secret-power", "sludge-bomb", "smart-strike", "swagger"]
 egg = ["ancient-power", "beat-up", "endure", "feint-attack", "final-gambit", "headbutt", "memento", "metal-sound", "pursuit", "reversal", "thrash"]
 
 [dugtrio-alola]
 [dugtrio-alola.learnset]
-level_up = []
 machine = ["aerial-ace", "earth-power", "earthquake", "facade", "feint-attack", "flash-cannon", "hidden-power", "rock-blast", "rock-tomb", "secret-power", "sludge-bomb", "smart-strike", "swagger"]
 
 [meowth-alola]
@@ -5998,13 +5718,11 @@ to_species = "persian-alola"
 trigger = "level-up"
 condition_text = "high friendship"
 [meowth-alola.learnset]
-level_up = []
 machine = ["aerial-ace", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flatter", "hidden-power", "hyper-voice", "icy-wind", "play-rough", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt"]
 egg = ["assist", "charm", "covet", "flail", "flatter", "foul-play", "hypnosis", "parting-shot", "punishment", "snatch", "spite"]
 
 [persian-alola]
 [persian-alola.learnset]
-level_up = []
 machine = ["aerial-ace", "dark-pulse", "embargo", "facade", "fake-tears", "feint-attack", "flatter", "hidden-power", "hyper-voice", "icy-wind", "play-rough", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt"]
 
 [geodude-alola]
@@ -6057,7 +5775,6 @@ machine = ["breaking-swipe", "brick-break", "dragon-tail", "earthquake", "explos
 
 [marowak-alola]
 [marowak-alola.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "brick-break", "curse", "dark-pulse", "earth-power", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "icy-wind", "natural-gift", "rock-smash", "rock-tomb", "secret-power", "seismic-toss", "shadow-ball", "smart-strike", "strength", "swagger", "thunder", "thunder-punch", "thunderbolt", "will-o-wisp"]
 
 [meowth-galar]
@@ -6077,13 +5794,11 @@ to_species = "rapidash-galar"
 trigger = "level-up"
 min_level = 40
 [ponyta-galar.learnset]
-level_up = []
 machine = ["facade", "heal-pulse", "hidden-power", "play-rough", "psychic", "secret-power"]
 egg = ["double-edge", "double-kick", "hypnosis", "morning-sun", "thrash"]
 
 [rapidash-galar]
 [rapidash-galar.learnset]
-level_up = []
 machine = ["facade", "heal-pulse", "hidden-power", "play-rough", "psychic", "secret-power", "smart-strike"]
 
 [slowpoke-galar]
@@ -6096,13 +5811,11 @@ to_species = "slowking-galar"
 trigger = "use-item"
 condition_text = "Galarica Wreath"
 [slowpoke-galar.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dive", "earthquake", "facade", "fire-blast", "flamethrower", "heal-pulse", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "psychic", "secret-power", "shadow-ball", "skill-swap", "surf", "waterfall", "weather-ball"]
 egg = ["belch", "block", "stomp"]
 
 [slowbro-galar]
 [slowbro-galar.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "brick-break", "dive", "earthquake", "facade", "fire-blast", "flamethrower", "heal-pulse", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "poison-jab", "psychic", "rock-blast", "secret-power", "shadow-ball", "skill-swap", "sludge-bomb", "surf", "waterfall", "weather-ball"]
 
 [farfetchd-galar]
@@ -6123,32 +5836,26 @@ machine = ["dark-pulse", "defog", "explosion", "facade", "fire-blast", "flamethr
 
 [mr-mime-galar]
 [mr-mime-galar.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "facade", "flash", "hidden-power", "ice-beam", "ice-punch", "icy-wind", "natural-gift", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "solar-beam", "swagger", "thunder", "thunderbolt"]
 
 [articuno-galar]
 [articuno-galar.learnset]
-level_up = []
 machine = ["dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hyper-voice", "psychic", "psycho-shift", "secret-power", "shadow-ball", "skill-swap", "tailwind"]
 
 [zapdos-galar]
 [zapdos-galar.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "rock-smash", "secret-power", "tailwind"]
 
 [moltres-galar]
 [moltres-galar.learnset]
-level_up = []
 machine = ["aerial-ace", "dark-pulse", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hyper-voice", "secret-power", "shadow-ball", "tailwind"]
 
 [slowking-galar]
 [slowking-galar.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "dive", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "heal-pulse", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "poison-jab", "psychic", "secret-power", "shadow-ball", "skill-swap", "sludge-bomb", "surf", "swagger", "thunder-punch", "waterfall", "weather-ball"]
 
 [corsola-galar]
 [corsola-galar.learnset]
-level_up = []
 machine = ["blizzard", "curse", "earth-power", "earthquake", "facade", "hidden-power", "hydro-pump", "ice-beam", "icy-wind", "night-shade", "psychic", "rock-blast", "rock-tomb", "secret-power", "shadow-ball", "surf", "will-o-wisp"]
 
 [zigzagoon-galar]
@@ -6177,13 +5884,11 @@ to_species = "darmanitan-galar-standard"
 trigger = "use-item"
 item = "ice-stone"
 [darumaka-galar.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "brick-break", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "ice-punch", "rock-tomb", "secret-power", "solar-beam", "will-o-wisp"]
 egg = ["flame-wheel", "focus-punch", "freeze-dry", "hammer-arm", "incinerate", "take-down", "yawn"]
 
 [darmanitan-galar-standard]
 [darmanitan-galar-standard.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "ice-punch", "psychic", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "will-o-wisp"]
 
 [yamask-galar]
@@ -6192,12 +5897,10 @@ to_species = "runerigus"
 trigger = "other"
 condition_text = "EVO_SCRIPT_TRIGGER_DMG: 49"
 [yamask-galar.learnset]
-level_up = []
 machine = ["curse", "dark-pulse", "earth-power", "earthquake", "facade", "fake-tears", "hidden-power", "night-shade", "psychic", "rock-tomb", "secret-power", "shadow-ball", "skill-swap", "will-o-wisp"]
 
 [stunfisk-galar]
 [stunfisk-galar.learnset]
-level_up = []
 machine = ["earth-power", "earthquake", "facade", "flash-cannon", "hidden-power", "rock-tomb", "secret-power", "sludge-bomb", "surf"]
 egg = ["astonish", "bind", "counter", "pain-split", "reflect-type", "spite", "yawn"]
 
@@ -6410,27 +6113,22 @@ machine = ["bug-bite", "electroweb", "facade", "flash", "hidden-power", "natural
 
 [rotom-heat]
 [rotom-heat.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [rotom-wash]
 [rotom-wash.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [rotom-frost]
 [rotom-frost.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [rotom-fan]
 [rotom-fan.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [rotom-mow]
 [rotom-mow.learnset]
-level_up = []
 machine = ["dark-pulse", "defog", "electroweb", "facade", "flash", "hidden-power", "hyper-voice", "natural-gift", "night-shade", "secret-power", "shadow-ball", "shock-wave", "swagger", "thunder", "thunderbolt", "will-o-wisp"]
 
 [dialga-origin]
@@ -6443,7 +6141,6 @@ machine = ["aerial-ace", "aura-sphere", "avalanche", "blizzard", "body-press", "
 
 [giratina-origin]
 [giratina-origin.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "breaking-swipe", "cut", "dark-pulse", "defog", "dragon-tail", "dual-wingbeat", "earth-power", "earthquake", "facade", "fly", "focus-blast", "hidden-power", "hyper-voice", "icy-wind", "natural-gift", "psychic", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "strength", "swagger", "tailwind", "thunder", "thunderbolt", "will-o-wisp"]
 
 [shaymin-sky]
@@ -6467,12 +6164,10 @@ machine = ["blizzard", "cut", "dive", "facade", "hidden-power", "hydro-pump", "i
 
 [darmanitan-zen]
 [darmanitan-zen.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "psychic", "rock-smash", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "strength", "swagger", "will-o-wisp"]
 
 [darmanitan-galar-zen]
 [darmanitan-galar-zen.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "brick-break", "earthquake", "facade", "fire-blast", "fire-punch", "flamethrower", "hidden-power", "ice-beam", "ice-punch", "psychic", "rock-tomb", "secret-power", "smart-strike", "solar-beam", "will-o-wisp"]
 
 [tornadus-therian]
@@ -6492,17 +6187,14 @@ machine = ["brick-break", "defog", "earth-power", "earthquake", "explosion", "fa
 
 [kyurem-white]
 [kyurem-white.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "breaking-swipe", "cut", "dragon-tail", "dual-wingbeat", "earth-power", "facade", "flash-cannon", "fly", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "psychic", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "smart-strike", "strength", "swagger", "weather-ball"]
 
 [kyurem-black]
 [kyurem-black.learnset]
-level_up = []
 machine = ["blizzard", "body-press", "breaking-swipe", "cut", "dragon-tail", "dual-wingbeat", "earth-power", "facade", "flash-cannon", "fly", "hidden-power", "hyper-voice", "ice-beam", "icy-wind", "psychic", "rock-smash", "rock-tomb", "roost", "secret-power", "shadow-ball", "smart-strike", "strength", "swagger", "weather-ball"]
 
 [keldeo-resolute]
 [keldeo-resolute.learnset]
-level_up = []
 machine = ["aerial-ace", "aura-sphere", "brick-break", "cut", "facade", "focus-blast", "hidden-power", "hydro-pump", "icy-wind", "poison-jab", "rock-smash", "secret-power", "smart-strike", "strength", "surf", "swagger", "x-scissor"]
 
 [meloetta-pirouette]
@@ -6525,12 +6217,10 @@ machine = ["draining-kiss", "facade", "flash", "hidden-power", "magical-leaf", "
 
 [meowstic-female]
 [meowstic-female.learnset]
-level_up = []
 machine = ["cut", "dark-pulse", "facade", "fake-tears", "flash", "hidden-power", "magical-leaf", "me-first", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "swagger", "thunderbolt"]
 
 [aegislash-blade]
 [aegislash-blade.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "cut", "facade", "flash-cannon", "hidden-power", "rock-smash", "secret-power", "shadow-ball", "shock-wave", "smart-strike", "solar-blade", "swagger"]
 
 [pumpkaboo-small]
@@ -6584,17 +6274,14 @@ machine = ["curse", "dark-pulse", "explosion", "facade", "fire-blast", "flamethr
 [zygarde-10-power-construct]
 abilities = ["aura-break"]
 [zygarde-10-power-construct.learnset]
-level_up = []
 machine = ["breaking-swipe", "brick-break", "dragon-tail", "earth-power", "earthquake", "facade", "hidden-power", "hyper-voice", "rock-smash", "secret-power", "shock-wave", "strength", "swagger"]
 
 [zygarde-50-power-construct]
 [zygarde-50-power-construct.learnset]
-level_up = []
 machine = ["breaking-swipe", "brick-break", "dragon-tail", "earth-power", "earthquake", "facade", "hidden-power", "hyper-voice", "rock-smash", "secret-power", "shock-wave", "strength", "swagger"]
 
 [zygarde-complete]
 [zygarde-complete.learnset]
-level_up = []
 machine = ["breaking-swipe", "brick-break", "dragon-tail", "earth-power", "earthquake", "facade", "hidden-power", "hyper-voice", "rock-smash", "secret-power", "shock-wave", "strength", "swagger"]
 
 [oricorio-pom-pom]
@@ -6632,7 +6319,6 @@ machine = ["brick-break", "earth-power", "facade", "hidden-power", "hyper-voice"
 
 [wishiwashi-school]
 [wishiwashi-school.learnset]
-level_up = []
 machine = ["dive", "earthquake", "facade", "feint-attack", "hidden-power", "hydro-pump", "ice-beam", "secret-power", "surf", "swagger", "waterfall"]
 
 [minior-red]
@@ -6641,17 +6327,14 @@ machine = ["earthquake", "explosion", "facade", "hidden-power", "misty-explosion
 
 [mimikyu-busted]
 [mimikyu-busted.learnset]
-level_up = []
 machine = ["curse", "dark-pulse", "draining-kiss", "embargo", "facade", "feint-attack", "hidden-power", "night-shade", "play-rough", "psychic", "secret-power", "shadow-ball", "swagger", "thunder", "thunderbolt", "will-o-wisp", "x-scissor"]
 
 [necrozma-dusk]
 [necrozma-dusk.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "dark-pulse", "earth-power", "earthquake", "embargo", "facade", "flash-cannon", "hidden-power", "hyper-voice", "psychic", "psychic-fangs", "rock-blast", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "solar-beam", "swagger", "x-scissor"]
 
 [necrozma-dawn]
 [necrozma-dawn.learnset]
-level_up = []
 machine = ["aerial-ace", "breaking-swipe", "brick-break", "dark-pulse", "earth-power", "earthquake", "embargo", "facade", "flash-cannon", "hidden-power", "hyper-voice", "psychic", "psychic-fangs", "rock-blast", "rock-tomb", "secret-power", "shock-wave", "smart-strike", "solar-beam", "swagger", "x-scissor"]
 
 [necrozma-ultra]
@@ -6660,17 +6343,14 @@ machine = ["aerial-ace", "breaking-swipe", "brick-break", "dark-pulse", "earth-p
 
 [magearna-original]
 [magearna-original.learnset]
-level_up = []
 machine = ["aura-sphere", "brick-break", "draining-kiss", "electroweb", "embargo", "explosion", "facade", "flash-cannon", "focus-blast", "heavy-slam", "hidden-power", "ice-beam", "misty-explosion", "play-rough", "psychic", "secret-power", "shadow-ball", "shock-wave", "skill-swap", "smart-strike", "solar-beam", "swagger", "thunderbolt"]
 
 [cramorant-gulping]
 [cramorant-gulping.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dive", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "roost", "secret-power", "surf", "weather-ball"]
 
 [cramorant-gorging]
 [cramorant-gorging.learnset]
-level_up = []
 machine = ["aerial-ace", "blizzard", "defog", "dive", "dual-wingbeat", "facade", "fly", "hidden-power", "hurricane", "hydro-pump", "ice-beam", "icy-wind", "roost", "secret-power", "surf", "weather-ball"]
 
 [toxtricity-low-key]
@@ -6681,24 +6361,20 @@ machine = ["brick-break", "facade", "fire-punch", "hidden-power", "hyper-voice",
 
 [eiscue-noice]
 [eiscue-noice.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "dive", "facade", "hidden-power", "hydro-pump", "ice-beam", "ice-punch", "icy-wind", "secret-power", "smart-strike", "surf", "waterfall", "weather-ball"]
 
 [indeedee-female]
 [indeedee-female.learnset]
-level_up = []
 machine = ["draining-kiss", "facade", "heal-pulse", "hidden-power", "hyper-voice", "magical-leaf", "play-rough", "psychic", "psycho-shift", "secret-power", "shadow-ball", "skill-swap"]
 
 [morpeko-hangry]
 [morpeko-hangry.learnset]
-level_up = []
 machine = ["brick-break", "dark-pulse", "electroweb", "facade", "fake-tears", "flatter", "hidden-power", "psychic-fangs", "secret-power", "swagger", "thunder", "thunder-punch", "thunderbolt"]
 
 [zacian-crowned]
 [zacian-crowned.base_stats]
 attack = 170
 [zacian-crowned.learnset]
-level_up = []
 machine = ["brick-break", "facade", "flash-cannon", "hidden-power", "hyper-voice", "play-rough", "poison-jab", "psychic-fangs", "secret-power", "smart-strike", "solar-blade"]
 
 [zamazenta-crowned]
@@ -6707,12 +6383,10 @@ attack = 130
 defense = 145
 sp_def = 145
 [zamazenta-crowned.learnset]
-level_up = []
 machine = ["body-press", "brick-break", "facade", "flash-cannon", "heavy-slam", "hidden-power", "hyper-voice", "play-rough", "psychic-fangs", "secret-power", "smart-strike", "solar-beam"]
 
 [eternatus-eternamax]
 [eternatus-eternamax.learnset]
-level_up = []
 machine = ["dragon-tail", "facade", "fire-blast", "flamethrower", "flash-cannon", "fly", "hidden-power", "poison-jab", "secret-power", "shadow-ball", "sludge-bomb", "solar-beam"]
 
 [urshifu-rapid-strike]
@@ -6722,17 +6396,14 @@ machine = ["aerial-ace", "aura-sphere", "body-press", "brick-break", "dive", "fa
 
 [zarude-dada]
 [zarude-dada.learnset]
-level_up = []
 machine = ["aerial-ace", "brick-break", "dark-pulse", "facade", "hidden-power", "hyper-voice", "magical-leaf", "rock-tomb", "secret-power", "solar-beam", "solar-blade", "swagger"]
 
 [calyrex-ice]
 [calyrex-ice.learnset]
-level_up = []
 machine = ["avalanche", "blizzard", "body-press", "draining-kiss", "facade", "heal-pulse", "heavy-slam", "hidden-power", "ice-beam", "icy-wind", "life-dew", "magical-leaf", "psychic", "secret-power", "skill-swap", "smart-strike", "solar-beam", "solar-blade"]
 
 [calyrex-shadow]
 [calyrex-shadow.learnset]
-level_up = []
 machine = ["dark-pulse", "draining-kiss", "facade", "heal-pulse", "hidden-power", "life-dew", "magical-leaf", "night-shade", "psychic", "secret-power", "shadow-ball", "skill-swap", "solar-beam", "solar-blade", "will-o-wisp"]
 
 [enamorus-therian]

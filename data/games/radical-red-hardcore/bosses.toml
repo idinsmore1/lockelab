@@ -233,6 +233,7 @@ notes = "Silph Co. 11F — Team Rocket Boss"
 
 [leader-sabrina]
 name = "Sabrina"
+battle_format = "doubles"
 is_boss = true
 boss_category = "gym"
 boss_order = 10
@@ -400,6 +401,7 @@ notes = "Route 23 — Final Rival Battle before Indigo Plateau"
 
 [elite-four-lorelei-snow]
 name = "Lorelei (Snow Team)"
+battle_format = "doubles"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 19
@@ -410,6 +412,7 @@ notes = "Indigo Plateau Elite Four #1 — Snow/Ice Team (Double Battle)"
 
 [elite-four-lorelei-rain]
 name = "Lorelei (Rain Team)"
+battle_format = "doubles"
 is_boss = true
 boss_category = "elite_four"
 boss_order = 20
