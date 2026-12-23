@@ -162,4 +162,41 @@ describe("DamageCalcWorkspace auto-sync reconciliation", () => {
     expect(levelInput()?.value).toBe("19");
     expect(container.querySelector('[aria-label="This Pokémon differs from loaded save"]')).toBeNull();
   });
+
+  it("shows 'Re-sync run' and 'Differs from run' when no save file is loaded", () => {
+    const starly = makeEncounter({ locationId: "route-201", pokemonSlug: "starly", level: 12 });
+    const manualRun: RunState = {
+      ...makeRun({ "route-201": starly }),
+      lastSave: undefined,
+    };
+
+    act(() => {
+      root.render(
+        <DamageCalcWorkspace
+          bundle={platinumBundle}
+          dexIndex={platinumDex}
+          run={manualRun}
+          isActive
+        />,
+      );
+    });
+
+    expect(container.textContent).toContain("Re-sync run");
+    expect(container.textContent).not.toContain("Re-sync save");
+
+    const levelInput = container.querySelector<HTMLInputElement>('input[aria-label="player level"]')!;
+    act(() => {
+      levelInput.focus();
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(levelInput, "25");
+      levelInput.dispatchEvent(new Event("input", { bubbles: true }));
+      levelInput.blur();
+    });
+
+    expect(container.textContent).toContain("Differs from run");
+    expect(container.textContent).not.toContain("Differs from save");
+    expect(container.querySelector('[aria-label="Calc does not match your run"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="This Pokémon differs from your run"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="This Pokémon differs from loaded save"]')).toBeNull();
+  });
 });

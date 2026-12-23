@@ -263,4 +263,160 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     expect(playerTab?.textContent).toContain("Fallen");
     expect(playerTab?.textContent).toContain("Lv.36");
   });
+
+  it("auto-sets and resets extreme weather for Primal transformations and preserves manual weather overrides", () => {
+    const radRedHcBundle = loadTestBundle("radical-red-hardcore");
+    const radRedHcIndex = buildDerivedDexIndex(radRedHcBundle);
+    const run: RunState = {
+      ...createNewRun(radRedHcBundle.meta.id, "Primal Weather Test", []),
+      encounters: {
+        "route-1": makeEncounter({
+          locationId: "route-1",
+          pokemonSlug: "kyogre",
+          nickname: "Tide",
+          level: 85,
+          status: "party",
+          ability: "drizzle",
+          heldItem: "blue-orb",
+        }),
+        "route-2": makeEncounter({
+          locationId: "route-2",
+          pokemonSlug: "pikachu",
+          nickname: "Spark",
+          level: 85,
+          status: "party",
+        }),
+      },
+      partyOrder: ["route-1", "route-2"],
+    };
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root?.render(
+        <DamageCalcWorkspace
+          bundle={radRedHcBundle}
+          dexIndex={radRedHcIndex}
+          run={run}
+          isActive
+          initialTrainerId="champion-blue-1"
+          initialPartyIndex={0}
+        />,
+      );
+    });
+
+    const weatherSelect = () =>
+      container!.querySelector<HTMLSelectElement>('select[aria-label="Weather"]');
+
+    // Champion Blue's lead transforms into Kyogre-Primal -> auto-sets Heavy Rain
+    expect(weatherSelect()?.value).toBe("Heavy Rain");
+
+    // Switching away from Primal Kyogre via opponent party button to a non-Primal resets weather to ""
+    const partyButtons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[aria-label="Opponent trainer selector"] button'),
+    );
+    const nonPrimalBtn = partyButtons.find((b) => b.textContent?.includes("Lv.") && !b.textContent?.includes("Kyogre"));
+    expect(nonPrimalBtn).toBeDefined();
+    act(() => {
+      nonPrimalBtn?.click();
+    });
+    expect(weatherSelect()?.value).toBe("");
+
+    // Clicking Mega / Form on player Kyogre holding Blue Orb transforms to Kyogre-Primal and sets Heavy Rain
+    const megaBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent?.trim() === "Mega / Form",
+    );
+    expect(megaBtn).toBeDefined();
+    act(() => {
+      megaBtn?.click();
+    });
+    expect(weatherSelect()?.value).toBe("Heavy Rain");
+
+    // Manual override to Sun is preserved when switching away to Pikachu
+    act(() => {
+      const sel = weatherSelect()!;
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
+      setter?.call(sel, "Sun");
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(weatherSelect()?.value).toBe("Sun");
+
+    const sparkBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-testid="calc-roster-scroll"] button')).find(
+      (b) => b.textContent?.includes("Spark"),
+    );
+    expect(sparkBtn).toBeDefined();
+    act(() => {
+      sparkBtn?.click();
+    });
+    expect(weatherSelect()?.value).toBe("Sun");
+
+    // Clicking Base Form after auto-inferred weather resets back to ""
+    const tideBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-testid="calc-roster-scroll"] button')).find(
+      (b) => b.textContent?.includes("Tide"),
+    );
+    act(() => {
+      tideBtn?.click();
+    });
+    expect(weatherSelect()?.value).toBe("Heavy Rain");
+    const baseBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent?.trim() === "Base Form",
+    );
+    expect(baseBtn).toBeDefined();
+    act(() => {
+      baseBtn?.click();
+    });
+    expect(weatherSelect()?.value).toBe("");
+  });
+
+  it("uses ModalShell with exclusive Escape and text-base sm:text-xs selects in CalcCompactFieldBar on mobile", () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    try {
+      const el = mountCalc(makeRunWithRoster());
+
+      const quickWeather = el.querySelector<HTMLSelectElement>('select[aria-label="Quick weather"]');
+      expect(quickWeather?.className).toContain("text-base sm:text-xs");
+
+      const allFieldBtn = Array.from(el.querySelectorAll<HTMLButtonElement>("button")).find(
+        (b) => b.textContent?.includes("All Field"),
+      );
+      expect(allFieldBtn).toBeDefined();
+      act(() => {
+        allFieldBtn?.click();
+      });
+
+      const dialog = document.body.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"][aria-label="Field and side modifiers"]');
+      expect(dialog).not.toBeNull();
+      const modalSelects = Array.from(dialog!.querySelectorAll<HTMLSelectElement>("select"));
+      expect(modalSelects.length).toBeGreaterThanOrEqual(2);
+      for (const sel of modalSelects) {
+        expect(sel.className).toContain("text-base sm:text-xs");
+      }
+
+      // Exclusive Escape closes the modal and stops propagation so KeyboardShortcutsModal doesn't open
+      const bubbleListener = vi.fn();
+      window.addEventListener("keydown", bubbleListener);
+      act(() => {
+        const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+        dialog!.dispatchEvent(esc);
+      });
+      window.removeEventListener("keydown", bubbleListener);
+
+      expect(bubbleListener).not.toHaveBeenCalled();
+      expect(document.body.querySelector('[role="dialog"][aria-modal="true"][aria-label="Field and side modifiers"]')).toBeNull();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });

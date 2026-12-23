@@ -382,7 +382,7 @@ function buildSmogonPokemon(
     : state.status;
 
   const qpEnvActive =
-    (state.ability === "protosynthesis" && (activeWeather === "Sun" || state.heldItem === "booster-energy")) ||
+    (state.ability === "protosynthesis" && (activeWeather === "Sun" || activeWeather === "Harsh Sunshine" || state.heldItem === "booster-energy")) ||
     (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy"));
   const abilityOn =
     state.ability === "intrepid-sword" || state.ability === "dauntless-shield"
@@ -838,71 +838,75 @@ function calculateSingleMove(
     let applyFrostbite = false;
     const notes: string[] = [];
 
-    // Gen 4 + Fairy (e.g. Renegade Platinum): the Gen 4 engine applies 2x crits (3x Sniper) natively; just label it.
-    if (mechanicsGen === 4 && "fairy" in bundle.types && isCrit && (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility))) {
-      notes.push("Gen 4 2x crit");
-    }
+    // Fixed-damage moves (Seismic Toss, Night Shade, Dragon Rage, Sonic Boom, Super Fang,
+    // Nature's Madness, Final Gambit, Endeavor) return a scalar number in @smogon/calc and must never be scaled.
+    if (typeof result.damage !== "number") {
+      // Gen 4 + Fairy (e.g. Renegade Platinum): the Gen 4 engine applies 2x crits (3x Sniper) natively; just label it.
+      if (mechanicsGen === 4 && "fairy" in bundle.types && isCrit && (ignoresAbility || !CRIT_IMMUNE_ABILITIES.has(defAbility))) {
+        notes.push("Gen 4 2x crit");
+      }
 
-    // Run & Bun / PLA Frostbite: halves Special attack damage exactly like Burn halves Physical damage
-    // (floor(x / 2) on each hit, after the type-effectiveness step and before any later multiplier).
-    if (attackerState.status === "fbt" && effectiveCategory === "special") {
-      applyFrostbite = true;
-      notes.push("Frostbite");
-    }
+      // Run & Bun / PLA Frostbite: halves Special attack damage exactly like Burn halves Physical damage
+      // (floor(x / 2) on each hit, after the type-effectiveness step and before any later multiplier).
+      if (attackerState.status === "fbt" && effectiveCategory === "special") {
+        applyFrostbite = true;
+        notes.push("Frostbite");
+      }
 
-    // Radical Red custom abilities. Feline Prowess / Sage Power (Sp. Atk modifiers) and Striker (base-power
-    // modifier) are normally applied inside the engine via stand-ins; the multiplier is only a fallback.
-    if (atkAbility === "feline-prowess" && effectiveCategory === "special") {
-      if (!standInHandled(atkAbility)) customMult *= 2;
-      notes.push("Feline Prowess");
-    } else if (atkAbility === "sage-power" && effectiveCategory === "special") {
-      if (!standInHandled(atkAbility)) customMult *= 1.5;
-      notes.push("Sage Power");
-    }
-    if (atkAbility === "bull-rush" || atkAbility === "quill-rush") {
-      customMult *= 1.2;
-      notes.push(atkAbility === "bull-rush" ? "Bull Rush" : "Quill Rush");
-    }
-    if (atkAbility === "striker" && KICKING_MOVES.has(moveSlug)) {
-      if (!standInHandled(atkAbility)) customMult *= 1.3;
-      notes.push("Striker");
-    }
-    if (atkAbility === "fatal-precision" && effectiveTypeEff > 1) {
-      customMult *= 1.2;
-      notes.push("Fatal Precision");
-    }
-    if (atkAbility === "oraoraoraora" && PUNCHING_MOVES.has(moveSlug)) {
-      const hasFullHpShield =
-        clampInt(defenderState.curHpPercent, 1, 100) === 100 &&
-        ["blubber-defense", "multiscale", "shadow-shield"].includes(defAbility) &&
-        !ignoresAbility;
-      customMult *= hasFullHpShield ? 2 : 1.5;
-      notes.push("ORAORAORAORA!");
-    }
-    if (defAbility === "primal-armor" && effectiveTypeEff > 1 && !standInHandled(defAbility)) {
-      customMult *= 0.5;
-      notes.push("Primal Armor");
-    }
+      // Radical Red custom abilities. Feline Prowess / Sage Power (Sp. Atk modifiers) and Striker (base-power
+      // modifier) are normally applied inside the engine via stand-ins; the multiplier is only a fallback.
+      if (atkAbility === "feline-prowess" && effectiveCategory === "special") {
+        if (!standInHandled(atkAbility)) customMult *= 2;
+        notes.push("Feline Prowess");
+      } else if (atkAbility === "sage-power" && effectiveCategory === "special") {
+        if (!standInHandled(atkAbility)) customMult *= 1.5;
+        notes.push("Sage Power");
+      }
+      if (atkAbility === "bull-rush" || atkAbility === "quill-rush") {
+        customMult *= 1.2;
+        notes.push(atkAbility === "bull-rush" ? "Bull Rush" : "Quill Rush");
+      }
+      if (atkAbility === "striker" && KICKING_MOVES.has(moveSlug)) {
+        if (!standInHandled(atkAbility)) customMult *= 1.3;
+        notes.push("Striker");
+      }
+      if (atkAbility === "fatal-precision" && effectiveTypeEff > 1) {
+        customMult *= 1.2;
+        notes.push("Fatal Precision");
+      }
+      if (atkAbility === "oraoraoraora" && PUNCHING_MOVES.has(moveSlug)) {
+        const hasFullHpShield =
+          clampInt(defenderState.curHpPercent, 1, 100) === 100 &&
+          ["blubber-defense", "multiscale", "shadow-shield"].includes(defAbility) &&
+          !ignoresAbility;
+        customMult *= hasFullHpShield ? 2 : 1.5;
+        notes.push("ORAORAORAORA!");
+      }
+      if (defAbility === "primal-armor" && effectiveTypeEff > 1 && !standInHandled(defAbility)) {
+        customMult *= 0.5;
+        notes.push("Primal Armor");
+      }
 
-    if (isRR && moveSlug === "triple-kick" && moveEntry.power === 20 && !smogonMove.isZ) {
-      customMult *= 2;
-      notes.push("RR Triple Kick");
-    }
-    if (isRR && atkAbility === "iron-fist" && smogonMove.flags.punch) {
-      customMult *= 1.3 / 1.2;
-      notes.push("RR Iron Fist");
-    }
-    if (isRR && atkAbility === "transistor" && effectiveMoveType === "electric") {
-      customMult *= 1.5 / 1.3;
-      notes.push("RR Transistor");
-    }
-    if (isRR && calcAttacker.item && attackerState.heldItem?.endsWith("-gem") && attackerState.heldItem.slice(0, -4) === effectiveMoveType) {
-      customMult *= 1.5 / 1.3;
-      notes.push("RR Gem 1.5x");
-    }
-    if (isRR && attackerState.heldItem === "electirizer" && attackerState.pokemonSlug === "electivire" && effectiveMoveType === "fighting") {
-      customMult *= 1.5;
-      notes.push("Electirizer");
+      if (isRR && moveSlug === "triple-kick" && moveEntry.power === 20 && !smogonMove.isZ) {
+        customMult *= 2;
+        notes.push("RR Triple Kick");
+      }
+      if (isRR && atkAbility === "iron-fist" && smogonMove.flags.punch) {
+        customMult *= 1.3 / 1.2;
+        notes.push("RR Iron Fist");
+      }
+      if (isRR && atkAbility === "transistor" && effectiveMoveType === "electric") {
+        customMult *= 1.5 / 1.3;
+        notes.push("RR Transistor");
+      }
+      if (isRR && calcAttacker.item && attackerState.heldItem?.endsWith("-gem") && attackerState.heldItem.slice(0, -4) === effectiveMoveType) {
+        customMult *= 1.5 / 1.3;
+        notes.push("RR Gem 1.5x");
+      }
+      if (isRR && attackerState.heldItem === "electirizer" && attackerState.pokemonSlug === "electivire" && effectiveMoveType === "fighting") {
+        customMult *= 1.5;
+        notes.push("Electirizer");
+      }
     }
 
     let recoilText: string | undefined, recoveryText: string | undefined;
@@ -979,7 +983,8 @@ function calculateSingleMove(
 const HALVING_SPEED_ITEMS = new Set(["iron-ball", "macho-brace", "power-weight", "power-bracer", "power-belt", "power-lens", "power-band", "power-anklet"]);
 const HALVING_SPEED_ITEM_NAMES = ["Iron Ball", "Macho Brace", "Power Weight", "Power Bracer", "Power Belt", "Power Lens", "Power Band", "Power Anklet"] as const;
 const WEATHER_SPEED_ABILITIES: ReadonlyArray<[CalcWeather, string, string]> = [
-  ["Rain", "Swift Swim", "swift-swim"], ["Sun", "Chlorophyll", "chlorophyll"],
+  ["Rain", "Swift Swim", "swift-swim"], ["Heavy Rain", "Swift Swim", "swift-swim"],
+  ["Sun", "Chlorophyll", "chlorophyll"], ["Harsh Sunshine", "Chlorophyll", "chlorophyll"],
   ["Sand", "Sand Rush", "sand-rush"], ["Hail", "Slush Rush", "slush-rush"], ["Snow", "Slush Rush", "slush-rush"],
 ];
 // Gen 1-2 stat stage drops use fixed percentages (66/50/40/33/28/25%), not 2/(2+n).
@@ -1030,7 +1035,7 @@ function evaluateSpeedConditions(
   const unburdenActive = state.ability === "unburden" && Boolean(state.abilityOn);
   const slowStartActive = state.ability === "slow-start" && Boolean(state.abilityOn);
   const qpEnvOrOn =
-    (state.ability === "protosynthesis" && (weather === "Sun" || state.heldItem === "booster-energy" || state.abilityOn)) ||
+    (state.ability === "protosynthesis" && (weather === "Sun" || weather === "Harsh Sunshine" || state.heldItem === "booster-energy" || state.abilityOn)) ||
     (state.ability === "quark-drive" && (terrain === "Electric" || state.heldItem === "booster-energy" || state.abilityOn));
   const { atk, def, spa, spd, spe } = mon.rawStats;
   const qpSpeedBoost = Boolean(qpEnvOrOn) && spe > atk && spe > def && spe > spa && spe > spd;
