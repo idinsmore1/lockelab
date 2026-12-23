@@ -1776,3 +1776,266 @@ describe("Pokémon Run & Bun save auto-detection, full decoding, and read-only g
     expect(upgradeCheck.hasMismatch).toBe(false);
   });
 });
+
+describe("Gen 3 Littleroot Town, Mirage Tower, and legacy save-import relocation (Issue #32)", () => {
+  const makeRnBMon = (overrides: Partial<ParsedSaveFile["party"][number]>): ParsedSaveFile["party"][number] => ({
+    saveIdentity: "g3:00001001:305402002",
+    speciesNationalId: 284,
+    formIndex: 0,
+    nickname: "",
+    level: 30,
+    exp: 27000,
+    abilityId: null,
+    abilitySlot: 0,
+    natureIndex: 0,
+    heldItemId: 0,
+    moveIds: [33],
+    ivs: { hp: 10, attack: 10, defense: 10, sp_atk: 10, sp_def: 10, speed: 10 },
+    evs: { hp: 0, attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 },
+    metLocationId: 0,
+    isEgg: false,
+    isParty: true,
+    partySlot: 0,
+    ...overrides,
+  });
+
+  const makeRnBSave = (party: ParsedSaveFile["party"], boxes: ParsedSaveFile["boxes"] = []): ParsedSaveFile => ({
+    generation: 3,
+    gameHint: "run-and-bun",
+    gameHintLabel: "Gen 3 · Run & Bun",
+    locationTable: "gen3",
+    trainerName: "TEST",
+    trainerId: 4242,
+    secretId: 4660,
+    badgeCount: 3,
+    saveCounter: 10,
+    playtimeSeconds: 36000,
+    pcBoxesComplete: true,
+    party,
+    boxes,
+    boxMeta: Array.from({ length: 14 }, (_, index) => ({ index, name: `Box ${index + 1}` })),
+    fileName: "run-and-bun.sav",
+  });
+
+  it("resolves metLocationId 0 to littleroot-town for Run & Bun (coexisting with starter), 199 to mirage-tower, and keeps 0 null for FireRed", () => {
+    const rnbSave = makeRnBSave([
+      makeRnBMon({
+        saveIdentity: "g3:00000001:305402002",
+        speciesNationalId: 387, // Turtwig (starter)
+        metLocationId: 0,
+        partySlot: 0,
+      }),
+      makeRnBMon({
+        saveIdentity: "g3:00000002:305402002",
+        speciesNationalId: 284, // Masquerain
+        metLocationId: 0,
+        partySlot: 1,
+      }),
+      makeRnBMon({
+        saveIdentity: "g3:00000003:305402002",
+        speciesNationalId: 306, // Aggron
+        metLocationId: 199,
+        partySlot: 2,
+      }),
+    ]);
+
+    const run = createNewRun("run-and-bun", "RnB Littleroot", ["first-encounter"]);
+    const plan = buildSaveSyncPlan(rnbSave, runAndBunBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.ambiguousMatches).toHaveLength(0);
+    const updated = applySaveSyncPlan(run, plan, undefined, runAndBunBundle);
+    expect(updated.encounters[STARTER_LOCATION_ID]?.pokemonSlug).toBe("turtwig");
+    expect(updated.encounters["littleroot-town"]?.pokemonSlug).toBe("masquerain");
+    expect(updated.encounters["mirage-tower"]?.pokemonSlug).toBe("aggron");
+
+    // FireRed metLocationId 0 still returns null and must NOT map to littleroot-town.
+    const frSave: ParsedSaveFile = {
+      ...makeRnBSave([
+        makeRnBMon({
+          saveIdentity: "g3:00000010:305402002",
+          speciesNationalId: 16, // Pidgey
+          metLocationId: 0,
+          partySlot: 0,
+        }),
+      ]),
+      gameHint: "firered",
+      gameHintLabel: "Gen 3 · FireRed / LeafGreen",
+    };
+    const frRun = {
+      ...createNewRun("firered", "FR Check", ["first-encounter"]),
+      encounters: {
+        [STARTER_LOCATION_ID]: {
+          locationId: STARTER_LOCATION_ID,
+          outcome: "caught" as const,
+          pokemonSlug: "bulbasaur",
+          nickname: "",
+          level: 10,
+          status: "party" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+    };
+    const frPlan = buildSaveSyncPlan(frSave, fireredBundle, frRun, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(frPlan.items[0].record.locationId.startsWith("save-import-")).toBe(true);
+  });
+
+  it("auto-relocates legacy save-import-* entries, clears stale default species nicknames, preserves real nicknames/deaths/IDs, and respects occupied or custom:* locations", () => {
+    const aggronId = "g3:00000a01:305402002";
+    const masquerainId = "g3:00000b02:305402002";
+    const customId = "g3:00000c03:305402002";
+
+    const legacyRun = {
+      ...createNewRun("run-and-bun", "Legacy RnB", ["first-encounter"]),
+      customLocations: [
+        { id: "save-import-shroomish-1", name: "Box 1 (Shroomish)" },
+        { id: "save-import-marshtomp-1", name: "Box 14 (Marshtomp)" },
+        { id: "custom:gift-egg", name: "My Custom Gift" },
+      ],
+      encounters: {
+        "save-import-shroomish-1": {
+          encounterId: "enc-aggron-legacy",
+          locationId: "save-import-shroomish-1",
+          outcome: "caught" as const,
+          pokemonSlug: "aggron",
+          nickname: "Aggron",
+          level: 42,
+          status: "party" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+          saveIdentity: aggronId,
+        },
+        "save-import-marshtomp-1": {
+          encounterId: "enc-masquerain-legacy",
+          locationId: "save-import-marshtomp-1",
+          outcome: "caught" as const,
+          pokemonSlug: "masquerain",
+          nickname: "Masquerain",
+          level: 28,
+          status: "dead" as const,
+          deathNote: "Fell in battle",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+          saveIdentity: masquerainId,
+        },
+        "custom:gift-egg": {
+          encounterId: "enc-custom-gift",
+          locationId: "custom:gift-egg",
+          outcome: "caught" as const,
+          pokemonSlug: "aggron",
+          nickname: "Ironclad",
+          level: 42,
+          status: "box" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+          saveIdentity: customId,
+        },
+      },
+    };
+
+    const incomingSave = makeRnBSave(
+      [
+        makeRnBMon({
+          saveIdentity: aggronId,
+          speciesNationalId: 306,
+          nickname: "AGGRON",
+          level: 45,
+          metLocationId: 199, // mirage-tower
+          partySlot: 0,
+        }),
+      ],
+      [
+        makeRnBMon({
+          saveIdentity: masquerainId,
+          speciesNationalId: 284,
+          nickname: "MASQUERAIN",
+          level: 28,
+          metLocationId: 0, // littleroot-town
+          isParty: false,
+          boxIndex: 13,
+          boxSlot: 0,
+        }),
+        makeRnBMon({
+          saveIdentity: customId,
+          speciesNationalId: 306,
+          nickname: "",
+          level: 42,
+          metLocationId: 199,
+          isParty: false,
+          boxIndex: 1,
+          boxSlot: 0,
+        }),
+      ],
+    );
+
+    const plan = buildSaveSyncPlan(incomingSave, runAndBunBundle, legacyRun, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.missingPokemon).toHaveLength(0);
+
+    const aggronItem = plan.items.find((i) => i.id === aggronId)!;
+    expect(aggronItem.relocatedFromLocationId).toBe("save-import-shroomish-1");
+    expect(aggronItem.record.locationId).toBe("mirage-tower");
+    expect(aggronItem.kind).toBe("updated");
+    expect(aggronItem.changes.some((c) => c.startsWith("Location: Box 1 (Shroomish) → Mirage Tower"))).toBe(true);
+
+    const masqItem = plan.items.find((i) => i.id === masquerainId)!;
+    expect(masqItem.relocatedFromLocationId).toBe("save-import-marshtomp-1");
+    expect(masqItem.record.locationId).toBe("littleroot-town");
+    expect(masqItem.kind).toBe("updated");
+
+    const customItem = plan.items.find((i) => i.id === customId)!;
+    expect(customItem.relocatedFromLocationId).toBeUndefined();
+    expect(customItem.record.locationId).toBe("custom:gift-egg");
+    expect(customItem.record.nickname).toBe("Ironclad");
+
+    const updated = applySaveSyncPlan(legacyRun, plan, undefined, runAndBunBundle);
+    expect(updated.encounters["save-import-shroomish-1"]).toBeUndefined();
+    expect(updated.encounters["save-import-marshtomp-1"]).toBeUndefined();
+    expect(updated.encounters["mirage-tower"]?.encounterId).toBe("enc-aggron-legacy");
+    expect(updated.encounters["mirage-tower"]?.nickname).toBe("");
+    expect(updated.encounters["littleroot-town"]?.encounterId).toBe("enc-masquerain-legacy");
+    expect(updated.encounters["littleroot-town"]?.status).toBe("dead");
+    expect(updated.encounters["littleroot-town"]?.nickname).toBe("");
+    expect(updated.encounters["custom:gift-egg"]?.nickname).toBe("Ironclad");
+    expect(updated.customLocations).toEqual([{ id: "custom:gift-egg", name: "My Custom Gift" }]);
+
+    // If mirage-tower is already occupied, Aggron must NOT overwrite it and stays put.
+    const occupiedRun = {
+      ...legacyRun,
+      encounters: {
+        ...legacyRun.encounters,
+        "mirage-tower": {
+          encounterId: "enc-existing-mirage",
+          locationId: "mirage-tower",
+          outcome: "caught" as const,
+          pokemonSlug: "lairon",
+          nickname: "Existing",
+          level: 30,
+          status: "box" as const,
+          deathNote: "",
+          caughtAt: "2026-01-01T00:00:00.000Z",
+        },
+      },
+    };
+    const occupiedPlan = buildSaveSyncPlan(incomingSave, runAndBunBundle, occupiedRun, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const occAggron = occupiedPlan.items.find((i) => i.id === aggronId)!;
+    expect(occAggron.relocatedFromLocationId).toBeUndefined();
+    expect(occAggron.record.locationId).toBe("save-import-shroomish-1");
+    const occUpdated = applySaveSyncPlan(occupiedRun, occupiedPlan, undefined, runAndBunBundle);
+    expect(occUpdated.encounters["mirage-tower"]?.nickname).toBe("Existing");
+    expect(occUpdated.encounters["save-import-shroomish-1"]?.pokemonSlug).toBe("aggron");
+  });
+});

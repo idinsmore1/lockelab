@@ -748,7 +748,7 @@ export function EndRunModal({
                           {member.level !== null && <span className="shrink-0 tabular-nums">· Lv.{member.level}</span>}
                         </div>
                         <span
-                          className={`mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                          className={`mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                             member.faintedInFinalBattle ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"
                           }`}
                         >

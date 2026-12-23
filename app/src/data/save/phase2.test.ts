@@ -1037,3 +1037,147 @@ describe("Gen 4 legacy trainer name and default nickname reconciliation", () => 
     expect(g5Plan.items[0].record.nickname).toBe("HO#OH");
   });
 });
+
+describe("Evolution-tree-aware encounter reconciliation", () => {
+  const runAndBunBundle = loadTestBundle("run-and-bun");
+
+  const makeRnBSave = (party: ParsedSavePokemon[]): ParsedSaveFile =>
+    makeSave({
+      generation: 3,
+      gameHint: "run-and-bun",
+      gameHintLabel: "Gen 3 · Run & Bun",
+      locationTable: "gen3",
+      fileName: "run-and-bun.sav",
+      party,
+      boxes: [],
+    });
+
+  it("matches regional-form evolutions via buildDerivedDexIndex family roots", () => {
+    const run: RunState = {
+      ...createNewRun("run-and-bun", "Regional Evo", ["first-encounter"]),
+      encounters: {
+        "aqua-hideout": makeEncounter({
+          encounterId: "enc-vulpix",
+          locationId: "aqua-hideout",
+          pokemonSlug: "vulpix-alola",
+          nickname: "",
+          level: 20,
+          status: "party",
+        }),
+        "desert-underpass": makeEncounter({
+          encounterId: "enc-zigzagoon",
+          locationId: "desert-underpass",
+          pokemonSlug: "zigzagoon-galar",
+          nickname: "",
+          level: 15,
+          status: "box",
+        }),
+      },
+    };
+
+    const save = makeRnBSave([
+      makeMon({
+        saveIdentity: "g3:00001111:54321",
+        speciesNationalId: 38,
+        speciesSlug: "ninetales-alola",
+        nickname: "",
+        level: 36,
+        metLocationId: 66, // team-aqua-hideout -> aqua-hideout alias
+        partySlot: 0,
+      }),
+      makeMon({
+        saveIdentity: "g3:00002222:54321",
+        speciesNationalId: 862,
+        speciesSlug: "obstagoon",
+        nickname: "",
+        level: 38,
+        metLocationId: 209, // desert-underpass
+        partySlot: 1,
+      }),
+    ]);
+
+    const plan = buildSaveSyncPlan(save, runAndBunBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    expect(plan.ambiguousMatches).toHaveLength(0);
+    expect(plan.items[0].matchConfidence).toBe("location");
+    expect(plan.items[0].record.locationId).toBe("aqua-hideout");
+    expect(plan.items[0].record.pokemonSlug).toBe("ninetales-alola");
+    expect(plan.items[1].matchConfidence).toBe("location");
+    expect(plan.items[1].record.locationId).toBe("desert-underpass");
+    expect(plan.items[1].record.pokemonSlug).toBe("obstagoon");
+  });
+
+  it("refines hoenn-route-111 to adjacent mirage-tower for Aggron while letting Vibrava claim hoenn-route-111 regardless of party order", () => {
+    const run = createNewRun("run-and-bun", "Route 111 Split", ["first-encounter"]);
+    const save = makeRnBSave([
+      // Aggron intentionally placed BEFORE Vibrava in party order
+      makeMon({
+        saveIdentity: "g3:00003333:54321",
+        speciesNationalId: 306, // Aggron (pre-evo Lairon in mirage-tower, NOT hoenn-route-111)
+        level: 42,
+        metLocationId: 26, // hoenn-route-111
+        partySlot: 0,
+      }),
+      makeMon({
+        saveIdentity: "g3:00004444:54321",
+        speciesNationalId: 329, // Vibrava (directly in hoenn-route-111)
+        level: 35,
+        metLocationId: 26, // hoenn-route-111
+        partySlot: 1,
+      }),
+    ]);
+
+    const plan = buildSaveSyncPlan(save, runAndBunBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const aggron = plan.items.find((i) => i.id === "g3:00003333:54321")!;
+    const vibrava = plan.items.find((i) => i.id === "g3:00004444:54321")!;
+    expect(aggron.record.locationId).toBe("mirage-tower");
+    expect(vibrava.record.locationId).toBe("hoenn-route-111");
+  });
+
+  it("uses globally unique encounter location when metLocationId is special/absent, and never guesses when 2+ locations match", () => {
+    const run: RunState = {
+      ...createNewRun("run-and-bun", "Unique Fallback", ["first-encounter"]),
+      encounters: {
+        [STARTER_LOCATION_ID]: makeEncounter({
+          encounterId: "enc-starter",
+          locationId: STARTER_LOCATION_ID,
+          pokemonSlug: "turtwig",
+          level: 10,
+        }),
+      },
+    };
+    const save = makeRnBSave([
+      makeMon({
+        saveIdentity: "g3:00005555:54321",
+        speciesNationalId: 424, // Ambipom (only obtainable in hoenn-route-105 in Run & Bun)
+        level: 32,
+        metLocationId: 255, // special / unmapped
+        partySlot: 0,
+      }),
+      makeMon({
+        saveIdentity: "g3:00006666:54321",
+        speciesNationalId: 284, // Masquerain (Surskit is in 3 locations in Run & Bun)
+        level: 26,
+        metLocationId: 255, // special / unmapped
+        partySlot: 1,
+      }),
+    ]);
+
+    const plan = buildSaveSyncPlan(save, runAndBunBundle, run, {
+      syncBadges: false,
+      includeBoxes: true,
+      graveBoxIndex: null,
+    });
+    const ambipom = plan.items.find((i) => i.id === "g3:00005555:54321")!;
+    const masquerain = plan.items.find((i) => i.id === "g3:00006666:54321")!;
+    expect(ambipom.record.locationId).toBe("hoenn-route-105");
+    expect(masquerain.record.locationId.startsWith("save-import-")).toBe(true);
+  });
+});

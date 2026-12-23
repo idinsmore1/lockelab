@@ -358,4 +358,102 @@ describe("buildAggregatedWildRows", () => {
     expect(surfSec.rows[0].baseRate).toBe(100);
     expect(surfSec.rows[0].morning).toBeNull();
   });
+
+  it("computes time-of-day boosts relative to each species baseline in explicit ROM hack tables (Morning/Day/Night)", () => {
+    const sampleLocation: LocationEntry = {
+      name: "Renegade Route 202 Test",
+      story_order: 6,
+      is_encounter_area: true,
+      nearby: [],
+      trainer_ids: [],
+      encounters: {
+        walk: [
+          // Constant 20% across all 3 time periods -> none boosted, no redundant notes
+          { pokemon_id: "shinx", min_level: 5, max_level: 6, rate: 20, conditions: ["time-morning"] },
+          { pokemon_id: "shinx", min_level: 5, max_level: 6, rate: 20, conditions: ["time-day"] },
+          { pokemon_id: "shinx", min_level: 5, max_level: 6, rate: 20, conditions: ["time-night"] },
+          // Morning & Day only (20% / 20% / 0%) -> boosted in Morning & Day, "Morning & Day only" note
+          { pokemon_id: "sentret", min_level: 5, max_level: 6, rate: 20, conditions: ["time-morning"] },
+          { pokemon_id: "sentret", min_level: 5, max_level: 6, rate: 20, conditions: ["time-day"] },
+          // Night only (0% / 0% / 20%) -> boosted at Night, "Night only" note
+          { pokemon_id: "hoothoot", min_level: 5, max_level: 6, rate: 20, conditions: ["time-night"] },
+          // Elevated in Day (10% / 20% / 10%) -> only Day boosted (+10%)
+          { pokemon_id: "starly", min_level: 5, max_level: 6, rate: 10, conditions: ["time-morning"] },
+          { pokemon_id: "starly", min_level: 5, max_level: 6, rate: 20, conditions: ["time-day"] },
+          { pokemon_id: "starly", min_level: 5, max_level: 6, rate: 10, conditions: ["time-night"] },
+        ],
+      },
+    };
+
+    const aggRows = buildAggregatedWildRows(sampleLocation, mockPokemonMap);
+    const sections = buildPivotedEncounterSections(aggRows);
+    expect(sections).toHaveLength(1);
+    const byId = new Map(sections[0].rows.map((r) => [r.pokemonId, r]));
+
+    const shinx = byId.get("shinx")!;
+    expect(shinx.morning).toEqual({ rate: 20, boosted: false });
+    expect(shinx.day).toEqual({ rate: 20, boosted: false });
+    expect(shinx.night).toEqual({ rate: 20, boosted: false });
+    expect(shinx.notes).toEqual([]);
+
+    const sentret = byId.get("sentret")!;
+    expect(sentret.morning).toEqual({ rate: 20, boosted: true });
+    expect(sentret.day).toEqual({ rate: 20, boosted: true });
+    expect(sentret.night).toBeNull();
+    expect(sentret.notes).toEqual(["Morning & Day only (Lv. 5–6)"]);
+
+    const hoothoot = byId.get("hoothoot")!;
+    expect(hoothoot.morning).toBeNull();
+    expect(hoothoot.day).toBeNull();
+    expect(hoothoot.night).toEqual({ rate: 20, boosted: true });
+    expect(hoothoot.notes).toEqual(["Night only (Lv. 5–6)"]);
+
+    const starly = byId.get("starly")!;
+    expect(starly.morning).toEqual({ rate: 10, boosted: false });
+    expect(starly.day).toEqual({ rate: 20, boosted: true });
+    expect(starly.night).toEqual({ rate: 10, boosted: false });
+    expect(starly.notes).toEqual(["Day: Lv. 5–6 (+10%)"]);
+  });
+
+  it("computes time-of-day boosts relative to active buckets in Day/Night-only ROM hacks (e.g. Radical Red)", () => {
+    const sampleLocation: LocationEntry = {
+      name: "Radical Red Route 1 Test",
+      story_order: 3,
+      is_encounter_area: true,
+      nearby: [],
+      trainer_ids: [],
+      encounters: {
+        grass: [
+          // Constant 10% in both Day and Night (no Morning in game) -> not boosted
+          { pokemon_id: "pidgey", min_level: 3, max_level: 5, rate: 10, conditions: ["time-day"] },
+          { pokemon_id: "pidgey", min_level: 3, max_level: 5, rate: 10, conditions: ["time-night"] },
+          // Day only -> boosted in Day
+          { pokemon_id: "bidoof", min_level: 2, max_level: 4, rate: 20, conditions: ["time-day"] },
+          // Night only -> boosted at Night
+          { pokemon_id: "poochyena", min_level: 2, max_level: 4, rate: 20, conditions: ["time-night"] },
+        ],
+      },
+    };
+
+    const aggRows = buildAggregatedWildRows(sampleLocation, mockPokemonMap);
+    const sections = buildPivotedEncounterSections(aggRows);
+    expect(sections).toHaveLength(1);
+    const byId = new Map(sections[0].rows.map((r) => [r.pokemonId, r]));
+
+    const pidgey = byId.get("pidgey")!;
+    expect(pidgey.morning).toBeNull();
+    expect(pidgey.day).toEqual({ rate: 10, boosted: false });
+    expect(pidgey.night).toEqual({ rate: 10, boosted: false });
+    expect(pidgey.notes).toEqual([]);
+
+    const bidoof = byId.get("bidoof")!;
+    expect(bidoof.day).toEqual({ rate: 20, boosted: true });
+    expect(bidoof.night).toBeNull();
+    expect(bidoof.notes).toEqual(["Day only (Lv. 2–4)"]);
+
+    const poochyena = byId.get("poochyena")!;
+    expect(poochyena.day).toBeNull();
+    expect(poochyena.night).toEqual({ rate: 20, boosted: true });
+    expect(poochyena.notes).toEqual(["Night only (Lv. 2–4)"]);
+  });
 });

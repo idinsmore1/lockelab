@@ -196,7 +196,7 @@ export function SaveSyncReviewPanel({
                         <td className="px-2.5 py-1.5 font-mono text-slate-600">{row.previous ?? "—"}</td>
                         <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-900">{row.incoming ?? "—"}</td>
                         <td className="px-2.5 py-1.5 text-right">
-                          <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
+                          <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
                             {badge.label}
                           </span>
                         </td>
@@ -435,29 +435,29 @@ export function SaveSyncReviewPanel({
 
           {/* Summary pills */}
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">+{plan.addedCount} new</span>
-            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-indigo-800">~{plan.updatedCount} updated</span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{plan.unchangedCount} unchanged</span>
+            <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 text-emerald-800">+{plan.addedCount} new</span>
+            <span className="rounded-md bg-indigo-100 px-2.5 py-0.5 text-indigo-800">~{plan.updatedCount} updated</span>
+            <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-slate-600">{plan.unchangedCount} unchanged</span>
             {plan.lockedFieldsPreservedCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900">
                 <Lock className="h-3 w-3" aria-hidden="true" />
                 <span>{plural(plan.lockedFieldsPreservedCount, "locked field")} preserved</span>
               </span>
             )}
             {plan.badgesToMark.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2.5 py-0.5 text-amber-900">
                 <Award className="h-3 w-3" aria-hidden="true" />
                 <span>+{plural(plan.badgesToMark.length, "badge")}</span>
               </span>
             )}
             {plan.badgesToUnmark.length > 0 && decisions.rollbackAction === "accept-save" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-800">
+              <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2.5 py-0.5 text-rose-800">
                 <Award className="h-3 w-3" aria-hidden="true" />
                 <span>−{plural(plan.badgesToUnmark.length, "badge")}</span>
               </span>
             )}
             {plan.storyBossesToMark.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100/80 px-2.5 py-0.5 text-amber-900">
                 <span>+{plural(plan.storyBossesToMark.length, "prior boss")}</span>
               </span>
             )}

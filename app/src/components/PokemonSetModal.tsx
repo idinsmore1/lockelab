@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { Check, ClipboardPaste, Dna, Lock, Sparkles, SquarePen, Unlock, X } from "lucide-react";
+import { Check, ChevronDown, ClipboardPaste, Dna, Lock, Sparkles, SquarePen, Unlock, X } from "lucide-react";
 import { getNextEvolutions } from "../data/evolutions";
 import {
   calculateActualStats, clampInt, formatNatureLabel, getLearnsetMoveSlugs,
@@ -63,6 +63,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [pasteStatus, setPasteStatus] = useState<{ tone: "success" | "warn"; message: string } | null>(null);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [isEvolutionModalOpen, setIsEvolutionModalOpen] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [locks, setLocks] = useState<EncounterFieldLocks>(() => ({ ...(record.lockedFields ?? {}) }));
@@ -113,6 +114,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
     </>
   ), [learnsetMoves, allMovesSorted, bundle.moves]);
 
+  const selectedAbilityEntry = ability ? bundle.abilities[ability] : undefined;
   const natureEntry = nature ? bundle.natures[nature] : undefined;
   const actualStats = useMemo(() => (pokemon ? calculateActualStats(pokemon.base_stats, level, natureEntry, ivs, evs) : null), [pokemon, level, natureEntry, ivs, evs]);
   const totalEvs = useMemo(() => getTotalEvs(evs), [evs]);
@@ -331,6 +333,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
             value={ability}
             onChange={(val) => { setAbility(val); markLocked("ability"); }}
             headerExtra={<FieldLockButton field="ability" locked={Boolean(locks.ability)} compact onToggle={(next) => setFieldLocked("ability", next)} />}
+            tooltip={selectedAbilityEntry ? { heading: selectedAbilityEntry.name, text: selectedAbilityEntry.short_effect } : undefined}
           >
             <option value="">—</option>
             {speciesAbilities.length > 0 && <optgroup label="Species abilities">{speciesAbilities.map((s) => <option key={`s-${s}`} value={s}>{bundle.abilities[s]?.name ?? s}</option>)}</optgroup>}
@@ -389,67 +392,92 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
         </div>
       </section>
 
-      <section aria-label="Stats, IVs, and EVs">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+      <section aria-label="Stats, IVs, and EVs" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <button
+          type="button"
+          onClick={() => setStatsOpen((open) => !open)}
+          aria-expanded={statsOpen}
+          aria-controls="pokemon-set-stats-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-2 bg-slate-50/70 px-3.5 py-2.5 text-left transition hover:bg-slate-100/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+        >
+          <span className="flex items-center gap-2">
             <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Stats, IVs &amp; EVs</h3>
-            {locks.ivs && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <span>IVs</span>
-                <FieldLockButton field="ivs" locked compact onToggle={(next) => setFieldLocked("ivs", next)} />
+            {(locks.ivs || locks.evs) && !statsOpen && (
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <span>{[locks.ivs && "IVs", locks.evs && "EVs"].filter(Boolean).join(" & ")}</span>
               </span>
             )}
-            {locks.evs && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <span>EVs</span>
-                <FieldLockButton field="evs" locked compact onToggle={(next) => setFieldLocked("evs", next)} />
-              </span>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1 text-xs text-slate-500">
-              <span>All IVs:</span>
-              {[0, 15, 31].map((preset) => (
-                <button key={preset} type="button" onClick={() => { setIvs(createSpread(preset)); setIvDrafts({}); setTouchedIvs(true); markLocked("ivs"); clearObservedSolver(); }} className="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">{preset}</button>
-              ))}
-            </div>
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${totalEvs > 510 ? "border-amber-300 bg-amber-100 text-amber-800" : "border-slate-200 bg-slate-100 text-slate-700"}`}>{totalEvs} / 510 EVs</span>
-          </div>
-        </div>
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${statsOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
 
-        <div className="space-y-2 sm:hidden">
-          {statRows.map((stat) => (
-            <div key={`m-${stat.key}`} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
-              <div className="mb-2 flex items-center justify-between text-xs"><StatLabel stat={stat} fallbackClass="font-semibold text-slate-800" /><span className="font-mono text-[11px] text-slate-500">Base {stat.baseValue}</span></div>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">IV (0–31)</span>{renderIv(stat, `w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT}`)}</label>
-                <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">EV (0–252)</span>{renderEv(stat, `w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT}`)}</label>
-                <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">Actual</span>{renderActualControl(stat, false)}</label>
+        {statsOpen && (
+          <div id="pokemon-set-stats-panel" className="space-y-3 border-t border-slate-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {locks.ivs && (
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                    <span>IVs</span>
+                    <FieldLockButton field="ivs" locked compact onToggle={(next) => setFieldLocked("ivs", next)} />
+                  </span>
+                )}
+                {locks.evs && (
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+                    <span>EVs</span>
+                    <FieldLockButton field="evs" locked compact onToggle={(next) => setFieldLocked("evs", next)} />
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1 text-xs text-slate-500">
+                  <span>All IVs:</span>
+                  {[0, 15, 31].map((preset) => (
+                    <button key={preset} type="button" onClick={() => { setIvs(createSpread(preset)); setIvDrafts({}); setTouchedIvs(true); markLocked("ivs"); clearObservedSolver(); }} className="cursor-pointer rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">{preset}</button>
+                  ))}
+                </div>
+                <span className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${totalEvs > 510 ? "border-amber-300 bg-amber-100 text-amber-800" : "border-slate-200 bg-slate-100 text-slate-700"}`}>{totalEvs} / 510 EVs</span>
               </div>
             </div>
-          ))}
-        </div>
 
-        <div className="hidden overflow-x-auto rounded-xl border border-slate-200 sm:block">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-500">
-                <th className="px-3 py-2">Stat</th><th className="px-3 py-2 text-right">Base</th><th className="px-3 py-2 text-center">IV (0–31)</th><th className="px-3 py-2 text-center">EV (0–252)</th><th className="px-3 py-2 text-right">Actual <span className="font-normal text-slate-400">(type to solve IV)</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+            <div className="space-y-2 sm:hidden">
               {statRows.map((stat) => (
-                <tr key={stat.key} className="hover:bg-slate-50/70">
-                  <td className="px-3 py-1.5 font-medium"><StatLabel stat={stat} fallbackClass="text-slate-700" /></td>
-                  <td className="px-3 py-1.5 text-right font-mono text-xs text-slate-500">{stat.baseValue}</td>
-                  <td className="px-3 py-1.5 text-center"><div className="inline-flex flex-col items-center gap-0.5">{renderIv(stat, `w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT}`)}</div></td>
-                  <td className="px-3 py-1.5 text-center">{renderEv(stat, `w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT}`)}</td>
-                  <td className="px-3 py-1.5 text-right">{renderActualControl(stat, true)}</td>
-                </tr>
+                <div key={`m-${stat.key}`} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
+                  <div className="mb-2 flex items-center justify-between text-xs"><StatLabel stat={stat} fallbackClass="font-semibold text-slate-800" /><span className="font-mono text-[11px] text-slate-500">Base {stat.baseValue}</span></div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">IV (0–31)</span>{renderIv(stat, `w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT}`)}</label>
+                    <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">EV (0–252)</span>{renderEv(stat, `w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-base text-slate-900 ${FOCUS_INPUT}`)}</label>
+                    <label className="block"><span className="mb-0.5 block text-[10px] font-medium text-slate-500">Actual</span>{renderActualControl(stat, false)}</label>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            <div className="hidden overflow-x-auto rounded-xl border border-slate-200 sm:block">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold text-slate-500">
+                    <th className="px-3 py-2">Stat</th><th className="px-3 py-2 text-right">Base</th><th className="px-3 py-2 text-center">IV (0–31)</th><th className="px-3 py-2 text-center">EV (0–252)</th><th className="px-3 py-2 text-right">Actual <span className="font-normal text-slate-400">(type to solve IV)</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {statRows.map((stat) => (
+                    <tr key={stat.key} className="hover:bg-slate-50/70">
+                      <td className="px-3 py-1.5 font-medium"><StatLabel stat={stat} fallbackClass="text-slate-700" /></td>
+                      <td className="px-3 py-1.5 text-right font-mono text-xs text-slate-500">{stat.baseValue}</td>
+                      <td className="px-3 py-1.5 text-center"><div className="inline-flex flex-col items-center gap-0.5">{renderIv(stat, `w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT}`)}</div></td>
+                      <td className="px-3 py-1.5 text-center">{renderEv(stat, `w-16 rounded-md border border-slate-300 bg-white px-2 py-1 text-center font-mono text-xs text-slate-900 ${FOCUS_INPUT}`)}</td>
+                      <td className="px-3 py-1.5 text-right">{renderActualControl(stat, true)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </section>
     </ModalShell>
   );

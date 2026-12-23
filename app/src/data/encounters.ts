@@ -201,6 +201,14 @@ export function buildPivotedEncounterSections(rows: AggregatedWildRow[]): Pivote
     .map(([method, methodRows]) => {
       const locationInfo = methodRows[0].locationInfo;
       const hasTimeSplit = methodRows.some((r) => r.conditions.some((c) => TIME_KEYS.has(c.key)));
+      const hasAnyTimeRows = methodRows.some((r) => r.conditions.length === 0);
+      const activeBucketProps = new Set<(typeof TIME_BUCKETS)[number]["prop"]>(
+        hasTimeSplit
+          ? TIME_BUCKETS.filter((b) =>
+              hasAnyTimeRows || methodRows.some((r) => r.conditions.length === 1 && r.conditions[0].key === b.key),
+            ).map((b) => b.prop)
+          : [],
+      );
       const speciesRows: PivotedSpeciesRow[] = [];
 
       for (const [pokemonId, groupRows] of groupBy(methodRows, (r) => r.pokemonId).entries()) {
@@ -208,34 +216,66 @@ export function buildPivotedEncounterSections(rows: AggregatedWildRow[]): Pivote
         const anyRate = anyRows.reduce((acc, r) => acc + r.rate, 0);
         const specialRows = groupRows.filter((r) => r.conditions.length > 0 && !(r.conditions.length === 1 && TIME_KEYS.has(r.conditions[0].key)));
         const timeRates: Record<(typeof TIME_BUCKETS)[number]["prop"], PivotedTimeRate | null> = { morning: null, day: null, night: null };
-        const timeEntries: Array<{ name: string; min: number; max: number; extra: number; lvStr: string }> = [];
-
-        for (const bucket of TIME_BUCKETS) {
+        const bucketTotals = TIME_BUCKETS.map((bucket) => {
           const bRows = groupRows.filter((r) => r.conditions.length === 1 && r.conditions[0].key === bucket.key);
           const extra = bRows.reduce((acc, r) => acc + r.rate, 0);
-          if (hasTimeSplit) {
-            const total = anyRate + extra;
-            timeRates[bucket.prop] = total > 0 ? { rate: total, boosted: extra > 0 } : null;
-          }
-          if (bRows.length > 0) {
-            const min = Math.min(...bRows.map((r) => r.minLevel));
-            const max = Math.max(...bRows.map((r) => r.maxLevel));
-            timeEntries.push({ name: bucket.name, min, max, extra, lvStr: formatLvRange(min, max) });
+          const total = anyRate + extra;
+          const min = bRows.length > 0 ? Math.min(...bRows.map((r) => r.minLevel)) : null;
+          const max = bRows.length > 0 ? Math.max(...bRows.map((r) => r.maxLevel)) : null;
+          return {
+            bucket,
+            bRows,
+            extra,
+            total,
+            min,
+            max,
+            lvStr: min !== null && max !== null ? formatLvRange(min, max) : null,
+          };
+        });
+
+        const activeTotals = bucketTotals
+          .filter((bt) => activeBucketProps.has(bt.bucket.prop))
+          .map((bt) => bt.total);
+        const baselineRate = activeTotals.length > 0 ? Math.min(...activeTotals) : 0;
+
+        if (hasTimeSplit) {
+          for (const bt of bucketTotals) {
+            if (!activeBucketProps.has(bt.bucket.prop)) continue;
+            timeRates[bt.bucket.prop] = bt.total > 0 ? { rate: bt.total, boosted: bt.total > baselineRate } : null;
           }
         }
 
         const notes: string[] = [];
         if (hasTimeSplit) {
-          const anyMin = anyRows.length > 0 ? Math.min(...anyRows.map((r) => r.minLevel)) : null;
-          const anyMax = anyRows.length > 0 ? Math.max(...anyRows.map((r) => r.maxLevel)) : null;
-          const needsNote = timeEntries.filter((e) => anyRows.length === 0 || e.min !== anyMin || e.max !== anyMax || e.extra > 0);
-          if (anyRows.length === 0 && specialRows.length === 0 && timeEntries.length === 1) {
-            notes.push(`${timeEntries[0].name} only (${timeEntries[0].lvStr})`);
+          const presentActive = bucketTotals.filter((bt) => activeBucketProps.has(bt.bucket.prop) && bt.total > 0 && bt.lvStr !== null);
+          if (baselineRate === 0 && anyRows.length === 0 && presentActive.length > 0) {
+            const firstLv = presentActive[0].lvStr!;
+            const firstRate = presentActive[0].total;
+            const uniform = presentActive.every((bt) => bt.lvStr === firstLv && bt.total === firstRate);
+            if (specialRows.length === 0 && uniform) {
+              notes.push(`${presentActive.map((bt) => bt.bucket.name).join(" & ")} only (${firstLv})`);
+            } else {
+              for (const [key, grp] of groupBy(presentActive, (bt) => `${bt.lvStr}|${bt.total}`).entries()) {
+                const [lvStr, rateStr] = key.split("|");
+                notes.push(`${grp.map((g) => g.bucket.name).join(" & ")}: ${lvStr} (${Number(rateStr)}%)`);
+              }
+            }
           } else {
-            const target = anyRows.length === 0 && specialRows.length === 0 ? timeEntries : needsNote;
-            for (const [key, grp] of groupBy(target, (te) => `${te.lvStr}|${te.extra}`).entries()) {
-              const [lvStr, extraStr] = key.split("|");
-              notes.push(`${grp.map((g) => g.name).join(" & ")}: ${lvStr}${Number(extraStr) > 0 ? ` (+${Number(extraStr)}%)` : ""}`);
+            const anyMin = anyRows.length > 0 ? Math.min(...anyRows.map((r) => r.minLevel)) : null;
+            const anyMax = anyRows.length > 0 ? Math.max(...anyRows.map((r) => r.maxLevel)) : null;
+            const allSameLevel = presentActive.length <= 1 || presentActive.every((bt) => bt.lvStr === presentActive[0].lvStr);
+            const needsNote = bucketTotals.filter((bt) => {
+              if (bt.bRows.length === 0 || bt.lvStr === null) return false;
+              const delta = bt.total - baselineRate;
+              if (anyRows.length > 0) {
+                return delta > 0 || bt.min !== anyMin || bt.max !== anyMax;
+              }
+              return delta > 0 || !allSameLevel;
+            });
+            for (const [key, grp] of groupBy(needsNote, (bt) => `${bt.lvStr}|${bt.total - baselineRate}`).entries()) {
+              const [lvStr, deltaStr] = key.split("|");
+              const delta = Number(deltaStr);
+              notes.push(`${grp.map((g) => g.bucket.name).join(" & ")}: ${lvStr}${delta > 0 ? ` (+${delta}%)` : ""}`);
             }
           }
         }

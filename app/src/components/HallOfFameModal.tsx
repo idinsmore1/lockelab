@@ -207,7 +207,7 @@ export function HallOfFameModal({ bundle, dexIndex, run, championTrainerId, onSa
                     <button
                       type="button"
                       onClick={() => setTeam((prev) => prev.map((m) => (m.locationId === member.locationId ? { ...m, survivedGauntlet: !m.survivedGauntlet } : m)))}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${FOCUS_RING} ${member.survivedGauntlet ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"}`}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${FOCUS_RING} ${member.survivedGauntlet ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"}`}
                     >
                       {!member.survivedGauntlet && <Skull className="h-3 w-3" aria-hidden="true" />}
                       <span>{member.survivedGauntlet ? "Survived" : "Fell in E4"}</span>

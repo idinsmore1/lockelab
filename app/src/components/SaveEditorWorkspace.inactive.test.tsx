@@ -128,4 +128,71 @@ describe("SaveEditorWorkspace inactive gating", () => {
     renderWithActive(true);
     expect(container.textContent).toContain("1 pending edit");
   });
+
+  it("refreshes a clean editor automatically when a newer auto-synced acceptedSave arrives while inactive", async () => {
+    const draftControllerRef: { current: EditorDraftController | null } = { current: null };
+    const lv26Bytes = buildYellowSave({ pikachuLevel: 26, potionCount: 12, moneyHundreds: 42 });
+    const lv26Sha256 = await computeSha256Hex(lv26Bytes);
+    const syncedSave: AcceptedSaveRecord = {
+      runId: testRun.id,
+      revision: 2,
+      fileName: "yellow.sav",
+      bytes: lv26Bytes,
+      byteLength: lv26Bytes.byteLength,
+      sha256: lv26Sha256,
+      source: "auto-sync",
+      acceptedAt: Date.UTC(2026, 0, 2),
+      hasPersistentLink: true,
+    };
+
+    const renderWith = (isActive: boolean, save: AcceptedSaveRecord) => {
+      act(() => {
+        root.render(
+          <SettingsProvider>
+            <SaveEditorWorkspace
+              bundle={MINI_BUNDLE}
+              dexIndex={miniDex}
+              run={testRun}
+              acceptedSave={save}
+              levelCap={null}
+              levelCapTrainerName={null}
+              canUseNativePicker
+              canWriteLinkedFile={false}
+              linkedFileName="yellow.sav"
+              onPickNativeCandidate={vi.fn(async () => null)}
+              onDropSaveCandidate={vi.fn(async () => null)}
+              onReadLinkedFile={vi.fn(async () => null)}
+              onWriteLinkedFile={vi.fn(async () => ({ ok: false as const, reason: "no-handle" as const }))}
+              onCommitEditorSave={vi.fn()}
+              draftControllerRef={draftControllerRef}
+              onOpenTab={vi.fn()}
+              isActive={isActive}
+            />
+          </SettingsProvider>,
+        );
+      });
+    };
+
+    // Start on Save Editor with Pikachu Lv. 18 loaded cleanly.
+    renderWith(true, acceptedSave);
+    await flushAsync();
+    expect(container.textContent).toContain("Lv 18");
+    expect(container.textContent).not.toContain("Lv 26");
+    expect(container.querySelector<HTMLInputElement>("#save-ed-level")?.value).toBe("18");
+
+    // Switch to another tab (isActive = false), then receive a newer auto-synced save (Pikachu Lv. 26).
+    renderWith(false, acceptedSave);
+    expect(container.textContent).toBe("");
+    renderWith(false, syncedSave);
+    await flushAsync();
+    expect(container.textContent).toBe("");
+
+    // Switch back to Save Editor: the newer save is loaded automatically without losing state.
+    renderWith(true, syncedSave);
+    await flushAsync();
+    expect(container.textContent).toContain("Lv 26");
+    expect(container.textContent).not.toContain("Lv 18");
+    expect(container.querySelector<HTMLInputElement>("#save-ed-level")?.value).toBe("26");
+    expect(container.textContent).toContain('Refreshed Save Editor to "yellow.sav" (rev 2).');
+  });
 });

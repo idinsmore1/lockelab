@@ -27,7 +27,7 @@ export const MobileSwipePreviewTracker = memo(function MobileSwipePreviewTracker
       }`}
     >
       <div
-        className={`flex max-w-[180px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors ${
+        className={`flex max-w-[180px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors ${
           swipePreview.ready
             ? "border-[var(--ce-accent)] bg-[var(--ce-accent)] text-white"
             : "border-slate-200 bg-white text-slate-800"

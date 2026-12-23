@@ -229,6 +229,7 @@ export function WorkspaceShell({
   overlayRef.current = overlay;
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
+  const [calcPlayerRequest, setCalcPlayerRequest] = useState<{ locationId: string; nonce: number } | null>(null);
   const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
   const [rosterInspectorRequest, setRosterInspectorRequest] = useState<{ locationId: string; nonce: number } | null>(null);
   const [focusedBossRequest, setFocusedBossRequest] = useState<{ trainerId: string; seq: number } | null>(null);
@@ -337,7 +338,11 @@ export function WorkspaceShell({
   const closeOverlay = useCallback(() => setOverlay({ kind: "none" }), []);
   const openEncounterModal = useCallback((locationId: string) => setOverlay({ kind: "encounter", locationId }), []);
   const openPokemonSetModal = useCallback((locationId: string) => setOverlay({ kind: "pokemonSet", locationId }), []);
-  const openCalc = useCallback(() => setWorkspaceMode("calc"), []);
+  const openCalc = useCallback((locationId?: string) => {
+    if (locationId) setCalcPlayerRequest({ locationId, nonce: Date.now() });
+    setWorkspaceMode("calc");
+  }, []);
+  const handleConsumeCalcPlayerRequest = useCallback(() => setCalcPlayerRequest(null), []);
   const openSaveImportModal = useCallback(
     () => setOverlay({ kind: "saveImport", initialFile: null, initialHandle: null, initialCandidate: null }),
     [],
@@ -917,7 +922,7 @@ export function WorkspaceShell({
       case "new":
         return omnisearchIndex ? <NewTabView key={activeTab.id} gameName={bundle.meta.name} omnisearchIndex={omnisearchIndex} nextBossId={nextBoss?.id ?? null} autoFocus={!isWalkthroughOpen} onSelect={handleNewTabSelect} /> : <ViewLoadingFallback />;
       case "pokemon":
-        return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onEditPokemonSet={openPokemonSetModal} />;
+        return <PokemonView bundle={bundle} dexIndex={dexIndex} run={activeRun} pokemonSlug={activeTab.slug} onOpenTab={openTab} onOpenInRoster={handleOpenInRoster} onEditPokemonSet={openPokemonSetModal} />;
       case "location":
         return <LocationView bundle={bundle} dexIndex={dexIndex} run={activeRun} locationId={activeTab.slug} onOpenTab={openTab} onOpenEncounterModal={openEncounterModal} onToggleTrainerBeaten={handleToggleTrainerBeaten} onOpenCalcForRoute={handleOpenCalcForRoute} />;
       case "trainer":
@@ -1106,6 +1111,7 @@ export function WorkspaceShell({
                 <DamageCalcWorkspace
                   bundle={bundle} dexIndex={dexIndex} run={activeRun} isActive={workspaceMode === "calc"} levelCap={levelCapInfo?.cap ?? null}
                   initialTrainerId={calcTarget.trainerId} initialPartyIndex={calcTarget.partyIndex}
+                  playerRequest={calcPlayerRequest} onConsumePlayerRequest={handleConsumeCalcPlayerRequest}
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={handleActivateTrainerQueue}
                   onClearTrainerQueue={handleClearTrainerQueue} onToggleTrainerBeaten={handleToggleTrainerBeaten}
                   onOpenTab={handleOpenTabAndReturnToTracker}
@@ -1253,7 +1259,8 @@ export function WorkspaceShell({
           <EncounterModal
             key={overlay.locationId} bundle={bundle} dexIndex={dexIndex} run={activeRun} locationId={overlay.locationId}
             existing={activeRun.encounters[overlay.locationId]} onSave={(r) => { upsertEncounter(r); closeOverlay(); }}
-            onDelete={(locId) => { deleteEncounter(locId); closeOverlay(); }} onClose={closeOverlay}
+            onDelete={(locId) => { deleteEncounter(locId); closeOverlay(); }}
+            onOpenInRoster={handleOpenInRoster} onClose={closeOverlay}
           />
         )}
         {setModalRecord && (
