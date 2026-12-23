@@ -226,7 +226,7 @@ async function handleApiRequest(request: Request, env: Env, deps: WorkerDeps): P
         return errorResponse(404, "Run not found.", "RUN_NOT_FOUND");
       }
 
-      if (method === "PUT" && (!gate.acceptedHash || request.headers.get("X-Backup-Sha256") !== gate.acceptedHash)) {
+      if (method === "PUT" && (!gate.acceptedHash || request.headers.get("X-Backup-Sha256")?.trim().toLowerCase() !== gate.acceptedHash.toLowerCase())) {
         return errorResponse(409, "Sync the current save before backing it up.", "SAVE_CHANGED");
       }
       const backupResponse = await deps.handleBackup(
@@ -277,6 +277,7 @@ export function createWorker(deps: WorkerDeps): ExportedHandler<Env> {
           const response = await handleApiRequest(request, env, deps);
           return enforceNoStore(response);
         } catch {
+          console.error(JSON.stringify({ event: "unhandled_worker_error", method: request.method, pathname }));
           return errorResponse(500, "Internal server error.", "INTERNAL_ERROR");
         }
       }

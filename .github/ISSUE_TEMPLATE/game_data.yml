@@ -1,0 +1,40 @@
+name: Game Data Issue
+description: Report incorrect Pokémon, move, encounter, trainer, or boss data for a supported game or ROM hack.
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Reminder:** Please do not upload personal save files or copyrighted ROMs.
+  - type: input
+    id: game
+    attributes:
+      label: Game or ROM Hack
+      placeholder: e.g. Emerald, Renegade Platinum, Run & Bun
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Data Category
+      options:
+        - Pokémon stats / types / abilities
+        - Learnset / moves
+        - Route encounter table
+        - Boss / trainer team
+        - Sprite / icon
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Incorrect Value vs Expected Value
+      description: Include the specific Pokémon, route, or trainer name and what should be changed.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Reference Source
+      description: Optional link or doc name verifying the correct in-game value (e.g., Bulbapedia, official ROM hack docs).

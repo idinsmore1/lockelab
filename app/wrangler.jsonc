@@ -11,7 +11,12 @@
     "binding": "ASSETS",
     // Unknown non-API paths fall back to index.html so client-side routes work.
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
   },
   // Account-wide namespace IDs. The deploy generator assigns separate preview IDs.
   "ratelimits": [

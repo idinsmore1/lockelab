@@ -12,12 +12,13 @@ type Intent = { action: "link" | "unlink" | "delete" | "logout-others"; provider
 export function useReauthentication() {
   const cloud = useCloud();
   const [intent, setIntent] = useState<Intent | null>(null);
-  useEffect(() => setIntent(null), [cloud?.accountId]);
-  const close = () => setIntent(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => { setIntent(null); setNotice(null); }, [cloud?.accountId]);
+  const close = () => { setIntent(null); setNotice(null); };
   function guard(event: FormEvent, action: "link" | "unlink", provider: string) {
     if (cloud?.busy || !cloud?.accountId || cloud.status === "Pending" || cloud.status.startsWith("Local storage failed")) {
       event.preventDefault();
-      window.alert("Finish saving your changes before changing sign-in methods.");
+      setNotice("Finish saving your changes before changing sign-in methods.");
       return;
     }
     if ((cloud.freshUntil ?? 0) <= Date.now() + 5000) {
@@ -27,7 +28,12 @@ export function useReauthentication() {
   }
   const last = lastProvider();
   const providers = cloud?.providers.filter(id => providerLabel(id)).sort((a,b) => Number(b === last) - Number(a === last)) ?? [];
-  const dialog = intent && cloud?.accountId ? (
+  const dialog = notice ? (
+    <ModalShell title="Please wait" titleId="reauth-notice-title" onClose={close} maxWidthClass="max-w-sm"
+      escapeOptions={{ exclusive: true }} footer={<button className={button} type="button" onClick={close}>OK</button>}>
+      <p role="alert" className="text-sm text-slate-700">{notice}</p>
+    </ModalShell>
+  ) : intent && cloud?.accountId ? (
     <ModalShell title="Confirm it’s you" titleId="reauth-title" onClose={close} maxWidthClass="max-w-sm"
       escapeOptions={{ exclusive: true }} footer={<button className={button} type="button" onClick={close}>Cancel</button>}>
       <div className="space-y-3 text-sm text-slate-700">

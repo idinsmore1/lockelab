@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report unexpected behavior in LockeLab (tracker, calc, save editor, or cloud sync).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy reminder:** Please do **not** attach personal emulator save files (`.sav`, `.dsv`, `.srm`, `main`), session cookies, or account identifiers to public issues.
+  - type: input
+    id: game
+    attributes:
+      label: Active Game or ROM Hack
+      placeholder: e.g. Platinum, Radical Red v4.1
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Tracker (Encounters / Bosses / Roster)
+        - Omnisearch / Pokédex
+        - Damage Calculator
+        - Save Import / Sync / Editor
+        - Cloud Sync / Account
+        - Mobile UI / Layout
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+  - type: input
+    id: environment
+    attributes:
+      label: Device, Browser & App Version
+      placeholder: e.g. iOS Safari 18, macOS Chrome 131, v1.0.0

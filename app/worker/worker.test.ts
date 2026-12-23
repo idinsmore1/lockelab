@@ -2659,7 +2659,12 @@ describe("Deployment isolation and static config guards", () => {
       const namespaces = new Set<string>();
       execFileSync(process.execPath, [path.join(APP_ROOT, "scripts/deploy_config.mjs"), "dev"], { cwd });
       const config = JSON.parse(readFileSync(path.join(cwd, "wrangler.dev.generated.json"), "utf8"));
-      expect(config.assets.run_worker_first).toEqual(["/api/*"]);
+      expect(config.assets.run_worker_first).toEqual(["/api", "/api/*"]);
+      expect(config.observability).toMatchObject({
+        enabled: true,
+        logs: { enabled: true, head_sampling_rate: 1 },
+        traces: { enabled: true, head_sampling_rate: 0.1 },
+      });
       expect(config.previews.vars.RESTRICT_TO_APP_ORIGIN).toBeUndefined();
       expect(config.previews.vars).toMatchObject({
         APP_ORIGIN: "https://dev.lockelab.app",
@@ -2684,6 +2689,37 @@ describe("Deployment isolation and static config guards", () => {
     } finally {
       rmSync(cwd, { recursive: true });
     }
+  });
+
+  it("normalizes uppercase and padded X-Backup-Sha256 headers when gating backup uploads", async () => {
+    const h = createHarness({ useRealBackups: true });
+    const raw = new Uint8Array(64).fill(7);
+    const digest = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", raw)),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+    const run = makeRun("r-hash", { lastSave: { hash: digest, byteLength: raw.byteLength, fileName: "plat.sav" } });
+    const putRunRes = await h.call(makeRequest("/api/runs/r-hash", {
+      method: "PUT",
+      account: "acct-1",
+      body: { run, revision: 0, requestId: "req-hash-1" },
+    }));
+    expect(putRunRes.status).toBe(200);
+
+    const backupRes = await h.call(makeRequest("/api/runs/r-hash/backup", {
+      method: "PUT",
+      account: "acct-1",
+      rawBody: raw,
+      headers: {
+        "X-Backup-Revision": "1",
+        "X-Backup-Filename": "plat.sav",
+        "X-Backup-Format": "gen4-sav",
+        "X-Backup-Encoding": "identity",
+        "X-Backup-Original-Bytes": String(raw.byteLength),
+        "X-Backup-Sha256": `  ${digest.toUpperCase()}  `,
+      },
+    }));
+    expect(backupRes.status).toBe(200);
   });
 
   it("isolates preview deploy credentials and applies migrations before deploying in GitHub Actions", () => {

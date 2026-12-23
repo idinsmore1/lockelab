@@ -159,9 +159,33 @@ async function checkPreviewHeaders(directory) {
     assert.match(res.headers.get("Content-Type"), /text\/html/);
     assert.match(res.headers.get("Content-Security-Policy"), /script-src 'self'/);
     await res.body?.cancel();
+    const robots = await preview.dispatchFetch(config.previews.vars.APP_ORIGIN + "/robots.txt");
+    assert.equal(robots.status, 200);
+    assert.match(robots.headers.get("Content-Type"), /text\/plain/);
+    assert.match(await robots.text(), /Disallow: \/api\//);
     console.log("Preview served HTML through the Worker with the static CSP.");
   } finally {
     await preview.dispose();
+  }
+
+  // Also verify exact config.assets.run_worker_first routing (including bare `/api`).
+  const routed = new Miniflare(convertV4MiniflareOptions({
+    host: "127.0.0.1", modules: true, script: outputFiles[0].text,
+    compatibilityDate: config.compatibility_date,
+    bindings: { ...config.previews.vars, RESTRICT_TO_APP_ORIGIN: "true" },
+    assets: {
+      directory: resolve(directory), binding, run_worker_first: config.assets.run_worker_first,
+      routerConfig: { has_user_worker: true }, assetConfig: { not_found_handling },
+    },
+  }));
+  try {
+    const bareApi = await routed.dispatchFetch(config.previews.vars.APP_ORIGIN + "/api");
+    assert.equal(bareApi.status, 503);
+    assert.match(bareApi.headers.get("Content-Type") ?? "", /application\/json/);
+    assert.equal(bareApi.headers.get("Cache-Control"), "no-store");
+    assert.equal((await bareApi.json()).code, "DB_UNAVAILABLE");
+  } finally {
+    await routed.dispose();
   }
 }
 
@@ -189,6 +213,8 @@ try {
       hashToken(expiredAlice.token), now - 120_000, now - 120_000, now - 120_000, now - 60_000,
     ),
   ]);
+
+  await expectErrorCode(alice, "/api", { expected: 404 }, "NOT_FOUND");
 
   // 1. Run PUT/GET, gzip storage, and real D1 batch rollback on request-ID conflict.
   const runPath = "/api/runs/run-test";

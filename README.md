@@ -51,7 +51,7 @@ A typical Nuzlocke run means constantly bouncing between a tracker, Bulbapedia o
 ### Integrated Damage Calculator
 
 - Powered by [`@smogon/calc`](https://github.com/smogon/damage-calc) and inspired by [Kingler Calc](https://www.kinglercalc.com/).
-- **Live sync with your run:** pick any Pokémon from your party or box with its saved level, moveset, nature, ability, item, IVs, and EVs already loaded, and save any build tweaks straight back to your run.
+- **Live sync with your run:** party and box builds load into the calculator automatically with saved levels, movesets, natures, abilities, items, IVs, and EVs. Theorycraft hypothetical sets as persistent local drafts without mutating your run or save, with one-click re-sync whenever you want.
 - **Route & League Trainer Queues:** launch a route's trainer list or the Elite Four and Champion gauntlet straight into the calc, step through opponents one by one, and mark trainers beaten without leaving the calculator.
 - Full field controls for weather, terrain, screens, hazards, stat boosts, status conditions, and crits.
 
@@ -68,11 +68,11 @@ A typical Nuzlocke run means constantly bouncing between a tracker, Bulbapedia o
 
 ![Built-in Save Editor showing Nuzlocke QoL quick-inject, evolving Onix to Steelix, and Verified Save Patch Preview](docs/media/save-editor.gif)
 
-### Optional Cloud Sync (Beta)
+### Optional Cloud Sync
 
 - **Sign in with Google, Discord, or GitHub** to continue a run on another device. Signing in is never required, and runs stay local unless you choose to sync them.
 - **Optional emulator save backups** (up to 2 MiB per account, compressed), kept separate from tracker data.
-- Cloud sync is in beta and rolling out gradually, so it may not be live on lockelab.app yet. Always keep a local copy of your original save files.
+- Always keep a local copy of your original save files.
 
 ### Keyboard-First Navigation
 
@@ -140,7 +140,6 @@ LockeLab supports **28 mainline Pokémon games across Generations 1–7** plus *
 
 ## Roadmap
 
-- **Cloud sync out of beta:** Finish rolling out cross-device run sync and emulator save backups on lockelab.app.
 - **Gen 8–9 support:** Add Sword, Shield, Brilliant Diamond, Shining Pearl, Scarlet, and Violet once sync and save support are solid.
 - **LockeLab Stats workspace:** A dedicated view alongside **Tracker**, **Damage Calc**, and **Save Editor** for archiving past runs and tracking cross-run history and stats.
 - **More popular ROM hacks:** Built-in overlays for more community favorites alongside Renegade Platinum, Radical Red, and Run & Bun.
@@ -280,7 +279,7 @@ bun run build
 GitHub Actions verifies pull requests targeting `dev` or `main`, and branch deployments reuse the verified assets from the same workflow run.
 
 - Push to `dev` to update [the protected preview](https://dev.lockelab.app). The workflow checks OAuth secret names, applies both preview D1 migrations, and deploys the named Worker Preview `dev`.
-- Push to `main` to deploy production at [lockelab.app](https://lockelab.app). The default static deployment skips D1; cloud deployment requires both cloud and backup flags enabled along with separate production resources.
+- Push to `main` to deploy production at [lockelab.app](https://lockelab.app). Additive remote D1 migrations run before deploy, while `LOCKELAB_CLOUD_ENABLED` and `LOCKELAB_BACKUPS_ENABLED` select between the static and cloud Worker configs.
 - To retry a deployment, run **Deploy to Cloudflare** on the target branch. To roll back, revert the commit on that branch. Keep migrations additive, since reverting code leaves database changes in place.
 
 Restrict the GitHub `preview` environment to `dev`, and store `CLOUDFLARE_PREVIEW_ACCOUNT_ID` and `CLOUDFLARE_PREVIEW_API_TOKEN` there. To rotate the token, replace that secret with a new token granting Workers Scripts Edit and D1 Edit for the owning account, verify a deployment, and revoke the old token (these permissions span the selected account). Keep OAuth credentials in [Worker secrets](app/docs/auth-setup.md).

@@ -1,0 +1,21 @@
+name: Feature Request
+description: Suggest an improvement, quality-of-life feature, or ROM hack overlay.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What would you like LockeLab to do?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why is this useful?
+      description: Describe the Nuzlocke workflow or problem this helps solve.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Additional Context
+      description: Optional mockups, examples from other tools, or links.

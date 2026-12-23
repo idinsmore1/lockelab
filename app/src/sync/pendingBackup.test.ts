@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RunState } from "../types/run";
-import { BackupTransferError } from "./backup";
+import { BackupTransferError, MAX_BACKUP_RAW_BYTES } from "./backup";
 
 const upload = vi.hoisted(() => vi.fn());
 const inspect = vi.hoisted(() => vi.fn());
@@ -117,4 +117,45 @@ it("keeps retrying a file that failed for a passing reason", async () => {
   await expect(api.flushBackup(owner, run, signal)).rejects.toMatchObject({ code: "network_error" });
   await expect(api.flushBackup(owner, run, signal)).rejects.toMatchObject({ code: "network_error" });
   expect(upload).toHaveBeenCalledTimes(2);
+});
+
+it("queues saves up to MAX_BACKUP_RAW_BYTES including .dsv footers and rejects larger files", async () => {
+  const { saveLifecycleStore } = await import("../data/save/lifecycle");
+  const saveBytes = new Uint8Array(MAX_BACKUP_RAW_BYTES);
+  const dsvHash = "b".repeat(64);
+  const dsvRun = { id: "run-dsv", lastSave: { hash: dsvHash, generation: 4, gameHint: "platinum" } } as RunState;
+  api.setBackupPreference(owner, dsvRun.id, 0);
+  saveLifecycleStore.acceptSave({
+    runId: dsvRun.id,
+    fileName: "platinum.dsv",
+    bytes: saveBytes,
+    sha256: dsvHash,
+    source: "manual-import",
+    hasPersistentLink: false,
+    parsed: { generation: 4, trainerName: "Lucas", trainerId: 12345, badgeCount: 0 },
+  });
+  await expect(api.queueBackup(owner, dsvRun)).resolves.toBeUndefined();
+  expect(files.get(JSON.stringify([owner, dsvRun.id]))).toMatchObject({
+    hash: dsvHash,
+    name: "platinum.dsv",
+    revision: 0,
+  });
+
+  const oversizeHash = "c".repeat(64);
+  const oversizeRun = { id: "run-oversize", lastSave: { hash: oversizeHash, generation: 4, gameHint: "platinum" } } as RunState;
+  api.setBackupPreference(owner, oversizeRun.id, 0);
+  saveLifecycleStore.acceptSave({
+    runId: oversizeRun.id,
+    fileName: "huge.dsv",
+    bytes: new Uint8Array(MAX_BACKUP_RAW_BYTES + 1),
+    sha256: oversizeHash,
+    source: "manual-import",
+    hasPersistentLink: false,
+    parsed: { generation: 4, trainerName: "Lucas", trainerId: 12345, badgeCount: 0 },
+  });
+  await expect(api.queueBackup(owner, oversizeRun)).rejects.toThrow("Save exceeds the backup size limit.");
+  expect(files.has(JSON.stringify([owner, oversizeRun.id]))).toBe(false);
+
+  saveLifecycleStore.deleteRun(dsvRun.id);
+  saveLifecycleStore.deleteRun(oversizeRun.id);
 });

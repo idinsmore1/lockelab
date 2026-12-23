@@ -1,6 +1,7 @@
 import { saveLifecycleStore } from "../data/save/lifecycle";
 import { listStorageKeys, readWithLegacyMigration, removeStorageKeys, saveRaw } from "../state/storage";
 import type { RunState } from "../types/run";
+import { MAX_BACKUP_RAW_BYTES } from "./backup";
 
 export interface PendingBackup {
   revision: number;
@@ -124,7 +125,7 @@ export async function queueBackup(owner: string, run: RunState) {
   if (revision === null) return;
   const file = saveLifecycleStore.getAcceptedSave(run.id);
   if (!file || file.sha256 !== run.lastSave?.hash || file.source === "editor-open" || file.source === "cloud-backup") return;
-  if (file.byteLength > 524410) throw new Error("Save exceeds the backup size limit.");
+  if (file.byteLength > MAX_BACKUP_RAW_BYTES) throw new Error("Save exceeds the backup size limit.");
   refused.delete(refusedKey(owner, run.id, file.sha256));
   const generation = file.generation ?? run.lastSave?.generation;
   const gameHint = run.lastSave?.gameHint;
