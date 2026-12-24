@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/idinsmore1/lockelab/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* **location:** redesign location page layout and mobile encounter table ([b958de9](https://github.com/idinsmore1/lockelab/commit/b958de9f91e32602989d1d038dab08961f92799c))
+* **ui:** add prep notes sticky note, calc tooltips, and viewport-locked views ([f474391](https://github.com/idinsmore1/lockelab/commit/f4743913e7bd7ad9eb2b4ea15f8aa1a6d8fcb403))
+
+
+### Bug Fixes
+
+* **roster:** use h2 for mobile Active Party heading ([4a96566](https://github.com/idinsmore1/lockelab/commit/4a9656657eac80d2731052a15343d7f2e7904b59))
+
 ## [1.0.0](https://github.com/idinsmore1/lockelab/compare/v0.11.0...v1.0.0) (2026-12-23)
 
 
