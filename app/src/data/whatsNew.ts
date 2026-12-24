@@ -38,6 +38,50 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "1.1.0",
+    date: "Dec 2026",
+    subtitle: "LockeLab 1.1: Battle prep sticky notes, redesigned location & mobile encounter tables, and viewport-locked tracker views.",
+    highlights: [
+      {
+        id: "battle-prep-sticky-note",
+        badge: "new",
+        title: "Battle Prep Sticky Note",
+        shortTitle: "Prep Notes",
+        summary:
+          "Jot down trainer-specific game plans in a draggable, resizable sticky note from the TopBar chip or pin calcs directly from the Damage Calc. Notes save per trainer and sync across devices.",
+        mobileSummary:
+          "Draggable prep note saved per trainer and synced across devices, with Pin to Prep directly from the Damage Calc.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+      {
+        id: "location-page-redesign",
+        badge: "improved",
+        title: "Redesigned Location Pages",
+        shortTitle: "Location Pages",
+        summary:
+          "Replaced the boxed encounter card with an inline status strip, added a collapsible Trainer Gauntlet strip with direct Calc all access, and flattened the wild Pokémon ledger with a 4-column mobile time-split table.",
+        mobileSummary:
+          "Inline encounter status strip, collapsible Trainer Gauntlet with Calc all, and a 4-column mobile encounter table.",
+        action: { id: "open-search", label: "Search Routes" },
+      },
+      {
+        id: "viewport-locked-mobile-polish",
+        badge: "mobile",
+        title: "Viewport-Locked Views & Mobile Polish",
+        shortTitle: "Mobile Polish",
+        summary:
+          "Encounters, Bosses, and Roster now lock to viewport height with internal scrolling. Roster defaults to Box, adds a compact 6-across mobile party strip, and eliminates drag-and-drop scrollbar jitter.",
+        mobileSummary:
+          "Viewport-locked tracker tabs, compact 6-across mobile party strip, and smoother full-bleed mobile layouts.",
+      },
+    ],
+    fixes: [
+      "Added hover tooltips for player and opponent ability and held item inputs in the Damage Calc",
+      "Added a 3-column Bosses grid for 5–6 Pokémon teams and fixed the Ace ring-inset display",
+      "Improved mobile heading semantics on the Roster Active Party strip",
+    ],
+  },
+  {
     version: "1.0.0",
     date: "Dec 2026",
     subtitle: "LockeLab 1.0: Radical Red v4.1 save import, Cloud Sync out of beta, unified run backups, and complete Gen 1–7 encounter data.",
