@@ -177,7 +177,7 @@ export const RosterView = memo(function RosterView({
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-600 text-white"><Users className="h-3 w-3" aria-hidden="true" /></span>
-                <span className="text-xs font-bold text-slate-900">Active Party ({partyMons.length}/6)</span>
+                <h2 className="text-xs font-bold text-slate-900">Active Party ({partyMons.length}/6)</h2>
               </div>
               <button
                 type="button"
