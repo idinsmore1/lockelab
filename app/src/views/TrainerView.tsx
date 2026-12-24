@@ -68,21 +68,21 @@ function formatNatureLabel(natureSlug: string, bundle: GameBundle): string {
   return formatNatureEntry(entry, STAT_SHORT_LABELS);
 }
 
-function StatSpreadRow({ label, spread }: { label: string; spread: StatSpread }): ReactElement {
+function StatSpreadRow({ label, spread, dense = false }: { label: string; spread: StatSpread; dense?: boolean }): ReactElement {
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-slate-600">
-      <span className="font-semibold tracking-wide text-slate-500 uppercase">{label}:</span>
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums">
+    <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-slate-600 ${dense ? "xl:flex-nowrap xl:gap-x-1 xl:text-[9.5px]" : ""}`}>
+      <span className="shrink-0 font-semibold tracking-wide text-slate-500 uppercase">{label}:</span>
+      <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums ${dense ? "xl:flex-nowrap xl:gap-x-1" : ""}`}>
         {STAT_ABBR.map((s) => (
-          <span key={s.key}><span className="text-slate-400">{s.label}</span> <span className="font-medium text-slate-700">{spread[s.key]}</span></span>
+          <span key={s.key} className="whitespace-nowrap"><span className="text-slate-400">{s.label}</span><span className={dense ? "xl:ml-0.5 ml-1 font-medium text-slate-700" : "ml-1 font-medium text-slate-700"}>{spread[s.key]}</span></span>
         ))}
       </div>
     </div>
   );
 }
 
-export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpenTab, onOpenCalc }: {
-  mon: TrainerPokemon; bundle: GameBundle; isCompact: boolean; isAce?: boolean;
+export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, dense = false, onOpenTab, onOpenCalc }: {
+  mon: TrainerPokemon; bundle: GameBundle; isCompact: boolean; isAce?: boolean; dense?: boolean;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenCalc?: () => void;
 }): ReactElement {
   const [mobileExpanded, setMobileExpanded] = useState(false);
@@ -106,14 +106,14 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
       as="article"
       compact
       onClick={handleCardClick}
-      className={`flex cursor-pointer flex-col justify-between lg:cursor-default ${isAce ? "border-amber-200/90 ring-1 ring-amber-300/70" : ""} ${isCompact ? "!px-2.5 !py-2" : "!px-3 !py-2.5"}`}
+      className={`flex cursor-pointer flex-col justify-between lg:cursor-default ${isAce ? "border-amber-200/90 ring-1 ring-inset ring-amber-300/70" : ""} ${isCompact ? "!px-2.5 !py-2" : dense ? "!px-3 !py-2.5 xl:!px-2.5 xl:!py-2" : "!px-3 !py-2.5"}`}
     >
-      <div className={`flex flex-col ${isCompact ? "gap-1.5" : "gap-2"}`}>
-        <div className="flex items-center gap-2.5">
+      <div className={`flex flex-col ${isCompact ? "gap-1.5" : dense ? "gap-2 xl:gap-1.5" : "gap-2"}`}>
+        <div className={`flex items-center ${dense ? "gap-2.5 xl:gap-2" : "gap-2.5"}`}>
           {pokemon ? (
             <button type="button" onClick={() => onOpenTab("pokemon", mon.pokemon_id, displayName)} aria-label={`Open ${displayName} details`}
               className={`shrink-0 cursor-pointer rounded-md border border-slate-200/80 bg-slate-50 p-0.5 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}>
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={52} />
+              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={52} className={dense ? "xl:!h-11 xl:!w-11" : ""} />
             </button>
           ) : (
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500">
@@ -209,11 +209,11 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
                 return (
                   <HoverTooltip key={`${moveSlug}-${idx}`} heading={moveTooltip.heading} text={moveTooltip.text} className="w-full">
                     <button type="button" onClick={() => onOpenTab("move", moveSlug, moveName)}
-                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-slate-200/90 bg-slate-50/60 px-2 py-1 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 ${FOCUS_RING}`}>
+                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-slate-200/90 bg-slate-50/60 px-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 ${dense ? "py-1 xl:gap-1 xl:px-1.5 xl:py-0.5" : "py-1"} ${FOCUS_RING}`}>
                       <span className="min-w-0 flex-1 truncate text-xs leading-tight font-semibold text-slate-800">{moveName}</span>
                       {m && <TypeBadge type={m.type} size="xs" />}
                       {m && <CategoryBadge category={m.category} />}
-                      <span className="w-[3.75rem] shrink-0 text-right text-[10px] leading-tight font-medium text-slate-500 tabular-nums">
+                      <span className={`${dense ? "w-[3.75rem] xl:w-auto xl:min-w-[3.1rem]" : "w-[3.75rem]"} shrink-0 whitespace-nowrap text-right text-[10px] leading-tight font-medium text-slate-500 tabular-nums`}>
                         {powerText} / {accText}
                       </span>
                     </button>
@@ -226,9 +226,9 @@ export function PartyPokemonCard({ mon, bundle, isCompact, isAce = false, onOpen
       </div>
 
       {(showIvs || showEvs) && (
-        <div className={`mt-2 space-y-0.5 border-t border-slate-100 pt-1.5 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
-          {showIvs && mon.ivs && <StatSpreadRow label="IVs" spread={mon.ivs} />}
-          {showEvs && mon.evs && <StatSpreadRow label="EVs" spread={mon.evs} />}
+        <div className={`${dense ? "mt-2 pt-1.5 xl:mt-1.5 xl:pt-1" : "mt-2 pt-1.5"} space-y-0.5 border-t border-slate-100 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
+          {showIvs && mon.ivs && <StatSpreadRow label="IVs" spread={mon.ivs} dense={dense} />}
+          {showEvs && mon.evs && <StatSpreadRow label="EVs" spread={mon.evs} dense={dense} />}
         </div>
       )}
     </Card>

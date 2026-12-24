@@ -1,9 +1,11 @@
 import { useRef, useState, type ChangeEvent, type ReactElement, type ReactNode } from "react";
 import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor, Moon, RotateCcw, Share, Smartphone, Sparkles, Sun, Upload, type LucideIcon } from "lucide-react";
-import { KOFI_URL } from "../data/feedback";
+import { GITHUB_REPO_URL, KOFI_URL } from "../data/feedback";
 import { LATEST_WHATS_NEW } from "../data/whatsNew";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { ACCENTS, THEMES, useSettingsStore, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
+import { LegalLinks } from "./Footer";
+import type { LegalSection } from "./LegalModal";
 import { ModalShell } from "./ModalShell";
 import type { WorkspaceMode } from "./TopBar";
 import { FOCUS_RING, ToggleSwitch } from "./ui";
@@ -17,6 +19,7 @@ export interface SettingsDrawerProps {
   onExportAllRuns?: () => void;
   onImportRunFile?: (file: File) => void;
   onOpenWhatsNew?: () => void;
+  onOpenLegal?: (section?: LegalSection) => void;
   runCount?: number;
   onClose: () => void;
 }
@@ -79,6 +82,7 @@ export function SettingsDrawer({
   onExportAllRuns,
   onImportRunFile,
   onOpenWhatsNew,
+  onOpenLegal,
   runCount = 1,
   onClose,
 }: SettingsDrawerProps): ReactElement | null {
@@ -305,6 +309,23 @@ export function SettingsDrawer({
           Check for updates
         </a>
       )}
+      <section className="space-y-2.5 border-t border-slate-200 pt-4 text-xs text-slate-500 md:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-600 hover:text-indigo-700">
+            GitHub · idinsmore1
+          </a>
+          <a href={KOFI_URL} target="_blank" rel="noopener noreferrer" aria-label="Support me on Ko-fi" className="inline-flex shrink-0 items-center">
+            <img src="/kofi-button.svg" alt="Support me on Ko-fi" className="h-5 w-auto" />
+          </a>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+          <span>© 2026 LockeLab</span>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <LegalLinks onOpenLegal={onOpenLegal} />
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <button type="button" onClick={() => { onClose(); onOpenLegal?.("credits"); }} className="cursor-pointer font-medium text-slate-600 hover:text-indigo-700">Credits</button>
+        </div>
+      </section>
     </ModalShell>
   );
 }

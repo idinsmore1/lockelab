@@ -268,6 +268,7 @@ export type RunAction =
   | { type: "SET_ENCOUNTER_FIELD_LOCK"; locationId: string; field: LockableEncounterField; locked: boolean }
   | { type: "EVOLVE_ENCOUNTER"; locationId: string; newPokemonSlug: string; validAbilities?: string[] }
   | { type: "SET_TRAINER_BEATEN"; trainerId: string; beaten: boolean; notes?: string }
+  | { type: "SET_TRAINER_PREP_NOTES"; trainerId: string; prepNotes: string }
   | { type: "SET_TRAINER_VICTORY_DETAILS"; trainerId: string; teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }
   | { type: "SET_HALL_OF_FAME"; record: HallOfFameRecord }
   | { type: "CLEAR_HALL_OF_FAME" }
@@ -403,6 +404,30 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
           encounters: { ...run.encounters, [action.locationId]: { ...existing, pokemonSlug: action.newPokemonSlug, ...(clearAbility ? { ability: null } : {}) } },
         };
       });
+    case "SET_TRAINER_PREP_NOTES":
+      return updateActiveRun(state, (run) => {
+        const ex = run.beatenTrainers[action.trainerId];
+        const nextPrep = action.prepNotes.trim().length > 0 ? action.prepNotes : undefined;
+        if (ex?.prepNotes === nextPrep) return run;
+        const nextBeaten = { ...run.beatenTrainers };
+        if (nextPrep === undefined) {
+          if (!ex) return run;
+          const rest = { ...ex };
+          delete rest.prepNotes;
+          const hasOtherData = rest.beaten || rest.notes !== undefined || rest.teamLocationIds !== undefined || rest.mvpLocationId !== undefined || rest.fallenLocationIds !== undefined || rest.beatenAt !== undefined;
+          if (!hasOtherData) {
+            delete nextBeaten[action.trainerId];
+          } else {
+            nextBeaten[action.trainerId] = rest;
+          }
+        } else {
+          nextBeaten[action.trainerId] = {
+            ...(ex ?? { beaten: false }),
+            prepNotes: nextPrep,
+          };
+        }
+        return { ...run, beatenTrainers: nextBeaten };
+      });
     case "SET_TRAINER_BEATEN":
     case "SET_TRAINER_VICTORY_DETAILS":
       return updateActiveRun(state, (run) => {
@@ -411,6 +436,7 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
         const notes = action.type === "SET_TRAINER_VICTORY_DETAILS"
           ? (action.notes !== undefined ? action.notes.trim() || undefined : ex?.notes)
           : (action.notes !== undefined ? action.notes : ex?.notes);
+        const prepNotes = ex?.prepNotes;
         const team = action.type === "SET_TRAINER_VICTORY_DETAILS" && action.teamLocationIds !== undefined
           ? Array.from(new Set(action.teamLocationIds))
           : ex?.teamLocationIds ? [...ex.teamLocationIds] : undefined;
@@ -427,6 +453,7 @@ export function runReducer(state: StoredRuns, action: RunAction): StoredRuns {
             [action.trainerId]: {
               beaten,
               ...(notes !== undefined ? { notes } : {}),
+              ...(prepNotes !== undefined ? { prepNotes } : {}),
               ...(team !== undefined ? { teamLocationIds: team } : {}),
               ...(mvp !== undefined ? { mvpLocationId: mvp } : {}),
               ...(fallen !== undefined ? { fallenLocationIds: fallen } : {}),
@@ -933,6 +960,7 @@ export interface RunStoreValue {
   reorderParty: (locationId: string, toIndex: number) => void;
   evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => void;
   setTrainerBeaten: (trainerId: string, beaten: boolean, notes?: string) => void;
+  setTrainerPrepNotes: (trainerId: string, prepNotes: string) => void;
   setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }) => void;
   setHallOfFame: (record: HallOfFameRecord) => void;
   clearHallOfFame: () => void;
@@ -1059,6 +1087,7 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
     reorderParty: (locationId: string, toIndex: number) => dispatch({ type: "REORDER_PARTY", locationId, toIndex }),
     evolveEncounter: (locationId: string, newPokemonSlug: string, validAbilities?: string[]) => dispatch({ type: "EVOLVE_ENCOUNTER", locationId, newPokemonSlug, validAbilities }),
     setTrainerBeaten: (trainerId: string, beaten: boolean, notes?: string) => dispatch({ type: "SET_TRAINER_BEATEN", trainerId, beaten, notes }),
+    setTrainerPrepNotes: (trainerId: string, prepNotes: string) => dispatch({ type: "SET_TRAINER_PREP_NOTES", trainerId, prepNotes }),
     setTrainerVictoryDetails: (trainerId: string, details: { teamLocationIds?: string[]; mvpLocationId?: string | null; fallenLocationIds?: string[]; notes?: string }) => dispatch({ type: "SET_TRAINER_VICTORY_DETAILS", trainerId, ...details }),
     setHallOfFame: (record: HallOfFameRecord) => dispatch({ type: "SET_HALL_OF_FAME", record }),
     clearHallOfFame: () => dispatch({ type: "CLEAR_HALL_OF_FAME" }),

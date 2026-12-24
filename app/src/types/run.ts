@@ -101,6 +101,7 @@ export interface AcceptedSaveFingerprint {
 export interface TrainerProgress {
   beaten: boolean;
   notes?: string;
+  prepNotes?: string;
   teamLocationIds?: string[];
   mvpLocationId?: string | null;
   fallenLocationIds?: string[];

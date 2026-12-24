@@ -201,6 +201,7 @@ const isTrainerProgress = (v: unknown, mode: RunValidationMode): v is TrainerPro
   isPlainObject(v) &&
   typeof v.beaten === "boolean" &&
   isOptStr(v.notes) &&
+  isOptStr(v.prepNotes) &&
   (v.teamLocationIds === undefined || isStrArr(v.teamLocationIds)) &&
   isOptNullStr(v.mvpLocationId) &&
   (v.fallenLocationIds === undefined || isStrArr(v.fallenLocationIds)) &&

@@ -427,11 +427,13 @@ export function HoverTooltip({
   text,
   children,
   className = "",
+  disabled = false,
 }: {
   heading?: string;
   text?: string | null;
   children: ReactNode;
   className?: string;
+  disabled?: boolean;
 }): ReactElement {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const longPressTimerRef = useRef<number | null>(null);
@@ -451,6 +453,13 @@ export function HoverTooltip({
   useEffect(() => clearLongPressTimer, []);
 
   useEffect(() => {
+    if (!disabled) return;
+    clearLongPressTimer();
+    openedByTouchRef.current = false;
+    setPos(null);
+  }, [disabled]);
+
+  useEffect(() => {
     if (!pos || !openedByTouchRef.current) return;
     const dismiss = (): void => {
       openedByTouchRef.current = false;
@@ -467,6 +476,7 @@ export function HoverTooltip({
   if (!trimmed) return <>{children}</>;
 
   const show = (): void => {
+    if (disabled) return;
     const el = anchorRef.current;
     if (!el || typeof window === "undefined") return;
     const rect = el.getBoundingClientRect();
@@ -489,7 +499,7 @@ export function HoverTooltip({
   };
 
   const handleTouchStart = (e: TouchEvent<HTMLSpanElement>): void => {
-    if (e.touches.length !== 1 || typeof window === "undefined") return;
+    if (disabled || e.touches.length !== 1 || typeof window === "undefined") return;
     const touch = e.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
     suppressClickRef.current = false;
@@ -549,7 +559,7 @@ export function HoverTooltip({
       className={`inline-flex max-w-full [-webkit-touch-callout:none] ${className}`}
     >
       {children}
-      {pos && typeof document !== "undefined" && createPortal(
+      {pos && !disabled && typeof document !== "undefined" && createPortal(
         <div
           role="tooltip"
           style={{ left: pos.left, top: pos.top }}

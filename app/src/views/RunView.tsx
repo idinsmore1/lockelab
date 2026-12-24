@@ -299,13 +299,39 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, call
           : record.status === "party" ? (["indigo", "", `Party${lv}`] as const)
             : (["slate", "font-medium", `Box${lv}`] as const);
     return (
-      <div style={deferPaint ? MOBILE_CARD_CV_STYLE : undefined} className="space-y-2 py-3">
+      <div style={deferPaint ? MOBILE_CARD_CV_STYLE : undefined} className="space-y-1.5 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1"><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile /></div>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            {pokemon && record.outcome === "caught" && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
+            <div className="min-w-0 leading-tight">
+              <div className="flex min-w-0 items-baseline gap-1.5 text-sm">
+                {record.outcome === "caught" && record.pokemonSlug ? (
+                  <button type="button" onClick={() => callbacks.onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className="cursor-pointer truncate font-semibold text-indigo-700">{speciesDisplay}</button>
+                ) : (
+                  <span className="truncate text-xs text-slate-400">{record.outcome === "missed" ? "Missed" : "Skipped"}</span>
+                )}
+                {trimmedNickname && (
+                  callbacks.onOpenInRoster ? (
+                    <button type="button" onClick={() => callbacks.onOpenInRoster?.(row.locationId)} className={`min-w-0 cursor-pointer truncate text-xs text-slate-500 transition hover:text-indigo-700 ${FOCUS_RING}`}>{trimmedNickname}</button>
+                  ) : (
+                    <span className="min-w-0 truncate text-xs text-slate-500">{trimmedNickname}</span>
+                  )
+                )}
+              </div>
+              <div className="truncate text-xs text-slate-500"><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></div>
+            </div>
+          </div>
           <StatusPill tone={tone} size="xs" className={`shrink-0 ${cls}`}>{text}</StatusPill>
         </div>
-        <div className="flex flex-col gap-2">
-          <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile />
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => callbacks.onOpenEncounterModal(row.locationId)}
+            title="Edit encounter"
+            className="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 transition active:bg-slate-100"
+          >
+            <Pencil className="h-3 w-3" aria-hidden="true" />Edit
+          </button>
           {actions}
         </div>
         {record.outcome === "caught" && record.status === "dead" && record.deathNote.trim() && <p className="text-xs text-rose-700/90">{record.deathNote.trim()}</p>}
@@ -314,11 +340,13 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, call
   }
 
   const py = isCompact ? "py-2" : "py-3";
+  const pxStart = isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5";
+  const pxEnd = isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5";
   return (
     <tr className="align-middle">
-      <td className={`${py} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
+      <td className={`${py} ${pxStart} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
       <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile={false} />}</td>
-      <td className={`${py} overflow-hidden`}>
+      <td className={`${py} ${pxEnd} overflow-hidden`}>
         {!record ? (
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => callbacks.onOpenEncounterModal(row.locationId)} className={`inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}>Log encounter</button>
@@ -627,7 +655,7 @@ function RunViewImpl({
     dismissedSaveHintRunId !== run.id;
 
   return (
-    <div className={isCompact ? "space-y-3" : "space-y-6"}>
+    <div className={`flex min-h-0 flex-1 flex-col ${isCompact ? "gap-2 md:gap-3" : "gap-2 md:gap-4"}`}>
       <RunCompletionBanner
         bundle={bundle}
         dexIndex={dexIndex}
@@ -637,7 +665,7 @@ function RunViewImpl({
       />
 
       {showFirstRunSaveHint && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950">
           <p className="min-w-0 flex-1 text-pretty">
             Log your starter and routes below as you play{onOpenSaveImport ? ", or link an emulator save to auto-import your party, boxes, and badges." : "."}
           </p>
@@ -663,49 +691,81 @@ function RunViewImpl({
         </div>
       )}
 
-      <Card compact={isCompact}>
-        <div className={`flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3 ${isCompact ? "mb-2.5" : "mb-4"}`}>
-          <div className="contents sm:flex sm:items-center sm:gap-2">
+      <Card compact={isCompact} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border-x-0 border-b-0 !p-0 shadow-none md:rounded-xl md:border md:shadow-xs">
+        <div
+          className={`flex w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-white sm:gap-3 ${
+            isCompact ? "px-3 py-2 sm:px-4 sm:py-2.5" : "px-3 py-2 sm:px-5 sm:py-3.5"
+          }`}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-initial sm:gap-2">
             <SearchFilterBar
-              value={locationSearch} onChange={setLocationSearch} placeholder="Search locations..."
-              ariaLabel="Search locations" clearLabel="Clear location search" className="w-full sm:w-auto"
-              inputClassName="transition sm:w-48 sm:focus:w-64"
+              value={locationSearch} onChange={setLocationSearch} placeholder="Search routes..."
+              ariaLabel="Search locations" clearLabel="Clear location search" className="min-w-0 flex-1 sm:w-auto sm:flex-initial"
+              inputClassName="py-1.5 text-xs transition sm:w-48 sm:text-sm sm:focus:w-64"
             />
             <button
               type="button" onClick={() => setIsAddingLocation((p) => !p)}
-              className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:min-h-0 ${FOCUS_RING} ${
+              aria-label="Add location"
+              title="Add location"
+              className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-lg border text-xs font-semibold transition sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 ${FOCUS_RING} ${
                 isAddingLocation ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add location
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /><span className="hidden sm:inline">Add location</span>
             </button>
           </div>
-          <SegmentedControl ariaLabel="Encounter filter" value={encounterFilter} onChange={setEncounterFilter} options={ENCOUNTER_FILTER_OPTIONS} />
+          <div className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 sm:hidden" role="group" aria-label="Encounter filter">
+            <button
+              type="button"
+              aria-pressed={encounterFilter === "story"}
+              onClick={() => setEncounterFilter("story")}
+              className={`cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition ${
+                encounterFilter === "story" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              aria-pressed={encounterFilter === "open"}
+              onClick={() => setEncounterFilter("open")}
+              className={`cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition ${
+                encounterFilter === "open" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Open
+            </button>
+          </div>
+          <div className="hidden sm:block">
+            <SegmentedControl ariaLabel="Encounter filter" value={encounterFilter} onChange={setEncounterFilter} options={ENCOUNTER_FILTER_OPTIONS} />
+          </div>
         </div>
 
           {isAddingLocation && (
-            <AddLocationPanel
-              key={run.id} bundle={bundle} encounterRows={encounterRows} customLocations={customLocations}
-              onAddCustomLocation={onAddCustomLocation} onOpenEncounterModal={onOpenEncounterModal} onClose={() => setIsAddingLocation(false)}
-            />
+            <div className={`shrink-0 border-b border-slate-200 ${isCompact ? "px-3 pt-3 sm:px-4" : "px-3.5 pt-3.5 sm:px-5 sm:pt-4"}`}>
+              <AddLocationPanel
+                key={run.id} bundle={bundle} encounterRows={encounterRows} customLocations={customLocations}
+                onAddCustomLocation={onAddCustomLocation} onOpenEncounterModal={onOpenEncounterModal} onClose={() => setIsAddingLocation(false)}
+              />
+            </div>
           )}
 
           {!isDesktop ? (
-            <div className="divide-y divide-slate-100">
+            <div className={`min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain pb-6 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] ${isCompact ? "px-3" : "px-3.5"}`}>
               {displayedRowViews.length === 0 ? <div className="py-8 text-center text-sm text-slate-500">{emptyMessage}</div>
                 : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} callbacks={rowCallbacks} deferPaint={deferMobileCardPaint} />)}
             </div>
           ) : (
-            <div className="overflow-hidden">
-              <table ref={tableRef} className="w-full table-fixed border-collapse text-left text-sm">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <table ref={tableRef} className="w-full table-fixed border-separate border-spacing-0 text-left text-sm">
                 <colgroup>
                   <col ref={locationColRef} style={{ width: `${colWidths.location}%` }} />
                   <col ref={encounterColRef} style={{ width: `${colWidths.encounter}%` }} />
                   <col />
                 </colgroup>
-                <thead>
-                  <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                    <th className="relative py-2.5 pr-4 font-medium select-none">
+                <thead className="sticky top-0 z-10 bg-white text-xs font-medium text-slate-500">
+                  <tr className="text-xs font-medium text-slate-500">
+                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none ${isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5"}`}>
                       <span className="block truncate">Location</span>
                       <div
                         role="separator"
@@ -722,7 +782,7 @@ function RunViewImpl({
                         <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
                       </div>
                     </th>
-                    <th className="relative py-2.5 pr-4 font-medium select-none">
+                    <th className="sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none">
                       <span className="block truncate">Encounter</span>
                       <div
                         role="separator"
@@ -739,10 +799,10 @@ function RunViewImpl({
                         <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
                       </div>
                     </th>
-                    <th className="py-2.5 font-medium select-none"><span className="block truncate">Status</span></th>
+                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 font-medium select-none ${isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5"}`}><span className="block truncate">Status</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="[&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0">
                   {displayedRowViews.length === 0 ? (
                     <tr><td colSpan={3} className="py-8 text-center text-sm text-slate-500">{emptyMessage}</td></tr>
                   ) : displayedRowViews.map((v) => (

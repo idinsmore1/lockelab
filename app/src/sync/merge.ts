@@ -576,6 +576,20 @@ function mergeTrainer(
     });
   }
 
+  const prepNotesRes = mergeAtomic(hasEntryBase, b.prepNotes, local.prepNotes, remote.prepNotes);
+  if (prepNotesRes.ok) {
+    if (prepNotesRes.value !== undefined) merged.prepNotes = prepNotesRes.value;
+  } else {
+    conflicts.push({
+      path: `beatenTrainers.${trainerId}.prepNotes`,
+      reason: hasRunBase ? "concurrent-edit" : "missing-base",
+      base: base?.prepNotes ?? null,
+      local: local.prepNotes ?? null,
+      remote: remote.prepNotes ?? null,
+      message: `Trainer '${trainerId}' prep notes diverged.`,
+    });
+  }
+
   const teamRes = mergeAtomic(
     hasEntryBase,
     b.teamLocationIds,

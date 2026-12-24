@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, NotebookPen, RefreshCw, RotateCcw, Search, Shield, Swords, X, Zap } from "lucide-react";
 import { calculateMatchup, computeCalcStats } from "../data/calc";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon,
@@ -51,6 +51,7 @@ export interface DamageCalcWorkspaceProps {
   onOpenTab?: (kind: TabKind, slug: string, label: string) => void;
   trainerQueue?: CalcTrainerQueue | null; onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
   onClearTrainerQueue?: () => void; onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
+  onPinCalcNote?: (trainerId: string, line: string) => void;
 }
 
 type Side = "player" | "opponent";
@@ -267,9 +268,10 @@ const CalcFieldPanel = memo(function CalcFieldPanel({
   );
 });
 
-function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder = "Select...", emptyLabel = "(None)", allowClear = false, leadingSearchIcon = false, className = "" }: {
+function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder = "Select...", emptyLabel = "(None)", allowClear = false, leadingSearchIcon = false, tooltip, className = "" }: {
   ariaLabel: string; value: string; options: ReadonlyArray<ComboboxOption>; onChange: (v: string) => void;
-  placeholder?: string; emptyLabel?: string; allowClear?: boolean; leadingSearchIcon?: boolean; className?: string;
+  placeholder?: string; emptyLabel?: string; allowClear?: boolean; leadingSearchIcon?: boolean;
+  tooltip?: { heading?: string; text?: string | null }; className?: string;
 }): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -312,9 +314,8 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
   useEffect(() => { if (isOpen) listRef.current?.querySelector<HTMLElement>(`[data-combo-idx="${activeIndex}"]`)?.scrollIntoView({ block: "nearest" }); }, [activeIndex, isOpen]);
   let lastGroup: string | undefined;
 
-  return (
-    <div ref={containerRef} className={`relative ${className}`}>
-      <div className="relative flex items-center">
+  const inputRow = (
+      <div className="relative flex w-full items-center">
         {leadingSearchIcon && <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
         <input
           ref={inputRef} type="text" role="combobox" aria-label={ariaLabel} aria-expanded={isOpen} aria-controls={listboxId} aria-autocomplete="list"
@@ -339,6 +340,15 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
           </button>
         )}
       </div>
+  );
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      {tooltip ? (
+        <HoverTooltip heading={tooltip.heading} text={tooltip.text} disabled={isOpen} className="w-full">
+          {inputRow}
+        </HoverTooltip>
+      ) : inputRow}
       {isOpen && (
         <div ref={listRef} id={listboxId} role="listbox" aria-label={`${ariaLabel} options`} className="absolute left-0 top-full z-40 mt-1 max-h-60 min-w-full w-max max-w-[min(320px,85vw)] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
           {filtered.length === 0 ? <div className="px-2.5 py-2 text-xs text-slate-500">No matches found</div> : filtered.map((opt, idx) => {
@@ -477,6 +487,8 @@ const CalcSidePanel = memo(function CalcSidePanel({
     pokemon.species_slug in bundle.pokemon &&
     pokemon.species_slug !== state.pokemonSlug
   );
+  const selectedAbility = state.ability ? bundle.abilities[state.ability] : undefined;
+  const selectedItem = state.heldItem ? bundle.items[state.heldItem] : undefined;
   const showAbilityOn = Boolean(state.ability && CONDITIONAL_ABILITIES.has(state.ability));
   const isAbilityActive =
     state.abilityOn ??
@@ -575,9 +587,9 @@ const CalcSidePanel = memo(function CalcSidePanel({
       )}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Ability</span><FilterableCombobox ariaLabel={aria("ability")} value={state.ability ?? ""} options={abilityComboOptions} onChange={(v) => set({ ability: v || null, abilityOn: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
+        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Ability</span><FilterableCombobox ariaLabel={aria("ability")} value={state.ability ?? ""} options={abilityComboOptions} onChange={(v) => set({ ability: v || null, abilityOn: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear tooltip={selectedAbility ? { heading: selectedAbility.name, text: selectedAbility.short_effect } : undefined} /></div>
         <label className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Nature</span><select aria-label={aria("nature")} value={state.nature ?? "hardy"} onChange={(e) => set({ nature: e.target.value || null })} className={`w-full ${SELECT_CLS}`}>{natureOptions}</select></label>
-        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Held Item</span><FilterableCombobox ariaLabel={aria("held item")} value={state.heldItem ?? ""} options={itemComboOptions} onChange={(v) => set({ heldItem: v || null, useZ: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear /></div>
+        <div className="block text-xs"><span className="mb-0.5 block font-medium text-slate-600">Held Item</span><FilterableCombobox ariaLabel={aria("held item")} value={state.heldItem ?? ""} options={itemComboOptions} onChange={(v) => set({ heldItem: v || null, useZ: undefined })} placeholder="(None)" emptyLabel="(None)" allowClear tooltip={selectedItem ? { heading: selectedItem.name, text: selectedItem.short_effect } : undefined} /></div>
       </div>
       {(showAbilityOn || showUseZ) && (
         <div className="flex flex-wrap items-center gap-1.5">
@@ -671,7 +683,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
 export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex,
   playerRequest = null, onConsumePlayerRequest, onOpenTab,
-  trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten,
+  trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten, onPinCalcNote,
 }: DamageCalcWorkspaceProps): ReactElement {
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
   const aliveCaught = useMemo(
@@ -1621,7 +1633,23 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
             <div className="space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-[var(--ce-header-text)]">{activeMoveSelection.result.fullDesc}</span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">{activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP</span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ce-header-muted)]">{activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP</span>
+                  {onPinCalcNote && selectedTrainerId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prefix = activeMoveSelection.side === "opponent" ? "OPP " : "";
+                        onPinCalcNote(selectedTrainerId, `${prefix}${activeMoveSelection.result.fullDesc}`);
+                      }}
+                      title="Save this damage roll to the active trainer's Prep Notes"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-400/50 bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25"
+                    >
+                      <NotebookPen className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Pin to Prep</span>
+                    </button>
+                  )}
+                </div>
               </div>
               {(activeMoveSelection.result.recoilText || activeMoveSelection.result.recoveryText || (activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1)) && (
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
