@@ -711,7 +711,7 @@ async function main() {
       })()`);
       assert(clickedRoute, "Could not find Route 201 button in Encounters table");
       await waitFor(
-        `${bodyHas("Wild Pokémon")} && ${bodyHas("Starly")}`,
+        `${bodyHas("WILD POKÉMON")} && ${bodyHas("Starly")}`,
         "LocationView rendered Route 201 wild encounters with Starly",
       );
     });
