@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { ErrorBoundary, RootErrorFallback } from "./components/ErrorBoundary";
 import "./index.css";
+import "./prototype/aestheticVariants.css";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

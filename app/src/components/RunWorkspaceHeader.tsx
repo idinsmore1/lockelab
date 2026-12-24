@@ -9,6 +9,7 @@ import { summarizeRunCounts } from "../state/runQueries";
 import type { TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { RunRulesBadge } from "./RunRulesBadge";
+import { usePrototypeVariant } from "../prototype/prototypeContext";
 import { FOCUS_RING } from "./ui";
 
 export type RunWorkspaceHeaderTab = "run" | "bosses" | "roster";
@@ -123,6 +124,164 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
           : `${bossCounts.defeated}/${bossCounts.total} defeated`
         : `${counts.alive} alive · ${counts.open} open`;
 
+  const { variant } = usePrototypeVariant();
+  const isOriginal = variant === "original";
+  const isA = variant === "A";
+  const isB = variant === "B";
+  const isAB = variant === "AB";
+
+  const statChips = useMemo<Array<{ label: string; value: number | string; danger?: boolean }>>(() => {
+    if (tabKind === "roster") {
+      return [
+        { label: "Party", value: counts.party },
+        { label: "Box", value: counts.box },
+        { label: "Dead", value: counts.dead, danger: counts.dead > 0 },
+      ];
+    }
+    if (tabKind === "bosses") {
+      return totalBadges > 0
+        ? [
+            { label: "Badges", value: `${badgesEarned}/${totalBadges}` },
+            { label: "Defeated", value: `${bossCounts.defeated}/${bossCounts.total}` },
+          ]
+        : [{ label: "Defeated", value: `${bossCounts.defeated}/${bossCounts.total}` }];
+    }
+    return [
+      { label: "Alive", value: counts.alive },
+      { label: "Dead", value: counts.dead, danger: counts.dead > 0 },
+      { label: "Open", value: counts.open },
+    ];
+  }, [tabKind, counts.party, counts.box, counts.dead, counts.alive, counts.open, totalBadges, badgesEarned, bossCounts.defeated, bossCounts.total]);
+
+  if (isA) {
+    return (
+      <header className={`${isCompact ? "mb-2 px-3 md:mb-2.5 md:px-0" : "mb-2 px-3 md:mb-3 md:px-0"} shrink-0 md:border-b md:border-[var(--proto-hairline)] md:pb-2.5`}>
+        <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 md:flex-wrap">
+            <h1 className={`proto-heading text-slate-900 ${isCompact ? "text-lg md:text-lg" : "text-xl md:text-[22px]"}`}>
+              {title}
+            </h1>
+            <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
+            <span className="hidden h-3.5 w-px bg-[var(--proto-hairline-strong)] md:inline-block" aria-hidden="true" />
+            <div className="hidden md:flex items-center gap-2">
+              {statChips.map((chip) => (
+                <span key={chip.label} className="inline-flex items-baseline gap-1 text-[11px] proto-mono">
+                  <span className={`font-semibold ${chip.danger ? "text-rose-600" : "text-slate-900"}`}>{chip.value}</span>
+                  <span className="text-[10px] tracking-wider text-slate-500 uppercase">{chip.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+          <span className="shrink-0 text-[11px] font-medium text-slate-500 proto-mono md:hidden">{compactSubtitle}</span>
+
+          {upNextTrainer && upNextTrainerId && (
+            <button
+              type="button"
+              onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
+              title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
+              className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-md border border-[var(--proto-hairline-strong)] bg-[var(--ce-surface)] px-2.5 py-1 text-xs transition hover:border-[var(--ce-accent)] ${FOCUS_RING}`}
+            >
+              <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase proto-mono">Next</span>
+              <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
+              {upNextLevelLabel && (
+                <span className="rounded bg-[var(--ce-accent-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--ce-accent)] proto-mono">
+                  {upNextLevelLabel}
+                </span>
+              )}
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  if (isB) {
+    return (
+      <header className={`${isCompact ? "mb-2.5 px-3 md:mb-3 md:px-0" : "mb-2.5 px-3 md:mb-4 md:px-0"} shrink-0 md:border-b md:border-[var(--ce-border)] md:pb-3`}>
+        <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-3">
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-2.5 md:flex-wrap">
+              <h1 className={`proto-heading text-slate-900 ${isCompact ? "text-xl md:text-2xl" : "text-2xl md:text-[32px] leading-tight"}`}>
+                {title}
+              </h1>
+              <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
+            </div>
+            <p className={`hidden md:block mt-0.5 ${isCompact ? "text-xs" : "text-[13px]"} text-slate-500`}>
+              {subtitle}
+            </p>
+          </div>
+          <span className="shrink-0 text-xs font-medium text-slate-500 proto-mono md:hidden">{compactSubtitle}</span>
+
+          {upNextTrainer && upNextTrainerId && (
+            <button
+              type="button"
+              onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
+              title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
+              className={`proto-tactile-chip hidden md:inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--ce-border)] border-l-[3px] border-l-[var(--ce-accent)] bg-[var(--ce-surface)] px-3 py-1.5 text-xs transition hover:border-[var(--ce-accent)]/60 ${FOCUS_RING}`}
+            >
+              <span className="text-left leading-tight">
+                <span className="block text-[10px] font-medium tracking-wider text-slate-500 uppercase proto-mono">Up Next</span>
+                <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
+              </span>
+              {upNextLevelLabel && (
+                <span className="rounded bg-[var(--ce-accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ce-accent)] proto-mono">
+                  {upNextLevelLabel}
+                </span>
+              )}
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  if (isAB) {
+    return (
+      <header className={`${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2.5 px-3 md:mb-3.5 md:px-0"} shrink-0`}>
+        <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 md:flex-wrap">
+            <h1 className={`proto-heading text-slate-900 ${isCompact ? "text-lg md:text-xl" : "text-xl sm:text-2xl md:text-[26px]"}`}>
+              {title}
+            </h1>
+            <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
+            <div className="hidden md:flex items-center gap-1.5">
+              {statChips.map((chip) => (
+                <span
+                  key={chip.label}
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--proto-hairline)] bg-[var(--ce-surface)]/80 px-2 py-0.5 text-[11px] text-slate-600"
+                >
+                  <span className={`font-semibold proto-mono ${chip.danger ? "text-rose-600" : "text-slate-900"}`}>{chip.value}</span>
+                  <span>{chip.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+          <span className="shrink-0 text-xs font-medium text-slate-500 proto-mono md:hidden">{compactSubtitle}</span>
+
+          {upNextTrainer && upNextTrainerId && (
+            <button
+              type="button"
+              onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
+              title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
+              className={`hidden md:inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--proto-hairline-strong)] bg-[var(--ce-surface)] px-2.5 py-1.5 text-xs shadow-2xs transition hover:border-[var(--ce-accent)]/50 hover:shadow-xs ${FOCUS_RING}`}
+            >
+              <span className="text-slate-500">Next</span>
+              <span className="font-semibold text-slate-900">{formatTrainerDisplayName(upNextTrainer)}</span>
+              {upNextLevelLabel && (
+                <span className="rounded bg-[var(--ce-accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ce-accent)] proto-mono">
+                  {upNextLevelLabel}
+                </span>
+              )}
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className={`${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2 px-3 md:mb-4 md:px-0"} space-y-0 md:space-y-1.5 shrink-0`}>
       <div className="flex items-center justify-between gap-2 md:flex-wrap md:gap-3">
@@ -132,7 +291,7 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
           </h1>
           <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
         </div>
-        <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums md:hidden">{compactSubtitle}</span>
+        <span className={`shrink-0 text-xs font-medium text-slate-500 tabular-nums md:hidden ${!isOriginal ? "proto-mono" : ""}`}>{compactSubtitle}</span>
 
         {upNextTrainer && upNextTrainerId && (
           <button

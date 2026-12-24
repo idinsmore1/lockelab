@@ -5,6 +5,7 @@ import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useIsCompact } from "../state/settingsStore";
 import { deepEqual } from "../sync/merge";
 import { getRunAttemptNumber, isArchivedRun, type RunState } from "../types/run";
+import { usePrototypeVariant } from "../prototype/prototypeContext";
 import { FOCUS_RING } from "./ui";
 
 export type WorkspaceMode = "tracker" | "calc" | "editor";
@@ -30,6 +31,11 @@ export const TopBar = memo(function TopBar({
   prepNoteOpen = false, prepNoteLineCount = 0, onTogglePrepNote,
 }: TopBarProps): ReactElement {
   const isCompact = useIsCompact();
+  const { variant } = usePrototypeVariant();
+  const isOriginal = variant === "original";
+  const isA = variant === "A";
+  const isB = variant === "B";
+  const isAB = variant === "AB";
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [pastRunsOpen, setPastRunsOpen] = useState(true);
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
@@ -61,12 +67,43 @@ export const TopBar = memo(function TopBar({
     setEditingRunId(null);
   };
 
-  const desktopHeightCls = isCompact ? "md:h-[30px]" : "md:h-[34px]";
-  const chipCls = `items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${desktopHeightCls} md:py-0`;
-  const modeBtnCls = (mode: WorkspaceMode) =>
-    `inline-flex h-full items-center gap-1.5 rounded-md px-2 lg:px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
-      workspaceMode === mode ? "bg-[var(--ce-accent)] text-white shadow-xs" : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
+  const desktopHeightCls = isA
+    ? isCompact ? "md:h-[28px]" : "md:h-[30px]"
+    : isCompact ? "md:h-[30px]" : "md:h-[34px]";
+  const chipCls = isA
+    ? `items-center gap-1.5 rounded-md bg-transparent px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-transparent transition hover:bg-[var(--ce-header-chip)] hover:ring-[var(--ce-header-chip-border)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1"} ${desktopHeightCls} md:py-0`
+    : isB
+      ? `proto-tactile-chip items-center gap-1.5 rounded-lg bg-[var(--ce-header-chip)] px-2.5 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${desktopHeightCls} md:py-0`
+      : isAB
+        ? `items-center gap-1.5 rounded-lg bg-[var(--ce-header-chip)] px-2.5 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${desktopHeightCls} md:py-0`
+        : `items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 text-xs font-medium text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] transition hover:bg-[var(--ce-header-chip-hover)] cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${desktopHeightCls} md:py-0`;
+  const modeBtnCls = (mode: WorkspaceMode) => {
+    const active = workspaceMode === mode;
+    if (isA) {
+      return `inline-flex h-full items-center gap-1.5 rounded px-2 lg:px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+        active
+          ? "bg-[var(--ce-surface)] text-[var(--ce-text)] ring-1 ring-[var(--proto-hairline-strong)] font-semibold"
+          : "text-[var(--ce-header-muted)] hover:text-[var(--ce-header-text)]"
+      }`;
+    }
+    if (isB) {
+      return `inline-flex h-full items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+        active
+          ? "proto-tactile-chip bg-[var(--ce-surface)] text-[var(--ce-text)] font-semibold ring-1 ring-[var(--ce-header-chip-border)]"
+          : "text-[var(--ce-header-muted)] hover:text-[var(--ce-header-text)]"
+      }`;
+    }
+    if (isAB) {
+      return `inline-flex h-full items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+        active
+          ? "bg-[var(--ce-surface)] text-[var(--ce-accent)] font-semibold shadow-2xs ring-1 ring-[var(--proto-hairline-strong)]"
+          : "text-[var(--ce-header-muted)] hover:text-[var(--ce-header-text)]"
+      }`;
+    }
+    return `inline-flex h-full items-center gap-1.5 rounded-md px-2 lg:px-2.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${
+      active ? "bg-[var(--ce-accent)] text-white shadow-xs" : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
     }`;
+  };
 
   const activeLabel = activeRun ? activeRun.name : gameName || "Select run";
   const levelCapTitle = levelCapTrainerName ? `View ${levelCapTrainerName}` : "Go to level cap trainer";
@@ -160,18 +197,27 @@ export const TopBar = memo(function TopBar({
     );
   };
 
+  const headerBorderCls = isAB && workspaceMode === "tracker"
+    ? "border-b border-[var(--ce-header-border)] md:border-b-0"
+    : "border-b border-[var(--ce-header-border)]";
+  const headerHeightCls = isA
+    ? isCompact ? "h-11 md:h-10" : "h-12 md:h-11"
+    : isAB
+      ? isCompact ? "h-12 md:h-11" : "h-13 md:h-[50px]"
+      : isCompact ? "h-12 md:h-11" : "h-14";
+
   return (
-    <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
-      <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${isCompact ? "h-12 md:h-11" : "h-14"}`}>
+    <header className={`ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 ${headerBorderCls} bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors`}>
+      <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${headerHeightCls}`}>
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 xl:shrink-0">
           <button type="button" onClick={onGoToRunTab} title="LockeLab — Go to Encounters tab" aria-label="LockeLab — Go to Encounters tab" className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-md p-0.5 text-sm font-bold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-0.5 ${FOCUS_RING}`}>
-            <img src="/icons/pwa-192x192.png" alt="" aria-hidden="true" className={`h-[36px] w-[36px] shrink-0 rounded-md ring-1 ring-white/15 ${isCompact ? "md:h-[30px] md:w-[30px]" : "md:h-[34px] md:w-[34px]"}`} />
-            <span className="hidden lg:inline">LockeLab</span>
+            <img src="/icons/pwa-192x192.png" alt="" aria-hidden="true" className={`shrink-0 rounded-md ring-1 ${isOriginal ? "ring-white/15" : "ring-[var(--ce-header-chip-border)]"} ${isA ? "h-[30px] w-[30px] md:h-[26px] md:w-[26px]" : isCompact ? "h-[34px] w-[34px] md:h-[30px] md:w-[30px]" : "h-[36px] w-[36px] md:h-[32px] md:w-[32px]"}`} />
+            <span className={`hidden lg:inline ${!isOriginal ? "proto-brand-text" : ""}`}>LockeLab</span>
           </button>
           <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
 
           <div ref={dropdownRef} className="relative min-w-0 max-w-[148px] max-[380px]:max-w-[90px] sm:max-w-[210px] md:max-w-[132px] lg:max-w-[200px]">
-            <button ref={triggerRef} type="button" onClick={() => setDropdownOpen((o) => !o)} aria-expanded={dropdownOpen} aria-haspopup="menu" className={`inline-flex min-h-[36px] md:min-h-0 max-w-full px-2.5 ${chipCls}`}>
+            <button ref={triggerRef} type="button" onClick={() => setDropdownOpen((o) => !o)} aria-expanded={dropdownOpen} aria-haspopup="menu" className={`inline-flex min-h-[36px] md:min-h-0 max-w-full ${isA ? "px-2" : "px-2.5"} ${chipCls}`}>
               {activeRun?.hallOfFame && <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />}
               {activeRun?.endedRun?.outcome === "whiteout" && <Skull className="h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />}
               {activeRun?.endedRun?.outcome === "abandoned" && <Flag className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />}
@@ -264,7 +310,15 @@ export const TopBar = memo(function TopBar({
             )}
           </div>
 
-          <div role="group" aria-label="Workspace mode" className={`hidden md:inline-flex shrink-0 items-center rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)] ${desktopHeightCls}`}>
+          <div role="group" aria-label="Workspace mode" className={`hidden md:inline-flex shrink-0 items-center p-0.5 ${
+            isA
+              ? "rounded-md bg-[var(--proto-well-bg)] ring-1 ring-[var(--proto-hairline)]"
+              : isB
+                ? "rounded-lg bg-[var(--proto-well-bg)] ring-1 ring-[var(--ce-header-chip-border)]"
+                : isAB
+                  ? "rounded-lg bg-[var(--proto-well-bg)] ring-1 ring-[var(--proto-hairline)]"
+                  : "rounded-lg bg-[var(--ce-header-chip)] ring-1 ring-[var(--ce-header-chip-border)]"
+          } ${desktopHeightCls}`}>
             <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={modeBtnCls("tracker")}><ClipboardList className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={modeBtnCls("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
             <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (S)" className={modeBtnCls("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
@@ -277,42 +331,108 @@ export const TopBar = memo(function TopBar({
               type="button"
               onClick={onOpenSearch}
               aria-label="Search Pokémon, trainers, routes, moves, items"
-              className={`flex w-full items-center justify-between gap-2 lg:gap-3 rounded-lg bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] shadow-xs ring-1 ring-white/10 transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${desktopHeightCls} ${isCompact ? "text-xs" : "text-sm"}`}
+              className={`flex w-full items-center justify-between gap-2 lg:gap-3 bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${desktopHeightCls} ${
+                isA
+                  ? "rounded-md ring-1 ring-[var(--ce-header-chip-border)] text-xs"
+                  : isB
+                    ? "rounded-lg ring-1 ring-[var(--ce-header-chip-border)] shadow-[inset_0_1px_2px_rgba(45,35,22,0.06)] text-xs"
+                    : isAB
+                      ? "rounded-lg ring-1 ring-[var(--ce-header-chip-border)] shadow-2xs text-xs"
+                      : `rounded-lg shadow-xs ring-1 ring-white/10 ${isCompact ? "text-xs" : "text-sm"}`
+              }`}
             >
               <span className="flex min-w-0 items-center gap-2">
-                <Search className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
+                <Search className="h-3.5 w-3.5 shrink-0 opacity-65" aria-hidden="true" />
                 <span className="truncate">Search Pokémon, trainers, routes, moves, items</span>
               </span>
-              <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 font-sans text-[11px] font-medium text-[var(--ce-search-text)] @[110px]:inline-block">⌘K</kbd>
+              <kbd className={`hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--ce-search-text)] @[110px]:inline-block ${isOriginal ? "font-sans" : "proto-mono"}`}>⌘K</kbd>
             </button>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--ce-header-muted)] sm:gap-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onGoToBossesTab ?? onGoToRunTab}
-              title="Badges earned — view Bosses"
-              aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
-              className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition hover:bg-[var(--ce-header-chip-hover)] active:scale-95 ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
-            >
-              <Award className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-              <span>{badgesEarned}/{totalBadges}</span>
-            </button>
-            {levelCap !== null && (
+          {isA ? (
+            /* Variant A: Paired tabular telemetry strip instead of separate filled pills */
+            <div className={`inline-flex items-center overflow-hidden rounded-md bg-[var(--ce-header-chip)] ring-1 ring-[var(--ce-header-chip-border)] ${desktopHeightCls}`}>
               <button
                 type="button"
-                onClick={onGoToLevelCapTrainer}
-                disabled={!onGoToLevelCapTrainer}
-                title={levelCapTitle}
-                className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold text-white tabular-nums shadow-xs transition hover:bg-[var(--ce-accent-hover)] active:scale-95 disabled:cursor-default disabled:hover:bg-[var(--ce-accent)] ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
+                onClick={onGoToBossesTab ?? onGoToRunTab}
+                title="Badges earned — view Bosses"
+                aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+                className={`inline-flex h-full min-h-[32px] md:min-h-0 cursor-pointer items-center gap-1.5 px-2 text-[11px] font-semibold text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip-hover)] ${FOCUS_RING}`}
               >
-                <span className="opacity-85">Cap</span>
-                <span>{levelCap}</span>
+                <Award className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                <span className="hidden xl:inline text-[10px] font-medium tracking-wider text-[var(--ce-header-muted)] uppercase proto-mono">Badges</span>
+                <span className="proto-mono">{badgesEarned}/{totalBadges}</span>
               </button>
-            )}
-          </div>
+              {levelCap !== null && (
+                <>
+                  <span className="h-3.5 w-px bg-[var(--ce-header-chip-border)]" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={onGoToLevelCapTrainer}
+                    disabled={!onGoToLevelCapTrainer}
+                    title={levelCapTitle}
+                    className={`inline-flex h-full min-h-[32px] md:min-h-0 cursor-pointer items-center gap-1 bg-[var(--ce-accent-soft)] px-2 text-[11px] font-semibold text-[var(--ce-accent)] transition hover:brightness-95 disabled:cursor-default ${FOCUS_RING}`}
+                  >
+                    <span className="text-[10px] tracking-wider uppercase opacity-80 proto-mono">Cap</span>
+                    <span className="proto-mono font-bold">{levelCap}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          ) : isAB ? (
+            /* Variant AB: Paired matte tonal badge + rectangular accent cap */
+            <div className={`inline-flex items-center gap-1 rounded-lg bg-[var(--ce-header-chip)] p-0.5 ring-1 ring-[var(--ce-header-chip-border)] ${desktopHeightCls}`}>
+              <button
+                type="button"
+                onClick={onGoToBossesTab ?? onGoToRunTab}
+                title="Badges earned — view Bosses"
+                aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+                className={`inline-flex h-full min-h-[30px] md:min-h-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[11px] md:text-xs font-semibold text-[var(--ce-header-text)] transition hover:bg-[var(--ce-surface)] ${FOCUS_RING}`}
+              >
+                <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                <span className="proto-mono">{badgesEarned}/{totalBadges}</span>
+              </button>
+              {levelCap !== null && (
+                <button
+                  type="button"
+                  onClick={onGoToLevelCapTrainer}
+                  disabled={!onGoToLevelCapTrainer}
+                  title={levelCapTitle}
+                  className={`inline-flex h-full min-h-[30px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 text-[11px] md:text-xs font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:cursor-default ${FOCUS_RING}`}
+                >
+                  <span className="opacity-85">Cap</span>
+                  <span className="proto-mono">{levelCap}</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onGoToBossesTab ?? onGoToRunTab}
+                title="Badges earned — view Bosses"
+                aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+                className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1.5 rounded-md bg-[var(--ce-header-chip)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-semibold text-[var(--ce-header-text)] ring-1 ring-[var(--ce-header-chip-border)] tabular-nums transition hover:bg-[var(--ce-header-chip-hover)] active:scale-95 ${isB ? "proto-tactile-chip proto-mono" : ""} ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
+              >
+                <Award className={`h-3.5 w-3.5 ${isOriginal ? "text-amber-400" : "text-amber-500"}`} aria-hidden="true" />
+                <span>{badgesEarned}/{totalBadges}</span>
+              </button>
+              {levelCap !== null && (
+                <button
+                  type="button"
+                  onClick={onGoToLevelCapTrainer}
+                  disabled={!onGoToLevelCapTrainer}
+                  title={levelCapTitle}
+                  className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold text-white tabular-nums shadow-xs transition hover:bg-[var(--ce-accent-hover)] active:scale-95 disabled:cursor-default disabled:hover:bg-[var(--ce-accent)] ${isB ? "proto-mono" : ""} ${FOCUS_RING} ${desktopHeightCls} md:py-0`}
+                >
+                  <span className="opacity-85">Cap</span>
+                  <span>{levelCap}</span>
+                </button>
+              )}
+            </div>
+          )}
 
           <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
           {onTogglePrepNote && (
@@ -323,16 +443,22 @@ export const TopBar = memo(function TopBar({
               aria-label={prepNoteOpen ? "Close Battle Prep Notes" : "Open Battle Prep Notes"}
               title={prepNoteOpen ? "Close Battle Prep Notes" : "Battle Prep Notes (floating sticky note)"}
               className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center gap-1.5 lg:px-2.5 ${chipCls} ${
-                prepNoteOpen
-                  ? "!bg-[var(--ce-header-chip)] !text-[var(--ce-header-muted)]"
-                  : "!bg-[var(--ce-accent)] !text-white !ring-white/15 hover:!bg-[var(--ce-accent-hover)]"
+                isOriginal
+                  ? prepNoteOpen
+                    ? "!bg-[var(--ce-header-chip)] !text-[var(--ce-header-muted)]"
+                    : "!bg-[var(--ce-accent)] !text-white !ring-white/15 hover:!bg-[var(--ce-accent-hover)]"
+                  : prepNoteOpen
+                    ? "!bg-[var(--ce-accent-soft)] !text-[var(--ce-accent)] !ring-[var(--ce-accent)]/30"
+                    : ""
               }`}
             >
               <NotebookPen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden lg:inline">Notes</span>
               {prepNoteLineCount > 0 && (
-                <span className={`rounded px-1 font-mono text-[10px] font-bold leading-tight tabular-nums ${
-                  prepNoteOpen ? "bg-white/10 text-[var(--ce-header-muted)]" : "bg-black/20 text-white"
+                <span className={`rounded px-1 text-[10px] font-bold leading-tight tabular-nums ${
+                  isOriginal
+                    ? prepNoteOpen ? "bg-white/10 text-[var(--ce-header-muted)] font-mono" : "bg-black/20 text-white font-mono"
+                    : "proto-mono bg-[var(--ce-accent-soft)] text-[var(--ce-accent)]"
                 }`}>
                   {prepNoteLineCount}
                 </span>

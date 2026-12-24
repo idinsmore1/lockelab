@@ -216,7 +216,7 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
     : "inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded border px-1.5 text-xs font-medium transition lg:px-2";
   const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
   return (
-    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+    <div className={`flex shrink-0 items-center gap-1 sm:gap-1.5 ${!isMobile ? "proto-row-actions" : ""}`}>
       {isAlive && canEvolve && (
         <button
           type="button"
@@ -343,7 +343,7 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, call
   const pxStart = isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5";
   const pxEnd = isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5";
   return (
-    <tr className="align-middle">
+    <tr className="proto-encounter-row align-middle transition-colors">
       <td className={`${py} ${pxStart} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
       <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile={false} />}</td>
       <td className={`${py} ${pxEnd} overflow-hidden`}>
@@ -691,9 +691,9 @@ function RunViewImpl({
         </div>
       )}
 
-      <Card compact={isCompact} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border-x-0 border-b-0 !p-0 shadow-none md:rounded-xl md:border md:shadow-xs">
+      <Card compact={isCompact} className="proto-sheet flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border-x-0 border-b-0 !p-0 shadow-none md:rounded-xl md:border md:shadow-xs">
         <div
-          className={`flex w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-white sm:gap-3 ${
+          className={`flex w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-[var(--ce-surface)] sm:gap-3 ${
             isCompact ? "px-3 py-2 sm:px-4 sm:py-2.5" : "px-3 py-2 sm:px-5 sm:py-3.5"
           }`}
         >
@@ -765,7 +765,7 @@ function RunViewImpl({
                 </colgroup>
                 <thead className="sticky top-0 z-10 bg-white text-xs font-medium text-slate-500">
                   <tr className="text-xs font-medium text-slate-500">
-                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none ${isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5"}`}>
+                    <th className={`proto-table-th sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none ${isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5"}`}>
                       <span className="block truncate">Location</span>
                       <div
                         role="separator"
@@ -782,7 +782,7 @@ function RunViewImpl({
                         <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
                       </div>
                     </th>
-                    <th className="sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none">
+                    <th className="proto-table-th sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none">
                       <span className="block truncate">Encounter</span>
                       <div
                         role="separator"
@@ -799,7 +799,7 @@ function RunViewImpl({
                         <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
                       </div>
                     </th>
-                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 font-medium select-none ${isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5"}`}><span className="block truncate">Status</span></th>
+                    <th className={`proto-table-th sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 font-medium select-none ${isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5"}`}><span className="block truncate">Status</span></th>
                   </tr>
                 </thead>
                 <tbody className="[&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0">

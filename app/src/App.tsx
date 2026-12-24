@@ -59,6 +59,8 @@ import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
+import { PrototypeProvider } from "./prototype/prototypeContext";
+import { PrototypeSwitcher } from "./prototype/PrototypeSwitcher";
 import { downloadJsonFile } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
@@ -1060,7 +1062,7 @@ export function WorkspaceShell({
           />
         )}
 
-        <div className="ce-chrome-no-select flex h-9 items-center justify-between gap-2 border-b border-slate-300 bg-[var(--ce-tabbar)] px-3 md:hidden">
+        <div className="ce-chrome-no-select flex h-9 items-center justify-between gap-2 border-b border-[var(--ce-border)] bg-[var(--ce-tabbar)] px-3 md:hidden">
           {mobileUpNextTrainer && mobileUpNextTrainerId ? (
             <button
               type="button"
@@ -1705,4 +1707,29 @@ function AppContent(): ReactElement {
   );
 }
 
-export const App = (): ReactElement => <SettingsProvider><RunProvider><AppContent /></RunProvider></SettingsProvider>;
+function PrototypeHost({ children }: { children: ReactNode }): ReactElement {
+  const { setTheme, setDensity } = useSettingsStore();
+  const handleExternalSync = useCallback(
+    (msg: { theme?: Parameters<typeof setTheme>[0]; density?: Parameters<typeof setDensity>[0] }) => {
+      if (msg.theme) setTheme(msg.theme);
+      if (msg.density) setDensity(msg.density);
+    },
+    [setTheme, setDensity],
+  );
+  return (
+    <PrototypeProvider onExternalSettingsSync={handleExternalSync}>
+      {children}
+      <PrototypeSwitcher />
+    </PrototypeProvider>
+  );
+}
+
+export const App = (): ReactElement => (
+  <SettingsProvider>
+    <PrototypeHost>
+      <RunProvider>
+        <AppContent />
+      </RunProvider>
+    </PrototypeHost>
+  </SettingsProvider>
+);

@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, type ReactElement, type TouchEvent as ReactTou
 import { Layers, Search, X } from "lucide-react";
 import { applyRubberBand, prefersReducedMotion, resolveAdjacentTab, type MobileSwipeDestination } from "../hooks/swipeMath";
 import { triggerLightHaptic } from "../utils/haptics";
+import { usePrototypeVariant } from "../prototype/prototypeContext";
 import { isPinnedTab, renderDestinationIcon } from "./tabIcons";
 
 export interface MobileOmniPillDockProps {
@@ -58,6 +59,10 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
   onOpenGrid,
   onOpenSearch,
 }: MobileOmniPillDockProps): ReactElement {
+  const { variant } = usePrototypeVariant();
+  const isA = variant === "A";
+  const isB = variant === "B";
+  const isAB = variant === "AB";
   const pillRef = useRef<HTMLDivElement | null>(null);
   const resetTimerRef = useRef<number | null>(null);
   const gestureRef = useRef<{
@@ -163,6 +168,14 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
 
   if (!activeDestination) return <></>;
 
+  const dockSurfaceCls = isA
+    ? "rounded-xl border border-[var(--proto-hairline-strong)] bg-[var(--ce-surface)]/92 backdrop-blur-md shadow-[0_6px_20px_-8px_rgba(15,23,42,0.18)]"
+    : isB
+      ? "proto-tactile-chip rounded-2xl border border-[var(--ce-border)] bg-[var(--ce-surface)] shadow-[0_10px_28px_-8px_rgba(45,35,22,0.22)]"
+      : isAB
+        ? "rounded-2xl border border-[var(--proto-hairline-strong)] bg-[var(--ce-surface)]/95 backdrop-blur-md shadow-[0_8px_24px_-8px_rgba(24,24,27,0.16)]"
+        : "rounded-2xl border border-slate-200/90 bg-white shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18)]";
+
   return (
     <nav
       aria-label="Mobile navigation dock"
@@ -186,7 +199,9 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
               >
                 <span
                   aria-hidden="true"
-                  className={`block h-1.5 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--ce-accent)] group-focus-visible:ring-offset-1 ${
+                  className={`block transition-colors group-focus-visible:ring-2 group-focus-visible:ring-[var(--ce-accent)] group-focus-visible:ring-offset-1 ${
+                    isA || isAB ? "h-[3px] rounded-xs" : "h-1.5 rounded-full"
+                  } ${
                     isActive ? `w-5 ${getDotColorClass(group)}` : "w-1.5 bg-slate-300 group-hover:bg-slate-400"
                   }`}
                 />
@@ -202,10 +217,10 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
             type="button"
             onClick={onOpenGrid}
             aria-label={`Open tab deck (${destinations.length} open)`}
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-slate-200/90 bg-white text-slate-700 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18)] transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"
+            className={`inline-flex h-12 w-12 shrink-0 cursor-pointer flex-col items-center justify-center text-slate-700 transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${dockSurfaceCls}`}
           >
             <Layers className="h-4 w-4" aria-hidden="true" />
-            <span className="mt-0.5 text-[10px] leading-none font-bold tabular-nums">{destinations.length}</span>
+            <span className={`mt-0.5 text-[10px] leading-none font-bold tabular-nums ${isA || isB || isAB ? "proto-mono" : ""}`}>{destinations.length}</span>
           </button>
 
           {/* Center: Swipeable Omni-Pill */}
@@ -215,7 +230,7 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchEnd}
-            className="relative flex h-12 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-2xl border border-slate-200/90 bg-white px-2.5 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.18)] touch-pan-y"
+            className={`relative flex h-12 min-w-0 flex-1 items-center justify-between gap-1.5 px-2.5 touch-pan-y ${dockSurfaceCls}`}
           >
             <span
               aria-hidden="true"
@@ -276,7 +291,11 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
             type="button"
             onClick={onOpenSearch}
             aria-label="Open Omnisearch"
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-[var(--ce-accent)] text-white shadow-[0_8px_24px_-6px_rgba(79,70,229,0.45)] transition-[transform,background-color] hover:bg-[var(--ce-accent-hover)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)]"
+            className={`inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center bg-[var(--ce-accent)] text-white transition-[transform,background-color] hover:bg-[var(--ce-accent-hover)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ce-accent)] ${
+              isA
+                ? "rounded-xl shadow-[0_6px_18px_-6px_rgba(15,23,42,0.3)]"
+                : "rounded-2xl shadow-[0_8px_24px_-6px_rgba(15,23,42,0.28)]"
+            }`}
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -1,0 +1,625 @@
+/* ============================================================================
+ * THROWAWAY PROTOTYPE — Wayfinder #46 Aesthetic Directions
+ * Variants: original (untouched) | A (Precision Instrument) | B (Tactile Field Notebook) | AB (Precision Notebook)
+ * ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+ * Shared structural typography & numeric discipline for all Lab candidates
+ * -------------------------------------------------------------------------- */
+html[data-proto-variant="A"],
+html[data-proto-variant="B"],
+html[data-proto-variant="AB"] {
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+html[data-proto-variant="A"] body,
+html[data-proto-variant="B"] body,
+html[data-proto-variant="AB"] body {
+  text-rendering: optimizeLegibility;
+}
+
+html[data-proto-variant="A"] .proto-mono,
+html[data-proto-variant="B"] .proto-mono,
+html[data-proto-variant="AB"] .proto-mono {
+  font-family: var(--proto-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+
+/* ============================================================================
+ * VARIANT A · PRECISION INSTRUMENT
+ * Cool neutral tonal planes, razor hairlines, Inter + JetBrains Mono, zero shadow
+ * ============================================================================ */
+html[data-proto-variant="A"] {
+  --proto-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --proto-radius-sheet: 8px;
+  --proto-radius-control: 6px;
+  --proto-hairline: rgba(15, 23, 42, 0.09);
+  --proto-hairline-strong: rgba(15, 23, 42, 0.14);
+  --proto-sheet-shadow: none;
+  --proto-well-bg: #eef1f6;
+}
+
+html[data-proto-variant="A"] body {
+  font-family: var(--proto-font-sans);
+  letter-spacing: -0.006em;
+}
+
+/* Variant A — Unified Tonal Light Chrome (all 4 light themes) */
+html[data-proto-variant="A"][data-theme="classic"] {
+  --ce-bg: #f3f5f8;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #f7f9fc;
+  --ce-tabbar: #f8fafc;
+  --ce-border: #e3e8ef;
+  --ce-text: #0f172a;
+  --ce-header-bg: #ffffff;
+  --ce-header-border: rgba(15, 23, 42, 0.09);
+  --ce-header-text: #0f172a;
+  --ce-header-muted: #64748b;
+  --ce-header-chip: #f3f5f8;
+  --ce-header-chip-hover: #e9eef5;
+  --ce-header-chip-border: rgba(15, 23, 42, 0.1);
+  --ce-search-bg: #f3f5f8;
+  --ce-search-hover: #edf1f7;
+  --ce-search-text: #64748b;
+  --ce-search-kbd-bg: #ffffff;
+  --ce-search-kbd-border: rgba(15, 23, 42, 0.12);
+  --proto-well-bg: #eef1f6;
+  --color-slate-50: #f7f9fc;
+  --color-slate-100: #f3f5f8;
+  --color-slate-200: #e3e8ef;
+}
+
+html[data-proto-variant="A"][data-theme="pokedex"] {
+  --ce-bg: #f6f2f2;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #faf6f6;
+  --ce-tabbar: #fbf8f8;
+  --ce-border: #e8dede;
+  --ce-text: #1c1213;
+  --ce-header-bg: #ffffff;
+  --ce-header-border: rgba(127, 29, 29, 0.12);
+  --ce-header-text: #1c1213;
+  --ce-header-muted: #785d60;
+  --ce-header-chip: #f7f1f1;
+  --ce-header-chip-hover: #efe4e4;
+  --ce-header-chip-border: rgba(127, 29, 29, 0.13);
+  --ce-search-bg: #f7f1f1;
+  --ce-search-hover: #f1e8e8;
+  --ce-search-text: #785d60;
+  --ce-search-kbd-bg: #ffffff;
+  --ce-search-kbd-border: rgba(127, 29, 29, 0.15);
+  --proto-hairline: rgba(127, 29, 29, 0.1);
+  --proto-well-bg: #f1e9e9;
+}
+
+html[data-proto-variant="A"][data-theme="emerald"] {
+  --ce-bg: #eef4f0;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #f5faf7;
+  --ce-tabbar: #f7fbf8;
+  --ce-border: #d5e4db;
+  --ce-text: #0f241b;
+  --ce-header-bg: #ffffff;
+  --ce-header-border: rgba(6, 95, 70, 0.12);
+  --ce-header-text: #0f241b;
+  --ce-header-muted: #4b6e5f;
+  --ce-header-chip: #eef5f0;
+  --ce-header-chip-hover: #e1ede6;
+  --ce-header-chip-border: rgba(6, 95, 70, 0.14);
+  --ce-search-bg: #eef5f0;
+  --ce-search-hover: #e5efe9;
+  --ce-search-text: #4b6e5f;
+  --ce-search-kbd-bg: #ffffff;
+  --ce-search-kbd-border: rgba(6, 95, 70, 0.15);
+  --proto-hairline: rgba(6, 95, 70, 0.1);
+  --proto-well-bg: #e6efe9;
+}
+
+html[data-proto-variant="A"][data-theme="warm"] {
+  --ce-bg: #f3eee6;
+  --ce-surface: #fdfbf7;
+  --ce-surface-muted: #f7f3eb;
+  --ce-tabbar: #f9f6ef;
+  --ce-border: #e1d8c9;
+  --ce-text: #241e18;
+  --ce-header-bg: #fdfbf7;
+  --ce-header-border: rgba(92, 74, 52, 0.13);
+  --ce-header-text: #241e18;
+  --ce-header-muted: #76695a;
+  --ce-header-chip: #f2ece2;
+  --ce-header-chip-hover: #e8dfd2;
+  --ce-header-chip-border: rgba(92, 74, 52, 0.15);
+  --ce-search-bg: #f2ece2;
+  --ce-search-hover: #ebe3d6;
+  --ce-search-text: #76695a;
+  --ce-search-kbd-bg: #fdfbf7;
+  --ce-search-kbd-border: rgba(92, 74, 52, 0.16);
+  --proto-hairline: rgba(92, 74, 52, 0.11);
+  --proto-well-bg: #ece5d8;
+}
+
+/* Variant A — Dark Mode refinement */
+html[data-proto-variant="A"][data-theme-mode="dark"] {
+  --proto-hairline: rgba(255, 255, 255, 0.08);
+  --proto-hairline-strong: rgba(255, 255, 255, 0.14);
+  --proto-sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --proto-well-bg: color-mix(in srgb, var(--ce-surface-muted) 88%, black);
+  --ce-header-border: rgba(255, 255, 255, 0.08);
+  --ce-header-chip-border: rgba(255, 255, 255, 0.1);
+}
+
+/* Variant A — Surface & control overrides across views */
+html[data-proto-variant="A"] main section.rounded-xl,
+html[data-proto-variant="A"] .proto-sheet {
+  border-radius: var(--proto-radius-sheet);
+  border-color: var(--proto-hairline-strong);
+  box-shadow: var(--proto-sheet-shadow);
+}
+
+html[data-proto-variant="A"] .proto-heading {
+  font-family: var(--proto-font-display);
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+html[data-proto-variant="A"] .proto-table-th {
+  font-family: var(--proto-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  background-color: var(--ce-surface-muted);
+  border-bottom-color: var(--proto-hairline-strong);
+}
+
+html[data-proto-variant="A"] .proto-encounter-row:hover td {
+  background-color: color-mix(in srgb, var(--ce-accent) 4%, var(--ce-surface));
+}
+
+html[data-proto-variant="A"] .proto-row-actions button {
+  border-color: transparent;
+  background-color: transparent;
+  opacity: 0.72;
+}
+
+html[data-proto-variant="A"] .proto-encounter-row:hover .proto-row-actions button,
+html[data-proto-variant="A"] .proto-row-actions button:focus-visible {
+  opacity: 1;
+  border-color: var(--proto-hairline-strong);
+  background-color: var(--ce-surface-muted);
+}
+
+/* ============================================================================
+ * VARIANT B · TACTILE FIELD NOTEBOOK
+ * Warm archival paper tones, Plus Jakarta Sans headings + Inter body + JetBrains Mono,
+ * physical index folder tabs, subtle bevels & diffuse warm paper shadow
+ * ============================================================================ */
+html[data-proto-variant="B"] {
+  --proto-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --proto-radius-sheet: 14px;
+  --proto-radius-control: 9px;
+  --proto-hairline: rgba(68, 56, 40, 0.12);
+  --proto-hairline-strong: rgba(68, 56, 40, 0.18);
+  --proto-sheet-shadow:
+    0 1px 2px rgba(45, 35, 22, 0.06),
+    0 8px 24px -10px rgba(45, 35, 22, 0.1);
+  --proto-well-bg: #ece5d8;
+}
+
+html[data-proto-variant="B"] body {
+  font-family: var(--proto-font-sans);
+  letter-spacing: -0.004em;
+}
+
+/* Variant B — Unified Warm Paper Light Chrome (all 4 light themes) */
+html[data-proto-variant="B"][data-theme="classic"] {
+  --ce-bg: #f3efe8;
+  --ce-surface: #fdfcf9;
+  --ce-surface-muted: #f7f3ec;
+  --ce-tabbar: #e8e2d6;
+  --ce-border: #ddd5c7;
+  --ce-text: #221e1a;
+  --ce-header-bg: #f7f3ec;
+  --ce-header-border: #dfd7c9;
+  --ce-header-text: #221e1a;
+  --ce-header-muted: #6f665a;
+  --ce-header-chip: #fdfcf9;
+  --ce-header-chip-hover: #f3ede2;
+  --ce-header-chip-border: #d8cfc0;
+  --ce-search-bg: #fdfcf9;
+  --ce-search-hover: #ffffff;
+  --ce-search-text: #736a5e;
+  --ce-search-kbd-bg: #f2ece2;
+  --ce-search-kbd-border: #d8cfc0;
+  --proto-well-bg: #eae3d7;
+  --color-slate-50: #f7f3ec;
+  --color-slate-100: #f3efe8;
+  --color-slate-200: #ddd5c7;
+  --color-slate-300: #ccc1b0;
+  --color-slate-500: #736a5e;
+  --color-slate-600: #554d43;
+  --color-slate-700: #3d3730;
+  --color-slate-900: #221e1a;
+}
+
+html[data-proto-variant="B"][data-theme="pokedex"] {
+  --ce-bg: #f4ecea;
+  --ce-surface: #fffcfa;
+  --ce-surface-muted: #faf2ef;
+  --ce-tabbar: #e9dcdb;
+  --ce-border: #dfd0ce;
+  --ce-text: #241617;
+  --ce-header-bg: #f8f0ee;
+  --ce-header-border: #e1d2d0;
+  --ce-header-text: #241617;
+  --ce-header-muted: #7a5f61;
+  --ce-header-chip: #fffcfa;
+  --ce-header-chip-hover: #f5e9e7;
+  --ce-header-chip-border: #dac6c4;
+  --ce-search-bg: #fffcfa;
+  --ce-search-hover: #ffffff;
+  --ce-search-text: #7a5f61;
+  --ce-search-kbd-bg: #f3e8e6;
+  --ce-search-kbd-border: #dac6c4;
+  --proto-hairline: rgba(100, 50, 50, 0.13);
+  --proto-well-bg: #ece0de;
+}
+
+html[data-proto-variant="B"][data-theme="emerald"] {
+  --ce-bg: #edf2eb;
+  --ce-surface: #fbfdf9;
+  --ce-surface-muted: #f3f7f1;
+  --ce-tabbar: #dde7dc;
+  --ce-border: #ccdace;
+  --ce-text: #13251c;
+  --ce-header-bg: #f3f7f1;
+  --ce-header-border: #cfe0d2;
+  --ce-header-text: #13251c;
+  --ce-header-muted: #506d5e;
+  --ce-header-chip: #fbfdf9;
+  --ce-header-chip-hover: #eaf2e8;
+  --ce-header-chip-border: #c4d6c7;
+  --ce-search-bg: #fbfdf9;
+  --ce-search-hover: #ffffff;
+  --ce-search-text: #506d5e;
+  --ce-search-kbd-bg: #eaf1e8;
+  --ce-search-kbd-border: #c4d6c7;
+  --proto-hairline: rgba(20, 75, 50, 0.13);
+  --proto-well-bg: #e1ebe0;
+}
+
+html[data-proto-variant="B"][data-theme="warm"] {
+  --ce-bg: #efe8dc;
+  --ce-surface: #fffdf7;
+  --ce-surface-muted: #f6f0e4;
+  --ce-tabbar: #e3d9c7;
+  --ce-border: #d5c8b3;
+  --ce-text: #251e16;
+  --ce-header-bg: #f5eee2;
+  --ce-header-border: #d8cbb6;
+  --ce-header-text: #251e16;
+  --ce-header-muted: #766756;
+  --ce-header-chip: #fffdf7;
+  --ce-header-chip-hover: #f2eadc;
+  --ce-header-chip-border: #cfc0a8;
+  --ce-search-bg: #fffdf7;
+  --ce-search-hover: #ffffff;
+  --ce-search-text: #766756;
+  --ce-search-kbd-bg: #efe7d9;
+  --ce-search-kbd-border: #cfc0a8;
+  --proto-hairline: rgba(88, 66, 40, 0.15);
+  --proto-well-bg: #e6dccb;
+}
+
+/* Variant B — Dark Mode warm archival depth */
+html[data-proto-variant="B"][data-theme-mode="dark"] {
+  --proto-hairline: rgba(255, 244, 228, 0.1);
+  --proto-hairline-strong: rgba(255, 244, 228, 0.16);
+  --proto-sheet-shadow:
+    inset 0 1px 0 rgba(255, 244, 228, 0.06),
+    0 12px 30px -12px rgba(0, 0, 0, 0.52);
+  --proto-well-bg: color-mix(in srgb, var(--ce-bg) 72%, var(--ce-surface));
+}
+
+html[data-proto-variant="B"] .bg-white {
+  background-color: var(--ce-surface);
+}
+
+html[data-proto-variant="B"] main section.rounded-xl,
+html[data-proto-variant="B"] .proto-sheet {
+  border-radius: var(--proto-radius-sheet);
+  border-color: var(--ce-border);
+  box-shadow: var(--proto-sheet-shadow);
+}
+
+html[data-proto-variant="B"] .proto-heading {
+  font-family: var(--proto-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-proto-variant="B"] .proto-brand-text {
+  font-family: var(--proto-font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: -0.02em;
+}
+
+html[data-proto-variant="B"] .proto-table-th {
+  font-family: var(--proto-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: var(--ce-surface-muted);
+  border-bottom-color: var(--ce-border);
+}
+
+html[data-proto-variant="B"] .proto-encounter-row:hover td {
+  background-color: color-mix(in srgb, var(--ce-surface-muted) 85%, var(--ce-accent) 4%);
+}
+
+html[data-proto-variant="B"] .proto-tactile-chip {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(45, 35, 22, 0.08);
+}
+
+html[data-proto-variant="B"][data-theme-mode="dark"] .proto-tactile-chip {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* ============================================================================
+ * VARIANT AB · PRECISION NOTEBOOK (HYBRID)
+ * Precision geometry + tabular discipline softened with warm-neutral tonal depth
+ * Unified two-tier studio header + floating elevated pill-tabs, Plus Jakarta Sans
+ * ============================================================================ */
+html[data-proto-variant="AB"] {
+  --proto-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --proto-radius-sheet: 12px;
+  --proto-radius-control: 8px;
+  --proto-hairline: rgba(28, 25, 23, 0.085);
+  --proto-hairline-strong: rgba(28, 25, 23, 0.13);
+  --proto-sheet-shadow:
+    0 1px 2px rgba(28, 25, 23, 0.04),
+    0 6px 18px -10px rgba(28, 25, 23, 0.08);
+  --proto-well-bg: #eceae5;
+}
+
+html[data-proto-variant="AB"] body {
+  font-family: var(--proto-font-sans);
+  letter-spacing: -0.004em;
+}
+
+/* Variant AB — Unified Studio Tonal Light Chrome (Header + TabBar share one calm plane) */
+html[data-proto-variant="AB"][data-theme="classic"] {
+  --ce-bg: #f3f2ef;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #f8f7f4;
+  --ce-tabbar: #faf9f7;
+  --ce-border: #e4e2dc;
+  --ce-text: #18181b;
+  --ce-header-bg: #faf9f7;
+  --ce-header-border: rgba(24, 24, 27, 0.08);
+  --ce-header-text: #18181b;
+  --ce-header-muted: #686660;
+  --ce-header-chip: #f1f0ec;
+  --ce-header-chip-hover: #e8e6e0;
+  --ce-header-chip-border: rgba(24, 24, 27, 0.09);
+  --ce-search-bg: #ffffff;
+  --ce-search-hover: #fcfcfb;
+  --ce-search-text: #71717a;
+  --ce-search-kbd-bg: #f4f3ef;
+  --ce-search-kbd-border: rgba(24, 24, 27, 0.11);
+  --proto-well-bg: #eceae5;
+  --color-slate-50: #f8f7f4;
+  --color-slate-100: #f3f2ef;
+  --color-slate-200: #e4e2dc;
+}
+
+html[data-proto-variant="AB"][data-theme="pokedex"] {
+  --ce-bg: #f5f0ef;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #fbf7f6;
+  --ce-tabbar: #fcf9f8;
+  --ce-border: #e7dbda;
+  --ce-text: #211516;
+  --ce-header-bg: #fcf9f8;
+  --ce-header-border: rgba(127, 29, 29, 0.1);
+  --ce-header-text: #211516;
+  --ce-header-muted: #785d60;
+  --ce-header-chip: #f4eceb;
+  --ce-header-chip-hover: #ece0df;
+  --ce-header-chip-border: rgba(127, 29, 29, 0.12);
+  --ce-search-bg: #ffffff;
+  --ce-search-hover: #fffbfa;
+  --ce-search-text: #785d60;
+  --ce-search-kbd-bg: #f5eeee;
+  --ce-search-kbd-border: rgba(127, 29, 29, 0.13);
+  --proto-hairline: rgba(127, 29, 29, 0.09);
+  --proto-well-bg: #efe5e4;
+}
+
+html[data-proto-variant="AB"][data-theme="emerald"] {
+  --ce-bg: #eff3ef;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #f6faf6;
+  --ce-tabbar: #f8fbf8;
+  --ce-border: #d5e2d9;
+  --ce-text: #10241b;
+  --ce-header-bg: #f8fbf8;
+  --ce-header-border: rgba(6, 95, 70, 0.1);
+  --ce-header-text: #10241b;
+  --ce-header-muted: #4d6e5f;
+  --ce-header-chip: #ebf2ed;
+  --ce-header-chip-hover: #e0ebe3;
+  --ce-header-chip-border: rgba(6, 95, 70, 0.12);
+  --ce-search-bg: #ffffff;
+  --ce-search-hover: #fafdfa;
+  --ce-search-text: #4d6e5f;
+  --ce-search-kbd-bg: #edf4ef;
+  --ce-search-kbd-border: rgba(6, 95, 70, 0.13);
+  --proto-hairline: rgba(6, 95, 70, 0.09);
+  --proto-well-bg: #e5eee8;
+}
+
+html[data-proto-variant="AB"][data-theme="warm"] {
+  --ce-bg: #f2ede4;
+  --ce-surface: #fffdf9;
+  --ce-surface-muted: #f8f4ec;
+  --ce-tabbar: #faf6ef;
+  --ce-border: #dfd5c5;
+  --ce-text: #262019;
+  --ce-header-bg: #faf6ef;
+  --ce-header-border: rgba(92, 74, 52, 0.12);
+  --ce-header-text: #262019;
+  --ce-header-muted: #766959;
+  --ce-header-chip: #efe8dc;
+  --ce-header-chip-hover: #e5dcd0;
+  --ce-header-chip-border: rgba(92, 74, 52, 0.14);
+  --ce-search-bg: #fffdf9;
+  --ce-search-hover: #ffffff;
+  --ce-search-text: #766959;
+  --ce-search-kbd-bg: #f1eadf;
+  --ce-search-kbd-border: rgba(92, 74, 52, 0.15);
+  --proto-hairline: rgba(92, 74, 52, 0.1);
+  --proto-well-bg: #eae2d5;
+}
+
+/* Variant AB — Dark Mode unified two-tier studio header */
+html[data-proto-variant="AB"][data-theme-mode="dark"] {
+  --ce-tabbar: var(--ce-header-bg);
+  --proto-hairline: rgba(255, 255, 255, 0.085);
+  --proto-hairline-strong: rgba(255, 255, 255, 0.13);
+  --proto-sheet-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 24px -12px rgba(0, 0, 0, 0.45);
+  --proto-well-bg: color-mix(in srgb, var(--ce-surface-muted) 86%, black);
+}
+
+html[data-proto-variant="AB"] main section.rounded-xl,
+html[data-proto-variant="AB"] .proto-sheet {
+  border-radius: var(--proto-radius-sheet);
+  border-color: var(--proto-hairline-strong);
+  box-shadow: var(--proto-sheet-shadow);
+}
+
+html[data-proto-variant="AB"] .proto-heading,
+html[data-proto-variant="AB"] .proto-brand-text {
+  font-family: var(--proto-font-display);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+html[data-proto-variant="AB"] .proto-table-th {
+  font-family: var(--proto-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: var(--ce-surface-muted);
+  border-bottom-color: var(--proto-hairline-strong);
+}
+
+html[data-proto-variant="AB"] .proto-encounter-row:hover td {
+  background-color: color-mix(in srgb, var(--ce-surface-muted) 75%, var(--ce-accent) 4%);
+}
+
+html[data-proto-variant="AB"] .proto-row-actions button {
+  border-color: var(--proto-hairline);
+  background-color: var(--ce-surface-muted);
+  opacity: 0.85;
+}
+
+html[data-proto-variant="AB"] .proto-encounter-row:hover .proto-row-actions button,
+html[data-proto-variant="AB"] .proto-row-actions button:focus-visible {
+  opacity: 1;
+  border-color: var(--proto-hairline-strong);
+  background-color: var(--ce-surface);
+}
+
+/* Elevated studio active pill-tab for AB */
+html[data-proto-variant="AB"] .proto-ab-active-tab {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--proto-hairline-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+}
+
+html[data-proto-variant="AB"][data-theme-mode="dark"] .proto-ab-active-tab {
+  background-color: var(--ce-surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+ * UNIFIED FONT PICKER OVERRIDES (applies to A, B, AB; Original stays untouched)
+ * Single unified sans family for headings, brand, and UI/tables,
+ * with optional matched mono (or pure 1-font tabular-nums when data-proto-mono="off")
+ * ============================================================================ */
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="jakarta"] {
+  --proto-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="geist"] {
+  --proto-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="inter"] {
+  --proto-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="inter"] body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="plex"] {
+  --proto-font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-font="dmsans"] {
+  --proto-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-display: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --proto-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--proto-font-sans);
+  --font-mono: var(--proto-font-mono);
+}
+
+/* Pure 1-font mode: replaces separate monospace with unified sans + tabular numerals */
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-mono="off"] {
+  --proto-font-mono: var(--proto-font-sans);
+  --font-mono: var(--proto-font-sans);
+}
+
+html[data-proto-variant]:not([data-proto-variant="original"])[data-proto-mono="off"] .proto-table-th {
+  font-family: var(--proto-font-sans);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
