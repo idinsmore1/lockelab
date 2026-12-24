@@ -24,7 +24,7 @@ import {
   type TabKind,
 } from "../types/run";
 
-export function PokeBallIcon({ className }: { className?: string }): ReactElement {
+export function PokeBallIcon({ className, filled = false }: { className?: string; filled?: boolean }): ReactElement {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -36,10 +36,11 @@ export function PokeBallIcon({ className }: { className?: string }): ReactElemen
       aria-hidden="true"
       className={className}
     >
+      {filled && <path d="M3 12a9 9 0 0 1 18 0Z" fill="currentColor" fillOpacity={0.28} stroke="none" />}
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h6" />
       <path d="M15 12h6" />
-      <circle cx="12" cy="12" r="3" />
+      <circle cx="12" cy="12" r="3" fill={filled ? "currentColor" : "none"} />
     </svg>
   );
 }
