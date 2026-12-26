@@ -3,6 +3,8 @@ import { Check, ChevronRight, Download, FilePenLine, MessageSquarePlus, Monitor,
 import { GITHUB_REPO_URL, KOFI_URL } from "../data/feedback";
 import { LATEST_WHATS_NEW } from "../data/whatsNew";
 import { usePwaInstall } from "../hooks/usePwaInstall";
+import { LAB_ACCENT_SWATCHES, LAB_THEME_PREVIEWS } from "../prototype/labThemeMeta";
+import { usePrototype } from "../prototype/prototypeContext";
 import { ACCENTS, THEMES, useSettingsStore, type ThemeDefinition, type ThemeMode, type UiDensity } from "../state/settingsStore";
 import { LegalLinks } from "./Footer";
 import type { LegalSection } from "./LegalModal";
@@ -41,12 +43,31 @@ function SectionHead({ title, subtitle }: { title: string; subtitle: string }): 
   );
 }
 
-function ThemeCard({ theme, isActive, onSelect }: { theme: ThemeDefinition; isActive: boolean; onSelect: () => void }): ReactElement {
-  const [headerColor, canvasColor, surfaceColor, accentColor] = theme.swatches;
+function ThemeCard({ theme, isActive, isLab, onSelect }: { theme: ThemeDefinition; isActive: boolean; isLab: boolean; onSelect: () => void }): ReactElement {
+  const labPreview = isLab ? LAB_THEME_PREVIEWS[theme.id] : null;
+  const [headerColor, canvasColor, surfaceColor, accentColor] = labPreview ? labPreview.swatches : theme.swatches;
+  const description = labPreview ? labPreview.description : theme.description;
+  const isLightLabHeader = isLab && theme.mode === "light";
   return (
-    <button type="button" onClick={onSelect} aria-pressed={isActive} className={`group relative flex flex-col rounded-xl border p-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${isActive ? ACTIVE_CARD : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"}`}>
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={isActive}
+      className={`group relative flex flex-col rounded-xl border p-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${
+        isLab
+          ? isActive
+            ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] ring-1 ring-[var(--ce-accent)]"
+            : "border-[var(--ce-border)] bg-[var(--ce-surface)] hover:bg-[var(--ce-well)]"
+          : isActive
+            ? ACTIVE_CARD
+            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+      }`}
+    >
       <div className="mb-2 flex h-12 flex-col overflow-hidden rounded-lg border border-black/10" style={{ backgroundColor: canvasColor }}>
-        <div className="flex h-3 items-center justify-between px-1.5" style={{ backgroundColor: headerColor }}><span className="h-1 w-6 rounded-full bg-white/75" /><span className="h-1 w-2.5 rounded-full" style={{ backgroundColor: accentColor }} /></div>
+        <div className="flex h-3 items-center justify-between px-1.5 border-b border-black/5" style={{ backgroundColor: headerColor }}>
+          <span className="h-1 w-6 rounded-full" style={{ backgroundColor: isLightLabHeader ? "rgba(17,24,39,0.55)" : "rgba(255,255,255,0.75)" }} />
+          <span className="h-1 w-2.5 rounded-full" style={{ backgroundColor: accentColor }} />
+        </div>
         <div className="flex flex-1 gap-1 p-1">
           <div className="flex flex-1 flex-col justify-between rounded-xs border border-black/10 p-1" style={{ backgroundColor: surfaceColor }}>
             <span className="h-1 w-7 rounded-full" style={{ backgroundColor: accentColor }} />
@@ -56,10 +77,14 @@ function ThemeCard({ theme, isActive, onSelect }: { theme: ThemeDefinition; isAc
         </div>
       </div>
       <div className="flex items-center justify-between gap-1.5">
-        <span className="truncate text-xs font-semibold text-slate-900">{theme.name}</span>
-        {isActive ? <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--ce-accent)] text-white"><Check className="h-2.5 w-2.5" /></span> : <span className="hidden sm:inline shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{theme.tag}</span>}
+        <span className={`truncate text-xs font-semibold ${isLab ? "text-[var(--ce-text)]" : "text-slate-900"}`}>{theme.name}</span>
+        {isActive ? (
+          <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-[var(--ce-accent)] text-white"><Check className="h-2.5 w-2.5" /></span>
+        ) : (
+          <span className={`hidden sm:inline shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${isLab ? "bg-[var(--ce-well)] text-[var(--ce-text-muted)]" : "bg-slate-100 text-slate-500"}`}>{theme.tag}</span>
+        )}
       </div>
-      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-500">{theme.description}</p>
+      <p className={`mt-0.5 line-clamp-2 text-[11px] leading-snug ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-500"}`}>{description}</p>
     </button>
   );
 }
@@ -87,6 +112,7 @@ export function SettingsDrawer({
   onClose,
 }: SettingsDrawerProps): ReactElement | null {
   const { settings, effectiveTheme, setTheme, setAccent, setDensity, setFollowSystem, setShowLeagueBosses, setShowStoryBattles, setPromptBossVictoryTeam, setMobileSwipeTabs, resetSettings } = useSettingsStore();
+  const { variant, isLab, setVariant } = usePrototype();
   const [filter, setFilter] = useState<ThemeFilter>("all");
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const { canInstall, isInstalled, isIosSafari, isInstalling, promptInstall } = usePwaInstall();
@@ -206,7 +232,75 @@ export function SettingsDrawer({
         </section>
       )}
 
-      <section className={`space-y-2.5 ${(onExportRun || onExportAllRuns || onImportRunFile) ? "border-t border-slate-200 pt-5" : "border-t border-slate-200 pt-5 md:border-t-0 md:pt-0"}`}>
+      {/* THROWAWAY PROTOTYPE: Live 2-card UI Style picker at top of Appearance per #49 */}
+      <section className={`space-y-2.5 ${(onExportRun || onExportAllRuns || onImportRunFile) ? "border-t border-[var(--ce-border)] pt-5" : ""}`}>
+        <SectionHead title="UI Style" subtitle="Switch between LockeLab's tactile Field Notebook style (Lab) and the Original chrome." />
+        <div role="group" aria-label="UI Style" className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setVariant(isLab ? variant : "A")}
+            aria-pressed={isLab}
+            className={`flex flex-col rounded-xl border p-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${
+              isLab
+                ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] ring-1 ring-[var(--ce-accent)]"
+                : IDLE_CARD
+            }`}
+          >
+            <div className="mb-2 flex h-11 flex-col overflow-hidden rounded-lg border border-black/10 bg-[#efe8dc]">
+              <div className="flex h-3 items-center justify-between border-b border-[#d3c6b0] bg-[#f5efe4] px-1.5">
+                <span className="h-1 w-6 rounded-full bg-[#251e16]/70" />
+                <span className="h-1 w-3 rounded-full bg-[#b45309]" />
+              </div>
+              <div className="flex flex-1 gap-1 p-1">
+                <div className="flex-1 rounded-xs border border-[#d3c6b0] bg-[#fffdf7] p-1">
+                  <span className="block h-1 w-8 rounded-full bg-[#b45309]" />
+                </div>
+                <div className="w-6 rounded-xs border border-[#d3c6b0] bg-[#fffdf7]" />
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-1">
+              <span className={`text-xs font-bold ${isLab ? "text-[var(--ce-text)]" : "text-slate-900"}`}>Lab</span>
+              <span className="rounded bg-[var(--ce-accent)] px-1.5 py-0.5 text-[10px] font-bold text-white">New</span>
+            </div>
+            <p className={`mt-0.5 text-[11px] leading-snug ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-500"}`}>
+              Tactile paper planes, unified light chrome &amp; refined 12 themes.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setVariant("orig")}
+            aria-pressed={!isLab}
+            className={`flex flex-col rounded-xl border p-2.5 text-left transition cursor-pointer ${FOCUS_RING} ${
+              !isLab
+                ? ACTIVE_CARD
+                : "border-[var(--ce-border)] bg-[var(--ce-surface)] hover:bg-[var(--ce-well)]"
+            }`}
+          >
+            <div className="mb-2 flex h-11 flex-col overflow-hidden rounded-lg border border-black/10 bg-[#f1f5f9]">
+              <div className="flex h-3 items-center justify-between bg-[#161e2e] px-1.5">
+                <span className="h-1 w-6 rounded-full bg-white/80" />
+                <span className="h-1 w-3 rounded-full bg-[#4f46e5]" />
+              </div>
+              <div className="flex flex-1 gap-1 p-1">
+                <div className="flex-1 rounded-xs border border-slate-200 bg-white p-1">
+                  <span className="block h-1 w-8 rounded-full bg-[#4f46e5]" />
+                </div>
+                <div className="w-6 rounded-xs border border-slate-200 bg-white" />
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-1">
+              <span className={`text-xs font-bold ${isLab ? "text-[var(--ce-text)]" : "text-slate-900"}`}>Original</span>
+              {!isLab && <span className="inline-flex h-4 w-4 items-center justify-center rounded-md bg-[var(--ce-accent)] text-white"><Check className="h-2.5 w-2.5" /></span>}
+            </div>
+            <p className={`mt-0.5 text-[11px] leading-snug ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-500"}`}>
+              Classic LockeLab layout with dark light-mode headers.
+            </p>
+          </button>
+        </div>
+      </section>
+
+      <section className="space-y-2.5 border-t border-[var(--ce-border)] pt-5">
         <SectionHead title="UI Density" subtitle="Compact mode slims the header, Next Boss strip, encounter rows, and sidebar cards to fit more run data on screen." />
         <div role="group" aria-label="UI Density" className="grid grid-cols-2 gap-2">
           {DENSITY_OPTIONS.map((opt) => (
@@ -236,7 +330,7 @@ export function SettingsDrawer({
         {themeGroups.filter((g) => filter === "all" || filter === g.mode).map(({ mode, label, Icon, themes }) => (
           <div key={mode} className="space-y-2">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500"><Icon className="h-3.5 w-3.5" /><span>{label}</span></div>
-            <div className="grid grid-cols-2 gap-2">{themes.map((theme) => <ThemeCard key={theme.id} theme={theme} isActive={effectiveTheme === theme.id} onSelect={() => setTheme(theme.id)} />)}</div>
+            <div className="grid grid-cols-2 gap-2">{themes.map((theme) => <ThemeCard key={theme.id} theme={theme} isActive={effectiveTheme === theme.id} isLab={isLab} onSelect={() => setTheme(theme.id)} />)}</div>
           </div>
         ))}
       </section>
@@ -246,9 +340,10 @@ export function SettingsDrawer({
         <div className="flex flex-wrap gap-1.5">
           {ACCENTS.map((accent) => {
             const selected = settings.accent === accent.id;
+            const swatchBg = isLab ? LAB_ACCENT_SWATCHES[accent.id].fill : accent.swatch;
             return (
-              <button key={accent.id} type="button" onClick={() => setAccent(accent.id)} aria-pressed={selected} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${selected ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] text-slate-900 ring-1 ring-[var(--ce-accent)]" : IDLE_CARD + " text-slate-700"}`}>
-                <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: accent.swatch }} /><span>{accent.label}</span>
+              <button key={accent.id} type="button" onClick={() => setAccent(accent.id)} aria-pressed={selected} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${FOCUS_RING} ${selected ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] text-[var(--ce-text)] ring-1 ring-[var(--ce-accent)]" : isLab ? "border-[var(--ce-border)] bg-[var(--ce-surface)] text-[var(--ce-text)] hover:bg-[var(--ce-well)]" : IDLE_CARD + " text-slate-700"}`}>
+                <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: swatchBg }} /><span>{accent.label}</span>
               </button>
             );
           })}

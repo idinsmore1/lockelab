@@ -2,6 +2,7 @@ import { AccountMenu } from "../sync/AccountMenu";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from "react";
 import { Award, Calculator, Check, ChevronDown, ChevronRight, ClipboardList, Download, FilePenLine, Flag, MessageSquarePlus, NotebookPen, Pencil, Plus, Search, Settings, Skull, Trash2, Trophy, Upload, X } from "lucide-react";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
+import { usePrototype } from "../prototype/prototypeContext";
 import { useIsCompact } from "../state/settingsStore";
 import { deepEqual } from "../sync/merge";
 import { getRunAttemptNumber, isArchivedRun, type RunState } from "../types/run";
@@ -30,6 +31,7 @@ export const TopBar = memo(function TopBar({
   prepNoteOpen = false, prepNoteLineCount = 0, onTogglePrepNote,
 }: TopBarProps): ReactElement {
   const isCompact = useIsCompact();
+  const { variant, isLab } = usePrototype();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [pastRunsOpen, setPastRunsOpen] = useState(true);
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
@@ -159,6 +161,318 @@ export const TopBar = memo(function TopBar({
       </div>
     );
   };
+
+  const runMenuPopover = dropdownOpen && (
+    <div role="menu" className={`absolute left-0 z-50 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden py-1 shadow-xl ${isLab ? "lab-floating rounded-2xl border border-[var(--ce-border)]" : "rounded-lg border border-slate-200 bg-white text-slate-800"}`}>
+      {(onExportRun || onImportRunFile) && (
+        <div className="grid grid-cols-2 gap-1.5 border-b border-[var(--ce-border)] px-2 py-1.5">
+          {onExportRun && (
+            <button type="button" role="menuitem" onClick={() => { onExportRun(); setDropdownOpen(false); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[var(--ce-border)] bg-[var(--ce-well,theme(colors.slate.50))] px-2 py-1.5 text-xs font-medium text-[var(--ce-text)] transition hover:opacity-90">
+              <Download className="h-3.5 w-3.5 shrink-0 opacity-70" /><span>Export run</span>
+            </button>
+          )}
+          {onImportRunFile && (
+            <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); importInputRef.current?.click(); }} className="inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[var(--ce-border)] bg-[var(--ce-well,theme(colors.slate.50))] px-2 py-1.5 text-xs font-medium text-[var(--ce-text)] transition hover:opacity-90">
+              <Upload className="h-3.5 w-3.5 shrink-0 opacity-70" /><span>Import run</span>
+            </button>
+          )}
+        </div>
+      )}
+      {runs.length === 0 ? (
+        <>
+          <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">Saved Runs</div>
+          <div className="px-3 py-2 text-xs text-[var(--ce-text-muted)]">No saved runs yet</div>
+        </>
+      ) : (
+        <div className="max-h-72 overflow-y-auto overscroll-contain">
+          {activeRunsList.length > 0 && (
+            <>
+              <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">
+                {pastRunsList.length > 0 ? `Active Runs (${activeRunsList.length})` : "Saved Runs"}
+              </div>
+              {activeRunsList.map(renderRunRow)}
+            </>
+          )}
+          {pastRunsList.length > 0 && (
+            <div className={activeRunsList.length > 0 ? "mt-1 border-t border-[var(--ce-border)] pt-1" : ""}>
+              <button
+                type="button"
+                onClick={() => setPastRunsOpen((o) => !o)}
+                className="flex w-full cursor-pointer items-center justify-between px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase transition hover:text-[var(--ce-text)]"
+              >
+                <span>Past Runs ({pastRunsList.length})</span>
+                {pastRunsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              </button>
+              {pastRunsOpen && pastRunsList.map(renderRunRow)}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="my-1 border-t border-[var(--ce-border)]" />
+      {onEndRun && activeRun && !activeRunIsArchived && (
+        <div className="px-2 pb-1">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => { setDropdownOpen(false); onEndRun(activeRun.id); }}
+            className="flex min-h-[38px] md:min-h-0 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-left text-xs font-semibold text-rose-700 transition hover:bg-rose-100/80"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Flag className="h-3.5 w-3.5 shrink-0" />
+              <span>End / Abandon active run…</span>
+            </span>
+            <span className="text-[11px] font-medium opacity-80">Saves stats</span>
+          </button>
+        </div>
+      )}
+      <button type="button" role="menuitem" onClick={() => { setDropdownOpen(false); onOpenNewRun(); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-[var(--ce-accent-text,var(--ce-accent))] transition hover:bg-[var(--ce-accent-soft)] cursor-pointer">
+        <Plus className="h-3.5 w-3.5 shrink-0" /><span>New run</span>
+      </button>
+      {onExportAllRuns && (
+        <button type="button" role="menuitem" onClick={() => { onExportAllRuns(); setDropdownOpen(false); }} className="flex min-h-[40px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-[var(--ce-text-muted)] transition hover:bg-[var(--ce-well)] hover:text-[var(--ce-text)] cursor-pointer">
+          <Download className="h-3.5 w-3.5 shrink-0 opacity-70" /><span>Export all runs{runs.length > 1 ? ` (${runs.length})` : ""}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  // THROWAWAY PROTOTYPE: Structurally distinct Lab TopBar variants (A, B, C)
+  if (isLab) {
+    const labHeight = isCompact ? "h-12 md:h-11" : "h-14";
+    const ctrlH = isCompact ? "md:h-[30px]" : "md:h-[34px]";
+    const labChip = `lab-chip inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold cursor-pointer ${FOCUS_RING} ${isCompact ? "py-1" : "py-1.5"} ${ctrlH} md:py-0`;
+    const labModeBtn = (mode: WorkspaceMode) =>
+      `inline-flex h-full items-center gap-1.5 rounded-[6px] px-2 lg:px-2.5 text-xs font-semibold transition cursor-pointer ${FOCUS_RING} ${
+        workspaceMode === mode
+          ? "bg-[var(--ce-accent)] text-[var(--ce-accent-fg,#fff)] shadow-xs"
+          : "text-[var(--ce-header-muted)] hover:bg-[var(--ce-header-chip-hover)] hover:text-[var(--ce-header-text)]"
+      }`;
+
+    const brandButton = (
+      <button
+        type="button"
+        onClick={onGoToRunTab}
+        title="LockeLab — Go to Encounters tab"
+        aria-label="LockeLab — Go to Encounters tab"
+        className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg p-0.5 text-sm font-extrabold tracking-tight text-[var(--ce-header-text)] transition hover:bg-[var(--ce-header-chip)] lg:px-1.5 lg:py-0.5 ${FOCUS_RING}`}
+      >
+        <img
+          src="/icons/pwa-192x192.png"
+          alt=""
+          aria-hidden="true"
+          className={`h-[34px] w-[34px] shrink-0 rounded-md ring-1 ring-[var(--ce-header-chip-border)] ${isCompact ? "md:h-[28px] md:w-[28px]" : "md:h-[32px] md:w-[32px]"}`}
+        />
+        <span className="hidden lg:inline">LockeLab</span>
+      </button>
+    );
+
+    const runPicker = (
+      <div ref={dropdownRef} className="relative min-w-0 max-w-[152px] max-[380px]:max-w-[96px] sm:max-w-[210px] md:max-w-[148px] lg:max-w-[210px]">
+        <button ref={triggerRef} type="button" onClick={() => setDropdownOpen((o) => !o)} aria-expanded={dropdownOpen} aria-haspopup="menu" className={`min-h-[36px] md:min-h-0 max-w-full ${labChip}`}>
+          {activeRun?.hallOfFame && <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />}
+          {activeRun?.endedRun?.outcome === "whiteout" && <Skull className="h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden="true" />}
+          {activeRun?.endedRun?.outcome === "abandoned" && <Flag className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />}
+          <span className="truncate">{activeLabel}</span>
+          <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[var(--ce-header-muted)] transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+        </button>
+        {runMenuPopover}
+        {onImportRunFile && (
+          <input ref={importInputRef} type="file" accept=".json,application/json" onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; if (f) onImportRunFile(f); e.target.value = ""; }} className="hidden" aria-label="Import run JSON file" />
+        )}
+      </div>
+    );
+
+    const modeSwitcher = (
+      <div role="group" aria-label="Workspace mode" className={`hidden md:inline-flex shrink-0 items-center rounded-lg border border-[var(--ce-header-chip-border)] bg-[var(--ce-well)] p-0.5 ${ctrlH}`}>
+        <button type="button" onClick={() => onChangeWorkspaceMode("tracker")} aria-pressed={workspaceMode === "tracker"} title="Run Tracker (T)" className={labModeBtn("tracker")}><ClipboardList className="h-3.5 w-3.5 shrink-0" /><span>Tracker</span></button>
+        <button type="button" onClick={() => onChangeWorkspaceMode("calc")} aria-pressed={workspaceMode === "calc"} title="Damage Calculator (C)" className={labModeBtn("calc")}><Calculator className="h-3.5 w-3.5 shrink-0" /><span>Calc</span></button>
+        <button type="button" onClick={() => onChangeWorkspaceMode("editor")} aria-pressed={workspaceMode === "editor"} title="Save Editor (S)" className={labModeBtn("editor")}><FilePenLine className="h-3.5 w-3.5 shrink-0" /><span>Editor</span></button>
+      </div>
+    );
+
+    const searchTrigger = (widthClass: string, placeholderText = "Search Pokémon, trainers, routes, moves, items") => (
+      <div className={`hidden md:flex ${widthClass}`}>
+        <div className="@container w-full">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search Pokémon, trainers, routes, moves, items"
+            className={`flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--ce-header-chip-border)] bg-[var(--ce-search-bg)] px-2.5 lg:px-3 text-left text-[var(--ce-search-text)] transition hover:bg-[var(--ce-search-hover)] cursor-pointer ${FOCUS_RING} ${ctrlH} ${isCompact ? "text-xs" : "text-[13px]"}`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Search className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              <span className="truncate">{placeholderText}</span>
+            </span>
+            <kbd className="hidden shrink-0 rounded border border-[var(--ce-search-kbd-border)] bg-[var(--ce-search-kbd-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ce-text-muted)] @[110px]:inline-block">⌘K</kbd>
+          </button>
+        </div>
+      </div>
+    );
+
+    const badgesBtn = (
+      <button
+        type="button"
+        onClick={onGoToBossesTab ?? onGoToRunTab}
+        title="Badges earned — view Bosses"
+        aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+        className={`lab-chip inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1.5 px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold tabular-nums active:scale-95 ${FOCUS_RING} ${ctrlH} md:py-0`}
+      >
+        <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+        <span>{badgesEarned}/{totalBadges}</span>
+      </button>
+    );
+
+    const capBtn = levelCap !== null && (
+      <button
+        type="button"
+        onClick={onGoToLevelCapTrainer}
+        disabled={!onGoToLevelCapTrainer}
+        title={levelCapTitle}
+        className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold text-[var(--ce-accent-fg,#fff)] tabular-nums shadow-xs transition hover:bg-[var(--ce-accent-hover)] active:scale-95 disabled:cursor-default ${FOCUS_RING} ${ctrlH} md:py-0`}
+      >
+        <span className="opacity-85">Cap</span>
+        <span>{levelCap}</span>
+      </button>
+    );
+
+    const fusedTelemetry = (
+      <div className={`inline-flex shrink-0 items-center overflow-hidden rounded-md border border-[var(--ce-header-chip-border)] bg-[var(--ce-header-chip)] ${ctrlH}`}>
+        <button
+          type="button"
+          onClick={onGoToBossesTab ?? onGoToRunTab}
+          title="Badges earned — view Bosses"
+          aria-label={`Badges: ${badgesEarned} of ${totalBadges}`}
+          className="inline-flex h-full min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 px-2 text-[11px] md:text-xs font-bold text-[var(--ce-header-text)] tabular-nums transition hover:bg-[var(--ce-header-chip-hover)]"
+        >
+          <Award className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+          <span>{badgesEarned}/{totalBadges}</span>
+        </button>
+        {levelCap !== null && (
+          <button
+            type="button"
+            onClick={onGoToLevelCapTrainer}
+            disabled={!onGoToLevelCapTrainer}
+            title={levelCapTitle}
+            className="inline-flex h-full min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 border-l border-[var(--ce-header-chip-border)] bg-[var(--ce-accent)] px-2 text-[11px] md:text-xs font-bold text-[var(--ce-accent-fg,#fff)] tabular-nums transition hover:bg-[var(--ce-accent-hover)]"
+          >
+            <span className="opacity-85">Lv</span>
+            <span>{levelCap}</span>
+          </button>
+        )}
+      </div>
+    );
+
+    const utilityButtons = (
+      <>
+        {onTogglePrepNote && (
+          <button
+            type="button"
+            onClick={onTogglePrepNote}
+            aria-pressed={prepNoteOpen}
+            aria-label={prepNoteOpen ? "Close Battle Prep Notes" : "Open Battle Prep Notes"}
+            title={prepNoteOpen ? "Close Battle Prep Notes" : "Battle Prep Notes"}
+            className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center items-center gap-1.5 rounded-md px-2 xl:px-2.5 text-xs font-semibold transition cursor-pointer ${FOCUS_RING} ${ctrlH} ${
+              prepNoteOpen
+                ? "border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                : "lab-chip"
+            }`}
+          >
+            <NotebookPen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline">Notes</span>
+            {prepNoteLineCount > 0 && (
+              <span className="rounded bg-[var(--ce-accent-soft)] px-1 text-[10px] font-bold leading-tight text-[var(--ce-accent-text)] tabular-nums">
+                {prepNoteLineCount}
+              </span>
+            )}
+          </button>
+        )}
+        <a href={feedbackUrl} target="_blank" rel="noopener noreferrer" title="Report a bug or share feedback" aria-label="Send feedback" className={`hidden sm:inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center px-2 ${labChip}`}>
+          <MessageSquarePlus className="h-3.5 w-3.5 shrink-0 opacity-80" />
+        </a>
+        {import.meta.env.VITE_CLOUD_ENABLED === "true" && onOpenAccount && (
+          <AccountMenu onOpen={onOpenAccount} className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 justify-center ${labChip}`} />
+        )}
+        <button type="button" onClick={onOpenSettings} title="Appearance & Settings (,)" aria-label="Open Appearance and Settings" className={`inline-flex min-h-[34px] min-w-[34px] md:min-h-0 md:min-w-0 justify-center px-2 xl:px-2.5 ${labChip}`}>
+          <Settings className="h-3.5 w-3.5 shrink-0 opacity-85" />
+          <span className="hidden xl:inline">Settings</span>
+        </button>
+      </>
+    );
+
+    if (variant === "B") {
+      // Variant B · Integrated Ledger: Brand + Run + Fused Telemetry left | Wide Search center | Mode Toggle + Utilities right
+      return (
+        <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+          <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-2.5 sm:px-4 ${labHeight}`}>
+            <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
+              {brandButton}
+              <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
+              {runPicker}
+              {fusedTelemetry}
+            </div>
+
+            {searchTrigger("min-w-[120px] max-w-md flex-1 justify-center px-1", "Quick search… Pokémon, boss, route, move")}
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {modeSwitcher}
+              <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] md:inline-block" />
+              {utilityButtons}
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    if (variant === "C") {
+      // Variant C · Instrument Rail: Brand + Run + Left-anchored Search | Centered Mode Pivot | Fused Telemetry + Utilities
+      return (
+        <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+          <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${labHeight}`}>
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+              {brandButton}
+              {runPicker}
+              {searchTrigger("min-w-[150px] max-w-xs flex-1", "Search workspace…")}
+            </div>
+
+            <div className="hidden md:flex shrink-0 items-center justify-center">
+              {modeSwitcher}
+            </div>
+
+            <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+              {fusedTelemetry}
+              <span className="hidden h-4 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+              {utilityButtons}
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // Variant A · Archival Binder: Classic 3-zone tonal header with tactile controls & subtle left accent bookmark
+    return (
+      <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">
+        <div className={`mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 ${labHeight}`}>
+          <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5 lg:gap-3 xl:shrink-0">
+            {brandButton}
+            <span className="hidden h-4 w-px shrink-0 bg-[var(--ce-header-chip-border)] sm:inline-block" />
+            {runPicker}
+            {modeSwitcher}
+          </div>
+
+          {searchTrigger("min-w-[96px] max-w-xl flex-1 justify-center px-1 lg:px-2")}
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5">
+              {badgesBtn}
+              {capBtn}
+            </div>
+            <span className="hidden h-3.5 w-px bg-[var(--ce-header-chip-border)] lg:inline-block" />
+            {utilityButtons}
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="ce-chrome-no-select relative z-20 pt-[calc(env(safe-area-inset-top,0px)+4px)] md:pt-0 border-b border-[var(--ce-header-border)] bg-[var(--ce-header-bg)] text-[var(--ce-header-text)] transition-colors">

@@ -1,0 +1,581 @@
+/* ============================================================================
+   THROWAWAY PROTOTYPE — Wayfinder #50 App Shell & Chrome + #48 12 Themes / 6 Accents
+   Scoped strictly to [data-ui-style="lab"] so Original stays 100% untouched.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. Typography, Elevation, Radius & Motion Grammar (#46 & #47)
+   ---------------------------------------------------------------------------- */
+html[data-ui-style="lab"] {
+  --ce-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ce-radius-floating: 16px;
+  --ce-radius-sheet: 14px;
+  --ce-radius-control: 8px;
+  --ce-radius-badge: 6px;
+  --ce-dur-micro: 140ms;
+  --ce-dur-structural: 220ms;
+  --ce-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light-mode default elevation (Classic Slate / overridden per theme below) */
+  --ce-shadow-sheet: 0 1px 2px rgba(20, 28, 42, 0.05), 0 4px 14px -4px rgba(20, 28, 42, 0.06);
+  --ce-shadow-floating: 0 14px 36px -10px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --ce-shadow-dock: 0 10px 28px -8px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --ce-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --ce-header-shadow: 0 1px 0 var(--ce-header-border);
+}
+
+html[data-ui-style="lab"] body {
+  font-family: var(--ce-font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--ce-bg);
+  color: var(--ce-text);
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] {
+  --ce-shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.32), 0 8px 22px -8px rgba(0, 0, 0, 0.45);
+  --ce-shadow-floating: 0 20px 48px -12px rgba(0, 0, 0, 0.65), 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+  --ce-shadow-dock: 0 12px 32px -6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ce-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ----------------------------------------------------------------------------
+   2. 12 Color Themes — Exact WCAG AA-verified Token Table from #48
+   ---------------------------------------------------------------------------- */
+
+/* Light 1: Classic Slate (crisp cool-neutral slate-paper) */
+html[data-ui-style="lab"],
+html[data-ui-style="lab"][data-theme="classic"] {
+  --ce-bg: #eef2f6;
+  --ce-well: #e6ebf2;
+  --ce-surface: #ffffff;
+  --ce-surface-2: #f6f8fb;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f6f8fb;
+  --ce-header-border: #d2dce7;
+  --ce-header-text: #111827;
+  --ce-header-muted: #4b5563;
+  --ce-header-chip: #e6ebf2;
+  --ce-header-chip-hover: #dce3ed;
+  --ce-header-chip-border: #ccd6e2;
+  --ce-tabbar: #e3e9f1;
+  --ce-border: #d2dce7;
+  --ce-text: #111827;
+  --ce-text-muted: #4b5563;
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #4338ca;
+  --ce-accent-soft: #eef2ff;
+  --ce-accent-border: #c7d2fe;
+  --ce-search-bg: #e6ebf2;
+  --ce-search-hover: #dde4ee;
+  --ce-search-text: #4b5563;
+  --ce-search-kbd-bg: #ffffff;
+  --ce-search-kbd-border: #cbd5e1;
+}
+
+/* Light 2: Pokédex Crimson */
+html[data-ui-style="lab"][data-theme="pokedex"] {
+  --ce-bg: #f5edec;
+  --ce-well: #ece0de;
+  --ce-surface: #fffcfb;
+  --ce-surface-2: #f9f3f2;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f9f3f2;
+  --ce-header-border: #dcc8c6;
+  --ce-header-text: #231415;
+  --ce-header-muted: #654c4e;
+  --ce-header-chip: #ece0de;
+  --ce-header-chip-hover: #e3d3d1;
+  --ce-header-chip-border: #d4bebb;
+  --ce-tabbar: #e8dad8;
+  --ce-border: #dcc8c6;
+  --ce-text: #231415;
+  --ce-text-muted: #654c4e;
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #b91c1c;
+  --ce-accent-soft: #fef2f2;
+  --ce-accent-border: #fecaca;
+  --ce-search-bg: #ece0de;
+  --ce-search-hover: #e3d3d1;
+  --ce-search-text: #654c4e;
+  --ce-search-kbd-bg: #fffcfb;
+  --ce-search-kbd-border: #d4bebb;
+}
+
+/* Light 3: Hoenn Emerald */
+html[data-ui-style="lab"][data-theme="emerald"] {
+  --ce-bg: #ecf3ee;
+  --ce-well: #e0ebe3;
+  --ce-surface: #fbfdfb;
+  --ce-surface-2: #f3f8f4;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f3f8f4;
+  --ce-header-border: #c5d9cb;
+  --ce-header-text: #10231a;
+  --ce-header-muted: #3f5d4f;
+  --ce-header-chip: #e0ebe3;
+  --ce-header-chip-hover: #d3e3d8;
+  --ce-header-chip-border: #bdd3c4;
+  --ce-tabbar: #dbe8df;
+  --ce-border: #c5d9cb;
+  --ce-text: #10231a;
+  --ce-text-muted: #3f5d4f;
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #065f46;
+  --ce-accent-soft: #ecfdf5;
+  --ce-accent-border: #a7f3d0;
+  --ce-search-bg: #e0ebe3;
+  --ce-search-hover: #d4e3d9;
+  --ce-search-text: #3f5d4f;
+  --ce-search-kbd-bg: #fbfdfb;
+  --ce-search-kbd-border: #bdd3c4;
+}
+
+/* Light 4: Silph Warm Paper (warm archival sepia) */
+html[data-ui-style="lab"][data-theme="warm"] {
+  --ce-bg: #efe8dc;
+  --ce-well: #e5dccb;
+  --ce-surface: #fffdf7;
+  --ce-surface-2: #f5efe4;
+  --ce-floating: #fffefb;
+  --ce-header-bg: #f5efe4;
+  --ce-header-border: #d3c6b0;
+  --ce-header-text: #251e16;
+  --ce-header-muted: #625648;
+  --ce-header-chip: #e5dccb;
+  --ce-header-chip-hover: #dbd0bc;
+  --ce-header-chip-border: #c9baa1;
+  --ce-tabbar: #e2d8c5;
+  --ce-border: #d3c6b0;
+  --ce-text: #251e16;
+  --ce-text-muted: #625648;
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #9a4508;
+  --ce-accent-soft: #fef3c7;
+  --ce-accent-border: #fcd34d;
+  --ce-search-bg: #e5dccb;
+  --ce-search-hover: #dcd1be;
+  --ce-search-text: #625648;
+  --ce-search-kbd-bg: #fffdf7;
+  --ce-search-kbd-border: #c9baa1;
+  --ce-shadow-sheet: 0 1px 2px rgba(56, 40, 20, 0.06), 0 4px 14px -4px rgba(56, 40, 20, 0.08);
+}
+
+/* Dark 1: Midnight Navy */
+html[data-ui-style="lab"][data-theme="midnight"] {
+  --ce-bg: #0b1120;
+  --ce-well: #0f172a;
+  --ce-surface: #162036;
+  --ce-surface-2: #121b2f;
+  --ce-floating: #1e2c48;
+  --ce-header-bg: #0d1425;
+  --ce-header-border: #273654;
+  --ce-header-text: #f1f5f9;
+  --ce-header-muted: #9fb0c7;
+  --ce-header-chip: #162036;
+  --ce-header-chip-hover: #1e2c48;
+  --ce-header-chip-border: #273654;
+  --ce-tabbar: #090f1d;
+  --ce-border: #273654;
+  --ce-text: #f1f5f9;
+  --ce-text-muted: #9fb0c7;
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #99a3fc;
+  --ce-accent-soft: rgba(79, 70, 229, 0.18);
+  --ce-accent-border: rgba(153, 163, 252, 0.35);
+  --ce-search-bg: #131c31;
+  --ce-search-hover: #1a2640;
+  --ce-search-text: #9fb0c7;
+  --ce-search-kbd-bg: #0b1120;
+  --ce-search-kbd-border: #273654;
+}
+
+/* Dark 2: Charcoal Graphite */
+html[data-ui-style="lab"][data-theme="graphite"] {
+  --ce-bg: #111317;
+  --ce-well: #16181e;
+  --ce-surface: #1d2028;
+  --ce-surface-2: #181a21;
+  --ce-floating: #262a34;
+  --ce-header-bg: #13151a;
+  --ce-header-border: #303542;
+  --ce-header-text: #f4f4f6;
+  --ce-header-muted: #a1a6b3;
+  --ce-header-chip: #1d2028;
+  --ce-header-chip-hover: #262a34;
+  --ce-header-chip-border: #303542;
+  --ce-tabbar: #0e1014;
+  --ce-border: #303542;
+  --ce-text: #f4f4f6;
+  --ce-text-muted: #a1a6b3;
+  --ce-accent: #2563eb;
+  --ce-accent-hover: #1d4ed8;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #60a5fa;
+  --ce-accent-soft: rgba(37, 99, 235, 0.18);
+  --ce-accent-border: rgba(96, 165, 250, 0.35);
+  --ce-search-bg: #191c23;
+  --ce-search-hover: #222630;
+  --ce-search-text: #a1a6b3;
+  --ce-search-kbd-bg: #111317;
+  --ce-search-kbd-border: #303542;
+}
+
+/* Dark 3: OLED Obsidian (true #000000 canvas + header) */
+html[data-ui-style="lab"][data-theme="oled"] {
+  --ce-bg: #000000;
+  --ce-well: #06090e;
+  --ce-surface: #0d1118;
+  --ce-surface-2: #080b11;
+  --ce-floating: #161d29;
+  --ce-header-bg: #000000;
+  --ce-header-border: #263042;
+  --ce-header-text: #f8fafc;
+  --ce-header-muted: #9ba6b8;
+  --ce-header-chip: #0d1118;
+  --ce-header-chip-hover: #161d29;
+  --ce-header-chip-border: #263042;
+  --ce-tabbar: #05070b;
+  --ce-border: #263042;
+  --ce-text: #f8fafc;
+  --ce-text-muted: #9ba6b8;
+  --ce-accent: #0369a1;
+  --ce-accent-hover: #075985;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #38bdf8;
+  --ce-accent-soft: rgba(3, 105, 161, 0.22);
+  --ce-accent-border: rgba(56, 189, 248, 0.38);
+  --ce-search-bg: #0a0e15;
+  --ce-search-hover: #121824;
+  --ce-search-text: #9ba6b8;
+  --ce-search-kbd-bg: #000000;
+  --ce-search-kbd-border: #263042;
+}
+
+/* Dark 4: Gengar Dusk */
+html[data-ui-style="lab"][data-theme="gengar"] {
+  --ce-bg: #120e1c;
+  --ce-well: #171224;
+  --ce-surface: #1f1930;
+  --ce-surface-2: #1a1529;
+  --ce-floating: #29213f;
+  --ce-header-bg: #141020;
+  --ce-header-border: #382d54;
+  --ce-header-text: #f5f3ff;
+  --ce-header-muted: #b3a2db;
+  --ce-header-chip: #1f1930;
+  --ce-header-chip-hover: #29213f;
+  --ce-header-chip-border: #382d54;
+  --ce-tabbar: #0f0b17;
+  --ce-border: #382d54;
+  --ce-text: #f5f3ff;
+  --ce-text-muted: #b3a2db;
+  --ce-accent: #7e22ce;
+  --ce-accent-hover: #6b21a8;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #cb98fd;
+  --ce-accent-soft: rgba(126, 34, 206, 0.22);
+  --ce-accent-border: rgba(203, 152, 253, 0.36);
+  --ce-search-bg: #1b162b;
+  --ce-search-hover: #251e3a;
+  --ce-search-text: #b3a2db;
+  --ce-search-kbd-bg: #120e1c;
+  --ce-search-kbd-border: #382d54;
+}
+
+/* Dark 5: Rocket Carbon */
+html[data-ui-style="lab"][data-theme="rocket"] {
+  --ce-bg: #101013;
+  --ce-well: #151519;
+  --ce-surface: #1c1c22;
+  --ce-surface-2: #17171c;
+  --ce-floating: #25252d;
+  --ce-header-bg: #121216;
+  --ce-header-border: #32323d;
+  --ce-header-text: #fafafa;
+  --ce-header-muted: #a3a3b0;
+  --ce-header-chip: #1c1c22;
+  --ce-header-chip-hover: #25252d;
+  --ce-header-chip-border: #32323d;
+  --ce-tabbar: #0d0d10;
+  --ce-border: #32323d;
+  --ce-text: #fafafa;
+  --ce-text-muted: #a3a3b0;
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fa8585;
+  --ce-accent-soft: rgba(200, 30, 30, 0.2);
+  --ce-accent-border: rgba(250, 133, 133, 0.35);
+  --ce-search-bg: #19191f;
+  --ce-search-hover: #22222a;
+  --ce-search-text: #a3a3b0;
+  --ce-search-kbd-bg: #101013;
+  --ce-search-kbd-border: #32323d;
+}
+
+/* Dark 6: Viridian Canopy */
+html[data-ui-style="lab"][data-theme="viridian"] {
+  --ce-bg: #0a1411;
+  --ce-well: #0f1c18;
+  --ce-surface: #152520;
+  --ce-surface-2: #111f1a;
+  --ce-floating: #1d322b;
+  --ce-header-bg: #0c1714;
+  --ce-header-border: #264238;
+  --ce-header-text: #ecfdf5;
+  --ce-header-muted: #8fb8a8;
+  --ce-header-chip: #152520;
+  --ce-header-chip-hover: #1d322b;
+  --ce-header-chip-border: #264238;
+  --ce-tabbar: #08100d;
+  --ce-border: #264238;
+  --ce-text: #ecfdf5;
+  --ce-text-muted: #8fb8a8;
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #34d399;
+  --ce-accent-soft: rgba(4, 120, 87, 0.22);
+  --ce-accent-border: rgba(52, 211, 153, 0.35);
+  --ce-search-bg: #12211c;
+  --ce-search-hover: #1a2e27;
+  --ce-search-text: #8fb8a8;
+  --ce-search-kbd-bg: #0a1411;
+  --ce-search-kbd-border: #264238;
+}
+
+/* Dark 7: Nordic Frost */
+html[data-ui-style="lab"][data-theme="nord"] {
+  --ce-bg: #1b202b;
+  --ce-well: #202633;
+  --ce-surface: #272f3f;
+  --ce-surface-2: #222937;
+  --ce-floating: #313b4f;
+  --ce-header-bg: #1e2430;
+  --ce-header-border: #3c485f;
+  --ce-header-text: #eceff4;
+  --ce-header-muted: #a5b2c7;
+  --ce-header-chip: #272f3f;
+  --ce-header-chip-hover: #313b4f;
+  --ce-header-chip-border: #3c485f;
+  --ce-tabbar: #181d27;
+  --ce-border: #3c485f;
+  --ce-text: #eceff4;
+  --ce-text-muted: #a5b2c7;
+  --ce-accent: #476994;
+  --ce-accent-hover: #3b587d;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #88c0d0;
+  --ce-accent-soft: rgba(136, 192, 208, 0.16);
+  --ce-accent-border: rgba(136, 192, 208, 0.36);
+  --ce-search-bg: #232a38;
+  --ce-search-hover: #2c3546;
+  --ce-search-text: #a5b2c7;
+  --ce-search-kbd-bg: #1b202b;
+  --ce-search-kbd-border: #3c485f;
+}
+
+/* Dark 8: Amber Espresso */
+html[data-ui-style="lab"][data-theme="espresso"] {
+  --ce-bg: #15110e;
+  --ce-well: #1b1612;
+  --ce-surface: #231d18;
+  --ce-surface-2: #1e1814;
+  --ce-floating: #2e2620;
+  --ce-header-bg: #181310;
+  --ce-header-border: #3f342a;
+  --ce-header-text: #faf6f0;
+  --ce-header-muted: #b5a694;
+  --ce-header-chip: #231d18;
+  --ce-header-chip-hover: #2e2620;
+  --ce-header-chip-border: #3f342a;
+  --ce-tabbar: #120e0b;
+  --ce-border: #3f342a;
+  --ce-text: #faf6f0;
+  --ce-text-muted: #b5a694;
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fbbf24;
+  --ce-accent-soft: rgba(180, 83, 9, 0.22);
+  --ce-accent-border: rgba(251, 191, 36, 0.36);
+  --ce-search-bg: #1f1a15;
+  --ce-search-hover: #29221c;
+  --ce-search-text: #b5a694;
+  --ce-search-kbd-bg: #15110e;
+  --ce-search-kbd-border: #3f342a;
+}
+
+/* ----------------------------------------------------------------------------
+   3. Mode-Aware 3-Role Accent Overrides (#48)
+   ---------------------------------------------------------------------------- */
+html[data-ui-style="lab"][data-accent="indigo"] {
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #4338ca;
+  --ce-accent-soft: #eef2ff;
+  --ce-accent-border: #c7d2fe;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="indigo"] {
+  --ce-accent-text: #99a3fc;
+  --ce-accent-soft: rgba(79, 70, 229, 0.2);
+  --ce-accent-border: rgba(153, 163, 252, 0.38);
+}
+
+html[data-ui-style="lab"][data-accent="crimson"] {
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #b91c1c;
+  --ce-accent-soft: #fef2f2;
+  --ce-accent-border: #fecaca;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="crimson"] {
+  --ce-accent-text: #fa8585;
+  --ce-accent-soft: rgba(200, 30, 30, 0.2);
+  --ce-accent-border: rgba(250, 133, 133, 0.38);
+}
+
+html[data-ui-style="lab"][data-accent="emerald"] {
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #065f46;
+  --ce-accent-soft: #ecfdf5;
+  --ce-accent-border: #a7f3d0;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="emerald"] {
+  --ce-accent-text: #34d399;
+  --ce-accent-soft: rgba(4, 120, 87, 0.22);
+  --ce-accent-border: rgba(52, 211, 153, 0.38);
+}
+
+html[data-ui-style="lab"][data-accent="amber"] {
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #9a4508;
+  --ce-accent-soft: #fef3c7;
+  --ce-accent-border: #fcd34d;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="amber"] {
+  --ce-accent-text: #fbbf24;
+  --ce-accent-soft: rgba(180, 83, 9, 0.22);
+  --ce-accent-border: rgba(251, 191, 36, 0.38);
+}
+
+html[data-ui-style="lab"][data-accent="violet"] {
+  --ce-accent: #7c3aed;
+  --ce-accent-hover: #6d28d9;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #6d28d9;
+  --ce-accent-soft: #f5f3ff;
+  --ce-accent-border: #ddd6fe;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="violet"] {
+  --ce-accent-text: #cb98fd;
+  --ce-accent-soft: rgba(124, 58, 237, 0.22);
+  --ce-accent-border: rgba(203, 152, 253, 0.38);
+}
+
+html[data-ui-style="lab"][data-accent="sky"] {
+  --ce-accent: #0369a1;
+  --ce-accent-hover: #075985;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #075985;
+  --ce-accent-soft: #f0f9ff;
+  --ce-accent-border: #bae6fd;
+}
+html[data-ui-style="lab"][data-theme-mode="dark"][data-accent="sky"] {
+  --ce-accent-text: #38bdf8;
+  --ce-accent-soft: rgba(3, 105, 161, 0.22);
+  --ce-accent-border: rgba(56, 189, 248, 0.38);
+}
+
+/* ----------------------------------------------------------------------------
+   4. Shared Lab Surface Primitives (4-plane elevation & clean chrome seams)
+   ---------------------------------------------------------------------------- */
+html[data-ui-style="lab"] .lab-sheet {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-sheet);
+  box-shadow: var(--ce-rim-top), var(--ce-shadow-sheet);
+}
+
+html[data-ui-style="lab"] .lab-well {
+  background-color: var(--ce-well);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+}
+
+html[data-ui-style="lab"] .lab-floating {
+  background-color: var(--ce-floating);
+  border: 1px solid var(--ce-border);
+  box-shadow: var(--ce-rim-top), var(--ce-shadow-floating);
+}
+
+html[data-ui-style="lab"] .lab-dock-surface {
+  background-color: var(--ce-floating);
+  border: 1px solid var(--ce-border);
+  box-shadow: var(--ce-rim-top), var(--ce-shadow-dock);
+}
+
+/* Tactile beveled control button */
+html[data-ui-style="lab"] .lab-chip {
+  background-color: var(--ce-header-chip);
+  color: var(--ce-header-text);
+  border: 1px solid var(--ce-header-chip-border);
+  border-radius: var(--ce-radius-control);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease),
+              border-color var(--ce-dur-micro) var(--ce-ease),
+              transform var(--ce-dur-micro) var(--ce-ease);
+}
+html[data-ui-style="lab"] .lab-chip:hover {
+  background-color: var(--ce-header-chip-hover);
+}
+
+/* Override unlayered dark-mode .bg-white / .bg-slate-50 inside Lab overlays & chrome */
+html[data-ui-style="lab"] .lab-floating,
+html[data-ui-style="lab"] .lab-floating-panel {
+  background-color: var(--ce-floating) !important;
+  color: var(--ce-text) !important;
+  border-color: var(--ce-border) !important;
+}
+
+html[data-ui-style="lab"] .lab-surface-card {
+  background-color: var(--ce-surface) !important;
+  color: var(--ce-text) !important;
+  border-color: var(--ce-border) !important;
+}
+
+html[data-ui-style="lab"] .lab-well-box {
+  background-color: var(--ce-well) !important;
+  border-color: var(--ce-border) !important;
+}
+
+/* ModalShell drawer & sheet refinement in Lab */
+html[data-ui-style="lab"] [role="dialog"] > .bg-white,
+html[data-ui-style="lab"] [role="dialog"] .ce-sheet-enter {
+  background-color: var(--ce-floating);
+  color: var(--ce-text);
+  border-color: var(--ce-border);
+}
+
+/* Active tab indicator animations */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-style="lab"] * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

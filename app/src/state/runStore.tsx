@@ -22,6 +22,7 @@ import {
 } from "../types/run";
 import type { StatSpread } from "../types/bundle";
 import { isPlainObject } from "./guards";
+import { createPrototypeDemoRuns } from "../prototype/demoSeed";
 import {
   MAX_PARTY_SIZE,
   cloneEndedRun,
@@ -995,6 +996,12 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => {
     const initialRaw = readWithLegacyMigration(RUNS_STORAGE_KEY, LEGACY_RUNS_STORAGE_KEY);
     const persisted = parsePersistedRunsRaw(initialRaw);
+    if (persisted.runs.length === 0 && !persisted.recovered && !persisted.recoveryFailed) {
+      // THROWAWAY PROTOTYPE: pre-populate in-memory Platinum run so views render real data immediately
+      const demo = createPrototypeDemoRuns();
+      lastKnownDiskRawRef.current = initialRaw;
+      return { persisted: demo, undoSnapshot: null };
+    }
     lastKnownDiskRawRef.current = !persisted.recovered && !persisted.recoveryFailed ? initialRaw : undefined;
     return { persisted, undoSnapshot: null };
   });

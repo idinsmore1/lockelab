@@ -59,6 +59,8 @@ import { useToastSwipeDismiss } from "./hooks/useToastSwipeDismiss";
 import { isPlainObject } from "./state/guards";
 import { RunProvider, useRunStore } from "./state/runStore";
 import { SettingsProvider, useSettingsStore } from "./state/settingsStore";
+import { PrototypeProvider, usePrototype } from "./prototype/prototypeContext";
+import { PrototypeSwitcher } from "./prototype/PrototypeSwitcher";
 import { downloadJsonFile } from "./state/storage";
 import { TabProvider, useTabStore } from "./state/tabStore";
 import type { GameBundle } from "./types/bundle";
@@ -232,6 +234,23 @@ export function WorkspaceShell({
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
+  const { surface: protoSurface } = usePrototype();
+  useEffect(() => {
+    if (protoSurface === "search") {
+      setHasOpenedSearch(true);
+      setOverlay({ kind: "search" });
+    } else if (protoSurface === "settings") {
+      setOverlay({ kind: "settings" });
+    } else if (protoSurface === "deck") {
+      setOverlay({ kind: "tabSwitcher" });
+    } else if (protoSurface === "none") {
+      setOverlay((prev) =>
+        prev.kind === "search" || prev.kind === "settings" || prev.kind === "tabSwitcher"
+          ? { kind: "none" }
+          : prev,
+      );
+    }
+  }, [protoSurface]);
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
   const [calcPlayerRequest, setCalcPlayerRequest] = useState<{ locationId: string; nonce: number } | null>(null);
@@ -1060,7 +1079,7 @@ export function WorkspaceShell({
           />
         )}
 
-        <div className="ce-chrome-no-select flex h-9 items-center justify-between gap-2 border-b border-slate-300 bg-[var(--ce-tabbar)] px-3 md:hidden">
+        <div className="ce-chrome-no-select flex h-9 items-center justify-between gap-2 border-b border-[var(--ce-border)] bg-[var(--ce-tabbar)] px-3 md:hidden">
           {mobileUpNextTrainer && mobileUpNextTrainerId ? (
             <button
               type="button"
@@ -1705,4 +1724,34 @@ function AppContent(): ReactElement {
   );
 }
 
-export const App = (): ReactElement => <SettingsProvider><RunProvider><AppContent /></RunProvider></SettingsProvider>;
+function PrototypeHost({ children }: { children: ReactNode }): ReactElement {
+  const { setTheme, setAccent, setDensity } = useSettingsStore();
+  const handleExternalSync = useCallback(
+    (msg: {
+      theme?: Parameters<typeof setTheme>[0];
+      accent?: Parameters<typeof setAccent>[0];
+      density?: Parameters<typeof setDensity>[0];
+    }) => {
+      if (msg.theme) setTheme(msg.theme);
+      if (msg.accent) setAccent(msg.accent);
+      if (msg.density) setDensity(msg.density);
+    },
+    [setTheme, setAccent, setDensity],
+  );
+  return (
+    <PrototypeProvider onExternalSettingsSync={handleExternalSync}>
+      {children}
+      <PrototypeSwitcher />
+    </PrototypeProvider>
+  );
+}
+
+export const App = (): ReactElement => (
+  <SettingsProvider>
+    <PrototypeHost>
+      <RunProvider>
+        <AppContent />
+      </RunProvider>
+    </PrototypeHost>
+  </SettingsProvider>
+);

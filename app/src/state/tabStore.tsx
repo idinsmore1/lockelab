@@ -13,6 +13,7 @@ import { isPinnedTabId } from "../components/tabIcons";
 import { useNewTabGesture } from "../hooks/useNewTabGesture";
 import { consumeSuppressedOverlayPop, isOverlayHistoryState } from "../hooks/useOverlayHistory";
 import { isPlainObject, isSafeKey } from "./guards";
+import { createPrototypeDemoTabs, PROTOTYPE_DEMO_RUN_ID } from "../prototype/demoSeed";
 import { loadJson, saveJson } from "./storage";
 import {
   BOSSES_TAB,
@@ -416,7 +417,11 @@ export function TabProvider({
       return;
     }
 
-    let restored = loadPersistedTabs(runId, shouldPin, hofLabel) ?? normalizeWorkspaceState(INITIAL_TAB_STATE, shouldPin, hofLabel);
+    const fallbackWorkspace =
+      runId === PROTOTYPE_DEMO_RUN_ID
+        ? { tabs: createPrototypeDemoTabs(), activeTabId: ENCOUNTERS_TAB.id }
+        : INITIAL_TAB_STATE;
+    let restored = loadPersistedTabs(runId, shouldPin, hofLabel) ?? normalizeWorkspaceState(fallbackWorkspace, shouldPin, hofLabel);
     if (gameId) {
       const pairKey = `${runId}::${gameId}`;
       if (firstHashPairRef.current === null) firstHashPairRef.current = pairKey;
